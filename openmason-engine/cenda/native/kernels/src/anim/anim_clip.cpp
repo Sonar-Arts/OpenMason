@@ -222,6 +222,14 @@ void marker_span(const oa::Clip& c, int32_t p, double& start, double& end) {
     }
 }
 
+// A morph track's key: its name without the OMANIM 1.3 "morph:" prefix (#171). C++ linkage: it returns a std::string,
+// so it must stay outside the extern "C" block below.
+std::string morph_key_name(const char* name) {
+    std::string s = name != nullptr ? name : "";
+    if (s.rfind(oa::kMorphPrefix, 0) == 0) s.erase(0, std::strlen(oa::kMorphPrefix));
+    return s;
+}
+
 }  // namespace
 
 extern "C" {
@@ -552,16 +560,6 @@ float cm_clip_curve_sample(const cm_clip* c, int32_t index, float time) {
 }
 
 // --- Morph tracks (OMANIM 1.3, #171) -----------------------------------------------------------------------
-
-namespace {
-
-std::string morph_key_name(const char* name) {
-    std::string s = name != nullptr ? name : "";
-    if (s.rfind(oa::kMorphPrefix, 0) == 0) s.erase(0, std::strlen(oa::kMorphPrefix));
-    return s;
-}
-
-}  // namespace
 
 int32_t cm_clip_morph_count(const cm_clip* c) { return c == nullptr ? 0 : static_cast<int32_t>(c->clip.morphs.size()); }
 

@@ -8,23 +8,40 @@
 
 namespace cenda::omformat::import {
 
+namespace {
+
+/** The file {@code uri} names under {@code dir} (relative, no "..", a regular file), or nothing. May throw on a URI
+ *  that is no valid native path (Windows: invalid UTF-8 -> UTF-16); directory_resolver turns that into nothing. */
+std::optional<std::vector<std::byte>> resolve_in(const std::filesystem::path& dir, std::string_view uri) {
+    const std::filesystem::path rel(std::u8string(reinterpret_cast<const char8_t*>(uri.data()), uri.size()));
+    if (rel.is_absolute() || rel.has_root_name() || rel.has_root_directory()) return std::nullopt;
+    for (const auto& part : rel) {
+        if (part == "..") return std::nullopt;
+    }
+    const std::filesystem::path file = dir / rel;
+    std::error_code ec;
+    if (!std::filesystem::is_regular_file(file, ec)) return std::nullopt;
+    std::ifstream in(file, std::ios::binary);
+    if (!in) return std::nullopt;
+    std::vector<char> raw((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    std::vector<std::byte> out(raw.size());
+    for (std::size_t i = 0; i < raw.size(); ++i) out[i] = static_cast<std::byte>(raw[i]);
+    return out;
+}
+
+}  // namespace
+
 Resolver directory_resolver(std::filesystem::path dir) {
     return [dir = std::move(dir)](std::string_view uri) -> std::optional<std::vector<std::byte>> {
         if (uri.empty()) return std::nullopt;
-        const std::filesystem::path rel(std::u8string(reinterpret_cast<const char8_t*>(uri.data()), uri.size()));
-        if (rel.is_absolute() || rel.has_root_name() || rel.has_root_directory()) return std::nullopt;
-        for (const auto& part : rel) {
-            if (part == "..") return std::nullopt;
+        // A URI that is not a valid native path is unresolvable, like a missing file: on Windows the path's UTF-8 ->
+        // UTF-16 conversion throws std::system_error on invalid bytes (CI: "No mapping for the Unicode character"),
+        // which must not escape the importer as a non-format error. POSIX paths are plain bytes and never throw.
+        try {
+            return resolve_in(dir, uri);
+        } catch (const std::exception&) {
+            return std::nullopt;
         }
-        const std::filesystem::path file = dir / rel;
-        std::error_code ec;
-        if (!std::filesystem::is_regular_file(file, ec)) return std::nullopt;
-        std::ifstream in(file, std::ios::binary);
-        if (!in) return std::nullopt;
-        std::vector<char> raw((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-        std::vector<std::byte> out(raw.size());
-        for (std::size_t i = 0; i < raw.size(); ++i) out[i] = static_cast<std::byte>(raw[i]);
-        return out;
     };
 }
 

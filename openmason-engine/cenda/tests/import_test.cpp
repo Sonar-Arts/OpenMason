@@ -448,7 +448,27 @@ void test_truncations() {
 
 }  // namespace
 
+// A URI whose bytes are no valid path (invalid UTF-8, as the truncation fuzz produces) resolves to nothing - never an
+// exception: on Windows the UTF-8 -> UTF-16 path conversion throws std::system_error ("No mapping for the Unicode
+// character", CI 2026-11-28), which escaped the importer as a non-format error.
+void test_unresolvable_uri() {
+    const std::string bad[] = {std::string("tex\xff\xfe.png"), std::string("\xc3("), std::string("a/\xed\xa0\x80/b.png"),
+                               std::string("..\xff/x"), std::string(1, '\0')};
+    for (const std::string& uri : bad) {
+        bool threw = false;
+        std::optional<std::vector<std::byte>> got;
+        try {
+            got = dir_resolver()(uri);
+        } catch (...) {
+            threw = true;
+        }
+        check(!threw, "invalid-path URI must not throw");
+        check(!got.has_value(), "invalid-path URI resolves to nothing");
+    }
+}
+
 int main() {
+    test_unresolvable_uri();
     test_skin_strip();
     test_morph_cube();
     test_textured();

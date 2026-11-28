@@ -88,7 +88,6 @@ inline bool jfloat_equals(float a, float b) {
 constexpr float kPositionEpsilon = 1e-4f;          // ModelingConstants.POSITION_EPSILON
 constexpr float kDegenerateNormalEpsilon = 1e-6f;  // ModelingConstants.DEGENERATE_NORMAL_EPSILON
 constexpr float kRelativeAreaEpsilon = 1e-7f;      // PolygonTriangulator.RELATIVE_AREA_EPSILON
-constexpr float kJavaPiF = static_cast<float>(3.14159265358979323846);  // (float) Math.PI
 constexpr int32_t kMaxFaceId = 1 << 26;
 
 // ---------------------------------------------------------------------------------------------------------------
