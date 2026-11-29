@@ -760,6 +760,16 @@ public class ModelOperationService {
      * @param faceTextureData  the loaded face texture metadata
      * @param materialTextures map of ZIP entry names to PNG bytes
      */
+    /**
+     * The live face id of a saved face texture mapping: the saved id itself for a single-part load ({@code restored}
+     * null), else the restored parts' id for it - null when they have no such face (a skipped corrupt part, or a
+     * mapping left behind in the file for a face that no longer exists). Kept out of a conditional expression: an
+     * {@code int} branch would unbox the map's null and throw instead of skipping the entry.
+     */
+    static Integer restoredFaceId(Map<Integer, Integer> restored, int savedFaceId) {
+        return restored == null ? Integer.valueOf(savedFaceId) : restored.get(savedFaceId);
+    }
+
     private void restoreFaceTextureData(OMOFormat.FaceTextureData faceTextureData,
                                          Map<String, byte[]> materialTextures, Map<Integer, Integer> restoredFaceIds) {
         if (viewport == null) {
@@ -817,9 +827,8 @@ public class ModelOperationService {
 
         // Restore face mappings
         for (OMOFormat.FaceMappingEntry mapEntry : faceTextureData.mappings()) {
-            Integer faceId = restoredFaceIds == null ? mapEntry.faceId()
-                    : restoredFaceIds.get(mapEntry.faceId());
-            if (faceId == null) continue; // texture belonged to a skipped corrupt part
+            Integer faceId = restoredFaceId(restoredFaceIds, mapEntry.faceId());
+            if (faceId == null) continue; // a face the restored parts do not have (a skipped corrupt part, a stale entry)
             FaceTextureMapping.UVRegion uvRegion = new FaceTextureMapping.UVRegion(
                     mapEntry.u0(), mapEntry.v0(), mapEntry.u1(), mapEntry.v1());
             FaceTextureMapping.UVRotation uvRotation = FaceTextureMapping.UVRotation.fromDegrees(

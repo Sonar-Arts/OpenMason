@@ -337,7 +337,8 @@ public class PartMeshRebuilder {
      * @param combinedIndices    All indices concatenated (offset per part)
      * @param triangleToFaceId   Triangle-to-face mapping (offset per part)
      * @param partRanges         Map of partId → MeshRange in the combined buffer
-     * @param faceIdRemap        Map of old face ID → new face ID (empty if no shift occurred)
+     * @param faceIdRemap        Map of old face ID → new face ID (empty if no shift occurred);
+     *                           {@link #DROPPED_FACE} = the face is gone (its part was removed)
      */
     public record RebuildResult(
             float[] combinedVertices,
@@ -347,6 +348,9 @@ public class PartMeshRebuilder {
             Map<String, MeshRange> partRanges,
             Map<Integer, Integer> faceIdRemap
     ) {
+        /** A {@link #faceIdRemap} value: the old face no longer exists, its texture mapping must go. */
+        public static final int DROPPED_FACE = -1;
+
         /**
          * Create an empty result (no parts).
          */

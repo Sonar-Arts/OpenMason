@@ -77,4 +77,15 @@ class ModelOperationServiceTest {
         assertFalse(headless(new ModelState()).saveModelToPath(tmp.resolve("none.omo").toString()),
                 "no model loaded → nothing to save");
     }
+
+    @Test
+    void aSavedMappingForAFaceTheRestoredPartsLackIsSkippedNotThrown() {
+        // An .omo saved after part deletions carried mappings for faces that no longer existed; on load the restored
+        // parts have no id for them. The lookup used to sit in an int/Integer conditional, which unboxed the null and
+        // threw NullPointerException out of the whole load (user 2026-11-29) instead of skipping the entry.
+        java.util.Map<Integer, Integer> restored = java.util.Map.of(0, 0, 1, 1, 2, 5);
+        assertEquals(5, ModelOperationService.restoredFaceId(restored, 2));
+        assertNull(ModelOperationService.restoredFaceId(restored, 9000), "unknown face: skipped");
+        assertEquals(9000, ModelOperationService.restoredFaceId(null, 9000), "single-part load keeps the saved id");
+    }
 }

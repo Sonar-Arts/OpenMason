@@ -202,13 +202,15 @@ public final class FaceTextureManager implements IFaceTextureManager {
             return;
         }
 
-        // Collect all mappings that need remapping
+        // Collect all mappings that need remapping. Every old id is removed before any new one is written, so a
+        // face that moves onto an id another face (or a dropped one) held never loses its mapping to that one.
+        // A negative new id (PartMeshRebuilder.RebuildResult.DROPPED_FACE) means the face is gone: no new entry.
         Map<Integer, FaceTextureMapping> remapped = new HashMap<>();
         for (var entry : oldToNew.entrySet()) {
             int oldId = entry.getKey();
             int newId = entry.getValue();
             FaceTextureMapping existing = faceMappings.remove(oldId);
-            if (existing != null) {
+            if (existing != null && newId >= 0) {
                 remapped.put(newId, existing.withFaceId(newId));
             }
         }

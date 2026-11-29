@@ -309,6 +309,9 @@ public class ModelPartManager implements IModelPartManager {
         return Optional.of(parts.get(newId));
     }
 
+    /** Face ranges of parts removed since the last rebuild: their face ids are dropped from the texture mappings. */
+    private final List<MeshRange> droppedFaceRanges = new ArrayList<>();
+
     @Override
     public boolean removePart(String id) {
         ModelPartDescriptor removed = parts.get(id);
@@ -327,6 +330,10 @@ public class ModelPartManager implements IModelPartManager {
             }
         }
 
+        // Its faces' texture mappings go with it (the rebuild drops this range, see rebuildCombinedMeshNow).
+        if (removed.meshRange() != null) {
+            droppedFaceRanges.add(removed.meshRange());
+        }
         parts.remove(id);
         partGeometry.remove(id);
         selectedPartIds.remove(id);
@@ -1219,17 +1226,27 @@ public class ModelPartManager implements IModelPartManager {
         PartMeshRebuilder.RebuildResult result = rebuilder.rebuildWithFaceOffsets(
                 visibleParts, geoMap, stableFaceOffsets, effectiveMatrices);
 
-        // Build face ID remap only for part deletion (when a part's stable offset changes)
+        // Face ID remap for the texture mappings: removed parts' faces are dropped, and every remaining part - hidden
+        // ones too, they hold stable ranges - whose stable offset moved carries its faces along. Without the drops a
+        // removed part's mappings stayed behind under their old ids and were saved (mappings far past the model's face
+        // count, which crashed the next load); hidden parts used to keep their old ids after a shift.
         Map<Integer, Integer> faceIdRemap = new HashMap<>();
-        for (var entry : result.partRanges().entrySet()) {
-            String partId = entry.getKey();
-            MeshRange newRange = entry.getValue();
-            MeshRange oldRange = oldRanges.get(partId);
-
-            if (oldRange != null && oldRange.faceStart() != newRange.faceStart()) {
-                int count = Math.min(oldRange.faceCount(), newRange.faceCount());
-                for (int local = 0; local < count; local++) {
-                    faceIdRemap.put(oldRange.faceStart() + local, newRange.faceStart() + local);
+        for (MeshRange dropped : droppedFaceRanges) {
+            for (int local = 0; local < dropped.faceCount(); local++) {
+                faceIdRemap.put(dropped.faceStart() + local, PartMeshRebuilder.RebuildResult.DROPPED_FACE);
+            }
+        }
+        droppedFaceRanges.clear();
+        for (ModelPartDescriptor part : allParts) {
+            MeshRange oldRange = oldRanges.get(part.id());
+            Integer newStart = stableFaceOffsets.get(part.id());
+            if (oldRange == null || newStart == null) continue;
+            PartMeshRebuilder.PartGeometry geo = partGeometry.get(part.id());
+            int newCount = geo != null ? geo.faceCount() : 0;
+            int kept = Math.min(oldRange.faceCount(), newCount);
+            if (oldRange.faceStart() != newStart) {
+                for (int local = 0; local < kept; local++) {
+                    faceIdRemap.put(oldRange.faceStart() + local, newStart + local);
                 }
             }
         }
