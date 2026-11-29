@@ -37,6 +37,7 @@ sky	openmason-engine/engine-core	com/openmason/engine/rendering/sky/**/*Test
 particles	openmason-engine/engine-core	com/openmason/engine/rendering/particles/**/*Test
 ui-program	openmason-engine/engine-ui	com/openmason/engine/ui/**/*Test,!com/openmason/engine/ui/cenda/**,!com/openmason/engine/ui/boundary/**
 audio	openmason-engine/engine-core	com/openmason/engine/audio/**/*Test
+video	openmason-engine/engine-core	com/openmason/engine/video/**/*Test
 entities	openmason-engine/engine-core	com/openmason/engine/entity/**/*Test
 physics	openmason-engine/engine-core	com/openmason/engine/physics/**/*Test
 platform	openmason-engine/engine-core	com/openmason/engine/input/**/*Test,com/openmason/engine/loop/**/*Test

@@ -8,7 +8,8 @@
 module openmason.engine.core {
 
     // LWJGL: OpenGL rendering and STB image loading. Transitive: GL handles and buffers appear in
-    // exported signatures. Audio is native (Cenda ca_*, com.openmason.engine.audio.CendaAudio).
+    // exported signatures. Audio is native (Cenda ca_*, com.openmason.engine.audio.CendaAudio),
+    // and so is video (Cenda cmv_*, com.openmason.engine.video.CendaVideo).
     requires transitive org.lwjgl;
     requires transitive org.lwjgl.opengl;
     requires org.lwjgl.stb;
@@ -85,6 +86,7 @@ module openmason.engine.core {
     exports com.openmason.engine.rendering.sprite;
     exports com.openmason.engine.util;
     exports com.openmason.engine.util.easing;
+    exports com.openmason.engine.video;
     exports com.openmason.engine.vram;
 
     // Format plugin points (#88): whole formats, texture containers and entity model importers are a

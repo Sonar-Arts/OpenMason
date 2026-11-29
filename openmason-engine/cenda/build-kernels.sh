@@ -142,6 +142,19 @@ if [[ -f "$AUDIO_HEADER" && -f "$AUDIO_BINDING" ]]; then
   fi
 fi
 
+# And for the video decoder (cmv_*): it plays clips such as a startup intro, which a host can skip when
+# CendaVideo is unavailable (it logs the same diagnostic), so a mismatch is a warning, not a stop.
+VIDEO_HEADER="$HERE/native/kernels/include/cenda/video.h"
+VIDEO_BINDING="$HERE/../engine-core/src/main/java/com/openmason/engine/video/CendaVideo.java"
+if [[ -f "$VIDEO_HEADER" && -f "$VIDEO_BINDING" ]]; then
+  NATIVE_CMV="$(sed -n 's/^#define CMV_ABI_VERSION[[:space:]]\+\([0-9]\+\).*/\1/p' "$VIDEO_HEADER" | head -1)"
+  JAVA_CMV="$(sed -n 's/.*EXPECTED_ABI[[:space:]]*=[[:space:]]*\([0-9]\+\).*/\1/p' "$VIDEO_BINDING" | head -1)"
+  if [[ -n "$NATIVE_CMV" && -n "$JAVA_CMV" && "$NATIVE_CMV" != "$JAVA_CMV" ]]; then
+    warn "video ABI mismatch: video.h exports $NATIVE_CMV but CendaVideo.EXPECTED_ABI is $JAVA_CMV."
+    warn "video has no fallback: clips (the startup intro) will not play until one side is fixed."
+  fi
+fi
+
 # The entity model (ce_*, #114) has no Java fallback either, and a game cannot run its
 # entities without it: EntityWorld.create throws with this same diagnostic.
 ENTITY_HEADER="$HERE/native/kernels/include/cenda/entity.h"

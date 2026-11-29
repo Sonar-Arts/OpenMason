@@ -105,6 +105,28 @@ if(APPLE)
             "-framework CoreFoundation" "-framework CoreAudio" "-framework AudioToolbox")
 endif()
 
+# pl_mpeg (MIT, Dominic Szablewski) for the video decoder (cmv_*): MPEG-1 video + MPEG-PS demuxer in one
+# header. One file at a pinned commit (phoboslab/pl_mpeg c871f2be022ece7ef4f64230b4fb8e1fb9eb6023,
+# 2025-12-30 "Fix corrupt slice check"), pinned by SHA-256 (downloaded and hashed with sha256sum, verified
+# 2026-11-29). One implementation TU (src/video/pl_mpeg_impl.c) in its own static lib, compiled without the
+# strict warning set; its MP2 audio decoder is compiled but never enabled (video only).
+FetchContent_Declare(pl_mpeg
+        URL https://raw.githubusercontent.com/phoboslab/pl_mpeg/c871f2be022ece7ef4f64230b4fb8e1fb9eb6023/pl_mpeg.h
+        URL_HASH SHA256=3a8cb30c83c2a1147719c30fe0c8b93da2987aa43140077c575b39aaa75fc2c9
+        DOWNLOAD_NO_EXTRACT TRUE  # a single header: nothing to extract (so no DOWNLOAD_EXTRACT_TIMESTAMP)
+        SOURCE_SUBDIR cenda-no-cmake)
+FetchContent_MakeAvailable(pl_mpeg)
+add_library(cenda_pl_mpeg STATIC src/video/pl_mpeg_impl.c)
+target_include_directories(cenda_pl_mpeg SYSTEM PUBLIC ${pl_mpeg_SOURCE_DIR})
+# Keep plm_* out of the shared lib's export table; only cmv_* is ABI.
+set_target_properties(cenda_pl_mpeg PROPERTIES C_VISIBILITY_PRESET hidden C_STANDARD 99)
+if(NOT MSVC)
+    target_compile_options(cenda_pl_mpeg PRIVATE -w)
+endif()
+if(UNIX AND NOT APPLE)
+    target_link_libraries(cenda_pl_mpeg PUBLIC m)
+endif()
+
 # Treat third-party headers as system includes so their warnings don't trip -Werror.
 get_target_property(_zstd_includes libzstd_static INTERFACE_INCLUDE_DIRECTORIES)
 set_target_properties(libzstd_static PROPERTIES
@@ -117,6 +139,7 @@ add_library(cenda_kernels SHARED
         src/lua_host.cpp
         src/flex_host.cpp
         src/audio/audio_engine.cpp
+        src/video/video.cpp
         src/entity/entity_world.cpp
         src/entity/behavior_scheduler.cpp
         src/physics/physics_world.cpp
@@ -149,7 +172,7 @@ add_library(cenda_kernels SHARED
 
 target_include_directories(cenda_kernels PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(cenda_kernels
-        PRIVATE FastNoise libzstd_static cenda_lua yogacore cenda_miniaudio cenda::omformat cenda_warnings)
+        PRIVATE FastNoise libzstd_static cenda_lua yogacore cenda_miniaudio cenda_pl_mpeg cenda::omformat cenda_warnings)
 
 # Float-op portability: the mesher's lighting math must match Java's IEEE
 # single ops exactly (parity-tested). FMA contraction (-ffp-contract=fast, GCC's -O default) would
