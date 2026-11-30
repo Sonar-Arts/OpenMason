@@ -44,8 +44,10 @@ CLAUDE.md
 AGENTS.md
 .claude/
 
-# Open Mason per-user state written next to the tool when it runs from source
+# Open Mason per-user state, written CWD-relative as openmason-tool/<file> when the tool runs from
+# source (PreferencesManager, ImGuiBackend, ThemeManager). Match at any depth: launching from
+# openmason-tool/ itself writes openmason-tool/openmason-tool/<file>.
 imgui.ini
 Theme.ini
-openmason-tool/preferences.properties
+**/openmason-tool/preferences.properties
 openmason-tool/src/test/resources/test-config.properties
