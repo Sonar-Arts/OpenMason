@@ -361,6 +361,21 @@ public final class AnimGraphWorkspace implements WorkspaceDock, com.openmason.ma
                 preview.eyes ? preview.eyesProblem() : null);
     }
 
+    @Override
+    public java.util.Map<String, Object> view(ViewRequest r) {
+        if (preview() == null) throw new IllegalStateException("the graph preview is unavailable");
+        if (r.hideParts() != null || r.hideGroups() != null || r.mesh() != null || r.skeleton() != null) {
+            throw new IllegalArgumentException("the animgraph preview takes camera fields only");
+        }
+        var character = sessions.current().map(AnimGraphSession::character).orElse(null);
+        if (character != null && (framedFor != character || r.frame())) {
+            preview.frame(character.boundsMin(), character.boundsMax());
+            framedFor = character;
+        }
+        preview.setOrbit(r.target(), r.distance(), r.yaw(), r.pitch());
+        return com.openmason.main.systems.mcp.PreviewViewport.orbitState(preview.orbitState());
+    }
+
     /** The held item shown on the preview character (a game's HeldItemProvider), shared with MCP. */
     private final com.openmason.main.systems.animation.HeldItemPreview held =
             new com.openmason.main.systems.animation.HeldItemPreview(() -> this.heldProviders.get());

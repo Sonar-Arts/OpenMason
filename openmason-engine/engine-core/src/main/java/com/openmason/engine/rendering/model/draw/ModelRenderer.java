@@ -86,6 +86,7 @@ public final class ModelRenderer {
             litShader.setInt("u_dyeMode", 0);
             litShader.setInt("u_dyeMask", ModelAppearance.MASK_UNIT);
             ModelMorphGlsl.bindSamplerUnits(litShader);
+            ModelNormalGlsl.bindSamplerUnits(litShader);
             currentUseTexture = true;
             ShadowUniforms.applyDisabled(litShader, extension.shadowTextureUnit());
             litShader.unbind();
@@ -100,6 +101,7 @@ public final class ModelRenderer {
             flatShader.setUniform("u_skinned", false);
             flatShader.setUniform("u_skinInfluences", ModelSkinGlsl.INFLUENCES_UNIT);
             ModelMorphGlsl.bindSamplerUnits(flatShader);
+            ModelNormalGlsl.bindSamplerUnits(flatShader);
             flatShader.unbind();
         }
         initialized = true;
@@ -438,11 +440,13 @@ public final class ModelRenderer {
         paletteTexture.bind(JointPaletteTexture.DEFAULT_UNIT);
         mesh.bindSkinInfluences(ModelSkinGlsl.INFLUENCES_UNIT);
         shader.setUniform("u_skinned", true);
+        ModelNormalGlsl.beginRings(shader, mesh);
     }
 
     private static void endSkin(ShaderProgram shader, JointPalette skinPalette) {
         if (skinPalette == null) return;
         shader.setUniform("u_skinned", false);
+        ModelNormalGlsl.endRings(shader);
         JointPaletteTexture.unbind(JointPaletteTexture.DEFAULT_UNIT);
         JointPaletteTexture.unbind(ModelSkinGlsl.INFLUENCES_UNIT);
     }

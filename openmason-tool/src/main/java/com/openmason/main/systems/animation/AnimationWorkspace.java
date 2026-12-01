@@ -572,6 +572,68 @@ public final class AnimationWorkspace implements WorkspaceDock, com.openmason.ma
                 viewport.eyes ? viewport.eyesProblem() : null);
     }
 
+    @Override
+    public java.util.Map<String, Object> view(ViewRequest r) {
+        AnimationSession doc = sessions.current().orElse(null);
+        if (viewport == null) {
+            viewport = new AnimationViewport();
+            viewport.held = held;
+        }
+        if (doc != null && (framedFor != doc || r.frame())) {
+            viewport.frame(doc.model().boundsMin(), doc.model().boundsMax());
+            framedFor = doc;
+        }
+        viewport.setOrbit(r.target(), r.distance(), r.yaw(), r.pitch());
+        if (r.mesh() != null) viewport.showMesh = r.mesh();
+        if (r.skeleton() != null) viewport.showSkeleton = r.skeleton();
+        if (r.hideParts() != null) {
+            viewport.hiddenParts.clear();
+            viewport.hiddenParts.addAll(r.hideParts());
+        }
+        if (r.hideGroups() != null) viewport.hiddenGroups = java.util.Set.copyOf(r.hideGroups());
+        java.util.Map<String, Object> m = com.openmason.main.systems.mcp.PreviewViewport.orbitState(viewport.orbitState());
+        m.put("mesh", viewport.showMesh);
+        m.put("skeleton", viewport.showSkeleton);
+        m.put("hidden_parts", java.util.List.copyOf(viewport.hiddenParts));
+        m.put("hidden_groups", java.util.List.copyOf(viewport.hiddenGroups));
+        if (doc != null) {
+            var geometry = doc.model().geometry();
+            java.util.List<String> parts = new java.util.ArrayList<>();
+            java.util.Set<String> known = new java.util.HashSet<>();
+            for (var p : geometry.parts()) {
+                parts.add(p.name());
+                known.add(p.name());
+                known.add(p.id());
+            }
+            m.put("parts", parts);
+            java.util.List<String> groups = geometry.maskPlan() != null ? geometry.maskPlan().groupNames()
+                    : java.util.List.of();
+            m.put("groups", groups);
+            java.util.List<String> unknown = new java.util.ArrayList<>();
+            for (String h : viewport.hiddenParts) if (!known.contains(h)) unknown.add("part " + h);
+            for (String g : viewport.hiddenGroups) if (!groups.contains(g)) unknown.add("group " + g);
+            if (!unknown.isEmpty()) m.put("unknown", unknown);
+            m.put("time", doc.time());
+            m.put("duration", doc.duration());
+            m.put("fps", doc.fps());
+        }
+        return m;
+    }
+
+    @Override
+    public float[] timeline() {
+        AnimationSession doc = sessions.current().orElse(null);
+        return doc == null ? null : new float[] {doc.time(), doc.duration(), doc.fps()};
+    }
+
+    @Override
+    public boolean seek(float time) {
+        AnimationSession doc = sessions.current().orElse(null);
+        if (doc == null) return false;
+        doc.setTime(time);
+        return true;
+    }
+
     /** What the Eyes preview re-poses with: the session's last locals under the eye-anchored base. */
     private static AnimationViewport.EyesInput eyesInput(AnimationSession doc, Matrix4f base) {
         com.openmason.main.systems.character.CharacterDocument model = doc.model();

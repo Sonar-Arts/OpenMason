@@ -31,6 +31,55 @@ public interface PreviewViewport {
      */
     Map<String, Object> held(boolean set, String item, boolean list);
 
+    /**
+     * A change to the preview's own orbit camera and display ({@code viewport_preview}); null fields keep their value.
+     * Angles in degrees on the Scene camera's convention (models face -Z: front = yaw 180, pitch + = from above).
+     * {@code frame} re-centres on the model first; {@code hideParts} (part names or ids) and {@code hideGroups}
+     * (vertex groups, hidden like the game's covered skin) REPLACE the current sets ([] shows everything).
+     */
+    record ViewRequest(float[] target, Float distance, Float yaw, Float pitch, boolean frame,
+                       java.util.List<String> hideParts, java.util.List<String> hideGroups,
+                       Boolean mesh, Boolean skeleton) {}
+
+    /** Applies {@code request} and returns the view state; unsupported previews throw. */
+    default Map<String, Object> view(ViewRequest request) {
+        throw new UnsupportedOperationException(viewName() + " has no view controls");
+    }
+
+    /** {time, duration, fps} of what the preview shows, or null when it has no timeline (nothing open / a graph). */
+    default float[] timeline() {
+        return null;
+    }
+
+    /** Moves the preview's timeline to {@code time} seconds (clamped); false when it has none. */
+    default boolean seek(float time) {
+        return false;
+    }
+
+    /** The visible-part bitset for {@link com.openmason.engine.rendering.model.draw.ModelAppearance#setVisible}. */
+    static long[] visibleParts(java.util.List<com.openmason.engine.entity.model.EntityPart> parts,
+                               java.util.Set<String> hidden) {
+        if (hidden.isEmpty() || parts == null) return null;
+        long[] bits = new long[Math.max(1, (parts.size() + 63) / 64)];
+        for (int i = 0; i < parts.size(); i++) {
+            var p = parts.get(i);
+            if (!hidden.contains(p.name()) && !hidden.contains(p.id())) bits[i >>> 6] |= 1L << (i & 63);
+        }
+        return bits;
+    }
+
+    /** The orbit part of a view state: {target, distance, yaw, pitch} (degrees). */
+    static Map<String, Object> orbitState(float[] orbit) {
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("target", java.util.List.of(McpNumbers.round4(orbit[0]), McpNumbers.round4(orbit[1]),
+                McpNumbers.round4(orbit[2])));
+        m.put("distance", McpNumbers.round4(orbit[3]));
+        float yaw = orbit[4] % 360f;
+        m.put("yaw", McpNumbers.round4(yaw < 0 ? yaw + 360f : yaw));
+        m.put("pitch", McpNumbers.round4(orbit[5]));
+        return m;
+    }
+
     /** The held-item map shared by the implementations. */
     static Map<String, Object> heldState(com.openmason.main.systems.animation.HeldItemPreview held, boolean list) {
         Map<String, Object> m = new java.util.LinkedHashMap<>(held.state());

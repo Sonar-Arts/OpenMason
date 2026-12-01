@@ -6,3 +6,4 @@ viewport_capture
 viewport_eyes
 viewport_gizmo
 viewport_held
+viewport_preview

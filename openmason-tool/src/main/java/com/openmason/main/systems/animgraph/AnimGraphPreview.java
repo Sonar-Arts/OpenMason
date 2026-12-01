@@ -63,6 +63,20 @@ final class AnimGraphPreview implements AutoCloseable {
         distance = Math.max(0.5f, radius / (float) Math.tan(FOV / 2) * 1.2f);
     }
 
+    /** {target x, y, z, distance, yaw deg, pitch deg}. */
+    float[] orbitState() {
+        return new float[] {target.x, target.y, target.z, distance, (float) Math.toDegrees(yaw),
+                (float) Math.toDegrees(pitch)};
+    }
+
+    /** Sets the orbit (null = keep); angles in degrees, clamped like the mouse controls (distance from 0.05). */
+    void setOrbit(float[] t, Float dist, Float yawDeg, Float pitchDeg) {
+        if (t != null) target.set(t[0], t[1], t[2]);
+        if (dist != null) distance = Math.max(0.05f, Math.min(80f, dist));
+        if (yawDeg != null) yaw = (float) Math.toRadians(yawDeg);
+        if (pitchDeg != null) pitch = (float) Math.max(-1.45, Math.min(1.45, Math.toRadians(pitchDeg)));
+    }
+
     void orbit(float dx, float dy) {
         yaw -= dx * 0.01f;
         pitch = Math.max(-1.45f, Math.min(1.45f, pitch + dy * 0.01f));

@@ -53,10 +53,32 @@ public final class ViewportToolDefinitions {
                         + "use it to visually verify the model between edits. Downscaled so the longest "
                         + "side is max_size (default 1024, range 64-2048); the source resolution is "
                         + "capped by the on-screen viewport panel size. Aim the camera first with "
-                        + "viewport_camera_frame / viewport_camera_set. view: scene, animation or animgraph.",
+                        + "viewport_camera_* (scene) or viewport_preview (tabs). view: scene, animation or "
+                        + "animgraph. Tabs: width/height = render size; frames (indices) or times (s) = one "
+                        + "labelled contact sheet of those clip frames.",
                 captureSchema(),
-                args -> capture.capture(optInt(args, "max_size", ViewportCaptureService.DEFAULT_MAX_SIZE),
-                        optString(args, "view"))));
+                this::capture));
+
+        registry.register(new McpTool(
+                "viewport_preview",
+                "A tab preview's own orbit camera (not the Scene's) and display; omitted fields kept, view "
+                        + "only. yaw/pitch as viewport_camera_set (front = yaw 180); frame re-centres first. "
+                        + "animation only: hide_parts / hide_groups replace the hidden sets ([] = none). Returns "
+                        + "the state plus parts, groups, time, duration, fps.",
+                McpSchema.of(mapper)
+                        .enumStr("view", "Tab preview", "animation", "animgraph")
+                        .vec3("target", "Orbit centre [x,y,z]")
+                        .num("distance", "0.05-80")
+                        .num("yaw", "Degrees")
+                        .num("pitch", "Degrees")
+                        .bool("frame", "Re-centre")
+                        .strArray("hide_parts", "Part names/ids")
+                        .strArray("hide_groups", "Vertex groups")
+                        .bool("mesh", "Mesh")
+                        .bool("skeleton", "Skeleton")
+                        .required("view")
+                        .build(),
+                args -> previewView(args)));
 
         registry.register(new McpTool(
                 "viewport_eyes",
@@ -182,7 +204,51 @@ public final class ViewportToolDefinitions {
         return McpSchema.of(mapper)
                 .intg("max_size", "Longest-side pixel cap, 64-2048 (default 1024)")
                 .enumStr("view", "Default scene", "scene", "animation", "animgraph")
+                .intg("width", "Tab render width")
+                .intg("height", "Tab render height")
+                .intArr("frames", "Sheet frame indices")
+                .arr("times", "number", "Sheet times (s)")
+                .intg("columns", "Sheet columns")
                 .build();
+    }
+
+    /** viewport_capture: one frame, or a contact sheet of a tab preview's frames. */
+    private Object capture(JsonNode args) {
+        int maxSize = optInt(args, "max_size", ViewportCaptureService.DEFAULT_MAX_SIZE);
+        String view = optString(args, "view");
+        int width = Math.max(0, Math.min(2048, optInt(args, "width", 0)));
+        int height = Math.max(0, Math.min(2048, optInt(args, "height", 0)));
+        float[] times = McpArgs.optFloatArray(args, "times");
+        int[] frames = McpArgs.optIntArray(args, "frames");
+        if (times != null || frames != null) {
+            return capture.captureSheet(maxSize, view, times, frames, optInt(args, "columns", 0), width, height);
+        }
+        if (width > 0 || height > 0) return capture.capturePreview(maxSize, view, width, height);
+        return capture.capture(maxSize, view);
+    }
+
+    /** viewport_preview on the GL thread. */
+    private Object previewView(JsonNode args) {
+        String name = optString(args, "view");
+        PreviewViewport preview = previews == null || name == null ? null : previews.apply(name);
+        if (preview == null) throw new IllegalArgumentException("view must be animation or animgraph");
+        org.joml.Vector3f t = optVec3(args, "target");
+        PreviewViewport.ViewRequest request = new PreviewViewport.ViewRequest(
+                t == null ? null : new float[] {t.x, t.y, t.z}, optFloatBoxed(args, "distance"),
+                optFloatBoxed(args, "yaw"), optFloatBoxed(args, "pitch"),
+                Boolean.TRUE.equals(optBool(args, "frame")),
+                args.has("hide_parts") ? optStringList(args, "hide_parts") : null,
+                args.has("hide_groups") ? optStringList(args, "hide_groups") : null,
+                optBool(args, "mesh"), optBool(args, "skeleton"));
+        try {
+            return com.openmason.main.systems.threading.MainThreadExecutor.submit(() -> preview.view(request))
+                    .get(10, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (java.util.concurrent.ExecutionException e) {
+            if (e.getCause() instanceof RuntimeException re) throw re;
+            throw new RuntimeException(e.getCause());
+        } catch (Exception e) {
+            throw new RuntimeException("viewport_preview: " + e.getMessage(), e);
+        }
     }
 
     /** viewport_eyes on the GL thread. */

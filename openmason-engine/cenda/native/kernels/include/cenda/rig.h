@@ -1090,6 +1090,40 @@ int32_t cr_morphs_pack_size(const cr_morphs* morphs);
 int32_t cr_morphs_pack(const cr_morphs* morphs, int32_t record_capacity, uint32_t* out_ranges, float* out_deltas,
                        float* out_normals);
 
+/* SKINNED NORMAL RINGS (ABI 3 addition, OpenMason #180). Skinning a rest normal by the vertex's blended matrix
+ * (mat3(skin) * n) is wrong wherever the weights change steeply between joints that have turned far apart: the
+ * skinned SURFACE there is shaped by how the blend varies from vertex to vertex (Stonebreak's raised arm: normals
+ * up to 180 deg off behind the armpit, lit as dark streaks). A shader can follow the surface instead: per vertex
+ * its one-ring - the unique neighbour vertices and every incident triangle - skinned like the vertex itself, whose
+ * area-weighted normal at rest and posed gives the rotation to turn the authored normal by.
+ *
+ * Built from the mesh as it is drawn: positions (vertex_count x 3 floats, rest), indices (index_count, triangles)
+ * and the packed skin (cr_skin_pack's ranges / influences, the GPU's own weights). Positions are WELDED (bit-equal
+ * xyz = one surface point), so UV / normal seams join their rings; a neighbour is named by the first vertex index
+ * seen at its welded point. A vertex gets an EMPTY ring when every vertex of its welded ring (and itself) carries
+ * exactly its influences - the blended matrix moves that patch as one affine map, so its inverse transpose is exact
+ * (rigid parts, single-joint regions: no per-vertex cost on the GPU).
+ *
+ * out_ranges: vertex_count x 2 uint32 - (offset into out_data, neighbours | triangles << 8). At offset: the
+ * neighbours' vertex indices (uint32 each), then one uint32 per incident triangle, (a | b << 16): the local
+ * (0-based, < neighbours) indices of the triangle's other two corners in its winding order, so the ring's normal is
+ * the sum over triangles of cross(p[a] - p[self], p[b] - p[self]). At most CR_RING_MAX_NEIGHBORS neighbours and
+ * CR_RING_MAX_TRIANGLES triangles (triangles reaching past the neighbour cap, and any past the triangle cap, are
+ * dropped). */
+#define CR_RING_MAX_NEIGHBORS 16
+#define CR_RING_MAX_TRIANGLES 24
+/* The out_data capacity cr_skin_normal_rings needs (uint32 records); negative = CR_ERR_*. */
+int32_t cr_skin_normal_rings_size(const float* positions, int32_t vertex_count, const uint32_t* indices,
+                                  int32_t index_count, const uint32_t* skin_ranges, const uint16_t* skin_influences,
+                                  int32_t influence_count);
+/* Writes the rings (data_capacity >= cr_skin_normal_rings_size, else CR_ERR_ARG and nothing written); an index
+ * outside the vertices or a skin range outside the influences is CR_ERR_RANGE. skin_ranges / skin_influences may
+ * be NULL (an unskinned mesh: every ring empty). Returns CR_OK. */
+int32_t cr_skin_normal_rings(const float* positions, int32_t vertex_count, const uint32_t* indices,
+                             int32_t index_count, const uint32_t* skin_ranges, const uint16_t* skin_influences,
+                             int32_t influence_count, int32_t data_capacity, uint32_t* out_ranges,
+                             uint32_t* out_data);
+
 #ifdef __cplusplus
 }
 #endif

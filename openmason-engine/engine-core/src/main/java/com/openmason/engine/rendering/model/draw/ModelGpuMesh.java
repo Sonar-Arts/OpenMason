@@ -58,6 +58,17 @@ public final class ModelGpuMesh implements AutoCloseable {
     private float[] morphClamped;
     private FloatBuffer morphUpload;
 
+    // Skinned normal rings (OpenMason #180): built by updateSkin for upload-once meshes (an edited mesh's rest
+    // positions change under it, so dynamic meshes keep the blended-matrix normal).
+    private float[] ringPositions;
+    private int[] ringIndices;
+    private int ringRangeBuffer, ringRangeTexture;
+    private int ringDataBuffer, ringDataTexture;
+    private int restPositionBuffer, restPositionTexture;
+    private int skinRangeBuffer, skinRangeTexture;
+    private long ringBytes;
+    private boolean normalRings;
+
     private int positionFloats;
     private int uvFloats;
     private int indexCount;
@@ -315,6 +326,7 @@ public final class ModelGpuMesh implements AutoCloseable {
             GL30.glBindVertexArray(previousVao);
             skinVertices = skinInfluences = 0;
             retrack(skinBytes() - before);
+            updateNormalRings(null);
             return;
         }
         if (skinRangeVbo == 0) {
@@ -350,6 +362,86 @@ public final class ModelGpuMesh implements AutoCloseable {
         skinInfluences = records;
         retrack(skinBytes() - before);
         uploadedBytes += skinBytes();
+        updateNormalRings(skin);
+    }
+
+    /**
+     * Builds and uploads the skinned normal rings ({@link com.openmason.engine.rig.SkinNormalRings}, OpenMason #180)
+     * of an upload-once mesh: the ring ranges and data, the rest positions and the per-vertex skin ranges as buffer
+     * textures (the shader reads the ring neighbours by index). None when the mesh is dynamic, unskinned, has no ring
+     * anywhere (every patch moves with one blended matrix) or the native rig is unavailable.
+     */
+    private void updateNormalRings(com.openmason.engine.rig.PackedSkin skin) {
+        long before = ringBytes;
+        com.openmason.engine.rig.SkinNormalRings rings = null;
+        if (skin != null && ringPositions != null && ringIndices != null
+                && ringPositions.length / 3 == skin.vertexCount() && com.openmason.engine.rig.CendaRig.isAvailable()) {
+            rings = com.openmason.engine.rig.SkinNormalRings.build(ringPositions, ringIndices, skin);
+        }
+        if (rings == null || !rings.any()) {
+            deleteRingObjects();
+            normalRings = false;
+            ringBytes = 0;
+            retrack(-before);
+            return;
+        }
+        if (ringRangeBuffer == 0) {
+            ringRangeBuffer = GL15.glGenBuffers();
+            ringRangeTexture = GL11.glGenTextures();
+            ringDataBuffer = GL15.glGenBuffers();
+            ringDataTexture = GL11.glGenTextures();
+            restPositionBuffer = GL15.glGenBuffers();
+            restPositionTexture = GL11.glGenTextures();
+            skinRangeBuffer = GL15.glGenBuffers();
+            skinRangeTexture = GL11.glGenTextures();
+        }
+        int n = skin.vertexCount();
+        float[] rest = new float[Math.max(4, n * 4)];
+        for (int v = 0; v < n; v++) {
+            rest[v * 4] = ringPositions[v * 3];
+            rest[v * 4 + 1] = ringPositions[v * 3 + 1];
+            rest[v * 4 + 2] = ringPositions[v * 3 + 2];
+            rest[v * 4 + 3] = 1f;
+        }
+        int previousTexture = GL11.glGetInteger(GL31.GL_TEXTURE_BINDING_BUFFER);
+        intBufferTexture(ringRangeBuffer, ringRangeTexture, rings.ranges(), GL30.GL_RG32UI);
+        intBufferTexture(ringDataBuffer, ringDataTexture, rings.data(), GL30.GL_R32UI);
+        bufferTexture(restPositionBuffer, restPositionTexture, rest, GL30.GL_RGBA32F);
+        intBufferTexture(skinRangeBuffer, skinRangeTexture, skin.ranges(), GL30.GL_RG32UI);
+        GL11.glBindTexture(GL31.GL_TEXTURE_BUFFER, previousTexture);
+        normalRings = true;
+        ringBytes = 4L * rings.ranges().length + 4L * rings.data().length + 16L * n + 8L * n;
+        retrack(ringBytes - before);
+        uploadedBytes += ringBytes;
+    }
+
+    /** Fills an unsigned-integer buffer texture (static). Leaves the buffer texture bound. */
+    private void intBufferTexture(int buffer, int texture, int[] data, int internalFormat) {
+        IntBuffer ib = memAllocInt(Math.max(2, data.length));
+        try {
+            ib.put(data).flip();
+            if (data.length == 0) ib.put(0, 0).limit(2);
+            GL15.glBindBuffer(GL31.GL_TEXTURE_BUFFER, buffer);
+            GL15.glBufferData(GL31.GL_TEXTURE_BUFFER, ib, usage);
+            GL15.glBindBuffer(GL31.GL_TEXTURE_BUFFER, 0);
+        } finally {
+            memFree(ib);
+        }
+        GL11.glBindTexture(GL31.GL_TEXTURE_BUFFER, texture);
+        GL31.glTexBuffer(GL31.GL_TEXTURE_BUFFER, internalFormat, buffer);
+    }
+
+    private void deleteRingObjects() {
+        if (ringRangeBuffer == 0) return;
+        GL15.glDeleteBuffers(new int[] {ringRangeBuffer, ringDataBuffer, restPositionBuffer, skinRangeBuffer});
+        GL11.glDeleteTextures(new int[] {ringRangeTexture, ringDataTexture, restPositionTexture, skinRangeTexture});
+        ringRangeBuffer = ringRangeTexture = ringDataBuffer = ringDataTexture = 0;
+        restPositionBuffer = restPositionTexture = skinRangeBuffer = skinRangeTexture = 0;
+    }
+
+    /** True when the mesh carries skinned normal rings ({@link #bindSkinInfluences} binds them). */
+    public boolean hasNormalRings() {
+        return normalRings;
     }
 
     private long skinBytes() {
@@ -366,6 +458,27 @@ public final class ModelGpuMesh implements AutoCloseable {
         if (skinVertices == 0) return;
         GL13.glActiveTexture(GL13.GL_TEXTURE0 + unit);
         GL11.glBindTexture(GL31.GL_TEXTURE_BUFFER, influenceTexture);
+        if (normalRings) {
+            // The skinned normal rings (#180) on their fixed units; a shader reads them only with u_ringNormals.
+            GL13.glActiveTexture(GL13.GL_TEXTURE0 + ModelNormalGlsl.RING_RANGES_UNIT);
+            GL11.glBindTexture(GL31.GL_TEXTURE_BUFFER, ringRangeTexture);
+            GL13.glActiveTexture(GL13.GL_TEXTURE0 + ModelNormalGlsl.RING_DATA_UNIT);
+            GL11.glBindTexture(GL31.GL_TEXTURE_BUFFER, ringDataTexture);
+            GL13.glActiveTexture(GL13.GL_TEXTURE0 + ModelNormalGlsl.REST_POSITIONS_UNIT);
+            GL11.glBindTexture(GL31.GL_TEXTURE_BUFFER, restPositionTexture);
+            GL13.glActiveTexture(GL13.GL_TEXTURE0 + ModelNormalGlsl.SKIN_RANGES_UNIT);
+            GL11.glBindTexture(GL31.GL_TEXTURE_BUFFER, skinRangeTexture);
+        }
+        GL13.glActiveTexture(GL13.GL_TEXTURE0);
+    }
+
+    /** Unbinds what {@link #bindSkinInfluences} bound for the normal rings (active unit 0 after). */
+    public static void unbindNormalRings() {
+        for (int unit : new int[] {ModelNormalGlsl.RING_RANGES_UNIT, ModelNormalGlsl.RING_DATA_UNIT,
+                ModelNormalGlsl.REST_POSITIONS_UNIT, ModelNormalGlsl.SKIN_RANGES_UNIT}) {
+            GL13.glActiveTexture(GL13.GL_TEXTURE0 + unit);
+            GL11.glBindTexture(GL31.GL_TEXTURE_BUFFER, 0);
+        }
         GL13.glActiveTexture(GL13.GL_TEXTURE0);
     }
 
@@ -421,6 +534,7 @@ public final class ModelGpuMesh implements AutoCloseable {
     /** Replace the position buffer ({@code x,y,z} per corner). */
     public void updatePositions(float[] positions) {
         ensureCreated();
+        ringPositions = usage == GL15.GL_STATIC_DRAW ? positions : null;
         positionFloats = uploadFloats(GL15.GL_ARRAY_BUFFER, positionVbo, positions, positionFloats);
     }
 
@@ -488,6 +602,7 @@ public final class ModelGpuMesh implements AutoCloseable {
     /** Replace the element buffer. */
     public void updateIndices(int[] indices) {
         ensureCreated();
+        ringIndices = usage == GL15.GL_STATIC_DRAW ? indices : null;
         int length = indices == null ? 0 : indices.length;
         // The element buffer binding is VAO state: bind the VAO so it records it.
         int previousVao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
@@ -591,6 +706,11 @@ public final class ModelGpuMesh implements AutoCloseable {
             GL11.glDeleteTextures(influenceTexture);
         }
         if (normalVbo != 0) GL15.glDeleteBuffers(normalVbo);
+        deleteRingObjects();
+        normalRings = false;
+        ringBytes = 0;
+        ringPositions = null;
+        ringIndices = null;
         deleteMorphObjects();
         if (staging != null) {
             org.lwjgl.system.MemoryUtil.memFree(staging);

@@ -72,6 +72,83 @@ public final class ViewportCaptureService {
         return new McpImageContent(McpImageCodec.encodePngBase64(scaled), "image/png");
     }
 
+    /** Most tiles one sheet takes. */
+    static final int MAX_SHEET_FRAMES = 64;
+
+    /**
+     * A contact sheet of a tab preview: the frames at {@code times} (seconds; {@code frames} = frame indices at the
+     * clip's fps instead) rendered at {@code width} x {@code height} (0 = last shown size), tiled {@code columns}
+     * across (0 = about square), each labelled with its frame and time; the sheet is downscaled to {@code maxSize}.
+     * The preview's time is restored afterwards.
+     */
+    public McpImageContent captureSheet(int maxSize, String view, float[] times, int[] frames, int columns,
+                                        int width, int height) {
+        int target = Math.clamp(maxSize, MIN_SIZE, MAX_SIZE);
+        BufferedImage sheet = await(MainThreadExecutor.submit(() -> {
+            PreviewViewport preview = previews == null || view == null ? null : previews.apply(view);
+            if (preview == null) throw new IllegalArgumentException("frames/times need a tab preview view (animation)");
+            float[] timeline = preview.timeline();
+            if (timeline == null) throw new IllegalStateException("the " + view + " tab has no clip timeline");
+            float fps = timeline[2] > 0 ? timeline[2] : 30f;
+            float[] at = times;
+            if (at == null) {
+                at = new float[frames.length];
+                for (int i = 0; i < frames.length; i++) at[i] = frames[i] / fps;
+            }
+            if (at.length == 0 || at.length > MAX_SHEET_FRAMES) {
+                throw new IllegalArgumentException("1-" + MAX_SHEET_FRAMES + " frames per sheet");
+            }
+            int cols = columns > 0 ? Math.min(columns, at.length) : (int) Math.ceil(Math.sqrt(at.length));
+            int rows = (at.length + cols - 1) / cols;
+            BufferedImage out = null;
+            java.awt.Graphics2D g = null;
+            try {
+                for (int i = 0; i < at.length; i++) {
+                    preview.seek(at[i]);
+                    int[] frame = preview.renderFrame(width, height);
+                    if (frame == null) throw new IllegalStateException("nothing open in the " + view + " tab");
+                    BufferedImage tile = readTexture(frame[0], frame[1], frame[2]);
+                    if (out == null) {
+                        out = new BufferedImage(tile.getWidth() * cols, tile.getHeight() * rows,
+                                BufferedImage.TYPE_INT_RGB);
+                        g = out.createGraphics();
+                        g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING,
+                                java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                        g.setFont(new java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.BOLD,
+                                Math.max(12, tile.getHeight() / 14)));
+                    }
+                    int x = (i % cols) * tile.getWidth(), y = (i / cols) * tile.getHeight();
+                    g.drawImage(tile, x, y, null);
+                    g.setColor(java.awt.Color.DARK_GRAY);
+                    g.drawRect(x, y, tile.getWidth() - 1, tile.getHeight() - 1);
+                    String label = String.format(java.util.Locale.ROOT, "f%d  %.3fs", Math.round(at[i] * fps), at[i]);
+                    g.setColor(java.awt.Color.BLACK);
+                    g.drawString(label, x + 9, y + g.getFont().getSize() + 7);
+                    g.setColor(java.awt.Color.YELLOW);
+                    g.drawString(label, x + 8, y + g.getFont().getSize() + 6);
+                }
+            } finally {
+                if (g != null) g.dispose();
+                preview.seek(timeline[0]);
+            }
+            return out;
+        }));
+        return new McpImageContent(McpImageCodec.encodePngBase64(McpImageCodec.downscale(sheet, target)), "image/png");
+    }
+
+    /** One tab-preview frame rendered at {@code width} x {@code height} (0 = last shown size). */
+    public McpImageContent capturePreview(int maxSize, String view, int width, int height) {
+        int target = Math.clamp(maxSize, MIN_SIZE, MAX_SIZE);
+        BufferedImage frame = await(MainThreadExecutor.submit(() -> {
+            PreviewViewport preview = previews == null || view == null ? null : previews.apply(view);
+            if (preview == null) throw new IllegalArgumentException("width/height need a tab preview view");
+            int[] f = preview.renderFrame(width, height);
+            if (f == null) throw new IllegalStateException("nothing open in the " + view + " tab");
+            return readTexture(f[0], f[1], f[2]);
+        }));
+        return new McpImageContent(McpImageCodec.encodePngBase64(McpImageCodec.downscale(frame, target)), "image/png");
+    }
+
     /** A tab preview's frame, rendered now (GL thread). */
     private BufferedImage readPreview(String view) {
         PreviewViewport preview = previews == null ? null : previews.apply(view);

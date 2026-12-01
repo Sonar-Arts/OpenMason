@@ -107,6 +107,9 @@ public final class CendaRig {
     static final MethodHandle SKIN_EXPORT;
     static final MethodHandle SKIN_PACK_SIZE;
     static final MethodHandle SKIN_PACK;
+    /** {@code cr_skin_normal_rings_size} / {@code cr_skin_normal_rings} (ABI 3 addition, OpenMason #180). */
+    static final MethodHandle SKIN_NORMAL_RINGS_SIZE;
+    static final MethodHandle SKIN_NORMAL_RINGS;
     static final MethodHandle SKIN_AUTO_WEIGHTS;
     static final MethodHandle SKIN_PAINT;
     static final MethodHandle SKIN_NORMALIZE;
@@ -268,6 +271,10 @@ public final class CendaRig {
             FunctionDescriptor.of(I32, ADDR, I32, I32, ADDR, ADDR, ADDR, ADDR));
         SKIN_PACK_SIZE = handle(lookup, "cr_skin_pack_size", FunctionDescriptor.of(I32, ADDR));
         SKIN_PACK = handle(lookup, "cr_skin_pack", FunctionDescriptor.of(I32, ADDR, ADDR, I32, ADDR, ADDR));
+        SKIN_NORMAL_RINGS_SIZE = handle(lookup, "cr_skin_normal_rings_size",
+            FunctionDescriptor.of(I32, ADDR, I32, ADDR, I32, ADDR, ADDR, I32));
+        SKIN_NORMAL_RINGS = handle(lookup, "cr_skin_normal_rings",
+            FunctionDescriptor.of(I32, ADDR, I32, ADDR, I32, ADDR, ADDR, I32, I32, ADDR, ADDR));
         SKIN_AUTO_WEIGHTS = handle(lookup, "cr_skin_auto_weights",
             FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, I32, I32, ADDR, I32, F32, F32, I32));
         SKIN_PAINT = handle(lookup, "cr_skin_paint",

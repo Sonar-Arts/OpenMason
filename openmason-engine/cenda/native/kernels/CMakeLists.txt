@@ -150,6 +150,7 @@ add_library(cenda_kernels SHARED
         src/rig/pose.cpp
         src/rig/modifiers.cpp
         src/rig/skin.cpp
+        src/rig/skin_rings.cpp
         src/rig/morph.cpp
         src/rig/first_person.cpp
         src/rig/sockets.cpp
