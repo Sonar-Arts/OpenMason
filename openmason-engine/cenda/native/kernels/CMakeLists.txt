@@ -168,6 +168,7 @@ add_library(cenda_kernels SHARED
         src/model/import_omo.cpp
         src/model/mask.cpp
         src/model/mesh_pipeline.cpp
+        src/model/sprite_mesh.cpp
         src/graph/anim_graph.cpp
         src/graph/anim_graph_edit.cpp)
 

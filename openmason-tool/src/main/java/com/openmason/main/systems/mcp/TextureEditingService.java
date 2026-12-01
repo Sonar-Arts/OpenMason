@@ -618,6 +618,26 @@ public final class TextureEditingService {
         return new ToolStatus(ui.getCurrentToolName(), ui.getToolNames(), rgba);
     }
 
+    // ===================== Composite (whole-texture readers, e.g. sprite_mesh) =====================
+
+    /** The visible layers of a texture document, composited: ARGB pixels, row-major, top row first. */
+    public record Composite(int width, int height, int[] argb) {
+    }
+
+    /** The open (or targeted) document's visible layers composited, as ARGB. */
+    public Composite visibleComposite() {
+        return onMain((() -> {
+            PixelCanvas canvas = requireDocument().getLayerManager().compositeLayersToCanvas();
+            int[] packed = canvas.getPixels();
+            int[] argb = new int[packed.length];
+            for (int i = 0; i < packed.length; i++) {
+                int[] c = PixelCanvas.unpackRGBA(packed[i]);
+                argb[i] = c[3] << 24 | c[0] << 16 | c[1] << 8 | c[2];
+            }
+            return new Composite(canvas.getWidth(), canvas.getHeight(), argb);
+        }));
+    }
+
     // ===================== Describe (text rendering for vision-less readers) =====================
 
     /**

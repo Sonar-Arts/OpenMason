@@ -7,14 +7,16 @@ import static com.openmason.main.systems.mcp.McpArgs.optInt;
 import static com.openmason.main.systems.mcp.McpArgs.optString;
 import static com.openmason.main.systems.mcp.McpArgs.reqString;
 
-/** {@code model_save} / {@code model_open} / {@code model_new}. */
+/** {@code model_save} / {@code model_open} / {@code model_new} / {@code model_import} / {@code sprite_mesh}. */
 public final class ModelFileToolDefinitions {
 
     private final ModelFileService files;
+    private final SpriteMeshService sprites;
     private final ObjectMapper mapper;
 
-    public ModelFileToolDefinitions(ModelFileService files, ObjectMapper mapper) {
+    public ModelFileToolDefinitions(ModelFileService files, SpriteMeshService sprites, ObjectMapper mapper) {
         this.files = files;
+        this.sprites = sprites;
         this.mapper = mapper;
     }
 
@@ -66,6 +68,25 @@ public final class ModelFileToolDefinitions {
                         optString(args, "save_clips_to"), optInt(args, "timeout_seconds", 0))));
 
         registry.register(new McpTool(
+                "sprite_mesh",
+                "Extrude a sprite (.png/.omt like model_open, or texture_editor) into a closed textured .omo "
+                        + "(SpriteVoxels layout); returns stats.",
+                McpSchema.of(mapper)
+                        .str("source", "Sprite or texture_editor").required("source")
+                        .str("output", ".omo path (like model_save)")
+                        .num("pixel_size", "Texel edge (0.02)")
+                        .num("depth", "Thickness (0.02)")
+                        .intg("alpha_threshold", "Opaque alpha (10)")
+                        .bool("merge", "false = a quad per pixel face")
+                        .bool("open", "Open it in the model editor")
+                        .bool("dry_run", "Stats only")
+                        .bool("overwrite", "Replace an existing file")
+                        .build(),
+                args -> sprites.run(reqString(args, "source"), optString(args, "output"), spriteParams(args),
+                        optBool(args, "dry_run", false), optBool(args, "open", false),
+                        optBool(args, "overwrite", false), 0)));
+
+        registry.register(new McpTool(
                 "model_new",
                 "Start a new blank cube model in the editor. Unsaved changes trigger the in-tool "
                         + "approval dialog.",
@@ -73,6 +94,17 @@ public final class ModelFileToolDefinitions {
                         .intg("timeout_seconds", "How long to wait for the user (default 60, max 240)")
                         .build(),
                 args -> files.newModel(optInt(args, "timeout_seconds", 0))));
+    }
+
+    private static com.openmason.engine.rendering.sprite.SpriteMesher.Params spriteParams(
+            com.fasterxml.jackson.databind.JsonNode args) {
+        var p = com.openmason.engine.rendering.sprite.SpriteMesher.Params.voxelCompatible();
+        Float size = McpArgs.optFloatBoxed(args, "pixel_size");
+        if (size != null) p = p.withPixelSize(size);
+        Float depth = McpArgs.optFloatBoxed(args, "depth");
+        if (depth != null) p = p.withDepth(depth);
+        return p.withAlphaThreshold(optInt(args, "alpha_threshold", p.alphaThreshold()))
+                .withMerge(optBool(args, "merge", true));
     }
 
     private static com.openmason.engine.format.omo.CendaImport.Options importOptions(

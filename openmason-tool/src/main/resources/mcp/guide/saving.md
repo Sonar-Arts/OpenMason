@@ -32,6 +32,11 @@ A decline is `reason: user_declined|timeout|busy|prompt_unavailable`, never a pr
 - `model_import {path, ...options, save_clips_to?}`: a .gltf/.glb/.obj (inside a root) opens as an UNSAVED model
   (save it with `model_save` + `file_path`); returns counts + the importer's warnings. Its animations are written
   as `<model> - <clip>.omanim` only with `save_clips_to` (`project` = `project:Animations`); never overwrites.
+- `sprite_mesh {source, output?, pixel_size?, depth?, alpha_threshold?, merge?, open?, dry_run?, overwrite?}`: an item
+  sprite (.png, an .omt's visible layers, or `texture_editor` = the open texture document) becomes a closed, textured
+  .omo (native `co_sprite_mesh`: greedy-merged front/back + edge walls, the SpriteVoxels layout: 0.02 texels, raised
+  0.3). `output` is written like `model_save {file_path}`; `open` then loads it (unsaved work asks); `dry_run`
+  returns only the stats (quads, triangles, quads_by_direction, bounds).
 - `sbo_export` / `sbe_export`: current model → new asset. The .omo is saved first when needed (may open the
   sheet), parameters get the export windows' defaults (next free `numericId`, free atlas slot), the result is
   handed to the SBO/SBE editor window like the UI export. Source files inside `params` (clips, override models,

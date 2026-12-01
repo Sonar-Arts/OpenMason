@@ -26,7 +26,12 @@ public final class BuiltinMcpTools {
             c -> new SaveToolDefinitions(McpSharedServices.of(c).writes(), c.mapper()).registerAll(c.registry()));
 
     public static final McpToolContribution MODEL_FILES = new McpToolContribution("core.model-files",
-            c -> new ModelFileToolDefinitions(McpSharedServices.of(c).modelFiles(), c.mapper()).registerAll(c.registry()));
+            c -> {
+                McpSharedServices s = McpSharedServices.of(c);
+                new ModelFileToolDefinitions(s.modelFiles(),
+                        new SpriteMeshService(s.modelFiles(), s.texture(), s.writes()), c.mapper())
+                        .registerAll(c.registry());
+            });
 
     /** The Project Hub's create/open flows (project_info / _list / _create / _open). */
     public static final McpToolContribution PROJECTS = new McpToolContribution("core.projects",

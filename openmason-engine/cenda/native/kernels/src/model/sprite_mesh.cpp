@@ -1,0 +1,370 @@
+// Cenda sprite mesh: a sprite's opaque pixels as a closed, textured, extruded mesh (the item model). Rules in
+// cenda/sprite_mesh.h. No exception leaves this file.
+#include "model_internal.hpp"
+#include "cenda/sprite_mesh.h"
+
+#include <array>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <exception>
+#include <memory>
+#include <string>
+#include <type_traits>
+#include <vector>
+
+static_assert(sizeof(co_sprite_mesh_params) == 32, "co_sprite_mesh_params layout (cenda/sprite_mesh.h)");
+static_assert(sizeof(co_sprite_mesh_info) == 72 && offsetof(co_sprite_mesh_info, dir_quads) == 24 &&
+                      offsetof(co_sprite_mesh_info, bounds_min) == 48 &&
+                      offsetof(co_sprite_mesh_info, bounds_max) == 60,
+              "co_sprite_mesh_info layout (cenda/sprite_mesh.h)");
+
+struct co_sprite_mesh {
+    int32_t width = 0;
+    int32_t height = 0;
+    int32_t opaque_pixels = 0;
+    std::array<int32_t, CO_SPRITE_DIR_COUNT> dir_quads{};
+    std::array<float, 3> bounds_min{};
+    std::array<float, 3> bounds_max{};
+    std::vector<float> positions;   // 3 per vertex
+    std::vector<float> uvs;         // 2 per vertex
+    std::vector<float> normals;     // 3 per vertex
+    std::vector<int32_t> indices;   // 3 per triangle
+    std::vector<int32_t> tri_faces; // 1 per triangle
+    std::vector<int32_t> quad_dirs; // 1 per quad
+    std::vector<int32_t> texels;    // 4 per quad
+};
+
+namespace {
+
+std::string& last_error() { return cenda::model::co_error_message(); }  // the one store behind co_last_error
+
+int32_t fail(int32_t code, const std::string& message) {
+    last_error() = message;
+    return code;
+}
+
+void clear_error() { last_error().clear(); }
+
+template <typename F>
+auto guarded(const char* fn, F&& body) -> decltype(body()) {
+    try {
+        return body();
+    } catch (const std::exception& e) {
+        fail(CO_ERR_ARG, std::string(fn) + ": " + e.what());
+    } catch (...) {
+        fail(CO_ERR_ARG, std::string(fn) + ": unknown error");
+    }
+    if constexpr (std::is_pointer_v<decltype(body())>) {
+        return nullptr;
+    } else {
+        return static_cast<decltype(body())>(CO_ERR_ARG);
+    }
+}
+
+using Vec3 = std::array<float, 3>;
+using Vec2 = std::array<float, 2>;
+
+// The layout of sprite_mesh.h: every coordinate from integer grid indices, one expression each, so shared corners
+// are bit-identical.
+struct Grid {
+    int32_t w = 0;
+    int32_t h = 0;
+    float ox = 0, oy = 0, sx = 1, sy = 1, z_front = 0, z_back = 0;
+
+    [[nodiscard]] float x(int32_t column) const { return ox + static_cast<float>(column) * sx; }
+    // Grid line k counted from the bottom of the image.
+    [[nodiscard]] float line(int32_t k) const { return oy + static_cast<float>(k) * sy; }
+    // Top / bottom edge of image row `row`.
+    [[nodiscard]] float top(int32_t row) const { return line(h - row); }
+    [[nodiscard]] float bottom(int32_t row) const { return line(h - 1 - row); }
+    [[nodiscard]] float u(int32_t column) const { return static_cast<float>(column) / static_cast<float>(w); }
+    [[nodiscard]] float v(int32_t row) const { return static_cast<float>(row) / static_cast<float>(h); }
+};
+
+struct Builder {
+    co_sprite_mesh& m;
+
+    void quad(int32_t dir, const std::array<Vec3, 4>& p, const std::array<Vec2, 4>& t, int32_t x0, int32_t y0,
+              int32_t x1, int32_t y1) {
+        static constexpr std::array<Vec3, CO_SPRITE_DIR_COUNT> kNormals{{
+                {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}, {1.0f, 0.0f, 0.0f},
+                {-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, -1.0f, 0.0f}}};
+        const auto q = static_cast<int32_t>(m.quad_dirs.size());
+        const int32_t base = q * 4;
+        const Vec3& n = kNormals[static_cast<size_t>(dir)];
+        for (size_t c = 0; c < 4; ++c) {
+            m.positions.insert(m.positions.end(), p[c].begin(), p[c].end());
+            m.uvs.insert(m.uvs.end(), t[c].begin(), t[c].end());
+            m.normals.insert(m.normals.end(), n.begin(), n.end());
+        }
+        m.indices.insert(m.indices.end(), {base, base + 1, base + 2, base, base + 2, base + 3});
+        m.tri_faces.insert(m.tri_faces.end(), {q, q});
+        m.quad_dirs.push_back(dir);
+        m.texels.insert(m.texels.end(), {x0, y0, x1, y1});
+        ++m.dir_quads[static_cast<size_t>(dir)];
+    }
+};
+
+struct Rect {
+    int32_t x0, y0, x1, y1;  // texels, half open
+};
+
+int32_t validate(const uint32_t* argb, int32_t width, int32_t height, const co_sprite_mesh_params& p) {
+    const std::string fn = "co_sprite_mesh_build";
+    if (width < 0 || height < 0) {
+        return fail(CO_ERR_ARG, fn + ": negative size " + std::to_string(width) + " x " + std::to_string(height));
+    }
+    const int64_t pixels = static_cast<int64_t>(width) * static_cast<int64_t>(height);
+    if (pixels > CO_SPRITE_MESH_MAX_PIXELS) {
+        return fail(CO_ERR_RANGE, fn + ": " + std::to_string(width) + " x " + std::to_string(height) +
+                                          " exceeds CO_SPRITE_MESH_MAX_PIXELS");
+    }
+    if (pixels > 0 && argb == nullptr) return fail(CO_ERR_ARG, fn + ": null pixels");
+    auto positive = [](float f) { return std::isfinite(f) && f > 0.0f; };
+    if (!positive(p.pixel_size_x) || !positive(p.pixel_size_y)) {
+        return fail(CO_ERR_ARG, fn + ": pixel sizes must be finite and > 0");
+    }
+    if (!positive(p.depth)) return fail(CO_ERR_ARG, fn + ": depth must be finite and > 0");
+    if (!std::isfinite(p.origin_x) || !std::isfinite(p.origin_y) || !std::isfinite(p.center_z)) {
+        return fail(CO_ERR_ARG, fn + ": origin / center_z must be finite");
+    }
+    if (p.alpha_threshold < 0 || p.alpha_threshold > 256) {
+        return fail(CO_ERR_ARG, fn + ": alpha_threshold " + std::to_string(p.alpha_threshold) + " not in 0 .. 256");
+    }
+    if ((p.flags & ~static_cast<int32_t>(CO_SPRITE_MESH_NO_MERGE)) != 0) {
+        return fail(CO_ERR_ARG, fn + ": unknown flags " + std::to_string(p.flags));
+    }
+    return CO_OK;
+}
+
+void build(co_sprite_mesh& m, const uint32_t* argb, const co_sprite_mesh_params& p) {
+    const int32_t w = m.width;
+    const int32_t h = m.height;
+    const bool merge = (p.flags & CO_SPRITE_MESH_NO_MERGE) == 0;
+    const auto at = [w](int32_t x, int32_t y) { return static_cast<size_t>(y) * static_cast<size_t>(w) +
+                                                       static_cast<size_t>(x); };
+
+    std::vector<uint8_t> opaque(static_cast<size_t>(w) * static_cast<size_t>(h), 0);
+    for (size_t i = 0; i < opaque.size(); ++i) {
+        const auto alpha = static_cast<int32_t>((argb[i] >> 24) & 0xFFu);
+        if (alpha >= p.alpha_threshold) {
+            opaque[i] = 1;
+            ++m.opaque_pixels;
+        }
+    }
+    if (m.opaque_pixels == 0) return;
+    // Opacity with the outside of the image transparent.
+    const auto solid = [&](int32_t x, int32_t y) {
+        return x >= 0 && y >= 0 && x < w && y < h && opaque[at(x, y)] != 0;
+    };
+
+    Grid g;
+    g.w = w;
+    g.h = h;
+    g.ox = p.origin_x;
+    g.oy = p.origin_y;
+    g.sx = p.pixel_size_x;
+    g.sy = p.pixel_size_y;
+    const float half = p.depth * 0.5f;
+    g.z_front = p.center_z + half;
+    g.z_back = p.center_z - half;
+    const float zf = g.z_front;
+    const float zb = g.z_back;
+
+    // Front rectangles: greedy, row-major, width first then height.
+    std::vector<Rect> rects;
+    {
+        std::vector<uint8_t> covered(opaque.size(), 0);
+        const auto free_px = [&](int32_t x, int32_t y) { return opaque[at(x, y)] != 0 && covered[at(x, y)] == 0; };
+        for (int32_t y = 0; y < h; ++y) {
+            for (int32_t x = 0; x < w; ++x) {
+                if (!free_px(x, y)) continue;
+                int32_t x1 = x + 1;
+                int32_t y1 = y + 1;
+                if (merge) {
+                    while (x1 < w && free_px(x1, y)) ++x1;
+                    for (;;) {
+                        if (y1 >= h) break;
+                        bool row_ok = true;
+                        for (int32_t xx = x; xx < x1 && row_ok; ++xx) row_ok = free_px(xx, y1);
+                        if (!row_ok) break;
+                        ++y1;
+                    }
+                }
+                for (int32_t yy = y; yy < y1; ++yy) {
+                    for (int32_t xx = x; xx < x1; ++xx) covered[at(xx, yy)] = 1;
+                }
+                rects.push_back({x, y, x1, y1});
+            }
+        }
+    }
+
+    Builder b{m};
+    for (const Rect& r : rects) {  // FRONT
+        const float xl = g.x(r.x0), xr = g.x(r.x1), yt = g.top(r.y0), yb = g.bottom(r.y1 - 1);
+        const float ul = g.u(r.x0), ur = g.u(r.x1), vt = g.v(r.y0), vb = g.v(r.y1);
+        b.quad(CO_SPRITE_DIR_FRONT, {{{xl, yb, zf}, {xr, yb, zf}, {xr, yt, zf}, {xl, yt, zf}}},
+               {{{ul, vb}, {ur, vb}, {ur, vt}, {ul, vt}}}, r.x0, r.y0, r.x1, r.y1);
+    }
+    for (const Rect& r : rects) {  // BACK: same rectangles, reversed winding, UVs by position
+        const float xl = g.x(r.x0), xr = g.x(r.x1), yt = g.top(r.y0), yb = g.bottom(r.y1 - 1);
+        const float ul = g.u(r.x0), ur = g.u(r.x1), vt = g.v(r.y0), vb = g.v(r.y1);
+        b.quad(CO_SPRITE_DIR_BACK, {{{xl, yb, zb}, {xl, yt, zb}, {xr, yt, zb}, {xr, yb, zb}}},
+               {{{ul, vb}, {ul, vt}, {ur, vt}, {ur, vb}}}, r.x0, r.y0, r.x1, r.y1);
+    }
+
+    // Walls of one direction along X columns (+-X) or Y rows (+-Y): runs of pixels that are opaque with a
+    // transparent neighbour (dx, dy); merged unless NO_MERGE.
+    const auto column_walls = [&](int32_t dir, int32_t dx) {
+        for (int32_t x = 0; x < w; ++x) {
+            int32_t y = 0;
+            while (y < h) {
+                if (!(solid(x, y) && !solid(x + dx, y))) {
+                    ++y;
+                    continue;
+                }
+                int32_t y1 = y + 1;
+                if (merge) {
+                    while (y1 < h && solid(x, y1) && !solid(x + dx, y1)) ++y1;
+                }
+                const float yt = g.top(y), yb = g.bottom(y1 - 1);
+                const float vt = g.v(y), vb = g.v(y1);
+                if (dx > 0) {  // RIGHT: plane X(x+1); front edge -> u(x+1)
+                    const float px = g.x(x + 1);
+                    const float uf = g.u(x + 1), ub = g.u(x);
+                    b.quad(dir, {{{px, yb, zf}, {px, yb, zb}, {px, yt, zb}, {px, yt, zf}}},
+                           {{{uf, vb}, {ub, vb}, {ub, vt}, {uf, vt}}}, x, y, x + 1, y1);
+                } else {  // LEFT: plane X(x); front edge -> u(x)
+                    const float px = g.x(x);
+                    const float uf = g.u(x), ub = g.u(x + 1);
+                    b.quad(dir, {{{px, yb, zb}, {px, yb, zf}, {px, yt, zf}, {px, yt, zb}}},
+                           {{{ub, vb}, {uf, vb}, {uf, vt}, {ub, vt}}}, x, y, x + 1, y1);
+                }
+                y = y1;
+            }
+        }
+    };
+    const auto row_walls = [&](int32_t dir, int32_t dy) {
+        for (int32_t y = 0; y < h; ++y) {
+            int32_t x = 0;
+            while (x < w) {
+                if (!(solid(x, y) && !solid(x, y + dy))) {
+                    ++x;
+                    continue;
+                }
+                int32_t x1 = x + 1;
+                if (merge) {
+                    while (x1 < w && solid(x1, y) && !solid(x1, y + dy)) ++x1;
+                }
+                const float xl = g.x(x), xr = g.x(x1);
+                const float ul = g.u(x), ur = g.u(x1);
+                if (dy < 0) {  // TOP (+Y, towards image row y-1): plane top(y); front edge -> v(y)
+                    const float py = g.top(y);
+                    const float vf = g.v(y), vbk = g.v(y + 1);
+                    b.quad(dir, {{{xl, py, zf}, {xr, py, zf}, {xr, py, zb}, {xl, py, zb}}},
+                           {{{ul, vf}, {ur, vf}, {ur, vbk}, {ul, vbk}}}, x, y, x1, y + 1);
+                } else {  // BOTTOM (-Y): plane bottom(y); front edge -> v(y+1)
+                    const float py = g.bottom(y);
+                    const float vf = g.v(y + 1), vbk = g.v(y);
+                    b.quad(dir, {{{xl, py, zb}, {xr, py, zb}, {xr, py, zf}, {xl, py, zf}}},
+                           {{{ul, vbk}, {ur, vbk}, {ur, vf}, {ul, vf}}}, x, y, x1, y + 1);
+                }
+                x = x1;
+            }
+        }
+    };
+    column_walls(CO_SPRITE_DIR_RIGHT, 1);
+    column_walls(CO_SPRITE_DIR_LEFT, -1);
+    row_walls(CO_SPRITE_DIR_TOP, -1);
+    row_walls(CO_SPRITE_DIR_BOTTOM, 1);
+
+    // Bounds over every vertex.
+    m.bounds_min = {m.positions[0], m.positions[1], m.positions[2]};
+    m.bounds_max = m.bounds_min;
+    for (size_t i = 0; i < m.positions.size(); i += 3) {
+        for (size_t k = 0; k < 3; ++k) {
+            const float c = m.positions[i + k];
+            if (c < m.bounds_min[k]) m.bounds_min[k] = c;
+            if (c > m.bounds_max[k]) m.bounds_max[k] = c;
+        }
+    }
+}
+
+}  // namespace
+
+extern "C" {
+
+int32_t co_sprite_mesh_default_params(co_sprite_mesh_params* out) {
+    if (out == nullptr) return fail(CO_ERR_ARG, "co_sprite_mesh_default_params: null out");
+    *out = co_sprite_mesh_params{1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 10, 0};
+    clear_error();
+    return CO_OK;
+}
+
+co_sprite_mesh* co_sprite_mesh_build(const uint32_t* argb, int32_t width, int32_t height,
+                                     const co_sprite_mesh_params* params) {
+    return guarded("co_sprite_mesh_build", [&]() -> co_sprite_mesh* {
+        co_sprite_mesh_params p{};
+        if (params != nullptr) {
+            p = *params;
+        } else {
+            co_sprite_mesh_default_params(&p);
+        }
+        if (validate(argb, width, height, p) != CO_OK) return nullptr;
+        auto m = std::make_unique<co_sprite_mesh>();
+        m->width = width;
+        m->height = height;
+        if (static_cast<int64_t>(width) * height > 0) build(*m, argb, p);
+        clear_error();
+        return m.release();
+    });
+}
+
+void co_sprite_mesh_destroy(co_sprite_mesh* m) { delete m; }
+
+int32_t co_sprite_mesh_info_get(const co_sprite_mesh* m, co_sprite_mesh_info* out) {
+    if (m == nullptr || out == nullptr) return fail(CO_ERR_ARG, "co_sprite_mesh_info_get: null argument");
+    co_sprite_mesh_info info{};
+    info.width = m->width;
+    info.height = m->height;
+    info.opaque_pixels = m->opaque_pixels;
+    info.quad_count = static_cast<int32_t>(m->quad_dirs.size());
+    info.vertex_count = info.quad_count * 4;
+    info.triangle_count = info.quad_count * 2;
+    for (size_t d = 0; d < CO_SPRITE_DIR_COUNT; ++d) info.dir_quads[d] = m->dir_quads[d];
+    for (size_t k = 0; k < 3; ++k) {
+        info.bounds_min[k] = m->bounds_min[k];
+        info.bounds_max[k] = m->bounds_max[k];
+    }
+    *out = info;
+    clear_error();
+    return CO_OK;
+}
+
+int64_t co_sprite_mesh_array(const co_sprite_mesh* m, int32_t which, const void** out_data) {
+    if (out_data != nullptr) *out_data = nullptr;
+    if (m == nullptr) {
+        fail(CO_ERR_ARG, "co_sprite_mesh_array: null mesh");
+        return -1;
+    }
+    const auto give = [&](const auto& vec) -> int64_t {
+        if (out_data != nullptr) *out_data = vec.empty() ? nullptr : static_cast<const void*>(vec.data());
+        clear_error();
+        return static_cast<int64_t>(vec.size());
+    };
+    switch (which) {
+        case CO_SPRITE_A_POSITIONS: return give(m->positions);
+        case CO_SPRITE_A_UVS: return give(m->uvs);
+        case CO_SPRITE_A_NORMALS: return give(m->normals);
+        case CO_SPRITE_A_INDICES: return give(m->indices);
+        case CO_SPRITE_A_TRI_FACE_IDS: return give(m->tri_faces);
+        case CO_SPRITE_A_QUAD_DIRS: return give(m->quad_dirs);
+        case CO_SPRITE_A_QUAD_TEXELS: return give(m->texels);
+        default:
+            fail(CO_ERR_ARG, "co_sprite_mesh_array: unknown array " + std::to_string(which));
+            return -1;
+    }
+}
+
+}  // extern "C"
