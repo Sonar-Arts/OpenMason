@@ -316,6 +316,7 @@ void worker_main(cv_stream* s) {
         auto r = std::make_unique<Result>();
         r->kind = job.kind;
         r->c = job.c;
+        r->serial = job.serial;
         const int64_t job_t0 = now_ns();
         switch (job.kind) {
         case JobKind::Generate: run_generate(s, job, *r); break;

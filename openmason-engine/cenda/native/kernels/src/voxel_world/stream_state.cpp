@@ -25,6 +25,7 @@ void touch(cv_stream* s, int64_t x, int64_t z) {
 CubeState& get_cube(cv_stream* s, const Int3& c) {
     auto [it, inserted] = s->cubes.try_emplace(c);
     if (inserted) {
+        it->second.serial = ++s->next_serial;
         ColumnState& col = s->columns[Int2{c.x, c.z}];
         ++col.states;
         if (col.rec == 0 && (s->store == nullptr || s->remote)) col.rec = 2;

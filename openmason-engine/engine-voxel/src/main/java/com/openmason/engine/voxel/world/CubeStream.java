@@ -54,6 +54,13 @@ public final class CubeStream implements AutoCloseable {
      * send it.
      */
     public static final int EV_CHANGED = 7;
+    /**
+     * {@code CV_EV_UNLOAD_CANCELLED} (added 2026-12-03): a cube that got {@link #EV_UNLOAD_PENDING} was wanted again
+     * before it went and stays - no {@link #EV_UNLOADED} follows that pending. Undo what the host gave up at
+     * UNLOAD_PENDING (entities removed, state frozen); mesh, blob and content are unchanged. Libraries older than
+     * 2026-12-03 never send it.
+     */
+    public static final int EV_UNLOAD_CANCELLED = 8;
 
     /** Mesh flags ({@code CV_MESH_*}). */
     public static final int MESH_SMOOTH_LIGHTING = 1;
@@ -247,6 +254,26 @@ public final class CubeStream implements AutoCloseable {
             long n = (long) h.invokeExact(pointer());
             if (n < 0) throw failure("cv_stream_remesh_all", n);
             return n;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * Re-meshes ONE installed cube ({@code cv_stream_remesh_cube}, added 2026-12-03) for a host that could not use
+     * a mesh it was handed (a failed GPU upload) and so holds none: a non-empty rebuild comes back as REMESHED
+     * through the normal queue and budgets. Owner thread.
+     *
+     * @return true when queued (or already queued / in flight); false when the cube is not an installed stream
+     *         cube, the stream is {@link #NO_MESH}, or the library predates the call
+     */
+    public boolean remeshCube(long cx, long cy, long cz) {
+        MethodHandle h = CendaVoxelWorld.STREAM_REMESH_CUBE;
+        if (h == null) return false;
+        try {
+            int rc = (int) h.invokeExact(pointer(), cx, cy, cz);
+            if (rc < 0) throw failure("cv_stream_remesh_cube", rc);
+            return rc == 1;
         } catch (Throwable t) {
             throw rethrow(t);
         }

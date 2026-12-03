@@ -158,6 +158,7 @@ public final class CendaVoxelWorld {
     static final MethodHandle STREAM_MISSING;
     static final MethodHandle STREAM_REMESH_ALL;
     static final MethodHandle STREAM_SET_DETAIL_RADIUS;
+    static final MethodHandle STREAM_REMESH_CUBE;
     static final MethodHandle TEST_TOY_GENERATOR_CREATE;
     static final MethodHandle TEST_TOY_GENERATOR_DESTROY;
     // octree LOD (#122)
@@ -286,6 +287,7 @@ public final class CendaVoxelWorld {
         STREAM_MISSING = optional("cv_stream_missing", FunctionDescriptor.of(I64, ADDR, ADDR, I64));
         STREAM_REMESH_ALL = optional("cv_stream_remesh_all", FunctionDescriptor.of(I64, ADDR));
         STREAM_SET_DETAIL_RADIUS = optional("cv_stream_set_detail_radius", FunctionDescriptor.of(I32, ADDR, I32));
+        STREAM_REMESH_CUBE = optional("cv_stream_remesh_cube", FunctionDescriptor.of(I32, ADDR, I64, I64, I64));
         TEST_TOY_GENERATOR_CREATE = optional("cv_test_toy_generator_create", FunctionDescriptor.of(ADDR, I64));
         TEST_TOY_GENERATOR_DESTROY = optional("cv_test_toy_generator_destroy", FunctionDescriptor.ofVoid(ADDR));
 

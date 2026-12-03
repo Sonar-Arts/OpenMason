@@ -44,6 +44,7 @@ struct Job {
     bool skip_store = false;          // Generate: the record was corrupt, generate instead
     std::vector<int64_t> populated;   // SaveColumn: populated origin cy snapshot
     uint64_t epoch = 0;               // Mesh: the stream's mesh_epoch when queued (cv_stream_remesh_all)
+    uint64_t serial = 0;              // Mesh: CubeState::serial of the cube when queued (its incarnation)
     std::vector<Int3> origins;        // Populate: the chain of origins run in order (c = origins[0])
     uint64_t key = 0;                 // Generate / Top: LoadItem key order (worker_main runs the lower first)
     bool detail = true;               // Mesh: build with CV_MESH_DETAIL (cv_stream_set_detail_radius)
@@ -73,6 +74,7 @@ struct Result {
     std::vector<uint8_t> bytes;       // LoadColumn: the column record
     std::unique_ptr<MeshResult> mesh;
     std::vector<Int3> origins;        // Populate: the origins the job ran
+    uint64_t serial = 0;              // Mesh: the job's CubeState::serial (a stale incarnation's job is ignored)
 };
 
 enum Phase : uint8_t {
@@ -115,6 +117,7 @@ struct CubeState {
     int64_t installed_tick = 0;
     int64_t pending_tick = 0;
     int64_t seen_rev = 0;            // revision last reported to the host (INSTALLED, then CV_EV_CHANGED)
+    uint64_t serial = 0;             // incarnation: unique per CubeState created (mesh jobs carry it)
 };
 
 struct ColumnState {
@@ -232,6 +235,7 @@ struct cv_stream {
     std::vector<int64_t> dirty_buf;
     std::vector<cenda::Int3> pop_changed;   // cubes of finished populations: CHANGED candidates (next step_dirty)
     uint64_t mesh_epoch = 0;                // bumped by cv_stream_remesh_all
+    uint64_t next_serial = 0;               // CubeState::serial source (get_cube)
     // DETAIL RADIUS (owner): < 0 = every mesh with CV_MESH_DETAIL. detail_cubes = cubes whose handed-out mesh
     // holds exposed detail cells (kHasDetail); detail_at = the viewers they were last evaluated against.
     int32_t detail_radius = -1;

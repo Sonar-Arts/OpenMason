@@ -583,6 +583,10 @@ typedef struct cv_budget {
                                    event: a population finished writing into it, or a write since the last
                                    tick (edits, host decodes over it). Both modes (meshing or NO_MESH); the
                                    physics/host-cache invalidation signal - see "CHANGED" in the rules */
+#define CV_EV_UNLOAD_CANCELLED 8 /* (added 2026-12-03) a cube that got UNLOAD_PENDING was wanted again before it
+                                   went and STAYS (no UNLOADED follows that UNLOAD_PENDING): undo what the
+                                   host gave up at UNLOAD_PENDING (entities removed, state frozen). Its mesh,
+                                   blob and content are unchanged. Hosts older than this ignore it */
 typedef struct cv_event { int32_t type; int32_t mesh; int64_t cx, cy, cz; } cv_event; /* 32 bytes */
 
 /* STREAMER RULES (implemented 2026-11-17, src/voxel_world/stream*.cpp):
@@ -614,6 +618,9 @@ typedef struct cv_event { int32_t type; int32_t mesh; int64_t cx, cy, cz; } cv_e
  *  - MESHING. A WANTED cube is meshed once complete (local) / once its wanted neighbours arrived or 20
  *    ticks passed (REMOTE); later edits re-mesh it from the dirty set (the stream owns cv_drain_dirty: the
  *    host must not drain it). A built mesh whose revision is older than the cube's is dropped and re-queued.
+ *    (2026-12-03) A mesh job that fails for a cube still installed is re-queued (never left unmeshed), and a
+ *    job of an earlier incarnation of the cube (unloaded and installed again while it ran) never touches the
+ *    new incarnation's mesh state. cv_stream_remesh_cube re-queues one cube the host lost the mesh of.
  *    An empty mesh of a cube that never had geometry is not handed out (it still counts as meshed).
  *  - READINESS. COLUMN_READY when every band cube of the column (band of (b), minus known air / bounds) is
  *    installed and meshed; COLUMN_UNREADY in the same tick as (so before) the first UNLOAD_PENDING of one of
@@ -622,7 +629,7 @@ typedef struct cv_event { int32_t type; int32_t mesh; int64_t cx, cy, cz; } cv_e
  *  - UNLOAD. UNLOAD_PENDING when a cube's level drops to NONE (adopted cubes: after 40 ticks); the next tick
  *    the cube is saved when changed since load/generation (cv_cube_encode(CV_PARTS_SAVED) on a worker ->
  *    cv_store_write_cube; re-saved when edited meanwhile) and removed: UNLOADED. A cube wanted again before
- *    that is kept (no UNLOADED). Columns without stream cubes outside every keep disc save their record and
+ *    that is kept (no UNLOADED): UNLOAD_CANCELLED (added 2026-12-03). Columns without stream cubes outside every keep disc save their record and
  *    are removed (cv_column_remove).
  *  - RECORDS. Cube record = cv_cube_encode(CV_PARTS_SAVED) bytes, unchanged. Column record (the stream's
  *    envelope around cv_column_encode, little-endian): u32 magic 0x31535643 ("CVS1"); u32 n; n x (i64 lo,
@@ -682,6 +689,13 @@ int64_t cv_stream_missing(cv_stream* stream, int64_t* out_xyz, int64_t cap);
  * budgets (max_meshes, max_mesh_bytes); every cube with geometry is handed out once more as REMESHED. Returns
  * the number of cubes queued (0 for a CV_STREAM_NO_MESH stream) or CV_ERR_ARG. */
 int64_t cv_stream_remesh_all(cv_stream* stream);
+/* (added 2026-12-03) OWNER THREAD (takes the owner lock). Re-meshes ONE installed cube through the normal queue -
+ * for a host that could not use a mesh it was handed (e.g. its GPU upload failed) and so holds none. The call
+ * records that the host holds no mesh of the cube, so an empty rebuild is not handed out (nothing to replace)
+ * and a non-empty one comes back as REMESHED. A cube never meshed keeps its first-mesh rules. Returns 1 when
+ * queued (or already queued / in flight: it re-meshes after), 0 when (cx, cy, cz) is not an installed stream
+ * cube or the stream is CV_STREAM_NO_MESH, CV_ERR_ARG on NULL. */
+int32_t cv_stream_remesh_cube(cv_stream* stream, int64_t cx, int64_t cy, int64_t cz);
 /* (added 2026-11-22) OWNER THREAD (takes the owner lock). DETAIL RADIUS: mesh jobs of cubes whose box lies within
  * radius_blocks of a viewer (cv_stream_set_centers) are built with CV_MESH_DETAIL, the others without it, so
  * CV_BLOCK_DETAIL blocks draw their model only near a viewer and as cheap cube faces beyond. A cube already

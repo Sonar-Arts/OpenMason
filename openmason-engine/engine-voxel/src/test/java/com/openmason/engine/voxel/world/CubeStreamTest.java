@@ -93,6 +93,11 @@ class CubeStreamTest {
                     installedNow.add(p);
                 }
                 case CubeStream.EV_UNLOAD_PENDING -> assertTrue(seen.installed.contains(p));
+                case CubeStream.EV_UNLOAD_CANCELLED -> {   // kept after UNLOAD_PENDING: still here
+                    assertEquals(-1, ev.mesh(i));
+                    assertTrue(seen.installed.contains(p));
+                    assertTrue(world.hasCube(p.x(), p.y(), p.z()));
+                }
                 case CubeStream.EV_UNLOADED -> {
                     assertTrue(seen.installed.remove(p));
                     assertFalse(world.hasCube(p.x(), p.y(), p.z()));
@@ -283,6 +288,32 @@ class CubeStreamTest {
                 }
                 assertEquals(withMesh, seen.remeshed.keySet());
                 assertTrue(seen.remeshed.values().stream().allMatch(c -> c == 1));
+            }
+        }
+    }
+
+    @Test
+    void remeshCubeHandsOneMeshOutAgain() throws InterruptedException {
+        assumeTrue(CendaVoxelWorld.STREAM_REMESH_CUBE != null, "this Cenda library has no cv_stream_remesh_cube");
+        try (CubeWorld world = newWorld()) {
+            Seen seen = new Seen();
+            try (CubeStream stream = CubeStream.create(world, null, generator, 4,
+                CubeStream.MESH_SMOOTH_LIGHTING | CubeStream.MESH_GREEDY)) {
+                stream.setCenters(StreamCenter.of(8, 20, 8, 64, 32));
+                settle(stream, world, seen, true, null);
+                CubePos target = seen.remeshed.keySet().iterator().next();
+                for (int i = 0; i < 10; i++) {   // settled: nothing re-meshes by itself
+                    observe(stream, world, stream.tick(StreamBudget.UNLIMITED), seen);
+                }
+                seen.remeshed.clear();
+                assertFalse(stream.remeshCube(100_000, 0, 100_000), "not a stream cube");
+                assertTrue(stream.remeshCube(target.x(), target.y(), target.z()));
+                long end = System.currentTimeMillis() + 10_000;
+                while (seen.remeshed.isEmpty() && System.currentTimeMillis() < end) {
+                    observe(stream, world, stream.tick(StreamBudget.UNLIMITED), seen);
+                    Thread.sleep(1);
+                }
+                assertEquals(Map.of(target, 1), seen.remeshed);
             }
         }
     }

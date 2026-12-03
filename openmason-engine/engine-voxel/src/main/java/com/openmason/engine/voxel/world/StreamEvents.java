@@ -8,7 +8,7 @@ import static com.openmason.engine.voxel.world.CendaVoxelWorld.I64;
 /**
  * The events of one {@link CubeStream#tick} ({@code cv_event[]}), read straight from native memory. The view
  * is reused by every tick of its stream and is valid only until the next tick: read it on the owner thread
- * right after the tick. Event types: {@link CubeStream#EV_INSTALLED} ... {@link CubeStream#EV_CHANGED};
+ * right after the tick. Event types: {@link CubeStream#EV_INSTALLED} ... {@link CubeStream#EV_UNLOAD_CANCELLED};
  * for column events {@link #cy} is 0. Ignore types you do not know (later libraries may add some).
  */
 public final class StreamEvents {

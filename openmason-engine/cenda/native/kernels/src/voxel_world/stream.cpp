@@ -299,6 +299,22 @@ int64_t cv_stream_remesh_all(cv_stream* s) {
     return n;
 }
 
+int32_t cv_stream_remesh_cube(cv_stream* s, int64_t cx, int64_t cy, int64_t cz) {
+    if (s == nullptr) {
+        cv_set_error("cv_stream_remesh_cube: null stream");
+        return CV_ERR_ARG;
+    }
+    std::lock_guard<std::mutex> owner(s->owner_mutex);
+    if (s->no_mesh) return 0;
+    const Int3 c{cx, cy, cz};
+    CubeState* st = find_cube(s, c);
+    if (st == nullptr || !installed(*st)) return 0;
+    // The host holds no mesh of it now: an empty rebuild has nothing to replace.
+    st->flags &= static_cast<uint16_t>(~kHasMesh);
+    request_remesh(s, c, *st);
+    return 1;
+}
+
 void cv_stream_stats_get(const cv_stream* s, cv_stream_stats* out) {
     if (out == nullptr) return;
     if (s == nullptr) {

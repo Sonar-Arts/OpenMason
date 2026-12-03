@@ -98,6 +98,7 @@ void step_pending_unloads(cv_stream* s) {
         if (st->level > kLevelNone) {   // wanted again before it went: keep it
             st->phase = kInstalled;
             touch(s, c.x, c.z);
+            emit(s, CV_EV_UNLOAD_CANCELLED, -1, c.x, c.y, c.z);   // the host undoes what UNLOAD_PENDING gave up
             consider_mesh(s, c, *st);
             continue;
         }
@@ -114,9 +115,10 @@ void step_pending_unloads(cv_stream* s) {
     for (const Int3& c : list) {
         CubeState* st = find_cube(s, c);
         if (st == nullptr || st->phase != kUnloadSaving || (st->flags & kSaveInFlight) != 0) continue;
-        if (st->level > kLevelNone) {
+        if (st->level > kLevelNone) {   // wanted again while it saved: keep it
             st->phase = kInstalled;
             touch(s, c.x, c.z);
+            emit(s, CV_EV_UNLOAD_CANCELLED, -1, c.x, c.y, c.z);
             consider_mesh(s, c, *st);
             continue;
         }

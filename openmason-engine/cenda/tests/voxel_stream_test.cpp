@@ -127,7 +127,7 @@ struct Seen {
     std::vector<cv_event> last;      // the events of the last tick
     int64_t changes = 0;
     int64_t tick = 0;
-    int64_t installs = 0, unloads = 0, meshes = 0, readies = 0, unreadies = 0, pendings = 0;
+    int64_t installs = 0, unloads = 0, meshes = 0, readies = 0, unreadies = 0, pendings = 0, cancels = 0;
     int64_t max_installs_tick = 0, max_meshes_tick = 0, max_unloads_tick = 0, max_bytes_tick = 0;
     int64_t max_loaded = 0;
     std::function<void(cv_world*, const cv_event&)> on_pending;
@@ -220,6 +220,17 @@ void observe(cv_stream* s, cv_world* w, Seen& seen, const cv_event* ev, int32_t 
             }
             ++seen.changed[k];
             ++seen.changes;
+            break;
+        }
+        case CV_EV_UNLOAD_CANCELLED: {
+            // (2026-12-03) kept after UNLOAD_PENDING: still installed and present, never UNLOADED for that pending.
+            CHECK(e.mesh == -1);
+            CHECK(seen.installed.count(k) == 1);
+            CHECK(cv_cube_exists(w, e.cx, e.cy, e.cz) == 1);
+            const auto p = seen.pending.find(k);
+            CHECK(p != seen.pending.end() && p->second < seen.tick);
+            if (p != seen.pending.end()) seen.pending.erase(p);
+            ++seen.cancels;
             break;
         }
         default: CHECK(false);
@@ -1710,6 +1721,112 @@ void test_bench() {
 
 } // namespace
 
+// MESH RECOVERY (2026-12-03): nothing leaves an installed cube without a mesh until an edit happens to dirty it -
+// cv_stream_remesh_cube (a host that lost a mesh), a failed mesh job of a cube still installed, a job of an
+// earlier incarnation of the cube, and UNLOAD_CANCELLED for a cube wanted again after UNLOAD_PENDING.
+void test_mesh_recovery() {
+    CHECK(cv_stream_remesh_cube(nullptr, 0, 0, 0) == CV_ERR_ARG);
+    Env env(4, "");
+    env.centers({center(8, 20, 8, 80, 32)});
+    CHECK(env.settle());
+    Int3 target{};
+    bool found = false;
+    for (const auto& [c, cs] : env.stream->cubes) {
+        if (cs.phase == kInstalled && (cs.flags & kHasMesh) != 0) {
+            target = c;
+            found = true;
+            break;
+        }
+    }
+    CHECK(found);
+    if (!found) return;
+    auto remeshed = [&](const Int3& c) {
+        for (const cv_event& e : env.seen.last) {
+            if (e.type == CV_EV_REMESHED && e.cx == c.x && e.cy == c.y && e.cz == c.z) return true;
+        }
+        return false;
+    };
+    auto tick_until = [&](const std::function<bool()>& done) {
+        for (int i = 0; i < 500; ++i) {
+            env.tick();
+            if (done()) return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
+    };
+
+    // 1. The host lost the mesh: one call brings it back, nothing else does.
+    CHECK(cv_stream_remesh_cube(env.stream, 100000, 0, 100000) == 0);
+    CHECK(cv_stream_remesh_cube(env.stream, target.x, target.y, target.z) == 1);
+    CHECK(tick_until([&] { return remeshed(target); }));
+
+    // 2. A mesh job that failed for a cube still installed is queued again.
+    auto fake_result = [&](const Int3& c, uint64_t serial) {
+        auto r = std::make_unique<Result>();
+        r->kind = JobKind::Mesh;
+        r->c = c;
+        r->status = CV_ERR_MISSING;
+        r->serial = serial;
+        ++env.stream->mesh_in_flight;
+        std::lock_guard<std::mutex> g(env.stream->done_mutex);
+        env.stream->done.push_back(std::move(r));
+    };
+    {
+        CubeState& st = env.stream->cubes.at(target);
+        st.flags |= kMeshInFlight;
+        fake_result(target, st.serial);
+    }
+    CHECK(tick_until([&] { return remeshed(target); }));
+    CHECK((env.stream->cubes.at(target).flags & kMeshInFlight) == 0);
+
+    // 3. A result of an earlier incarnation leaves the current state alone (its own job is in flight).
+    {
+        CubeState& st = env.stream->cubes.at(target);
+        st.flags |= kMeshInFlight;
+        ++env.stream->mesh_in_flight;   // the current incarnation's own job
+        fake_result(target, st.serial + 1000);
+        env.tick();
+        CHECK((env.stream->cubes.at(target).flags & kMeshInFlight) != 0);   // still its own job's
+        CHECK(!remeshed(target));
+        st.flags &= static_cast<uint16_t>(~kMeshInFlight);   // retire the pretend job
+        --env.stream->mesh_in_flight;
+    }
+
+    // 4. Wanted again after UNLOAD_PENDING: UNLOAD_CANCELLED, the cube stays.
+    std::vector<Int3> pend;
+    env.seen.on_pending = [&](cv_world*, const cv_event& e) { pend.push_back(Int3{e.cx, e.cy, e.cz}); };
+    env.centers({center(8 + 4096, 20, 8, 80, 32)});
+    CHECK(tick_until([&] { return !pend.empty(); }));
+    env.seen.on_pending = nullptr;
+    const int64_t cancels = env.seen.cancels;
+    std::vector<Int3> kept;
+    for (const Int3& c : pend) {
+        auto it = env.stream->cubes.find(c);
+        if (it != env.stream->cubes.end() && it->second.phase == kUnloadPending) {
+            it->second.level = kLevelKeep;   // what a plan wanting it again does before the removal
+            kept.push_back(c);
+        }
+    }
+    CHECK(!kept.empty());
+    env.tick();
+    CHECK(env.seen.cancels == cancels + static_cast<int64_t>(kept.size()));
+    for (const Int3& c : kept) {
+        CHECK(cv_cube_exists(env.world, c.x, c.y, c.z) == 1);
+        const CubeState* st = env.state(c.x, c.y, c.z);
+        CHECK(st != nullptr && st->phase == kInstalled);
+    }
+    // The planner already sent these cubes NONE (its diffs are against its own last plan): hand them back to
+    // the unload queue the way apply_level does, then everything leaves.
+    for (const Int3& c : kept) {
+        env.stream->cubes.at(c).level = kLevelNone;
+        env.stream->unload_q.push_back(c);
+    }
+    env.centers({});
+    CHECK(env.settle());
+    CHECK(cv_cube_count(env.world) == 0);
+    CHECK(env.stats().errors_total == 0);
+}
+
 int main() {
     CHECK(cv_abi_version() == CV_ABI_VERSION);
     const struct {
@@ -1730,6 +1847,7 @@ int main() {
         {"native surface factory", test_native_surface},
         {"CHANGED events + NO_MESH", test_changed_and_no_mesh},
         {"remesh_all", test_remesh_all},
+        {"mesh recovery + unload cancel", test_mesh_recovery},
         {"detail radius", test_detail_radius},
         {"CHANGED population paths", test_changed_population_paths},
         {"async TOPs (slow column_surface)", test_async_tops},

@@ -93,7 +93,9 @@ void process_completions(cv_stream* s) {
         case JobKind::Mesh: {
             --s->mesh_in_flight;
             CubeState* st = find_cube(s, c);
-            if (st == nullptr) {
+            // A job of an earlier incarnation (the cube unloaded and came back while it ran): the current
+            // state's flags are not its business - its own job, if any, is still queued or in flight.
+            if (st == nullptr || st->serial != r->serial) {
                 recycle(s, r);
                 break;
             }
@@ -101,8 +103,13 @@ void process_completions(cv_stream* s) {
             if (r->mesh && r->mesh->epoch != s->mesh_epoch) {   // built from tables cv_stream_remesh_all replaced
                 st->flags |= kRemesh;
                 recycle(s, r);
-            } else if (!installed(*st) || r->status < 0) {
-                if (r->status < 0 && r->status != CV_ERR_MISSING) s->errors_total.fetch_add(1, std::memory_order_relaxed);
+            } else if (!installed(*st)) {
+                recycle(s, r);
+            } else if (r->status < 0) {
+                // Failed for a cube that is still here: mesh it again rather than leave it unmeshed until an
+                // edit happens to dirty it.
+                if (r->status != CV_ERR_MISSING) s->errors_total.fetch_add(1, std::memory_order_relaxed);
+                st->flags |= kRemesh;
                 recycle(s, r);
             } else {
                 r->mesh->prio = prio_of(s, c);
@@ -406,6 +413,7 @@ void step_mesh_dispatch(cv_stream* s) {
         j.kind = JobKind::Mesh;
         j.c = c;
         j.epoch = s->mesh_epoch;
+        j.serial = st->serial;
         j.detail = want_detail(s, c, (st->flags & kDetailMesh) != 0);
         batch.push_back(std::move(j));
     }
