@@ -216,6 +216,7 @@ target_sources(cenda_kernels PRIVATE
         src/voxel_world/mesh_core_access.cpp
         src/voxel_world/mesh_binary.cpp
         src/voxel_world/mesh_models.cpp
+        src/voxel_world/mesh_shapes.cpp
         src/voxel_world/mesh_fluid.cpp
         src/voxel_world/mesh_pack.cpp
         src/voxel_world/visibility.cpp

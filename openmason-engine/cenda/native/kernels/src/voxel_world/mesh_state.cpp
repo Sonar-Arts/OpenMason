@@ -68,6 +68,12 @@ int32_t mutate(cv_world* w, F&& edit) {
             }
         }
     }
+    for (const auto& [id, sb] : next->shape_bindings) {
+        (void)id;
+        if (sb.layer >= 0 && std::find(next->layers.begin(), next->layers.end(), sb.layer) == next->layers.end()) {
+            next->layers.push_back(sb.layer);
+        }
+    }
     for (const FluidCfg& f : next->fluids) {
         if (std::find(next->layers.begin(), next->layers.end(), f.desc.layer) == next->layers.end()) {
             next->layers.push_back(f.desc.layer);
@@ -135,6 +141,60 @@ bool covers_plane(const std::vector<cv_model_quad>& quads, int face) {
 
 } // namespace
 
+std::shared_ptr<Model> build_model(std::vector<cv_model_quad> quads) {
+    auto m = std::make_shared<Model>();
+    m->quads = std::move(quads);
+    float top = 0.0f;
+    for (const cv_model_quad& q : m->quads) {
+        for (int c = 0; c < 4; ++c) top = std::max(top, q.pos[c][1]);
+    }
+    m->top = std::clamp(top, 0.0f, 1.0f);
+    // A quad reaching past the neighbour cells ([-1, 2]^3) is never culled: one neighbour cell cannot hide it.
+    m->cull.reserve(m->quads.size());
+    for (const cv_model_quad& q : m->quads) {
+        bool near = true;
+        for (int c = 0; c < 4; ++c) {
+            for (int k = 0; k < 3; ++k) near = near && q.pos[c][k] >= -1.0f && q.pos[c][k] <= 2.0f;
+        }
+        m->cull.push_back(near ? q.cull_face : uint8_t{6});
+    }
+    for (int f = 0; f < 6; ++f) {
+        if (covers_plane(m->quads, f)) m->fills = static_cast<uint8_t>(m->fills | (1u << f));
+    }
+    return m;
+}
+
+int32_t mesh_config_edit(cv_world* world, const std::function<int32_t(MeshConfig&)>& edit) {
+    return mutate(world, edit);
+}
+
+const ShapeBinding* MeshConfig::shape_binding(uint16_t id) const {
+    if (!is_shaped(id)) return nullptr;
+    auto it = shape_bindings.find(id);
+    return it == shape_bindings.end() ? nullptr : &it->second;
+}
+
+ShapeRef MeshConfig::shape_ref(uint16_t id, uint16_t state) const {
+    const ShapeBinding* b = shape_binding(id);
+    if (b == nullptr) return ShapeRef{};
+    if (b->layer >= 0) {
+        auto it = b->by_value.find(state);
+        if (it != b->by_value.end()) return it->second;
+    }
+    return b->all;
+}
+
+const ShapeTurn* MeshConfig::shape_for(uint16_t id, uint16_t state, const Shape** shape_out) const {
+    const ShapeRef r = shape_ref(id, state);
+    if (r.shape < 0 || static_cast<size_t>(r.shape) >= shapes.size() || !shapes[static_cast<size_t>(r.shape)]) {
+        return nullptr;
+    }
+    const Shape* sh = shapes[static_cast<size_t>(r.shape)].get();
+    const ShapeTurn* t = sh->turns[r.turns & 3u].get();
+    if (t != nullptr && shape_out != nullptr) *shape_out = sh;
+    return t;
+}
+
 int MeshConfig::fluid_index(uint16_t id) const {
     if (!is_fluid(id)) return -1;
     for (size_t i = 0; i < fluids.size(); ++i) {
@@ -194,10 +254,8 @@ int32_t cv_model_define(cv_world* w, int32_t model_id, const cv_model_quad* quad
         cv_set_error("cv_model_define: bad arguments");
         return CV_ERR_ARG;
     }
-    auto m = std::make_shared<Model>();
-    m->quads.assign(quads, quads + count);
-    float top = 0.0f;
-    for (const cv_model_quad& q : m->quads) {
+    for (int32_t i = 0; i < count; ++i) {
+        const cv_model_quad& q = quads[i];
         if (q.cull_face > 6) {
             cv_set_error("cv_model_define: cull_face %d out of range", static_cast<int>(q.cull_face));
             return CV_ERR_ARG;
@@ -216,7 +274,6 @@ int32_t cv_model_define(cv_world* w, int32_t model_id, const cv_model_quad* quad
                     return CV_ERR_ARG;
                 }
             }
-            top = std::max(top, q.pos[c][1]);
         }
         for (int k = 0; k < 3; ++k) {
             if (!finite(q.normal[k])) {
@@ -225,19 +282,7 @@ int32_t cv_model_define(cv_world* w, int32_t model_id, const cv_model_quad* quad
             }
         }
     }
-    m->top = std::clamp(top, 0.0f, 1.0f);
-    // A quad reaching past the neighbour cells ([-1, 2]^3) is never culled: one neighbour cell cannot hide it.
-    m->cull.reserve(m->quads.size());
-    for (const cv_model_quad& q : m->quads) {
-        bool near = true;
-        for (int c = 0; c < 4; ++c) {
-            for (int k = 0; k < 3; ++k) near = near && q.pos[c][k] >= -1.0f && q.pos[c][k] <= 2.0f;
-        }
-        m->cull.push_back(near ? q.cull_face : uint8_t{6});
-    }
-    for (int f = 0; f < 6; ++f) {
-        if (covers_plane(m->quads, f)) m->fills = static_cast<uint8_t>(m->fills | (1u << f));
-    }
+    std::shared_ptr<Model> m = build_model(std::vector<cv_model_quad>(quads, quads + count));
     std::shared_ptr<const Model> model = std::move(m);
     return mutate(w, [&](MeshConfig& c) {
         if (c.models.size() <= static_cast<size_t>(model_id)) c.models.resize(static_cast<size_t>(model_id) + 1);

@@ -146,6 +146,11 @@ public final class CendaVoxelWorld {
     static final MethodHandle BLOCK_FACES_SET;
     static final MethodHandle FACE_RULE_ADD;
     static final MethodHandle FACE_RULES_CLEAR;
+    static final MethodHandle SHAPE_DEFINE;
+    static final MethodHandle BLOCK_SHAPE_BIND;
+    static final MethodHandle BLOCK_SHAPES_CLEAR;
+    static final MethodHandle SHAPE_CELL;
+    static final MethodHandle SHAPE_QUADS;
     // streamer (#121)
     static final MethodHandle STREAM_CREATE;
     static final MethodHandle STREAM_DESTROY;
@@ -275,6 +280,13 @@ public final class CendaVoxelWorld {
         FACE_RULE_ADD = optional("cv_face_rule_add",
             FunctionDescriptor.of(I32, ADDR, U16, I32, U16, ValueLayout.JAVA_BYTE, I32, ADDR, I32));
         FACE_RULES_CLEAR = optional("cv_face_rules_clear", FunctionDescriptor.of(I32, ADDR, I32));
+        // Neighbour shapes (2026-12-03, additive).
+        SHAPE_DEFINE = optional("cv_shape_define",
+            FunctionDescriptor.of(I32, ADDR, I32, ADDR, I32, ADDR, I32, ADDR, I32, I32));
+        BLOCK_SHAPE_BIND = optional("cv_block_shape_bind", FunctionDescriptor.of(I32, ADDR, U16, I32, U16, I32, I32));
+        BLOCK_SHAPES_CLEAR = optional("cv_block_shapes_clear", FunctionDescriptor.of(I32, ADDR, I32));
+        SHAPE_CELL = optional("cv_shape_cell", FunctionDescriptor.of(I32, ADDR, I64, I64, I64, ADDR, ADDR, ADDR));
+        SHAPE_QUADS = optional("cv_shape_quads", FunctionDescriptor.of(I32, ADDR, I32, I32, I32, ADDR, I32));
 
         STREAM_CREATE = optional("cv_stream_create", FunctionDescriptor.of(ADDR, ADDR, ADDR));
         STREAM_DESTROY = optional("cv_stream_destroy", FunctionDescriptor.of(I32, ADDR));

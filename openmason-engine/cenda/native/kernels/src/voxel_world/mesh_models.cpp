@@ -5,7 +5,8 @@
 // A model quad with cull_face f in 0..5 is dropped when the neighbour across f hides it:
 //  1. air (and unknown cells of missing cubes, which read as air) never hides;
 //  2. partial-height rule: on a SIDE face, two cells of the same block bound to DIFFERENT models (snow
-//     layers of different heights) always show their sides;
+//     layers of different heights) always show their sides - except shaped blocks (cv_shape_define), whose
+//     table already decides what a side looks like where its neighbour is;
 //  3. one-way shape rule: a neighbour that does not cover the shared plane cannot hide a face whose own
 //     plane is covered by this model (stairs' open sides);
 //  4. a cutout block whose face plane is covered, next to a non-see-through block covering its plane,
@@ -46,7 +47,7 @@ bool model_face_visible(const MeshWork& w, int px, int py, int pz, int f, const 
     const uint8_t ncls = w.cls[nid];
     if ((ncls & kClsAir) != 0) return true;
     const uint16_t aid = w.id_at(px, py, pz);
-    if (f >= 2 && nid == aid) {
+    if (f >= 2 && nid == aid && !w.cfg->is_shaped(aid)) {
         const Model* other = w.model_at(nx, ny, nz);
         if (other != nullptr && other != self) return true;
     }

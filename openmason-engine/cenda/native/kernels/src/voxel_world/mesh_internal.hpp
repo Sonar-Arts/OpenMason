@@ -12,6 +12,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <unordered_map>
 #include <vector>
@@ -82,6 +83,41 @@ struct FaceRule {
     std::vector<uint16_t> ids;       // neighbour ids, sorted, unique
 };
 
+// cv_shape_define / cv_block_shape_bind (mesh_shapes.cpp): neighbour shapes.
+struct ShapeAtom {
+    int8_t d[3] = {0, 0, 0};          // neighbour offset in the shape's own frame
+    uint8_t test = 0;                 // CV_SHAPE_TEST_*
+    std::vector<uint64_t> ids;        // CV_SHAPE_TEST_IDS: bit per block id (1024 words); empty otherwise
+    bool has(uint16_t id) const { return !ids.empty() && ((ids[id >> 6] >> (id & 63)) & 1u) != 0; }
+};
+
+// One quarter turn of a shape: per mask, the composed model, and whether the mask is the plain cube.
+struct ShapeTurn {
+    std::array<std::array<int8_t, 3>, CV_SHAPE_MAX_ATOMS> offsets{};   // turned atom offsets
+    std::vector<std::shared_ptr<const Model>> models;                  // by mask (never null)
+    std::vector<uint8_t> cube;                                          // by mask: draws exactly cube_model
+};
+
+struct Shape {
+    std::vector<ShapeAtom> atoms;
+    std::vector<cv_shape_row> rows;
+    std::vector<std::shared_ptr<const Model>> parts;   // by row: the row's model as defined
+    int32_t cube_model = -1;
+    std::array<std::shared_ptr<const ShapeTurn>, 4> turns{};   // [0] always; others once bound with them
+    uint32_t mask_count() const { return 1u << atoms.size(); }
+};
+
+struct ShapeRef {
+    int32_t shape = -1;   // < 0: none
+    uint8_t turns = 0;
+};
+
+struct ShapeBinding {
+    int32_t layer = -1;                              // layer of the per-state entries (< 0: none)
+    ShapeRef all;                                    // fallback for every state
+    std::unordered_map<uint16_t, ShapeRef> by_value;
+};
+
 struct MeshConfig {
     std::vector<std::shared_ptr<const Model>> models;   // by model id (null: undefined)
     std::unordered_map<uint16_t, Binding> bindings;
@@ -92,12 +128,21 @@ struct MeshConfig {
     std::unordered_map<uint16_t, std::vector<FaceRule>> face_rules;
     std::array<uint64_t, 1024> ruled{};                 // bit per block id: has face rules
     std::array<uint8_t, 65536> rule_faces{};            // per block id: bit f = some rule applies to face f
+    std::vector<std::shared_ptr<const Shape>> shapes;   // by shape id (null: undefined)
+    std::unordered_map<uint16_t, ShapeBinding> shape_bindings;
+    std::array<uint64_t, 1024> shaped{};                // bit per block id: has a shape binding
     std::vector<int32_t> layers;                         // distinct layers the mesher must read
     uint64_t version = 0;                                // bumps on every change
 
     bool is_bound(uint16_t id) const { return ((bound[id >> 6] >> (id & 63)) & 1u) != 0; }
     bool is_fluid(uint16_t id) const { return ((fluid_bits[id >> 6] >> (id & 63)) & 1u) != 0; }
     bool is_ruled(uint16_t id) const { return ((ruled[id >> 6] >> (id & 63)) & 1u) != 0; }
+    bool is_shaped(uint16_t id) const { return ((shaped[id >> 6] >> (id & 63)) & 1u) != 0; }
+    // The shape entry of (id, state value): {-1, 0} when none.
+    ShapeRef shape_ref(uint16_t id, uint16_t state) const;
+    // The turned table of (id, state value), null when none (or the shape is undefined); *shape_out = the shape.
+    const ShapeTurn* shape_for(uint16_t id, uint16_t state, const Shape** shape_out) const;
+    const ShapeBinding* shape_binding(uint16_t id) const;
     int fluid_index(uint16_t id) const;
     // Model of (id, state value), null when none.
     const Model* model_for(uint16_t id, uint16_t state) const;
@@ -108,6 +153,13 @@ constexpr int32_t kMaxModels = 65536;
 
 // The world's current configuration (never null).
 std::shared_ptr<const MeshConfig> mesh_config(cv_world* world);
+// Copy-on-write edit of the world's configuration (mesh_state.cpp): edit(copy) returns CV_OK to publish it.
+int32_t mesh_config_edit(cv_world* world, const std::function<int32_t(MeshConfig&)>& edit);
+// A model from its quads (cull per quad, plane coverage, top), as cv_model_define builds it; the quads must
+// already be validated.
+std::shared_ptr<Model> build_model(std::vector<cv_model_quad> quads);
+// A model turned quarter_turns about +Y (StampRotator.rotateY in cell space).
+std::shared_ptr<const Model> turn_model(const Model& m, int quarter_turns);
 
 // ---- core-private access (mesh_core_access.cpp) -------------------------------------------------------------
 // The current block table and its generation (index among every table the world ever published).
@@ -177,6 +229,13 @@ struct MeshWork {
     const uint8_t* cls = cls_tab[0];
     const uint8_t* is_detail = is_detail_tab[0];
     bool any_detail = false;        // the table has a CV_BLOCK_DETAIL id with a bound model
+    // Neighbour shapes of the current cube (resolve_shapes): bit px of row (py * 34 + pz) = the cell draws its
+    // shape's model (padding included); the models in padded-index order; shape_exposed = an interior cell of a
+    // CV_BLOCK_CUBE block whose shape is not its cube (the mesh differs with/without CV_MESH_DETAIL).
+    uint64_t shaped_rows[kPadRows] = {};
+    std::vector<std::pair<int32_t, const Model*>> shape_cells;
+    bool any_shaped_cell = false;
+    bool shape_exposed = false;
 
     uint16_t id_at(int px, int py, int pz) const { return pad.ids[pad_index(px, py, pz)]; }
     // Layer value (0 when the layer is not read).
@@ -196,8 +255,15 @@ MeshWork& mesh_work();
 // Reads cube (cx, cy, cz) into w (padded ids, masks, layers, classes). CV_OK / CV_ERR_MISSING / CV_ERR_ARG.
 int32_t mesh_prepare(cv_world* world, int64_t cx, int64_t cy, int64_t cz, uint32_t flags, MeshWork& w);
 // True when an interior cell of the prepared cube is a CV_BLOCK_DETAIL block (with a bound model) next to a cell
-// a face can show against (see-through or special): the cube's mesh differs with/without CV_MESH_DETAIL.
+// a face can show against (see-through or special), or a shaped cube whose shape is not its cube: the cube's
+// mesh differs with/without CV_MESH_DETAIL.
 bool mesh_has_exposed_detail(const MeshWork& w);
+// Neighbour shapes of the prepared cube (mesh_shapes.cpp, called by mesh_prepare after classify): resolves every
+// shaped cell (padding included) to its model, moves the cells that draw one from the cube rows to `special`,
+// and sets shape_exposed. Cheap when no block of the cube has a shape.
+void resolve_shapes(MeshWork& w);
+// The resolved shape model of a padded cell, null when it has none (shaped_rows bit clear).
+const Model* shape_model_at(const MeshWork& w, int px, int py, int pz);
 
 // Cube faces as cube-local quads: out[0] opaque, [1] cutout, [2] translucent (appended).
 void mesh_cube_faces(MeshWork& w, bool greedy, std::vector<cv_quad>* out3);

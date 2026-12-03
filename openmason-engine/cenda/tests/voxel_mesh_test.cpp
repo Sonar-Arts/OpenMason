@@ -880,6 +880,312 @@ void test_detail_blocks() {
     cv_world_destroy(w);
 }
 
+// ---- neighbour shapes (cv_shape_define / cv_block_shape_bind, 2026-12-03) -------------------------------------
+
+// Model quads of a stamp build grouped by cell: cell -> texture layers.
+std::map<std::tuple<int, int, int>, std::multiset<int>> stamp_cells(const GpuMeshBuild& b) {
+    std::map<std::tuple<int, int, int>, std::multiset<int>> out;
+    for (int q = 0; q < b.stamp_vertex_count / 4; ++q) {
+        Vert v[4];
+        for (int c = 0; c < 4; ++c) v[c] = decode20(b.stamp_vertices.data() + (q * 4 + c) * 20);
+        int face = 0;
+        for (int f = 0; f < 6; ++f) {
+            if (v[0].n[0] == kFaceDx[f] * 127 && v[0].n[1] == kFaceDy[f] * 127 && v[0].n[2] == kFaceDz[f] * 127) face = f;
+        }
+        out[quad_cell(v, face)].insert(v[0].layer);
+    }
+    return out;
+}
+
+// A rounded-leaf table: six CUBE atoms (one per face, cv_quad face order); mask m draws, per face f, the flush
+// face (layer 100 + f, culled with f) when neighbour f is a cube, else an inset face (layer 120 + f, never culled);
+// mask 63 is the cube model 50.
+void define_rounded(cv_world* w, int32_t shape_id) {
+    std::vector<cv_model_quad> cube;
+    for (int f = 0; f < 6; ++f) cube.push_back(model_face(f, 1.0f));
+    CHECK(cv_model_define(w, 50, cube.data(), 6) == CV_OK);
+    const float lo[3] = {0.125f, 0.125f, 0.125f}, hi[3] = {0.875f, 0.875f, 0.875f};
+    const std::vector<cv_model_quad> inset = box_model(lo, hi);
+    std::vector<cv_shape_row> rows;
+    for (uint32_t m = 0; m < 64; ++m) {
+        int32_t model = 50;
+        if (m != 63) {
+            std::vector<cv_model_quad> q;
+            for (int f = 0; f < 6; ++f) {
+                if ((m >> f) & 1u) {
+                    q.push_back(model_face(f, 1.0f));
+                } else {
+                    cv_model_quad in = inset[static_cast<size_t>(f)];
+                    in.texture_layer = static_cast<uint16_t>(120 + f);
+                    in.cull_face = 6;
+                    q.push_back(in);
+                }
+            }
+            model = 200 + static_cast<int32_t>(m);
+            CHECK(cv_model_define(w, model, q.data(), static_cast<int32_t>(q.size())) == CV_OK);
+        }
+        rows.push_back(cv_shape_row{model, 0x3Fu, m});
+    }
+    cv_shape_atom atoms[6];
+    for (int f = 0; f < 6; ++f) {
+        atoms[f] = cv_shape_atom{static_cast<int8_t>(kFaceDx[f]), static_cast<int8_t>(kFaceDy[f]),
+                                 static_cast<int8_t>(kFaceDz[f]), CV_SHAPE_TEST_CUBE, 0};
+    }
+    CHECK(cv_shape_define(w, shape_id, atoms, 6, nullptr, 0, rows.data(), static_cast<int32_t>(rows.size()), 50) ==
+          CV_OK);
+}
+
+void test_shapes() {
+    constexpr uint16_t ROUNDSTONE = kIds;      // opaque cube with the rounded table
+    constexpr uint16_t PAL = kIds + 1;         // non-cube wall: post + an arm toward a PAL to the east
+    uint16_t flags[kIds + 2];
+    for (int i = 0; i < kIds; ++i) flags[i] = kFlags[i];
+    flags[ROUNDSTONE] = CV_BLOCK_CUBE | CV_BLOCK_OPAQUE | CV_BLOCK_SKY_OPAQUE;
+    flags[PAL] = CV_BLOCK_HOST_GEOMETRY | CV_BLOCK_OPAQUE;
+    cv_world* w = make_world(-1024, 1024);
+    cv_block_table_set(w, flags, kIds + 2);
+    // full-cube model of CUBEMODEL (non-cube neighbour for the one-way rule)
+    std::vector<cv_model_quad> cube;
+    for (int f = 0; f < 6; ++f) cube.push_back(model_face(f, 1.0f));
+    CHECK(cv_model_define(w, 1, cube.data(), 6) == CV_OK);
+    CHECK(cv_block_model_bind(w, CUBEMODEL, -1, 0, 1) == CV_OK);
+    define_rounded(w, 1);
+    CHECK(cv_block_shape_bind(w, LEAVES, -1, 0, 1, 0) == CV_OK);
+    CHECK(cv_block_shape_bind(w, ROUNDSTONE, -1, 0, 1, 0) == CV_OK);
+    {
+        auto cfg = mesh_config(w);
+        const Shape& sh = *cfg->shapes[1];
+        CHECK(sh.mask_count() == 64 && sh.turns[0]->cube[63] == 1 && sh.turns[0]->cube[0] == 0);
+        CHECK(sh.turns[0]->models[0]->fills == 0 && sh.turns[0]->models[63]->fills == 0x3F);
+        CHECK(sh.turns[0]->models[1]->fills == 0x01);   // flush top only
+        CHECK(!sh.turns[1]);                             // turns are composed when bound
+    }
+    auto count_quads = [](const GpuMeshBuild& b) { return b.quad_count[0] + b.quad_count[1] + b.quad_count[2]; };
+    auto stamps_of = [](const GpuMeshBuild& b) { return b.stamp_vertex_count / 4; };
+    constexpr uint32_t kNear = CV_MESH_SMOOTH_LIGHTING | CV_MESH_DETAIL;
+    constexpr uint32_t kFar = CV_MESH_SMOOTH_LIGHTING;
+    GpuMeshBuild near_b, far_b;
+    std::vector<uint16_t> ids(CV_CUBE_CELLS, AIR);
+    auto put = [&](int x, int y, int z, uint16_t id) { ids[static_cast<size_t>(idx(x, y, z))] = id; };
+    auto build = [&]() {
+        cv_cube_write_ids(w, 0, 0, 0, ids.data());
+        CHECK(build_gpu_mesh(w, 0, 0, 0, kNear, near_b) == CV_OK);
+        CHECK(build_gpu_mesh(w, 0, 0, 0, kFar, far_b) == CV_OK);
+    };
+
+    // 1. A lone leaf: far = its 6 cube faces; near = 6 inset quads; both flag "exposed detail".
+    put(5, 5, 5, LEAVES);
+    build();
+    CHECK(count_quads(far_b) == 6 && stamps_of(far_b) == 0);
+    CHECK(count_quads(near_b) == 0 && stamps_of(near_b) == 6);
+    CHECK((far_b.flags & 4u) != 0 && (near_b.flags & 4u) != 0 && (near_b.flags & 8u) != 0);
+    {
+        int32_t sid = 0, turns = 9, mask = 9;
+        CHECK(cv_shape_cell(w, 5, 5, 5, &sid, &turns, &mask) == 1 && sid == 1 && turns == 0 && mask == 0);
+        cv_model_quad q[8];
+        CHECK(cv_shape_quads(w, 1, 0, 0, q, 8) == 6 && q[0].texture_layer == 120);
+        CHECK(cv_shape_quads(w, 1, 0, 0, q, 2) == CV_NEED(6));
+        CHECK(cv_shape_cell(w, 6, 5, 5, &sid, nullptr, nullptr) == 0 && sid == -1);   // air
+        const auto cells = stamp_cells(near_b);
+        CHECK(cells.size() == 1 && *cells.begin()->second.begin() >= 120);
+    }
+    // The CPU mesher (no detail flag) agrees with the far mesh.
+    MeshLists m = mesh(w, 0, 0, 0, kFar);
+    CHECK(m.q[1].size() == 6 && m.host.empty());
+
+    // 2. A 3x3x3 canopy: the buried centre is a cube (no geometry, cv_shape_cell 0); the 26 others draw one inset
+    //    quad per side toward air (54 = the block's outer faces) and no flush side (they face their own kind).
+    std::fill(ids.begin(), ids.end(), AIR);
+    for (int y = 9; y <= 11; ++y)
+        for (int z = 9; z <= 11; ++z)
+            for (int x = 9; x <= 11; ++x) put(x, y, z, LEAVES);
+    build();
+    CHECK(stamps_of(near_b) == 54 && count_quads(near_b) == 0);
+    for (const auto& [cell, layers] : stamp_cells(near_b)) {
+        CHECK(cell != std::make_tuple(10, 10, 10));
+        for (int l : layers) CHECK(l >= 120);
+    }
+    CHECK(cv_shape_cell(w, 10, 10, 10, nullptr, nullptr, nullptr) == 0);
+    CHECK(cv_shape_cell(w, 9, 9, 9, nullptr, nullptr, nullptr) == 1);
+    CHECK(stamps_of(far_b) == 0 && (far_b.flags & 4u) != 0);
+
+    // 3. Two leaves side by side: the flush sides they share are culled both ways (no partial-height rule for
+    //    shaped cells, although their masks - and models - differ): 5 inset quads each.
+    std::fill(ids.begin(), ids.end(), AIR);
+    put(5, 20, 5, LEAVES);
+    put(6, 20, 5, LEAVES);
+    build();
+    CHECK(stamps_of(near_b) == 10);
+
+    // 4. A leaf against stone: its flush east side hides (cutout vs opaque, no z-fight); the stone's west face shows
+    //    through the leaf.
+    std::fill(ids.begin(), ids.end(), AIR);
+    put(5, 5, 5, LEAVES);
+    put(6, 5, 5, STONE);
+    build();
+    CHECK(stamps_of(near_b) == 5 && count_quads(near_b) == 6);
+
+    // 5. One-way shape rule with an OPAQUE shaped cube: CUBEMODEL (west, not a cube -> rounded side) shows its east
+    //    face against it only near; the stone (east -> flush side) hides its west face in both modes.
+    std::fill(ids.begin(), ids.end(), AIR);
+    put(19, 5, 5, CUBEMODEL);
+    put(20, 5, 5, ROUNDSTONE);
+    put(21, 5, 5, STONE);
+    build();
+    auto has_face = [](const GpuMeshBuild& b, std::tuple<int, int, int> cell, int layer) {
+        const auto cells = stamp_cells(b);
+        auto it = cells.find(cell);
+        return it != cells.end() && it->second.count(layer) > 0;
+    };
+    CHECK(has_face(near_b, {19, 5, 5}, 104));    // CUBEMODEL east face: ROUNDSTONE's west side is inset
+    CHECK(!has_face(far_b, {19, 5, 5}, 104));    // far: ROUNDSTONE is a cube
+    CHECK(has_face(near_b, {20, 5, 5}, 125));    // ROUNDSTONE inset west
+    CHECK(!has_face(near_b, {20, 5, 5}, 104));   // its flush east side against the stone: culled
+    {
+        std::set<int> stone_faces;   // the stone's cube faces (cube quads hold cube-local x, y, z, face)
+        for (int list = 0; list < 3; ++list) {
+            for (int q = 0; q < near_b.quad_count[list]; ++q) {
+                uint32_t w0 = 0;
+                std::memcpy(&w0, near_b.quad16[list].data() + q * 16, 4);
+                const int x = static_cast<int>(w0 & 0xFFu), face = static_cast<int>((w0 >> 26) & 7u);
+                if (x == 21) stone_faces.insert(face);
+            }
+        }
+        CHECK(stone_faces.count(5) == 0 && stone_faces.size() == 5);
+    }
+
+    // 6. A leaf sealed in stone: mask 63 = the cube; no exposed detail, nothing drawn.
+    std::fill(ids.begin(), ids.end(), STONE);
+    put(16, 16, 16, LEAVES);
+    build();
+    CHECK((near_b.flags & 4u) == 0 && (far_b.flags & 4u) == 0 && stamps_of(near_b) == 0);
+
+    // 7. A non-cube wall: post always, an arm toward a PAL to the east; applies in every mesh, wins over the
+    //    block's model binding, and turns with a state.
+    const float post_lo[3] = {0.375f, 0.0f, 0.375f}, post_hi[3] = {0.625f, 1.0f, 0.625f};
+    const float arm_lo[3] = {0.625f, 0.25f, 0.4375f}, arm_hi[3] = {1.0f, 0.75f, 0.5625f};
+    std::vector<cv_model_quad> post = box_model(post_lo, post_hi), arm = box_model(arm_lo, arm_hi);
+    for (auto& q : post) q.texture_layer = static_cast<uint16_t>(q.texture_layer + 40);   // 140 + f
+    for (auto& q : arm) q.texture_layer = static_cast<uint16_t>(q.texture_layer + 60);    // 160 + f
+    CHECK(cv_model_define(w, 300, post.data(), 6) == CV_OK);
+    CHECK(cv_model_define(w, 301, arm.data(), 6) == CV_OK);
+    CHECK(cv_block_model_bind(w, PAL, -1, 0, 1) == CV_OK);   // the plain model the shape replaces
+    const cv_shape_atom pal_atoms[2] = {{1, 0, 0, CV_SHAPE_TEST_SAME, 0}, {-1, 0, 0, CV_SHAPE_TEST_SAME, 0}};
+    const cv_shape_row pal_rows[3] = {{300, 0u, 0u}, {301, 1u, 1u}, {300, 2u, 2u}};   // post twice: drawn once
+    CHECK(cv_shape_define(w, 2, pal_atoms, 2, nullptr, 0, pal_rows, 3, -1) == CV_OK);
+    CHECK(cv_block_shape_bind(w, PAL, -1, 0, 2, 0) == CV_OK);
+    std::fill(ids.begin(), ids.end(), AIR);
+    put(5, 5, 20, PAL);
+    put(6, 5, 20, PAL);
+    build();
+    for (const GpuMeshBuild* b : {&near_b, &far_b}) {
+        const auto cells = stamp_cells(*b);
+        const auto& a = cells.at({5, 5, 20});
+        const auto& bb = cells.at({6, 5, 20});
+        CHECK(a.count(160) == 1 && a.count(164) == 0);   // arm top drawn, its east end hidden by the next PAL
+        CHECK(a.count(140) == 1 && bb.count(140) == 1);  // one post each (the post row matched twice for B)
+        CHECK(bb.count(160) == 0 && bb.count(100) == 0); // B: no arm, and not the bound full-cube model
+        CHECK((b->flags & 4u) == 0);                     // a non-cube shape does not depend on the mode
+    }
+    {
+        int32_t mask = -1;
+        CHECK(cv_shape_cell(w, 5, 5, 20, nullptr, nullptr, &mask) == 1 && mask == 1);
+        CHECK(cv_shape_cell(w, 6, 5, 20, nullptr, nullptr, &mask) == 1 && mask == 2);
+    }
+    // Turned by a state: one turn takes the table's east to north - the arm reaches the PAL at z - 1.
+    constexpr int32_t kStateLayer = 3;
+    CHECK(cv_layer_define(w, kStateLayer, CV_LAYER_SAVED | CV_LAYER_MESHED) == CV_OK);
+    CHECK(cv_block_shape_bind(w, PAL, kStateLayer, 7, 2, 1) == CV_OK);
+    {
+        auto cfg = mesh_config(w);
+        CHECK(cfg->shapes[2]->turns[1] != nullptr && cfg->shapes[2]->turns[2] == nullptr);
+    }
+    std::fill(ids.begin(), ids.end(), AIR);
+    put(5, 5, 20, PAL);
+    put(5, 5, 19, PAL);
+    cv_cube_write_ids(w, 0, 0, 0, ids.data());
+    CHECK(cv_layer_set(w, kStateLayer, 5, 5, 20, 7) == CV_OK);
+    {
+        int32_t sid = -1, turns = -1, mask = -1;
+        CHECK(cv_shape_cell(w, 5, 5, 20, &sid, &turns, &mask) == 1 && sid == 2 && turns == 1 && mask == 1);
+        CHECK(cv_shape_cell(w, 5, 5, 19, &sid, &turns, &mask) == 1 && turns == 0 && mask == 0);   // fallback
+        cv_model_quad q[16];
+        const int32_t n = cv_shape_quads(w, 2, 1, 1, q, 16);
+        CHECK(n == 12);
+        float zmin = 9.0f, zmax = -9.0f;
+        bool north_end = false;
+        for (int i = 0; i < n; ++i) {
+            if (q[i].texture_layer < 160) continue;
+            for (auto& c : q[i].pos) {
+                zmin = std::min(zmin, c[2]);
+                zmax = std::max(zmax, c[2]);
+            }
+            if (q[i].texture_layer == 164) north_end = q[i].cull_face == 2 && q[i].normal[2] < -0.5f;
+        }
+        CHECK(std::fabs(zmin) < 1e-6f && std::fabs(zmax - 0.375f) < 1e-6f && north_end);
+    }
+    CHECK(build_gpu_mesh(w, 0, 0, 0, kNear, near_b) == CV_OK);
+    {
+        const auto cells = stamp_cells(near_b);
+        CHECK(cells.at({5, 5, 20}).count(160) == 1 && cells.at({5, 5, 20}).count(164) == 0);
+    }
+
+    // 8. CV_SHAPE_TEST_IDS: glass draws the post only above stone or dirt (cube_model -1: never the cube path).
+    const cv_shape_atom below = {0, -1, 0, CV_SHAPE_TEST_IDS, 2};
+    const uint16_t below_ids[2] = {STONE, DIRT};
+    const cv_shape_row on_ground = {300, 1u, 1u};
+    CHECK(cv_shape_define(w, 3, &below, 1, below_ids, 2, &on_ground, 1, -1) == CV_OK);
+    CHECK(cv_block_shape_bind(w, GLASS, -1, 0, 3, 0) == CV_OK);
+    std::fill(ids.begin(), ids.end(), AIR);
+    put(5, 5, 5, GLASS);
+    put(5, 4, 5, DIRT);
+    put(8, 5, 5, GLASS);
+    put(8, 4, 5, GRANITE);
+    build();
+    {
+        int32_t mask = -1;
+        CHECK(cv_shape_cell(w, 5, 5, 5, nullptr, nullptr, &mask) == 1 && mask == 1);
+        CHECK(cv_shape_cell(w, 8, 5, 5, nullptr, nullptr, &mask) == 1 && mask == 0);
+        const auto cells = stamp_cells(near_b);
+        CHECK(cells.count({5, 5, 5}) == 1 && cells.count({8, 5, 5}) == 0);
+    }
+
+    // 9. Bad arguments.
+    const cv_shape_atom far_atom = {2, 0, 0, CV_SHAPE_TEST_CUBE, 0};
+    const cv_shape_atom self_atom = {0, 0, 0, CV_SHAPE_TEST_CUBE, 0};
+    const cv_shape_atom bad_test = {1, 0, 0, 7, 0};
+    const cv_shape_atom no_ids = {1, 0, 0, CV_SHAPE_TEST_IDS, 0};
+    const cv_shape_atom cube_atom = {1, 0, 0, CV_SHAPE_TEST_CUBE, 0};
+    const cv_shape_row ok_row = {300, 1u, 1u}, wide_row = {300, 2u, 2u}, loose_row = {300, 1u, 3u},
+                       undefined_row = {999, 0u, 0u};
+    CHECK(cv_shape_define(w, 9, &far_atom, 1, nullptr, 0, &ok_row, 1, -1) == CV_ERR_ARG);
+    CHECK(cv_shape_define(w, 9, &self_atom, 1, nullptr, 0, &ok_row, 1, -1) == CV_ERR_ARG);
+    CHECK(cv_shape_define(w, 9, &bad_test, 1, nullptr, 0, &ok_row, 1, -1) == CV_ERR_ARG);
+    CHECK(cv_shape_define(w, 9, &no_ids, 1, nullptr, 0, &ok_row, 1, -1) == CV_ERR_ARG);
+    CHECK(cv_shape_define(w, 9, &cube_atom, 1, below_ids, 2, &ok_row, 1, -1) == CV_ERR_ARG);   // ids nobody takes
+    CHECK(cv_shape_define(w, 9, &cube_atom, 1, nullptr, 0, &wide_row, 1, -1) == CV_ERR_ARG);
+    CHECK(cv_shape_define(w, 9, &cube_atom, 1, nullptr, 0, &loose_row, 1, -1) == CV_ERR_ARG);
+    CHECK(cv_shape_define(w, 9, &cube_atom, 1, nullptr, 0, &undefined_row, 1, -1) == CV_ERR_ARG);
+    CHECK(cv_shape_define(w, CV_SHAPE_MAX_ID + 1, &cube_atom, 1, nullptr, 0, &ok_row, 1, -1) == CV_ERR_ARG);
+    CHECK(cv_block_shape_bind(w, DIRT, -1, 0, 9, 0) == CV_ERR_ARG);    // undefined shape
+    CHECK(cv_block_shape_bind(w, DIRT, -1, 0, 1, 4) == CV_ERR_ARG);    // turns
+    CHECK(cv_shape_quads(w, 1, 0, 64, nullptr, 0) == CV_ERR_ARG);      // mask past 2^6
+    CHECK(cv_shape_quads(w, 9, 0, 0, nullptr, 0) == CV_ERR_ARG);
+
+    // 10. Unbinding: leaves are cubes again in detail meshes; clearing everything drops the walls' shapes too.
+    CHECK(cv_block_shape_bind(w, LEAVES, -1, 0, -1, 0) == CV_OK);
+    std::fill(ids.begin(), ids.end(), AIR);
+    put(5, 5, 5, LEAVES);
+    build();
+    CHECK(count_quads(near_b) == 6 && stamps_of(near_b) == 0 && (near_b.flags & 4u) == 0);
+    CHECK(cv_block_shapes_clear(w, -1) == CV_OK);
+    {
+        auto cfg = mesh_config(w);
+        CHECK(cfg->shape_bindings.empty() && !cfg->is_shaped(PAL) && cfg->shapes[2] != nullptr);
+    }
+    cv_world_destroy(w);
+}
+
 void test_oversize_models() {
     cv_world* w = make_world(-1024, 1024);
     // range: [-4, 5] accepted, beyond refused (the old limit was [-1, 2])
@@ -1632,6 +1938,7 @@ int main() {
         {"walk", test_walk},
         {"models", test_models},
         {"detail blocks", test_detail_blocks},
+        {"neighbour shapes", test_shapes},
         {"oversize models", test_oversize_models},
         {"fluids", test_fluids},
         {"packing", test_packing},

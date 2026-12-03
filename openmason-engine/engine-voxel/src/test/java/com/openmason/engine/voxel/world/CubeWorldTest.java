@@ -322,6 +322,39 @@ class CubeWorldTest {
     }
 
     @Test
+    void neighbourShapesThroughTheBinding() {
+        assumeTrue(CendaVoxelWorld.hasMesher() && CendaVoxelWorld.SHAPE_DEFINE != null, "library without shapes");
+        // A one-quad "arm" model reaching east, drawn when the east neighbour is stone (an IDS atom).
+        float[] pos = {0.5f, 0, 0.4f, 1, 0, 0.4f, 1, 1, 0.4f, 0.5f, 1, 0.4f};
+        world.defineModel(9, List.of(new CubeWorld.ModelQuad(pos, new float[8], new float[]{0, 0, -1}, 33, 2, 0)));
+        world.defineShape(1, List.of(new CubeWorld.ShapeAtom(1, 0, 0, CubeWorld.SHAPE_TEST_IDS, new int[]{STONE})),
+            List.of(new CubeWorld.ShapeRow(9, 1, 1)), -1);
+        world.bindBlockShape(GLASS, -1, 0, 1, 1);   // turned once: the table's east reads north
+        world.createCube(0, 0, 0, AIR);
+        world.set(5, 5, 5, GLASS);
+        world.set(5, 5, 4, STONE);
+        CubeWorld.ShapeCell cell = world.shapeCell(5, 5, 5);
+        assertTrue(cell.drawsModel());
+        assertEquals(1, cell.shapeId());
+        assertEquals(1, cell.quarterTurns());
+        assertEquals(1, cell.mask());
+        List<CubeWorld.ModelQuad> quads = world.shapeQuads(1, 1, 1);
+        assertEquals(1, quads.size());
+        CubeWorld.ModelQuad q = quads.get(0);
+        assertEquals(33, q.textureLayer());
+        assertEquals(5, q.cullFace());   // north turned once: west
+        assertEquals(0.4f, q.pos()[0], 1e-6f);   // x' = z
+        assertEquals(0.5f, q.pos()[2], 1e-6f);   // z' = 1 - x
+        assertEquals(-1f, q.normal()[0], 1e-6f);
+        assertTrue(world.shapeQuads(1, 0, 0).isEmpty());
+        world.clearBlockShapes(-1);
+        assertEquals(-1, world.shapeCell(5, 5, 5).shapeId());
+        assertThrows(IllegalArgumentException.class, () -> world.bindBlockShape(GLASS, -1, 0, 7, 0));
+        assertThrows(IllegalArgumentException.class, () -> world.defineShape(2,
+            List.of(new CubeWorld.ShapeAtom(2, 0, 0, CubeWorld.SHAPE_TEST_CUBE, null)), List.of(), -1));
+    }
+
+    @Test
     void mesherModelsFluidsAndTheWalkThroughTheBinding() {
         assumeTrue(CendaVoxelWorld.hasMesher(), "library without the native mesher");
         int host = 3, water = 4;

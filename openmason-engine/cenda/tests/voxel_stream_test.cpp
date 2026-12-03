@@ -1421,7 +1421,9 @@ void test_remesh_all() {
 
 // DETAIL RADIUS (2026-11-22, cv_stream_set_detail_radius): CV_BLOCK_DETAIL blocks are meshed as their model only
 // in cubes near a viewer; moving the viewer re-meshes exactly the detail cubes that crossed the radius.
-void test_detail_radius() {
+// shaped = the "ore" is a plain cube with a neighbour shape (cv_shape_define, 2026-12-03) instead of a
+// CV_BLOCK_DETAIL cube with a model: a cube's shape is detail too, so the stream must treat it the same way.
+void detail_radius_case(bool shaped) {
     CHECK(cv_stream_set_detail_radius(nullptr, 10) == CV_ERR_ARG);
     const uint32_t mesh = CV_MESH_SMOOTH_LIGHTING | CV_MESH_GREEDY;
     Env env(4, "", false, 7, false, mesh);
@@ -1436,7 +1438,7 @@ void test_detail_radius() {
     constexpr uint16_t ORE = 6;
     uint16_t flags[7];
     for (int i = 0; i < 6; ++i) flags[i] = kFlags[i];
-    flags[ORE] = kSolid | CV_BLOCK_DETAIL;
+    flags[ORE] = shaped ? kSolid : static_cast<uint16_t>(kSolid | CV_BLOCK_DETAIL);
     cv_block_table_set(env.world, flags, 7);
     std::vector<cv_model_quad> quads;
     for (int f = 0; f < 6; ++f) {
@@ -1457,7 +1459,25 @@ void test_detail_radius() {
         quads.push_back(q);
     }
     CHECK(cv_model_define(env.world, 5, quads.data(), 6) == CV_OK);
-    CHECK(cv_block_model_bind(env.world, ORE, -1, 0, 5) == CV_OK);
+    if (shaped) {
+        // Six CUBE atoms: buried = the cube model (cube path), alone in air = a smaller box.
+        std::vector<cv_model_quad> small = quads;
+        for (auto& q : small) {
+            for (auto& c : q.pos) {
+                for (float& v : c) v = 0.25f + 0.5f * v;
+            }
+            q.cull_face = 6;
+        }
+        CHECK(cv_model_define(env.world, 6, small.data(), 6) == CV_OK);
+        const cv_shape_atom atoms[6] = {{0, 1, 0, CV_SHAPE_TEST_CUBE, 0},  {0, -1, 0, CV_SHAPE_TEST_CUBE, 0},
+                                        {0, 0, -1, CV_SHAPE_TEST_CUBE, 0}, {0, 0, 1, CV_SHAPE_TEST_CUBE, 0},
+                                        {1, 0, 0, CV_SHAPE_TEST_CUBE, 0},  {-1, 0, 0, CV_SHAPE_TEST_CUBE, 0}};
+        const cv_shape_row rows[2] = {{5, 0x3Fu, 0x3Fu}, {6, 0x3Fu, 0u}};
+        CHECK(cv_shape_define(env.world, 1, atoms, 6, nullptr, 0, rows, 2, 5) == CV_OK);
+        CHECK(cv_block_shape_bind(env.world, ORE, -1, 0, 1, 0) == CV_OK);
+    } else {
+        CHECK(cv_block_model_bind(env.world, ORE, -1, 0, 5) == CV_OK);
+    }
     // A floating ore (air below and above) in an installed cube of column (x, z).
     auto place = [&](int64_t x, int64_t z) -> Int3 {
         for (int64_t y = 400; y > kMinY + 2; --y) {
@@ -1510,6 +1530,9 @@ void test_detail_radius() {
     CHECK(checked >= 4);
     CHECK(env.stats().errors_total == 0);
 }
+
+void test_detail_radius() { detail_radius_case(false); }
+void test_shape_detail_radius() { detail_radius_case(true); }
 
 // ---- planning and priority (2026-11-17): async TOPs, one distance order -------------------------------------
 
@@ -1849,6 +1872,7 @@ int main() {
         {"remesh_all", test_remesh_all},
         {"mesh recovery + unload cancel", test_mesh_recovery},
         {"detail radius", test_detail_radius},
+        {"detail radius (neighbour shapes)", test_shape_detail_radius},
         {"CHANGED population paths", test_changed_population_paths},
         {"async TOPs (slow column_surface)", test_async_tops},
         {"READY order nearest first", test_ready_order},

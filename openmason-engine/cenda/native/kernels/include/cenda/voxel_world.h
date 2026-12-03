@@ -436,6 +436,77 @@ int32_t cv_face_rule_add(cv_world* world, uint16_t block_id, int32_t state_layer
 /* Removes every rule of block_id (all blocks when block_id < 0, e.g. before an asset reload). */
 int32_t cv_face_rules_clear(cv_world* world, int32_t block_id);
 
+/* Neighbour shapes, added 2026-12-03 (additive): a block whose model follows its neighbours (rounded leaves,
+ * walls whose arms join the next post). A SHAPE is a table over ATOMS - one test of one neighbour cell - and
+ * ROWS - "draw model m when these atoms have these values". A cell's MASK has bit a set when atom a holds; the
+ * mask draws the distinct models of every row that holds ((mask & care) == want), in first-row order, merged
+ * into one model (quads concatenated, plane coverage recomputed). A mask no row holds for draws nothing. Every
+ * mask is composed when the shape is defined (per quarter turn when first bound with it), so meshing a shaped
+ * cell costs one neighbour read per atom and a table lookup.
+ *  - ATOMS: (dx, dy, dz) in -1..1, not all 0 (any of the 26 neighbours, diagonals included), in the SHAPE'S own
+ *    frame, and a test: CV_SHAPE_TEST_CUBE (the neighbour's block flags have CV_BLOCK_CUBE), CV_SHAPE_TEST_SAME
+ *    (the neighbour holds the cell's own block id), CV_SHAPE_TEST_IDS (the neighbour id is one of the atom's
+ *    id_count ids, taken in atom order from `ids`). At most CV_SHAPE_MAX_ATOMS atoms (4096 masks).
+ *  - ROWS: model_id (defined with cv_model_define BEFORE the shape: the shape copies its parts, so define the
+ *    shape again after redefining a part), care = the atom bits the row tests, want = their required values
+ *    (a subset of care; care 0 = always drawn).
+ *  - cube_model (-1: none): for a CV_BLOCK_CUBE block, a mask whose models are exactly {cube_model} is the plain
+ *    cube - the cell stays on the cube path (cube faces, greedy merging), so a canopy's buried leaves cost
+ *    nothing extra. Ignored for other blocks (the model is drawn).
+ *  - TURNS (cv_block_shape_bind quarter_turns 0..3): the table AND its models turn about +Y with the cell. One
+ *    turn takes +z (south) to +x (east), as the engine's StampRotator.rotateY: positions about the cell centre,
+ *    normals and cull faces turn, uvs do not. An atom (dx, dy, dz) reads the neighbour its turned offset names.
+ *  - WHERE A SHAPE APPLIES. A CV_BLOCK_CUBE block's shape is DETAIL: only meshes built with CV_MESH_DETAIL draw it
+ *    (near the viewer, cv_stream_set_detail_radius); other meshes draw the cube. A cube holding a cell whose
+ *    shape is not its cube reports cv_gpu_mesh.flags bit2 (exposed detail) like a CV_BLOCK_DETAIL cell, so
+ *    streams re-mesh it when it crosses the detail radius. A non-cube block's shape applies in every mesh and
+ *    wins over its cv_block_model_bind model. Shapes never change LOD classes (CUBE stays SOLID): far terrain
+ *    draws shaped cubes as cubes, exactly as the near meshes beyond the detail radius do.
+ *  - CULLING. A shaped cell culls and is culled as a model cell: its quads by cull_face against the neighbour,
+ *    its plane coverage (per mask) for the neighbours' one-way shape rule. The partial-height rule (same block,
+ *    different models -> sides drawn) does not apply to shaped cells: the table already decides what a side
+ *    looks like where its neighbour is. The atoms of a cell in the mesher's 1-cell padding read cells outside
+ *    the padding as air (only that cell's plane coverage toward the cube can depend on them).
+ *  - VISIBILITY is per block id: do not mark a shaped block CV_BLOCK_VIS_OPAQUE unless every mask closes the cell.
+ * cv_shape_define returns CV_ERR_ARG for a bad id / count / offset / test / row (undefined model, want outside
+ * care, a bit past atom_count). Defining a shape id again replaces it; its bindings keep pointing at the id. */
+#define CV_SHAPE_MAX_ATOMS 12
+#define CV_SHAPE_MAX_ID 4095
+#define CV_SHAPE_TEST_CUBE 0u
+#define CV_SHAPE_TEST_SAME 1u
+#define CV_SHAPE_TEST_IDS  2u
+typedef struct cv_shape_atom {
+    int8_t dx, dy, dz;       /* neighbour offset, each -1..1, not all 0 */
+    uint8_t test;            /* CV_SHAPE_TEST_* */
+    int32_t id_count;        /* CV_SHAPE_TEST_IDS: ids this atom takes from `ids` (>= 1); otherwise 0 */
+} cv_shape_atom;             /* 8 bytes */
+typedef struct cv_shape_row {
+    int32_t model_id;        /* a model defined with cv_model_define */
+    uint32_t care;           /* atom bits the row tests */
+    uint32_t want;           /* required values of those bits (subset of care) */
+} cv_shape_row;              /* 12 bytes */
+int32_t cv_shape_define(cv_world* world, int32_t shape_id, const cv_shape_atom* atoms, int32_t atom_count,
+                        const uint16_t* ids, int32_t id_count, const cv_shape_row* rows, int32_t row_count,
+                        int32_t cube_model);
+/* Binds (block id, state) to a shape turned quarter_turns (0..3); shape_id < 0 removes that entry. State as for
+ * model bindings: state_layer < 0 sets the block's fallback for every state; state_layer >= 0 binds the cells
+ * whose layer holds state_value (binding another layer than the block's earlier per-state entries drops them;
+ * the fallback stays). A cell with neither a matching entry nor a fallback has no shape. */
+int32_t cv_block_shape_bind(cv_world* world, uint16_t block_id, int32_t state_layer, uint16_t state_value,
+                            int32_t shape_id, int32_t quarter_turns);
+/* Removes every shape binding of block_id (all blocks when block_id < 0). Shape definitions stay. */
+int32_t cv_block_shapes_clear(cv_world* world, int32_t block_id);
+/* The shape cell (x, y, z) has in a CV_MESH_DETAIL mesh, read from the world now (a missing neighbour reads as
+ * air). Writes its binding's shape id (-1: none), turns and the cell's mask (any pointer may be NULL). Returns 1
+ * when the cell draws its shape's model (cv_shape_quads), 0 when it has no shape or draws as the plain cube,
+ * CV_ERR_ARG. For hosts that must match a cell's exact shape (a crack overlay). */
+int32_t cv_shape_cell(cv_world* world, int64_t x, int64_t y, int64_t z, int32_t* shape_id, int32_t* quarter_turns,
+                      int32_t* mask);
+/* The composed model of (shape, turns, mask), cell-local: the number of quads written, -(needed) when cap is
+ * short, CV_ERR_ARG for an undefined shape or a mask / turn out of range. */
+int32_t cv_shape_quads(cv_world* world, int32_t shape_id, int32_t quarter_turns, int32_t mask, cv_model_quad* out,
+                       int32_t cap);
+
 /* ---- GPU-ready meshes ------------------------------------------------------------------------------ */
 /* Region = 8x8x8 cubes (256^3 blocks), rx = floor(cx / 8). Packed meshes are REGION-local in the engine's
  * GPU formats, bit-exact with the Java codecs (engine-voxel MmsQuadCodec with w/h widened to 5 bits,

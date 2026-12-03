@@ -914,6 +914,153 @@ public final class CubeWorld implements AutoCloseable {
         }
     }
 
+    // ---- neighbour shapes (cv_shape_define / cv_block_shape_bind, 2026-12-03) -------------------------------
+
+    /** {@link ShapeAtom#test}: the neighbour is a cube block ({@code CV_BLOCK_CUBE}). */
+    public static final int SHAPE_TEST_CUBE = 0;
+    /** {@link ShapeAtom#test}: the neighbour holds the cell's own block id. */
+    public static final int SHAPE_TEST_SAME = 1;
+    /** {@link ShapeAtom#test}: the neighbour id is one of {@link ShapeAtom#ids}. */
+    public static final int SHAPE_TEST_IDS = 2;
+    /** Most atoms one shape may test ({@code CV_SHAPE_MAX_ATOMS}): 4096 masks. */
+    public static final int SHAPE_MAX_ATOMS = 12;
+    /** Highest shape id ({@code CV_SHAPE_MAX_ID}). */
+    public static final int SHAPE_MAX_ID = 4095;
+
+    /**
+     * One neighbour test of a shape ({@code cv_shape_atom}): offset {@code (dx, dy, dz)} in -1..1 (not all 0) in the
+     * shape's own frame and a {@code SHAPE_TEST_*}; {@code ids} only for {@link #SHAPE_TEST_IDS} (empty otherwise).
+     */
+    public record ShapeAtom(int dx, int dy, int dz, int test, int[] ids) {
+        public ShapeAtom {
+            ids = ids == null ? new int[0] : ids.clone();
+        }
+    }
+
+    /** One row of a shape ({@code cv_shape_row}): draw {@code modelId} when {@code (mask & care) == want}. */
+    public record ShapeRow(int modelId, int care, int want) {
+    }
+
+    /**
+     * Defines (or replaces) neighbour shape {@code shapeId} (voxel_world.h {@code cv_shape_define}): every mask over
+     * {@code atoms} draws the distinct models of the rows that hold, merged; for a cube block, a mask drawing exactly
+     * {@code cubeModel} (-1: none) stays the plain cube. The rows' models must be defined already.
+     */
+    public void defineShape(int shapeId, java.util.List<ShapeAtom> atoms, java.util.List<ShapeRow> rows, int cubeModel) {
+        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.SHAPE_DEFINE, "cv_shape_define");
+        int idCount = 0;
+        for (ShapeAtom atom : atoms) idCount += atom.ids().length;
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment at = a.allocate(Math.max(1, atoms.size()) * 8L, 8);
+            MemorySegment ids = a.allocate(Math.max(1, idCount) * 2L, 2);
+            int next = 0;
+            for (int i = 0; i < atoms.size(); i++) {
+                ShapeAtom atom = atoms.get(i);
+                long base = i * 8L;
+                at.set(java.lang.foreign.ValueLayout.JAVA_BYTE, base, (byte) atom.dx());
+                at.set(java.lang.foreign.ValueLayout.JAVA_BYTE, base + 1, (byte) atom.dy());
+                at.set(java.lang.foreign.ValueLayout.JAVA_BYTE, base + 2, (byte) atom.dz());
+                at.set(java.lang.foreign.ValueLayout.JAVA_BYTE, base + 3, (byte) atom.test());
+                at.set(I32, base + 4, atom.ids().length);
+                for (int id : atom.ids()) {
+                    ids.set(java.lang.foreign.ValueLayout.JAVA_SHORT, 2L * next++, (short) id);
+                }
+            }
+            MemorySegment rs = a.allocate(Math.max(1, rows.size()) * 12L, 4);
+            for (int i = 0; i < rows.size(); i++) {
+                ShapeRow row = rows.get(i);
+                rs.set(I32, i * 12L, row.modelId());
+                rs.set(I32, i * 12L + 4, row.care());
+                rs.set(I32, i * 12L + 8, row.want());
+            }
+            int r = (int) h.invokeExact(pointer(), shapeId, at, atoms.size(), ids, idCount, rs, rows.size(), cubeModel);
+            if (r < 0) throw failure("cv_shape_define", r);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * Binds {@code (blockId, stateValue of layer stateLayer)} to shape {@code shapeId} turned {@code quarterTurns}
+     * (0..3, one turn takes south to east); {@code stateLayer < 0} sets the block's fallback for every state;
+     * {@code shapeId < 0} removes the entry ({@code cv_block_shape_bind}).
+     */
+    public void bindBlockShape(int blockId, int stateLayer, int stateValue, int shapeId, int quarterTurns) {
+        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.BLOCK_SHAPE_BIND, "cv_block_shape_bind");
+        try {
+            int r = (int) h.invokeExact(pointer(), (char) blockId, stateLayer, (char) stateValue, shapeId, quarterTurns);
+            if (r < 0) throw failure("cv_block_shape_bind", r);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /** Removes every shape binding of {@code blockId}, or of every block when {@code blockId < 0}. */
+    public void clearBlockShapes(int blockId) {
+        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.BLOCK_SHAPES_CLEAR, "cv_block_shapes_clear");
+        try {
+            int r = (int) h.invokeExact(pointer(), blockId);
+            if (r < 0) throw failure("cv_block_shapes_clear", r);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * The shape a cell draws in a near (detail) mesh ({@code cv_shape_cell}): {@code drawsModel} false when it has no
+     * shape ({@code shapeId} -1) or draws as its plain cube.
+     */
+    public record ShapeCell(boolean drawsModel, int shapeId, int quarterTurns, int mask) {
+    }
+
+    /** {@code cv_shape_cell} of block {@code (x, y, z)}, read from the world now. */
+    public ShapeCell shapeCell(long x, long y, long z) {
+        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.SHAPE_CELL, "cv_shape_cell");
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment out = a.allocate(12, 4);
+            int r = (int) h.invokeExact(pointer(), x, y, z, out, out.asSlice(4), out.asSlice(8));
+            if (r < 0) throw failure("cv_shape_cell", r);
+            return new ShapeCell(r == 1, out.get(I32, 0), out.get(I32, 4), out.get(I32, 8));
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /** The composed model of {@code (shapeId, quarterTurns, mask)}, cell-local ({@code cv_shape_quads}). */
+    public java.util.List<ModelQuad> shapeQuads(int shapeId, int quarterTurns, int mask) {
+        MethodHandle h = CendaVoxelWorld.require(CendaVoxelWorld.SHAPE_QUADS, "cv_shape_quads");
+        int cap = 64;
+        try (Arena a = Arena.ofConfined()) {
+            for (int attempt = 0; attempt < 2; attempt++) {
+                MemorySegment seg = a.allocate(cap * MODEL_QUAD_BYTES, 8);
+                int r = (int) h.invokeExact(pointer(), shapeId, quarterTurns, mask, seg, cap);
+                if (isNeed(r)) {
+                    cap = (int) needed(r);
+                    continue;
+                }
+                if (r < 0) throw failure("cv_shape_quads", r);
+                java.util.List<ModelQuad> out = new java.util.ArrayList<>(r);
+                for (int i = 0; i < r; i++) {
+                    long base = i * MODEL_QUAD_BYTES;
+                    float[] pos = new float[12];
+                    float[] uv = new float[8];
+                    float[] normal = new float[3];
+                    MemorySegment.copy(seg, java.lang.foreign.ValueLayout.JAVA_FLOAT, base, pos, 0, 12);
+                    MemorySegment.copy(seg, java.lang.foreign.ValueLayout.JAVA_FLOAT, base + 48, uv, 0, 8);
+                    MemorySegment.copy(seg, java.lang.foreign.ValueLayout.JAVA_FLOAT, base + 80, normal, 0, 3);
+                    out.add(new ModelQuad(pos, uv, normal,
+                        Short.toUnsignedInt(seg.get(java.lang.foreign.ValueLayout.JAVA_SHORT, base + 92)),
+                        Byte.toUnsignedInt(seg.get(java.lang.foreign.ValueLayout.JAVA_BYTE, base + 94)),
+                        Byte.toUnsignedInt(seg.get(java.lang.foreign.ValueLayout.JAVA_BYTE, base + 95))));
+                }
+                return out;
+            }
+            throw new IllegalStateException("cv_shape_quads: model kept growing");
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
     /** {@link #visibleCubes}: visible present cubes and unknown missing ones, both as triples. */
     public record VisibleCubes(long[] visible, long[] missing, long missingTotal) {
     }

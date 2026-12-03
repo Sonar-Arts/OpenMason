@@ -88,7 +88,7 @@ void build_classes(MeshWork& w) {
                                                                        : uint8_t{kClsOpaqueCube};
             if ((f & CV_BLOCK_TRANSLUCENT) != 0) c |= kClsTranslucentCube;
         } else {
-            if (cfg.is_bound(bid) || (f & CV_BLOCK_HOST_GEOMETRY) != 0) c |= kClsSpecial;
+            if (cfg.is_bound(bid) || cfg.is_shaped(bid) || (f & CV_BLOCK_HOST_GEOMETRY) != 0) c |= kClsSpecial;
             if ((f & (CV_BLOCK_TRANSPARENT | CV_BLOCK_TRANSLUCENT)) != 0) c |= kClsSee;
         }
         if (bid != air && (f & CV_BLOCK_VIS_OPAQUE) != 0) c |= kClsVisClosed;
@@ -349,6 +349,7 @@ const int64_t* MeshWork::sky_ring() {
 }
 
 const Model* MeshWork::model_at(int px, int py, int pz) const {
+    if (const Model* shaped = shape_model_at(*this, px, py, pz)) return shaped;
     const uint16_t id = id_at(px, py, pz);
     const Binding* b = cfg->binding(id);
     if (b == nullptr) return nullptr;
@@ -357,6 +358,7 @@ const Model* MeshWork::model_at(int px, int py, int pz) const {
 }
 
 bool mesh_has_exposed_detail(const MeshWork& w) {
+    if (w.shape_exposed) return true;
     if (!w.any_detail) return false;
     for (int py = 1; py <= 32; ++py) {
         for (int pz = 1; pz <= 32; ++pz) {
@@ -374,6 +376,7 @@ bool mesh_has_exposed_detail(const MeshWork& w) {
 }
 
 bool cell_fills(const MeshWork& w, int px, int py, int pz, int face) {
+    if (const Model* shaped = shape_model_at(w, px, py, pz)) return ((shaped->fills >> face) & 1u) != 0;
     const uint16_t id = w.id_at(px, py, pz);
     const uint8_t c = w.cls[id];
     if ((c & kClsAir) != 0) return false;
@@ -416,6 +419,7 @@ int32_t mesh_prepare(cv_world* world, int64_t cx, int64_t cy, int64_t cz, uint32
     w.y0 = cy * CV_CUBE_EDGE;
     build_classes(w);
     classify(w);
+    resolve_shapes(w);
     return CV_OK;
 }
 
