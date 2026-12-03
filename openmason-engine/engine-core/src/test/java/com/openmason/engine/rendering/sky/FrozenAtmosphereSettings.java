@@ -1,4 +1,6 @@
-package com.openmason.engine.rendering.sky.atmosphere;
+// FROZEN COPY of the Java pass OpenMason 21a677e2 added and the Java feature freeze moved to Cenda (cx_*, render.h):
+// the parity reference for AtmosphereNativeParityGlTest. Never edit it to make the test pass.
+package com.openmason.engine.rendering.sky;
 
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import org.joml.Vector3f;
@@ -24,14 +26,14 @@ import org.joml.Vector3fc;
  * @param ozoneWidth           the tent's full width
  * @param groundAlbedo         the ground's diffuse reflectance, for the light it bounces into the sky
  */
-public record AtmosphereSettings(float bottomRadius, float topRadius,
+public record FrozenAtmosphereSettings(float bottomRadius, float topRadius,
                                  Vector3fc rayleighScattering, float rayleighScaleHeight,
                                  Vector3fc mieScattering, Vector3fc mieAbsorption, float mieScaleHeight,
                                  float mieG,
                                  Vector3fc ozoneAbsorption, float ozoneCenter, float ozoneWidth,
                                  Vector3fc groundAlbedo) {
 
-    public AtmosphereSettings {
+    public FrozenAtmosphereSettings {
         // Copies, so a caller's later change cannot alter settings the LUTs were built from.
         rayleighScattering = new Vector3f(rayleighScattering);
         mieScattering = new Vector3f(mieScattering);
@@ -46,8 +48,8 @@ public record AtmosphereSettings(float bottomRadius, float topRadius,
      * absorption 4.4e-3/km with a 1.2 km scale height, g = 0.8; ozone absorption
      * (0.650, 1.881, 0.085)e-3/km in a tent 30 km wide centred at 25 km.
      */
-    public static AtmosphereSettings earth() {
-        return new AtmosphereSettings(6360f, 6460f,
+    public static FrozenAtmosphereSettings earth() {
+        return new FrozenAtmosphereSettings(6360f, 6460f,
                 new Vector3f(5.802e-3f, 13.558e-3f, 33.1e-3f), 8f,
                 new Vector3f(3.996e-3f), new Vector3f(4.4e-3f), 1.2f, 0.8f,
                 new Vector3f(0.650e-3f, 1.881e-3f, 0.085e-3f), 25f, 30f,

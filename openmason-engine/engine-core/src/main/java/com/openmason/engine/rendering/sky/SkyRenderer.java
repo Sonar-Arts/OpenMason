@@ -17,12 +17,11 @@ import static org.lwjgl.opengl.GL20.*;
 import static org.lwjgl.opengl.GL30.*;
 
 // Project Imports
+import com.openmason.engine.rendering.CendaRender;
 import com.openmason.engine.rendering.RenderOrigin;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import com.openmason.engine.rendering.shaders.ShaderResourceLoader;
 import com.openmason.engine.rendering.gl.PngTextureUploader;
-import com.openmason.engine.rendering.sky.atmosphere.AtmosphereLuts;
-import com.openmason.engine.rendering.sky.atmosphere.AtmosphereSettings;
 
 /**
  * Renderer for procedural sky with sun and moon.
@@ -47,8 +46,11 @@ public class SkyRenderer {
     private static final String MOON_TEXTURE = "/textures/sky/moon.png";
     /** Texture unit the moon is bound on while the sky draws (restored afterwards). */
     private static final int MOON_TEXTURE_UNIT = 0;
-    /** Units the atmosphere's LUTs are bound on while the sky draws: transmittance, sun and moon sky views. */
-    private static final int TRANSMITTANCE_UNIT = 1, SUN_SKY_VIEW_UNIT = 2, MOON_SKY_VIEW_UNIT = 3;
+    /**
+     * First of the three units the atmosphere's tables are bound on while the sky draws (transmittance, sun and
+     * moon sky views: 1, 2, 3; restored afterwards).
+     */
+    private static final int ATMOSPHERE_FIRST_UNIT = 1;
     private int moonTexture;
 
     /** The hand-painted sky's uniforms (sky.frag paintedSkyColor). */
@@ -56,8 +58,8 @@ public class SkyRenderer {
             "sunsetCoverage", "sunGlow", "sunColor", "earthShadowColor", "earthShadowHeight", "twilightBand",
             "aerosol", "aureole"};
 
-    private AtmosphereLuts atmosphereLuts;
-    private AtmosphereSettings atmosphere = AtmosphereSettings.earth();
+    /** The physical sky's look-up tables (Earth's atmosphere), native: Cenda's cx_atmosphere. */
+    private CendaRender.Atmosphere atmosphere;
 
     // Sky dome vertices (cube that will be expanded in vertex shader)
     private static final float[] SKY_VERTICES = {
@@ -94,12 +96,7 @@ public class SkyRenderer {
         initializeOpenGLResources();
         initializeShaders();
         initializeMoonTexture();
-        atmosphereLuts = new AtmosphereLuts();
-    }
-
-    /** The atmosphere the sky is drawn through; the LUTs that depend on it rebuild on the next frame. */
-    public void setAtmosphere(AtmosphereSettings atmosphere) {
-        this.atmosphere = atmosphere;
+        atmosphere = CendaRender.createAtmosphere();
     }
 
     /**
@@ -175,13 +172,11 @@ public class SkyRenderer {
             skyShaderProgram.createUniform("skyAngle");
             skyShaderProgram.createUniform("time");
             skyShaderProgram.createUniform("exposure");
-            skyShaderProgram.createUniform("viewHeight");
             for (String painted : PAINTED_UNIFORMS) {
                 skyShaderProgram.createUniform(painted);
             }
-            skyShaderProgram.createUniform("transmittanceLut");
-            skyShaderProgram.createUniform("sunSkyView");
-            skyShaderProgram.createUniform("moonSkyView");
+            // transmittanceLut, sunSkyView, moonSkyView, viewHeight and atmosphere.glsl's uniforms are set by
+            // the native atmosphere (CendaRender.Atmosphere.bind).
             skyShaderProgram.createUniform("moonTexture");
 
         } catch (Exception e) {
@@ -208,8 +203,7 @@ public class SkyRenderer {
      */
     public void renderSky(Matrix4f projectionMatrix, Matrix4f viewMatrix, Vector3f cameraPosition,
                           SkyParams sky) {
-        float viewHeight = atmosphere.bottomRadius() + Math.max(sky.viewAltitude(), 0.001f);
-        atmosphereLuts.update(atmosphere, sky.sunDirection(), sky.moonDirection(), viewHeight);
+        atmosphere.update(sky.sunDirection().y, sky.moonDirection().y, sky.viewAltitude());
 
         // Save current OpenGL state
         boolean depthTestEnabled = glIsEnabled(GL_DEPTH_TEST);
@@ -251,7 +245,6 @@ public class SkyRenderer {
         skyShaderProgram.setUniform("skyAngle", sky.skyAngle());
         skyShaderProgram.setUniform("time", sky.time());
         skyShaderProgram.setUniform("exposure", sky.exposure());
-        skyShaderProgram.setUniform("viewHeight", viewHeight);
         skyShaderProgram.setUniform("paintedSky", sky.paintedSky());
         skyShaderProgram.setUniform("horizonColor", sky.horizonColor());
         skyShaderProgram.setUniform("sunsetColor", sky.sunsetColor());
@@ -263,32 +256,23 @@ public class SkyRenderer {
         skyShaderProgram.setUniform("twilightBand", sky.twilightBand());
         skyShaderProgram.setUniform("aerosol", sky.aerosol());
         skyShaderProgram.setUniform("aureole", sky.aureole());
-        atmosphere.applyTo(skyShaderProgram);
         skyShaderProgram.setUniform("moonTexture", MOON_TEXTURE_UNIT);
-        skyShaderProgram.setUniform("transmittanceLut", TRANSMITTANCE_UNIT);
-        skyShaderProgram.setUniform("sunSkyView", SUN_SKY_VIEW_UNIT);
-        skyShaderProgram.setUniform("moonSkyView", MOON_SKY_VIEW_UNIT);
 
         int previousUnit = glGetInteger(GL_ACTIVE_TEXTURE);
-        int[] units = {MOON_TEXTURE_UNIT, TRANSMITTANCE_UNIT, SUN_SKY_VIEW_UNIT, MOON_SKY_VIEW_UNIT};
-        int[] textures = {moonTexture, atmosphereLuts.transmittanceTexture(),
-                atmosphereLuts.sunSkyViewTexture(), atmosphereLuts.moonSkyViewTexture()};
-        int[] previousTextures = new int[units.length];
-        for (int i = 0; i < units.length; i++) {
-            glActiveTexture(GL_TEXTURE0 + units[i]);
-            previousTextures[i] = glGetInteger(GL_TEXTURE_BINDING_2D);
-            glBindTexture(GL_TEXTURE_2D, textures[i]);
-        }
+        glActiveTexture(GL_TEXTURE0 + MOON_TEXTURE_UNIT);
+        int previousMoonUnitTexture = glGetInteger(GL_TEXTURE_BINDING_2D);
+        glBindTexture(GL_TEXTURE_2D, moonTexture);
+        // The atmosphere's uniforms and its tables on units 1-3 (their bindings kept for unbind).
+        atmosphere.bind(skyShaderProgram.getProgramId(), ATMOSPHERE_FIRST_UNIT);
 
         // Bind sky VAO and render
         glBindVertexArray(skyVAO);
         glDrawElements(GL_TRIANGLES, SKY_INDICES.length, GL_UNSIGNED_INT, 0);
         glBindVertexArray(0);
 
-        for (int i = 0; i < units.length; i++) {
-            glActiveTexture(GL_TEXTURE0 + units[i]);
-            glBindTexture(GL_TEXTURE_2D, previousTextures[i]);
-        }
+        atmosphere.unbind();
+        glActiveTexture(GL_TEXTURE0 + MOON_TEXTURE_UNIT);
+        glBindTexture(GL_TEXTURE_2D, previousMoonUnitTexture);
         glActiveTexture(previousUnit);
 
         // Unbind shader
@@ -328,8 +312,9 @@ public class SkyRenderer {
         if (moonTexture != 0) {
             glDeleteTextures(moonTexture);
         }
-        if (atmosphereLuts != null) {
-            atmosphereLuts.cleanup();
+        if (atmosphere != null) {
+            atmosphere.close();
+            atmosphere = null;
         }
 
         if (skyVAO != 0) {

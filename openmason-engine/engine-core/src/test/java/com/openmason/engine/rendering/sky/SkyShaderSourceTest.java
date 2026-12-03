@@ -59,6 +59,13 @@ class SkyShaderSourceTest {
                     "sky shaders do not declare uniform " + name);
         }
         assertTrue(names.size() >= 20, "found only " + names.size() + " uniforms; did the renderer change shape?");
+        // The native atmosphere (cx_atmosphere_bind, cenda/render.h) sets these on the sky program by name.
+        for (String name : new String[]{"transmittanceLut", "sunSkyView", "moonSkyView", "viewHeight",
+                "uBottomRadius", "uTopRadius", "uRayleighScattering", "uMieScattering", "uMieAbsorption", "uMieG",
+                "uOzoneAbsorption", "uGroundAlbedo"}) {
+            assertTrue(Pattern.compile("uniform\\s+\\w+\\s+" + name + "\\s*;").matcher(shaders).find(),
+                    "sky shaders do not declare the native atmosphere's uniform " + name);
+        }
     }
 
     /**

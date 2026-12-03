@@ -20,7 +20,8 @@ import static org.lwjgl.opengl.GL30.*;
  * brighter than white survives. {@code endFrame} lets each registered
  * {@link PostProcessingEffect} composite into that HDR scene (god rays add to it), blits the
  * scene's depth to the default framebuffer, and finally draws the scene there through
- * exposure, the night grade and the fitted ACES curve ({@link ToneMapPass}).</p>
+ * exposure, the night grade and the fitted ACES curve (the native tone-map pass,
+ * {@link com.openmason.engine.rendering.CendaRender.ToneMap}).</p>
  *
  * <p>After {@code endFrame} returns, GL state matches what overlay/UI code expects following a
  * world render: default framebuffer bound, window viewport, depth test on (GL_LESS), depth
@@ -32,7 +33,7 @@ public class PostProcessingPipeline {
 
     private final RenderTarget sceneTarget;
     private final FullscreenQuad quad;
-    private final ToneMapPass toneMap;
+    private final com.openmason.engine.rendering.CendaRender.ToneMap toneMap;
     private final List<PostProcessingEffect> effects = new ArrayList<>();
 
     /**
@@ -46,7 +47,7 @@ public class PostProcessingPipeline {
     public PostProcessingPipeline(int width, int height) {
         sceneTarget = new RenderTarget(width, height, true, GL_R11F_G11F_B10F);
         quad = new FullscreenQuad();
-        toneMap = new ToneMapPass();
+        toneMap = com.openmason.engine.rendering.CendaRender.createToneMap();
     }
 
     /**
@@ -84,7 +85,7 @@ public class PostProcessingPipeline {
 
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glViewport(0, 0, width, height);
-        toneMap.draw(sceneTarget.getColorTexture(), quad, params);
+        toneMap.draw(sceneTarget.getColorTexture(), params.exposure(), params.nightAdaptation());
 
         // State contract: leave GL exactly as overlay/UI code expects after a world render.
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -151,7 +152,7 @@ public class PostProcessingPipeline {
             effect.cleanup();
         }
         effects.clear();
-        toneMap.cleanup();
+        toneMap.close();
         quad.cleanup();
         sceneTarget.cleanup();
     }

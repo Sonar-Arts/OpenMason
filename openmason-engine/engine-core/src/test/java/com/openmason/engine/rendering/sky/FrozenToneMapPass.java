@@ -1,5 +1,9 @@
-package com.openmason.engine.rendering.postfx;
+// FROZEN COPY of the Java pass OpenMason 21a677e2 added and the Java feature freeze moved to Cenda (cx_*, render.h):
+// the parity reference for AtmosphereNativeParityGlTest. Never edit it to make the test pass.
+package com.openmason.engine.rendering.sky;
 
+import com.openmason.engine.rendering.postfx.FullscreenQuad;
+import com.openmason.engine.rendering.postfx.PostFxFrameParams;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import com.openmason.engine.rendering.shaders.ShaderResourceLoader;
 
@@ -12,11 +16,11 @@ import static org.lwjgl.opengl.GL13.glActiveTexture;
  * exposure, the night grade and the fitted ACES curve ({@code shaders/postfx/tonemap.frag}).
  * Writes colour only; depth testing and depth writes are off while it draws.
  */
-final class ToneMapPass {
+final class FrozenToneMapPass {
 
     private final ShaderProgram program;
 
-    ToneMapPass() {
+    FrozenToneMapPass() {
         program = new ShaderProgram();
         program.createVertexShader(ShaderResourceLoader.load("/shaders/postfx/fullscreen.vert"));
         program.createFragmentShader(ShaderResourceLoader.load("/shaders/postfx/tonemap.frag"));

@@ -1,4 +1,6 @@
-package com.openmason.engine.rendering.sky.atmosphere;
+// FROZEN COPY of the Java pass OpenMason 21a677e2 added and the Java feature freeze moved to Cenda (cx_*, render.h):
+// the parity reference for AtmosphereNativeParityGlTest. Never edit it to make the test pass.
+package com.openmason.engine.rendering.sky;
 
 import com.openmason.engine.rendering.postfx.FullscreenQuad;
 import com.openmason.engine.rendering.postfx.RenderTarget;
@@ -26,11 +28,11 @@ import static org.lwjgl.opengl.GL30.*;
  *   <li><b>Sky view</b> (192x108, one per light): the sky's radiance round the viewer, latitude by
  *       longitude from the light's azimuth, with most texels near the horizon.</li>
  * </ul>
- * The first two depend only on the {@link AtmosphereSettings} and are rebuilt only when those
+ * The first two depend only on the {@link FrozenAtmosphereSettings} and are rebuilt only when those
  * change; the sky views follow the sun, the moon and the viewer's height and are rebuilt every
  * {@link #update}. Radiance is per unit illuminance of the light. Main (GL) thread only.
  */
-public final class AtmosphereLuts {
+public final class FrozenAtmosphereLuts {
 
     public static final int TRANSMITTANCE_WIDTH = 256, TRANSMITTANCE_HEIGHT = 64;
     public static final int MULTISCATTER_SIZE = 32;
@@ -51,7 +53,7 @@ public final class AtmosphereLuts {
     private final ShaderProgram multiScatterProgram = program("multiscatter_lut.frag");
     private final ShaderProgram skyViewProgram = program("skyview_lut.frag");
 
-    private AtmosphereSettings built;
+    private FrozenAtmosphereSettings built;
 
     private static ShaderProgram program(String fragment) {
         ShaderProgram program = new ShaderProgram();
@@ -67,7 +69,7 @@ public final class AtmosphereLuts {
      *
      * @param viewHeight the viewer's distance from the planet's centre, km
      */
-    public void update(AtmosphereSettings settings, Vector3fc sunDir, Vector3fc moonDir, float viewHeight) {
+    public void update(FrozenAtmosphereSettings settings, Vector3fc sunDir, Vector3fc moonDir, float viewHeight) {
         int drawFbo = glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING);
         int readFbo = glGetInteger(GL_READ_FRAMEBUFFER_BINDING);
         int[] viewport = new int[4];
@@ -110,14 +112,14 @@ public final class AtmosphereLuts {
         if (cull) glEnable(GL_CULL_FACE);
     }
 
-    private void drawTransmittance(AtmosphereSettings settings) {
+    private void drawTransmittance(FrozenAtmosphereSettings settings) {
         transmittance.bind();
         transmittanceProgram.bind();
         settings.applyTo(transmittanceProgram);
         quad.draw();
     }
 
-    private void drawMultiScatter(AtmosphereSettings settings) {
+    private void drawMultiScatter(FrozenAtmosphereSettings settings) {
         multiScatter.bind();
         multiScatterProgram.bind();
         settings.applyTo(multiScatterProgram);
@@ -125,7 +127,7 @@ public final class AtmosphereLuts {
         quad.draw();
     }
 
-    private void drawSkyView(RenderTarget target, AtmosphereSettings settings, float lightZenithCos,
+    private void drawSkyView(RenderTarget target, FrozenAtmosphereSettings settings, float lightZenithCos,
                              float viewHeight) {
         target.bind();
         skyViewProgram.bind();

@@ -219,5 +219,9 @@ check_abi "animation graph" "$HERE/native/kernels/include/cenda/anim_graph.h" CG
 # The .omo model codec (co_*, #167) has no Java fallback either: OMOReader / OMOSerializer throw with this diagnostic.
 check_abi "model" "$HERE/native/kernels/include/cenda/model.h" CO_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/format/omo/CendaOmo.java"
+# The render passes (cx_*: the sky's atmosphere tables, the tone map) have no Java fallback either:
+# SkyRenderer / PostProcessingPipeline construction throws with this diagnostic.
+check_abi "render" "$HERE/native/kernels/include/cenda/render.h" CX_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/CendaRender.java"
 
 echo "[cenda] kernels ready: $LIB"

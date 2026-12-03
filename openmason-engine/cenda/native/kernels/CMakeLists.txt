@@ -170,7 +170,12 @@ add_library(cenda_kernels SHARED
         src/model/mesh_pipeline.cpp
         src/model/sprite_mesh.cpp
         src/graph/anim_graph.cpp
-        src/graph/anim_graph_edit.cpp)
+        src/graph/anim_graph_edit.cpp
+        src/render/render_abi.cpp
+        src/render/gl_api.cpp
+        src/render/gl_util.cpp
+        src/render/atmosphere.cpp
+        src/render/tonemap.cpp)
 
 target_include_directories(cenda_kernels PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(cenda_kernels

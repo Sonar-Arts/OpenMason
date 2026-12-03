@@ -5,7 +5,7 @@ import org.joml.Vector3f;
 /**
  * One frame's sky, as the caller's time-of-day system resolves it. Keeps
  * {@link SkyRenderer} free of any game-world coupling. By day and by night the sky's colours
- * come from the atmosphere ({@link com.openmason.engine.rendering.sky.atmosphere.AtmosphereSettings});
+ * come from the atmosphere (Earth's, in Cenda's native sky tables: {@link com.openmason.engine.rendering.CendaRender});
  * through the golden hour, the sunset and the blue hour the caller's hand-painted sky takes
  * over ({@code paintedSky}), drawn from the palette and shapes below.
  *

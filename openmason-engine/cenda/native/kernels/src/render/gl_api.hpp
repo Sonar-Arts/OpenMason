@@ -1,0 +1,133 @@
+// The GL 3.3 core entry points Cenda's render passes use, resolved at run time through the
+// host's proc-address function (cx_gl_load). Cenda links no GL library and includes no GL
+// header: the types, enums and signatures below are the few it needs, as the GL 3.3 core
+// specification defines them.
+#pragma once
+
+#include <cstddef>
+
+#if defined(_WIN32) && !defined(_WIN64)
+#define CENDA_GLAPI __stdcall
+#else
+#define CENDA_GLAPI
+#endif
+
+namespace cenda::gl {
+
+using GLenum = unsigned int;
+using GLboolean = unsigned char;
+using GLbitfield = unsigned int;
+using GLint = int;
+using GLuint = unsigned int;
+using GLsizei = int;
+using GLfloat = float;
+using GLchar = char;
+using GLsizeiptr = std::ptrdiff_t;
+
+inline constexpr GLenum FALSE_ = 0;
+inline constexpr GLenum TRUE_ = 1;
+inline constexpr GLenum TRIANGLES = 0x0004;
+inline constexpr GLenum CULL_FACE = 0x0B44;
+inline constexpr GLenum DEPTH_TEST = 0x0B71;
+inline constexpr GLenum BLEND = 0x0BE2;
+inline constexpr GLenum VIEWPORT = 0x0BA2;
+inline constexpr GLenum TEXTURE_2D = 0x0DE1;
+inline constexpr GLenum FLOAT = 0x1406;
+inline constexpr GLenum RGBA = 0x1908;
+inline constexpr GLenum LINEAR = 0x2601;
+inline constexpr GLenum TEXTURE_MAG_FILTER = 0x2800;
+inline constexpr GLenum TEXTURE_MIN_FILTER = 0x2801;
+inline constexpr GLenum TEXTURE_WRAP_S = 0x2802;
+inline constexpr GLenum TEXTURE_WRAP_T = 0x2803;
+inline constexpr GLenum TEXTURE_BINDING_2D = 0x8069;
+inline constexpr GLenum CLAMP_TO_EDGE = 0x812F;
+inline constexpr GLenum TEXTURE0 = 0x84C0;
+inline constexpr GLenum ACTIVE_TEXTURE = 0x84E0;
+inline constexpr GLenum VERTEX_ARRAY_BINDING = 0x85B5;
+inline constexpr GLenum RGBA32F = 0x8814;
+inline constexpr GLenum ARRAY_BUFFER = 0x8892;
+inline constexpr GLenum STATIC_DRAW = 0x88E4;
+inline constexpr GLenum FRAGMENT_SHADER = 0x8B30;
+inline constexpr GLenum VERTEX_SHADER = 0x8B31;
+inline constexpr GLenum COMPILE_STATUS = 0x8B81;
+inline constexpr GLenum LINK_STATUS = 0x8B82;
+inline constexpr GLenum INFO_LOG_LENGTH = 0x8B84;
+inline constexpr GLenum CURRENT_PROGRAM = 0x8B8D;
+inline constexpr GLenum DRAW_FRAMEBUFFER_BINDING = 0x8CA6;
+inline constexpr GLenum READ_FRAMEBUFFER = 0x8CA8;
+inline constexpr GLenum DRAW_FRAMEBUFFER = 0x8CA9;
+inline constexpr GLenum READ_FRAMEBUFFER_BINDING = 0x8CAA;
+inline constexpr GLenum FRAMEBUFFER_COMPLETE = 0x8CD5;
+inline constexpr GLenum COLOR_ATTACHMENT0 = 0x8CE0;
+inline constexpr GLenum FRAMEBUFFER = 0x8D40;
+
+// name, return type, parameter list
+#define CENDA_GL_FUNCTIONS(X)                                                                        \
+    X(glGetIntegerv, void, (GLenum pname, GLint* data))                                              \
+    X(glIsEnabled, GLboolean, (GLenum cap))                                                          \
+    X(glEnable, void, (GLenum cap))                                                                  \
+    X(glDisable, void, (GLenum cap))                                                                 \
+    X(glDepthMask, void, (GLboolean flag))                                                           \
+    X(glViewport, void, (GLint x, GLint y, GLsizei width, GLsizei height))                           \
+    X(glGetError, GLenum, (void))                                                                    \
+    X(glGenFramebuffers, void, (GLsizei n, GLuint* framebuffers))                                    \
+    X(glDeleteFramebuffers, void, (GLsizei n, const GLuint* framebuffers))                           \
+    X(glBindFramebuffer, void, (GLenum target, GLuint framebuffer))                                  \
+    X(glFramebufferTexture2D, void, (GLenum target, GLenum attachment, GLenum textarget,             \
+                                     GLuint texture, GLint level))                                   \
+    X(glCheckFramebufferStatus, GLenum, (GLenum target))                                             \
+    X(glGenTextures, void, (GLsizei n, GLuint* textures))                                            \
+    X(glDeleteTextures, void, (GLsizei n, const GLuint* textures))                                   \
+    X(glBindTexture, void, (GLenum target, GLuint texture))                                          \
+    X(glActiveTexture, void, (GLenum texture))                                                       \
+    X(glTexImage2D, void, (GLenum target, GLint level, GLint internalformat, GLsizei width,          \
+                           GLsizei height, GLint border, GLenum format, GLenum type,                 \
+                           const void* pixels))                                                      \
+    X(glTexParameteri, void, (GLenum target, GLenum pname, GLint param))                             \
+    X(glCreateShader, GLuint, (GLenum type))                                                         \
+    X(glShaderSource, void, (GLuint shader, GLsizei count, const GLchar* const* string,              \
+                             const GLint* length))                                                   \
+    X(glCompileShader, void, (GLuint shader))                                                        \
+    X(glGetShaderiv, void, (GLuint shader, GLenum pname, GLint* params))                             \
+    X(glGetShaderInfoLog, void, (GLuint shader, GLsizei bufSize, GLsizei* length, GLchar* infoLog))  \
+    X(glDeleteShader, void, (GLuint shader))                                                         \
+    X(glCreateProgram, GLuint, (void))                                                               \
+    X(glAttachShader, void, (GLuint program, GLuint shader))                                         \
+    X(glDetachShader, void, (GLuint program, GLuint shader))                                         \
+    X(glLinkProgram, void, (GLuint program))                                                         \
+    X(glGetProgramiv, void, (GLuint program, GLenum pname, GLint* params))                           \
+    X(glGetProgramInfoLog, void, (GLuint program, GLsizei bufSize, GLsizei* length, GLchar* infoLog))\
+    X(glDeleteProgram, void, (GLuint program))                                                       \
+    X(glUseProgram, void, (GLuint program))                                                          \
+    X(glGetUniformLocation, GLint, (GLuint program, const GLchar* name))                             \
+    X(glUniform1f, void, (GLint location, GLfloat v0))                                               \
+    X(glUniform1i, void, (GLint location, GLint v0))                                                 \
+    X(glUniform3f, void, (GLint location, GLfloat v0, GLfloat v1, GLfloat v2))                       \
+    X(glGenVertexArrays, void, (GLsizei n, GLuint* arrays))                                          \
+    X(glDeleteVertexArrays, void, (GLsizei n, const GLuint* arrays))                                 \
+    X(glBindVertexArray, void, (GLuint array))                                                       \
+    X(glGenBuffers, void, (GLsizei n, GLuint* buffers))                                              \
+    X(glDeleteBuffers, void, (GLsizei n, const GLuint* buffers))                                     \
+    X(glBindBuffer, void, (GLenum target, GLuint buffer))                                            \
+    X(glBufferData, void, (GLenum target, GLsizeiptr size, const void* data, GLenum usage))          \
+    X(glVertexAttribPointer, void, (GLuint index, GLint size, GLenum type, GLboolean normalized,      \
+                                    GLsizei stride, const void* pointer))                            \
+    X(glEnableVertexAttribArray, void, (GLuint index))                                               \
+    X(glDrawArrays, void, (GLenum mode, GLint first, GLsizei count))
+
+struct Api {
+#define CENDA_GL_MEMBER(name, ret, params) ret(CENDA_GLAPI* name) params = nullptr;
+    CENDA_GL_FUNCTIONS(CENDA_GL_MEMBER)
+#undef CENDA_GL_MEMBER
+};
+
+// The process-wide table; valid once loaded() is true.
+const Api& api();
+bool loaded();
+
+// Resolves every entry point; on a missing one returns false and names it in `missing`,
+// keeping the previous table.
+using GetProc = void (*(*)(const char*))(void);
+bool load(GetProc get_proc, const char** missing);
+
+}  // namespace cenda::gl
