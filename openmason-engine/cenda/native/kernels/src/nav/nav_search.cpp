@@ -131,10 +131,13 @@ constexpr int32_t kGroundDz[8] = {0, 0, 1, -1, 1, -1, 1, -1};
 class GroundDomain {
 public:
     // anchor: the absolute cell the float math is relative to (surfaces are y - anchor.y + top).
+    // vertical_bound: CN_LIMITS_VERTICAL_BOUND (see heuristic).
     GroundDomain(CellCache& cells, const CellRules& rules, const cn_ground_profile& profile, const Node& goal,
-                 float radius, const Node& anchor)
+                 float radius, const Node& anchor, bool vertical_bound = false)
         : cells_(cells), rules_(rules), p_(profile), gx_(goal.x), gy_(goal.y), gz_(goal.z),
-          radius_sq_(radius * radius), ay_(anchor.y) {}
+          radius_sq_(radius * radius), ay_(anchor.y) {
+        if (vertical_bound) init_vertical_bound();
+    }
 
     static constexpr int32_t max_successors() { return 8; }
 
@@ -161,11 +164,15 @@ public:
         return count;
     }
 
-    float heuristic(const Node& node) const {
+    // Octile over x/z (the Java Wayfind's); with CN_LIMITS_VERTICAL_BOUND the larger of that and
+    // vertical_bound (max of two admissible bounds is admissible).
+    float heuristic(const Node& node) {
         int64_t dx = node.x > gx_ ? node.x - gx_ : gx_ - node.x;
         int64_t dz = node.z > gz_ ? node.z - gz_ : gz_ - node.z;
         int64_t diagonal = std::min(dx, dz);
-        return static_cast<float>(dx + dz - 2 * diagonal) + kDiagonalCost * static_cast<float>(diagonal);
+        float octile = static_cast<float>(dx + dz - 2 * diagonal) + kDiagonalCost * static_cast<float>(diagonal);
+        if (!vertical_) return octile;
+        return std::max(octile, vertical_bound(node));
     }
 
     bool is_goal(const Node& node) const {
@@ -196,6 +203,97 @@ public:
 private:
     // y relative to the anchor, as the float the Java did its surface math in.
     float rel(int64_t y) const { return static_cast<float>(y - ay_); }
+
+    // ---- CN_LIMITS_VERTICAL_BOUND --------------------------------------------------------------
+    // A lower bound on the cost of every route from `node` to a goal node, from height alone.
+    //
+    // Heights are SURFACES, not cell ys. A node (cell y) stands at s in [y, y + 1] (stand_surface:
+    // rel(y) + top of a partial solid (< 1), of a waterline (<= 1), or rel(y) on full support), so a
+    // goal node (|y - gy| <= k, k = the goal radius rounded down: is_goal is a sphere over integer
+    // cells) stands in [rel(gy - k), rel(gy + k) + 1]. From s, a route must therefore RISE at least
+    // need_up = rel(gy - k) - s, or FALL at least need_down = s - (rel(gy + k) + 1), in total over its
+    // moves. Each move's surface change d = s' - s is bounded by accept_landing: d <= climb + eps
+    // (climb = max(max_climb, water_escape_climb): any walker may stand in water, swimmer or not) and
+    // -d <= max_fall + eps. Its cost is (1 or sqrt 2) * m + surcharge with m in {1, wade, swim}, so
+    // >= base = min(1, wade, swim), and the surcharge is set by d alone:
+    //   rising  0 < d <= eps: 0;  eps < d <= max_step_up + eps: step_cost;  above: jump_cost
+    //   falling -eps <= d < 0: 0;  d < -eps: fall_cost_per_block * -d
+    // (a move whose d has the other sign pays at least base and only adds height to cover). Two
+    // bounds follow, and the larger is used:
+    //  - MOVES: at least ceil(need / (climb + eps)) rising moves (or ceil(need / (max_fall + eps))
+    //    falling ones), each costing >= base + the smallest surcharge of its kind (taken as 0 when one
+    //    kind is free: a tiny rise pays none);
+    //  - RATE: cost per unit of height covered is, per kind of move, >= its cost floor over the most
+    //    height it can cover: tiny base/eps, step (base + step_cost)/(max_step_up + eps), jump
+    //    (base + jump_cost)/(climb + eps); falls base/(max_fall + eps) + fall_cost_per_block (the
+    //    larger the drop, the cheaper per block); the cheapest kind times need is a lower bound.
+    // Neither depends on where the route goes horizontally, so max(octile, bound) is still a lower
+    // bound: A* stays optimal at weight 1 and within `weight` of optimal above it. Float slop: every
+    // per-move limit is padded by kBoundSlop, need is reduced by it, and the bound is scaled down by
+    // kBoundScale (the float sums of route costs round), so the float bound stays below the real one.
+    // A profile whose moves could cost less than 0 gets no bound (A* has no lower bound to use).
+    static constexpr double kBoundSlop = 1.0 / 1024.0;
+    static constexpr float kBoundScale = 1.0f - 1.0f / 1024.0f;
+
+    void init_vertical_bound() {
+        // The goal's height in the anchor's frame; a goal too far away for the float math gets no bound.
+        const int64_t quarter = gy_ / 4 - ay_ / 4;
+        if (quarter > (int64_t{1} << 40) || quarter < -(int64_t{1} << 40)) return;
+        const double r = std::sqrt(static_cast<double>(radius_sq_));
+        // Integer |dy| a goal node may have: floor(r), padded for is_goal's float rounding.
+        const double k = std::floor(r * (1.0 + 1e-6) + 1e-3);
+        if (!(k >= 0.0) || !(k < 1e12)) return; // NaN or effectively unbounded radius
+        const double goal = static_cast<double>(gy_ - ay_);
+        lowest_goal_surface_ = goal - k;
+        highest_goal_surface_ = goal + k + 1.0;
+
+        const double eps = static_cast<double>(kEpsilon);
+        if (!(p_.wade_cost >= 0.0f) || !(p_.swim_cost >= 0.0f) || !(p_.step_cost >= 0.0f)
+            || !(p_.jump_cost >= 0.0f) || !(p_.fall_cost_per_block >= 0.0f)) {
+            return; // a move could cost less than 0 (or the profile is NaN): no bound
+        }
+        const double base = static_cast<double>(std::min(1.0f, std::min(p_.wade_cost, p_.swim_cost)));
+        const double climb = static_cast<double>(std::max(p_.max_climb, p_.water_escape_climb)) + eps + kBoundSlop;
+        const double fall = static_cast<double>(p_.max_fall) + eps + kBoundSlop;
+        const double step = static_cast<double>(p_.max_step_up) + eps + kBoundSlop;
+        const double tiny_rate = base / (eps + kBoundSlop);
+        if (climb > 0.0 && std::isfinite(climb)) {
+            up_rise_ = climb;
+            up_move_ = base; // the cheapest rise (a tiny one) pays no surcharge
+            double rate = std::min(tiny_rate, (base + static_cast<double>(p_.jump_cost)) / climb);
+            if (step > eps && std::isfinite(step)) {
+                rate = std::min(rate, (base + static_cast<double>(p_.step_cost)) / std::min(step, climb));
+            }
+            up_rate_ = rate;
+        }
+        if (fall > 0.0 && std::isfinite(fall)) {
+            down_drop_ = fall;
+            down_move_ = base;
+            down_rate_ = std::min(tiny_rate, base / fall + static_cast<double>(p_.fall_cost_per_block));
+        }
+        vertical_ = up_rise_ > 0.0 || down_drop_ > 0.0;
+    }
+
+    float vertical_bound(const Node& node) {
+        const float s = stand_surface(node.x, node.y, node.z);
+        if (std::isnan(s)) return 0.0f;
+        const double surface = static_cast<double>(s);
+        double rise = 0.0, per = 0.0, move = 0.0, rate = 0.0;
+        if (surface < lowest_goal_surface_) {
+            rise = lowest_goal_surface_ - surface - kBoundSlop;
+            per = up_rise_;
+            move = up_move_;
+            rate = up_rate_;
+        } else if (surface > highest_goal_surface_) {
+            rise = surface - highest_goal_surface_ - kBoundSlop;
+            per = down_drop_;
+            move = down_move_;
+            rate = down_rate_;
+        }
+        if (!(rise > 0.0) || !(per > 0.0)) return 0.0f;
+        const double bound = std::max(std::ceil(rise / per) * move, rise * rate);
+        return static_cast<float>(bound) * kBoundScale;
+    }
 
     bool resolve_landing(int64_t nx, int64_t nz, int64_t from_y, float from_surface, bool from_liquid) {
         float surface = stand_surface(nx, from_y, nz);
@@ -295,6 +393,12 @@ private:
     float landing_surcharge_ = 0.0f;
     bool landing_wading_ = false;
     bool landing_submerged_ = false;
+
+    // CN_LIMITS_VERTICAL_BOUND (init_vertical_bound); 0 = no bound that way.
+    bool vertical_ = false;
+    double lowest_goal_surface_ = 0.0, highest_goal_surface_ = 0.0; // relative to the anchor
+    double up_rise_ = 0.0, up_move_ = 0.0, up_rate_ = 0.0;          // most rise per move, cost floors
+    double down_drop_ = 0.0, down_move_ = 0.0, down_rate_ = 0.0;
 };
 
 // ---- AirNavDomain -------------------------------------------------------------------------------
@@ -738,7 +842,8 @@ Route Searcher::ground(const CellRules& rules, physics_detail::CellView& view, c
     s.cells.reset(&rules, &view);
     // The goal is wherever the walker was told to go — often mid-air or inside a block; snapping it
     // onto a real surface lets the search finish FOUND instead of grinding out a partial.
-    GroundDomain snapper(s.cells, rules, job.profile, job.goal, job.goal_radius, job.anchor);
+    const bool vertical = (static_cast<uint32_t>(job.limits.flags) & CN_LIMITS_VERTICAL_BOUND) != 0u;
+    GroundDomain snapper(s.cells, rules, job.profile, job.goal, job.goal_radius, job.anchor, vertical);
     Node start = snapper.snap_to_surface(job.start.x, job.start.y, job.start.z, job.snap_down, job.snap_up);
     if (start == kNoNode) {
         route.status = CN_SEARCH_NO_PATH;
@@ -746,7 +851,7 @@ Route Searcher::ground(const CellRules& rules, physics_detail::CellView& view, c
     }
     Node snapped = snapper.snap_to_surface(job.goal.x, job.goal.y, job.goal.z, job.snap_down, job.snap_up);
     GroundDomain snapped_domain(s.cells, rules, job.profile, snapped == kNoNode ? job.goal : snapped,
-                                job.goal_radius, job.anchor);
+                                job.goal_radius, job.anchor, vertical);
     GroundDomain& domain = snapped == kNoNode ? snapper : snapped_domain;
 
     std::vector<Node> chain;

@@ -71,7 +71,10 @@
 extern "C" {
 #endif
 
-#define CN_ABI_VERSION 3
+/* 4 (2026-12-03): cn_limits.flags (was reserved; CN_LIMITS_VERTICAL_BOUND) and
+ * cn_agent_view.route_status (was reserved, always 0 = CN_SEARCH_FOUND to an old reader). Sizes and
+ * offsets unchanged; flags 0 = ABI 3's searches exactly. */
+#define CN_ABI_VERSION 4
 
 typedef struct cn_world cn_world;
 typedef struct cn_steering cn_steering;
@@ -104,12 +107,23 @@ enum {
     CN_SEARCH_OUT_OF_RANGE = 5         /* start or goal beyond +-2^62: not searched */
 };
 
+/* cn_limits.flags (ABI 4). Unknown bits are refused (CN_ERR_ARG / a refused search or agent).
+ * CN_LIMITS_VERTICAL_BOUND: GROUND searches take the larger of the octile (x/z) distance and an
+ *   admissible lower bound on the cost of the height still to cover (see nav_search.cpp,
+ *   GroundDomain::vertical_bound), so a goal mostly straight above or below the start (a cave under
+ *   the walker, a camp down a shaft) no longer floods the level it starts on. Routes stay optimal at
+ *   heuristic_weight 1 and within heuristic_weight of optimal above it; they may differ from the
+ *   flag-off search among equal-cost alternatives, and so may the expansion count. AIR searches
+ *   ignore it. */
+#define CN_LIMITS_VERTICAL_BOUND 1u
+#define CN_LIMITS_KNOWN_FLAGS CN_LIMITS_VERTICAL_BOUND
+
 /* Bounds on one search (16 bytes). */
 typedef struct cn_limits {
     int32_t max_expansions;  /* > 0 */
     float max_cost;          /* > 0; FLT_MAX for none */
     float heuristic_weight;  /* >= 1 */
-    int32_t reserved;        /* 0 */
+    int32_t flags;           /* CN_LIMITS_*; 0 = the ABI 3 search exactly (was reserved) */
 } cn_limits;
 
 /* How a walker moves (48 bytes). */
@@ -271,6 +285,9 @@ typedef struct cn_apply {
     uint32_t reserved[2];
 } cn_apply;
 
+/* cn_agent_view.route_status when the agent holds no route. */
+#define CN_ROUTE_NONE (-1)
+
 /* An agent's state after a call (48 bytes). path_version changes whenever the route changes. */
 typedef struct cn_agent_view {
     int32_t status;       /* CN_AGENT_* */
@@ -279,7 +296,10 @@ typedef struct cn_agent_view {
     int32_t path_version;
     double goal_x, goal_y, goal_z; /* the destination (when has_goal), in the agent's frame */
     int32_t path_points;
-    int32_t reserved;
+    int32_t route_status; /* ABI 4 (was reserved): the CN_SEARCH_* of the search that produced the
+                             route the agent holds (CN_SEARCH_FOUND, or PARTIAL_BUDGET /
+                             PARTIAL_UNREACHABLE for a partial chain it walks as far as it goes);
+                             CN_ROUTE_NONE while it holds none */
 } cn_agent_view;
 
 /* Steering: how a body turns, hops and strokes. Its state (jump cooldown, hop boost) lives

@@ -44,7 +44,8 @@ int64_t add_sat(int64_t a, int64_t b) {
 }
 
 bool valid_limits(const cn_limits& l) {
-    return l.max_expansions > 0 && l.max_cost > 0.0f && l.heuristic_weight >= 1.0f;
+    return l.max_expansions > 0 && l.max_cost > 0.0f && l.heuristic_weight >= 1.0f
+        && (static_cast<uint32_t>(l.flags) & ~CN_LIMITS_KNOWN_FLAGS) == 0u;
 }
 
 int64_t enqueue(cn_world* w, Request&& r) {

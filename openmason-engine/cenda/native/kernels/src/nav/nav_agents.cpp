@@ -29,10 +29,12 @@ struct Pending {
     uint64_t world_serial = 0;
 };
 
-// The route being followed (in the agent's frame): waypoints + whether it reaches its goal.
+// The route being followed (in the agent's frame): waypoints, whether it reaches its goal and the
+// CN_SEARCH_* of the search that made it (CN_ROUTE_NONE while there are no waypoints).
 struct Path {
     std::vector<double> points;
     bool complete = false;
+    int32_t status = CN_ROUTE_NONE;
     int32_t size() const { return static_cast<int32_t>(points.size() / 3); }
     bool empty() const { return points.empty(); }
     double x(int32_t i) const { return points[static_cast<size_t>(i) * 3]; }
@@ -48,6 +50,7 @@ struct Path {
 Path path_in_frame(Route&& route, const Node& frame) {
     Path p;
     p.complete = route.complete;
+    p.status = route.status;
     p.points = std::move(route.points);
     const double base[3] = {static_cast<double>(route.anchor.x - frame.x), static_cast<double>(route.anchor.y - frame.y),
                             static_cast<double>(route.anchor.z - frame.z)};
@@ -67,7 +70,7 @@ bool same_world(const cn_world* w, const Pending& p) {
 }
 
 void fill_view(cn_agent_view* view, int32_t status, int32_t cursor, bool has_goal, int32_t version,
-               const double goal[3], int32_t points) {
+               const double goal[3], const Path& path) {
     if (view == nullptr) return;
     view->status = status;
     view->cursor = cursor;
@@ -76,8 +79,8 @@ void fill_view(cn_agent_view* view, int32_t status, int32_t cursor, bool has_goa
     view->goal_x = goal[0];
     view->goal_y = goal[1];
     view->goal_z = goal[2];
-    view->path_points = points;
-    view->reserved = 0;
+    view->path_points = path.size();
+    view->route_status = path.empty() ? CN_ROUTE_NONE : path.status;
 }
 
 int32_t copy_path(const Path& path, double* xyz, int32_t cap, int32_t* out_complete) {
@@ -137,13 +140,14 @@ struct Body {
 };
 
 void view_of(const cn_ground_agent* a, cn_agent_view* view) {
-    fill_view(view, a->status, a->cursor, a->has_goal, a->path_version, a->desired, a->path.size());
+    fill_view(view, a->status, a->cursor, a->has_goal, a->path_version, a->desired, a->path);
 }
 
 void clear_path(cn_ground_agent* a) {
     if (!a->path.empty() || a->cursor != 0) {
         a->path.points.clear();
         a->path.complete = false;
+        a->path.status = CN_ROUTE_NONE;
         a->path_version++;
     }
     a->cursor = 0;
@@ -413,7 +417,8 @@ extern "C" {
 cn_ground_agent* cn_ground_agent_create(const cn_ground_agent_desc* desc, const int64_t* origin, double x, double y,
                                         double z) {
     if (desc == nullptr || desc->limits.max_expansions <= 0 || !(desc->limits.max_cost > 0.0f)
-        || !(desc->limits.heuristic_weight >= 1.0f) || !(desc->profile.height > 0.0f)) {
+        || !(desc->limits.heuristic_weight >= 1.0f) || !(desc->profile.height > 0.0f)
+        || (static_cast<uint32_t>(desc->limits.flags) & ~CN_LIMITS_KNOWN_FLAGS) != 0u) {
         fail(CN_ERR_ARG, "bad ground agent description");
         return nullptr;
     }
@@ -594,13 +599,14 @@ struct cn_air_agent {
 namespace {
 
 void view_of(const cn_air_agent* a, cn_agent_view* view) {
-    fill_view(view, a->status, a->cursor, a->has_goal, a->path_version, a->destination, a->path.size());
+    fill_view(view, a->status, a->cursor, a->has_goal, a->path_version, a->destination, a->path);
 }
 
 void clear_path(cn_air_agent* a) {
     if (!a->path.empty() || a->cursor != 0) {
         a->path.points.clear();
         a->path.complete = false;
+        a->path.status = CN_ROUTE_NONE;
         a->path_version++;
     }
     a->cursor = 0;
@@ -713,7 +719,8 @@ extern "C" {
 cn_air_agent* cn_air_agent_create(const cn_air_agent_desc* desc, const int64_t* origin, double x, double y,
                                   double z) {
     if (desc == nullptr || desc->profile.cell_size <= 0 || desc->limits.max_expansions <= 0
-        || !(desc->limits.max_cost > 0.0f) || !(desc->limits.heuristic_weight >= 1.0f)) {
+        || !(desc->limits.max_cost > 0.0f) || !(desc->limits.heuristic_weight >= 1.0f)
+        || (static_cast<uint32_t>(desc->limits.flags) & ~CN_LIMITS_KNOWN_FLAGS) != 0u) {
         fail(CN_ERR_ARG, "bad air agent description");
         return nullptr;
     }

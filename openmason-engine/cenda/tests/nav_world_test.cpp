@@ -9,6 +9,7 @@
 
 #include "cenda/nav.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -542,14 +543,15 @@ void air_agent_flies_to_the_horizon() {
     cn_air_agent_steer_target(a, 0.0f, 90.0f, 0.0f, target);
     CHECK(near(target[0], 112.0f) && near(target[1], 90.0f) && near(target[2], 0.0f));
     cn_air_agent_tick(a, f.nav, 0.0f, 90.0f, 0.0f, 0.05f, &v);
-    CHECK(v.status == CN_AGENT_SEARCHING);
+    CHECK(v.status == CN_AGENT_SEARCHING && v.route_status == CN_ROUTE_NONE);
     cn_world_step(f.nav, 1 << 30);
     cn_air_agent_tick(a, f.nav, 0.0f, 90.0f, 0.0f, 0.05f, &v);
     CHECK(v.status == CN_AGENT_FOLLOWING && v.path_points >= 1);
+    CHECK(v.route_status == CN_SEARCH_FOUND); // open sky: the horizon is reached
     cn_air_agent_steer_target(a, 0.0f, 90.0f, 0.0f, target);
     CHECK(target[0] > 4.0 && near(std::fmod(target[0], 4.0), 2.0));
     cn_air_agent_stop(a, f.nav, &v);
-    CHECK(v.status == CN_AGENT_IDLE && v.has_goal == 0 && v.path_points == 0);
+    CHECK(v.status == CN_AGENT_IDLE && v.has_goal == 0 && v.path_points == 0 && v.route_status == CN_ROUTE_NONE);
     cn_air_agent_destroy(a);
 }
 
@@ -732,6 +734,234 @@ void reach_floods_the_ground_moves_cheapest_first() {
     CHECK(cn_reach_ground(f.nav, &q, cells.data(), 200) == CN_ERR_ARG);
 }
 
+// ---- CN_LIMITS_VERTICAL_BOUND (ABI 4) -----------------------------------------------------------
+
+// A plateau (floor 63, 61 x 61) with a trench at z 0 whose floor drops 3 blocks per cell along +x for
+// `steps` cells: the only way down to (steps, 64 - 3 * steps). The goal lies far below and a few
+// cells across, so the octile heuristic is small everywhere on the plateau.
+void build_ledge_shaft(TestWorld& tw, int steps) {
+    tw.floor(63, -30, 30, -30, 30, FULL);
+    for (int k = 1; k <= steps; ++k) {
+        tw.clear(k, 63, 0);
+        tw.set(k, 63 - 3 * k, 0, FULL);
+    }
+}
+
+void vertical_bound_finds_a_deep_goal() {
+    Fixture f;
+    const int steps = 20;
+    build_ledge_shaft(f.tw, steps);
+    const double goal_y = 64.0 - 3.0 * steps;
+    cn_search_info off{}, on{}, best{};
+
+    // Today's heuristic: the plateau floods and 600 expansions end partial.
+    cn_ground_query q = ground_query(0.5, 64, 0.5, steps + 0.5, goal_y, 0.5);
+    q.limits = cn_limits{600, 3.4e38f, 1.1f, 0};
+    run(f.nav, cn_search_ground(f.nav, &q), off);
+    CHECK(off.status == CN_SEARCH_PARTIAL_BUDGET && off.expansions == 600);
+
+    // The optimum (weight 1, no budget to speak of).
+    cn_ground_query opt = q;
+    opt.limits = cn_limits{1 << 22, 3.4e38f, 1.0f, 0};
+    run(f.nav, cn_search_ground(f.nav, &opt), best);
+    CHECK(best.status == CN_SEARCH_FOUND);
+
+    // With the vertical bound: found within the same 600, far fewer expansions, within the weight.
+    cn_ground_query vq = q;
+    vq.limits.flags = static_cast<int32_t>(CN_LIMITS_VERTICAL_BOUND);
+    auto pts = run(f.nav, cn_search_ground(f.nav, &vq), on);
+    CHECK(on.status == CN_SEARCH_FOUND && on.complete == 1);
+    CHECK(on.expansions * 4 < best.expansions);
+    CHECK(on.cost <= best.cost * 1.1f + 1e-4f);
+    CHECK(near(pts[static_cast<size_t>(on.points - 1) * 3 + 1], goal_y));
+
+    // Weight 1 with the bound: still the optimum (admissible), in far fewer expansions.
+    cn_ground_query vopt = opt;
+    vopt.limits.flags = static_cast<int32_t>(CN_LIMITS_VERTICAL_BOUND);
+    cn_search_info vbest{};
+    run(f.nav, cn_search_ground(f.nav, &vopt), vbest);
+    CHECK(vbest.status == CN_SEARCH_FOUND && std::fabs(vbest.cost - best.cost) <= 1e-4f);
+    CHECK(vbest.expansions * 4 < best.expansions);
+
+    // Upward: out of a wide pit 30 deep (floor 33, x and z -40..40) by a staircase of 1-block rises
+    // (jumps) at z 0 from x 11 to the rim at x 41.
+    Fixture g;
+    g.tw.floor(63, -45, 50, -45, 45, FULL);
+    for (int x = -40; x <= 40; ++x)
+        for (int z = -40; z <= 40; ++z) {
+            g.tw.clear(x, 63, z);
+            g.tw.set(x, 33, z, FULL);
+        }
+    for (int k = 1; k <= 30; ++k)
+        for (int y = 34; y <= 33 + k; ++y) g.tw.set(10 + k, y, 0, FULL);
+    cn_ground_query up = ground_query(10.5, 34, 0.5, 42.5, 64, 0.5);
+    up.limits = cn_limits{1 << 22, 3.4e38f, 1.0f, 0};
+    cn_search_info uoff{}, uon{};
+    run(g.nav, cn_search_ground(g.nav, &up), uoff);
+    up.limits.flags = static_cast<int32_t>(CN_LIMITS_VERTICAL_BOUND);
+    run(g.nav, cn_search_ground(g.nav, &up), uon);
+    CHECK(uoff.status == CN_SEARCH_FOUND && uon.status == CN_SEARCH_FOUND);
+    CHECK(std::fabs(uon.cost - uoff.cost) <= 1e-4f);
+    CHECK(uon.expansions < uoff.expansions);
+
+    // Unknown flag bits are refused.
+    cn_ground_query bad = q;
+    bad.limits.flags = 2;
+    CHECK(cn_search_ground(f.nav, &bad) == 0);
+    cn_ground_agent_desc ad = agent_desc();
+    ad.limits.flags = 6;
+    CHECK(cn_ground_agent_create(&ad, nullptr, 0, 0, 0) == nullptr);
+}
+
+// The bound is admissible: on random terrain (cliffs, partial blocks, ponds, ledges over caves), every
+// weight-1 search with the bound costs exactly what the plain search costs, and a weighted one never
+// more than weight times that.
+void vertical_bound_is_admissible() {
+    uint64_t seed = 0x9e3779b97f4a7c15u;
+    auto next = [&seed](int n) {
+        seed = seed * 6364136223846793005u + 1442695040888963407u;
+        return static_cast<int>((seed >> 33) % static_cast<uint64_t>(n));
+    };
+    int compared = 0, bounded = 0, fewer = 0;
+    for (int world = 0; world < 6; ++world) {
+        Fixture f;
+        const int size = 20;
+        int height[size][size];
+        for (int x = 0; x < size; ++x)
+            for (int z = 0; z < size; ++z) {
+                // Terraces: a few blocks of variation plus big cliffs every few columns.
+                // Ground rising along +x (a block every 3 cells, or every cell: a hillside of jumps), plus
+                // noise, cliffs here and there.
+                const int rise = world % 2 == 0 ? x / 3 : x;
+                height[x][z] = 40 + rise + next(2) + (next(12) == 0 ? 2 + next(4) : 0);
+                for (int y = 36; y <= height[x][z]; ++y) f.tw.set(x, y, z, FULL);
+                const int top = next(10);
+                if (top == 0) f.tw.set(x, height[x][z] + 1, z, SNOW1);
+                if (top == 1) f.tw.set(x, height[x][z] + 1, z, HALF);
+                if (top == 2) { // a pond cell one or two deep
+                    f.tw.set(x, height[x][z], z, 0, 1);
+                    if (next(2) == 0) f.tw.set(x, height[x][z] - 1, z, 0, 1);
+                }
+                if (top == 3) f.tw.set(x, height[x][z] + 1, z, HOT);
+                // Ledges hanging over the columns (caves under them).
+                if (next(8) == 0) f.tw.set(x, height[x][z] + 3 + next(6), z, FULL);
+            }
+        for (int profile = 0; profile < 2; ++profile) {
+            for (int query = 0; query < 60; ++query) {
+                const int sx = next(size), sz = next(size), gx = next(size), gz = next(size);
+                cn_ground_query q = ground_query(sx + 0.5, height[sx][sz] + 1.0, sz + 0.5, gx + 0.5,
+                                                 height[gx][gz] + 1.0 + next(3), gz + 0.5);
+                if (profile == 1) {
+                    q.profile.can_swim = 1;
+                    q.profile.wade_cost = 1.5f;
+                    q.profile.swim_cost = 2.5f;
+                    q.profile.max_fall = 5.0f;
+                    q.profile.max_climb = 1.6f;
+                    q.profile.step_cost = 0.0f;
+                    q.profile.fall_cost_per_block = 0.1f;
+                }
+                const float radii[4] = {0.0f, 1.0f, 1.5f, 2.5f};
+                q.goal_radius = radii[next(4)];
+                q.limits = cn_limits{1 << 22, 3.4e38f, 1.0f, 0};
+                cn_search_info off{}, on{}, weighted{};
+                run(f.nav, cn_search_ground(f.nav, &q), off);
+                q.limits.flags = static_cast<int32_t>(CN_LIMITS_VERTICAL_BOUND);
+                run(f.nav, cn_search_ground(f.nav, &q), on);
+                q.limits.heuristic_weight = 1.5f;
+                run(f.nav, cn_search_ground(f.nav, &q), weighted);
+                CHECK((off.status == CN_SEARCH_FOUND) == (on.status == CN_SEARCH_FOUND));
+                CHECK((off.status == CN_SEARCH_FOUND) == (weighted.status == CN_SEARCH_FOUND));
+                if (off.status != CN_SEARCH_FOUND || on.status != CN_SEARCH_FOUND) continue;
+                ++compared;
+                if (std::fabs(on.cost - off.cost) > 1e-3f * std::max(1.0f, off.cost)) {
+                    std::fprintf(stderr, "vertical bound overestimates: world %d query %d: %g vs %g\n", world,
+                                 query, static_cast<double>(on.cost), static_cast<double>(off.cost));
+                    ++failures;
+                }
+                // Weighted: within the weight of the optimum. Only for radius 0: the octile term measures
+                // to the goal cell, not to the arrival sphere, so with a radius the plain search can
+                // already overshoot weight x optimum (pre-existing, flag or not).
+                if (q.goal_radius == 0.0f) CHECK(weighted.cost <= off.cost * 1.5f + 1e-3f);
+                if (on.expansions != off.expansions) ++bounded;
+                if (on.expansions < off.expansions) ++fewer;
+            }
+        }
+    }
+    // The comparison must have had something to compare, and the bound must have done something.
+    CHECK(compared > 400 && bounded > 80 && fewer * 10 >= bounded * 9);
+}
+
+// cn_agent_view.route_status: none, then the status of the search behind the adopted route.
+void agent_view_reports_the_route_status() {
+    Fixture f;
+    f.tw.floor(63, -2, 30, -6, 6, FULL);
+    // A sealed box around (20, 64, 0): walls three high, a roof.
+    for (int x = 18; x <= 22; ++x)
+        for (int z = -2; z <= 2; ++z)
+            for (int y = 64; y <= 67; ++y) {
+                bool wall = x == 18 || x == 22 || z == -2 || z == 2 || y == 67;
+                if (wall) f.tw.set(x, y, z, FULL);
+            }
+    cn_ground_agent_desc d = agent_desc();
+    cn_steering_desc sd = steering_desc();
+    cn_steering* st = cn_steering_create(&sd);
+    const double dt = 0.05;
+
+    // Sets the goal and ticks (body standing still) until a route is adopted.
+    auto adopt = [&](cn_ground_agent* a, cn_body& b, double gx, cn_agent_view& v) {
+        cn_apply out{};
+        cn_ground_agent_move_to(a, gx, 64.0, 0.5, 1.0f, 1.0f, &v);
+        CHECK(v.route_status == CN_ROUTE_NONE);
+        for (int tick = 0; tick < 100; ++tick) {
+            cn_ground_agent_tick(a, st, f.nav, f.physics, &b, static_cast<float>(dt), &out, &v);
+            if (v.status != CN_AGENT_SEARCHING) break;
+            CHECK(v.route_status == CN_ROUTE_NONE);
+            cn_world_step(f.nav, 1 << 30);
+        }
+    };
+
+    // A reachable goal: FOUND.
+    cn_body b = body_at(0.5, 64.5, 0.5);
+    cn_ground_agent* a = cn_ground_agent_create(&d, g_off, b.x, b.y, b.z);
+    cn_agent_view v{};
+    adopt(a, b, 10.5, v);
+    CHECK(v.status == CN_AGENT_FOLLOWING && v.route_status == CN_SEARCH_FOUND);
+    double route[64];
+    int32_t complete = 0;
+    cn_ground_agent_path(a, route, 20, &complete);
+    CHECK(complete == 1);
+    cn_apply out{};
+    cn_ground_agent_stop(a, f.nav, &out, &v);
+    CHECK(v.route_status == CN_ROUTE_NONE);
+
+    // Inside the sealed box: the agent walks the partial chain to the wall, and says so.
+    adopt(a, b, 20.5, v);
+    CHECK(v.status == CN_AGENT_FOLLOWING && v.route_status == CN_SEARCH_PARTIAL_UNREACHABLE);
+    cn_ground_agent_path(a, route, 20, &complete);
+    CHECK(complete == 0);
+    cn_ground_agent_stop(a, f.nav, &out, &v);
+    cn_ground_agent_destroy(a);
+
+    // Out of budget: a 3-expansion search towards a far goal ends partial for want of expansions.
+    cn_ground_agent_desc small = d;
+    small.limits.max_expansions = 3;
+    a = cn_ground_agent_create(&small, g_off, b.x, b.y, b.z);
+    adopt(a, b, 16.5, v);
+    CHECK(v.status == CN_AGENT_FOLLOWING && v.route_status == CN_SEARCH_PARTIAL_BUDGET);
+    // Arriving at the end of the route drops it: no route, no status.
+    for (int tick = 0; tick < 200 && v.status == CN_AGENT_FOLLOWING; ++tick) {
+        b.yaw = out.yaw;
+        if (out.apply & CN_APPLY_VELOCITY) {
+            b.x += static_cast<double>(out.vx) * dt;
+            b.z += static_cast<double>(out.vz) * dt;
+        }
+        cn_ground_agent_tick(a, st, nullptr, f.physics, &b, static_cast<float>(dt), &out, &v);
+    }
+    CHECK(v.status == CN_AGENT_ARRIVED && v.path_points == 0 && v.route_status == CN_ROUTE_NONE);
+    cn_ground_agent_destroy(a);
+    cn_steering_destroy(st);
+}
+
 void bad_input() {
     CHECK(cn_world_create(nullptr) == nullptr);
     cn_world_desc d{};
@@ -759,6 +989,8 @@ void run_scenarios() {
     a_full_block_stepper_never_hops();
     a_glider_holds_over_a_waypoint_below_it();
     reach_floods_the_ground_moves_cheapest_first();
+    vertical_bound_finds_a_deep_goal();
+    agent_view_reports_the_route_status();
     bad_input();
 }
 
@@ -946,6 +1178,7 @@ int main() {
     run_scenarios();
     g_off[0] = g_off[1] = g_off[2] = 0;
     y_is_signed_and_unbounded();
+    vertical_bound_is_admissible();
     far_routes_without_rebasing();
     origin_moves_keep_searches_and_routes();
     if (failures != 0) {

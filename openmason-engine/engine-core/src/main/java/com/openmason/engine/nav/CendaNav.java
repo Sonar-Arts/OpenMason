@@ -30,8 +30,12 @@ public final class CendaNav {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CendaNav.class);
 
-    /** Must equal {@code CN_ABI_VERSION} in nav.h (build-kernels.sh checks both sides). */
-    static final int EXPECTED_ABI = 3;
+    /**
+     * Must equal {@code CN_ABI_VERSION} in nav.h (build-kernels.sh checks both sides). 4: {@code
+     * cn_limits.flags} ({@link NavLimits#flags()}) and {@code cn_agent_view.route_status} ({@link
+     * AgentView#routeStatus()}) in the two former reserved fields.
+     */
+    static final int EXPECTED_ABI = 4;
 
     static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
@@ -39,7 +43,7 @@ public final class CendaNav {
     static final ValueLayout.OfDouble F64 = ValueLayout.JAVA_DOUBLE;
     static final java.lang.foreign.AddressLayout ADDR = ValueLayout.ADDRESS;
 
-    // struct sizes (nav.h, ABI 3)
+    // struct sizes (nav.h, ABI 3; unchanged in 4)
     static final long LIMITS_BYTES = 16;
     static final long GROUND_PROFILE_BYTES = 48;
     static final long AIR_PROFILE_BYTES = 48;
@@ -244,7 +248,7 @@ public final class CendaNav {
         s.set(I32, o, l.maxExpansions());
         s.set(F32, o + 4, l.maxCost());
         s.set(F32, o + 8, l.heuristicWeight());
-        s.set(I32, o + 12, 0);
+        s.set(I32, o + 12, l.flags());
     }
 
     static void writeGroundProfile(MemorySegment s, long o, GroundProfile p) {
@@ -296,7 +300,7 @@ public final class CendaNav {
     /** Reads a {@code cn_agent_view} (48 bytes) into an {@link AgentView}. */
     static void readView(MemorySegment v, AgentView out) {
         out.set(v.get(I32, 0), v.get(I32, 4), v.get(I32, 8) != 0, v.get(I32, 12),
-            v.get(F64, 16), v.get(F64, 24), v.get(F64, 32), v.get(I32, 40));
+            v.get(F64, 16), v.get(F64, 24), v.get(F64, 32), v.get(I32, 40), v.get(I32, 44));
     }
 
     /** Writes an absolute origin as three int64s ({@code const int64_t*} arguments). */

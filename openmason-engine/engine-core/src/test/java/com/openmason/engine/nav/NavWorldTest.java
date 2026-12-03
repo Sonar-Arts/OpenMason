@@ -423,6 +423,128 @@ class NavWorldTest {
     }
 
     @Test
+    void the_vertical_bound_finds_a_goal_far_below_within_the_budget() {
+        // A plateau with a trench whose floor drops 3 blocks per cell along +x for 20 cells: the only
+        // way down to (20, 4). Plain octile floods the plateau and runs out of 600 expansions.
+        for (int x = -30; x <= 30; x++) {
+            for (int z = -30; z <= 30; z++) {
+                set(x, 63, z, FULL, 0);
+            }
+        }
+        for (int k = 1; k <= 20; k++) {
+            cells.remove(key(k, 63, 0));
+            set(k, 63 - 3 * k, 0, FULL, 0);
+        }
+        physics.invalidateAll();
+        NavLimits plain = new NavLimits(600, Float.MAX_VALUE, 1.1f);
+        NavLimits bounded = plain.withVerticalBound();
+        assertEquals(0, plain.flags());
+        assertEquals(NavLimits.VERTICAL_BOUND, bounded.flags());
+        assertTrue(bounded.verticalBound());
+
+        NavWorld.Outcome off = groundSearch(20.5, 4, plain);
+        assertEquals(NavWorld.SEARCH_PARTIAL_BUDGET, off.status());
+        assertFalse(off.path().isComplete());
+        NavWorld.Outcome optimum = groundSearch(20.5, 4, new NavLimits(1 << 22, Float.MAX_VALUE, 1.0f));
+        assertTrue(optimum.reachedGoal());
+
+        NavWorld.Outcome on = groundSearch(20.5, 4, bounded);
+        assertTrue(on.reachedGoal());
+        assertTrue(on.path().isComplete());
+        assertEquals(4.0, on.path().y(on.path().size() - 1), 1e-6);
+        assertTrue(on.expansions() * 4 < optimum.expansions(), on.expansions() + " vs " + optimum.expansions());
+        assertTrue(on.cost() <= optimum.cost() * 1.1f + 1e-4f, on.cost() + " vs " + optimum.cost());
+        // Weight 1 with the bound is still the optimum (the bound never overestimates).
+        NavWorld.Outcome exact = groundSearch(20.5, 4,
+            new NavLimits(1 << 22, Float.MAX_VALUE, 1.0f, NavLimits.VERTICAL_BOUND));
+        assertEquals(optimum.cost(), exact.cost(), 1e-4f);
+    }
+
+    private NavWorld.Outcome groundSearch(double gx, double gy, NavLimits limits) {
+        long id = nav.searchGround(new NavWorld.GroundQuery(0.5, 64, 0.5, gx, gy, 0.5, 0, 4, 2, walker(), limits));
+        nav.step(1 << 30);
+        NavWorld.Outcome outcome = nav.poll(id);
+        nav.release(id);
+        return outcome;
+    }
+
+    @Test
+    void nav_limits_flags() {
+        NavLimits limits = new NavLimits(600, Float.MAX_VALUE, 1.1f);
+        assertEquals(new NavLimits(600, Float.MAX_VALUE, 1.1f, 0), limits);
+        assertFalse(limits.verticalBound());
+        assertThrows(IllegalArgumentException.class, () -> new NavLimits(600, Float.MAX_VALUE, 1.1f, 2));
+    }
+
+    @Test
+    void the_agent_view_says_how_its_route_was_found() {
+        // A sealed box around (18, 64, 0) on the floor (walls, roof): unreachable from outside.
+        for (int x = 16; x <= 20; x++) {
+            for (int z = -2; z <= 2; z++) {
+                for (int y = 64; y <= 67; y++) {
+                    if (x == 16 || x == 20 || z == -2 || z == 2 || y == 67) {
+                        set(x, y, z, FULL, 0);
+                    }
+                }
+            }
+        }
+        physics.invalidateAll();
+        AgentBody body = new AgentBody();
+        body.x = 0.5f;
+        body.y = 64.4f;
+        body.z = 0.5f;
+        body.legHeight = 0.4f;
+        body.halfWidth = 0.3f;
+        body.halfLength = 0.3f;
+        body.moveSpeed = 3.0f;
+        body.speedMultiplier = 1.0f;
+        body.onGround = true;
+        AgentApply out = new AgentApply();
+        try (GroundAgent agent = GroundAgent.create(agentDesc(), body.x, body.y, body.z);
+             NavSteering steering = NavSteering.create(steeringDesc())) {
+            assertEquals(AgentView.ROUTE_NONE, agent.view().routeStatus());
+            adopt(agent, steering, body, out, 10.5);
+            assertEquals(AgentView.FOLLOWING, agent.view().status());
+            assertEquals(AgentView.ROUTE_FOUND, agent.view().routeStatus());
+            assertFalse(agent.view().routePartial());
+            agent.stop(nav, out);
+            assertEquals(AgentView.ROUTE_NONE, agent.view().routeStatus());
+
+            adopt(agent, steering, body, out, 18.5);
+            assertEquals(AgentView.FOLLOWING, agent.view().status());
+            assertEquals(AgentView.ROUTE_PARTIAL_UNREACHABLE, agent.view().routeStatus());
+            assertTrue(agent.view().routePartial());
+            assertFalse(agent.path().isComplete());
+            agent.stop(nav, out);
+            assertEquals(AgentView.ROUTE_NONE, agent.view().routeStatus());
+        }
+        GroundAgentDesc d = agentDesc();
+        GroundAgentDesc tight = new GroundAgentDesc(d.profile(), new NavLimits(3, Float.MAX_VALUE, 1.1f),
+            d.snapDown(), d.snapUp(), d.repathInterval(), d.noPathRetry(), d.saturatedRetry(), d.goalDrift(),
+            d.waypointRadius(), d.waypointVerticalSlack(), d.stuckSpeed(), d.stuckSeconds(), d.jumpRiseMargin(),
+            d.jumpApproach());
+        try (GroundAgent agent = GroundAgent.create(tight, body.x, body.y, body.z);
+             NavSteering steering = NavSteering.create(steeringDesc())) {
+            adopt(agent, steering, body, out, 12.5);
+            assertEquals(AgentView.FOLLOWING, agent.view().status());
+            assertEquals(AgentView.ROUTE_PARTIAL_BUDGET, agent.view().routeStatus());
+        }
+    }
+
+    /** Sets the goal and ticks, the body standing still, until the agent has a route (or gives up). */
+    private void adopt(GroundAgent agent, NavSteering steering, AgentBody body, AgentApply out, double gx) {
+        agent.moveTo(gx, 64.0, 0.5, 1.0f, 1.0f);
+        for (int tick = 0; tick < 100; tick++) {
+            agent.tick(steering, nav, physics, body, 0.05f, out);
+            if (agent.view().status() != AgentView.SEARCHING) {
+                return;
+            }
+            assertEquals(AgentView.ROUTE_NONE, agent.view().routeStatus());
+            nav.step(1 << 20);
+        }
+    }
+
+    @Test
     void a_closed_world_is_no_service() {
         nav.close();
         assertTrue(nav.isClosed());
