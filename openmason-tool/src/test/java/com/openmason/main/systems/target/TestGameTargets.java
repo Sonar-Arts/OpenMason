@@ -50,7 +50,7 @@ public final class TestGameTargets {
                         .build())
                 .assetFilePrefix("SB_")
                 .writes(WriteRules.SHIPPED_ASSETS)
-                .uiDeploy(new UiDeployLayout("ui/documents", "ui/shared"))
+                .uiDeploy(new UiDeployLayout("ui/content/UI"))
                 .uiHost(new EmptyUiHost())
                 .legacyDefault(true)
                 .build();

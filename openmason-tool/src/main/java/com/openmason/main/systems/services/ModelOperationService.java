@@ -121,6 +121,29 @@ public class ModelOperationService {
      * Create new blank cube model.
      * Creates a BlockModel with gray 64x48 cube net texture and displays it in viewport.
      */
+    /**
+     * The default working surface (startup): a blank model like {@link #newModel()}, but not a document until it is
+     * edited. It starts clean and {@link ModelState#isPristineDefault() pristine}, so it raises no unsaved-changes
+     * prompt and a project save does not write it; the first edit makes it an ordinary new model.
+     */
+    public void newDefaultModel() {
+        newModel();
+        if (currentEditableModel != null) {
+            currentEditableModel.markClean();
+            modelState.setUnsavedChanges(false);
+            modelState.setPristineDefault(true);
+        }
+    }
+
+    /**
+     * True while the live model is still the untouched default ({@link #newDefaultModel()}): no edit reported to
+     * {@link ModelState} and none recorded by the model itself.
+     */
+    public boolean isPristineDefault() {
+        return modelState.isPristineDefault() && !modelState.hasOMOFile() && currentEditableModel != null
+            && !currentEditableModel.isDirty();
+    }
+
     public void newModel() {
         statusService.updateStatus("Creating new blank model...");
 

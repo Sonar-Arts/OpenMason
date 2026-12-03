@@ -398,7 +398,8 @@ final class UiEditorDialogs {
             return; // no game target that ships UI documents: a project-only project (#380)
         }
         ImGui.separator();
-        ImGui.textDisabled("Deploy writes the screen and its shared project assets into the game's resources.");
+        ImGui.textDisabled("Deploy puts the screen (as source) and its shared project assets into the game's UI content;"
+            + " a screen that already is the game's file is only checked.");
         if (deployMessage != null) {
             ThemeColors.push(imgui.flag.ImGuiCol.Text, deployFailed ? ThemeColors.Tone.ERROR : ThemeColors.Tone.SUCCESS);
             ImGui.textWrapped(deployMessage);
@@ -454,8 +455,10 @@ final class UiEditorDialogs {
     private void runDeploy(com.openmason.main.systems.uiEditor.service.UiGameDeploy.Plan plan, boolean overwrite) {
         try {
             List<java.nio.file.Path> written = com.openmason.main.systems.uiEditor.service.UiGameDeploy.write(plan, overwrite);
-            deployMessage = "Deployed screen '" + plan.screenId() + "' (" + written.size() + " file(s) written"
-                + (plan.notes().isEmpty() ? "" : "; " + String.join("; ", plan.notes())) + ")";
+            deployMessage = (written.isEmpty() ? "Checked screen '" + plan.screenId() + "': the game would open it"
+                : "Deployed screen '" + plan.screenId() + "' (" + written.size() + " file(s) written")
+                + (plan.notes().isEmpty() ? "" : (written.isEmpty() ? " (" : "; ") + String.join("; ", plan.notes()))
+                + (written.isEmpty() && plan.notes().isEmpty() ? "" : ")");
             deployFailed = false;
         } catch (java.io.IOException | RuntimeException e) {
             deployMessage = e.getMessage();

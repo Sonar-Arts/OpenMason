@@ -359,6 +359,55 @@ class UiLayoutTest {
         }
     }
 
+    @Test
+    void newTextInABoxSizedByItsStyleOnlyRepaints() {
+        // The F3 overlay's values: a label with a fixed width and height cannot move when its text
+        // changes, so Yoga is not run for it; an auto-sized or baseline-aligned label still is.
+        OmuiArchive doc = screen("t:ui/fixed-text", box("root").style("align-items", "flex-start").kids(
+            box("row").style("flex-direction", "row").kids(
+                label("fixed", "12 ms").style("width", 60).style("height", 16),
+                label("free", "3")),
+            box("based").style("flex-direction", "row").style("align-items", "baseline").kids(
+                label("aligned", "x").style("width", 60).style("height", 16))));
+        UiRuntimeContext ctx = UiRuntimeContext.basic().withMeasurer(UiDocs.FIXED_TEXT);
+        try (UiDocumentInstance ui = laid(doc, ctx, UiMetrics.of(800, 600, 1))) {
+            ui.consumeDirtyRegion();
+            UiRect before = ui.find("fixed").rect();
+            ui.find("fixed").setProp("text", UiValue.of("1234.56 ms"));
+            UiDocumentInstance.UpdateStats fixed = ui.update();
+            assertEquals(0, fixed.remeasured());
+            assertFalse(fixed.laidOut(), "a fixed box never reaches Yoga for new text");
+            assertEquals(before, ui.find("fixed").rect());
+            assertEquals(before, ui.consumeDirtyRegion(), "it is still repainted");
+
+            ui.find("free").setProp("text", UiValue.of("345"));
+            UiDocumentInstance.UpdateStats free = ui.update();
+            assertEquals(1, free.remeasured(), "an auto-sized label is re-measured");
+            assertEquals(24, ui.find("free").rect().width(), EPS, "3 glyphs of the fixed 8 px test measurer");
+
+            ui.find("aligned").setProp("text", UiValue.of("yyy"));
+            assertEquals(1, ui.update().remeasured(), "a baseline-aligned box is re-measured");
+        }
+    }
+
+    @Test
+    void aPushedRecordRechecksItsOwnSubtree() {
+        // the row stops shrink-wrapping: the cyclic finding below it goes, though only the row was pushed
+        OmuiArchive doc = screen("t:ui/recheck", box("root").kids(
+            box("row").style("flex-direction", "row").style("align-self", "flex-start")
+                .kids(box("pct").style("width", "50%").style("height", 10)),
+            box("other").style("height", 10)));
+        try (UiDocumentInstance ui = laid(doc, 800, 600)) {
+            assertTrue(ui.diagnostics().stream().anyMatch(d -> d.code() == Code.CYCLIC_PERCENTAGE
+                && d.element().equals("pct")));
+            ui.find("row").setStyle("width", UiValue.of(400));
+            UiDocumentInstance.UpdateStats stats = ui.update();
+            assertEquals(1, stats.recordsPushed());
+            assertTrue(ui.diagnostics().stream().noneMatch(d -> d.code() == Code.CYCLIC_PERCENTAGE),
+                ui.diagnostics().toString());
+        }
+    }
+
     // ── diagnostics and lifecycle ───────────────────────────────────────────
 
     @Test

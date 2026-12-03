@@ -3,7 +3,6 @@ package com.openmason.main.systems.mcp;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.openmason.engine.format.sbui.SbuiReader;
 import com.openmason.engine.ui.assets.export.ExportMode;
 import com.openmason.main.systems.io.AssetWriteService;
 import com.openmason.main.systems.io.WritePolicy;
@@ -31,6 +30,7 @@ import java.nio.file.Path;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -166,12 +166,13 @@ class UiAgentHardeningTest {
         assertEquals("hud", plan.screenId());
         assertTrue(plan.conflicts().isEmpty());
         UiGameDeploy.write(plan, false);
-        Path sbui = game.resolve("ui/documents/hud.sbui");
-        Path asset = game.resolve("ui/shared/test/ui/textures/panel.png");
-        assertTrue(Files.isRegularFile(sbui));
+        // the screen ships as its source document, beside its assets in the target's UI content folder
+        Path screen = game.resolve("ui/content/UI/test/ui/screens/hud.omui");
+        Path asset = game.resolve("ui/content/UI/test/ui/textures/panel.png");
+        assertTrue(Files.isRegularFile(screen));
         assertTrue(Files.isRegularFile(asset));
-        assertEquals("test:ui/screens/hud", SbuiReader.read(sbui, SbuiReader.Options.RUNTIME).archive()
-            .source().manifest().documentId());
+        assertEquals("test:ui/screens/hud", com.openmason.engine.format.omui.OmuiReader.read(screen).archive()
+            .manifest().documentId());
 
         // the project art changes; redeploying would replace the shipped file: only on confirmation
         png(project.resolve("UI/test/ui/textures/panel.png"), 0xFFFF0000);
@@ -189,5 +190,37 @@ class UiAgentHardeningTest {
         JsonNode viaMcp = call("ui_export", "{\"deploy\":true}");
         assertFalse(viaMcp.get("ok").asBoolean(), viaMcp.toString());
         assertTrue(viaMcp.get("conflicts").toString().contains("panel.png"), viaMcp.toString());
+    }
+
+    @Test
+    void aScreenThatIsTheGamesOwnFileDeploysInPlace() throws Exception {
+        // the Unity/Unreal model: the project lives in the game's tree, so the open document is the game's file
+        png(project.resolve("UI/test/ui/textures/panel.png"), 0xFF112233);
+        call("ui_new", "{\"id\":\"test:ui/screens/hud\",\"name\":\"HUD\"}");
+        call("ui_ops", """
+            {"ops":[{"op":"add_dependency","path":"UI/test/ui/textures/panel.png"},
+                    {"op":"create","type":"Box","id":"bg","style":{"width":10,"height":10,
+                     "background-image":"test:ui/textures/panel"}}]}""");
+        Path content = game.resolve("ui/content/UI");
+        Files.createDirectories(content.resolve("test/ui/screens"));
+        Files.createDirectories(content.resolve("test/ui/textures"));
+        Path screen = content.resolve("test/ui/screens/hud.omui");
+        com.openmason.engine.format.omui.OmuiWriter.save(active().archive(), screen);
+        Files.copy(project.resolve("UI/test/ui/textures/panel.png"), content.resolve("test/ui/textures/panel.png"));
+        call("ui_close", "{\"discard\":true}");
+        call("ui_open", "{\"path\":\"" + screen.toString().replace("\\", "/") + "\"}");
+        byte[] before = Files.readAllBytes(screen);
+
+        UiGameDeploy.Plan plan = ctx.service.planDeploy(active(), ExportMode.SHARED, game);
+        assertTrue(plan.check().runnable(), plan.check().lines().toString());
+        assertTrue(plan.files().stream().noneMatch(f -> f.target().equals(screen)), "the document is not rewritten");
+        assertTrue(plan.notes().stream().anyMatch(n -> n.startsWith("in place")), plan.notes().toString());
+        assertTrue(UiGameDeploy.write(plan, false).isEmpty(), "nothing to copy: the assets are the game's too");
+
+        JsonNode viaMcp = call("ui_export", "{\"deploy\":true}");
+        assertTrue(viaMcp.get("ok").asBoolean(), viaMcp.toString());
+        assertTrue(viaMcp.get("inPlace").asBoolean(), viaMcp.toString());
+        assertEquals(0, viaMcp.get("written").size(), viaMcp.toString());
+        assertArrayEquals(before, Files.readAllBytes(screen));
     }
 }

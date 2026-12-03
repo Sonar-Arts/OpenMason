@@ -9,9 +9,9 @@ import com.openmason.engine.format.omui.UiBytes;
 import com.openmason.engine.format.omui.UiDiagnostic;
 import com.openmason.engine.format.omui.UiDiagnostics;
 import com.openmason.engine.format.omui.UiFormatException;
+import com.openmason.engine.format.omui.OmuiWriter;
 import com.openmason.engine.format.omui.io.AtomicFiles;
 import com.openmason.engine.format.sbui.SbuiArchive;
-import com.openmason.engine.format.sbui.SbuiWriter;
 import com.openmason.engine.ui.assets.AssetKinds;
 import com.openmason.engine.ui.assets.AssetOrigin;
 import com.openmason.engine.ui.assets.AssetResolver;
@@ -46,10 +46,13 @@ import java.util.Map;
  * providers, features) and host compatibility (profile + asset resolution). An export the game
  * would refuse is reported before anyone ships it.
  *
- * <p><b>Deploy</b>: writes the SBUI and every shared dependency the export needs from the
- * project into the game's resource tree, in the target's {@link UiDeployLayout} (the layout the
- * game's packaged asset source reads). Files that already exist with different bytes are
- * conflicts: nothing is written unless the caller confirms.
+ * <p><b>Deploy</b>: games ship UI as source (Unity/Unreal model, 2026-12-03). Deploy writes the document
+ * itself ({@code .omui}) and every shared dependency the export needs from the project into the game's UI
+ * content folder, in the target's {@link UiDeployLayout} (the layout the game's packaged asset source reads).
+ * Files already identical are skipped, and the document's own file is never rewritten: from a project whose UI
+ * folder is the game's content folder, deploy only runs the host check ("in place"). Files that exist with
+ * different bytes are conflicts: nothing is written unless the caller confirms. SBUI exports stay bundles
+ * (resource packs, mods), written by the plain export.
  */
 public final class UiGameDeploy {
 
@@ -137,14 +140,21 @@ public final class UiGameDeploy {
         return id.substring(Math.max(id.lastIndexOf('/'), id.indexOf(':')) + 1);
     }
 
+    /** As {@link #plan(OmuiArchive, Path, List, ExportMode, GameTarget, Path)} for a document with no file. */
+    public static Plan plan(OmuiArchive doc, List<? extends AssetSource> projectSources, ExportMode mode,
+                            GameTarget target, Path gameResources) throws UiFormatException, IOException {
+        return plan(doc, null, projectSources, mode, target, gameResources);
+    }
+
     /**
-     * Exports {@code doc} and plans its deployment under {@code gameResources} (the target's
-     * resource tree), in {@code target}'s deploy layout.
+     * Exports {@code doc} (the host check and the list of what must ship) and plans its deployment under
+     * {@code gameResources} (the target's resource tree), in {@code target}'s deploy layout.
      *
+     * @param file the document's own file, or null: when it is the game's copy, the screen is deployed in place
      * @throws UiFormatException when the export itself is blocked
      * @throws IllegalStateException when the target ships no UI documents
      */
-    public static Plan plan(OmuiArchive doc, List<? extends AssetSource> projectSources, ExportMode mode,
+    public static Plan plan(OmuiArchive doc, Path file, List<? extends AssetSource> projectSources, ExportMode mode,
                             GameTarget target, Path gameResources) throws UiFormatException, IOException {
         if (target == null || target.uiDeploy() == null) {
             throw new IllegalStateException("The project has no game target that ships UI documents");
@@ -154,8 +164,12 @@ public final class UiGameDeploy {
         String screen = screenId(doc);
         List<DeployFile> files = new ArrayList<>();
         List<String> notes = new ArrayList<>();
-        UiBytes sbuiBytes = UiBytes.copyOf(SbuiWriter.write(r.sbui()));
-        files.add(file(gameResources.resolve(layout.screenPath(screen)), sbuiBytes));
+        Path screenFile = gameResources.resolve(layout.screenPath(doc.manifest().documentId())).normalize();
+        if (file != null && sameFile(file, screenFile)) {
+            notes.add("in place: the game reads this document's own file (save it to update the game)");
+        } else {
+            files.add(file(screenFile, UiBytes.copyOf(OmuiWriter.write(doc))));
+        }
         Map<String, ResolvedAsset> resolved = new LinkedHashMap<>();
         UiDiagnostics scratch = new UiDiagnostics();
         AssetResolver resolver = AssetResolver.forDocument(doc, projectSources);
@@ -174,7 +188,7 @@ public final class UiGameDeploy {
             }
             resolved.put(item.id(), a);
             String rel = layout.sharedPath(AssetKinds.fileName(item.id(), item.kind(), item.location()));
-            files.add(file(gameResources.resolve(rel), a.bytes()));
+            files.add(file(gameResources.resolve(rel).normalize(), a.bytes())); // identical files are skipped
         }
         HostCheck check = check(r.sbui(), projectSources, target.uiHost());
         return new Plan(screen, files, notes, check);
@@ -213,6 +227,14 @@ public final class UiGameDeploy {
     private static DeployFile file(Path target, UiBytes bytes) throws IOException {
         boolean conflict = Files.isRegularFile(target) && !same(target, bytes);
         return new DeployFile(target, bytes, conflict);
+    }
+
+    private static boolean sameFile(Path a, Path b) {
+        try {
+            return Files.exists(a) && Files.exists(b) && Files.isSameFile(a, b);
+        } catch (IOException e) {
+            return a.toAbsolutePath().normalize().equals(b.toAbsolutePath().normalize());
+        }
     }
 
     private static boolean same(Path file, UiBytes bytes) throws IOException {

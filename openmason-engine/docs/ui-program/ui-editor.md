@@ -136,11 +136,14 @@ through `UiEditorContext.PendingEdits`).
   checked against the real game host (`UiGameDeploy.check`: the gates `GameUiDocuments.openBound` runs,
   against `GameUiHost.declaration()`): unknown data roots, contracts, actions, providers and unresolvable
   shared rows are listed in the dialog / `hostCheck` before anyone ships the screen.
-* Deploy to Game (export dialog, `ui_export {deploy:true}`): `ui/documents/<screen>.sbui` plus every
-  shared project asset the export needs under `ui/shared/<ns>/<path><ext>` in
-  `stonebreak-game/src/main/resources` (the layout `GameUiAssets` and `GameUiDocuments.readScreen`
-  read). Never deploys an export the game would refuse; files that exist with different bytes are
-  replaced only on confirmation (`overwrite:true`).
+* Deploy to Game (export dialog, `ui_export {deploy:true}`): games ship UI as **source** (Unity/Unreal model,
+  2026-12-03). Deploy writes the document itself (`<content>/<ns>/<path>.omui`) plus every shared project asset the
+  export needs (`<content>/<ns>/<path><ext>`) into the target's UI content folder (`UiDeployLayout`; Stonebreak:
+  `ui/content/UI` in `stonebreak-game/src/main/resources`, which `GameUiAssets` and `GameUiDocuments.readScreen`
+  read). Identical files are skipped and the document's own file is never rewritten, so from a project kept in
+  the game's tree (Stonebreak's `ui/content` project) deploy is only the host check (`inPlace: true`). Never
+  deploys a screen the game would refuse; files that exist with different bytes are replaced only on
+  confirmation (`overwrite:true`). The plain export's `.sbui` is a bundle for resource packs and mods.
 * `.omp` optional `uiEditor` node: `workspace`, `documents` (project-relative), `activeDocument`
   (1.3); `detached` (names of popped-out tabs, written only when non-empty; never all of them) and `settings` (canvas overlays, snapping,
   grid step, renderer; owned by `UiEditorWorkspace.sessionSettings/restoreSettings`, written only

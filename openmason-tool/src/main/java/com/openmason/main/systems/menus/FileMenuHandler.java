@@ -468,9 +468,14 @@ public class FileMenuHandler {
 
     /**
      * Save the active .OMO model if one is loaded and has a file path.
-     * Called automatically when saving a project so model changes are not lost.
+     * Called automatically when saving a project so model changes are not lost. The untouched default blank model
+     * is not saved: it is not a document yet, so a project that never modelled anything gets no {@code .omo}.
      */
     private void saveActiveModel() {
+        if (modelOperations != null && modelOperations.isPristineDefault()) {
+            logger.debug("Untouched default model: not saved with the project");
+            return;
+        }
         if (modelOperations != null && modelState.canSaveModel()) {
             modelOperations.saveModel();
             logger.debug("Active model saved alongside project");

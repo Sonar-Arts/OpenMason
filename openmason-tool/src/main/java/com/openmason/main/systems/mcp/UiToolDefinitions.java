@@ -202,14 +202,14 @@ public final class UiToolDefinitions {
                 }));
 
         registry.register(new McpTool("ui_export",
-                "Export .sbui + <name>.report.json (default Exports/UI/<stem>.sbui). mode shared (the "
-                        + "report lists what must ship) or collect_all (packs every dependency). Sandboxed like "
-                        + "ui_save_as. Result hostCheck = what the real game host would say. deploy:true ships it "
-                        + "into the game (ui/documents/<screen>.sbui + shared assets under ui/shared/).",
+                "Export an .sbui bundle (packs/mods) + <name>.report.json (default Exports/UI/<stem>.sbui). "
+                        + "mode shared (report lists what must ship) or collect_all (packs every dependency). "
+                        + "Sandboxed like ui_save_as. hostCheck = what the game host would say. deploy:true ships "
+                        + "the .omui + its assets into the game's UI content (its own file: checked, inPlace).",
                 schema().str("doc", DOC).str("path", "Target .sbui")
                         .enumStr("mode", "shared (default) | collect_all", "shared", "collect_all")
                         .bool("prompt", "Ask in the Save Sheet").bool("overwrite", "Acknowledge replacing a file")
-                        .bool("deploy", "Ship into the game instead of Exports/")
+                        .bool("deploy", "Ship the source into the game instead")
                         .build(),
                 args -> ui.export(optString(args, "doc"), optString(args, "path"), optString(args, "mode"),
                         optBool(args, "prompt", false), optBool(args, "overwrite", false),

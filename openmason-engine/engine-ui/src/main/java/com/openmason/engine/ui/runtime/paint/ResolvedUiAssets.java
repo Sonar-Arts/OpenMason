@@ -77,6 +77,7 @@ public final class ResolvedUiAssets implements UiDocumentSource {
     private final Map<String, SheetView> sheetViews = new ConcurrentHashMap<>();
     private final Map<String, Optional<UiImage>> images = new ConcurrentHashMap<>();
     private final Map<String, Optional<MTexture>> texturesById = new ConcurrentHashMap<>();
+    private final Map<String, Optional<io.github.humbleui.skija.Typeface>> typefacesById = new ConcurrentHashMap<>();
     private final Map<String, UiDiagnostic> spriteFindings = new LinkedHashMap<>();
     private final Map<String, UiDiagnostic> resolutionFindings = new LinkedHashMap<>();
 
@@ -125,6 +126,7 @@ public final class ResolvedUiAssets implements UiDocumentSource {
                 resolved.values().removeIf(Optional::isEmpty); // the new table may hold a remembered miss
                 images.values().removeIf(Optional::isEmpty);
                 texturesById.values().removeIf(Optional::isEmpty);
+                typefacesById.values().removeIf(Optional::isEmpty);
             } catch (Exception e) {
                 LOGGER.warn("Component {} could not be read: {}", dependencyId, e.getMessage());
             }
@@ -196,6 +198,26 @@ public final class ResolvedUiAssets implements UiDocumentSource {
             : textures.get("ui:" + asset.sha256(), k -> MTexture.decode(k, asset.bytes().toArray()));
         texturesById.put(key, Optional.ofNullable(t));
         return t;
+    }
+
+    /**
+     * The typeface a {@code font} reference names (a {@code font} dependency: {@code .ttf}/{@code .otf}
+     * bytes), made inside component {@code componentId} (null = the document). Faces are shared per
+     * content hash across documents ({@link UiTypefaces}); null when unresolvable or not a font.
+     */
+    public io.github.humbleui.skija.Typeface typeface(String componentId, String fontRef) {
+        if (fontRef == null) {
+            return null;
+        }
+        String key = scoped(componentId, fontRef);
+        Optional<io.github.humbleui.skija.Typeface> known = typefacesById.get(key);
+        if (known != null) {
+            return known.orElse(null);
+        }
+        ResolvedAsset asset = resolve(componentId, fontRef);
+        io.github.humbleui.skija.Typeface tf = asset == null ? null : UiTypefaces.get(asset.sha256(), asset.bytes());
+        typefacesById.put(key, Optional.ofNullable(tf));
+        return tf;
     }
 
     /**
@@ -385,6 +407,7 @@ public final class ResolvedUiAssets implements UiDocumentSource {
     private void dropDerivedLookups() {
         images.clear();
         texturesById.clear();
+        typefacesById.clear();
         sheetViews.clear();
     }
 
@@ -513,6 +536,12 @@ public final class ResolvedUiAssets implements UiDocumentSource {
             @Override
             public UiImage image(com.openmason.engine.ui.runtime.UiElement element, String assetRef) {
                 return ResolvedUiAssets.this.image(element == null ? null : element.componentId(), assetRef);
+            }
+
+            @Override
+            public io.github.humbleui.skija.Typeface typeface(com.openmason.engine.ui.runtime.UiElement element,
+                                                              String fontRef) {
+                return ResolvedUiAssets.this.typeface(element == null ? null : element.componentId(), fontRef);
             }
 
             @Override

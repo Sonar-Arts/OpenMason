@@ -6,6 +6,7 @@ import com.openmason.engine.ui.runtime.UiRect;
 import com.openmason.engine.ui.theme.UiTheme;
 import com.openmason.engine.ui.theme.UiThemes;
 import io.github.humbleui.skija.Canvas;
+import io.github.humbleui.skija.Typeface;
 
 import java.util.Map;
 import java.util.function.Function;
@@ -42,6 +43,15 @@ public interface UiPaintHost {
     UiDrawProvider drawProvider(String id);
 
     /**
+     * The typeface of a {@code font} style reference made by {@code element} (a {@code font}
+     * dependency), or null: the label then uses the backend's typeface. Borrowed, never closed.
+     * Default: none (hosts without document fonts).
+     */
+    default Typeface typeface(UiElement element, String fontRef) {
+        return null;
+    }
+
+    /**
      * Surfaces, symbols and game widgets the painter draws named things with (#384). Default: the
      * process's installed themes (the engine's neutral set plus every registered game).
      */
@@ -70,6 +80,11 @@ public interface UiPaintHost {
             @Override
             public UiDrawProvider drawProvider(String id) {
                 return base.drawProvider(id);
+            }
+
+            @Override
+            public Typeface typeface(UiElement element, String fontRef) {
+                return base.typeface(element, fontRef);
             }
 
             @Override

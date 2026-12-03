@@ -808,24 +808,31 @@ public final class UiDocumentInstance implements AutoCloseable {
         boolean created = ensureFlexTree();
         int pushed = 0;
         int remeasured = 0;
+        List<UiElement> pushedElements = new ArrayList<>();
         for (UiElement el : elements()) {
             if (el.recordDirty) {
                 el.recordDirty = false;
+                pushedElements.add(el);
                 ensureRecordCapacity(pushed + 1);
                 FlexStyleMapper.write(el.computed, metrics.scale(), el.descriptor().measured() ? el.flexNode : -1,
                     el.isScrollWidget(), records, pushed * FlexRecord.STRIDE);
                 nodeIds[pushed++] = el.flexNode;
             }
         }
-        if (pushed > 0 || created) {
-            recheckLayout(); // a parent's record decides whether its children's percentages are cyclic
+        if (created) {
+            recheckLayout();
+        } else if (pushed > 0) {
+            // a record decides whether its subtree's percentages are cyclic; inserted elements push theirs
+            recheckLayout(pushedElements);
         }
         flex.setStyles(nodeIds, records, pushed);
         for (UiElement el : elements()) {
             if (el.measureDirty) {
                 el.measureDirty = false;
-                flex.markDirty(el.flexNode);
-                remeasured++;
+                if (contentMovesBox(el)) {
+                    flex.markDirty(el.flexNode);
+                    remeasured++;
+                }
             }
         }
         lastPushed = pushed;
@@ -851,14 +858,56 @@ public final class UiDocumentInstance implements AutoCloseable {
     private void recheckLayout() {
         List<UiRuntimeDiagnostic> found = new ArrayList<>(2);
         for (UiElement el : elements()) {
-            dropLayoutFindings(el.key());
-            LayoutChecks.check(el, found::add);
-            if (!found.isEmpty()) {
-                layoutFindings.put(el.key(), List.copyOf(found));
-                diagnostics.addAll(found);
-                found.clear();
+            recheckLayout(el, found);
+        }
+    }
+
+    /**
+     * {@link #recheckLayout()} for the subtrees of {@code changed} only: an element's findings depend on
+     * its own record and its ancestors' (definiteness follows the parent chain), never on siblings', so
+     * a record push can only change the findings below it.
+     */
+    private void recheckLayout(List<UiElement> changed) {
+        List<UiRuntimeDiagnostic> found = new ArrayList<>(2);
+        Set<UiElement> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        java.util.ArrayDeque<UiElement> todo = new java.util.ArrayDeque<>(changed);
+        while (!todo.isEmpty()) {
+            UiElement el = todo.pop();
+            if (seen.add(el)) {
+                recheckLayout(el, found);
+                todo.addAll(el.children());
             }
         }
+    }
+
+    private void recheckLayout(UiElement el, List<UiRuntimeDiagnostic> found) {
+        dropLayoutFindings(el.key());
+        LayoutChecks.check(el, found::add);
+        if (!found.isEmpty()) {
+            layoutFindings.put(el.key(), List.copyOf(found));
+            diagnostics.addAll(found);
+            found.clear();
+        }
+    }
+
+    /**
+     * Whether a change of {@code el}'s content (text, font) can move its box. A box sized on both axes
+     * by its own style (fixed {@code width} and {@code height}) is never measured by Yoga, so unless its
+     * baseline aligns it, new text only needs a repaint: marking it dirty would re-run Yoga over every
+     * ancestor for nothing (the F3 overlay republishes dozens of such values at 20 Hz).
+     */
+    static boolean contentMovesBox(UiElement el) {
+        ComputedStyle s = el.computedStyle();
+        if (s == null || !s.length("width").isFixed() || !s.length("height").isFixed()) {
+            return true;
+        }
+        String self = s.keyword("align-self", "auto");
+        if ("baseline".equals(self)) {
+            return true;
+        }
+        UiElement parent = el.parent();
+        return "auto".equals(self) && parent != null && parent.computedStyle() != null
+            && "baseline".equals(parent.computedStyle().keyword("align-items", "stretch"));
     }
 
     private void dropLayoutFindings(String key) {

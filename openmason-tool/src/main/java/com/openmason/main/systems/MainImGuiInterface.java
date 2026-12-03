@@ -261,7 +261,7 @@ public class MainImGuiInterface implements ProjectBrowserListener {
     private void createDefaultModel() {
         try {
             logger.info("Creating default blank model on startup");
-            modelOperations.newModel();
+            modelOperations.newDefaultModel(); // a working surface, not a document until edited
         } catch (Exception e) {
             logger.error("Failed to create default blank model", e);
             statusService.updateStatus("Failed to create default model: " + e.getMessage());

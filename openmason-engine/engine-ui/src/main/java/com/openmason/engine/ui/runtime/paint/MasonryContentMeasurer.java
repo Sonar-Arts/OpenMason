@@ -54,13 +54,14 @@ public final class MasonryContentMeasurer implements ContentMeasurer, AutoClosea
 
     private final Supplier<Typeface> typeface;
     private final UiPaintHost host;
-    private final Map<Integer, Font> fonts = new HashMap<>();
+    /** Fonts per face (Skija faces compare by native pointer), then by size and rich style ({@link #fontKey}). */
+    private final Map<Typeface, Map<Integer, Font>> fonts = new HashMap<>();
     /** Last text layout per label: measure and paint ask for the same width within a frame. */
     private final Map<UiElement, CachedLayout> layouts = new java.util.WeakHashMap<>();
     private Typeface lastTypeface;
 
     private record LayoutKey(String text, boolean rich, TextLayout.WhiteSpace ws, boolean ellipsis, int maxLines,
-                             float fontPx, float width) {
+                             Typeface face, float fontPx, float width) {
     }
 
     private record CachedLayout(LayoutKey key, TextLayout.Result result) {
@@ -208,7 +209,7 @@ public final class MasonryContentMeasurer implements ContentMeasurer, AutoClosea
         LayoutKey key = new LayoutKey(UiTexts.label(el), rich,
             TextLayout.WhiteSpace.of(s.keyword("white-space", "nowrap")),
             "ellipsis".equals(s.keyword("text-overflow", "clip")), (int) Math.max(0, s.number("-sb-max-lines", 0)),
-            font == null ? 0 : font.getSize(), Float.isFinite(width) ? Math.round(width * 100f) / 100f : width);
+            font == null ? null : face(el), font == null ? 0 : font.getSize(), Float.isFinite(width) ? Math.round(width * 100f) / 100f : width);
         CachedLayout c = layouts.get(el);
         if (c != null && c.key().equals(key)) {
             return c.result();
@@ -227,34 +228,36 @@ public final class MasonryContentMeasurer implements ContentMeasurer, AutoClosea
         if (base == null || !bold && !italic) {
             return base;
         }
-        int key = Math.round(base.getSize() * 100f) * 4 + (bold ? 1 : 0) + (italic ? 2 : 0);
-        return fonts.computeIfAbsent(-key, k -> {
-            Font f = new Font(lastTypeface, base.getSize());
-            f.setEmboldened(bold);
-            if (italic) {
-                f.setSkewX(-0.2f);
-            }
-            return f;
-        });
+        Typeface face = face(el);
+        boolean own = !face.equals(lastTypeface);
+        return fonts.computeIfAbsent(face, k -> new HashMap<>())
+            .computeIfAbsent(fontKey(base.getSize(), bold, italic), k -> {
+                Font f = make(face, base.getSize(), own);
+                f.setEmboldened(bold);
+                if (italic) {
+                    f.setSkewX(-0.2f);
+                }
+                return f;
+            });
     }
 
-    /** The font a label measures and paints with, or null without a typeface. */
+    /**
+     * The font a label measures and paints with, or null without a typeface: the face its
+     * {@code font} style names (a document font dependency, resolved by the host) or else the
+     * backend's typeface.
+     */
     public Font font(UiElement el, float scale) {
-        Typeface tf = typeface.get();
+        Typeface own = documentFace(el);
+        Typeface tf = own != null ? own : backendFace();
         if (tf == null) {
             return null;
-        }
-        if (tf != lastTypeface) {
-            fonts.values().forEach(Font::close);
-            fonts.clear();
-            layouts.clear();
-            lastTypeface = tf;
         }
         float fallback = "TextField".equals(el.type()) ? TEXT_FIELD_FONT_SIZE : DEFAULT_FONT_SIZE;
         float textScale = el.owner().preferences().textScale();
         float raw = Math.max(1f, fontSizePx(el, fallback, scale) * textScale);
         float px = exactFont(el) ? raw : Math.round(raw * 2f) / 2f; // half-pixel grid, like MFonts
-        return fonts.computeIfAbsent(Math.round(px * 100f), k -> new Font(tf, px));
+        return fonts.computeIfAbsent(tf, k -> new HashMap<>())
+            .computeIfAbsent(fontKey(px, false, false), k -> make(tf, px, own != null));
     }
 
     /** {@code font-size} in device px: logical px times the scale, or {@code Ndpx} as given (#299). */
@@ -265,18 +268,61 @@ public final class MasonryContentMeasurer implements ContentMeasurer, AutoClosea
 
     /** A font of {@code logical} px at {@code scale} (canvas text, #292), or null without a typeface. */
     public Font fontAt(float logical, float scale) {
-        Typeface tf = typeface.get();
+        Typeface tf = backendFace();
         if (tf == null) {
             return null;
         }
+        float px = Math.round(Math.max(1f, logical * scale) * 2f) / 2f;
+        return fonts.computeIfAbsent(tf, k -> new HashMap<>())
+            .computeIfAbsent(fontKey(px, false, false), k -> new Font(tf, px));
+    }
+
+    /** The face {@code el}'s text uses: its document font, else the backend's (null without either). */
+    private Typeface face(UiElement el) {
+        Typeface own = documentFace(el);
+        return own != null ? own : backendFace();
+    }
+
+    /** The backend's typeface; a swap drops every cached font and layout built on the old one. */
+    private Typeface backendFace() {
+        Typeface tf = typeface.get();
         if (tf != lastTypeface) {
-            fonts.values().forEach(Font::close);
-            fonts.clear();
+            Map<Integer, Font> stale = lastTypeface == null ? null : fonts.remove(lastTypeface);
+            if (stale != null) {
+                stale.values().forEach(Font::close);
+            }
             layouts.clear();
             lastTypeface = tf;
         }
-        float px = Math.round(Math.max(1f, logical * scale) * 2f) / 2f;
-        return fonts.computeIfAbsent(Math.round(px * 100f), k -> new Font(tf, px));
+        return tf;
+    }
+
+    /** The face of the element's inherited {@code font} style, or null (none set, or unresolvable). */
+    private Typeface documentFace(UiElement el) {
+        UiValue v = el.computedStyle().get("font");
+        if (!(v instanceof UiValue.Str ref) || ref.value().isEmpty() || "none".equals(ref.value())) {
+            return null;
+        }
+        return host.typeface(el, ref.value());
+    }
+
+    private static int fontKey(float px, boolean bold, boolean italic) {
+        return Math.round(px * 100f) * 4 + (bold ? 1 : 0) + (italic ? 2 : 0);
+    }
+
+    /**
+     * A font of {@code face} at {@code px}. A document font is outline text, not the house pixel
+     * face: it draws with subpixel positioning, greyscale anti-aliasing (it lands on arbitrary 3D
+     * backgrounds, so no LCD) and slight hinting, so small sizes stay crisp without glyph jitter.
+     */
+    private static Font make(Typeface face, float px, boolean documentFont) {
+        Font f = new Font(face, px);
+        if (documentFont) {
+            f.setSubpixel(true);
+            f.setEdging(io.github.humbleui.skija.FontEdging.ANTI_ALIAS);
+            f.setHinting(io.github.humbleui.skija.FontHinting.SLIGHT);
+        }
+        return f;
     }
 
     /**
@@ -329,7 +375,7 @@ public final class MasonryContentMeasurer implements ContentMeasurer, AutoClosea
 
     @Override
     public void close() {
-        fonts.values().forEach(Font::close);
+        fonts.values().forEach(m -> m.values().forEach(Font::close));
         fonts.clear();
         layouts.clear();
         lastTypeface = null;

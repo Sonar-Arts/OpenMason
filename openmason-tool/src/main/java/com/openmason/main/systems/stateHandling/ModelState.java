@@ -21,6 +21,7 @@ public class ModelState {
     private String currentModelPath = "";
     private String currentOMOFilePath = "";
     private boolean unsavedChanges = false;
+    private boolean pristineDefault = false;
     private ModelSource modelSource = ModelSource.NONE;
 
     // Model Statistics
@@ -60,14 +61,34 @@ public class ModelState {
 
     public void setCurrentOMOFilePath(String path) {
         this.currentOMOFilePath = path != null ? path : "";
+        if (!this.currentOMOFilePath.isBlank()) {
+            pristineDefault = false; // it is a file now
+        }
     }
 
     public boolean hasUnsavedChanges() {
         return unsavedChanges;
     }
 
+    /** Marks unsaved changes; any change also ends the untouched-default state ({@link #isPristineDefault}). */
     public void setUnsavedChanges(boolean unsavedChanges) {
         this.unsavedChanges = unsavedChanges;
+        if (unsavedChanges) {
+            pristineDefault = false;
+        }
+    }
+
+    /**
+     * True while the live model is the untouched default blank model the tool opens with: a working surface, not a
+     * document yet. It has nothing to lose, so it is not "unsaved", project saves skip it (no stray {@code .omo} in a
+     * project that never modelled anything) and the first edit turns it into an ordinary new model.
+     */
+    public boolean isPristineDefault() {
+        return pristineDefault;
+    }
+
+    public void setPristineDefault(boolean pristineDefault) {
+        this.pristineDefault = pristineDefault;
     }
 
     public int getVertexCount() {
@@ -115,6 +136,7 @@ public class ModelState {
         currentModelPath = "";
         currentOMOFilePath = "";
         unsavedChanges = false;
+        pristineDefault = false;
         modelSource = ModelSource.NONE;
         partCount = 0;
         vertexCount = 0;

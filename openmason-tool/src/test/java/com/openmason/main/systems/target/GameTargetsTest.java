@@ -195,8 +195,9 @@ class GameTargetsTest {
 
     @Test
     void uiDeployLayoutPaths() {
-        UiDeployLayout layout = new UiDeployLayout("ui/documents/", "ui\\shared");
-        assertEquals("ui/documents/pause.sbui", layout.screenPath("pause"));
-        assertEquals("ui/shared/mg/ui/textures/panel.png", layout.sharedPath("mg/ui/textures/panel.png"));
+        // UI ships as source (2026-12-03): screens are .omui documents in the content folder, beside their assets
+        UiDeployLayout layout = new UiDeployLayout("/ui\\content/UI/");
+        assertEquals("ui/content/UI/mg/ui/screens/pause.omui", layout.screenPath("mg:ui/screens/pause"));
+        assertEquals("ui/content/UI/mg/ui/textures/panel.png", layout.sharedPath("mg/ui/textures/panel.png"));
     }
 }

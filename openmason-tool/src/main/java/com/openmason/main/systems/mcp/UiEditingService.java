@@ -405,16 +405,29 @@ public final class UiEditingService {
             out.put("conflicts", plan.conflicts().stream().map(f -> game.relativize(f.target()).toString()).toList());
             return out;
         }
-        String sbuiRel = gameTarget.uiDeploy().screenPath(plan.screenId());
+        if (plan.files().stream().allMatch(f -> !f.conflict() && sameBytes(f))) {
+            // everything is already the game's (a project kept in the game's tree): the host check was the deploy
+            out.put("ok", true);
+            out.put("inPlace", true);
+            out.put("written", List.of());
+            if (!plan.notes().isEmpty()) {
+                out.put("notes", plan.notes());
+            }
+            out.put("promptedUser", false);
+            return out;
+        }
+        Path first = plan.files().getFirst().target().toAbsolutePath().normalize();
+        String firstRel = game.toAbsolutePath().normalize().relativize(first).toString().replace('\\', '/');
         List<String> details = new java.util.ArrayList<>();
-        details.add("Deploy UI screen '" + plan.screenId() + "' into the game (" + plan.files().size() + " file(s))");
+        details.add("Deploy UI screen '" + plan.screenId() + "' into the game's UI content (" + plan.files().size()
+            + " file(s))");
         plan.files().forEach(f -> details.add((f.conflict() ? "replace " : "write ") + game.relativize(f.target())));
         List<Path> written = new java.util.ArrayList<>();
-        WriteOutcome outcome = writes.save(WriteRequest.of(WriteKind.SBUI, WriteRoot.TARGET.prefix() + ":" + sbuiRel, false,
-                overwrite || plan.files().getFirst().conflict(), plan.screenId()).withDetails(details),
+        WriteOutcome outcome = writes.save(WriteRequest.of(WriteKind.OMUI, WriteRoot.TARGET.prefix() + ":" + firstRel,
+                false, overwrite || plan.files().getFirst().conflict(), plan.screenId()).withDetails(details),
             target -> {
-                if (!target.toAbsolutePath().normalize().equals(game.resolve(sbuiRel).toAbsolutePath().normalize())) {
-                    throw new IllegalArgumentException("deploy only writes the game's own layout (" + sbuiRel + ")");
+                if (!target.toAbsolutePath().normalize().equals(first)) {
+                    throw new IllegalArgumentException("deploy only writes the game's own layout (" + firstRel + ")");
                 }
                 written.addAll(UiGameDeploy.write(plan, overwrite));
                 return true;
@@ -429,6 +442,16 @@ public final class UiEditingService {
         }
         out.put("promptedUser", Boolean.TRUE.equals(outcome.promptedUser()));
         return out;
+    }
+
+    /** True when the plan's file is already on disk with exactly these bytes (a write would skip it). */
+    private static boolean sameBytes(UiGameDeploy.DeployFile f) {
+        try {
+            return java.nio.file.Files.isRegularFile(f.target())
+                && java.util.Arrays.equals(java.nio.file.Files.readAllBytes(f.target()), f.bytes().toArray());
+        } catch (java.io.IOException e) {
+            return false;
+        }
     }
 
     private static ExportMode exportMode(String mode) {

@@ -68,6 +68,32 @@ class ModelOperationServiceTest {
     }
 
     @Test
+    void theDefaultModelIsAWorkingSurfaceNotADocumentUntilEdited() throws Exception {
+        // a UI-only project saved with the startup model used to force a Save As for a blank model.omo (2026-12-03)
+        ModelState state = new ModelState();
+        ModelOperationService ops = headless(state);
+        ops.newDefaultModel();
+        assertTrue(state.isModelLoaded(), "still a working surface");
+        assertFalse(state.hasUnsavedChanges(), "nothing to lose: no unsaved-changes prompt");
+        assertTrue(ops.isPristineDefault(), "project saves skip it");
+
+        state.setUnsavedChanges(true); // any edit the viewport reports (history, skin, bones, attachments)
+        assertFalse(ops.isPristineDefault(), "an edited default is an ordinary new model");
+
+        ops.newDefaultModel();
+        ops.getCurrentEditableModel().setName("Edited"); // an edit only the model itself records
+        assertFalse(ops.isPristineDefault());
+
+        ops.newDefaultModel();
+        assertTrue(ops.saveModelToPath(tmp.resolve("kept.omo").toString()));
+        assertFalse(ops.isPristineDefault(), "once it has a file it is the file's");
+
+        ops.newModel(); // File > New Model: the author asked for a document
+        assertTrue(state.hasUnsavedChanges());
+        assertFalse(ops.isPristineDefault());
+    }
+
+    @Test
     void saveWithoutPathIsRefused() {
         ModelState state = new ModelState();
         ModelOperationService ops = headless(state);

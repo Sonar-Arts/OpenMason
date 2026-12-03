@@ -453,7 +453,8 @@ public final class UiDocumentService {
     }
 
     /**
-     * Plans shipping {@code doc} into the active game target's resources (C14); nothing is written yet.
+     * Plans shipping {@code doc} into the active game target's UI content (C14; the source document and the
+     * project assets it needs, in place when the document is the game's own file); nothing is written yet.
      *
      * @param gameResources the target's resource tree
      */
@@ -467,7 +468,7 @@ public final class UiDocumentService {
                                         com.openmason.api.target.GameTarget target, Path gameResources)
             throws UiFormatException, IOException {
         // project first, then the game's packaged root: project copies ship, the game's own stay
-        return UiGameDeploy.plan(doc.archive(), project.sources(), mode, target, gameResources);
+        return UiGameDeploy.plan(doc.archive(), doc.file(), project.sources(), mode, target, gameResources);
     }
 
     /** True when the active game target ships UI documents (else the editor hides deploy actions). */
