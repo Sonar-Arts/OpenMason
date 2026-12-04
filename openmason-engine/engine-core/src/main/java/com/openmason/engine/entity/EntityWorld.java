@@ -182,8 +182,7 @@ public final class EntityWorld implements AutoCloseable {
             d.set(F32, 4, desc.height());
             d.set(F32, 8, desc.length());
             d.set(F32, 12, desc.legHeight());
-            d.set(F32, 16, desc.modelYawOffsetDeg());
-            d.set(I32, 20, desc.flags());
+            d.set(I32, 16, desc.flags());
             MemorySegment model = desc.modelId() == null ? MemorySegment.NULL : call.allocateFrom(desc.modelId());
             int rc = (int) CendaEntities.TYPE_DEFINE.invokeExact(w(), typeId, d, model);
             if (rc != 0) {
@@ -204,7 +203,7 @@ public final class EntityWorld implements AutoCloseable {
             MemorySegment id = (MemorySegment) CendaEntities.TYPE_MODEL_ID.invokeExact(w(), typeId);
             String modelId = id.equals(MemorySegment.NULL) ? null : id.reinterpret(Integer.MAX_VALUE).getString(0);
             return new EntityTypeDesc(scratch.get(F32, 0), scratch.get(F32, 4), scratch.get(F32, 8),
-                scratch.get(F32, 12), scratch.get(F32, 16), scratch.get(I32, 20), modelId);
+                scratch.get(F32, 12), scratch.get(I32, 16), modelId);
         } catch (Throwable t) {
             throw rethrow(t);
         }

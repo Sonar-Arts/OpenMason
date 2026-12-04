@@ -228,7 +228,7 @@ bool jump_obstacle(const cn_steering* st, cp_world* physics, const Body& b, floa
 // Steering.steerAlong: turn toward the heading, hop an obstacle, drive horizontal velocity.
 void steer_along(cn_steering* st, cp_world* physics, Body& b, float dir_x, float dir_z, float speed_multiplier,
                  float dt, bool allow_jump) {
-    b.yaw = turn(b.yaw, yaw_for(dir_x, dir_z, st->d.model_yaw_offset), st->d.rotation_speed * dt);
+    b.yaw = turn(b.yaw, yaw_for(dir_x, dir_z), st->d.rotation_speed * dt);
     b.out->apply |= CN_APPLY_YAW;
     b.out->yaw = b.yaw;
 

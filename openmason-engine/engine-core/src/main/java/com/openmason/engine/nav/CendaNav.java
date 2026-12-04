@@ -33,9 +33,11 @@ public final class CendaNav {
     /**
      * Must equal {@code CN_ABI_VERSION} in nav.h (build-kernels.sh checks both sides). 4: {@code
      * cn_limits.flags} ({@link NavLimits#flags()}) and {@code cn_agent_view.route_status} ({@link
-     * AgentView#routeStatus()}) in the two former reserved fields.
+     * AgentView#routeStatus()}) in the two former reserved fields. 5: {@code
+     * cn_steering_desc.model_yaw_offset} removed (44 -> 40 bytes) and {@code cn_steer_yaw_for} takes no
+     * offset: models face -Z ({@link com.openmason.engine.model.ModelFacing}).
      */
-    static final int EXPECTED_ABI = 4;
+    static final int EXPECTED_ABI = 5;
 
     static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
@@ -56,7 +58,7 @@ public final class CendaNav {
     static final long APPLY_BYTES = 24;
     static final long VIEW_BYTES = 48;
     static final long GROUND_AGENT_DESC_BYTES = 112;
-    static final long STEERING_DESC_BYTES = 44;
+    static final long STEERING_DESC_BYTES = 40; // ABI 5: no model yaw offset
     static final long REACH_QUERY_BYTES = 96;
     static final long REACH_CELL_BYTES = 40;
     static final long AIR_AGENT_DESC_BYTES = 104;
@@ -187,7 +189,7 @@ public final class CendaNav {
         AIR_STEER_TARGET = handle(lookup, "cn_air_agent_steer_target",
             FunctionDescriptor.of(I32, ADDR, F64, F64, F64, ADDR), critical);
         AIR_PATH = handle(lookup, "cn_air_agent_path", FunctionDescriptor.of(I32, ADDR, ADDR, I32, ADDR), critical);
-        STEER_YAW_FOR = handle(lookup, "cn_steer_yaw_for", FunctionDescriptor.of(F32, F32, F32, F32), critical);
+        STEER_YAW_FOR = handle(lookup, "cn_steer_yaw_for", FunctionDescriptor.of(F32, F32, F32), critical);
         STEER_TURN = handle(lookup, "cn_steer_turn", FunctionDescriptor.of(F32, F32, F32, F32), critical);
         STEER_YAW_ERROR = handle(lookup, "cn_steer_yaw_error", FunctionDescriptor.of(F32, F32, F32), critical);
         PROBE_GROUND_LEVEL = handle(lookup, "cn_probe_ground_level",

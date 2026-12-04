@@ -14,8 +14,10 @@
  *    ce_commit_despawns, so the host can read an entity's final state after it left.
  *  - the live order: entities are listed, and every query answers, in the order they
  *    entered the world (removal keeps the order of the rest).
- *  - entity-type descriptors the host fills in (body size, leg height, model id, model
- *    yaw offset), the defaults a spawned entity's body starts from.
+ *  - entity-type descriptors the host fills in (body size, leg height, model id), the
+ *    defaults a spawned entity's body starts from. There is no per-type model yaw offset
+ *    (ABI 3): Open Mason models face -Z, and a body's yaw is the JOML rotateY that turns
+ *    that front onto the way the entity faces.
  *  - bodies: position, yaw, size and 32 host-defined flag bits per entity. The host
  *    pushes them in one ce_sync_bodies call (it simulates; this is the index), and
  *    spatial queries (radius, nearest, box, body overlap) answer from the last push.
@@ -44,7 +46,9 @@
 extern "C" {
 #endif
 
-#define CE_ABI_VERSION 2
+/* 3 (2026-12-04): ce_type_desc.model_yaw_offset_deg removed (24 -> 20 bytes, flags @16). Every
+ * model faces -Z (Open Mason's one model-facing standard); there are no per-type yaw offsets. */
+#define CE_ABI_VERSION 3
 
 typedef struct ce_world ce_world;
 typedef uint64_t ce_handle;
@@ -71,13 +75,12 @@ enum {
 /* Clip flags. */
 #define CE_CLIP_ONE_SHOT 1u
 
-/* An entity-type descriptor (24 bytes). Flags are host-defined. */
+/* An entity-type descriptor (20 bytes). Flags are host-defined. Models face -Z (ABI 3: no yaw offset). */
 typedef struct ce_type_desc {
-    float width;               /* body size on x */
-    float height;              /* body height above the position */
-    float length;              /* body size on z */
-    float leg_height;          /* legs below the position: the body box starts at y - leg_height */
-    float model_yaw_offset_deg;/* yaw between world forward (+Z) and the way the model was authored */
+    float width;      /* body size on x */
+    float height;     /* body height above the position */
+    float length;     /* body size on z */
+    float leg_height; /* legs below the position: the body box starts at y - leg_height */
     uint32_t flags;
 } ce_type_desc;
 

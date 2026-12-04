@@ -27,7 +27,7 @@ public final class CendaEntities {
     private static final Logger LOGGER = LoggerFactory.getLogger(CendaEntities.class);
 
     /** Must equal {@code CE_ABI_VERSION} in entity.h (build-kernels.sh checks both sides). */
-    static final int EXPECTED_ABI = 2;
+    static final int EXPECTED_ABI = 3;
 
     static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
@@ -36,7 +36,7 @@ public final class CendaEntities {
     static final ValueLayout ADDR = ValueLayout.ADDRESS;
 
     // struct sizes (entity.h)
-    static final long TYPE_DESC_BYTES = 24;
+    static final long TYPE_DESC_BYTES = 20; // ABI 3: no model yaw offset
     static final long BODY_BYTES = 64; // ABI 2: double x, y, z
     static final long FILTER_BYTES = 24;
     static final long CLIP_BYTES = 16;

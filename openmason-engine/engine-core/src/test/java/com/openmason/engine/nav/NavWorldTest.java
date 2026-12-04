@@ -149,7 +149,7 @@ class NavWorldTest {
     }
 
     private static SteeringDesc steeringDesc() {
-        return new SteeringDesc(180.0f, 0.0f, 0.0f, 1.0f, 0.35f, 0.15f, 0.1f, 3, 0.0f, SOLID);
+        return new SteeringDesc(180.0f, 0.0f, 0.0f, 1.0f, 0.35f, 0.15f, 0.1f, 3, SOLID);
     }
 
     @Test
@@ -189,7 +189,7 @@ class NavWorldTest {
                     assertEquals(AgentView.FOLLOWING, agent.view().status());
                     assertFalse(agent.path().isEmpty());
                     assertTrue(agent.path().isComplete());
-                    assertEquals(90.0f, Steer.yawFor(1, 0, 0), 1e-4f);
+                    assertEquals(270.0f, Steer.yawFor(1, 0), 1e-4f); // the -Z front turned onto +X
                 }
                 if (agent.view().status() == AgentView.ARRIVED) {
                     arrivedAt = tick;
@@ -261,7 +261,7 @@ class NavWorldTest {
             steering.steerAlong(physics, body, 1, 0, 1.0f, 0.1f, true, out);
             assertTrue(out.jump());
             assertTrue(out.turn());
-            assertEquals(18.0f, out.yaw(), 1e-4f);
+            assertEquals(-18.0f, out.yaw(), 1e-4f); // 180 deg/s * 0.1, the short way to 270 (-Z front onto +X)
             assertEquals(2.0f, out.vx(), 1e-6f);
             assertFalse(steering.requestJump(body, out), "the cooldown holds a second hop");
             steering.tick(true, 1.5f);
@@ -319,7 +319,7 @@ class NavWorldTest {
         body.onGround = true;
         AgentApply out = new AgentApply();
         try (NavSteering steering = NavSteering.create(new SteeringDesc(180.0f, 0.0f, 0.0f, 1.0f, 0.35f, 0.15f, 0.1f,
-                3, 0.0f, SOLID, 1.0f))) {
+                3, SOLID, 1.0f))) {
             steering.steerAlong(physics, body, 1, 0, 1.0f, 0.1f, true, out);
             assertFalse(out.jump());
         }

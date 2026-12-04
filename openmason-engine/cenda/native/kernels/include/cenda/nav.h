@@ -74,7 +74,11 @@ extern "C" {
 /* 4 (2026-12-03): cn_limits.flags (was reserved; CN_LIMITS_VERTICAL_BOUND) and
  * cn_agent_view.route_status (was reserved, always 0 = CN_SEARCH_FOUND to an old reader). Sizes and
  * offsets unchanged; flags 0 = ABI 3's searches exactly. */
-#define CN_ABI_VERSION 4
+/* 5 (2026-12-04): cn_steering_desc.model_yaw_offset removed (44 -> 40 bytes: collide_mask @32,
+ * step_height @36) and cn_steer_yaw_for takes no offset. Every model faces -Z (Open Mason's one
+ * model-facing standard): the yaw toward (dx, dz) is degrees(atan2(dx, dz)) + 180, exactly ABI 4's
+ * value with offset 180. */
+#define CN_ABI_VERSION 5
 
 typedef struct cn_world cn_world;
 typedef struct cn_steering cn_steering;
@@ -305,7 +309,7 @@ typedef struct cn_agent_view {
 /* Steering: how a body turns, hops and strokes. Its state (jump cooldown, hop boost) lives
  * in a cn_steering, shared by the ground agent that steers along routes and by host code that steers
  * the body directly (fleeing straight away, paddling at a bank). */
-typedef struct cn_steering_desc { /* 44 bytes */
+typedef struct cn_steering_desc { /* 40 bytes; the body's model faces -Z (ABI 5: no yaw offset) */
     float rotation_speed;          /* degrees per second */
     float hop_boost_speed;         /* horizontal speed mid-hop (<= 0: no boost) */
     float hop_duration;            /* hop boost safety cap, seconds (ends on landing) */
@@ -314,7 +318,6 @@ typedef struct cn_steering_desc { /* 44 bytes */
     float obstacle_look_ahead;     /* probe gap past the leading edge */
     float foot_probe_lift;         /* probe height above the feet */
     int32_t max_shore_probe_cells; /* how far up a shore is measured */
-    float model_yaw_offset;        /* degrees added to the travel direction's yaw */
     uint32_t collide_mask;         /* shape categories the obstacle probe treats as solid */
     float step_height;             /* the body's own auto-step: at a full block or more, an obstacle
                                       one block high is stepped, never hopped (ABI 2) */
@@ -412,8 +415,9 @@ int32_t cn_steering_steer(cn_steering* steering, cp_world* physics, const cn_bod
 int32_t cn_steering_request_jump(cn_steering* steering, const cn_body* body, cn_apply* out);
 
 /* Pure helpers. */
-/* The yaw (degrees) that points a model along the horizontal direction (dir_x, dir_z). */
-float cn_steer_yaw_for(float dir_x, float dir_z, float model_yaw_offset);
+/* The yaw (degrees, JOML rotateY) that turns a model's front (-Z, the Open Mason standard) onto the
+ * horizontal direction (dir_x, dir_z): degrees(atan2(dir_x, dir_z)) + 180, not wrapped. */
+float cn_steer_yaw_for(float dir_x, float dir_z);
 /* yaw turned toward target along the shortest arc by at most max_step degrees. */
 float cn_steer_turn(float yaw, float target_yaw, float max_step);
 /* Degrees left to turn from yaw to target along the shortest arc (>= 0). */

@@ -8,6 +8,7 @@
 #include "cenda/entity.h"
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -18,6 +19,8 @@
 
 // The Java binding (engine-core entity.CendaEntities / EntityWorld) hard-codes this layout.
 static_assert(sizeof(ce_body) == 64, "ce_body layout");
+// ABI 3: no model yaw offset (models face -Z); flags moved up to 16.
+static_assert(sizeof(ce_type_desc) == 20 && offsetof(ce_type_desc, flags) == 16, "ce_type_desc layout");
 
 namespace {
 
@@ -33,8 +36,8 @@ void check(bool ok, const char* what) {
 constexpr double kInf = std::numeric_limits<double>::infinity();
 constexpr int64_t kFar = int64_t{1} << 40;
 
-ce_type_desc desc(float w, float h, float l, float leg, float yaw = 0.0f, uint32_t flags = 0u) {
-    return ce_type_desc{w, h, l, leg, yaw, flags};
+ce_type_desc desc(float w, float h, float l, float leg, uint32_t flags = 0u) {
+    return ce_type_desc{w, h, l, leg, flags};
 }
 
 std::vector<ce_handle> commit_all(ce_world* w) {
@@ -62,13 +65,13 @@ std::vector<ce_handle> live(ce_world* w) {
 
 void testLifecycle() {
     ce_world* w = ce_world_create(8);
-    ce_type_desc cow = desc(1.1f, 0.4f, 1.3f, 0.62f, 180.0f, 1u);
+    ce_type_desc cow = desc(1.1f, 0.4f, 1.3f, 0.62f, 1u);
     check(ce_type_define(w, 3, &cow, "stonebreak:cow") == CE_OK, "define type");
     check(ce_spawn(w, 4, 0u, 0, 0, 0, 0) == 0, "undefined type refuses spawn");
     check(ce_type_define(w, CE_MAX_TYPES, &cow, nullptr) == CE_ERR_ARG, "type id range");
 
     ce_type_desc got{};
-    check(ce_type_get(w, 3, &got) == 1 && got.leg_height == 0.62f && got.model_yaw_offset_deg == 180.0f,
+    check(ce_type_get(w, 3, &got) == 1 && got.leg_height == 0.62f && got.length == 1.3f && got.flags == 1u,
           "type descriptor round trip");
     check(std::strcmp(ce_type_model_id(w, 3), "stonebreak:cow") == 0, "model id");
     check(ce_type_get(w, 2, &got) == 0 && ce_type_model_id(w, 2) == nullptr, "undefined type");

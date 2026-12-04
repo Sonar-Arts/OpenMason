@@ -167,10 +167,12 @@ bool blocks(physics_detail::CellView& view, int64_t x, int64_t y, int64_t z, uin
     return physics_detail::shape_top(view.world(), shape, mask) >= 1.0f - 1e-3f;
 }
 
-float yaw_for(float dir_x, float dir_z, float model_yaw_offset) {
-    // Java: (float) Math.toDegrees(Math.atan2(x, z)) + offset; toDegrees = rad * 57.29577951308232.
+float yaw_for(float dir_x, float dir_z) {
+    // Open Mason models face -Z: the yaw that turns a model's front onto the travel direction.
+    // Java: (float) Math.toDegrees(Math.atan2(x, z)) + 180f; toDegrees = rad * 57.29577951308232.
+    // Not wrapped: bit-identical to ABI 4's yaw with model_yaw_offset 180.
     double degrees = std::atan2(static_cast<double>(dir_x), static_cast<double>(dir_z)) * 57.29577951308232;
-    return static_cast<float>(degrees) + model_yaw_offset;
+    return static_cast<float>(degrees) + 180.0f;
 }
 
 namespace {
@@ -377,8 +379,8 @@ void cn_search_release(cn_world* w, int64_t id) {
     if (w != nullptr) release(w, id);
 }
 
-float cn_steer_yaw_for(float dir_x, float dir_z, float model_yaw_offset) {
-    return yaw_for(dir_x, dir_z, model_yaw_offset);
+float cn_steer_yaw_for(float dir_x, float dir_z) {
+    return yaw_for(dir_x, dir_z);
 }
 
 float cn_steer_turn(float yaw, float target_yaw, float max_step) {

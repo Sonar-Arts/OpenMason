@@ -85,7 +85,7 @@ inline int64_t floor_add(double v, float add) {
 }
 
 // Steering math shared by the agents and the pure cn_steer_* helpers.
-float yaw_for(float dir_x, float dir_z, float model_yaw_offset);
+float yaw_for(float dir_x, float dir_z);
 float turn(float yaw, float target, float max_step);
 
 } // namespace cenda::nav

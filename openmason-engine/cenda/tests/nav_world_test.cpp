@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -31,6 +32,10 @@ static_assert(sizeof(cn_reach_query) == 96, "cn_reach_query layout");
 static_assert(sizeof(cn_reach_cell) == 40, "cn_reach_cell layout");
 static_assert(sizeof(cn_flood_query) == 56, "cn_flood_query layout");
 static_assert(sizeof(cn_flood_cell) == 32, "cn_flood_cell layout");
+// ABI 5: no model yaw offset (models face -Z); collide_mask and step_height moved up.
+static_assert(sizeof(cn_steering_desc) == 40 && offsetof(cn_steering_desc, max_shore_probe_cells) == 28 &&
+                  offsetof(cn_steering_desc, collide_mask) == 32 && offsetof(cn_steering_desc, step_height) == 36,
+              "cn_steering_desc layout");
 
 namespace {
 
@@ -370,7 +375,6 @@ cn_steering_desc steering_desc(float hop_boost = 2.0f) {
     d.obstacle_look_ahead = 0.15f;
     d.foot_probe_lift = 0.1f;
     d.max_shore_probe_cells = 3;
-    d.model_yaw_offset = 180.0f;
     d.collide_mask = SOLID;
     d.step_height = 0.5f;
     return d;
@@ -411,7 +415,7 @@ void ground_agent_walks_a_route() {
     CHECK(v.status == CN_AGENT_SEARCHING);
     CHECK((out.apply & CN_APPLY_VELOCITY) != 0u && out.vx == 0.0f && out.vz == 0.0f);
     cn_world_step(f.nav, 1 << 30);
-    // Tick 2 adopts the route and walks it: +X, facing it through the model offset.
+    // Tick 2 adopts the route and walks it: +X, turning the model's -Z front onto it.
     cn_ground_agent_tick(a, st, f.nav, f.physics, &b, dt, &out, &v);
     CHECK(v.status == CN_AGENT_FOLLOWING && v.path_points >= 2);
     CHECK(near(out.vx, 2.0f) && near(out.vz, 0.0f));
@@ -571,8 +575,11 @@ void probes_and_steering() {
     CHECK(cn_probe_clear(f.physics, 1.5f, 65.5f, 0.5f, 0.6f, SOLID) == 0);
     CHECK(cn_probe_column_peak(f.physics, 1.5f, 0.5f, 66.0f, 32, SOLID) == 71.0f);
 
-    CHECK(near(cn_steer_yaw_for(1.0f, 0.0f, 0.0f), 90.0f));
-    CHECK(near(cn_steer_yaw_for(0.0f, -1.0f, 180.0f), 360.0f));
+    // Models face -Z: the yaw toward (dx, dz) is atan2(dx, dz) + 180, unwrapped.
+    CHECK(near(cn_steer_yaw_for(1.0f, 0.0f), 270.0f));
+    CHECK(near(cn_steer_yaw_for(0.0f, -1.0f), 360.0f));
+    CHECK(near(cn_steer_yaw_for(0.0f, 1.0f), 180.0f));
+    CHECK(near(cn_steer_yaw_for(-1.0f, 0.0f), 90.0f));
     CHECK(near(cn_steer_turn(170.0f, -170.0f, 5.0f), 175.0f)); // shortest arc across 180
     CHECK(near(cn_steer_turn(10.0f, 12.0f, 5.0f), 12.0f));
     CHECK(near(cn_steer_yaw_error(350.0f, 10.0f), 20.0f));

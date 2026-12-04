@@ -40,8 +40,8 @@ class EntityWorldTest {
     void setUp() {
         assumeTrue(CendaEntities.isAvailable(), () -> "Cenda entities not built: " + CendaEntities.unavailableReason());
         world = EntityWorld.create(8);
-        world.defineType(COW, new EntityTypeDesc(1.1f, 0.4f, 1.3f, 0.62f, 180.0f, LIVING, "game:cow"));
-        world.defineType(ARROW, new EntityTypeDesc(0.05f, 0.1f, 0.5f, 0.0f, 0.0f, 0, null));
+        world.defineType(COW, new EntityTypeDesc(1.1f, 0.4f, 1.3f, 0.62f, LIVING, "game:cow"));
+        world.defineType(ARROW, new EntityTypeDesc(0.05f, 0.1f, 0.5f, 0.0f, 0, null));
     }
 
     @AfterEach
@@ -54,7 +54,7 @@ class EntityWorldTest {
     @Test
     void typeDescriptorsRoundTrip() {
         EntityTypeDesc cow = world.type(COW);
-        assertEquals(new EntityTypeDesc(1.1f, 0.4f, 1.3f, 0.62f, 180.0f, LIVING, "game:cow"), cow);
+        assertEquals(new EntityTypeDesc(1.1f, 0.4f, 1.3f, 0.62f, LIVING, "game:cow"), cow);
         assertNull(world.type(ARROW).modelId());
         assertNull(world.type(4), "undefined type");
         assertThrows(IllegalArgumentException.class,
