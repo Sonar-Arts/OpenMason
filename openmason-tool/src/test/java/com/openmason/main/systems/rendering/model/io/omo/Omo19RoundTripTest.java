@@ -106,11 +106,11 @@ class Omo19RoundTripTest {
     @Test
     void nineteenDataRoundTripsThroughTheToolAndTheEngineReader() throws IOException {
         Path omo = save(true);
-        assertTrue(manifest(omo).contains("\"version\" : \"1.9\""), "1.9 data is written as 1.9");
+        assertTrue(manifest(omo).contains("\"version\" : \"1.10\""), "a new document is 1.10, above 1.9");
 
         OMODeserializer d = new OMODeserializer();
         assertNotNull(d.load(omo.toString()));
-        assertEquals("1.9", d.getLastLoadedVersion());
+        assertEquals("1.10", d.getLastLoadedVersion());
         assertEquals(SHADING, d.getLastLoadedShadingData());
         assertEquals(GROUPS, d.getLastLoadedVertexGroups());
         assertEquals(MORPHS, d.getLastLoadedMorphs());
@@ -141,10 +141,10 @@ class Omo19RoundTripTest {
     }
 
     @Test
-    void withoutNineteenDataTheFileStays18() throws IOException {
+    void withoutNineteenDataTheFileIsWrittenAsTheCurrentVersion() throws IOException {
         Path omo = save(false);
         String manifest = manifest(omo);
-        assertTrue(manifest.contains("\"version\" : \"1.8\""));
+        assertTrue(manifest.contains("\"version\" : \"1.10\""), "a new document is 1.10 (-Z front face ids)");
         OMODeserializer d = new OMODeserializer();
         assertNotNull(d.load(omo.toString()));
         assertNull(d.getLastLoadedShadingData());

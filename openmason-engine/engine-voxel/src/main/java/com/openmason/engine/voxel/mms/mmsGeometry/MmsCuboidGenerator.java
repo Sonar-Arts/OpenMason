@@ -74,12 +74,12 @@ public class MmsCuboidGenerator implements MmsGeometryService {
         {{0, 0, 0}, {1, 0, 0}, {1, 0, 1}, {0, 0, 1}},
 
         // North face (-Z): Looking from outside at z=0 plane (normal points -Z)
-        // Matches the BlockDisplayMeshes back face: When viewed from -Z direction (outside), X direction is reversed
+        // Matches the BlockDisplayMeshes -Z (front) face: When viewed from -Z direction (outside), X direction is reversed
         // v0=(1,0,0) v1=(0,0,0) v2=(0,1,0) v3=(1,1,0)
         {{1, 0, 0}, {0, 0, 0}, {0, 1, 0}, {1, 1, 0}},
 
         // South face (+Z): Looking from outside at z=1 plane (normal points +Z)
-        // Matches the BlockDisplayMeshes front face: bottom-left, bottom-right, top-right, top-left
+        // Matches the BlockDisplayMeshes +Z (back) face: bottom-left, bottom-right, top-right, top-left
         // v0=(0,0,1) v1=(1,0,1) v2=(1,1,1) v3=(0,1,1)
         {{0, 0, 1}, {1, 0, 1}, {1, 1, 1}, {0, 1, 1}},
 

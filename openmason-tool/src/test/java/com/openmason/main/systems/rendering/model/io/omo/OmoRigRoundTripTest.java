@@ -163,7 +163,7 @@ class OmoRigRoundTripTest {
             OMOReader.ReadResult rr = new OMOReader().read(in);
             assertEquals(data, rr.skin());
             assertEquals(2, rr.bones().size());
-            assertEquals("1.8", rr.document().version());
+            assertEquals(OMOFormat.FORMAT_VERSION, rr.document().version());
         }
     }
 

@@ -15,9 +15,12 @@
 // file that was read, LF by default), floats in Java's Float.toString shortest form ("1.0", "0.010000001",
 // "1.0E-4"), doubles in Double.toString form, non-finite numbers as the strings "NaN" / "Infinity".
 // Keys in the order the writer emits them:
-//   version          "1.8" (1.0 .. 1.x read; a newer MAJOR is refused with version_error). Compared as integer
-//                    major.minor ("1.10" > "1.9"). The writer keeps the document's version, raised to "1.9" when
-//                    any 1.9 section below is present.
+//   version          "1.10" for a new document (1.0 .. 1.x read; a newer MAJOR is refused with version_error).
+//                    Compared as integer major.minor ("1.10" > "1.9"). The writer keeps the document's version,
+//                    raised to "1.9" when any 1.9 section below is present. 1.10 (2026-12-04) changes no key: it
+//                    says the cube face ids use the -Z front numbering (0 = front -Z, 1 = back +Z, 2 -X, 3 +X,
+//                    4 top, 5 bottom; before 1.10 faces 0 and 1 were +Z and -Z). Older files are read as they are
+//                    - nothing is relabelled on load; assets are migrated on disk.
 //   objectName, modelType   strings
 //   geometry         {width, height, depth (ints), position {x, y, z (doubles)}}
 //   textureFile      string (the base texture's entry; readers load "texture.omt")
@@ -71,10 +74,10 @@
 namespace cenda::omformat::omo {
 
 inline constexpr int kVersionMajor = 1;
-inline constexpr int kVersionMinor = 9;
+inline constexpr int kVersionMinor = 10;
 inline constexpr const char* kManifestEntry = "manifest.json";
 inline constexpr const char* kTextureEntry = "texture.omt";
-inline constexpr const char* kDefaultVersion = "1.8";  // what a new document (and the Java writer) writes
+inline constexpr const char* kDefaultVersion = "1.10";  // what a new document (and the Java writer) writes
 
 // A file whose major version is newer than this reader.
 class OMFORMAT_EXCEPTION_TYPE version_error final : public std::runtime_error {

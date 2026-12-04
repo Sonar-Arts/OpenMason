@@ -6,7 +6,8 @@ import org.joml.Vector3f;
 /**
  * 4-sided pyramid with apex at +Y and quad base at -Y.
  * <p>16 vertices (12 for sides + 4 for base), 18 indices, 5 logical faces.
- * Mixed topology: sides are 1 triangle each, base is 2 triangles.
+ * Mixed topology: sides are 1 triangle each, base is 2 triangles. Face order follows the cube's
+ * (the model standard, front = -Z): 0 front (-Z), 1 back (+Z), 2 left (-X), 3 right (+X), 4 base (-Y).
  */
 public final class PyramidShape implements PartShape {
 
@@ -20,7 +21,7 @@ public final class PyramidShape implements PartShape {
         float hh = size.y / 2.0f;
         float hd = size.z / 2.0f;
 
-        // Base corners and apex
+        // Base corners and apex: b<f|b><l|r> = base corner on +Z (f) or -Z (b), -X (l) or +X (r)
         float bfl_x = -hw, bfl_y = -hh, bfl_z =  hd;
         float bfr_x =  hw, bfr_y = -hh, bfr_z =  hd;
         float bbr_x =  hw, bbr_y = -hh, bbr_z = -hd;
@@ -28,14 +29,14 @@ public final class PyramidShape implements PartShape {
         float ax = 0, ay = hh, az = 0;
 
         float[] vertices = {
-            // Face 0: Front side
-            ax, ay, az,   bfl_x, bfl_y, bfl_z,   bfr_x, bfr_y, bfr_z,
-            // Face 1: Right side
-            ax, ay, az,   bfr_x, bfr_y, bfr_z,   bbr_x, bbr_y, bbr_z,
-            // Face 2: Back side
+            // Face 0: Front side (-Z)
             ax, ay, az,   bbr_x, bbr_y, bbr_z,   bbl_x, bbl_y, bbl_z,
-            // Face 3: Left side
+            // Face 1: Back side (+Z)
+            ax, ay, az,   bfl_x, bfl_y, bfl_z,   bfr_x, bfr_y, bfr_z,
+            // Face 2: Left side (-X)
             ax, ay, az,   bbl_x, bbl_y, bbl_z,   bfl_x, bfl_y, bfl_z,
+            // Face 3: Right side (+X)
+            ax, ay, az,   bfr_x, bfr_y, bfr_z,   bbr_x, bbr_y, bbr_z,
             // Face 4: Base quad
             bfl_x, bfl_y, bfl_z,
             bfr_x, bfr_y, bfr_z,

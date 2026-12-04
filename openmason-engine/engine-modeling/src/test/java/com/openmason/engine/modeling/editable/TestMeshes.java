@@ -18,10 +18,10 @@ public final class TestMeshes {
     public static float[] cubeSoupVertices() {
         float h = 0.5f;
         return new float[]{
-            // FRONT (+Z)
-            -h, -h,  h,   h, -h,  h,   h,  h,  h,  -h,  h,  h,
-            // BACK (-Z)
+            // FRONT (-Z)
              h, -h, -h,  -h, -h, -h,  -h,  h, -h,   h,  h, -h,
+            // BACK (+Z)
+            -h, -h,  h,   h, -h,  h,   h,  h,  h,  -h,  h,  h,
             // LEFT (-X)
             -h, -h, -h,  -h, -h,  h,  -h,  h,  h,  -h,  h, -h,
             // RIGHT (+X)

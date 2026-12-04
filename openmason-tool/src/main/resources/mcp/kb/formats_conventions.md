@@ -22,6 +22,11 @@
 ## Conventions
 - Y-up, right-handed; world units are blocks; 16 texels per block edge.
 - Face winding: counter-clockwise viewed from outside = outward.
+- Models face -Z (right +X, up +Y). Cube face ids (OMO 1.10+): 0 front -Z
+  (north), 1 back +Z (south), 2 -X, 3 +X, 4 top, 5 bottom - the Cube
+  primitive creates them in that order and a block's side textures are
+  looked up by these ids. Files older than 1.10 had 0/1 swapped; they are
+  read as-is (migrate them on disk, never by hand-swapping in the editor).
 - States (SBE) are BEHAVIORAL (idle/wandering/grazing... map to AI states by
   lowercase clip name); variants are IDENTITY (texture/model alternates
   chosen at spawn). Don't encode identity as a state.

@@ -8,6 +8,7 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.IntToDoubleFunction;
 
 import static org.lwjgl.opengl.GL11.GL_FLOAT;
 import static org.lwjgl.opengl.GL15.GL_ARRAY_BUFFER;
@@ -42,17 +43,24 @@ public final class BlockDisplayMeshes implements AutoCloseable {
 
     /**
      * Unit-cube face corners, four per face (bottom-left, bottom-right,
-     * top-right, top-left), in {@link #createLayeredCube display-cube face
-     * order}: front(+Z), back(-Z), left(-X), right(+X), top(+Y), bottom(-Y).
+     * top-right, top-left, as seen from outside), in display-cube face order =
+     * the cube face-id order of the model standard (front = -Z, OMO 1.10):
+     * front(-Z), back(+Z), left(-X), right(+X), top(+Y), bottom(-Y).
      */
     private static final float[][] CUBE_FACES = {
-        {-0.5f,-0.5f, 0.5f,  0.5f,-0.5f, 0.5f,  0.5f, 0.5f, 0.5f, -0.5f, 0.5f, 0.5f}, // front +Z
-        { 0.5f,-0.5f,-0.5f, -0.5f,-0.5f,-0.5f, -0.5f, 0.5f,-0.5f,  0.5f, 0.5f,-0.5f}, // back -Z
+        { 0.5f,-0.5f,-0.5f, -0.5f,-0.5f,-0.5f, -0.5f, 0.5f,-0.5f,  0.5f, 0.5f,-0.5f}, // front -Z
+        {-0.5f,-0.5f, 0.5f,  0.5f,-0.5f, 0.5f,  0.5f, 0.5f, 0.5f, -0.5f, 0.5f, 0.5f}, // back +Z
         {-0.5f,-0.5f,-0.5f, -0.5f,-0.5f, 0.5f, -0.5f, 0.5f, 0.5f, -0.5f, 0.5f,-0.5f}, // left -X
         { 0.5f,-0.5f, 0.5f,  0.5f,-0.5f,-0.5f,  0.5f, 0.5f,-0.5f,  0.5f, 0.5f, 0.5f}, // right +X
         {-0.5f, 0.5f, 0.5f,  0.5f, 0.5f, 0.5f,  0.5f, 0.5f,-0.5f, -0.5f, 0.5f,-0.5f}, // top +Y
         {-0.5f,-0.5f,-0.5f,  0.5f,-0.5f,-0.5f,  0.5f,-0.5f, 0.5f, -0.5f,-0.5f, 0.5f}  // bottom -Y
     };
+
+    /**
+     * The MMS face id ({@code 0 top(+Y), 1 bottom(-Y), 2 north(-Z), 3 south(+Z), 4 east(+X), 5 west(-X)},
+     * engine-voxel {@code StampFaceConventions.MMS_*}, Cenda {@code kernels.h}) of each display-cube face.
+     */
+    private static final int[] DISPLAY_TO_MMS = {2, 3, 5, 4, 0, 1};
 
     private final Map<String, DisplayMesh> named = new ConcurrentHashMap<>();
     private boolean disposed = false;
@@ -62,8 +70,9 @@ public final class BlockDisplayMeshes implements AutoCloseable {
      * Needs a current GL context, as does every builder here.
      *
      * @param name       mesh name; rebuilding a name releases the previous mesh
-     * @param faceLayers six texture-array layers in display-cube face order:
-     *                   front(+Z), back(-Z), left(-X), right(+X), top(+Y), bottom(-Y)
+     * @param faceLayers six texture-array layers in display-cube face order (the model standard's cube
+     *                   face ids, OMO 1.10): front(-Z), back(+Z), left(-X), right(+X), top(+Y), bottom(-Y).
+     *                   Before 2026-12-04 the first two were the other way round (front was +Z).
      */
     public DisplayMesh createLayeredCube(String name, float[] faceLayers) {
         ensureLive();
@@ -85,6 +94,33 @@ public final class BlockDisplayMeshes implements AutoCloseable {
             }
         }
         return register(name, upload(vertices, cubeIndices(), name));
+    }
+
+    /**
+     * Builds a unit cube for the block texture array, asking each side's layer by its MMS face id, so the
+     * caller never depends on the display-cube face order.
+     *
+     * @param name           mesh name; rebuilding a name releases the previous mesh
+     * @param layerOfMmsFace texture-array layer of the side with that MMS face id: {@code 0 top(+Y),
+     *                       1 bottom(-Y), 2 north(-Z), 3 south(+Z), 4 east(+X), 5 west(-X)} (engine-voxel
+     *                       {@code StampFaceConventions.MMS_*})
+     */
+    public DisplayMesh createLayeredCube(String name, IntToDoubleFunction layerOfMmsFace) {
+        float[] faceLayers = new float[6];
+        for (int f = 0; f < 6; f++) {
+            faceLayers[f] = (float) layerOfMmsFace.applyAsDouble(DISPLAY_TO_MMS[f]);
+        }
+        return createLayeredCube(name, faceLayers);
+    }
+
+    /** The MMS face id of display-cube face {@code displayFace} (0..5). For tests. */
+    static int mmsFaceOfDisplayFace(int displayFace) {
+        return DISPLAY_TO_MMS[displayFace];
+    }
+
+    /** A copy of display-cube face {@code displayFace}'s four corners (x, y, z each). For tests. */
+    static float[] displayFaceCorners(int displayFace) {
+        return CUBE_FACES[displayFace].clone();
     }
 
     /**

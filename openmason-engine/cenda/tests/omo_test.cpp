@@ -396,14 +396,13 @@ omo::Document sample_document() {
 void synthetic_round_trips() {
     omo::Document d = sample_document();
     CHECK(d.has_1_9_data());
-    CHECK(d.written_version() == "1.9");
+    CHECK(d.written_version() == "1.10");  // a new document is 1.10 (the -Z front face numbering), above 1.9
     const std::vector<std::byte> written = omo::write(d);
     omo::Document back = omo::read(written);
-    d.version = "1.9";
     CHECK(back == d);
     CHECK(omo::write(back) == written);
     const std::string manifest = manifest_of(written);
-    CHECK(manifest.find("\"version\" : \"1.9\"") != std::string::npos);
+    CHECK(manifest.find("\"version\" : \"1.10\"") != std::string::npos);
     CHECK(manifest.find("\"smooth\" : [ [ 0, 1 ], [ 2, 3 ], [ 31, 3 ], [ 100, 1 ] ]") != std::string::npos);
     CHECK(manifest.find("\"sharpEdges\" : [ [ 0, 1 ], [ 2, 3 ] ]") != std::string::npos);
     CHECK(manifest.find("\"customNormals\" : [ [ 1, 32767, -32768 ], [ 5, 0, 12345 ] ]") != std::string::npos);
@@ -426,7 +425,7 @@ void synthetic_round_trips() {
         return m.substr(at, m.find('"', at) - at);
     };
     omo::Document plain;
-    CHECK(version_of(plain) == "1.8");
+    CHECK(version_of(plain) == "1.10");
     plain.version = "1.3";
     CHECK(version_of(plain) == "1.3");
     CHECK(omo::read(omo::write(plain)).version == "1.3");
@@ -515,7 +514,7 @@ void exact_layout() {
     p.name = "Root";
     d.parts = {p};
     const std::string expected = R"({
-  "version" : "1.8",
+  "version" : "1.10",
   "objectName" : "Tiny",
   "modelType" : "SINGLE_CUBE",
   "geometry" : {
@@ -1039,7 +1038,7 @@ void abi_fill_and_write() {
     CHECK(co_doc_entry_find(d, CO_ENTRIES_EXTRA, "scratch.bin") == -1);
     CHECK(co_doc_entry_find(d, CO_ENTRIES_IMAGES, "material_1.png") == 0);
 
-    CHECK(std::string(co_doc_get_string(d, CO_FIELD_WRITTEN_VERSION)) == "1.9");
+    CHECK(std::string(co_doc_get_string(d, CO_FIELD_WRITTEN_VERSION)) == "1.10");
     CHECK((co_doc_flags(d) & CO_DOC_HAS_1_9_DATA) != 0);
     const std::vector<std::byte> via_abi = take(co_doc_write(d));
     const std::vector<std::byte> via_cpp = omo::write(ref);
@@ -1312,7 +1311,7 @@ void abi_errors() {
     CHECK(co_version_compare(nullptr, "1.9", &order) == CO_ERR_ARG);
 
     co_doc* d = co_doc_create();
-    CHECK(std::string(co_doc_get_string(d, CO_FIELD_VERSION)) == "1.8");
+    CHECK(std::string(co_doc_get_string(d, CO_FIELD_VERSION)) == "1.10");
     CHECK(co_doc_set_string(d, CO_FIELD_VERSION, "2.0") == CO_ERR_ARG);
     CHECK(co_doc_set_string(d, CO_FIELD_VERSION, "1.x") == CO_ERR_ARG);
     CHECK(co_doc_set_string(d, CO_FIELD_VERSION, "1.10") == CO_OK);

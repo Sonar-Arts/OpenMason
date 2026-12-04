@@ -70,7 +70,7 @@ int32_t co_version_compare(const char* a, const char* b, int32_t* out_order);
 
 /* --- Lifetime and I/O ------------------------------------------------------------------------------------- */
 
-/* An empty document (version "1.8", no mesh, no texture). */
+/* An empty document (version "1.10" = the -Z front cube face numbering, no mesh, no texture). */
 co_doc* co_doc_create(void);
 /* Parses an .omo archive (1.0 .. 1.x). NULL on failure; *out_result (may be null) gets CO_ERR_FORMAT /
  * CO_ERR_VERSION / CO_ERR_ARG. */

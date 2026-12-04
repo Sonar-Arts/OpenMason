@@ -6,6 +6,7 @@ import com.openmason.main.systems.rendering.model.editable.BlockModel;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -25,6 +26,11 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * {@code cenda/tests/golden/omo} (frozen from the former Java writer by {@link OmoGoldenFreezeTest}) this test does
  * exactly what the freeze did - {@link OMODeserializer#load} then {@link OMOSerializer} setters and save - and
  * requires every archive entry (name, order and bytes, manifest.json included) to equal the golden's.
+ *
+ * <p>One allowed difference since OMO 1.10 (2026-12-04): the editor writes every save as a new document, so the
+ * manifest's {@code "version"} is {@link OMOFormat#FORMAT_VERSION} ("1.10") where the goldens (frozen at "1.8")
+ * say "1.8". The test checks that it is exactly that and compares the rest byte for byte. The goldens are a
+ * format corpus and are never relabelled or re-frozen.
  */
 class OmoGoldenParityTest {
 
@@ -97,12 +103,40 @@ class OmoGoldenParityTest {
             return "entries " + have.keySet() + " != golden " + want.keySet();
         }
         for (Map.Entry<String, byte[]> e : want.entrySet()) {
-            if (!Arrays.equals(e.getValue(), have.get(e.getKey()))) {
+            byte[] got = have.get(e.getKey());
+            if (e.getKey().equals("manifest.json")) {
+                got = withGoldenVersion(got, e.getValue());
+                if (got == null) {
+                    return "manifest.json is not written as version " + OMOFormat.FORMAT_VERSION;
+                }
+            }
+            if (!Arrays.equals(e.getValue(), got)) {
                 return "entry " + e.getKey() + " differs (" + have.get(e.getKey()).length + " vs golden "
                         + e.getValue().length + " bytes)";
             }
         }
         return null;
+    }
+
+    /**
+     * The written manifest with its version (which must be the current {@link OMOFormat#FORMAT_VERSION}) put back
+     * to the golden's, or null when the written one is not the current version.
+     */
+    private static byte[] withGoldenVersion(byte[] written, byte[] golden) {
+        String key = "\"version\" : \"";
+        String w = new String(written, StandardCharsets.UTF_8);
+        String g = new String(golden, StandardCharsets.UTF_8);
+        String current = key + OMOFormat.FORMAT_VERSION + "\"";
+        int at = w.indexOf(key);
+        if (at < 0 || !w.startsWith(current, at)) {
+            return null;
+        }
+        int gAt = g.indexOf(key);
+        if (gAt < 0) {
+            return written;
+        }
+        String goldenVersion = g.substring(gAt, g.indexOf('"', gAt + key.length()) + 1);
+        return (w.substring(0, at) + goldenVersion + w.substring(at + current.length())).getBytes(StandardCharsets.UTF_8);
     }
 
     private static Map<String, byte[]> entries(Path zip) throws IOException {

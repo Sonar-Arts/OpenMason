@@ -29,8 +29,8 @@ class EditableModelTest {
     private static OMOFormat.MeshData cubeMeshData() {
         float h = 0.5f;
         float[] vertices = {
-            -h, -h,  h,   h, -h,  h,   h,  h,  h,  -h,  h,  h,   // front  (+Z)
-             h, -h, -h,  -h, -h, -h,  -h,  h, -h,   h,  h, -h,   // back   (-Z)
+             h, -h, -h,  -h, -h, -h,  -h,  h, -h,   h,  h, -h,   // front  (-Z)
+            -h, -h,  h,   h, -h,  h,   h,  h,  h,  -h,  h,  h,   // back   (+Z)
             -h, -h, -h,  -h, -h,  h,  -h,  h,  h,  -h,  h, -h,   // left   (-X)
              h, -h,  h,   h, -h, -h,   h,  h, -h,   h,  h,  h,   // right  (+X)
             -h,  h,  h,   h,  h,  h,   h,  h, -h,  -h,  h, -h,   // top    (+Y)

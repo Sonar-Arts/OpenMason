@@ -1116,7 +1116,7 @@ void Converter::bake_mesh_node(int ni, PartB& part, int rigid_bone) {
 }
 
 void Converter::build_doc() {
-    doc.version = "1.9";
+    doc.version = omo::kDefaultVersion;
     doc.object_name = object_name_;
     doc.model_type = "SINGLE_CUBE";
     std::vector<float> vertices, tex;

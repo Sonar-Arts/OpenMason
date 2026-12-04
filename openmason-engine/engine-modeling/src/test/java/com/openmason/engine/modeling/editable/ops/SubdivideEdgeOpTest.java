@@ -25,8 +25,8 @@ class SubdivideEdgeOpTest {
         int v101 = m.addVertex(new Vector3f( h, -h,  h));
         int v111 = m.addVertex(new Vector3f( h,  h,  h));
         int v011 = m.addVertex(new Vector3f(-h,  h,  h));
-        m.addFace(new int[]{v001, v101, v111, v011}); // front  (+Z)
-        m.addFace(new int[]{v100, v000, v010, v110}); // back   (-Z)
+        m.addFace(new int[]{v001, v101, v111, v011}); // +Z side
+        m.addFace(new int[]{v100, v000, v010, v110}); // -Z side
         m.addFace(new int[]{v000, v001, v011, v010}); // left   (-X)
         m.addFace(new int[]{v101, v100, v110, v111}); // right  (+X)
         m.addFace(new int[]{v011, v111, v110, v010}); // top    (+Y)
@@ -39,7 +39,7 @@ class SubdivideEdgeOpTest {
         EditableMesh mesh = cube();
         int before = mesh.vertexCount();
 
-        // Front-bottom edge (v001=4, v101=5) borders front and bottom faces.
+        // The +Z bottom edge (v001=4, v101=5) borders the +Z and bottom faces.
         SubdivideEdgeOp.Result result = SubdivideEdgeOp.apply(mesh, 4, 5, 0.5f);
 
         assertTrue(result != null);
@@ -129,7 +129,7 @@ class SubdivideEdgeOpTest {
     @Test
     void nonEdgeReturnsNull() {
         EditableMesh mesh = cube();
-        // v4 (front-bottom-left) and v2 (back-top-right) share no face edge.
+        // v4 (+Z bottom left) and v2 (-Z top right) share no face edge.
         assertNull(SubdivideEdgeOp.apply(mesh, 4, 2, 0.5f));
         assertNull(SubdivideEdgeOp.apply(mesh, 4, 4, 0.5f));
         assertNull(SubdivideEdgeOp.apply(mesh, 4, 99, 0.5f));

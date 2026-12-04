@@ -7,7 +7,8 @@ import org.joml.Vector3f;
  * Foliage-style cross: two perpendicular double-faced panes forming an X.
  * Each pane is dual-faced (front + back) so the texture is visible from either
  * side. Panes are oriented at 45° so corners reach to ±size.x/2 along X and
- * ±size.z/2 along Z.
+ * ±size.z/2 along Z. Each pane's front (faces 0 and 2) faces toward -Z, its back (1 and 3)
+ * toward +Z - the model standard's front is -Z.
  * <ul>
  *   <li>Total: 16 vertices, 24 indices, 4 logical faces</li>
  * </ul>
@@ -25,26 +26,26 @@ public final class CrossShape implements PartShape {
         float hd = size.z / 2.0f;
 
         float[] vertices = {
-            // Face 0: Pane 1 front
-            -hw, -hh, -hd,
-             hw, -hh,  hd,
-             hw,  hh,  hd,
-            -hw,  hh, -hd,
-            // Face 1: Pane 1 back
+            // Face 0: Pane 1 front (normal (+X, -Z))
              hw, -hh,  hd,
             -hw, -hh, -hd,
             -hw,  hh, -hd,
              hw,  hh,  hd,
-            // Face 2: Pane 2 front
+            // Face 1: Pane 1 back (normal (-X, +Z))
+            -hw, -hh, -hd,
+             hw, -hh,  hd,
+             hw,  hh,  hd,
+            -hw,  hh, -hd,
+            // Face 2: Pane 2 front (normal (-X, -Z))
+             hw, -hh, -hd,
+            -hw, -hh,  hd,
+            -hw,  hh,  hd,
+             hw,  hh, -hd,
+            // Face 3: Pane 2 back (normal (+X, +Z))
             -hw, -hh,  hd,
              hw, -hh, -hd,
              hw,  hh, -hd,
             -hw,  hh,  hd,
-            // Face 3: Pane 2 back
-             hw, -hh, -hd,
-            -hw, -hh,  hd,
-            -hw,  hh,  hd,
-             hw,  hh, -hd,
         };
 
         float[] texCoords = new float[4 * 4 * 2];

@@ -6,7 +6,8 @@ import org.joml.Vector3f;
 /**
  * Dual-faced flat pane on the XY plane.
  * <p>8 vertices (4 per face) with a thin Z offset to prevent z-fighting.
- * 12 indices, 2 logical faces (Front +Z, Back -Z). Same texture on both sides.
+ * 12 indices, 2 logical faces (0 = Front -Z, 1 = Back +Z: the model standard's front). Same texture on
+ * both sides.
  */
 public final class PaneShape implements PartShape {
 
@@ -21,16 +22,16 @@ public final class PaneShape implements PartShape {
         float hd = 0.005f; // thin offset to prevent z-fighting
 
         float[] vertices = {
-            // Face 0: Front (+Z)
-            -hw, -hh,  hd,
-             hw, -hh,  hd,
-             hw,  hh,  hd,
-            -hw,  hh,  hd,
-            // Face 1: Back (-Z)
+            // Face 0: Front (-Z)
              hw, -hh, -hd,
             -hw, -hh, -hd,
             -hw,  hh, -hd,
              hw,  hh, -hd,
+            // Face 1: Back (+Z)
+            -hw, -hh,  hd,
+             hw, -hh,  hd,
+             hw,  hh,  hd,
+            -hw,  hh,  hd,
         };
 
         float[] texCoords = {

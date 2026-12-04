@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Tests for {@link ScaleFacesOp}, {@link InsetFacesOp} and {@link ExtrudeFacesOp}. */
 class FaceShapingOpsTest {
 
-    /** Unit cube: 8 shared vertices, 6 quads, ids 0..5 (front face id 0 at +Z). */
+    /** Unit cube: 8 shared vertices, 6 quads, ids 0..5 in the cube order (front face id 0 at -Z, OMO 1.10). */
     private static EditableMesh cube() {
         EditableMesh m = new EditableMesh();
         float h = 0.5f;
@@ -28,8 +28,8 @@ class FaceShapingOpsTest {
         int v101 = m.addVertex(new Vector3f( h, -h,  h));
         int v111 = m.addVertex(new Vector3f( h,  h,  h));
         int v011 = m.addVertex(new Vector3f(-h,  h,  h));
-        m.addFace(new int[]{v001, v101, v111, v011}); // 0: front  (+Z)
-        m.addFace(new int[]{v100, v000, v010, v110}); // 1: back   (-Z)
+        m.addFace(new int[]{v100, v000, v010, v110}); // 0: front  (-Z)
+        m.addFace(new int[]{v001, v101, v111, v011}); // 1: back   (+Z)
         m.addFace(new int[]{v000, v001, v011, v010}); // 2: left   (-X)
         m.addFace(new int[]{v101, v100, v110, v111}); // 3: right  (+X)
         m.addFace(new int[]{v011, v111, v110, v010}); // 4: top    (+Y)
@@ -54,12 +54,12 @@ class FaceShapingOpsTest {
         ScaleFacesOp.Result result = ScaleFacesOp.apply(mesh, new int[]{0}, 0.5f, null);
 
         assertEquals(4, result.movedVertexIds().length);
-        // Front face at z=+0.5: centroid (0,0,0.5); x/y shrink to ±0.25, z unchanged.
+        // Front face at z=-0.5: centroid (0,0,-0.5); x/y shrink to ±0.25, z unchanged.
         for (int v : result.movedVertexIds()) {
             Vector3f p = mesh.position(v);
             assertEquals(0.25f, Math.abs(p.x), 1e-6f);
             assertEquals(0.25f, Math.abs(p.y), 1e-6f);
-            assertEquals(0.5f, p.z, 1e-6f);
+            assertEquals(-0.5f, p.z, 1e-6f);
         }
         // Topology untouched.
         assertEquals(6, mesh.faceCount());
@@ -71,9 +71,9 @@ class FaceShapingOpsTest {
     void scaleUsesExplicitPivotWhenGiven() {
         EditableMesh mesh = cube();
         // Pivot at a front-face corner: that corner must not move.
-        Vector3f pivot = mesh.position(4); // (-0.5, -0.5, 0.5)
+        Vector3f pivot = mesh.position(0); // (-0.5, -0.5, -0.5)
         ScaleFacesOp.apply(mesh, new int[]{0}, 2.0f, pivot);
-        assertTrue(mesh.position(4).equals(pivot, 1e-6f));
+        assertTrue(mesh.position(0).equals(pivot, 1e-6f));
     }
 
     @Test
@@ -107,13 +107,13 @@ class FaceShapingOpsTest {
             Vector3f p = mesh.position(cap.vertexAt(i));
             assertEquals(0.4f, Math.abs(p.x), 1e-5f, "even thickness on x");
             assertEquals(0.4f, Math.abs(p.y), 1e-5f, "even thickness on y");
-            assertEquals(0.5f, p.z, 1e-6f, "cap stays in the face plane");
+            assertEquals(-0.5f, p.z, 1e-6f, "cap stays in the face plane");
         }
 
-        // Cap and border quads all face outward (+Z).
-        assertTrue(faceNormal(mesh, 0).z > 0.99f);
+        // Cap and border quads all face outward (-Z).
+        assertTrue(faceNormal(mesh, 0).z < -0.99f);
         for (int borderId : result.borderFaceIds()) {
-            assertTrue(faceNormal(mesh, borderId).z > 0.99f,
+            assertTrue(faceNormal(mesh, borderId).z < -0.99f,
                 "border quad " + borderId + " wound with the face normal");
         }
     }
@@ -175,12 +175,12 @@ class FaceShapingOpsTest {
         MeshInvariants.assertValid(mesh);
         MeshInvariants.assertClosedManifold(mesh);
 
-        // Cap moved by offset along +Z; keeps the original face id.
+        // Cap moved by offset along -Z; keeps the original face id.
         EditableFace cap = mesh.face(0);
         for (int i = 0; i < 4; i++) {
-            assertEquals(1.0f, mesh.position(cap.vertexAt(i)).z, 1e-5f);
+            assertEquals(-1.0f, mesh.position(cap.vertexAt(i)).z, 1e-5f);
         }
-        assertTrue(faceNormal(mesh, 0).z > 0.99f, "cap still faces outward");
+        assertTrue(faceNormal(mesh, 0).z < -0.99f, "cap still faces outward");
 
         // Side quads face away from the cube axis, not inward.
         for (int sideId : result.sideFaceIds()) {

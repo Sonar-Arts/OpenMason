@@ -28,8 +28,8 @@ class WindingAnalyzerTest {
         int v111 = mesh.addVertex(new Vector3f(1, 1, 1));
         mesh.addFaceWithId(0, new int[]{v000, v100, v101, v001}); // bottom  (0,-1,0)
         mesh.addFaceWithId(1, new int[]{v010, v011, v111, v110}); // top     (0, 1,0)
-        mesh.addFaceWithId(2, new int[]{v000, v010, v110, v100}); // back    (0,0,-1)
-        mesh.addFaceWithId(3, new int[]{v001, v101, v111, v011}); // front   (0,0, 1)
+        mesh.addFaceWithId(2, new int[]{v000, v010, v110, v100}); // front   (0,0,-1)  (the model standard: front = -Z)
+        mesh.addFaceWithId(3, new int[]{v001, v101, v111, v011}); // back    (0,0, 1)
         mesh.addFaceWithId(4, new int[]{v000, v001, v011, v010}); // left    (-1,0,0)
         mesh.addFaceWithId(5, new int[]{v100, v110, v111, v101}); // right   ( 1,0,0)
         return mesh;

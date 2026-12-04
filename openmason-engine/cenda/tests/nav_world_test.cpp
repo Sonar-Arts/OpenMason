@@ -1168,6 +1168,46 @@ void origin_moves_keep_searches_and_routes() {
     cn_steering_destroy(st);
 }
 
+// Cardinal facing: ids are quarter turns of the -Z front; yaw = cn_steer_yaw_for of the step, in [0, 360).
+void cardinal_facing() {
+    const int32_t want[4][2] = {{0, -1}, {-1, 0}, {0, 1}, {1, 0}};
+    for (int32_t f = 0; f < CN_FACING_COUNT; ++f) {
+        int32_t dx = 9, dz = 9;
+        CHECK(cn_facing_step(f, &dx, &dz) == CN_OK && dx == want[f][0] && dz == want[f][1]);
+        CHECK(cn_facing_quarter_turns(f) == f);
+        CHECK(cn_facing_of_quarter_turns(f) == f && cn_facing_of_quarter_turns(f + 4) == f &&
+              cn_facing_of_quarter_turns(f - 8) == f);
+        CHECK(cn_facing_opposite(cn_facing_opposite(f)) == f && cn_facing_opposite(f) != f);
+        int32_t ox = 0, oz = 0;
+        cn_facing_step(cn_facing_opposite(f), &ox, &oz);
+        CHECK(ox == -dx && oz == -dz);
+        const float yaw = cn_facing_yaw(f);
+        CHECK(yaw == 90.0f * static_cast<float>(f));
+        CHECK(near(std::fmod(cn_steer_yaw_for(static_cast<float>(dx), static_cast<float>(dz)), 360.0f), yaw));
+        CHECK(cn_facing_from_look(static_cast<float>(dx), static_cast<float>(dz)) == f);
+        // One quarter turn (rotateY +90: (x, z) -> (z, -x)) of this facing's step is the next facing's step.
+        int32_t nx = 0, nz = 0;
+        cn_facing_step(cn_facing_of_quarter_turns(f + 1), &nx, &nz);
+        CHECK(nx == dz && nz == -dx);
+    }
+    CHECK(CN_FACING_NORTH == 0 && CN_FACING_WEST == 1 && CN_FACING_SOUTH == 2 && CN_FACING_EAST == 3);
+    CHECK(cn_facing_of_quarter_turns(-1) == CN_FACING_EAST);
+    int32_t dx = 7, dz = 7;
+    CHECK(cn_facing_step(4, &dx, &dz) == CN_ERR_ARG && dx == 7 && dz == 7);
+    CHECK(cn_facing_step(-1, &dx, &dz) == CN_ERR_ARG);
+    CHECK(cn_facing_step(0, nullptr, &dz) == CN_ERR_ARG);
+    CHECK(cn_facing_quarter_turns(4) == CN_ERR_ARG && cn_facing_opposite(-1) == CN_ERR_ARG);
+    CHECK(std::isnan(cn_facing_yaw(4)));
+    // Dominant axis; ties go to Z; (0, 0) is NORTH.
+    CHECK(cn_facing_from_look(0.9f, 0.3f) == CN_FACING_EAST && cn_facing_from_look(-0.9f, 0.3f) == CN_FACING_WEST);
+    CHECK(cn_facing_from_look(0.3f, 0.9f) == CN_FACING_SOUTH && cn_facing_from_look(0.3f, -0.9f) == CN_FACING_NORTH);
+    CHECK(cn_facing_from_look(1.0f, 1.0f) == CN_FACING_SOUTH && cn_facing_from_look(0.0f, 0.0f) == CN_FACING_NORTH);
+    // Camera yaw: front (cos, sin) -> 0 = +X east, 90 = +Z south, 180 west, 270 north.
+    CHECK(cn_facing_from_camera_yaw(0.0f) == CN_FACING_EAST && cn_facing_from_camera_yaw(90.0f) == CN_FACING_SOUTH);
+    CHECK(cn_facing_from_camera_yaw(180.0f) == CN_FACING_WEST && cn_facing_from_camera_yaw(270.0f) == CN_FACING_NORTH);
+    CHECK(cn_facing_from_camera_yaw(-90.0f) == CN_FACING_NORTH && cn_facing_from_camera_yaw(30.0f) == CN_FACING_EAST);
+}
+
 } // namespace
 
 int main() {
@@ -1188,6 +1228,7 @@ int main() {
     vertical_bound_is_admissible();
     far_routes_without_rebasing();
     origin_moves_keep_searches_and_routes();
+    cardinal_facing();
     if (failures != 0) {
         std::fprintf(stderr, "nav_world: %d check(s) failed\n", failures);
         return 1;

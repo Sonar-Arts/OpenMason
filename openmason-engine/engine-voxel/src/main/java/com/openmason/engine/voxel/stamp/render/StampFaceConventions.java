@@ -12,6 +12,12 @@ package com.openmason.engine.voxel.stamp.render;
  *
  * <p>This class provides conversions between all three systems and named constants
  * to eliminate magic numbers throughout the codebase.
+ *
+ * <p><b>Cube face ids follow the model standard (OMO 1.10, 2026-12-04):</b> a model's front is -Z,
+ * so face 0 is the FRONT on -Z (north) and face 1 the BACK on +Z (south); 2 = -X (left), 3 = +X
+ * (right), 4 = top, 5 = bottom. Before OMO 1.10 faces 0 and 1 were the other way round (0 = +Z).
+ * Readers never correct an older file: assets are migrated on disk (ids 0 and 1 swapped, version
+ * raised to 1.10), which keeps every side's texture where it was.
  */
 public final class StampFaceConventions {
 
@@ -19,9 +25,9 @@ public final class StampFaceConventions {
 
     // ── EditableModel Face IDs (Open Mason / SBO file format) ──
 
-    /** EditableModel face 0: Front face (+Z direction) */
+    /** EditableModel face 0: Front face (-Z direction, north; the model standard's front). */
     public static final int GMR_FRONT = 0;
-    /** EditableModel face 1: Back face (-Z direction) */
+    /** EditableModel face 1: Back face (+Z direction, south). */
     public static final int GMR_BACK = 1;
     /** EditableModel face 2: Left face (-X direction) */
     public static final int GMR_LEFT = 2;
@@ -101,8 +107,8 @@ public final class StampFaceConventions {
      * Index by EditableModel face ID to get corresponding MMS face ID.
      */
     private static final int[] GMR_TO_MMS = {
-            MMS_SOUTH,   // EditableModel 0 (FRONT +Z)  → MMS 3 (SOUTH +Z)
-            MMS_NORTH,   // EditableModel 1 (BACK -Z)   → MMS 2 (NORTH -Z)
+            MMS_NORTH,   // EditableModel 0 (FRONT -Z)  → MMS 2 (NORTH -Z)
+            MMS_SOUTH,   // EditableModel 1 (BACK +Z)   → MMS 3 (SOUTH +Z)
             MMS_WEST,    // EditableModel 2 (LEFT -X)    → MMS 5 (WEST -X)
             MMS_EAST,    // EditableModel 3 (RIGHT +X)   → MMS 4 (EAST +X)
             MMS_TOP,     // EditableModel 4 (TOP +Y)     → MMS 0 (TOP +Y)
@@ -151,8 +157,8 @@ public final class StampFaceConventions {
      */
     public static int atlasNameToGmr(String atlasName) {
         return switch (atlasName) {
-            case ATLAS_SOUTH -> GMR_FRONT;   // +Z
-            case ATLAS_NORTH -> GMR_BACK;    // -Z
+            case ATLAS_NORTH -> GMR_FRONT;   // -Z
+            case ATLAS_SOUTH -> GMR_BACK;    // +Z
             case ATLAS_WEST -> GMR_LEFT;     // -X
             case ATLAS_EAST -> GMR_RIGHT;    // +X
             case ATLAS_TOP -> GMR_TOP;       // +Y

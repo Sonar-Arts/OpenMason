@@ -7,7 +7,8 @@ import org.joml.Vector3f;
  * Standard 6-face cube where the assigned texture appears identically on every face.
  * <p>24 vertices (4 per face), 36 indices, 6 quad faces. Vertex order per face is
  * BL, BR, TR, TL with CCW winding when viewed from the face's outward normal.
- * Face order: Front(+Z), Back(-Z), Left(-X), Right(+X), Top(+Y), Bottom(-Y).
+ * Face order (the model standard, front = -Z; OMO 1.10 numbering, engine-voxel StampFaceConventions):
+ * 0 Front(-Z), 1 Back(+Z), 2 Left(-X), 3 Right(+X), 4 Top(+Y), 5 Bottom(-Y).
  */
 public final class CubeShape implements PartShape {
 
@@ -22,10 +23,10 @@ public final class CubeShape implements PartShape {
         float hd = size.z / 2.0f;
 
         float[] vertices = {
-            // FRONT (+Z)
-            -hw, -hh,  hd,   hw, -hh,  hd,   hw,  hh,  hd,  -hw,  hh,  hd,
-            // BACK (-Z)
+            // FRONT (-Z)
              hw, -hh, -hd,  -hw, -hh, -hd,  -hw,  hh, -hd,   hw,  hh, -hd,
+            // BACK (+Z)
+            -hw, -hh,  hd,   hw, -hh,  hd,   hw,  hh,  hd,  -hw,  hh,  hd,
             // LEFT (-X)
             -hw, -hh, -hd,  -hw, -hh,  hd,  -hw,  hh,  hd,  -hw,  hh, -hd,
             // RIGHT (+X)

@@ -81,7 +81,7 @@ class StampRotatorTest {
         BlockStamp base = marker(StampFaceConventions.MMS_SOUTH);
         BlockStamp turned = StampRotator.rotateY(base, 2);
         FaceStamp moved = turned.faces()[StampFaceConventions.MMS_NORTH];
-        // The face that was the front keeps the front's UVs and layer after
+        // The face that was on the south side keeps its UVs and layer after
         // turning, rather than picking up the texture of its new side.
         assertArrayEquals(base.faces()[StampFaceConventions.MMS_SOUTH].atlasUVs(), moved.atlasUVs(), EPS);
         assertArrayEquals(base.faces()[StampFaceConventions.MMS_SOUTH].layers(), moved.layers(), EPS);

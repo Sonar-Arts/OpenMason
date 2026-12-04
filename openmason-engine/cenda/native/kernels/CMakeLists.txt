@@ -146,6 +146,7 @@ add_library(cenda_kernels SHARED
         src/nav/nav_search.cpp
         src/nav/nav_world.cpp
         src/nav/nav_agents.cpp
+        src/nav/nav_facing.cpp
         src/rig/rig.cpp
         src/rig/pose.cpp
         src/rig/modifiers.cpp

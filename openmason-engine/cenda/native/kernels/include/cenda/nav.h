@@ -423,6 +423,46 @@ float cn_steer_turn(float yaw, float target_yaw, float max_step);
 /* Degrees left to turn from yaw to target along the shortest arc (>= 0). */
 float cn_steer_yaw_error(float yaw, float target_yaw);
 
+/* ---- cardinal facing (2026-12-04, added to CN ABI 5 without a bump) ------------------------------ *
+ * The way a model's FRONT points, on the four horizontal axes: THE engine table every host (block
+ * facing, mob spawns, placement) uses, Java mirror com.openmason.engine.model.Facing (pinned against
+ * these exports by FacingNativeParityTest). Every model is authored with its front on -Z (right +X,
+ * up +Y), so an unturned model faces NORTH, and a facing's id IS the number of JOML rotateY quarter
+ * turns (+90 degrees each; one turn takes -Z to -X) that bring the authored front round to it:
+ *   NORTH 0 (0, -1)   WEST 1 (-1, 0)   SOUTH 2 (0, +1)   EAST 3 (+1, 0)      (id, world step (dx, dz))
+ * Its yaw is 90 * id degrees = cn_steer_yaw_for(dx, dz) reduced to [0, 360): the same model-yaw rule
+ * as steering. North = -Z, south = +Z, east = +X, west = -X (the voxel world's face names). */
+enum {
+    CN_FACING_NORTH = 0,
+    CN_FACING_WEST = 1,
+    CN_FACING_SOUTH = 2,
+    CN_FACING_EAST = 3
+};
+#define CN_FACING_COUNT 4
+/* The world step facing points along: *out_dx, *out_dz each -1, 0 or 1. CN_ERR_ARG for a facing
+ * outside 0..3 or a null out pointer (nothing written). */
+int32_t cn_facing_step(int32_t facing, int32_t* out_dx, int32_t* out_dz);
+/* Quarter turns (rotateY, +90 degrees each) from the authored -Z front onto facing (= its id), or
+ * CN_ERR_ARG for a facing outside 0..3. */
+int32_t cn_facing_quarter_turns(int32_t facing);
+/* The facing of a model turned quarter_turns quarter turns from its authored front: any integer,
+ * reduced floor-mod 4 (-1 = EAST). */
+int32_t cn_facing_of_quarter_turns(int32_t quarter_turns);
+/* The facing a half turn away, or CN_ERR_ARG for a facing outside 0..3. */
+int32_t cn_facing_opposite(int32_t facing);
+/* The model yaw (degrees, JOML rotateY) of a model facing that way: 90 * quarter turns, in [0, 360).
+ * NaN for a facing outside 0..3. */
+float cn_facing_yaw(int32_t facing);
+/* The facing a horizontal look vector (dx, dz) points at, by its dominant axis: |dx| > |dz| -> EAST
+ * when dx > 0 else WEST; otherwise SOUTH when dz > 0 else NORTH (a tie goes to the Z axis; (0, 0)
+ * and NaN read as NORTH). */
+int32_t cn_facing_from_look(float dx, float dz);
+/* The facing of a viewer with this camera yaw (degrees) in the first-person camera convention
+ * (engine-modeling FirstPersonCameraController, Stonebreak's camera): horizontal front = (cos yaw,
+ * sin yaw) on (x, z), so 0 = +X (EAST), 90 = +Z (SOUTH). = cn_facing_from_look((float) cos(r),
+ * (float) sin(r)) with r = yaw * 0.017453292519943295 in double (Java Math.toRadians). */
+int32_t cn_facing_from_camera_yaw(float yaw_degrees);
+
 /* ---- probes over the physics cache ------------------------------------------------------------ *
  * A cell BLOCKS when its shape is in mask and its top over the whole cell is a full block. Unloaded
  * cells read as the physics world's unloaded shape. Positions in, heights out, are in the physics

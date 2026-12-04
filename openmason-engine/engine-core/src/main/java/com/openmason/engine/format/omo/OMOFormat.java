@@ -21,6 +21,10 @@ import java.util.Objects;
  *       per-vertex skin weights ({@link SkinData}). Read by the native rig ({@code cenda/rig.h}).</li>
  *   <li>1.9 - Optional sections ({@link ShadingData}, {@link VertexGroupData}, {@link MorphData}) and a material
  *       base colour ({@link MaterialEntry#baseColor()}); a file carrying any of them is written as 1.9.</li>
+ *   <li>1.10 - (2026-12-04) No new key: cube face ids use the model standard's -Z front numbering (face 0 =
+ *       front -Z, 1 = back +Z, 2 = -X, 3 = +X, 4 = top, 5 = bottom; engine-voxel {@code StampFaceConventions}).
+ *       Before 1.10 faces 0 and 1 were +Z and -Z. Older files are read as they are (never relabelled on load);
+ *       assets are migrated on disk.</li>
  * </ul>
  *
  * <p>The codec itself is native ({@code libomformat}, C ABI {@code cenda/model.h}, OpenMason #167): these records
@@ -28,8 +32,8 @@ import java.util.Objects;
  */
 public final class OMOFormat {
 
-    /** The version a new document is written as (1.9 data raises it to "1.9" natively). */
-    public static final String FORMAT_VERSION = "1.8";
+    /** The version a new document is written as ("1.10": the -Z front cube face numbering). */
+    public static final String FORMAT_VERSION = "1.10";
 
     /** Minimum supported format version for reading */
     public static final String MIN_SUPPORTED_VERSION = "1.0";

@@ -751,7 +751,7 @@ void test_skin_strip() {
     if (im.rc != CO_OK) return;
     const omo::Document& d = im.doc;
     check_layout(d, "skin_strip");
-    CHECK(d.version == "1.9");
+    CHECK(d.version == "1.10");
     CHECK(d.parts.size() == 1 && d.parts[0].name == "Strip" && !d.parts[0].parent_id);
     CHECK(d.bones.size() == 2 && d.bones[0].name == "Bone" && d.bones[1].name == "Bone.001");
     if (d.bones.size() != 2) return;

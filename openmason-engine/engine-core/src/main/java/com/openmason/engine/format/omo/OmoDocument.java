@@ -66,7 +66,7 @@ public final class OmoDocument implements AutoCloseable {
     // --- Lifetime and I/O ------------------------------------------------------------------------------------
 
 
-    /** An empty document (version "1.8", no mesh, no texture). */
+    /** An empty document (version {@link OMOFormat#FORMAT_VERSION} "1.10", no mesh, no texture). */
     public static OmoDocument create() {
         CendaOmo.requireAvailable();
         try {
