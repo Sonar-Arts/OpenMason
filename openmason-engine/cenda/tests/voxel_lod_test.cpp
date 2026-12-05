@@ -1226,9 +1226,12 @@ void test_selection() {
     Host h;
     std::set<std::pair<int64_t, int64_t>> ready;
     const cv_lod_event* ev = nullptr;
-    int32_t n = cv_lod_tick(lod, nullptr, &ev);   // nothing built yet: FALLBACK everywhere, already exact
+    // First tick: FALLBACK footprints over the whole view, already exact. Not "nothing shown yet": set_view wakes
+    // the planner at once and this tick also commits whatever it finished meanwhile, so a fast runner can SHOW a
+    // few nodes here (macos-aarch64 CI, 2026-12-05). Fallbacks outside the generated square stay at any time.
+    int32_t n = cv_lod_tick(lod, nullptr, &ev);
     h.apply(lod, ev, n);
-    CHECK(n > 0 && h.shows == 0 && h.fb_on > 0);
+    CHECK(n > 0 && h.fb_on > 0);
     CHECK(check_cover(h, ready, v.x, v.z, p.radius, -40, 72));
     run_until_idle(lod, h);
     CHECK(check_cover(h, ready, v.x, v.z, p.radius, -40, 72));

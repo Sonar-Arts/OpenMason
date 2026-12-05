@@ -123,7 +123,7 @@ final class CharacterViewport implements AutoCloseable {
             glEnable(GL_DEPTH_TEST);
             glDepthFunc(GL_LESS);
             if (showGround) {
-                ground.draw(viewProjection);
+                ground.draw(viewProjection, PreviewGround.seatHeight(doc.geometry()));
             }
             CharacterOverlay overlay = doc.overlay();
             if (showMesh) {

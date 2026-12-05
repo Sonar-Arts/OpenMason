@@ -1,14 +1,18 @@
 package com.openmason.main.systems.particles;
 
+import com.openmason.engine.entity.model.EntityGeometry;
 import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
 
 import static org.lwjgl.opengl.GL33C.*;
 
 /**
- * The particle preview's floor: a 40 × 40 block grid at y = 0 that fades into the clear colour, drawn opaque with
- * depth so particles sort and soft-fade against it. Shared by the Particle Editor preview and the MCP
- * {@code fx_capture} renderer so both show effects on the same ground. GL thread only.
+ * The preview floor: a 40 × 40 block grid that fades into the clear colour, drawn opaque with depth so particles sort
+ * and soft-fade against it. Shared by the Particle Editor preview and the MCP {@code fx_capture} renderer (floor at
+ * y = 0, where particles collide) and by the model previews (Animation, Anim Graph, Character), which seat it under
+ * the model's rest pose ({@link #seatHeight}) like Unreal's "Auto Align Floor to Mesh": a block model centred on its
+ * origin stands on the floor instead of being cut in half by it, while the model keeps its authored coordinates.
+ * GL thread only.
  */
 public final class PreviewGround implements AutoCloseable {
 
@@ -18,15 +22,34 @@ public final class PreviewGround implements AutoCloseable {
     private final int program;
     private final int vao;
     private final int viewProj;
+    private final int heightLoc;
 
     public PreviewGround() {
         program = compile();
         viewProj = glGetUniformLocation(program, "u_viewProj");
+        heightLoc = glGetUniformLocation(program, "u_height");
         vao = glGenVertexArrays();
     }
 
-    /** Draws the floor; restores program, VAO, blend and cull state. */
+    /**
+     * The floor height that seats a model on it: the lowest point of its rest pose (the model's "feet",
+     * {@link EntityGeometry#restMinY()}), so a character authored standing on y = 0 keeps the floor at 0 and a block
+     * centred on its origin (cell -0.5..0.5) stands on it. Rest pose, not the posed frame, so the floor stays put
+     * while a clip moves the model. 0 without a model.
+     */
+    public static float seatHeight(EntityGeometry geometry) {
+        if (geometry == null || geometry.indices().length == 0) return 0f;
+        float y = geometry.restMinY();
+        return Float.isFinite(y) ? y : 0f;
+    }
+
+    /** Draws the floor at y = 0; restores program, VAO, blend and cull state. */
     public void draw(Matrix4f viewProjection) {
+        draw(viewProjection, 0f);
+    }
+
+    /** Draws the floor at {@code height}; restores program, VAO, blend and cull state. */
+    public void draw(Matrix4f viewProjection, float height) {
         int prevProgram = glGetInteger(GL_CURRENT_PROGRAM);
         int prevVao = glGetInteger(GL_VERTEX_ARRAY_BINDING);
         boolean prevBlend = glIsEnabled(GL_BLEND);
@@ -37,6 +60,7 @@ public final class PreviewGround implements AutoCloseable {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             glUniformMatrix4fv(viewProj, false, viewProjection.get(stack.mallocFloat(16)));
         }
+        glUniform1f(heightLoc, height);
         glBindVertexArray(vao);
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
         glBindVertexArray(prevVao);
@@ -49,11 +73,12 @@ public final class PreviewGround implements AutoCloseable {
         String vs = """
                 #version 330 core
                 uniform mat4 u_viewProj;
+                uniform float u_height;
                 out vec2 v_xz;
                 void main() {
                     vec2 c = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 40.0 - 20.0;
                     v_xz = c;
-                    gl_Position = u_viewProj * vec4(c.x, 0.0, c.y, 1.0);
+                    gl_Position = u_viewProj * vec4(c.x, u_height, c.y, 1.0);
                 }
                 """;
         String fs = """

@@ -143,7 +143,7 @@ final class AnimGraphPreview implements AutoCloseable {
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
             glEnable(GL_DEPTH_TEST);
             glDepthFunc(GL_LESS);
-            ground.draw(viewProjection);
+            ground.draw(viewProjection, PreviewGround.seatHeight(geometry));
             if (geometry != null && palette != null && geometry.indices().length > 0) {
                 if (uploadedFor != geometry) {
                     if (gpu != null) gpu.close();
