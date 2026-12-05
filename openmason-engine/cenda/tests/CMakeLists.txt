@@ -51,6 +51,8 @@ if(CENDA_BUILD_KERNELS)
     # normals (OpenMason #169): native corner normals + the editor shading store (co_mesh_normals, co_shading_*).
     target_link_libraries(normals PRIVATE cenda::omformat)
     target_compile_definitions(normals PRIVATE CENDA_NORMALS_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/normals")
+    # sprite_mesh compares against frozen pre -Z-front outputs (2026-12-04).
+    target_compile_definitions(sprite_mesh PRIVATE CENDA_SPRITE_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/sprite_mesh")
     # anim_clip round-trips every clip of the Stonebreak fixture SBEs (skips them when the folder is absent).
     target_link_libraries(anim_clip PRIVATE cenda::omformat)
     target_compile_definitions(anim_clip PRIVATE

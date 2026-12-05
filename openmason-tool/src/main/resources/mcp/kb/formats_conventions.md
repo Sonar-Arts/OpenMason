@@ -27,6 +27,10 @@
   primitive creates them in that order and a block's side textures are
   looked up by these ids. Files older than 1.10 had 0/1 swapped; they are
   read as-is (migrate them on disk, never by hand-swapping in the editor).
+- Sprites follow the same standard (2026-12-04): an extruded item sprite
+  (sprite_mesh, SpriteMesher, SpriteVoxels, the Sprite primitive) faces -Z -
+  its picture reads normally seen from -Z, its right edge at -X. Before that
+  date sprites faced +Z; the new output is the old one turned half a turn.
 - States (SBE) are BEHAVIORAL (idle/wandering/grazing... map to AI states by
   lowercase clip name); variants are IDENTITY (texture/model alternates
   chosen at spawn). Don't encode identity as a state.

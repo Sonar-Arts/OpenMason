@@ -62,10 +62,10 @@ class SpriteMesherTest {
         assertEquals(24, mesh.vertexCount());
         assertEquals(12, mesh.triangleCount());
         for (int d = SpriteMesh.FRONT; d <= SpriteMesh.BOTTOM; d++) assertEquals(1, mesh.quadCount(d));
-        // SpriteVoxels: the voxel of a 1 x 1 sprite is centred at (-0.01, 0.29, 0) with edge 0.02 (its grid is
-        // shifted half a cell from the sprite centre).
+        // SpriteVoxels: the voxel of a 1 x 1 sprite is centred at (0.01, 0.29, 0) with edge 0.02 (its grid is
+        // shifted half a cell from the sprite centre, toward the picture's left = +X since the front faces -Z).
         float h = SpriteVoxels.VOXEL_SIZE / 2;
-        float cx = -SpriteVoxels.SPRITE_SCALE / 2;
+        float cx = SpriteVoxels.SPRITE_SCALE / 2;
         float cy = -SpriteVoxels.SPRITE_SCALE / 2 + SpriteVoxels.VERTICAL_OFFSET;
         assertArrayEquals(new float[]{cx - h, cy - h, -h}, mesh.boundsMin(), 1e-6f);
         assertArrayEquals(new float[]{cx + h, cy + h, h}, mesh.boundsMax(), 1e-6f);

@@ -107,7 +107,8 @@ public final class CendaSpriteMesh {
      * {@code co_sprite_mesh_build} + every array (see sprite_mesh.h for the layout and quad rules).
      *
      * @param argb   width x height ARGB pixels, row-major, top row first (only alpha is read)
-     * @param origin {@code originX, originY, centerZ}: the image's left edge, its bottom edge, the mid plane
+     * @param origin {@code originX, originY, centerZ}: the image's left edge (seen from the -Z front; columns run
+     *               toward -X), its bottom edge, the mid plane (front at centerZ - depth/2)
      * @param flags  {@link #NO_MERGE} or 0
      * @throws IllegalArgumentException with the native reason for malformed input
      * @throws IllegalStateException    when the native mesher is unavailable

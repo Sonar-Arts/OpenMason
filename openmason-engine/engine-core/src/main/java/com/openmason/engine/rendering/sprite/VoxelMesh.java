@@ -12,6 +12,11 @@ import java.util.List;
 /**
  * Manages OpenGL mesh data for voxelized sprites.
  * Handles VAO/VBO creation and optimized face culling.
+ *
+ * <p>The picture faces -Z, Open Mason's model standard (2026-12-04): each voxel's cube is the pre-2026-12-04 (+Z
+ * front) cube turned half a turn about +Y (x -> -x, z -> -z on positions and normals) - the same faces in the same
+ * order (face 0 is the picture's FRONT, now facing -Z), the same palette coordinates and indices. With
+ * {@link SpriteVoxels}' (turned) voxel positions the whole mesh is exactly the old one turned.
  */
 public class VoxelMesh {
 
@@ -41,7 +46,19 @@ public class VoxelMesh {
 
         List<Float> vertices = new ArrayList<>();
         List<Integer> indices = new ArrayList<>();
+        appendGeometry(voxels, voxelSize, vertices, indices);
 
+        // Create OpenGL buffers
+        createOpenGLBuffers(vertices, indices);
+        this.indexCount = indices.size();
+        this.created = true;
+    }
+
+    /**
+     * The vertices ({@code x,y,z, nx,ny,nz, u,v} per vertex, 4 per face, 6 faces per voxel) and indices of
+     * {@code voxels}, GL-free.
+     */
+    static void appendGeometry(List<VoxelData> voxels, float voxelSize, List<Float> vertices, List<Integer> indices) {
         int vertexIndex = 0;
 
         // For each voxel, generate visible faces
@@ -50,15 +67,17 @@ public class VoxelMesh {
             // In a real implementation, you'd check adjacent voxels for culling
             // For now, we'll generate all faces (can be optimized later)
 
-            float x = voxel.getPosition().x;
+            // The cube is written in the +Z-front frame (x and z negated) and turned back by addFace, so every
+            // corner is exactly the old corner turned half a turn about +Y.
+            float x = -voxel.getPosition().x;
             float y = voxel.getPosition().y;
-            float z = voxel.getPosition().z;
+            float z = -voxel.getPosition().z;
             float size = voxelSize;
 
             // Get palette coordinate for this voxel
             float paletteU = voxel.getPaletteCoordinate();
 
-            // Front face (+Z)
+            // Front face (+Z in the unturned frame = -Z)
             addFace(vertices, indices, vertexIndex,
                 x - size/2, y - size/2, z + size/2,  // Bottom-left
                 x + size/2, y - size/2, z + size/2,  // Bottom-right
@@ -69,7 +88,7 @@ public class VoxelMesh {
             );
             vertexIndex += VERTICES_PER_FACE;
 
-            // Back face (-Z)
+            // Back face (-Z in the unturned frame = +Z)
             addFace(vertices, indices, vertexIndex,
                 x + size/2, y - size/2, z - size/2,  // Bottom-left
                 x - size/2, y - size/2, z - size/2,  // Bottom-right
@@ -80,7 +99,7 @@ public class VoxelMesh {
             );
             vertexIndex += VERTICES_PER_FACE;
 
-            // Left face (-X)
+            // Left face (-X in the unturned frame = +X)
             addFace(vertices, indices, vertexIndex,
                 x - size/2, y - size/2, z - size/2,  // Bottom-left
                 x - size/2, y - size/2, z + size/2,  // Bottom-right
@@ -91,7 +110,7 @@ public class VoxelMesh {
             );
             vertexIndex += VERTICES_PER_FACE;
 
-            // Right face (+X)
+            // Right face (+X in the unturned frame = -X)
             addFace(vertices, indices, vertexIndex,
                 x + size/2, y - size/2, z + size/2,  // Bottom-left
                 x + size/2, y - size/2, z - size/2,  // Bottom-right
@@ -124,23 +143,25 @@ public class VoxelMesh {
             );
             vertexIndex += VERTICES_PER_FACE;
         }
-
-        // Create OpenGL buffers
-        createOpenGLBuffers(vertices, indices);
-        this.indexCount = indices.size();
-        this.created = true;
     }
 
     /**
      * Adds a quad face to the vertex and index arrays.
      */
-    private void addFace(List<Float> vertices, List<Integer> indices, int startIndex,
+    private static void addFace(List<Float> vertices, List<Integer> indices, int startIndex,
                         float x1, float y1, float z1,  // Bottom-left
                         float x2, float y2, float z2,  // Bottom-right
                         float x3, float y3, float z3,  // Top-right
                         float x4, float y4, float z4,  // Top-left
                         float nx, float ny, float nz,  // Normal
                         float paletteU) { // Palette coordinate
+
+        // The corners and normal come in the unturned (+Z front) frame: turn them half a turn about +Y.
+        x1 = -x1; z1 = -z1;
+        x2 = -x2; z2 = -z2;
+        x3 = -x3; z3 = -z3;
+        x4 = -x4; z4 = -z4;
+        nx = -nx; nz = -nz;
 
         // Add vertices (Position + Normal + TexCoord)
         // Use a simple white texture coordinate for now - we'll map to a white region of the atlas

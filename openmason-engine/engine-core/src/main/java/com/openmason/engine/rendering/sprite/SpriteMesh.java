@@ -5,8 +5,9 @@ package com.openmason.engine.rendering.sprite;
  * {@code cenda/sprite_mesh.h}). Immutable: arrays are copied in and every accessor returns a copy.
  *
  * <p>Quad {@code q} owns vertices {@code [4q, 4q+4)}, triangles {@code 2q} and {@code 2q+1} and face id {@code q}
- * (one face id = one simple polygon). Quads come FRONT (+Z), BACK (-Z), then the walls RIGHT (+X), LEFT (-X),
- * TOP (+Y), BOTTOM (-Y). UVs follow the OMO convention: {@code u = px / width}, {@code v = py / height}, v = 0 at the
+ * (one face id = one simple polygon). Quads come FRONT (-Z: the model standard's front), BACK (+Z), then the walls
+ * RIGHT (-X: the picture's right edge), LEFT (+X), TOP (+Y), BOTTOM (-Y). (Before 2026-12-04 FRONT faced +Z and RIGHT
+ * +X; the direction values are unchanged.) UVs follow the OMO convention: {@code u = px / width}, {@code v = py / height}, v = 0 at the
  * top image row.
  *
  * @param width           sprite width in texels

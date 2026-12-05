@@ -4,7 +4,9 @@ import com.openmason.engine.modeling.ModelPart;
 import org.joml.Vector3f;
 
 /**
- * Single-sided flat quad on the XY plane facing +Z.
+ * Single-sided flat quad on the XY plane facing -Z (the model standard's front, 2026-12-04; it faced +Z before):
+ * CCW seen from -Z, the texture reading normally from there (its left edge on +X). Exactly the old +Z quad turned
+ * half a turn about +Y, same corner order and UVs.
  * <p>4 vertices, 6 indices, 1 logical face. Ideal for decals or sprite-style UI.
  */
 public final class SpriteShape implements PartShape {
@@ -19,10 +21,10 @@ public final class SpriteShape implements PartShape {
         float hh = size.y / 2.0f;
 
         float[] vertices = {
-            -hw, -hh, 0.0f,
              hw, -hh, 0.0f,
-             hw,  hh, 0.0f,
+            -hw, -hh, 0.0f,
             -hw,  hh, 0.0f,
+             hw,  hh, 0.0f,
         };
 
         float[] texCoords = {

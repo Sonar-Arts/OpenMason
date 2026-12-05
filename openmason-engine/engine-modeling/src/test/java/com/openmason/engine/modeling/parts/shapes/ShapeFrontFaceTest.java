@@ -94,6 +94,22 @@ class ShapeFrontFaceTest {
     }
 
     @Test
+    void spriteFacesMinusZAndIsTheOldQuadTurnedHalfATurn() {
+        Vector3f[] n = faceNormals(new SpriteShape());
+        assertNormal(0, 0, -1, n[0], "sprite face");
+        ModelPart part = new SpriteShape().create("p", new Vector3f(2, 3, 1));
+        // The pre-2026-12-04 quad (facing +Z), frozen; the new one is it with x and z negated, same UVs.
+        float[] old = {-1, -1.5f, 0, 1, -1.5f, 0, 1, 1.5f, 0, -1, 1.5f, 0};
+        float[] v = part.vertices();
+        for (int i = 0; i < old.length; i++) {
+            assertEquals(i % 3 == 1 ? old[i] : -old[i], v[i], 0f, "corner float " + i);
+        }
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new float[]{0, 1, 1, 1, 1, 0, 0, 0}, part.texCoords());
+        // Seen from -Z the texture reads normally: its left edge (u = 0) is on +X, the viewer's left.
+        assertEquals(1f, v[0], 0f);
+    }
+
+    @Test
     void pyramidSidesFollowTheCubeOrder() {
         Vector3f[] n = faceNormals(new PyramidShape());
         assertEquals(5, n.length);

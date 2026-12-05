@@ -3,6 +3,13 @@
 // merge covering the same texels, closedness (edges paired by direction; exactly two triangles per edge on manifold
 // sprites), the enclosed volume, winding against the normals, UV bounds = texel rectangles, bounds = the voxel union,
 // the SpriteVoxels layout, determinism, the output order and the error paths. Plain CHECKs.
+//
+// The -Z front (2026-12-04): fixtures/sprite_mesh/pre_minus_z_front.txt holds outputs of the old (+Z front) mesher,
+// frozen before the change; the current mesher, given the same pixels with origin_x and center_z negated, must
+// produce exactly those outputs turned half a turn about +Y (x -> -x, z -> -z on positions and normals) with every
+// other array identical. Format: "case <name> <w> <h>", h "row <#.>" lines, "params <6 float bit patterns> <alpha>
+// <flags>" (pixel_size_x/y, depth, origin_x/y, center_z as hex IEEE bits), then "pos|uv|nrm <n> <hex bits>..." and
+// "idx|faces|dirs|texels <n> <ints>...".
 
 #include "cenda/model.h"
 #include "cenda/sprite_mesh.h"
@@ -13,7 +20,9 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <fstream>
 #include <map>
+#include <sstream>
 #include <random>
 #include <string>
 #include <tuple>
@@ -189,13 +198,14 @@ double volume(const Mesh& m) {
     return v;
 }
 
-float gx(const co_sprite_mesh_params& p, int32_t c) { return p.origin_x + static_cast<float>(c) * p.pixel_size_x; }
+// Left edge (seen from the -Z front) of column c: columns run toward -X.
+float gx(const co_sprite_mesh_params& p, int32_t c) { return p.origin_x - static_cast<float>(c) * p.pixel_size_x; }
 float gline(const co_sprite_mesh_params& p, int32_t k) { return p.origin_y + static_cast<float>(k) * p.pixel_size_y; }
 
 // UVs: per quad the UV bounds are the texel rectangle / size; front/back corners sample the texel under them; a
 // wall's texel strip is 1 wide across the depth and lies on opaque pixels with a transparent neighbour.
 void check_uvs(const Sprite& s, const Mesh& m, const co_sprite_mesh_params& p) {
-    const float zf = p.center_z + p.depth * 0.5f;
+    const float zf = p.center_z - p.depth * 0.5f;  // the front faces -Z
     for (size_t q = 0; q < m.dirs.size(); ++q) {
         const int32_t x0 = m.texels[4 * q], y0 = m.texels[4 * q + 1], x1 = m.texels[4 * q + 2],
                       y1 = m.texels[4 * q + 3];
@@ -219,11 +229,11 @@ void check_uvs(const Sprite& s, const Mesh& m, const co_sprite_mesh_params& p) {
         if (dir == CO_SPRITE_DIR_FRONT || dir == CO_SPRITE_DIR_BACK) {
             for (size_t c = 0; c < 4; ++c) {  // corner position -> texel coordinate == its UV * size
                 const size_t v = (4 * q + c) * 3;
-                const double tx = (double(m.pos[v]) - p.origin_x) / p.pixel_size_x;
+                const double tx = (double(p.origin_x) - m.pos[v]) / p.pixel_size_x;
                 const double ty = s.h - (double(m.pos[v + 1]) - p.origin_y) / p.pixel_size_y;
                 CHECK(std::fabs(tx - double(m.uv[8 * q + 2 * c]) * s.w) < 1e-4);
                 CHECK(std::fabs(ty - double(m.uv[8 * q + 2 * c + 1]) * s.h) < 1e-4);
-                CHECK(m.pos[v + 2] == (dir == CO_SPRITE_DIR_FRONT ? zf : p.center_z - p.depth * 0.5f));
+                CHECK(m.pos[v + 2] == (dir == CO_SPRITE_DIR_FRONT ? zf : p.center_z + p.depth * 0.5f));
             }
         } else {
             const bool column = dir == CO_SPRITE_DIR_RIGHT || dir == CO_SPRITE_DIR_LEFT;
@@ -281,8 +291,8 @@ void check_bounds(const Sprite& s, const Mesh& m, const co_sprite_mesh_params& p
             maxy = std::max(maxy, y);
         }
     }
-    CHECK(m.info.bounds_min[0] == gx(p, minx));
-    CHECK(m.info.bounds_max[0] == gx(p, maxx + 1));
+    CHECK(m.info.bounds_min[0] == gx(p, maxx + 1));
+    CHECK(m.info.bounds_max[0] == gx(p, minx));
     CHECK(m.info.bounds_min[1] == gline(p, s.h - 1 - maxy));
     CHECK(m.info.bounds_max[1] == gline(p, s.h - miny));
     CHECK(m.info.bounds_min[2] == p.center_z - p.depth * 0.5f);
@@ -389,7 +399,7 @@ void test_hole() {
     CHECK(m.info.dir_quads[CO_SPRITE_DIR_FRONT] == 4);
     CHECK(m.info.quad_count == 4 + 4 + 8);
     // The four inner walls face the hole's centre.
-    const float hx = gx(p, 1) + p.pixel_size_x * 0.5f;
+    const float hx = gx(p, 1) - p.pixel_size_x * 0.5f;
     const float hy = gline(p, 1) + p.pixel_size_y * 0.5f;
     int inner = 0;
     for (size_t q = 0; q < m.dirs.size(); ++q) {
@@ -467,8 +477,8 @@ void test_alpha_threshold() {
     CHECK(m.info.opaque_pixels == 0 && m.info.quad_count == 0);
 }
 
-// Open Mason's SpriteVoxels layout: voxel (x, y) of a w x h sprite centred at (-(w s)/2 + x s, -(h s)/2 + (h-1-y) s
-// + 0.3, 0) with edge s = 0.02.
+// Open Mason's SpriteVoxels layout (front -Z): voxel (x, y) of a w x h sprite centred at ((w s)/2 - x s, -(h s)/2 +
+// (h-1-y) s + 0.3, 0) with edge s = 0.02.
 void test_sprite_voxels_layout() {
     const float s = 0.02f;
     const int32_t w = 16, h = 16;
@@ -480,12 +490,12 @@ void test_sprite_voxels_layout() {
     co_sprite_mesh_params p{};
     co_sprite_mesh_default_params(&p);
     p.pixel_size_x = p.pixel_size_y = p.depth = s;
-    p.origin_x = -(static_cast<float>(w) * s) / 2.0f - s / 2.0f;
+    p.origin_x = (static_cast<float>(w) * s) / 2.0f + s / 2.0f;
     p.origin_y = -(static_cast<float>(h) * s) / 2.0f - s / 2.0f + 0.3f;
     p.center_z = 0.0f;
     const Mesh m = build(sp, p);
     CHECK(m.info.quad_count == 6);
-    const float cx = -(static_cast<float>(w) * s) / 2.0f + 5.0f * s;
+    const float cx = (static_cast<float>(w) * s) / 2.0f - 5.0f * s;
     const float cy = -(static_cast<float>(h) * s) / 2.0f + static_cast<float>(h - 1 - 3) * s + 0.3f;
     CHECK(std::fabs(m.info.bounds_min[0] - (cx - s / 2)) < 1e-6f && std::fabs(m.info.bounds_max[0] - (cx + s / 2)) < 1e-6f);
     CHECK(std::fabs(m.info.bounds_min[1] - (cy - s / 2)) < 1e-6f && std::fabs(m.info.bounds_max[1] - (cy + s / 2)) < 1e-6f);
@@ -524,9 +534,103 @@ void test_errors() {
     CHECK(co_sprite_mesh_info_get(nullptr, nullptr) == CO_ERR_ARG);
     co_sprite_mesh_info info{};
     CHECK(co_sprite_mesh_info_get(m, &info) == CO_OK);
-    CHECK(info.bounds_min[0] == 0.0f && info.bounds_max[0] == 1.0f && info.bounds_max[2] == 0.5f);
+    CHECK(info.bounds_min[0] == -1.0f && info.bounds_max[0] == 0.0f && info.bounds_max[2] == 0.5f);
+    // Default params, one pixel: the front quad lies at z = -0.5 and faces -Z, the image's right wall faces -X.
+    const void* nrm = nullptr;
+    CHECK(co_sprite_mesh_array(m, CO_SPRITE_A_NORMALS, &nrm) == 72);
+    const auto* n = static_cast<const float*>(nrm);
+    CHECK(n[0] == 0.0f && n[1] == 0.0f && n[2] == -1.0f);           // FRONT
+    CHECK(n[12] == 0.0f && n[13] == 0.0f && n[14] == 1.0f);         // BACK
+    CHECK(n[24] == -1.0f && n[25] == 0.0f && n[26] == 0.0f);        // RIGHT
+    CHECK(n[36] == 1.0f && n[37] == 0.0f && n[38] == 0.0f);         // LEFT
     co_sprite_mesh_destroy(m);
     co_sprite_mesh_destroy(nullptr);
+}
+
+float from_bits(uint32_t b) {
+    float f;
+    std::memcpy(&f, &b, sizeof f);
+    return f;
+}
+
+// The frozen +Z-front outputs: new output (origin_x, center_z negated) == old turned half a turn about +Y.
+void test_frozen_half_turn() {
+    std::ifstream in(std::string(CENDA_SPRITE_FIXTURES) + "/pre_minus_z_front.txt");
+    CHECK(in.good());
+    std::string line;
+    int cases = 0;
+    while (std::getline(in, line)) {
+        std::istringstream head(line);
+        std::string tag, name;
+        int32_t w = 0, h = 0;
+        head >> tag >> name >> w >> h;
+        if (tag != "case") continue;
+        std::vector<std::string> rows;
+        for (int32_t y = 0; y < h; ++y) {
+            std::getline(in, line);
+            rows.push_back(line.substr(4));
+        }
+        const Sprite s = Sprite::of(rows);
+        std::getline(in, line);
+        std::istringstream ps(line);
+        ps >> tag;
+        uint32_t bits[6];
+        for (uint32_t& b : bits) ps >> std::hex >> b;
+        co_sprite_mesh_params old{};
+        ps >> std::dec >> old.alpha_threshold >> old.flags;
+        old.pixel_size_x = from_bits(bits[0]);
+        old.pixel_size_y = from_bits(bits[1]);
+        old.depth = from_bits(bits[2]);
+        old.origin_x = from_bits(bits[3]);
+        old.origin_y = from_bits(bits[4]);
+        old.center_z = from_bits(bits[5]);
+        Mesh want;
+        for (int a = 0; a < 7; ++a) {
+            std::getline(in, line);
+            std::istringstream as(line);
+            size_t n = 0;
+            as >> tag >> n;
+            if (tag == "pos" || tag == "uv" || tag == "nrm") {
+                std::vector<float> v(n);
+                for (float& f : v) {
+                    uint32_t b = 0;
+                    as >> std::hex >> b;
+                    f = from_bits(b);
+                }
+                (tag == "pos" ? want.pos : tag == "uv" ? want.uv : want.nrm) = v;
+            } else {
+                std::vector<int32_t> v(n);
+                for (int32_t& i : v) as >> i;
+                (tag == "idx" ? want.idx : tag == "faces" ? want.faces : tag == "dirs" ? want.dirs : want.texels) = v;
+            }
+        }
+        co_sprite_mesh_params p = old;
+        p.origin_x = -old.origin_x;
+        p.center_z = -old.center_z;
+        const Mesh m = build(s, p);
+        bool same = m.pos.size() == want.pos.size() && m.nrm.size() == want.nrm.size();
+        for (size_t i = 0; same && i < m.pos.size(); ++i) {
+            const float turned = (i % 3 == 1) ? want.pos[i] : -want.pos[i];
+            same = m.pos[i] == turned;
+        }
+        for (size_t i = 0; same && i < m.nrm.size(); ++i) {
+            const float turned = (i % 3 == 1) ? want.nrm[i] : -want.nrm[i];
+            same = m.nrm[i] == turned;
+        }
+        if (!same) std::fprintf(stderr, "  frozen case %s: positions / normals are not the old ones turned\n", name.c_str());
+        CHECK(same);
+        CHECK(m.uv == want.uv);
+        CHECK(m.idx == want.idx);
+        CHECK(m.faces == want.faces);
+        CHECK(m.dirs == want.dirs);
+        CHECK(m.texels == want.texels);
+        check_structure(m);
+        check_uvs(s, m, p);
+        check_coverage(s, m);
+        check_bounds(s, m, p);
+        ++cases;
+    }
+    CHECK(cases == 10);
 }
 
 }  // namespace
@@ -542,6 +646,7 @@ int main() {
     test_alpha_threshold();
     test_sprite_voxels_layout();
     test_errors();
+    test_frozen_half_turn();
     if (failures != 0) {
         std::fprintf(stderr, "sprite_mesh: %d check(s) failed\n", failures);
         return 1;

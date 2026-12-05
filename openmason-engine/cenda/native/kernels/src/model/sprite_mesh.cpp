@@ -66,13 +66,14 @@ using Vec3 = std::array<float, 3>;
 using Vec2 = std::array<float, 2>;
 
 // The layout of sprite_mesh.h: every coordinate from integer grid indices, one expression each, so shared corners
-// are bit-identical.
+// are bit-identical. The picture faces -Z (Open Mason's model standard): column c's left edge (seen from the front)
+// is at origin_x - c * size, so the image's right is -X; front at center_z - depth/2.
 struct Grid {
     int32_t w = 0;
     int32_t h = 0;
     float ox = 0, oy = 0, sx = 1, sy = 1, z_front = 0, z_back = 0;
 
-    [[nodiscard]] float x(int32_t column) const { return ox + static_cast<float>(column) * sx; }
+    [[nodiscard]] float x(int32_t column) const { return ox - static_cast<float>(column) * sx; }
     // Grid line k counted from the bottom of the image.
     [[nodiscard]] float line(int32_t k) const { return oy + static_cast<float>(k) * sy; }
     // Top / bottom edge of image row `row`.
@@ -87,9 +88,10 @@ struct Builder {
 
     void quad(int32_t dir, const std::array<Vec3, 4>& p, const std::array<Vec2, 4>& t, int32_t x0, int32_t y0,
               int32_t x1, int32_t y1) {
+        // FRONT -Z, BACK +Z, RIGHT (the image's right) -X, LEFT +X, TOP +Y, BOTTOM -Y.
         static constexpr std::array<Vec3, CO_SPRITE_DIR_COUNT> kNormals{{
-                {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}, {1.0f, 0.0f, 0.0f},
-                {-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, -1.0f, 0.0f}}};
+                {0.0f, 0.0f, -1.0f}, {0.0f, 0.0f, 1.0f}, {-1.0f, 0.0f, 0.0f},
+                {1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, -1.0f, 0.0f}}};
         const auto q = static_cast<int32_t>(m.quad_dirs.size());
         const int32_t base = q * 4;
         const Vec3& n = kNormals[static_cast<size_t>(dir)];
@@ -167,8 +169,8 @@ void build(co_sprite_mesh& m, const uint32_t* argb, const co_sprite_mesh_params&
     g.sx = p.pixel_size_x;
     g.sy = p.pixel_size_y;
     const float half = p.depth * 0.5f;
-    g.z_front = p.center_z + half;
-    g.z_back = p.center_z - half;
+    g.z_front = p.center_z - half;
+    g.z_back = p.center_z + half;
     const float zf = g.z_front;
     const float zb = g.z_back;
 
@@ -230,12 +232,12 @@ void build(co_sprite_mesh& m, const uint32_t* argb, const co_sprite_mesh_params&
                 }
                 const float yt = g.top(y), yb = g.bottom(y1 - 1);
                 const float vt = g.v(y), vb = g.v(y1);
-                if (dx > 0) {  // RIGHT: plane X(x+1); front edge -> u(x+1)
+                if (dx > 0) {  // RIGHT (-X): plane X(x+1); front edge -> u(x+1)
                     const float px = g.x(x + 1);
                     const float uf = g.u(x + 1), ub = g.u(x);
                     b.quad(dir, {{{px, yb, zf}, {px, yb, zb}, {px, yt, zb}, {px, yt, zf}}},
                            {{{uf, vb}, {ub, vb}, {ub, vt}, {uf, vt}}}, x, y, x + 1, y1);
-                } else {  // LEFT: plane X(x); front edge -> u(x)
+                } else {  // LEFT (+X): plane X(x); front edge -> u(x)
                     const float px = g.x(x);
                     const float uf = g.u(x), ub = g.u(x + 1);
                     b.quad(dir, {{{px, yb, zb}, {px, yb, zf}, {px, yt, zf}, {px, yt, zb}}},

@@ -28,7 +28,8 @@ class SpriteVoxelsTest {
         assertEquals(3, voxels.size());
         VoxelData topLeft = voxels.get(0);
         float start = -(2 * SpriteVoxels.SPRITE_SCALE) / 2f;
-        assertEquals(start, topLeft.getPosition().x, EPS);
+        // The picture faces -Z: image column 0 is on +X (X and Z of the +Z-front layout negated).
+        assertEquals(-start, topLeft.getPosition().x, EPS);
         // image row 0 is the top: it lands one row up, plus the hand offset
         assertEquals(start + SpriteVoxels.SPRITE_SCALE + SpriteVoxels.VERTICAL_OFFSET, topLeft.getPosition().y, EPS);
         assertEquals(0f, topLeft.getPosition().z, EPS);
@@ -39,11 +40,11 @@ class SpriteVoxelsTest {
         VoxelData green = voxels.get(1);
         assertEquals(0x8000FF00, green.getOriginalRGBA(), "partial alpha is kept");
         assertEquals(start + SpriteVoxels.VERTICAL_OFFSET, green.getPosition().y, EPS);
-        assertEquals(2 * 0.0001f, green.getPosition().z, EPS, "per-pixel z step: index y*w+x");
+        assertEquals(-2 * 0.0001f, green.getPosition().z, EPS, "per-pixel z step toward -Z: index y*w+x");
 
         VoxelData blue = voxels.get(2);
         assertEquals(0.75f, blue.getPaletteCoordinate(), EPS, "the palette lookup is the caller's");
-        assertEquals(start + SpriteVoxels.SPRITE_SCALE, blue.getPosition().x, EPS);
+        assertEquals(-(start + SpriteVoxels.SPRITE_SCALE), blue.getPosition().x, EPS);
     }
 
     @Test

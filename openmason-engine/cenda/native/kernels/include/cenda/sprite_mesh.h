@@ -15,13 +15,20 @@
  * (0 = every pixel, 256 = none). An image with no opaque pixel, or width / height 0, gives an EMPTY result (0 quads),
  * not an error.
  *
- * LAYOUT. Texel column c (0 .. width) has its LEFT edge at X(c) = origin_x + c * pixel_size_x; the grid line k (0 ..
- * height, counted from the BOTTOM of the image) lies at Y(k) = origin_y + k * pixel_size_y. So pixel (x, y) (image
- * coordinates, y down) covers X in [X(x), X(x+1)], Y in [Y(height-1-y), Y(height-y)] and Z in [center_z - depth/2,
- * center_z + depth/2]. Every coordinate is computed from integer grid indices with exactly these float expressions, so
- * corners shared by neighbouring quads are bit-identical. (Open Mason's SpriteVoxels layout - voxel of edge s centred
- * at (-(w s)/2 + x s, -(h s)/2 + (h-1-y) s + 0.3, 0) - is origin_x = -(w s)/2 - s/2, origin_y = -(h s)/2 - s/2 + 0.3,
- * pixel size s, depth s, center_z 0; the engine's Java SpriteMesher supplies it.)
+ * FACING (2026-12-04): the picture follows Open Mason's model standard - its FRONT faces -Z, up +Y, like every
+ * model. Seen from the front (a viewer on -Z looking toward +Z) the image reads normally:
+ * its top is +Y and its RIGHT edge is at -X. Before 2026-12-04 the front faced +Z; the current output is exactly that
+ * old output turned half a turn about +Y (x -> -x, z -> -z on positions and normals, same quads, order, UVs, face
+ * ids and indices) when origin_x and center_z are negated (ctest sprite_mesh compares against frozen old outputs).
+ *
+ * LAYOUT. Texel column c (0 .. width) has its LEFT edge (as seen from the front) at X(c) = origin_x - c * pixel_size_x,
+ * so columns run toward -X; the grid line k (0 .. height, counted from the BOTTOM of the image) lies at Y(k) =
+ * origin_y + k * pixel_size_y. So pixel (x, y) (image coordinates, y down) covers X in [X(x+1), X(x)], Y in
+ * [Y(height-1-y), Y(height-y)] and Z in [center_z - depth/2 (front), center_z + depth/2 (back)]. Every coordinate is
+ * computed from integer grid indices with exactly these float expressions, so corners shared by neighbouring quads
+ * are bit-identical. (Open Mason's SpriteVoxels layout - voxel of edge s centred at ((w s)/2 - x s, -(h s)/2 + (h-1-y)
+ * s + 0.3, 0) - is origin_x = (w s)/2 + s/2, origin_y = -(h s)/2 - s/2 + 0.3, pixel size s, depth s, center_z 0; the
+ * engine's Java SpriteMesher supplies it.)
  *
  * UV CONVENTION (the OMO / editor one): u = px / width, v = py / height, px / py in texel units, v = 0 at the TOP row.
  * A front quad over texels [x0, x1) x [y0, y1) has its bottom-left corner at uv (x0/w, y1/h), its top-left at
@@ -31,12 +38,12 @@
  * counter-clockwise seen from outside (from the side its normal points to), and is split into 2 triangles
  * (c0, c1, c2) and (c0, c2, c3). Quad q owns vertices [4q, 4q+4), triangles 2q and 2q+1, and face id q (one face id =
  * one simple polygon: Open Mason's EditableMesh face-id contract). Directions (CO_SPRITE_DIR_*):
- *   FRONT (+Z) / BACK (-Z): the opaque mask greedily merged into maximal rectangles - row-major scan; at the first
+ *   FRONT (-Z) / BACK (+Z): the opaque mask greedily merged into maximal rectangles - row-major scan; at the first
  *     opaque pixel not yet covered, extend the WIDTH first (along the row, over opaque uncovered pixels), then the
  *     HEIGHT (down the image, while the whole next row segment is opaque and uncovered). A rectangle's UVs are exactly
  *     the texel rectangle it covers. The back quads are the front rectangles in the same order, UVs by position (seen
  *     from behind the sprite is mirrored, as a solid sprite would be).
- *   RIGHT (+X), LEFT (-X), TOP (+Y), BOTTOM (-Y): a wall on every edge of an opaque pixel whose neighbour in that
+ *   RIGHT (-X: the image's right), LEFT (+X), TOP (+Y), BOTTOM (-Y): a wall on every edge of an opaque pixel whose neighbour in that
  *     direction is transparent or outside the image, spanning the full depth. Consecutive walls of one direction on
  *     one edge line (contiguous pixels of a column for +-X, of a row for +-Y) merge into one quad. Walls around a
  *     transparent hole therefore face INTO the hole. A wall's UVs sample its edge pixels: the run maps along the
@@ -93,10 +100,10 @@ enum {
 
 /* Quad directions (CO_SPRITE_A_QUAD_DIRS, co_sprite_mesh_info.dir_quads index) = output order. */
 enum {
-    CO_SPRITE_DIR_FRONT = 0,  /* +Z */
-    CO_SPRITE_DIR_BACK = 1,   /* -Z */
-    CO_SPRITE_DIR_RIGHT = 2,  /* +X */
-    CO_SPRITE_DIR_LEFT = 3,   /* -X */
+    CO_SPRITE_DIR_FRONT = 0,  /* -Z (the picture's front, the model standard; +Z before 2026-12-04) */
+    CO_SPRITE_DIR_BACK = 1,   /* +Z */
+    CO_SPRITE_DIR_RIGHT = 2,  /* -X (the image's right edge, column x+1 side; +X before 2026-12-04) */
+    CO_SPRITE_DIR_LEFT = 3,   /* +X */
     CO_SPRITE_DIR_TOP = 4,    /* +Y (towards image row 0) */
     CO_SPRITE_DIR_BOTTOM = 5, /* -Y */
     CO_SPRITE_DIR_COUNT = 6
@@ -118,9 +125,9 @@ typedef struct co_sprite_mesh_params {
     float pixel_size_x;      /* X extent of one texel column, > 0 */
     float pixel_size_y;      /* Y extent of one texel row, > 0 */
     float depth;             /* Z thickness, > 0 */
-    float origin_x;          /* X of the image's left edge */
+    float origin_x;          /* X of the image's left edge (seen from the front; columns run toward -X) */
     float origin_y;          /* Y of the image's bottom edge */
-    float center_z;          /* the mid plane: front at center_z + depth/2, back at center_z - depth/2 */
+    float center_z;          /* the mid plane: front at center_z - depth/2, back at center_z + depth/2 */
     int32_t alpha_threshold; /* opaque = alpha >= alpha_threshold, 0 .. 256 */
     int32_t flags;           /* CO_SPRITE_MESH_* */
 } co_sprite_mesh_params;

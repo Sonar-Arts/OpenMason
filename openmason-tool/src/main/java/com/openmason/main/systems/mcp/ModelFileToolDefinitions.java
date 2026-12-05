@@ -70,7 +70,7 @@ public final class ModelFileToolDefinitions {
         registry.register(new McpTool(
                 "sprite_mesh",
                 "Extrude a sprite (.png/.omt like model_open, or texture_editor) into a closed textured .omo "
-                        + "(SpriteVoxels layout); returns stats.",
+                        + "(SpriteVoxels layout, front -Z); returns stats.",
                 McpSchema.of(mapper)
                         .str("source", "Sprite or texture_editor").required("source")
                         .str("output", ".omo path (like model_save)")

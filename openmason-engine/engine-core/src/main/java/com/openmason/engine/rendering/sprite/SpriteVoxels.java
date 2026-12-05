@@ -12,6 +12,11 @@ import java.util.List;
  * <p>The sprite is centred on the origin in X/Y (image rows flipped, raised by
  * {@link #VERTICAL_OFFSET}), and each voxel gets a tiny per-pixel Z offset so coplanar faces never
  * z-fight. Pixels with alpha below {@link #ALPHA_THRESHOLD} are skipped.
+ *
+ * <p>The picture faces -Z, Open Mason's model standard (2026-12-04): seen from -Z it reads normally, so
+ * image column x runs toward -X (voxel X = {@code (w s)/2 - x s}) and the per-pixel Z step goes toward
+ * -Z. Every position is exactly the pre-2026-12-04 (+Z front) one turned half a turn about +Y
+ * (x -> -x, z -> -z); order, colours and texel coordinates are unchanged.
  */
 public final class SpriteVoxels {
 
@@ -63,10 +68,11 @@ public final class SpriteVoxels {
                 int finalAlpha = alpha == 0 ? 255 : alpha;
                 int finalRGBA = (finalAlpha << 24) | (red << 16) | (green << 8) | blue;
 
-                // Image rows run top-down; the tiny Z step keeps every voxel's depth unique.
-                float voxelX = startX + (x * SPRITE_SCALE);
+                // Image rows run top-down; the tiny Z step keeps every voxel's depth unique. X and Z are the
+                // +Z-front layout negated (a half turn about +Y): the picture faces -Z.
+                float voxelX = -(startX + (x * SPRITE_SCALE));
                 float voxelY = startY + ((height - 1 - y) * SPRITE_SCALE) + VERTICAL_OFFSET;
-                float voxelZ = (y * width + x) * 0.0001f;
+                float voxelZ = -((y * width + x) * 0.0001f);
 
                 voxels.add(new VoxelData(voxelX, voxelY, voxelZ, palette.coordinateOf(rgba), finalRGBA, x, y));
             }
