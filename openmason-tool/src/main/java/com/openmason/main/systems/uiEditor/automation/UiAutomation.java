@@ -250,6 +250,11 @@ public final class UiAutomation {
         return UiInspector.element(d.archive(), laidOut(d, false), key, computed);
     }
 
+    /** The document's sprite sheets with their sprites, skins and texture findings. */
+    public ObjectNode spriteSheets(UiEditorDocument d) {
+        return UiInspector.spriteSheets(d.archive(), ctx.project.sources());
+    }
+
     public ObjectNode styleSheets(UiEditorDocument d, String key) {
         return UiInspector.styleSheets(d.archive(), key == null ? null : laidOut(d, true), key);
     }

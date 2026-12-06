@@ -68,10 +68,12 @@ class McpToolsListSnapshotTest {
      * Eyes first-person preview of the Animation / Animation Graph tabs, ~0.9k after trimming both descriptions)
      * - measured 107.1k at the raise. Raised 108k -> 110k for viewport_preview + viewport_capture
      * {width, height, frames, times, columns} (2026-11-30, user request: steer the Animation tab's own camera, hide
-     * parts / vertex groups and capture clip contact sheets, ~2.0k after trimming) - measured 109.1k at the raise;
-     * growing past the budget must stay a conscious decision, not drift.
+     * parts / vertex groups and capture clip contact sheets, ~2.0k after trimming) - measured 109.1k at the raise.
+     * Raised 110k -> 111k for ui_sprite_sheets and the new ui_ops ops (2026-12-06, user request: component
+     * contracts, rule transitions and sprite sheets were not authorable through the tools, ~0.6k after trimming)
+     * - measured 110.5k at the raise; growing past the budget must stay a conscious decision, not drift.
      */
-    private static final int TOOLS_LIST_BYTE_BUDGET = 110_000;
+    private static final int TOOLS_LIST_BYTE_BUDGET = 111_000;
 
     private static McpToolRegistry buildRealRegistry() {
         ObjectMapper mapper = new ObjectMapper();

@@ -65,6 +65,51 @@ the project or the game's packaged assets; `embed:true` snapshots it. `remove_de
 while anything still references the id (`force:true` overrides). `extract_dependency {collision:
 fail|keep_project|replace}`, `relink_dependency {id, path}`, `refresh_dependency {id}`.
 
+## Components: the contract
+A component document (`ui_new {template: blank_component}`) declares what its instances may set. Its subtree
+reads a parameter as a relative path (`{"target":"prop:text","path":".label"}`); `ui_tree` shows the contract
+on the root (`contract: {params, events, slots}`).
+```json
+{"ops":[
+ {"op":"set_component_param","name":"label","type":"string","default":"Button"},
+ {"op":"set_component_param","name":"on","type":"bool","default":false},
+ {"op":"set_component_event","name":"chosen","args":[{"name":"index","type":"int"}]},
+ {"op":"set_component_slot","name":"content","host":"body"},
+ {"op":"remove_component_param","name":"old"}
+]}
+```
+Types: `bool`, `int`, `number`, `string`, `color`, `asset`, `list`, `object`; a default must fit its type.
+Setting a name again redefines it in place (`index` moves a parameter). A slot's `host` is an element of the
+component. These ops are refused on a screen.
+
+## Style transitions
+`add_rule` and `set_rule` take `transitions`: `{"<property>": {duration, easing?, delay?, bezier?} | null}`
+(`null` removes that property's transition; the sheet's own array form `[{property, duration, ...}]` is
+accepted too). `property` is a style property or `all`; seconds; `easing` is `linear`, `ease-in`, `ease-out`,
+`ease-in-out` or `step`; `bezier` is `[x1, y1, x2, y2]`. `ui_style_sheets` lists each rule's transitions.
+```json
+{"op":"add_rule","sheet":"hud","selector":".entry","style":{"opacity":0.6},
+ "transitions":{"opacity":{"duration":0.14,"easing":"ease-out"}}}
+```
+
+## Sprite sheets
+`ui_sprite_sheets` lists the document's sheets (sprites, skins, the texture and what it refuses).
+`put_sprite_sheet` writes one, as the Sprites panel's Apply does (undoable; a shared sheet's project file is
+written with the step). `texture` names a texture row and creates its sheet `<texture>_sprites` when missing;
+`id` names a sheet already listed. `sprites` / `skins` each replace the whole list when given.
+```json
+{"ops":[
+ {"op":"add_dependency","path":"UI/mygame/ui/textures/skin.omt"},
+ {"op":"put_sprite_sheet","texture":"mygame:ui/textures/skin","sprites":[
+   {"name":"panel","x":0,"y":0,"w":32,"h":32,"logicalWidth":96,"logicalHeight":96,
+    "slice":{"left":3,"top":3,"right":3,"bottom":3},"edges":"tile","center":"tile","sampling":"nearest"},
+   {"name":"btn","x":32,"y":0,"w":16,"h":16},{"name":"btn_hover","x":48,"y":0,"w":16,"h":16}],
+  "skins":[{"name":"button","normal":"btn","hover":"btn_hover"}]},
+ {"op":"set_style","keys":"panel","style":{"background-image":"mygame:ui/textures/skin_sprites#panel"}}
+]}
+```
+A region outside the texture, or a slice larger than its region, refuses the op.
+
 ## Host contracts
 A document reads host data (`session.online`) and calls host actions (`mygame:screen.pause.resume`)
 only under the contracts its manifest declares (`hostApis`); undeclared roots read as failed and the

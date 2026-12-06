@@ -1,5 +1,6 @@
 package com.openmason.main.systems.uiEditor.ops;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -64,7 +65,94 @@ public final class UiInspector {
      * instances (from the runtime, keys like {@code quit/label}) when {@code ui} is given.
      */
     public static ObjectNode tree(OmuiArchive doc, UiDocumentInstance ui, boolean internals) {
-        return node(doc.document().root(), ui, internals);
+        ObjectNode root = node(doc.document().root(), ui, internals);
+        com.openmason.engine.format.omui.UiDocument.ComponentDef c = doc.document().component();
+        if (c != null && doc.manifest().kind() == com.openmason.engine.format.omui.UiManifest.DocumentKind.COMPONENT) {
+            root.set("contract", contract(c));
+        }
+        return root;
+    }
+
+    /** A component's contract: {@code params} (name, type, default), {@code events} (name, args), {@code slots}. */
+    public static ObjectNode contract(com.openmason.engine.format.omui.UiDocument.ComponentDef c) {
+        ObjectNode o = F.objectNode();
+        ArrayNode params = o.putArray("params");
+        for (com.openmason.engine.format.omui.UiDocument.Param p : c.params()) {
+            ObjectNode po = params.addObject();
+            po.put("name", p.name());
+            po.put("type", p.type().wire());
+            if (p.defaultValue() != null) {
+                po.set("default", UiJson.json(p.defaultValue()));
+            }
+        }
+        ArrayNode events = o.putArray("events");
+        for (com.openmason.engine.format.omui.UiDocument.EventDef e : c.events()) {
+            ObjectNode eo = events.addObject();
+            eo.put("name", e.name());
+            ArrayNode args = eo.putArray("args");
+            for (com.openmason.engine.format.omui.UiDocument.Param a : e.args()) {
+                args.addObject().put("name", a.name()).put("type", a.type().wire());
+            }
+        }
+        ArrayNode slots = o.putArray("slots");
+        for (com.openmason.engine.format.omui.UiDocument.Slot sl : c.slots()) {
+            slots.addObject().put("name", sl.name()).put("host", sl.host());
+        }
+        return o;
+    }
+
+    /**
+     * The sprite sheets a document lists: for each its id, the texture it draws from, the recorded
+     * size, every sprite and skin in the sheet's wire shape, and the regions the real texture
+     * refuses ({@code regionInvalid}, {@code sliceInvalid}; {@code sizeChanged} when the texture is
+     * no longer the recorded size).
+     */
+    public static ObjectNode spriteSheets(OmuiArchive doc,
+                                          List<? extends com.openmason.engine.ui.assets.AssetSource> sources) {
+        ObjectNode o = F.objectNode();
+        ArrayNode sheets = o.putArray("sheets");
+        com.openmason.engine.ui.assets.AssetResolver resolver =
+            com.openmason.engine.ui.assets.AssetResolver.forDocument(doc, sources);
+        for (com.openmason.engine.format.omui.UiDependency row : doc.dependencies().entries()) {
+            if (row.kind() != com.openmason.engine.format.omui.UiDependency.Kind.SPRITES) {
+                continue;
+            }
+            ObjectNode so = sheets.addObject();
+            so.put("id", row.id());
+            so.put("mode", row.mode().wire());
+            com.openmason.engine.format.omui.UiSpriteSheet sheet =
+                com.openmason.main.systems.uiEditor.service.UiImageAssets.sheet(resolver, row.id());
+            if (sheet == null) {
+                so.put("problem", "the sheet does not resolve to a readable .sprites.json");
+                continue;
+            }
+            String textureId = row.requires().isEmpty() ? sheet.texture() : row.requires().get(0);
+            so.put("texture", textureId);
+            so.put("width", sheet.width());
+            so.put("height", sheet.height());
+            JsonNode wire = UiJson.json(com.openmason.engine.format.omui.io.SpriteSheetCodec.encode(sheet));
+            so.set("sprites", wire.path("sprites").isArray() ? wire.get("sprites") : F.arrayNode());
+            so.set("skins", wire.path("skins").isArray() ? wire.get("skins") : F.arrayNode());
+            com.openmason.engine.ui.assets.ResolvedAsset tex = resolver.resolveOne(textureId,
+                new com.openmason.engine.format.omui.UiDiagnostics());
+            int[] size = tex == null ? null : com.openmason.engine.ui.assets.TextureSizes.of(tex.bytes().toArray());
+            if (size == null) {
+                so.put("problem", "texture '" + textureId + "' does not resolve to a readable texture");
+                continue;
+            }
+            com.openmason.engine.format.omui.UiSpriteSheets.Check check =
+                com.openmason.engine.format.omui.UiSpriteSheets.check(sheet, size[0], size[1], row.id());
+            if (size[0] != sheet.width() || size[1] != sheet.height()) {
+                so.put("sizeChanged", size[0] + "x" + size[1]);
+            }
+            if (!check.regionInvalid().isEmpty()) {
+                so.set("regionInvalid", strings(new java.util.ArrayList<>(new java.util.TreeSet<>(check.regionInvalid()))));
+            }
+            if (!check.sliceInvalid().isEmpty()) {
+                so.set("sliceInvalid", strings(new java.util.ArrayList<>(new java.util.TreeSet<>(check.sliceInvalid()))));
+            }
+        }
+        return o;
     }
 
     private static ObjectNode node(UiNode n, UiDocumentInstance ui, boolean internals) {
@@ -295,7 +383,20 @@ public final class UiInspector {
                 ro.put("specificity", specificity(r.selector(), s));
                 ro.set("style", UiJson.json(r.style()));
                 if (!r.transitions().isEmpty()) {
-                    ro.put("transitions", r.transitions().size());
+                    ArrayNode ts = ro.putArray("transitions");
+                    for (UiStyleSheet.StyleTransition t : r.transitions()) {
+                        ObjectNode to = ts.addObject();
+                        to.put("property", t.property());
+                        to.put("duration", t.duration());
+                        to.put("easing", t.easing().wire());
+                        if (t.delay() != 0) {
+                            to.put("delay", t.delay());
+                        }
+                        if (t.bezier() != null) {
+                            ArrayNode b = to.putArray("bezier");
+                            b.add(t.bezier().x1()).add(t.bezier().y1()).add(t.bezier().x2()).add(t.bezier().y2());
+                        }
+                    }
                 }
             }
         }

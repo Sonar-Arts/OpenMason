@@ -7,6 +7,12 @@ import com.openmason.engine.format.omui.UiDependency;
 import com.openmason.engine.format.omui.UiDiagnostics;
 import com.openmason.engine.format.omui.UiFormatException;
 import com.openmason.engine.format.omui.UiGraph;
+import com.openmason.engine.format.omui.UiSpriteSheet;
+import com.openmason.engine.format.omui.UiSpriteSheets;
+import com.openmason.engine.format.omui.UiValue;
+import com.openmason.engine.format.omui.io.SpriteSheetCodec;
+import com.openmason.engine.ui.assets.AssetResolver;
+import com.openmason.engine.ui.assets.TextureSizes;
 import com.openmason.engine.format.omui.UiStateMachine;
 import com.openmason.engine.format.omui.io.GraphCodec;
 import com.openmason.engine.format.omui.io.StateMachineCodec;
@@ -107,6 +113,99 @@ final class UiAssetOps {
         if (o.path("embed").asBoolean(false)) {
             embed(s, row.id());
         }
+    }
+
+    // ── sprite sheets ───────────────────────────────────────────────────────
+
+    /**
+     * {@code put_sprite_sheet {id | texture, sprites?, skins?, width?, height?}}: writes the named
+     * regions and skins of a sprite sheet, as the Sprites panel's Apply does (one undoable step; a
+     * shared sheet's project file is written and restored with it).
+     *
+     * <p>{@code id} names a sheet the document lists. {@code texture} names a texture row instead:
+     * its sheet {@code <texture>_sprites} is created at the convention path when missing and added
+     * to the document. {@code sprites} and {@code skins} each replace the whole list when given and
+     * are kept when omitted; entries have the sheet's wire shape ({@code {name, x, y, w, h, slice?,
+     * edges?, center?, scale?, sampling?, logicalWidth?, ...}}, {@code {name, normal, hover?, ...}}).
+     * The recorded size defaults to the texture's real size. A region outside the texture or a
+     * slice larger than its region refuses the op.
+     */
+    static void putSpriteSheet(UiOpScope s, JsonNode o) throws UiCommandException {
+        UiProjectContext project = s.components.project();
+        String sheetId;
+        if (o.hasNonNull("id")) {
+            sheetId = o.get("id").asText();
+            UiDependency row = s.ctx.doc().dependencies().find(sheetId);
+            if (row == null || row.kind() != UiDependency.Kind.SPRITES) {
+                throw new UiCommandException("'" + sheetId + "' is not a sprite sheet of this document (add it with"
+                    + " add_dependency {path}, or pass texture to create one)");
+            }
+        } else {
+            if (project == null || project.root() == null) {
+                throw new UiCommandException("Creating a sprite sheet needs an open project");
+            }
+            String textureId = o.get("texture").asText();
+            sheetId = textureId + "_sprites";
+            try {
+                s.run(UiImageAssets.newSheet(s.ctx.doc(), project, textureId));
+            } catch (IOException e) {
+                throw new UiCommandException("Cannot create the sprite sheet of " + textureId + ": " + e.getMessage(), e);
+            }
+        }
+        OmuiArchive doc = s.ctx.doc();
+        List<? extends AssetSource> sources = project == null ? List.of() : project.sources();
+        AssetResolver resolver = AssetResolver.forDocument(doc, sources);
+        UiSpriteSheet current = UiImageAssets.sheet(resolver, sheetId);
+        if (current == null) {
+            throw new UiCommandException("Sprite sheet '" + sheetId + "' does not resolve to a readable sheet");
+        }
+        // the texture the sheet draws from: the one its row requires, else the id it was authored against
+        UiDependency row = doc.dependencies().find(sheetId);
+        String textureId = row.requires().isEmpty() ? current.texture() : row.requires().get(0);
+        ResolvedAsset tex = resolver.resolveOne(textureId, new UiDiagnostics());
+        int[] size = tex == null ? null : TextureSizes.of(tex.bytes().toArray());
+        int width = o.hasNonNull("width") ? o.get("width").asInt() : size != null ? size[0] : current.width();
+        int height = o.hasNonNull("height") ? o.get("height").asInt() : size != null ? size[1] : current.height();
+
+        UiValue.Obj base = SpriteSheetCodec.encode(current);
+        Map<String, UiValue> root = new LinkedHashMap<>(base.fields());
+        root.put("width", UiValue.of(width));
+        root.put("height", UiValue.of(height));
+        if (o.has("sprites")) {
+            root.put("sprites", UiJson.value(o.get("sprites")));
+        }
+        if (o.has("skins")) {
+            root.put("skins", UiJson.value(o.get("skins")));
+        }
+        UiDiagnostics problems = new UiDiagnostics();
+        UiSpriteSheet next;
+        try {
+            next = SpriteSheetCodec.read(new UiValue.Obj(root), sheetId, problems);
+        } catch (RuntimeException e) {
+            throw new UiCommandException("Not a sprite sheet: " + e.getMessage(), e);
+        }
+        if (next == null || problems.hasErrors()) {
+            throw new UiCommandException("Not a sprite sheet: " + first(problems));
+        }
+        if (size != null) {
+            UiSpriteSheets.Check check = UiSpriteSheets.check(next, size[0], size[1], sheetId);
+            if (!check.regionInvalid().isEmpty()) {
+                throw new UiCommandException("Sprites outside the " + size[0] + "x" + size[1] + " texture '"
+                    + textureId + "': " + String.join(", ", check.regionInvalid()));
+            }
+            if (!check.sliceInvalid().isEmpty()) {
+                throw new UiCommandException("Slices larger than their region (left + right > w or top + bottom > h): "
+                    + String.join(", ", check.sliceInvalid()));
+            }
+        }
+        s.run(UiImageAssets.saveSheet(sheetId, next, project));
+    }
+
+    private static String first(UiDiagnostics d) {
+        return d.list().stream()
+            .filter(x -> x.severity() == com.openmason.engine.format.omui.UiDiagnostic.Severity.ERROR).findFirst()
+            .map(x -> (x.pointer() == null || x.pointer().isEmpty() ? "" : x.pointer() + ": ") + x.message())
+            .orElse("the sheet did not parse");
     }
 
     /** {@code set_dependency {id, optional?, fallback?, requires?, license?}}. */

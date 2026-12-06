@@ -190,6 +190,82 @@ class UiAssetOpsTest {
         assertTrue(e.getMessage().contains("path") || e.getMessage().contains("id"), e.getMessage());
     }
 
+    // ── sprite sheets ───────────────────────────────────────────────────────
+
+    private static final String SPRITES = """
+        [{"name":"panel","x":0,"y":0,"w":4,"h":4,"logicalWidth":12,"logicalHeight":12,
+          "slice":{"left":1,"top":1,"right":1,"bottom":1},"edges":"tile","center":"tile","sampling":"nearest"},
+         {"name":"dot","x":0,"y":0,"w":2,"h":2},{"name":"dot_hover","x":2,"y":0,"w":2,"h":2}]""";
+
+    @Test
+    void aSpriteSheetIsCreatedForATextureAndEditedInOneStep() throws Exception {
+        assertTrue(run("""
+            {"ops":[{"op":"add_dependency","path":"UI/test/ui/textures/panel.png"},
+                    {"op":"put_sprite_sheet","texture":"test:ui/textures/panel","sprites":%s,
+                     "skins":[{"name":"button","normal":"dot","hover":"dot_hover"}]},
+                    {"op":"create","type":"Box","id":"bg",
+                     "style":{"background-image":"test:ui/textures/panel_sprites#panel"}}]}""".formatted(SPRITES)),
+            doc.lastMessage());
+        UiDependency sheetRow = row("test:ui/textures/panel_sprites");
+        assertNotNull(sheetRow, "the sheet's convention id");
+        assertEquals(UiDependency.Kind.SPRITES, sheetRow.kind());
+        assertEquals(List.of("test:ui/textures/panel"), sheetRow.requires(), "it draws from the texture row");
+        Path file = project.resolve("UI/test/ui/textures/panel_sprites.sprites.json");
+        com.openmason.engine.format.omui.UiSpriteSheet written =
+            com.openmason.main.systems.uiEditor.service.UiImageAssets.readSheet(file);
+        assertEquals(List.of("dot", "dot_hover", "panel"),
+            written.sprites().stream().map(com.openmason.engine.format.omui.UiSpriteSheet.Sprite::name).sorted().toList());
+        assertEquals(4, written.width(), "the texture's real size is recorded");
+        assertEquals("button", written.skins().getFirst().name());
+        assertEquals(1, doc.history().undoLabels().size(), "one batch, one undo step");
+        OmuiWriter.write(doc.archive()); // the sprite reference saves: the sheet is listed
+
+        // the inspector reads it back
+        var listed = UiInspector.spriteSheets(doc.archive(), ctx.sources());
+        var sheet = listed.get("sheets").get(0);
+        assertEquals("test:ui/textures/panel_sprites", sheet.get("id").asText());
+        assertEquals("test:ui/textures/panel", sheet.get("texture").asText());
+        assertEquals(3, sheet.get("sprites").size());
+        assertNull(sheet.get("regionInvalid"));
+
+        // a later edit by id keeps the list it does not name
+        assertTrue(run("""
+            {"ops":[{"op":"put_sprite_sheet","id":"test:ui/textures/panel_sprites",
+                     "skins":[{"name":"button","normal":"dot"}]}]}"""), doc.lastMessage());
+        written = com.openmason.main.systems.uiEditor.service.UiImageAssets.readSheet(file);
+        assertEquals(3, written.sprites().size(), "sprites were not named: kept");
+        assertNull(written.skins().getFirst().hover());
+
+        // undo restores the file the step wrote
+        assertTrue(doc.undo(), doc.lastMessage());
+        assertEquals("dot_hover",
+            com.openmason.main.systems.uiEditor.service.UiImageAssets.readSheet(file).skins().getFirst().hover());
+    }
+
+    @Test
+    void spritesTheTextureCannotHoldAreRefused() throws Exception {
+        assertTrue(run("{\"ops\":[{\"op\":\"add_dependency\",\"path\":\"UI/test/ui/textures/panel.png\"}]}"));
+        assertFalse(run("""
+            {"ops":[{"op":"put_sprite_sheet","texture":"test:ui/textures/panel",
+                     "sprites":[{"name":"wide","x":2,"y":0,"w":8,"h":2}]}]}"""));
+        assertTrue(doc.lastMessage().contains("outside the 4x4 texture"), doc.lastMessage());
+        assertTrue(doc.lastMessage().contains("wide"), doc.lastMessage());
+
+        assertFalse(run("""
+            {"ops":[{"op":"put_sprite_sheet","texture":"test:ui/textures/panel",
+                     "sprites":[{"name":"thin","x":0,"y":0,"w":2,"h":2,
+                                 "slice":{"left":2,"top":0,"right":2,"bottom":0}}]}]}"""));
+        assertTrue(doc.lastMessage().contains("thin"), doc.lastMessage());
+
+        assertFalse(run("""
+            {"ops":[{"op":"put_sprite_sheet","id":"test:ui/textures/nope","sprites":[]}]}"""));
+        assertTrue(doc.lastMessage().contains("not a sprite sheet of this document"), doc.lastMessage());
+
+        UiOpException both = org.junit.jupiter.api.Assertions.assertThrows(UiOpException.class,
+            () -> UiOpBatch.parse(MAPPER.readTree("[{\"op\":\"put_sprite_sheet\",\"sprites\":[]}]")));
+        assertTrue(both.getMessage().contains("give id"), both.getMessage());
+    }
+
     @Test
     void withoutAProjectFileOpsTeach() {
         UiCommandException e = org.junit.jupiter.api.Assertions.assertThrows(UiCommandException.class,

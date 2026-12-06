@@ -14,6 +14,7 @@ import com.openmason.engine.format.omui.UiSelectors;
 import com.openmason.engine.format.omui.UiStyleSheet;
 import com.openmason.engine.format.omui.UiStyleSheet.StyleRule;
 import com.openmason.engine.format.omui.UiValue;
+import com.openmason.engine.format.omui.ValueType;
 import com.openmason.main.systems.uiEditor.document.NodeLocation;
 import com.openmason.main.systems.uiEditor.document.Nodes;
 import com.openmason.main.systems.uiEditor.document.UiIds;
@@ -43,6 +44,160 @@ public final class DocumentCommands {
             ctx.setDoc(ctx.doc().withManifest(new UiManifest(m.schemaVersion(), m.documentId(), m.kind(), name,
                 m.uiApi(), m.layoutSemantics(), m.requires(), m.hostApis(), m.providers(), m.unknown())));
         });
+    }
+
+    // ── component contract ──────────────────────────────────────────────────
+
+    /**
+     * Declares (or redefines, by name) a parameter of this component: what its instances may set and
+     * its subtree reads as {@code .name}. A redefined parameter keeps its place unless {@code index}
+     * moves it; a new one is appended or inserted at {@code index}.
+     *
+     * @param defaultValue the value instances start with, or null for none; it must fit {@code type}
+     * @param index        position in inspector order, or negative to keep / append
+     */
+    public static UiCommand setComponentParam(String name, ValueType type, UiValue defaultValue, int index) {
+        return UiCommand.of("Set parameter " + name, "componentParam:" + name, ctx -> {
+            UiDocument.ComponentDef c = requireComponent(ctx);
+            requireLocalName(name, "parameter");
+            if (defaultValue != null && !type.accepts(defaultValue)) {
+                throw new UiCommandException("The default of parameter '" + name + "' is not a " + type.wire());
+            }
+            List<UiDocument.Param> params = new ArrayList<>(c.params());
+            int at = indexOfParam(params, name);
+            UiDocument.Param next = new UiDocument.Param(name, type, defaultValue,
+                at < 0 ? Map.of() : params.get(at).unknown());
+            if (at >= 0) {
+                params.remove(at);
+            }
+            int to = index < 0 ? (at < 0 ? params.size() : at) : Math.min(index, params.size());
+            params.add(to, next);
+            setComponent(ctx, new UiDocument.ComponentDef(params, c.events(), c.slots(), c.unknown()));
+        });
+    }
+
+    public static UiCommand removeComponentParam(String name) {
+        return UiCommand.of("Remove parameter " + name, ctx -> {
+            UiDocument.ComponentDef c = requireComponent(ctx);
+            List<UiDocument.Param> params = new ArrayList<>(c.params());
+            int at = indexOfParam(params, name);
+            if (at < 0) {
+                throw new UiCommandException("This component has no parameter '" + name + "'");
+            }
+            params.remove(at);
+            setComponent(ctx, new UiDocument.ComponentDef(params, c.events(), c.slots(), c.unknown()));
+        });
+    }
+
+    /** Declares (or redefines, by name) an event this component raises, with its typed arguments. */
+    public static UiCommand setComponentEvent(String name, List<UiDocument.Param> args) {
+        return UiCommand.of("Set event " + name, ctx -> {
+            UiDocument.ComponentDef c = requireComponent(ctx);
+            requireLocalName(name, "event");
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            for (UiDocument.Param a : args) {
+                requireLocalName(a.name(), "event argument");
+                if (!seen.add(a.name())) {
+                    throw new UiCommandException("Event '" + name + "' lists argument '" + a.name() + "' twice");
+                }
+            }
+            List<UiDocument.EventDef> events = new ArrayList<>(c.events());
+            int at = -1;
+            for (int i = 0; i < events.size(); i++) {
+                if (events.get(i).name().equals(name)) {
+                    at = i;
+                }
+            }
+            UiDocument.EventDef next = new UiDocument.EventDef(name, args, at < 0 ? Map.of() : events.get(at).unknown());
+            if (at < 0) {
+                events.add(next);
+            } else {
+                events.set(at, next);
+            }
+            setComponent(ctx, new UiDocument.ComponentDef(c.params(), events, c.slots(), c.unknown()));
+        });
+    }
+
+    public static UiCommand removeComponentEvent(String name) {
+        return UiCommand.of("Remove event " + name, ctx -> {
+            UiDocument.ComponentDef c = requireComponent(ctx);
+            List<UiDocument.EventDef> events = new ArrayList<>(c.events());
+            if (!events.removeIf(e -> e.name().equals(name))) {
+                throw new UiCommandException("This component has no event '" + name + "'");
+            }
+            setComponent(ctx, new UiDocument.ComponentDef(c.params(), events, c.slots(), c.unknown()));
+        });
+    }
+
+    /**
+     * Declares (or redefines, by name) a slot: instances put children into it, and they land in
+     * element {@code host} of this component, after the host's own children.
+     */
+    public static UiCommand setComponentSlot(String name, String host) {
+        return UiCommand.of("Set slot " + name, ctx -> {
+            UiDocument.ComponentDef c = requireComponent(ctx);
+            requireLocalName(name, "slot");
+            if (UiTree.find(ctx.doc().document().root(), host) == null) {
+                throw new UiCommandException("Slot '" + name + "' needs an element of this component as its host; "
+                    + "there is no '" + host + "'");
+            }
+            List<UiDocument.Slot> slots = new ArrayList<>(c.slots());
+            int at = -1;
+            for (int i = 0; i < slots.size(); i++) {
+                if (slots.get(i).name().equals(name)) {
+                    at = i;
+                }
+            }
+            UiDocument.Slot next = new UiDocument.Slot(name, host, at < 0 ? Map.of() : slots.get(at).unknown());
+            if (at < 0) {
+                slots.add(next);
+            } else {
+                slots.set(at, next);
+            }
+            setComponent(ctx, new UiDocument.ComponentDef(c.params(), c.events(), slots, c.unknown()));
+        });
+    }
+
+    public static UiCommand removeComponentSlot(String name) {
+        return UiCommand.of("Remove slot " + name, ctx -> {
+            UiDocument.ComponentDef c = requireComponent(ctx);
+            List<UiDocument.Slot> slots = new ArrayList<>(c.slots());
+            if (!slots.removeIf(e -> e.name().equals(name))) {
+                throw new UiCommandException("This component has no slot '" + name + "'");
+            }
+            setComponent(ctx, new UiDocument.ComponentDef(c.params(), c.events(), slots, c.unknown()));
+        });
+    }
+
+    /** The contract of a component document (an empty one when none was written yet). */
+    private static UiDocument.ComponentDef requireComponent(UiEditContext ctx) throws UiCommandException {
+        if (ctx.doc().manifest().kind() != UiManifest.DocumentKind.COMPONENT) {
+            throw new UiCommandException("Only a component document has parameters, events and slots; '"
+                + ctx.doc().manifest().documentId() + "' is a " + ctx.doc().manifest().kind().wire());
+        }
+        UiDocument.ComponentDef c = ctx.doc().document().component();
+        return c != null ? c : new UiDocument.ComponentDef(List.of(), List.of(), List.of(), Map.of());
+    }
+
+    private static void setComponent(UiEditContext ctx, UiDocument.ComponentDef def) {
+        UiDocument d = ctx.doc().document();
+        ctx.setDocument(new UiDocument(d.root(), d.styleSheets(), d.codeBehind(), def, d.unknown()));
+    }
+
+    private static int indexOfParam(List<UiDocument.Param> params, String name) {
+        for (int i = 0; i < params.size(); i++) {
+            if (params.get(i).name().equals(name)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static void requireLocalName(String name, String what) throws UiCommandException {
+        if (name == null || !OmuiFormat.LOCAL_ID.matcher(name).matches()) {
+            throw new UiCommandException("'" + name + "' is not a valid " + what
+                + " name (letter or _, then letters, digits, _ -; at most 64)");
+        }
     }
 
     /**

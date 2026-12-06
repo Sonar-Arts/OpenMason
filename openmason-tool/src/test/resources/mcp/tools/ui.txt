@@ -15,6 +15,7 @@ ui_preview_input
 ui_redo
 ui_save
 ui_save_as
+ui_sprite_sheets
 ui_style_sheets
 ui_tree
 ui_undo

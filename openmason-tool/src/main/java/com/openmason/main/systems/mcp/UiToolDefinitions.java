@@ -71,7 +71,8 @@ public final class UiToolDefinitions {
         // ---------- inspect ----------
         registry.register(new McpTool("ui_tree",
                 "Element tree: key, type, name, classes, component (instances), slots, children. "
-                        + "internals:true adds elements inside component instances (keys like quit/label).",
+                        + "internals:true adds elements inside component instances (keys like quit/label). "
+                        + "Component root: contract.",
                 schema().str("doc", DOC).bool("internals", "Include component internals").build(),
                 args -> ui.tree(optString(args, "doc"), optBool(args, "internals", false))));
 
@@ -91,10 +92,16 @@ public final class UiToolDefinitions {
 
         registry.register(new McpTool("ui_style_sheets",
                 "Attached sheet order and the in-archive sheets with tokens and rules (index, selector, "
-                        + "specificity, style). key: also which rules match that element and whether each still "
-                        + "contributes.",
+                        + "specificity, style, transitions). key: also which rules match that element and whether "
+                        + "each still contributes.",
                 schema().str("doc", DOC).str("key", "Element key to match rules against").build(),
                 args -> ui.styleSheets(optString(args, "doc"), optString(args, "key"))));
+
+        registry.register(new McpTool("ui_sprite_sheets",
+                "The document's sprite sheets: texture, sprites, skins, regions the texture refuses. "
+                        + "Write: ui_ops put_sprite_sheet.",
+                schema().str("doc", DOC).build(),
+                args -> ui.spriteSheets(optString(args, "doc"))));
 
         // ---------- edit ----------
         registry.register(new McpTool("ui_ops",
@@ -108,12 +115,14 @@ public final class UiToolDefinitions {
                         + "value} set_style{keys,style:{p:v|null}} clear_style{keys,properties} set_classes{keys,"
                         + "classes|add|remove} set_data_source{key,path} bind{key,target,path,mode,converter} "
                         + "unbind set_param{key,param,value} reset_override{keys} set_display_name set_host_api|set_provider{id,version|null,optional} add_sheet{id} "
-                        + "attach_sheet move_sheet add_rule{sheet,selector,style} set_rule{sheet,rule,selector,"
-                        + "style} remove_rule move_rule set_token{sheet,name,value} set_script{id,source} "
+                        + "attach_sheet move_sheet add_rule{sheet,selector,style,transitions} set_rule{sheet,rule,selector,"
+                        + "style,transitions} remove_rule move_rule set_token{sheet,name,value} set_script{id,source} "
                         + "set_code_behind{module} put_clip{clip} remove_clip{id} put_state_machine{machine} "
                         + "remove_state_machine put_graph{graph} remove_graph{id} add_dependency{path|id+kind,embed,"
                         + "optional,fallback,requires} set_dependency remove_dependency{id,force} embed_|refresh_"
-                        + "dependency{id} extract_dependency{id,collision} relink_dependency{id,path}. Guide: "
+                        + "dependency{id} extract_dependency{id,collision} relink_dependency{id,path} "
+                        + "put_sprite_sheet{id|texture,sprites,skins} set_|remove_component_param|event|slot{name,"
+                        + "type|args|host}. Guide: "
                         + "describe_api ui_editor.",
                 schema().str("doc", DOC)
                         .arr("ops", "object", "The ops, in order")

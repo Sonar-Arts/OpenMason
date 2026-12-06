@@ -154,6 +154,13 @@ public final class UiEditingService {
         });
     }
 
+    public Object spriteSheets(String doc) {
+        return onMain(() -> {
+            UiAutomation ui = automation.get();
+            return ui.spriteSheets(ui.document(doc));
+        });
+    }
+
     // ── edits ───────────────────────────────────────────────────────────────
 
     /**

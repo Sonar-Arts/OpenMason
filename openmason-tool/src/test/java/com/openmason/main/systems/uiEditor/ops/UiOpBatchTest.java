@@ -216,6 +216,50 @@ class UiOpBatchTest {
     // ── document-level ops ──────────────────────────────────────────────────
 
     @Test
+    void rulesTakeTransitions() throws Exception {
+        run("""
+            [{"op":"add_sheet","id":"hud"},
+             {"op":"add_rule","sheet":"hud","selector":".title","style":{"opacity":0.6},
+              "transitions":{"opacity":{"duration":0.14,"easing":"ease-out"},
+                             "color":{"duration":0.2,"delay":0.05,"bezier":[0.2,0,0.4,1]}}},
+             {"op":"add_rule","sheet":"hud","selector":"#panel",
+              "transitions":[{"property":"all","duration":0.3}]},
+             {"op":"set_rule","sheet":"hud","rule":".title",
+              "transitions":{"color":null,"translate-x":{"duration":0.1,"easing":"ease-in"}}}]""");
+        UiStyleSheet hud = doc.archive().styles().get("hud");
+        List<UiStyleSheet.StyleTransition> title = hud.rules().get(0).transitions();
+        assertEquals(List.of("opacity", "translate-x"), title.stream().map(UiStyleSheet.StyleTransition::property).toList(),
+            "color was removed by null, translate-x added");
+        assertEquals(0.14, title.get(0).duration(), 1e-9);
+        assertEquals(com.openmason.engine.format.omui.UiEasing.EASE_OUT, title.get(0).easing());
+        assertEquals(com.openmason.engine.format.omui.UiEasing.EASE_IN, title.get(1).easing());
+        UiStyleSheet.StyleTransition all = hud.rules().get(1).transitions().getFirst();
+        assertEquals("all", all.property());
+        assertEquals(com.openmason.engine.format.omui.UiEasing.LINEAR, all.easing(), "the default easing");
+        assertEquals(1, doc.history().undoLabels().size(), "one batch, one undo step");
+        OmuiArchive reread = OmuiReader.read(OmuiWriter.write(doc.archive())).archive();
+        assertEquals(hud, reread.styles().get("hud"), "transitions survive a save and reload");
+
+        // the inspector lists them in full
+        var sheets = UiInspector.styleSheets(doc.archive(), null, null);
+        var listed = sheets.get("sheets").findValues("transitions");
+        assertTrue(listed.toString().contains("\"property\":\"translate-x\""), listed.toString());
+    }
+
+    @Test
+    void badTransitionsAreRefusedBeforeAnythingRuns() {
+        UiOpException duration = assertThrows(UiOpException.class, () -> batch("""
+            [{"op":"add_rule","sheet":"pause","selector":".x","transitions":{"opacity":{"easing":"ease-out"}}}]"""));
+        assertTrue(duration.getMessage().contains("duration"), duration.getMessage());
+        UiOpException easing = assertThrows(UiOpException.class, () -> batch("""
+            [{"op":"set_rule","sheet":"pause","rule":0,"transitions":{"opacity":{"duration":0.1,"easing":"bounce"}}}]"""));
+        assertTrue(easing.getMessage().contains("ease-in-out"), easing.getMessage());
+        UiOpException shape = assertThrows(UiOpException.class, () -> batch("""
+            [{"op":"set_rule","sheet":"pause","rule":0,"transitions":"fast"}]"""));
+        assertTrue(shape.getMessage().contains("transitions is"), shape.getMessage());
+    }
+
+    @Test
     void sheetsTokensScriptsAndClips() throws Exception {
         run("""
             [{"op":"add_sheet","id":"hud"},

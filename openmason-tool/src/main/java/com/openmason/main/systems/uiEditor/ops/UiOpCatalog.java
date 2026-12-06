@@ -167,11 +167,11 @@ final class UiOpCatalog {
             (s, o) -> s.run(DocumentCommands.attachStyleSheet(o.get("id").asText(), o.path("attached").asBoolean(true))));
         op("move_sheet", fields("id", STRING, "delta", INT), List.of("id", "delta"), false, Check.NONE,
             (s, o) -> s.run(DocumentCommands.moveStyleSheet(o.get("id").asText(), o.get("delta").asInt())));
-        op("add_rule", fields("sheet", STRING, "selector", STRING, "style", OBJECT), List.of("sheet", "selector"), false,
-            Check.NONE, (s, o) -> s.run(DocumentCommands.addRule(o.get("sheet").asText(), o.get("selector").asText(),
-                o.has("style") ? withoutNulls(UiJson.nullableMap(o.get("style"))) : Map.of())));
-        op("set_rule", fields("sheet", STRING, "rule", RULE, "selector", STRING, "style", OBJECT),
-            List.of("sheet", "rule"), false, Check.NONE, UiOpCatalog::setRule);
+        op("add_rule", fields("sheet", STRING, "selector", STRING, "style", OBJECT, "transitions", ANY),
+            List.of("sheet", "selector"), false, UiOpCatalog::checkTransitions, UiOpCatalog::addRule);
+        op("set_rule", fields("sheet", STRING, "rule", RULE, "selector", STRING, "style", OBJECT,
+                "transitions", ANY),
+            List.of("sheet", "rule"), false, UiOpCatalog::checkTransitions, UiOpCatalog::setRule);
         op("remove_rule", fields("sheet", STRING, "rule", RULE), List.of("sheet", "rule"), false, Check.NONE,
             (s, o) -> s.run(DocumentCommands.removeRule(o.get("sheet").asText(), rule(s, o))));
         op("move_rule", fields("sheet", STRING, "rule", RULE, "delta", INT), List.of("sheet", "rule", "delta"), false,
@@ -202,6 +202,26 @@ final class UiOpCatalog {
         }, UiAssetOps::putStateMachine);
         op("remove_state_machine", fields("id", STRING), List.of("id"), false, Check.NONE,
             UiAssetOps::removeStateMachine);
+
+        // ── component contract (component documents only) ──
+        op("set_component_param", fields("name", STRING, "type", STRING, "default", ANY, "index", INT),
+            List.of("name", "type"), false, o -> valueType(o.get("type").asText()),
+            (s, o) -> s.run(DocumentCommands.setComponentParam(o.get("name").asText(),
+                valueType(o.get("type").asText()),
+                o.hasNonNull("default") ? UiOpScope.value(o, "default") : null,
+                o.hasNonNull("index") ? Math.max(0, o.get("index").asInt()) : -1)));
+        op("remove_component_param", fields("name", STRING), List.of("name"), false, Check.NONE,
+            (s, o) -> s.run(DocumentCommands.removeComponentParam(o.get("name").asText())));
+        op("set_component_event", fields("name", STRING, "args", ANY), List.of("name"), false,
+            o -> eventArgs(o.get("args")),
+            (s, o) -> s.run(DocumentCommands.setComponentEvent(o.get("name").asText(), eventArgs(o.get("args")))));
+        op("remove_component_event", fields("name", STRING), List.of("name"), false, Check.NONE,
+            (s, o) -> s.run(DocumentCommands.removeComponentEvent(o.get("name").asText())));
+        op("set_component_slot", fields("name", STRING, "host", KEY), List.of("name", "host"), false, Check.NONE,
+            (s, o) -> s.run(DocumentCommands.setComponentSlot(o.get("name").asText(),
+                s.documentNode(s.key(o, "host"), "set_component_slot").id())));
+        op("remove_component_slot", fields("name", STRING), List.of("name"), false, Check.NONE,
+            (s, o) -> s.run(DocumentCommands.removeComponentSlot(o.get("name").asText())));
 
         // ── behavior graphs ──
         op("put_graph", fields("graph", OBJECT), List.of("graph"), false, o -> {
@@ -235,6 +255,24 @@ final class UiOpCatalog {
         }, UiAssetOps::extract);
         op("relink_dependency", fields("id", STRING, "path", STRING), List.of("id", "path"), false, Check.NONE,
             UiAssetOps::relink);
+        op("put_sprite_sheet", fields("id", STRING, "texture", STRING, "sprites", ANY, "skins", ANY, "width", INT,
+                "height", INT), List.of(), false,
+            o -> {
+                if (o.hasNonNull("id") == o.hasNonNull("texture")) {
+                    throw new IllegalArgumentException("give id (a sheet of this document) or texture (its sheet"
+                        + " is created when missing), not both");
+                }
+                for (String list : List.of("sprites", "skins")) {
+                    if (o.has(list) && !o.get(list).isArray()) {
+                        throw new IllegalArgumentException(list + " is an array of objects");
+                    }
+                }
+                for (String dim : List.of("width", "height")) {
+                    if (o.hasNonNull(dim) && o.get(dim).asInt() < 1) {
+                        throw new IllegalArgumentException(dim + " is the texture size in texels (1 or more)");
+                    }
+                }
+            }, UiAssetOps::putSpriteSheet);
     }
 
     private UiOpCatalog() {
@@ -601,6 +639,134 @@ final class UiOpCatalog {
                 s.run(DocumentCommands.setRuleDeclaration(sheet, index, e.getKey(), e.getValue()));
             }
         }
+        applyTransitions(s, sheet, index, o);
+    }
+
+    private static void addRule(UiOpScope s, JsonNode o) throws UiCommandException {
+        String sheet = o.get("sheet").asText();
+        s.run(DocumentCommands.addRule(sheet, o.get("selector").asText(),
+            o.has("style") ? withoutNulls(UiJson.nullableMap(o.get("style"))) : Map.of()));
+        UiStyleSheet added = s.ctx.doc().styles().get(sheet);
+        applyTransitions(s, sheet, added.rules().size() - 1, o); // the new rule is the last one
+    }
+
+    // ── rule transitions ────────────────────────────────────────────────────
+
+    private static void applyTransitions(UiOpScope s, String sheet, int index, JsonNode o) throws UiCommandException {
+        if (!o.hasNonNull("transitions")) {
+            return;
+        }
+        for (Map.Entry<String, UiStyleSheet.StyleTransition> e : transitions(o.get("transitions")).entrySet()) {
+            s.run(DocumentCommands.setRuleTransition(sheet, index, e.getKey(), e.getValue()));
+        }
+    }
+
+    private static void checkTransitions(JsonNode o) {
+        if (o.hasNonNull("transitions")) {
+            transitions(o.get("transitions"));
+        }
+    }
+
+    /**
+     * {@code transitions}: an object {@code {"<property>": {duration, easing?, delay?, bezier?} | null}}
+     * (null removes that property's transition), or the sheet's own wire shape, an array of
+     * {@code {property, duration, easing?, delay?, bezier?}}. {@code property} is a style property or
+     * {@code all}; durations and delays are seconds; {@code bezier} is {@code [x1, y1, x2, y2]}.
+     */
+    private static Map<String, UiStyleSheet.StyleTransition> transitions(JsonNode n) {
+        Map<String, UiStyleSheet.StyleTransition> out = new LinkedHashMap<>();
+        if (n.isArray()) {
+            for (JsonNode t : n) {
+                if (!t.isObject() || !t.path("property").isTextual() || t.get("property").asText().isBlank()) {
+                    throw new IllegalArgumentException("each transition is {property, duration, easing?, delay?, bezier?}");
+                }
+                String property = t.get("property").asText();
+                out.put(property, transition(property, t));
+            }
+        } else if (n.isObject()) {
+            for (Map.Entry<String, JsonNode> e : n.properties()) {
+                out.put(e.getKey(), e.getValue().isNull() ? null : transition(e.getKey(), e.getValue()));
+            }
+        } else {
+            throw new IllegalArgumentException("transitions is {\"<property>\": {duration, easing?, delay?} | null} or"
+                + " an array of {property, duration, easing?, delay?}");
+        }
+        return out;
+    }
+
+    private static UiStyleSheet.StyleTransition transition(String property, JsonNode t) {
+        if (!t.isObject() || !t.path("duration").isNumber() || t.get("duration").asDouble() < 0) {
+            throw new IllegalArgumentException("transition '" + property + "' needs duration (seconds, 0 or more)");
+        }
+        for (Map.Entry<String, JsonNode> f : t.properties()) {
+            if (!Set.of("property", "duration", "easing", "delay", "bezier").contains(f.getKey())) {
+                throw new IllegalArgumentException("transition '" + property + "' has no field '" + f.getKey()
+                    + "' (duration, easing, delay, bezier)");
+            }
+        }
+        com.openmason.engine.format.omui.UiEasing easing = null;
+        if (t.hasNonNull("easing")) {
+            String wire = t.get("easing").asText();
+            for (com.openmason.engine.format.omui.UiEasing e : com.openmason.engine.format.omui.UiEasing.values()) {
+                if (e.wire().equals(wire)) {
+                    easing = e;
+                }
+            }
+            if (easing == null) {
+                throw new IllegalArgumentException("transition '" + property + "': easing is linear, ease-in, ease-out,"
+                    + " ease-in-out or step");
+            }
+        }
+        double delay = 0;
+        if (t.hasNonNull("delay")) {
+            if (!t.get("delay").isNumber() || t.get("delay").asDouble() < 0) {
+                throw new IllegalArgumentException("transition '" + property + "': delay is seconds, 0 or more");
+            }
+            delay = t.get("delay").asDouble();
+        }
+        com.openmason.engine.format.omui.UiBezier bezier = null;
+        if (t.hasNonNull("bezier")) {
+            JsonNode b = t.get("bezier");
+            if (!b.isArray() || b.size() != 4 || !b.get(0).isNumber() || !b.get(1).isNumber() || !b.get(2).isNumber()
+                    || !b.get(3).isNumber()) {
+                throw new IllegalArgumentException("transition '" + property + "': bezier is [x1, y1, x2, y2]");
+            }
+            bezier = new com.openmason.engine.format.omui.UiBezier(b.get(0).asDouble(), b.get(1).asDouble(),
+                b.get(2).asDouble(), b.get(3).asDouble());
+            if (bezier.problem() != null) {
+                throw new IllegalArgumentException("transition '" + property + "': " + bezier.problem());
+            }
+        }
+        return new UiStyleSheet.StyleTransition(property, t.get("duration").asDouble(), easing, delay, bezier, Map.of());
+    }
+
+    // ── component contract ──────────────────────────────────────────────────
+
+    private static com.openmason.engine.format.omui.ValueType valueType(String wire) {
+        com.openmason.engine.format.omui.ValueType t = com.openmason.engine.format.omui.ValueType.fromWire(wire);
+        if (t == null) {
+            throw new IllegalArgumentException("type is bool, int, number, string, color, asset, list or object");
+        }
+        return t;
+    }
+
+    /** {@code args}: an array of {@code {name, type}} (omitted or null = no arguments). */
+    private static List<com.openmason.engine.format.omui.UiDocument.Param> eventArgs(JsonNode n) {
+        List<com.openmason.engine.format.omui.UiDocument.Param> out = new ArrayList<>();
+        if (n == null || n.isNull()) {
+            return out;
+        }
+        if (!n.isArray()) {
+            throw new IllegalArgumentException("args is an array of {name, type}");
+        }
+        for (JsonNode a : n) {
+            if (!a.isObject() || !a.path("name").isTextual() || !a.path("type").isTextual()) {
+                throw new IllegalArgumentException("each event argument is {name, type}");
+            }
+            out.add(new com.openmason.engine.format.omui.UiDocument.Param(a.get("name").asText(),
+                valueType(a.get("type").asText())));
+        }
+        return out;
     }
 
     private static Map<String, UiValue> withoutNulls(Map<String, UiValue> m) {

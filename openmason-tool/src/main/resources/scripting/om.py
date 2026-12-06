@@ -796,11 +796,14 @@ class _Ui:
     def move_sheet(self, id, delta):
         self._queue("move_sheet", dict(id=id, delta=delta))
 
-    def add_rule(self, sheet, selector, style=_UNSET):
-        self._queue("add_rule", dict(sheet=sheet, selector=selector, style=style))
+    def add_rule(self, sheet, selector, style=_UNSET, transitions=_UNSET):
+        """transitions: {"opacity": {"duration": 0.14, "easing": "ease-out"}} (seconds)."""
+        self._queue("add_rule", dict(sheet=sheet, selector=selector, style=style, transitions=transitions))
 
-    def set_rule(self, sheet, rule, selector=_UNSET, style=_UNSET):
-        self._queue("set_rule", dict(sheet=sheet, rule=rule, selector=selector, style=style))
+    def set_rule(self, sheet, rule, selector=_UNSET, style=_UNSET, transitions=_UNSET):
+        """transitions: {"<property>": {duration, easing?, delay?} | None}; None removes one."""
+        self._queue("set_rule", dict(sheet=sheet, rule=rule, selector=selector, style=style,
+                                     transitions=transitions))
 
     def remove_rule(self, sheet, rule):
         self._queue("remove_rule", dict(sheet=sheet, rule=rule))
@@ -863,6 +866,37 @@ class _Ui:
 
     def relink_dependency(self, id, path):
         self._queue("relink_dependency", dict(id=id, path=path))
+
+    def put_sprite_sheet(self, id=_UNSET, texture=_UNSET, sprites=_UNSET, skins=_UNSET, width=_UNSET,
+                         height=_UNSET):
+        """Write a sprite sheet's regions and skins. `texture` (a texture row) creates its sheet
+        <texture>_sprites when missing; `id` names a sheet already listed. sprites/skins replace
+        the whole list: [{"name","x","y","w","h","slice":{...},...}], [{"name","normal","hover"}]."""
+        self._queue("put_sprite_sheet", dict(id=id, texture=texture, sprites=sprites, skins=skins,
+                                             width=width, height=height))
+
+    # component documents: the contract instances see
+    def set_component_param(self, name, type, default=_UNSET, index=_UNSET):
+        """Declare parameter `name` (bool|int|number|string|color|asset|list|object); the component
+        reads it as ".name"."""
+        self._queue("set_component_param", dict(name=name, type=type, default=default, index=index))
+
+    def remove_component_param(self, name):
+        self._queue("remove_component_param", dict(name=name))
+
+    def set_component_event(self, name, args=_UNSET):
+        """Declare an event the component raises; args: [{"name": ..., "type": ...}]."""
+        self._queue("set_component_event", dict(name=name, args=args))
+
+    def remove_component_event(self, name):
+        self._queue("remove_component_event", dict(name=name))
+
+    def set_component_slot(self, name, host):
+        """Declare slot `name`: instance children land in element `host` of the component."""
+        self._queue("set_component_slot", dict(name=name, host=host))
+
+    def remove_component_slot(self, name):
+        self._queue("remove_component_slot", dict(name=name))
 
 
 ui = _Ui()
