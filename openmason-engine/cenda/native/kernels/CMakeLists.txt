@@ -176,11 +176,12 @@ add_library(cenda_kernels SHARED
         src/render/gl_api.cpp
         src/render/gl_util.cpp
         src/render/atmosphere.cpp
-        src/render/tonemap.cpp)
+        src/render/tonemap.cpp
+        src/tool/tool_catalog.cpp)
 
 target_include_directories(cenda_kernels PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(cenda_kernels
-        PRIVATE FastNoise libzstd_static cenda_lua yogacore cenda_miniaudio cenda_pl_mpeg cenda::omformat cenda_warnings)
+        PRIVATE FastNoise libzstd_static cenda_lua yogacore cenda_miniaudio cenda_pl_mpeg cenda::omformat cenda_yyjson cenda_warnings)
 
 # Float-op portability: the mesher's lighting math must match Java's IEEE
 # single ops exactly (parity-tested). FMA contraction (-ffp-contract=fast, GCC's -O default) would

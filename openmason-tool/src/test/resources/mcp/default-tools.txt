@@ -1,0 +1,14 @@
+tool_catalog
+tool_search
+tools_enable
+tools_disable
+tool_call
+project_info
+project_list
+project_create
+project_open
+knowledge
+model_summary
+describe_api
+undo
+redo

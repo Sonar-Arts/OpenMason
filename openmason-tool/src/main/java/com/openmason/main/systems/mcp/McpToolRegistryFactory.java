@@ -47,6 +47,7 @@ public final class McpToolRegistryFactory {
         McpToolContext context = context(editorServices, mapper, capabilities, registry, surface);
         List<McpToolContribution> contributions = surface.tools();
         for (McpToolContribution c : contributions) {
+            registry.beginGroup(c.id(), c.summary());
             c.contributor().contribute(context);
         }
         return registry;

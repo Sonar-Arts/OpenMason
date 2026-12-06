@@ -3,6 +3,7 @@ package com.openmason.main.systems.mcp;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.openmason.engine.toolcatalog.ToolCatalog;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,15 +11,18 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Routes JSON-RPC method calls for the MCP protocol surface.
  *
  * <p>Implemented methods:
  * <ul>
- *   <li>{@code initialize} — handshake, declares server capabilities</li>
- *   <li>{@code tools/list} — returns registered tools with input schemas</li>
- *   <li>{@code tools/call} — invokes a tool by name with arguments</li>
+ *   <li>{@code initialize} — handshake, declares server capabilities, opens a session</li>
+ *   <li>{@code tools/list} — the tools the session lists: with a {@link McpToolCatalog} (#176) the core
+ *       groups, the catalog tools and the groups the session enabled; without one, every tool</li>
+ *   <li>{@code tools/call} — invokes a tool by name with arguments (any registered tool, listed or
+ *       not; the catalog tools are answered by the catalog)</li>
  *   <li>{@code ping} — liveness check</li>
  *   <li>{@code notifications/initialized} — no-op acknowledgment</li>
  * </ul>
@@ -118,62 +122,149 @@ public final class McpRequestRouter {
             Map.entry("anim_undo", "use undo with domain:\"anim\""),
             Map.entry("anim_redo", "use redo with domain:\"anim\""));
 
-    private final McpToolRegistry registry;
-    private final ObjectMapper mapper;
+    /** Versions this server speaks, newest first; a client asking for another one gets the newest. */
+    private static final List<String> PROTOCOL_VERSIONS = List.of("2025-06-18", "2025-03-26", PROTOCOL_VERSION);
 
-    public McpRequestRouter(McpToolRegistry registry, ObjectMapper mapper) {
-        this.registry = registry;
-        this.mapper = mapper;
+    /** Added to the instructions when only the core tools are listed up front (#176). */
+    private static final String CATALOG_INSTRUCTIONS =
+            " Only core tools are listed up front: tool_catalog shows the other groups, tools_enable lists a "
+                    + "group's tools, tool_search + tool_call reaches any single tool.";
+
+    /**
+     * Groups / profiles every new session starts with ({@code -Dopenmason.mcp.tools=all} lists the whole
+     * surface up front, as before #176); a client can ask for its own with {@code /mcp?tools=...}.
+     */
+    static final String DEFAULT_PRESET_PROPERTY = "openmason.mcp.tools";
+
+    /**
+     * What handling one request produced.
+     *
+     * @param response         the JSON-RPC response, {@code null} for a notification
+     * @param toolsListChanged the session's {@code tools/list} changed: the transport tells the client
+     *                         ({@code notifications/tools/list_changed})
+     * @param openedSession    the id of the session {@code initialize} opened, else {@code null}
+     */
+    public record Outcome(McpJsonRpc.Response response, boolean toolsListChanged, String openedSession) {
     }
 
+    private final McpToolRegistry registry;
+    private final ObjectMapper mapper;
+    private final McpToolCatalog catalog;
+
+    /** A router that lists every tool (no catalog): hand-built registries, the native library missing. */
+    public McpRequestRouter(McpToolRegistry registry, ObjectMapper mapper) {
+        this(registry, mapper, null);
+    }
+
+    /** With {@code catalog} (may be null) sessions list the core tools and load the rest on demand (#176). */
+    public McpRequestRouter(McpToolRegistry registry, ObjectMapper mapper, McpToolCatalog catalog) {
+        this.registry = registry;
+        this.mapper = mapper;
+        this.catalog = catalog;
+    }
+
+    /** True when sessions can change what they list, so the transport should carry list-changed notifications. */
+    public boolean listsOnDemand() {
+        return catalog != null;
+    }
+
+    /** Forgets a session's enabled groups (the client ended it). */
+    public void closeSession(String session) {
+        if (catalog != null && session != null && !session.isBlank()) {
+            catalog.closeSession(session);
+        }
+    }
+
+    /** Handles a request of the default session. */
     public McpJsonRpc.Response handle(McpJsonRpc.Request request) {
+        return route(request, null, null).response();
+    }
+
+    /**
+     * Handles a request of {@code session} (the transport's session id; null = the default session).
+     * {@code preset} (may be null) names the groups / profiles a session opened by {@code initialize}
+     * starts with.
+     */
+    public Outcome route(McpJsonRpc.Request request, String session, String preset) {
         if (request == null || !"2.0".equals(request.jsonrpc())) {
-            return McpJsonRpc.Response.fail(request != null ? request.id() : null,
-                    McpJsonRpc.INVALID_REQUEST, "Invalid JSON-RPC envelope");
+            return plain(McpJsonRpc.Response.fail(request != null ? request.id() : null,
+                    McpJsonRpc.INVALID_REQUEST, "Invalid JSON-RPC envelope"));
         }
 
         String method = request.method();
         if (method == null) {
-            return McpJsonRpc.Response.fail(request.id(),
-                    McpJsonRpc.INVALID_REQUEST, "Missing method");
+            return plain(McpJsonRpc.Response.fail(request.id(),
+                    McpJsonRpc.INVALID_REQUEST, "Missing method"));
         }
 
         try {
-            return switch (method) {
-                case "initialize" -> McpJsonRpc.Response.ok(request.id(), buildInitializeResult());
-                case "tools/list" -> McpJsonRpc.Response.ok(request.id(), buildToolsList());
-                case "tools/call" -> McpJsonRpc.Response.ok(request.id(), invokeTool(request.params()));
-                case "ping" -> McpJsonRpc.Response.ok(request.id(), Map.of());
-                case "notifications/initialized" -> null; // notification: no response
-                default -> McpJsonRpc.Response.fail(request.id(),
-                        McpJsonRpc.METHOD_NOT_FOUND, "Method not found: " + method);
-            };
+            switch (method) {
+                case "initialize": {
+                    String opened = null;
+                    if (catalog != null) {
+                        opened = UUID.randomUUID().toString();
+                        catalog.openSession(opened, presetOr(preset));
+                    }
+                    return new Outcome(McpJsonRpc.Response.ok(request.id(), buildInitializeResult(request.params())),
+                            false, opened);
+                }
+                case "tools/list":
+                    return plain(McpJsonRpc.Response.ok(request.id(), buildToolsList(session)));
+                case "tools/call": {
+                    boolean[] listChanged = new boolean[1];
+                    Map<String, Object> result = invokeTool(request.params(), session, listChanged);
+                    return new Outcome(McpJsonRpc.Response.ok(request.id(), result), listChanged[0], null);
+                }
+                case "ping":
+                    return plain(McpJsonRpc.Response.ok(request.id(), Map.of()));
+                default:
+                    if (method.startsWith("notifications/")) {
+                        return plain(null); // notification: no response
+                    }
+                    return plain(McpJsonRpc.Response.fail(request.id(),
+                            McpJsonRpc.METHOD_NOT_FOUND, "Method not found: " + method));
+            }
         } catch (IllegalArgumentException e) {
-            return McpJsonRpc.Response.fail(request.id(), McpJsonRpc.INVALID_PARAMS, e.getMessage());
+            return plain(McpJsonRpc.Response.fail(request.id(), McpJsonRpc.INVALID_PARAMS, e.getMessage()));
         } catch (Exception e) {
             logger.error("MCP method '{}' failed", method, e);
-            return McpJsonRpc.Response.fail(request.id(),
-                    McpJsonRpc.INTERNAL_ERROR, e.getClass().getSimpleName() + ": " + e.getMessage());
+            return plain(McpJsonRpc.Response.fail(request.id(),
+                    McpJsonRpc.INTERNAL_ERROR, e.getClass().getSimpleName() + ": " + e.getMessage()));
         }
     }
 
-    private Map<String, Object> buildInitializeResult() {
+    private static Outcome plain(McpJsonRpc.Response response) {
+        return new Outcome(response, false, null);
+    }
+
+    private static String presetOr(String preset) {
+        return preset != null && !preset.isBlank() ? preset : System.getProperty(DEFAULT_PRESET_PROPERTY);
+    }
+
+    private Map<String, Object> buildInitializeResult(JsonNode params) {
         Map<String, Object> capabilities = new LinkedHashMap<>();
-        capabilities.put("tools", Map.of("listChanged", false));
+        capabilities.put("tools", Map.of("listChanged", catalog != null));
 
         Map<String, Object> serverInfo = new LinkedHashMap<>();
         serverInfo.put("name", SERVER_NAME);
         serverInfo.put("version", SERVER_VERSION);
 
+        String wanted = params != null ? params.path("protocolVersion").asText(null) : null;
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("protocolVersion", PROTOCOL_VERSION);
+        result.put("protocolVersion", wanted == null ? PROTOCOL_VERSION
+                : PROTOCOL_VERSIONS.contains(wanted) ? wanted : PROTOCOL_VERSIONS.get(0));
         result.put("capabilities", capabilities);
         result.put("serverInfo", serverInfo);
-        result.put("instructions", INSTRUCTIONS);
+        result.put("instructions", catalog != null ? INSTRUCTIONS + CATALOG_INSTRUCTIONS : INSTRUCTIONS);
         return result;
     }
 
-    private Map<String, Object> buildToolsList() {
+    private Object buildToolsList(String session) throws Exception {
+        if (catalog != null) {
+            // A session the server never opened (no initialize, or an id from before a restart) opens here.
+            catalog.openSession(session, presetOr(null));
+            return catalog.toolsList(session);
+        }
         List<Map<String, Object>> entries = new ArrayList<>();
         for (McpTool tool : registry.all()) {
             Map<String, Object> entry = new LinkedHashMap<>();
@@ -185,7 +276,7 @@ public final class McpRequestRouter {
         return Map.of("tools", entries);
     }
 
-    private Map<String, Object> invokeTool(JsonNode params) throws Exception {
+    private Map<String, Object> invokeTool(JsonNode params, String session, boolean[] listChanged) throws Exception {
         if (params == null || !params.isObject()) {
             throw new IllegalArgumentException("tools/call requires a params object");
         }
@@ -193,15 +284,37 @@ public final class McpRequestRouter {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("tools/call requires a 'name' string");
         }
+        JsonNode arguments = params.has("arguments") && !params.get("arguments").isNull() ? params.get("arguments")
+                : mapper.createObjectNode();
+
+        if (catalog != null && catalog.isCatalogTool(name)) {
+            catalog.openSession(session, presetOr(null));
+            try {
+                if (!"tool_call".equals(name)) {
+                    ToolCatalog.MetaResult result = catalog.call(session, name, arguments);
+                    listChanged[0] = result.listChanged();
+                    return textContent(result.json());
+                }
+                JsonNode target = catalog.resolveCall(arguments);
+                name = target.path("name").asText();
+                arguments = target.path("arguments");
+            } catch (ToolCatalog.CallException e) {
+                String retired = e.kind() == ToolCatalog.Kind.UNKNOWN
+                        ? RETIRED_TOOLS.get(arguments.path("name").asText("")) : null;
+                return errorContent(retired != null
+                        ? "Tool '" + arguments.path("name").asText() + "' was retired: " + retired : e.getMessage());
+            }
+        }
+
+        // Any registered tool runs, listed in this session or not: listing only decides what the model sees.
         McpTool tool = registry.get(name);
         if (tool == null) {
             String hint = RETIRED_TOOLS.get(name);
             throw new IllegalArgumentException(hint != null
                     ? "Tool '" + name + "' was retired: " + hint
+                    : catalog != null ? "Unknown tool: " + name + " (find tools with tool_search)"
                     : "Unknown tool: " + name);
         }
-        JsonNode arguments = params.has("arguments") ? params.get("arguments")
-                : mapper.createObjectNode();
 
         Object result;
         try {
@@ -234,14 +347,21 @@ public final class McpRequestRouter {
             content.put("mimeType", img.mimeType());
         } else if (result instanceof String s) {
             // Raw text (markdown guides etc.) — no JSON quoting/escaping overhead.
-            content = mapper.createObjectNode();
-            content.put("type", "text");
-            content.put("text", s);
+            return textContent(s);
         } else {
-            content = mapper.createObjectNode();
-            content.put("type", "text");
-            content.put("text", mapper.writeValueAsString(result));
+            return textContent(mapper.writeValueAsString(result));
         }
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("content", List.of(content));
+        response.put("isError", false);
+        return response;
+    }
+
+    private Map<String, Object> textContent(String text) {
+        ObjectNode content = mapper.createObjectNode();
+        content.put("type", "text");
+        content.put("text", text);
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("content", List.of(content));

@@ -23,6 +23,7 @@ public final class McpServerBootstrap {
     private McpHttpServer server;
     private McpToolRegistry registry;
     private ObjectMapper mapper;
+    private McpToolCatalog catalog;
 
     public void start(EditorServices editorServices) {
         start(editorServices, ToolCapabilities.none(), McpSurface.builtin());
@@ -43,10 +44,17 @@ public final class McpServerBootstrap {
             this.registry = registry;
             this.mapper = mapper;
 
-            McpRequestRouter router = new McpRequestRouter(registry, mapper);
+            // #176: sessions list the core tools and load the other groups on demand (native catalog).
+            catalog = McpToolCatalog.build(registry, mapper);
+            McpRequestRouter router = new McpRequestRouter(registry, mapper, catalog);
             server = new McpHttpServer(PORT, router, mapper);
             server.start();
-            logger.info("MCP server started ({} tools registered)", registry.all().size());
+            if (catalog != null) {
+                logger.info("MCP server started ({} tools registered, {} listed up front in {} bytes)",
+                        registry.all().size(), catalog.catalog().defaultToolCount(), catalog.catalog().defaultBytes());
+            } else {
+                logger.info("MCP server started ({} tools registered, all listed up front)", registry.all().size());
+            }
         } catch (IOException e) {
             logger.error("Failed to start MCP server", e);
             server = null;
@@ -75,6 +83,10 @@ public final class McpServerBootstrap {
             } finally {
                 server = null;
             }
+        }
+        if (catalog != null) {
+            catalog.close();
+            catalog = null;
         }
     }
 }

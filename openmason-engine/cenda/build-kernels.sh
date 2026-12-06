@@ -223,5 +223,8 @@ check_abi "model" "$HERE/native/kernels/include/cenda/model.h" CO_ABI_VERSION \
 # SkyRenderer / PostProcessingPipeline construction throws with this diagnostic.
 check_abi "render" "$HERE/native/kernels/include/cenda/render.h" CX_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/CendaRender.java"
+# The tool catalog (ct_*, #176: which tools the MCP server lists per session).
+check_abi "tool catalog" "$HERE/native/kernels/include/cenda/tool_catalog.h" CT_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/toolcatalog/CendaToolCatalog.java"
 
 echo "[cenda] kernels ready: $LIB"

@@ -29,6 +29,14 @@ and skinned vertices), per-vertex **skin weights**, and **attachment sockets**
    No vision? `model_face_describe` / `tex_describe` render pixels as a
    glyph grid with legend + symmetry/orphan stats.
 
+## Finding tools
+Only the core tools are listed up front. `tool_catalog` lists the other groups
+(and profiles like `modeling`, `texturing`, `rigging`, `animating`);
+`tools_enable {groups:[...]}` lists a group's tools in this session
+(`tools_disable` drops them). For a single tool: `tool_search {query}` finds it
+(`schemas:true` for its arguments) and `tool_call {name, arguments}` calls it
+without listing it.
+
 ## Undo domains
 `undo` / `redo` take a `domain`: model (default — parts, geometry, face
 textures; a whole script run is one step), texture (texture editor), bone,
