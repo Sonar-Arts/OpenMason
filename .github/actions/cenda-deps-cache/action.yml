@@ -14,7 +14,8 @@
 # Cached: the *-src source trees and the *-subbuild download/populate projects (their stamps are what
 # lets FetchContent skip the download). NOT cached: the *-build dirs, which hold compiled objects of
 # the main project's build. The runner image version is in the key because a subbuild records its
-# generator/toolchain (a Visual Studio update would otherwise reject the restored subbuild).
+# generator/toolchain (a Visual Studio update would otherwise reject the restored subbuild); the
+# generator chosen by ./.github/actions/native-toolchain is in the key for the same reason.
 name: Cenda deps cache
 description: Cache Cenda's FetchContent dependency sources, keyed on the dependency pins.
 
@@ -34,4 +35,4 @@ runs:
           !${{ runner.temp }}/cenda-deps/*-build
           !${{ runner.temp }}/cenda-deps/mason_skia-src
           !${{ runner.temp }}/cenda-deps/mason_skia-subbuild
-        key: cenda-deps-${{ runner.os }}-${{ runner.arch }}-${{ steps.key.outputs.image }}-${{ hashFiles('openmason-engine/cenda/**/CMakeLists.txt', 'openmason-engine/cenda/cmake/*.cmake', 'openmason-engine/cenda/native/kernels/lua/*.cmake') }}
+        key: cenda-deps-${{ runner.os }}-${{ runner.arch }}-${{ env.CMAKE_GENERATOR || 'default' }}-${{ steps.key.outputs.image }}-${{ hashFiles('openmason-engine/cenda/**/CMakeLists.txt', 'openmason-engine/cenda/cmake/*.cmake', 'openmason-engine/cenda/native/kernels/lua/*.cmake') }}

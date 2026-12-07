@@ -50,6 +50,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: ./.github/actions/native-toolchain
+
       - uses: ./.github/actions/cenda-deps-cache
 
       - name: Skia system libraries (Linux)
