@@ -15,7 +15,7 @@ import com.openmason.engine.anim.AnimClipDocument.RootMotion;
 import com.openmason.engine.anim.AnimClipDocument.SyncMarker;
 import com.openmason.engine.anim.AnimClipDocument.Track;
 import com.openmason.engine.character.CharacterDefinition;
-import com.openmason.engine.format.oma.OMAReader;
+import com.openmason.engine.format.oma.FrozenOmaReader;
 import com.openmason.engine.format.oma.ParsedAnimClip;
 import com.openmason.engine.format.oma.ParsedAnimTrack;
 import com.openmason.engine.format.oma.ParsedKeyframe;
@@ -45,8 +45,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 /**
  * OpenMason #155: the native {@code .omanim} 1.2 document. Acceptance: every clip of every fixture SBE, read with
  * the 1.1 Java reader before and after a native 1.2 rewrite, keeps every key bit-identical (the old reader also
- * proves 1.2 stays readable by 1.1 code). Plus the 1.2 sections, notify firing and role binding through the binding
- * (the native conformance suite is ctest {@code anim_clip}).
+ * proves 1.2 stays readable by 1.1 code; it is frozen in test scope as {@code FrozenOmaReader} since #2 made
+ * {@code OMAReader} a binding over the native codec). Plus the 1.2 sections, notify firing and role binding through
+ * the binding (the native conformance suite is ctest {@code anim_clip}).
  */
 class AnimClipDocumentTest {
 
@@ -113,7 +114,7 @@ class AnimClipDocumentTest {
         try (Stream<Path> walk = Files.walk(SBE)) {
             sbes = walk.filter(p -> p.toString().endsWith(".sbe")).sorted().toList();
         }
-        OMAReader reader = new OMAReader();
+        FrozenOmaReader reader = new FrozenOmaReader();
         int clips = 0;
         for (Path sbe : sbes) {
             for (Map.Entry<String, byte[]> e : unzip(Files.readAllBytes(sbe)).entrySet()) {
@@ -172,7 +173,7 @@ class AnimClipDocumentTest {
             assertEquals(0.35f, back.markerTime(0, 0.5f), 1e-5f);
         }
         // The 1.1 reader still reads it: it sees the joint track and skips nothing it understands.
-        ParsedAnimClip old = new OMAReader().read(bytes);
+        ParsedAnimClip old = new FrozenOmaReader().read(bytes);
         assertEquals(2, old.tracks().size());
         assertEquals("role:upper_arm_l", old.tracks().get(1).partId());
     }

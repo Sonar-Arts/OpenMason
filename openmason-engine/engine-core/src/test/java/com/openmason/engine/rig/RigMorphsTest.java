@@ -180,10 +180,12 @@ class RigMorphsTest {
                     AnimClipDocument.CurveKey.linear(0f, 0f), AnimClipDocument.CurveKey.linear(1f, 1f))));
             bytes = doc.write();
         }
-        // The Java reader keeps reading 1.3 (its morph section is not its business) ...
+        // The runtime reader is the native codec since OpenMason #2, so it delivers the morph tracks too (the Java
+        // parser it replaced dropped the section) ...
         ParsedAnimClip parsed = new OMAReader().read(bytes);
-        assertTrue(parsed.morphTracks().isEmpty());
-        // ... the native document carries them, and the runtime clip samples them.
+        assertEquals(1, parsed.morphTracks().size());
+        assertEquals("smile", parsed.morphTracks().get(0).name());
+        // ... exactly as the native document carries them, and the runtime clip samples them.
         try (AnimClipDocument doc = AnimClipDocument.read(bytes)) {
             List<ParsedMorphTrack> tracks = doc.parsedMorphTracks();
             assertEquals(1, tracks.size());
