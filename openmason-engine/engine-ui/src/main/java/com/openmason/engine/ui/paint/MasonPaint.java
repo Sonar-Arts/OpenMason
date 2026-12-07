@@ -264,7 +264,7 @@ public final class MasonPaint {
             return height;
         }
 
-        /** True when a pixel of {@link #readPixels()} is stored B, G, R, A (N32 on little-endian machines). */
+        /** True when a pixel of {@link #readPixels()} is stored B, G, R, A (N32 on Linux and Windows; macOS is R, G, B, A). */
         public boolean isBgra() {
             try (Arena arena = Arena.ofConfined()) {
                 MemorySegment bgra = arena.allocate(I32);

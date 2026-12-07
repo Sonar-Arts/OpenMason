@@ -159,7 +159,10 @@ class MasonPaintSpikeTest {
     void surfacesAreN32PremultipliedAndRefuseBadInput() {
         assumeTrue(MasonPaint.isAvailable(), "MasonPaint not built: " + MasonPaint.unavailableReason());
         try (MasonPaint.Surface surface = MasonPaint.Surface.raster(3, 2)) {
-            assertEquals(java.nio.ByteOrder.nativeOrder() == java.nio.ByteOrder.LITTLE_ENDIAN, surface.isBgra());
+            // N32 is the platform's native 32-bit order (BGRA on Linux and Windows, RGBA on macOS): whatever it
+            // is, it must be the one Skija's own N32 bitmaps use.
+            assertEquals(io.github.humbleui.skija.ImageInfo.makeN32Premul(1, 1).getColorType()
+                == io.github.humbleui.skija.ColorType.BGRA_8888, surface.isBgra());
             for (int px : surface.premultipliedRgba()) assertEquals(0, px, "a new surface is transparent");
             surface.clear(0x80FF0000);  // half-transparent red, stored premultiplied
             for (int px : surface.premultipliedRgba()) assertEquals(0x80000080, px);

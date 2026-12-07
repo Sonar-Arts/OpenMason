@@ -7,14 +7,15 @@
  * painting match the Java raster reference pixel for pixel.
  *
  * Surfaces
- *  - RASTER: 8-bit premultiplied N32 (BGRA on little-endian machines), untagged (no colour space), the
+ *  - RASTER: 8-bit premultiplied N32 (Skia's native 32-bit order for the platform: BGRA on Linux and
+ *    Windows, RGBA on macOS; mp_surface_info says which), untagged (no colour space), the
  *    surface every Masonry raster baseline was recorded on. Skia's CPU rasterizer does not anti-alias
  *    RGBA and BGRA surfaces bit-identically, so the format is part of the contract.
  *  - GL: wraps a framebuffer of the context current on the calling thread as RGBA8 / sRGB with an 8-bit
  *    stencil, as the Java GL renderer does. mp_gl_context_create resolves every entry point through the
  *    host's proc-address function, so the context need not be the system's default GL.
  *
- * System libraries on Linux: freetype, fontconfig, GL and EGL, the same four Skija's own library needs.
+ * System libraries on Linux: GL and EGL (FreeType is built in), which Skija's own library needs too.
  *
  * Errors: functions return MP_OK / a negative MP_ERR_* (or NULL where documented) and mp_last_error says
  * why (per thread). No exception crosses this ABI. Threading: a surface or GL context belongs to one
