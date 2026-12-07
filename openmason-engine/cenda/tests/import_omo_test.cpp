@@ -1203,7 +1203,8 @@ void test_materials() {
         for (std::int32_t v = 0; v < 4; ++v) {
             const int k = closest(src, vertex(d, v));
             const auto& uv = prim.texcoords[1][uz(k)];
-            const double su = uv[0] * xf.scale[0], sv = uv[1] * xf.scale[1];
+            // Widen before multiplying: the product is a double expectation, not a float one.
+            const double su = static_cast<double>(uv[0]) * xf.scale[0], sv = static_cast<double>(uv[1]) * xf.scale[1];
             const double eu = std::cos(xf.rotation) * su + std::sin(xf.rotation) * sv + xf.offset[0];
             const double ev = -std::sin(xf.rotation) * su + std::cos(xf.rotation) * sv + xf.offset[1];
             CHECK_NEAR((*d.mesh->tex_coords)[uz(v) * 2], eu, 1e-5);
