@@ -6,6 +6,7 @@ import com.openmason.main.systems.skija.SkijaFontStore.Weight;
 import io.github.humbleui.skija.Canvas;
 import io.github.humbleui.skija.Font;
 import io.github.humbleui.skija.MaskFilter;
+import io.github.humbleui.skija.GradientStyle;
 import io.github.humbleui.skija.Paint;
 import io.github.humbleui.skija.PaintMode;
 import io.github.humbleui.skija.Shader;
@@ -25,6 +26,13 @@ import java.util.List;
  * that matches the ImGui font.</p>
  */
 public final class MortarPainter {
+
+    /**
+     * Gradients interpolate premultiplied colours, as every baseline was painted. Skija 0.145 changed
+     * {@code GradientStyle.DEFAULT} to unpremultiplied interpolation (Skia's own default), so premultiplied is
+     * asked for by name.
+     */
+    private static final GradientStyle PREMUL_GRADIENT = GradientStyle.DEFAULT.withPremul(true);
 
     /** Horizontal text anchoring for {@link #text}. */
     public enum Align {
@@ -103,7 +111,7 @@ public final class MortarPainter {
                                   int[] argbStops, boolean vertical) {
         float x2 = vertical ? x : x + w;
         float y2 = vertical ? y + h : y;
-        try (Shader shader = Shader.makeLinearGradient(x, y, x2, y2, argbStops);
+        try (Shader shader = Shader.makeLinearGradient(x, y, x2, y2, argbStops, null, PREMUL_GRADIENT);
              Paint p = new Paint()) {
             p.setAntiAlias(true);
             p.setShader(shader);

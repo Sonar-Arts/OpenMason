@@ -22,8 +22,10 @@ int failures = 0;
 
 void handshake() {
     CHECK(mp_abi_version() == MP_ABI_VERSION);
-    CHECK(mp_skia_milestone() == 143);
-    CHECK(std::string(mp_skia_release()).rfind("m143-", 0) == 0);
+    // The pin is cmake/MasonSkia.cmake's: the library must be the Skia it names.
+    CHECK(mp_skia_milestone() == MASON_SKIA_MILESTONE);
+    CHECK(std::string(mp_skia_release()) == MASON_SKIA_RELEASE);
+    CHECK(std::string(mp_skia_release()).rfind("m" + std::to_string(mp_skia_milestone()), 0) == 0);
     CHECK(mp_last_error() != nullptr);
 }
 

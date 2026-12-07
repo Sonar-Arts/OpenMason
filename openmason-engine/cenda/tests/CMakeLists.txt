@@ -199,6 +199,8 @@ endif()
 if(TARGET mason_paint)
     add_executable(paint paint_test.cpp)
     target_link_libraries(paint PRIVATE mason_paint cenda_warnings)
+    target_compile_definitions(paint PRIVATE MASON_SKIA_MILESTONE=${MASON_SKIA_MILESTONE}
+            "MASON_SKIA_RELEASE=\"${MASON_SKIA_RELEASE}\"")
     add_test(NAME paint COMMAND paint)
     set_tests_properties(paint PROPERTIES TIMEOUT 60)
     if(WIN32)

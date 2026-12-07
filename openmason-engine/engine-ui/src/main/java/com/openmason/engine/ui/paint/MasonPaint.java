@@ -157,12 +157,12 @@ public final class MasonPaint {
         return Optional.ofNullable(NativeLibraryLocator.locate(LIBRARY));
     }
 
-    /** Skia's milestone inside the library (143 for the build Skija 0.143 links); 0 when unavailable. */
+    /** Skia's milestone inside the library (145 for the build Skija 0.145 links); 0 when unavailable. */
     public static int skiaMilestone() {
         return MILESTONE;
     }
 
-    /** The pinned Skia build, e.g. {@code m143-da51f0d60e-5}; "" when unavailable. */
+    /** The pinned Skia build, e.g. {@code m145-f2bc5d570a}; "" when unavailable. */
     public static String skiaRelease() {
         return RELEASE;
     }

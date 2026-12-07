@@ -55,9 +55,9 @@ typedef struct mp_gl_context mp_gl_context;
 MP_API int32_t mp_abi_version(void);
 /* The calling thread's last error message ("" when none). */
 MP_API const char* mp_last_error(void);
-/* Skia's milestone (SK_MILESTONE), e.g. 143; must equal the milestone of the Skija the host runs. */
+/* Skia's milestone (SK_MILESTONE), e.g. 145; must equal the milestone of the Skija the host runs. */
 MP_API int32_t mp_skia_milestone(void);
-/* The pinned Skia build, e.g. "m143-da51f0d60e-5". */
+/* The pinned Skia build, e.g. "m145-f2bc5d570a". */
 MP_API const char* mp_skia_release(void);
 
 /* --- Surfaces ---------------------------------------------------------------------------------------- */

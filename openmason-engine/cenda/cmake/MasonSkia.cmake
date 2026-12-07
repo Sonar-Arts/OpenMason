@@ -1,7 +1,7 @@
 # The ONE Skia pin of Open Mason (OpenMason #4): the prebuilt static Skia that Skija links.
 #
-# Skija 0.143.19 (the engine's Java binding, root pom skija.version) is built against
-# HumbleUI/SkiaBuild release m143-da51f0d60e-6 (Skija script/build.py --skia-release). MasonPaint links the
+# Skija 0.145.0 (the engine's Java binding, root pom skija.version) is built against
+# HumbleUI/SkiaBuild release m145-f2bc5d570a (Skija script/build.py --skia-release). MasonPaint links the
 # SAME archives, so native painting and the Java raster reference run identical Skia code: that is what
 # makes 0 px parity with the existing goldens possible. Bump both together, never one alone.
 #
@@ -15,15 +15,15 @@
 
 include(FetchContent)
 
-set(MASON_SKIA_RELEASE "m143-da51f0d60e-6")
-set(MASON_SKIA_MILESTONE 143)
+set(MASON_SKIA_RELEASE "m145-f2bc5d570a")
+set(MASON_SKIA_MILESTONE 145)
 
-set(_mason_skia_sha_linux_x64     36fb6a62c16bcc268f00addf5e2994107f74f75baff9157a269f4a240c05c9d8)
-set(_mason_skia_sha_linux_arm64   622e7f0ccca3f2d16452fde90913df7d68e63fec1db63083b97b30024d7b1ecd)
-set(_mason_skia_sha_macos_arm64   7d4b49b9bd7648f6c530396a53f9337c8c853806b9b27639edd0dcd435583f97)
-set(_mason_skia_sha_macos_x64     aa98ffc1d29daa5c5309e523a1b7b8f493f880749001f8bb4ddb548f3705124f)
-set(_mason_skia_sha_windows_x64   24a39e3aee4ac642b8abe516e66ceec4324aa17e9c38e3405fe08d31412e7603)
-set(_mason_skia_sha_windows_arm64 754035eef8b7bf2354834d42e9fc68bdbd8bbac40ddef861e2e07bb54b69a945)
+set(_mason_skia_sha_linux_x64     bd1f3dd1886dabbdf3d28c536ae096f88740fadbc0e10f33768f7549448bfc55)
+set(_mason_skia_sha_linux_arm64   d40927c1ad976fd373f01d89339bf0882fc35597dfdd30af71895bf2e41d3422)
+set(_mason_skia_sha_macos_arm64   63a46f80823c48b672ad2daa932ed75335949a4d5aab29cb0821a8f19102a140)
+set(_mason_skia_sha_macos_x64     5b1d627f464b301f4d89d5ada85e0689949fe9586654692ab00beed8c8f950a1)
+set(_mason_skia_sha_windows_x64   ec48b26f6ac2c75d02b988e0150d739e30ee858e4096e8f08d9b6d515cc11d8d)
+set(_mason_skia_sha_windows_arm64 6d018768e253c2c9edd37da7b4c75c58b94405ae29cb7ba6bdaf8fb275387ef2)
 
 if(APPLE)
     set(_mason_skia_os macos)
@@ -108,7 +108,7 @@ if(MASON_SKIA_AVAILABLE AND NOT TARGET mason::skia)
                 user32 gdi32 advapi32 shell32 ole32 oleaut32 uuid usp10 fontsub dwrite d3d12 dxgi d3dcompiler opengl32)
     else()
         # The archives reference each other in cycles: one group. FreeType is INSIDE the archives since
-        # SkiaBuild m143-...-6 (text no longer depends on the machine's FreeType). GL and EGL are system
+        # SkiaBuild m143-...-6, m145 included (text no longer depends on the machine's FreeType). GL and EGL are system
         # libraries: Skia's GL context factory shares an object file with its native-interface lookup,
         # which calls them directly. A host that runs Skija already has both. The versioned names are
         # accepted so a machine without the -dev packages (a CI runner) still links.

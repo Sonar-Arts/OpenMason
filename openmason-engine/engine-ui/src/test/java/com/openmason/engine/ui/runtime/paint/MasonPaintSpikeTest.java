@@ -130,11 +130,15 @@ class MasonPaintSpikeTest {
     @Test
     void theLibraryIsTheSkiaSkijaLinks() {
         assumeTrue(MasonPaint.isAvailable(), "MasonPaint not built: " + MasonPaint.unavailableReason());
-        // Skija 0.<milestone>.<patch>: the artifact version names the Skia milestone it wraps.
-        String skija = io.github.humbleui.skija.impl.Library.class.getPackage().getImplementationVersion();
-        assertEquals(143, MasonPaint.skiaMilestone());
-        assertTrue(MasonPaint.skiaRelease().startsWith("m143-"), MasonPaint.skiaRelease());
-        if (skija != null) assertTrue(skija.startsWith("0.143."), "Skija " + skija + " is not milestone 143");
+        // Skija 0.<milestone>.<patch>: the artifact version names the Skia milestone it wraps, and the native
+        // library must carry that same milestone (cmake/MasonSkia.cmake and the pom's skija.version move together).
+        int milestone = MasonPaint.skiaMilestone();
+        assertTrue(milestone >= 143, "milestone " + milestone);
+        assertTrue(MasonPaint.skiaRelease().startsWith("m" + milestone + "-"), MasonPaint.skiaRelease());
+        String jar = io.github.humbleui.skija.Canvas.class.getProtectionDomain().getCodeSource().getLocation().getPath();
+        java.util.regex.Matcher skija = java.util.regex.Pattern.compile("skija-shared-0\\.(\\d+)\\.").matcher(jar);
+        assertTrue(skija.find(), "cannot read Skija's version from " + jar);
+        assertEquals(Integer.parseInt(skija.group(1)), milestone, "Skija jar " + jar + " vs MasonPaint's Skia");
     }
 
     @Test

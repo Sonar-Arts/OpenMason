@@ -4,6 +4,7 @@ import com.openmason.main.systems.menus.textureCreator.color.ColorUtils;
 import com.openmason.main.systems.skija.SkijaContext;
 import com.openmason.main.systems.skija.SkijaImGuiPanel;
 import io.github.humbleui.skija.Canvas;
+import io.github.humbleui.skija.GradientStyle;
 import io.github.humbleui.skija.Paint;
 import io.github.humbleui.skija.PaintMode;
 import io.github.humbleui.skija.Shader;
@@ -21,6 +22,13 @@ import io.github.humbleui.types.Rect;
  * (0xAABBGGRR) — conversions stay inside this class.
  */
 public final class SkijaColorPickerRenderer implements AutoCloseable {
+
+    /**
+     * Gradients interpolate premultiplied colours, as every baseline was painted. Skija 0.145 changed
+     * {@code GradientStyle.DEFAULT} to unpremultiplied interpolation (Skia's own default), so premultiplied is
+     * asked for by name.
+     */
+    private static final GradientStyle PREMUL_GRADIENT = GradientStyle.DEFAULT.withPremul(true);
 
     public static final float HUE_WIDTH = 18f;
 
@@ -86,7 +94,7 @@ public final class SkijaColorPickerRenderer implements AutoCloseable {
 
         // Saturation: white → transparent, left → right
         try (Shader satShader = Shader.makeLinearGradient(
-                0, 0, w, 0, new int[]{0xFFFFFFFF, 0x00FFFFFF});
+                0, 0, w, 0, new int[]{0xFFFFFFFF, 0x00FFFFFF}, null, PREMUL_GRADIENT);
              Paint sat = new Paint()) {
             sat.setAntiAlias(true);
             sat.setShader(satShader);
@@ -95,7 +103,7 @@ public final class SkijaColorPickerRenderer implements AutoCloseable {
 
         // Value: transparent → black, top → bottom
         try (Shader valShader = Shader.makeLinearGradient(
-                0, 0, 0, h, new int[]{0x00000000, 0xFF000000});
+                0, 0, 0, h, new int[]{0x00000000, 0xFF000000}, null, PREMUL_GRADIENT);
              Paint val = new Paint()) {
             val.setAntiAlias(true);
             val.setShader(valShader);
@@ -153,7 +161,7 @@ public final class SkijaColorPickerRenderer implements AutoCloseable {
         int[] rgba = state.getRgba();
         int rgbPart = (rgba[0] << 16) | (rgba[1] << 8) | rgba[2];
         try (Shader grad = Shader.makeLinearGradient(
-                0, 0, w, 0, new int[]{rgbPart, 0xFF000000 | rgbPart});
+                0, 0, w, 0, new int[]{rgbPart, 0xFF000000 | rgbPart}, null, PREMUL_GRADIENT);
              Paint paint = new Paint()) {
             paint.setAntiAlias(true);
             paint.setShader(grad);
