@@ -5,6 +5,12 @@ project(cenda
         DESCRIPTION "Cenda — C++ Open Mason: format library, tool shell, and native chunk kernels"
         LANGUAGES C CXX)
 
+# Visual Studio builds one project at a time per core (--parallel) but compiles a project's files one by
+# one unless told otherwise; /MP compiles them in parallel too (ours and the FetchContent dependencies').
+if(MSVC)
+    add_compile_options(/MP)
+endif()
+
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)

@@ -70,7 +70,7 @@ jobs:
       - name: Native tests
         working-directory: openmason-engine/cenda
         timeout-minutes: 10
-        run: ctest --preset release
+        run: ctest --preset release --parallel 4
 
       - name: Stage the library
         run: |

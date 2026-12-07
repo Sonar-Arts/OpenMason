@@ -113,7 +113,8 @@ jobs:
       - name: Native tests (lua_host, flex_host, kernels)
         working-directory: openmason-engine/cenda
         timeout-minutes: 10
-        run: ctest --preset release
+        # Independent processes, run side by side (the runners have 3 to 4 cores).
+        run: ctest --preset release --parallel 4
 
       - uses: actions/setup-java@v6
         with:
