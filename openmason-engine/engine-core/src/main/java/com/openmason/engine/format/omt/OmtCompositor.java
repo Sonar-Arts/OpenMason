@@ -1,5 +1,10 @@
 package com.openmason.engine.format.omt;
 
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
+import java.util.ArrayList;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -11,6 +16,9 @@ import org.slf4j.LoggerFactory;
  * base layer is still empty comes out fully transparent — which renders black. Compositing
  * is what the texture editor has always done when it hands a texture to the viewport; this
  * is the same rule for hosts that only have the archive bytes.
+ *
+ * <p>Choosing the layers (visible, decodable, canvas-sized) happens here; the pixel math is native (Cenda
+ * {@code co_omt_composite}, OpenMason #3), bit for bit the Java loop it replaced. There is no Java fallback.
  */
 public final class OmtCompositor {
 
@@ -42,10 +50,10 @@ public final class OmtCompositor {
         if (width <= 0 || height <= 0) {
             return null;
         }
+        int bytes = Math.multiplyExact(Math.multiplyExact(width, height), 4);
 
-        byte[] out = new byte[width * height * 4];
-        boolean anyLayer = false;
-
+        List<byte[]> pixels = new ArrayList<>();
+        List<Float> opacities = new ArrayList<>();
         for (OMTArchive.Layer layer : archive.layers()) {
             if (!layer.visible() || layer.pngBytes() == null || layer.pngBytes().length == 0) {
                 continue;
@@ -60,39 +68,43 @@ public final class OmtCompositor {
                         layer.name(), decoded.width(), decoded.height(), width, height);
                 continue;
             }
-
-            blend(out, decoded.rgba(), clamp01(layer.opacity()));
-            anyLayer = true;
-        }
-
-        return anyLayer ? new Composited(width, height, out) : null;
-    }
-
-    /** Standard source-over compositing of {@code src} onto {@code dst}, in place. */
-    private static void blend(byte[] dst, byte[] src, float layerOpacity) {
-        for (int i = 0; i < dst.length; i += 4) {
-            float srcA = ((src[i + 3] & 0xFF) / 255.0f) * layerOpacity;
-            if (srcA <= 0.0f) {
+            if (decoded.rgba() == null || decoded.rgba().length < bytes) {
+                logger.warn("Layer '{}' decoded to too few pixels; skipping", layer.name());
                 continue;
             }
-            float dstA = (dst[i + 3] & 0xFF) / 255.0f;
-            float outA = srcA + dstA * (1.0f - srcA);
-            if (outA <= 0.0f) {
-                continue;
-            }
-
-            for (int c = 0; c < 3; c++) {
-                float srcC = (src[i + c] & 0xFF) / 255.0f;
-                float dstC = (dst[i + c] & 0xFF) / 255.0f;
-                float outC = (srcC * srcA + dstC * dstA * (1.0f - srcA)) / outA;
-                dst[i + c] = (byte) Math.round(clamp01(outC) * 255.0f);
-            }
-            dst[i + 3] = (byte) Math.round(clamp01(outA) * 255.0f);
+            pixels.add(decoded.rgba());
+            opacities.add(layer.opacity());
         }
+        if (pixels.isEmpty()) {
+            return null;
+        }
+        return new Composited(width, height, blend(pixels, opacities, bytes));
     }
 
-    private static float clamp01(float v) {
-        return v < 0.0f ? 0.0f : Math.min(v, 1.0f);
+    /** The native source-over blend ({@code co_omt_composite}): one call for the whole stack. */
+    private static byte[] blend(List<byte[]> layers, List<Float> opacities, int bytes) {
+        if (!CendaOmt.isAvailable()) {
+            throw new IllegalStateException("Cenda model module unavailable: " + CendaOmt.unavailableReason());
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            int n = layers.size();
+            MemorySegment pointers = arena.allocate(CendaOmt.ADDR, n);
+            MemorySegment weights = arena.allocate(CendaOmt.F32, n);
+            for (int i = 0; i < n; i++) {
+                MemorySegment layer = arena.allocate(bytes);
+                MemorySegment.copy(layers.get(i), 0, layer, ValueLayout.JAVA_BYTE, 0, bytes);
+                pointers.setAtIndex(CendaOmt.ADDR, i, layer);
+                weights.setAtIndex(CendaOmt.F32, i, opacities.get(i));
+            }
+            MemorySegment out = arena.allocate(bytes);
+            int rc = (int) CendaOmt.COMPOSITE.invokeExact(pointers, weights, n, (long) (bytes / 4), out);
+            if (rc < 0) {
+                throw new IllegalStateException("co_omt_composite: " + CendaOmt.lastError());
+            }
+            return out.toArray(ValueLayout.JAVA_BYTE);
+        } catch (Throwable t) {
+            throw CendaOmt.rethrow(t);
+        }
     }
 
     /** Decodes a PNG to tightly-packed RGBA. */

@@ -1,7 +1,6 @@
 package com.openmason.main.systems.menus.textureCreator.io;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import com.openmason.engine.format.omt.OmtDocument;
 import com.openmason.main.systems.menus.textureCreator.canvas.PixelCanvas;
 import com.openmason.main.systems.menus.textureCreator.layers.Layer;
 import com.openmason.main.systems.menus.textureCreator.layers.LayerManager;
@@ -10,17 +9,17 @@ import org.lwjgl.stb.STBImageWrite;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.*;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 /**
  * Serializer for Open Mason Texture (.OMT) file format.
@@ -38,15 +37,6 @@ import java.util.zip.ZipOutputStream;
 public class OMTSerializer {
 
     private static final Logger logger = LoggerFactory.getLogger(OMTSerializer.class);
-    private final ObjectMapper objectMapper;
-
-    /**
-     * Create serializer with JSON support.
-     */
-    public OMTSerializer() {
-        this.objectMapper = new ObjectMapper();
-        this.objectMapper.enable(SerializationFeature.INDENT_OUTPUT); // Pretty-print JSON
-    }
 
     /**
      * Save LayerManager state to .OMT file (no face mapping or material data).
@@ -91,16 +81,14 @@ public class OMTSerializer {
             // Build OMT document structure
             OMTFormat.Document document = buildDocument(layerManager, faceMappings, materials);
 
-            // Write the archive to a temp file beside the target and move it into
-            // place, so a failure part-way (e.g. a PNG encode error) leaves the
-            // existing project untouched instead of truncated.
+            // Encode the archive (native codec, Cenda co_omt_*, OpenMason #3), write it to a temp file
+            // beside the target and move it into place, so a failure part-way (e.g. a PNG encode
+            // error) leaves the existing project untouched instead of truncated.
+            byte[] archive = buildArchive(document, layerManager, materialTextures);
             Path targetPath = Path.of(filePath).toAbsolutePath();
             Path tempFile = Files.createTempFile(targetPath.getParent(), "omt_", ".tmp");
             try {
-                try (OutputStream fos = Files.newOutputStream(tempFile);
-                     ZipOutputStream zos = new ZipOutputStream(fos)) {
-                    writeArchive(zos, document, layerManager, materialTextures);
-                }
+                Files.write(tempFile, archive);
                 Files.move(tempFile, targetPath,
                         StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (IOException | RuntimeException e) {
@@ -118,25 +106,59 @@ public class OMTSerializer {
         }
     }
 
-    /** Write the manifest, every layer PNG and the material texture PNGs. */
-    private void writeArchive(ZipOutputStream zos, OMTFormat.Document document,
-                              LayerManager layerManager, Map<Integer, PixelCanvas> materialTextures)
-            throws IOException {
-        writeManifest(zos, document);
+    /**
+     * The archive bytes: the manifest, every layer PNG and the material texture PNGs, in that order.
+     * The manifest is laid out as the Jackson writer this replaced laid it out, platform line ending included.
+     */
+    private byte[] buildArchive(OMTFormat.Document document, LayerManager layerManager,
+                                Map<Integer, PixelCanvas> materialTextures) throws IOException {
+        try (OmtDocument doc = OmtDocument.create()) {
+            doc.setVersion(document.version());
+            doc.setInfo(new OmtDocument.Info(document.canvasSize().width(), document.canvasSize().height(),
+                    document.activeLayerIndex(), "\r\n".equals(System.lineSeparator())));
 
-        List<Layer> layers = layerManager.getLayers();
-        for (int i = 0; i < layers.size(); i++) {
-            writeLayerPNG(zos, layers.get(i), OMTFormat.generateLayerFilename(i));
-        }
-
-        for (OMTFormat.MaterialInfo materialInfo : document.materials()) {
-            PixelCanvas texture = materialTextures.get(materialInfo.materialId());
-            if (texture != null) {
-                writeMaterialPNG(zos, texture, materialInfo.textureFile());
-            } else {
-                logger.warn("No texture data for material {} ({}), skipping PNG",
-                        materialInfo.materialId(), materialInfo.name());
+            List<Layer> layers = layerManager.getLayers();
+            List<OmtDocument.Layer> stored = new ArrayList<>(layers.size());
+            for (int i = 0; i < layers.size(); i++) {
+                Layer layer = layers.get(i);
+                byte[] pngData = encodePNG(layer);
+                if (pngData == null) {
+                    throw new IOException("Failed to encode PNG for layer: " + layer.getName());
+                }
+                OMTFormat.LayerInfo info = document.layers().get(i);
+                stored.add(new OmtDocument.Layer(info.name(), info.dataFile(), pngData, info.opacity(), info.visible()));
             }
+            doc.setLayers(stored);
+
+            List<OmtDocument.FaceMapping> mappings = new ArrayList<>(document.faceMappings().size());
+            for (OMTFormat.FaceMappingInfo m : document.faceMappings()) {
+                mappings.add(new OmtDocument.FaceMapping(m.faceId(), m.materialId(),
+                        m.u0(), m.v0(), m.u1(), m.v1(), m.uvRotation()));
+            }
+            doc.setFaceMappings(mappings);
+
+            List<OmtDocument.Material> materials = new ArrayList<>(document.materials().size());
+            for (OMTFormat.MaterialInfo m : document.materials()) {
+                materials.add(new OmtDocument.Material(m.materialId(), m.name(), m.renderLayer(), m.textureFile()));
+            }
+            doc.setMaterials(materials);
+
+            for (OMTFormat.MaterialInfo materialInfo : document.materials()) {
+                PixelCanvas texture = materialTextures.get(materialInfo.materialId());
+                if (texture == null) {
+                    logger.warn("No texture data for material {} ({}), skipping PNG",
+                            materialInfo.materialId(), materialInfo.name());
+                    continue;
+                }
+                byte[] pngData = encodeCanvasPNG(texture);
+                if (pngData == null) {
+                    throw new IOException("Failed to encode PNG for material texture: " + materialInfo.textureFile());
+                }
+                doc.setEntry(materialInfo.textureFile(), pngData);
+            }
+            return doc.write();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            throw new IOException("Could not build the .OMT archive: " + e.getMessage(), e);
         }
     }
 
@@ -184,81 +206,6 @@ public class OMTSerializer {
                 faceMappings,
                 materials
         );
-    }
-
-    /**
-     * Write manifest.json to ZIP archive.
-     *
-     * @param zos ZIP output stream
-     * @param document OMT document
-     * @throws IOException if write fails
-     */
-    private void writeManifest(ZipOutputStream zos, OMTFormat.Document document) throws IOException {
-        // Create JSON entry
-        ZipEntry manifestEntry = new ZipEntry(OMTFormat.MANIFEST_FILENAME);
-        zos.putNextEntry(manifestEntry);
-
-        // Serialize document to JSON
-        String json = objectMapper.writeValueAsString(new ManifestDTO(document));
-        byte[] jsonBytes = json.getBytes(StandardCharsets.UTF_8);
-
-        // Write JSON to ZIP
-        zos.write(jsonBytes);
-        zos.flush(); // Ensure data is written to stream
-        zos.closeEntry();
-
-        logger.trace("Wrote manifest.json ({} bytes)", jsonBytes.length);
-    }
-
-    /**
-     * Write layer PNG to ZIP archive.
-     *
-     * @param zos ZIP output stream
-     * @param layer layer to write
-     * @param filename filename in ZIP
-     * @throws IOException if write fails
-     */
-    private void writeLayerPNG(ZipOutputStream zos, Layer layer, String filename) throws IOException {
-        // Create PNG entry
-        ZipEntry layerEntry = new ZipEntry(filename);
-        zos.putNextEntry(layerEntry);
-
-        // Encode layer pixels to PNG
-        byte[] pngData = encodePNG(layer);
-        if (pngData == null) {
-            throw new IOException("Failed to encode PNG for layer: " + layer.getName());
-        }
-
-        // Write PNG to ZIP
-        zos.write(pngData);
-        zos.flush(); // Ensure data is written to stream
-        zos.closeEntry();
-
-        logger.trace("Wrote {} ({} bytes)", filename, pngData.length);
-    }
-
-    /**
-     * Write material texture PNG to ZIP archive.
-     *
-     * @param zos      ZIP output stream
-     * @param texture  material texture pixel data
-     * @param filename filename in ZIP
-     * @throws IOException if write fails
-     */
-    private void writeMaterialPNG(ZipOutputStream zos, PixelCanvas texture, String filename) throws IOException {
-        ZipEntry entry = new ZipEntry(filename);
-        zos.putNextEntry(entry);
-
-        byte[] pngData = encodeCanvasPNG(texture);
-        if (pngData == null) {
-            throw new IOException("Failed to encode PNG for material texture: " + filename);
-        }
-
-        zos.write(pngData);
-        zos.flush();
-        zos.closeEntry();
-
-        logger.trace("Wrote material texture {} ({} bytes)", filename, pngData.length);
     }
 
     /**
@@ -423,97 +370,6 @@ public class OMTSerializer {
         } catch (Exception e) {
             logger.warn("Invalid file path: {}", filePath, e);
             return false;
-        }
-    }
-
-    /**
-     * Data Transfer Object for JSON serialization of manifest.
-     * Jackson serializes public fields or getters automatically.
-     */
-    private static class ManifestDTO {
-        public String version;
-        public CanvasSizeDTO canvasSize;
-        public List<LayerInfoDTO> layers;
-        public int activeLayerIndex;
-        public List<FaceMappingInfoDTO> faceMappings;
-        public List<MaterialInfoDTO> materials;
-
-        public ManifestDTO(OMTFormat.Document document) {
-            this.version = document.version();
-            this.canvasSize = new CanvasSizeDTO(document.canvasSize());
-            this.layers = new ArrayList<>();
-            for (OMTFormat.LayerInfo layerInfo : document.layers()) {
-                this.layers.add(new LayerInfoDTO(layerInfo));
-            }
-            this.activeLayerIndex = document.activeLayerIndex();
-
-            this.faceMappings = new ArrayList<>();
-            for (OMTFormat.FaceMappingInfo mapping : document.faceMappings()) {
-                this.faceMappings.add(new FaceMappingInfoDTO(mapping));
-            }
-
-            this.materials = new ArrayList<>();
-            for (OMTFormat.MaterialInfo material : document.materials()) {
-                this.materials.add(new MaterialInfoDTO(material));
-            }
-        }
-    }
-
-    private static class CanvasSizeDTO {
-        public int width;
-        public int height;
-
-        public CanvasSizeDTO(OMTFormat.CanvasSize canvasSize) {
-            this.width = canvasSize.width();
-            this.height = canvasSize.height();
-        }
-    }
-
-    private static class LayerInfoDTO {
-        public String name;
-        public boolean visible;
-        public float opacity;
-        public String dataFile;
-
-        public LayerInfoDTO(OMTFormat.LayerInfo layerInfo) {
-            this.name = layerInfo.name();
-            this.visible = layerInfo.visible();
-            this.opacity = layerInfo.opacity();
-            this.dataFile = layerInfo.dataFile();
-        }
-    }
-
-    private static class FaceMappingInfoDTO {
-        public int faceId;
-        public int materialId;
-        public float u0;
-        public float v0;
-        public float u1;
-        public float v1;
-        public int uvRotation;
-
-        public FaceMappingInfoDTO(OMTFormat.FaceMappingInfo mapping) {
-            this.faceId = mapping.faceId();
-            this.materialId = mapping.materialId();
-            this.u0 = mapping.u0();
-            this.v0 = mapping.v0();
-            this.u1 = mapping.u1();
-            this.v1 = mapping.v1();
-            this.uvRotation = mapping.uvRotation();
-        }
-    }
-
-    private static class MaterialInfoDTO {
-        public int materialId;
-        public String name;
-        public String renderLayer;
-        public String textureFile;
-
-        public MaterialInfoDTO(OMTFormat.MaterialInfo material) {
-            this.materialId = material.materialId();
-            this.name = material.name();
-            this.renderLayer = material.renderLayer();
-            this.textureFile = material.textureFile();
         }
     }
 }

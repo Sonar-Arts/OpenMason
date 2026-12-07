@@ -7,6 +7,7 @@
 #include "omformat/omo.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstring>
 #include <exception>
@@ -1398,6 +1399,45 @@ int32_t co_omt_entry_set(co_omt* t, const char* name, const uint8_t* data, int64
     }
     return CO_OK;
     CO_GUARD_END(CO_ERR_ARG)
+}
+
+namespace {
+
+float clamp01(float v) { return v < 0.f ? 0.f : (v > 1.f ? 1.f : v); }
+
+// Java's Math.round for a value in [0, 255]: half up, exact (never floor(v + 0.5f), which rounds 0.49999997 up).
+uint8_t round_byte(float v) { return static_cast<uint8_t>(std::lround(v)); }
+
+}  // namespace
+
+int32_t co_omt_composite(const uint8_t* const* layers, const float* opacities, int32_t count, int64_t pixel_count,
+                         uint8_t* out) {
+    if (count < 0 || pixel_count < 0 || pixel_count > (int64_t{1} << 28) || out == nullptr ||
+        (count > 0 && (layers == nullptr || opacities == nullptr))) {
+        return error(CO_ERR_ARG, "co_omt_composite: bad arguments");
+    }
+    const std::size_t bytes = static_cast<std::size_t>(pixel_count) * 4;
+    std::memset(out, 0, bytes);
+    for (int32_t l = 0; l < count; ++l) {
+        const uint8_t* src = layers[l];
+        if (src == nullptr) return error(CO_ERR_ARG, "co_omt_composite: layer " + std::to_string(l) + " is null");
+        const float opacity = clamp01(opacities[l]);
+        for (std::size_t i = 0; i < bytes; i += 4) {
+            const float src_a = (static_cast<float>(src[i + 3]) / 255.0f) * opacity;
+            if (src_a <= 0.0f) continue;
+            const float dst_a = static_cast<float>(out[i + 3]) / 255.0f;
+            const float out_a = src_a + dst_a * (1.0f - src_a);
+            if (out_a <= 0.0f) continue;
+            for (std::size_t c = 0; c < 3; ++c) {
+                const float src_c = static_cast<float>(src[i + c]) / 255.0f;
+                const float dst_c = static_cast<float>(out[i + c]) / 255.0f;
+                const float out_c = (src_c * src_a + dst_c * dst_a * (1.0f - src_a)) / out_a;
+                out[i + c] = round_byte(clamp01(out_c) * 255.0f);
+            }
+            out[i + 3] = round_byte(clamp01(out_a) * 255.0f);
+        }
+    }
+    return CO_OK;
 }
 
 }  // extern "C"

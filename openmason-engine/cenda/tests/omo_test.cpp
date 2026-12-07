@@ -1389,6 +1389,32 @@ void abi_omt() {
     }
     CHECK(co_omt_read(u8(written), 10, &result) == nullptr && result == CO_ERR_FORMAT);
 }
+
+// co_omt_composite: straight-alpha source-over, bottom first (bit parity with the Java compositor it replaced is
+// the Java-side OmtCompositorNativeParityTest; these are the hand-worked cases).
+void abi_omt_composite() {
+    const uint8_t red[8] = {255, 0, 0, 255, 255, 0, 0, 255};
+    const uint8_t blue[8] = {0, 0, 255, 255, 0, 0, 255, 0};  // second pixel fully transparent
+    const uint8_t* layers[2] = {red, blue};
+    const float opacities[2] = {1.f, 0.5f};
+    uint8_t out[8] = {9, 9, 9, 9, 9, 9, 9, 9};
+    CHECK(co_omt_composite(layers, opacities, 2, 2, out) == CO_OK);
+    // Half blue over opaque red: 127.5 rounds half up, as Math.round does.
+    CHECK(out[0] == 128 && out[1] == 0 && out[2] == 128 && out[3] == 255);
+    CHECK(out[4] == 255 && out[5] == 0 && out[6] == 0 && out[7] == 255);
+    // Opacity is clamped; an opaque top layer replaces what is under it.
+    const float loud[2] = {1.f, 7.f};
+    CHECK(co_omt_composite(layers, loud, 2, 1, out) == CO_OK);
+    CHECK(out[0] == 0 && out[1] == 0 && out[2] == 255 && out[3] == 255);
+    // No layers: transparent black.
+    CHECK(co_omt_composite(nullptr, nullptr, 0, 2, out) == CO_OK);
+    for (uint8_t v : out) CHECK(v == 0);
+    CHECK(co_omt_composite(layers, opacities, 2, 2, nullptr) == CO_ERR_ARG);
+    CHECK(co_omt_composite(nullptr, opacities, 2, 2, out) == CO_ERR_ARG);
+    CHECK(co_omt_composite(layers, opacities, -1, 2, out) == CO_ERR_ARG);
+    const uint8_t* holed[2] = {red, nullptr};
+    CHECK(co_omt_composite(holed, opacities, 2, 2, out) == CO_ERR_ARG);
+}
 }  // namespace
 
 int main() {
@@ -1402,6 +1428,7 @@ int main() {
     abi_read_back(omo::write(sample_document()), "sample");
     abi_errors();
     abi_omt();
+    abi_omt_composite();
     fixtures();
     golden();
     if (failures != 0) {

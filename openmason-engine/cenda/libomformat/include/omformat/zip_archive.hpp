@@ -21,7 +21,9 @@ struct ZipEntry {
     std::vector<std::byte> data;
     // Writing only: the payload is already compressed (e.g. an embedded .omo, itself a zip), so deflate it
     // at the fastest level. Entries are never STORED: miniz's in-memory writer always adds a data
-    // descriptor, and java.util.zip.ZipInputStream rejects a descriptor on a stored entry.
+    // descriptor, and java.util.zip.ZipInputStream rejects a descriptor on a stored entry. That includes
+    // entries of 1 - 3 bytes, which miniz would store whatever the level: write_zip hands those over as a
+    // DEFLATE stored block instead.
     bool precompressed = false;
 };
 

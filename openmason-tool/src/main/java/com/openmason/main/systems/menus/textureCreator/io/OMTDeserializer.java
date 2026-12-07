@@ -1,7 +1,6 @@
 package com.openmason.main.systems.menus.textureCreator.io;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.openmason.engine.format.omt.OmtDocument;
 import com.openmason.main.systems.menus.textureCreator.canvas.PixelCanvas;
 import com.openmason.main.systems.menus.textureCreator.layers.Layer;
 import com.openmason.main.systems.menus.textureCreator.layers.LayerManager;
@@ -10,15 +9,15 @@ import org.lwjgl.stb.STBImage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.*;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 /**
  * Deserializer for Open Mason Texture (.OMT) file format.
@@ -31,17 +30,6 @@ import java.util.zip.ZipInputStream;
 public class OMTDeserializer {
 
     private static final Logger logger = LoggerFactory.getLogger(OMTDeserializer.class);
-    private final ObjectMapper objectMapper;
-
-    /**
-     * Create deserializer with JSON support.
-     */
-    public OMTDeserializer() {
-        this.objectMapper = new ObjectMapper();
-        // Ignore unknown JSON properties for forward compatibility
-        this.objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-    }
-
     /**
      * Result of a full .OMT file load, including face mapping and material data.
      *
@@ -90,18 +78,16 @@ public class OMTDeserializer {
         }
 
         try {
-            // Extract ZIP contents to memory
-            OMTArchive archive = extractArchive(file);
-            if (archive == null) {
-                logger.error("Failed to extract .OMT archive: {}", filePath);
-                return null;
-            }
-
-            // Parse manifest
-            OMTFormat.Document document = parseManifest(archive.manifestData);
-            if (document == null) {
-                logger.error("Failed to parse manifest.json: {}", filePath);
-                return null;
+            // Read the archive through the native codec (Cenda co_omt_*, OpenMason #3)
+            OMTArchive archive = new OMTArchive();
+            OMTFormat.Document document;
+            try (OmtDocument doc = OmtDocument.read(Files.readAllBytes(file.toPath()))) {
+                document = toDocument(doc);
+                if (document == null) {
+                    logger.error("Failed to parse manifest.json: {}", filePath);
+                    return null;
+                }
+                collectEntries(doc, archive);
             }
 
             // Validate format version
@@ -132,143 +118,59 @@ public class OMTDeserializer {
         }
     }
 
-    /**
-     * Extract ZIP archive contents to memory.
-     *
-     * @param file ZIP file to extract
-     * @return archive contents, or null if failed
-     * @throws IOException if read fails
-     */
-    private OMTArchive extractArchive(File file) throws IOException {
-        OMTArchive archive = new OMTArchive();
-
-        try (FileInputStream fis = new FileInputStream(file);
-             ZipInputStream zis = new ZipInputStream(fis)) {
-
-            ZipEntry entry;
-            while ((entry = zis.getNextEntry()) != null) {
-                String entryName = entry.getName();
-
-                // Read entry data
-                byte[] entryData = readEntryData(zis);
-
-                // Store based on entry type
-                if (OMTFormat.MANIFEST_FILENAME.equals(entryName)) {
-                    archive.manifestData = entryData;
-                    logger.trace("Extracted manifest.json ({} bytes)", entryData.length);
-                } else if (entryName.startsWith(OMTFormat.LAYER_FILENAME_PREFIX)
-                        && entryName.endsWith(OMTFormat.LAYER_FILENAME_SUFFIX)) {
-                    archive.layerData.put(entryName, entryData);
-                    logger.trace("Extracted {} ({} bytes)", entryName, entryData.length);
-                } else if (entryName.startsWith(OMTFormat.MATERIAL_FILENAME_PREFIX)
-                        && entryName.endsWith(OMTFormat.MATERIAL_FILENAME_SUFFIX)) {
-                    archive.materialData.put(entryName, entryData);
-                    logger.trace("Extracted material {} ({} bytes)", entryName, entryData.length);
-                } else {
-                    logger.warn("Ignoring unknown entry in .OMT archive: {}", entryName);
-                }
-
-                zis.closeEntry();
+    /** Layer and material PNGs by entry name; anything else in the archive is ignored here. */
+    private void collectEntries(OmtDocument doc, OMTArchive archive) {
+        for (OmtDocument.Layer layer : doc.layers()) {
+            String name = layer.dataFile();
+            if (layer.png().length > 0 && name.startsWith(OMTFormat.LAYER_FILENAME_PREFIX)
+                    && name.endsWith(OMTFormat.LAYER_FILENAME_SUFFIX)) {
+                archive.layerData.put(name, layer.png());
             }
         }
-
-        // Validate archive
-        if (archive.manifestData == null) {
-            logger.error("Missing manifest.json in .OMT archive");
-            return null;
+        for (OmtDocument.Entry entry : doc.entries()) {
+            String name = entry.name();
+            if (name.startsWith(OMTFormat.MATERIAL_FILENAME_PREFIX)
+                    && name.endsWith(OMTFormat.MATERIAL_FILENAME_SUFFIX)) {
+                archive.materialData.put(name, entry.data());
+            } else if (!(name.startsWith(OMTFormat.LAYER_FILENAME_PREFIX)
+                    && name.endsWith(OMTFormat.LAYER_FILENAME_SUFFIX))) {
+                logger.warn("Ignoring unknown entry in .OMT archive: {}", name);
+            }
         }
-
-        return archive;
     }
 
     /**
-     * Read ZIP entry data to byte array.
+     * The manifest as the editor's document model.
      *
-     * @param zis ZIP input stream positioned at entry
-     * @return entry data
-     * @throws IOException if read fails
+     * <p>Backward-compatible: files without {@code faceMappings} or {@code materials} give empty lists.
+     *
+     * @return the document, or null when the manifest is unusable (no canvas size)
      */
-    private byte[] readEntryData(ZipInputStream zis) throws IOException {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        byte[] buffer = new byte[8192];
-        int bytesRead;
-        while ((bytesRead = zis.read(buffer)) != -1) {
-            baos.write(buffer, 0, bytesRead);
-        }
-        return baos.toByteArray();
-    }
-
-    /**
-     * Parse manifest.json data.
-     *
-     * <p>Backward-compatible: missing {@code faceMappings} and {@code materials}
-     * fields default to empty lists.
-     *
-     * @param manifestData JSON data as bytes
-     * @return parsed document, or null if failed
-     */
-    private OMTFormat.Document parseManifest(byte[] manifestData) {
+    private OMTFormat.Document toDocument(OmtDocument doc) {
         try {
-            // Parse JSON to DTO
-            ManifestDTO dto = objectMapper.readValue(manifestData, ManifestDTO.class);
-
-            // Convert DTO to domain model
-            OMTFormat.CanvasSize canvasSize = new OMTFormat.CanvasSize(
-                    dto.canvasSize.width,
-                    dto.canvasSize.height
-            );
+            OmtDocument.Info info = doc.info();
+            OMTFormat.CanvasSize canvasSize = new OMTFormat.CanvasSize(info.width(), info.height());
 
             List<OMTFormat.LayerInfo> layers = new ArrayList<>();
-            for (LayerInfoDTO layerDTO : dto.layers) {
-                OMTFormat.LayerInfo layerInfo = new OMTFormat.LayerInfo(
-                        layerDTO.name,
-                        layerDTO.visible,
-                        layerDTO.opacity,
-                        layerDTO.dataFile
-                );
-                layers.add(layerInfo);
+            for (OmtDocument.Layer layer : doc.layers()) {
+                layers.add(new OMTFormat.LayerInfo(layer.name(), layer.visible(), layer.opacity(), layer.dataFile()));
             }
 
-            // Parse face mappings (backward-compatible: may be null)
             List<OMTFormat.FaceMappingInfo> faceMappings = new ArrayList<>();
-            if (dto.faceMappings != null) {
-                for (FaceMappingInfoDTO mappingDTO : dto.faceMappings) {
-                    faceMappings.add(new OMTFormat.FaceMappingInfo(
-                            mappingDTO.faceId,
-                            mappingDTO.materialId,
-                            mappingDTO.u0,
-                            mappingDTO.v0,
-                            mappingDTO.u1,
-                            mappingDTO.v1,
-                            mappingDTO.uvRotation
-                    ));
-                }
+            for (OmtDocument.FaceMapping m : doc.faceMappings()) {
+                faceMappings.add(new OMTFormat.FaceMappingInfo(m.faceId(), m.materialId(),
+                        m.u0(), m.v0(), m.u1(), m.v1(), m.uvRotation()));
             }
 
-            // Parse materials (backward-compatible: may be null)
             List<OMTFormat.MaterialInfo> materials = new ArrayList<>();
-            if (dto.materials != null) {
-                for (MaterialInfoDTO materialDTO : dto.materials) {
-                    materials.add(new OMTFormat.MaterialInfo(
-                            materialDTO.materialId,
-                            materialDTO.name,
-                            materialDTO.renderLayer,
-                            materialDTO.textureFile
-                    ));
-                }
+            for (OmtDocument.Material m : doc.materials()) {
+                materials.add(new OMTFormat.MaterialInfo(m.materialId(), m.name(), m.renderLayer(), m.textureFile()));
             }
 
-            return new OMTFormat.Document(
-                    dto.version,
-                    canvasSize,
-                    layers,
-                    dto.activeLayerIndex,
-                    faceMappings,
-                    materials
-            );
-
-        } catch (Exception e) {
-            logger.error("Error parsing manifest.json", e);
+            return new OMTFormat.Document(doc.version(), canvasSize, layers, info.activeLayer(),
+                    faceMappings, materials);
+        } catch (RuntimeException e) {
+            logger.error("Error reading manifest.json", e);
             return null;
         }
     }
@@ -493,54 +395,9 @@ public class OMTDeserializer {
         return file.exists() && file.isFile();
     }
 
-    /**
-     * In-memory representation of extracted .OMT archive.
-     */
+    /** The layer and material PNGs of a read archive, by entry name. */
     private static class OMTArchive {
-        byte[] manifestData;
-        Map<String, byte[]> layerData = new HashMap<>();
-        Map<String, byte[]> materialData = new HashMap<>();
-    }
-
-    /**
-     * Data Transfer Objects for JSON deserialization.
-     * Jackson deserializes to public fields automatically.
-     */
-    private static class ManifestDTO {
-        public String version;
-        public CanvasSizeDTO canvasSize;
-        public List<LayerInfoDTO> layers;
-        public int activeLayerIndex;
-        public List<FaceMappingInfoDTO> faceMappings;
-        public List<MaterialInfoDTO> materials;
-    }
-
-    private static class CanvasSizeDTO {
-        public int width;
-        public int height;
-    }
-
-    private static class LayerInfoDTO {
-        public String name;
-        public boolean visible;
-        public float opacity;
-        public String dataFile;
-    }
-
-    private static class FaceMappingInfoDTO {
-        public int faceId;
-        public int materialId;
-        public float u0;
-        public float v0;
-        public float u1;
-        public float v1;
-        public int uvRotation;
-    }
-
-    private static class MaterialInfoDTO {
-        public int materialId;
-        public String name;
-        public String renderLayer;
-        public String textureFile;
+        final Map<String, byte[]> layerData = new HashMap<>();
+        final Map<String, byte[]> materialData = new HashMap<>();
     }
 }

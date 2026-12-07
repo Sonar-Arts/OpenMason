@@ -1,9 +1,12 @@
 #include "omformat/byte_reader.hpp"
 #include "omformat/version.hpp"
+#include "omformat/zip_archive.hpp"
 
 #include <array>
 #include <cstdio>
 #include <cstdlib>
+#include <string>
+#include <vector>
 
 namespace {
 
@@ -21,9 +24,43 @@ std::array<std::byte, 8> demo_bytes() {
             std::byte{0x4F}, std::byte{0x4D}, std::byte{0x4F}, std::byte{0x00}};
 }
 
+// Entries of every small size come back, and none is written as "stored with a data descriptor": stream readers
+// (java.util.zip.ZipInputStream) refuse that pair, and miniz produces it for 1 - 3 byte entries left to itself.
+void tiny_zip_entries() {
+    using cenda::omformat::ZipEntry;
+    std::vector<ZipEntry> entries;
+    for (std::size_t n = 0; n <= 5; ++n) {
+        ZipEntry e;
+        e.name = "e" + std::to_string(n) + ".bin";
+        for (std::size_t i = 0; i < n; ++i) e.data.push_back(static_cast<std::byte>(0xA0 + n + i));
+        entries.push_back(std::move(e));
+    }
+    const std::vector<std::byte> zip = cenda::omformat::write_zip(entries);
+    const std::vector<ZipEntry> back = cenda::omformat::read_zip(zip);
+    check(back.size() == entries.size(), "tiny zip: entry count");
+    for (std::size_t i = 0; i < back.size() && i < entries.size(); ++i) {
+        check(back[i].name == entries[i].name && back[i].data == entries[i].data, "tiny zip: entry round trip");
+    }
+    // Central directory records: PK 01 02, general purpose flags at +8, method at +10.
+    std::size_t records = 0;
+    for (std::size_t i = 0; i + 12 <= zip.size(); ++i) {
+        if (zip[i] != std::byte{'P'} || zip[i + 1] != std::byte{'K'} || zip[i + 2] != std::byte{1} ||
+            zip[i + 3] != std::byte{2}) {
+            continue;
+        }
+        ++records;
+        const unsigned flags = std::to_integer<unsigned>(zip[i + 8]) | (std::to_integer<unsigned>(zip[i + 9]) << 8);
+        const unsigned method = std::to_integer<unsigned>(zip[i + 10]) | (std::to_integer<unsigned>(zip[i + 11]) << 8);
+        check(!((flags & 0x8u) != 0 && method == 0), "tiny zip: no stored entry carries a data descriptor");
+    }
+    check(records == entries.size(), "tiny zip: central directory records");
+    check(cenda::omformat::write_zip(entries) == zip, "tiny zip: deterministic");
+}
+
 } // namespace
 
 int main() {
+    tiny_zip_entries();
     using cenda::omformat::bounds_error;
     using cenda::omformat::ByteReader;
 

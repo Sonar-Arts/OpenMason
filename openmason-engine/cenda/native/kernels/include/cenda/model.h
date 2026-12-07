@@ -364,6 +364,14 @@ int32_t co_omt_entry_get(const co_omt* t, int32_t index, const char** out_name, 
 /* Replaces / appends by name; data NULL removes. CO_ERR_ARG for manifest.json or a layer's data file. */
 int32_t co_omt_entry_set(co_omt* t, const char* name, const uint8_t* data, int64_t size);
 
+/* Flattens decoded layers, bottom first, with straight-alpha source-over blending (the texture editor's rule; the
+ * arithmetic of the Java OmtCompositor it replaces, single precision, operation for operation): each layers[i] is
+ * pixel_count tightly packed RGBA pixels, opacities[i] is clamped to [0, 1]. out (pixel_count * 4 bytes) is cleared
+ * to transparent black first. Decoding the PNGs and choosing the layers (visible, canvas-sized) stay the caller's.
+ * CO_ERR_ARG for a null pointer, a negative count or a pixel count beyond 2^28. */
+int32_t co_omt_composite(const uint8_t* const* layers, const float* opacities, int32_t count, int64_t pixel_count,
+                         uint8_t* out);
+
 #ifdef __cplusplus
 }
 #endif
