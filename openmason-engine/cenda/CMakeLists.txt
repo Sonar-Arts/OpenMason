@@ -40,6 +40,18 @@ if(CENDA_BUILD_KERNELS)
     add_subdirectory(native/kernels)
 endif()
 
+# MasonPaint (libmason_paint, OpenMason #4): Skia behind the mp_* ABI, its own library. Skipped on a
+# platform MasonSkia has no pinned Skia for.
+option(MASON_BUILD_PAINT "Build MasonPaint, the native painting library (prebuilt Skia via FetchContent)" ON)
+if(MASON_BUILD_PAINT)
+    include(MasonSkia)
+    if(MASON_SKIA_AVAILABLE)
+        add_subdirectory(native/paint)
+    else()
+        message(STATUS "MasonPaint: no pinned Skia for this platform; not built")
+    endif()
+endif()
+
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()

@@ -38,10 +38,10 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - { os: ubuntu-latest,    platform: linux-x86_64,   lib: libcenda_kernels.so }
-          - { os: ubuntu-24.04-arm, platform: linux-aarch64,  lib: libcenda_kernels.so }
-          - { os: windows-latest,   platform: windows-x86_64, lib: cenda_kernels.dll }
-          - { os: macos-latest,     platform: macos-aarch64,  lib: libcenda_kernels.dylib }
+          - { os: ubuntu-latest,    platform: linux-x86_64,   lib: libcenda_kernels.so,    paint: libmason_paint.so }
+          - { os: ubuntu-24.04-arm, platform: linux-aarch64,  lib: libcenda_kernels.so,    paint: libmason_paint.so }
+          - { os: windows-latest,   platform: windows-x86_64, lib: cenda_kernels.dll,      paint: mason_paint.dll }
+          - { os: macos-latest,     platform: macos-aarch64,  lib: libcenda_kernels.dylib, paint: libmason_paint.dylib }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -51,6 +51,11 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: ./.github/actions/cenda-deps-cache
+
+      - name: Skia system libraries (Linux)
+        # MasonPaint links freetype, GL and EGL (the Skia it embeds is Skija's build).
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libfontconfig1 libfreetype6
 
       - name: Configure Cenda (release)
         working-directory: openmason-engine/cenda
@@ -76,6 +81,11 @@ jobs:
             if [[ -f "$dir/${{ matrix.lib }}" ]]; then cp "$dir/${{ matrix.lib }}" "$out/"; break; fi
           done
           [[ -f "$out/${{ matrix.lib }}" ]] || { echo "::error::${{ matrix.lib }} was not built"; exit 1; }
+          for dir in openmason-engine/cenda/build/release/native/paint \
+                     openmason-engine/cenda/build/release/native/paint/Release; do
+            if [[ -f "$dir/${{ matrix.paint }}" ]]; then cp "$dir/${{ matrix.paint }}" "$out/"; break; fi
+          done
+          [[ -f "$out/${{ matrix.paint }}" ]] || { echo "::error::${{ matrix.paint }} was not built"; exit 1; }
 
       - uses: actions/upload-artifact@v7
         with:
@@ -103,7 +113,9 @@ jobs:
         run: |
           find openmason-engine/cenda/build/natives-stage -type f | sort
           for p in linux-x86_64/libcenda_kernels.so linux-aarch64/libcenda_kernels.so \
-                   windows-x86_64/cenda_kernels.dll macos-aarch64/libcenda_kernels.dylib; do
+                   windows-x86_64/cenda_kernels.dll macos-aarch64/libcenda_kernels.dylib \
+                   linux-x86_64/libmason_paint.so linux-aarch64/libmason_paint.so \
+                   windows-x86_64/mason_paint.dll macos-aarch64/libmason_paint.dylib; do
             [[ -f "openmason-engine/cenda/build/natives-stage/natives/$p" ]] || { echo "::error::missing $p"; exit 1; }
           done
 
@@ -141,6 +153,13 @@ jobs:
           jar tf "$jar" | grep '^natives/' | sort
           n=$(jar tf "$jar" | grep -cE '^natives/[^/]+/(lib)?cenda_kernels\.(so|dll|dylib)$')
           [[ "$n" -eq 4 ]] || { echo "::error::expected 4 platform libraries in $jar, found $n"; exit 1; }
+
+      - name: engine-ui carries MasonPaint for every platform
+        run: |
+          jar=openmason-engine/engine-ui/target/openmason-engine-ui-${{ steps.version.outputs.version }}.jar
+          jar tf "$jar" | grep '^natives/' | sort
+          n=$(jar tf "$jar" | grep -cE '^natives/[^/]+/(lib)?mason_paint\.(so|dll|dylib)$')
+          [[ "$n" -eq 4 ]] || { echo "::error::expected 4 MasonPaint libraries in $jar, found $n"; exit 1; }
 
       - name: Deploy to GitHub Packages
         env:

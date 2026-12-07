@@ -36,6 +36,11 @@ jobs:
 
       - uses: ./.github/actions/cenda-deps-cache
 
+      - name: Skia system libraries
+        # MasonPaint links freetype, GL and EGL (the Skia it embeds is Skija's build), and libskija.so needs
+        # them plus fontconfig at run time, even for CPU raster surfaces. The bare runner has no GL or EGL.
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libfontconfig1 libfreetype6
+
       - name: Configure Cenda (release)
         working-directory: openmason-engine/cenda
         # FETCHCONTENT_BASE_DIR overrides the preset's $HOME cache (restored by cenda-deps-cache).
@@ -46,10 +51,6 @@ jobs:
       - name: Build Cenda
         working-directory: openmason-engine/cenda
         run: cmake --build --preset release --parallel
-
-      - name: Skija runtime libraries
-        # libskija.so links libEGL/libGL even for CPU raster surfaces; the bare runner has neither.
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libfontconfig1
 
       - uses: actions/setup-java@v6
         with:
@@ -92,6 +93,11 @@ jobs:
 
       - uses: ./.github/actions/cenda-deps-cache
 
+      - name: Skia system libraries (Linux)
+        # Needed to LINK MasonPaint (freetype, GL, EGL) and to run Skija (those plus fontconfig).
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libfontconfig1 libfreetype6
+
       - name: Configure Cenda (release)
         working-directory: openmason-engine/cenda
         # FETCHCONTENT_BASE_DIR overrides the preset's $HOME cache, which Windows runners lack
@@ -109,10 +115,6 @@ jobs:
         timeout-minutes: 10
         run: ctest --preset release
 
-      - name: Skija runtime libraries (Linux)
-        if: runner.os == 'Linux'
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libfontconfig1
-
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -122,7 +124,7 @@ jobs:
       - name: Java handshake + UI scripting suites
         run: >
           mvn -B -q -ntp -pl openmason-engine/engine-core,openmason-engine/engine-ui -am test
-          -Dtest='CendaKernelsTest,CendaLua*Test,CendaFlexTest,UiNativeHealthTest,Script*Test,MinigameBenchmarkTest,UiApiSurfaceTest'
+          -Dtest='CendaKernelsTest,CendaLua*Test,CendaFlexTest,UiNativeHealthTest,Script*Test,MinigameBenchmarkTest,UiApiSurfaceTest,MasonPaintSpikeTest'
           -Dsurefire.failIfNoSpecifiedTests=false
 
       - name: Package (engine, Cenda SDK, tool)
@@ -134,9 +136,9 @@ jobs:
         # so check every jar that ships it. The platform dir must match NativeLibraryExtractor's.
         run: |
           case "${{ runner.os }}" in
-            Linux) os=linux; lib=libcenda_kernels.so ;;
-            macOS) os=macos; lib=libcenda_kernels.dylib ;;
-            Windows) os=windows; lib=cenda_kernels.dll ;;
+            Linux) os=linux; lib=libcenda_kernels.so; paint=libmason_paint.so ;;
+            macOS) os=macos; lib=libcenda_kernels.dylib; paint=libmason_paint.dylib ;;
+            Windows) os=windows; lib=cenda_kernels.dll; paint=mason_paint.dll ;;
           esac
           case "${{ runner.arch }}" in
             X64) arch=x86_64 ;;
@@ -146,6 +148,19 @@ jobs:
           entry="natives/$os-$arch/$lib"
           status=0
           for jar in openmason-engine/engine-core/target/openmason-engine-core-*.jar \
+                     openmason-tool/target/openmason-tool-*-shaded.jar; do
+            case "$jar" in *-sources.jar) continue ;; esac
+            if [[ ! -f "$jar" ]]; then
+              echo "::error::expected jar not found: $jar"; status=1
+            elif jar tf "$jar" | grep -qx "$entry"; then
+              echo "$jar: $entry"
+            else
+              echo "::error::$jar is missing $entry"; status=1
+            fi
+          done
+          # MasonPaint (Skia) ships in engine-ui, and with it in the tool.
+          entry="natives/$os-$arch/$paint"
+          for jar in openmason-engine/engine-ui/target/openmason-engine-ui-*.jar \
                      openmason-tool/target/openmason-tool-*-shaded.jar; do
             case "$jar" in *-sources.jar) continue ;; esac
             if [[ ! -f "$jar" ]]; then

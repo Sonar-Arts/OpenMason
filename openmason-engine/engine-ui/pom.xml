@@ -58,6 +58,70 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
             </plugin>
+            <!-- Packages a built MasonPaint (libmason_paint, Skia behind the mp_* ABI, OpenMason #4) as the
+                 classpath resource natives/<platform>/<lib>, which MasonPaint extracts to the per-user
+                 cache when no dev build directory is found. Same scheme as engine-core's kernels library:
+                 a missing build directory is skipped (local and tool-only builds); CI checks the jar. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>package-mason-paint</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}/natives/${cenda.natives.dir}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/../cenda/build/release/native/paint</directory>
+                                    <filtering>false</filtering>
+                                    <includes>
+                                        <include>libmason_paint.so</include>
+                                        <include>libmason_paint.dylib</include>
+                                        <include>mason_paint.dll</include>
+                                    </includes>
+                                </resource>
+                                <resource>
+                                    <!-- multi-config generators (Visual Studio, Xcode) -->
+                                    <directory>${project.basedir}/../cenda/build/release/native/paint/Release</directory>
+                                    <filtering>false</filtering>
+                                    <includes>
+                                        <include>libmason_paint.dylib</include>
+                                        <include>mason_paint.dll</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                    <!-- Release builds (publish.yml) stage every platform's library under
+                         cenda/build/natives-stage/natives/<platform>/ and package them all. Absent locally
+                         = skipped. -->
+                    <execution>
+                        <id>package-staged-mason-paint</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/../cenda/build/natives-stage</directory>
+                                    <filtering>false</filtering>
+                                    <includes>
+                                        <include>natives/*/libmason_paint.so</include>
+                                        <include>natives/*/libmason_paint.dylib</include>
+                                        <include>natives/*/mason_paint.dll</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 </project>

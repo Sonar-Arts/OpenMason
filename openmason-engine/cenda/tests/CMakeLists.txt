@@ -193,3 +193,17 @@ if(CENDA_BUILD_KERNELS AND CENDA_BUILD_INFER)
                 ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
     endif()
 endif()
+
+# MasonPaint (mp_*, OpenMason #4): the library answers its handshake and paints on a raster surface. Pixel
+# parity with the Java raster reference is the Java-side MasonPaintSpikeTest (0 px over the golden scenes).
+if(TARGET mason_paint)
+    add_executable(paint paint_test.cpp)
+    target_link_libraries(paint PRIVATE mason_paint cenda_warnings)
+    add_test(NAME paint COMMAND paint)
+    set_tests_properties(paint PROPERTIES TIMEOUT 60)
+    if(WIN32)
+        # The test loads mason_paint.dll from its own directory.
+        add_custom_command(TARGET paint POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:mason_paint> $<TARGET_FILE_DIR:paint>)
+    endif()
+endif()

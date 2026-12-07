@@ -36,6 +36,7 @@ module openmason.engine.ui {
     exports com.openmason.engine.ui.l10n;
     exports com.openmason.engine.ui.masonry;
     exports com.openmason.engine.ui.masonry.textures;
+    exports com.openmason.engine.ui.paint;
     exports com.openmason.engine.ui.rendering;
     exports com.openmason.engine.ui.runtime;
     exports com.openmason.engine.ui.runtime.access;

@@ -7,6 +7,10 @@
 # (disconnected: a restored git checkout must not `git fetch` to re-check its tag; a pin change edits
 # a hashed CMake file, which misses the cache and starts from an empty dir anyway).
 #
+# NOT cached either: the prebuilt Skia of MasonPaint (mason_skia-*, cmake/MasonSkia.cmake). It is one
+# 40 MB GitHub release asset that unpacks to 600 MB per platform, so it is downloaded every run rather
+# than spending the repository's cache quota.
+#
 # Cached: the *-src source trees and the *-subbuild download/populate projects (their stamps are what
 # lets FetchContent skip the download). NOT cached: the *-build dirs, which hold compiled objects of
 # the main project's build. The runner image version is in the key because a subbuild records its
@@ -28,4 +32,6 @@ runs:
         path: |
           ${{ runner.temp }}/cenda-deps
           !${{ runner.temp }}/cenda-deps/*-build
+          !${{ runner.temp }}/cenda-deps/mason_skia-src
+          !${{ runner.temp }}/cenda-deps/mason_skia-subbuild
         key: cenda-deps-${{ runner.os }}-${{ runner.arch }}-${{ steps.key.outputs.image }}-${{ hashFiles('openmason-engine/cenda/**/CMakeLists.txt', 'openmason-engine/cenda/cmake/*.cmake', 'openmason-engine/cenda/native/kernels/lua/*.cmake') }}
