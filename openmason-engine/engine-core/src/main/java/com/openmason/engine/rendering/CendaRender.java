@@ -39,7 +39,7 @@ public final class CendaRender {
     private static final Logger LOGGER = LoggerFactory.getLogger(CendaRender.class);
 
     /** Must equal {@code CX_ABI_VERSION} in render.h (build-kernels.sh checks both sides). */
-    static final int EXPECTED_ABI = 2;
+    static final int EXPECTED_ABI = 3;
 
     private static final String FULLSCREEN_VERT = "/shaders/postfx/fullscreen.vert";
     private static final String TRANSMITTANCE_FRAG = "/shaders/sky/atmosphere/transmittance_lut.frag";
@@ -86,6 +86,7 @@ public final class CendaRender {
     private static final MethodHandle UW_SET_SETTINGS;
     private static final MethodHandle UW_GET_SETTINGS;
     private static final MethodHandle UW_DRAW;
+    private static final MethodHandle UW_DRAW_WITH;
     private static final MethodHandle UW_DESTROY;
 
     static {
@@ -150,6 +151,7 @@ public final class CendaRender {
         UW_SET_SETTINGS = handle(lookup, "cx_underwater_set_settings", FunctionDescriptor.of(I32, ADDR, ADDR));
         UW_GET_SETTINGS = handle(lookup, "cx_underwater_get_settings", FunctionDescriptor.of(I32, ADDR, ADDR));
         UW_DRAW = handle(lookup, "cx_underwater_draw", FunctionDescriptor.of(I32, ADDR, ADDR));
+        UW_DRAW_WITH = handle(lookup, "cx_underwater_draw_with", FunctionDescriptor.of(I32, ADDR, I32, ADDR));
         UW_DESTROY = handle(lookup, "cx_underwater_destroy", FunctionDescriptor.ofVoid(ADDR));
     }
 
@@ -676,6 +678,23 @@ public final class CendaRender {
             frame.writeTo(frameStruct);
             try {
                 check((int) UW_DRAW.invokeExact(live(), frameStruct), "cx_underwater_draw");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /**
+         * {@link #draw(UnderwaterFrame)} through a program the host linked from
+         * {@link com.openmason.engine.rendering.water.UnderwaterShaderSource} with its hooks spliced in, and on
+         * which it has set its hooks' uniforms. The pass sets its own uniforms on it by name.
+         *
+         * @param program the linked GL program
+         */
+        public void draw(int program, UnderwaterFrame frame) {
+            if (program == 0) throw new IllegalArgumentException("no program (use draw(frame) for the pass's own)");
+            frame.writeTo(frameStruct);
+            try {
+                check((int) UW_DRAW_WITH.invokeExact(live(), program, frameStruct), "cx_underwater_draw_with");
             } catch (Throwable t) {
                 throw rethrow(t);
             }

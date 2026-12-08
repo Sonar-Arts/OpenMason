@@ -227,6 +227,82 @@ class UnderwaterPassGlTest {
         assertTrue(down[2] < got[2], "a downward ray runs into the dark: " + down[2] + " vs " + got[2]);
     }
 
+    /** Bright shafts over a lit wall: sun overhead, strong shafts and caustics. */
+    private UnderwaterSettings sunny() {
+        UnderwaterSettings s = CendaRender.underwaterDefaults();
+        s.causticsStrength = 1f;
+        s.shaftStrength = 4f;
+        s.shaftSteps = 16;
+        s.distortion = 0f;
+        return s;
+    }
+
+    private ShaderProgram hosted(String hook) {
+        ShaderProgram p = new ShaderProgram();
+        p.createVertexShader(UnderwaterShaderSource.vertex());
+        p.createFragmentShader(UnderwaterShaderSource.fragment(new WaterShaderExtension(hook)));
+        p.link();
+        return p;
+    }
+
+    private float sumOfRow(int y) {
+        float sum = 0f;
+        for (int x = 0; x < SIZE; x++) {
+            float[] p = pixel(x, y);
+            sum += p[0] + p[1] + p[2];
+        }
+        return sum;
+    }
+
+    @Test
+    void shaftsAndCausticsAppearOnlyWhereTheHostSaysTheSunReaches() {
+        UnderwaterFrame f = frame();
+        f.sunColor.set(1f);
+        UnderwaterSettings sunny = sunny();
+        UnderwaterSettings dark = sunny();
+        dark.shaftStrength = 0f;
+        dark.shaftSteps = 0;
+        dark.causticsStrength = 0f;
+
+        float[] rows = new float[4];
+        ShaderProgram lit = hosted("""
+            #define UNDERWATER_HOST_SUN_VISIBILITY
+            float underwaterSunVisibility(vec3 pos) { return 1.0; }
+            """);
+        ShaderProgram shadowed = hosted("""
+            #define UNDERWATER_HOST_SUN_VISIBILITY
+            uniform float uHostSun;
+            float underwaterSunVisibility(vec3 pos) { return uHostSun; }
+            """);
+        try {
+            int y = SIZE / 2;
+            underwater.settings(sunny);
+            drawScene(-12f);
+            underwater.draw(f);
+            rows[0] = sumOfRow(y);                       // the pass's own program
+            drawScene(-12f);
+            underwater.draw(lit.getProgramId(), f);
+            rows[1] = sumOfRow(y);                       // a host program, sun everywhere
+            drawScene(-12f);
+            shadowed.bind();
+            shadowed.setFloat("uHostSun", 0f);
+            shadowed.unbind();
+            underwater.draw(shadowed.getProgramId(), f);
+            rows[2] = sumOfRow(y);                       // a host program, sun nowhere
+            assertEquals(GL_NO_ERROR, glGetError());
+            underwater.settings(dark);
+            drawScene(-12f);
+            underwater.draw(f);
+            rows[3] = sumOfRow(y);                       // no shafts or caustics at all
+        } finally {
+            lit.cleanup();
+            shadowed.cleanup();
+        }
+        assertEquals(rows[0], rows[1], 1e-3f, "a host hook returning 1 is the default");
+        assertTrue(rows[0] > rows[3] * 1.02f, "the sun adds light: " + rows[0] + " vs " + rows[3]);
+        assertEquals(rows[3], rows[2], 1e-3f, "in shadow the water is as without shafts or caustics");
+    }
+
     private static int[] state() {
         int[] s = new int[12];
         int i = 0;

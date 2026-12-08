@@ -128,4 +128,17 @@ class WaterShaderSourceTest {
         assumeTrue(GlslValidator.available(), "glslangValidator is not installed");
         assertEquals("", GlslValidator.validate(fragment, "frag"));
     }
+
+    @org.junit.jupiter.api.Test
+    void theUnderwaterStageTakesAHostHookTheSameWay() {
+        String plain = UnderwaterShaderSource.fragment();
+        org.junit.jupiter.api.Assertions.assertFalse(plain.contains(UnderwaterShaderSource.HOOK_MARKER));
+        org.junit.jupiter.api.Assertions.assertTrue(plain.contains("float underwaterSunVisibility(vec3 pos)"));
+        String hook = "#define UNDERWATER_HOST_SUN_VISIBILITY\nfloat underwaterSunVisibility(vec3 pos) { return 0.5; }\n";
+        String hosted = UnderwaterShaderSource.fragment(new WaterShaderExtension(hook));
+        org.junit.jupiter.api.Assertions.assertTrue(
+            hosted.indexOf(hook) < hosted.indexOf("#ifndef UNDERWATER_HOST_SUN_VISIBILITY"),
+            "the host's definition comes before the default it replaces");
+        org.junit.jupiter.api.Assertions.assertTrue(UnderwaterShaderSource.vertex().contains("vUv"));
+    }
 }

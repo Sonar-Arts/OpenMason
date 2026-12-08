@@ -14,6 +14,8 @@ package com.openmason.engine.rendering.water;
  *   <li>{@code WATER_HOST_FOG}: {@code vec3 waterFog(vec3 color, vec3 pos)}, everything between the eye and the
  *       surface (the host's fogs, weather, clouds in front).</li>
  * </ul>
+ * The underwater pass takes one the same way ({@link UnderwaterShaderSource}, hook
+ * {@code UNDERWATER_HOST_SUN_VISIBILITY}).
  * Positions are render space and colours the scene's working space. The GLSL may declare its own uniforms and read
  * the stage's (declared above the splice point).
  */

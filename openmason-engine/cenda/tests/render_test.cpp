@@ -263,6 +263,7 @@ void test_underwater_fog() {
     CHECK(cx_underwater_get_settings(nullptr, &s) == CX_ERR_ARG);
     cx_underwater_frame f{};
     CHECK(cx_underwater_draw(nullptr, &f) == CX_ERR_ARG);
+    CHECK(cx_underwater_draw_with(nullptr, 7, &f) == CX_ERR_ARG);
     const char* src = "#version 330 core\nvoid main() {}\n";
     CHECK(cx_underwater_create(src, src) == nullptr);
     CHECK(error_mentions("cx_gl_load"));

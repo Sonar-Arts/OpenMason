@@ -164,6 +164,10 @@ int32_t cx_underwater_get_settings(const cx_underwater* u, cx_underwater_setting
 }
 
 int32_t cx_underwater_draw(cx_underwater* u, const cx_underwater_frame* frame) {
+    return cx_underwater_draw_with(u, 0, frame);
+}
+
+int32_t cx_underwater_draw_with(cx_underwater* u, uint32_t host_program, const cx_underwater_frame* frame) {
     clear_error();
     if (u == nullptr || frame == nullptr) {
         set_error("null underwater pass or frame");
@@ -209,8 +213,8 @@ int32_t cx_underwater_draw(cx_underwater* u, const cx_underwater_frame* frame) {
     g.glDepthMask(gl::FALSE_);
     g.glDisable(gl::BLEND);
     g.glDisable(gl::CULL_FACE);
-    g.glUseProgram(u->program);
-    const gl::GLuint p = u->program;
+    const gl::GLuint p = host_program != 0 ? static_cast<gl::GLuint>(host_program) : u->program;
+    g.glUseProgram(p);
     auto matrix = [&](const char* name, const float* m) {
         gl::GLint at = g.glGetUniformLocation(p, name);
         if (at >= 0) g.glUniformMatrix4fv(at, 1, gl::FALSE_, m);

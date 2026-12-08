@@ -31,7 +31,7 @@
 extern "C" {
 #endif
 
-#define CX_ABI_VERSION 2
+#define CX_ABI_VERSION 3
 
 enum {
     CX_OK = 0,
@@ -422,6 +422,13 @@ int32_t cx_underwater_draw(cx_underwater* u, const cx_underwater_frame* frame);
 /* Deletes the program, the triangle and the scene copies. Needs the context current. NULL is
  * ignored. */
 void cx_underwater_destroy(cx_underwater* u);
+
+/* ABI 3. cx_underwater_draw through a program the HOST linked: the engine's fullscreen vertex
+ * stage and /shaders/water/underwater.frag with the host's hooks spliced in (how much of the key
+ * light reaches a point in the water: shadow maps, cloud shadows), whose own uniforms the host
+ * has set on it. The pass sets its uniforms on that program by name. `program` 0 is the pass's
+ * own (no hooks). Same state contract and return codes as cx_underwater_draw. */
+int32_t cx_underwater_draw_with(cx_underwater* u, uint32_t program, const cx_underwater_frame* frame);
 
 #ifdef __cplusplus
 }

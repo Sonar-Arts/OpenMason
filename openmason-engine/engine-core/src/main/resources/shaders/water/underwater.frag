@@ -13,6 +13,13 @@
 // The ray is water only as far as the surface: what is seen through Snell's window is air. A
 // pixel nothing was drawn to is water to the end of sight. Colour: the scene's working space
 // in and out, linear light in between.
+//
+// Host hook (UnderwaterShaderSource splices a host's GLSL over the marker line below; a hook
+// is replaced by defining its macro next to the function):
+//   UNDERWATER_HOST_SUN_VISIBILITY  float underwaterSunVisibility(vec3 pos)
+//       0..1: the key light reaching `pos` (render space) in the water - whatever stands
+//       between it and the sun (terrain in a shadow map, clouds). Shafts and caustics only
+//       appear where it does.
 
 in vec2 vUv;
 
@@ -42,6 +49,14 @@ out vec4 fragColor;
 
 #include "/shaders/postfx/tone_curve.glsl"
 #include "/shaders/water/water_common.glsl"
+
+// @underwater-host-hooks
+
+#ifndef UNDERWATER_HOST_SUN_VISIBILITY
+float underwaterSunVisibility(vec3 pos) {
+    return 1.0;
+}
+#endif
 
 // Water to the end of sight, for pixels nothing was drawn to.
 const float FAR = 4096.0;
@@ -96,6 +111,8 @@ void main() {
             vec2 at = pos.xz + uRenderOrigin.xz + L.xz * (below / max(L.y, 0.25));
             float reach = smoothstep(0.0, 0.5, below) * exp(-below * 3.0 / max(uCaustics.z, 0.1));
             float light = dot(sunLight, vec3(0.2126, 0.7152, 0.0722)) * L.y;
+            // Pulled a little toward the eye, off the surface the light falls on.
+            light *= underwaterSunVisibility(pos - dir * 0.05);
             scene *= 1.0 + caustics(at, uCaustics.y, uTime) * uCaustics.x * reach * light * 4.0;
         }
     }
@@ -125,7 +142,9 @@ void main() {
             if (z <= 0.0) break;
             vec2 at = p.xz + uRenderOrigin.xz + L.xz * (z / max(L.y, 0.25));
             float beam = smoothstep(0.25, 1.1, caustics(at, uShafts.z, uTime * 0.6));
-            sum += beam * exp(-extinction * s) * lightAt(z) * exp(-z * 0.08);
+            if (beam <= 0.0) continue;
+            // Only where the sun reaches this stretch of water: no shafts in a mountain's shadow.
+            sum += beam * exp(-extinction * s) * lightAt(z) * exp(-z * 0.08) * underwaterSunVisibility(p);
         }
         float toward = max(dot(dir, L), 0.0);
         float phase = 0.25 + 0.75 * toward * toward * toward;
