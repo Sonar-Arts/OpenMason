@@ -26,7 +26,38 @@ using GLsizeiptr = std::ptrdiff_t;
 
 inline constexpr GLenum FALSE_ = 0;
 inline constexpr GLenum TRUE_ = 1;
+inline constexpr GLenum NONE = 0;
+inline constexpr GLenum NO_ERROR_ = 0;
 inline constexpr GLenum TRIANGLES = 0x0004;
+inline constexpr GLenum DEPTH_BUFFER_BIT = 0x00000100;
+inline constexpr GLenum COLOR_BUFFER_BIT = 0x00004000;
+inline constexpr GLenum LEQUAL = 0x0203;
+inline constexpr GLenum DEPTH_WRITEMASK = 0x0B72;
+inline constexpr GLenum DEPTH_FUNC = 0x0B74;
+inline constexpr GLenum COLOR_WRITEMASK = 0x0C23;
+inline constexpr GLenum UNSIGNED_INT = 0x1405;
+inline constexpr GLenum DEPTH = 0x1801;
+inline constexpr GLenum STENCIL = 0x1802;
+inline constexpr GLenum DEPTH_COMPONENT = 0x1902;
+inline constexpr GLenum NEAREST = 0x2600;
+inline constexpr GLenum POLYGON_OFFSET_UNITS = 0x2A00;
+inline constexpr GLenum POLYGON_OFFSET_FACTOR = 0x8038;
+inline constexpr GLenum POLYGON_OFFSET_FILL = 0x8037;
+inline constexpr GLenum BLEND_DST_RGB = 0x80C8;
+inline constexpr GLenum BLEND_SRC_RGB = 0x80C9;
+inline constexpr GLenum BLEND_DST_ALPHA = 0x80CA;
+inline constexpr GLenum BLEND_SRC_ALPHA = 0x80CB;
+inline constexpr GLenum DEPTH_COMPONENT24 = 0x81A6;
+inline constexpr GLenum FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE = 0x8CD0;
+inline constexpr GLenum FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE = 0x8216;
+inline constexpr GLenum FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE = 0x8217;
+inline constexpr GLenum DEPTH_STENCIL_ATTACHMENT = 0x821A;
+inline constexpr GLenum DEPTH_STENCIL = 0x84F9;
+inline constexpr GLenum UNSIGNED_INT_24_8 = 0x84FA;
+inline constexpr GLenum RGBA16F = 0x881A;
+inline constexpr GLenum DEPTH24_STENCIL8 = 0x88F0;
+inline constexpr GLenum DEPTH_ATTACHMENT = 0x8D00;
+inline constexpr GLenum STENCIL_ATTACHMENT = 0x8D20;
 inline constexpr GLenum CULL_FACE = 0x0B44;
 inline constexpr GLenum DEPTH_TEST = 0x0B71;
 inline constexpr GLenum BLEND = 0x0BE2;
@@ -113,7 +144,26 @@ inline constexpr GLenum FRAMEBUFFER = 0x8D40;
     X(glVertexAttribPointer, void, (GLuint index, GLint size, GLenum type, GLboolean normalized,      \
                                     GLsizei stride, const void* pointer))                            \
     X(glEnableVertexAttribArray, void, (GLuint index))                                               \
-    X(glDrawArrays, void, (GLenum mode, GLint first, GLsizei count))
+    X(glDrawArrays, void, (GLenum mode, GLint first, GLsizei count))                                 \
+    X(glGetBooleanv, void, (GLenum pname, GLboolean* data))                                          \
+    X(glGetFloatv, void, (GLenum pname, GLfloat* data))                                              \
+    X(glDepthFunc, void, (GLenum func))                                                              \
+    X(glColorMask, void, (GLboolean red, GLboolean green, GLboolean blue, GLboolean alpha))          \
+    X(glPolygonOffset, void, (GLfloat factor, GLfloat units))                                        \
+    X(glDrawBuffer, void, (GLenum buf))                                                              \
+    X(glBlitFramebuffer, void, (GLint srcX0, GLint srcY0, GLint srcX1, GLint srcY1, GLint dstX0,     \
+                                GLint dstY0, GLint dstX1, GLint dstY1, GLbitfield mask,              \
+                                GLenum filter))                                                      \
+    X(glCopyTexSubImage2D, void, (GLenum target, GLint level, GLint xoffset, GLint yoffset, GLint x, \
+                                  GLint y, GLsizei width, GLsizei height))                           \
+    X(glGetFramebufferAttachmentParameteriv, void, (GLenum target, GLenum attachment, GLenum pname,  \
+                                                    GLint* params))                                  \
+    X(glUniform2f, void, (GLint location, GLfloat v0, GLfloat v1))                                   \
+    X(glUniform4f, void, (GLint location, GLfloat v0, GLfloat v1, GLfloat v2, GLfloat v3))           \
+    X(glUniform1fv, void, (GLint location, GLsizei count, const GLfloat* value))                     \
+    X(glUniform4fv, void, (GLint location, GLsizei count, const GLfloat* value))                     \
+    X(glUniformMatrix4fv, void, (GLint location, GLsizei count, GLboolean transpose,                 \
+                                 const GLfloat* value))
 
 struct Api {
 #define CENDA_GL_MEMBER(name, ret, params) ret(CENDA_GLAPI* name) params = nullptr;

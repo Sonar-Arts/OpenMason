@@ -2,6 +2,10 @@ package com.openmason.engine.rendering;
 
 import com.openmason.engine.cenda.CendaKernels;
 import com.openmason.engine.rendering.shaders.ShaderResourceLoader;
+import com.openmason.engine.rendering.water.UnderwaterFrame;
+import com.openmason.engine.rendering.water.UnderwaterSettings;
+import com.openmason.engine.rendering.water.WaterFrame;
+import com.openmason.engine.rendering.water.WaterSettings;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.system.FunctionProvider;
 import org.slf4j.Logger;
@@ -20,8 +24,8 @@ import java.nio.file.Path;
 
 /**
  * FFM binding to Cenda's native render passes ({@code cx_*} in {@code libcenda_kernels}, contract in
- * {@code cenda/native/kernels/include/cenda/render.h}): the physically based sky's look-up tables and the final
- * tone-map pass. The passes, their GL objects and their GL state handling are native; this class only resolves
+ * {@code cenda/native/kernels/include/cenda/render.h}): the physically based sky's look-up tables, the final
+ * tone-map pass and the water pass (#124). The passes, their GL objects and their GL state handling are native; this class only resolves
  * the shader sources (engine-core resources, shared with Java-drawn shaders such as {@code sky.frag}), loads GL
  * into the library once (an upcall over LWJGL's GL function provider, i.e. the context the host created) and owns
  * the handles' lifetime.
@@ -35,14 +39,17 @@ public final class CendaRender {
     private static final Logger LOGGER = LoggerFactory.getLogger(CendaRender.class);
 
     /** Must equal {@code CX_ABI_VERSION} in render.h (build-kernels.sh checks both sides). */
-    static final int EXPECTED_ABI = 1;
+    static final int EXPECTED_ABI = 2;
 
     private static final String FULLSCREEN_VERT = "/shaders/postfx/fullscreen.vert";
     private static final String TRANSMITTANCE_FRAG = "/shaders/sky/atmosphere/transmittance_lut.frag";
     private static final String MULTISCATTER_FRAG = "/shaders/sky/atmosphere/multiscatter_lut.frag";
     private static final String SKYVIEW_FRAG = "/shaders/sky/atmosphere/skyview_lut.frag";
     private static final String TONEMAP_FRAG = "/shaders/postfx/tonemap.frag";
+    private static final String UNDERWATER_FRAG = "/shaders/water/underwater.frag";
 
+    private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
+    private static final ValueLayout.OfDouble F64 = ValueLayout.JAVA_DOUBLE;
     private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
     private static final ValueLayout ADDR = ValueLayout.ADDRESS;
@@ -61,6 +68,25 @@ public final class CendaRender {
     private static final MethodHandle TM_CREATE;
     private static final MethodHandle TM_DRAW;
     private static final MethodHandle TM_DESTROY;
+    private static final MethodHandle WATER_DEFAULTS;
+    private static final MethodHandle WATER_PHASES;
+    private static final MethodHandle WATER_HEIGHT;
+    private static final MethodHandle WATER_CREATE;
+    private static final MethodHandle WATER_SET_SETTINGS;
+    private static final MethodHandle WATER_GET_SETTINGS;
+    private static final MethodHandle WATER_BEGIN;
+    private static final MethodHandle WATER_STAGE;
+    private static final MethodHandle WATER_FADE;
+    private static final MethodHandle WATER_END;
+    private static final MethodHandle WATER_TEXTURES;
+    private static final MethodHandle WATER_DESTROY;
+    private static final MethodHandle UW_DEFAULTS;
+    private static final MethodHandle UW_FOG;
+    private static final MethodHandle UW_CREATE;
+    private static final MethodHandle UW_SET_SETTINGS;
+    private static final MethodHandle UW_GET_SETTINGS;
+    private static final MethodHandle UW_DRAW;
+    private static final MethodHandle UW_DESTROY;
 
     static {
         String failure = null;
@@ -106,6 +132,25 @@ public final class CendaRender {
         TM_CREATE = handle(lookup, "cx_tonemap_create", FunctionDescriptor.of(ADDR, ADDR, ADDR));
         TM_DRAW = handle(lookup, "cx_tonemap_draw", FunctionDescriptor.of(I32, ADDR, I32, F32, F32));
         TM_DESTROY = handle(lookup, "cx_tonemap_destroy", FunctionDescriptor.ofVoid(ADDR));
+        WATER_DEFAULTS = handle(lookup, "cx_water_settings_default", FunctionDescriptor.of(I32, ADDR));
+        WATER_PHASES = handle(lookup, "cx_water_wave_phases", FunctionDescriptor.of(I32, ADDR, I64, I64, ADDR));
+        WATER_HEIGHT = handle(lookup, "cx_water_wave_height", FunctionDescriptor.of(F32, ADDR, F64, F64, F32));
+        WATER_CREATE = handle(lookup, "cx_water_create", FunctionDescriptor.of(ADDR));
+        WATER_SET_SETTINGS = handle(lookup, "cx_water_set_settings", FunctionDescriptor.of(I32, ADDR, ADDR));
+        WATER_GET_SETTINGS = handle(lookup, "cx_water_get_settings", FunctionDescriptor.of(I32, ADDR, ADDR));
+        WATER_BEGIN = handle(lookup, "cx_water_begin", FunctionDescriptor.of(I32, ADDR, I32, ADDR));
+        WATER_STAGE = handle(lookup, "cx_water_stage", FunctionDescriptor.of(I32, ADDR, I32));
+        WATER_FADE = handle(lookup, "cx_water_fade", FunctionDescriptor.of(I32, ADDR, F32));
+        WATER_END = handle(lookup, "cx_water_end", FunctionDescriptor.of(I32, ADDR));
+        WATER_TEXTURES = handle(lookup, "cx_water_textures", FunctionDescriptor.of(I32, ADDR, ADDR));
+        WATER_DESTROY = handle(lookup, "cx_water_destroy", FunctionDescriptor.ofVoid(ADDR));
+        UW_DEFAULTS = handle(lookup, "cx_underwater_settings_default", FunctionDescriptor.of(I32, ADDR));
+        UW_FOG = handle(lookup, "cx_underwater_fog", FunctionDescriptor.of(I32, ADDR, F32, F32, F32, ADDR, ADDR));
+        UW_CREATE = handle(lookup, "cx_underwater_create", FunctionDescriptor.of(ADDR, ADDR, ADDR));
+        UW_SET_SETTINGS = handle(lookup, "cx_underwater_set_settings", FunctionDescriptor.of(I32, ADDR, ADDR));
+        UW_GET_SETTINGS = handle(lookup, "cx_underwater_get_settings", FunctionDescriptor.of(I32, ADDR, ADDR));
+        UW_DRAW = handle(lookup, "cx_underwater_draw", FunctionDescriptor.of(I32, ADDR, ADDR));
+        UW_DESTROY = handle(lookup, "cx_underwater_destroy", FunctionDescriptor.ofVoid(ADDR));
     }
 
     private CendaRender() {
@@ -332,6 +377,321 @@ public final class CendaRender {
                 throw rethrow(t);
             } finally {
                 ptr = null;
+            }
+        }
+    }
+
+    private static void requireAvailable() {
+        if (!isAvailable()) throw new IllegalStateException(FAILURE);
+    }
+
+    /**
+     * The engine's default water look ({@code cx_water_settings_default}): clear temperate sea water. Needs no
+     * GL context.
+     *
+     * @throws IllegalStateException when the library is unavailable
+     */
+    public static WaterSettings waterDefaults() {
+        requireAvailable();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(WaterSettings.BYTES, 4);
+            check((int) WATER_DEFAULTS.invokeExact(out), "cx_water_settings_default");
+            return WaterSettings.readFrom(out);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * Each wave's phase at an exact int64 render origin ({@code cx_water_wave_phases}), as the pass hands the
+     * shaders: {@link WaterSettings#MAX_WAVES} values, zero past the wave count. Needs no GL context.
+     */
+    public static float[] waterWavePhases(WaterSettings settings, long originX, long originZ) {
+        requireAvailable();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment in = arena.allocate(WaterSettings.BYTES, 4);
+            settings.writeTo(in);
+            MemorySegment out = arena.allocate(F32, WaterSettings.MAX_WAVES);
+            check((int) WATER_PHASES.invokeExact(in, originX, originZ, out), "cx_water_wave_phases");
+            return out.toArray(F32);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * The waves' displacement of the surface at world (x, z) at {@code time}, blocks
+     * ({@code cx_water_wave_height}): what the vertex stage adds before it clamps a cell's surface. Needs no GL
+     * context.
+     */
+    public static float waterWaveHeight(WaterSettings settings, double x, double z, float time) {
+        requireAvailable();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment in = arena.allocate(WaterSettings.BYTES, 4);
+            settings.writeTo(in);
+            return (float) WATER_HEIGHT.invokeExact(in, x, z, time);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * Creates the water pass with the default settings. Needs the GL context current.
+     *
+     * @throws IllegalStateException when the library is unavailable
+     */
+    public static Water createWater() {
+        ensureGl();
+        try {
+            MemorySegment ptr = (MemorySegment) WATER_CREATE.invokeExact();
+            if (ptr.equals(MemorySegment.NULL)) throw new IllegalStateException("cx_water_create: " + lastError());
+            return new Water(ptr);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * The water pass ({@code cx_water_*}): a single-layer water surface shaded opaque from copies of the scene
+     * behind it. It brackets the host's own draws of its water meshes:
+     * <pre>{@code
+     * water.begin(program.getProgramId(), frame);   // scene copies, GL state, uniforms; the depth stage
+     * drawWaterMeshes();                            // nearest surface into the depth buffer
+     * water.colorStage();
+     * drawWaterMeshes();                            // exactly one water layer is shaded
+     * water.end();                                  // GL state restored
+     * }</pre>
+     * The program is the host's: {@link WaterShaderSource#fragment} linked with the vertex stage of its water
+     * meshes. Between {@code begin} and {@code end} it is current, so the host may set its hooks' uniforms.
+     */
+    public static final class Water implements AutoCloseable {
+
+        /** {@code CX_WATER_STAGE_DEPTH}. */
+        public static final int STAGE_DEPTH = 0;
+        /** {@code CX_WATER_STAGE_COLOR}. */
+        public static final int STAGE_COLOR = 1;
+
+        private MemorySegment ptr;
+        private final Arena arena = Arena.ofConfined();
+        private final MemorySegment frameStruct = arena.allocate(WaterFrame.BYTES, 8);
+        private final MemorySegment settingsStruct = arena.allocate(WaterSettings.BYTES, 4);
+
+        private Water(MemorySegment ptr) {
+            this.ptr = ptr;
+        }
+
+        private MemorySegment live() {
+            if (ptr == null) throw new IllegalStateException("water pass closed");
+            return ptr;
+        }
+
+        /** Replaces the look. @throws IllegalStateException when a value is out of range */
+        public void settings(WaterSettings settings) {
+            settings.writeTo(settingsStruct);
+            try {
+                check((int) WATER_SET_SETTINGS.invokeExact(live(), settingsStruct), "cx_water_set_settings");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** A copy of the current look. */
+        public WaterSettings settings() {
+            try {
+                check((int) WATER_GET_SETTINGS.invokeExact(live(), settingsStruct), "cx_water_get_settings");
+                return WaterSettings.readFrom(settingsStruct);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /**
+         * Starts the pass in the depth stage: copies the bound draw framebuffer's colour and depth, binds the
+         * copies on the frame's two units, makes {@code programId} current and sets the pass's uniforms on it.
+         */
+        public void begin(int programId, WaterFrame frame) {
+            frame.writeTo(frameStruct);
+            try {
+                check((int) WATER_BEGIN.invokeExact(live(), programId, frameStruct), "cx_water_begin");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Switches to the colour stage (after the depth round of draws). */
+        public void colorStage() {
+            stage(STAGE_COLOR);
+        }
+
+        /** Switches the stage: {@link #STAGE_DEPTH} or {@link #STAGE_COLOR}. */
+        public void stage(int stage) {
+            try {
+                check((int) WATER_STAGE.invokeExact(live(), stage), "cx_water_stage");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Sets the LOD dissolve of the draws that follow: 1 = solid. */
+        public void fade(float fade) {
+            try {
+                check((int) WATER_FADE.invokeExact(live(), fade), "cx_water_fade");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Ends the pass and restores the GL state {@link #begin} changed. */
+        public void end() {
+            try {
+                check((int) WATER_END.invokeExact(live()), "cx_water_end");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** The scene copies' GL textures: depth, colour (0 before the first {@link #begin}). */
+        public int[] textures() {
+            try (Arena scratch = Arena.ofConfined()) {
+                MemorySegment out = scratch.allocate(I32, 2);
+                check((int) WATER_TEXTURES.invokeExact(live(), out), "cx_water_textures");
+                return out.toArray(I32);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Deletes the pass's scene copies; the GL context must be current. Idempotent. */
+        @Override
+        public void close() {
+            if (ptr == null) return;
+            try {
+                WATER_DESTROY.invokeExact(ptr);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            } finally {
+                ptr = null;
+                arena.close();
+            }
+        }
+    }
+
+    /** The engine's default underwater look ({@code cx_underwater_settings_default}). Needs no GL context. */
+    public static UnderwaterSettings underwaterDefaults() {
+        requireAvailable();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(UnderwaterSettings.BYTES, 4);
+            check((int) UW_DEFAULTS.invokeExact(out), "cx_underwater_settings_default");
+            return UnderwaterSettings.readFrom(out);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * What {@code distance} blocks of water do along a ray from an eye {@code eyeDepth} blocks under the surface,
+     * looking along a direction whose up component is {@code dirY} ({@code cx_underwater_fog}): the closed form
+     * the pass shades with. Needs no GL context.
+     *
+     * @return six values: the share of the light behind that arrives (r, g, b), then the light the water adds as
+     *         a multiple of the lit scatter colour (r, g, b)
+     */
+    public static float[] underwaterFog(UnderwaterSettings settings, float eyeDepth, float dirY, float distance) {
+        requireAvailable();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment in = arena.allocate(UnderwaterSettings.BYTES, 4);
+            settings.writeTo(in);
+            MemorySegment out = arena.allocate(F32, 6);
+            check((int) UW_FOG.invokeExact(in, eyeDepth, dirY, distance, out, out.asSlice(12)), "cx_underwater_fog");
+            return out.toArray(F32);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * Creates the underwater pass ({@code water/underwater.frag}) with the default settings. Needs the GL context
+     * current.
+     *
+     * @throws IllegalStateException when the library is unavailable or the pass fails to build
+     */
+    public static Underwater createUnderwater() {
+        ensureGl();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment ptr = (MemorySegment) UW_CREATE.invokeExact(
+                source(arena, FULLSCREEN_VERT), source(arena, UNDERWATER_FRAG));
+            if (ptr.equals(MemorySegment.NULL)) throw new IllegalStateException("cx_underwater_create: " + lastError());
+            return new Underwater(ptr);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * The underwater pass ({@code cx_underwater_*}): one full-screen pass over the finished scene while the eye is
+     * under a water surface - extinction and in-scattered daylight along every eye ray, caustics on what lies
+     * under the surface, shafts of sunlight. A host that runs it turns its own underwater fog off.
+     */
+    public static final class Underwater implements AutoCloseable {
+
+        private MemorySegment ptr;
+        private final Arena arena = Arena.ofConfined();
+        private final MemorySegment frameStruct = arena.allocate(UnderwaterFrame.BYTES, 8);
+        private final MemorySegment settingsStruct = arena.allocate(UnderwaterSettings.BYTES, 4);
+
+        private Underwater(MemorySegment ptr) {
+            this.ptr = ptr;
+        }
+
+        private MemorySegment live() {
+            if (ptr == null) throw new IllegalStateException("underwater pass closed");
+            return ptr;
+        }
+
+        /** Replaces the look. @throws IllegalStateException when a value is out of range */
+        public void settings(UnderwaterSettings settings) {
+            settings.writeTo(settingsStruct);
+            try {
+                check((int) UW_SET_SETTINGS.invokeExact(live(), settingsStruct), "cx_underwater_set_settings");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** A copy of the current look. */
+        public UnderwaterSettings settings() {
+            try {
+                check((int) UW_GET_SETTINGS.invokeExact(live(), settingsStruct), "cx_underwater_get_settings");
+                return UnderwaterSettings.readFrom(settingsStruct);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /**
+         * Copies the bound draw framebuffer's colour and depth and redraws the colour through the pass. Restores
+         * the GL state it changes; depth is not written.
+         */
+        public void draw(UnderwaterFrame frame) {
+            frame.writeTo(frameStruct);
+            try {
+                check((int) UW_DRAW.invokeExact(live(), frameStruct), "cx_underwater_draw");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Deletes the pass; the GL context must be current. Idempotent. */
+        @Override
+        public void close() {
+            if (ptr == null) return;
+            try {
+                UW_DESTROY.invokeExact(ptr);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            } finally {
+                ptr = null;
+                arena.close();
             }
         }
     }

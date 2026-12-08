@@ -86,6 +86,7 @@ module openmason.engine.core {
     exports com.openmason.engine.rendering.sky;
     exports com.openmason.engine.rig;
     exports com.openmason.engine.rendering.sprite;
+    exports com.openmason.engine.rendering.water;
     exports com.openmason.engine.util;
     exports com.openmason.engine.util.easing;
     exports com.openmason.engine.video;

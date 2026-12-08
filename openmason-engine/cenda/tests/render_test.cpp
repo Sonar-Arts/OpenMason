@@ -7,8 +7,10 @@
 
 #include "cenda/render.h"
 
+#include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <limits>
 #include <string>
 
 namespace {
@@ -88,6 +90,186 @@ void test_without_gl() {
     cx_tonemap_destroy(nullptr);
 }
 
+// The water pass's GL-free half: the default look, settings validation, and the wave lattice.
+void test_water_settings() {
+    cx_water_settings s{};
+    CHECK(cx_water_settings_default(&s) == CX_OK);
+    CHECK(cx_water_settings_default(nullptr) == CX_ERR_ARG);
+    CHECK(s.wave_count == 5);
+    CHECK(s.ior == 1.333f);
+    CHECK(s.pattern_period == 4096.0f);
+    CHECK(s.ssr_steps == 24);
+    float total = 0.0f;
+    for (int i = 0; i < s.wave_count; i++) {
+        // Unit directions, so wavenumber alone is the spatial frequency.
+        float len = std::sqrt(s.waves[i].dir_x * s.waves[i].dir_x + s.waves[i].dir_z * s.waves[i].dir_z);
+        CHECK(std::fabs(len - 1.0f) < 2e-3f);
+        total += s.waves[i].amplitude;
+    }
+    // The voxel vertex stage clamps a cell's surface to +-0.18 blocks: the waves stay inside it.
+    CHECK(total <= 0.18f);
+    // Red is absorbed first: what makes thick water blue.
+    CHECK(s.absorption[0] > s.absorption[1] && s.absorption[1] > s.absorption[2]);
+}
+
+double wrap_pi(double v) {
+    const double two_pi = 6.283185307179586;
+    v = std::fmod(v, two_pi);
+    if (v > 3.141592653589793) v -= two_pi;
+    if (v < -3.141592653589793) v += two_pi;
+    return v;
+}
+
+void test_water_waves() {
+    cx_water_settings s{};
+    cx_water_settings_default(&s);
+    float phases[CX_WATER_MAX_WAVES];
+    CHECK(cx_water_wave_phases(nullptr, 0, 0, phases) == CX_ERR_ARG);
+    CHECK(cx_water_wave_phases(&s, 0, 0, nullptr) == CX_ERR_ARG);
+    CHECK(cx_water_wave_phases(&s, 0, 0, phases) == CX_OK);
+    for (float p : phases) CHECK(p == 0.0f);
+
+    // A world point's wave argument must not depend on which origin it is measured from: the
+    // origin's phase plus the render-space offset is the same angle for two origins 512 blocks
+    // apart, near zero and at +-2^40 blocks.
+    const int64_t origins[] = {0, 4096, -8192, (int64_t{1} << 40) + 512, -(int64_t{1} << 40) - 1024};
+    for (int64_t base : origins) {
+        float a[CX_WATER_MAX_WAVES];
+        float b[CX_WATER_MAX_WAVES];
+        CHECK(cx_water_wave_phases(&s, base, -base, a) == CX_OK);
+        CHECK(cx_water_wave_phases(&s, base + 512, -base + 256, b) == CX_OK);
+        for (int i = 0; i < s.wave_count; i++) {
+            CHECK(a[i] >= 0.0f && a[i] < 6.2832f);
+            const cx_water_wave& w = s.waves[i];
+            // The point at render (600, -300) from the first origin is (88, -556) from the second.
+            double from_a = a[i] + (600.0 * w.dir_x + -300.0 * w.dir_z) * w.wavenumber;
+            double from_b = b[i] + (88.0 * w.dir_x + -556.0 * w.dir_z) * w.wavenumber;
+            CHECK(std::fabs(wrap_pi(from_a - from_b)) < 2e-3);
+        }
+        for (int i = s.wave_count; i < CX_WATER_MAX_WAVES; i++) CHECK(a[i] == 0.0f);
+    }
+
+    // The height mirror: the sum the vertex stage evaluates, bounded by the amplitudes.
+    CHECK(cx_water_wave_height(nullptr, 1.0, 2.0, 3.0f) == 0.0f);
+    float bound = 0.0f;
+    for (int i = 0; i < s.wave_count; i++) bound += s.waves[i].amplitude;
+    float lo = 1.0f, hi = -1.0f;
+    for (int i = 0; i < 400; i++) {
+        float h = cx_water_wave_height(&s, i * 0.37 - 20.0, i * 0.91 + 5.0, static_cast<float>(i) * 0.05f);
+        CHECK(std::fabs(h) <= bound + 1e-5f);
+        lo = std::fmin(lo, h);
+        hi = std::fmax(hi, h);
+    }
+    CHECK(hi > 0.03f && lo < -0.03f);  // it does move
+    // One wave alone is a plain sine.
+    cx_water_settings one{};
+    cx_water_settings_default(&one);
+    one.wave_count = 1;
+    const cx_water_wave& w = one.waves[0];
+    double arg = (3.0 * w.dir_x + 4.0 * w.dir_z) * w.wavenumber + 2.0 * w.speed;
+    CHECK(std::fabs(cx_water_wave_height(&one, 3.0, 4.0, 2.0f) - w.amplitude * std::sin(arg)) < 1e-5);
+    // Far from zero the lattice is still the same function (period 2 pi / k along the wave).
+    double period = 6.283185307179586 / w.wavenumber;
+    double far_x = 3.0 + w.dir_x * period * 1.0e6;
+    double far_z = 4.0 + w.dir_z * period * 1.0e6;
+    CHECK(std::fabs(cx_water_wave_height(&one, far_x, far_z, 2.0f) - cx_water_wave_height(&one, 3.0, 4.0, 2.0f))
+          < 1e-3);
+    one.wave_count = CX_WATER_MAX_WAVES + 1;
+    CHECK(cx_water_wave_height(&one, 3.0, 4.0, 2.0f) == 0.0f);
+    CHECK(cx_water_wave_phases(&one, 0, 0, phases) == CX_ERR_ARG);
+}
+
+void test_water_without_gl() {
+    CHECK(cx_water_create() == nullptr);
+    CHECK(error_mentions("cx_gl_load"));
+    cx_water_settings s{};
+    cx_water_settings_default(&s);
+    cx_water_frame f{};
+    CHECK(cx_water_set_settings(nullptr, &s) == CX_ERR_ARG);
+    CHECK(cx_water_get_settings(nullptr, &s) == CX_ERR_ARG);
+    CHECK(cx_water_begin(nullptr, 1, &f) == CX_ERR_ARG);
+    CHECK(cx_water_stage(nullptr, CX_WATER_STAGE_COLOR) == CX_ERR_ARG);
+    CHECK(cx_water_fade(nullptr, 1.0f) == CX_ERR_ARG);
+    CHECK(cx_water_end(nullptr) == CX_ERR_ARG);
+    uint32_t textures[2] = {};
+    CHECK(cx_water_textures(nullptr, textures) == CX_ERR_ARG);
+    cx_water_destroy(nullptr);
+    // The frame is plain data with no padding the binding could get wrong.
+    CHECK(sizeof(cx_water_frame) == 272);
+    CHECK(sizeof(cx_water_wave) == 20);
+    CHECK(sizeof(cx_water_settings) == 4 + 8 * 20 + 29 * 4);
+}
+
+// The underwater pass's GL-free half: the closed-form fog against a numeric march of the same
+// model, and its limits.
+void test_underwater_fog() {
+    cx_underwater_settings s{};
+    CHECK(cx_underwater_settings_default(&s) == CX_OK);
+    CHECK(cx_underwater_settings_default(nullptr) == CX_ERR_ARG);
+    CHECK(s.extinction[0] > s.extinction[1] && s.extinction[1] > s.extinction[2]);
+    CHECK(sizeof(cx_underwater_settings) == 17 * 4);
+    CHECK(sizeof(cx_underwater_frame) == 208);
+
+    float t[3], in[3];
+    CHECK(cx_underwater_fog(nullptr, 1.0f, 0.0f, 1.0f, t, in) == CX_ERR_ARG);
+    CHECK(cx_underwater_fog(&s, 1.0f, 0.0f, 1.0f, nullptr, in) == CX_ERR_ARG);
+    // Nothing crossed: everything arrives, nothing is added.
+    CHECK(cx_underwater_fog(&s, 5.0f, 0.3f, 0.0f, t, in) == CX_OK);
+    for (int c = 0; c < 3; c++) CHECK(t[c] == 1.0f && in[c] == 0.0f);
+
+    const float cases[][3] = {{0.0f, 0.0f, 500.0f}, {6.0f, -0.7f, 30.0f},  {6.0f, 0.5f, 100.0f},
+                              {20.0f, 1.0f, 8.0f},  {40.0f, -1.0f, 15.0f}, {3.0f, 0.02f, 60.0f}};
+    for (const auto& k : cases) {
+        float depth = k[0], dy = k[1], dist = k[2];
+        CHECK(cx_underwater_fog(&s, depth, dy, dist, t, in) == CX_OK);
+        double path = dist;
+        if (dy > 1e-6) path = std::fmin(path, static_cast<double>(depth) / dy);
+        for (int c = 0; c < 3; c++) {
+            double sigma = s.extinction[c];
+            CHECK(std::fabs(t[c] - std::exp(-sigma * path)) < 1e-5);
+            // Midpoint rule over the same model.
+            const int n = 20000;
+            double sum = 0.0;
+            for (int i = 0; i < n; i++) {
+                double at = path * (i + 0.5) / n;
+                double z = std::fmax(depth - dy * at, 0.0);
+                double light = s.min_light + (1.0 - s.min_light) * std::exp(-s.depth_falloff * z);
+                sum += sigma * light * std::exp(-sigma * at);
+            }
+            sum *= path / n;
+            CHECK(std::fabs(in[c] - sum) < 2e-4);
+        }
+    }
+    // A long level look just under the surface scatters the whole scatter colour back.
+    CHECK(cx_underwater_fog(&s, 0.0f, 0.0f, 4000.0f, t, in) == CX_OK);
+    for (int c = 0; c < 3; c++) CHECK(std::fabs(in[c] - 1.0f) < 1e-3 && t[c] < 1e-6f);
+    // Brighter looking up than down, darker the deeper the eye.
+    float up[3], down[3], deep[3];
+    cx_underwater_fog(&s, 10.0f, 0.6f, 50.0f, t, up);
+    cx_underwater_fog(&s, 10.0f, -0.6f, 50.0f, t, down);
+    cx_underwater_fog(&s, 40.0f, -0.6f, 50.0f, t, deep);
+    CHECK(up[2] > down[2]);
+    CHECK(deep[2] < down[2]);
+    // It builds up gradually: no step in the first blocks.
+    float near1[3], near2[3];
+    cx_underwater_fog(&s, 5.0f, 0.0f, 1.0f, t, near1);
+    cx_underwater_fog(&s, 5.0f, 0.0f, 2.0f, t, near2);
+    CHECK(near1[2] < 0.05f && near2[2] > near1[2] && near2[2] < 2.1f * near1[2]);
+
+    cx_underwater_settings bad = s;
+    bad.shaft_steps = 33;
+    CHECK(cx_underwater_fog(&bad, 1.0f, 0.0f, 1.0f, t, in) == CX_ERR_ARG);
+    CHECK(cx_underwater_set_settings(nullptr, &s) == CX_ERR_ARG);
+    CHECK(cx_underwater_get_settings(nullptr, &s) == CX_ERR_ARG);
+    cx_underwater_frame f{};
+    CHECK(cx_underwater_draw(nullptr, &f) == CX_ERR_ARG);
+    const char* src = "#version 330 core\nvoid main() {}\n";
+    CHECK(cx_underwater_create(src, src) == nullptr);
+    CHECK(error_mentions("cx_gl_load"));
+    CHECK(cx_underwater_create(nullptr, src) == nullptr);
+    cx_underwater_destroy(nullptr);
+}
+
 void test_loading() {
     CHECK(cx_gl_load(nullptr) == CX_ERR_ARG);
     CHECK(cx_gl_loaded() == 0);
@@ -114,6 +296,10 @@ int main() {
     test_handshake();
     test_earth();
     test_without_gl();
+    test_water_settings();
+    test_water_waves();
+    test_water_without_gl();
+    test_underwater_fog();
     test_loading();
     if (failures != 0) {
         std::fprintf(stderr, "render: %d check(s) failed\n", failures);

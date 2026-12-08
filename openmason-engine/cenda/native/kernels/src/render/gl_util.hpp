@@ -25,6 +25,9 @@ void uniform1f(gl::GLuint program, const char* name, float v);
 void uniform1i(gl::GLuint program, const char* name, int v);
 void uniform3f(gl::GLuint program, const char* name, const float v[3]);
 
+// Column-major 4x4 inverse (general); false when the matrix is singular.
+bool invert4(const float m[16], float out[16]);
+
 // One oversized triangle ((-1,-1), (3,-1), (-1,3)) at attribute 0, as FullscreenQuad.
 struct FullscreenTriangle {
     gl::GLuint vao = 0;

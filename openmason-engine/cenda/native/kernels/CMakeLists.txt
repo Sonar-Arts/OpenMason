@@ -177,6 +177,9 @@ add_library(cenda_kernels SHARED
         src/render/gl_util.cpp
         src/render/atmosphere.cpp
         src/render/tonemap.cpp
+        src/render/scene_copy.cpp
+        src/render/water.cpp
+        src/render/underwater.cpp
         src/tool/tool_catalog.cpp)
 
 target_include_directories(cenda_kernels PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

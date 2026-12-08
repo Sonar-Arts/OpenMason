@@ -1,3 +1,6 @@
+// Guarded: a host's GLSL spliced into an engine stage may include this file a second time.
+#ifndef TONE_CURVE_GLSL
+#define TONE_CURVE_GLSL
 // The final pass's tone curve (tonemap.frag) and its inverse, shared so that colours
 // authored as what the screen should show (the sky's palette, the fog that fades into it)
 // can be written as the scene values the tone map turns back into exactly those colours.
@@ -38,3 +41,5 @@ vec3 displayToScene(vec3 display, float exposure) {
     vec3 linear = pow(clamp(display, 0.0, TONE_MAX_DISPLAY), vec3(TONE_WORKING_GAMMA));
     return pow(acesFittedInverse(linear) / exposure, vec3(1.0 / TONE_WORKING_GAMMA));
 }
+
+#endif // TONE_CURVE_GLSL
