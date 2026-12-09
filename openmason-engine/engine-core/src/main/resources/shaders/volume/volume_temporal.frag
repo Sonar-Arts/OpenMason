@@ -1,0 +1,234 @@
+#version 330 core
+
+// Temporal accumulation of the volumetrics march (volume_march.frag) into the buffer the
+// composite draws. The march dithers its first step differently every frame; blending each
+// frame into the reprojected history averages that grain away.
+//
+// Interleaved, the march visited one pixel of every 2x2 block this frame. That pixel blends as
+// ever; the other three keep their history, moved to where they are now and held inside what
+// this frame's samples around them allow, and where there is no history (a cut, an uncovered
+// edge) they take those samples' average until their own turn comes.
+//
+// Reprojection is camera-relative, so a render-origin rebase between frames changes nothing: a
+// pixel's point is its ray at the distance the march found its medium at, moved into last
+// frame's camera by the world-space camera delta. History is clamped to the current
+// neighbourhood, so what reprojects wrongly (parallax, drift, disocclusion) cannot ghost.
+// Texels the scene blocks before any medium are left out of that clamp, and history is not
+// read where the scene hid the medium last frame (a mask records it): both drew a clear outline
+// around foreground geometry while moving.
+
+uniform vec4 uVolLightSlab;         // bottom, top (render space), 1 / (top - bottom), unused
+const float VOL_NO_ENTRY = 1e6;
+// @volume-entry
+
+in vec2 vUv;
+layout(location = 0) out vec4 fragColor;
+// r = distance to the medium this pixel shows (VOL_NO_MEDIUM / VOL_OCCLUDED where none),
+// g = 1 where the pixel saw the medium's layers, 0 where the scene hid them all.
+layout(location = 1) out vec2 fragAux;
+
+uniform sampler2D uVolCurrent;          // this frame's march: rgb light, a transmittance
+uniform sampler2D uVolDistance;         // this frame's march: distance to the medium, < 0 = none
+uniform sampler2D uVolHistory;          // last frame's result
+uniform sampler2D uVolHistoryAux;       // last frame's fragAux
+uniform sampler2D uVolSceneDepth;       // full resolution
+uniform bool uVolHistoryValid;
+uniform int uVolDivisor;                // full-resolution texels per buffer pixel, per axis
+uniform ivec3 uVolInterleave;           // block size; the offset the march visited this frame
+uniform mat4 uVolInvViewProj;           // render space, this frame
+uniform vec3 uVolCamPos;                // render space, this frame
+uniform mat4 uVolPrevViewProjRel;       // last frame's projection * view rotation (camera at origin)
+uniform vec3 uVolCamDelta;              // camera world position now minus last frame's
+uniform vec2 uVolTemporal;              // share of a marched pixel that is history; distance a ray
+                                        // with no medium is reprojected at
+
+const float VOL_NO_MEDIUM = -1.0;
+const float VOL_OCCLUDED = -2.0;
+
+bool volOccluded(float d) {
+    return d <= VOL_OCCLUDED + 0.5;
+}
+
+vec3 volWorldAt(vec2 uv, float depth) {
+    vec4 p = uVolInvViewProj * vec4(vec3(uv, depth) * 2.0 - 1.0, 1.0);
+    return p.xyz / p.w;
+}
+
+// As volume_march.frag's: the farthest scene depth under buffer pixel `px`.
+float volSceneDepthFarthest(ivec2 px) {
+    ivec2 last = textureSize(uVolSceneDepth, 0) - 1;
+    ivec2 p = px * uVolDivisor;
+    float depth = 0.0;
+    for (int y = 0; y < uVolDivisor; y++) {
+        for (int x = 0; x < uVolDivisor; x++) {
+            depth = max(depth, texelFetch(uVolSceneDepth, min(p + ivec2(x, y), last), 0).r);
+        }
+    }
+    return depth;
+}
+
+// Bilinear history at uv over only the texels that saw the medium; a < 0 when none did.
+vec4 volVisibleHistory(vec2 uv) {
+    ivec2 size = textureSize(uVolHistory, 0);
+    vec2 pos = uv * vec2(size) - 0.5;
+    ivec2 base = ivec2(floor(pos));
+    vec2 f = pos - vec2(base);
+    vec4 sum = vec4(0.0);
+    float weight = 0.0;
+    for (int y = 0; y <= 1; y++) {
+        for (int x = 0; x <= 1; x++) {
+            ivec2 q = clamp(base + ivec2(x, y), ivec2(0), size - 1);
+            float w = (x == 0 ? 1.0 - f.x : f.x) * (y == 0 ? 1.0 - f.y : f.y)
+                    * texelFetch(uVolHistoryAux, q, 0).g;
+            sum += texelFetch(uVolHistory, q, 0) * w;
+            weight += w;
+        }
+    }
+    return weight > 1e-3 ? sum / weight : vec4(-1.0);
+}
+
+// History at uv through a Catmull-Rom filter (five bilinear taps; the four corners of the 4x4
+// footprint, a few percent of its weight, are left out and the rest renormalised). A moving
+// camera resamples the history every frame, and bilinear resampling blurs a little more each
+// time: after the few frames an interleaved pixel waits for its turn, the clouds' creases had
+// gone soft. The caller clamps the result to this frame's samples, which also takes the filter's
+// overshoot. Only where every texel under it saw the medium: at a silhouette the masked
+// bilinear read takes over.
+vec4 volSharpHistory(vec2 uv) {
+    vec2 size = vec2(textureSize(uVolHistory, 0));
+    vec2 pos = uv * size;
+    vec2 centre = floor(pos - 0.5) + 0.5;
+    vec2 f = pos - centre;
+    vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+    vec2 w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+    vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f));
+    vec2 w3 = f * f * (-0.5 + 0.5 * f);
+    vec2 w12 = w1 + w2;
+    vec2 t0 = (centre - 1.0) / size;
+    vec2 t3 = (centre + 2.0) / size;
+    vec2 t12 = (centre + w2 / w12) / size;
+    vec4 sum = textureLod(uVolHistory, vec2(t12.x, t0.y), 0.0) * (w12.x * w0.y)
+            + textureLod(uVolHistory, vec2(t0.x, t12.y), 0.0) * (w0.x * w12.y)
+            + textureLod(uVolHistory, vec2(t12.x, t12.y), 0.0) * (w12.x * w12.y)
+            + textureLod(uVolHistory, vec2(t3.x, t12.y), 0.0) * (w3.x * w12.y)
+            + textureLod(uVolHistory, vec2(t12.x, t3.y), 0.0) * (w12.x * w3.y);
+    float weight = w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y;
+    return sum / weight;
+}
+
+// The history a pixel reprojects to: sharp where the medium was visible all around that point
+// last frame, masked bilinear at an edge of what the scene hid; a < 0 where it was hidden.
+vec4 volHistoryAt(vec2 uv) {
+    ivec2 size = textureSize(uVolHistoryAux, 0);
+    ivec2 base = ivec2(floor(uv * vec2(size) - 0.5));
+    float seen = 1.0;
+    for (int y = -1; y <= 2; y++) {
+        for (int x = -1; x <= 2; x++) {
+            // The corners carry no weight in volSharpHistory.
+            if ((x == -1 || x == 2) && (y == -1 || y == 2)) continue;
+            seen = min(seen, texelFetch(uVolHistoryAux, clamp(base + ivec2(x, y), ivec2(0), size - 1), 0).g);
+        }
+    }
+    return seen > 0.5 ? volSharpHistory(uv) : volVisibleHistory(uv);
+}
+
+void main() {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    int n = uVolInterleave.x;
+    ivec2 marchSize = textureSize(uVolCurrent, 0);
+    ivec2 cell = min(px / n, marchSize - 1);
+    // Whether the march visited this very pixel this frame.
+    bool fresh = n == 1 || px - (px / n) * n == uVolInterleave.yz;
+
+    vec4 far = uVolInvViewProj * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
+    vec3 rd = normalize(far.xyz / far.w - uVolCamPos);
+
+    vec4 current = vec4(0.0, 0.0, 0.0, 1.0);
+    float t = VOL_NO_MEDIUM;
+    bool hidden;
+    if (fresh) {
+        current = texelFetch(uVolCurrent, cell, 0);
+        t = texelFetch(uVolDistance, cell, 0).r;
+        hidden = volOccluded(t);
+    } else {
+        // The march's own test, for a pixel it did not visit.
+        float depth = volSceneDepthFarthest(px);
+        float tScene = depth < 1.0 ? length(volWorldAt(vUv, depth) - uVolCamPos) : 1e9;
+        float entry = volEntry(uVolCamPos.y, rd.y);
+        hidden = entry < VOL_NO_ENTRY && tScene <= entry;
+    }
+    // Hidden behind the scene: nothing to accumulate (the composite ignores it).
+    if (hidden) {
+        fragColor = current;
+        fragAux = vec2(VOL_OCCLUDED, 0.0);
+        return;
+    }
+
+    // This frame's (noisy) samples around the pixel: their bounds, the nearest medium among
+    // them (a clear pixel at a cloud's edge may have shown that cloud last frame, so it moves
+    // with it), and for a pixel the march skipped, their tent-weighted average and the
+    // distance of the closest one.
+    vec4 lo = fresh ? current : vec4(1e30), hi = fresh ? current : vec4(-1e30);
+    float nearest = 1e30;
+    vec4 sum = vec4(0.0);
+    float weight = 0.0, closest = 1e30, closestT = VOL_NO_MEDIUM;
+    for (int y = -1; y <= 1; y++) {
+        for (int x = -1; x <= 1; x++) {
+            ivec2 q = clamp(cell + ivec2(x, y), ivec2(0), marchSize - 1);
+            float d = texelFetch(uVolDistance, q, 0).r;
+            if (volOccluded(d)) continue;
+            vec4 c = texelFetch(uVolCurrent, q, 0);
+            lo = min(lo, c);
+            hi = max(hi, c);
+            if (d >= 0.0) nearest = min(nearest, d);
+            if (!fresh) {
+                // Where that sample sits in the buffer.
+                vec2 off = abs(vec2(q * n + uVolInterleave.yz - px));
+                float w = max(0.0, 1.0 - off.x / float(2 * n)) * max(0.0, 1.0 - off.y / float(2 * n));
+                sum += c * w;
+                weight += w;
+                float apart = off.x + off.y;
+                if (apart < closest) { closest = apart; closestT = d; }
+            }
+        }
+    }
+    if (!fresh) {
+        if (weight > 0.0) {
+            current = sum / weight;
+            t = closestT;
+        } else {
+            // Every sample around it is behind the scene: clear until its own turn.
+            lo = current;
+            hi = current;
+        }
+    }
+    fragAux = vec2(t >= 0.0 ? t : VOL_NO_MEDIUM, 1.0);
+    if (!uVolHistoryValid) { fragColor = current; return; }
+
+    if (t < 0.0) t = nearest;
+    if (t > 1e29) {
+        // No medium anywhere near: the first layer's entry, as good a guess as any.
+        float entry = volEntry(uVolCamPos.y, rd.y);
+        t = entry > 0.0 ? min(entry, uVolTemporal.y) : uVolTemporal.y;
+    }
+
+    vec4 prevClip = uVolPrevViewProjRel * vec4(rd * t + uVolCamDelta, 1.0);
+    vec2 prevUv = prevClip.xy / prevClip.w * 0.5 + 0.5;
+    if (prevClip.w <= 0.0 || any(lessThan(prevUv, vec2(0.0))) || any(greaterThan(prevUv, vec2(1.0)))) {
+        fragColor = current;
+        return;
+    }
+    vec4 history = volHistoryAt(prevUv);
+    // Just uncovered: the scene hid this point last frame, so start afresh.
+    if (history.a < 0.0) { fragColor = current; return; }
+    history = clamp(history, lo, hi);
+    if (fresh) {
+        fragColor = mix(current, history, uVolTemporal.x);
+    } else {
+        fragColor = history;
+        // The distance travels with the picture: what this pixel showed last frame.
+        float d = texelFetch(uVolHistoryAux, clamp(ivec2(prevUv * vec2(textureSize(uVolHistoryAux, 0))),
+                ivec2(0), textureSize(uVolHistoryAux, 0) - 1), 0).r;
+        if (d >= 0.0) fragAux.x = d;
+    }
+}

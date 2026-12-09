@@ -4,7 +4,9 @@
  * from Java under the Java feature freeze (OpenMason 21a677e2 had added them in Java).
  * ABI 2 adds the water passes (OpenMason #124): cx_water_*, a single-layer water surface that
  * refracts and reflects the scene behind it, and cx_underwater_*, the water volume seen from
- * inside.
+ * inside. ABI 4 adds the volumetrics pass (OpenMason #112): cx_volume_*, a ray-marched
+ * participating medium (clouds, fog banks, smoke) whose density is the host's GLSL and whose
+ * light comes from a baked light volume.
  *
  * Contract notes:
  *  - Lives in libcenda_kernels with its OWN handshake (cx_abi_version).
@@ -31,7 +33,7 @@
 extern "C" {
 #endif
 
-#define CX_ABI_VERSION 3
+#define CX_ABI_VERSION 4
 
 enum {
     CX_OK = 0,
@@ -429,6 +431,199 @@ void cx_underwater_destroy(cx_underwater* u);
  * has set on it. The pass sets its uniforms on that program by name. `program` 0 is the pass's
  * own (no hooks). Same state contract and return codes as cx_underwater_draw. */
 int32_t cx_underwater_draw_with(cx_underwater* u, uint32_t program, const cx_underwater_frame* frame);
+
+/* ---------------------------------------------------------------------------------------------
+ * Volumetrics: a ray-marched participating medium lit from a light volume (OpenMason #112)
+ * ------------------------------------------------------------------------------------------- */
+
+/* One pass draws one medium that fills a level slab of the world: clouds, a fog bank, smoke.
+ * What the medium IS belongs to the host: a GLSL module (the contract is in the engine's
+ * /shaders/volume/volume_common.glsl) says how dense it is at a point and how a lit sample looks.
+ * The pass supplies everything that is expensive and the same for any medium:
+ *
+ *   - a LIGHT VOLUME: for every point of the slab, the optical depth toward up to two lights and
+ *     toward the sky, in 3D textures around the eye (a fine cascade near, a coarse one out to the
+ *     fade distance). It is baked by propagation, layer by layer away from each light, a few
+ *     layers a frame, so the march reads one texel per sample where it would march toward the
+ *     light, and a shadow reaches as far as the slab does. Any shader can sample it
+ *     (cx_volume_light_bind): the medium's shadow on the ground, light shafts, fog.
+ *   - the MARCH at reduced resolution, dithered per pixel and frame, with distance-grown steps,
+ *     clear-air striding and quality levels by distance;
+ *   - TEMPORAL accumulation into a reprojected history, camera-relative (a render-origin rebase
+ *     changes nothing), which also lets the march visit only a quarter of the pixels a frame;
+ *   - a depth-aware COMPOSITE over the bound draw framebuffer, blend (ONE, SRC_ALPHA);
+ *   - the buffers a host sorts translucent surfaces against (cx_volume_textures).
+ *
+ * cx_volume_render is the one call a frame. It restores every piece of GL state it changes:
+ * program, vertex array, both framebuffer bindings, viewport, the texture AND sampler-object
+ * bindings of the units it was given, the active unit, depth test and mask, blending and its
+ * functions, culling, the scissor test. */
+
+#define CX_VOLUME_MAX_CASCADES 2
+#define CX_VOLUME_MAX_LIGHTS 2
+#define CX_VOLUME_MAX_VARIANTS 4
+
+/* The GLSL the pass is built from. The four stage sources are the engine's
+ * (/shaders/volume/volume_march.frag, volume_light_bake.frag, volume_temporal.frag,
+ * volume_composite.frag) with their #include lines resolved; the pass splices the host's text
+ * into them at their marker lines:
+ *   "// @volume-module"   <- module          (march and light bake)
+ *   "// @volume-entry"    <- entry_module    (temporal and composite)
+ *   "// @volume-defines"  <- a variant's defines (march), light_defines (light bake)
+ * A march program is linked per variant (a medium that is cheaper to draw without one of its
+ * features compiles it out: `#define NO_DECK`), and the frame picks one. */
+typedef struct cx_volume_sources {
+    const char* fullscreen_vert; /* a fullscreen triangle at attribute 0 writing vUv */
+    const char* march_frag;
+    const char* light_frag;
+    const char* temporal_frag;
+    const char* composite_frag;
+    const char* module;          /* the medium, includes resolved */
+    const char* entry_module;    /* its volEntry alone, includes resolved */
+    int32_t variant_count;       /* 1 .. CX_VOLUME_MAX_VARIANTS */
+    const char* variant_defines[CX_VOLUME_MAX_VARIANTS]; /* GLSL lines, or NULL for none */
+    const char* light_defines;   /* GLSL lines for the light bake, or NULL */
+} cx_volume_sources;
+
+typedef struct cx_volume_settings {
+    /* The light volume. */
+    int32_t cascade_count;                           /* 1 .. CX_VOLUME_MAX_CASCADES; cascade 0 is the finest */
+    int32_t light_texels[CX_VOLUME_MAX_CASCADES];    /* texels per side, 16 .. 512 */
+    int32_t light_layers[CX_VOLUME_MAX_CASCADES];    /* level layers, bottom to top of the slab, 4 .. 128 */
+    float light_texel[CX_VOLUME_MAX_CASCADES];       /* blocks per texel (> 0, each cascade coarser than the last) */
+    float light_reach;       /* blocks after which a shadow has faded to 1/e of its depth; 0 = never */
+    float sky_reach;         /* the same for what hides the sky overhead (> 0) */
+    float min_light_slope;   /* the least a light's direction climbs or sinks, as a sine, (0, 1]: a
+                              * ray along a level slab would cross the same medium for ever */
+    int32_t bake_budget;     /* texel samples the bake may take per frame, >= 1 (a layer costs
+                              * texels^2 x the samples its slope needs; at least a layer in turn) */
+    int32_t max_bake_steps;  /* most samples along one layer-to-layer segment, 1 .. 16 */
+    /* The march. */
+    int32_t divisor;         /* the buffer's resolution: 1 / divisor of the viewport per axis, 1 .. 4 */
+    int32_t interleave;      /* 1: every buffer pixel is marched every frame. 2: one pixel of each 2x2
+                              * block a frame, in rotation; the other three keep their reprojected
+                              * history (a quarter of the march, the same picture once it settles) */
+    int32_t max_steps;       /* per ray, 8 .. 512 */
+    float min_step;          /* blocks: the step at the eye ... */
+    float max_step;          /* ... and far away */
+    float step_growth;       /* step length per block of distance, between them */
+    float empty_stride;      /* how much longer a step through clear air is, >= 1 */
+    float max_step_depth;    /* most optical depth one step crosses inside the medium */
+    float min_transmittance; /* a ray this opaque ends */
+    float low_stride;        /* how much longer a step is at the lowest quality, >= 1 */
+    float local_light_step;  /* reach (blocks) of the one extra sample toward light 0 at full
+                              * quality, which keeps the fine self-shadowing; 0 = none */
+    float cheap_light_below; /* transmittance below which that sample takes the broad shape only */
+    float local_sky_step;    /* blocks of the column overhead the march reads itself (two samples at
+                              * full quality, one at medium) in place of the volume's sky channel,
+                              * which keeps the fine sky occlusion (creases in a shaded underside);
+                              * 0 = none */
+    int32_t local_quality;   /* the lowest quality that still takes the extra samples: 0 = full
+                              * only, 1 = medium too, 2 = all */
+    float lod_footprint;     /* a pixel wider than this (blocks) is at least medium quality */
+    float lod_dither;        /* share the quality boundaries are dithered by, 0 .. 1 */
+    /* Temporal and composite. */
+    float history_weight;    /* share of each frame that is history, 0 .. 0.98 */
+    float far_distance;      /* blocks a ray with no medium is reprojected at */
+    float depth_tolerance;   /* relative depth difference at which the upsample's weight is 1/e */
+    float composite_dither;  /* triangular noise on the composite, in 8-bit steps (0 = none) */
+} cx_volume_settings;
+
+/* Two cascades of 256^2 x 32 texels (8 and 48 blocks a texel), shadows that fade over 400
+ * blocks and sky over 12, slopes of at least 0.05, 300,000 samples a frame; a half-resolution
+ * march of up to 256 steps from 2 to 40 blocks growing 0.01 a block, clear-air stride 2, 0.35
+ * optical depth a step, every pixel every frame, rays ending at 1% transmittance, low-quality stride 1.5, a 3-block
+ * local light sample and 15 blocks of local sky down to medium quality; nine tenths history. Returns CX_OK or CX_ERR_ARG (null). No GL. */
+int32_t cx_volume_settings_default(cx_volume_settings* out);
+
+enum {
+    CX_VOLUME_LIGHT = 1,          /* bake this frame's share of the light volume */
+    CX_VOLUME_DRAW = 2,           /* march, accumulate and composite into the bound draw framebuffer */
+    CX_VOLUME_RESET_HISTORY = 4,  /* a camera cut: do not read last frame's history */
+    CX_VOLUME_REBUILD_LIGHT = 8   /* the medium or its light changed at a stroke: bake every layer now */
+};
+
+/* One frame. Matrices are column-major (OpenGL). A host that needs the light volume before it
+ * draws the medium (to shade the ground with it) calls cx_volume_render twice: CX_VOLUME_LIGHT
+ * early, CX_VOLUME_DRAW later. */
+typedef struct cx_volume_frame {
+    int64_t origin[3];        /* the render origin, blocks: render space = world - origin */
+    float projection[16];
+    float view[16];           /* render space -> eye space */
+    float camera[3];          /* the eye, render space */
+    float slab_bottom;        /* the medium's slab, render-space heights (bottom < top) */
+    float slab_top;
+    float fade_start;         /* the medium thins out from here, blocks over the ground ... */
+    float fade_end;           /* ... and is gone here (> fade_start) */
+    float lod_medium;         /* ray distance where medium quality begins ... */
+    float lod_low;            /* ... and low quality */
+    int32_t light_count;      /* 1 .. CX_VOLUME_MAX_LIGHTS */
+    float light_direction[CX_VOLUME_MAX_LIGHTS][3]; /* toward each light, unit */
+    int32_t variant;          /* which march program, 0 .. variant_count - 1 */
+    int32_t flags;            /* CX_VOLUME_* */
+    int32_t units_2d[5];      /* five different texture units for the pass's 2D textures ... */
+    int32_t units_3d[2];      /* ... and two more for the light volume's cascades, all 0 .. 79 */
+    int32_t reserved;         /* 0 */
+} cx_volume_frame;
+
+typedef struct cx_volume cx_volume;
+
+/* Splices and links the programs and creates the pass with the default settings. Its textures
+ * are allocated on the first cx_volume_render. Needs GL. Returns NULL on failure (a missing
+ * source or marker, variant_count out of range, a shader that fails to compile: the log is in
+ * cx_last_error). */
+cx_volume* cx_volume_create(const cx_volume_sources* sources);
+
+/* Replaces the settings (copied); a changed light volume layout is reallocated and rebuilt on
+ * the next render. Returns CX_OK or CX_ERR_ARG (null, or a value outside the ranges above). No GL. */
+int32_t cx_volume_set_settings(cx_volume* v, const cx_volume_settings* settings);
+
+/* Copies the current settings into `out`. Returns CX_OK or CX_ERR_ARG. No GL. */
+int32_t cx_volume_get_settings(const cx_volume* v, cx_volume_settings* out);
+
+/* The linked programs' GL names, for the host to set its modules' uniforms on (they keep their
+ * values between frames): [0 .. variant_count - 1] the march variants, then the light bake, the
+ * temporal stage and the composite (the last two run the entry module). `capacity` is the
+ * length of `out`; returns the number written (variant_count + 3), or CX_ERR_ARG. */
+int32_t cx_volume_programs(const cx_volume* v, uint32_t* out, int32_t capacity);
+
+/* Runs the stages the frame's flags ask for (see the section's head). Returns CX_OK, CX_ERR_ARG
+ * (null, a slab or fade that is empty, light_count or variant out of range, a zero light
+ * direction, units that repeat or leave 0 .. 79, a singular view-projection) or CX_ERR_GL. */
+int32_t cx_volume_render(cx_volume* v, const cx_volume_frame* frame);
+
+/* Readies the bound program `program` (it must be current) to sample the light volume through
+ * /shaders/volume/volume_light.glsl: sets that file's uniforms as of the last render and binds
+ * the cascades on texture units first_unit and first_unit + 1, where they stay (the active unit
+ * is restored). Before the first bake the program is told there is no volume (everything
+ * unshadowed). Uniforms the program lacks are skipped. Returns CX_OK, CX_ERR_ARG (null, program
+ * 0, first_unit outside 0 .. 78) or CX_ERR_GL. */
+int32_t cx_volume_light_bind(cx_volume* v, uint32_t program, int32_t first_unit);
+
+/* GL texture names (0 where not yet allocated): [0] the accumulated buffer drawn this frame
+ * (rgb premultiplied light, a transmittance; 0 when CX_VOLUME_DRAW did not run this frame),
+ * [1] each of its pixels' distance to the medium it shows in the red channel (RG16F; < 0 where
+ * none), [2] and [3] the light volume's cascades (3D, RGBA16F). Returns CX_OK or CX_ERR_ARG. */
+int32_t cx_volume_textures(const cx_volume* v, uint32_t out[4]);
+
+/* Bytes of GPU memory the pass's textures hold now. 0 for NULL. No GL. */
+int64_t cx_volume_gpu_bytes(const cx_volume* v);
+
+/* Light-volume layers the last cx_volume_render baked (for the host's profiler and tests). */
+int32_t cx_volume_last_bake(const cx_volume* v);
+
+/* Turns the pass's own GPU timing on (non-zero) or off: with it on, cx_volume_render brackets
+ * its stages with timestamp queries, read back a few frames later so nothing stalls. Off by
+ * default. Returns CX_OK or CX_ERR_ARG (null). No GL. */
+int32_t cx_volume_profile(cx_volume* v, int32_t enable);
+
+/* The newest stage times that have come back, milliseconds of GPU time: [0] the light bake,
+ * [1] the depth copy and the march, [2] the temporal stage, [3] the composite. Zeros until a
+ * profiled frame has come back. Returns CX_OK or CX_ERR_ARG. No GL. */
+int32_t cx_volume_timings(const cx_volume* v, float out_ms[4]);
+
+/* Deletes the programs, textures and framebuffers. Needs the context current. NULL is ignored. */
+void cx_volume_destroy(cx_volume* v);
 
 #ifdef __cplusplus
 }

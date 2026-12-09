@@ -77,19 +77,10 @@ void SceneCopy::blit_depth(const gl::GLint vp[4]) {
                         gl::NEAREST);
 }
 
-void SceneCopy::copy(const gl::GLint vp[4], int depth_unit, int color_unit) {
+void SceneCopy::depth_part(const gl::GLint rect[4], bool resized, gl::GLint draw_fbo, int depth_unit) {
     const gl::Api& g = gl::api();
-    gl::GLint draw_fbo = 0;
-    gl::GLint read_fbo = 0;
-    g.glGetIntegerv(gl::DRAW_FRAMEBUFFER_BINDING, &draw_fbo);
-    g.glGetIntegerv(gl::READ_FRAMEBUFFER_BINDING, &read_fbo);
-    g.glBindFramebuffer(gl::READ_FRAMEBUFFER, static_cast<gl::GLuint>(draw_fbo));
-
-    gl::GLsizei w = vp[2] > 1 ? vp[2] : 1;
-    gl::GLsizei h = vp[3] > 1 ? vp[3] : 1;
-    bool resized = w != width || h != height;
-    const gl::GLint rect[4] = {vp[0], vp[1], w, h};
-
+    const gl::GLsizei w = rect[2];
+    const gl::GLsizei h = rect[3];
     // Depth. A blit, not glCopyTexSubImage2D, whenever the formats allow it: NVIDIA's driver
     // (595.x) intermittently faults the GPU channel on a depth-to-depth-texture copy while the
     // host streams meshes; the blit path never did.
@@ -116,6 +107,45 @@ void SceneCopy::copy(const gl::GLint vp[4], int depth_unit, int color_unit) {
     } else {
         blit_depth(rect);
     }
+}
+
+void SceneCopy::copy_depth(const gl::GLint vp[4], int depth_unit) {
+    const gl::Api& g = gl::api();
+    gl::GLint draw_fbo = 0;
+    gl::GLint read_fbo = 0;
+    g.glGetIntegerv(gl::DRAW_FRAMEBUFFER_BINDING, &draw_fbo);
+    g.glGetIntegerv(gl::READ_FRAMEBUFFER_BINDING, &read_fbo);
+    g.glBindFramebuffer(gl::READ_FRAMEBUFFER, static_cast<gl::GLuint>(draw_fbo));
+    gl::GLsizei w = vp[2] > 1 ? vp[2] : 1;
+    gl::GLsizei h = vp[3] > 1 ? vp[3] : 1;
+    bool resized = w != width || h != height;
+    const gl::GLint rect[4] = {vp[0], vp[1], w, h};
+    depth_part(rect, resized, draw_fbo, depth_unit);
+    if (resized && color_texture != 0) {
+        // The colour copy is now the wrong size: the next copy() reallocates it.
+        g.glDeleteTextures(1, &color_texture);
+        color_texture = 0;
+    }
+    width = w;
+    height = h;
+    g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(draw_fbo));
+    g.glBindFramebuffer(gl::READ_FRAMEBUFFER, static_cast<gl::GLuint>(read_fbo));
+}
+
+void SceneCopy::copy(const gl::GLint vp[4], int depth_unit, int color_unit) {
+    const gl::Api& g = gl::api();
+    gl::GLint draw_fbo = 0;
+    gl::GLint read_fbo = 0;
+    g.glGetIntegerv(gl::DRAW_FRAMEBUFFER_BINDING, &draw_fbo);
+    g.glGetIntegerv(gl::READ_FRAMEBUFFER_BINDING, &read_fbo);
+    g.glBindFramebuffer(gl::READ_FRAMEBUFFER, static_cast<gl::GLuint>(draw_fbo));
+
+    gl::GLsizei w = vp[2] > 1 ? vp[2] : 1;
+    gl::GLsizei h = vp[3] > 1 ? vp[3] : 1;
+    bool resized = w != width || h != height;
+    const gl::GLint rect[4] = {vp[0], vp[1], w, h};
+
+    depth_part(rect, resized, draw_fbo, depth_unit);
 
     // Colour: always a blit (colour blits convert between formats).
     g.glActiveTexture(gl::TEXTURE0 + static_cast<gl::GLenum>(color_unit));

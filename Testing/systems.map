@@ -35,6 +35,7 @@ shaders	openmason-engine/engine-core	com/openmason/engine/rendering/shaders/**/*
 shadow	openmason-engine/engine-core	com/openmason/engine/rendering/shadow/**/*Test
 sky	openmason-engine/engine-core	com/openmason/engine/rendering/sky/**/*Test
 water	openmason-engine/engine-core	com/openmason/engine/rendering/water/**/*Test
+volume	openmason-engine/engine-core	com/openmason/engine/rendering/volume/**/*Test
 particles	openmason-engine/engine-core	com/openmason/engine/rendering/particles/**/*Test
 ui-program	openmason-engine/engine-ui	com/openmason/engine/ui/**/*Test,!com/openmason/engine/ui/cenda/**,!com/openmason/engine/ui/boundary/**
 audio	openmason-engine/engine-core	com/openmason/engine/audio/**/*Test

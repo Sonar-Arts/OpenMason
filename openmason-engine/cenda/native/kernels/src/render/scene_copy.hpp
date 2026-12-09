@@ -26,6 +26,9 @@ struct SceneCopy {
     // height) and leaves the copies bound on texture units `depth_unit` and `color_unit` (the
     // active unit is left on `color_unit`). The framebuffer bindings are restored.
     void copy(const gl::GLint vp[4], int depth_unit, int color_unit);
+    // The depth alone, left bound on `depth_unit` (the active unit is left on it): for a pass
+    // that shades from the scene's depth and never reads its colour (the volumetrics pass).
+    void copy_depth(const gl::GLint vp[4], int depth_unit);
     // Deletes the textures and framebuffers.
     void release();
 
@@ -33,6 +36,7 @@ private:
     void allocate_depth(gl::GLenum format, gl::GLsizei w, gl::GLsizei h);
     void allocate_color(gl::GLsizei w, gl::GLsizei h);
     void blit_depth(const gl::GLint vp[4]);
+    void depth_part(const gl::GLint rect[4], bool resized, gl::GLint draw_fbo, int depth_unit);
 };
 
 }  // namespace cenda::render

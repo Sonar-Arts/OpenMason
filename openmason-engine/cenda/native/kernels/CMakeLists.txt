@@ -180,6 +180,8 @@ add_library(cenda_kernels SHARED
         src/render/scene_copy.cpp
         src/render/water.cpp
         src/render/underwater.cpp
+        src/render/volume_plan.cpp
+        src/render/volume.cpp
         src/tool/tool_catalog.cpp)
 
 target_include_directories(cenda_kernels PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

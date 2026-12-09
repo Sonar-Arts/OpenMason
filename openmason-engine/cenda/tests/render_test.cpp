@@ -293,6 +293,71 @@ void test_loading() {
 
 }  // namespace
 
+// The volumetrics pass's GL-free half (OpenMason #112): the default settings, the struct
+// layouts the Java binding mirrors, and every entry point's error path before GL is loaded.
+void test_volume_without_gl() {
+    // com.openmason.engine.rendering.volume.{VolumeSettings,VolumeFrame} and CendaRender.createVolume.
+    static_assert(sizeof(cx_volume_settings) == 128, "VolumeSettings.BYTES");
+    static_assert(sizeof(cx_volume_frame) == 256, "VolumeFrame.BYTES");
+    static_assert(sizeof(void*) != 8 || sizeof(cx_volume_sources) == 104, "CendaRender.createVolume");
+
+    cx_volume_settings s{};
+    CHECK(cx_volume_settings_default(&s) == CX_OK);
+    CHECK(cx_volume_settings_default(nullptr) == CX_ERR_ARG);
+    CHECK(s.cascade_count == 2);
+    CHECK(s.light_texel[1] > s.light_texel[0]);
+    CHECK(s.divisor == 2 && s.max_steps == 256 && s.interleave == 1);
+    CHECK(s.history_weight == 0.9f);
+
+    const char* vert = "#version 330 core\nvoid main() {}\n";
+    const char* stage = "#version 330 core\n// @volume-defines\n// @volume-module\nvoid main() {}\n";
+    const char* entry_stage = "#version 330 core\n// @volume-entry\nvoid main() {}\n";
+    cx_volume_sources src{};
+    src.fullscreen_vert = vert;
+    src.march_frag = stage;
+    src.light_frag = stage;
+    src.temporal_frag = entry_stage;
+    src.composite_frag = entry_stage;
+    src.module = "float m;\n";
+    src.entry_module = "float e;\n";
+    src.variant_count = 1;
+    CHECK(cx_volume_create(nullptr) == nullptr);
+    // Complete sources, no context: the error is GL's, not the sources'.
+    CHECK(cx_volume_create(&src) == nullptr);
+    CHECK(error_mentions("cx_gl_load"));
+    // A missing marker is reported with or without a context.
+    src.march_frag = "#version 330 core\nvoid main() {}\n";
+    CHECK(cx_volume_create(&src) == nullptr);
+    CHECK(error_mentions("@volume-module"));
+    src.march_frag = stage;
+    src.temporal_frag = vert;
+    CHECK(cx_volume_create(&src) == nullptr);
+    CHECK(error_mentions("@volume-entry"));
+    src.temporal_frag = entry_stage;
+    src.variant_count = 0;
+    CHECK(cx_volume_create(&src) == nullptr);
+    src.variant_count = CX_VOLUME_MAX_VARIANTS + 1;
+    CHECK(cx_volume_create(&src) == nullptr);
+    src.variant_count = 1;
+    src.module = nullptr;
+    CHECK(cx_volume_create(&src) == nullptr);
+    CHECK(error_mentions("missing"));
+
+    cx_volume_frame frame{};
+    uint32_t names[8] = {};
+    CHECK(cx_volume_set_settings(nullptr, &s) == CX_ERR_ARG);
+    CHECK(cx_volume_get_settings(nullptr, &s) == CX_ERR_ARG);
+    CHECK(cx_volume_programs(nullptr, names, 8) == CX_ERR_ARG);
+    CHECK(cx_volume_render(nullptr, &frame) == CX_ERR_ARG);
+    CHECK(cx_volume_light_bind(nullptr, 1, 0) == CX_ERR_ARG);
+    CHECK(cx_volume_textures(nullptr, names) == CX_ERR_ARG);
+    CHECK(cx_volume_gpu_bytes(nullptr) == 0);
+    CHECK(cx_volume_last_bake(nullptr) == 0);
+    float ms[4] = {};
+    CHECK(cx_volume_profile(nullptr, 1) == CX_ERR_ARG);
+    CHECK(cx_volume_timings(nullptr, ms) == CX_ERR_ARG);
+    cx_volume_destroy(nullptr);
+}
 int main() {
     test_handshake();
     test_earth();
@@ -301,6 +366,7 @@ int main() {
     test_water_waves();
     test_water_without_gl();
     test_underwater_fog();
+    test_volume_without_gl();
     test_loading();
     if (failures != 0) {
         std::fprintf(stderr, "render: %d check(s) failed\n", failures);

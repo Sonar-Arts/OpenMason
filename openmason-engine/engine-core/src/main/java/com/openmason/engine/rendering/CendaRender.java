@@ -2,6 +2,9 @@ package com.openmason.engine.rendering;
 
 import com.openmason.engine.cenda.CendaKernels;
 import com.openmason.engine.rendering.shaders.ShaderResourceLoader;
+import com.openmason.engine.rendering.volume.VolumeFrame;
+import com.openmason.engine.rendering.volume.VolumeSettings;
+import com.openmason.engine.rendering.volume.VolumeSources;
 import com.openmason.engine.rendering.water.UnderwaterFrame;
 import com.openmason.engine.rendering.water.UnderwaterSettings;
 import com.openmason.engine.rendering.water.WaterFrame;
@@ -25,7 +28,7 @@ import java.nio.file.Path;
 /**
  * FFM binding to Cenda's native render passes ({@code cx_*} in {@code libcenda_kernels}, contract in
  * {@code cenda/native/kernels/include/cenda/render.h}): the physically based sky's look-up tables, the final
- * tone-map pass and the water pass (#124). The passes, their GL objects and their GL state handling are native; this class only resolves
+ * tone-map pass, the water pass (#124) and the volumetrics pass (#112). The passes, their GL objects and their GL state handling are native; this class only resolves
  * the shader sources (engine-core resources, shared with Java-drawn shaders such as {@code sky.frag}), loads GL
  * into the library once (an upcall over LWJGL's GL function provider, i.e. the context the host created) and owns
  * the handles' lifetime.
@@ -39,7 +42,7 @@ public final class CendaRender {
     private static final Logger LOGGER = LoggerFactory.getLogger(CendaRender.class);
 
     /** Must equal {@code CX_ABI_VERSION} in render.h (build-kernels.sh checks both sides). */
-    static final int EXPECTED_ABI = 3;
+    static final int EXPECTED_ABI = 4;
 
     private static final String FULLSCREEN_VERT = "/shaders/postfx/fullscreen.vert";
     private static final String TRANSMITTANCE_FRAG = "/shaders/sky/atmosphere/transmittance_lut.frag";
@@ -88,6 +91,19 @@ public final class CendaRender {
     private static final MethodHandle UW_DRAW;
     private static final MethodHandle UW_DRAW_WITH;
     private static final MethodHandle UW_DESTROY;
+    private static final MethodHandle VOL_DEFAULTS;
+    private static final MethodHandle VOL_CREATE;
+    private static final MethodHandle VOL_SET_SETTINGS;
+    private static final MethodHandle VOL_GET_SETTINGS;
+    private static final MethodHandle VOL_PROGRAMS;
+    private static final MethodHandle VOL_RENDER;
+    private static final MethodHandle VOL_LIGHT_BIND;
+    private static final MethodHandle VOL_TEXTURES;
+    private static final MethodHandle VOL_GPU_BYTES;
+    private static final MethodHandle VOL_LAST_BAKE;
+    private static final MethodHandle VOL_PROFILE;
+    private static final MethodHandle VOL_TIMINGS;
+    private static final MethodHandle VOL_DESTROY;
 
     static {
         String failure = null;
@@ -153,6 +169,19 @@ public final class CendaRender {
         UW_DRAW = handle(lookup, "cx_underwater_draw", FunctionDescriptor.of(I32, ADDR, ADDR));
         UW_DRAW_WITH = handle(lookup, "cx_underwater_draw_with", FunctionDescriptor.of(I32, ADDR, I32, ADDR));
         UW_DESTROY = handle(lookup, "cx_underwater_destroy", FunctionDescriptor.ofVoid(ADDR));
+        VOL_DEFAULTS = handle(lookup, "cx_volume_settings_default", FunctionDescriptor.of(I32, ADDR));
+        VOL_CREATE = handle(lookup, "cx_volume_create", FunctionDescriptor.of(ADDR, ADDR));
+        VOL_SET_SETTINGS = handle(lookup, "cx_volume_set_settings", FunctionDescriptor.of(I32, ADDR, ADDR));
+        VOL_GET_SETTINGS = handle(lookup, "cx_volume_get_settings", FunctionDescriptor.of(I32, ADDR, ADDR));
+        VOL_PROGRAMS = handle(lookup, "cx_volume_programs", FunctionDescriptor.of(I32, ADDR, ADDR, I32));
+        VOL_RENDER = handle(lookup, "cx_volume_render", FunctionDescriptor.of(I32, ADDR, ADDR));
+        VOL_LIGHT_BIND = handle(lookup, "cx_volume_light_bind", FunctionDescriptor.of(I32, ADDR, I32, I32));
+        VOL_TEXTURES = handle(lookup, "cx_volume_textures", FunctionDescriptor.of(I32, ADDR, ADDR));
+        VOL_GPU_BYTES = handle(lookup, "cx_volume_gpu_bytes", FunctionDescriptor.of(I64, ADDR));
+        VOL_LAST_BAKE = handle(lookup, "cx_volume_last_bake", FunctionDescriptor.of(I32, ADDR));
+        VOL_PROFILE = handle(lookup, "cx_volume_profile", FunctionDescriptor.of(I32, ADDR, I32));
+        VOL_TIMINGS = handle(lookup, "cx_volume_timings", FunctionDescriptor.of(I32, ADDR, ADDR));
+        VOL_DESTROY = handle(lookup, "cx_volume_destroy", FunctionDescriptor.ofVoid(ADDR));
     }
 
     private CendaRender() {
@@ -706,6 +735,228 @@ public final class CendaRender {
             if (ptr == null) return;
             try {
                 UW_DESTROY.invokeExact(ptr);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            } finally {
+                ptr = null;
+                arena.close();
+            }
+        }
+    }
+
+    /** The engine's default volumetrics settings ({@code cx_volume_settings_default}). Needs no GL context. */
+    public static VolumeSettings volumeDefaults() {
+        requireAvailable();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(VolumeSettings.BYTES, 4);
+            check((int) VOL_DEFAULTS.invokeExact(out), "cx_volume_settings_default");
+            return VolumeSettings.readFrom(out);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * Creates a volumetrics pass for the medium {@code sources} describes: the native side splices the module
+     * into the engine's stages and links them. Needs the GL context current.
+     *
+     * @throws IllegalStateException when the library is unavailable or a program fails to build (the GLSL log is
+     *                               in the message)
+     */
+    public static Volume createVolume(VolumeSources sources) {
+        ensureGl();
+        try (Arena arena = Arena.ofConfined()) {
+            // cx_volume_sources: seven pointers, variant_count (+ padding), four pointers, one pointer.
+            MemorySegment struct = arena.allocate(104, 8);
+            struct.set(ValueLayout.ADDRESS, 0, source(arena, VolumeSources.VERTEX));
+            struct.set(ValueLayout.ADDRESS, 8, source(arena, VolumeSources.MARCH));
+            struct.set(ValueLayout.ADDRESS, 16, source(arena, VolumeSources.LIGHT_BAKE));
+            struct.set(ValueLayout.ADDRESS, 24, source(arena, VolumeSources.TEMPORAL));
+            struct.set(ValueLayout.ADDRESS, 32, source(arena, VolumeSources.COMPOSITE));
+            struct.set(ValueLayout.ADDRESS, 40, arena.allocateFrom(sources.module()));
+            struct.set(ValueLayout.ADDRESS, 48, arena.allocateFrom(sources.entryModule()));
+            int variants = sources.variantDefines().size();
+            struct.set(I32, 56, variants);
+            for (int i = 0; i < VolumeSources.MAX_VARIANTS; i++) {
+                struct.set(ValueLayout.ADDRESS, 64 + i * 8L, i < variants
+                    ? arena.allocateFrom(sources.variantDefines().get(i)) : MemorySegment.NULL);
+            }
+            struct.set(ValueLayout.ADDRESS, 96, arena.allocateFrom(sources.lightDefines()));
+            MemorySegment ptr = (MemorySegment) VOL_CREATE.invokeExact(struct);
+            if (ptr.equals(MemorySegment.NULL)) throw new IllegalStateException("cx_volume_create: " + lastError());
+            return new Volume(ptr, variants);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * The volumetrics pass ({@code cx_volume_*}, #112): a ray-marched participating medium (clouds, fog banks,
+     * smoke) whose density is the host's GLSL module, lit from a light volume the pass bakes a few layers a frame.
+     * One {@link #render} a frame marches at reduced resolution, accumulates into a reprojected history and
+     * composites over the bound draw framebuffer; every piece of GL state it changes is restored.
+     */
+    public static final class Volume implements AutoCloseable {
+
+        private MemorySegment ptr;
+        private final int variants;
+        private final Arena arena = Arena.ofConfined();
+        private final MemorySegment frameStruct = arena.allocate(VolumeFrame.BYTES, 8);
+        private final MemorySegment settingsStruct = arena.allocate(VolumeSettings.BYTES, 4);
+        private final MemorySegment names = arena.allocate(I32, 8);
+
+        private Volume(MemorySegment ptr, int variants) {
+            this.ptr = ptr;
+            this.variants = variants;
+        }
+
+        private MemorySegment live() {
+            if (ptr == null) throw new IllegalStateException("volume pass closed");
+            return ptr;
+        }
+
+        /** Replaces the settings. @throws IllegalStateException when a value is out of range */
+        public void settings(VolumeSettings settings) {
+            settings.writeTo(settingsStruct);
+            try {
+                check((int) VOL_SET_SETTINGS.invokeExact(live(), settingsStruct), "cx_volume_set_settings");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** A copy of the current settings. */
+        public VolumeSettings settings() {
+            try {
+                check((int) VOL_GET_SETTINGS.invokeExact(live(), settingsStruct), "cx_volume_get_settings");
+                return VolumeSettings.readFrom(settingsStruct);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** How many march variants the pass was built with. */
+        public int variants() {
+            return variants;
+        }
+
+        /**
+         * The GL program of march variant {@code variant}, for the host to set its module's uniforms on (they
+         * keep their values between frames).
+         */
+        public int marchProgram(int variant) {
+            if (variant < 0 || variant >= variants) throw new IllegalArgumentException("no march variant " + variant);
+            return programs()[variant];
+        }
+
+        /** The light bake's GL program, which runs the same module. */
+        public int lightProgram() {
+            return programs()[variants];
+        }
+
+        /** The temporal stage's GL program, which runs the entry module. */
+        public int temporalProgram() {
+            return programs()[variants + 1];
+        }
+
+        /** The composite's GL program, which runs the entry module. */
+        public int compositeProgram() {
+            return programs()[variants + 2];
+        }
+
+        private int[] programs() {
+            try {
+                int n = (int) VOL_PROGRAMS.invokeExact(live(), names, 8);
+                if (n < 0) throw new IllegalStateException("cx_volume_programs: " + lastError());
+                return names.asSlice(0, n * 4L).toArray(I32);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Runs the stages {@code frame.flags} ask for ({@code cx_volume_render}). */
+        public void render(VolumeFrame frame) {
+            frame.writeTo(frameStruct);
+            try {
+                check((int) VOL_RENDER.invokeExact(live(), frameStruct), "cx_volume_render");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /**
+         * Readies the bound program {@code program} to sample the light volume through
+         * {@code /shaders/volume/volume_light.glsl}: sets that file's uniforms and binds the cascades on texture
+         * units {@code firstUnit} and {@code firstUnit + 1}, where they stay.
+         */
+        public void bindLight(int program, int firstUnit) {
+            try {
+                check((int) VOL_LIGHT_BIND.invokeExact(live(), program, firstUnit), "cx_volume_light_bind");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /**
+         * GL texture names: [0] the accumulated buffer drawn this frame (rgb premultiplied light, a
+         * transmittance; 0 when nothing was drawn), [1] each pixel's distance to its medium in the red channel
+         * (negative where none), [2] and [3] the light volume's cascades.
+         */
+        public int[] textures() {
+            try {
+                check((int) VOL_TEXTURES.invokeExact(live(), names), "cx_volume_textures");
+                return names.asSlice(0, 16).toArray(I32);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Bytes of GPU memory the pass's textures hold now. */
+        public long gpuBytes() {
+            try {
+                return (long) VOL_GPU_BYTES.invokeExact(live());
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Light-volume layers the last {@link #render} baked. */
+        public int lastBake() {
+            try {
+                return (int) VOL_LAST_BAKE.invokeExact(live());
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Turns the pass's own GPU stage timing on or off ({@code cx_volume_profile}; off by default). */
+        public void profile(boolean enable) {
+            try {
+                check((int) VOL_PROFILE.invokeExact(live(), enable ? 1 : 0), "cx_volume_profile");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /**
+         * The newest stage times that have come back, milliseconds of GPU time: the light bake, the depth copy
+         * and march, the temporal stage, the composite. Zeros until a profiled frame has come back.
+         */
+        public float[] timings() {
+            try {
+                check((int) VOL_TIMINGS.invokeExact(live(), names), "cx_volume_timings");
+                return names.asSlice(0, 16).toArray(F32);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Deletes the pass's programs and textures; the GL context must be current. Idempotent. */
+        @Override
+        public void close() {
+            if (ptr == null) return;
+            try {
+                VOL_DESTROY.invokeExact(ptr);
             } catch (Throwable t) {
                 throw rethrow(t);
             } finally {

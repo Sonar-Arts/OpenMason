@@ -65,6 +65,14 @@ if(CENDA_BUILD_KERNELS)
         set_tests_properties(${_kernel_tests} PROPERTIES
                 ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
     endif()
+    # volume_plan (cx_volume_*, #112): links the plan's object file directly (not the shared lib): shader
+    # splicing, the light volume's addressing and its bake schedule are internal and need no GL context.
+    add_executable(volume_plan volume_plan_test.cpp ${CMAKE_SOURCE_DIR}/native/kernels/src/render/volume_plan.cpp)
+    target_include_directories(volume_plan PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src)
+    target_link_libraries(volume_plan PRIVATE cenda_warnings)
+    add_test(NAME volume_plan COMMAND volume_plan)
+    set_tests_properties(volume_plan PROPERTIES TIMEOUT 120)
+
     # Each test finishes in well under a second; a hang should fail fast, not stall CI.
     set_tests_properties(omformat_smoke ${_kernel_tests} PROPERTIES TIMEOUT 120)
     # omo walks ~500 fixture + golden OMOs (16 s release, ~2 min under ASan alone).

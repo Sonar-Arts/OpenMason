@@ -92,6 +92,27 @@ public class ShaderProgram {
     }
 
     /**
+     * Wraps a program another owner linked (a native pass's: {@code CendaRender.Volume#marchProgram}), so a host
+     * can set its uniforms through this class. {@link #cleanup()} leaves the GL program alone: its owner deletes it.
+     */
+    public static ShaderProgram adopt(int programId) {
+        if (programId == 0) throw new IllegalArgumentException("no program to adopt");
+        return new ShaderProgram(programId, new OpenGLShaderCompiler(false));
+    }
+
+    private ShaderProgram(int adoptedProgramId, IShaderCompiler shaderCompiler) {
+        this.programId = adoptedProgramId;
+        this.shaderCompiler = shaderCompiler;
+        // Never registered with the resource manager, so cleanupAll deletes nothing of the owner's.
+        this.resourceManager = new OpenGLShaderResourceManager();
+        this.uniformManager = new ThreadSafeUniformManager(programId);
+        this.textureUnitManager = new OpenGLTextureUnitManager();
+        this.uniformBufferManager = new OpenGLUniformBufferManager();
+        this.geometryShaderSupport = new GeometryShaderSupport(shaderCompiler, resourceManager);
+        this.isLinked = true;
+    }
+
+    /**
      * Creates a vertex shader from source code.
      */
     public void createVertexShader(String shaderCode) {

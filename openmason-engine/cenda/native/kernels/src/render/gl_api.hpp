@@ -23,6 +23,7 @@ using GLsizei = int;
 using GLfloat = float;
 using GLchar = char;
 using GLsizeiptr = std::ptrdiff_t;
+using GLuint64 = unsigned long long;
 
 inline constexpr GLenum FALSE_ = 0;
 inline constexpr GLenum TRUE_ = 1;
@@ -59,6 +60,7 @@ inline constexpr GLenum DEPTH24_STENCIL8 = 0x88F0;
 inline constexpr GLenum DEPTH_ATTACHMENT = 0x8D00;
 inline constexpr GLenum STENCIL_ATTACHMENT = 0x8D20;
 inline constexpr GLenum CULL_FACE = 0x0B44;
+inline constexpr GLenum SCISSOR_TEST = 0x0C11;
 inline constexpr GLenum DEPTH_TEST = 0x0B71;
 inline constexpr GLenum BLEND = 0x0BE2;
 inline constexpr GLenum VIEWPORT = 0x0BA2;
@@ -91,6 +93,22 @@ inline constexpr GLenum READ_FRAMEBUFFER_BINDING = 0x8CAA;
 inline constexpr GLenum FRAMEBUFFER_COMPLETE = 0x8CD5;
 inline constexpr GLenum COLOR_ATTACHMENT0 = 0x8CE0;
 inline constexpr GLenum FRAMEBUFFER = 0x8D40;
+inline constexpr GLenum ONE = 1;
+inline constexpr GLenum SRC_ALPHA = 0x0302;
+inline constexpr GLenum RED = 0x1903;
+inline constexpr GLenum REPEAT = 0x2901;
+inline constexpr GLenum TEXTURE_BINDING_3D = 0x806A;
+inline constexpr GLenum TEXTURE_3D = 0x806F;
+inline constexpr GLenum TEXTURE_WRAP_R = 0x8072;
+inline constexpr GLenum RG = 0x8227;
+inline constexpr GLenum R8 = 0x8229;
+inline constexpr GLenum R32F = 0x822E;
+inline constexpr GLenum RG16F = 0x822F;
+inline constexpr GLenum SAMPLER_BINDING = 0x8919;
+inline constexpr GLenum QUERY_RESULT = 0x8866;
+inline constexpr GLenum QUERY_RESULT_AVAILABLE = 0x8867;
+inline constexpr GLenum TIMESTAMP = 0x8E28;
+inline constexpr GLenum COLOR_ATTACHMENT1 = 0x8CE1;
 
 // name, return type, parameter list
 #define CENDA_GL_FUNCTIONS(X)                                                                        \
@@ -163,7 +181,25 @@ inline constexpr GLenum FRAMEBUFFER = 0x8D40;
     X(glUniform1fv, void, (GLint location, GLsizei count, const GLfloat* value))                     \
     X(glUniform4fv, void, (GLint location, GLsizei count, const GLfloat* value))                     \
     X(glUniformMatrix4fv, void, (GLint location, GLsizei count, GLboolean transpose,                 \
-                                 const GLfloat* value))
+                                 const GLfloat* value))                                              \
+    X(glTexImage3D, void, (GLenum target, GLint level, GLint internalformat, GLsizei width,          \
+                           GLsizei height, GLsizei depth, GLint border, GLenum format, GLenum type,  \
+                           const void* pixels))                                                      \
+    X(glCopyTexSubImage3D, void, (GLenum target, GLint level, GLint xoffset, GLint yoffset,          \
+                                  GLint zoffset, GLint x, GLint y, GLsizei width, GLsizei height))   \
+    X(glDrawBuffers, void, (GLsizei n, const GLenum* bufs))                                          \
+    X(glBlendFuncSeparate, void, (GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha))   \
+    X(glBindSampler, void, (GLuint unit, GLuint sampler))                                            \
+    X(glClearColor, void, (GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha))                 \
+    X(glClear, void, (GLbitfield mask))                                                              \
+    X(glUniform3fv, void, (GLint location, GLsizei count, const GLfloat* value))                     \
+    X(glUniform2i, void, (GLint location, GLint v0, GLint v1))                                       \
+    X(glUniform3i, void, (GLint location, GLint v0, GLint v1, GLint v2))                             \
+    X(glGenQueries, void, (GLsizei n, GLuint* ids))                                                  \
+    X(glDeleteQueries, void, (GLsizei n, const GLuint* ids))                                         \
+    X(glQueryCounter, void, (GLuint id, GLenum target))                                              \
+    X(glGetQueryObjectiv, void, (GLuint id, GLenum pname, GLint* params))                            \
+    X(glGetQueryObjectui64v, void, (GLuint id, GLenum pname, GLuint64* params))
 
 struct Api {
 #define CENDA_GL_MEMBER(name, ret, params) ret(CENDA_GLAPI* name) params = nullptr;
