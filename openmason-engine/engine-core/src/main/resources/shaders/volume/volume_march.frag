@@ -229,6 +229,10 @@ void main() {
         return;
     }
     volFinish(ray, host, g);
-    fragColor = vec4(g.light, g.transmittance);
+    // A ray that ended because nothing more could show through it is opaque: the share it
+    // stopped at is not light that gets through. Left in, a source hundreds of times brighter
+    // than the sky behind the medium (the sun's disc) stayed visible through the thickest of it.
+    float through = max(g.transmittance - uVolMarch.y, 0.0) / (1.0 - uVolMarch.y);
+    fragColor = vec4(g.light, through);
     volDistance = g.opacitySum > 1e-4 ? g.distanceSum / g.opacitySum : VOL_NO_MEDIUM;
 }
