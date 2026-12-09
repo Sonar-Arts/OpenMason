@@ -182,6 +182,9 @@ add_library(cenda_kernels SHARED
         src/render/underwater.cpp
         src/render/volume_plan.cpp
         src/render/volume.cpp
+        src/atmosphere/atmosphere_core.cpp
+        src/atmosphere/fog_model.cpp
+        src/atmosphere/fog_gl.cpp
         src/tool/tool_catalog.cpp)
 
 target_include_directories(cenda_kernels PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

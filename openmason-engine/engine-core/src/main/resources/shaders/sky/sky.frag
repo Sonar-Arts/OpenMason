@@ -70,15 +70,9 @@ const vec3 LIMB_DARKENING = vec3(0.45, 0.55, 0.65);
 // ---- The hand-painted sky (the golden hour through the blue hour) ----
 // Moonlight scattered round the disc, near neutral: the final pass's Purkinje grade blues it.
 const vec3 MOON_HALO = vec3(0.587, 0.621, 0.717);
-// Soft edge of the sunset gold; SkyLight.SUNSET_SOFTNESS.
-const float SUNSET_SOFTNESS = 0.3;
-// Scale heights (sine of elevation) of the gold opposite the sun and toward it;
-// SkyLight.SUNSET_H_AWAY / SUNSET_H_SUN.
-const float SUNSET_H_AWAY = 0.06;
-const float SUNSET_H_SUN = 0.35;
-// The gold's hue at the horizon and at its scale height; SkyLight.SUNSET_GOLD_LOW / HIGH.
-const vec3 SUNSET_GOLD_LOW = vec3(1.0, 0.42, 0.18);
-const vec3 SUNSET_GOLD_HIGH = vec3(1.0, 0.80, 0.48);
+// The sunset gold's soft edge, scale heights and hues (SUNSET_SOFTNESS, SUNSET_H_AWAY / SUNSET_H_SUN,
+// SUNSET_GOLD_LOW / HIGH): shared with the fog that fades the world into this sky.
+#include "/shaders/sky/painted_horizon.glsl"
 // The gold seen over the land below the horizon, relative to the horizon's.
 const float SUNSET_BELOW = 0.67;
 // The Belt of Venus: the pink of the sky lit by the reddened sun, just above the Earth's shadow.
@@ -86,7 +80,7 @@ const vec3 BELT_PINK = vec3(1.0, 0.58, 0.56);
 // The sun disc's own tint over sunlight's hue: a touch yellow at noon.
 const vec3 SUN_DISC = vec3(1.0, 0.95, 0.7);
 // The width of the sun's aureole (1 - cos of the angle from it) with a clear day's
-// aerosol; SunsetFog.AUREOLE_WIDTH. Haze scatters forward in a lobe that widens
+// aerosol. Haze scatters forward in a lobe that widens
 // with how much of it there is, so it scales with `aerosol`.
 const float AUREOLE_WIDTH = 0.25;
 // How far (sun y) below the sea's edge the sun takes to fade out once it reaches it.

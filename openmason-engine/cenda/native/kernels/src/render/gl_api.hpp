@@ -109,6 +109,10 @@ inline constexpr GLenum QUERY_RESULT = 0x8866;
 inline constexpr GLenum QUERY_RESULT_AVAILABLE = 0x8867;
 inline constexpr GLenum TIMESTAMP = 0x8E28;
 inline constexpr GLenum COLOR_ATTACHMENT1 = 0x8CE1;
+inline constexpr GLenum DYNAMIC_DRAW = 0x88E8;
+inline constexpr GLenum UNIFORM_BUFFER = 0x8A11;
+inline constexpr GLenum UNIFORM_BUFFER_BINDING = 0x8A28;
+inline constexpr GLuint INVALID_INDEX = 0xFFFFFFFFu;
 
 // name, return type, parameter list
 #define CENDA_GL_FUNCTIONS(X)                                                                        \
@@ -199,7 +203,12 @@ inline constexpr GLenum COLOR_ATTACHMENT1 = 0x8CE1;
     X(glDeleteQueries, void, (GLsizei n, const GLuint* ids))                                         \
     X(glQueryCounter, void, (GLuint id, GLenum target))                                              \
     X(glGetQueryObjectiv, void, (GLuint id, GLenum pname, GLint* params))                            \
-    X(glGetQueryObjectui64v, void, (GLuint id, GLenum pname, GLuint64* params))
+    X(glGetQueryObjectui64v, void, (GLuint id, GLenum pname, GLuint64* params))                      \
+    X(glBufferSubData, void, (GLenum target, GLsizeiptr offset, GLsizeiptr size, const void* data))  \
+    X(glBindBufferBase, void, (GLenum target, GLuint index, GLuint buffer))                          \
+    X(glGetUniformBlockIndex, GLuint, (GLuint program, const GLchar* uniformBlockName))              \
+    X(glUniformBlockBinding, void, (GLuint program, GLuint uniformBlockIndex,                        \
+                                    GLuint uniformBlockBinding))
 
 struct Api {
 #define CENDA_GL_MEMBER(name, ret, params) ret(CENDA_GLAPI* name) params = nullptr;

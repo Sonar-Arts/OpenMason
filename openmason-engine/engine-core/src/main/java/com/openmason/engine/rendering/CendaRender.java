@@ -243,6 +243,16 @@ public final class CendaRender {
         }
     }
 
+    /**
+     * Loads GL into the native library if it is not yet (a GL context must be current): for the engine's other
+     * native bindings whose GL calls go through the same table ({@code com.openmason.engine.atmosphere}).
+     *
+     * @throws IllegalStateException when the library is unavailable or there is no context
+     */
+    public static void requireGl() {
+        ensureGl();
+    }
+
     /** The upcall cx_gl_load resolves through: a GL entry point's address in the current context, or NULL. */
     private static MemorySegment procAddress(FunctionProvider provider, MemorySegment name) {
         return MemorySegment.ofAddress(provider.getFunctionAddress(name.reinterpret(256).getString(0)));

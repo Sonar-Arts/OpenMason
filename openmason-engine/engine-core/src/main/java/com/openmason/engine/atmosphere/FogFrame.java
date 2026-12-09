@@ -1,0 +1,73 @@
+package com.openmason.engine.atmosphere;
+
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
+
+/**
+ * One frame's air, as the host's sky and weather resolved it: the Java mirror of {@code matm_fog_frame}
+ * ({@code mason/atmosphere.h}, where every field is documented). Reused across frames. Marshalling only.
+ */
+public final class FogFrame {
+
+    /** {@code sizeof(matm_fog_frame)}. */
+    public static final long BYTES = 144;
+
+    /** {@code MATM_FOG_SPHERICAL}: the far dissolve measures a sphere round the eye, not a cylinder. */
+    public static final int SPHERICAL = 1;
+    /** {@code MATM_FOG_SCENE_MIX}: mix in the scene's working space, not as the screen shows it. */
+    public static final int SCENE_MIX = 2;
+
+    public final float[] eye = new float[3];
+    public float eyeHeight;
+    public float distanceStart;
+    public float distanceEnd;
+    public float exposure = 1f;
+    public int flags;
+    public final float[] color = new float[3];
+    public float hazeScale = 1f;
+    public final float[] sunDirection = {0f, 1f, 0f};
+    public float sunsetCoverage;
+    public final float[] sunsetGold = new float[3];
+    public float twilightBand;
+    public final float[] earthShadow = new float[3];
+    public float earthShadowHeight;
+    public final float[] aureole = new float[3];
+    public float aureoleWidth = 0.25f;
+    public final float[] mediumColor = new float[3];
+    public float mediumDensity;
+    public float mediumDepth;
+
+    private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
+
+    private static void put3(MemorySegment out, long at, float[] v) {
+        out.set(F32, at, v[0]);
+        out.set(F32, at + 4, v[1]);
+        out.set(F32, at + 8, v[2]);
+    }
+
+    /** Writes the struct into {@code out} (at least {@link #BYTES}). */
+    public void writeTo(MemorySegment out) {
+        put3(out, 0, eye);
+        out.set(F32, 12, eyeHeight);
+        out.set(F32, 16, distanceStart);
+        out.set(F32, 20, distanceEnd);
+        out.set(F32, 24, exposure);
+        out.set(ValueLayout.JAVA_INT, 28, flags);
+        put3(out, 32, color);
+        out.set(F32, 44, hazeScale);
+        put3(out, 48, sunDirection);
+        out.set(F32, 60, sunsetCoverage);
+        put3(out, 64, sunsetGold);
+        out.set(F32, 76, twilightBand);
+        put3(out, 80, earthShadow);
+        out.set(F32, 92, earthShadowHeight);
+        put3(out, 96, aureole);
+        out.set(F32, 108, aureoleWidth);
+        put3(out, 112, mediumColor);
+        out.set(F32, 124, mediumDensity);
+        out.set(F32, 128, mediumDepth);
+        out.set(F32, 132, 0f);
+        out.set(F32, 136, 0f);
+        out.set(F32, 140, 0f);
+    }
+}

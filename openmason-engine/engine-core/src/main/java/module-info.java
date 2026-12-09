@@ -43,6 +43,7 @@ module openmason.engine.core {
     exports com.openmason.engine.audio;
     exports com.openmason.engine.audio.emitters;
     exports com.openmason.engine.cearl;
+    exports com.openmason.engine.atmosphere;
     exports com.openmason.engine.cenda;
     exports com.openmason.engine.character;
     exports com.openmason.engine.diagnostics;
