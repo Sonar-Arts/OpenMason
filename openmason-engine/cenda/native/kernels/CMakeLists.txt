@@ -177,6 +177,7 @@ add_library(cenda_kernels SHARED
         src/render/gl_util.cpp
         src/render/atmosphere.cpp
         src/render/tonemap.cpp
+        src/render/post.cpp
         src/render/scene_copy.cpp
         src/render/water.cpp
         src/render/underwater.cpp

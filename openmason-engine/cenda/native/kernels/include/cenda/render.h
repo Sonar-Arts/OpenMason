@@ -6,7 +6,10 @@
  * refracts and reflects the scene behind it, and cx_underwater_*, the water volume seen from
  * inside. ABI 4 adds the volumetrics pass (OpenMason #112): cx_volume_*, a ray-marched
  * participating medium (clouds, fog banks, smoke) whose density is the host's GLSL and whose
- * light comes from a baked light volume.
+ * light comes from a baked light volume. ABI 5 adds the post stack (OpenMason #127): cx_post_*,
+ * the final pass grown into bloom, a selectable tone curve (ACES or AgX), colour grading
+ * (lift/gamma/gain, saturation, a 3D LUT), screen-space ambient occlusion that takes away only
+ * the ambient light the host captured, and FXAA.
  *
  * Contract notes:
  *  - Lives in libcenda_kernels with its OWN handshake (cx_abi_version).
@@ -33,7 +36,7 @@
 extern "C" {
 #endif
 
-#define CX_ABI_VERSION 4
+#define CX_ABI_VERSION 5
 
 enum {
     CX_OK = 0,
@@ -624,6 +627,182 @@ int32_t cx_volume_timings(const cx_volume* v, float out_ms[4]);
 
 /* Deletes the programs, textures and framebuffers. Needs the context current. NULL is ignored. */
 void cx_volume_destroy(cx_volume* v);
+
+/* ---------------------------------------------------------------------------------------------
+ * Post stack (OpenMason #127): bloom, tone curve + grading, ambient occlusion, anti-aliasing
+ * ------------------------------------------------------------------------------------------- */
+
+/* The final pass of cx_tonemap grown into the frame's whole post stack. Every effect is off in
+ * cx_post_defaults, and then cx_post_finish draws exactly what cx_tonemap_draw draws (same
+ * shader, same uniforms), so a host opts into each effect on its own.
+ *
+ * A frame, in the host's order:
+ *
+ *     cx_post_begin_frame(post, scene_fbo)            after the host cleared its scene target
+ *     cx_post_ambient_capture(post, scene_fbo, 1)     around the opaque draws that write their
+ *     ... opaque draws ...                            ambient light to location 1
+ *     cx_post_ambient_capture(post, scene_fbo, 0)
+ *     cx_post_ambient_occlusion(post, &ao_frame)      before anything that reads the scene back
+ *     ... the rest of the scene ...                   (water, translucents, particles)
+ *     cx_post_finish(post, &frame)                    into the display framebuffer
+ *
+ * The scene is the host's HDR colour (cx_tonemap's working space: display-referred gamma 2.2,
+ * unclamped). Bloom and the tone curve work on it decoded to linear light and exposed.
+ *
+ * AMBIENT OCCLUSION takes away only ambient light, which a post pass cannot tell from the rest,
+ * so the host captures it: cx_post_ambient_attach gives the host's scene framebuffer a second
+ * colour attachment (RGBA16F), and while capture is on, opaque shaders write to location 1
+ * (engine GLSL /shaders/postfx/ambient_out.glsl, masonWriteAmbient):
+ *     rgb = the part of the colour written to location 0 that ambient light contributed, as it
+ *           reaches the screen (after the host's fog), in the scene's working space;
+ *     a   = the fragment's view depth (1 / gl_FragCoord.w).
+ * The pass computes occlusion from the scene depth (normals rebuilt from it), half resolution,
+ * blurred depth-aware, and subtracts rgb * (1 - occlusion) from the scene colour where the tag
+ * still matches the depth buffer: a pixel a later draw covered without writing location 1 keeps
+ * its colour. Where capture is off, location 1 is not a draw buffer and those writes vanish.
+ *
+ * Threading, GL state and errors as the rest of this header. */
+
+enum {
+    CX_TONEMAPPER_ACES = 0, /* Narkowicz's fitted ACES (cx_tonemap's curve) */
+    CX_TONEMAPPER_AGX = 1   /* Sobotka's AgX, its contrast curve fitted as a sigmoid */
+};
+
+enum {
+    CX_AA_NONE = 0,
+    CX_AA_FXAA = 1 /* Lottes' FXAA 3.11 quality, on the display image */
+};
+
+/* The post stack's values: data the host owns. Every field is 4 bytes (Java mirrors it as
+ * consecutive int/float slots). Out-of-range values are clamped by cx_post_set_settings. */
+typedef struct cx_post_settings {
+    /* ---- tone curve + grading ---- */
+    int32_t tonemapper;      /* CX_TONEMAPPER_*. Default ACES. */
+    int32_t grade;           /* non-zero: apply the grade below (display space, after the curve).
+                              * 0 (default): skipped entirely. */
+    float lift[3];           /* raises the darks: c + lift * (1 - c). Default 0. [-1, 1] */
+    float gamma[3];          /* bends the mids: c ^ (1 / gamma). Default 1. [0.05, 8] */
+    float gain[3];           /* scales the brights: c * gain. Default 1. [0, 8] */
+    float saturation;        /* about Rec.709 luma. Default 1. [0, 4] */
+    float lut_strength;      /* mix toward the 3D LUT (cx_post_set_lut); no LUT = no effect.
+                              * Default 1. [0, 1] */
+    /* ---- bloom ---- */
+    int32_t bloom;           /* non-zero: on. Default 0. */
+    int32_t bloom_quality;   /* 0 low (4 levels, box filters), 1 medium (5, 13-tap down + tent up),
+                              * 2 high (6). Default 1. */
+    float bloom_threshold;   /* exposed linear luminance where the glow begins. Default 1. [0, 64] */
+    float bloom_knee;        /* soft knee as a fraction of the threshold. Default 0.5. [0, 1] */
+    float bloom_intensity;   /* how much of the glow is added. Default 0.05. [0, 4] */
+    float bloom_radius;      /* the upsample tent's reach, 0..1 of a texel per level. Default 0.85. */
+    float bloom_clamp;       /* brightest exposed linear value a pixel feeds the glow (fireflies).
+                              * Default 32. [threshold, 65504] */
+    /* ---- ambient occlusion ---- */
+    int32_t ao;              /* non-zero: on. Default 0. */
+    int32_t ao_quality;      /* 0 low (4 directions x 3 steps), 1 medium (6 x 4), 2 high (8 x 6).
+                              * Default 1. */
+    float ao_radius;         /* world units the occluder search reaches. Default 1. [0.05, 16] */
+    float ao_strength;       /* how much of the ambient light full occlusion takes. Default 0.8.
+                              * [0, 1] */
+    float ao_power;          /* contrast: occlusion ^ power. Default 1.5. [0.25, 8] */
+    float ao_bias;           /* the angle (as a cosine) a horizon must rise above the surface to
+                              * count, against self-occlusion on flat ground. Default 0.1. [0, 0.5] */
+    float ao_fade_start;     /* view distance where AO begins to fade out. Default 48. */
+    float ao_fade_end;       /* view distance where it is gone. Default 96. (>= fade_start) */
+    float ao_tag_tolerance;  /* relative view-depth difference at which an ambient tag no longer
+                              * belongs to the pixel. Default 0.02. [0.001, 0.5] */
+    /* ---- anti-aliasing ---- */
+    int32_t aa;              /* CX_AA_*. Default NONE. */
+    int32_t aa_quality;      /* FXAA: 0 low (5 search steps), 1 medium (8), 2 high (12). Default 1. */
+    float fxaa_subpixel;     /* sub-pixel aliasing removal. Default 0.75. [0, 1] */
+} cx_post_settings;
+
+/* The engine's defaults: every effect off, values as documented above. Returns CX_OK or
+ * CX_ERR_ARG (null). No GL. */
+int32_t cx_post_defaults(cx_post_settings* out);
+
+/* The GLSL the stack links, with #include lines resolved (engine resources postfx/). */
+typedef struct cx_post_sources {
+    const char* vertex;     /* fullscreen.vert: attribute 0, writes vUv */
+    const char* tonemap;    /* tonemap.frag (cx_tonemap's, with the stack's uniforms) */
+    const char* bloom_down; /* bloom_down.frag */
+    const char* bloom_up;   /* bloom_up.frag */
+    const char* ao;         /* ao.frag */
+    const char* ao_blur;    /* ao_blur.frag */
+    const char* ao_apply;   /* ao_apply.frag */
+    const char* fxaa;       /* fxaa.frag */
+} cx_post_sources;
+
+typedef struct cx_post cx_post;
+
+/* Links every program. Needs GL. NULL (cx_last_error says which stage) on failure. */
+cx_post* cx_post_create(const cx_post_sources* sources);
+
+/* Replaces / reads the settings (clamped on the way in). Returns CX_OK or CX_ERR_ARG. No GL. */
+int32_t cx_post_set_settings(cx_post* p, const cx_post_settings* settings);
+int32_t cx_post_get_settings(const cx_post* p, cx_post_settings* out);
+
+/* The grading LUT: `size`^3 RGBA8 texels, red fastest, then green, then blue (a 3D texture's
+ * order), indexed by the display colour after lift/gamma/gain and saturation. size 2..64;
+ * NULL or size 0 removes it. Returns CX_OK, CX_ERR_ARG or CX_ERR_GL. */
+int32_t cx_post_set_lut(cx_post* p, const uint8_t* rgba, int32_t size);
+
+/* Gives framebuffer `fbo` (the host's scene target, `width` x `height`) the ambient capture
+ * attachment at COLOR_ATTACHMENT1, (re)allocating it when the size changed. Call after creating
+ * or resizing the target (always: a recreated framebuffer may reuse the old name). While AO is
+ * off and nothing was ever allocated it only records the framebuffer; the attachment is made
+ * when AO turns on (cx_post_begin_frame). Draw buffers stay {COLOR_ATTACHMENT0} until capture is turned on.
+ * Restores the framebuffer bindings. Returns CX_OK, CX_ERR_ARG or CX_ERR_GL. */
+int32_t cx_post_ambient_attach(cx_post* p, uint32_t fbo, int32_t width, int32_t height);
+
+/* Starts a frame: clears the capture attachment (nothing captured yet) when AO is on. A no-op
+ * without an attachment or with AO off. Restores the framebuffer bindings and the clear state.
+ * Returns CX_OK, CX_ERR_ARG or CX_ERR_GL. */
+int32_t cx_post_begin_frame(cx_post* p, uint32_t fbo);
+
+/* Turns capture on (draw buffers {COLOR_ATTACHMENT0, COLOR_ATTACHMENT1}) or off ({COLOR_
+ * ATTACHMENT0, NONE}) for `fbo`. With AO off or no attachment it only ever sets the off state.
+ * Restores the framebuffer bindings. Returns CX_OK, CX_ERR_ARG or CX_ERR_GL. */
+int32_t cx_post_ambient_capture(cx_post* p, uint32_t fbo, int32_t on);
+
+typedef struct cx_post_ao_frame {
+    uint32_t scene_color;  /* the scene's colour texture (the pass draws into it) */
+    uint32_t scene_depth;  /* the scene's depth texture (sampled, never written) */
+    int32_t width;         /* the scene's size */
+    int32_t height;
+    float projection[16];  /* column-major perspective projection the scene was drawn with */
+    uint32_t frame_index;  /* changes the noise pattern each frame (0 = fixed) */
+} cx_post_ao_frame;
+
+/* Occludes the captured ambient light (see the section head). A no-op with AO off or nothing
+ * attached. Restores every GL state it touches. Returns CX_OK, CX_ERR_ARG or CX_ERR_GL. */
+int32_t cx_post_ambient_occlusion(cx_post* p, const cx_post_ao_frame* frame);
+
+typedef struct cx_post_frame {
+    uint32_t scene_color;    /* the HDR scene colour texture */
+    int32_t width;           /* its size */
+    int32_t height;
+    float exposure;          /* as cx_tonemap_draw */
+    float night_adaptation;  /* as cx_tonemap_draw */
+} cx_post_frame;
+
+/* Bloom, the tone curve, the grade and anti-aliasing, into the draw framebuffer bound at the
+ * call with its current viewport. Leaves what cx_tonemap_draw leaves (depth test, depth writes
+ * and blending off, unit 0 active with no 2D texture bound, no program, no vertex array) with the
+ * host's draw framebuffer and viewport bound again. Returns CX_OK, CX_ERR_ARG or CX_ERR_GL. */
+int32_t cx_post_finish(cx_post* p, const cx_post_frame* frame);
+
+enum {
+    CX_POST_TEXTURE_AMBIENT = 0, /* the capture attachment (RGBA16F) */
+    CX_POST_TEXTURE_AO = 1,      /* the blurred half-resolution occlusion (r) + view depth (g) */
+    CX_POST_TEXTURE_BLOOM = 2    /* the glow at half resolution (exposed linear light) */
+};
+
+/* A GL texture name for debug views and tests (0 when not allocated). */
+uint32_t cx_post_texture(const cx_post* p, int32_t which);
+
+/* Deletes the programs, textures and framebuffers (and detaches nothing: the host deletes its
+ * own framebuffer). Needs the context current. NULL is ignored. */
+void cx_post_destroy(cx_post* p);
 
 #ifdef __cplusplus
 }

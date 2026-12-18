@@ -358,6 +358,51 @@ void test_volume_without_gl() {
     CHECK(cx_volume_timings(nullptr, ms) == CX_ERR_ARG);
     cx_volume_destroy(nullptr);
 }
+// The post stack (OpenMason #127): defaults (every effect off), clamping, argument errors and
+// what runs before GL is loaded.
+void test_post_without_gl() {
+    CHECK(cx_post_defaults(nullptr) == CX_ERR_ARG);
+    cx_post_settings d{};
+    CHECK(cx_post_defaults(&d) == CX_OK);
+    CHECK(sizeof(cx_post_settings) == 32 * 4);
+    CHECK(d.tonemapper == CX_TONEMAPPER_ACES);
+    CHECK(d.grade == 0);
+    CHECK(d.bloom == 0);
+    CHECK(d.ao == 0);
+    CHECK(d.aa == CX_AA_NONE);
+    for (int i = 0; i < 3; i++) {
+        CHECK(d.lift[i] == 0.0f);
+        CHECK(d.gamma[i] == 1.0f);
+        CHECK(d.gain[i] == 1.0f);
+    }
+    CHECK(d.saturation == 1.0f);
+    CHECK(d.bloom_threshold == 1.0f);
+    CHECK(d.bloom_intensity == 0.05f);
+    CHECK(d.ao_radius == 1.0f);
+    CHECK(d.ao_fade_end > d.ao_fade_start);
+    CHECK(d.fxaa_subpixel == 0.75f);
+
+    cx_post_sources src{};
+    CHECK(cx_post_create(nullptr) == nullptr);
+    CHECK(error_mentions("missing"));
+    CHECK(cx_post_create(&src) == nullptr);
+    const char* text = "void main() {}";
+    src = cx_post_sources{text, text, text, text, text, text, text, text};
+    CHECK(cx_post_create(&src) == nullptr);  // no GL yet
+    CHECK(error_mentions("GL"));
+
+    CHECK(cx_post_set_settings(nullptr, &d) == CX_ERR_ARG);
+    CHECK(cx_post_get_settings(nullptr, &d) == CX_ERR_ARG);
+    CHECK(cx_post_set_lut(nullptr, nullptr, 0) == CX_ERR_ARG);
+    CHECK(cx_post_ambient_attach(nullptr, 1, 4, 4) == CX_ERR_ARG);
+    CHECK(cx_post_begin_frame(nullptr, 1) == CX_ERR_ARG);
+    CHECK(cx_post_ambient_capture(nullptr, 1, 1) == CX_ERR_ARG);
+    CHECK(cx_post_ambient_occlusion(nullptr, nullptr) == CX_ERR_ARG);
+    CHECK(cx_post_finish(nullptr, nullptr) == CX_ERR_ARG);
+    CHECK(cx_post_texture(nullptr, CX_POST_TEXTURE_AO) == 0);
+    cx_post_destroy(nullptr);
+}
+
 int main() {
     test_handshake();
     test_earth();
@@ -367,6 +412,7 @@ int main() {
     test_water_without_gl();
     test_underwater_fog();
     test_volume_without_gl();
+    test_post_without_gl();
     test_loading();
     if (failures != 0) {
         std::fprintf(stderr, "render: %d check(s) failed\n", failures);

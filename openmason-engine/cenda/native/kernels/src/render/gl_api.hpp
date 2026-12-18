@@ -112,6 +112,17 @@ inline constexpr GLenum COLOR_ATTACHMENT1 = 0x8CE1;
 inline constexpr GLenum DYNAMIC_DRAW = 0x88E8;
 inline constexpr GLenum UNIFORM_BUFFER = 0x8A11;
 inline constexpr GLenum UNIFORM_BUFFER_BINDING = 0x8A28;
+inline constexpr GLenum UNSIGNED_BYTE = 0x1401;
+inline constexpr GLenum COLOR = 0x1800;
+inline constexpr GLenum RGBA8 = 0x8058;
+inline constexpr GLenum R11F_G11F_B10F = 0x8C3A;
+inline constexpr GLenum FUNC_ADD = 0x8006;
+inline constexpr GLenum FUNC_REVERSE_SUBTRACT = 0x800B;
+inline constexpr GLenum BLEND_EQUATION_RGB = 0x8009;
+inline constexpr GLenum BLEND_EQUATION_ALPHA = 0x883D;
+inline constexpr GLenum DRAW_BUFFER0 = 0x8825;
+inline constexpr GLenum DRAW_BUFFER1 = 0x8826;
+inline constexpr GLenum UNPACK_ALIGNMENT = 0x0CF5;
 inline constexpr GLuint INVALID_INDEX = 0xFFFFFFFFu;
 
 // name, return type, parameter list
@@ -193,6 +204,12 @@ inline constexpr GLuint INVALID_INDEX = 0xFFFFFFFFu;
                                   GLint zoffset, GLint x, GLint y, GLsizei width, GLsizei height))   \
     X(glDrawBuffers, void, (GLsizei n, const GLenum* bufs))                                          \
     X(glBlendFuncSeparate, void, (GLenum srcRGB, GLenum dstRGB, GLenum srcAlpha, GLenum dstAlpha))   \
+    X(glBlendEquationSeparate, void, (GLenum modeRGB, GLenum modeAlpha))                             \
+    X(glClearBufferfv, void, (GLenum buffer, GLint drawbuffer, const GLfloat* value))                \
+    X(glPixelStorei, void, (GLenum pname, GLint param))                                              \
+    X(glTexSubImage3D, void, (GLenum target, GLint level, GLint xoffset, GLint yoffset,              \
+                              GLint zoffset, GLsizei width, GLsizei height, GLsizei depth,           \
+                              GLenum format, GLenum type, const void* pixels))                       \
     X(glBindSampler, void, (GLuint unit, GLuint sampler))                                            \
     X(glClearColor, void, (GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha))                 \
     X(glClear, void, (GLbitfield mask))                                                              \

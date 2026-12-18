@@ -1,6 +1,7 @@
 package com.openmason.engine.rendering;
 
 import com.openmason.engine.cenda.CendaKernels;
+import com.openmason.engine.rendering.postfx.PostFxSettings;
 import com.openmason.engine.rendering.shaders.ShaderResourceLoader;
 import com.openmason.engine.rendering.volume.VolumeFrame;
 import com.openmason.engine.rendering.volume.VolumeSettings;
@@ -28,7 +29,7 @@ import java.nio.file.Path;
 /**
  * FFM binding to Cenda's native render passes ({@code cx_*} in {@code libcenda_kernels}, contract in
  * {@code cenda/native/kernels/include/cenda/render.h}): the physically based sky's look-up tables, the final
- * tone-map pass, the water pass (#124) and the volumetrics pass (#112). The passes, their GL objects and their GL state handling are native; this class only resolves
+ * tone-map pass, the water pass (#124), the volumetrics pass (#112) and the post stack (#127). The passes, their GL objects and their GL state handling are native; this class only resolves
  * the shader sources (engine-core resources, shared with Java-drawn shaders such as {@code sky.frag}), loads GL
  * into the library once (an upcall over LWJGL's GL function provider, i.e. the context the host created) and owns
  * the handles' lifetime.
@@ -42,7 +43,7 @@ public final class CendaRender {
     private static final Logger LOGGER = LoggerFactory.getLogger(CendaRender.class);
 
     /** Must equal {@code CX_ABI_VERSION} in render.h (build-kernels.sh checks both sides). */
-    static final int EXPECTED_ABI = 4;
+    static final int EXPECTED_ABI = 5;
 
     private static final String FULLSCREEN_VERT = "/shaders/postfx/fullscreen.vert";
     private static final String TRANSMITTANCE_FRAG = "/shaders/sky/atmosphere/transmittance_lut.frag";
@@ -50,6 +51,12 @@ public final class CendaRender {
     private static final String SKYVIEW_FRAG = "/shaders/sky/atmosphere/skyview_lut.frag";
     private static final String TONEMAP_FRAG = "/shaders/postfx/tonemap.frag";
     private static final String UNDERWATER_FRAG = "/shaders/water/underwater.frag";
+    private static final String BLOOM_DOWN_FRAG = "/shaders/postfx/bloom_down.frag";
+    private static final String BLOOM_UP_FRAG = "/shaders/postfx/bloom_up.frag";
+    private static final String AO_FRAG = "/shaders/postfx/ao.frag";
+    private static final String AO_BLUR_FRAG = "/shaders/postfx/ao_blur.frag";
+    private static final String AO_APPLY_FRAG = "/shaders/postfx/ao_apply.frag";
+    private static final String FXAA_FRAG = "/shaders/postfx/fxaa.frag";
 
     private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
     private static final ValueLayout.OfDouble F64 = ValueLayout.JAVA_DOUBLE;
@@ -104,6 +111,18 @@ public final class CendaRender {
     private static final MethodHandle VOL_PROFILE;
     private static final MethodHandle VOL_TIMINGS;
     private static final MethodHandle VOL_DESTROY;
+    private static final MethodHandle POST_DEFAULTS;
+    private static final MethodHandle POST_CREATE;
+    private static final MethodHandle POST_SET_SETTINGS;
+    private static final MethodHandle POST_GET_SETTINGS;
+    private static final MethodHandle POST_SET_LUT;
+    private static final MethodHandle POST_AMBIENT_ATTACH;
+    private static final MethodHandle POST_BEGIN_FRAME;
+    private static final MethodHandle POST_AMBIENT_CAPTURE;
+    private static final MethodHandle POST_AO;
+    private static final MethodHandle POST_FINISH;
+    private static final MethodHandle POST_TEXTURE;
+    private static final MethodHandle POST_DESTROY;
 
     static {
         String failure = null;
@@ -182,6 +201,18 @@ public final class CendaRender {
         VOL_PROFILE = handle(lookup, "cx_volume_profile", FunctionDescriptor.of(I32, ADDR, I32));
         VOL_TIMINGS = handle(lookup, "cx_volume_timings", FunctionDescriptor.of(I32, ADDR, ADDR));
         VOL_DESTROY = handle(lookup, "cx_volume_destroy", FunctionDescriptor.ofVoid(ADDR));
+        POST_DEFAULTS = handle(lookup, "cx_post_defaults", FunctionDescriptor.of(I32, ADDR));
+        POST_CREATE = handle(lookup, "cx_post_create", FunctionDescriptor.of(ADDR, ADDR));
+        POST_SET_SETTINGS = handle(lookup, "cx_post_set_settings", FunctionDescriptor.of(I32, ADDR, ADDR));
+        POST_GET_SETTINGS = handle(lookup, "cx_post_get_settings", FunctionDescriptor.of(I32, ADDR, ADDR));
+        POST_SET_LUT = handle(lookup, "cx_post_set_lut", FunctionDescriptor.of(I32, ADDR, ADDR, I32));
+        POST_AMBIENT_ATTACH = handle(lookup, "cx_post_ambient_attach", FunctionDescriptor.of(I32, ADDR, I32, I32, I32));
+        POST_BEGIN_FRAME = handle(lookup, "cx_post_begin_frame", FunctionDescriptor.of(I32, ADDR, I32));
+        POST_AMBIENT_CAPTURE = handle(lookup, "cx_post_ambient_capture", FunctionDescriptor.of(I32, ADDR, I32, I32));
+        POST_AO = handle(lookup, "cx_post_ambient_occlusion", FunctionDescriptor.of(I32, ADDR, ADDR));
+        POST_FINISH = handle(lookup, "cx_post_finish", FunctionDescriptor.of(I32, ADDR, ADDR));
+        POST_TEXTURE = handle(lookup, "cx_post_texture", FunctionDescriptor.of(I32, ADDR, I32));
+        POST_DESTROY = handle(lookup, "cx_post_destroy", FunctionDescriptor.ofVoid(ADDR));
     }
 
     private CendaRender() {
@@ -767,6 +798,43 @@ public final class CendaRender {
     }
 
     /**
+     * The post stack's defaults ({@code cx_post_defaults}): every effect off. No GL needed.
+     *
+     * @throws IllegalStateException when the library is unavailable
+     */
+    public static PostFxSettings postDefaults() {
+        requireAvailable();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(PostFxSettings.BYTES, 4);
+            check((int) POST_DEFAULTS.invokeExact(out), "cx_post_defaults");
+            return PostFxSettings.readFrom(out);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * Creates the post stack ({@code cx_post_*}, #127) from the engine's {@code postfx/} shaders. Needs the GL
+     * context current.
+     *
+     * @throws IllegalStateException when the library is unavailable or a program fails to build
+     */
+    public static Post createPost() {
+        ensureGl();
+        try (Arena arena = Arena.ofConfined()) {
+            String[] paths = {FULLSCREEN_VERT, TONEMAP_FRAG, BLOOM_DOWN_FRAG, BLOOM_UP_FRAG, AO_FRAG, AO_BLUR_FRAG,
+                AO_APPLY_FRAG, FXAA_FRAG};
+            MemorySegment struct = arena.allocate(paths.length * 8L, 8);
+            for (int i = 0; i < paths.length; i++) struct.set(ValueLayout.ADDRESS, i * 8L, source(arena, paths[i]));
+            MemorySegment ptr = (MemorySegment) POST_CREATE.invokeExact(struct);
+            if (ptr.equals(MemorySegment.NULL)) throw new IllegalStateException("cx_post_create: " + lastError());
+            return new Post(ptr);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
      * Creates a volumetrics pass for the medium {@code sources} describes: the native side splices the module
      * into the engine's stages and links them. Needs the GL context current.
      *
@@ -967,6 +1035,165 @@ public final class CendaRender {
             if (ptr == null) return;
             try {
                 VOL_DESTROY.invokeExact(ptr);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            } finally {
+                ptr = null;
+                arena.close();
+            }
+        }
+    }
+
+    /**
+     * The post stack ({@code cx_post_*}, #127): bloom, the tone curve (ACES or AgX) and colour grading, screen-space
+     * ambient occlusion over the host's ambient capture, and FXAA. With every effect off (the defaults) {@link
+     * #finish} draws exactly what {@link ToneMap#draw} draws. The frame order and the capture contract are in
+     * {@code render.h}; {@link com.openmason.engine.rendering.postfx.PostProcessingPipeline} drives it.
+     */
+    public static final class Post implements AutoCloseable {
+
+        /** {@code CX_POST_TEXTURE_*}. */
+        public static final int TEXTURE_AMBIENT = 0;
+        public static final int TEXTURE_AO = 1;
+        public static final int TEXTURE_BLOOM = 2;
+
+        private MemorySegment ptr;
+        private final Arena arena = Arena.ofConfined();
+        private final MemorySegment settingsStruct = arena.allocate(PostFxSettings.BYTES, 4);
+        // cx_post_ao_frame: 2 x u32, 2 x i32, 16 floats, u32
+        private final MemorySegment aoFrame = arena.allocate(4 * 4 + 16 * 4 + 4, 4);
+        // cx_post_frame: u32, 2 x i32, 2 floats
+        private final MemorySegment frame = arena.allocate(5 * 4, 4);
+
+        private Post(MemorySegment ptr) {
+            this.ptr = ptr;
+        }
+
+        private MemorySegment live() {
+            if (ptr == null) throw new IllegalStateException("post stack closed");
+            return ptr;
+        }
+
+        /** Replaces the settings (the native side clamps them). */
+        public void settings(PostFxSettings settings) {
+            settings.writeTo(settingsStruct);
+            try {
+                check((int) POST_SET_SETTINGS.invokeExact(live(), settingsStruct), "cx_post_set_settings");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** A copy of the current (clamped) settings. */
+        public PostFxSettings settings() {
+            try {
+                check((int) POST_GET_SETTINGS.invokeExact(live(), settingsStruct), "cx_post_get_settings");
+                return PostFxSettings.readFrom(settingsStruct);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /**
+         * The grading LUT: {@code size}^3 RGBA8 texels, red fastest, then green, then blue; {@code null} removes
+         * it. Needs the GL context current.
+         */
+        public void lut(byte[] rgba, int size) {
+            try (Arena call = Arena.ofConfined()) {
+                MemorySegment data = MemorySegment.NULL;
+                if (rgba != null) {
+                    if (rgba.length < (long) size * size * size * 4) {
+                        throw new IllegalArgumentException("a " + size + "^3 LUT needs " + size * size * size * 4
+                            + " bytes, got " + rgba.length);
+                    }
+                    data = call.allocateFrom(ValueLayout.JAVA_BYTE, rgba);
+                }
+                check((int) POST_SET_LUT.invokeExact(live(), data, rgba == null ? 0 : size), "cx_post_set_lut");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Gives the host's scene framebuffer the ambient capture attachment (after creating or resizing it). */
+        public void ambientAttach(int fbo, int width, int height) {
+            try {
+                check((int) POST_AMBIENT_ATTACH.invokeExact(live(), fbo, width, height), "cx_post_ambient_attach");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Starts a frame (clears the capture when AO is on), after the host cleared its scene target. */
+        public void beginFrame(int fbo) {
+            try {
+                check((int) POST_BEGIN_FRAME.invokeExact(live(), fbo), "cx_post_begin_frame");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Turns the ambient capture on or off for {@code fbo}. */
+        public void ambientCapture(int fbo, boolean on) {
+            try {
+                check((int) POST_AMBIENT_CAPTURE.invokeExact(live(), fbo, on ? 1 : 0), "cx_post_ambient_capture");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /**
+         * Occludes the captured ambient light in the scene colour ({@code cx_post_ambient_occlusion}); restores
+         * every GL state it touches.
+         *
+         * @param projection the column-major perspective projection the scene was drawn with (16 floats)
+         */
+        public void ambientOcclusion(int sceneColor, int sceneDepth, int width, int height, float[] projection,
+                                     int frameIndex) {
+            aoFrame.set(I32, 0, sceneColor);
+            aoFrame.set(I32, 4, sceneDepth);
+            aoFrame.set(I32, 8, width);
+            aoFrame.set(I32, 12, height);
+            for (int i = 0; i < 16; i++) aoFrame.set(F32, 16 + i * 4L, projection[i]);
+            aoFrame.set(I32, 80, frameIndex);
+            try {
+                check((int) POST_AO.invokeExact(live(), aoFrame), "cx_post_ambient_occlusion");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /**
+         * Bloom, the tone curve, the grade and anti-aliasing into the bound draw framebuffer with its viewport.
+         * Leaves what {@link ToneMap#draw} leaves.
+         */
+        public void finish(int sceneColor, int width, int height, float exposure, float nightAdaptation) {
+            frame.set(I32, 0, sceneColor);
+            frame.set(I32, 4, width);
+            frame.set(I32, 8, height);
+            frame.set(F32, 12, exposure);
+            frame.set(F32, 16, nightAdaptation);
+            try {
+                check((int) POST_FINISH.invokeExact(live(), frame), "cx_post_finish");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** A GL texture of the stack's ({@link #TEXTURE_AMBIENT}, {@link #TEXTURE_AO}, {@link #TEXTURE_BLOOM}), 0 if none. */
+        public int texture(int which) {
+            try {
+                return (int) POST_TEXTURE.invokeExact(live(), which);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Deletes the stack's programs and textures; the GL context must be current. Idempotent. */
+        @Override
+        public void close() {
+            if (ptr == null) return;
+            try {
+                POST_DESTROY.invokeExact(ptr);
             } catch (Throwable t) {
                 throw rethrow(t);
             } finally {

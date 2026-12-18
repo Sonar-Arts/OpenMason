@@ -1,0 +1,808 @@
+// The post stack (cx_post_*, include/cenda/render.h, OpenMason #127): bloom, the tone curve and
+// grade, screen-space ambient occlusion over the host's ambient capture, and FXAA. The final pass
+// is cx_tonemap's shader (postfx/tonemap.frag) with the stack's uniforms set; with every effect
+// off they are all 0 and the pass draws what cx_tonemap_draw draws.
+
+#include "cenda/render.h"
+
+#include "gl_util.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <new>
+#include <string>
+#include <vector>
+
+using namespace cenda;
+using namespace cenda::render;
+
+namespace {
+
+constexpr int kMaxBloomLevels = 6;
+
+// The search steps FXAA 3.11 uses at its quality presets 12 / 23 / 39, cut to 5 / 8 / 12.
+constexpr float kFxaaSteps[3][12] = {
+    {1.0f, 1.5f, 2.0f, 4.0f, 12.0f, 0, 0, 0, 0, 0, 0, 0},
+    {1.0f, 1.0f, 1.0f, 1.5f, 2.0f, 2.0f, 4.0f, 8.0f, 0, 0, 0, 0},
+    {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.5f, 2.0f, 2.0f, 2.0f, 2.0f, 4.0f, 8.0f},
+};
+constexpr int kFxaaStepCount[3] = {5, 8, 12};
+constexpr float kFxaaEdgeThreshold[3] = {0.250f, 0.166f, 0.125f};
+constexpr float kFxaaEdgeThresholdMin[3] = {0.0833f, 0.0625f, 0.0312f};
+
+constexpr int kAoDirections[3] = {4, 6, 8};
+constexpr int kAoSteps[3] = {3, 4, 6};
+constexpr int kBloomLevels[3] = {4, 5, 6};
+
+float clampf(float v, float lo, float hi, float fallback) {
+    if (!std::isfinite(v)) return fallback;
+    return std::min(std::max(v, lo), hi);
+}
+
+int32_t clampi(int32_t v, int32_t lo, int32_t hi) { return std::min(std::max(v, lo), hi); }
+
+void sanitize(cx_post_settings& s) {
+    s.tonemapper = clampi(s.tonemapper, CX_TONEMAPPER_ACES, CX_TONEMAPPER_AGX);
+    s.grade = s.grade != 0 ? 1 : 0;
+    for (int i = 0; i < 3; i++) {
+        s.lift[i] = clampf(s.lift[i], -1.0f, 1.0f, 0.0f);
+        s.gamma[i] = clampf(s.gamma[i], 0.05f, 8.0f, 1.0f);
+        s.gain[i] = clampf(s.gain[i], 0.0f, 8.0f, 1.0f);
+    }
+    s.saturation = clampf(s.saturation, 0.0f, 4.0f, 1.0f);
+    s.lut_strength = clampf(s.lut_strength, 0.0f, 1.0f, 1.0f);
+    s.bloom = s.bloom != 0 ? 1 : 0;
+    s.bloom_quality = clampi(s.bloom_quality, 0, 2);
+    s.bloom_threshold = clampf(s.bloom_threshold, 0.0f, 64.0f, 1.0f);
+    s.bloom_knee = clampf(s.bloom_knee, 0.0f, 1.0f, 0.5f);
+    s.bloom_intensity = clampf(s.bloom_intensity, 0.0f, 4.0f, 0.05f);
+    s.bloom_radius = clampf(s.bloom_radius, 0.0f, 1.0f, 0.85f);
+    s.bloom_clamp = clampf(s.bloom_clamp, s.bloom_threshold, 65504.0f, 32.0f);
+    s.ao = s.ao != 0 ? 1 : 0;
+    s.ao_quality = clampi(s.ao_quality, 0, 2);
+    s.ao_radius = clampf(s.ao_radius, 0.05f, 16.0f, 1.0f);
+    s.ao_strength = clampf(s.ao_strength, 0.0f, 1.0f, 0.8f);
+    s.ao_power = clampf(s.ao_power, 0.25f, 8.0f, 1.5f);
+    s.ao_bias = clampf(s.ao_bias, 0.0f, 0.5f, 0.1f);
+    s.ao_fade_start = clampf(s.ao_fade_start, 0.0f, 1.0e6f, 48.0f);
+    s.ao_fade_end = clampf(s.ao_fade_end, s.ao_fade_start, 1.0e6f, 96.0f);
+    if (s.ao_fade_end <= s.ao_fade_start) s.ao_fade_end = s.ao_fade_start + 1.0f;
+    s.ao_tag_tolerance = clampf(s.ao_tag_tolerance, 0.001f, 0.5f, 0.02f);
+    s.aa = clampi(s.aa, CX_AA_NONE, CX_AA_FXAA);
+    s.aa_quality = clampi(s.aa_quality, 0, 2);
+    s.fxaa_subpixel = clampf(s.fxaa_subpixel, 0.0f, 1.0f, 0.75f);
+}
+
+gl::GLint loc(gl::GLuint program, const char* name) { return gl::api().glGetUniformLocation(program, name); }
+
+void uniform2f(gl::GLuint program, const char* name, float x, float y) {
+    gl::GLint at = loc(program, name);
+    if (at >= 0) gl::api().glUniform2f(at, x, y);
+}
+
+void uniform2i(gl::GLuint program, const char* name, int x, int y) {
+    gl::GLint at = loc(program, name);
+    if (at >= 0) gl::api().glUniform2i(at, x, y);
+}
+
+void uniform4f(gl::GLuint program, const char* name, float x, float y, float z, float w) {
+    gl::GLint at = loc(program, name);
+    if (at >= 0) gl::api().glUniform4f(at, x, y, z, w);
+}
+
+void uniform1fv(gl::GLuint program, const char* name, int count, const float* v) {
+    gl::GLint at = loc(program, name);
+    if (at >= 0) gl::api().glUniform1fv(at, count, v);
+}
+
+// One texture unit's 2D binding (and sampler object) as the host left it.
+struct UnitState {
+    int unit = 0;
+    gl::GLint texture = 0;
+    gl::GLint sampler = 0;
+
+    void save(int u) {
+        const gl::Api& g = gl::api();
+        unit = u;
+        g.glActiveTexture(gl::TEXTURE0 + static_cast<gl::GLenum>(u));
+        g.glGetIntegerv(gl::TEXTURE_BINDING_2D, &texture);
+        g.glGetIntegerv(gl::SAMPLER_BINDING, &sampler);
+        // A sampler object the host left here would override the pass's own filtering.
+        if (sampler != 0) g.glBindSampler(static_cast<gl::GLuint>(u), 0);
+    }
+    void restore() const {
+        const gl::Api& g = gl::api();
+        g.glActiveTexture(gl::TEXTURE0 + static_cast<gl::GLenum>(unit));
+        g.glBindTexture(gl::TEXTURE_2D, static_cast<gl::GLuint>(texture));
+        if (sampler != 0) g.glBindSampler(static_cast<gl::GLuint>(unit), static_cast<gl::GLuint>(sampler));
+    }
+};
+
+// Everything a mid-frame pass changes, put back as the host left it.
+struct SavedState {
+    gl::GLint draw_fbo = 0, read_fbo = 0, program = 0, vertex_array = 0, active_unit = 0;
+    gl::GLint viewport[4] = {0, 0, 0, 0};
+    gl::GLint blend_src_rgb = 0, blend_dst_rgb = 0, blend_src_alpha = 0, blend_dst_alpha = 0;
+    gl::GLint blend_eq_rgb = 0, blend_eq_alpha = 0;
+    bool depth_test = false, blend = false, cull = false, scissor = false;
+    gl::GLboolean depth_mask = 1;
+    gl::GLboolean color_mask[4] = {1, 1, 1, 1};
+    UnitState units[3];
+
+    void save() {
+        const gl::Api& g = gl::api();
+        g.glGetIntegerv(gl::DRAW_FRAMEBUFFER_BINDING, &draw_fbo);
+        g.glGetIntegerv(gl::READ_FRAMEBUFFER_BINDING, &read_fbo);
+        g.glGetIntegerv(gl::VIEWPORT, viewport);
+        g.glGetIntegerv(gl::CURRENT_PROGRAM, &program);
+        g.glGetIntegerv(gl::VERTEX_ARRAY_BINDING, &vertex_array);
+        g.glGetIntegerv(gl::ACTIVE_TEXTURE, &active_unit);
+        g.glGetIntegerv(gl::BLEND_SRC_RGB, &blend_src_rgb);
+        g.glGetIntegerv(gl::BLEND_DST_RGB, &blend_dst_rgb);
+        g.glGetIntegerv(gl::BLEND_SRC_ALPHA, &blend_src_alpha);
+        g.glGetIntegerv(gl::BLEND_DST_ALPHA, &blend_dst_alpha);
+        g.glGetIntegerv(gl::BLEND_EQUATION_RGB, &blend_eq_rgb);
+        g.glGetIntegerv(gl::BLEND_EQUATION_ALPHA, &blend_eq_alpha);
+        depth_test = g.glIsEnabled(gl::DEPTH_TEST) != 0;
+        blend = g.glIsEnabled(gl::BLEND) != 0;
+        cull = g.glIsEnabled(gl::CULL_FACE) != 0;
+        scissor = g.glIsEnabled(gl::SCISSOR_TEST) != 0;
+        g.glGetBooleanv(gl::DEPTH_WRITEMASK, &depth_mask);
+        g.glGetBooleanv(gl::COLOR_WRITEMASK, color_mask);
+        for (int i = 0; i < 3; i++) units[i].save(i);
+    }
+
+    void restore() const {
+        const gl::Api& g = gl::api();
+        for (const UnitState& unit : units) unit.restore();
+        g.glActiveTexture(static_cast<gl::GLenum>(active_unit));
+        g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(draw_fbo));
+        g.glBindFramebuffer(gl::READ_FRAMEBUFFER, static_cast<gl::GLuint>(read_fbo));
+        g.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+        g.glUseProgram(static_cast<gl::GLuint>(program));
+        g.glBindVertexArray(static_cast<gl::GLuint>(vertex_array));
+        g.glBlendFuncSeparate(static_cast<gl::GLenum>(blend_src_rgb), static_cast<gl::GLenum>(blend_dst_rgb),
+                              static_cast<gl::GLenum>(blend_src_alpha), static_cast<gl::GLenum>(blend_dst_alpha));
+        g.glBlendEquationSeparate(static_cast<gl::GLenum>(blend_eq_rgb), static_cast<gl::GLenum>(blend_eq_alpha));
+        if (blend) {
+            g.glEnable(gl::BLEND);
+        } else {
+            g.glDisable(gl::BLEND);
+        }
+        if (depth_test) {
+            g.glEnable(gl::DEPTH_TEST);
+        } else {
+            g.glDisable(gl::DEPTH_TEST);
+        }
+        if (cull) {
+            g.glEnable(gl::CULL_FACE);
+        } else {
+            g.glDisable(gl::CULL_FACE);
+        }
+        if (scissor) {
+            g.glEnable(gl::SCISSOR_TEST);
+        } else {
+            g.glDisable(gl::SCISSOR_TEST);
+        }
+        g.glDepthMask(depth_mask);
+        g.glColorMask(color_mask[0], color_mask[1], color_mask[2], color_mask[3]);
+    }
+};
+
+// Binds `fbo` for drawing and reading, remembering what was bound; restore() puts both back.
+struct FboScope {
+    gl::GLint draw = 0, read = 0;
+    explicit FboScope(gl::GLuint fbo) {
+        const gl::Api& g = gl::api();
+        g.glGetIntegerv(gl::DRAW_FRAMEBUFFER_BINDING, &draw);
+        g.glGetIntegerv(gl::READ_FRAMEBUFFER_BINDING, &read);
+        g.glBindFramebuffer(gl::FRAMEBUFFER, fbo);
+    }
+    ~FboScope() {
+        const gl::Api& g = gl::api();
+        g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(draw));
+        g.glBindFramebuffer(gl::READ_FRAMEBUFFER, static_cast<gl::GLuint>(read));
+    }
+};
+
+void bind_texture(int unit, gl::GLuint texture) {
+    const gl::Api& g = gl::api();
+    g.glActiveTexture(gl::TEXTURE0 + static_cast<gl::GLenum>(unit));
+    g.glBindTexture(gl::TEXTURE_2D, texture);
+}
+
+// (Re)creates `target` at w x h unless it already is that size.
+bool ensure_target(ColorTarget& target, gl::GLsizei w, gl::GLsizei h, gl::GLenum format) {
+    if (target.fbo != 0 && target.width == w && target.height == h) return true;
+    target.destroy();
+    return target.create(w, h, format);
+}
+
+}  // namespace
+
+struct cx_post {
+    cx_post_settings settings{};
+    FullscreenTriangle quad;
+    gl::GLuint tonemap = 0, bloom_down = 0, bloom_up = 0, ao = 0, ao_blur = 0, ao_apply = 0, fxaa = 0;
+
+    ColorTarget bloom_levels[kMaxBloomLevels];
+    int bloom_count = 0;
+
+    ColorTarget ao_a, ao_b;  // half resolution, r visibility, g view distance
+    gl::GLuint ao_fbo = 0;   // draws into the host's scene colour
+
+    // The ambient capture: the host's framebuffer and the attachment the stack gives it.
+    gl::GLuint ambient_fbo = 0;
+    gl::GLsizei ambient_width = 0, ambient_height = 0;
+    gl::GLuint ambient_texture = 0;
+    gl::GLsizei ambient_texture_width = 0, ambient_texture_height = 0;
+    gl::GLuint ambient_attached_to = 0;
+
+    ColorTarget ldr;  // the tone-mapped frame for FXAA (RGBA8, luma in alpha)
+
+    gl::GLuint lut_texture = 0;
+    int lut_size = 0;
+
+};
+
+namespace {
+
+void release(cx_post* p) {
+    if (!gl::loaded()) return;
+    const gl::Api& g = gl::api();
+    for (gl::GLuint program : {p->tonemap, p->bloom_down, p->bloom_up, p->ao, p->ao_blur, p->ao_apply, p->fxaa}) {
+        if (program != 0) g.glDeleteProgram(program);
+    }
+    for (ColorTarget& level : p->bloom_levels) level.destroy();
+    p->ao_a.destroy();
+    p->ao_b.destroy();
+    p->ldr.destroy();
+    if (p->ao_fbo != 0) g.glDeleteFramebuffers(1, &p->ao_fbo);
+    if (p->ambient_texture != 0) g.glDeleteTextures(1, &p->ambient_texture);
+    if (p->lut_texture != 0) g.glDeleteTextures(1, &p->lut_texture);
+    p->quad.destroy();
+}
+
+// Sets each program's samplers to their units, once.
+void bind_samplers(cx_post* p) {
+    const gl::Api& g = gl::api();
+    struct Binding {
+        gl::GLuint program;
+        const char* name;
+        int unit;
+    };
+    const Binding bindings[] = {
+        {p->tonemap, "sceneColor", 0},  {p->tonemap, "bloomTexture", 1},  {p->tonemap, "gradeLut", 2},
+        {p->bloom_down, "source", 0},   {p->bloom_up, "source", 0},       {p->ao, "depthTexture", 0},
+        {p->ao_blur, "source", 0},      {p->ao_apply, "aoTexture", 0},    {p->ao_apply, "ambientTexture", 1},
+        {p->ao_apply, "depthTexture", 2}, {p->fxaa, "source", 0},
+    };
+    gl::GLint previous = 0;
+    g.glGetIntegerv(gl::CURRENT_PROGRAM, &previous);
+    for (const Binding& b : bindings) {
+        g.glUseProgram(b.program);
+        uniform1i(b.program, b.name, b.unit);
+    }
+    g.glUseProgram(static_cast<gl::GLuint>(previous));
+}
+
+// Allocates (or resizes) the capture attachment and attaches it to the host's framebuffer.
+bool ensure_ambient(cx_post* p) {
+    if (p->ambient_fbo == 0 || p->ambient_width <= 0 || p->ambient_height <= 0) return false;
+    const gl::Api& g = gl::api();
+    bool reallocate = p->ambient_texture == 0 || p->ambient_texture_width != p->ambient_width
+                      || p->ambient_texture_height != p->ambient_height;
+    if (reallocate) {
+        gl::GLint active = 0, bound = 0;
+        g.glGetIntegerv(gl::ACTIVE_TEXTURE, &active);
+        g.glActiveTexture(gl::TEXTURE0);
+        g.glGetIntegerv(gl::TEXTURE_BINDING_2D, &bound);
+        if (p->ambient_texture == 0) g.glGenTextures(1, &p->ambient_texture);
+        g.glBindTexture(gl::TEXTURE_2D, p->ambient_texture);
+        g.glTexImage2D(gl::TEXTURE_2D, 0, static_cast<gl::GLint>(gl::RGBA16F), p->ambient_width, p->ambient_height, 0,
+                       gl::RGBA, gl::FLOAT, nullptr);
+        g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MIN_FILTER, static_cast<gl::GLint>(gl::NEAREST));
+        g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MAG_FILTER, static_cast<gl::GLint>(gl::NEAREST));
+        g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_S, static_cast<gl::GLint>(gl::CLAMP_TO_EDGE));
+        g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_T, static_cast<gl::GLint>(gl::CLAMP_TO_EDGE));
+        g.glBindTexture(gl::TEXTURE_2D, static_cast<gl::GLuint>(bound));
+        g.glActiveTexture(static_cast<gl::GLenum>(active));
+        p->ambient_texture_width = p->ambient_width;
+        p->ambient_texture_height = p->ambient_height;
+        p->ambient_attached_to = 0;
+    }
+    if (p->ambient_attached_to != p->ambient_fbo) {
+        FboScope scope(p->ambient_fbo);
+        g.glFramebufferTexture2D(gl::FRAMEBUFFER, gl::COLOR_ATTACHMENT1, gl::TEXTURE_2D, p->ambient_texture, 0);
+        const gl::GLenum buffers[2] = {gl::COLOR_ATTACHMENT0, gl::NONE};
+        g.glDrawBuffers(2, buffers);
+        gl::GLenum status = g.glCheckFramebufferStatus(gl::FRAMEBUFFER);
+        if (status != gl::FRAMEBUFFER_COMPLETE) {
+            g.glFramebufferTexture2D(gl::FRAMEBUFFER, gl::COLOR_ATTACHMENT1, gl::TEXTURE_2D, 0, 0);
+            set_error("the scene framebuffer is incomplete with the ambient attachment (status "
+                      + std::to_string(status) + ")");
+            return false;
+        }
+        p->ambient_attached_to = p->ambient_fbo;
+    }
+    return true;
+}
+
+bool ambient_ready(const cx_post* p, uint32_t fbo) {
+    return p->settings.ao != 0 && p->ambient_texture != 0 && p->ambient_attached_to == fbo
+           && p->ambient_texture_width == p->ambient_width && p->ambient_texture_height == p->ambient_height;
+}
+
+// Bloom into bloom_levels[0] (half resolution); returns the level count drawn, 0 when off.
+int draw_bloom(cx_post* p, const cx_post_frame& f) {
+    const cx_post_settings& s = p->settings;
+    if (s.bloom == 0 || s.bloom_intensity <= 0.0f) return 0;
+    const gl::Api& g = gl::api();
+    int wanted = kBloomLevels[s.bloom_quality];
+    int count = 0;
+    gl::GLsizei w = std::max(1, (f.width + 1) / 2);
+    gl::GLsizei h = std::max(1, (f.height + 1) / 2);
+    for (int i = 0; i < wanted; i++) {
+        if (i > 0 && (w < 2 || h < 2)) break;
+        if (!ensure_target(p->bloom_levels[i], w, h, gl::R11F_G11F_B10F)) return -1;
+        count++;
+        w = std::max(1, w / 2);
+        h = std::max(1, h / 2);
+    }
+    for (int i = count; i < kMaxBloomLevels; i++) p->bloom_levels[i].destroy();
+    p->bloom_count = count;
+    bool wide = s.bloom_quality > 0;
+
+    g.glDisable(gl::BLEND);
+    g.glUseProgram(p->bloom_down);
+    uniform1i(p->bloom_down, "wideFilter", wide ? 1 : 0);
+    float knee = std::max(s.bloom_threshold * s.bloom_knee, 1e-5f);
+    uniform4f(p->bloom_down, "threshold", s.bloom_threshold, s.bloom_threshold - knee, 2.0f * knee, 0.25f / knee);
+    uniform1f(p->bloom_down, "exposure", f.exposure);
+    uniform1f(p->bloom_down, "clampValue", s.bloom_clamp);
+    for (int i = 0; i < count; i++) {
+        p->bloom_levels[i].bind();
+        if (i == 0) {
+            bind_texture(0, f.scene_color);
+            uniform2f(p->bloom_down, "sourceTexel", 1.0f / static_cast<float>(f.width),
+                      1.0f / static_cast<float>(f.height));
+        } else {
+            bind_texture(0, p->bloom_levels[i - 1].texture);
+            uniform2f(p->bloom_down, "sourceTexel", 1.0f / static_cast<float>(p->bloom_levels[i - 1].width),
+                      1.0f / static_cast<float>(p->bloom_levels[i - 1].height));
+        }
+        uniform1i(p->bloom_down, "prefilter", i == 0 ? 1 : 0);
+        p->quad.draw();
+    }
+
+    g.glEnable(gl::BLEND);
+    g.glBlendEquationSeparate(gl::FUNC_ADD, gl::FUNC_ADD);
+    g.glBlendFuncSeparate(gl::ONE, gl::ONE, gl::ONE, gl::ONE);
+    g.glUseProgram(p->bloom_up);
+    uniform1i(p->bloom_up, "wideFilter", wide ? 1 : 0);
+    uniform1f(p->bloom_up, "radius", std::max(s.bloom_radius, 0.05f));
+    for (int i = count - 1; i >= 1; i--) {
+        p->bloom_levels[i - 1].bind();
+        bind_texture(0, p->bloom_levels[i].texture);
+        uniform2f(p->bloom_up, "sourceTexel", 1.0f / static_cast<float>(p->bloom_levels[i].width),
+                  1.0f / static_cast<float>(p->bloom_levels[i].height));
+        p->quad.draw();
+    }
+    g.glDisable(gl::BLEND);
+    return count;
+}
+
+}  // namespace
+
+extern "C" {
+
+int32_t cx_post_defaults(cx_post_settings* out) {
+    clear_error();
+    if (out == nullptr) {
+        set_error("null settings");
+        return CX_ERR_ARG;
+    }
+    cx_post_settings s{};
+    s.tonemapper = CX_TONEMAPPER_ACES;
+    s.grade = 0;
+    for (int i = 0; i < 3; i++) {
+        s.lift[i] = 0.0f;
+        s.gamma[i] = 1.0f;
+        s.gain[i] = 1.0f;
+    }
+    s.saturation = 1.0f;
+    s.lut_strength = 1.0f;
+    s.bloom = 0;
+    s.bloom_quality = 1;
+    s.bloom_threshold = 1.0f;
+    s.bloom_knee = 0.5f;
+    s.bloom_intensity = 0.05f;
+    s.bloom_radius = 0.85f;
+    s.bloom_clamp = 32.0f;
+    s.ao = 0;
+    s.ao_quality = 1;
+    s.ao_radius = 1.0f;
+    s.ao_strength = 0.8f;
+    s.ao_power = 1.5f;
+    s.ao_bias = 0.1f;
+    s.ao_fade_start = 48.0f;
+    s.ao_fade_end = 96.0f;
+    s.ao_tag_tolerance = 0.02f;
+    s.aa = CX_AA_NONE;
+    s.aa_quality = 1;
+    s.fxaa_subpixel = 0.75f;
+    *out = s;
+    return CX_OK;
+}
+
+cx_post* cx_post_create(const cx_post_sources* src) {
+    clear_error();
+    if (src == nullptr || src->vertex == nullptr || src->tonemap == nullptr || src->bloom_down == nullptr
+        || src->bloom_up == nullptr || src->ao == nullptr || src->ao_blur == nullptr || src->ao_apply == nullptr
+        || src->fxaa == nullptr) {
+        set_error("a shader source is missing");
+        return nullptr;
+    }
+    if (!require_gl()) return nullptr;
+    cx_post* p = new (std::nothrow) cx_post();
+    if (p == nullptr) {
+        set_error("out of memory");
+        return nullptr;
+    }
+    cx_post_defaults(&p->settings);
+    if (!p->quad.create()) {
+        delete p;
+        return nullptr;
+    }
+    struct Stage {
+        gl::GLuint* slot;
+        const char* source;
+        const char* label;
+    };
+    const Stage stages[] = {
+        {&p->tonemap, src->tonemap, "post tonemap"},   {&p->bloom_down, src->bloom_down, "post bloom_down"},
+        {&p->bloom_up, src->bloom_up, "post bloom_up"}, {&p->ao, src->ao, "post ao"},
+        {&p->ao_blur, src->ao_blur, "post ao_blur"},    {&p->ao_apply, src->ao_apply, "post ao_apply"},
+        {&p->fxaa, src->fxaa, "post fxaa"},
+    };
+    for (const Stage& stage : stages) {
+        *stage.slot = link_program(src->vertex, stage.source, stage.label);
+        if (*stage.slot == 0) {
+            release(p);
+            delete p;
+            return nullptr;
+        }
+    }
+    bind_samplers(p);
+    return p;
+}
+
+int32_t cx_post_set_settings(cx_post* p, const cx_post_settings* settings) {
+    clear_error();
+    if (p == nullptr || settings == nullptr) {
+        set_error("null post stack or settings");
+        return CX_ERR_ARG;
+    }
+    cx_post_settings s = *settings;
+    sanitize(s);
+    p->settings = s;
+    return CX_OK;
+}
+
+int32_t cx_post_get_settings(const cx_post* p, cx_post_settings* out) {
+    clear_error();
+    if (p == nullptr || out == nullptr) {
+        set_error("null post stack or settings");
+        return CX_ERR_ARG;
+    }
+    *out = p->settings;
+    return CX_OK;
+}
+
+int32_t cx_post_set_lut(cx_post* p, const uint8_t* rgba, int32_t size) {
+    clear_error();
+    if (p == nullptr) {
+        set_error("null post stack");
+        return CX_ERR_ARG;
+    }
+    if (rgba == nullptr || size == 0) {
+        if (p->lut_texture != 0) {
+            if (!require_gl()) return CX_ERR_GL;
+            gl::api().glDeleteTextures(1, &p->lut_texture);
+            p->lut_texture = 0;
+        }
+        p->lut_size = 0;
+        return CX_OK;
+    }
+    if (size < 2 || size > 64) {
+        set_error("LUT size outside 2..64");
+        return CX_ERR_ARG;
+    }
+    if (!require_gl()) return CX_ERR_GL;
+    const gl::Api& g = gl::api();
+    // The 3D order (r fastest, then g, then b) laid out as a strip: blue slices side by side.
+    size_t n = static_cast<size_t>(size);
+    std::vector<uint8_t> strip(n * n * n * 4);
+    for (size_t b = 0; b < n; b++) {
+        for (size_t gr = 0; gr < n; gr++) {
+            for (size_t r = 0; r < n; r++) {
+                const uint8_t* from = rgba + ((b * n + gr) * n + r) * 4;
+                uint8_t* to = strip.data() + (gr * n * n + b * n + r) * 4;
+                std::copy(from, from + 4, to);
+            }
+        }
+    }
+    gl::GLint active = 0, bound = 0, alignment = 4;
+    g.glGetIntegerv(gl::ACTIVE_TEXTURE, &active);
+    g.glActiveTexture(gl::TEXTURE0);
+    g.glGetIntegerv(gl::TEXTURE_BINDING_2D, &bound);
+    g.glGetIntegerv(gl::UNPACK_ALIGNMENT, &alignment);
+    g.glPixelStorei(gl::UNPACK_ALIGNMENT, 4);
+    if (p->lut_texture == 0) g.glGenTextures(1, &p->lut_texture);
+    g.glBindTexture(gl::TEXTURE_2D, p->lut_texture);
+    g.glTexImage2D(gl::TEXTURE_2D, 0, static_cast<gl::GLint>(gl::RGBA8), size * size, size, 0, gl::RGBA,
+                   gl::UNSIGNED_BYTE, strip.data());
+    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MIN_FILTER, static_cast<gl::GLint>(gl::LINEAR));
+    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MAG_FILTER, static_cast<gl::GLint>(gl::LINEAR));
+    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_S, static_cast<gl::GLint>(gl::CLAMP_TO_EDGE));
+    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_T, static_cast<gl::GLint>(gl::CLAMP_TO_EDGE));
+    g.glPixelStorei(gl::UNPACK_ALIGNMENT, alignment);
+    g.glBindTexture(gl::TEXTURE_2D, static_cast<gl::GLuint>(bound));
+    g.glActiveTexture(static_cast<gl::GLenum>(active));
+    p->lut_size = size;
+    return CX_OK;
+}
+
+int32_t cx_post_ambient_attach(cx_post* p, uint32_t fbo, int32_t width, int32_t height) {
+    clear_error();
+    if (p == nullptr || fbo == 0 || width <= 0 || height <= 0) {
+        set_error("null post stack, framebuffer 0 or an empty size");
+        return CX_ERR_ARG;
+    }
+    p->ambient_attached_to = 0;  // a new or recreated framebuffer: attach again
+    p->ambient_fbo = fbo;
+    p->ambient_width = width;
+    p->ambient_height = height;
+    if (p->settings.ao == 0 && p->ambient_texture == 0) return CX_OK;  // allocated when AO turns on
+    if (!require_gl()) return CX_ERR_GL;
+    return ensure_ambient(p) ? CX_OK : CX_ERR_GL;
+}
+
+int32_t cx_post_begin_frame(cx_post* p, uint32_t fbo) {
+    clear_error();
+    if (p == nullptr || fbo == 0) {
+        set_error("null post stack or framebuffer 0");
+        return CX_ERR_ARG;
+    }
+    if (p->settings.ao == 0 || p->ambient_fbo != fbo) return CX_OK;
+    if (!require_gl()) return CX_ERR_GL;
+    if (!ensure_ambient(p)) return CX_ERR_GL;
+    const gl::Api& g = gl::api();
+    FboScope scope(fbo);
+    bool scissor = g.glIsEnabled(gl::SCISSOR_TEST) != 0;
+    gl::GLboolean mask[4] = {1, 1, 1, 1};
+    g.glGetBooleanv(gl::COLOR_WRITEMASK, mask);
+    g.glDisable(gl::SCISSOR_TEST);
+    g.glColorMask(gl::TRUE_, gl::TRUE_, gl::TRUE_, gl::TRUE_);
+    const gl::GLenum both[2] = {gl::COLOR_ATTACHMENT0, gl::COLOR_ATTACHMENT1};
+    g.glDrawBuffers(2, both);
+    const gl::GLfloat zero[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    g.glClearBufferfv(gl::COLOR, 1, zero);
+    const gl::GLenum first[2] = {gl::COLOR_ATTACHMENT0, gl::NONE};
+    g.glDrawBuffers(2, first);
+    g.glColorMask(mask[0], mask[1], mask[2], mask[3]);
+    if (scissor) g.glEnable(gl::SCISSOR_TEST);
+    return CX_OK;
+}
+
+int32_t cx_post_ambient_capture(cx_post* p, uint32_t fbo, int32_t on) {
+    clear_error();
+    if (p == nullptr || fbo == 0) {
+        set_error("null post stack or framebuffer 0");
+        return CX_ERR_ARG;
+    }
+    // Nothing attached here: this framebuffer has never had more than its first draw buffer.
+    if (p->ambient_attached_to != fbo) return CX_OK;
+    if (!require_gl()) return CX_ERR_GL;
+    const gl::Api& g = gl::api();
+    FboScope scope(fbo);
+    const gl::GLenum buffers[2] = {gl::COLOR_ATTACHMENT0,
+                                   on != 0 && ambient_ready(p, fbo) ? gl::COLOR_ATTACHMENT1 : gl::NONE};
+    g.glDrawBuffers(2, buffers);
+    return CX_OK;
+}
+
+int32_t cx_post_ambient_occlusion(cx_post* p, const cx_post_ao_frame* f) {
+    clear_error();
+    if (p == nullptr || f == nullptr || f->scene_color == 0 || f->scene_depth == 0 || f->width <= 0
+        || f->height <= 0) {
+        set_error("null post stack or frame, a texture 0 or an empty size");
+        return CX_ERR_ARG;
+    }
+    if (p->settings.ao == 0 || p->ambient_texture == 0 || p->ambient_texture_width != f->width
+        || p->ambient_texture_height != f->height) {
+        return CX_OK;
+    }
+    if (!require_gl()) return CX_ERR_GL;
+    const gl::Api& g = gl::api();
+    const cx_post_settings& s = p->settings;
+    const float* P = f->projection;
+    if (P[0] == 0.0f || P[5] == 0.0f) {
+        set_error("the projection is not a perspective projection");
+        return CX_ERR_ARG;
+    }
+    gl::GLsizei hw = std::max(1, (f->width + 1) / 2);
+    gl::GLsizei hh = std::max(1, (f->height + 1) / 2);
+
+    SavedState saved;
+    saved.save();
+    int32_t result = CX_OK;
+    g.glDisable(gl::DEPTH_TEST);
+    g.glDepthMask(gl::FALSE_);
+    g.glDisable(gl::BLEND);
+    g.glDisable(gl::CULL_FACE);
+    g.glDisable(gl::SCISSOR_TEST);
+    g.glColorMask(gl::TRUE_, gl::TRUE_, gl::TRUE_, gl::TRUE_);
+
+    if (!ensure_target(p->ao_a, hw, hh, gl::RG16F) || !ensure_target(p->ao_b, hw, hh, gl::RG16F)) {
+        result = CX_ERR_GL;
+    } else {
+        auto set_depth = [&](gl::GLuint program) {
+            uniform2i(program, "fullSize", f->width, f->height);
+            uniform2f(program, "depthParams", P[10], P[14]);
+            uniform4f(program, "projInfo", 1.0f / P[0], 1.0f / P[5], P[8], P[9]);
+        };
+        // 1. occlusion at half resolution
+        p->ao_a.bind();
+        g.glUseProgram(p->ao);
+        bind_texture(0, f->scene_depth);
+        set_depth(p->ao);
+        uniform1f(p->ao, "radius", s.ao_radius);
+        uniform1f(p->ao, "projScale", 0.5f * static_cast<float>(f->height) * P[5]);
+        uniform1f(p->ao, "bias", s.ao_bias);
+        uniform1i(p->ao, "directions", kAoDirections[s.ao_quality]);
+        uniform1i(p->ao, "steps", kAoSteps[s.ao_quality]);
+        uniform1f(p->ao, "noiseOffset", static_cast<float>(f->frame_index % 64u) * 5.588238f);
+        uniform2f(p->ao, "fade", s.ao_fade_start, s.ao_fade_end);
+        p->quad.draw();
+        // 2. depth-aware blur, both axes
+        g.glUseProgram(p->ao_blur);
+        uniform1f(p->ao_blur, "sharpness", 8.0f);
+        p->ao_b.bind();
+        bind_texture(0, p->ao_a.texture);
+        uniform2i(p->ao_blur, "axis", 1, 0);
+        p->quad.draw();
+        p->ao_a.bind();
+        bind_texture(0, p->ao_b.texture);
+        uniform2i(p->ao_blur, "axis", 0, 1);
+        p->quad.draw();
+        // 3. subtract the occluded ambient light from the scene colour
+        if (p->ao_fbo == 0) g.glGenFramebuffers(1, &p->ao_fbo);
+        g.glBindFramebuffer(gl::FRAMEBUFFER, p->ao_fbo);
+        g.glFramebufferTexture2D(gl::FRAMEBUFFER, gl::COLOR_ATTACHMENT0, gl::TEXTURE_2D, f->scene_color, 0);
+        gl::GLenum status = g.glCheckFramebufferStatus(gl::FRAMEBUFFER);
+        if (status != gl::FRAMEBUFFER_COMPLETE) {
+            set_error("the scene colour cannot be drawn into (status " + std::to_string(status) + ")");
+            result = CX_ERR_GL;
+        } else {
+            g.glViewport(0, 0, f->width, f->height);
+            g.glEnable(gl::BLEND);
+            g.glBlendEquationSeparate(gl::FUNC_REVERSE_SUBTRACT, gl::FUNC_REVERSE_SUBTRACT);
+            g.glBlendFuncSeparate(gl::ONE, gl::ONE, gl::ONE, gl::ONE);
+            g.glUseProgram(p->ao_apply);
+            bind_texture(0, p->ao_a.texture);
+            bind_texture(1, p->ambient_texture);
+            bind_texture(2, f->scene_depth);
+            set_depth(p->ao_apply);
+            uniform1f(p->ao_apply, "strength", s.ao_strength);
+            uniform1f(p->ao_apply, "power", s.ao_power);
+            uniform1f(p->ao_apply, "tagTolerance", s.ao_tag_tolerance);
+            p->quad.draw();
+        }
+        // Detach, so the host's texture is never left attached to a framebuffer it does not know.
+        g.glFramebufferTexture2D(gl::FRAMEBUFFER, gl::COLOR_ATTACHMENT0, gl::TEXTURE_2D, 0, 0);
+    }
+    saved.restore();
+    return result;
+}
+
+int32_t cx_post_finish(cx_post* p, const cx_post_frame* f) {
+    clear_error();
+    if (p == nullptr || f == nullptr || f->scene_color == 0 || f->width <= 0 || f->height <= 0) {
+        set_error("null post stack or frame, scene texture 0 or an empty size");
+        return CX_ERR_ARG;
+    }
+    if (!require_gl()) return CX_ERR_GL;
+    const gl::Api& g = gl::api();
+    const cx_post_settings& s = p->settings;
+
+    gl::GLint host_fbo = 0;
+    gl::GLint viewport[4] = {0, 0, 0, 0};
+    g.glGetIntegerv(gl::DRAW_FRAMEBUFFER_BINDING, &host_fbo);
+    g.glGetIntegerv(gl::VIEWPORT, viewport);
+    g.glDisable(gl::DEPTH_TEST);
+    g.glDepthMask(gl::FALSE_);
+    g.glDisable(gl::BLEND);
+
+    int32_t result = CX_OK;
+    int levels = draw_bloom(p, *f);
+    if (levels < 0) {
+        result = CX_ERR_GL;
+        levels = 0;
+    }
+
+    bool fxaa = s.aa == CX_AA_FXAA;
+    if (fxaa && !ensure_target(p->ldr, f->width, f->height, gl::RGBA8)) {
+        result = CX_ERR_GL;
+        fxaa = false;
+    }
+    if (fxaa) {
+        p->ldr.bind();
+    } else {
+        g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(host_fbo));
+        g.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+    }
+
+    g.glUseProgram(p->tonemap);
+    bind_texture(2, p->lut_size > 1 ? p->lut_texture : 0);
+    bind_texture(1, levels > 0 ? p->bloom_levels[0].texture : 0);
+    bind_texture(0, f->scene_color);
+    uniform1f(p->tonemap, "exposure", f->exposure);
+    uniform1f(p->tonemap, "nightAdaptation", f->night_adaptation);
+    uniform1f(p->tonemap, "bloomIntensity", levels > 0 ? s.bloom_intensity / static_cast<float>(levels) : 0.0f);
+    uniform1i(p->tonemap, "toneMapper", s.tonemapper);
+    uniform1i(p->tonemap, "gradeEnabled", s.grade);
+    uniform3f(p->tonemap, "gradeLift", s.lift);
+    uniform3f(p->tonemap, "gradeGamma", s.gamma);
+    uniform3f(p->tonemap, "gradeGain", s.gain);
+    uniform1f(p->tonemap, "gradeSaturation", s.saturation);
+    uniform1i(p->tonemap, "lutSize", p->lut_size > 1 ? p->lut_size : 0);
+    uniform1f(p->tonemap, "lutStrength", s.lut_strength);
+    uniform1i(p->tonemap, "writeLuma", fxaa ? 1 : 0);
+    p->quad.draw();
+
+    if (fxaa) {
+        g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(host_fbo));
+        g.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+        g.glUseProgram(p->fxaa);
+        bind_texture(0, p->ldr.texture);
+        uniform2f(p->fxaa, "texel", 1.0f / static_cast<float>(f->width), 1.0f / static_cast<float>(f->height));
+        uniform1f(p->fxaa, "subpixel", s.fxaa_subpixel);
+        uniform1f(p->fxaa, "edgeThreshold", kFxaaEdgeThreshold[s.aa_quality]);
+        uniform1f(p->fxaa, "edgeThresholdMin", kFxaaEdgeThresholdMin[s.aa_quality]);
+        uniform1i(p->fxaa, "searchSteps", kFxaaStepCount[s.aa_quality]);
+        uniform1fv(p->fxaa, "stepSizes", 12, kFxaaSteps[s.aa_quality]);
+        p->quad.draw();
+    }
+
+    // What cx_tonemap_draw leaves, with the host's framebuffer and viewport back.
+    g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(host_fbo));
+    g.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+    g.glUseProgram(0);
+    bind_texture(2, 0);
+    bind_texture(1, 0);
+    bind_texture(0, 0);
+    return result;
+}
+
+uint32_t cx_post_texture(const cx_post* p, int32_t which) {
+    if (p == nullptr) return 0;
+    switch (which) {
+        case CX_POST_TEXTURE_AMBIENT:
+            return p->ambient_texture;
+        case CX_POST_TEXTURE_AO:
+            return p->ao_a.texture;
+        case CX_POST_TEXTURE_BLOOM:
+            return p->bloom_count > 0 ? p->bloom_levels[0].texture : 0;
+        default:
+            return 0;
+    }
+}
+
+void cx_post_destroy(cx_post* p) {
+    if (p == nullptr) return;
+    release(p);
+    delete p;
+}
+
+}  // extern "C"
