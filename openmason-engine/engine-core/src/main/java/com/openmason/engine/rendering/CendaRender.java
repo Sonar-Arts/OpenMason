@@ -57,6 +57,8 @@ public final class CendaRender {
     private static final String AO_BLUR_FRAG = "/shaders/postfx/ao_blur.frag";
     private static final String AO_APPLY_FRAG = "/shaders/postfx/ao_apply.frag";
     private static final String FXAA_FRAG = "/shaders/postfx/fxaa.frag";
+    private static final String GODRAYS_OCCLUSION_FRAG = "/shaders/postfx/godrays_occlusion.frag";
+    private static final String GODRAYS_BLUR_FRAG = "/shaders/postfx/godrays_blur.frag";
 
     private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
     private static final ValueLayout.OfDouble F64 = ValueLayout.JAVA_DOUBLE;
@@ -123,6 +125,10 @@ public final class CendaRender {
     private static final MethodHandle POST_FINISH;
     private static final MethodHandle POST_TEXTURE;
     private static final MethodHandle POST_DESTROY;
+    private static final MethodHandle GR_CREATE;
+    private static final MethodHandle GR_APPLY;
+    private static final MethodHandle GR_DREW;
+    private static final MethodHandle GR_DESTROY;
 
     static {
         String failure = null;
@@ -213,6 +219,10 @@ public final class CendaRender {
         POST_FINISH = handle(lookup, "cx_post_finish", FunctionDescriptor.of(I32, ADDR, ADDR));
         POST_TEXTURE = handle(lookup, "cx_post_texture", FunctionDescriptor.of(I32, ADDR, I32));
         POST_DESTROY = handle(lookup, "cx_post_destroy", FunctionDescriptor.ofVoid(ADDR));
+        GR_CREATE = handle(lookup, "cx_godrays_create", FunctionDescriptor.of(ADDR, ADDR, ADDR, ADDR));
+        GR_APPLY = handle(lookup, "cx_godrays_apply", FunctionDescriptor.of(I32, ADDR, ADDR));
+        GR_DREW = handle(lookup, "cx_godrays_drew", FunctionDescriptor.of(I32, ADDR));
+        GR_DESTROY = handle(lookup, "cx_godrays_destroy", FunctionDescriptor.ofVoid(ADDR));
     }
 
     private CendaRender() {
@@ -814,6 +824,24 @@ public final class CendaRender {
     }
 
     /**
+     * Creates the god-rays pass ({@code cx_godrays_*}, the port of the Java {@code GodRaysEffect}). Needs the GL
+     * context current.
+     *
+     * @throws IllegalStateException when the library is unavailable or a program fails to build
+     */
+    public static GodRays createGodRays() {
+        ensureGl();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment ptr = (MemorySegment) GR_CREATE.invokeExact(source(arena, FULLSCREEN_VERT),
+                source(arena, GODRAYS_OCCLUSION_FRAG), source(arena, GODRAYS_BLUR_FRAG));
+            if (ptr.equals(MemorySegment.NULL)) throw new IllegalStateException("cx_godrays_create: " + lastError());
+            return new GodRays(ptr);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
      * Creates the post stack ({@code cx_post_*}, #127) from the engine's {@code postfx/} shaders. Needs the GL
      * context current.
      *
@@ -1194,6 +1222,69 @@ public final class CendaRender {
             if (ptr == null) return;
             try {
                 POST_DESTROY.invokeExact(ptr);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            } finally {
+                ptr = null;
+                arena.close();
+            }
+        }
+    }
+
+    /**
+     * Screen-space sun shafts ({@code cx_godrays_*}): the half-resolution sky-glow mask and the radial blur, added
+     * into the bound draw framebuffer. Restores the GL state it touches; leaves the viewport at the output's size.
+     */
+    public static final class GodRays implements AutoCloseable {
+
+        private MemorySegment ptr;
+        private final Arena arena = Arena.ofConfined();
+        // cx_godrays_frame: 2 x u32, 2 x i32, 16 + 16 floats, 3 + 3 floats, 1 float
+        private final MemorySegment frame = arena.allocate((4 + 32 + 7) * 4L, 4);
+
+        private GodRays(MemorySegment ptr) {
+            this.ptr = ptr;
+        }
+
+        private MemorySegment live() {
+            if (ptr == null) throw new IllegalStateException("god rays closed");
+            return ptr;
+        }
+
+        /**
+         * Draws the shafts ({@code cx_godrays_apply}).
+         *
+         * @param view       column-major view matrix (16 floats)
+         * @param projection column-major projection (16 floats)
+         * @param sun        toward the sun, then its colour (6 floats)
+         * @return whether anything was drawn
+         */
+        public boolean apply(int sceneDepth, int skyTransmittance, int width, int height, float[] view,
+                             float[] projection, float[] sun, float strength) {
+            frame.set(I32, 0, sceneDepth);
+            frame.set(I32, 4, skyTransmittance);
+            frame.set(I32, 8, width);
+            frame.set(I32, 12, height);
+            for (int i = 0; i < 16; i++) {
+                frame.set(F32, 16 + i * 4L, view[i]);
+                frame.set(F32, 80 + i * 4L, projection[i]);
+            }
+            for (int i = 0; i < 6; i++) frame.set(F32, 144 + i * 4L, sun[i]);
+            frame.set(F32, 168, strength);
+            try {
+                check((int) GR_APPLY.invokeExact(live(), frame), "cx_godrays_apply");
+                return (int) GR_DREW.invokeExact(live()) != 0;
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Deletes the pass; the GL context must be current. Idempotent. */
+        @Override
+        public void close() {
+            if (ptr == null) return;
+            try {
+                GR_DESTROY.invokeExact(ptr);
             } catch (Throwable t) {
                 throw rethrow(t);
             } finally {

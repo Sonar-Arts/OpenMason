@@ -9,7 +9,8 @@
  * light comes from a baked light volume. ABI 5 adds the post stack (OpenMason #127): cx_post_*,
  * the final pass grown into bloom, a selectable tone curve (ACES or AgX), colour grading
  * (lift/gamma/gain, saturation, a 3D LUT), screen-space ambient occlusion that takes away only
- * the ambient light the host captured, and FXAA.
+ * the ambient light the host captured, and FXAA; and cx_godrays_*, the screen-space sun shafts
+ * (ported from the Java engine's GodRaysEffect).
  *
  * Contract notes:
  *  - Lives in libcenda_kernels with its OWN handshake (cx_abi_version).
@@ -803,6 +804,45 @@ uint32_t cx_post_texture(const cx_post* p, int32_t which);
 /* Deletes the programs, textures and framebuffers (and detaches nothing: the host deletes its
  * own framebuffer). Needs the context current. NULL is ignored. */
 void cx_post_destroy(cx_post* p);
+
+/* ---------------------------------------------------------------------------------------------
+ * God rays: screen-space sun shafts (ported from the Java GodRaysEffect, OpenMason #127)
+ * ------------------------------------------------------------------------------------------- */
+
+/* GPU Gems 3 ch. 13: a half-resolution mask of the sun's glow where the scene depth is the far
+ * plane (the sky leaves depth 1), scaled by how much sky light reaches the eye (the host's
+ * transmittance texture, alpha), then a 64-sample radial blur toward the sun's screen position,
+ * ADDED into the bound draw framebuffer (the HDR scene, before the tone map). Fades out as the
+ * sun nears the screen edge; nothing is drawn with the sun behind the camera. Operation for
+ * operation the Java pass it replaced (JOML's fused vector x matrix included). */
+
+typedef struct cx_godrays cx_godrays;
+
+/* `vert` fullscreen.vert, `occlusion` godrays_occlusion.frag, `blur` godrays_blur.frag. Needs GL. */
+cx_godrays* cx_godrays_create(const char* vert, const char* occlusion, const char* blur);
+
+typedef struct cx_godrays_frame {
+    uint32_t scene_depth;        /* the scene's depth texture (0: nothing is drawn) */
+    uint32_t sky_transmittance;  /* alpha = sky light reaching the eye; 0 = none (all of it) */
+    int32_t width;               /* the output's size */
+    int32_t height;
+    float view[16];              /* column-major camera view matrix */
+    float projection[16];        /* column-major projection */
+    float sun_direction[3];      /* toward the sun, world space, normalised */
+    float sun_color[3];          /* sunlight's colour, brightest channel 1 */
+    float strength;              /* 0..1 (<= 0.001: nothing is drawn) */
+} cx_godrays_frame;
+
+/* Draws the shafts into the draw framebuffer bound at the call (viewport set to width x height).
+ * Restores every GL state it touches except the viewport, which it leaves at the output's size.
+ * Returns CX_OK, CX_ERR_ARG or CX_ERR_GL. */
+int32_t cx_godrays_apply(cx_godrays* g, const cx_godrays_frame* frame);
+
+/* 1 when the last cx_godrays_apply drew, 0 when it skipped (sun behind, off screen, no strength). */
+int32_t cx_godrays_drew(const cx_godrays* g);
+
+/* Deletes the programs and the mask target. Needs the context current. NULL is ignored. */
+void cx_godrays_destroy(cx_godrays* g);
 
 #ifdef __cplusplus
 }

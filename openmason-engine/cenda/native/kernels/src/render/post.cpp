@@ -806,3 +806,161 @@ void cx_post_destroy(cx_post* p) {
 }
 
 }  // extern "C"
+
+// ---------------------------------------------------------------------------------------------
+// God rays (cx_godrays_*): the Java GodRaysEffect, operation for operation.
+// ---------------------------------------------------------------------------------------------
+
+namespace {
+
+// Radial blur tuning (godrays_blur.frag) and the edge fade, as GodRaysEffect had them.
+constexpr float kGodRaysDecay = 0.95f;
+constexpr float kGodRaysDensity = 0.9f;
+constexpr float kGodRaysWeight = 0.06f;
+constexpr float kGodRaysBaseExposure = 0.8f;
+constexpr float kGodRaysEdgeFadeStart = 0.45f;
+constexpr float kGodRaysEdgeFadeEnd = 0.95f;
+constexpr float kGodRaysMinStrength = 0.001f;
+
+// JOML's Vector4f.mul(Matrix4f) (mulGeneric; the affine, translation and identity paths give the
+// same bits for these inputs): v' = M v with Math.fma in this nesting. m is column-major.
+void joml_mul(const float m[16], float v[4]) {
+    float x = v[0], y = v[1], z = v[2], w = v[3];
+    v[0] = std::fma(m[0], x, std::fma(m[4], y, std::fma(m[8], z, m[12] * w)));
+    v[1] = std::fma(m[1], x, std::fma(m[5], y, std::fma(m[9], z, m[13] * w)));
+    v[2] = std::fma(m[2], x, std::fma(m[6], y, std::fma(m[10], z, m[14] * w)));
+    v[3] = std::fma(m[3], x, std::fma(m[7], y, std::fma(m[11], z, m[15] * w)));
+}
+
+float smoothstepf(float edge0, float edge1, float x) {
+    float t = std::min(std::max((x - edge0) / (edge1 - edge0), 0.0f), 1.0f);
+    return t * t * (3.0f - 2.0f * t);
+}
+
+}  // namespace
+
+struct cx_godrays {
+    FullscreenTriangle quad;
+    gl::GLuint occlusion = 0;
+    gl::GLuint blur = 0;
+    ColorTarget mask;  // half resolution, RGBA8, as GodRaysEffect's RenderTarget
+    bool drew = false;
+};
+
+extern "C" {
+
+cx_godrays* cx_godrays_create(const char* vert, const char* occlusion, const char* blur) {
+    clear_error();
+    if (vert == nullptr || occlusion == nullptr || blur == nullptr) {
+        set_error("a shader source is missing");
+        return nullptr;
+    }
+    if (!require_gl()) return nullptr;
+    cx_godrays* r = new (std::nothrow) cx_godrays();
+    if (r == nullptr) {
+        set_error("out of memory");
+        return nullptr;
+    }
+    if (!r->quad.create()) {
+        delete r;
+        return nullptr;
+    }
+    r->occlusion = link_program(vert, occlusion, "godrays occlusion");
+    r->blur = r->occlusion != 0 ? link_program(vert, blur, "godrays blur") : 0;
+    if (r->blur == 0) {
+        cx_godrays_destroy(r);
+        return nullptr;
+    }
+    return r;
+}
+
+int32_t cx_godrays_apply(cx_godrays* r, const cx_godrays_frame* f) {
+    clear_error();
+    if (r == nullptr || f == nullptr || f->width <= 0 || f->height <= 0) {
+        set_error("null god rays or frame, or an empty size");
+        return CX_ERR_ARG;
+    }
+    r->drew = false;
+    if (f->scene_depth == 0 || f->strength <= kGodRaysMinStrength) return CX_OK;
+
+    // The sun direction (at infinity, w = 0) into view space, then clip space.
+    float sun[4] = {f->sun_direction[0], f->sun_direction[1], f->sun_direction[2], 0.0f};
+    joml_mul(f->view, sun);
+    if (sun[2] >= 0.0f) return CX_OK;  // behind the camera (view space looks down -Z)
+    joml_mul(f->projection, sun);
+    if (sun[3] <= 0.0f) return CX_OK;
+    float ndc_x = sun[0] / sun[3];
+    float ndc_y = sun[1] / sun[3];
+    float edge_distance = std::max(std::fabs(ndc_x), std::fabs(ndc_y));
+    float edge_fade = 1.0f - smoothstepf(kGodRaysEdgeFadeStart, kGodRaysEdgeFadeEnd, edge_distance);
+    float strength = f->strength * edge_fade;
+    if (strength <= kGodRaysMinStrength) return CX_OK;
+    float sun_u = ndc_x * 0.5f + 0.5f;
+    float sun_v = ndc_y * 0.5f + 0.5f;
+
+    if (!require_gl()) return CX_ERR_GL;
+    const gl::Api& g = gl::api();
+    SavedState saved;
+    saved.save();  // before the mask is (re)allocated: creating it binds framebuffer 0
+    if (!ensure_target(r->mask, std::max(1, f->width / 2), std::max(1, f->height / 2), gl::RGBA8)) {
+        saved.restore();
+        return CX_ERR_GL;
+    }
+    g.glDisable(gl::DEPTH_TEST);
+    g.glDepthMask(gl::FALSE_);
+    g.glDisable(gl::BLEND);
+    g.glDisable(gl::CULL_FACE);
+    g.glDisable(gl::SCISSOR_TEST);
+    g.glColorMask(gl::TRUE_, gl::TRUE_, gl::TRUE_, gl::TRUE_);
+
+    // Pass A: the half-resolution mask from the scene depth.
+    r->mask.bind();
+    g.glUseProgram(r->occlusion);
+    bind_texture(1, f->sky_transmittance);
+    bind_texture(0, f->scene_depth);
+    uniform1i(r->occlusion, "depthTex", 0);
+    uniform2f(r->occlusion, "sunUv", sun_u, sun_v);
+    uniform1f(r->occlusion, "aspect", static_cast<float>(f->width) / static_cast<float>(f->height));
+    uniform1i(r->occlusion, "skyTransmittance", 1);
+    uniform1i(r->occlusion, "hasTransmittance", f->sky_transmittance != 0 ? 1 : 0);
+    uniform3f(r->occlusion, "sunColor", f->sun_color);
+    r->quad.draw();
+
+    // Pass B: the radial blur, added into the host's framebuffer (the HDR scene).
+    g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(saved.draw_fbo));
+    g.glViewport(0, 0, f->width, f->height);
+    g.glEnable(gl::BLEND);
+    g.glBlendEquationSeparate(gl::FUNC_ADD, gl::FUNC_ADD);
+    g.glBlendFuncSeparate(gl::ONE, gl::ONE, gl::ONE, gl::ONE);
+    g.glUseProgram(r->blur);
+    bind_texture(1, 0);
+    bind_texture(0, r->mask.texture);
+    uniform1i(r->blur, "occlusionTex", 0);
+    uniform2f(r->blur, "sunUv", sun_u, sun_v);
+    uniform1f(r->blur, "exposure", kGodRaysBaseExposure * strength);
+    uniform1f(r->blur, "decay", kGodRaysDecay);
+    uniform1f(r->blur, "density", kGodRaysDensity);
+    uniform1f(r->blur, "weight", kGodRaysWeight);
+    r->quad.draw();
+
+    saved.restore();
+    g.glViewport(0, 0, f->width, f->height);
+    r->drew = true;
+    return CX_OK;
+}
+
+int32_t cx_godrays_drew(const cx_godrays* r) { return r != nullptr && r->drew ? 1 : 0; }
+
+void cx_godrays_destroy(cx_godrays* r) {
+    if (r == nullptr) return;
+    if (gl::loaded()) {
+        const gl::Api& g = gl::api();
+        if (r->occlusion != 0) g.glDeleteProgram(r->occlusion);
+        if (r->blur != 0) g.glDeleteProgram(r->blur);
+        r->mask.destroy();
+        r->quad.destroy();
+    }
+    delete r;
+}
+
+}  // extern "C"

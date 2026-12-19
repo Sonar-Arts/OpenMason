@@ -401,6 +401,15 @@ void test_post_without_gl() {
     CHECK(cx_post_finish(nullptr, nullptr) == CX_ERR_ARG);
     CHECK(cx_post_texture(nullptr, CX_POST_TEXTURE_AO) == 0);
     cx_post_destroy(nullptr);
+
+    // God rays: argument errors, and nothing before GL.
+    CHECK(cx_godrays_create(nullptr, text, text) == nullptr);
+    CHECK(cx_godrays_create(text, text, text) == nullptr);
+    CHECK(error_mentions("GL"));
+    cx_godrays_frame gf{};
+    CHECK(cx_godrays_apply(nullptr, &gf) == CX_ERR_ARG);
+    CHECK(cx_godrays_drew(nullptr) == 0);
+    cx_godrays_destroy(nullptr);
 }
 
 int main() {
