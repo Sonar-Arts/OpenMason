@@ -7,8 +7,8 @@ import com.openmason.engine.rendering.postfx.PostProcessingEffect;
 
 /**
  * Screen-space god rays (crepuscular rays) via radial blur, after GPU Gems 3 ch. 13: a binding over the native
- * pass {@code cx_godrays_*} ({@code cenda/render.h}), which was ported from this class's Java (OpenMason #127,
- * parity: {@code GodRaysNativeParityGlTest} against the frozen copy).
+ * pass {@code cx_godrays_*} ({@code cenda/render.h}), which was ported from this class's Java (OpenMason #127;
+ * proven bit-identical to it in commit fac09c53).
  *
  * <p>A half-resolution mask of the sun's glow where the scene depth is the far plane, scaled by how much of the
  * sky's light reaches the eye ({@link PostFxFrameParams#skyTransmittanceTexture()}: cloud, rain), is blurred
