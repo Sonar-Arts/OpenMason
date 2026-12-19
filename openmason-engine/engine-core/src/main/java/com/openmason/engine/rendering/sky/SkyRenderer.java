@@ -52,6 +52,8 @@ public class SkyRenderer {
      */
     private static final int ATMOSPHERE_FIRST_UNIT = 1;
     private int moonTexture;
+    /** The final pass's tone curve ({@code CX_TONEMAPPER_*}): the painted sky goes back through it. */
+    private int toneMapper;
 
     /** The hand-painted sky's uniforms (sky.frag paintedSkyColor). */
     private static final String[] PAINTED_UNIFORMS = {"paintedSky", "horizonColor", "sunsetColor",
@@ -141,6 +143,15 @@ public class SkyRenderer {
     }
 
     /**
+     * The tone curve the final pass draws with ({@link com.openmason.engine.rendering.postfx.PostFxSettings#TONEMAPPER_ACES}
+     * or {@code TONEMAPPER_AGX}): the hand-painted sky, the stars and the moon are painted as screen colour and go
+     * back through its inverse, so the sky shows the colours painted whichever curve is on. Default ACES.
+     */
+    public void setToneMapper(int toneMapper) {
+        this.toneMapper = toneMapper == 1 ? 1 : 0;
+    }
+
+    /**
      * Initialize sky shaders using the ShaderProgram class.
      */
     private void initializeShaders() {
@@ -172,6 +183,7 @@ public class SkyRenderer {
             skyShaderProgram.createUniform("skyAngle");
             skyShaderProgram.createUniform("time");
             skyShaderProgram.createUniform("exposure");
+            skyShaderProgram.createUniform("toneMapper");
             for (String painted : PAINTED_UNIFORMS) {
                 skyShaderProgram.createUniform(painted);
             }
@@ -245,6 +257,7 @@ public class SkyRenderer {
         skyShaderProgram.setUniform("skyAngle", sky.skyAngle());
         skyShaderProgram.setUniform("time", sky.time());
         skyShaderProgram.setUniform("exposure", sky.exposure());
+        skyShaderProgram.setUniform("toneMapper", toneMapper);
         skyShaderProgram.setUniform("paintedSky", sky.paintedSky());
         skyShaderProgram.setUniform("horizonColor", sky.horizonColor());
         skyShaderProgram.setUniform("sunsetColor", sky.sunsetColor());

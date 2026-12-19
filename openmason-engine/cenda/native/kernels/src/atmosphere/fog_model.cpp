@@ -159,6 +159,7 @@ int32_t check_fog_frame(const matm_fog_frame* f) {
     if (!(f->aureole_width > 0.0f) || !std::isfinite(f->aureole_width)) return bad("aureole_width must be > 0");
     if (!(f->medium_density >= 0.0f) || !std::isfinite(f->medium_density)) return bad("medium_density must be >= 0");
     if (!(f->medium_depth >= 0.0f) || !std::isfinite(f->medium_depth)) return bad("medium_depth must be >= 0");
+    if (f->tone_mapper < 0 || f->tone_mapper > 1) return bad("tone_mapper must be 0 (ACES) or 1 (AgX)");
     return MATM_OK;
 }
 
@@ -218,6 +219,7 @@ void pack_fog_block(const matm_fog_settings& s, const matm_fog_frame& f, float o
     for (int i = 0; i < 3; i++) sky_veil[i] = f.medium_color[i] * (1.0f - veil);
     sky_veil[3] = veil;
     row(out, kRowMediumDepth)[0] = f.medium_depth;
+    row(out, kRowMediumDepth)[1] = static_cast<float>(f.tone_mapper);
 }
 
 }  // namespace mason::atmosphere

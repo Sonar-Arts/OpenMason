@@ -564,6 +564,11 @@ void test_fog_block_and_errors() {
     CHECK_NEAR(b[32], 0.6, 1e-6);           // the sun's compass direction, unit
     CHECK_NEAR(b[33], 0.8, 1e-6);
     CHECK(b[55] == 1.0f);                   // no medium: the sky is not veiled
+    CHECK(b[57] == 0.0f);                   // the tone curve: ACES (the old reserved 0)
+    f.tone_mapper = 1;
+    CHECK(matm_fog_block(&s, &f, b) == MATM_OK);
+    CHECK(b[57] == 1.0f);                   // AgX
+    f.tone_mapper = 0;
     f.flags = MATM_FOG_SPHERICAL | MATM_FOG_SCENE_MIX;
     f.haze_scale = 0.0f;
     CHECK(matm_fog_block(&s, &f, b) == MATM_OK);
@@ -577,6 +582,10 @@ void test_fog_block_and_errors() {
     bad.exposure = 0.0f;
     CHECK(matm_fog_block(&s, &bad, b) == MATM_ERR_ARG);
     CHECK(error_mentions("exposure"));
+    bad = f;
+    bad.tone_mapper = 2;
+    CHECK(matm_fog_block(&s, &bad, b) == MATM_ERR_ARG);
+    CHECK(error_mentions("tone_mapper"));
     bad = f;
     bad.flags = 64;
     CHECK(matm_fog_block(&s, &bad, b) == MATM_ERR_ARG);

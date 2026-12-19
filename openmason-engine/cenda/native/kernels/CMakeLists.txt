@@ -127,6 +127,22 @@ if(UNIX AND NOT APPLE)
     target_link_libraries(cenda_pl_mpeg PUBLIC m)
 endif()
 
+# SMAA's precomputed area and search textures (MIT, Jimenez et al. 2013) for the post stack's CX_AA_SMAA: the
+# two C headers of iryoku/smaa at commit 71c806a838bdd7d517df19192a20f0c61b3ca29d, pinned by SHA-256
+# (downloaded and hashed with sha256sum, verified 2026-12-18). Read by src/render/smaa_textures.cpp only; the
+# shader itself ships with engine-core (shaders/postfx/smaa/, with its licence).
+FetchContent_Declare(smaa_area
+        URL https://raw.githubusercontent.com/iryoku/smaa/71c806a838bdd7d517df19192a20f0c61b3ca29d/Textures/AreaTex.h
+        URL_HASH SHA256=1933bf43ce86ba71f7ed5f0fa94b148610c634dc3395b9bc67a817d51ee73af2
+        DOWNLOAD_NO_EXTRACT TRUE
+        SOURCE_SUBDIR cenda-no-cmake)
+FetchContent_Declare(smaa_search
+        URL https://raw.githubusercontent.com/iryoku/smaa/71c806a838bdd7d517df19192a20f0c61b3ca29d/Textures/SearchTex.h
+        URL_HASH SHA256=1fac315ab5f87b60083c9b8387af17f056204d3d1bf21500f2acc5b3e8c1a37a
+        DOWNLOAD_NO_EXTRACT TRUE
+        SOURCE_SUBDIR cenda-no-cmake)
+FetchContent_MakeAvailable(smaa_area smaa_search)
+
 # Treat third-party headers as system includes so their warnings don't trip -Werror.
 get_target_property(_zstd_includes libzstd_static INTERFACE_INCLUDE_DIRECTORIES)
 set_target_properties(libzstd_static PROPERTIES
@@ -178,6 +194,7 @@ add_library(cenda_kernels SHARED
         src/render/atmosphere.cpp
         src/render/tonemap.cpp
         src/render/post.cpp
+        src/render/smaa_textures.cpp
         src/render/scene_copy.cpp
         src/render/water.cpp
         src/render/underwater.cpp
@@ -189,6 +206,7 @@ add_library(cenda_kernels SHARED
         src/tool/tool_catalog.cpp)
 
 target_include_directories(cenda_kernels PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(cenda_kernels SYSTEM PRIVATE ${smaa_area_SOURCE_DIR} ${smaa_search_SOURCE_DIR})
 target_link_libraries(cenda_kernels
         PRIVATE FastNoise libzstd_static cenda_lua yogacore cenda_miniaudio cenda_pl_mpeg cenda::omformat cenda_yyjson cenda_warnings)
 

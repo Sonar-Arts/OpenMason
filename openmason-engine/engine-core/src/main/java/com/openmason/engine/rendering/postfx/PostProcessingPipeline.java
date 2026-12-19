@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.postfx;
 
+import org.joml.Matrix4d;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -33,6 +34,11 @@ import static org.lwjgl.opengl.GL30.*;
  * {@link #applyAmbientOcclusion(Matrix4f)} once the opaque scene is drawn, before anything reads
  * the scene colour back (water, translucents).</p>
  *
+ * <p>TAA ({@link PostFxSettings#AA_TAA}) needs the host to jitter its projection: before the scene draws,
+ * {@link #taaJitter(float[])} gives this frame's sub-pixel offset (apply it as
+ * {@code translate(x, y, 0) x projection} to every scene draw), and before {@code endFrame}
+ * {@link #setTemporalCamera} gives the unjittered camera; {@link #resetHistory()} after a cut.</p>
+ *
  * <p>After {@code endFrame} returns, GL state matches what overlay/UI code expects following a
  * world render: default framebuffer bound, window viewport, depth test on (GL_LESS), depth
  * writes on, blending off, no program/VAO/texture bound. UI drawn after it is not tone mapped.</p>
@@ -47,6 +53,19 @@ public class PostProcessingPipeline {
     private PostFxSettings settings;
     private int frameIndex;
     private final List<PostProcessingEffect> effects = new ArrayList<>();
+
+    // TAA: this frame's and the last frame's unjittered view-projection and render-space origin.
+    private final Matrix4d currentViewProjection = new Matrix4d();
+    private final Matrix4d previousViewProjection = new Matrix4d();
+    private final float[] reprojection = new float[16];
+    private final float[] unjitteredProjection = new float[16];
+    private double originX, originY, originZ, previousOriginX, previousOriginY, previousOriginZ;
+    private boolean cameraSet;
+    private boolean havePrevious;
+    private boolean resetHistory = true;
+    private final float[] jitter = new float[2];
+    /** An origin that moves farther than this between frames is a cut: the history is dropped. */
+    private static final double CUT_DISTANCE = 128.0;
 
     /**
      * Whether the depth blit to the default framebuffer is supported. Depth blits fail with
@@ -111,6 +130,53 @@ public class PostProcessingPipeline {
                 sceneTarget.getWidth(), sceneTarget.getHeight(), m, frameIndex);
     }
 
+    /** Whether TAA is on (the host should jitter its projection by {@link #taaJitter}). */
+    public boolean isTemporalActive() {
+        return settings.aa == PostFxSettings.AA_TAA;
+    }
+
+    /**
+     * This frame's TAA jitter in NDC into {@code out} (x, y); (0, 0) while TAA is off. The host draws the scene with
+     * {@code translate(x, y, 0) x projection}.
+     */
+    public float[] taaJitter(float[] out) {
+        post.jitter(sceneTarget.getWidth(), sceneTarget.getHeight(), jitter);
+        out[0] = jitter[0];
+        out[1] = jitter[1];
+        return out;
+    }
+
+    /**
+     * The frame's unjittered camera for TAA's reprojection: {@code projection} and {@code view} as the scene used
+     * them (without the jitter) and the world position of render space's origin (a host that rebases its render
+     * space each frame, as a large world does; 0 otherwise). Call each frame before {@link #endFrame}.
+     */
+    public void setTemporalCamera(Matrix4f projection, Matrix4f view, double originX, double originY, double originZ) {
+        currentViewProjection.set(projection).mul(new Matrix4d().set(view));
+        projection.get(unjitteredProjection);
+        this.originX = originX;
+        this.originY = originY;
+        this.originZ = originZ;
+        cameraSet = true;
+    }
+
+    /** Drops TAA's history (a cut, a teleport, a new world): the next frame starts fresh. */
+    public void resetHistory() {
+        resetHistory = true;
+    }
+
+    /** The reprojection for this frame; false when there is no usable previous frame. */
+    private boolean computeReprojection() {
+        if (!cameraSet || !havePrevious) return false;
+        double dx = originX - previousOriginX, dy = originY - previousOriginY, dz = originZ - previousOriginZ;
+        Matrix4d r = new Matrix4d(previousViewProjection).translate(dx, dy, dz);
+        Matrix4d inverse = new Matrix4d(currentViewProjection);
+        if (Math.abs(inverse.determinant()) < 1e-30) return false;
+        r.mul(inverse.invert());
+        r.get(reprojection);
+        return true;
+    }
+
     /** A post-stack texture for debug views ({@code CendaRender.Post.TEXTURE_*}), 0 if none. */
     public int debugTexture(int which) {
         return post.texture(which);
@@ -153,7 +219,26 @@ public class PostProcessingPipeline {
 
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         glViewport(0, 0, width, height);
-        post.finish(sceneTarget.getColorTexture(), width, height, params.exposure(), params.nightAdaptation());
+        if (settings.aa == PostFxSettings.AA_TAA) {
+            boolean reprojected = computeReprojection();
+            post.finish(sceneTarget.getColorTexture(), width, height, params.exposure(), params.nightAdaptation(),
+                    sceneTarget.getDepthTexture(), reprojected ? reprojection : null,
+                    cameraSet ? unjitteredProjection : null, resetHistory || !reprojected || cutSinceLastFrame());
+            resetHistory = false;
+        } else {
+            post.finish(sceneTarget.getColorTexture(), width, height, params.exposure(), params.nightAdaptation());
+            resetHistory = true;
+        }
+        if (cameraSet) {
+            previousViewProjection.set(currentViewProjection);
+            previousOriginX = originX;
+            previousOriginY = originY;
+            previousOriginZ = originZ;
+            havePrevious = true;
+            cameraSet = false;
+        } else {
+            havePrevious = false;
+        }
 
         // State contract: leave GL exactly as overlay/UI code expects after a world render.
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -166,6 +251,12 @@ public class PostProcessingPipeline {
         glBindVertexArray(0);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, 0);
+    }
+
+    /** Whether render space's origin jumped between the frames (a teleport): reprojecting that far is pointless. */
+    private boolean cutSinceLastFrame() {
+        double dx = originX - previousOriginX, dy = originY - previousOriginY, dz = originZ - previousOriginZ;
+        return dx * dx + dy * dy + dz * dz > CUT_DISTANCE * CUT_DISTANCE;
     }
 
     /**
@@ -210,6 +301,7 @@ public class PostProcessingPipeline {
             return;
         }
         sceneTarget.resize(width, height);
+        resetHistory = true;
         post.ambientAttach(sceneTarget.getFboId(), sceneTarget.getWidth(), sceneTarget.getHeight());
         for (PostProcessingEffect effect : effects) {
             effect.resize(width, height);

@@ -10,7 +10,11 @@
  * the final pass grown into bloom, a selectable tone curve (ACES or AgX), colour grading
  * (lift/gamma/gain, saturation, a 3D LUT), screen-space ambient occlusion that takes away only
  * the ambient light the host captured, and FXAA; and cx_godrays_*, the screen-space sun shafts
- * (ported from the Java engine's GodRaysEffect).
+ * (ported from the Java engine's GodRaysEffect). ABI 6 grows the post stack's anti-aliasing:
+ * SMAA 1x (Jimenez et al.'s reference shader, its search and area textures built into the
+ * library) and TAA (sub-pixel jitter the host applies to its projection through cx_post_jitter,
+ * depth reprojection, history clipped to the current neighbourhood); cx_post_settings,
+ * cx_post_sources and cx_post_frame grew for them.
  *
  * Contract notes:
  *  - Lives in libcenda_kernels with its OWN handshake (cx_abi_version).
@@ -37,7 +41,7 @@
 extern "C" {
 #endif
 
-#define CX_ABI_VERSION 5
+#define CX_ABI_VERSION 6
 
 enum {
     CX_OK = 0,
@@ -671,7 +675,12 @@ enum {
 
 enum {
     CX_AA_NONE = 0,
-    CX_AA_FXAA = 1 /* Lottes' FXAA 3.11 quality, on the display image */
+    CX_AA_FXAA = 1, /* Lottes' FXAA 3.11 quality, on the display image */
+    CX_AA_SMAA = 2, /* SMAA 1x (Jimenez et al. 2012): luma edges, the area / search textures'
+                     * blending weights, then neighbourhood blending, on the display image */
+    CX_AA_TAA = 3   /* temporal: the host jitters its projection by cx_post_jitter each frame;
+                     * the HDR scene is blended with its reprojected history (clipped to the
+                     * current neighbourhood) before bloom and the tone curve */
 };
 
 /* The post stack's values: data the host owns. Every field is 4 bytes (Java mirrors it as
@@ -713,8 +722,17 @@ typedef struct cx_post_settings {
                               * belongs to the pixel. Default 0.02. [0.001, 0.5] */
     /* ---- anti-aliasing ---- */
     int32_t aa;              /* CX_AA_*. Default NONE. */
-    int32_t aa_quality;      /* FXAA: 0 low (5 search steps), 1 medium (8), 2 high (12). Default 1. */
+    int32_t aa_quality;      /* FXAA: 0 low (5 search steps), 1 medium (8), 2 high (12). SMAA: the
+                              * LOW / MEDIUM / HIGH presets. TAA: 0 bilinear history, 1 and 2
+                              * Catmull-Rom history (sharper). Default 1. */
     float fxaa_subpixel;     /* sub-pixel aliasing removal. Default 0.75. [0, 1] */
+    float taa_feedback;      /* TAA: how much of the history a still pixel keeps each frame (the
+                              * rest is the new frame). Default 0.9. [0, 0.98] */
+    float taa_near;          /* TAA: view distance below which a pixel is screen-locked: a first-
+                              * person layer drawn over the world moves with the camera, so its
+                              * history is read where it was on screen instead of reprojected as
+                              * world (which would smear it), and the world's pixels never take its
+                              * depth. Default 0 (none). [0, 64] */
 } cx_post_settings;
 
 /* The engine's defaults: every effect off, values as documented above. Returns CX_OK or
@@ -731,11 +749,19 @@ typedef struct cx_post_sources {
     const char* ao_blur;    /* ao_blur.frag */
     const char* ao_apply;   /* ao_apply.frag */
     const char* fxaa;       /* fxaa.frag */
+    const char* smaa_edge_vert;    /* smaa_edge.vert   (each includes postfx/smaa/SMAA.hlsl) */
+    const char* smaa_edge_frag;    /* smaa_edge.frag */
+    const char* smaa_weight_vert;  /* smaa_weight.vert */
+    const char* smaa_weight_frag;  /* smaa_weight.frag */
+    const char* smaa_blend_vert;   /* smaa_blend.vert */
+    const char* smaa_blend_frag;   /* smaa_blend.frag */
+    const char* taa;               /* taa.frag (with the vertex stage above) */
 } cx_post_sources;
 
 typedef struct cx_post cx_post;
 
-/* Links every program. Needs GL. NULL (cx_last_error says which stage) on failure. */
+/* Links every program (the SMAA programs per quality on first use) and uploads SMAA's area and
+ * search textures. Needs GL. NULL (cx_last_error says which stage) on failure. */
 cx_post* cx_post_create(const cx_post_sources* sources);
 
 /* Replaces / reads the settings (clamped on the way in). Returns CX_OK or CX_ERR_ARG. No GL. */
@@ -778,16 +804,30 @@ typedef struct cx_post_ao_frame {
  * attached. Restores every GL state it touches. Returns CX_OK, CX_ERR_ARG or CX_ERR_GL. */
 int32_t cx_post_ambient_occlusion(cx_post* p, const cx_post_ao_frame* frame);
 
+/* TAA's sub-pixel offset for the frame about to be drawn at `width` x `height`, in NDC: the host
+ * draws the scene with  projection' = translate(out[0], out[1], 0) x projection  (for a
+ * perspective projection: P[8] -= out[0], P[9] -= out[1]). A Halton (2, 3) sequence of 8, one
+ * step per cx_post_finish. (0, 0) while TAA is off. Returns CX_OK or CX_ERR_ARG. No GL. */
+int32_t cx_post_jitter(const cx_post* p, int32_t width, int32_t height, float out[2]);
+
 typedef struct cx_post_frame {
     uint32_t scene_color;    /* the HDR scene colour texture */
     int32_t width;           /* its size */
     int32_t height;
     float exposure;          /* as cx_tonemap_draw */
     float night_adaptation;  /* as cx_tonemap_draw */
+    /* ---- TAA (read only with CX_AA_TAA) ---- */
+    uint32_t scene_depth;    /* the scene's depth texture; 0 = no history this frame */
+    float reprojection[16];  /* column-major: the UNjittered current NDC (x, y, depth, 1) to the
+                              * previous frame's clip space (previous view-projection x inverse of
+                              * the current one, both unjittered, in one render space) */
+    float projection[16];    /* column-major, the UNjittered projection (view depth for taa_near) */
+    int32_t reset;           /* non-zero: drop the history (a cut, a teleport, a new world) */
 } cx_post_frame;
 
-/* Bloom, the tone curve, the grade and anti-aliasing, into the draw framebuffer bound at the
- * call with its current viewport. Leaves what cx_tonemap_draw leaves (depth test, depth writes
+/* TAA (resolving the scene with its history), bloom, the tone curve, the grade and the
+ * display-space anti-aliasing, into the draw framebuffer bound at the call with its current
+ * viewport. Advances cx_post_jitter's sequence. Leaves what cx_tonemap_draw leaves (depth test, depth writes
  * and blending off, unit 0 active with no 2D texture bound, no program, no vertex array) with the
  * host's draw framebuffer and viewport bound again. Returns CX_OK, CX_ERR_ARG or CX_ERR_GL. */
 int32_t cx_post_finish(cx_post* p, const cx_post_frame* frame);
@@ -795,7 +835,10 @@ int32_t cx_post_finish(cx_post* p, const cx_post_frame* frame);
 enum {
     CX_POST_TEXTURE_AMBIENT = 0, /* the capture attachment (RGBA16F) */
     CX_POST_TEXTURE_AO = 1,      /* the blurred half-resolution occlusion (r) + view depth (g) */
-    CX_POST_TEXTURE_BLOOM = 2    /* the glow at half resolution (exposed linear light) */
+    CX_POST_TEXTURE_BLOOM = 2,   /* the glow at half resolution (exposed linear light) */
+    CX_POST_TEXTURE_TAA = 3,     /* the last TAA resolve (the history, HDR working space) */
+    CX_POST_TEXTURE_SMAA_EDGES = 4,  /* SMAA's edges (rg) */
+    CX_POST_TEXTURE_SMAA_WEIGHTS = 5 /* SMAA's blending weights (rgba) */
 };
 
 /* A GL texture name for debug views and tests (0 when not allocated). */

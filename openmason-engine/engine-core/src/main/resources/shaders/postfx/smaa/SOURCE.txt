@@ -1,0 +1,12 @@
+SMAA (Enhanced Subpixel Morphological Antialiasing), Jorge Jimenez, Jose I. Echevarria, Belen Masia,
+Fernando Navarro and Diego Gutierrez, 2013. MIT licence: LICENSE.txt in this folder.
+
+Origin:   https://github.com/iryoku/smaa  commit 71c806a838bdd7d517df19192a20f0c61b3ca29d
+SMAA.hlsl SHA-256 as published: 4db53d92ef0b45661f8450303589ffabce93c352cae4282a6f32dd2b80efbeb9
+Changes:  line endings CRLF -> LF; two U+00B7 middle dots in a comment diagram -> '.' (GLSL sources
+          must be ASCII); the six-line ASCII logo at the top -> one line "S M A A" (its lines end in a
+          backslash, a line continuation GLSL 3.30 does not have: glslang refuses it). Nothing else: the post stack's smaa_*.vert / smaa_*.frag set
+          SMAA_GLSL_3, SMAA_RT_METRICS and the preset before including it.
+
+The area and search textures (Textures/AreaTex.h, SearchTex.h of the same commit) are built into
+libcenda_kernels: cenda/native/kernels/CMakeLists.txt downloads them pinned by SHA-256.

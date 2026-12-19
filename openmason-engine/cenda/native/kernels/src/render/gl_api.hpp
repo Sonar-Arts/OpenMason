@@ -102,6 +102,7 @@ inline constexpr GLenum TEXTURE_3D = 0x806F;
 inline constexpr GLenum TEXTURE_WRAP_R = 0x8072;
 inline constexpr GLenum RG = 0x8227;
 inline constexpr GLenum R8 = 0x8229;
+inline constexpr GLenum RG8 = 0x822B;
 inline constexpr GLenum R32F = 0x822E;
 inline constexpr GLenum RG16F = 0x822F;
 inline constexpr GLenum SAMPLER_BINDING = 0x8919;

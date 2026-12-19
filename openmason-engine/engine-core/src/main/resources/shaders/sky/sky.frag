@@ -19,6 +19,7 @@ uniform vec3 celestialPole;   // the point the sky turns about (unit)
 uniform float skyAngle;       // how far the sky has turned about it (radians; 0 with the sun on the meridian)
 uniform float time;           // seconds, for the stars' twinkle
 uniform float exposure;       // the final pass's exposure
+uniform int toneMapper;       // the final pass's tone curve (TONE_MAPPER_*): what painted colours go back through
 uniform float viewHeight;     // the eye's distance from the planet's centre, km
 uniform float paintedSky;     // 0..1: how much of the sky is the hand-painted one (the golden hour to the blue hour)
 // The hand-painted sky's palette and shapes (SkyLight), drawn where paintedSky is above 0.
@@ -522,17 +523,17 @@ void main() {
     if (paintedSky > 0.0) {
         // The hand-painted sky: the golden hour, the sunset and the blue hour. Painted as
         // screen colour, stored as the scene value the final pass's tone map turns back into it.
-        vec3 painted = displayToScene(paintedSkyColor(direction, pixel, paintedDisc) + dither, exposure);
+        vec3 painted = displayToScene(paintedSkyColor(direction, pixel, paintedDisc) + dither, exposure, toneMapper);
         working = mix(working, painted, paintedSky);
     }
     working += dither * (1.0 - paintedSky);
 
     // The stars, the Milky Way, airglow and the moon are painted as screen colour: lay
     // them on the sky as it will be shown, and bring the result back to the scene.
-    vec3 shown = sceneToDisplay(working, exposure);
+    vec3 shown = sceneToDisplay(working, exposure, toneMapper);
     vec3 night = applyMoon(direction, applyNight(direction, shown, pixel));
     if (any(notEqual(night, shown))) {
-        working = displayToScene(night, exposure);
+        working = displayToScene(night, exposure, toneMapper);
     }
 
     // The sun is light, not paint: added to the scene, where the tone map rolls it off.

@@ -14,6 +14,10 @@ public class RenderingConfigurationManager {
     private float farPlane = DEFAULT_FAR_PLANE;
     private float fovDegrees = DEFAULT_FOV_DEGREES;
     private final Matrix4f projectionMatrix;
+    /** The projection without TAA's sub-pixel jitter. */
+    private final Matrix4f unjitteredProjection = new Matrix4f();
+    private float jitterX;
+    private float jitterY;
 
     public RenderingConfigurationManager(int width, int height) {
         this.windowWidth = width;
@@ -65,7 +69,33 @@ public class RenderingConfigurationManager {
 
     private void updateProjectionMatrix() {
         float aspectRatio = (float) windowWidth / windowHeight;
-        projectionMatrix.setPerspective((float) Math.toRadians(fovDegrees), aspectRatio, 0.1f, farPlane);
+        unjitteredProjection.setPerspective((float) Math.toRadians(fovDegrees), aspectRatio, 0.1f, farPlane);
+        applyJitter();
+    }
+
+    /**
+     * TAA's sub-pixel offset for this frame, in NDC ({@code PostProcessingPipeline.taaJitter}): the shared
+     * projection becomes {@code translate(x, y, 0) x} the unjittered one, in place, so every pass that draws the
+     * scene with it samples the same offset. Set (0, 0) once the scene is drawn.
+     */
+    public void setProjectionJitter(float x, float y) {
+        if (x != jitterX || y != jitterY) {
+            jitterX = x;
+            jitterY = y;
+            applyJitter();
+        }
+    }
+
+    private void applyJitter() {
+        projectionMatrix.set(unjitteredProjection);
+        if (jitterX != 0f || jitterY != 0f) {
+            projectionMatrix.translateLocal(jitterX, jitterY, 0f);
+        }
+    }
+
+    /** The projection without the jitter ({@link #setProjectionJitter}); the same as {@link #getProjectionMatrix} otherwise. */
+    public Matrix4f getUnjitteredProjectionMatrix() {
+        return unjitteredProjection;
     }
     
     public int getWindowWidth() {

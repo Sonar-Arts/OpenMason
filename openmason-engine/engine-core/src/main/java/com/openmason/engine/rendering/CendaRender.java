@@ -43,7 +43,7 @@ public final class CendaRender {
     private static final Logger LOGGER = LoggerFactory.getLogger(CendaRender.class);
 
     /** Must equal {@code CX_ABI_VERSION} in render.h (build-kernels.sh checks both sides). */
-    static final int EXPECTED_ABI = 5;
+    static final int EXPECTED_ABI = 6;
 
     private static final String FULLSCREEN_VERT = "/shaders/postfx/fullscreen.vert";
     private static final String TRANSMITTANCE_FRAG = "/shaders/sky/atmosphere/transmittance_lut.frag";
@@ -57,6 +57,13 @@ public final class CendaRender {
     private static final String AO_BLUR_FRAG = "/shaders/postfx/ao_blur.frag";
     private static final String AO_APPLY_FRAG = "/shaders/postfx/ao_apply.frag";
     private static final String FXAA_FRAG = "/shaders/postfx/fxaa.frag";
+    private static final String SMAA_EDGE_VERT = "/shaders/postfx/smaa_edge.vert";
+    private static final String SMAA_EDGE_FRAG = "/shaders/postfx/smaa_edge.frag";
+    private static final String SMAA_WEIGHT_VERT = "/shaders/postfx/smaa_weight.vert";
+    private static final String SMAA_WEIGHT_FRAG = "/shaders/postfx/smaa_weight.frag";
+    private static final String SMAA_BLEND_VERT = "/shaders/postfx/smaa_blend.vert";
+    private static final String SMAA_BLEND_FRAG = "/shaders/postfx/smaa_blend.frag";
+    private static final String TAA_FRAG = "/shaders/postfx/taa.frag";
     private static final String GODRAYS_OCCLUSION_FRAG = "/shaders/postfx/godrays_occlusion.frag";
     private static final String GODRAYS_BLUR_FRAG = "/shaders/postfx/godrays_blur.frag";
 
@@ -124,6 +131,7 @@ public final class CendaRender {
     private static final MethodHandle POST_AO;
     private static final MethodHandle POST_FINISH;
     private static final MethodHandle POST_TEXTURE;
+    private static final MethodHandle POST_JITTER;
     private static final MethodHandle POST_DESTROY;
     private static final MethodHandle GR_CREATE;
     private static final MethodHandle GR_APPLY;
@@ -218,6 +226,7 @@ public final class CendaRender {
         POST_AO = handle(lookup, "cx_post_ambient_occlusion", FunctionDescriptor.of(I32, ADDR, ADDR));
         POST_FINISH = handle(lookup, "cx_post_finish", FunctionDescriptor.of(I32, ADDR, ADDR));
         POST_TEXTURE = handle(lookup, "cx_post_texture", FunctionDescriptor.of(I32, ADDR, I32));
+        POST_JITTER = handle(lookup, "cx_post_jitter", FunctionDescriptor.of(I32, ADDR, I32, I32, ADDR));
         POST_DESTROY = handle(lookup, "cx_post_destroy", FunctionDescriptor.ofVoid(ADDR));
         GR_CREATE = handle(lookup, "cx_godrays_create", FunctionDescriptor.of(ADDR, ADDR, ADDR, ADDR));
         GR_APPLY = handle(lookup, "cx_godrays_apply", FunctionDescriptor.of(I32, ADDR, ADDR));
@@ -851,7 +860,8 @@ public final class CendaRender {
         ensureGl();
         try (Arena arena = Arena.ofConfined()) {
             String[] paths = {FULLSCREEN_VERT, TONEMAP_FRAG, BLOOM_DOWN_FRAG, BLOOM_UP_FRAG, AO_FRAG, AO_BLUR_FRAG,
-                AO_APPLY_FRAG, FXAA_FRAG};
+                AO_APPLY_FRAG, FXAA_FRAG, SMAA_EDGE_VERT, SMAA_EDGE_FRAG, SMAA_WEIGHT_VERT, SMAA_WEIGHT_FRAG,
+                SMAA_BLEND_VERT, SMAA_BLEND_FRAG, TAA_FRAG};
             MemorySegment struct = arena.allocate(paths.length * 8L, 8);
             for (int i = 0; i < paths.length; i++) struct.set(ValueLayout.ADDRESS, i * 8L, source(arena, paths[i]));
             MemorySegment ptr = (MemorySegment) POST_CREATE.invokeExact(struct);
@@ -1073,8 +1083,9 @@ public final class CendaRender {
     }
 
     /**
-     * The post stack ({@code cx_post_*}, #127): bloom, the tone curve (ACES or AgX) and colour grading, screen-space
-     * ambient occlusion over the host's ambient capture, and FXAA. With every effect off (the defaults) {@link
+     * The post stack ({@code cx_post_*}, #127): TAA, bloom, the tone curve (ACES or AgX) and colour grading,
+     * screen-space ambient occlusion over the host's ambient capture, and FXAA or SMAA. With every effect off (the
+     * defaults) {@link
      * #finish} draws exactly what {@link ToneMap#draw} draws. The frame order and the capture contract are in
      * {@code render.h}; {@link com.openmason.engine.rendering.postfx.PostProcessingPipeline} drives it.
      */
@@ -1084,14 +1095,18 @@ public final class CendaRender {
         public static final int TEXTURE_AMBIENT = 0;
         public static final int TEXTURE_AO = 1;
         public static final int TEXTURE_BLOOM = 2;
+        public static final int TEXTURE_TAA = 3;
+        public static final int TEXTURE_SMAA_EDGES = 4;
+        public static final int TEXTURE_SMAA_WEIGHTS = 5;
 
         private MemorySegment ptr;
         private final Arena arena = Arena.ofConfined();
         private final MemorySegment settingsStruct = arena.allocate(PostFxSettings.BYTES, 4);
         // cx_post_ao_frame: 2 x u32, 2 x i32, 16 floats, u32
         private final MemorySegment aoFrame = arena.allocate(4 * 4 + 16 * 4 + 4, 4);
-        // cx_post_frame: u32, 2 x i32, 2 floats
-        private final MemorySegment frame = arena.allocate(5 * 4, 4);
+        // cx_post_frame: u32, 2 x i32, 2 floats, u32, 16 + 16 floats, i32
+        private final MemorySegment frame = arena.allocate(156, 4);
+        private final MemorySegment jitterOut = arena.allocate(8, 4);
 
         private Post(MemorySegment ptr) {
             this.ptr = ptr;
@@ -1192,14 +1207,31 @@ public final class CendaRender {
 
         /**
          * Bloom, the tone curve, the grade and anti-aliasing into the bound draw framebuffer with its viewport.
-         * Leaves what {@link ToneMap#draw} leaves.
+         * Leaves what {@link ToneMap#draw} leaves. No TAA history this frame.
          */
         public void finish(int sceneColor, int width, int height, float exposure, float nightAdaptation) {
+            finish(sceneColor, width, height, exposure, nightAdaptation, 0, null, null, true);
+        }
+
+        /**
+         * {@link #finish(int, int, int, float, float)} with TAA's inputs ({@code cx_post_frame}): the scene's depth
+         * texture, the reprojection (unjittered current NDC to the previous frame's clip space, column-major 16;
+         * null = identity), the unjittered projection (16; null = none: {@code taaNear} off) and whether to drop
+         * the history. Advances {@link #jitter}'s sequence.
+         */
+        public void finish(int sceneColor, int width, int height, float exposure, float nightAdaptation,
+                           int sceneDepth, float[] reprojection, float[] projection, boolean reset) {
             frame.set(I32, 0, sceneColor);
             frame.set(I32, 4, width);
             frame.set(I32, 8, height);
             frame.set(F32, 12, exposure);
             frame.set(F32, 16, nightAdaptation);
+            frame.set(I32, 20, sceneDepth);
+            for (int i = 0; i < 16; i++) {
+                frame.set(F32, 24 + i * 4L, reprojection != null ? reprojection[i] : (i % 5 == 0 ? 1f : 0f));
+                frame.set(F32, 88 + i * 4L, projection != null ? projection[i] : 0f);
+            }
+            frame.set(I32, 152, reset ? 1 : 0);
             try {
                 check((int) POST_FINISH.invokeExact(live(), frame), "cx_post_finish");
             } catch (Throwable t) {
@@ -1207,7 +1239,21 @@ public final class CendaRender {
             }
         }
 
-        /** A GL texture of the stack's ({@link #TEXTURE_AMBIENT}, {@link #TEXTURE_AO}, {@link #TEXTURE_BLOOM}), 0 if none. */
+        /**
+         * TAA's sub-pixel offset in NDC for the next frame at {@code width} x {@code height} ({@code cx_post_jitter}):
+         * draw the scene with {@code translate(x, y, 0) x projection}. (0, 0) while TAA is off.
+         */
+        public void jitter(int width, int height, float[] out) {
+            try {
+                check((int) POST_JITTER.invokeExact(live(), width, height, jitterOut), "cx_post_jitter");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+            out[0] = jitterOut.get(F32, 0);
+            out[1] = jitterOut.get(F32, 4);
+        }
+
+        /** A GL texture of the stack's ({@code TEXTURE_*}), 0 if none. */
         public int texture(int which) {
             try {
                 return (int) POST_TEXTURE.invokeExact(live(), which);

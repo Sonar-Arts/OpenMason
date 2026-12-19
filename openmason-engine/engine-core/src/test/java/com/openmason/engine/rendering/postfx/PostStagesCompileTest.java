@@ -22,14 +22,34 @@ class PostStagesCompileTest {
     private static final String[] STAGES = {
         "/shaders/postfx/tonemap.frag", "/shaders/postfx/bloom_down.frag", "/shaders/postfx/bloom_up.frag",
         "/shaders/postfx/ao.frag", "/shaders/postfx/ao_blur.frag", "/shaders/postfx/ao_apply.frag",
-        "/shaders/postfx/fxaa.frag",
+        "/shaders/postfx/fxaa.frag", "/shaders/postfx/taa.frag",
     };
+
+    /** SMAA's stages: cx_post links each at every preset, inserted after the version line. */
+    private static final String[] SMAA_STAGES = {
+        "/shaders/postfx/smaa_edge.vert", "/shaders/postfx/smaa_edge.frag", "/shaders/postfx/smaa_weight.vert",
+        "/shaders/postfx/smaa_weight.frag", "/shaders/postfx/smaa_blend.vert", "/shaders/postfx/smaa_blend.frag",
+    };
+    private static final String[] SMAA_PRESETS = {"SMAA_PRESET_LOW", "SMAA_PRESET_MEDIUM", "SMAA_PRESET_HIGH"};
 
     @Test
     void theStagesCompile() throws IOException, InterruptedException {
         assumeTrue(validatorAvailable(), "glslangValidator not on the PATH");
         for (String stage : STAGES) {
             assertEquals("", validate(ShaderResourceLoader.load(stage)), stage);
+        }
+    }
+
+    @Test
+    void theSmaaStagesCompileAtEveryPreset() throws IOException, InterruptedException {
+        assumeTrue(validatorAvailable(), "glslangValidator not on the PATH");
+        for (String stage : SMAA_STAGES) {
+            String source = ShaderResourceLoader.load(stage);
+            int eol = source.indexOf('\n');
+            for (String preset : SMAA_PRESETS) {
+                String withPreset = source.substring(0, eol + 1) + "#define " + preset + "\n" + source.substring(eol + 1);
+                assertEquals("", validate(withPreset, stage.substring(stage.lastIndexOf('.'))), stage + " " + preset);
+            }
         }
     }
 
@@ -64,7 +84,12 @@ class PostStagesCompileTest {
 
     /** "" when {@code source} compiles as a fragment stage, else the validator's output. */
     private static String validate(String source) throws IOException, InterruptedException {
-        Path file = Files.createTempFile("openmason-postfx-", ".frag");
+        return validate(source, ".frag");
+    }
+
+    /** "" when {@code source} compiles as the stage {@code extension} names (.vert / .frag). */
+    private static String validate(String source, String extension) throws IOException, InterruptedException {
+        Path file = Files.createTempFile("openmason-postfx-", extension);
         try {
             Files.writeString(file, source, StandardCharsets.UTF_8);
             Process p = new ProcessBuilder("glslangValidator", file.toString()).redirectErrorStream(true).start();

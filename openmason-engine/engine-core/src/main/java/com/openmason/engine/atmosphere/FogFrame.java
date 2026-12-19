@@ -36,6 +36,13 @@ public final class FogFrame {
     public final float[] mediumColor = new float[3];
     public float mediumDensity;
     public float mediumDepth;
+    /** The final pass's tone curve ({@code tone_mapper}): {@link #TONE_MAPPER_ACES} or {@link #TONE_MAPPER_AGX}. */
+    public int toneMapper;
+
+    /** {@code CX_TONEMAPPER_ACES}. */
+    public static final int TONE_MAPPER_ACES = 0;
+    /** {@code CX_TONEMAPPER_AGX}. */
+    public static final int TONE_MAPPER_AGX = 1;
 
     private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
 
@@ -66,7 +73,7 @@ public final class FogFrame {
         put3(out, 112, mediumColor);
         out.set(F32, 124, mediumDensity);
         out.set(F32, 128, mediumDepth);
-        out.set(F32, 132, 0f);
+        out.set(ValueLayout.JAVA_INT, 132, toneMapper);
         out.set(F32, 136, 0f);
         out.set(F32, 140, 0f);
     }

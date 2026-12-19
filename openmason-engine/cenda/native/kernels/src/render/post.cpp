@@ -1,11 +1,12 @@
-// The post stack (cx_post_*, include/cenda/render.h, OpenMason #127): bloom, the tone curve and
-// grade, screen-space ambient occlusion over the host's ambient capture, and FXAA. The final pass
+// The post stack (cx_post_*, include/cenda/render.h, OpenMason #127): TAA, bloom, the tone curve and
+// grade, screen-space ambient occlusion over the host's ambient capture, and FXAA or SMAA. The final pass
 // is cx_tonemap's shader (postfx/tonemap.frag) with the stack's uniforms set; with every effect
 // off they are all 0 and the pass draws what cx_tonemap_draw draws.
 
 #include "cenda/render.h"
 
 #include "gl_util.hpp"
+#include "smaa_textures.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -33,6 +34,31 @@ constexpr float kFxaaEdgeThresholdMin[3] = {0.0833f, 0.0625f, 0.0312f};
 constexpr int kAoDirections[3] = {4, 6, 8};
 constexpr int kAoSteps[3] = {3, 4, 6};
 constexpr int kBloomLevels[3] = {4, 5, 6};
+
+// SMAA's presets by aa_quality (SMAA.hlsl SMAA_PRESET_*).
+constexpr const char* kSmaaPresets[3] = {"#define SMAA_PRESET_LOW\n", "#define SMAA_PRESET_MEDIUM\n",
+                                         "#define SMAA_PRESET_HIGH\n"};
+
+// TAA's jitter: the first 8 points of the Halton (2, 3) sequence (index 1..8), centred on the pixel.
+constexpr int kTaaSequence = 8;
+
+float halton(uint32_t index, uint32_t base) {
+    float f = 1.0f;
+    float r = 0.0f;
+    while (index > 0) {
+        f /= static_cast<float>(base);
+        r += f * static_cast<float>(index % base);
+        index /= base;
+    }
+    return r;
+}
+
+// `source` with `line` inserted after its first line (the #version line).
+std::string with_line(const std::string& source, const char* line) {
+    size_t eol = source.find('\n');
+    if (eol == std::string::npos) return source + "\n" + line;
+    return source.substr(0, eol + 1) + line + source.substr(eol + 1);
+}
 
 float clampf(float v, float lo, float hi, float fallback) {
     if (!std::isfinite(v)) return fallback;
@@ -68,9 +94,11 @@ void sanitize(cx_post_settings& s) {
     s.ao_fade_end = clampf(s.ao_fade_end, s.ao_fade_start, 1.0e6f, 96.0f);
     if (s.ao_fade_end <= s.ao_fade_start) s.ao_fade_end = s.ao_fade_start + 1.0f;
     s.ao_tag_tolerance = clampf(s.ao_tag_tolerance, 0.001f, 0.5f, 0.02f);
-    s.aa = clampi(s.aa, CX_AA_NONE, CX_AA_FXAA);
+    s.aa = clampi(s.aa, CX_AA_NONE, CX_AA_TAA);
     s.aa_quality = clampi(s.aa_quality, 0, 2);
     s.fxaa_subpixel = clampf(s.fxaa_subpixel, 0.0f, 1.0f, 0.75f);
+    s.taa_feedback = clampf(s.taa_feedback, 0.0f, 0.98f, 0.9f);
+    s.taa_near = clampf(s.taa_near, 0.0f, 64.0f, 0.0f);
 }
 
 gl::GLint loc(gl::GLuint program, const char* name) { return gl::api().glGetUniformLocation(program, name); }
@@ -93,6 +121,36 @@ void uniform4f(gl::GLuint program, const char* name, float x, float y, float z, 
 void uniform1fv(gl::GLuint program, const char* name, int count, const float* v) {
     gl::GLint at = loc(program, name);
     if (at >= 0) gl::api().glUniform1fv(at, count, v);
+}
+
+void uniform_matrix4(gl::GLuint program, const char* name, const float* m) {
+    gl::GLint at = loc(program, name);
+    if (at >= 0) gl::api().glUniformMatrix4fv(at, 1, gl::FALSE_, m);
+}
+
+// A texture for a lookup table: `w` x `h` of `format` (RG8 / R8) from tightly packed rows, linear, clamped.
+gl::GLuint upload_lookup(gl::GLsizei w, gl::GLsizei h, gl::GLenum internal_format, gl::GLenum format,
+                         const unsigned char* bytes) {
+    const gl::Api& g = gl::api();
+    gl::GLint active = 0, bound = 0, alignment = 4;
+    g.glGetIntegerv(gl::ACTIVE_TEXTURE, &active);
+    g.glActiveTexture(gl::TEXTURE0);
+    g.glGetIntegerv(gl::TEXTURE_BINDING_2D, &bound);
+    g.glGetIntegerv(gl::UNPACK_ALIGNMENT, &alignment);
+    g.glPixelStorei(gl::UNPACK_ALIGNMENT, 1);
+    gl::GLuint texture = 0;
+    g.glGenTextures(1, &texture);
+    g.glBindTexture(gl::TEXTURE_2D, texture);
+    g.glTexImage2D(gl::TEXTURE_2D, 0, static_cast<gl::GLint>(internal_format), w, h, 0, format, gl::UNSIGNED_BYTE,
+                   bytes);
+    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MIN_FILTER, static_cast<gl::GLint>(gl::LINEAR));
+    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MAG_FILTER, static_cast<gl::GLint>(gl::LINEAR));
+    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_S, static_cast<gl::GLint>(gl::CLAMP_TO_EDGE));
+    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_T, static_cast<gl::GLint>(gl::CLAMP_TO_EDGE));
+    g.glPixelStorei(gl::UNPACK_ALIGNMENT, alignment);
+    g.glBindTexture(gl::TEXTURE_2D, static_cast<gl::GLuint>(bound));
+    g.glActiveTexture(static_cast<gl::GLenum>(active));
+    return texture;
 }
 
 // One texture unit's 2D binding (and sampler object) as the host left it.
@@ -238,11 +296,23 @@ struct cx_post {
     gl::GLsizei ambient_texture_width = 0, ambient_texture_height = 0;
     gl::GLuint ambient_attached_to = 0;
 
-    ColorTarget ldr;  // the tone-mapped frame for FXAA (RGBA8, luma in alpha)
+    ColorTarget ldr;  // the tone-mapped frame for FXAA (RGBA8, luma in alpha) and SMAA
 
     gl::GLuint lut_texture = 0;
     int lut_size = 0;
 
+    // SMAA: programs per preset (linked on first use), its lookup textures and targets.
+    std::string smaa_sources[6];  // edge vert/frag, weight vert/frag, blend vert/frag
+    gl::GLuint smaa_edge[3] = {0, 0, 0}, smaa_weight[3] = {0, 0, 0}, smaa_blend[3] = {0, 0, 0};
+    gl::GLuint smaa_area = 0, smaa_search = 0;
+    ColorTarget smaa_edges, smaa_weights;  // RG8, RGBA8
+
+    // TAA: the resolve program, two histories (ping-pong), the jitter sequence's position.
+    gl::GLuint taa = 0;
+    ColorTarget taa_history[2];  // RGBA16F
+    int taa_latest = 0;          // the history last written
+    bool taa_valid = false;
+    uint32_t taa_index = 0;
 };
 
 namespace {
@@ -250,9 +320,23 @@ namespace {
 void release(cx_post* p) {
     if (!gl::loaded()) return;
     const gl::Api& g = gl::api();
-    for (gl::GLuint program : {p->tonemap, p->bloom_down, p->bloom_up, p->ao, p->ao_blur, p->ao_apply, p->fxaa}) {
+    for (gl::GLuint program : {p->tonemap, p->bloom_down, p->bloom_up, p->ao, p->ao_blur, p->ao_apply, p->fxaa,
+                               p->taa}) {
         if (program != 0) g.glDeleteProgram(program);
     }
+    for (int q = 0; q < 3; q++) {
+        for (gl::GLuint program : {p->smaa_edge[q], p->smaa_weight[q], p->smaa_blend[q]}) {
+            if (program != 0) g.glDeleteProgram(program);
+        }
+    }
+    for (gl::GLuint* texture : {&p->smaa_area, &p->smaa_search}) {
+        if (*texture != 0) g.glDeleteTextures(1, texture);
+        *texture = 0;
+    }
+    p->smaa_edges.destroy();
+    p->smaa_weights.destroy();
+    p->taa_history[0].destroy();
+    p->taa_history[1].destroy();
     for (ColorTarget& level : p->bloom_levels) level.destroy();
     p->ao_a.destroy();
     p->ao_b.destroy();
@@ -276,6 +360,7 @@ void bind_samplers(cx_post* p) {
         {p->bloom_down, "source", 0},   {p->bloom_up, "source", 0},       {p->ao, "depthTexture", 0},
         {p->ao_blur, "source", 0},      {p->ao_apply, "aoTexture", 0},    {p->ao_apply, "ambientTexture", 1},
         {p->ao_apply, "depthTexture", 2}, {p->fxaa, "source", 0},
+        {p->taa, "sceneColor", 0},      {p->taa, "history", 1},           {p->taa, "sceneDepth", 2},
     };
     gl::GLint previous = 0;
     g.glGetIntegerv(gl::CURRENT_PROGRAM, &previous);
@@ -334,7 +419,7 @@ bool ambient_ready(const cx_post* p, uint32_t fbo) {
 }
 
 // Bloom into bloom_levels[0] (half resolution); returns the level count drawn, 0 when off.
-int draw_bloom(cx_post* p, const cx_post_frame& f) {
+int draw_bloom(cx_post* p, const cx_post_frame& f, gl::GLuint source) {
     const cx_post_settings& s = p->settings;
     if (s.bloom == 0 || s.bloom_intensity <= 0.0f) return 0;
     const gl::Api& g = gl::api();
@@ -363,7 +448,7 @@ int draw_bloom(cx_post* p, const cx_post_frame& f) {
     for (int i = 0; i < count; i++) {
         p->bloom_levels[i].bind();
         if (i == 0) {
-            bind_texture(0, f.scene_color);
+            bind_texture(0, source);
             uniform2f(p->bloom_down, "sourceTexel", 1.0f / static_cast<float>(f.width),
                       1.0f / static_cast<float>(f.height));
         } else {
@@ -390,6 +475,97 @@ int draw_bloom(cx_post* p, const cx_post_frame& f) {
     }
     g.glDisable(gl::BLEND);
     return count;
+}
+
+// Links SMAA's three programs at preset `q` unless they are linked; false (cx_last_error set) on failure.
+bool ensure_smaa(cx_post* p, int q) {
+    if (p->smaa_edge[q] != 0 && p->smaa_weight[q] != 0 && p->smaa_blend[q] != 0) return true;
+    const char* preset = kSmaaPresets[q];
+    struct Pass {
+        gl::GLuint* slot;
+        int vert, frag;
+        const char* label;
+    };
+    const Pass passes[] = {{&p->smaa_edge[q], 0, 1, "post smaa edge"},
+                           {&p->smaa_weight[q], 2, 3, "post smaa weight"},
+                           {&p->smaa_blend[q], 4, 5, "post smaa blend"}};
+    const gl::Api& g = gl::api();
+    gl::GLint previous = 0;
+    g.glGetIntegerv(gl::CURRENT_PROGRAM, &previous);
+    for (const Pass& pass : passes) {
+        if (*pass.slot != 0) continue;
+        std::string vert = with_line(p->smaa_sources[pass.vert], preset);
+        std::string frag = with_line(p->smaa_sources[pass.frag], preset);
+        *pass.slot = link_program(vert.c_str(), frag.c_str(), pass.label);
+        if (*pass.slot == 0) {
+            g.glUseProgram(static_cast<gl::GLuint>(previous));
+            return false;
+        }
+    }
+    g.glUseProgram(p->smaa_edge[q]);
+    uniform1i(p->smaa_edge[q], "colorTex", 0);
+    g.glUseProgram(p->smaa_weight[q]);
+    uniform1i(p->smaa_weight[q], "edgesTex", 0);
+    uniform1i(p->smaa_weight[q], "areaTex", 1);
+    uniform1i(p->smaa_weight[q], "searchTex", 2);
+    g.glUseProgram(p->smaa_blend[q]);
+    uniform1i(p->smaa_blend[q], "colorTex", 0);
+    uniform1i(p->smaa_blend[q], "blendTex", 1);
+    g.glUseProgram(static_cast<gl::GLuint>(previous));
+    return true;
+}
+
+void jitter_for(const cx_post* p, int32_t width, int32_t height, float out[2]) {
+    uint32_t n = p->taa_index % kTaaSequence + 1;
+    out[0] = 2.0f * (halton(n, 2) - 0.5f) / static_cast<float>(width);
+    out[1] = 2.0f * (halton(n, 3) - 0.5f) / static_cast<float>(height);
+}
+
+// The TAA resolve into the next history; returns the texture the rest of the stack reads (the
+// scene colour when TAA is off or failed).
+gl::GLuint resolve_taa(cx_post* p, const cx_post_frame& f, int32_t& result) {
+    const cx_post_settings& s = p->settings;
+    if (s.aa != CX_AA_TAA) {
+        if (p->taa_history[0].fbo != 0 || p->taa_history[1].fbo != 0) {
+            p->taa_history[0].destroy();
+            p->taa_history[1].destroy();
+        }
+        p->taa_valid = false;
+        return f.scene_color;
+    }
+    for (ColorTarget& h : p->taa_history) {
+        if (h.fbo == 0 || h.width != f.width || h.height != f.height) {
+            p->taa_valid = false;
+            if (!ensure_target(h, f.width, f.height, gl::RGBA16F)) {
+                result = CX_ERR_GL;
+                p->taa_history[0].destroy();
+                p->taa_history[1].destroy();
+                return f.scene_color;
+            }
+        }
+    }
+    if (f.reset != 0 || f.scene_depth == 0) p->taa_valid = false;
+    const gl::Api& g = gl::api();
+    int next = 1 - p->taa_latest;
+    float jitter[2];
+    jitter_for(p, f.width, f.height, jitter);
+    p->taa_history[next].bind();
+    g.glUseProgram(p->taa);
+    bind_texture(2, f.scene_depth);
+    bind_texture(1, p->taa_history[p->taa_latest].texture);
+    bind_texture(0, f.scene_color);
+    uniform2f(p->taa, "texel", 1.0f / static_cast<float>(f.width), 1.0f / static_cast<float>(f.height));
+    uniform2f(p->taa, "jitterNdc", jitter[0], jitter[1]);
+    uniform_matrix4(p->taa, "reprojection", f.reprojection);
+    uniform1f(p->taa, "feedback", s.taa_feedback);
+    uniform1i(p->taa, "historyValid", p->taa_valid && f.scene_depth != 0 ? 1 : 0);
+    uniform1i(p->taa, "catmullRom", s.aa_quality > 0 ? 1 : 0);
+    uniform2f(p->taa, "depthParams", f.projection[10], f.projection[14]);
+    uniform1f(p->taa, "nearDistance", f.scene_depth != 0 && f.projection[14] != 0.0f ? s.taa_near : 0.0f);
+    p->quad.draw();
+    p->taa_latest = next;
+    p->taa_valid = true;
+    return p->taa_history[next].texture;
 }
 
 }  // namespace
@@ -431,6 +607,8 @@ int32_t cx_post_defaults(cx_post_settings* out) {
     s.aa = CX_AA_NONE;
     s.aa_quality = 1;
     s.fxaa_subpixel = 0.75f;
+    s.taa_feedback = 0.9f;
+    s.taa_near = 0.0f;
     *out = s;
     return CX_OK;
 }
@@ -439,7 +617,9 @@ cx_post* cx_post_create(const cx_post_sources* src) {
     clear_error();
     if (src == nullptr || src->vertex == nullptr || src->tonemap == nullptr || src->bloom_down == nullptr
         || src->bloom_up == nullptr || src->ao == nullptr || src->ao_blur == nullptr || src->ao_apply == nullptr
-        || src->fxaa == nullptr) {
+        || src->fxaa == nullptr || src->smaa_edge_vert == nullptr || src->smaa_edge_frag == nullptr
+        || src->smaa_weight_vert == nullptr || src->smaa_weight_frag == nullptr || src->smaa_blend_vert == nullptr
+        || src->smaa_blend_frag == nullptr || src->taa == nullptr) {
         set_error("a shader source is missing");
         return nullptr;
     }
@@ -463,7 +643,7 @@ cx_post* cx_post_create(const cx_post_sources* src) {
         {&p->tonemap, src->tonemap, "post tonemap"},   {&p->bloom_down, src->bloom_down, "post bloom_down"},
         {&p->bloom_up, src->bloom_up, "post bloom_up"}, {&p->ao, src->ao, "post ao"},
         {&p->ao_blur, src->ao_blur, "post ao_blur"},    {&p->ao_apply, src->ao_apply, "post ao_apply"},
-        {&p->fxaa, src->fxaa, "post fxaa"},
+        {&p->fxaa, src->fxaa, "post fxaa"},           {&p->taa, src->taa, "post taa"},
     };
     for (const Stage& stage : stages) {
         *stage.slot = link_program(src->vertex, stage.source, stage.label);
@@ -474,6 +654,17 @@ cx_post* cx_post_create(const cx_post_sources* src) {
         }
     }
     bind_samplers(p);
+    const char* smaa[6] = {src->smaa_edge_vert,   src->smaa_edge_frag,  src->smaa_weight_vert,
+                           src->smaa_weight_frag, src->smaa_blend_vert, src->smaa_blend_frag};
+    for (int i = 0; i < 6; i++) p->smaa_sources[i] = smaa[i];
+    p->smaa_area = upload_lookup(smaa::kAreaWidth, smaa::kAreaHeight, gl::RG8, gl::RG, smaa::area_bytes());
+    p->smaa_search = upload_lookup(smaa::kSearchWidth, smaa::kSearchHeight, gl::R8, gl::RED, smaa::search_bytes());
+    if (p->smaa_area == 0 || p->smaa_search == 0) {
+        set_error("could not upload SMAA's lookup textures");
+        release(p);
+        delete p;
+        return nullptr;
+    }
     return p;
 }
 
@@ -725,18 +916,34 @@ int32_t cx_post_finish(cx_post* p, const cx_post_frame* f) {
     g.glDisable(gl::BLEND);
 
     int32_t result = CX_OK;
-    int levels = draw_bloom(p, *f);
+    gl::GLuint scene = resolve_taa(p, *f, result);
+    int levels = draw_bloom(p, *f, scene);
     if (levels < 0) {
         result = CX_ERR_GL;
         levels = 0;
     }
 
     bool fxaa = s.aa == CX_AA_FXAA;
-    if (fxaa && !ensure_target(p->ldr, f->width, f->height, gl::RGBA8)) {
+    bool smaa = s.aa == CX_AA_SMAA;
+    if (smaa && !ensure_smaa(p, s.aa_quality)) {
+        result = CX_ERR_SHADER;
+        smaa = false;
+    }
+    if (smaa && (!ensure_target(p->smaa_edges, f->width, f->height, gl::RG8)
+                 || !ensure_target(p->smaa_weights, f->width, f->height, gl::RGBA8))) {
+        result = CX_ERR_GL;
+        smaa = false;
+    }
+    if ((fxaa || smaa) && !ensure_target(p->ldr, f->width, f->height, gl::RGBA8)) {
         result = CX_ERR_GL;
         fxaa = false;
+        smaa = false;
     }
-    if (fxaa) {
+    if (!smaa && p->smaa_edges.fbo != 0) {
+        p->smaa_edges.destroy();
+        p->smaa_weights.destroy();
+    }
+    if (fxaa || smaa) {
         p->ldr.bind();
     } else {
         g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(host_fbo));
@@ -746,7 +953,7 @@ int32_t cx_post_finish(cx_post* p, const cx_post_frame* f) {
     g.glUseProgram(p->tonemap);
     bind_texture(2, p->lut_size > 1 ? p->lut_texture : 0);
     bind_texture(1, levels > 0 ? p->bloom_levels[0].texture : 0);
-    bind_texture(0, f->scene_color);
+    bind_texture(0, scene);
     uniform1f(p->tonemap, "exposure", f->exposure);
     uniform1f(p->tonemap, "nightAdaptation", f->night_adaptation);
     uniform1f(p->tonemap, "bloomIntensity", levels > 0 ? s.bloom_intensity / static_cast<float>(levels) : 0.0f);
@@ -775,6 +982,38 @@ int32_t cx_post_finish(cx_post* p, const cx_post_frame* f) {
         p->quad.draw();
     }
 
+    if (smaa) {
+        const int q = s.aa_quality;
+        const float w = static_cast<float>(f->width), h = static_cast<float>(f->height);
+        const gl::GLfloat zero[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+        // 1. edges (pixels without one are discarded: clear first)
+        p->smaa_edges.bind();
+        g.glClearBufferfv(gl::COLOR, 0, zero);
+        g.glUseProgram(p->smaa_edge[q]);
+        uniform4f(p->smaa_edge[q], "rtMetrics", 1.0f / w, 1.0f / h, w, h);
+        bind_texture(0, p->ldr.texture);
+        p->quad.draw();
+        // 2. blending weights
+        p->smaa_weights.bind();
+        g.glClearBufferfv(gl::COLOR, 0, zero);
+        g.glUseProgram(p->smaa_weight[q]);
+        uniform4f(p->smaa_weight[q], "rtMetrics", 1.0f / w, 1.0f / h, w, h);
+        bind_texture(2, p->smaa_search);
+        bind_texture(1, p->smaa_area);
+        bind_texture(0, p->smaa_edges.texture);
+        p->quad.draw();
+        // 3. neighbourhood blending into the host's framebuffer
+        g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(host_fbo));
+        g.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+        g.glUseProgram(p->smaa_blend[q]);
+        uniform4f(p->smaa_blend[q], "rtMetrics", 1.0f / w, 1.0f / h, w, h);
+        bind_texture(2, 0);
+        bind_texture(1, p->smaa_weights.texture);
+        bind_texture(0, p->ldr.texture);
+        p->quad.draw();
+    }
+    if (s.aa == CX_AA_TAA) p->taa_index++;
+
     // What cx_tonemap_draw leaves, with the host's framebuffer and viewport back.
     g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(host_fbo));
     g.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
@@ -783,6 +1022,21 @@ int32_t cx_post_finish(cx_post* p, const cx_post_frame* f) {
     bind_texture(1, 0);
     bind_texture(0, 0);
     return result;
+}
+
+int32_t cx_post_jitter(const cx_post* p, int32_t width, int32_t height, float out[2]) {
+    clear_error();
+    if (p == nullptr || out == nullptr || width <= 0 || height <= 0) {
+        set_error("null post stack or output, or an empty size");
+        return CX_ERR_ARG;
+    }
+    if (p->settings.aa != CX_AA_TAA) {
+        out[0] = 0.0f;
+        out[1] = 0.0f;
+        return CX_OK;
+    }
+    jitter_for(p, width, height, out);
+    return CX_OK;
 }
 
 uint32_t cx_post_texture(const cx_post* p, int32_t which) {
@@ -794,6 +1048,12 @@ uint32_t cx_post_texture(const cx_post* p, int32_t which) {
             return p->ao_a.texture;
         case CX_POST_TEXTURE_BLOOM:
             return p->bloom_count > 0 ? p->bloom_levels[0].texture : 0;
+        case CX_POST_TEXTURE_TAA:
+            return p->taa_valid ? p->taa_history[p->taa_latest].texture : 0;
+        case CX_POST_TEXTURE_SMAA_EDGES:
+            return p->smaa_edges.texture;
+        case CX_POST_TEXTURE_SMAA_WEIGHTS:
+            return p->smaa_weights.texture;
         default:
             return 0;
     }

@@ -34,6 +34,8 @@ class PostFxSettingsTest {
         assertEquals(1f, d.bloomThreshold);
         assertEquals(1f, d.aoRadius);
         assertEquals(0.75f, d.fxaaSubpixel);
+        assertEquals(0.9f, d.taaFeedback);
+        assertEquals(0f, d.taaNear);
     }
 
     @Test
@@ -67,6 +69,8 @@ class PostFxSettingsTest {
         s.aa = PostFxSettings.AA_FXAA;
         s.aaQuality = 2;
         s.fxaaSubpixel = 0.5f;
+        s.taaFeedback = 0.85f;
+        s.taaNear = 0.75f;
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment a = arena.allocate(PostFxSettings.BYTES, 4);
             s.writeTo(a);
@@ -78,6 +82,8 @@ class PostFxSettingsTest {
             assertEquals(0.08f, back.bloomIntensity);
             assertEquals(PostFxSettings.AA_FXAA, back.aa);
             assertEquals(0.03f, back.aoTagTolerance);
+            assertEquals(0.85f, back.taaFeedback);
+            assertEquals(0.75f, back.taaNear);
         }
         PostFxSettings copy = s.copy();
         assertNotSame(s.lift, copy.lift);

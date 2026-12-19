@@ -11,8 +11,8 @@ import java.lang.foreign.ValueLayout;
  */
 public final class PostFxSettings {
 
-    /** {@code sizeof(cx_post_settings)}: 32 four-byte slots. */
-    public static final long BYTES = 32 * 4;
+    /** {@code sizeof(cx_post_settings)}: 34 four-byte slots. */
+    public static final long BYTES = 34 * 4;
 
     /** {@code CX_TONEMAPPER_ACES}: Narkowicz's fitted ACES, the curve the final pass always had. */
     public static final int TONEMAPPER_ACES = 0;
@@ -22,6 +22,13 @@ public final class PostFxSettings {
     public static final int AA_NONE = 0;
     /** {@code CX_AA_FXAA}: FXAA 3.11 quality on the display image. */
     public static final int AA_FXAA = 1;
+    /** {@code CX_AA_SMAA}: SMAA 1x on the display image. */
+    public static final int AA_SMAA = 2;
+    /**
+     * {@code CX_AA_TAA}: temporal; the host jitters its projection
+     * ({@link com.openmason.engine.rendering.postfx.PostProcessingPipeline#jitterProjection}).
+     */
+    public static final int AA_TAA = 3;
 
     // tone curve + grading
     public int tonemapper;
@@ -53,6 +60,8 @@ public final class PostFxSettings {
     public int aa;
     public int aaQuality;
     public float fxaaSubpixel;
+    public float taaFeedback;
+    public float taaNear;
 
     private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
@@ -98,6 +107,8 @@ public final class PostFxSettings {
         out.set(I32, 116, aa);
         out.set(I32, 120, aaQuality);
         out.set(F32, 124, fxaaSubpixel);
+        out.set(F32, 128, taaFeedback);
+        out.set(F32, 132, taaNear);
     }
 
     /** Reads the struct from {@code in}. */
@@ -136,5 +147,7 @@ public final class PostFxSettings {
         aa = in.get(I32, 116);
         aaQuality = in.get(I32, 120);
         fxaaSubpixel = in.get(F32, 124);
+        taaFeedback = in.get(F32, 128);
+        taaNear = in.get(F32, 132);
     }
 }

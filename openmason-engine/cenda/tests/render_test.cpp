@@ -364,7 +364,9 @@ void test_post_without_gl() {
     CHECK(cx_post_defaults(nullptr) == CX_ERR_ARG);
     cx_post_settings d{};
     CHECK(cx_post_defaults(&d) == CX_OK);
-    CHECK(sizeof(cx_post_settings) == 32 * 4);
+    CHECK(sizeof(cx_post_settings) == 34 * 4);
+    CHECK(sizeof(cx_post_frame) == 156);
+    CHECK(sizeof(cx_post_sources) == 15 * sizeof(void*));
     CHECK(d.tonemapper == CX_TONEMAPPER_ACES);
     CHECK(d.grade == 0);
     CHECK(d.bloom == 0);
@@ -381,13 +383,15 @@ void test_post_without_gl() {
     CHECK(d.ao_radius == 1.0f);
     CHECK(d.ao_fade_end > d.ao_fade_start);
     CHECK(d.fxaa_subpixel == 0.75f);
+    CHECK(d.taa_feedback == 0.9f);
+    CHECK(d.taa_near == 0.0f);
 
     cx_post_sources src{};
     CHECK(cx_post_create(nullptr) == nullptr);
     CHECK(error_mentions("missing"));
     CHECK(cx_post_create(&src) == nullptr);
     const char* text = "void main() {}";
-    src = cx_post_sources{text, text, text, text, text, text, text, text};
+    src = cx_post_sources{text, text, text, text, text, text, text, text, text, text, text, text, text, text, text};
     CHECK(cx_post_create(&src) == nullptr);  // no GL yet
     CHECK(error_mentions("GL"));
 
@@ -400,6 +404,8 @@ void test_post_without_gl() {
     CHECK(cx_post_ambient_occlusion(nullptr, nullptr) == CX_ERR_ARG);
     CHECK(cx_post_finish(nullptr, nullptr) == CX_ERR_ARG);
     CHECK(cx_post_texture(nullptr, CX_POST_TEXTURE_AO) == 0);
+    float jitter[2] = {1.0f, 1.0f};
+    CHECK(cx_post_jitter(nullptr, 4, 4, jitter) == CX_ERR_ARG);
     cx_post_destroy(nullptr);
 
     // God rays: argument errors, and nothing before GL.

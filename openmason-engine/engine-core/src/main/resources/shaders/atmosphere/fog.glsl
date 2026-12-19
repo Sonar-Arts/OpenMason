@@ -49,7 +49,7 @@ layout(std140) uniform MasonFog {
     vec4 mfAureole;     // rgb the sky's glow round the sun
     vec4 mfMedium;      // rgb the medium's light, a its density
     vec4 mfSkyVeil;     // rgb the medium's light over the sky (premultiplied), a its transmittance
-    vec4 mfMediumDepth; // x the deepest the medium reaches
+    vec4 mfMediumDepth; // x the deepest the medium reaches, y the final pass's tone curve (TONE_MAPPER_*)
     vec4 mfReserved;
 };
 
@@ -210,17 +210,21 @@ vec3 masonFogMix(vec3 color, vec3 toPoint) {
 }
 
 // The scene's working colour to the space the fog mixes in, and back.
+int masonFogToneMapper() {
+    return int(mfMediumDepth.y + 0.5);
+}
+
 vec3 masonFogToMix(vec3 scene) {
-    return mfColor.a > 0.5 ? sceneToDisplay(scene, mfDistance.w) : scene;
+    return mfColor.a > 0.5 ? sceneToDisplay(scene, mfDistance.w, masonFogToneMapper()) : scene;
 }
 
 vec3 masonFogFromMix(vec3 mixed) {
-    return mfColor.a > 0.5 ? displayToScene(mixed, mfDistance.w) : mixed;
+    return mfColor.a > 0.5 ? displayToScene(mixed, mfDistance.w, masonFogToneMapper()) : mixed;
 }
 
 // A colour painted as the screen should show it (the sky's palette) as a scene colour.
 vec3 masonFogPaintToScene(vec3 display) {
-    return displayToScene(display, mfDistance.w);
+    return displayToScene(display, mfDistance.w, masonFogToneMapper());
 }
 
 // Fogs the scene colour of a surface at eye + toPoint (render space).

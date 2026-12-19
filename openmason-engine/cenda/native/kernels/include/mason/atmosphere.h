@@ -309,7 +309,10 @@ typedef struct matm_fog_frame {
     float medium_color[3];     /* the light the medium round the eye scatters toward it */
     float medium_density;      /* its extinction per block, >= 0; 0 = none (the host's weather) */
     float medium_depth;        /* the deepest it reaches, blocks: what veils the sky */
-    float reserved[3];         /* 0 */
+    int32_t tone_mapper;       /* the final pass's tone curve, which colours mixed as the screen shows
+                                * them go through and back: 0 ACES, 1 AgX (cenda/render.h
+                                * CX_TONEMAPPER_*). Was reserved (0 = ACES, as before). */
+    float reserved[2];         /* 0 */
 } matm_fog_frame;
 
 /* Floats in the MasonFog uniform block (16 vec4, std140). */
