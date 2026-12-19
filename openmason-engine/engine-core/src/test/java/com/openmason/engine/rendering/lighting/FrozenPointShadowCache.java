@@ -1,15 +1,18 @@
-package com.openmason.engine.rendering.shadow;
+// FROZEN PARITY COPY - NEVER EDIT. engine-core com.openmason.engine.rendering.shadow.PointShadowCache as it was at git HEAD before OpenMason #131 moved it into the
+// native library (mason/lights.h, mlt_*). Only the package and the class name changed; the body is
+// verbatim, so the parity tests compare the native port against exactly what the engine ran before.
+package com.openmason.engine.rendering.lighting;
 
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import java.util.Arrays;
 
 /** Keeps each depth cube paired with its exact light position until its position or terrain changes. */
-public final class PointShadowCache {
+public final class FrozenPointShadowCache {
     private final Vector3f[] positions;
     private final boolean[] valid;
 
-    public PointShadowCache(int capacity) {
+    public FrozenPointShadowCache(int capacity) {
         if (capacity <= 0) throw new IllegalArgumentException("Invalid cache size");
         positions = new Vector3f[capacity];
         valid = new boolean[capacity];

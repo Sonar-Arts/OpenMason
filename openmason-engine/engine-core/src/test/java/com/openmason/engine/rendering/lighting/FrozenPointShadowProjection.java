@@ -1,14 +1,17 @@
-package com.openmason.engine.rendering.shadow;
+// FROZEN PARITY COPY - NEVER EDIT. engine-core com.openmason.engine.rendering.shadow.PointShadowProjection as it was at git HEAD before OpenMason #131 moved it into the
+// native library (mason/lights.h, mlt_*). Only the package and the class name changed; the body is
+// verbatim, so the parity tests compare the native port against exactly what the engine ran before.
+package com.openmason.engine.rendering.lighting;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3fc;
 
 /** Six perspective views in +X, -X, +Y, -Y, +Z, -Z order. No GL dependencies. */
-public final class PointShadowProjection {
+public final class FrozenPointShadowProjection {
     public static final int FACE_COUNT = 6;
     public static final float NEAR = 0.05f;
 
-    private PointShadowProjection() {}
+    private FrozenPointShadowProjection() {}
 
     public static Matrix4f projection(float radius, Matrix4f out) {
         return out.setPerspective((float) Math.PI / 2f, 1f, NEAR, radius);

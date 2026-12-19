@@ -203,6 +203,11 @@ add_library(cenda_kernels SHARED
         src/atmosphere/atmosphere_core.cpp
         src/atmosphere/fog_model.cpp
         src/atmosphere/fog_gl.cpp
+        src/lights/lights_core.cpp
+        src/lights/lights_gl.cpp
+        src/lights/point_shadow.cpp
+        src/lights/sun_schedule.cpp
+        src/lights/indirect.cpp
         src/tool/tool_catalog.cpp)
 
 target_include_directories(cenda_kernels PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

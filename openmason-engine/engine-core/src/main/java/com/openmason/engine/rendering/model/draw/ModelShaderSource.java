@@ -68,9 +68,12 @@ public final class ModelShaderSource {
             uniform vec4 u_materialColor;
             """ + ModelNormalGlsl.FRAGMENT;
 
-    private static final String DEFAULT_EXTENSION = """
+    // The engine's own extra light: the frame's point lights (OpenMason #131), read straight from the MasonLights
+    // block. With no lights published (the editor, a UI preview) it adds nothing.
+    private static final String DEFAULT_EXTENSION = com.openmason.engine.rendering.lighting.PointLightGlsl.SOURCE + """
             vec3 modelExtraLight(vec3 worldPos, vec3 normal, float sunVisibility) {
-                return vec3(0.0);
+                return pointLightContribution(worldPos, normal,
+                        pointLightWeight(u_ambientLight, u_skyLight, sunVisibility));
             }
             vec3 modelApplyExtraLight(vec3 lit, vec3 albedo, vec3 extra) {
                 return min(lit + albedo * extra, max(lit, albedo));

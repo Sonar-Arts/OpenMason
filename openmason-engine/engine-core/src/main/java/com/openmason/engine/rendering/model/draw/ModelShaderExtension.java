@@ -5,6 +5,9 @@ package com.openmason.engine.rendering.model.draw;
  * adds lighting the engine doesn't manage (dynamic point lights) without forking
  * the shader.
  *
+ * <p>Without one the engine lights models with its own point lights ({@code /shaders/lighting/point_lights.glsl},
+ * the {@code MasonLights} block a host publishes through
+ * {@link com.openmason.engine.rendering.lighting.MasonLights.Block#shared()}).
  * <p>{@code glsl} is spliced into the fragment shader after the engine's own
  * uniforms and the CSM shadow block. When non-empty it must define:
  * <pre>
@@ -15,7 +18,7 @@ package com.openmason.engine.rendering.model.draw;
  * </pre>
  * and may read the engine uniforms {@code u_ambientLight}, {@code u_skyLight},
  * {@code u_keyDirection} and {@code u_selfGlow}. Empty uses the engine defaults:
- * no extra light, and extra radiance added on top of the lit colour, capped at the
+ * the engine's point lights, and extra radiance added on top of the lit colour, capped at the
  * albedo.
  *
  * @param glsl              fragment-shader extension source ("" for none)

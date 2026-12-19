@@ -1,6 +1,9 @@
-// Matches IndirectLightAtlas: sixteen 23^3 volumes, tiled 4x4 in XY.
+// The native bounce atlas (mason/lights.h, mlt_indirect_*): sixteen 23^3 volumes, tiled 4x4 in XY,
+// each centred on its light's cell (origin = floor(light) - 11).
+#ifndef MASON_INDIRECT_LIGHT_GLSL
+#define MASON_INDIRECT_LIGHT_GLSL
+#include "/shaders/lighting/light_block.glsl"
 uniform sampler3D u_pointIndirectMap;
-uniform int u_pointIndirectEnabled;
 
 float pointIndirectLight(vec3 worldPos, vec3 normal, vec3 lightPos, int slot) {
     if (u_pointIndirectEnabled == 0) return 0.0;
@@ -11,3 +14,5 @@ float pointIndirectLight(vec3 worldPos, vec3 normal, vec3 lightPos, int slot) {
     vec3 tile = vec3(float(slot % 4) * 23.0, float(slot / 4) * 23.0, 0.0);
     return texture(u_pointIndirectMap, (tile + p) / vec3(92.0, 92.0, 23.0)).r;
 }
+
+#endif

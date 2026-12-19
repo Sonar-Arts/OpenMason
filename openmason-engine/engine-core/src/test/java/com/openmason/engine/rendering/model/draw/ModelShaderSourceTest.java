@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.model.draw;
 
+import com.openmason.engine.rendering.lighting.PointLightGlsl;
 import com.openmason.engine.rendering.shadow.ShadowGlsl;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -20,6 +21,10 @@ class ModelShaderSourceTest {
         assertEquals(1, count(fragment, "vec3 modelApplyExtraLight("));
         assertTrue(fragment.contains(ShadowGlsl.FUNCTIONS), "CSM receiver spliced in");
         assertTrue(fragment.indexOf(ShadowGlsl.FUNCTIONS) < fragment.indexOf("void main()"));
+        // The default extra light is the engine's point lights (OpenMason #131), defined before the hook calls them.
+        assertTrue(fragment.contains(PointLightGlsl.SOURCE), "engine point lights spliced in");
+        assertTrue(fragment.indexOf(PointLightGlsl.SOURCE) < fragment.indexOf("vec3 modelExtraLight("));
+        assertTrue(fragment.contains("pointLightContribution(worldPos, normal,"), "the default hook lights with them");
     }
 
     @Test
@@ -35,6 +40,7 @@ class ModelShaderSourceTest {
         assertTrue(fragment.indexOf("u_hostLights;") < fragment.indexOf("void main()"));
         assertTrue(fragment.indexOf(ShadowGlsl.FUNCTIONS) < fragment.indexOf("u_hostLights;"),
                 "extensions may call csmShadowFactor");
+        assertFalse(fragment.contains("pointLightContribution("), "a host extension replaces the engine's point lights");
     }
 
     @Test

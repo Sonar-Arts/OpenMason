@@ -125,6 +125,19 @@ inline constexpr GLenum DRAW_BUFFER0 = 0x8825;
 inline constexpr GLenum DRAW_BUFFER1 = 0x8826;
 inline constexpr GLenum UNPACK_ALIGNMENT = 0x0CF5;
 inline constexpr GLuint INVALID_INDEX = 0xFFFFFFFFu;
+// Mason lights (mlt_*): depth texture arrays for point shadows, the indirect atlas.
+inline constexpr GLenum TEXTURE_2D_ARRAY = 0x8C1A;
+inline constexpr GLenum TEXTURE_BINDING_2D_ARRAY = 0x8C1D;
+inline constexpr GLenum CLAMP_TO_BORDER = 0x812D;
+inline constexpr GLenum TEXTURE_BORDER_COLOR = 0x1004;
+inline constexpr GLenum TEXTURE_COMPARE_MODE = 0x884C;
+inline constexpr GLenum TEXTURE_COMPARE_FUNC = 0x884D;
+inline constexpr GLenum COMPARE_REF_TO_TEXTURE = 0x884E;
+inline constexpr GLenum LESS = 0x0201;
+inline constexpr GLenum R16F = 0x822D;
+inline constexpr GLenum FRAMEBUFFER_BINDING = 0x8CA6;
+inline constexpr GLenum READ_BUFFER = 0x0C02;
+inline constexpr GLenum DRAW_BUFFER = 0x0C01;
 
 // name, return type, parameter list
 #define CENDA_GL_FUNCTIONS(X)                                                                        \
@@ -226,7 +239,11 @@ inline constexpr GLuint INVALID_INDEX = 0xFFFFFFFFu;
     X(glBindBufferBase, void, (GLenum target, GLuint index, GLuint buffer))                          \
     X(glGetUniformBlockIndex, GLuint, (GLuint program, const GLchar* uniformBlockName))              \
     X(glUniformBlockBinding, void, (GLuint program, GLuint uniformBlockIndex,                        \
-                                    GLuint uniformBlockBinding))
+                                    GLuint uniformBlockBinding))                                     \
+    X(glFramebufferTextureLayer, void, (GLenum target, GLenum attachment, GLuint texture,            \
+                                        GLint level, GLint layer))                                   \
+    X(glTexParameterfv, void, (GLenum target, GLenum pname, const GLfloat* params))                  \
+    X(glReadBuffer, void, (GLenum src))
 
 struct Api {
 #define CENDA_GL_MEMBER(name, ret, params) ret(CENDA_GLAPI* name) params = nullptr;

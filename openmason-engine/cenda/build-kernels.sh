@@ -226,6 +226,9 @@ check_abi "render" "$HERE/native/kernels/include/cenda/render.h" CX_ABI_VERSION 
 # The atmosphere (matm_*, #125: the celestial clock, the sky's curves, the fog block) has no Java fallback either.
 check_abi "atmosphere" "$HERE/native/kernels/include/mason/atmosphere.h" MATM_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/atmosphere/MasonAtmosphere.java"
+# Dynamic lights (mlt_*, #131: selection, the light block, point shadows, sun cascades, bounce light).
+check_abi "lights" "$HERE/native/kernels/include/mason/lights.h" MLT_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/lighting/MasonLights.java"
 # The tool catalog (ct_*, #176: which tools the MCP server lists per session).
 check_abi "tool catalog" "$HERE/native/kernels/include/cenda/tool_catalog.h" CT_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/toolcatalog/CendaToolCatalog.java"

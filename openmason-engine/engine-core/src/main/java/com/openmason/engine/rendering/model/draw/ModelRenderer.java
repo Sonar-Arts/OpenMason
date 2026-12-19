@@ -87,6 +87,10 @@ public final class ModelRenderer {
             litShader.setInt("u_dyeMask", ModelAppearance.MASK_UNIT);
             ModelMorphGlsl.bindSamplerUnits(litShader);
             ModelNormalGlsl.bindSamplerUnits(litShader);
+            if (!extension.hasGlsl()) {
+                // The engine's point lights: the shared block and its samplers' units, once.
+                com.openmason.engine.rendering.lighting.MasonLights.Block.shared().attach(litShader.getProgramId());
+            }
             currentUseTexture = true;
             ShadowUniforms.applyDisabled(litShader, extension.shadowTextureUnit());
             litShader.unbind();

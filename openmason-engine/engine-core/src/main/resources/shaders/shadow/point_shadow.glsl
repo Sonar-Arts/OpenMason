@@ -1,7 +1,10 @@
-// Six 90-degree depth views per point light; matches PointShadowProjection.
-// A single depth array avoids sampler-array indexing restrictions in GLSL 330.
+// Six 90-degree depth views per point light (+X, -X, +Y, -Y, +Z, -Z; layer = slot * 6 + face), drawn
+// by the native point-shadow pass (mason/lights.h, mlt_pshadow_*). A single depth array avoids
+// sampler-array indexing restrictions in GLSL 330.
+#ifndef MASON_POINT_SHADOW_GLSL
+#define MASON_POINT_SHADOW_GLSL
+#include "/shaders/lighting/light_block.glsl"
 uniform sampler2DArrayShadow u_pointShadowMap;
-uniform int u_pointShadowsEnabled;
 
 float pointShadowTap(vec3 d, vec3 normal, float planeDistance, float radius, int slot) {
     vec3 a = abs(d);
@@ -96,3 +99,5 @@ float pointShadowVisibility(vec3 worldPos, vec3 normal, vec3 lightPos, float rad
                  + pointShadowTap(pointShadowTapDirection(d, b, normal, planeDistance, maxSlide), normal, planeDistance, radius, slot)
                  + pointShadowTap(pointShadowTapDirection(d, -b, normal, planeDistance, maxSlide), normal, planeDistance, radius, slot));
 }
+
+#endif

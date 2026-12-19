@@ -12,7 +12,7 @@ add_test(NAME import COMMAND import)
 set_tests_properties(import PROPERTIES TIMEOUT 120)
 
 if(CENDA_BUILD_KERNELS)
-    set(_kernel_tests kernels_smoke kernels_chunk lua_host flex_host audio_engine video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render tool_catalog atmosphere)
+    set(_kernel_tests kernels_smoke kernels_chunk lua_host flex_host audio_engine video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render tool_catalog atmosphere lights)
     foreach(_test IN LISTS _kernel_tests)
         add_executable(${_test} ${_test}_test.cpp)
         target_link_libraries(${_test} PRIVATE cenda_kernels cenda_warnings)
@@ -31,6 +31,10 @@ if(CENDA_BUILD_KERNELS)
 
     # atmosphere (matm_*, #125): reads the engine GLSL its native fog model mirrors.
     target_compile_definitions(atmosphere PRIVATE
+            MASON_SHADER_ROOT="${CMAKE_SOURCE_DIR}/../engine-core/src/main/resources/shaders")
+
+    # lights (mlt_*, #131): reads the engine GLSL whose block layout the native packer mirrors.
+    target_compile_definitions(lights PRIVATE
             MASON_SHADER_ROOT="${CMAKE_SOURCE_DIR}/../engine-core/src/main/resources/shaders")
 
     # video (cmv_*): a tiny MPEG-1 program stream, frame i = grey level i * 20.

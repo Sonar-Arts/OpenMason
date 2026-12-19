@@ -1,4 +1,7 @@
-package com.openmason.engine.voxel.lighting;
+// FROZEN PARITY COPY - NEVER EDIT. engine-voxel com.openmason.engine.voxel.lighting.IndirectLightVolume as it was at git HEAD before OpenMason #131 moved it into the
+// native library (mason/lights.h, mlt_*). Only the package and the class name changed; the body is
+// verbatim, so the parity tests compare the native port against exactly what the engine ran before.
+package com.openmason.engine.rendering.lighting;
 
 import java.util.Arrays;
 
@@ -8,7 +11,7 @@ import java.util.Arrays;
  * Solids block both seed visibility and propagation. No GL/world dependencies.
  * Neutral reflectance and strongest-path propagation deliberately bound energy.
  */
-public final class IndirectLightVolume {
+public final class FrozenIndirectLightVolume {
     public static final float REFLECTANCE = .22f;
     public static final float STEP_TRANSMISSION = .55f;
     public static final int SPREAD_STEPS = 4;
@@ -19,7 +22,7 @@ public final class IndirectLightVolume {
     private float[] light;
     private float[] scratch;
 
-    public IndirectLightVolume(int size) {
+    public FrozenIndirectLightVolume(int size) {
         if (size < 3) throw new IllegalArgumentException("Volume must have an interior");
         this.size = size;
         solid = new boolean[size * size * size];
