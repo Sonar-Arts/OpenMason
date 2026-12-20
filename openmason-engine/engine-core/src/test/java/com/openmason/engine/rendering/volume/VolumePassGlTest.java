@@ -264,6 +264,72 @@ class VolumePassGlTest {
         assertEquals(0, holes, "pixels the interleaved march never filled");
     }
 
+    /**
+     * The eye inside thick medium, sliding past the edge of a near wall: the sky it uncovers stays hidden. The
+     * wall's own rays hold next to none of the medium, and mixed into their neighbours they drew a bright
+     * outline along the edge (the sky here is ten times brighter than the medium can be).
+     */
+    @Test
+    void noOutlineIsDrawnAroundASurfaceInsideTheMedium() {
+        ShaderProgram march = ShaderProgram.adopt(volume.marchProgram(0));
+        march.bind();
+        march.setVec3("uVolSamplePuff", new Vector3f(4096f, 0.3f, 1f));
+        glUseProgram(0);
+        VolumeFrame f = frame();
+        float eyeY = 0.5f * (SLAB_BOTTOM + SLAB_TOP);
+        f.flags = VolumeFrame.LIGHT | VolumeFrame.DRAW | VolumeFrame.RESET_HISTORY;
+        int skyPixels = 0, wallPixels = 0;
+        for (int i = 0; i < 24; i++) {
+            // Still at first, then moving a pixel or two a frame.
+            float x = 0.04f * Math.max(0, i - 8);
+            f.camera.set(x, eyeY, 0f);
+            f.view.identity().translate(-x, -eyeY, 0f);
+            glClearColor(10f, 10f, 10f, 1f);
+            drawWallEdge(f.view, 1.5f, eyeY);
+            float[] depth = new float[SIZE * SIZE];
+            glReadPixels(0, 0, SIZE, SIZE, GL_DEPTH_COMPONENT, GL_FLOAT, depth);
+            volume.render(f);
+            f.flags = VolumeFrame.LIGHT | VolumeFrame.DRAW;
+            float[] picture = readColor();
+            for (int px = 0; px < depth.length; px++) {
+                if (depth[px] < 1f) {
+                    wallPixels++;
+                    continue;
+                }
+                skyPixels++;
+                assertTrue(picture[px * 4] < 1.5f, "frame " + i + ", pixel " + px % SIZE + "," + px / SIZE
+                    + ": the sky shows through the medium, " + picture[px * 4]);
+            }
+        }
+        assertTrue(skyPixels > 0 && wallPixels > 0, "the edge is in view");
+    }
+
+    /** Clears to the current clear colour and draws a grey wall at z = -distance over x < 0. */
+    private void drawWallEdge(Matrix4f view, float distance, float y) {
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        glViewport(0, 0, SIZE, SIZE);
+        glDisable(GL_BLEND);
+        glDisable(GL_CULL_FACE);
+        glDisable(GL_SCISSOR_TEST);
+        glEnable(GL_DEPTH_TEST);
+        glDepthFunc(GL_LESS);
+        glDepthMask(true);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        float r = 100f, b = y - r, t = y + r, z = -distance;
+        float[] v = {-r, b, z, 0f, b, z, 0f, t, z, -r, b, z, 0f, t, z, -r, t, z};
+        glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        glBufferData(GL_ARRAY_BUFFER, v, GL_DYNAMIC_DRAW);
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+        flatProgram.bind();
+        flatProgram.setMat4("uProjection", projection);
+        flatProgram.setMat4("uView", view);
+        flatProgram.setVec3("uColor", new Vector3f(0.5f));
+        glBindVertexArray(vao);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+        glBindVertexArray(0);
+        flatProgram.unbind();
+    }
+
     /** Draws the sample medium over an empty sky for sixteen frames at {@code interleave} and reads it back. */
     private float[] settle(VolumeFrame f, int interleave) {
         VolumeSettings settings = volume.settings();
