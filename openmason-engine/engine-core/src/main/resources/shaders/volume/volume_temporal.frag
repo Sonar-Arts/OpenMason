@@ -13,9 +13,13 @@
 // pixel's point is its ray at the distance the march found its medium at, moved into last
 // frame's camera by the world-space camera delta. History is clamped to the current
 // neighbourhood, so what reprojects wrongly (parallax, drift, disocclusion) cannot ghost.
-// Texels the scene blocks before any medium are left out of that clamp, and history is not
-// read where the scene hid the medium last frame (a mask records it): both drew a clear outline
-// around foreground geometry while moving.
+//
+// A pixel only mixes with pixels whose rays ran about as far before the scene ended them, in
+// this frame's samples and in the history (which records that distance). A ray that stops on a
+// hillside holds none of the medium behind it: taken into the sky pixels beside it, by the
+// average, the clamp or the history filter, it drew a clear outline around foreground geometry.
+// Comparing with the medium's entry alone misses that whenever the eye is inside the slab, where
+// the medium starts at the eye and no surface is in front of it.
 
 uniform vec4 uVolLightSlab;         // bottom, top (render space), 1 / (top - bottom), unused
 const float VOL_NO_ENTRY = 1e6;
@@ -24,7 +28,8 @@ const float VOL_NO_ENTRY = 1e6;
 in vec2 vUv;
 layout(location = 0) out vec4 fragColor;
 // r = distance to the medium this pixel shows (VOL_NO_MEDIUM / VOL_OCCLUDED where none),
-// g = 1 where the pixel saw the medium's layers, 0 where the scene hid them all.
+// g = how far its ray ran before the scene ended it (VOL_SKY_DISTANCE for sky), 0 where the
+// scene hid every layer.
 layout(location = 1) out vec2 fragAux;
 
 uniform sampler2D uVolCurrent;          // this frame's march: rgb light, a transmittance
@@ -44,6 +49,15 @@ uniform vec2 uVolTemporal;              // share of a marched pixel that is hist
 
 const float VOL_NO_MEDIUM = -1.0;
 const float VOL_OCCLUDED = -2.0;
+// Distance standing in for "no surface" (sky); a half float holds it.
+const float VOL_SKY_DISTANCE = 6e4;
+// Two rays ran equally far when their lengths differ by less than this share of the shorter.
+// Loose enough for the ground seen at a slant, far tighter than a ridge against the sky.
+const float VOL_SAME_REACH = 0.25;
+
+bool volSameReach(float a, float b) {
+    return abs(a - b) < VOL_SAME_REACH * min(a, b);
+}
 
 bool volOccluded(float d) {
     return d <= VOL_OCCLUDED + 0.5;
@@ -67,8 +81,16 @@ float volSceneDepthFarthest(ivec2 px) {
     return depth;
 }
 
-// Bilinear history at uv over only the texels that saw the medium; a < 0 when none did.
-vec4 volVisibleHistory(vec2 uv) {
+// How far the ray of buffer pixel `px` runs before the scene ends it.
+float volReach(ivec2 px) {
+    float depth = volSceneDepthFarthest(px);
+    if (depth >= 1.0) return VOL_SKY_DISTANCE;
+    vec2 uv = (vec2(px) + 0.5) / vec2(textureSize(uVolHistory, 0));
+    return min(length(volWorldAt(uv, depth) - uVolCamPos), VOL_SKY_DISTANCE);
+}
+
+// Bilinear history at uv over only the texels whose rays ran as far as `reach`; a < 0 when none did.
+vec4 volMatchingHistory(vec2 uv, float reach) {
     ivec2 size = textureSize(uVolHistory, 0);
     vec2 pos = uv * vec2(size) - 0.5;
     ivec2 base = ivec2(floor(pos));
@@ -79,7 +101,7 @@ vec4 volVisibleHistory(vec2 uv) {
         for (int x = 0; x <= 1; x++) {
             ivec2 q = clamp(base + ivec2(x, y), ivec2(0), size - 1);
             float w = (x == 0 ? 1.0 - f.x : f.x) * (y == 0 ? 1.0 - f.y : f.y)
-                    * texelFetch(uVolHistoryAux, q, 0).g;
+                    * (volSameReach(texelFetch(uVolHistoryAux, q, 0).g, reach) ? 1.0 : 0.0);
             sum += texelFetch(uVolHistory, q, 0) * w;
             weight += w;
         }
@@ -92,7 +114,7 @@ vec4 volVisibleHistory(vec2 uv) {
 // camera resamples the history every frame, and bilinear resampling blurs a little more each
 // time: after the few frames an interleaved pixel waits for its turn, the clouds' creases had
 // gone soft. The caller clamps the result to this frame's samples, which also takes the filter's
-// overshoot. Only where every texel under it saw the medium: at a silhouette the masked
+// overshoot. Only where every texel under it ran as far: at a silhouette the masked
 // bilinear read takes over.
 vec4 volSharpHistory(vec2 uv) {
     vec2 size = vec2(textureSize(uVolHistory, 0));
@@ -116,20 +138,21 @@ vec4 volSharpHistory(vec2 uv) {
     return sum / weight;
 }
 
-// The history a pixel reprojects to: sharp where the medium was visible all around that point
-// last frame, masked bilinear at an edge of what the scene hid; a < 0 where it was hidden.
-vec4 volHistoryAt(vec2 uv) {
+// The history a pixel whose ray runs `reach` reprojects to: sharp where the rays all around that
+// point ran as far last frame, masked bilinear at a silhouette; a < 0 where none did.
+vec4 volHistoryAt(vec2 uv, float reach) {
     ivec2 size = textureSize(uVolHistoryAux, 0);
     ivec2 base = ivec2(floor(uv * vec2(size) - 0.5));
-    float seen = 1.0;
+    bool same = true;
     for (int y = -1; y <= 2; y++) {
         for (int x = -1; x <= 2; x++) {
             // The corners carry no weight in volSharpHistory.
             if ((x == -1 || x == 2) && (y == -1 || y == 2)) continue;
-            seen = min(seen, texelFetch(uVolHistoryAux, clamp(base + ivec2(x, y), ivec2(0), size - 1), 0).g);
+            same = same && volSameReach(
+                    texelFetch(uVolHistoryAux, clamp(base + ivec2(x, y), ivec2(0), size - 1), 0).g, reach);
         }
     }
-    return seen > 0.5 ? volSharpHistory(uv) : volVisibleHistory(uv);
+    return same ? volSharpHistory(uv) : volMatchingHistory(uv, reach);
 }
 
 void main() {
@@ -143,6 +166,7 @@ void main() {
     vec4 far = uVolInvViewProj * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
     vec3 rd = normalize(far.xyz / far.w - uVolCamPos);
 
+    float reach = volReach(px);
     vec4 current = vec4(0.0, 0.0, 0.0, 1.0);
     float t = VOL_NO_MEDIUM;
     bool hidden;
@@ -152,10 +176,8 @@ void main() {
         hidden = volOccluded(t);
     } else {
         // The march's own test, for a pixel it did not visit.
-        float depth = volSceneDepthFarthest(px);
-        float tScene = depth < 1.0 ? length(volWorldAt(vUv, depth) - uVolCamPos) : 1e9;
         float entry = volEntry(uVolCamPos.y, rd.y);
-        hidden = entry < VOL_NO_ENTRY && tScene <= entry;
+        hidden = entry < VOL_NO_ENTRY && reach < VOL_SKY_DISTANCE && reach <= entry;
     }
     // Hidden behind the scene: nothing to accumulate (the composite ignores it).
     if (hidden) {
@@ -164,20 +186,31 @@ void main() {
         return;
     }
 
-    // This frame's (noisy) samples around the pixel: their bounds, the nearest medium among
+    // This frame's (noisy) samples around the pixel whose rays ran as far: their bounds, the nearest medium among
     // them (a clear pixel at a cloud's edge may have shown that cloud last frame, so it moves
     // with it), and for a pixel the march skipped, their tent-weighted average and the
-    // distance of the closest one.
+    // distance of the closest one. `stand` is the sample whose ray came nearest to running as
+    // far, for a pixel none of them matches.
     vec4 lo = fresh ? current : vec4(1e30), hi = fresh ? current : vec4(-1e30);
     float nearest = 1e30;
     vec4 sum = vec4(0.0);
     float weight = 0.0, closest = 1e30, closestT = VOL_NO_MEDIUM;
+    vec4 stand = vec4(0.0, 0.0, 0.0, 1.0);
+    float standT = VOL_NO_MEDIUM, standDiff = 1e30;
+    ivec2 lastPx = textureSize(uVolHistory, 0) - 1;
     for (int y = -1; y <= 1; y++) {
         for (int x = -1; x <= 1; x++) {
             ivec2 q = clamp(cell + ivec2(x, y), ivec2(0), marchSize - 1);
             float d = texelFetch(uVolDistance, q, 0).r;
             if (volOccluded(d)) continue;
             vec4 c = texelFetch(uVolCurrent, q, 0);
+            // The buffer pixel the sample was marched for.
+            float ran = volReach(min(q * n + uVolInterleave.yz, lastPx));
+            if (!volSameReach(ran, reach)) {
+                float diff = abs(ran - reach);
+                if (diff < standDiff) { standDiff = diff; stand = c; standT = d; }
+                continue;
+            }
             lo = min(lo, c);
             hi = max(hi, c);
             if (d >= 0.0) nearest = min(nearest, d);
@@ -197,12 +230,15 @@ void main() {
             current = sum / weight;
             t = closestT;
         } else {
-            // Every sample around it is behind the scene: clear until its own turn.
-            lo = current;
-            hi = current;
+            // No sample around it ran as far (a sliver of sky between two trunks): its own
+            // history stands unclamped until its turn, or the nearest match where it has none.
+            current = stand;
+            t = standT;
+            lo = vec4(-1e30);
+            hi = vec4(1e30);
         }
     }
-    fragAux = vec2(t >= 0.0 ? t : VOL_NO_MEDIUM, 1.0);
+    fragAux = vec2(t >= 0.0 ? t : VOL_NO_MEDIUM, reach);
     if (!uVolHistoryValid) { fragColor = current; return; }
 
     if (t < 0.0) t = nearest;
@@ -218,8 +254,10 @@ void main() {
         fragColor = current;
         return;
     }
-    vec4 history = volHistoryAt(prevUv);
-    // Just uncovered: the scene hid this point last frame, so start afresh.
+    // The surface this ray ends on, as far as it was from last frame's eye.
+    float prevReach = reach < VOL_SKY_DISTANCE ? length(rd * reach + uVolCamDelta) : VOL_SKY_DISTANCE;
+    vec4 history = volHistoryAt(prevUv, prevReach);
+    // Just uncovered: something nearer ended the rays here last frame, so start afresh.
     if (history.a < 0.0) { fragColor = current; return; }
     history = clamp(history, lo, hi);
     if (fresh) {
@@ -227,8 +265,8 @@ void main() {
     } else {
         fragColor = history;
         // The distance travels with the picture: what this pixel showed last frame.
-        float d = texelFetch(uVolHistoryAux, clamp(ivec2(prevUv * vec2(textureSize(uVolHistoryAux, 0))),
-                ivec2(0), textureSize(uVolHistoryAux, 0) - 1), 0).r;
-        if (d >= 0.0) fragAux.x = d;
+        vec2 shown = texelFetch(uVolHistoryAux, clamp(ivec2(prevUv * vec2(textureSize(uVolHistoryAux, 0))),
+                ivec2(0), textureSize(uVolHistoryAux, 0) - 1), 0).rg;
+        if (shown.r >= 0.0 && volSameReach(shown.g, prevReach)) fragAux.x = shown.r;
     }
 }
