@@ -126,6 +126,10 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
+          # Same paths as ci.yml's packaging jobs: restores the cache that holds the packaging plugins.
+          cache-dependency-path: |
+            **/pom.xml
+            .github/workflows/publish.yml
           # Writes ~/.m2/settings.xml with server "github" (the POM's distributionManagement id).
           server-id: github
           server-username: GITHUB_ACTOR

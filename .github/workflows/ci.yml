@@ -125,6 +125,12 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
+          # Not the key of the `tests (Linux)` job: that one never packages, finishes first and would save a
+          # cache without the packaging plugins, which this job would then download on every run.
+          # publish.yml's deploy job uses the same paths, so it restores this cache.
+          cache-dependency-path: |
+            **/pom.xml
+            .github/workflows/publish.yml
 
       - name: Java handshake + UI scripting suites
         run: >
