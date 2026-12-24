@@ -258,6 +258,72 @@ struct Api {
 const Api& api();
 bool loaded();
 
+// ---- GL 4.3 (compute, indirect draws): optional --------------------------------------------------
+
+inline constexpr GLenum COMPUTE_SHADER = 0x91B9;
+inline constexpr GLenum SHADER_STORAGE_BUFFER = 0x90D2;
+inline constexpr GLenum SHADER_STORAGE_BUFFER_BINDING = 0x90D3;
+inline constexpr GLenum SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT = 0x90DF;
+inline constexpr GLenum DRAW_INDIRECT_BUFFER = 0x8F3F;
+inline constexpr GLenum DISPATCH_INDIRECT_BUFFER = 0x90EE;
+inline constexpr GLenum DISPATCH_INDIRECT_BUFFER_BINDING = 0x90EF;
+inline constexpr GLenum COPY_READ_BUFFER = 0x8F36;
+inline constexpr GLenum COPY_WRITE_BUFFER = 0x8F37;
+inline constexpr GLenum DYNAMIC_COPY = 0x88EA;
+inline constexpr GLbitfield COMMAND_BARRIER_BIT = 0x0040;
+inline constexpr GLbitfield BUFFER_UPDATE_BARRIER_BIT = 0x0200;
+inline constexpr GLbitfield SHADER_STORAGE_BARRIER_BIT = 0x2000;
+inline constexpr GLenum R32UI = 0x8236;
+inline constexpr GLenum RED_INTEGER = 0x8D94;
+inline constexpr GLenum SYNC_GPU_COMMANDS_COMPLETE = 0x9117;
+inline constexpr GLbitfield SYNC_FLUSH_COMMANDS_BIT = 0x0001;
+inline constexpr GLenum ALREADY_SIGNALED = 0x911A;
+inline constexpr GLenum TIMEOUT_EXPIRED = 0x911B;
+inline constexpr GLenum CONDITION_SATISFIED = 0x911C;
+inline constexpr GLenum DEPTH_STENCIL_TEXTURE_MODE = 0x90EA;
+inline constexpr GLbitfield MAP_READ_BIT = 0x0001;
+inline constexpr GLbitfield MAP_PERSISTENT_BIT = 0x0040;
+inline constexpr GLbitfield MAP_COHERENT_BIT = 0x0080;
+inline constexpr GLbitfield CLIENT_STORAGE_BIT = 0x0200;
+
+using GLsync = struct mason_gl_sync*;
+
+#define CENDA_GL43_FUNCTIONS(X)                                                                      \
+    X(glUniform1ui, void, (GLint location, GLuint v0))                                               \
+    X(glDispatchCompute, void, (GLuint x, GLuint y, GLuint z))                                       \
+    X(glDispatchComputeIndirect, void, (GLsizeiptr indirect))                                        \
+    X(glMemoryBarrier, void, (GLbitfield barriers))                                                  \
+    X(glBindBufferRange, void, (GLenum target, GLuint index, GLuint buffer, GLsizeiptr offset,       \
+                                GLsizeiptr size))                                                    \
+    X(glClearBufferSubData, void, (GLenum target, GLenum internalformat, GLsizeiptr offset,          \
+                                   GLsizeiptr size, GLenum format, GLenum type, const void* data))   \
+    X(glCopyBufferSubData, void, (GLenum read, GLenum write, GLsizeiptr read_offset,                 \
+                                  GLsizeiptr write_offset, GLsizeiptr size))                         \
+    X(glMultiDrawElementsIndirect, void, (GLenum mode, GLenum type, const void* indirect,            \
+                                          GLsizei drawcount, GLsizei stride))                        \
+    X(glFenceSync, GLsync, (GLenum condition, GLbitfield flags))                                     \
+    X(glClientWaitSync, GLenum, (GLsync sync, GLbitfield flags, GLuint64 timeout))                   \
+    X(glDeleteSync, void, (GLsync sync))                                                             \
+    X(glMapBufferRange, void*, (GLenum target, GLsizeiptr offset, GLsizeiptr length,                 \
+                                GLbitfield access))                                                  \
+    X(glTexStorage2D, void, (GLenum target, GLsizei levels, GLenum internalformat, GLsizei width,    \
+                             GLsizei height))                                                        \
+    X(glGetTexParameteriv, void, (GLenum target, GLenum pname, GLint* params))                       \
+    X(glGenSamplers, void, (GLsizei count, GLuint* samplers))                                        \
+    X(glDeleteSamplers, void, (GLsizei count, const GLuint* samplers))                               \
+    X(glSamplerParameteri, void, (GLuint sampler, GLenum pname, GLint param))
+
+struct Api43 {
+#define CENDA_GL_MEMBER(name, ret, params) ret(CENDA_GLAPI* name) params = nullptr;
+    CENDA_GL43_FUNCTIONS(CENDA_GL_MEMBER)
+#undef CENDA_GL_MEMBER
+    // GL 4.4 / ARB_buffer_storage; null without it.
+    void(CENDA_GLAPI* glBufferStorage)(GLenum target, GLsizeiptr size, const void* data, GLbitfield flags) = nullptr;
+};
+
+// The GL 4.3 table, or null when the context load() ran on is older.
+const Api43* api43();
+
 // Resolves every entry point; on a missing one returns false and names it in `missing`,
 // keeping the previous table.
 using GetProc = void (*(*)(const char*))(void);

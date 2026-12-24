@@ -1,6 +1,7 @@
 package com.openmason.engine.voxel.mms.mmsRegion;
 
 import com.openmason.engine.vram.VramArenaPolicy;
+import com.openmason.engine.vram.VramPolicy;
 
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -15,8 +16,8 @@ import java.util.List;
  * trim event along the way.
  *
  * <p>It lives in this package on purpose: it calls the SAME package-private
- * formulas the real region uses ({@link MmsChunkRegion#nextCapacity},
- * {@link MmsChunkRegion#sparseExtendTarget}, {@link MmsChunkRegion#trimTarget},
+ * formulas the real region uses ({@link VramPolicy#grown},
+ * {@link VramPolicy#grownInPlace}, {@link VramPolicy#trimmed},
  * {@link MmsChunkRegion#virtualBytes}), so a change to the policy math moves
  * the plan and the simulation together. The GPU-cull metadata buffers are
  * NOT modelled (they scale with live mesh count, not bytes; see
@@ -219,13 +220,13 @@ public final class MmsArenaSim {
             acted = sweepDecommit(true) | (indexAlloc != null && sweepDecommit(false));
         } else {
             acted = false;
-            long vertexTarget = MmsChunkRegion.trimTarget(vertexAlloc.used(), vertexAlloc.capacity(),
+            long vertexTarget = VramPolicy.trimmed(vertexAlloc.used(), vertexAlloc.capacity(),
                 initialVertexCapacity, trimFraction, growthReserve, alignElements);
             if (vertexTarget > 0) {
                 resizeArena(vertexAlloc, vertexTarget, true, uploads - 1, "trim");
                 acted = true;
             } else if (indexAlloc != null) {
-                long indexTarget = MmsChunkRegion.trimTarget(indexAlloc.used(), indexAlloc.capacity(),
+                long indexTarget = VramPolicy.trimmed(indexAlloc.used(), indexAlloc.capacity(),
                     initialIndexCapacity, trimFraction, growthReserve, alignElements);
                 if (indexTarget > 0) {
                     resizeArena(indexAlloc, indexTarget, false, uploads - 1, "trim");
@@ -270,11 +271,11 @@ public final class MmsArenaSim {
         if (segment != null) {
             return segment;
         }
-        long grown = MmsChunkRegion.nextCapacity(alloc.used() + length, alloc.capacity(),
+        long grown = VramPolicy.grown(alloc.used() + length, alloc.capacity(),
             growthFactor, growthReserve, alignElements);
         long elementBytes = vertex ? vertexStride : indexStride;
         if (sparse) {
-            long target = MmsChunkRegion.sparseExtendTarget(grown, alloc.capacity(), length,
+            long target = VramPolicy.grownInPlace(grown, alloc.capacity(), length,
                 growthReserve, alignElements);
             long virtualLimit = vertex ? vertexVirtualBytes : indexVirtualBytes;
             if (target * elementBytes <= virtualLimit) {
@@ -291,7 +292,7 @@ public final class MmsArenaSim {
         }
         segment = alloc.alloc(length);
         if (segment == null) {
-            resizeArena(alloc, MmsChunkRegion.nextCapacity(alloc.used() + length, alloc.capacity(),
+            resizeArena(alloc, VramPolicy.grown(alloc.used() + length, alloc.capacity(),
                 growthFactor, growthReserve, alignElements), vertex, uploadIndex, "grow-retry");
             segment = alloc.alloc(length);
         }

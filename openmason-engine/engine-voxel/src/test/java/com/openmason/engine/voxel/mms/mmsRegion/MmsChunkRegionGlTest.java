@@ -4,7 +4,7 @@ import com.openmason.engine.rendering.RenderOrigin;
 import com.openmason.engine.voxel.mms.mmsCore.MmsSharedQuadIndexBuffer;
 import com.openmason.engine.voxel.mms.mmsCore.MmsStagingRing;
 import com.openmason.engine.voxel.mms.mmsCore.MmsVertexFormat;
-import com.openmason.engine.vram.VramPlans;
+import com.openmason.engine.vram.VramPolicy;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -81,8 +81,8 @@ class MmsChunkRegionGlTest {
 
     private MmsChunkRegion region(MmsRegionKey key, MmsVertexFormat format, int indexBytes) {
         MmsChunkRegion r = format == MmsVertexFormat.COMPACT20
-            ? new MmsChunkRegion(key, format, VramPlans.CUBE_REGION_STAMP, indexBytes)
-            : new MmsChunkRegion(key, format, VramPlans.CUBE_REGION_MESH);
+            ? new MmsChunkRegion(key, format, VramPolicy.arena(VramPolicy.Pool.CUBE_STAMP), indexBytes)
+            : new MmsChunkRegion(key, format, VramPolicy.arena(VramPolicy.Pool.CUBE_MESH));
         regions.add(r);
         return r;
     }
@@ -218,7 +218,8 @@ class MmsChunkRegionGlTest {
             culler.beginPass(planes);
             assertEquals(handles.size(), culler.cull(region));
             culler.endCull();
-            ByteBuffer cmds = ByteBuffer.wrap(readBack(region.gpuCmdBufferId, region.gpuCmdOffsetBytes,
+            long[] commands = MmsGpuCuller.regionInfo(region);
+            ByteBuffer cmds = ByteBuffer.wrap(readBack((int) commands[0], commands[1],
                 handles.size() * 20)).order(ByteOrder.nativeOrder());
             // Live-handle order is upload order (no frees).
             for (int i = 0; i < handles.size(); i++) {

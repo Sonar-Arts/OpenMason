@@ -172,27 +172,4 @@ class MmsRegionCullTest {
             }
         }
     }
-
-    /** Rebasing world-space planes onto the render origin gives the same verdicts (compat path). */
-    @Test
-    void worldPlanesRebaseToRenderPlanes() {
-        Matrix4f renderViewProj = new Matrix4f().perspective((float) Math.toRadians(70), 1f, 0.1f, 500f)
-            .lookAt(new Vector3f(3f, 70f, 5f), new Vector3f(3f, 60f, -50f), new Vector3f(0, 1, 0));
-        long ox = 640, oy = 64, oz = -320;
-        // World-consuming matrix = render matrix * T(-origin) (RenderOrigin.acceptWorldSpace).
-        Matrix4f worldViewProj = new Matrix4f(renderViewProj).translate(-ox, -oy, -oz);
-        float[] render = planes(renderViewProj);
-        float[] rebased = new float[24];
-        MmsGpuCuller.worldToRenderPlanes(planes(worldViewProj), ox, oy, oz, rebased);
-        for (int i = 0; i < 24; i++) {
-            assertEquals(render[i], rebased[i], Math.abs(render[i]) * 1e-3f + 1e-2f, "plane component " + i);
-        }
-        for (int x = -96; x <= 96; x += 32) {
-            for (int z = -192; z <= 32; z += 32) {
-                boolean a = MmsGpuCuller.aabbVisible(render, 0, 0, 0, x, 50, z, x + 32, 82, z + 32);
-                boolean b = MmsGpuCuller.aabbVisible(rebased, 0, 0, 0, x, 50, z, x + 32, 82, z + 32);
-                assertEquals(a, b, "box " + x + "," + z);
-            }
-        }
-    }
 }

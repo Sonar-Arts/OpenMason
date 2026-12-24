@@ -1,93 +1,47 @@
 package com.openmason.engine.voxel.mms.mmsRegion;
 
-import com.openmason.engine.cearl.CearlCompiler;
-import com.openmason.engine.cearl.CearlDispatcher;
-import com.openmason.engine.cearl.CearlKernel;
-import com.openmason.engine.rendering.RenderOrigin;
+import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.diagnostics.GpuMemoryTracker;
+import com.openmason.engine.rendering.CendaRender;
+import com.openmason.engine.rendering.compute.ComputeKernel;
 import com.openmason.engine.voxel.mms.mmsCore.MmsUploadBufferPool;
-import org.lwjgl.opengl.GL;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL15;
-import org.lwjgl.opengl.GL30;
-import org.lwjgl.opengl.GL31;
-import org.lwjgl.opengl.GL40;
-import org.lwjgl.opengl.GL42;
-import org.lwjgl.opengl.GL43;
-import org.lwjgl.opengl.GL44;
-
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
-import org.lwjgl.opengl.GL32;
-import org.lwjgl.system.MemoryStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.foreign.AddressLayout;
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
+import java.lang.invoke.MethodHandle;
 import java.nio.ByteBuffer;
-import java.nio.IntBuffer;
-import java.util.Map;
 
 /**
- * GPU-driven per-mesh culling for region rendering (GL 4.3+): a compute
- * kernel frustum-tests every live draw command in a region against six
- * render-space planes and writes a {@code DrawElementsIndirectCommand} per
- * command (culled or disabled meshes get {@code instanceCount = 0}); the region
- * then draws with ONE {@code glMultiDrawElementsIndirect} — no per-mesh CPU
- * visibility work, no per-command CPU packing.
+ * GPU-driven culling of region meshes (GL 4.3+): the FFM binding of the engine's native culler
+ * ({@code mason/cull.h}, {@code mcl_*}), which owns the kernels, the fenced command ring, the depth pyramid, each
+ * region's visibility history and the counters. This class hands it a region's live meshes and binds the region's
+ * vertex array for the draw; {@link MmsChunkRegion#appendVisible} is the same frustum test for contexts without
+ * compute shaders.
  *
- * <p>The kernel is authored in <b>CEARL</b> ({@code cearl/engine/culling.CEARL}, an
- * engine resource) and runs through {@link CearlDispatcher}. Layouts: 48-byte
- * MeshMeta ({@code minb}, {@code maxb} region-local, {@code draw =
- * (indexCount, firstIndex, baseVertex, flags)}), 20-byte tightly packed
- * commands. {@code mesh_count} stays a uniform on purpose — ring ranges are
- * alignment-padded, so the bound range's own length can overstate the live
- * count.
+ * <p><b>Frustum pass</b> (all GL thread): {@link #beginPass} with six render-space planes ({@code a·x + b·y + c·z + d
+ * >= 0} inside, JOML's {@code frustumPlane}), {@link #cull} per region, {@link #endCull}, {@link #draw} per region,
+ * {@link #endDraw}.
  *
- * <p><b>Coordinates</b> (cubic runtime, 2026-11-17): AABBs are region-local and
- * the kernel adds the region's camera-relative origin
- * ({@link MmsChunkRegion#renderOrigin}, a per-dispatch uniform computed in
- * long/double), so planes come straight from the render-space
- * {@code projection * view} — no absolute float world coordinate anywhere.
- * The old four vertical keep-box planes are gone: hosts disable meshes
- * instead ({@link MmsRegionMeshHandle#setEnabled}, bit 0 of the flags word).
- * {@link #aabbVisible} is the same test on the CPU, used by
- * {@link MmsChunkRegion#appendVisible} for the GL 3.2 / macOS 4.1 path.
- *
- * <p>Pass shape (all GL-thread): {@link #beginPass} once with the pass's
- * frustum planes, {@link #cull} per region (dispatches the compute),
- * {@link #endCull} once (single command barrier), then {@link #draw} per
- * region and {@link #endDraw}. Batching every dispatch before the barrier
- * keeps it to one barrier per pass.
- *
- * <p>Plane convention: each plane is {@code (a,b,c,d)} with
- * {@code a·x + b·y + c·z + d >= 0} for points inside the frustum (JOML's
- * {@code Matrix4f.frustumPlane} output, unnormalized is fine). Each cull writes the
- * region's mesh metadata and the kernel's commands into a fenced
- * {@link MmsIndirectRing}, so no pass rewrites data a queued dispatch or
- * draw still reads.
- *
- * <p><b>Hi-Z occlusion</b> (2026-11-17, camera passes only; the CPU path is
- * untouched): a two-phase pass over the same pass shape.
+ * <p><b>Camera pass with Hi-Z occlusion</b>, two such rounds:
  * <ol>
- *   <li>{@link #beginEarlyPass(float[])}, cull/endCull/draw/endDraw: draws the
- *       enabled in-frustum meshes the previous camera pass found visible (a region
- *       without a usable history draws everything in the frustum);</li>
- *   <li>{@link #buildHiZ} / {@link #buildHiZFromTexture}: reduces the depth phase 1
- *       produced into a max-depth pyramid ({@link MmsHiZPyramid}) with this frame's
- *       render-space view-projection - all on the GPU (a texture is sampled directly,
- *       a framebuffer's depth is blitted to an internal texture first; no pixel
- *       transfer, so no render-thread stall);</li>
- *   <li>{@link #beginLatePass()}, cull/endCull/draw/endDraw: re-tests every enabled
- *       in-frustum mesh against the pyramid, stores the verdict as next frame's
- *       history and draws the visible meshes phase 1 did not draw.</li>
+ *   <li>{@link #beginEarlyPass}: draws the meshes the last camera pass found visible (a region without a usable history
+ *       draws everything in the frustum);</li>
+ *   <li>{@link #buildHiZ} or {@link #buildHiZFromTexture}: the depth that round left, as a pyramid of farthest
+ *       depths;</li>
+ *   <li>{@link #beginLatePass}: tests every mesh in the frustum against the pyramid and draws the visible ones the first
+ *       round missed.</li>
  * </ol>
- * The previous frame only decides what is drawn EARLY, never what is culled, so a
- * camera move cannot open a hole: anything visible now is drawn by one phase or the
- * other in this frame. No reprojection is needed because phase 2 tests against
- * depth of the SAME frame. Disabled ({@code -Dopenmason.hiz=off},
- * {@link #setHiZEnabled}, or a driver that rejects the kernels) the early pass is a
- * plain frustum pass and the late pass draws nothing — the same sequence of calls
- * stays correct. The enable bit keeps its meaning in every phase. Counters:
- * {@link #hizStats()} (read back asynchronously, a few frames late).
+ * The last frame only decides what is drawn EARLY, never what is culled, so a camera move cannot open a hole. With Hi-Z
+ * off ({@code -Dopenmason.hiz=off}, {@link #setHiZEnabled}, or a driver that refuses its kernels) the first round is a
+ * plain frustum pass and the second draws nothing, so the same calls stay correct. Hosts hide a mesh with
+ * {@link MmsRegionMeshHandle#setEnabled}.
  */
 public final class MmsGpuCuller implements AutoCloseable {
 
@@ -96,612 +50,375 @@ public final class MmsGpuCuller implements AutoCloseable {
     /** {@code -Dopenmason.hiz=off} disables Hi-Z occlusion for every culler (the early/late calls stay valid). */
     public static final boolean HIZ_DEFAULT = !"off".equalsIgnoreCase(System.getProperty("openmason.hiz", "on"));
 
-    /**
-     * Classpath location of the kernel source. Module-namespaced deliberately:
-     * resource directories are JPMS packages, and two modules with files in
-     * the same directory (the game plan lives in the game's {@code cearl/})
-     * split the package and kill the boot layer — each module keeps its CEARL
-     * under {@code cearl/<module>/}.
-     */
-    static final String CULL_RESOURCE = "/cearl/engine/culling.CEARL";
+    /** Must equal {@code MCL_ABI_VERSION} in cull.h (build-kernels.sh greps this spelling). */
+    static final int EXPECTED_ABI = 1;
+
+    static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
+    static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
+    static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
+    static final AddressLayout ADDR = ValueLayout.ADDRESS;
+
+    static final NativeApi API = NativeApi.open("Mason GPU culling", "mcl_abi_version", EXPECTED_ABI);
+    private static final MethodHandle LAST_ERROR = API.function("mcl_last_error", FunctionDescriptor.of(ADDR));
+    private static final MethodHandle CREATE = API.function("mcl_create", FunctionDescriptor.of(ADDR));
+    private static final MethodHandle DESTROY = API.function("mcl_destroy", FunctionDescriptor.ofVoid(ADDR));
+    private static final MethodHandle REGION_CREATE = API.function("mcl_region_create", FunctionDescriptor.of(ADDR));
+    private static final MethodHandle REGION_DESTROY = API.function("mcl_region_destroy", FunctionDescriptor.ofVoid(ADDR));
+    private static final MethodHandle REGION_INFO = API.function("mcl_region_info", FunctionDescriptor.of(I32, ADDR, ADDR));
+    private static final MethodHandle SET_HIZ = API.function("mcl_set_hiz", FunctionDescriptor.of(I32, ADDR, I32));
+    private static final MethodHandle HIZ = API.function("mcl_hiz", FunctionDescriptor.of(I32, ADDR));
+    private static final MethodHandle BEGIN_PASS = API.function("mcl_begin_pass", FunctionDescriptor.of(I32, ADDR, ADDR));
+    private static final MethodHandle BEGIN_EARLY = API.function("mcl_begin_early", FunctionDescriptor.of(I32, ADDR, ADDR));
+    private static final MethodHandle BEGIN_LATE = API.function("mcl_begin_late", FunctionDescriptor.of(I32, ADDR));
+    private static final MethodHandle BUILD_HIZ = API.function("mcl_build_hiz",
+        FunctionDescriptor.of(I32, ADDR, I32, I32, I32, I32, I32, ADDR));
+    private static final MethodHandle BUILD_HIZ_TEXTURE = API.function("mcl_build_hiz_texture",
+        FunctionDescriptor.of(I32, ADDR, I32, I32, I32, ADDR));
+    private static final MethodHandle CULL = API.function("mcl_cull",
+        FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, I32, I32, ADDR));
+    private static final MethodHandle END_CULL = API.function("mcl_end_cull", FunctionDescriptor.of(I32, ADDR));
+    private static final MethodHandle DRAW = API.function("mcl_draw", FunctionDescriptor.of(I32, ADDR, ADDR, I32));
+    private static final MethodHandle END_DRAW = API.function("mcl_end_draw", FunctionDescriptor.of(I32, ADDR));
+    private static final MethodHandle STATS = API.function("mcl_stats_of", FunctionDescriptor.of(I32, ADDR, ADDR));
+    private static final MethodHandle COMMANDS = API.function("mcl_commands", FunctionDescriptor.of(I32, ADDR, ADDR));
+    private static final MethodHandle GPU_BYTES = API.function("mcl_gpu_bytes", FunctionDescriptor.of(I64, ADDR));
+    private static final MethodHandle PYRAMID = API.function("mcl_culler_pyramid", FunctionDescriptor.of(ADDR, ADDR));
+    private static final MethodHandle BOX_VISIBLE = API.function("mcl_box_visible",
+        FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR));
+    private static final MethodHandle KERNEL_SOURCE = API.function("mcl_kernel_source", FunctionDescriptor.of(ADDR, ADDR));
+
+    /** Floats of a pass's six frustum planes. */
+    private static final int PLANE_FLOATS = 24;
 
     /**
-     * Compiles the kernel from its resource file (no GL needed) — exposed so
-     * the headless tests can pin the kernel's shape without a context.
-     */
-    public static CearlKernel compileKernel() {
-        return compileKernel("cull_commands");
-    }
-
-    /**
-     * Compiles one kernel of {@code culling.CEARL}: {@code cull_commands} (frustum),
-     * {@code cull_early} / {@code cull_late} (Hi-Z phases) or {@code hiz_reduce}
-     * (pyramid level). No GL needed.
-     */
-    public static CearlKernel compileKernel(String name) {
-        String source;
-        try (java.io.InputStream in = MmsGpuCuller.class.getResourceAsStream(CULL_RESOURCE)) {
-            if (in == null) {
-                throw new IllegalStateException(CULL_RESOURCE + " missing from the engine jar");
-            }
-            source = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException("cannot read " + CULL_RESOURCE, e);
-        }
-        return CearlCompiler.compile(source, "cearl/engine/culling.CEARL", Map.of())
-            .kernel(name);
-    }
-
-    /** Whether the current context can run the GPU-cull path. */
-    public static boolean isSupported() {
-        try {
-            return GL.getCapabilities().OpenGL43;
-        } catch (IllegalStateException e) {
-            return false; // No context on this thread.
-        }
-    }
-
-    /** Bytes per {@code DrawElementsIndirectCommand} (5 uints, tightly packed). */
-    private static final int CMD_STRIDE = 20;
-
-    private final CearlDispatcher dispatcher;
-    private final MmsIndirectRing commands;
-    private boolean closed;
-
-    // ─── Hi-Z state ─────────────────────────────────────────────────────────────
-    /** Pass kinds: frustum only, Hi-Z phase 1, Hi-Z phase 2. */
-    private enum Mode { FRUSTUM, EARLY, LATE }
-
-    private Mode mode = Mode.FRUSTUM;
-    private boolean hizEnabled = HIZ_DEFAULT;
-    private boolean hizFailed;
-    /** Whether the current early/late pair runs the occlusion kernels (fixed at beginEarlyPass). */
-    private boolean pairActive;
-    private CearlDispatcher earlyDispatcher;
-    private CearlDispatcher lateDispatcher;
-    private MmsHiZPyramid pyramid;
-    /** Incremented by every beginEarlyPass; regions remember the epoch their early cull ran in. */
-    private long epoch;
-    private final float[] earlyPlanes = new float[24];
-    // Counters: STATS_SLOTS rotating slots of 4 u32 (early drawn, tested, occluded, late drawn).
-    private static final int STATS_SLOTS = 4;
-    private static final int STATS_WORDS = 4;
-    private int statsBuffer;
-    /**
-     * CPU-visible copy of {@link #statsBuffer} (persistently mapped, GL 4.4 / ARB_buffer_storage; 0 without it), copied slot by slot at the
-     * end of a pass. Reading the counters themselves with glGetBufferSubData waits for everything queued against that
-     * buffer - the frame just submitted included, whichever slot is asked for - so it cost a full CPU-GPU sync a frame.
-     */
-    private int statsReadback;
-    private ByteBuffer statsMapped;
-    private final long[] statsFence = new long[STATS_SLOTS];
-    private final long[] statsEpoch = new long[STATS_SLOTS];
-    private int statsSlot;
-    private HiZStats lastStats = HiZStats.NONE;
-    private long lastStatsEpoch = -1;
-    private int passEarlyCommands;
-    private int passLateCommands;
-
-    /**
-     * Hi-Z counters of one camera frame (from the GPU, read back without stalling, so
-     * typically 1-3 frames old). {@code tested} = enabled in-frustum commands tested in
-     * phase 2, {@code occluded} = of those, hidden by the pyramid; {@code earlyDrawn} /
-     * {@code lateDrawn} = commands each phase drew; {@code frame} = the culler's epoch.
+     * Hi-Z counters of one camera frame, read back without waiting and so typically 1-3 frames old. {@code tested} =
+     * enabled in-frustum commands tested in the second round, {@code occluded} = of those, hidden by the pyramid;
+     * {@code earlyDrawn} / {@code lateDrawn} = commands each round drew; {@code frame} = the culler's own count.
      */
     public record HiZStats(long frame, int earlyDrawn, int tested, int occluded, int lateDrawn) {
         public static final HiZStats NONE = new HiZStats(-1, 0, 0, 0, 0);
     }
 
-    /** Compiles and links the cull kernel. Throws when the driver rejects it. */
-    public MmsGpuCuller() {
-        this.dispatcher = CearlDispatcher.create(compileKernel());
-        this.commands = new MmsIndirectRing();
-    }
-
-    /** Frustum planes, as the kernel takes them. */
-    static final int PLANES = 6;
-    private final float[] passPlanes = new float[PLANES * 4];
-    /** Column-path compatibility keep box (world XZ), or null. */
-    private float[] passKeepXZ;
+    private final Arena arena = Arena.ofConfined();
+    private final MemorySegment planes = arena.allocate(F32, PLANE_FLOATS);
+    private final MemorySegment matrix = arena.allocate(F32, 16);
+    private final MemorySegment origin = arena.allocate(F32, 3);
+    private final MemorySegment stats = arena.allocate(24, 8);
+    private final MemorySegment counts = arena.allocate(I32, 2);
     private final Vector3f regionOrigin = new Vector3f();
+    private MemorySegment ptr;
+    private MmsHiZPyramid pyramid;
+    private HiZStats lastStats = HiZStats.NONE;
+    private long trackedBytes;
+    private boolean hizWanted;
 
-    /**
-     * Starts a cull pass: binds the compute program and uploads the pass's six
-     * RENDER-SPACE frustum planes ({@code planes} holds 6×4 floats, from the
-     * render-space {@code projection * view}). The caller's bound program (the
-     * pass's draw shader) is saved and restored by {@link #endCull} so the
-     * indirect draws render with it.
-     */
-    public void beginPass(float[] planes) {
-        System.arraycopy(planes, 0, passPlanes, 0, PLANES * 4);
-        passKeepXZ = null;
-        mode = Mode.FRUSTUM;
-        dispatcher.begin();
-        dispatcher.uniform4fv("planes", passPlanes);
+    /** Whether the current context can cull on the GPU. */
+    public static boolean isSupported() {
+        return API.available() && ComputeKernel.isSupported();
     }
 
-    // ─── Hi-Z two-phase camera pass ─────────────────────────────────────────────
+    /** @throws IllegalStateException when the driver refuses the frustum kernel */
+    public MmsGpuCuller() {
+        API.require();
+        CendaRender.requireGl();
+        try {
+            ptr = (MemorySegment) CREATE.invokeExact();
+            if (ptr.equals(MemorySegment.NULL)) {
+                String why = lastError();
+                arena.close();
+                throw new IllegalStateException(why);
+            }
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
+        setHiZEnabled(HIZ_DEFAULT);
+        trackMemory();
+    }
 
-    /** Whether Hi-Z occlusion runs (default {@link #HIZ_DEFAULT}; false after a kernel failed to build). */
+    /** Whether Hi-Z occlusion runs (default {@link #HIZ_DEFAULT}; false after its kernels failed to build). */
     public boolean isHiZEnabled() {
-        return hizEnabled && !hizFailed;
+        try {
+            return (int) HIZ.invokeExact(live()) != 0;
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
     /** Enables/disables Hi-Z; takes effect at the next {@link #beginEarlyPass}. */
     public void setHiZEnabled(boolean enabled) {
-        this.hizEnabled = enabled;
+        hizWanted = enabled;
+        try {
+            check((int) SET_HIZ.invokeExact(live(), enabled ? 1 : 0));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
-    /** The pyramid the late pass reads (null until Hi-Z first runs). */
+    /** Starts a frustum pass. The host's bound program is put back by {@link #endCull}. */
+    public void beginPass(float[] renderPlanes) {
+        MemorySegment.copy(renderPlanes, 0, planes, F32, 0, PLANE_FLOATS);
+        try {
+            check((int) BEGIN_PASS.invokeExact(live(), planes));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
+    }
+
+    /** First round of a camera pass: what was visible last frame. */
+    public void beginEarlyPass(float[] renderPlanes) {
+        MemorySegment.copy(renderPlanes, 0, planes, F32, 0, PLANE_FLOATS);
+        try {
+            check((int) BEGIN_EARLY.invokeExact(live(), planes));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
+        if (hizWanted && !isHiZEnabled()) {
+            hizWanted = false; // said once
+            LOGGER.error("[MmsGpuCuller] Hi-Z kernels failed to build; frustum culling only from now on: {}", lastError());
+        }
+    }
+
+    /**
+     * Builds the pyramid from the depth the first round drew into {@code framebuffer} (0 = the default one) inside the
+     * viewport {@code (x, y, w, h)}; {@code renderViewProj} is the render-space {@code projection * view} the planes
+     * came from. Call between that round's {@link #endDraw()} and {@link #beginLatePass()}.
+     */
+    public void buildHiZ(int framebuffer, int x, int y, int w, int h, Matrix4fc renderViewProj) {
+        put(matrix, renderViewProj);
+        try {
+            check((int) BUILD_HIZ.invokeExact(live(), framebuffer, x, y, w, h, matrix));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
+    }
+
+    /** {@link #buildHiZ} straight from a single-sampled {@code w x h} depth texture: no copy, so cheaper. */
+    public void buildHiZFromTexture(int depthTexture, int w, int h, Matrix4fc renderViewProj) {
+        put(matrix, renderViewProj);
+        try {
+            check((int) BUILD_HIZ_TEXTURE.invokeExact(live(), depthTexture, w, h, matrix));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
+    }
+
+    /**
+     * Second round, over the same regions and planes. Without a pyramid nothing counts as occluded; with Hi-Z off
+     * {@link #cull} returns 0 for every region (the first round drew everything).
+     */
+    public void beginLatePass() {
+        try {
+            check((int) BEGIN_LATE.invokeExact(live()));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
+    }
+
+    /** Culls one region's live meshes on the GPU. Returns the commands its {@link #draw} will submit. */
+    public int cull(MmsChunkRegion region) {
+        int count = region.gpuCommandCount();
+        if (count == 0) return 0;
+        ByteBuffer meshes = MmsUploadBufferPool.acquire(count * MmsChunkRegion.GPU_META_STRIDE);
+        region.writeGpuCullMeta(meshes);
+        meshes.flip();
+        region.renderOrigin(regionOrigin);
+        origin.setAtIndex(F32, 0, regionOrigin.x);
+        origin.setAtIndex(F32, 1, regionOrigin.y);
+        origin.setAtIndex(F32, 2, regionOrigin.z);
+        try {
+            return check((int) CULL.invokeExact(live(), region.cullState(), MemorySegment.ofBuffer(meshes), count,
+                region.meshListVersion, origin));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
+    }
+
+    /** Ends the culls of a round: the host's program is bound again and the commands may be drawn. */
+    public void endCull() {
+        try {
+            check((int) END_CULL.invokeExact(live()));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
+    }
+
+    /** Draws one culled region with a single indirect multi-draw. The host owns shader and state. */
+    public void draw(MmsChunkRegion region) {
+        if (region.gpuCommandCount() == 0) return;
+        region.bind();
+        try {
+            check((int) DRAW.invokeExact(live(), region.cullState(), region.indexType()));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
+    }
+
+    /** Ends the draws of a round. */
+    public void endDraw() {
+        try {
+            check((int) END_DRAW.invokeExact(live()));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
+        trackMemory();
+    }
+
+    /** The latest Hi-Z counters the GPU has sent back ({@link HiZStats#NONE} before any). */
+    public HiZStats hizStats() {
+        try {
+            check((int) STATS.invokeExact(live(), stats));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
+        long frame = stats.get(I64, 0);
+        if (frame != lastStats.frame) {
+            lastStats = new HiZStats(frame, stats.get(I32, 8), stats.get(I32, 12), stats.get(I32, 16), stats.get(I32, 20));
+        }
+        return lastStats;
+    }
+
+    /** Commands the last camera pass dispatched in its first round (CPU side, this frame). */
+    public int lastEarlyCommands() {
+        return commands(0);
+    }
+
+    /** Commands the last camera pass dispatched in its second round. */
+    public int lastLateCommands() {
+        return commands(1);
+    }
+
+    /** The pyramid the second round reads; null until Hi-Z first runs. */
     public MmsHiZPyramid pyramid() {
+        if (pyramid == null) {
+            try {
+                MemorySegment own = (MemorySegment) PYRAMID.invokeExact(live());
+                if (!own.equals(MemorySegment.NULL)) pyramid = new MmsHiZPyramid(own);
+            } catch (Throwable t) {
+                throw NativeApi.rethrow(t);
+            }
+        }
         return pyramid;
     }
 
     /**
-     * Phase 1 of a Hi-Z camera pass: like {@link #beginPass(float[])} (same
-     * render-space planes), but each region draws only the meshes its history marks
-     * visible (everything in the frustum when it has none). Follow with
-     * cull/endCull/draw/endDraw, then {@link #buildHiZ}, then {@link #beginLatePass()}.
-     * With Hi-Z disabled this is exactly {@link #beginPass(float[])}.
-     */
-    public void beginEarlyPass(float[] planes) {
-        System.arraycopy(planes, 0, passPlanes, 0, PLANES * 4);
-        System.arraycopy(planes, 0, earlyPlanes, 0, PLANES * 4);
-        passKeepXZ = null;
-        epoch++;
-        pairActive = isHiZEnabled() && ensureHiZ();
-        if (pyramid != null) {
-            pyramid.invalidate();
-        }
-        passEarlyCommands = 0;
-        passLateCommands = 0;
-        if (!pairActive) {
-            mode = Mode.FRUSTUM;
-            dispatcher.begin();
-            dispatcher.uniform4fv("planes", passPlanes);
-            return;
-        }
-        mode = Mode.EARLY;
-        harvestStats();
-        statsSlot = (int) (epoch % STATS_SLOTS);
-        statsEpoch[statsSlot] = epoch;
-        if (statsFence[statsSlot] != 0) {
-            GL32.glDeleteSync(statsFence[statsSlot]);
-            statsFence[statsSlot] = 0;
-        }
-        GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, statsBuffer);
-        GL43.glClearBufferSubData(GL43.GL_SHADER_STORAGE_BUFFER, GL30.GL_R32UI,
-            (long) statsSlot * STATS_WORDS * Integer.BYTES, (long) STATS_WORDS * Integer.BYTES,
-            GL30.GL_RED_INTEGER, GL11.GL_UNSIGNED_INT, (ByteBuffer) null);
-        GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, 0);
-        earlyDispatcher.begin();
-        earlyDispatcher.uniform4fv("planes", passPlanes);
-        earlyDispatcher.uniform1u("stats_base", statsSlot * STATS_WORDS);
-        earlyDispatcher.bindBuffer("stats", statsBuffer);
-    }
-
-    /**
-     * Builds the Hi-Z pyramid from the depth phase 1 drew: {@code framebuffer} (0 =
-     * default) inside the viewport {@code (x, y, w, h)}; {@code renderViewProj} is
-     * the render-space {@code projection * view} of the pass (the matrix the planes
-     * came from). No-op when the current pair runs without Hi-Z. Call between the
-     * early pass's {@link #endDraw()} and {@link #beginLatePass()}.
-     */
-    public void buildHiZ(int framebuffer, int x, int y, int w, int h, Matrix4fc renderViewProj) {
-        if (pairActive) {
-            pyramid.captureFramebuffer(framebuffer, x, y, w, h, renderViewProj);
-        }
-    }
-
-    /**
-     * {@link #buildHiZ} from a single-sampled {@code w x h} depth texture, sampled
-     * directly (cheaper than {@link #buildHiZ}: no blit). Prefer it when the pass
-     * renders into a depth texture.
-     */
-    public void buildHiZFromTexture(int depthTexture, int w, int h, Matrix4fc renderViewProj) {
-        if (pairActive) {
-            pyramid.captureTexture(depthTexture, w, h, renderViewProj);
-        }
-    }
-
-    /**
-     * Phase 2 of a Hi-Z camera pass (reuses the early pass's planes): each region's
-     * cull tests its enabled in-frustum meshes against the pyramid, records next
-     * frame's history and leaves only the newly visible ones to draw. Follow with
-     * cull/endCull/draw/endDraw over the same regions. With Hi-Z off for this pair,
-     * {@link #cull} returns 0 for every region (phase 1 already drew everything).
-     * Without a pyramid ({@link #buildHiZ} not called) nothing counts as occluded.
-     */
-    public void beginLatePass() {
-        System.arraycopy(earlyPlanes, 0, passPlanes, 0, PLANES * 4);
-        passKeepXZ = null;
-        if (!pairActive) {
-            mode = Mode.LATE;
-            return;
-        }
-        mode = Mode.LATE;
-        boolean usePyramid = pyramid.isValid();
-        lateDispatcher.begin();
-        lateDispatcher.uniform4fv("planes", passPlanes);
-        lateDispatcher.uniform1u("stats_base", statsSlot * STATS_WORDS);
-        lateDispatcher.bindBuffer("stats", statsBuffer);
-        lateDispatcher.uniform1u("use_pyramid", usePyramid ? 1 : 0);
-        if (usePyramid) {
-            lateDispatcher.uniform4fv("view_proj", pyramid.viewProjColumns());
-            lateDispatcher.uniform1u("screen_w", pyramid.width());
-            lateDispatcher.uniform1u("screen_h", pyramid.height());
-            lateDispatcher.uniform1u("levels", pyramid.levels());
-            lateDispatcher.bindBuffer("pyramid", pyramid.bufferId());
-        } else {
-            lateDispatcher.uniform4fv("view_proj", IDENTITY_COLUMNS);
-            lateDispatcher.uniform1u("screen_w", 1);
-            lateDispatcher.uniform1u("screen_h", 1);
-            lateDispatcher.uniform1u("levels", 1);
-            // Any valid buffer: the kernel never reads it without use_pyramid.
-            lateDispatcher.bindBuffer("pyramid", statsBuffer);
-        }
-    }
-
-    private static final float[] IDENTITY_COLUMNS = {
-        1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
-
-    /** The latest Hi-Z counters read back from the GPU ({@link HiZStats#NONE} before any). */
-    public HiZStats hizStats() {
-        harvestStats();
-        return lastStats;
-    }
-
-    /** Commands the last early / late pass dispatched (CPU side, this frame). */
-    public int lastEarlyCommands() {
-        return passEarlyCommands;
-    }
-
-    public int lastLateCommands() {
-        return passLateCommands;
-    }
-
-    /** Lazily builds the Hi-Z kernels + buffers; false (and Hi-Z off for good) when the driver rejects them. */
-    private boolean ensureHiZ() {
-        if (hizFailed) {
-            return false;
-        }
-        if (earlyDispatcher != null) {
-            return true;
-        }
-        try {
-            earlyDispatcher = CearlDispatcher.create(compileKernel("cull_early"));
-            lateDispatcher = CearlDispatcher.create(compileKernel("cull_late"));
-            pyramid = new MmsHiZPyramid(CearlDispatcher.create(compileKernel("hiz_reduce")));
-            statsBuffer = GL15.glGenBuffers();
-            GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, statsBuffer);
-            GL15.glBufferData(GL43.GL_SHADER_STORAGE_BUFFER,
-                // GPU-only. With a READ hint the driver keeps it in CPU memory, and clearing a slot waits for the GPU.
-                (long) STATS_SLOTS * STATS_WORDS * Integer.BYTES, GL15.GL_DYNAMIC_COPY);
-            GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, 0);
-            mapStatsReadback();
-            return true;
-        } catch (RuntimeException e) {
-            hizFailed = true;
-            LOGGER.error("[MmsGpuCuller] Hi-Z kernels failed to build; frustum culling only from now on", e);
-            closeHiZ();
-            return false;
-        }
-    }
-
-    private void mapStatsReadback() {
-        if (!GL.getCapabilities().OpenGL44 && !GL.getCapabilities().GL_ARB_buffer_storage) {
-            return; // no counters then: they are only worth having for free
-        }
-        long bytes = (long) STATS_SLOTS * STATS_WORDS * Integer.BYTES;
-        int access = GL30.GL_MAP_READ_BIT | GL44.GL_MAP_PERSISTENT_BIT | GL44.GL_MAP_COHERENT_BIT;
-        statsReadback = GL15.glGenBuffers();
-        GL15.glBindBuffer(GL31.GL_COPY_WRITE_BUFFER, statsReadback);
-        GL44.glBufferStorage(GL31.GL_COPY_WRITE_BUFFER, bytes, access | GL44.GL_CLIENT_STORAGE_BIT);
-        statsMapped = GL30.glMapBufferRange(GL31.GL_COPY_WRITE_BUFFER, 0, bytes, access);
-        GL15.glBindBuffer(GL31.GL_COPY_WRITE_BUFFER, 0);
-    }
-
-    /** Copies this pass's counters to where the CPU can read them, and fences the copy. */
-    private void sendStats() {
-        if (statsMapped == null) {
-            return;
-        }
-        long offset = (long) statsSlot * STATS_WORDS * Integer.BYTES;
-        GL42.glMemoryBarrier(GL42.GL_BUFFER_UPDATE_BARRIER_BIT);
-        GL15.glBindBuffer(GL31.GL_COPY_READ_BUFFER, statsBuffer);
-        GL15.glBindBuffer(GL31.GL_COPY_WRITE_BUFFER, statsReadback);
-        GL31.glCopyBufferSubData(GL31.GL_COPY_READ_BUFFER, GL31.GL_COPY_WRITE_BUFFER, offset, offset,
-            (long) STATS_WORDS * Integer.BYTES);
-        GL15.glBindBuffer(GL31.GL_COPY_READ_BUFFER, 0);
-        GL15.glBindBuffer(GL31.GL_COPY_WRITE_BUFFER, 0);
-        statsFence[statsSlot] = GL32.glFenceSync(GL32.GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
-    }
-
-    /** Reads every finished stats slot without waiting; keeps the newest. */
-    private void harvestStats() {
-        if (statsMapped == null) {
-            return;
-        }
-        for (int s = 0; s < STATS_SLOTS; s++) {
-            long fence = statsFence[s];
-            if (fence == 0) {
-                continue;
-            }
-            int status = GL32.glClientWaitSync(fence, 0, 0L);
-            if (status != GL32.GL_ALREADY_SIGNALED && status != GL32.GL_CONDITION_SATISFIED) {
-                continue;
-            }
-            GL32.glDeleteSync(fence);
-            statsFence[s] = 0;
-            if (statsEpoch[s] <= lastStatsEpoch) {
-                continue;
-            }
-            int at = s * STATS_WORDS * Integer.BYTES;
-            lastStats = new HiZStats(statsEpoch[s], statsMapped.getInt(at), statsMapped.getInt(at + 4),
-                statsMapped.getInt(at + 8), statsMapped.getInt(at + 12));
-            lastStatsEpoch = statsEpoch[s];
-        }
-    }
-
-    /** Ensures the region's history buffer holds {@code count} commands; false when it was (re)allocated. */
-    private static boolean ensureVis(MmsChunkRegion region, int count) {
-        if (region.hizVisBufferId != 0 && region.hizVisCapacity >= count) {
-            return true;
-        }
-        if (region.hizVisBufferId != 0) {
-            GL15.glDeleteBuffers(region.hizVisBufferId);
-        }
-        int capacity = Math.max(64, Integer.highestOneBit(Math.max(1, count - 1)) << 1);
-        region.hizVisBufferId = GL15.glGenBuffers();
-        region.hizVisCapacity = capacity;
-        GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, region.hizVisBufferId);
-        GL15.glBufferData(GL43.GL_SHADER_STORAGE_BUFFER, (long) capacity * Integer.BYTES, GL15.GL_DYNAMIC_COPY);
-        GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, 0);
-        region.hizHistoryVersion = -1;
-        return false;
-    }
-
-    /**
-     * The phase-1 rule for a region: 2 = draw the history's visible set, 1 = no
-     * usable history, draw everything in the frustum.
-     */
-    static int earlyRule(int historyVersion, int listVersion) {
-        return historyVersion == listVersion ? 2 : 1;
-    }
-
-    /**
-     * What phase 2 may assume phase 1 drew: its own rule when the region's early
-     * cull ran in this pair over the same live list, else 0 (nothing — phase 2 then
-     * draws every visible mesh; a double draw is harmless, a skipped one is a hole).
-     */
-    static int lateRule(long earlyEpoch, long epoch, int earlyVersion, int listVersion, int earlyRule) {
-        return earlyEpoch == epoch && earlyVersion == listVersion ? earlyRule : 0;
-    }
-
-    /**
-     * Column-world compatibility: {@code worldPlanes} are WORLD-space planes
-     * (a {@code RenderOrigin.acceptWorldSpace}'d matrix), rebased here to
-     * render space in double; {@code keepXZ = {minX, minZ, maxX, maxZ}} (world,
-     * null = none) drops meshes wholly outside the vertical box by clearing
-     * their enable bit in the uploaded metadata — what the four keep-box
-     * planes did.
-     *
-     * @deprecated pass render-space planes to {@link #beginPass(float[])} and
-     *             disable out-of-handover meshes with
-     *             {@link MmsRegionMeshHandle#setEnabled}; removed with the column path.
-     */
-    @Deprecated
-    public void beginPass(float[] worldPlanes, float[] keepXZ) {
-        float[] render = new float[PLANES * 4];
-        worldToRenderPlanes(worldPlanes, RenderOrigin.blockX(), RenderOrigin.blockY(),
-            RenderOrigin.blockZ(), render);
-        beginPass(render);
-        passKeepXZ = keepXZ == null ? null : keepXZ.clone();
-    }
-
-    /**
-     * Rebases world-space planes onto a render origin: a world point is
-     * {@code p_render + origin}, so {@code n·p_world + d >= 0} becomes
-     * {@code n·p_render + (d + n·origin) >= 0}. Computed in double.
-     */
-    static void worldToRenderPlanes(float[] worldPlanes, long ox, long oy, long oz, float[] out) {
-        for (int p = 0; p < PLANES; p++) {
-            int b = p * 4;
-            float a = worldPlanes[b], bb = worldPlanes[b + 1], c = worldPlanes[b + 2];
-            out[b] = a;
-            out[b + 1] = bb;
-            out[b + 2] = c;
-            out[b + 3] = (float) (worldPlanes[b + 3] + (double) a * ox + (double) bb * oy + (double) c * oz);
-        }
-    }
-
-    /**
-     * The kernel's test on the CPU: the positive vertex of the region-local
-     * box {@code [min, max]} shifted by the region's render-space origin must
-     * be on the inside of all six planes. Same float operation order as the
-     * kernel (pick, add origin, then dot + d).
+     * The kernels' frustum test on the CPU: is any of the region-local box {@code [min, max]}, shifted by the region's
+     * render-space origin, on the inside of all six planes?
      */
     public static boolean aabbVisible(float[] planes, float ox, float oy, float oz,
                                       float minX, float minY, float minZ,
                                       float maxX, float maxY, float maxZ) {
-        for (int p = 0; p < PLANES; p++) {
-            int b = p * 4;
-            float a = planes[b], bb = planes[b + 1], c = planes[b + 2], d = planes[b + 3];
-            float vx = (a > 0f ? maxX : minX) + ox;
-            float vy = (bb > 0f ? maxY : minY) + oy;
-            float vz = (c > 0f ? maxZ : minZ) + oz;
-            if (a * vx + bb * vy + c * vz + d < 0f) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * Dispatches the frustum cull for one region's live draw commands. Both
-     * the kernel's metadata input and its command output take fresh space in
-     * the fenced ring, so nothing a queued dispatch or draw still reads is
-     * ever rewritten. Returns the command count the region's indirect draw
-     * will submit (0 = nothing to do).
-     */
-    public int cull(MmsChunkRegion region) {
-        int count = region.gpuCommandCount();
-        if (count == 0) {
-            return 0;
-        }
-        if (mode == Mode.LATE && !pairActive) {
-            region.gpuCmdBufferId = 0;
-            return 0; // Hi-Z off for this pair: phase 1 drew everything in the frustum.
-        }
-        int metaBytes = count * MmsChunkRegion.GPU_META_STRIDE;
-        ByteBuffer meta = MmsUploadBufferPool.acquire(metaBytes);
-        region.writeGpuCullMeta(meta, passKeepXZ);
-        meta.flip();
-        long metaOffset = commands.allocate(metaBytes);
-        int metaBuffer = commands.bufferId();
-        GL15.glBindBuffer(GL31.GL_COPY_WRITE_BUFFER, metaBuffer);
-        GL15.glBufferSubData(GL31.GL_COPY_WRITE_BUFFER, metaOffset, meta);
-        GL15.glBindBuffer(GL31.GL_COPY_WRITE_BUFFER, 0);
-
-        long cmdBytes = (long) count * CMD_STRIDE;
-        // May grow the ring; the metadata then stays in the retired buffer,
-        // which lives until the pass ends.
-        region.gpuCmdOffsetBytes = commands.allocate(cmdBytes);
-        region.gpuCmdBufferId = commands.bufferId();
-
-        region.renderOrigin(regionOrigin);
-        CearlDispatcher d = switch (mode) {
-            case FRUSTUM -> dispatcher;
-            case EARLY -> earlyDispatcher;
-            case LATE -> lateDispatcher;
-        };
-        d.bindBufferRange("meshes", metaBuffer, metaOffset, metaBytes);
-        d.bindBufferRange("cmds", region.gpuCmdBufferId, region.gpuCmdOffsetBytes, cmdBytes);
-        d.uniform4f("origin", regionOrigin.x, regionOrigin.y, regionOrigin.z, 0f);
-        d.uniform1u("mesh_count", count);
-        if (mode == Mode.EARLY) {
-            boolean kept = ensureVis(region, count);
-            int rule = kept ? earlyRule(region.hizHistoryVersion, region.meshListVersion) : 1;
-            region.hizEarlyEpoch = epoch;
-            region.hizEarlyRule = rule;
-            region.hizEarlyVersion = region.meshListVersion;
-            d.bindBuffer("vis", region.hizVisBufferId);
-            d.uniform1u("history", rule == 2 ? 1 : 0);
-            passEarlyCommands += count;
-        } else if (mode == Mode.LATE) {
-            int rule = lateRule(region.hizEarlyEpoch, epoch, region.hizEarlyVersion, region.meshListVersion,
-                region.hizEarlyRule);
-            if (!ensureVis(region, count) && rule == 2) {
-                rule = 0; // The history phase 1 read is gone with the old buffer.
-            }
-            d.bindBuffer("vis", region.hizVisBufferId);
-            d.uniform1u("early_rule", rule);
-            region.hizHistoryVersion = region.meshListVersion;
-            passLateCommands += count;
-        }
-        d.dispatch(count);
-        return count;
-    }
-
-    /**
-     * Ends the cull phase: restores the caller's draw shader and issues one
-     * barrier making every dispatched command buffer visible to the indirect
-     * draws that follow.
-     */
-    public void endCull() {
-        switch (mode) {
-            case FRUSTUM -> {
-                dispatcher.end();
-                GL42.glMemoryBarrier(GL42.GL_COMMAND_BARRIER_BIT);
-            }
-            case EARLY -> {
-                earlyDispatcher.end();
-                GL42.glMemoryBarrier(GL42.GL_COMMAND_BARRIER_BIT);
-            }
-            case LATE -> {
-                if (pairActive) {
-                    lateDispatcher.end();
-                    // Commands for the draws; history for next frame's early kernel;
-                    // counters for the asynchronous read-back.
-                    GL42.glMemoryBarrier(GL42.GL_COMMAND_BARRIER_BIT | GL43.GL_SHADER_STORAGE_BARRIER_BIT
-                        | GL42.GL_BUFFER_UPDATE_BARRIER_BIT);
-                }
-            }
+        try (Arena scratch = Arena.ofConfined()) {
+            MemorySegment p = scratch.allocateFrom(F32, planes), o = scratch.allocateFrom(F32, ox, oy, oz),
+                min = scratch.allocateFrom(F32, minX, minY, minZ), max = scratch.allocateFrom(F32, maxX, maxY, maxZ);
+            return (int) BOX_VISIBLE.invokeExact(p, o, min, max) != 0;
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
     }
 
-    /**
-     * Draws one culled region: binds its VAO + indirect buffer and issues a
-     * single {@code glMultiDrawElementsIndirect} over every live mesh (culled
-     * commands are zero-instance no-ops). Caller owns shader/state setup.
-     */
-    public void draw(MmsChunkRegion region) {
-        int count = region.gpuCommandCount();
-        if (count == 0 || region.gpuCmdBufferId == 0) {
-            return;
+    /** The GLSL of a culling kernel: {@code frustum}, {@code early}, {@code late}, {@code reduce} or {@code seed}. */
+    static String kernelSource(String name) {
+        API.require();
+        try (Arena scratch = Arena.ofConfined()) {
+            MemorySegment cName = scratch.allocateFrom(name);
+            return NativeApi.text((MemorySegment) KERNEL_SOURCE.invokeExact(cName));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        region.bind();
-        GL15.glBindBuffer(GL40.GL_DRAW_INDIRECT_BUFFER, region.gpuCmdBufferId);
-        GL43.glMultiDrawElementsIndirect(GL11.GL_TRIANGLES, region.indexType(),
-            region.gpuCmdOffsetBytes, count, 0);
-    }
-
-    /**
-     * Restores indirect-buffer and VAO bindings after the pass's draws and
-     * fences the pass's commands, so the ring reuses them only once the GPU
-     * has drawn them.
-     */
-    public void endDraw() {
-        GL15.glBindBuffer(GL40.GL_DRAW_INDIRECT_BUFFER, 0);
-        GL30.glBindVertexArray(0);
-        commands.endPass();
-        if (mode == Mode.LATE && pairActive) {
-            sendStats();
-        }
-        if (mode == Mode.LATE) {
-            pairActive = false;
-        }
-        mode = Mode.FRUSTUM;
     }
 
     @Override
     public void close() {
-        if (closed) {
-            return;
+        if (ptr == null) return;
+        try {
+            DESTROY.invokeExact(ptr);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        } finally {
+            ptr = null;
+            if (pyramid != null) pyramid.close();
+            GpuMemoryTracker.getInstance().untrack(GpuMemoryTracker.Category.CHUNK_MESH, trackedBytes);
+            trackedBytes = 0;
+            arena.close();
         }
-        closed = true;
-        dispatcher.close();
-        commands.close();
-        closeHiZ();
     }
 
-    private void closeHiZ() {
-        if (earlyDispatcher != null) {
-            earlyDispatcher.close();
-            earlyDispatcher = null;
+    // ---- what a region keeps for the culler (MmsChunkRegion.cullState) ----
+
+    static MemorySegment createRegionState() {
+        API.require();
+        try {
+            return (MemorySegment) REGION_CREATE.invokeExact();
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        if (lateDispatcher != null) {
-            lateDispatcher.close();
-            lateDispatcher = null;
+    }
+
+    /** Deletes the region's history buffer too: GL context current. */
+    static void destroyRegionState(MemorySegment state) {
+        try {
+            REGION_DESTROY.invokeExact(state);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        if (pyramid != null) {
-            pyramid.close();
-            pyramid = null;
+    }
+
+    /** {GL buffer and byte offset of the region's last commands, GL buffer of its history} (tests). */
+    static long[] regionInfo(MmsChunkRegion region) {
+        try (Arena scratch = Arena.ofConfined()) {
+            MemorySegment out = scratch.allocate(I64, 3);
+            check((int) REGION_INFO.invokeExact(region.cullState(), out));
+            return out.toArray(I64);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        for (int s = 0; s < STATS_SLOTS; s++) {
-            if (statsFence[s] != 0) {
-                GL32.glDeleteSync(statsFence[s]);
-                statsFence[s] = 0;
-            }
+    }
+
+    private int commands(int round) {
+        try {
+            check((int) COMMANDS.invokeExact(live(), counts));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        if (statsBuffer != 0) {
-            GL15.glDeleteBuffers(statsBuffer);
-            statsBuffer = 0;
+        return counts.getAtIndex(I32, round);
+    }
+
+    private void trackMemory() {
+        long now;
+        try {
+            now = (long) GPU_BYTES.invokeExact(live());
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        if (statsReadback != 0) {
-            GL15.glDeleteBuffers(statsReadback); // unmaps it
-            statsReadback = 0;
-            statsMapped = null;
+        if (now == trackedBytes) return;
+        GpuMemoryTracker tracker = GpuMemoryTracker.getInstance();
+        tracker.untrack(GpuMemoryTracker.Category.CHUNK_MESH, trackedBytes);
+        tracker.track(GpuMemoryTracker.Category.CHUNK_MESH, now);
+        trackedBytes = now;
+    }
+
+    private MemorySegment live() {
+        if (ptr == null) throw new IllegalStateException("the GPU culler is closed");
+        return ptr;
+    }
+
+    /** Column-major, as GL takes it. */
+    static void put(MemorySegment out, Matrix4fc m) {
+        for (int c = 0; c < 4; c++) {
+            for (int r = 0; r < 4; r++) out.setAtIndex(F32, c * 4L + r, m.get(c, r));
+        }
+    }
+
+    static int check(int result) {
+        if (result < 0) throw new IllegalStateException(lastError());
+        return result;
+    }
+
+    static String lastError() {
+        try {
+            return NativeApi.text((MemorySegment) LAST_ERROR.invokeExact());
+        } catch (Throwable t) {
+            return "unknown error";
         }
     }
 }

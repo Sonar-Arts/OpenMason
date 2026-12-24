@@ -14,7 +14,7 @@
     <packaging>jar</packaging>
 
     <name>OpenMason Engine Core</name>
-    <description>Formats, rendering, audio, networking core, CEARL/VRAM, diagnostics, utilities and the generic
+    <description>Formats, rendering, audio, networking core, VRAM policy, diagnostics, utilities and the generic
         Cenda kernels. Depends on no other engine module (#387).</description>
 
     <dependencies>

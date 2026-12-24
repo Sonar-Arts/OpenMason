@@ -2,7 +2,7 @@ package com.openmason.engine.voxel.mms.mmsCore;
 
 import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.util.EngineProperties;
-import com.openmason.engine.vram.VramPlans;
+import com.openmason.engine.vram.VramPolicy;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL30;
@@ -38,7 +38,6 @@ import java.nio.ByteBuffer;
  */
 public final class MmsStagingRing implements AutoCloseable {
 
-    private static final long DEFAULT_CAPACITY = 8L * 1024 * 1024;
     private static final int SLICES = 4;
     /** Write-head alignment between uploads (cache-line friendly). */
     private static final long ALIGNMENT = 64;
@@ -83,13 +82,12 @@ public final class MmsStagingRing implements AutoCloseable {
     }
 
     /**
-     * Ring capacity from the active VRAM plan's {@code staging} pool budget
-     * (default 8 MiB). The ring's mechanics need whole equal slices with
+     * Ring capacity: the {@code STAGING} pool's budget (8 MiB). The ring's mechanics need whole equal slices with
      * 4-byte-aligned copies, so the budget is clamped to [1 MiB, 256 MiB]
      * and rounded down to whole 4-KiB slices.
      */
     private static long ringCapacity() {
-        long bytes = VramPlans.budgetBytes(VramPlans.POOL_STAGING, DEFAULT_CAPACITY);
+        long bytes = VramPolicy.budgetBytes(VramPolicy.Pool.STAGING);
         bytes = Math.clamp(bytes, 1L << 20, 256L << 20);
         long slice = bytes / SLICES / 4096 * 4096;
         return slice * SLICES;

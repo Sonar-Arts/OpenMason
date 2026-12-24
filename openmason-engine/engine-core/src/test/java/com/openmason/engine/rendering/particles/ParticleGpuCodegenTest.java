@@ -1,7 +1,6 @@
 package com.openmason.engine.rendering.particles;
 
-import com.openmason.engine.cearl.CearlCompiler;
-import com.openmason.engine.cearl.CearlProgram;
+import com.openmason.engine.rendering.compute.ComputeKernel;
 import com.openmason.engine.rendering.particles.graph.FxAttribute;
 import com.openmason.engine.rendering.particles.graph.FxGraph;
 import com.openmason.engine.rendering.particles.graph.FxModule;
@@ -13,19 +12,20 @@ import com.openmason.engine.rendering.particles.graph.FxStageKind;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The GPU backend's code side (OM #100), GL-free: what the generator emits for every effect the GPU can run compiles
- * through CEARL into the expected kernels, effects the GPU cannot run are refused, and {@code simulation} travels
+ * The GPU backend's code side (OM #100), GL-free: what the native generator emits for every effect the GPU can run is
+ * pinned ({@code particle-kernels.sha256}), effects the GPU cannot run are refused, and {@code simulation} travels
  * through the effect JSON. (The driver's view of the GLSL and the pixels are {@code ParticleGpuGlTest}.)
  */
 class ParticleGpuCodegenTest {
 
-    private static final Map<String, Long> ENV = Map.of("vram", 0L);
+    private static final List<String> POOL = List.of("reset", "prep_sim", "simulate", "spawn", "prep_sub", "subspawn",
+            "prep_pack", "pack", "prep_draw");
+    private static final List<String> MERGED = List.of("merged_begin", "cpu_keys", "sort_pad", "sort_local",
+            "sort_global", "gather", "merged_draw");
 
     private static ParticleSystem gpuSystem() {
         ParticleSystem s = new ParticleSystem(1024);
@@ -37,12 +37,8 @@ class ParticleGpuCodegenTest {
         return e.toBuilder().simulation(ParticleEffect.Simulation.GPU).build();
     }
 
-    private static CearlProgram compile(CompiledEffect c) {
-        return CearlCompiler.compile(ParticleGpuCodegen.source(c), c.source.name() + ".CEARL", ENV);
-    }
-
     @Test
-    void everyPresetCompilesForTheGpuSubEmittersIncluded() {
+    void everyPresetRunsOnTheGpuSubEmittersIncluded() {
         ParticleSystem s = gpuSystem();
         for (ParticleEffect p : ParticleLibrary.Presets.ALL) {
             CompiledEffect c = s.compile(gpu(p));
@@ -50,16 +46,66 @@ class ParticleGpuCodegenTest {
             for (CompiledEffect t : c.subTarget) {
                 assertTrue(t.gpu, p.name() + ": its sub-emitter target runs on the GPU too");
             }
-            CearlProgram program = compile(c);
-            assertEquals(Set.of("reset", "prep_sim", "simulate", "spawn", "prep_sub", "subspawn", "prep_pack", "pack",
-                    "prep_draw"), program.kernels().keySet(), p.name());
+            for (String kernel : POOL) {
+                assertTrue(ComputeKernel.signature(ParticleGpuCodegen.source(c, kernel)).startsWith("local "),
+                        p.name() + "." + kernel);
+            }
             if (!c.source.subEmitters().isEmpty()) {
-                assertTrue(ParticleGpuCodegen.source(c).contains("sub0[si"), p.name() + " appends GPU children");
+                assertTrue((ParticleGpuCodegen.source(c, "simulate") + ParticleGpuCodegen.source(c, "spawn"))
+                        .contains("sub0[si"), p.name() + " appends GPU children");
             }
         }
-        CearlProgram merged = CearlCompiler.compile(ParticleGpuCodegen.mergedSource(), "merged.CEARL", ENV);
-        assertEquals(Set.of("merged_begin", "cpu_keys", "sort_pad", "sort_local", "sort_global", "gather",
-                "merged_draw"), merged.kernels().keySet());
+    }
+
+    /**
+     * The generated GLSL, by hash. These kernels were proved equal to the retired CEARL generator's (3130 kernels, as
+     * SPIR-V, 2026-12-24); an intended change re-freezes them with {@code -Dopenmason.particles.refreeze=true} after
+     * {@code ParticleGpuGlTest} has passed on a GPU.
+     */
+    @Test
+    void theGeneratedKernelsAreTheFrozenOnes() throws Exception {
+        StringBuilder now = new StringBuilder();
+        ParticleSystem s = gpuSystem();
+        List<ParticleEffect> effects = new java.util.ArrayList<>(ParticleLibrary.Presets.ALL);
+        effects.add(hot());
+        effects.add(curl());
+        for (ParticleEffect p : effects) {
+            CompiledEffect c = s.compile(gpu(p));
+            for (String kernel : POOL) hash(now, p.name() + "." + kernel, ParticleGpuCodegen.source(c, kernel));
+        }
+        for (String kernel : MERGED) hash(now, "merged." + kernel, ParticleGpuCodegen.mergedSource(kernel));
+        String file = "particle-kernels.sha256";
+        if (Boolean.getBoolean("openmason.particles.refreeze")) {
+            java.nio.file.Files.writeString(java.nio.file.Path.of(
+                    "src/test/resources/com/openmason/engine/rendering/particles", file), now);
+        }
+        try (var in = ParticleGpuCodegenTest.class.getResourceAsStream(file)) {
+            assertEquals(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).replace("\r", ""),
+                    now.toString());
+        }
+    }
+
+    private static void hash(StringBuilder out, String name, String glsl) throws Exception {
+        byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(glsl.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        out.append(java.util.HexFormat.of().formatHex(digest)).append("  ").append(name).append('\n');
+    }
+
+    /** The generator reads the very instructions {@link FxVm} interprets. */
+    @Test
+    void theGeneratorKnowsEveryInstruction() {
+        for (int op = 0; op < FxVm.LENGTH.length; op++) {
+            assertEquals(FxVm.LENGTH[op], ParticleGpuCodegen.nativeOpLength(op), "opcode " + op);
+        }
+        assertEquals(0, ParticleGpuCodegen.nativeOpLength(FxVm.LENGTH.length));
+    }
+
+    @Test
+    void whatTheGpuCannotRunIsRefusedByName() {
+        CompiledEffect c = gpuSystem().compile(gpu(ParticleEffect.builder("odd").build()));
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> ParticleGpuCodegen.source(c, "nope"))
+                .getMessage().contains("odd: no kernel 'nope'"));
+        assertThrows(IllegalArgumentException.class, () -> ParticleGpuCodegen.mergedSource("nope"));
     }
 
     @Test
@@ -70,8 +116,7 @@ class ParticleGpuCodegenTest {
         assertTrue(firework.gpuChainLife > own, "rocket + the longest child: " + firework.gpuChainLife);
     }
 
-    @Test
-    void customGraphModulesTranslate() {
+    private static ParticleEffect hot() {
         FxModule init = FxModule.custom("init heat",
                 FxNode.op("r", FxOp.RANDOM),
                 FxNode.constant("half", 0.5f),
@@ -89,37 +134,29 @@ class ParticleGpuCodegenTest {
         FxGraph graph = FxGraph.of(List.of(FxAttribute.scalar("heat", 0f)),
                 FxStage.of(FxStageKind.PARTICLE_SPAWN, FxModule.builtin("initialize"), init),
                 FxGraph.withModule(FxStageKind.PARTICLE_UPDATE, cool, null));
-        ParticleEffect hot = gpu(ParticleEffect.builder("hot").rate(0).graph(graph).build());
+        return gpu(ParticleEffect.builder("hot").rate(0).graph(graph).build());
+    }
+
+    private static ParticleEffect curl() {
         FxGraph swirl = FxGraph.of(List.of(),
                 FxGraph.withModule(FxStageKind.PARTICLE_UPDATE, FxModules.curlNoiseVelocity(6f, 0.7f, 0.3f), "forces"),
                 FxGraph.withModule(FxStageKind.EMITTER_UPDATE, FxModules.pulsingRate(2f), null));
-        ParticleEffect curl = gpu(ParticleEffect.builder("curl").rate(50).graph(swirl).collides(0.3f, 0.6f).build());
-
-        ParticleSystem s = gpuSystem();
-        for (ParticleEffect e : List.of(hot, curl)) {
-            CompiledEffect c = s.compile(e);
-            String src = ParticleGpuCodegen.source(c);
-            compile(c);
-            if (e == hot) {
-                assertTrue(src.contains("c0: f32"), "the custom attribute is a particle field");
-                assertTrue(src.contains("PARTICLE_SPAWN program"), "the spawn program runs on the GPU");
-                assertTrue(src.contains("u01(prng)"), "graph RANDOM draws from the particle's stream");
-            } else {
-                assertTrue(src.contains("curl3("), "curl noise is ported");
-                assertTrue(src.contains("volume["), "a colliding effect collides with the voxel volume");
-                assertTrue(src.contains("heights["), "or lands on the height field");
-            }
-        }
-        assertNotNull(s.compile(curl).emitterProgram, "the emitter stage stays on the CPU (spawn rate)");
+        return gpu(ParticleEffect.builder("curl").rate(50).graph(swirl).collides(0.3f, 0.6f).build());
     }
 
     @Test
-    void floatConstantsAreCearlLiterals() {
-        assertEquals("0.5", ParticleGpuCodegen.lit(0.5f));
-        assertEquals("(0.0 - 20.0)", ParticleGpuCodegen.lit(-20f));
-        assertEquals("0.0001", ParticleGpuCodegen.lit(1e-4f));
-        assertEquals("100000000.0", ParticleGpuCodegen.lit(1e8f));
-        assertFalse(ParticleGpuCodegen.lit(1.2345e-7f).contains("E"));
+    void customGraphModulesTranslate() {
+        ParticleSystem s = gpuSystem();
+        CompiledEffect hot = s.compile(hot()), curl = s.compile(curl());
+        assertTrue(ParticleGpuCodegen.source(hot, "simulate").contains("float c0;"),
+                "the custom attribute is a particle field");
+        assertTrue(ParticleGpuCodegen.source(hot, "spawn").contains("u01(prng)"),
+                "the spawn program runs on the GPU and RANDOM draws from the particle's stream");
+        String update = ParticleGpuCodegen.source(curl, "simulate");
+        assertTrue(update.contains("curl3(vec3("), "curl noise is ported");
+        assertTrue(update.contains("volume["), "a colliding effect collides with the voxel volume");
+        assertTrue(update.contains("heights["), "or lands on the height field");
+        assertNotNull(curl.emitterProgram, "the emitter stage stays on the CPU (spawn rate)");
     }
 
     @Test

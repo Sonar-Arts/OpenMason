@@ -3,7 +3,7 @@ package com.openmason.engine.voxel.mms.mmsRegion;
 import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.util.EngineProperties;
 import com.openmason.engine.vram.VramArenaPolicy;
-import com.openmason.engine.vram.VramPlans;
+import com.openmason.engine.vram.VramPolicy;
 import com.openmason.engine.voxel.mms.mmsCore.MmsBufferLayout;
 import com.openmason.engine.voxel.mms.mmsCore.MmsMeshData;
 import com.openmason.engine.voxel.mms.mmsCore.MmsQuadCodec;
@@ -54,13 +54,13 @@ import java.util.List;
  * region-local on the way in.
  *
  * <p>Chunk meshes are sub-allocated via {@link MmsArenaAllocator}. Two
- * storage modes, chosen by the plan's {@code grow} directive:
+ * storage modes, chosen by the policy ({@link VramArenaPolicy#sparseGrowth}):
  * <ul>
- *   <li><b>Copy</b> (default): when an arena runs out, a fresh larger GL
+ *   <li><b>Copy</b>: when an arena runs out, a fresh larger GL
  *       buffer is created, live segments are packed into it with GPU-side
  *       {@code glCopyBufferSubData}, and the VAO is re-pointed. Segment
  *       offsets update in place, so handles stay valid across compaction.
- *   <li><b>Sparse</b> ({@code grow sparse}, needs ARB_sparse_buffer): the
+ *   <li><b>Sparse</b> (needs ARB_sparse_buffer): the
  *       buffer reserves cheap virtual address space once and commits physical
  *       pages on demand under each uploaded mesh — growth is a capacity
  *       extension with <i>no copy, no spike, no VAO re-point, and offsets
@@ -136,35 +136,21 @@ public final class MmsChunkRegion {
     /** Live handles in metadata order (swap-remove; handle stores its index). */
     private final List<MmsRegionMeshHandle> liveHandles = new ArrayList<>();
 
-    // Where this pass's cull wrote the region's commands (MmsIndirectRing).
-    int gpuCmdBufferId;
-    long gpuCmdOffsetBytes;
-
-    // Hi-Z two-phase state (MmsGpuCuller.beginEarlyPass/beginLatePass). The visibility
-    // history is one u32 per draw command, GPU-written by cull_late and read by the next
-    // frame's cull_early; it describes the live list only while meshListVersion is unchanged.
     /** Bumped on every live-list change (upload / free): command indices may have moved. */
     int meshListVersion;
-    /** The meshListVersion the history buffer describes; -1 = no history. */
-    int hizHistoryVersion = -1;
-    int hizVisBufferId;
-    int hizVisCapacity;
-    /** What this frame's phase 1 did with the region (epoch, rule, list version). */
-    long hizEarlyEpoch = -1;
-    int hizEarlyRule;
-    int hizEarlyVersion;
+    /** What the native culler remembers of this region (last commands, visibility history); null until first culled. */
+    private MemorySegment cullState;
 
     /** Per-draw-cycle member bucket, managed by the region renderer. */
     private final List<MmsRegionMeshHandle> cycleMembers = new ArrayList<>();
     private int cycleStamp = Integer.MIN_VALUE;
 
     public MmsChunkRegion() {
-        this(VramPlans.arena(VramPlans.POOL_CHUNK_MESH));
+        this(VramPolicy.arena(VramPolicy.Pool.CUBE_MESH));
     }
 
     /**
-     * Creates a region sized and grown by a VRAM-plan arena policy (the CEARL
-     * plan's pool arena, or the builtin defaults). Byte sizes convert to
+     * Creates a region sized and grown by an arena policy ({@link VramPolicy}). Byte sizes convert to
      * element units here — the vertex arena divides by the 40-byte stride,
      * the index arena by 2.
      */
@@ -227,7 +213,7 @@ public final class MmsChunkRegion {
      * builtin default policy.
      */
     public MmsChunkRegion(int initialVertexCapacity, int initialIndexCapacity) {
-        this(initialVertexCapacity, initialIndexCapacity, VramPlans.defaultArena(),
+        this(initialVertexCapacity, initialIndexCapacity, VramPolicy.plainArena(),
             MmsVertexFormat.active(), null, Short.BYTES);
     }
 
@@ -769,29 +755,19 @@ public final class MmsChunkRegion {
      * triangles (NVIDIA 595, Blackwell).
      */
     void writeGpuCullMeta(ByteBuffer dst) {
-        writeGpuCullMeta(dst, null);
-    }
-
-    /**
-     * {@link #writeGpuCullMeta(ByteBuffer)} that also clears the enable bit of
-     * every mesh whose WORLD-space AABB lies wholly outside the vertical box
-     * {@code keepXZ = {minX, minZ, maxX, maxZ}} (column-path compatibility for
-     * the old keep-box planes; null = no box). Computed in double.
-     */
-    void writeGpuCullMeta(ByteBuffer dst, float[] keepXZ) {
         ensureNotDeleted();
         for (MmsRegionMeshHandle h : liveHandles) {
-            int flags = h.metaFlags();
-            if (keepXZ != null && !insideKeepBox(h, keepXZ)) {
-                flags &= ~MmsRegionMeshHandle.FLAG_ENABLED;
-            }
-            writeMeta(dst, h, flags);
+            writeMeta(dst, h, h.metaFlags());
         }
     }
 
-    private boolean insideKeepBox(MmsRegionMeshHandle h, float[] keepXZ) {
-        return originX + h.maxX >= keepXZ[0] && originZ + h.maxZ >= keepXZ[1]
-            && originX + h.minX <= keepXZ[2] && originZ + h.minZ <= keepXZ[3];
+    /** The native culler's memory of this region, created when first culled and freed with the region. */
+    MemorySegment cullState() {
+        ensureNotDeleted();
+        if (cullState == null) {
+            cullState = MmsGpuCuller.createRegionState();
+        }
+        return cullState;
     }
 
     /** One handle's MeshMeta records (one per draw command). Package-private for tests. */
@@ -865,7 +841,7 @@ public final class MmsChunkRegion {
         if (segment != null) {
             return segment;
         }
-        long grown = nextCapacity(alloc.used() + length, alloc.capacity(),
+        long grown = VramPolicy.grown(alloc.used() + length, alloc.capacity(),
             growthFactor, growthReserve, alignElements);
         long elementBytes = vertex ? vertexStride : indexBytes;
         if (sparse) {
@@ -876,7 +852,7 @@ public final class MmsChunkRegion {
             // it, or a fragmented arena throws on large meshes even with
             // plenty of total free space (live bug, 2026-08-19). Virtual
             // capacity is free; over-extending costs zero physical bytes.
-            long target = sparseExtendTarget(grown, alloc.capacity(), length,
+            long target = VramPolicy.grownInPlace(grown, alloc.capacity(), length,
                 growthReserve, alignElements);
             long virtualLimit = vertex ? vertexVirtualBytes : indexVirtualBytes;
             if (target * elementBytes <= virtualLimit) {
@@ -891,7 +867,7 @@ public final class MmsChunkRegion {
         if (segment == null) {
             // Belt and braces: compaction always yields one contiguous free
             // span of at least the reserve over the need.
-            resizeArena(alloc, nextCapacity(alloc.used() + length, alloc.capacity(),
+            resizeArena(alloc, VramPolicy.grown(alloc.used() + length, alloc.capacity(),
                 growthFactor, growthReserve, alignElements), vertex);
             segment = alloc.alloc(length);
         }
@@ -901,33 +877,6 @@ public final class MmsChunkRegion {
         return segment;
     }
 
-    /**
-     * The sparse-mode grow target: at least the normal geometric growth, and
-     * always enough that the request (plus reserve) fits in the contiguous
-     * tail extension regardless of how fragmented the existing spans are.
-     */
-    static long sparseExtendTarget(long grown, long capacity, long length,
-                                   double reserve, int align) {
-        long tailFit = capacity + length + (long) (length * reserve);
-        long mask = align - 1L;
-        return Math.max(grown, (tailFit + mask) & ~mask);
-    }
-
-    /**
-     * The grown capacity for an arena that needs {@code needed} elements:
-     * whichever is larger of needed-plus-reserve and capacity-times-factor,
-     * rounded up to the alignment. With the default policy (1.75 / 25% / 4)
-     * this is bit-identical to the pre-CEARL formula
-     * {@code max(needed + (needed >> 2), capacity * 7 / 4)} — pinned by
-     * {@code MmsChunkRegionGrowthTest}.
-     */
-    static long nextCapacity(long needed, long capacity, double factor, double reserve,
-                             int align) {
-        long grown = Math.max(needed + (long) (needed * reserve), (long) (capacity * factor));
-        long mask = align - 1L;
-        return (grown + mask) & ~mask;
-    }
-
     /** Converts a policy's byte size to whole elements (at least 1024). */
     private static int elementCount(long bytes, int elementBytes) {
         return (int) Math.min(Integer.MAX_VALUE, Math.max(1024, bytes / elementBytes));
@@ -935,7 +884,7 @@ public final class MmsChunkRegion {
 
     /**
      * Shrinks one underused arena back toward its live contents — the
-     * counterpart to growth, driven by the plan's {@code trim} directive.
+     * counterpart to growth, driven by the policy's trim fraction.
      * Without it arenas ratchet to their session high-water capacity forever
      * (cross one dense area and the memory never comes back). At most one
      * arena is resized per call so the GPU-side repack cost stays a
@@ -953,13 +902,13 @@ public final class MmsChunkRegion {
             acted = sweepDecommit(true) | (!implicitQuads && sweepDecommit(false));
         } else {
             acted = false;
-            long vertexTarget = trimTarget(vertexAlloc.used(), vertexAlloc.capacity(),
+            long vertexTarget = VramPolicy.trimmed(vertexAlloc.used(), vertexAlloc.capacity(),
                 initialVertexCapacity, trimFraction, growthReserve, alignElements);
             if (vertexTarget > 0) {
                 resizeArena(vertexAlloc, vertexTarget, true);
                 acted = true;
             } else if (!implicitQuads) {
-                long indexTarget = trimTarget(indexAlloc.used(), indexAlloc.capacity(),
+                long indexTarget = VramPolicy.trimmed(indexAlloc.used(), indexAlloc.capacity(),
                     initialIndexCapacity, trimFraction, growthReserve, alignElements);
                 if (indexTarget > 0) {
                     resizeArena(indexAlloc, indexTarget, false);
@@ -1084,31 +1033,6 @@ public final class MmsChunkRegion {
             pendingDecommitFence[arena] = 0;
         }
         pendingDecommit[arena] = null;
-    }
-
-    /**
-     * The trimmed capacity for an arena, or -1 when no trim should happen.
-     * Trim fires only when live elements sit under {@code trimFraction} of
-     * capacity AND the arena is above its initial size; the target keeps the
-     * normal growth reserve over the live bytes and never drops below the
-     * initial capacity. Hysteresis: a trim must return at least a third of
-     * the arena, so trim and growth (factor ≥ 1.5) can never oscillate.
-     */
-    static long trimTarget(long used, long capacity, long initialCapacity,
-                           double trimFraction, double reserve, int align) {
-        if (trimFraction <= 0 || capacity <= initialCapacity) {
-            return -1;
-        }
-        if (used > (long) (capacity * trimFraction)) {
-            return -1;
-        }
-        long mask = align - 1L;
-        long target = Math.max(initialCapacity,
-            (used + (long) (used * reserve) + mask) & ~mask);
-        if (target * 3L > capacity * 2L) {
-            return -1;
-        }
-        return target;
     }
 
     /**
@@ -1267,12 +1191,10 @@ public final class MmsChunkRegion {
             GL11.glDeleteTextures(quadTextureId);
             quadTextureId = 0;
         }
-        if (hizVisBufferId != 0) {
-            GL15.glDeleteBuffers(hizVisBufferId);
-            hizVisBufferId = 0;
-            hizVisCapacity = 0;
+        if (cullState != null) {
+            MmsGpuCuller.destroyRegionState(cullState);
+            cullState = null;
         }
-        hizHistoryVersion = -1;
         liveHandles.clear();
         liveCommands = 0;
         meshListVersion++;

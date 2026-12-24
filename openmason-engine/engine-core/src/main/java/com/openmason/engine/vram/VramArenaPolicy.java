@@ -1,27 +1,17 @@
 package com.openmason.engine.vram;
 
 /**
- * How one pool's GPU arenas size, grow, and shrink. Sizes are bytes — the
- * consumer converts to its element units (a vertex arena divides by its
- * stride, an index arena by 2). Produced by a compiled CEARL plan or the
- * builtin defaults in {@link VramPlans}.
+ * How one GPU arena sizes, grows and shrinks. Sizes are bytes; the consumer converts to its own elements. The engine's
+ * pools come from {@link VramPolicy}.
  *
- * @param vertexInitialBytes initial vertex-arena reservation
- * @param indexInitialBytes  initial index-arena reservation
- * @param growthFactor       geometric growth (new capacity ≥ old × factor)
- * @param growthReserve      slack over the immediate need when growing
- *                           (fraction, e.g. 0.25 = 25% headroom)
- * @param alignElements      element alignment of grown capacities (power of two)
- * @param trimFraction       shrink the arena back toward its live bytes when
- *                           usage falls under this share of capacity
- *                           (fraction; 0 disables trimming — arenas then only
- *                           ever grow, the pre-CEARL behavior)
- * @param sparseGrowth       the plan's {@code grow sparse}: back arenas with
- *                           ARB_sparse_buffer virtual storage and grow/shrink
- *                           by page commitment instead of allocate-and-copy —
- *                           no transient 2x spike, no VAO re-point, trim
- *                           becomes a free page decommit (falls back to copy
- *                           growth when the driver lacks the extension)
+ * @param vertexInitialBytes first vertex allocation
+ * @param indexInitialBytes  first index allocation
+ * @param growthFactor       a full arena multiplies its capacity by this
+ * @param growthReserve      share of slack kept over what is needed when growing (0.25 = 25%)
+ * @param alignElements      element alignment of grown capacities (a power of two)
+ * @param trimFraction       shrink when live bytes fall under this share of capacity; 0 = never
+ * @param sparseGrowth       reserve address space and commit pages (ARB_sparse_buffer) where the driver can: growing
+ *                           then copies nothing and shrinking only gives pages back
  */
 public record VramArenaPolicy(long vertexInitialBytes, long indexInitialBytes,
                               double growthFactor, double growthReserve, int alignElements,

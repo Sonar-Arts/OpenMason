@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The Open Mason engine, split into focused modules (#387, epic #390 P6):
-       engine-core   formats, rendering, audio, net core, CEARL/VRAM, diagnostics, util, generic Cenda
+       engine-core   formats, rendering, audio, net core, VRAM policy, diagnostics, util, generic Cenda
        engine-ui     OMUI/SBUI runtime + Masonry + the Cenda Lua/Flex hosts      (requires core)
        engine-voxel  CCO, MMS, voxel lighting, SBO stamps, replication (requires core)
        engine-modeling  GMR (editable mesh, edit ops, topology, UV) + the model viewer   (requires core, #91)

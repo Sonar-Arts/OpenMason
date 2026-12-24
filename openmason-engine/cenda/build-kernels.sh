@@ -244,5 +244,14 @@ check_abi "replication" "$HERE/native/kernels/include/mason/replication.h" MRP_A
 # The tool catalog (ct_*, #176: which tools the MCP server lists per session).
 check_abi "tool catalog" "$HERE/native/kernels/include/cenda/tool_catalog.h" CT_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/toolcatalog/CendaToolCatalog.java"
+# Compute kernels (mcp_*), the VRAM policy (mvr_*), GPU culling (mcl_*) and the GPU particles' kernels (mpg_*).
+check_abi "compute kernels" "$HERE/native/kernels/include/mason/compute.h" MCP_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/compute/ComputeKernel.java"
+check_abi "VRAM policy" "$HERE/native/kernels/include/mason/vram.h" MVR_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/vram/VramPolicy.java"
+check_abi "GPU culling" "$HERE/native/kernels/include/mason/cull.h" MCL_ABI_VERSION \
+  "$HERE/../engine-voxel/src/main/java/com/openmason/engine/voxel/mms/mmsRegion/MmsGpuCuller.java"
+check_abi "particle kernels" "$HERE/native/kernels/include/mason/particle_gpu.h" MPG_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/particles/ParticleGpuCodegen.java"
 
 echo "[cenda] kernels ready: $LIB"

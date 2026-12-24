@@ -124,7 +124,7 @@ public record ParticleEffect(
     /**
      * Which backend simulates the effect (OM #100). {@link #CPU} (default): the {@link ParticleSystem} itself — host
      * collision, game events, sub-emitters. {@link #GPU}: compute shaders generated from the same compiled programs
-     * through CEARL ({@code ParticleGpuBackend}) — for dense effects (100k-1M particles), no CPU work per particle,
+     * by the native engine ({@code ParticleGpuBackend}) — for dense effects (100k-1M particles), no CPU work per particle,
      * collision against host voxel/height data, events read back asynchronously; its sub-emitter targets run on the
      * GPU too. Where OpenGL 4.3 compute is missing (or nothing renders the system) a GPU effect runs on the CPU.
      */

@@ -12,9 +12,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The Hi-Z pyramid's CPU twin (the layout and verdict {@code culling.CEARL} implements, pinned against
+ * The Hi-Z pyramid's CPU twin (the layout and verdict the culling kernels implement, pinned against
  * the GPU in {@link MmsHiZGlTest}): level layout, max reduction over odd edges, the occlusion test's
- * conservativeness against brute force, and the two-phase bookkeeping rules.
+ * conservativeness against brute force. (The two rounds' bookkeeping is {@code cull_test.cpp}.)
  */
 class MmsHiZPyramidTest {
 
@@ -126,17 +126,6 @@ class MmsHiZPyramidTest {
             "a corner behind the camera");
         assertTrue(MmsHiZPyramid.occluded(pyr, w, h, vp, 0, 0, 0, -1, -1, -6, 1, 1, -5),
             "fully in front, behind a depth-0 occluder");
-    }
-
-    @Test
-    void twoPhaseRulesOnlyEverErrTowardDrawing() {
-        assertEquals(2, MmsGpuCuller.earlyRule(5, 5), "matching history: phase 1 draws the visible set");
-        assertEquals(1, MmsGpuCuller.earlyRule(-1, 5), "no history: phase 1 draws the whole frustum");
-        assertEquals(1, MmsGpuCuller.earlyRule(4, 5), "stale list: no history");
-        assertEquals(2, MmsGpuCuller.lateRule(9, 9, 5, 5, 2));
-        assertEquals(1, MmsGpuCuller.lateRule(9, 9, 5, 5, 1));
-        assertEquals(0, MmsGpuCuller.lateRule(8, 9, 5, 5, 2), "phase 1 skipped the region this frame");
-        assertEquals(0, MmsGpuCuller.lateRule(9, 9, 5, 6, 2), "list changed between the phases");
     }
 
     private static float windowDepth(Matrix4f vp, float distance) {

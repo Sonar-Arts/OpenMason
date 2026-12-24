@@ -288,12 +288,15 @@ public final class CendaRender {
         FunctionProvider provider = GL.getFunctionProvider();
         if (provider == null) throw new IllegalStateException("no GL context: LWJGL's GL is not initialised");
         try (Arena arena = Arena.ofConfined()) {
-            if ((int) GL_LOADED.invokeExact() != 0) return;
+            // Loaded on an older context (tests make several): its table has no compute, this context's may.
+            boolean stale = GL.getCapabilities().OpenGL43 && !computeLoaded;
+            if ((int) GL_LOADED.invokeExact() != 0 && !stale) return;
             MethodHandle lookup = MethodHandles.lookup().findStatic(CendaRender.class, "procAddress",
                 MethodType.methodType(MemorySegment.class, FunctionProvider.class, MemorySegment.class))
                 .bindTo(provider);
             MemorySegment getProc = Linker.nativeLinker().upcallStub(lookup, FunctionDescriptor.of(ADDR, ADDR), arena);
             check((int) GL_LOAD.invokeExact(getProc), "cx_gl_load");
+            computeLoaded = GL.getCapabilities().OpenGL43;
         } catch (Throwable t) {
             throw rethrow(t);
         }
@@ -308,6 +311,9 @@ public final class CendaRender {
     public static void requireGl() {
         ensureGl();
     }
+
+    /** The native GL table was loaded on a context that runs compute (GL 4.3). */
+    private static boolean computeLoaded;
 
     /** The upcall cx_gl_load resolves through: a GL entry point's address in the current context, or NULL. */
     private static MemorySegment procAddress(FunctionProvider provider, MemorySegment name) {

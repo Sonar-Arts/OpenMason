@@ -1,5 +1,6 @@
 package com.openmason.engine.voxel.mms.mmsRegion;
 
+import com.openmason.engine.vram.VramPolicy;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -308,7 +309,7 @@ class MmsArenaAllocatorTest {
         assertEquals(null, arena.alloc(11064));
 
         // The fixed target guarantees capacity + length + reserve.
-        long target = MmsChunkRegion.sparseExtendTarget(30000, arena.capacity(),
+        long target = VramPolicy.grownInPlace(30000, arena.capacity(),
             11064, 0.125, 4);
         arena.extendTo(target);
         arena.checkInvariants();

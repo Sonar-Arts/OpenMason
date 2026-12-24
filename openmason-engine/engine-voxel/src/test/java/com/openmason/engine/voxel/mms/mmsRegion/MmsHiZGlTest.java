@@ -1,11 +1,10 @@
 package com.openmason.engine.voxel.mms.mmsRegion;
 
-import com.openmason.engine.cearl.CearlDispatcher;
 import com.openmason.engine.rendering.RenderOrigin;
 import com.openmason.engine.voxel.mms.mmsCore.MmsSharedQuadIndexBuffer;
 import com.openmason.engine.voxel.mms.mmsCore.MmsStagingRing;
 import com.openmason.engine.voxel.mms.mmsCore.MmsVertexFormat;
-import com.openmason.engine.vram.VramPlans;
+import com.openmason.engine.vram.VramPolicy;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -190,7 +189,7 @@ class MmsHiZGlTest {
 
     private MmsChunkRegion buildRegion(List<Box> boxes) {
         MmsChunkRegion region = new MmsChunkRegion(MmsRegionKey.ofBlock(BASE, BASE, BASE), MmsVertexFormat.QUAD16,
-            VramPlans.CUBE_REGION_MESH);
+            VramPolicy.arena(VramPolicy.Pool.CUBE_MESH));
         regions.add(region);
         assertEquals(BASE, region.originBlockX());
         try (Arena arena = Arena.ofConfined()) {
@@ -267,10 +266,11 @@ class MmsHiZGlTest {
     }
 
     private static int[] instanceCounts(MmsChunkRegion region, int count) {
-        if (region.gpuCmdBufferId == 0) {
+        long[] commands = MmsGpuCuller.regionInfo(region);
+        if (commands[0] == 0) {
             return new int[count];
         }
-        ByteBuffer b = readBack(region.gpuCmdBufferId, region.gpuCmdOffsetBytes, count * 20)
+        ByteBuffer b = readBack((int) commands[0], commands[1], count * 20)
             .order(ByteOrder.nativeOrder());
         int[] out = new int[count];
         for (int i = 0; i < count; i++) {
@@ -280,7 +280,7 @@ class MmsHiZGlTest {
     }
 
     private static int[] visBits(MmsChunkRegion region, int count) {
-        ByteBuffer b = readBack(region.hizVisBufferId, 0, count * 4).order(ByteOrder.nativeOrder());
+        ByteBuffer b = readBack((int) MmsGpuCuller.regionInfo(region)[2], 0, count * 4).order(ByteOrder.nativeOrder());
         int[] out = new int[count];
         for (int i = 0; i < count; i++) {
             out[i] = b.getInt(i * 4);
@@ -362,7 +362,7 @@ class MmsHiZGlTest {
         culler.endCull();
         int[] late = instanceCounts(region, n);
         culler.endDraw();
-        int[] vis = region.hizVisBufferId == 0 ? new int[n] : visBits(region, n);
+        int[] vis = MmsGpuCuller.regionInfo(region)[2] == 0 ? new int[n] : visBits(region, n);
         return new int[][]{early, late, vis};
     }
 
@@ -593,7 +593,7 @@ class MmsHiZGlTest {
     }
 
     private static MmsHiZPyramid newPyramid() {
-        return new MmsHiZPyramid(CearlDispatcher.create(MmsGpuCuller.compileKernel("hiz_reduce")));
+        return new MmsHiZPyramid();
     }
 
     @Test

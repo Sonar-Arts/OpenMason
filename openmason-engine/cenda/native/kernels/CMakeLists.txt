@@ -210,6 +210,13 @@ add_library(cenda_kernels SHARED
         src/lights/indirect.cpp
         src/frame/frame.cpp
         src/frame/profile.cpp
+        src/compute/compute.cpp
+        src/cull/cull_math.cpp
+        src/cull/pyramid.cpp
+        src/cull/command_ring.cpp
+        src/cull/cull.cpp
+        src/vram/vram.cpp
+        src/particles/particle_gpu.cpp
         src/assets/asset_registry.cpp
         src/assets/file_watcher.cpp
         src/replication/schema.cpp
