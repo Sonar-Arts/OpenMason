@@ -38,6 +38,7 @@ atmosphere	openmason-engine/engine-core	com/openmason/engine/atmosphere/**/*Test
 lighting-native	openmason-engine/engine-core	com/openmason/engine/rendering/lighting/**/*Test
 frame-graph	openmason-engine/engine-core	com/openmason/engine/rendering/frame/**/*Test
 asset-registry	openmason-engine/engine-core	com/openmason/engine/assets/**/*Test
+replication	openmason-engine/engine-core	com/openmason/engine/replication/**/*Test
 water	openmason-engine/engine-core	com/openmason/engine/rendering/water/**/*Test
 volume	openmason-engine/engine-core	com/openmason/engine/rendering/volume/**/*Test
 postfx	openmason-engine/engine-core	com/openmason/engine/rendering/postfx/**/*Test

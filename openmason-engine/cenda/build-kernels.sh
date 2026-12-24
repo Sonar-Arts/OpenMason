@@ -235,6 +235,9 @@ check_abi "frame graph" "$HERE/native/kernels/include/mason/frame.h" MFG_ABI_VER
 # The asset registry (mas_*, #133: loading by id, references, dependencies, hot reload).
 check_abi "asset registry" "$HERE/native/kernels/include/mason/assets.h" MAS_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/assets/AssetRegistry.java"
+# Entity replication (mrp_*, #135: snapshots and deltas per viewer, the client's mirror, interpolation, prediction).
+check_abi "replication" "$HERE/native/kernels/include/mason/replication.h" MRP_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/replication/MasonReplication.java"
 # The tool catalog (ct_*, #176: which tools the MCP server lists per session).
 check_abi "tool catalog" "$HERE/native/kernels/include/cenda/tool_catalog.h" CT_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/toolcatalog/CendaToolCatalog.java"

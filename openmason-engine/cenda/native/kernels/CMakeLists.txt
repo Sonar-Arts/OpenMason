@@ -211,6 +211,10 @@ add_library(cenda_kernels SHARED
         src/frame/frame.cpp
         src/assets/asset_registry.cpp
         src/assets/file_watcher.cpp
+        src/replication/schema.cpp
+        src/replication/server.cpp
+        src/replication/client.cpp
+        src/replication/motion.cpp
         src/tool/tool_catalog.cpp)
 
 target_include_directories(cenda_kernels PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
