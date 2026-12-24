@@ -381,6 +381,24 @@ public final class ResolvedUiAssets implements UiDocumentSource {
         return new Refresh(changed, stale);
     }
 
+    /**
+     * Follows a new export of the same document (hot reload): its resolution table and derived graph
+     * Lua, and every component, sheet and texture read through them, replace the old ones. Reload the
+     * instance and its scripts after it. Decoded textures stay in the shared cache ({@link #forget}).
+     */
+    public synchronized void replace(SbuiArchive sbui) {
+        resolvers.set(0, AssetResolver.forExport(sbui, sources));
+        while (resolvers.size() > 1) {
+            resolvers.removeLast();
+        }
+        componentTables.clear();
+        components.clear();
+        sheets.clear();
+        derived.clear();
+        withDerived(sbui);
+        invalidate();
+    }
+
     /** Every asset currently resolved (for file watching), in no particular order. */
     public List<ResolvedAsset> resolvedAssets() {
         List<ResolvedAsset> out = new ArrayList<>();

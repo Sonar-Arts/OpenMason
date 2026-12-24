@@ -38,6 +38,7 @@ module openmason.engine.core {
     requires java.logging;
     requires java.management; // JVM memory/GC beans for MemoryProfiler (diagnostics)
 
+    exports com.openmason.engine.assets;
     exports com.openmason.engine.anim;
     exports com.openmason.engine.animgraph;
     exports com.openmason.engine.audio;
