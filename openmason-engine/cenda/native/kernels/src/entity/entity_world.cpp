@@ -10,15 +10,18 @@
 //  - The spatial index is a sorted (cell, live index) array over a 3D grid of cell_size-block cells,
 //    keyed by ABSOLUTE int64 cell triples (frame origin + local), sorted by (x, z, y) so a column's
 //    cells are contiguous: a query with an unbounded Y range is still one binary search per column.
-//    Rebuilt lazily before the next query whenever bodies, membership or the origin changed.
+//    Rebuilt lazily before the next query whenever a body changed cell, or membership or the origin
+//    changed. A sync that leaves every body in its cell (a host pushing before each query) keeps it.
 //  - Positions are doubles in the world's frame (relative to the origin); distances are double.
 
 #include "cenda/entity.h"
 #include "../int3_key.hpp"
+#include "../slab.hpp"
 
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <deque>
@@ -52,6 +55,15 @@ struct Slot {
     int32_t order = -1; // index in World::order while in the world
     ce_body body{};
     ce_clip_state clip{-1, 0u, 0.0f, 0.0f};
+};
+
+// One entity a ray enters: nearest first, then the live order.
+struct RayEntry {
+    float t;
+    uint32_t live_index;
+    friend bool operator<(const RayEntry& a, const RayEntry& b) {
+        return a.t != b.t ? a.t < b.t : a.live_index < b.live_index;
+    }
 };
 
 struct Page {
@@ -118,6 +130,75 @@ double distance_squared(const ce_body& b, double x, double y, double z) {
     return dx * dx + (dy * dy + dz * dz);
 }
 
+// same_extent compares these runs of floats as blocks.
+static_assert(offsetof(ce_body, leg_height) == offsetof(ce_body, width) + 3 * sizeof(float)
+                  && offsetof(ce_body, hit_lift) == offsetof(ce_body, hit_min) + 9 * sizeof(float),
+              "ce_body float runs");
+
+struct Box {
+    double lo[3];
+    double hi[3];
+};
+
+// The body box, in double as the Java BoundingBox had it (half sizes as w / 2).
+Box body_box(const ce_body& b) {
+    return Box{{b.x - static_cast<double>(b.width) / 2.0, b.y - static_cast<double>(b.leg_height),
+                b.z - static_cast<double>(b.length) / 2.0},
+               {b.x + static_cast<double>(b.width) / 2.0, b.y + static_cast<double>(b.height),
+                b.z + static_cast<double>(b.length) / 2.0}};
+}
+
+// The hit box (contract at ce_hit_box). Offsets from the position in float, places in double: the
+// arithmetic of the Java ModelBounds.placed this replaces, bit for bit.
+Box hit_box(const ce_body& b) {
+    if (b.hit_shape != CE_HIT_MODEL) {
+        return body_box(b);
+    }
+    const double yaw = static_cast<double>(b.hit_yaw) * 0.017453292519943295;
+    const float c = static_cast<float>(std::cos(yaw));
+    const float s = static_cast<float>(std::sin(yaw));
+    const float xs[2] = {b.hit_min[0] * b.hit_scale[0], b.hit_max[0] * b.hit_scale[0]};
+    const float zs[2] = {b.hit_min[2] * b.hit_scale[2], b.hit_max[2] * b.hit_scale[2]};
+    float lo_x = std::numeric_limits<float>::infinity(), lo_z = lo_x;
+    float hi_x = -lo_x, hi_z = -lo_x;
+    for (float mx : xs) {
+        for (float mz : zs) {
+            const float wx = c * mx + s * mz; // JOML rotateY
+            const float wz = -s * mx + c * mz;
+            lo_x = std::min(lo_x, wx);
+            hi_x = std::max(hi_x, wx);
+            lo_z = std::min(lo_z, wz);
+            hi_z = std::max(hi_z, wz);
+        }
+    }
+    const double feet = b.y - static_cast<double>(b.leg_height) + static_cast<double>(b.hit_lift);
+    const float tall = (b.hit_max[1] - b.hit_min[1]) * b.hit_scale[1];
+    return Box{{b.x + static_cast<double>(lo_x), feet, b.z + static_cast<double>(lo_z)},
+               {b.x + static_cast<double>(hi_x), feet + static_cast<double>(tall), b.z + static_cast<double>(hi_z)}};
+}
+
+// Whether two bodies reach equally far from their positions (what ce_world::cover measures). Bitwise:
+// a false "no" only measures again.
+bool same_extent(const ce_body& a, const ce_body& b) {
+    return a.hit_shape == b.hit_shape && std::memcmp(&a.width, &b.width, 4 * sizeof(float)) == 0
+           && (b.hit_shape != CE_HIT_MODEL
+               || std::memcmp(a.hit_min, b.hit_min, 10 * sizeof(float)) == 0); // hit_min .. hit_lift
+}
+
+// How far a body's hit box can reach from its position, whatever its yaw: on x/z, and on y.
+void hit_reach(const ce_body& b, float& xz, float& y) {
+    if (b.hit_shape != CE_HIT_MODEL) {
+        xz = std::max(std::fabs(b.width), std::fabs(b.length)) * 0.5f;
+        y = std::max(std::fabs(b.height), std::fabs(b.leg_height));
+        return;
+    }
+    const float mx = std::max(std::fabs(b.hit_min[0]), std::fabs(b.hit_max[0])) * std::fabs(b.hit_scale[0]);
+    const float mz = std::max(std::fabs(b.hit_min[2]), std::fabs(b.hit_max[2])) * std::fabs(b.hit_scale[2]);
+    xz = std::sqrt(mx * mx + mz * mz);
+    const float feet = b.hit_lift - b.leg_height;
+    y = std::fabs(feet) + std::fabs((b.hit_max[1] - b.hit_min[1]) * b.hit_scale[1]);
+}
+
 bool accepts(const ce_filter* filter, const Slot& s) {
     if (filter == nullptr) {
         return true;
@@ -160,7 +241,10 @@ struct ce_world {
     mutable std::vector<uint32_t> unplaced; // live indices with no placeable x/y/z
     mutable float max_half_xz = 0.0f;
     mutable float max_reach_y = 0.0f;       // the most a body box reaches above or below its position
+    mutable float max_hit_xz = 0.0f;        // the most a hit box reaches from its position (hit_reach)
+    mutable float max_hit_y = 0.0f;
     mutable std::vector<uint32_t> scratch;
+    mutable std::vector<RayEntry> ray_scratch;
 
     explicit ce_world(int64_t cell) : cell_size(cell), pages(new std::atomic<Page*>[kMaxPages]) {
         for (uint32_t i = 0; i < kMaxPages; ++i) {
@@ -226,22 +310,52 @@ struct ce_world {
         index_dirty = true;
     }
 
+    // Grows the reach bounds to cover b (they only have to be upper bounds until the next rebuild).
+    void cover(const ce_body& b) const {
+        float half = std::max(std::fabs(b.width), std::fabs(b.length)) * 0.5f;
+        if (finite(half)) {
+            max_half_xz = std::max(max_half_xz, half);
+        }
+        float reach = std::max(std::fabs(b.height), std::fabs(b.leg_height));
+        if (finite(reach)) {
+            max_reach_y = std::max(max_reach_y, reach);
+        }
+        float hit_xz, hit_y;
+        hit_reach(b, hit_xz, hit_y);
+        if (finite(hit_xz)) {
+            max_hit_xz = std::max(max_hit_xz, hit_xz);
+        }
+        if (finite(hit_y)) {
+            max_hit_y = std::max(max_hit_y, hit_y);
+        }
+    }
+
+    // Whether moving a body from a to b leaves its index entry as it is.
+    bool same_cell(const ce_body& a, const ce_body& b) const {
+        if (a.x == b.x && a.y == b.y && a.z == b.z) {
+            return true;
+        }
+        const bool placed = placeable(b.x) && placeable(b.y) && placeable(b.z);
+        if (placed != (placeable(a.x) && placeable(a.y) && placeable(a.z))) {
+            return false;
+        }
+        return !placed
+               || (cell_of(a.x, origin[0], cell_size) == cell_of(b.x, origin[0], cell_size)
+                   && cell_of(a.y, origin[1], cell_size) == cell_of(b.y, origin[1], cell_size)
+                   && cell_of(a.z, origin[2], cell_size) == cell_of(b.z, origin[2], cell_size));
+    }
+
     void rebuild_index() const {
         cells.clear();
         unplaced.clear();
         max_half_xz = 0.0f;
         max_reach_y = 0.0f;
+        max_hit_xz = 0.0f;
+        max_hit_y = 0.0f;
         for (size_t i = 0; i < order.size(); ++i) {
             const Slot* s = slot_at(order[i]);
             const ce_body& b = s->body;
-            float half = std::max(std::fabs(b.width), std::fabs(b.length)) * 0.5f;
-            if (finite(half)) {
-                max_half_xz = std::max(max_half_xz, half);
-            }
-            float reach = std::max(std::fabs(b.height), std::fabs(b.leg_height));
-            if (finite(reach)) {
-                max_reach_y = std::max(max_reach_y, reach);
-            }
+            cover(b);
             uint32_t live_index = static_cast<uint32_t>(i);
             if (placeable(b.x) && placeable(b.y) && placeable(b.z)) {
                 cells.push_back(GridEntry{GridCell{cell_of(b.x, origin[0], cell_size), cell_of(b.z, origin[2], cell_size),
@@ -447,7 +561,17 @@ ce_handle ce_spawn(ce_world* world, int32_t type_id, uint32_t flags, double x, d
     ce_handle handle = make_handle(index, generation);
     s->type = type_id;
     s->order = -1;
-    s->body = ce_body{handle, x, y, z, yaw, desc.width, desc.height, desc.length, desc.leg_height, flags, {0u, 0u}};
+    s->body = ce_body{};
+    s->body.handle = handle;
+    s->body.x = x;
+    s->body.y = y;
+    s->body.z = z;
+    s->body.yaw = yaw;
+    s->body.width = desc.width;
+    s->body.height = desc.height;
+    s->body.length = desc.length;
+    s->body.leg_height = desc.leg_height;
+    s->body.flags = flags;
     s->clip = ce_clip_state{-1, 0u, 0.0f, 0.0f};
     s->state.store(CE_STATE_PENDING, std::memory_order_relaxed);
     s->generation.store(generation, std::memory_order_release);
@@ -665,12 +789,18 @@ int32_t ce_sync_bodies(ce_world* world, const ce_body* bodies, int32_t count) {
         if (state != CE_STATE_PENDING && state != CE_STATE_LIVE && state != CE_STATE_REMOVING) {
             continue;
         }
+        if (!world->index_dirty && s->order >= 0) {
+            if (!world->same_cell(s->body, in)) {
+                world->index_dirty = true;
+            } else if (!same_extent(s->body, in)) {
+                world->cover(in);
+            }
+        }
         s->body = in;
         s->body.reserved[0] = 0u;
         s->body.reserved[1] = 0u;
         ++applied;
     }
-    world->index_dirty = true;
     return applied;
 }
 
@@ -764,16 +894,80 @@ int32_t ce_query_aabb(const ce_world* world, const double box[6], const ce_filte
         world->gather_all();
     }
     return world->answer(filter, out, cap, [&](const ce_body& b) {
-        // As the Java BoundingBox (half sizes as w / 2), in double since ABI 2.
-        double min_x = b.x - static_cast<double>(b.width) / 2.0;
-        double max_x = b.x + static_cast<double>(b.width) / 2.0;
-        double min_y = b.y - static_cast<double>(b.leg_height);
-        double max_y = b.y + static_cast<double>(b.height);
-        double min_z = b.z - static_cast<double>(b.length) / 2.0;
-        double max_z = b.z + static_cast<double>(b.length) / 2.0;
-        return min_x < box[3] && max_x > box[0] && min_y < box[4] && max_y > box[1]
-               && min_z < box[5] && max_z > box[2];
+        const Box own = body_box(b);
+        return own.lo[0] < box[3] && own.hi[0] > box[0] && own.lo[1] < box[4] && own.hi[1] > box[1]
+               && own.lo[2] < box[5] && own.hi[2] > box[2];
     });
+}
+
+int32_t ce_hit_box(const ce_body* body, double out[6]) {
+    if (body == nullptr || out == nullptr) {
+        return fail(CE_ERR_ARG, "ce_hit_box: null body or output");
+    }
+    const Box box = hit_box(*body);
+    std::copy(box.lo, box.lo + 3, out);
+    std::copy(box.hi, box.hi + 3, out + 3);
+    return CE_OK;
+}
+
+int32_t ce_query_ray(const ce_world* world, const double origin[3], const double direction[3], float max_t,
+                     double margin, const ce_filter* filter, ce_ray_hit* out, int32_t cap) {
+    if (world == nullptr || origin == nullptr || direction == nullptr || cap < 0 || std::isnan(max_t)) {
+        return 0;
+    }
+    for (int a = 0; a < 3; ++a) {
+        if (!std::isfinite(origin[a]) || !std::isfinite(direction[a])) {
+            return 0;
+        }
+    }
+    if (world->index_dirty) {
+        world->rebuild_index();
+    }
+    // The box around the stretch of ray, grown by what a hit box can reach from its entity's position.
+    const double pad_xz = static_cast<double>(world->max_hit_xz) + std::fabs(margin);
+    const double pad_y = static_cast<double>(world->max_hit_y) + std::fabs(margin);
+    double lo[3], hi[3];
+    for (int a = 0; a < 3; ++a) {
+        const double pad = a == 1 ? pad_y : pad_xz;
+        const double end = direction[a] == 0.0 ? origin[a] : origin[a] + direction[a] * static_cast<double>(max_t);
+        lo[a] = std::min(origin[a], end) - pad;
+        hi[a] = std::max(origin[a], end) + pad;
+    }
+    if (!world->gather(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2])) {
+        world->gather_all();
+    }
+    std::vector<RayEntry>& entries = world->ray_scratch;
+    entries.clear();
+    for (uint32_t live_index : world->scratch) {
+        const Slot& s = *world->slot_at(world->order[live_index]);
+        if (!accepts(filter, s)) {
+            continue;
+        }
+        Box box = hit_box(s.body);
+        bool usable = true;
+        for (int a = 0; a < 3; ++a) {
+            box.lo[a] -= margin;
+            box.hi[a] += margin;
+            usable = usable && std::isfinite(box.lo[a]) && std::isfinite(box.hi[a]);
+        }
+        double t = 0.0;
+        if (!usable || !cenda::ray_box_entry(origin, direction, box.lo, box.hi, &t)) {
+            continue;
+        }
+        const float entry = static_cast<float>(t);
+        if (entry <= max_t) {
+            entries.push_back(RayEntry{entry, live_index});
+        }
+    }
+    std::sort(entries.begin(), entries.end());
+    const int32_t total = static_cast<int32_t>(entries.size());
+    if (out != nullptr) {
+        for (int32_t i = 0; i < std::min(total, cap); ++i) {
+            const RayEntry& e = entries[static_cast<size_t>(i)];
+            out[i] = ce_ray_hit{world->slot_at(world->order[e.live_index])->body.handle, e.t, 0u};
+        }
+    }
+    return total;
 }
 
 int32_t ce_query_all(const ce_world* world, const ce_filter* filter, ce_handle* out, int32_t cap) {

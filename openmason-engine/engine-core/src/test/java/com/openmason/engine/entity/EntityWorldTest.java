@@ -272,6 +272,54 @@ class EntityWorldTest {
     }
 
     @Test
+    void theHitBoxIsTheBodyUntilAModelIsPushed() {
+        long h = world.spawn(COW, ALIVE, 0, 0, 0, 0);
+        double[] box = new double[6];
+        world.body(0, h, 10, 65, -4, 0, 1, 2, 3, 0.5f, ALIVE);
+        world.syncBodies(1);
+        assertTrue(world.hitBoxOf(h, box));
+        assertArrayEquals(new double[]{9.5, 64.5, -5.5, 10.5, 67, -2.5}, box);
+
+        world.body(0, h, 10, 65, -4, 0, 1, 2, 3, 0.5f, ALIVE);
+        world.hitModel(0, -0.5f, 0.25f, -3f, 0.5f, 2.25f, 1f, 2f, 2f, 2f, 90f, 1.5f);
+        world.syncBodies(1);
+        assertTrue(world.hitBoxOf(h, box));
+        double[] turned = {4, 66, -5, 12, 70, -3}; // -Z nose turned onto -X
+        assertArrayEquals(turned, box, 1e-5);
+        assertArrayEquals(box, EntityWorld.modelHitBox(10, 66, -4, -0.5f, 0.25f, -3f, 0.5f, 2.25f, 1f, 2f, 2f, 2f, 90f),
+            "the same rule without a world");
+
+        world.body(0, h, 10, 65, -4, 0, 1, 2, 3, 0.5f, ALIVE);
+        world.syncBodies(1);
+        world.hitBoxOf(h, box);
+        assertEquals(9.5, box[0], "the next push without a model is the body again");
+        assertFalse(world.hitBoxOf(12345L, box));
+    }
+
+    @Test
+    void raysAnswerNearestFirstAndGrowTheirBuffer() {
+        List<Long> spawned = new ArrayList<>();
+        for (int i = 0; i < 100; i++) {
+            spawned.add(world.spawn(COW, i % 2 == 0 ? ALIVE : 0, 100 - i, 0, 0, 0));
+        }
+        world.commitSpawns(out);
+        RayHits hits = new RayHits();
+        world.queryRay(-10, 0.1, 0, 200, 0, 0, 1f, 0, EntityFilter.ANY, hits);
+        assertEquals(100, hits.size());
+        for (int i = 0; i < 100; i++) {
+            assertEquals(spawned.get(99 - i), hits.handle(i));
+            assertEquals((float) ((11 + i - (double) 1.1f / 2) / 200), hits.t(i), 1e-6f);
+        }
+        world.queryRay(-10, 0.1, 0, 200, 0, 0, 1f, 0, EntityFilter.requiring(ALIVE), hits);
+        assertEquals(50, hits.size());
+        world.queryRay(-10, 0.6, 0, 200, 0, 0, 1f, 0, EntityFilter.ANY, hits);
+        assertTrue(hits.isEmpty(), "over their backs");
+        assertThrows(IndexOutOfBoundsException.class, () -> hits.handle(0));
+        world.queryRay(-10, 0.6, 0, 200, 0, 0, 1f, 0.25, EntityFilter.ANY, hits);
+        assertEquals(100, hits.size(), "within the margin");
+    }
+
+    @Test
     void clipClocksAddLikeJavaFloats() {
         long h = world.spawn(COW, 0, 0, 0, 0, 0);
         assertEquals(ClipState.INITIAL, world.clip(h));

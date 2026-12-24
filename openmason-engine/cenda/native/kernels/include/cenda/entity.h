@@ -21,6 +21,9 @@
  *  - bodies: position, yaw, size and 32 host-defined flag bits per entity. The host
  *    pushes them in one ce_sync_bodies call (it simulates; this is the index), and
  *    spatial queries (radius, nearest, box, body overlap) answer from the last push.
+ *  - hit boxes (ABI 4): what rays and projectiles are tested against, pushed with the body. The
+ *    body is the movement box; the hit box is either that same box or the drawn model's rest
+ *    bounds, scaled, turned and stood on the ground. ce_query_ray answers against it.
  *  - clip clocks: per entity, the animation clip it plays, whether that clip is one-shot,
  *    a state clock (reset when the clip changes) and a continuous clock. The clip time a
  *    renderer samples is the state clock for one-shot clips and the continuous clock for
@@ -46,9 +49,11 @@
 extern "C" {
 #endif
 
-/* 3 (2026-12-04): ce_type_desc.model_yaw_offset_deg removed (24 -> 20 bytes, flags @16). Every
+/* 4 (2026-12-24, OpenMason #139): ce_body carries the hit box (64 -> 112 bytes); ce_hit_box and
+ * ce_query_ray.
+ * 3 (2026-12-04): ce_type_desc.model_yaw_offset_deg removed (24 -> 20 bytes, flags @16). Every
  * model faces -Z (Open Mason's one model-facing standard); there are no per-type yaw offsets. */
-#define CE_ABI_VERSION 3
+#define CE_ABI_VERSION 4
 
 typedef struct ce_world ce_world;
 typedef uint64_t ce_handle;
@@ -84,15 +89,34 @@ typedef struct ce_type_desc {
     uint32_t flags;
 } ce_type_desc;
 
-/* One entity's body as the host pushes it (64 bytes). */
+/* What an entity's hit box is (ce_body.hit_shape). */
+enum {
+    CE_HIT_BODY = 0,  /* the body box; the hit_* fields are ignored */
+    CE_HIT_MODEL = 1  /* the model bounds hit_min..hit_max, placed as ce_hit_box says */
+};
+
+/* One entity's body as the host pushes it (112 bytes). */
 typedef struct ce_body {
     ce_handle handle;
     double x, y, z;    /* in the world's frame (ABI 2: double) */
     float yaw;
     float width, height, length, leg_height;
     uint32_t flags;    /* host-defined; queries filter on them */
+    uint32_t hit_shape;   /* CE_HIT_* (ABI 4) */
+    float hit_yaw;        /* degrees the model is drawn turned by (may differ from yaw) */
+    float hit_min[3];     /* the model's rest-pose bounds in model space, unscaled */
+    float hit_max[3];
+    float hit_scale[3];
+    float hit_lift;       /* the model's lowest point above the ground plane y - leg_height */
     uint32_t reserved[2]; /* 0 */
 } ce_body;
+
+/* One entity a ray enters (16 bytes). */
+typedef struct ce_ray_hit {
+    ce_handle handle;
+    float t;           /* entry distance in units of the direction; 0 when the origin is inside */
+    uint32_t reserved; /* 0 */
+} ce_ray_hit;
 
 /* Which entities a query accepts (24 bytes). */
 typedef struct ce_filter {
@@ -168,8 +192,15 @@ int32_t ce_sync_bodies(ce_world* world, const ce_body* bodies, int32_t count);
 /* 1 and *out filled (out->handle = handle) when the handle is in the world or pending. */
 int32_t ce_body_get(const ce_world* world, ce_handle handle, ce_body* out);
 
-/* Every query answers only entities in the world (LIVE, REMOVING), in live order, writes up to
- * cap handles and returns the total number of matches. filter may be NULL (accept all). */
+/* The hit box of a body into out = {minX, minY, minZ, maxX, maxY, maxZ}. A pure function: body need
+ * not name an entity. CE_HIT_BODY: the body box (see ce_query_aabb). CE_HIT_MODEL: the bounds scaled
+ * by hit_scale, turned by hit_yaw about Y (JOML rotateY) and set with their lowest point at
+ * y - leg_height + hit_lift; the axis-aligned box around the turned one, so exact at the four
+ * cardinal headings and a little loose between them. (ABI 4) */
+int32_t ce_hit_box(const ce_body* body, double out[6]);
+
+/* Every query answers only entities in the world (LIVE, REMOVING), in live order
+ * (ce_query_ray: nearest first), writes up to cap handles and returns the total number of matches. filter may be NULL (accept all). */
 
 /* Entities whose position lies within r of (x, y, z): dist^2 <= r^2. r may be +inf. */
 int32_t ce_query_radius(const ce_world* world, double x, double y, double z, double r,
@@ -187,6 +218,15 @@ int32_t ce_query_box(const ce_world* world, const double box[6], const ce_filter
  * [x - w/2, x + w/2] x [y - leg, y + height] x [z - l/2, z + l/2]. */
 int32_t ce_query_aabb(const ce_world* world, const double box[6], const ce_filter* filter,
                       ce_handle* out, int32_t cap);
+/* The entities whose hit box, grown by margin on every side, the ray origin + t * direction enters
+ * at 0 <= t <= max_t. NEAREST FIRST (ties: the one that entered the world first), so cap 1 answers
+ * "what does it hit first". Writes up to cap hits, returns the total. The direction is not
+ * normalised: for a segment pass direction = to - from and max_t = 1. An axis whose direction
+ * component is below 1e-6 in magnitude is a test on the origin alone. t is computed in double and
+ * rounded to float BEFORE it is compared with max_t or another t. A non-finite origin or direction
+ * hits nothing, and a non-finite hit box is never hit. (ABI 4) */
+int32_t ce_query_ray(const ce_world* world, const double origin[3], const double direction[3], float max_t,
+                     double margin, const ce_filter* filter, ce_ray_hit* out, int32_t cap);
 /* Entities matching the filter, wherever they are. */
 int32_t ce_query_all(const ce_world* world, const ce_filter* filter, ce_handle* out, int32_t cap);
 

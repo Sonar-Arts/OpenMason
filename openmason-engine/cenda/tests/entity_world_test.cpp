@@ -7,6 +7,7 @@
 
 #include "cenda/entity.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -18,7 +19,12 @@
 #include <vector>
 
 // The Java binding (engine-core entity.CendaEntities / EntityWorld) hard-codes this layout.
-static_assert(sizeof(ce_body) == 64, "ce_body layout");
+static_assert(sizeof(ce_body) == 112 && offsetof(ce_body, flags) == 52 && offsetof(ce_body, hit_shape) == 56
+                  && offsetof(ce_body, hit_yaw) == 60 && offsetof(ce_body, hit_min) == 64
+                  && offsetof(ce_body, hit_max) == 76 && offsetof(ce_body, hit_scale) == 88
+                  && offsetof(ce_body, hit_lift) == 100,
+              "ce_body layout");
+static_assert(sizeof(ce_ray_hit) == 16 && offsetof(ce_ray_hit, t) == 8, "ce_ray_hit layout");
 // ABI 3: no model yaw offset (models face -Z); flags moved up to 16.
 static_assert(sizeof(ce_type_desc) == 20 && offsetof(ce_type_desc, flags) == 16, "ce_type_desc layout");
 
@@ -38,6 +44,20 @@ constexpr int64_t kFar = int64_t{1} << 40;
 
 ce_type_desc desc(float w, float h, float l, float leg, uint32_t flags = 0u) {
     return ce_type_desc{w, h, l, leg, flags};
+}
+
+ce_body make_body(ce_handle h, double x, double y, double z, float w, float hgt, float l, float leg, uint32_t flags) {
+    ce_body b{};
+    b.handle = h;
+    b.x = x;
+    b.y = y;
+    b.z = z;
+    b.width = w;
+    b.height = hgt;
+    b.length = l;
+    b.leg_height = leg;
+    b.flags = flags;
+    return b;
 }
 
 std::vector<ce_handle> commit_all(ce_world* w) {
@@ -186,7 +206,7 @@ void testQueriesMatchBruteForce(int64_t ox, int64_t oy, int64_t oz, double shift
     commit_all(w);
     std::vector<ce_body> bodies;
     for (const Ref& r : refs) {
-        bodies.push_back(ce_body{r.h, r.x, r.y, r.z, 0.0f, r.w, r.hgt, r.l, r.leg, r.flags, {0u, 0u}});
+        bodies.push_back(make_body(r.h, r.x, r.y, r.z, r.w, r.hgt, r.l, r.leg, r.flags));
     }
     check(ce_sync_bodies(w, bodies.data(), static_cast<int32_t>(bodies.size())) == 400, "sync applies all");
 
@@ -391,6 +411,168 @@ void testGridKeysNeverAlias() {
     ce_world_destroy(w);
 }
 
+void set_model(ce_body& b, float x0, float y0, float z0, float x1, float y1, float z1, float scale, float yaw,
+               float lift) {
+    b.hit_shape = CE_HIT_MODEL;
+    b.hit_yaw = yaw;
+    b.hit_lift = lift;
+    const float lo[3] = {x0, y0, z0}, hi[3] = {x1, y1, z1};
+    for (int a = 0; a < 3; ++a) {
+        b.hit_min[a] = lo[a];
+        b.hit_max[a] = hi[a];
+        b.hit_scale[a] = scale;
+    }
+}
+
+bool close(double a, double b) { return std::fabs(a - b) < 1e-5; }
+
+void testHitBoxPlacement() {
+    ce_body b = make_body(0, 10.0, 65.0, -4.0, 1.0f, 2.0f, 3.0f, 0.5f, 0u);
+    double box[6];
+    check(ce_hit_box(&b, box) == CE_OK && box[0] == 9.5 && box[1] == 64.5 && box[2] == -5.5 && box[3] == 10.5
+              && box[4] == 67.0 && box[5] == -2.5,
+          "no model: the body box");
+    // A long-nosed model: 3 ahead (-Z), 1 behind, 0.5 to each side, floating 0.25 off its origin.
+    set_model(b, -0.5f, 0.25f, -3.0f, 0.5f, 2.25f, 1.0f, 2.0f, 0.0f, 0.0f);
+    ce_hit_box(&b, box);
+    check(close(box[0], 9.0) && close(box[1], 64.5) && close(box[2], -10.0) && close(box[3], 11.0)
+              && close(box[4], 68.5) && close(box[5], -2.0),
+          "model: scaled, standing on the ground plane");
+    b.hit_yaw = 90.0f; // rotateY(90) carries -Z onto -X
+    b.hit_lift = 1.5f;
+    b.yaw = 33.0f; // the body's own yaw does not turn it
+    ce_hit_box(&b, box);
+    check(close(box[0], 4.0) && close(box[3], 12.0) && close(box[2], -5.0) && close(box[5], -3.0)
+              && close(box[1], 66.0) && close(box[4], 70.0),
+          "model: turned by hit_yaw, lifted");
+    check(ce_hit_box(nullptr, box) == CE_ERR_ARG && ce_hit_box(&b, nullptr) == CE_ERR_ARG, "hit box arguments");
+}
+
+// Every ray answer against a plain loop over all boxes, as the hosts did it, while bodies move
+// between queries (so a kept index is checked as well as a rebuilt one).
+void testRaysMatchBruteForce(int64_t ox, int64_t oy, int64_t oz, double shift) {
+    ce_world* w = ce_world_create(4);
+    ce_set_origin(w, ox, oy, oz);
+    ce_type_desc t = desc(1, 1, 1, 0);
+    ce_type_define(w, 0, &t, nullptr);
+    std::mt19937 rng(99u);
+    std::uniform_real_distribution<float> pos(-14.0f, 14.0f);
+    std::uniform_real_distribution<float> unit(0.0f, 1.0f);
+    std::vector<ce_body> bodies;
+    for (int i = 0; i < 300; ++i) {
+        ce_handle h = ce_spawn(w, 0, 0u, 0, 0, 0, 0);
+        ce_body b = make_body(h, shift + pos(rng), -shift + pos(rng) * 0.2, shift + pos(rng), 0.2f + unit(rng),
+                              0.2f + 2.0f * unit(rng), 0.2f + unit(rng), unit(rng), rng() % 8u);
+        if (i % 3 != 0) {
+            set_model(b, -unit(rng), unit(rng), -3.0f * unit(rng), unit(rng), 1.0f + unit(rng), unit(rng),
+                      0.5f + unit(rng), 360.0f * unit(rng), unit(rng) - 0.5f);
+        }
+        bodies.push_back(b);
+    }
+    bodies[7].x = std::numeric_limits<double>::quiet_NaN(); // never hit
+    bodies[8].hit_shape = CE_HIT_MODEL;
+    bodies[8].hit_max[0] = std::numeric_limits<float>::infinity(); // never hit
+    commit_all(w);
+    std::vector<ce_ray_hit> out(300);
+    int64_t found = 0;
+    int32_t several = 0; // rays that entered more than one box: the ones that check the order
+    for (int trial = 0; trial < 2000; ++trial) {
+        for (size_t i = 0; i < bodies.size(); ++i) { // mostly inside a cell, sometimes across one
+            const float step = trial % 5 == 0 ? 3.0f : 0.05f;
+            bodies[i].x += (unit(rng) - 0.5f) * step;
+            bodies[i].z += (unit(rng) - 0.5f) * step;
+            bodies[i].hit_yaw += 7.0f;
+        }
+        if (trial == 300) {
+            set_model(bodies[20], -9.0f, 0.0f, -9.0f, 9.0f, 9.0f, 9.0f, 1.0f, 0.0f, 0.0f); // outgrows every other box
+        }
+        ce_sync_bodies(w, bodies.data(), static_cast<int32_t>(bodies.size()));
+        const double o[3] = {shift + pos(rng), -shift + pos(rng) * 0.2, shift + pos(rng)};
+        const double reach = trial % 3 == 0 ? 60.0 : 4.0;
+        double d[3] = {(unit(rng) - 0.5) * reach, (unit(rng) - 0.5) * reach * 0.3, (unit(rng) - 0.5) * reach};
+        if (trial % 7 == 0) d[trial % 3] = 0.0;
+        const float max_t = trial % 11 == 0 ? std::numeric_limits<float>::infinity() : 1.0f;
+        const double margin = trial % 2 == 0 ? 0.0 : 0.3;
+        ce_filter f{-1, trial % 4 == 0 ? 1u : 0u, trial % 5 == 0 ? 2u : 0u, 0u,
+                    bodies[static_cast<size_t>(trial % 300)].handle};
+        struct Want {
+            float t;
+            size_t i;
+        };
+        std::vector<Want> want;
+        for (size_t i = 0; i < bodies.size(); ++i) {
+            const ce_body& b = bodies[i];
+            if ((b.flags & f.require_flags) != f.require_flags || (b.flags & f.exclude_flags) != 0u
+                || b.handle == f.exclude || i == 7 || i == 8) {
+                continue;
+            }
+            double box[6];
+            ce_hit_box(&b, box);
+            double t0 = 0.0, t1 = std::numeric_limits<double>::max();
+            for (int a = 0; a < 3 && t0 <= t1; ++a) {
+                const double lo = box[a] - margin, hi = box[a + 3] + margin;
+                if (std::fabs(d[a]) < 1e-6) {
+                    if (o[a] < lo || o[a] > hi) t1 = -1.0;
+                    continue;
+                }
+                const double p = (lo - o[a]) / d[a], q = (hi - o[a]) / d[a];
+                t0 = std::max(t0, std::min(p, q));
+                t1 = std::min(t1, std::max(p, q));
+            }
+            if (t0 <= t1 && static_cast<float>(t0) <= max_t) want.push_back(Want{static_cast<float>(t0), i});
+        }
+        std::stable_sort(want.begin(), want.end(), [](const Want& a, const Want& b) { return a.t < b.t; });
+        const int32_t n = ce_query_ray(w, o, d, max_t, margin, &f, out.data(), 300);
+        bool same = n == static_cast<int32_t>(want.size());
+        for (int32_t i = 0; same && i < n; ++i) {
+            same = out[static_cast<size_t>(i)].handle == bodies[want[static_cast<size_t>(i)].i].handle
+                   && out[static_cast<size_t>(i)].t == want[static_cast<size_t>(i)].t;
+        }
+        check(same, "ray query = brute force");
+        ce_ray_hit first{};
+        check(ce_query_ray(w, o, d, max_t, margin, &f, &first, 1) == n
+                  && (n == 0 || (first.handle == out[0].handle && first.t == out[0].t)),
+              "cap 1 answers the nearest");
+        found += n;
+        several += n > 1 ? 1 : 0;
+    }
+    check(found > 1000 && several > 200, "the rays hit something");
+    ce_world_destroy(w);
+}
+
+void testRayRules() {
+    ce_world* w = ce_world_create(8);
+    ce_type_desc t = desc(1, 1, 1, 0);
+    ce_type_define(w, 0, &t, nullptr);
+    ce_handle a = ce_spawn(w, 0, 1u, 5.5, 0, 0, 0);
+    ce_handle b = ce_spawn(w, 0, 1u, 5.5, 0, 0, 0);
+    ce_handle c = ce_spawn(w, 0, 1u, 2.5, 0, 0, 0);
+    ce_handle pending = 0;
+    commit_all(w);
+    pending = ce_spawn(w, 0, 1u, 1.5, 0, 0, 0);
+    const double o[3] = {0.0, 0.5, 0.0};
+    double d[3] = {10.0, 0.0, 0.0};
+    ce_ray_hit out[4];
+    check(ce_query_ray(w, o, d, 1.0f, 0.0, nullptr, out, 4) == 3 && out[0].handle == c && out[1].handle == a
+              && out[2].handle == b,
+          "nearest first, ties in live order, pending entities not in the world");
+    check(out[0].t == 0.2f && out[1].t == 0.5f, "t is in units of the direction");
+    check(ce_query_ray(w, o, d, 0.2f, 0.0, nullptr, out, 4) == 1, "max_t is inclusive");
+    check(ce_query_ray(w, o, d, 0.19f, 0.0, nullptr, out, 4) == 0, "nothing before max_t");
+    check(ce_query_ray(w, o, d, 0.19f, 0.5, nullptr, out, 4) == 1 && out[0].t == 0.15f, "margin");
+    const double inside[3] = {2.5, 0.5, 0.0};
+    const double still[3] = {0.0, 0.0, 0.0};
+    check(ce_query_ray(w, inside, still, 1.0f, 0.0, nullptr, out, 4) == 1 && out[0].handle == c && out[0].t == 0.0f,
+          "a zero-length segment hits what it is inside");
+    ce_filter not_c{-1, 0u, 0u, 0u, c};
+    check(ce_query_ray(w, o, d, 1.0f, 0.0, &not_c, out, 1) == 2 && out[0].handle == a, "filter");
+    d[1] = std::numeric_limits<double>::quiet_NaN();
+    check(ce_query_ray(w, o, d, 1.0f, 0.0, nullptr, out, 4) == 0, "NaN direction hits nothing");
+    check(ce_query_ray(nullptr, o, d, 1.0f, 0.0, nullptr, out, 4) == 0, "null world");
+    check(pending != 0, "pending spawned");
+    ce_world_destroy(w);
+}
+
 // Moving the origin shifts stored bodies into the new frame: same absolute places, same answers.
 void testOriginMoves() {
     ce_world* w = ce_world_create(8);
@@ -431,6 +613,11 @@ int main() {
     testQueriesMatchBruteForce(0, 0, 0, static_cast<double>(kFar)); // far positions, origin 0
     testGridKeysNeverAlias();
     testOriginMoves();
+    testHitBoxPlacement();
+    testRayRules();
+    testRaysMatchBruteForce(0, 0, 0, 0.0);
+    testRaysMatchBruteForce(kFar, -kFar - 7, -kFar * 3, 0.0);
+    testRaysMatchBruteForce(0, 0, 0, static_cast<double>(kFar));
     testNearestTiesAndRadiusBoundary();
     testClipClock();
     testSpawnFromOtherThreads();

@@ -19,6 +19,7 @@
 #include "cenda/physics.h"
 #include "physics_internal.hpp"
 #include "../int3_key.hpp"
+#include "../slab.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -1528,23 +1529,10 @@ int32_t cp_ray_boxes(const double origin[3], const double direction[3], double m
     double best_t = std::numeric_limits<double>::infinity();
     for (int32_t i = 0; i < count; ++i) {
         const cp_aabb& b = boxes[i];
-        // Slab test, as the Java BoundingBox.rayIntersect it replaces (in double since ABI 2).
         double lo[3] = {b.min_x - margin, b.min_y - margin, b.min_z - margin};
         double hi[3] = {b.max_x + margin, b.max_y + margin, b.max_z + margin};
-        double t_min = 0.0, t_max = std::numeric_limits<double>::max();
-        bool miss = false;
-        for (int a = 0; a < 3 && !miss; ++a) {
-            if (std::fabs(direction[a]) < 1e-6) {
-                if (origin[a] < lo[a] || origin[a] > hi[a]) miss = true;
-                continue;
-            }
-            double t1 = (lo[a] - origin[a]) / direction[a];
-            double t2 = (hi[a] - origin[a]) / direction[a];
-            t_min = std::max(t_min, std::min(t1, t2));
-            t_max = std::min(t_max, std::max(t1, t2));
-            if (t_min > t_max) miss = true;
-        }
-        double t = miss ? std::numeric_limits<double>::infinity() : t_min;
+        double t = std::numeric_limits<double>::infinity();
+        cenda::ray_box_entry(origin, direction, lo, hi, &t); // leaves t alone on a miss
         if (out_t != nullptr) out_t[i] = t;
         if (t <= max_t && t < best_t) {
             best_t = t;

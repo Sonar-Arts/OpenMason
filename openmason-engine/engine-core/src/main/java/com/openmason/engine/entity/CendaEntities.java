@@ -27,7 +27,7 @@ public final class CendaEntities {
     private static final Logger LOGGER = LoggerFactory.getLogger(CendaEntities.class);
 
     /** Must equal {@code CE_ABI_VERSION} in entity.h (build-kernels.sh checks both sides). */
-    static final int EXPECTED_ABI = 3;
+    static final int EXPECTED_ABI = 4;
 
     static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
@@ -37,9 +37,10 @@ public final class CendaEntities {
 
     // struct sizes (entity.h)
     static final long TYPE_DESC_BYTES = 20; // ABI 3: no model yaw offset
-    static final long BODY_BYTES = 64; // ABI 2: double x, y, z
+    static final long BODY_BYTES = 112; // ABI 4: the hit box
     static final long FILTER_BYTES = 24;
     static final long CLIP_BYTES = 16;
+    static final long RAY_HIT_BYTES = 16;
 
     private static final String FAILURE;
     static final MethodHandle LAST_ERROR;
@@ -65,6 +66,8 @@ public final class CendaEntities {
     static final MethodHandle QUERY_BOX;
     static final MethodHandle QUERY_AABB;
     static final MethodHandle QUERY_ALL;
+    static final MethodHandle HIT_BOX;
+    static final MethodHandle QUERY_RAY;
     static final MethodHandle CLIP_SET;
     static final MethodHandle CLIP_ADVANCE;
     static final MethodHandle CLIP_TIME;
@@ -128,6 +131,9 @@ public final class CendaEntities {
         QUERY_BOX = handle(lookup, "ce_query_box", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR, I32), fast);
         QUERY_AABB = handle(lookup, "ce_query_aabb", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR, I32), fast);
         QUERY_ALL = handle(lookup, "ce_query_all", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, I32), fast);
+        HIT_BOX = handle(lookup, "ce_hit_box", FunctionDescriptor.of(I32, ADDR, ADDR), fast);
+        QUERY_RAY = handle(lookup, "ce_query_ray",
+            FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, F32, F64, ADDR, ADDR, I32), fast);
         CLIP_SET = handle(lookup, "ce_clip_set", FunctionDescriptor.of(I32, ADDR, I64, I32, I32), fast);
         CLIP_ADVANCE = handle(lookup, "ce_clip_advance", FunctionDescriptor.of(I32, ADDR, I64, F32, F32), fast);
         CLIP_TIME = handle(lookup, "ce_clip_time", FunctionDescriptor.of(F32, ADDR, I64), fast);

@@ -12,12 +12,14 @@ import static com.openmason.engine.entity.CendaEntities.F64;
 import static com.openmason.engine.entity.CendaEntities.FILTER_BYTES;
 import static com.openmason.engine.entity.CendaEntities.I32;
 import static com.openmason.engine.entity.CendaEntities.I64;
+import static com.openmason.engine.entity.CendaEntities.RAY_HIT_BYTES;
 import static com.openmason.engine.entity.CendaEntities.TYPE_DESC_BYTES;
 import static com.openmason.engine.entity.CendaEntities.rethrow;
 
 /**
  * One native entity world ({@code ce_world}, OpenMason #114): handles, the deferred spawn/despawn
- * lifecycle, the live order, entity-type descriptors, bodies + spatial queries and clip clocks.
+ * lifecycle, the live order, entity-type descriptors, bodies + spatial queries, hit boxes + ray
+ * queries (OpenMason #139) and clip clocks.
  * The behaviour lives in C++ ({@code cenda/native/kernels/src/entity/}); this class only marshals.
  *
  * <p><b>Handles</b> are 64-bit, never 0; a handle kept after its entity left stops matching anything
@@ -57,6 +59,14 @@ public final class EntityWorld implements AutoCloseable {
     private static final int KIND_BOX = 0;
     private static final int KIND_AABB = 1;
 
+    private static final int HIT_MODEL = 1; // ce_body.hit_shape: model bounds (0 = the body box)
+    private static final long HIT_FIELDS = 56; // offset of hit_shape; the rest follows it
+    private static final long SCRATCH_BYTES = 128;
+
+    /** {@link #modelHitBox}'s ce_body and, after it, the double[6] it answers with; per thread. */
+    private static final ThreadLocal<MemorySegment> HIT_BOX_BODY =
+        ThreadLocal.withInitial(() -> Arena.ofAuto().allocate(BODY_BYTES + 48, 8));
+
     private static final Cleaner CLEANER = Cleaner.create();
 
     private final ReentrantReadWriteLock lifetime = new ReentrantReadWriteLock();
@@ -67,6 +77,8 @@ public final class EntityWorld implements AutoCloseable {
     private final Arena arena = Arena.ofAuto();
     private MemorySegment handles;
     private MemorySegment bodies;
+    private MemorySegment rayHits;
+    private final MemorySegment ray; // double origin[3], direction[3]
     private final MemorySegment filter;
     private final MemorySegment scratch; // ce_type_desc / ce_body / ce_clip_state / double[6] / out distance
     private long originX, originY, originZ;
@@ -76,7 +88,9 @@ public final class EntityWorld implements AutoCloseable {
         this.handles = arena.allocate(I64, 256);
         this.bodies = arena.allocate(BODY_BYTES * 64, 8);
         this.filter = arena.allocate(FILTER_BYTES, 8);
-        this.scratch = arena.allocate(64, 8);
+        this.rayHits = arena.allocate(RAY_HIT_BYTES * 32, 8);
+        this.ray = arena.allocate(48, 8);
+        this.scratch = arena.allocate(SCRATCH_BYTES, 8);
         this.cleanable = CLEANER.register(this, new Destroy(world));
     }
 
@@ -362,7 +376,8 @@ public final class EntityWorld implements AutoCloseable {
 
     /**
      * Writes body {@code index} of the next {@link #syncBodies} batch. The body box is
-     * [x - w/2, x + w/2] x [y - legHeight, y + height] x [z - l/2, z + l/2].
+     * [x - w/2, x + w/2] x [y - legHeight, y + height] x [z - l/2, z + l/2]; it is also the hit box
+     * unless {@link #hitModel} follows.
      */
     public void body(int index, long handle, double x, double y, double z, float yaw,
                      float width, float height, float length, float legHeight, int flags) {
@@ -373,8 +388,8 @@ public final class EntityWorld implements AutoCloseable {
             bodies = grown;
         }
         MemorySegment b = bodies;
-        // ce_body (64 bytes): handle; double x, y, z; float yaw, width, height, length, leg; uint32
-        // flags, reserved[2].
+        // ce_body (112 bytes): handle; double x, y, z; float yaw, width, height, length, leg; uint32
+        // flags, hit_shape; float hit_yaw, hit_min[3], hit_max[3], hit_scale[3], hit_lift; reserved[2].
         b.set(I64, base, handle);
         b.set(F64, base + 8, x);
         b.set(F64, base + 16, y);
@@ -385,8 +400,81 @@ public final class EntityWorld implements AutoCloseable {
         b.set(F32, base + 44, length);
         b.set(F32, base + 48, legHeight);
         b.set(I32, base + 52, flags);
-        b.set(I32, base + 56, 0);
-        b.set(I32, base + 60, 0);
+        for (long at = HIT_FIELDS; at < BODY_BYTES; at += 8) {
+            b.set(I64, base + at, 0L); // hit_shape CE_HIT_BODY: the body box
+        }
+    }
+
+    /**
+     * Makes the hit box of body {@code index} (written with {@link #body} just before) its drawn model:
+     * the model's rest-pose bounds in model space, scaled, turned by {@code yaw} degrees about Y and set
+     * with their lowest point {@code lift} above the ground plane y - legHeight.
+     */
+    public void hitModel(int index, float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
+                         float scaleX, float scaleY, float scaleZ, float yaw, float lift) {
+        writeHitModel(bodies, index * BODY_BYTES, minX, minY, minZ, maxX, maxY, maxZ, scaleX, scaleY, scaleZ, yaw, lift);
+    }
+
+    private static void writeHitModel(MemorySegment b, long base, float minX, float minY, float minZ,
+                                      float maxX, float maxY, float maxZ, float scaleX, float scaleY, float scaleZ,
+                                      float yaw, float lift) {
+        b.set(I32, base + HIT_FIELDS, HIT_MODEL);
+        b.set(F32, base + 60, yaw);
+        b.set(F32, base + 64, minX);
+        b.set(F32, base + 68, minY);
+        b.set(F32, base + 72, minZ);
+        b.set(F32, base + 76, maxX);
+        b.set(F32, base + 80, maxY);
+        b.set(F32, base + 84, maxZ);
+        b.set(F32, base + 88, scaleX);
+        b.set(F32, base + 92, scaleY);
+        b.set(F32, base + 96, scaleZ);
+        b.set(F32, base + 100, lift);
+    }
+
+    /**
+     * The hit box {@link #hitModel} gives a body whose ground plane is at {@code feetY}, as
+     * {minX, minY, minZ, maxX, maxY, maxZ}: the same native rule, for an entity in no world. Any thread.
+     *
+     * @throws IllegalStateException when the Cenda entity model is unavailable
+     */
+    public static double[] modelHitBox(double x, double feetY, double z, float minX, float minY, float minZ,
+                                       float maxX, float maxY, float maxZ,
+                                       float scaleX, float scaleY, float scaleZ, float yaw) {
+        if (!CendaEntities.isAvailable()) {
+            throw new IllegalStateException("Cenda entity model unavailable: " + CendaEntities.unavailableReason());
+        }
+        MemorySegment b = HIT_BOX_BODY.get(); // legs and lift stay 0
+        try {
+            b.set(F64, 8, x);
+            b.set(F64, 16, feetY);
+            b.set(F64, 24, z);
+            writeHitModel(b, 0, minX, minY, minZ, maxX, maxY, maxZ, scaleX, scaleY, scaleZ, yaw, 0f);
+            MemorySegment box = b.asSlice(BODY_BYTES);
+            int rc = (int) CendaEntities.HIT_BOX.invokeExact(b, box);
+            if (rc != 0) {
+                throw new IllegalStateException("ce_hit_box: " + CendaEntities.lastError());
+            }
+            double[] out = new double[6];
+            MemorySegment.copy(box, F64, 0, out, 0, 6);
+            return out;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /** The entity's hit box as last pushed (frame coordinates) into {@code out6}, min then max; false when absent. */
+    public boolean hitBoxOf(long handle, double[] out6) {
+        try {
+            if ((int) CendaEntities.BODY_GET.invokeExact(w(), handle, scratch) == 0
+                || (int) CendaEntities.HIT_BOX.invokeExact(scratch, ray) != 0) {
+                return false;
+            }
+            MemorySegment.copy(ray, F64, 0, out6, 0, 6);
+            return true;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
     }
 
     /** Pushes bodies 0..count-1 written with {@link #body}; returns how many named an entity. */
@@ -538,6 +626,35 @@ public final class EntityWorld implements AutoCloseable {
         }
     }
 
+    /**
+     * The entities whose hit box, grown by {@code margin}, the ray origin + t * direction enters at
+     * 0 &lt;= t &lt;= {@code maxT}, nearest first (ties: the one that entered the world first), into
+     * {@code out}. The direction is not normalised: a segment is direction = to - from, maxT = 1.
+     */
+    public void queryRay(double ox, double oy, double oz, double dx, double dy, double dz, float maxT,
+                         double margin, EntityFilter f, RayHits out) {
+        try {
+            ray.set(F64, 0, ox);
+            ray.set(F64, 8, oy);
+            ray.set(F64, 16, oz);
+            ray.set(F64, 24, dx);
+            ray.set(F64, 32, dy);
+            ray.set(F64, 40, dz);
+            MemorySegment direction = ray.asSlice(24);
+            MemorySegment fs = filter(f);
+            int cap = (int) (rayHits.byteSize() / RAY_HIT_BYTES);
+            int total = (int) CendaEntities.QUERY_RAY.invokeExact(w(), ray, direction, maxT, margin, fs, rayHits, cap);
+            if (total > cap) {
+                cap = Math.max(cap * 2, total);
+                rayHits = arena.allocate(RAY_HIT_BYTES * cap, 8);
+                total = (int) CendaEntities.QUERY_RAY.invokeExact(w(), ray, direction, maxT, margin, fs, rayHits, cap);
+            }
+            out.set(rayHits, total);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
     private void growHandles(int atLeast) {
         long n = Math.max(handles.byteSize() / 8 * 2, atLeast);
         handles = arena.allocate(I64, n);
@@ -601,6 +718,6 @@ public final class EntityWorld implements AutoCloseable {
 
     static {
         // Layout guard: the scratch segment must hold the largest struct it is used for.
-        assert TYPE_DESC_BYTES <= 64 && BODY_BYTES <= 64 && CLIP_BYTES <= 64;
+        assert TYPE_DESC_BYTES <= SCRATCH_BYTES && BODY_BYTES <= SCRATCH_BYTES && CLIP_BYTES <= SCRATCH_BYTES;
     }
 }
