@@ -58,9 +58,8 @@ class ParticleGpuCodegenTest {
     }
 
     /**
-     * The generated GLSL, by hash. These kernels were proved equal to the retired CEARL generator's (3130 kernels, as
-     * SPIR-V, 2026-12-24); an intended change re-freezes them with {@code -Dopenmason.particles.refreeze=true} after
-     * {@code ParticleGpuGlTest} has passed on a GPU.
+     * The generated GLSL, by hash. An intended change re-freezes it with {@code -Dopenmason.particles.refreeze=true}
+     * after {@code ParticleGpuGlTest} has passed on a GPU.
      */
     @Test
     void theGeneratedKernelsAreTheFrozenOnes() throws Exception {
