@@ -142,6 +142,13 @@ jobs:
         # -DskipTests still compiles the test sources, so broken tests fail the build.
         run: mvn -B -ntp package -DskipTests
 
+      - name: Deploy plugins for the Maven cache
+        # `package` never loads them, so without this publish.yml's deploy job (same runner, same cache)
+        # would download them from Maven Central on every publish. Only a cache: never fails the build.
+        if: matrix.os == 'ubuntu-latest'
+        continue-on-error: true
+        uses: ./.github/actions/maven-deploy-plugins
+
       - name: Verify natives are packaged
         # engine-core's copy-resources step skips a missing library silently (tool-only local builds),
         # so check every jar that ships it. The platform dir must match NativeLibraryExtractor's.

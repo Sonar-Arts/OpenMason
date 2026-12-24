@@ -1,0 +1,21 @@
+name: Maven install + deploy plugins
+description: >
+  Downloads the two plugins `mvn deploy` needs on top of `mvn package` into the local repository, with
+  retries: Maven Central sometimes answers the shared runners with 429 (Too Many Requests). ci.yml runs it
+  so its Maven cache holds them; publish.yml runs it so nothing is left to download once uploading starts.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      # `help` does nothing but load the plugin with its dependencies. Versions: the root POM's pluginManagement.
+      run: |
+        for attempt in 1 2 3 4; do
+          mvn -B -q -ntp -N org.apache.maven.plugins:maven-install-plugin:help \
+                            org.apache.maven.plugins:maven-deploy-plugin:help && exit 0
+          [[ $attempt -eq 4 ]] && break
+          echo "::warning::could not download the deploy plugins (attempt $attempt of 4), retrying"
+          sleep $((attempt * 30))
+        done
+        echo "::error::could not download the Maven install and deploy plugins"
+        exit 1
