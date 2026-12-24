@@ -349,7 +349,8 @@ void test_volume_without_gl() {
     CHECK(cx_volume_get_settings(nullptr, &s) == CX_ERR_ARG);
     CHECK(cx_volume_programs(nullptr, names, 8) == CX_ERR_ARG);
     CHECK(cx_volume_render(nullptr, &frame) == CX_ERR_ARG);
-    CHECK(cx_volume_light_bind(nullptr, 1, 0) == CX_ERR_ARG);
+    const int64_t origin[3] = {0, 0, 0};
+    CHECK(cx_volume_light_bind(nullptr, 1, 0, origin) == CX_ERR_ARG);
     CHECK(cx_volume_textures(nullptr, names) == CX_ERR_ARG);
     CHECK(cx_volume_gpu_bytes(nullptr) == 0);
     CHECK(cx_volume_last_bake(nullptr) == 0);

@@ -222,6 +222,7 @@ struct cx_volume {
     float grid[CX_VOLUME_MAX_CASCADES][4] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
     float slab[4] = {0, 1, 1, 0};
     float eye[2] = {0, 0};
+    int64_t grid_origin[3] = {0, 0, 0};  // what grid, slab and eye are measured from
     float light_dir[CX_VOLUME_MAX_LIGHTS][3] = {{0, 1, 0}, {0, 1, 0}};
     int light_count = 1;
 
@@ -376,6 +377,7 @@ void update_light_frame(cx_volume* v, const cx_volume_frame& f) {
         v->grid[c][2] = static_cast<float>(1.0 / span);
         v->grid[c][3] = static_cast<float>(0.5 * span);
     }
+    std::copy(f.origin, f.origin + 3, v->grid_origin);
     v->slab[0] = f.slab_bottom;
     v->slab[1] = f.slab_top;
     v->slab[2] = 1.0f / (f.slab_top - f.slab_bottom);
@@ -389,14 +391,26 @@ void update_light_frame(cx_volume* v, const cx_volume_frame& f) {
 }
 
 // volume_light.glsl's uniforms on the current program `p`; the cascades are expected on
-// units unit0 and unit1. `readable` false tells the shader there is no volume yet.
-void set_light_uniforms(const cx_volume* v, Program& p, int unit0, int unit1, bool readable) {
+// units unit0 and unit1. `readable` false tells the shader there is no volume yet. The program's
+// coordinates are measured from `origin`: a reader of the next frame may have another than the bake.
+void set_light_uniforms(const cx_volume* v, Program& p, int unit0, int unit1, bool readable, const int64_t origin[3]) {
+    float shift[3];
+    for (int k = 0; k < 3; k++) shift[k] = static_cast<float>(v->grid_origin[k] - origin[k]);
+    float grid[CX_VOLUME_MAX_CASCADES][4];
+    for (int c = 0; c < CX_VOLUME_MAX_CASCADES; c++) {
+        const double span = 2.0 * static_cast<double>(v->grid[c][3]);
+        std::copy(v->grid[c], v->grid[c] + 4, grid[c]);
+        if (span > 0.0) {
+            grid[c][0] = vol::grid_offset(origin[0], span);
+            grid[c][1] = vol::grid_offset(origin[2], span);
+        }
+    }
     p.set1i("uVolLight0", unit0);
     p.set1i("uVolLight1", unit1);
     p.set1i("uVolLightCascades", readable ? v->settings.cascade_count : 0);
-    p.set4fv("uVolLightGrid", CX_VOLUME_MAX_CASCADES, &v->grid[0][0]);
-    p.set4f("uVolLightSlab", v->slab[0], v->slab[1], v->slab[2], v->slab[3]);
-    p.set2f("uVolLightEye", v->eye[0], v->eye[1]);
+    p.set4fv("uVolLightGrid", CX_VOLUME_MAX_CASCADES, &grid[0][0]);
+    p.set4f("uVolLightSlab", v->slab[0] + shift[1], v->slab[1] + shift[1], v->slab[2], v->slab[3]);
+    p.set2f("uVolLightEye", v->eye[0] + shift[0], v->eye[1] + shift[2]);
     p.set3fv("uVolLightDir", CX_VOLUME_MAX_LIGHTS, &v->light_dir[0][0]);
     p.set1i("uVolLightCount", v->light_count);
 }
@@ -441,7 +455,7 @@ void bake_light(cx_volume* v, const cx_volume_frame& f) {
     g.glUseProgram(p.id);
     // The bake reads the volume it writes (the layer upstream, and the channels a pass keeps),
     // so it reads it whether or not a whole sweep has run yet.
-    set_light_uniforms(v, p, f.units_3d[0], f.units_3d[1], true);
+    set_light_uniforms(v, p, f.units_3d[0], f.units_3d[1], true, f.origin);
     p.set2f("uVolFade", f.fade_start, f.fade_end);
     p.set2f("uVolBakeReach", s.light_reach, s.sky_reach);
     p.set1f("uVolBakeFootprint", s.light_texel[0]);
@@ -471,7 +485,7 @@ void bake_light(cx_volume* v, const cx_volume_frame& f) {
 
 void march_uniforms(cx_volume* v, Program& p, const cx_volume_frame& f, const float inv_view_proj[16]) {
     const cx_volume_settings& s = v->settings;
-    set_light_uniforms(v, p, f.units_3d[0], f.units_3d[1], v->light_baked);
+    set_light_uniforms(v, p, f.units_3d[0], f.units_3d[1], v->light_baked, f.origin);
     p.set2f("uVolFade", f.fade_start, f.fade_end);
     p.set1i("uVolSceneDepth", f.units_2d[0]);
     p.setMatrix("uVolInvViewProj", inv_view_proj);
@@ -923,10 +937,10 @@ int32_t cx_volume_render(cx_volume* v, const cx_volume_frame* frame) {
     return result;
 }
 
-int32_t cx_volume_light_bind(cx_volume* v, uint32_t program, int32_t first_unit) {
+int32_t cx_volume_light_bind(cx_volume* v, uint32_t program, int32_t first_unit, const int64_t origin[3]) {
     clear_error();
-    if (v == nullptr || program == 0 || first_unit < 0 || first_unit > kMaxUnit - 1) {
-        set_error("null volume, program 0, or a first unit outside 0..78");
+    if (v == nullptr || origin == nullptr || program == 0 || first_unit < 0 || first_unit > kMaxUnit - 1) {
+        set_error("null volume or origin, program 0, or a first unit outside 0..78");
         return CX_ERR_ARG;
     }
     if (!require_gl()) return CX_ERR_GL;
@@ -934,7 +948,7 @@ int32_t cx_volume_light_bind(cx_volume* v, uint32_t program, int32_t first_unit)
     Program p;
     p.id = program;  // the host's: looked up by name, never deleted here
     bool readable = v->light_allocated && v->light_baked;
-    set_light_uniforms(v, p, first_unit, first_unit + 1, readable);
+    set_light_uniforms(v, p, first_unit, first_unit + 1, readable, origin);
     if (v->light_allocated) {
         gl::GLint active_unit = 0;
         g.glGetIntegerv(gl::ACTIVE_TEXTURE, &active_unit);

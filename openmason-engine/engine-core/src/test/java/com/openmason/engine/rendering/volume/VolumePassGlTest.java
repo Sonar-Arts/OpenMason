@@ -196,13 +196,18 @@ class VolumePassGlTest {
 
     /** The light volume at render-space {@code p}: optical depth toward light 0, the sky, light 1. */
     private float[] probe(float x, float y, float z) {
+        return probe(x, y, z, 0, 0, 0);
+    }
+
+    /** The same for a render space whose origin is not the world's. */
+    private float[] probe(float x, float y, float z, long originX, long originY, long originZ) {
         glBindFramebuffer(GL_FRAMEBUFFER, fbo);
         glViewport(0, 0, SIZE, SIZE);
         glDisable(GL_DEPTH_TEST);
         glDisable(GL_BLEND);
         probeProgram.bind();
         probeProgram.setVec3("uProbe", new Vector3f(x, y, z));
-        volume.bindLight(probeProgram.getProgramId(), UNITS_3D[0]);
+        volume.bindLight(probeProgram.getProgramId(), UNITS_3D[0], originX, originY, originZ);
         glBindVertexArray(vao);
         // The fullscreen vertex stage reads attribute 0 as a 2D position: one big triangle.
         float[] tri = {-1f, -1f, 0f, 3f, -1f, 0f, -1f, 3f, 0f};
@@ -411,10 +416,28 @@ class VolumePassGlTest {
         f.camera.set(0f, 0f, 0f);
         drawScene(Float.POSITIVE_INFINITY);
         volume.render(f);
-        float[] after = probe(puff, SLAB_BOTTOM + 10f, puff);
+        float[] after = probe(puff, SLAB_BOTTOM + 10f, puff, shift, 0, 0);
         // 4096 + 2^32 is a whole number of lattice spacings (256), so the puffs sit where they did.
         assertEquals(before[0], after[0], 0.02f * Math.max(1f, before[0]));
         assertEquals(before[1], after[1], 0.02f * Math.max(1f, before[1]));
+    }
+
+    /**
+     * Receivers draw before the pass, so they read last frame's volume: when the render origin steps in between, a
+     * point keeps its shadow (it took the one 64 blocks away for a frame, and the whole world blinked).
+     */
+    @Test
+    void aReaderWhoseOriginSteppedSinceTheBakeSeesTheSameShadows() {
+        VolumeFrame f = frame();
+        f.flags = VolumeFrame.LIGHT | VolumeFrame.DRAW | VolumeFrame.REBUILD_LIGHT;
+        drawScene(Float.POSITIVE_INFINITY);
+        volume.render(f);
+        float puff = PUFF_SPACING * 0.25f, gap = PUFF_SPACING * 0.75f, y = SLAB_BOTTOM + 10f;
+        for (float at : new float[] {puff, gap}) {
+            float[] here = probe(at, y, at);
+            float[] stepped = probe(at - 64f, y - 32f, at + 64f, 64, 32, -64);
+            assertArrayEquals(here, stepped, 1e-3f * Math.max(1f, here[0]), "the point at " + at);
+        }
     }
 
     @Test

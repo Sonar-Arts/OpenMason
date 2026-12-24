@@ -43,7 +43,7 @@ public final class CendaRender {
     private static final Logger LOGGER = LoggerFactory.getLogger(CendaRender.class);
 
     /** Must equal {@code CX_ABI_VERSION} in render.h (build-kernels.sh checks both sides). */
-    static final int EXPECTED_ABI = 7;
+    static final int EXPECTED_ABI = 8;
 
     private static final String FULLSCREEN_VERT = "/shaders/postfx/fullscreen.vert";
     private static final String TRANSMITTANCE_FRAG = "/shaders/sky/atmosphere/transmittance_lut.frag";
@@ -213,7 +213,7 @@ public final class CendaRender {
         VOL_GET_SETTINGS = handle(lookup, "cx_volume_get_settings", FunctionDescriptor.of(I32, ADDR, ADDR));
         VOL_PROGRAMS = handle(lookup, "cx_volume_programs", FunctionDescriptor.of(I32, ADDR, ADDR, I32));
         VOL_RENDER = handle(lookup, "cx_volume_render", FunctionDescriptor.of(I32, ADDR, ADDR));
-        VOL_LIGHT_BIND = handle(lookup, "cx_volume_light_bind", FunctionDescriptor.of(I32, ADDR, I32, I32));
+        VOL_LIGHT_BIND = handle(lookup, "cx_volume_light_bind", FunctionDescriptor.of(I32, ADDR, I32, I32, ADDR));
         VOL_TEXTURES = handle(lookup, "cx_volume_textures", FunctionDescriptor.of(I32, ADDR, ADDR));
         VOL_GPU_BYTES = handle(lookup, "cx_volume_gpu_bytes", FunctionDescriptor.of(I64, ADDR));
         VOL_LAST_BAKE = handle(lookup, "cx_volume_last_bake", FunctionDescriptor.of(I32, ADDR));
@@ -958,6 +958,7 @@ public final class CendaRender {
         private final MemorySegment frameStruct = arena.allocate(VolumeFrame.BYTES, 8);
         private final MemorySegment settingsStruct = arena.allocate(VolumeSettings.BYTES, 4);
         private final MemorySegment names = arena.allocate(I32, 8);
+        private final MemorySegment lightOrigin = arena.allocate(I64, 3);
 
         private Volume(MemorySegment ptr, int variants) {
             this.ptr = ptr;
@@ -1054,11 +1055,20 @@ public final class CendaRender {
         /**
          * Readies the bound program {@code program} to sample the light volume through
          * {@code /shaders/volume/volume_light.glsl}: sets that file's uniforms and binds the cascades on texture
-         * units {@code firstUnit} and {@code firstUnit + 1}, where they stay.
+         * units {@code firstUnit} and {@code firstUnit + 1}, where they stay. The program's render space is the one of
+         * the current {@link RenderOrigin}, which may have stepped since the volume was baked (last frame).
          */
         public void bindLight(int program, int firstUnit) {
+            bindLight(program, firstUnit, RenderOrigin.blockX(), RenderOrigin.blockY(), RenderOrigin.blockZ());
+        }
+
+        /** {@link #bindLight(int, int)} for a render space with another origin (world blocks). */
+        public void bindLight(int program, int firstUnit, long originX, long originY, long originZ) {
+            lightOrigin.setAtIndex(I64, 0, originX);
+            lightOrigin.setAtIndex(I64, 1, originY);
+            lightOrigin.setAtIndex(I64, 2, originZ);
             try {
-                check((int) VOL_LIGHT_BIND.invokeExact(live(), program, firstUnit), "cx_volume_light_bind");
+                check((int) VOL_LIGHT_BIND.invokeExact(live(), program, firstUnit, lightOrigin), "cx_volume_light_bind");
             } catch (Throwable t) {
                 throw rethrow(t);
             }

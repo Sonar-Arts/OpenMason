@@ -43,7 +43,7 @@
 extern "C" {
 #endif
 
-#define CX_ABI_VERSION 7
+#define CX_ABI_VERSION 8
 
 enum {
     CX_OK = 0,
@@ -612,12 +612,14 @@ int32_t cx_volume_programs(const cx_volume* v, uint32_t* out, int32_t capacity);
 int32_t cx_volume_render(cx_volume* v, const cx_volume_frame* frame);
 
 /* Readies the bound program `program` (it must be current) to sample the light volume through
- * /shaders/volume/volume_light.glsl: sets that file's uniforms as of the last render and binds
+ * /shaders/volume/volume_light.glsl: sets that file's uniforms as of the last render, for render-space
+ * coordinates measured from `origin` (as cx_volume_frame's: the origin of the frame being drawn NOW,
+ * which may have stepped since that render; ABI 8), and binds
  * the cascades on texture units first_unit and first_unit + 1, where they stay (the active unit
  * is restored). Before the first bake the program is told there is no volume (everything
  * unshadowed). Uniforms the program lacks are skipped. Returns CX_OK, CX_ERR_ARG (null, program
  * 0, first_unit outside 0 .. 78) or CX_ERR_GL. */
-int32_t cx_volume_light_bind(cx_volume* v, uint32_t program, int32_t first_unit);
+int32_t cx_volume_light_bind(cx_volume* v, uint32_t program, int32_t first_unit, const int64_t origin[3]);
 
 /* GL texture names (0 where not yet allocated): [0] the accumulated buffer drawn this frame
  * (rgb premultiplied light, a transmittance; 0 when CX_VOLUME_DRAW did not run this frame),
