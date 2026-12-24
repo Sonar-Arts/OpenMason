@@ -14,7 +14,9 @@
  * SMAA 1x (Jimenez et al.'s reference shader, its search and area textures built into the
  * library) and TAA (sub-pixel jitter the host applies to its projection through cx_post_jitter,
  * depth reprojection, history clipped to the current neighbourhood); cx_post_settings,
- * cx_post_sources and cx_post_frame grew for them.
+ * cx_post_sources and cx_post_frame grew for them. ABI 7 lets a host that already holds copies
+ * of the scene hand them to the passes that shade from one (OpenMason #132, the frame graph's
+ * copies: mason/frame.h): cx_water_set_scene, cx_underwater_set_scene, cx_volume_set_scene.
  *
  * Contract notes:
  *  - Lives in libcenda_kernels with its OWN handshake (cx_abi_version).
@@ -41,7 +43,7 @@
 extern "C" {
 #endif
 
-#define CX_ABI_VERSION 6
+#define CX_ABI_VERSION 7
 
 enum {
     CX_OK = 0,
@@ -345,6 +347,12 @@ int32_t cx_water_end(cx_water* w);
  * Returns CX_OK or CX_ERR_ARG. */
 int32_t cx_water_textures(const cx_water* w, uint32_t out[2]);
 
+/* ABI 7. The HOST's copies of the scene's depth and colour (2D textures of the viewport's size,
+ * texel 0,0 = its corner), used from the next cx_water_begin instead of copies of the pass's own,
+ * which it frees. They must match the scene at every begin. 0, 0 returns to its own. Returns
+ * CX_OK or CX_ERR_ARG (null, only one of them, inside a pass). No GL. */
+int32_t cx_water_set_scene(cx_water* w, uint32_t depth, uint32_t color);
+
 /* Deletes the copies and their framebuffers. Needs the context current. NULL is ignored. */
 void cx_water_destroy(cx_water* w);
 
@@ -428,6 +436,9 @@ int32_t cx_underwater_get_settings(const cx_underwater* u, cx_underwater_setting
  * vertex array, the two texture units and the active unit, depth test, depth mask, blending,
  * culling). Returns CX_OK, CX_ERR_ARG (null, bad units, a singular projection) or CX_ERR_GL. */
 int32_t cx_underwater_draw(cx_underwater* u, const cx_underwater_frame* frame);
+
+/* ABI 7. The host's copies of the scene, as cx_water_set_scene: used by the draws that follow. */
+int32_t cx_underwater_set_scene(cx_underwater* u, uint32_t depth, uint32_t color);
 
 /* Deletes the program, the triangle and the scene copies. Needs the context current. NULL is
  * ignored. */
@@ -613,6 +624,10 @@ int32_t cx_volume_light_bind(cx_volume* v, uint32_t program, int32_t first_unit)
  * [1] each of its pixels' distance to the medium it shows in the red channel (RG16F; < 0 where
  * none), [2] and [3] the light volume's cascades (3D, RGBA16F). Returns CX_OK or CX_ERR_ARG. */
 int32_t cx_volume_textures(const cx_volume* v, uint32_t out[4]);
+
+/* ABI 7. The host's copy of the scene's depth, as cx_water_set_scene: used by the renders that
+ * follow; 0 returns to the pass's own. Returns CX_OK or CX_ERR_ARG (null). No GL. */
+int32_t cx_volume_set_scene(cx_volume* v, uint32_t depth);
 
 /* Bytes of GPU memory the pass's textures hold now. 0 for NULL. No GL. */
 int64_t cx_volume_gpu_bytes(const cx_volume* v);

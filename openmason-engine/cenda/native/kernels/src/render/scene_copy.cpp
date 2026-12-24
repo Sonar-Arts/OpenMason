@@ -132,6 +132,45 @@ void SceneCopy::copy_depth(const gl::GLint vp[4], int depth_unit) {
     g.glBindFramebuffer(gl::READ_FRAMEBUFFER, static_cast<gl::GLuint>(read_fbo));
 }
 
+// Colour: always a blit (colour blits convert between formats). The draw framebuffer binding is
+// the caller's to restore.
+void SceneCopy::color_part(const gl::GLint rect[4], bool resized, int color_unit) {
+    const gl::Api& g = gl::api();
+    const gl::GLsizei w = rect[2];
+    const gl::GLsizei h = rect[3];
+    g.glActiveTexture(gl::TEXTURE0 + static_cast<gl::GLenum>(color_unit));
+    bool new_color = color_texture == 0;
+    if (new_color) g.glGenTextures(1, &color_texture);
+    g.glBindTexture(gl::TEXTURE_2D, color_texture);
+    if (resized || new_color) allocate_color(w, h);
+    if (color_fbo == 0) g.glGenFramebuffers(1, &color_fbo);
+    g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, color_fbo);
+    if (resized || new_color) {
+        g.glFramebufferTexture2D(gl::DRAW_FRAMEBUFFER, gl::COLOR_ATTACHMENT0, gl::TEXTURE_2D, color_texture, 0);
+    }
+    g.glBlitFramebuffer(rect[0], rect[1], rect[0] + w, rect[1] + h, 0, 0, w, h,
+                        gl::COLOR_BUFFER_BIT, gl::NEAREST);
+}
+
+void SceneCopy::copy_color(const gl::GLint vp[4], int color_unit) {
+    const gl::Api& g = gl::api();
+    gl::GLint draw_fbo = 0;
+    gl::GLint read_fbo = 0;
+    g.glGetIntegerv(gl::DRAW_FRAMEBUFFER_BINDING, &draw_fbo);
+    g.glGetIntegerv(gl::READ_FRAMEBUFFER_BINDING, &read_fbo);
+    g.glBindFramebuffer(gl::READ_FRAMEBUFFER, static_cast<gl::GLuint>(draw_fbo));
+    gl::GLsizei w = vp[2] > 1 ? vp[2] : 1;
+    gl::GLsizei h = vp[3] > 1 ? vp[3] : 1;
+    bool resized = w != width || h != height;
+    const gl::GLint rect[4] = {vp[0], vp[1], w, h};
+    color_part(rect, resized, color_unit);
+    if (resized) depth_format = 0;  // the depth copy is the wrong size: the next copy reallocates it
+    width = w;
+    height = h;
+    g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(draw_fbo));
+    g.glBindFramebuffer(gl::READ_FRAMEBUFFER, static_cast<gl::GLuint>(read_fbo));
+}
+
 void SceneCopy::copy(const gl::GLint vp[4], int depth_unit, int color_unit) {
     const gl::Api& g = gl::api();
     gl::GLint draw_fbo = 0;
@@ -146,20 +185,7 @@ void SceneCopy::copy(const gl::GLint vp[4], int depth_unit, int color_unit) {
     const gl::GLint rect[4] = {vp[0], vp[1], w, h};
 
     depth_part(rect, resized, draw_fbo, depth_unit);
-
-    // Colour: always a blit (colour blits convert between formats).
-    g.glActiveTexture(gl::TEXTURE0 + static_cast<gl::GLenum>(color_unit));
-    bool new_color = color_texture == 0;
-    if (new_color) g.glGenTextures(1, &color_texture);
-    g.glBindTexture(gl::TEXTURE_2D, color_texture);
-    if (resized || new_color) allocate_color(w, h);
-    if (color_fbo == 0) g.glGenFramebuffers(1, &color_fbo);
-    g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, color_fbo);
-    if (resized || new_color) {
-        g.glFramebufferTexture2D(gl::DRAW_FRAMEBUFFER, gl::COLOR_ATTACHMENT0, gl::TEXTURE_2D, color_texture, 0);
-    }
-    g.glBlitFramebuffer(rect[0], rect[1], rect[0] + w, rect[1] + h, 0, 0, w, h,
-                        gl::COLOR_BUFFER_BIT, gl::NEAREST);
+    color_part(rect, resized, color_unit);
 
     width = w;
     height = h;

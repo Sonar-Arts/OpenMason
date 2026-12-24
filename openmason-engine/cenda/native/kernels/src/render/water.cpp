@@ -152,6 +152,9 @@ struct cx_water {
     cx_water_settings settings{};
 
     SceneCopy scene;
+    // The host's own scene copies (cx_water_set_scene), used instead of `scene`; 0 = none.
+    gl::GLuint host_depth = 0;
+    gl::GLuint host_color = 0;
 
     gl::GLuint program = 0;  // the program `locations` belong to
     gl::GLint locations[U_COUNT] = {};
@@ -374,7 +377,15 @@ int32_t cx_water_begin(cx_water* w, uint32_t program, const cx_water_frame* fram
 
     gl::GLint viewport[4] = {0, 0, 0, 0};
     g.glGetIntegerv(gl::VIEWPORT, viewport);
-    w->scene.copy(viewport, w->depth_unit, w->color_unit);
+    if (w->host_depth != 0) {
+        w->scene.release();
+        g.glActiveTexture(gl::TEXTURE0 + static_cast<gl::GLenum>(w->depth_unit));
+        g.glBindTexture(gl::TEXTURE_2D, w->host_depth);
+        g.glActiveTexture(gl::TEXTURE0 + static_cast<gl::GLenum>(w->color_unit));
+        g.glBindTexture(gl::TEXTURE_2D, w->host_color);
+    } else {
+        w->scene.copy(viewport, w->depth_unit, w->color_unit);
+    }
 
     g.glEnable(gl::DEPTH_TEST);
     g.glDepthFunc(gl::LEQUAL);
@@ -389,7 +400,7 @@ int32_t cx_water_begin(cx_water* w, uint32_t program, const cx_water_frame* fram
     w->set_matrix(U_VIEW, frame->view);
     w->set_matrix(U_INV_PROJECTION, inv_projection);
     w->set4f(U_VIEWPORT, static_cast<float>(viewport[0]), static_cast<float>(viewport[1]),
-             static_cast<float>(w->scene.width), static_cast<float>(w->scene.height));
+             static_cast<float>(viewport[2] > 1 ? viewport[2] : 1), static_cast<float>(viewport[3] > 1 ? viewport[3] : 1));
     w->set3f(U_CAMERA_POS, frame->camera);
     w->set3f(U_RENDER_ORIGIN, origin_residue(frame->origin[0], s.pattern_period),
              origin_residue(frame->origin[1], s.pattern_period), origin_residue(frame->origin[2], s.pattern_period));
@@ -502,8 +513,23 @@ int32_t cx_water_textures(const cx_water* w, uint32_t out[2]) {
         set_error("null water pass or output");
         return CX_ERR_ARG;
     }
-    out[0] = w->scene.depth_texture;
-    out[1] = w->scene.color_texture;
+    out[0] = w->host_depth != 0 ? w->host_depth : w->scene.depth_texture;
+    out[1] = w->host_color != 0 ? w->host_color : w->scene.color_texture;
+    return CX_OK;
+}
+
+int32_t cx_water_set_scene(cx_water* w, uint32_t depth, uint32_t color) {
+    clear_error();
+    if (w == nullptr || (depth == 0) != (color == 0)) {
+        set_error("null water pass, or only one of the two scene copies");
+        return CX_ERR_ARG;
+    }
+    if (w->begun) {
+        set_error("the scene copies cannot change inside a water pass");
+        return CX_ERR_ARG;
+    }
+    w->host_depth = depth;
+    w->host_color = color;
     return CX_OK;
 }
 

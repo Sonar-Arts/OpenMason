@@ -43,7 +43,7 @@ public final class CendaRender {
     private static final Logger LOGGER = LoggerFactory.getLogger(CendaRender.class);
 
     /** Must equal {@code CX_ABI_VERSION} in render.h (build-kernels.sh checks both sides). */
-    static final int EXPECTED_ABI = 6;
+    static final int EXPECTED_ABI = 7;
 
     private static final String FULLSCREEN_VERT = "/shaders/postfx/fullscreen.vert";
     private static final String TRANSMITTANCE_FRAG = "/shaders/sky/atmosphere/transmittance_lut.frag";
@@ -98,6 +98,7 @@ public final class CendaRender {
     private static final MethodHandle WATER_FADE;
     private static final MethodHandle WATER_END;
     private static final MethodHandle WATER_TEXTURES;
+    private static final MethodHandle WATER_SET_SCENE;
     private static final MethodHandle WATER_DESTROY;
     private static final MethodHandle UW_DEFAULTS;
     private static final MethodHandle UW_FOG;
@@ -106,6 +107,7 @@ public final class CendaRender {
     private static final MethodHandle UW_GET_SETTINGS;
     private static final MethodHandle UW_DRAW;
     private static final MethodHandle UW_DRAW_WITH;
+    private static final MethodHandle UW_SET_SCENE;
     private static final MethodHandle UW_DESTROY;
     private static final MethodHandle VOL_DEFAULTS;
     private static final MethodHandle VOL_CREATE;
@@ -119,6 +121,7 @@ public final class CendaRender {
     private static final MethodHandle VOL_LAST_BAKE;
     private static final MethodHandle VOL_PROFILE;
     private static final MethodHandle VOL_TIMINGS;
+    private static final MethodHandle VOL_SET_SCENE;
     private static final MethodHandle VOL_DESTROY;
     private static final MethodHandle POST_DEFAULTS;
     private static final MethodHandle POST_CREATE;
@@ -193,6 +196,7 @@ public final class CendaRender {
         WATER_FADE = handle(lookup, "cx_water_fade", FunctionDescriptor.of(I32, ADDR, F32));
         WATER_END = handle(lookup, "cx_water_end", FunctionDescriptor.of(I32, ADDR));
         WATER_TEXTURES = handle(lookup, "cx_water_textures", FunctionDescriptor.of(I32, ADDR, ADDR));
+        WATER_SET_SCENE = handle(lookup, "cx_water_set_scene", FunctionDescriptor.of(I32, ADDR, I32, I32));
         WATER_DESTROY = handle(lookup, "cx_water_destroy", FunctionDescriptor.ofVoid(ADDR));
         UW_DEFAULTS = handle(lookup, "cx_underwater_settings_default", FunctionDescriptor.of(I32, ADDR));
         UW_FOG = handle(lookup, "cx_underwater_fog", FunctionDescriptor.of(I32, ADDR, F32, F32, F32, ADDR, ADDR));
@@ -201,6 +205,7 @@ public final class CendaRender {
         UW_GET_SETTINGS = handle(lookup, "cx_underwater_get_settings", FunctionDescriptor.of(I32, ADDR, ADDR));
         UW_DRAW = handle(lookup, "cx_underwater_draw", FunctionDescriptor.of(I32, ADDR, ADDR));
         UW_DRAW_WITH = handle(lookup, "cx_underwater_draw_with", FunctionDescriptor.of(I32, ADDR, I32, ADDR));
+        UW_SET_SCENE = handle(lookup, "cx_underwater_set_scene", FunctionDescriptor.of(I32, ADDR, I32, I32));
         UW_DESTROY = handle(lookup, "cx_underwater_destroy", FunctionDescriptor.ofVoid(ADDR));
         VOL_DEFAULTS = handle(lookup, "cx_volume_settings_default", FunctionDescriptor.of(I32, ADDR));
         VOL_CREATE = handle(lookup, "cx_volume_create", FunctionDescriptor.of(ADDR, ADDR));
@@ -214,6 +219,7 @@ public final class CendaRender {
         VOL_LAST_BAKE = handle(lookup, "cx_volume_last_bake", FunctionDescriptor.of(I32, ADDR));
         VOL_PROFILE = handle(lookup, "cx_volume_profile", FunctionDescriptor.of(I32, ADDR, I32));
         VOL_TIMINGS = handle(lookup, "cx_volume_timings", FunctionDescriptor.of(I32, ADDR, ADDR));
+        VOL_SET_SCENE = handle(lookup, "cx_volume_set_scene", FunctionDescriptor.of(I32, ADDR, I32));
         VOL_DESTROY = handle(lookup, "cx_volume_destroy", FunctionDescriptor.ofVoid(ADDR));
         POST_DEFAULTS = handle(lookup, "cx_post_defaults", FunctionDescriptor.of(I32, ADDR));
         POST_CREATE = handle(lookup, "cx_post_create", FunctionDescriptor.of(ADDR, ADDR));
@@ -597,6 +603,19 @@ public final class CendaRender {
         }
 
         /**
+         * The host's own copies of the scene's depth and colour (GL texture names of the viewport's size, such as
+         * the frame graph's {@code Pass.sceneDepth()} / {@code sceneColor()}), used from the next {@link #begin} instead of copies the pass
+         * takes itself. Set them every frame; {@code (0, 0)} returns to the pass's own.
+         */
+        public void scene(int depthTexture, int colorTexture) {
+            try {
+                check((int) WATER_SET_SCENE.invokeExact(live(), depthTexture, colorTexture), "cx_water_set_scene");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /**
          * Starts the pass in the depth stage: copies the bound draw framebuffer's colour and depth, binds the
          * copies on the frame's two units, makes {@code programId} current and sets the pass's uniforms on it.
          */
@@ -754,6 +773,19 @@ public final class CendaRender {
             try {
                 check((int) UW_GET_SETTINGS.invokeExact(live(), settingsStruct), "cx_underwater_get_settings");
                 return UnderwaterSettings.readFrom(settingsStruct);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /**
+         * The host's own copies of the scene's depth and colour (GL texture names of the viewport's size, such as
+         * the frame graph's {@code Pass.sceneDepth()} / {@code sceneColor()}), used by the draws that follow instead of copies the pass
+         * takes itself. Set them every frame; {@code (0, 0)} returns to the pass's own.
+         */
+        public void scene(int depthTexture, int colorTexture) {
+            try {
+                check((int) UW_SET_SCENE.invokeExact(live(), depthTexture, colorTexture), "cx_underwater_set_scene");
             } catch (Throwable t) {
                 throw rethrow(t);
             }
@@ -985,6 +1017,19 @@ public final class CendaRender {
                 int n = (int) VOL_PROGRAMS.invokeExact(live(), names, 8);
                 if (n < 0) throw new IllegalStateException("cx_volume_programs: " + lastError());
                 return names.asSlice(0, n * 4L).toArray(I32);
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /**
+         * The host's own copy of the scene's depth (a GL texture name of the viewport's size, such as the frame
+         * graph's {@code Pass.sceneDepth()}), used by the renders that follow instead of a copy the pass takes
+         * itself. Set it every frame; 0 returns to the pass's own.
+         */
+        public void scene(int depthTexture) {
+            try {
+                check((int) VOL_SET_SCENE.invokeExact(live(), depthTexture), "cx_volume_set_scene");
             } catch (Throwable t) {
                 throw rethrow(t);
             }

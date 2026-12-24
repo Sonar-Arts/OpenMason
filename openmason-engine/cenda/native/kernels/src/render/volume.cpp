@@ -245,6 +245,7 @@ struct cx_volume {
     float prev_view_proj_rel[16] = {};
     double prev_camera[3] = {0.0, 0.0, 0.0};
     SceneCopy scene;
+    gl::GLuint host_depth = 0;  // the host's own depth copy (cx_volume_set_scene); 0 = none
 
     // Stage timing (cx_volume_profile): five timestamps a frame, in a ring read back later.
     static constexpr int kTimerSlots = 4;
@@ -783,7 +784,13 @@ int32_t cx_volume_render(cx_volume* v, const cx_volume_frame* frame) {
         gl::GLsizei h = viewport[3] / s.divisor > 1 ? viewport[3] / s.divisor : 1;
         // The scene's depth, on the first 2D unit.
         g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(draw_fbo));
-        v->scene.copy_depth(viewport, f.units_2d[0]);
+        if (v->host_depth != 0) {
+            v->scene.release();
+            g.glActiveTexture(gl::TEXTURE0 + static_cast<gl::GLenum>(f.units_2d[0]));
+            g.glBindTexture(gl::TEXTURE_2D, v->host_depth);
+        } else {
+            v->scene.copy_depth(viewport, f.units_2d[0]);
+        }
         bool sized = v->march_fbo != 0 && v->buffer_width == w && v->buffer_height == h
                      && v->buffer_interleave == s.interleave;
         if (!sized) {
@@ -867,7 +874,7 @@ int32_t cx_volume_render(cx_volume* v, const cx_volume_frame* frame) {
             g.glActiveTexture(gl::TEXTURE0 + static_cast<gl::GLenum>(f.units_2d[1]));
             g.glBindTexture(gl::TEXTURE_2D, v->history_color[resolved]);
             g.glActiveTexture(gl::TEXTURE0 + static_cast<gl::GLenum>(f.units_2d[0]));
-            g.glBindTexture(gl::TEXTURE_2D, v->scene.depth_texture);
+            g.glBindTexture(gl::TEXTURE_2D, v->host_depth != 0 ? v->host_depth : v->scene.depth_texture);
             Program& composite = v->composite;
             g.glUseProgram(composite.id);
             composite.set1i("uVolBuffer", f.units_2d[1]);
@@ -963,6 +970,16 @@ int64_t cx_volume_gpu_bytes(const cx_volume* v) {
     bytes += static_cast<int64_t>(v->march_width) * v->march_height * (8 + 4) + 2 * pixels * (8 + 4);
     bytes += static_cast<int64_t>(v->scene.width) * v->scene.height * 4;
     return bytes;
+}
+
+int32_t cx_volume_set_scene(cx_volume* v, uint32_t depth) {
+    clear_error();
+    if (v == nullptr) {
+        set_error("null volume");
+        return CX_ERR_ARG;
+    }
+    v->host_depth = depth;
+    return CX_OK;
 }
 
 int32_t cx_volume_last_bake(const cx_volume* v) { return v != nullptr ? v->last_bake : 0; }

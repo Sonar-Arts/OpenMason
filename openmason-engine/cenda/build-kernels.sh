@@ -229,6 +229,9 @@ check_abi "atmosphere" "$HERE/native/kernels/include/mason/atmosphere.h" MATM_AB
 # Dynamic lights (mlt_*, #131: selection, the light block, point shadows, sun cascades, bounce light).
 check_abi "lights" "$HERE/native/kernels/include/mason/lights.h" MLT_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/lighting/MasonLights.java"
+# The frame graph (mfg_*, #132: pass order, the shared scene copies, the state between passes).
+check_abi "frame graph" "$HERE/native/kernels/include/mason/frame.h" MFG_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/frame/FrameGraph.java"
 # The tool catalog (ct_*, #176: which tools the MCP server lists per session).
 check_abi "tool catalog" "$HERE/native/kernels/include/cenda/tool_catalog.h" CT_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/toolcatalog/CendaToolCatalog.java"

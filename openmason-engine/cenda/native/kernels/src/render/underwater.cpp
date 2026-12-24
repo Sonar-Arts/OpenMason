@@ -54,6 +54,9 @@ struct cx_underwater {
     FullscreenTriangle quad;
     gl::GLuint program = 0;
     SceneCopy scene;
+    // The host's own scene copies (cx_underwater_set_scene), used instead of `scene`; 0 = none.
+    gl::GLuint host_depth = 0;
+    gl::GLuint host_color = 0;
 };
 
 extern "C" {
@@ -207,7 +210,15 @@ int32_t cx_underwater_draw_with(cx_underwater* u, uint32_t host_program, const c
 
     gl::GLint viewport[4] = {0, 0, 0, 0};
     g.glGetIntegerv(gl::VIEWPORT, viewport);
-    u->scene.copy(viewport, frame->scene_depth_unit, frame->scene_color_unit);
+    if (u->host_depth != 0) {
+        u->scene.release();
+        g.glActiveTexture(gl::TEXTURE0 + static_cast<gl::GLenum>(frame->scene_depth_unit));
+        g.glBindTexture(gl::TEXTURE_2D, u->host_depth);
+        g.glActiveTexture(gl::TEXTURE0 + static_cast<gl::GLenum>(frame->scene_color_unit));
+        g.glBindTexture(gl::TEXTURE_2D, u->host_color);
+    } else {
+        u->scene.copy(viewport, frame->scene_depth_unit, frame->scene_color_unit);
+    }
 
     g.glDisable(gl::DEPTH_TEST);
     g.glDepthMask(gl::FALSE_);
@@ -258,6 +269,17 @@ int32_t cx_underwater_draw_with(cx_underwater* u, uint32_t host_program, const c
     if (blend) g.glEnable(gl::BLEND);
     if (cull) g.glEnable(gl::CULL_FACE);
     g.glDepthMask(depth_mask);
+    return CX_OK;
+}
+
+int32_t cx_underwater_set_scene(cx_underwater* u, uint32_t depth, uint32_t color) {
+    clear_error();
+    if (u == nullptr || (depth == 0) != (color == 0)) {
+        set_error("null underwater pass, or only one of the two scene copies");
+        return CX_ERR_ARG;
+    }
+    u->host_depth = depth;
+    u->host_color = color;
     return CX_OK;
 }
 

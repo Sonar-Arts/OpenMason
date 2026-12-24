@@ -36,6 +36,7 @@ shadow	openmason-engine/engine-core	com/openmason/engine/rendering/shadow/**/*Te
 sky	openmason-engine/engine-core	com/openmason/engine/rendering/sky/**/*Test
 atmosphere	openmason-engine/engine-core	com/openmason/engine/atmosphere/**/*Test
 lighting-native	openmason-engine/engine-core	com/openmason/engine/rendering/lighting/**/*Test
+frame-graph	openmason-engine/engine-core	com/openmason/engine/rendering/frame/**/*Test
 water	openmason-engine/engine-core	com/openmason/engine/rendering/water/**/*Test
 volume	openmason-engine/engine-core	com/openmason/engine/rendering/volume/**/*Test
 postfx	openmason-engine/engine-core	com/openmason/engine/rendering/postfx/**/*Test

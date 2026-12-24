@@ -95,6 +95,7 @@ inline constexpr GLenum COLOR_ATTACHMENT0 = 0x8CE0;
 inline constexpr GLenum FRAMEBUFFER = 0x8D40;
 inline constexpr GLenum ONE = 1;
 inline constexpr GLenum SRC_ALPHA = 0x0302;
+inline constexpr GLenum ONE_MINUS_SRC_ALPHA = 0x0303;
 inline constexpr GLenum RED = 0x1903;
 inline constexpr GLenum REPEAT = 0x2901;
 inline constexpr GLenum TEXTURE_BINDING_3D = 0x806A;
