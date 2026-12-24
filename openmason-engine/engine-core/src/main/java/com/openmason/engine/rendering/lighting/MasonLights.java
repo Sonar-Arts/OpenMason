@@ -42,7 +42,7 @@ public final class MasonLights {
     private static final Logger LOGGER = LoggerFactory.getLogger(MasonLights.class);
 
     /** Must equal {@code MLT_ABI_VERSION} in lights.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
+    static final int EXPECTED_ABI = 2;
 
     /** {@code MLT_OK} and the {@code MLT_ERR_*} codes. */
     static final int OK = 0, ERR_ARG = -1, ERR_STATE = -2, ERR_GL = -3, ERR_ALLOC = -4;
@@ -257,6 +257,8 @@ public final class MasonLights {
     private static final MethodHandle PS_BEGIN;
     private static final MethodHandle PS_TERRAIN;
     private static final MethodHandle PS_CASTERS;
+    private static final MethodHandle PS_NO_CASTERS;
+    private static final MethodHandle PS_COPIES;
     private static final MethodHandle PS_END;
     private static final MethodHandle PS_BIND;
     private static final MethodHandle PS_INVALIDATE;
@@ -332,6 +334,8 @@ public final class MasonLights {
         PS_BEGIN = handle(lookup, missing, "mlt_pshadow_begin", FunctionDescriptor.of(I32, ADDR));
         PS_TERRAIN = handle(lookup, missing, "mlt_pshadow_terrain", FunctionDescriptor.of(I32, ADDR, I32, I32));
         PS_CASTERS = handle(lookup, missing, "mlt_pshadow_casters", FunctionDescriptor.of(I32, ADDR, I32, I32));
+        PS_NO_CASTERS = handle(lookup, missing, "mlt_pshadow_no_casters", FunctionDescriptor.of(I32, ADDR, I32, I32));
+        PS_COPIES = handle(lookup, missing, "mlt_pshadow_copies", FunctionDescriptor.of(I64, ADDR));
         PS_END = handle(lookup, missing, "mlt_pshadow_end", FunctionDescriptor.of(I32, ADDR, I32));
         PS_BIND = handle(lookup, missing, "mlt_pshadow_bind", FunctionDescriptor.of(I32, ADDR, I32));
         PS_INVALIDATE = handle(lookup, missing, "mlt_pshadow_invalidate", FunctionDescriptor.ofVoid(ADDR));
@@ -1227,6 +1231,27 @@ public final class MasonLights {
         public void casters(int light, int face) {
             try {
                 check((int) PS_CASTERS.invokeExact(live(), light, face), "mlt_pshadow_casters");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /**
+         * Nothing moving casts into this face this frame: instead of {@link #casters}. Copies the terrain only when
+         * the live layer still shows a caster. GL.
+         */
+        public void noCasters(int light, int face) {
+            try {
+                check((int) PS_NO_CASTERS.invokeExact(live(), light, face), "mlt_pshadow_no_casters");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+        }
+
+        /** Live layers copied from the cached terrain so far (tests, profiling). */
+        public long copies() {
+            try {
+                return (long) PS_COPIES.invokeExact(live());
             } catch (Throwable t) {
                 throw rethrow(t);
             }

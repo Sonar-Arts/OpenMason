@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import static org.lwjgl.glfw.GLFW.GLFW_ANY_PLATFORM;
 import static org.lwjgl.glfw.GLFW.GLFW_PLATFORM;
 import static org.lwjgl.glfw.GLFW.GLFW_PLATFORM_COCOA;
+import static org.lwjgl.glfw.GLFW.GLFW_PLATFORM_NULL;
 import static org.lwjgl.glfw.GLFW.GLFW_PLATFORM_WAYLAND;
 import static org.lwjgl.glfw.GLFW.GLFW_PLATFORM_WIN32;
 import static org.lwjgl.glfw.GLFW.GLFW_PLATFORM_X11;
@@ -28,7 +29,7 @@ import static org.lwjgl.glfw.GLFW.glfwTerminate;
  *   <li>{@link GlDriverThreading}: NVIDIA threaded optimization off before the driver loads (it
  *       garbles Skia GPU paints), opt out with {@code -Dopenmason.gl.threaded=true};</li>
  *   <li>the Linux backend choice ({@link BackendDecision}, from the host's {@link BackendPolicy} and
- *       {@code -Dopenmason.glfw.platform=auto|x11|wayland|any});</li>
+ *       {@code -Dopenmason.glfw.platform=auto|x11|wayland|headless|any});</li>
  *   <li>{@code glfwInit()}; a pinned backend that fails to start (no reachable X display, no
  *       Wayland compositor) is retried with {@code GLFW_ANY_PLATFORM}.</li>
  * </ol>
@@ -101,6 +102,10 @@ public final class DisplayBackend {
                 logger.info("[Display] Pinning GLFW backend to Wayland: {}.", d.reason());
                 glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
             }
+            case HEADLESS -> {
+                logger.info("[Display] No window system (glfw.platform=headless): offscreen at the requested size.");
+                glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_NULL);
+            }
             case DEFAULT -> {
                 if (linux && !d.warning()) {
                     logger.debug("[Display] Backend left to GLFW: {}", d.reason());
@@ -115,13 +120,19 @@ public final class DisplayBackend {
         return glfwGetPlatform() == GLFW_PLATFORM_WAYLAND;
     }
 
-    /** "Wayland", "X11", "Win32", "Cocoa" or "unknown". */
+    /** True when there is no window system: nothing is shown, the framebuffer keeps the size asked for. */
+    public static boolean isHeadless() {
+        return glfwGetPlatform() == GLFW_PLATFORM_NULL;
+    }
+
+    /** "Wayland", "X11", "Win32", "Cocoa", "headless" or "unknown". */
     public static String platformName() {
         return switch (glfwGetPlatform()) {
             case GLFW_PLATFORM_WAYLAND -> "Wayland";
             case GLFW_PLATFORM_X11 -> "X11";
             case GLFW_PLATFORM_WIN32 -> "Win32";
             case GLFW_PLATFORM_COCOA -> "Cocoa";
+            case GLFW_PLATFORM_NULL -> "headless";
             default -> "unknown";
         };
     }

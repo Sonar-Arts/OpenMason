@@ -315,9 +315,25 @@ struct mlt_pshadow {
     bool drawn = false;  // the live array holds a frame
     SavedState saved;
     int64_t refreshes = 0;
+    std::vector<char> still;  // by layer: the live layer IS the cached terrain, nothing drawn over it
+    int64_t copies = 0;
 };
 
 namespace {
+
+// Makes the live layer the cached terrain again and leaves it bound.
+bool copy_terrain(mlt_pshadow* s, int32_t layer) {
+    const gl::Api& g = gl::api();
+    const int32_t res = s->settings.resolution;
+    // A full depth blit overwrites the live layer: no clear needed.
+    if (!s->live.bind_layer(layer)) return false;
+    g.glBindFramebuffer(gl::READ_FRAMEBUFFER, s->terrain.fbo);
+    g.glFramebufferTextureLayer(gl::READ_FRAMEBUFFER, gl::DEPTH_ATTACHMENT, s->terrain.texture, 0, layer);
+    g.glBlitFramebuffer(0, 0, res, res, 0, 0, res, res, gl::DEPTH_BUFFER_BIT, gl::NEAREST);
+    g.glBindFramebuffer(gl::FRAMEBUFFER, s->live.fbo);
+    s->copies++;
+    return true;
+}
 
 void apply_settings(mlt_pshadow* s, const mlt_pshadow_settings& settings) {
     bool resized = s->settings.resolution != settings.resolution || s->settings.capacity != settings.capacity;
@@ -530,6 +546,7 @@ int32_t mlt_pshadow_begin(mlt_pshadow* shadows) {
         // New arrays only follow a settings change, which dropped the cache and the plan, so every
         // light planned since refreshes its terrain.
         shadows->reallocate = false;
+        shadows->still.assign(static_cast<size_t>(layers), 0);
         shadows->drawn = false;
     }
     g.glEnable(gl::DEPTH_TEST);
@@ -549,7 +566,9 @@ int32_t mlt_pshadow_terrain(mlt_pshadow* shadows, int32_t light, int32_t face) {
     if (int32_t r = check_light_face(shadows, light, face); r != MLT_OK) return r;
     if (!shadows->open) return out_of_order("terrain outside begin .. end");
     if (!shadows->plan[static_cast<size_t>(light)].refresh) return out_of_order("terrain of a light that does not refresh");
-    if (!shadows->terrain.bind_layer(light * MLT_SHADOW_FACES + face)) return MLT_ERR_GL;
+    const int32_t layer = light * MLT_SHADOW_FACES + face;
+    shadows->still[static_cast<size_t>(layer)] = 0;
+    if (!shadows->terrain.bind_layer(layer)) return MLT_ERR_GL;
     gl::api().glClear(gl::DEPTH_BUFFER_BIT);
     return MLT_OK;
 }
@@ -558,15 +577,20 @@ int32_t mlt_pshadow_casters(mlt_pshadow* shadows, int32_t light, int32_t face) {
     clear_error();
     if (int32_t r = check_light_face(shadows, light, face); r != MLT_OK) return r;
     if (!shadows->open) return out_of_order("casters outside begin .. end");
-    const gl::Api& g = gl::api();
-    int32_t layer = light * MLT_SHADOW_FACES + face;
-    int32_t res = shadows->settings.resolution;
-    // A full depth blit overwrites the live layer: no clear needed.
-    if (!shadows->live.bind_layer(layer)) return MLT_ERR_GL;
-    g.glBindFramebuffer(gl::READ_FRAMEBUFFER, shadows->terrain.fbo);
-    g.glFramebufferTextureLayer(gl::READ_FRAMEBUFFER, gl::DEPTH_ATTACHMENT, shadows->terrain.texture, 0, layer);
-    g.glBlitFramebuffer(0, 0, res, res, 0, 0, res, res, gl::DEPTH_BUFFER_BIT, gl::NEAREST);
-    g.glBindFramebuffer(gl::FRAMEBUFFER, shadows->live.fbo);
+    const int32_t layer = light * MLT_SHADOW_FACES + face;
+    shadows->still[static_cast<size_t>(layer)] = 0;  // the host draws over it
+    return copy_terrain(shadows, layer) ? MLT_OK : MLT_ERR_GL;
+}
+
+int32_t mlt_pshadow_no_casters(mlt_pshadow* shadows, int32_t light, int32_t face) {
+    clear_error();
+    if (int32_t r = check_light_face(shadows, light, face); r != MLT_OK) return r;
+    if (!shadows->open) return out_of_order("no_casters outside begin .. end");
+    const int32_t layer = light * MLT_SHADOW_FACES + face;
+    char& still = shadows->still[static_cast<size_t>(layer)];
+    if (still != 0) return MLT_OK;
+    if (!copy_terrain(shadows, layer)) return MLT_ERR_GL;
+    still = 1;
     return MLT_OK;
 }
 
@@ -603,6 +627,8 @@ void mlt_pshadow_invalidate(mlt_pshadow* shadows) {
     shadows->planned = 0;
     shadows->committed = true;
 }
+
+int64_t mlt_pshadow_copies(const mlt_pshadow* shadows) { return shadows == nullptr ? 0 : shadows->copies; }
 
 int64_t mlt_pshadow_refreshes(const mlt_pshadow* shadows) { return shadows == nullptr ? 0 : shadows->refreshes; }
 

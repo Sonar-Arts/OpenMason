@@ -49,6 +49,12 @@ class BackendDecisionTest {
     }
 
     @Test
+    void headlessNeedsNoDisplayBackend() {
+        assertEquals(Pin.HEADLESS, pin(AUTO_WAYLAND, "headless", BLOCKED, false, false));
+        assertEquals(Pin.HEADLESS, pin(PREFER_X11, " Headless ", null, true, true));
+    }
+
+    @Test
     void explicitPreferencesOverrideEitherPolicy() {
         for (BackendPolicy p : BackendPolicy.values()) {
             assertEquals(Pin.X11, pin(p, "x11", null, true, true), p.name());

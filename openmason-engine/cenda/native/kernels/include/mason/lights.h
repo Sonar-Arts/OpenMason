@@ -53,7 +53,7 @@
 extern "C" {
 #endif
 
-#define MLT_ABI_VERSION 1
+#define MLT_ABI_VERSION 2
 
 enum {
     MLT_OK = 0,
@@ -294,8 +294,13 @@ int32_t mlt_pshadow_begin(mlt_pshadow* shadows);
 int32_t mlt_pshadow_terrain(mlt_pshadow* shadows, int32_t light, int32_t face);
 
 /* GL. Copies the cached terrain layer of (light, face) into the LIVE array and binds the live
- * layer; the host then draws the face's casters. Every planned face, every frame. */
+ * layer; the host then draws the face's casters. Every planned face, every frame, takes either this
+ * or mlt_pshadow_no_casters. */
 int32_t mlt_pshadow_casters(mlt_pshadow* shadows, int32_t light, int32_t face);
+
+/* GL. Says that nothing moving casts into (light, face) this frame: its live layer is the terrain
+ * alone, copied only when it is not that already (ABI 2). A torch in an empty room costs nothing. */
+int32_t mlt_pshadow_no_casters(mlt_pshadow* shadows, int32_t light, int32_t face);
 
 /* GL. Closes the pass: commits the cache, restores the saved state, binds the live array on
  * texture unit `unit` (the active texture is restored). */
@@ -309,6 +314,9 @@ void mlt_pshadow_invalidate(mlt_pshadow* shadows);
 
 /* Terrain layers redrawn since create (tests, profiling). */
 int64_t mlt_pshadow_refreshes(const mlt_pshadow* shadows);
+
+/* Live layers copied from the cached terrain since create (tests, profiling). */
+int64_t mlt_pshadow_copies(const mlt_pshadow* shadows);
 void mlt_pshadow_destroy(mlt_pshadow* shadows);
 
 /* =============================================================================================

@@ -13,6 +13,7 @@ import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GL40;
 import org.lwjgl.opengl.GL42;
 import org.lwjgl.opengl.GL43;
+import org.lwjgl.opengl.GL44;
 
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
@@ -166,6 +167,13 @@ public final class MmsGpuCuller implements AutoCloseable {
     private static final int STATS_SLOTS = 4;
     private static final int STATS_WORDS = 4;
     private int statsBuffer;
+    /**
+     * CPU-visible copy of {@link #statsBuffer} (persistently mapped, GL 4.4 / ARB_buffer_storage; 0 without it), copied slot by slot at the
+     * end of a pass. Reading the counters themselves with glGetBufferSubData waits for everything queued against that
+     * buffer - the frame just submitted included, whichever slot is asked for - so it cost a full CPU-GPU sync a frame.
+     */
+    private int statsReadback;
+    private ByteBuffer statsMapped;
     private final long[] statsFence = new long[STATS_SLOTS];
     private final long[] statsEpoch = new long[STATS_SLOTS];
     private int statsSlot;
@@ -367,8 +375,10 @@ public final class MmsGpuCuller implements AutoCloseable {
             statsBuffer = GL15.glGenBuffers();
             GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, statsBuffer);
             GL15.glBufferData(GL43.GL_SHADER_STORAGE_BUFFER,
-                (long) STATS_SLOTS * STATS_WORDS * Integer.BYTES, GL15.GL_DYNAMIC_READ);
+                // GPU-only. With a READ hint the driver keeps it in CPU memory, and clearing a slot waits for the GPU.
+                (long) STATS_SLOTS * STATS_WORDS * Integer.BYTES, GL15.GL_DYNAMIC_COPY);
             GL15.glBindBuffer(GL43.GL_SHADER_STORAGE_BUFFER, 0);
+            mapStatsReadback();
             return true;
         } catch (RuntimeException e) {
             hizFailed = true;
@@ -378,9 +388,38 @@ public final class MmsGpuCuller implements AutoCloseable {
         }
     }
 
+    private void mapStatsReadback() {
+        if (!GL.getCapabilities().OpenGL44 && !GL.getCapabilities().GL_ARB_buffer_storage) {
+            return; // no counters then: they are only worth having for free
+        }
+        long bytes = (long) STATS_SLOTS * STATS_WORDS * Integer.BYTES;
+        int access = GL30.GL_MAP_READ_BIT | GL44.GL_MAP_PERSISTENT_BIT | GL44.GL_MAP_COHERENT_BIT;
+        statsReadback = GL15.glGenBuffers();
+        GL15.glBindBuffer(GL31.GL_COPY_WRITE_BUFFER, statsReadback);
+        GL44.glBufferStorage(GL31.GL_COPY_WRITE_BUFFER, bytes, access | GL44.GL_CLIENT_STORAGE_BIT);
+        statsMapped = GL30.glMapBufferRange(GL31.GL_COPY_WRITE_BUFFER, 0, bytes, access);
+        GL15.glBindBuffer(GL31.GL_COPY_WRITE_BUFFER, 0);
+    }
+
+    /** Copies this pass's counters to where the CPU can read them, and fences the copy. */
+    private void sendStats() {
+        if (statsMapped == null) {
+            return;
+        }
+        long offset = (long) statsSlot * STATS_WORDS * Integer.BYTES;
+        GL42.glMemoryBarrier(GL42.GL_BUFFER_UPDATE_BARRIER_BIT);
+        GL15.glBindBuffer(GL31.GL_COPY_READ_BUFFER, statsBuffer);
+        GL15.glBindBuffer(GL31.GL_COPY_WRITE_BUFFER, statsReadback);
+        GL31.glCopyBufferSubData(GL31.GL_COPY_READ_BUFFER, GL31.GL_COPY_WRITE_BUFFER, offset, offset,
+            (long) STATS_WORDS * Integer.BYTES);
+        GL15.glBindBuffer(GL31.GL_COPY_READ_BUFFER, 0);
+        GL15.glBindBuffer(GL31.GL_COPY_WRITE_BUFFER, 0);
+        statsFence[statsSlot] = GL32.glFenceSync(GL32.GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+    }
+
     /** Reads every finished stats slot without waiting; keeps the newest. */
     private void harvestStats() {
-        if (statsBuffer == 0) {
+        if (statsMapped == null) {
             return;
         }
         for (int s = 0; s < STATS_SLOTS; s++) {
@@ -397,14 +436,10 @@ public final class MmsGpuCuller implements AutoCloseable {
             if (statsEpoch[s] <= lastStatsEpoch) {
                 continue;
             }
-            try (MemoryStack stack = MemoryStack.stackPush()) {
-                IntBuffer words = stack.mallocInt(STATS_WORDS);
-                GL15.glBindBuffer(GL31.GL_COPY_READ_BUFFER, statsBuffer);
-                GL15.glGetBufferSubData(GL31.GL_COPY_READ_BUFFER, (long) s * STATS_WORDS * Integer.BYTES, words);
-                GL15.glBindBuffer(GL31.GL_COPY_READ_BUFFER, 0);
-                lastStats = new HiZStats(statsEpoch[s], words.get(0), words.get(1), words.get(2), words.get(3));
-                lastStatsEpoch = statsEpoch[s];
-            }
+            int at = s * STATS_WORDS * Integer.BYTES;
+            lastStats = new HiZStats(statsEpoch[s], statsMapped.getInt(at), statsMapped.getInt(at + 4),
+                statsMapped.getInt(at + 8), statsMapped.getInt(at + 12));
+            lastStatsEpoch = statsEpoch[s];
         }
     }
 
@@ -621,7 +656,7 @@ public final class MmsGpuCuller implements AutoCloseable {
         GL30.glBindVertexArray(0);
         commands.endPass();
         if (mode == Mode.LATE && pairActive) {
-            statsFence[statsSlot] = GL32.glFenceSync(GL32.GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+            sendStats();
         }
         if (mode == Mode.LATE) {
             pairActive = false;
@@ -662,6 +697,11 @@ public final class MmsGpuCuller implements AutoCloseable {
         if (statsBuffer != 0) {
             GL15.glDeleteBuffers(statsBuffer);
             statsBuffer = 0;
+        }
+        if (statsReadback != 0) {
+            GL15.glDeleteBuffers(statsReadback); // unmaps it
+            statsReadback = 0;
+            statsMapped = null;
         }
     }
 }

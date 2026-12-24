@@ -337,4 +337,23 @@ class MmsArenaAllocatorTest {
         assertEquals(a.length() + c.length(), total);
         assertEquals(arena.used(), total);
     }
+
+    /** The page sweep skips an arena whose revision it has seen: every change of what is live must move it. */
+    @org.junit.jupiter.api.Test
+    void theRevisionMovesWithEveryChangeOfWhatIsLive() {
+        MmsArenaAllocator arena = new MmsArenaAllocator(100);
+        int start = arena.revision();
+        MmsArenaAllocator.Segment a = arena.alloc(10);
+        int allocated = arena.revision();
+        org.junit.jupiter.api.Assertions.assertNotEquals(start, allocated);
+        org.junit.jupiter.api.Assertions.assertNull(arena.alloc(1000));
+        assertEquals(allocated, arena.revision());   // nothing was placed
+        arena.extendTo(200);
+        assertEquals(allocated, arena.revision());   // nothing live moved
+        arena.compactTo(300);
+        int moved = arena.revision();
+        org.junit.jupiter.api.Assertions.assertNotEquals(allocated, moved);
+        arena.free(a);
+        org.junit.jupiter.api.Assertions.assertNotEquals(moved, arena.revision());
+    }
 }

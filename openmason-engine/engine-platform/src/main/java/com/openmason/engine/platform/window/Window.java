@@ -207,6 +207,10 @@ public final class Window {
         if (spec.debugContext()) {
             glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_TRUE);
         }
+        if (DisplayBackend.isHeadless()) {
+            // The null platform has no native GL of its own: EGL draws into an offscreen surface.
+            glfwWindowHint(GLFW_CONTEXT_CREATION_API, GLFW_EGL_CONTEXT_API);
+        }
         if (spec.waylandAppId() != null) {
             // Wayland identifies applications by app_id; ignored on other platforms.
             glfwWindowHintString(GLFW_WAYLAND_APP_ID, spec.waylandAppId());

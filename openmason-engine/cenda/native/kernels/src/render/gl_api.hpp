@@ -234,6 +234,8 @@ inline constexpr GLenum DRAW_BUFFER = 0x0C01;
     X(glGenQueries, void, (GLsizei n, GLuint* ids))                                                  \
     X(glDeleteQueries, void, (GLsizei n, const GLuint* ids))                                         \
     X(glQueryCounter, void, (GLuint id, GLenum target))                                              \
+    X(glBeginQuery, void, (GLenum target, GLuint id))                                                \
+    X(glEndQuery, void, (GLenum target))                                                             \
     X(glGetQueryObjectiv, void, (GLuint id, GLenum pname, GLint* params))                            \
     X(glGetQueryObjectui64v, void, (GLuint id, GLenum pname, GLuint64* params))                      \
     X(glBufferSubData, void, (GLenum target, GLsizeiptr offset, GLsizeiptr size, const void* data))  \

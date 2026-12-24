@@ -232,6 +232,9 @@ check_abi "lights" "$HERE/native/kernels/include/mason/lights.h" MLT_ABI_VERSION
 # The frame graph (mfg_*, #132: pass order, the shared scene copies, the state between passes).
 check_abi "frame graph" "$HERE/native/kernels/include/mason/frame.h" MFG_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/frame/FrameGraph.java"
+# The frame profiler (mfp_*: CPU + GPU scopes over a window of frames).
+check_abi "frame profiler" "$HERE/native/kernels/include/mason/profile.h" MFP_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/frame/FrameProfiler.java"
 # The asset registry (mas_*, #133: loading by id, references, dependencies, hot reload).
 check_abi "asset registry" "$HERE/native/kernels/include/mason/assets.h" MAS_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/assets/AssetRegistry.java"

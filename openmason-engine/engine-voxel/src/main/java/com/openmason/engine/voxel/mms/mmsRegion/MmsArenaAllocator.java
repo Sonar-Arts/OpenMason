@@ -58,6 +58,7 @@ public final class MmsArenaAllocator {
     private Segment head;
     private long capacity;
     private long used;
+    private int revision;
 
     public MmsArenaAllocator(int initialCapacity) {
         if (initialCapacity <= 0) {
@@ -73,6 +74,11 @@ public final class MmsArenaAllocator {
 
     public long used() {
         return used;
+    }
+
+    /** Changes whenever a live segment comes, goes or moves. */
+    public int revision() {
+        return revision;
     }
 
     public boolean isEmpty() {
@@ -110,6 +116,7 @@ public final class MmsArenaAllocator {
             result = carved;
         }
         used += length;
+        revision++;
         return result;
     }
 
@@ -120,6 +127,7 @@ public final class MmsArenaAllocator {
         }
         segment.free = true;
         used -= segment.length;
+        revision++;
 
         Segment next = segment.next;
         if (next != null && next.free) {
@@ -195,6 +203,7 @@ public final class MmsArenaAllocator {
             throw new IllegalArgumentException("Arena capacity limit exceeded: " + newCapacity);
         }
 
+        revision++;
         // Collect live segments in offset order (the chain is offset-ordered).
         List<Segment> live = new ArrayList<>();
         for (Segment s = head; s != null; s = s.next) {

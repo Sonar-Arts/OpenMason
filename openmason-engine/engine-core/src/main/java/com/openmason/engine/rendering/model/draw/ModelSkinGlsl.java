@@ -11,7 +11,10 @@ package com.openmason.engine.rendering.model.draw;
  *   <li>{@code u_jointPalette}: the joint palette ({@link JointPaletteTexture}, 4 RGBA32F texels = one
  *       column-major matrix per joint) on {@link JointPaletteTexture#DEFAULT_UNIT}.</li>
  * </ul>
- * The blended matrix {@code sum_k (q_k / 65535) K(joint_k)} uses exactly the weights {@code cr_skin_deform} uses on
+ * An instanced draw uploads its instances' palettes one after another and sets {@code u_jointStride} to the joints of
+ * one; a plain draw is instance 0, whatever the stride.
+ *
+ * <p>The blended matrix {@code sum_k (q_k / 65535) K(joint_k)} uses exactly the weights {@code cr_skin_deform} uses on
  * the CPU. With {@code u_skinned} false (or a vertex with no influences) the matrix is the identity, so a host can
  * keep drawing rigid parts with a per-part {@code model} matrix. Attribute location 3 (the ABI 2 weights) carries the
  * morph ranges since #171 ({@link ModelMorphGlsl}).
@@ -44,9 +47,10 @@ public final class ModelSkinGlsl {
             uniform samplerBuffer u_jointPalette;
             uniform usamplerBuffer u_skinInfluences;
             uniform bool u_skinned;
+            uniform int u_jointStride; // instanced draws: joints per instance, one instance's palette after another
 
             mat4 skinJointMatrix(uint joint) {
-                int base = int(joint) * 4;
+                int base = (int(joint) + gl_InstanceID * u_jointStride) * 4;
                 return mat4(texelFetch(u_jointPalette, base),
                             texelFetch(u_jointPalette, base + 1),
                             texelFetch(u_jointPalette, base + 2),

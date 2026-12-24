@@ -18,7 +18,9 @@ public record BackendDecision(Pin pin, String reason, boolean warning) {
         /** No hint: GLFW picks (native Wayland under a Wayland session, else X11). */
         DEFAULT,
         X11,
-        WAYLAND
+        WAYLAND,
+        /** GLFW's null platform: no window system, the framebuffer is exactly the size asked for (EGL). */
+        HEADLESS
     }
 
     /** The default {@code openmason.glfw.platform} value: follow the host's {@link BackendPolicy}. */
@@ -27,7 +29,7 @@ public record BackendDecision(Pin pin, String reason, boolean warning) {
     /**
      * @param policy           the host's policy for {@code auto}
      * @param linux            running on Linux (elsewhere there is nothing to choose)
-     * @param preference       {@code auto|x11|wayland|any} (null = auto; unknown values = auto)
+     * @param preference       {@code auto|x11|wayland|headless|any} (null = auto; unknown values = auto)
      * @param nvidiaDriver     the loaded NVIDIA driver version, or null
      * @param x11Supported     {@code glfwPlatformSupported(GLFW_PLATFORM_X11)}
      * @param waylandSupported {@code glfwPlatformSupported(GLFW_PLATFORM_WAYLAND)}
@@ -47,6 +49,9 @@ public record BackendDecision(Pin pin, String reason, boolean warning) {
                         ? new BackendDecision(Pin.WAYLAND, "requested via glfw.platform=wayland", false)
                         : new BackendDecision(Pin.DEFAULT,
                                 "wanted Wayland (glfw.platform=wayland) but the Wayland backend is unavailable", true);
+            }
+            case "headless" -> {
+                return new BackendDecision(Pin.HEADLESS, "requested via glfw.platform=headless", false);
             }
             case "x11" -> {
                 return x11(x11Supported, "requested via glfw.platform=x11");

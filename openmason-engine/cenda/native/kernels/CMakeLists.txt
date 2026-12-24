@@ -209,6 +209,7 @@ add_library(cenda_kernels SHARED
         src/lights/sun_schedule.cpp
         src/lights/indirect.cpp
         src/frame/frame.cpp
+        src/frame/profile.cpp
         src/assets/asset_registry.cpp
         src/assets/file_watcher.cpp
         src/replication/schema.cpp

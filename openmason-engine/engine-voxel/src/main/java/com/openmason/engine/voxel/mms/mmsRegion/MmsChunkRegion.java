@@ -1019,9 +1019,13 @@ public final class MmsChunkRegion {
         if (usedBytes > 0 && (committed - usedBytes) * 8 < committed) {
             return false;   // dead pages are a subset of the slack: cheap reject before the page scan
         }
+        if (alloc.revision() == sweptRevision[arena]) {
+            return false;   // the same segments had too few dead pages last time (the sweep runs every frame)
+        }
         BitSet dead = deadPages(vertex);
         long deadBytes = (long) dead.cardinality() * pageSize;
         if (deadBytes == 0 || (usedBytes > 0 && deadBytes * 8 < committed)) {
+            sweptRevision[arena] = alloc.revision();
             return false;
         }
         // Everything queued so far — including the last draws of the freed
@@ -1030,6 +1034,9 @@ public final class MmsChunkRegion {
         pendingDecommitFence[arena] = GL32.glFenceSync(GL32.GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
         return false;
     }
+
+    /** Per arena: the allocator revision whose page scan found nothing worth freeing. */
+    private final int[] sweptRevision = {-1, -1};
 
     /** Committed pages of one arena that no live segment touches. */
     private BitSet deadPages(boolean vertex) {
