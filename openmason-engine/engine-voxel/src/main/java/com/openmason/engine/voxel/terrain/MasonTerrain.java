@@ -32,7 +32,7 @@ import java.lang.invoke.MethodHandle;
 public final class MasonTerrain implements AutoCloseable {
 
     /** Must equal {@code MTR_ABI_VERSION} in terrain.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
+    static final int EXPECTED_ABI = 2;
 
     static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;

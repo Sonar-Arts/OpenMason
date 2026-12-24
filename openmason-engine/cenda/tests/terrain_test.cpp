@@ -501,7 +501,7 @@ void test_cubes() {
     ps.radius = 40;
     mlt_pshadow* shadows = mlt_pshadow_create(&ps);
     const float light[3] = {static_cast<float>(12 * 32 - 20 - v.origin[0]), 16, 16};
-    CHECK(mtr_cubes_plan_shadows(cubes, shadows, v.origin, light, 1) == MTR_OK);
+    CHECK(mtr_cubes_plan_shadows(cubes, shadows, v.origin, light, 1, nullptr, 0) == MTR_OK);
     reset_draws();
     CHECK(mtr_cubes_draw_shadow(cubes, shadows, 0, 0) == MTR_OK);  // +X
     CHECK((drawn_tags()

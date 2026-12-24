@@ -221,14 +221,26 @@ public final class ModelGpuMesh implements AutoCloseable {
      */
     public void uploadMorphWeights(float[] weights) {
         if (morphs == null) return;
-        float[] clamped = weights == null ? morphs.clampWeights(defaults(), morphClamped)
-                : morphs.clampWeights(weights, morphClamped);
+        float[] clamped = clampedMorphWeights(weights);
         morphUpload.clear();
         morphUpload.put(clamped, 0, morphs.targetCount()).flip();
         GL15.glBindBuffer(GL31.GL_TEXTURE_BUFFER, morphWeightBuffer);
         GL15.glBufferSubData(GL31.GL_TEXTURE_BUFFER, 0L, morphUpload);
         GL15.glBindBuffer(GL31.GL_TEXTURE_BUFFER, 0);
         uploadedBytes += 4L * morphs.targetCount();
+    }
+
+    /** The shape keys' record buffer texture ({@link ModelMorphGlsl#DELTAS_UNIT}); 0 without morphs. */
+    public int morphRecordTexture() {
+        return morphs != null ? morphDeltaTexture : 0;
+    }
+
+    /**
+     * {@code weights} (null = every target's default) clamped to each target's range, for a pass that uploads them
+     * itself; null without morphs. Reused by the next call.
+     */
+    public float[] clampedMorphWeights(float[] weights) {
+        return morphs == null ? null : morphs.clampWeights(weights == null ? defaults() : weights, morphClamped);
     }
 
     private float[] defaultWeights;

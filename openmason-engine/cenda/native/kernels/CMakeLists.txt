@@ -223,6 +223,9 @@ add_library(cenda_kernels SHARED
         src/terrain/sets.cpp
         src/terrain/cubes.cpp
         src/terrain/nodes.cpp
+        src/shadow/depth_layers.cpp
+        src/shadow/casters.cpp
+        src/shadow/pass.cpp
         src/particles/particle_gpu.cpp
         src/assets/asset_registry.cpp
         src/assets/file_watcher.cpp

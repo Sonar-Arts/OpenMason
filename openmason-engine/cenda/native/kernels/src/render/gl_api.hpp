@@ -148,6 +148,7 @@ inline constexpr GLenum TEXTURE_BUFFER = 0x8C2A;
 inline constexpr GLenum TEXTURE_BINDING_BUFFER = 0x8C2C;
 inline constexpr GLenum MAX_TEXTURE_BUFFER_SIZE = 0x8C2B;
 inline constexpr GLenum RGBA32UI = 0x8D70;
+inline constexpr GLenum R32I = 0x8235;
 inline constexpr GLenum BYTE = 0x1400;
 inline constexpr GLenum SHORT = 0x1402;
 inline constexpr GLenum UNSIGNED_SHORT = 0x1403;
@@ -274,6 +275,8 @@ inline constexpr GLenum SPARSE_BUFFER_PAGE_SIZE_ARB = 0x82F8;
     X(glMultiDrawElementsBaseVertex, void, (GLenum mode, const GLsizei* count, GLenum type,          \
                                             const void* const* indices, GLsizei drawcount,           \
                                             const GLint* basevertex))                                \
+    X(glDrawElementsInstanced, void, (GLenum mode, GLsizei count, GLenum type, const void* indices,  \
+                                      GLsizei instancecount))                                        \
     X(glTexBuffer, void, (GLenum target, GLenum internalformat, GLuint buffer))                      \
     X(glVertexAttribDivisor, void, (GLuint index, GLuint divisor))                                   \
     X(glVertexAttrib4f, void, (GLuint index, GLfloat x, GLfloat y, GLfloat z, GLfloat w))            \

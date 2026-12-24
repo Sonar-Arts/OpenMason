@@ -9,7 +9,7 @@ import org.joml.Vector3f;
  * functions (uniforms optimized out) don't crash.
  *
  * <p>The shader must already be bound. The shadow map itself is bound separately
- * via {@link CascadedShadowMap#bindForSampling(int)} — pass the same unit here.
+ * (the voxel engine's {@code ShadowPass.bindSun}) — pass the same unit here.
  */
 public final class ShadowUniforms {
 

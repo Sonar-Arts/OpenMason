@@ -13,6 +13,8 @@
 
 #include "../render/gl_api.hpp"
 #include "../render/gl_guard.hpp"
+#include "../shadow/depth_layers.hpp"
+#include "../shadow/frustum.hpp"
 
 #include <algorithm>
 #include <cstring>
@@ -21,12 +23,14 @@
 
 using namespace cenda;
 using namespace mason::lights;
+using mason::shadow::DepthLayers;
+using mason::shadow::Frustum;
+using mason::shadow::invsqrt;
+using mason::shadow::SavedPassState;
 
 namespace {
 
 // ---- JOML float math ------------------------------------------------------------------------
-
-float invsqrt(float r) { return 1.0f / static_cast<float>(std::sqrt(static_cast<double>(r))); }
 
 // m[c * 4 + r] = JOML m<c><r>.
 void set_perspective(float fovy, float aspect, float z_near, float z_far, float m[16]) {
@@ -97,48 +101,6 @@ void mul_perspective_affine(const float p[16], const float v[16], float out[16])
     out[15] = m23 * v[14];
 }
 
-// JOML FrustumIntersection.set(m, true): six normalized planes.
-struct Frustum {
-    float p[6][4];
-
-    void set(const float m[16]) {
-        const float m00 = m[0], m01 = m[1], m02 = m[2], m03 = m[3];
-        const float m10 = m[4], m11 = m[5], m12 = m[6], m13 = m[7];
-        const float m20 = m[8], m21 = m[9], m22 = m[10], m23 = m[11];
-        const float m30 = m[12], m31 = m[13], m32 = m[14], m33 = m[15];
-        plane(0, m03 + m00, m13 + m10, m23 + m20, m33 + m30);
-        plane(1, m03 - m00, m13 - m10, m23 - m20, m33 - m30);
-        plane(2, m03 + m01, m13 + m11, m23 + m21, m33 + m31);
-        plane(3, m03 - m01, m13 - m11, m23 - m21, m33 - m31);
-        plane(4, m03 + m02, m13 + m12, m23 + m22, m33 + m32);
-        plane(5, m03 - m02, m13 - m12, m23 - m22, m33 - m32);
-    }
-
-    void plane(int i, float x, float y, float z, float w) {
-        float invl = invsqrt(x * x + y * y + z * z);
-        p[i][0] = x * invl;
-        p[i][1] = y * invl;
-        p[i][2] = z * invl;
-        p[i][3] = w * invl;
-    }
-
-    bool test_aab(float min_x, float min_y, float min_z, float max_x, float max_y, float max_z) const {
-        for (const auto& q : p) {
-            float d = q[0] * (q[0] < 0.0f ? min_x : max_x) + q[1] * (q[1] < 0.0f ? min_y : max_y)
-                    + q[2] * (q[2] < 0.0f ? min_z : max_z);
-            if (!(d >= -q[3])) return false;
-        }
-        return true;
-    }
-
-    bool test_sphere(float x, float y, float z, float r) const {
-        for (const auto& q : p) {
-            if (!(q[0] * x + q[1] * y + q[2] * z + q[3] >= -r)) return false;
-        }
-        return true;
-    }
-};
-
 // Faces +X, -X, +Y, -Y, +Z, -Z (JOML lookAt targets and up vectors of PointShadowProjection).
 constexpr float kFaceAxis[6][3] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
 constexpr float kFaceUp[6][3] = {{0, -1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}, {0, -1, 0}, {0, -1, 0}};
@@ -148,131 +110,6 @@ void face_view(const float position[3], int face, float out[16]) {
     set_look_at(x, y, z, x + kFaceAxis[face][0], y + kFaceAxis[face][1], z + kFaceAxis[face][2], kFaceUp[face][0],
                 kFaceUp[face][1], kFaceUp[face][2], out);
 }
-
-// ---- GL -------------------------------------------------------------------------------------
-
-// A depth texture array + one framebuffer, as the engine's CascadedShadowMap.
-struct DepthArray {
-    gl::GLuint texture = 0;
-    gl::GLuint fbo = 0;
-    int32_t resolution = 0;
-    int32_t layers = 0;
-    bool checked = false;
-
-    bool create(int32_t res, int32_t count) {
-        const gl::Api& g = gl::api();
-        const mason::StateGuard guard("point shadow arrays");
-        resolution = res;
-        layers = count;
-        gl::GLint bound = 0;
-        gl::GLint draw = 0;
-        gl::GLint read = 0;
-        g.glGetIntegerv(gl::TEXTURE_BINDING_2D_ARRAY, &bound);
-        g.glGetIntegerv(gl::DRAW_FRAMEBUFFER_BINDING, &draw);
-        g.glGetIntegerv(gl::READ_FRAMEBUFFER_BINDING, &read);
-        g.glGenTextures(1, &texture);
-        g.glGenFramebuffers(1, &fbo);
-        if (texture == 0 || fbo == 0) return false;
-        g.glBindTexture(gl::TEXTURE_2D_ARRAY, texture);
-        g.glTexImage3D(gl::TEXTURE_2D_ARRAY, 0, static_cast<gl::GLint>(gl::DEPTH_COMPONENT24), res, res, count, 0,
-                       gl::DEPTH_COMPONENT, gl::UNSIGNED_INT, nullptr);
-        g.glTexParameteri(gl::TEXTURE_2D_ARRAY, gl::TEXTURE_MIN_FILTER, static_cast<gl::GLint>(gl::LINEAR));
-        g.glTexParameteri(gl::TEXTURE_2D_ARRAY, gl::TEXTURE_MAG_FILTER, static_cast<gl::GLint>(gl::LINEAR));
-        g.glTexParameteri(gl::TEXTURE_2D_ARRAY, gl::TEXTURE_WRAP_S, static_cast<gl::GLint>(gl::CLAMP_TO_BORDER));
-        g.glTexParameteri(gl::TEXTURE_2D_ARRAY, gl::TEXTURE_WRAP_T, static_cast<gl::GLint>(gl::CLAMP_TO_BORDER));
-        // Depth 1.0 at the border: comparisons against it always pass (lit).
-        const float border[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-        g.glTexParameterfv(gl::TEXTURE_2D_ARRAY, gl::TEXTURE_BORDER_COLOR, border);
-        g.glTexParameteri(gl::TEXTURE_2D_ARRAY, gl::TEXTURE_COMPARE_MODE,
-                          static_cast<gl::GLint>(gl::COMPARE_REF_TO_TEXTURE));
-        g.glTexParameteri(gl::TEXTURE_2D_ARRAY, gl::TEXTURE_COMPARE_FUNC, static_cast<gl::GLint>(gl::LEQUAL));
-        g.glBindTexture(gl::TEXTURE_2D_ARRAY, static_cast<gl::GLuint>(bound));
-        g.glBindFramebuffer(gl::FRAMEBUFFER, fbo);
-        g.glDrawBuffer(gl::NONE);
-        g.glReadBuffer(gl::NONE);
-        g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(draw));
-        g.glBindFramebuffer(gl::READ_FRAMEBUFFER, static_cast<gl::GLuint>(read));
-        return true;
-    }
-
-    // Binds the framebuffer (draw + read) on `layer`, viewport = the layer.
-    bool bind_layer(int32_t layer) {
-        const gl::Api& g = gl::api();
-        g.glBindFramebuffer(gl::FRAMEBUFFER, fbo);
-        g.glFramebufferTextureLayer(gl::FRAMEBUFFER, gl::DEPTH_ATTACHMENT, texture, 0, layer);
-        if (!checked) {
-            checked = true;
-            gl::GLenum status = g.glCheckFramebufferStatus(gl::FRAMEBUFFER);
-            if (status != gl::FRAMEBUFFER_COMPLETE) {
-                set_error("point-shadow framebuffer incomplete (status " + std::to_string(status) + ")");
-                return false;
-            }
-        }
-        g.glViewport(0, 0, resolution, resolution);
-        return true;
-    }
-
-    void destroy() {
-        if (!gl::loaded()) return;
-        const gl::Api& g = gl::api();
-        if (fbo != 0) g.glDeleteFramebuffers(1, &fbo);
-        if (texture != 0) g.glDeleteTextures(1, &texture);
-        fbo = 0;
-        texture = 0;
-        checked = false;
-    }
-};
-
-struct SavedState {
-    gl::GLint draw_fbo = 0, read_fbo = 0, program = 0, vao = 0, active_texture = 0, depth_func = 0;
-    gl::GLint viewport[4] = {};
-    gl::GLboolean depth_mask = 0;
-    bool depth_test = false, blend = false, cull = false, offset = false;
-    gl::GLfloat offset_factor = 0.0f, offset_units = 0.0f;
-
-    void save() {
-        const gl::Api& g = gl::api();
-        g.glGetIntegerv(gl::DRAW_FRAMEBUFFER_BINDING, &draw_fbo);
-        g.glGetIntegerv(gl::READ_FRAMEBUFFER_BINDING, &read_fbo);
-        g.glGetIntegerv(gl::CURRENT_PROGRAM, &program);
-        g.glGetIntegerv(gl::VERTEX_ARRAY_BINDING, &vao);
-        g.glGetIntegerv(gl::ACTIVE_TEXTURE, &active_texture);
-        g.glGetIntegerv(gl::DEPTH_FUNC, &depth_func);
-        g.glGetBooleanv(gl::DEPTH_WRITEMASK, &depth_mask);
-        depth_test = g.glIsEnabled(gl::DEPTH_TEST) != 0;
-        blend = g.glIsEnabled(gl::BLEND) != 0;
-        cull = g.glIsEnabled(gl::CULL_FACE) != 0;
-        offset = g.glIsEnabled(gl::POLYGON_OFFSET_FILL) != 0;
-        g.glGetFloatv(gl::POLYGON_OFFSET_FACTOR, &offset_factor);
-        g.glGetFloatv(gl::POLYGON_OFFSET_UNITS, &offset_units);
-        g.glGetIntegerv(gl::VIEWPORT, viewport);
-    }
-
-    static void set(gl::GLenum cap, bool on) {
-        if (on) {
-            gl::api().glEnable(cap);
-        } else {
-            gl::api().glDisable(cap);
-        }
-    }
-
-    void restore() const {
-        const gl::Api& g = gl::api();
-        g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(draw_fbo));
-        g.glBindFramebuffer(gl::READ_FRAMEBUFFER, static_cast<gl::GLuint>(read_fbo));
-        g.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
-        g.glDepthFunc(static_cast<gl::GLenum>(depth_func));
-        g.glDepthMask(depth_mask);
-        set(gl::DEPTH_TEST, depth_test);
-        set(gl::BLEND, blend);
-        set(gl::CULL_FACE, cull);
-        set(gl::POLYGON_OFFSET_FILL, offset);
-        g.glPolygonOffset(offset_factor, offset_units);
-        g.glUseProgram(static_cast<gl::GLuint>(program));
-        g.glBindVertexArray(static_cast<gl::GLuint>(vao));
-        g.glActiveTexture(static_cast<gl::GLenum>(active_texture));
-    }
-};
 
 // ---- the plan ---------------------------------------------------------------------------------
 
@@ -317,12 +154,12 @@ struct mlt_pshadow {
     std::vector<LightPlan> plan;  // capacity entries; the first `planned` are this frame's
     int32_t planned = 0;
     bool committed = true;
-    DepthArray terrain;
-    DepthArray live;
+    DepthLayers terrain;
+    DepthLayers live;
     bool reallocate = true;
     bool open = false;
     bool drawn = false;  // the live array holds a frame
-    SavedState saved;
+    SavedPassState saved;
     mason::SplitGuard guard;
     int64_t refreshes = 0;
     std::vector<char> still;  // by layer: the live layer IS the cached terrain, nothing drawn over it
@@ -331,12 +168,17 @@ struct mlt_pshadow {
 
 namespace {
 
+constexpr const char* kIncomplete = "point-shadow framebuffer incomplete";
+
 // Makes the live layer the cached terrain again and leaves it bound.
 bool copy_terrain(mlt_pshadow* s, int32_t layer) {
     const gl::Api& g = gl::api();
     const int32_t res = s->settings.resolution;
     // A full depth blit overwrites the live layer: no clear needed.
-    if (!s->live.bind_layer(layer)) return false;
+    if (!s->live.bind_layer(layer)) {
+        set_error(kIncomplete);
+        return false;
+    }
     g.glBindFramebuffer(gl::READ_FRAMEBUFFER, s->terrain.fbo);
     g.glFramebufferTextureLayer(gl::READ_FRAMEBUFFER, gl::DEPTH_ATTACHMENT, s->terrain.texture, 0, layer);
     g.glBlitFramebuffer(0, 0, res, res, 0, 0, res, res, gl::DEPTH_BUFFER_BIT, gl::NEAREST);
@@ -538,15 +380,14 @@ int32_t mlt_pshadow_begin(mlt_pshadow* shadows) {
     if (shadows == nullptr) return bad("null shadows");
     if (shadows->open) return out_of_order("begin twice");
     if (!require_gl()) return MLT_ERR_GL;
-    const gl::Api& g = gl::api();
     shadows->guard.begin("point shadows", 0, mason::kLeavesHostDraws);
     shadows->saved.save();
     if (shadows->reallocate || shadows->terrain.texture == 0) {
         shadows->terrain.destroy();
         shadows->live.destroy();
         int32_t layers = shadows->settings.capacity * MLT_SHADOW_FACES;
-        if (!shadows->terrain.create(shadows->settings.resolution, layers)
-            || !shadows->live.create(shadows->settings.resolution, layers)) {
+        if (!shadows->terrain.create(shadows->settings.resolution, layers, "point shadow arrays")
+            || !shadows->live.create(shadows->settings.resolution, layers, "point shadow arrays")) {
             shadows->terrain.destroy();
             shadows->live.destroy();
             shadows->saved.restore();
@@ -560,14 +401,7 @@ int32_t mlt_pshadow_begin(mlt_pshadow* shadows) {
         shadows->still.assign(static_cast<size_t>(layers), 0);
         shadows->drawn = false;
     }
-    g.glEnable(gl::DEPTH_TEST);
-    g.glDepthFunc(gl::LESS);
-    g.glDepthMask(1);
-    g.glDisable(gl::BLEND);
-    // Both sides cast: thin cutout foliage and authored wall meshes must occlude.
-    g.glDisable(gl::CULL_FACE);
-    g.glEnable(gl::POLYGON_OFFSET_FILL);
-    g.glPolygonOffset(shadows->settings.offset_factor, shadows->settings.offset_units);
+    mason::shadow::set_depth_state(shadows->settings.offset_factor, shadows->settings.offset_units);
     shadows->open = true;
     return MLT_OK;
 }
@@ -579,7 +413,10 @@ int32_t mlt_pshadow_terrain(mlt_pshadow* shadows, int32_t light, int32_t face) {
     if (!shadows->plan[static_cast<size_t>(light)].refresh) return out_of_order("terrain of a light that does not refresh");
     const int32_t layer = light * MLT_SHADOW_FACES + face;
     shadows->still[static_cast<size_t>(layer)] = 0;
-    if (!shadows->terrain.bind_layer(layer)) return MLT_ERR_GL;
+    if (!shadows->terrain.bind_layer(layer)) {
+        set_error(kIncomplete);
+        return MLT_ERR_GL;
+    }
     gl::api().glClear(gl::DEPTH_BUFFER_BIT);
     return MLT_OK;
 }

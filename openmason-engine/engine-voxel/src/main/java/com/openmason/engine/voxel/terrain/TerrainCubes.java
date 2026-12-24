@@ -19,8 +19,8 @@ import static com.openmason.engine.voxel.terrain.MasonTerrain.*;
  * it. A frame:
  * <ol>
  *   <li>{@link #beginFrame};</li>
- *   <li>shadows, if any: {@link #drawLight} per sun cascade; {@link #planShadows}, then {@link #drawShadow} for each
- *       face that asks for its terrain;</li>
+ *   <li>shadows, if any: {@link ShadowPass}, which draws the terrain into them (or, with a shader of the host's own,
+ *       {@link #drawLight} and {@link #planShadows} + {@link #drawShadow});</li>
  *   <li>{@link #view}, then {@link #drawCamera}, {@link #drawProxies}, {@link #drawWater}, {@link #drawTranslucent}.</li>
  * </ol>
  * With GL 4.3 the GPU culls and, in the camera pass, skips what this frame's depth hides; otherwise the same frustum
@@ -43,7 +43,7 @@ public final class TerrainCubes implements AutoCloseable {
     private static final MethodHandle DRAW_LAYER = API.function("mtr_cubes_draw_layer", FunctionDescriptor.of(I32, ADDR, I32));
     private static final MethodHandle DRAW_LIGHT = API.function("mtr_cubes_draw_light", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR));
     private static final MethodHandle PLAN_SHADOWS = API.function("mtr_cubes_plan_shadows",
-        FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR, I32));
+        FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR, I32, ADDR, I32));
     private static final MethodHandle DRAW_SHADOW = API.function("mtr_cubes_draw_shadow",
         FunctionDescriptor.of(I32, ADDR, ADDR, I32, I32));
     private static final MethodHandle DRAW_PROXIES = API.function("mtr_cubes_draw_proxies", FunctionDescriptor.of(I32, ADDR, ADDR));
@@ -334,7 +334,8 @@ public final class TerrainCubes implements AutoCloseable {
         }
         MemorySegment.copy(renderPositions, 0, positions, F32, 0, count * 3);
         try {
-            check((int) PLAN_SHADOWS.invokeExact(live(), shadows.pointer(), terrain.origin(), positions, count));
+            check((int) PLAN_SHADOWS.invokeExact(live(), shadows.pointer(), terrain.origin(), positions, count,
+                MemorySegment.NULL, 0));
         } catch (Throwable t) {
             throw NativeApi.rethrow(t);
         }
@@ -379,6 +380,11 @@ public final class TerrainCubes implements AutoCloseable {
             arena.close();
             terrain.track();
         }
+    }
+
+    /** For the shadow pass. */
+    MemorySegment pointer() {
+        return live();
     }
 
     private MemorySegment live() {

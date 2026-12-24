@@ -16,7 +16,7 @@ import static org.lwjgl.opengl.GL14.GL_TEXTURE_COMPARE_MODE;
 import static org.lwjgl.opengl.GL30.*;
 
 /**
- * GPU-side resources for cascaded sun shadows: a depth-only framebuffer rendering
+ * Test fixture: the sun map as Java kept it until the native shadow passes (OpenMason #192). A depth-only framebuffer rendering
  * into one layer of a {@code GL_TEXTURE_2D_ARRAY} depth texture per cascade.
  *
  * <p>The texture uses hardware depth comparison ({@code GL_COMPARE_REF_TO_TEXTURE}

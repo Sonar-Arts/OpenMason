@@ -46,7 +46,7 @@
 extern "C" {
 #endif
 
-#define MTR_ABI_VERSION 1
+#define MTR_ABI_VERSION 2
 
 enum { MTR_OK = 0, MTR_ERR_ARG = -1, MTR_ERR_STATE = -2, MTR_ERR_GL = -3, MTR_ERR_MEMORY = -4 };
 
@@ -193,10 +193,11 @@ int32_t mtr_cubes_draw_layer(mtr_cubes* cubes, int32_t layer);
 /* Opaque terrain a light sees, whatever the camera does. `view_projection` as in mtr_view. */
 int32_t mtr_cubes_draw_light(mtr_cubes* cubes, const float view_projection[16], const int64_t origin[3]);
 
-/* Point-light shadows: plans the lights' faces over the cubes that may draw (mlt_pshadow_plan, without moving
- * casters), then draws what one face sees. */
+/* Point-light shadows: plans the lights' faces over the cubes that may draw (mlt_pshadow_plan) and the host's
+ * moving casters (may be NULL, 0), then draws the terrain one face sees. */
 int32_t mtr_cubes_plan_shadows(mtr_cubes* cubes, mlt_pshadow* shadows, const int64_t origin[3],
-                               const float* positions, int32_t count);
+                               const float* positions, int32_t count, const mlt_pshadow_caster* casters,
+                               int32_t caster_count);
 int32_t mtr_cubes_draw_shadow(mtr_cubes* cubes, const mlt_pshadow* shadows, int32_t light, int32_t face);
 
 /* Boxes of one colour where the view saw cubes that are not loaded, so a cave mouth looks far away instead of

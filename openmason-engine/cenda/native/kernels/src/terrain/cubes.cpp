@@ -827,7 +827,8 @@ int32_t mtr_cubes_draw_light(mtr_cubes* cubes, const float view_projection[16], 
 }
 
 int32_t mtr_cubes_plan_shadows(mtr_cubes* cubes, mlt_pshadow* shadows, const int64_t origin[3],
-                               const float* positions, int32_t count) {
+                               const float* positions, int32_t count, const mlt_pshadow_caster* casters,
+                               int32_t caster_count) {
     if (cubes == nullptr) return fail(MTR_ERR_ARG, "null cubes");
     return contained([&] {
         cubes->shadow_cubes.clear();
@@ -838,7 +839,7 @@ int32_t mtr_cubes_plan_shadows(mtr_cubes* cubes, mlt_pshadow* shadows, const int
             cubes->shadow_boxes.push_back({c->identity, {c->x * kCubeBlocks, c->y * kCubeBlocks, c->z * kCubeBlocks}});
         }
         if (mlt_pshadow_plan(shadows, origin, positions, count, cubes->shadow_boxes.data(),
-                             static_cast<int32_t>(cubes->shadow_boxes.size()), nullptr, 0)
+                             static_cast<int32_t>(cubes->shadow_boxes.size()), casters, caster_count)
             != 0) {
             return fail(MTR_ERR_ARG, mlt_last_error());
         }

@@ -260,6 +260,9 @@ check_abi "GPU culling" "$HERE/native/kernels/include/mason/cull.h" MCL_ABI_VERS
 # The terrain pass (mtr_*, #145: regions, the cube pass, LOD nodes, their draw calls).
 check_abi "terrain" "$HERE/native/kernels/include/mason/terrain.h" MTR_ABI_VERSION \
   "$HERE/../engine-voxel/src/main/java/com/openmason/engine/voxel/terrain/MasonTerrain.java"
+# The shadow passes (msd_*, #192: the sun map and point-light faces, terrain and casters).
+check_abi "shadow passes" "$HERE/native/kernels/include/mason/shadow.h" MSD_ABI_VERSION \
+  "$HERE/../engine-voxel/src/main/java/com/openmason/engine/voxel/terrain/ShadowPass.java"
 check_abi "particle kernels" "$HERE/native/kernels/include/mason/particle_gpu.h" MPG_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/particles/ParticleGpuCodegen.java"
 
