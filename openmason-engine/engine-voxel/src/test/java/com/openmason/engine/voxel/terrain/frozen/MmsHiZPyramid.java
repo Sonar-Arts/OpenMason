@@ -1,4 +1,4 @@
-package com.openmason.engine.voxel.mms.mmsRegion;
+package com.openmason.engine.voxel.terrain.frozen;
 
 import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.rendering.CendaRender;
@@ -9,7 +9,7 @@ import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.invoke.MethodHandle;
 
-import static com.openmason.engine.voxel.mms.mmsRegion.MmsGpuCuller.*;
+import static com.openmason.engine.voxel.terrain.frozen.MmsGpuCuller.*;
 
 /**
  * The hierarchical depth (Hi-Z) pyramid {@link MmsGpuCuller}'s occlusion test reads: the FFM binding of the native one

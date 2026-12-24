@@ -1,4 +1,4 @@
-package com.openmason.engine.voxel.mms.mmsRegion;
+package com.openmason.engine.voxel.terrain.frozen;
 
 import com.openmason.engine.rendering.compute.ComputeKernel;
 import org.junit.jupiter.api.Test;

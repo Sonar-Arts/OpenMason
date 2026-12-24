@@ -232,6 +232,9 @@ check_abi "lights" "$HERE/native/kernels/include/mason/lights.h" MLT_ABI_VERSION
 # The frame graph (mfg_*, #132: pass order, the shared scene copies, the state between passes).
 check_abi "frame graph" "$HERE/native/kernels/include/mason/frame.h" MFG_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/frame/FrameGraph.java"
+# The GL state guard (mgs_*, #145: what native passes leave changed).
+check_abi "GL state guard" "$HERE/native/kernels/include/mason/gl_state.h" MGS_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/gl/GlStateGuard.java"
 # The frame profiler (mfp_*: CPU + GPU scopes over a window of frames).
 check_abi "frame profiler" "$HERE/native/kernels/include/mason/profile.h" MFP_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/frame/FrameProfiler.java"
@@ -253,7 +256,10 @@ check_abi "compute kernels" "$HERE/native/kernels/include/mason/compute.h" MCP_A
 check_abi "VRAM policy" "$HERE/native/kernels/include/mason/vram.h" MVR_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/vram/VramPolicy.java"
 check_abi "GPU culling" "$HERE/native/kernels/include/mason/cull.h" MCL_ABI_VERSION \
-  "$HERE/../engine-voxel/src/main/java/com/openmason/engine/voxel/mms/mmsRegion/MmsGpuCuller.java"
+  "$HERE/../engine-voxel/src/test/java/com/openmason/engine/voxel/terrain/frozen/MmsGpuCuller.java"
+# The terrain pass (mtr_*, #145: regions, the cube pass, LOD nodes, their draw calls).
+check_abi "terrain" "$HERE/native/kernels/include/mason/terrain.h" MTR_ABI_VERSION \
+  "$HERE/../engine-voxel/src/main/java/com/openmason/engine/voxel/terrain/MasonTerrain.java"
 check_abi "particle kernels" "$HERE/native/kernels/include/mason/particle_gpu.h" MPG_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/particles/ParticleGpuCodegen.java"
 

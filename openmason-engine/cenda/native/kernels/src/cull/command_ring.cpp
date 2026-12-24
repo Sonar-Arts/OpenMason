@@ -37,7 +37,7 @@ int64_t CommandRing::allocate(int64_t bytes) {
 }
 
 void CommandRing::end_round() {
-    const gl::Api43& g = *gl::api43();
+    const gl::Api& g = gl::api();
     for (int i = 0; i < kSlices; i++) {
         if (!touched_[i]) continue;
         if (fences_[i] != nullptr) g.glDeleteSync(fences_[i]);
@@ -51,7 +51,7 @@ void CommandRing::end_round() {
 // Whether a slice may be written again. Below the size cap it never waits: false means grow.
 bool CommandRing::reclaim(int slice) {
     if (fences_[slice] == nullptr) return true;
-    const gl::Api43& g = *gl::api43();
+    const gl::Api& g = gl::api();
     gl::GLenum status = g.glClientWaitSync(fences_[slice], 0, 0);
     if (status != gl::ALREADY_SIGNALED && status != gl::CONDITION_SATISFIED) {
         if (capacity_ < kMaximum) return false;
@@ -71,7 +71,7 @@ void CommandRing::grow(int64_t slice) {
     while (target / kSlices < slice) target *= 2;
     retired_.push_back(buffer_);
     for (int i = 0; i < kSlices; i++) {
-        if (fences_[i] != nullptr) gl::api43()->glDeleteSync(fences_[i]);  // they guard the old buffer only
+        if (fences_[i] != nullptr) gl::api().glDeleteSync(fences_[i]);  // they guard the old buffer only
         fences_[i] = nullptr;
         touched_[i] = false;
     }
@@ -93,7 +93,7 @@ void CommandRing::create(int64_t bytes) {
 void CommandRing::destroy() {
     if (gl::api43() == nullptr) return;
     for (gl::GLsync& fence : fences_) {
-        if (fence != nullptr) gl::api43()->glDeleteSync(fence);
+        if (fence != nullptr) gl::api().glDeleteSync(fence);
         fence = nullptr;
     }
     if (buffer_ != 0) retired_.push_back(buffer_);

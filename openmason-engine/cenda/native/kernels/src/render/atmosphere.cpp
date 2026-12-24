@@ -13,6 +13,7 @@
 
 #include "cenda/render.h"
 
+#include "gl_guard.hpp"
 #include "gl_util.hpp"
 
 #include <cmath>
@@ -72,6 +73,7 @@ struct cx_atmosphere {
     gl::GLuint sky_view_program = 0;
 
     // What cx_atmosphere_bind replaced.
+    mason::SplitGuard guard;
     bool bound = false;
     gl::GLint bound_first_unit = 0;
     gl::GLint saved_active_unit = 0;
@@ -149,6 +151,7 @@ cx_atmosphere* cx_atmosphere_create(const char* fullscreen_vert, const char* tra
         return nullptr;
     }
     cx_atmosphere_settings_earth(&a->settings);
+    const mason::StateGuard guard("atmosphere create");
     // Field order of the Java object: the triangle, the four targets, then the three programs.
     bool ok = a->quad.create()
               && a->transmittance.create(CX_TRANSMITTANCE_WIDTH, CX_TRANSMITTANCE_HEIGHT, gl::RGBA32F)
@@ -206,6 +209,7 @@ int32_t cx_atmosphere_update(cx_atmosphere* a, float sun_dir_y, float moon_dir_y
         return CX_ERR_ARG;
     }
     if (!require_gl()) return CX_ERR_GL;
+    const mason::StateGuard guard("atmosphere update");
     const gl::Api& g = gl::api();
     a->view_height = a->settings.bottom_radius + std::fmax(view_altitude_km, 0.001f);
 
@@ -282,6 +286,14 @@ int32_t cx_atmosphere_bind(cx_atmosphere* a, uint32_t program, int32_t first_uni
         return CX_ERR_ARG;
     }
     if (!require_gl()) return CX_ERR_GL;
+    // Only the three units and the active unit are the binding's: the host draws before it unbinds.
+    a->guard
+        .begin("atmosphere bind", 0,
+               mason::kLeavesHostDraws | mason::kLeavesProgram | mason::kLeavesFramebuffers | mason::kLeavesViewport
+                   | mason::kLeavesDepth | mason::kLeavesBlend | mason::kLeavesRaster)
+        .checks_unit(first_unit)
+        .checks_unit(first_unit + 1)
+        .checks_unit(first_unit + 2);
     const gl::Api& g = gl::api();
     apply_settings(program, a->settings);
     uniform1f(program, "viewHeight", a->view_height);
@@ -314,6 +326,7 @@ int32_t cx_atmosphere_unbind(cx_atmosphere* a) {
         g.glBindTexture(gl::TEXTURE_2D, static_cast<gl::GLuint>(a->saved_textures[i]));
     }
     g.glActiveTexture(static_cast<gl::GLenum>(a->saved_active_unit));
+    a->guard.end();
     a->bound = false;
     return CX_OK;
 }

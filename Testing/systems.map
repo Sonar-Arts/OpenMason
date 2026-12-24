@@ -25,6 +25,7 @@ anim-graph	openmason-engine/engine-core	com/openmason/engine/animgraph/**/*Test
 viewer	openmason-engine/engine-modeling	com/openmason/engine/rendering/viewer/**/*Test
 cco	openmason-engine/engine-voxel	com/openmason/engine/voxel/cco/**/*Test
 mms	openmason-engine/engine-voxel	com/openmason/engine/voxel/mms/**/*Test
+terrain	openmason-engine/engine-voxel	com/openmason/engine/voxel/terrain/**/*Test
 stamp	openmason-engine/engine-voxel	com/openmason/engine/voxel/stamp/**/*Test
 lighting	openmason-engine/engine-voxel	com/openmason/engine/voxel/lighting/**/*Test
 voxel-world	openmason-engine/engine-voxel	com/openmason/engine/voxel/world/**/*Test

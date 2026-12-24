@@ -10,6 +10,7 @@ import com.openmason.engine.entity.model.EntityModelLoader;
 import com.openmason.engine.entity.model.EntityPart;
 import com.openmason.engine.entity.model.MaterialImage;
 import com.openmason.engine.format.omo.OMOReader;
+import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rig.CendaRig;
 import com.openmason.engine.rig.JointPalette;
 import com.openmason.engine.rig.Rig;
@@ -53,6 +54,7 @@ class AppearanceGlTest {
     private static final int SIZE = 128;
 
     private long window;
+    private NativePassCheck nativePasses;
     private int fbo, colorTex, depthRb;
     private ModelRenderer renderer;
     private final List<AutoCloseable> closers = new ArrayList<>();
@@ -72,6 +74,7 @@ class AppearanceGlTest {
         assertNotEquals(0, window);
         glfwMakeContextCurrent(window);
         GL.createCapabilities();
+        nativePasses = NativePassCheck.start();
         colorTex = glGenTextures();
         glBindTexture(GL_TEXTURE_2D, colorTex);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, SIZE, SIZE, 0, GL_RGBA, GL_UNSIGNED_BYTE, (ByteBuffer) null);
@@ -98,10 +101,12 @@ class AppearanceGlTest {
         glDeleteRenderbuffers(depthRb);
         glDeleteTextures(colorTex);
         int error = glGetError();
+        nativePasses.stop();
         GL.setCapabilities(null);
         glfwDestroyWindow(window);
         glfwTerminate();
         assertEquals(GL_NO_ERROR, error, "GL error during the test");
+        nativePasses.assertClean();
     }
 
     private <T extends AutoCloseable> T keep(T c) {

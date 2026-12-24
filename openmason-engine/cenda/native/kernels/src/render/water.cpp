@@ -7,6 +7,7 @@
 
 #include "cenda/render.h"
 
+#include "gl_guard.hpp"
 #include "gl_util.hpp"
 #include "scene_copy.hpp"
 
@@ -163,6 +164,7 @@ struct cx_water {
     int depth_unit = 0;
     int color_unit = 0;
     SavedState saved;
+    mason::SplitGuard guard;
 
     void resolve(gl::GLuint next) {
         if (next == program) return;
@@ -353,6 +355,9 @@ int32_t cx_water_begin(cx_water* w, uint32_t program, const cx_water_frame* fram
         return CX_ERR_ARG;
     }
     if (!require_gl()) return CX_ERR_GL;
+    w->guard.begin("water", 0, mason::kLeavesHostDraws)
+        .checks_unit(frame->scene_depth_unit)
+        .checks_unit(frame->scene_color_unit);
     const gl::Api& g = gl::api();
     const cx_water_settings& s = w->settings;
 
@@ -504,6 +509,7 @@ int32_t cx_water_end(cx_water* w) {
     g.glDepthMask(saved.depth_mask);
     g.glColorMask(saved.color_mask[0], saved.color_mask[1], saved.color_mask[2], saved.color_mask[3]);
     w->begun = false;
+    w->guard.end();
     return CX_OK;
 }
 

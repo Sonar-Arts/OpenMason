@@ -1,6 +1,7 @@
 package com.openmason.engine.rendering.frame;
 
 import com.openmason.engine.rendering.CendaRender;
+import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.postfx.RenderTarget;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +33,7 @@ class FrameGraphGlTest {
     private static final int BOTH = FrameGraph.DEPTH | FrameGraph.COLOR;
 
     private long window;
+    private NativePassCheck nativePasses;
     private RenderTarget scene;
     private FrameGraph graph;
 
@@ -50,6 +52,7 @@ class FrameGraphGlTest {
         assertNotEquals(0, window);
         glfwMakeContextCurrent(window);
         GL.createCapabilities();
+        nativePasses = NativePassCheck.start();
         scene = new RenderTarget(W, H, true, GL_R11F_G11F_B10F);
         graph = new FrameGraph();
     }
@@ -60,8 +63,10 @@ class FrameGraphGlTest {
         if (graph != null) graph.close();
         if (scene != null) scene.cleanup();
         assertEquals(GL_NO_ERROR, glGetError());
+        nativePasses.stop();
         glfwDestroyWindow(window);
         window = 0;
+        nativePasses.assertNothingLeft();
     }
 
     private static void fill(float color, double depth) {
@@ -113,6 +118,7 @@ class FrameGraphGlTest {
         assertEquals(1, graph.depthCopies());
         assertEquals(1, graph.colorCopies());
         assertEquals(W * H * 12L, graph.gpuBytes());
+        nativePasses.assertRan();
         glassDraws[0] = true;
         render();
         assertEquals(2, graph.depthCopies());

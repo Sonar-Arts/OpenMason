@@ -12,7 +12,7 @@ add_test(NAME import COMMAND import)
 set_tests_properties(import PROPERTIES TIMEOUT 120)
 
 if(CENDA_BUILD_KERNELS)
-    set(_kernel_tests kernels_smoke kernels_chunk lua_host flex_host audio_engine video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render tool_catalog atmosphere lights frame_graph frame_profiler asset_registry replication settings compute vram cull particle_gpu)
+    set(_kernel_tests kernels_smoke kernels_chunk lua_host flex_host audio_engine video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication settings compute vram cull particle_gpu terrain)
     foreach(_test IN LISTS _kernel_tests)
         add_executable(${_test} ${_test}_test.cpp)
         target_link_libraries(${_test} PRIVATE cenda_kernels cenda_warnings)
@@ -36,6 +36,9 @@ if(CENDA_BUILD_KERNELS)
     # lights (mlt_*, #131): reads the engine GLSL whose block layout the native packer mirrors.
     target_compile_definitions(lights PRIVATE
             MASON_SHADER_ROOT="${CMAKE_SOURCE_DIR}/../engine-core/src/main/resources/shaders")
+
+    # gl_state (mgs_*, #145): its passes are written with the engine-internal StateGuard.
+    target_include_directories(gl_state PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src)
 
     # video (cmv_*): a tiny MPEG-1 program stream, frame i = grey level i * 20.
     target_compile_definitions(video PRIVATE CENDA_VIDEO_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/video")

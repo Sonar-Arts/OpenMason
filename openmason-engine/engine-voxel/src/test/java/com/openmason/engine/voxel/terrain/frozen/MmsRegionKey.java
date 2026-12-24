@@ -1,4 +1,4 @@
-package com.openmason.engine.voxel.mms.mmsRegion;
+package com.openmason.engine.voxel.terrain.frozen;
 
 /**
  * A 3D render region's coordinates (rx, ry, rz): a region is

@@ -8,6 +8,7 @@ import com.openmason.engine.entity.model.EntityModelLoader;
 import com.openmason.engine.entity.model.EntityPart;
 import com.openmason.engine.entity.model.MaterialImage;
 import com.openmason.engine.format.omo.OMOReader;
+import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.shadow.CascadeCalculator;
 import com.openmason.engine.rendering.shadow.CascadedShadowMap;
 import com.openmason.engine.rendering.shadow.ShadowCascade;
@@ -68,6 +69,7 @@ class FirstPersonGlTest {
     private static final Vector4f GREEN = new Vector4f(0, 1, 0, 1);
 
     private long window;
+    private NativePassCheck nativePasses;
     private int fbo, colorTex, depthRb;
     private ModelRenderer renderer;
     private UploadedModel goblin;
@@ -93,6 +95,7 @@ class FirstPersonGlTest {
         assertNotEquals(0, window);
         glfwMakeContextCurrent(window);
         GL.createCapabilities();
+        nativePasses = NativePassCheck.start();
 
         colorTex = glGenTextures();
         glBindTexture(GL_TEXTURE_2D, colorTex);
@@ -174,10 +177,12 @@ class FirstPersonGlTest {
         glDeleteRenderbuffers(depthRb);
         glDeleteTextures(colorTex);
         int error = glGetError();
+        nativePasses.stop();
         GL.setCapabilities(null);
         glfwDestroyWindow(window);
         glfwTerminate();
         assertEquals(GL_NO_ERROR, error, "GL error during the test");
+        nativePasses.assertClean();
     }
 
     private static byte[] omo() throws Exception {

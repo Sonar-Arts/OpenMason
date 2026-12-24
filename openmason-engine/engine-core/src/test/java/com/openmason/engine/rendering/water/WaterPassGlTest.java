@@ -1,6 +1,7 @@
 package com.openmason.engine.rendering.water;
 
 import com.openmason.engine.rendering.CendaRender;
+import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.AfterEach;
@@ -71,6 +72,7 @@ class WaterPassGlTest {
         """;
 
     private long window;
+    private NativePassCheck nativePasses;
     private int fbo, colorTexture, depthTexture;
     private int vao, vbo;
     private ShaderProgram waterProgram, flatProgram;
@@ -93,6 +95,7 @@ class WaterPassGlTest {
         assertNotEquals(0, window);
         glfwMakeContextCurrent(window);
         GL.createCapabilities();
+        nativePasses = NativePassCheck.start();
 
         colorTexture = glGenTextures();
         glBindTexture(GL_TEXTURE_2D, colorTexture);
@@ -138,8 +141,10 @@ class WaterPassGlTest {
         if (water != null) water.close();
         if (waterProgram != null) waterProgram.cleanup();
         if (flatProgram != null) flatProgram.cleanup();
+        nativePasses.stop();
         glfwDestroyWindow(window);
         window = 0;
+        nativePasses.assertNothingLeft();
     }
 
     /** A horizontal square of half-size {@code r} at height {@code y}, wound counter-clockwise seen from above. */
@@ -216,6 +221,7 @@ class WaterPassGlTest {
         water.colorStage();
         drawSquare();
         water.end();
+        nativePasses.assertRan();
     }
 
     private float[] pixel(int x, int y) {
@@ -398,6 +404,7 @@ class WaterPassGlTest {
             "a pass cannot begin twice");
         water.colorStage();
         water.end();
+        nativePasses.assertRan();
         assertArrayEquals(before, state());
         assertThrows(IllegalStateException.class, water::end, "no pass begun");
         assertEquals(GL_NO_ERROR, glGetError());

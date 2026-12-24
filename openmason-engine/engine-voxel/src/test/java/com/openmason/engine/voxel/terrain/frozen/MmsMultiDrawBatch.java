@@ -1,4 +1,4 @@
-package com.openmason.engine.voxel.mms.mmsRegion;
+package com.openmason.engine.voxel.terrain.frozen;
 
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.opengl.GL11;

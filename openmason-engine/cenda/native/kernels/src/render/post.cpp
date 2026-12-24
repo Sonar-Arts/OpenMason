@@ -5,6 +5,7 @@
 
 #include "cenda/render.h"
 
+#include "gl_guard.hpp"
 #include "gl_util.hpp"
 #include "smaa_textures.hpp"
 
@@ -176,12 +177,32 @@ struct UnitState {
     }
 };
 
+// The blend function and equation as the host left them.
+struct BlendState {
+    gl::GLint src_rgb = 0, dst_rgb = 0, src_alpha = 0, dst_alpha = 0, eq_rgb = 0, eq_alpha = 0;
+
+    void save() {
+        const gl::Api& g = gl::api();
+        g.glGetIntegerv(gl::BLEND_SRC_RGB, &src_rgb);
+        g.glGetIntegerv(gl::BLEND_DST_RGB, &dst_rgb);
+        g.glGetIntegerv(gl::BLEND_SRC_ALPHA, &src_alpha);
+        g.glGetIntegerv(gl::BLEND_DST_ALPHA, &dst_alpha);
+        g.glGetIntegerv(gl::BLEND_EQUATION_RGB, &eq_rgb);
+        g.glGetIntegerv(gl::BLEND_EQUATION_ALPHA, &eq_alpha);
+    }
+    void restore() const {
+        const gl::Api& g = gl::api();
+        g.glBlendFuncSeparate(static_cast<gl::GLenum>(src_rgb), static_cast<gl::GLenum>(dst_rgb),
+                              static_cast<gl::GLenum>(src_alpha), static_cast<gl::GLenum>(dst_alpha));
+        g.glBlendEquationSeparate(static_cast<gl::GLenum>(eq_rgb), static_cast<gl::GLenum>(eq_alpha));
+    }
+};
+
 // Everything a mid-frame pass changes, put back as the host left it.
 struct SavedState {
     gl::GLint draw_fbo = 0, read_fbo = 0, program = 0, vertex_array = 0, active_unit = 0;
     gl::GLint viewport[4] = {0, 0, 0, 0};
-    gl::GLint blend_src_rgb = 0, blend_dst_rgb = 0, blend_src_alpha = 0, blend_dst_alpha = 0;
-    gl::GLint blend_eq_rgb = 0, blend_eq_alpha = 0;
+    BlendState blending;
     bool depth_test = false, blend = false, cull = false, scissor = false;
     gl::GLboolean depth_mask = 1;
     gl::GLboolean color_mask[4] = {1, 1, 1, 1};
@@ -195,12 +216,7 @@ struct SavedState {
         g.glGetIntegerv(gl::CURRENT_PROGRAM, &program);
         g.glGetIntegerv(gl::VERTEX_ARRAY_BINDING, &vertex_array);
         g.glGetIntegerv(gl::ACTIVE_TEXTURE, &active_unit);
-        g.glGetIntegerv(gl::BLEND_SRC_RGB, &blend_src_rgb);
-        g.glGetIntegerv(gl::BLEND_DST_RGB, &blend_dst_rgb);
-        g.glGetIntegerv(gl::BLEND_SRC_ALPHA, &blend_src_alpha);
-        g.glGetIntegerv(gl::BLEND_DST_ALPHA, &blend_dst_alpha);
-        g.glGetIntegerv(gl::BLEND_EQUATION_RGB, &blend_eq_rgb);
-        g.glGetIntegerv(gl::BLEND_EQUATION_ALPHA, &blend_eq_alpha);
+        blending.save();
         depth_test = g.glIsEnabled(gl::DEPTH_TEST) != 0;
         blend = g.glIsEnabled(gl::BLEND) != 0;
         cull = g.glIsEnabled(gl::CULL_FACE) != 0;
@@ -219,9 +235,7 @@ struct SavedState {
         g.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
         g.glUseProgram(static_cast<gl::GLuint>(program));
         g.glBindVertexArray(static_cast<gl::GLuint>(vertex_array));
-        g.glBlendFuncSeparate(static_cast<gl::GLenum>(blend_src_rgb), static_cast<gl::GLenum>(blend_dst_rgb),
-                              static_cast<gl::GLenum>(blend_src_alpha), static_cast<gl::GLenum>(blend_dst_alpha));
-        g.glBlendEquationSeparate(static_cast<gl::GLenum>(blend_eq_rgb), static_cast<gl::GLenum>(blend_eq_alpha));
+        blending.restore();
         if (blend) {
             g.glEnable(gl::BLEND);
         } else {
@@ -460,6 +474,8 @@ int draw_bloom(cx_post* p, const cx_post_frame& f, gl::GLuint source) {
         p->quad.draw();
     }
 
+    BlendState host;
+    host.save();
     g.glEnable(gl::BLEND);
     g.glBlendEquationSeparate(gl::FUNC_ADD, gl::FUNC_ADD);
     g.glBlendFuncSeparate(gl::ONE, gl::ONE, gl::ONE, gl::ONE);
@@ -474,6 +490,7 @@ int draw_bloom(cx_post* p, const cx_post_frame& f, gl::GLuint source) {
         p->quad.draw();
     }
     g.glDisable(gl::BLEND);
+    host.restore();
     return count;
 }
 
@@ -630,6 +647,7 @@ cx_post* cx_post_create(const cx_post_sources* src) {
         return nullptr;
     }
     cx_post_defaults(&p->settings);
+    const mason::StateGuard guard("post create");
     if (!p->quad.create()) {
         delete p;
         return nullptr;
@@ -710,6 +728,7 @@ int32_t cx_post_set_lut(cx_post* p, const uint8_t* rgba, int32_t size) {
         return CX_ERR_ARG;
     }
     if (!require_gl()) return CX_ERR_GL;
+    const mason::StateGuard guard("post lut");
     const gl::Api& g = gl::api();
     // The 3D order (r fastest, then g, then b) laid out as a strip: blue slices side by side.
     size_t n = static_cast<size_t>(size);
@@ -756,6 +775,7 @@ int32_t cx_post_ambient_attach(cx_post* p, uint32_t fbo, int32_t width, int32_t 
     p->ambient_height = height;
     if (p->settings.ao == 0 && p->ambient_texture == 0) return CX_OK;  // allocated when AO turns on
     if (!require_gl()) return CX_ERR_GL;
+    const mason::StateGuard guard("post ambient attach");
     return ensure_ambient(p) ? CX_OK : CX_ERR_GL;
 }
 
@@ -767,6 +787,7 @@ int32_t cx_post_begin_frame(cx_post* p, uint32_t fbo) {
     }
     if (p->settings.ao == 0 || p->ambient_fbo != fbo) return CX_OK;
     if (!require_gl()) return CX_ERR_GL;
+    const mason::StateGuard guard("post begin frame");
     if (!ensure_ambient(p)) return CX_ERR_GL;
     const gl::Api& g = gl::api();
     FboScope scope(fbo);
@@ -795,6 +816,7 @@ int32_t cx_post_ambient_capture(cx_post* p, uint32_t fbo, int32_t on) {
     // Nothing attached here: this framebuffer has never had more than its first draw buffer.
     if (p->ambient_attached_to != fbo) return CX_OK;
     if (!require_gl()) return CX_ERR_GL;
+    const mason::StateGuard guard("post ambient capture");
     const gl::Api& g = gl::api();
     FboScope scope(fbo);
     const gl::GLenum buffers[2] = {gl::COLOR_ATTACHMENT0,
@@ -825,6 +847,7 @@ int32_t cx_post_ambient_occlusion(cx_post* p, const cx_post_ao_frame* f) {
     gl::GLsizei hw = std::max(1, (f->width + 1) / 2);
     gl::GLsizei hh = std::max(1, (f->height + 1) / 2);
 
+    const mason::StateGuard guard("post ambient occlusion");
     SavedState saved;
     saved.save();
     int32_t result = CX_OK;
@@ -904,6 +927,10 @@ int32_t cx_post_finish(cx_post* p, const cx_post_frame* f) {
         return CX_ERR_ARG;
     }
     if (!require_gl()) return CX_ERR_GL;
+    mason::StateGuard guard("post finish",
+                            mason::kResetsDepth | mason::kResetsBlend | mason::kResetsActiveTexture
+                                | mason::kResetsProgram | mason::kResetsVertexArray);
+    guard.resets_unit(0).resets_unit(1).resets_unit(2);
     const gl::Api& g = gl::api();
     const cx_post_settings& s = p->settings;
 
@@ -1121,6 +1148,7 @@ cx_godrays* cx_godrays_create(const char* vert, const char* occlusion, const cha
         set_error("out of memory");
         return nullptr;
     }
+    const mason::StateGuard guard("god rays create");
     if (!r->quad.create()) {
         delete r;
         return nullptr;
@@ -1159,6 +1187,7 @@ int32_t cx_godrays_apply(cx_godrays* r, const cx_godrays_frame* f) {
     float sun_v = ndc_y * 0.5f + 0.5f;
 
     if (!require_gl()) return CX_ERR_GL;
+    const mason::StateGuard guard("god rays", 0, mason::kLeavesViewport);
     const gl::Api& g = gl::api();
     SavedState saved;
     saved.save();  // before the mask is (re)allocated: creating it binds framebuffer 0

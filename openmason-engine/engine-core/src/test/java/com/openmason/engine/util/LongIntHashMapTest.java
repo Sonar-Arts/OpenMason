@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Contract tests for {@link LongIntHashMap}: primitive long-to-int open-addressing map
- * with backward-shift deletion. The randomized churn test mirrors the style used in
- * {@code MmsArenaAllocatorTest} to exercise collision chains under heavy mutation.
+ * with backward-shift deletion. The randomized churn test exercises
+ * collision chains under heavy mutation.
  */
 class LongIntHashMapTest {
 

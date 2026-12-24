@@ -3,6 +3,7 @@
 #include "mason/cull.h"
 
 #include "../compute/kernel.hpp"
+#include "../render/gl_guard.hpp"
 #include "command_ring.hpp"
 #include "cull_kernels.hpp"
 #include "cull_math.hpp"
@@ -31,6 +32,10 @@ constexpr int32_t kCommandBytes = 20;  // DrawElementsIndirectCommand
 constexpr int32_t kStatsSlots = 4;
 constexpr int32_t kStatsWords = 4;
 constexpr gl::GLsizeiptr kSlotBytes = kStatsWords * 4;
+// What the kernels' buffers leave (mason/cull.h).
+constexpr uint32_t kCullResets = mason::kResetsBuffers | mason::kResetsIndexed;
+// Between draws the host binds what it draws with, buffer textures included.
+constexpr uint32_t kDrawResets = mason::kResetsVertexArray | mason::kResetsBuffers;
 constexpr float kIdentity[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
 
 enum class Round { kFrustum, kEarly, kLate };
@@ -81,26 +86,25 @@ public:
 
     void create() {
         const gl::Api& g = gl::api();
-        const gl::Api43& c = *gl::api43();
         constexpr gl::GLsizeiptr bytes = kStatsSlots * kSlotBytes;
         g.glGenBuffers(1, &buffer_);
         g.glBindBuffer(gl::SHADER_STORAGE_BUFFER, buffer_);
         // GPU-only: a READ hint would keep it in CPU memory, and clearing a slot would wait for the GPU.
         g.glBufferData(gl::SHADER_STORAGE_BUFFER, bytes, nullptr, gl::DYNAMIC_COPY);
         g.glBindBuffer(gl::SHADER_STORAGE_BUFFER, 0);
-        if (c.glBufferStorage == nullptr) return;  // no counters then: they are only worth having for free
+        if (g.glBufferStorage == nullptr) return;  // no counters then: they are only worth having for free
         const gl::GLbitfield access = gl::MAP_READ_BIT | gl::MAP_PERSISTENT_BIT | gl::MAP_COHERENT_BIT;
         g.glGenBuffers(1, &readback_);
         g.glBindBuffer(gl::COPY_WRITE_BUFFER, readback_);
-        c.glBufferStorage(gl::COPY_WRITE_BUFFER, bytes, nullptr, access | gl::CLIENT_STORAGE_BIT);
-        mapped_ = static_cast<const int32_t*>(c.glMapBufferRange(gl::COPY_WRITE_BUFFER, 0, bytes, access));
+        g.glBufferStorage(gl::COPY_WRITE_BUFFER, bytes, nullptr, access | gl::CLIENT_STORAGE_BIT);
+        mapped_ = static_cast<const int32_t*>(g.glMapBufferRange(gl::COPY_WRITE_BUFFER, 0, bytes, access));
         g.glBindBuffer(gl::COPY_WRITE_BUFFER, 0);
     }
 
     void destroy() {
         if (gl::api43() == nullptr) return;
         for (gl::GLsync& fence : fences_) {
-            if (fence != nullptr) gl::api43()->glDeleteSync(fence);
+            if (fence != nullptr) gl::api().glDeleteSync(fence);
             fence = nullptr;
         }
         if (buffer_ != 0) gl::api().glDeleteBuffers(1, &buffer_);
@@ -113,7 +117,7 @@ public:
         harvest();
         slot_ = static_cast<int32_t>(frame % kStatsSlots);
         frames_[slot_] = frame;
-        if (fences_[slot_] != nullptr) gl::api43()->glDeleteSync(fences_[slot_]);
+        if (fences_[slot_] != nullptr) gl::api().glDeleteSync(fences_[slot_]);
         fences_[slot_] = nullptr;
         gl::api().glBindBuffer(gl::SHADER_STORAGE_BUFFER, buffer_);
         gl::api43()->glClearBufferSubData(gl::SHADER_STORAGE_BUFFER, gl::R32UI, slot_ * kSlotBytes, kSlotBytes,
@@ -124,24 +128,23 @@ public:
     void end() {
         if (mapped_ == nullptr) return;
         const gl::Api& g = gl::api();
-        const gl::Api43& c = *gl::api43();
-        c.glMemoryBarrier(gl::BUFFER_UPDATE_BARRIER_BIT);
+        gl::api43()->glMemoryBarrier(gl::BUFFER_UPDATE_BARRIER_BIT);
         g.glBindBuffer(gl::COPY_READ_BUFFER, buffer_);
         g.glBindBuffer(gl::COPY_WRITE_BUFFER, readback_);
-        c.glCopyBufferSubData(gl::COPY_READ_BUFFER, gl::COPY_WRITE_BUFFER, slot_ * kSlotBytes, slot_ * kSlotBytes,
+        g.glCopyBufferSubData(gl::COPY_READ_BUFFER, gl::COPY_WRITE_BUFFER, slot_ * kSlotBytes, slot_ * kSlotBytes,
                               kSlotBytes);
         g.glBindBuffer(gl::COPY_READ_BUFFER, 0);
         g.glBindBuffer(gl::COPY_WRITE_BUFFER, 0);
-        fences_[slot_] = c.glFenceSync(gl::SYNC_GPU_COMMANDS_COMPLETE, 0);
+        fences_[slot_] = g.glFenceSync(gl::SYNC_GPU_COMMANDS_COMPLETE, 0);
     }
 
     // Takes every finished slot, without waiting; the newest stays.
     const mcl_stats& harvest() {
         for (int32_t s = 0; mapped_ != nullptr && s < kStatsSlots; s++) {
             if (fences_[s] == nullptr) continue;
-            const gl::GLenum status = gl::api43()->glClientWaitSync(fences_[s], 0, 0);
+            const gl::GLenum status = gl::api().glClientWaitSync(fences_[s], 0, 0);
             if (status != gl::ALREADY_SIGNALED && status != gl::CONDITION_SATISFIED) continue;
-            gl::api43()->glDeleteSync(fences_[s]);
+            gl::api().glDeleteSync(fences_[s]);
             fences_[s] = nullptr;
             if (frames_[s] <= last_.frame) continue;
             const int32_t* w = mapped_ + s * kStatsWords;
@@ -182,6 +185,10 @@ struct mcl_culler {
     int64_t epoch = 0;
     float planes[24] = {};
     int32_t commands[2] = {0, 0};
+
+    // One per half of a round: begin .. end_cull, and the first draw .. end_draw.
+    mason::SplitGuard culls;
+    mason::SplitGuard draws;
 
     [[nodiscard]] bool hiz() const { return hiz_on && !hiz_refused; }
 
@@ -249,6 +256,7 @@ int32_t mcl_hiz(const mcl_culler* culler) { return culler != nullptr && culler->
 int32_t mcl_begin_pass(mcl_culler* culler, const float planes[24]) {
     if (culler == nullptr || planes == nullptr) return fail(MCL_ERR_ARG, "null culler or planes");
     std::memcpy(culler->planes, planes, sizeof culler->planes);
+    culler->culls.begin("frustum cull", kCullResets);
     culler->round = Round::kFrustum;
     culler->begin(culler->frustum);
     return MCL_OK;
@@ -257,6 +265,7 @@ int32_t mcl_begin_pass(mcl_culler* culler, const float planes[24]) {
 int32_t mcl_begin_early(mcl_culler* culler, const float planes[24]) {
     if (culler == nullptr || planes == nullptr) return fail(MCL_ERR_ARG, "null culler or planes");
     std::memcpy(culler->planes, planes, sizeof culler->planes);
+    culler->culls.begin("early cull", kCullResets);
     culler->epoch++;
     culler->occluding = culler->hiz() && culler->ensure_hiz();
     if (culler->pyramid != nullptr) culler->pyramid->valid = false;
@@ -277,6 +286,7 @@ int32_t mcl_begin_early(mcl_culler* culler, const float planes[24]) {
 int32_t mcl_build_hiz(mcl_culler* culler, uint32_t framebuffer, int32_t x, int32_t y, int32_t w, int32_t h,
                       const float view_projection[16]) {
     if (culler == nullptr || view_projection == nullptr) return fail(MCL_ERR_ARG, "null culler or matrix");
+    const mason::StateGuard guard("depth pyramid", kCullResets);
     if (culler->occluding) culler->pyramid->from_framebuffer(framebuffer, x, y, w, h, view_projection);
     return MCL_OK;
 }
@@ -284,6 +294,7 @@ int32_t mcl_build_hiz(mcl_culler* culler, uint32_t framebuffer, int32_t x, int32
 int32_t mcl_build_hiz_texture(mcl_culler* culler, uint32_t depth, int32_t w, int32_t h,
                               const float view_projection[16]) {
     if (culler == nullptr || view_projection == nullptr) return fail(MCL_ERR_ARG, "null culler or matrix");
+    const mason::StateGuard guard("depth pyramid", kCullResets);
     if (culler->occluding) culler->pyramid->from_texture(depth, w, h, view_projection);
     return MCL_OK;
 }
@@ -292,6 +303,7 @@ int32_t mcl_begin_late(mcl_culler* culler) {
     if (culler == nullptr) return fail(MCL_ERR_ARG, "null culler");
     culler->round = Round::kLate;
     if (!culler->occluding) return MCL_OK;
+    culler->culls.begin("late cull", kCullResets);
     const mcl_pyramid& p = *culler->pyramid;
     const Kernel& k = culler->late;
     culler->begin(culler->late);
@@ -371,12 +383,14 @@ int32_t mcl_end_cull(mcl_culler* culler) {
         // The draws read the commands, the next frame's early round the history, the counters are copied.
         g.glMemoryBarrier(gl::COMMAND_BARRIER_BIT | gl::SHADER_STORAGE_BARRIER_BIT | gl::BUFFER_UPDATE_BARRIER_BIT);
     }
+    culler->culls.end();
     return MCL_OK;
 }
 
 int32_t mcl_draw(mcl_culler* culler, const mcl_region* region, uint32_t index_type) {
     if (culler == nullptr || region == nullptr) return fail(MCL_ERR_ARG, "null culler or region");
     if (region->count == 0) return MCL_OK;
+    if (!culler->draws.open()) culler->draws.begin("culled draws", kDrawResets, mason::kLeavesTextures);
     gl::api().glBindBuffer(gl::DRAW_INDIRECT_BUFFER, region->commands);
     // NOLINTNEXTLINE(performance-no-int-to-ptr): GL takes the offset as a pointer
     gl::api43()->glMultiDrawElementsIndirect(gl::TRIANGLES, index_type, reinterpret_cast<const void*>(region->offset),
@@ -386,6 +400,7 @@ int32_t mcl_draw(mcl_culler* culler, const mcl_region* region, uint32_t index_ty
 
 int32_t mcl_end_draw(mcl_culler* culler) {
     if (culler == nullptr) return fail(MCL_ERR_ARG, "null culler");
+    if (!culler->draws.open()) culler->draws.begin("culled draws", kDrawResets, mason::kLeavesTextures);
     gl::api().glBindBuffer(gl::DRAW_INDIRECT_BUFFER, 0);
     gl::api().glBindVertexArray(0);
     culler->ring.end_round();
@@ -394,6 +409,7 @@ int32_t mcl_end_draw(mcl_culler* culler) {
         culler->occluding = false;
     }
     culler->round = Round::kFrustum;
+    culler->draws.end();
     return MCL_OK;
 }
 
@@ -429,6 +445,7 @@ void mcl_pyramid_destroy(mcl_pyramid* pyramid) { delete pyramid; }
 int32_t mcl_pyramid_framebuffer(mcl_pyramid* pyramid, uint32_t framebuffer, int32_t x, int32_t y, int32_t w, int32_t h,
                                 const float view_projection[16]) {
     if (pyramid == nullptr || view_projection == nullptr) return fail(MCL_ERR_ARG, "null pyramid or matrix");
+    const mason::StateGuard guard("depth pyramid", kCullResets);
     pyramid->from_framebuffer(framebuffer, x, y, w, h, view_projection);
     return MCL_OK;
 }
@@ -436,6 +453,7 @@ int32_t mcl_pyramid_framebuffer(mcl_pyramid* pyramid, uint32_t framebuffer, int3
 int32_t mcl_pyramid_texture(mcl_pyramid* pyramid, uint32_t depth, int32_t w, int32_t h,
                             const float view_projection[16]) {
     if (pyramid == nullptr || view_projection == nullptr) return fail(MCL_ERR_ARG, "null pyramid or matrix");
+    const mason::StateGuard guard("depth pyramid", kCullResets);
     pyramid->from_texture(depth, w, h, view_projection);
     return MCL_OK;
 }

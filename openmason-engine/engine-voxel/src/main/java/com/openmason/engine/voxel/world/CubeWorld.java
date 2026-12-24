@@ -218,8 +218,11 @@ public final class CubeWorld implements AutoCloseable {
         }
     }
 
-    /** The native cv_world pointer for other bindings in this package (streamer, mesher helpers). */
-    MemorySegment pointer() {
+    /**
+     * The native {@code cv_world}, for the engine's other native bindings (the streamer, the terrain pass): valid
+     * until this world is closed.
+     */
+    public MemorySegment pointer() {
         MemorySegment w = world;
         if (w == null) throw new IllegalStateException("CubeWorld is closed");
         return w;

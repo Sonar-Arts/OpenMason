@@ -1,4 +1,4 @@
-package com.openmason.engine.voxel.mms.mmsRegion;
+package com.openmason.engine.voxel.terrain.frozen;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3f;

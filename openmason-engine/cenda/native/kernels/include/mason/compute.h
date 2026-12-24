@@ -10,7 +10,8 @@
  *
  * Contract notes:
  *  - One pass: mcp_begin (saves the bound program), any number of bind / set / dispatch, mcp_end
- *    (restores it). Memory barriers are the caller's: only it knows who reads the results.
+ *    (restores it, and leaves the binding points of the kernel's buffers and GL_SHADER_STORAGE_BUFFER
+ *    itself at 0). Memory barriers are the caller's: only it knows who reads the results.
  *  - Lives in libcenda_kernels with its OWN handshake (mcp_abi_version). GL comes from cx_gl_load.
  *  - Threading: the GL thread. mcp_last_error is per thread.
  *  - Errors: int32_t functions return MCP_OK (or a documented non-negative value) or MCP_ERR_*.

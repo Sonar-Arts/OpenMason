@@ -1,4 +1,4 @@
-package com.openmason.engine.voxel.mms.mmsRegion;
+package com.openmason.engine.voxel.terrain.frozen;
 
 import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.util.EngineProperties;
@@ -10,7 +10,7 @@ import com.openmason.engine.voxel.mms.mmsCore.MmsQuadCodec;
 import com.openmason.engine.voxel.mms.mmsCore.MmsSharedQuadIndexBuffer;
 import com.openmason.engine.voxel.mms.mmsCore.MmsVertexFormat;
 import com.openmason.engine.voxel.mms.mmsCore.MmsRenderableHandle;
-import com.openmason.engine.voxel.mms.mmsCore.MmsStagingRing;
+
 import com.openmason.engine.voxel.mms.mmsCore.MmsUploadBufferPool;
 import org.lwjgl.opengl.ARBSparseBuffer;
 import org.lwjgl.opengl.GL;

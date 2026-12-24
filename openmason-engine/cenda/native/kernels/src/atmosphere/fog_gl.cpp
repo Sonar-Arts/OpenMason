@@ -5,6 +5,7 @@
 #include "atmosphere_internal.hpp"
 
 #include "../render/gl_api.hpp"
+#include "../render/gl_guard.hpp"
 
 #include <cstring>
 #include <new>
@@ -68,6 +69,8 @@ matm_fog* matm_fog_create(int32_t binding) {
     }
     matm_fog_settings_default(&fog->settings);
     fog->binding = static_cast<gl::GLuint>(binding);
+    mason::StateGuard guard("fog create");
+    guard.leaves_uniform_buffer(fog->binding);
     const gl::Api& g = gl::api();
     g.glGenBuffers(1, &fog->buffer);
     if (fog->buffer == 0) {
@@ -108,6 +111,8 @@ int32_t matm_fog_update(matm_fog* fog, const matm_fog_frame* frame) {
     if (fog == nullptr) return bad("null fog");
     if (int32_t r = check_fog_frame(frame); r != MATM_OK) return r;
     if (!require_gl()) return MATM_ERR_GL;
+    mason::StateGuard guard("fog update");
+    guard.leaves_uniform_buffer(fog->binding);
     float block[MATM_FOG_BLOCK_FLOATS];
     pack_fog_block(fog->settings, *frame, block);
     if (std::memcmp(block, fog->uploaded, sizeof(block)) != 0) upload(fog, block);

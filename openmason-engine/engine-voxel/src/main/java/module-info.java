@@ -26,10 +26,10 @@ module openmason.engine.voxel {
     exports com.openmason.engine.voxel.mms.mmsGeometry;
     exports com.openmason.engine.voxel.mms.mmsIntegration;
     exports com.openmason.engine.voxel.mms.mmsMetrics;
-    exports com.openmason.engine.voxel.mms.mmsRegion;
     exports com.openmason.engine.voxel.mms.mmsTexturing;
     exports com.openmason.engine.voxel.net;
     exports com.openmason.engine.voxel.stamp;
     exports com.openmason.engine.voxel.stamp.render;
+    exports com.openmason.engine.voxel.terrain;
     exports com.openmason.engine.voxel.world;
 }

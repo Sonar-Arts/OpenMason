@@ -34,7 +34,7 @@ import java.nio.ByteBuffer;
  * however far from spawn it sits. Mesh producers still pass true world
  * origins — the rebase happens at the one seam where the buffer is filled.
  *
- * <p>Strides stay multiples of 4 bytes: {@code MmsStagingRing.upload} rejects
+ * <p>Strides stay multiples of 4 bytes: {@code glCopyBufferSubData} uploads reject
  * unaligned arena offsets, and a 4-aligned stride keeps every vertex offset
  * aligned by construction.
  */

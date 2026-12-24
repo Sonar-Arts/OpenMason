@@ -2,6 +2,7 @@ package com.openmason.engine.rendering.frame;
 
 import com.openmason.engine.cenda.CendaKernels;
 import com.openmason.engine.rendering.CendaRender;
+import com.openmason.engine.rendering.gl.GlStateGuard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -35,7 +36,8 @@ import java.util.function.BooleanSupplier;
  * <p>{@link #insertBefore} and {@link #insertAfter} hook a pass into a frame someone else declared, at a pass's name.
  *
  * <p>{@code -Dopenmason.gl.stateguard=true} reads the GL state back after every pass and logs, once per finding, what
- * the pass left changed. It stalls the driver: for debugging.
+ * the pass left changed, and what the engine's native passes did beyond their contracts ({@link GlStateGuard}). It
+ * stalls the driver: for debugging.
  *
  * <p>No Java fallback: without the native library the constructor throws {@link IllegalStateException}. A refused
  * declaration is an {@link IllegalArgumentException}; a call out of order an {@link IllegalStateException}. A graph
@@ -59,8 +61,7 @@ public final class FrameGraph implements AutoCloseable {
 
     private static final int BEFORE = 0, AFTER = 1;
 
-    /** {@code -Dopenmason.gl.stateguard=true}. */
-    private static final boolean GUARD = Boolean.getBoolean("openmason.gl.stateguard");
+    private static final boolean GUARD = GlStateGuard.ENABLED;
 
     private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
@@ -368,6 +369,9 @@ public final class FrameGraph implements AutoCloseable {
         String leaks = text.reinterpret(4096).getString(0);
         if (!leaks.isEmpty() && reported.add(name + ": " + leaks)) {
             LOGGER.warn("[stateguard] pass '{}' left: {}", name, leaks);
+        }
+        for (String left : GlStateGuard.report().split("\n")) {
+            if (!left.isEmpty() && reported.add(left)) LOGGER.warn("[stateguard] native pass left: {}", left);
         }
     }
 

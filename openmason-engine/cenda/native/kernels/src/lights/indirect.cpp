@@ -11,6 +11,7 @@
 #include "lights_internal.hpp"
 
 #include "../render/gl_api.hpp"
+#include "../render/gl_guard.hpp"
 
 #include <algorithm>
 #include <array>
@@ -357,6 +358,8 @@ int32_t mlt_indirect_bind(mlt_indirect* indirect, int32_t unit) {
     if (indirect == nullptr) return bad("null indirect");
     if (unit < 0 || unit > 79) return bad("unit must be 0..79");
     if (!require_gl()) return MLT_ERR_GL;
+    mason::StateGuard guard("indirect light bind");
+    guard.leaves_unit(unit);
     for (size_t i = 0; i < indirect->slots.size(); i++) {
         Slot* entry = indirect->slots[i];
         if (entry == nullptr || !entry->dirty) continue;

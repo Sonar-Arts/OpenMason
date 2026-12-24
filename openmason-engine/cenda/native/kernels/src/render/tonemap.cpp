@@ -5,6 +5,7 @@
 
 #include "cenda/render.h"
 
+#include "gl_guard.hpp"
 #include "gl_util.hpp"
 
 #include <new>
@@ -31,6 +32,7 @@ cx_tonemap* cx_tonemap_create(const char* vert, const char* frag) {
         set_error("out of memory");
         return nullptr;
     }
+    const mason::StateGuard guard("tone map create");
     if (!t->quad.create()) {
         delete t;
         return nullptr;
@@ -51,6 +53,10 @@ int32_t cx_tonemap_draw(cx_tonemap* t, uint32_t scene_texture, float exposure, f
         return CX_ERR_ARG;
     }
     if (!require_gl()) return CX_ERR_GL;
+    mason::StateGuard guard("tone map",
+                            mason::kResetsDepth | mason::kResetsBlend | mason::kResetsActiveTexture
+                                | mason::kResetsProgram | mason::kResetsVertexArray);
+    guard.resets_unit(0);
     const gl::Api& g = gl::api();
     g.glDisable(gl::DEPTH_TEST);
     g.glDepthMask(gl::FALSE_);

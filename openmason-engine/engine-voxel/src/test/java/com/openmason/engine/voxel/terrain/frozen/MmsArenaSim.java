@@ -1,4 +1,4 @@
-package com.openmason.engine.voxel.mms.mmsRegion;
+package com.openmason.engine.voxel.terrain.frozen;
 
 import com.openmason.engine.vram.VramArenaPolicy;
 import com.openmason.engine.vram.VramPolicy;
@@ -47,6 +47,15 @@ public final class MmsArenaSim {
         final MmsArenaAllocator.Segment indexSegment; // null when index-less
         final int vertexCount;
         final int indexCount;
+
+        /** Where it lies, for the parity test. */
+        public int vertexOffset() {
+            return vertexSegment.offset();
+        }
+
+        public int indexOffset() {
+            return indexSegment == null ? 0 : indexSegment.offset();
+        }
 
         Handle(MmsArenaAllocator.Segment vertexSegment, MmsArenaAllocator.Segment indexSegment,
                int vertexCount, int indexCount) {

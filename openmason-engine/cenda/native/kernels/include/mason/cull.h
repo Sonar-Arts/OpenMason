@@ -1,5 +1,5 @@
-/* Mason GPU culling (mcl_*): which of a region's meshes the GPU draws, decided on the GPU. Consumed by
- * Java via FFM (com.openmason.engine.voxel.mms.mmsRegion.MmsGpuCuller and MmsHiZPyramid).
+/* Mason GPU culling (mcl_*): which of a region's meshes the GPU draws, decided on the GPU. Used by the terrain
+ * pass (mason/terrain.h) and, via FFM, by its GL tests.
  *
  * A REGION is one shared vertex + index buffer holding many meshes. The host describes each mesh with a
  * 48-byte record; a compute kernel writes one DrawElementsIndirectCommand per record (a culled mesh is
@@ -15,6 +15,9 @@
  * Coordinates: boxes are region-local, a region's `origin` is relative to the camera's render origin
  * and planes and matrices are render-space, so the tests are exact at any world coordinate. Depth is
  * GL's default ([0, 1], LESS, cleared to 1) and single-sampled.
+ *
+ * GL state: everything a call changes is put back, except that the storage buffers 0 .. 4 and the generic
+ * storage, copy and indirect-draw bindings end at 0, and mcl_end_draw leaves vertex array 0.
  *
  * Contract notes: lives in libcenda_kernels with its OWN handshake (mcl_abi_version); GL 4.3 from
  * cx_gl_load; GL thread only except the pure functions at the end. int32_t functions return MCL_OK (or a
@@ -90,11 +93,11 @@ int32_t mcl_build_hiz_texture(mcl_culler* culler, uint32_t depth, int32_t w, int
  * longer applies). Returns how many commands mcl_draw will submit. */
 int32_t mcl_cull(mcl_culler* culler, mcl_region* region, const mcl_mesh* meshes, int32_t count,
                  int32_t list_version, const float origin[3]);
-/* All regions of the round are culled: the host's program is bound again. */
+/* All regions of the round are culled: the host's program is bound again, the kernels' buffers are not. */
 int32_t mcl_end_cull(mcl_culler* culler);
 /* Draws the region with the vertex array the host has bound; `index_type` as GL takes it. */
 int32_t mcl_draw(mcl_culler* culler, const mcl_region* region, uint32_t index_type);
-/* All regions of the round are drawn. */
+/* All regions of the round are drawn: vertex array 0 and no indirect buffer are bound. */
 int32_t mcl_end_draw(mcl_culler* culler);
 
 int32_t mcl_stats_of(mcl_culler* culler, mcl_stats* out);

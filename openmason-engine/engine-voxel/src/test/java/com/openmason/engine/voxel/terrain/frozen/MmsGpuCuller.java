@@ -1,4 +1,4 @@
-package com.openmason.engine.voxel.mms.mmsRegion;
+package com.openmason.engine.voxel.terrain.frozen;
 
 import com.openmason.engine.cenda.NativeApi;
 import com.openmason.engine.diagnostics.GpuMemoryTracker;

@@ -1,6 +1,7 @@
 package com.openmason.engine.rendering.sky;
 
 import com.openmason.engine.rendering.CendaRender;
+import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.postfx.FullscreenQuad;
 import com.openmason.engine.rendering.postfx.PostFxFrameParams;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
@@ -35,6 +36,7 @@ class AtmosphereNativeParityGlTest {
 
     private static final float BOTTOM_RADIUS = 6360f;
     private long window;
+    private NativePassCheck nativePasses;
 
     @BeforeEach
     void createContext() {
@@ -51,14 +53,16 @@ class AtmosphereNativeParityGlTest {
         assertNotEquals(0, window);
         glfwMakeContextCurrent(window);
         GL.createCapabilities();
+        nativePasses = NativePassCheck.start();
     }
 
     @AfterEach
     void destroyContext() {
-        if (window != 0) {
-            glfwDestroyWindow(window);
-            window = 0;
-        }
+        if (window == 0) return;
+        nativePasses.stop();
+        glfwDestroyWindow(window);
+        window = 0;
+        nativePasses.assertClean();
     }
 
     /** {sun y, moon y, view altitude km}: noon, golden hour, sunset, nautical dusk, moonlit night, high up, below the sea. */

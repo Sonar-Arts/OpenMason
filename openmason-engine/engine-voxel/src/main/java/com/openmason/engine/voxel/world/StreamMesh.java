@@ -34,6 +34,11 @@ public final class StreamMesh {
         this.m = mesh.reinterpret(CendaVoxelWorld.GPU_MESH_BYTES);
     }
 
+    /** The native {@code cv_gpu_mesh}, for the engine's terrain pass: valid as long as this mesh. */
+    public MemorySegment pointer() {
+        return m;
+    }
+
     public long cx() {
         return m.get(I64, 0);
     }

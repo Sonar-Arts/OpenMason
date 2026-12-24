@@ -1,4 +1,4 @@
-package com.openmason.engine.voxel.mms.mmsRegion;
+package com.openmason.engine.voxel.terrain.frozen;
 
 import com.openmason.engine.voxel.mms.mmsCore.MmsQuadCodec;
 import org.lwjgl.opengl.GL11;

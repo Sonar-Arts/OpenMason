@@ -1,9 +1,10 @@
-package com.openmason.engine.voxel.mms.mmsRegion;
+package com.openmason.engine.voxel.terrain.frozen;
 
 import com.openmason.engine.rendering.RenderOrigin;
 import com.openmason.engine.voxel.mms.mmsCore.MmsSharedQuadIndexBuffer;
-import com.openmason.engine.voxel.mms.mmsCore.MmsStagingRing;
+
 import com.openmason.engine.voxel.mms.mmsCore.MmsVertexFormat;
+import com.openmason.engine.voxel.terrain.NativePassCheck;
 import com.openmason.engine.vram.VramPolicy;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -50,6 +51,7 @@ class MmsHiZGlTest {
     private static final long BASE = 1L << 40;
 
     private long window;
+    private NativePassCheck nativePasses;
     private final List<MmsChunkRegion> regions = new ArrayList<>();
     private int fbo;
     private int colorRb;
@@ -73,6 +75,7 @@ class MmsHiZGlTest {
         assertNotEquals(0, window);
         glfwMakeContextCurrent(window);
         GL.createCapabilities();
+        nativePasses = NativePassCheck.start();
         assumeTrue(MmsGpuCuller.isSupported(), "needs OpenGL 4.3");
         RenderOrigin.reset();
 
@@ -152,11 +155,13 @@ class MmsHiZGlTest {
             glDeleteTextures(depthTex);
         }
         int error = glGetError();
+        nativePasses.stop();
         GL.setCapabilities(null);
         glfwDestroyWindow(window);
         glfwTerminate();
         window = 0;
         assertEquals(GL_NO_ERROR, error, "GL error during the test");
+        nativePasses.assertClean();
     }
 
     // ─── Scene ─────────────────────────────────────────────────────────────────────────────────────

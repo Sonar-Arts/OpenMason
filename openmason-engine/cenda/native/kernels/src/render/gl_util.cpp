@@ -118,6 +118,10 @@ void uniform3f(gl::GLuint program, const char* name, const float v[3]) {
 bool FullscreenTriangle::create() {
     static constexpr float kVertices[] = {-1.0f, -1.0f, 3.0f, -1.0f, -1.0f, 3.0f};
     const gl::Api& g = gl::api();
+    gl::GLint vertex_array = 0;
+    gl::GLint array_buffer = 0;
+    g.glGetIntegerv(gl::VERTEX_ARRAY_BINDING, &vertex_array);
+    g.glGetIntegerv(gl::ARRAY_BUFFER_BINDING, &array_buffer);
     g.glGenVertexArrays(1, &vao);
     g.glBindVertexArray(vao);
     g.glGenBuffers(1, &vbo);
@@ -125,8 +129,8 @@ bool FullscreenTriangle::create() {
     g.glBufferData(gl::ARRAY_BUFFER, static_cast<gl::GLsizeiptr>(sizeof(kVertices)), kVertices, gl::STATIC_DRAW);
     g.glVertexAttribPointer(0, 2, gl::FLOAT, gl::FALSE_, static_cast<gl::GLsizei>(2 * sizeof(float)), nullptr);
     g.glEnableVertexAttribArray(0);
-    g.glBindVertexArray(0);
-    g.glBindBuffer(gl::ARRAY_BUFFER, 0);
+    g.glBindVertexArray(static_cast<gl::GLuint>(vertex_array));
+    g.glBindBuffer(gl::ARRAY_BUFFER, static_cast<gl::GLuint>(array_buffer));
     if (vao == 0 || vbo == 0) {
         destroy();
         set_error("could not create the fullscreen triangle");
@@ -154,6 +158,12 @@ bool ColorTarget::create(gl::GLsizei w, gl::GLsizei h, gl::GLenum internal_forma
     const gl::Api& g = gl::api();
     width = w;
     height = h;
+    gl::GLint draw = 0;
+    gl::GLint read = 0;
+    gl::GLint bound = 0;
+    g.glGetIntegerv(gl::DRAW_FRAMEBUFFER_BINDING, &draw);
+    g.glGetIntegerv(gl::READ_FRAMEBUFFER_BINDING, &read);
+    g.glGetIntegerv(gl::TEXTURE_BINDING_2D, &bound);
     g.glGenFramebuffers(1, &fbo);
     g.glBindFramebuffer(gl::FRAMEBUFFER, fbo);
     g.glGenTextures(1, &texture);
@@ -166,8 +176,9 @@ bool ColorTarget::create(gl::GLsizei w, gl::GLsizei h, gl::GLenum internal_forma
     g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_T, static_cast<gl::GLint>(gl::CLAMP_TO_EDGE));
     g.glFramebufferTexture2D(gl::FRAMEBUFFER, gl::COLOR_ATTACHMENT0, gl::TEXTURE_2D, texture, 0);
     gl::GLenum status = g.glCheckFramebufferStatus(gl::FRAMEBUFFER);
-    g.glBindTexture(gl::TEXTURE_2D, 0);
-    g.glBindFramebuffer(gl::FRAMEBUFFER, 0);
+    g.glBindTexture(gl::TEXTURE_2D, static_cast<gl::GLuint>(bound));
+    g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(draw));
+    g.glBindFramebuffer(gl::READ_FRAMEBUFFER, static_cast<gl::GLuint>(read));
     if (status != gl::FRAMEBUFFER_COMPLETE) {
         destroy();
         set_error("framebuffer incomplete (status " + std::to_string(status) + ", " + std::to_string(w) + "x"
@@ -179,7 +190,7 @@ bool ColorTarget::create(gl::GLsizei w, gl::GLsizei h, gl::GLenum internal_forma
 
 void ColorTarget::bind() const {
     const gl::Api& g = gl::api();
-    g.glBindFramebuffer(gl::FRAMEBUFFER, fbo);
+    g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, fbo);
     g.glViewport(0, 0, width, height);
 }
 

@@ -192,6 +192,7 @@ add_library(cenda_kernels SHARED
         src/render/gl_api.cpp
         src/render/gl_util.cpp
         src/render/atmosphere.cpp
+        src/render/gl_guard.cpp
         src/render/tonemap.cpp
         src/render/post.cpp
         src/render/smaa_textures.cpp
@@ -216,6 +217,12 @@ add_library(cenda_kernels SHARED
         src/cull/command_ring.cpp
         src/cull/cull.cpp
         src/vram/vram.cpp
+        src/terrain/arena.cpp
+        src/terrain/buffers.cpp
+        src/terrain/region.cpp
+        src/terrain/sets.cpp
+        src/terrain/cubes.cpp
+        src/terrain/nodes.cpp
         src/particles/particle_gpu.cpp
         src/assets/asset_registry.cpp
         src/assets/file_watcher.cpp

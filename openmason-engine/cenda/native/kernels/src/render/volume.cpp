@@ -6,6 +6,7 @@
 
 #include "cenda/render.h"
 
+#include "gl_guard.hpp"
 #include "gl_util.hpp"
 #include "scene_copy.hpp"
 #include "volume_plan.hpp"
@@ -661,6 +662,7 @@ cx_volume* cx_volume_create(const cx_volume_sources* src) {
     }
     cx_volume_settings_default(&v->settings);
     v->variants = src->variant_count;
+    const mason::StateGuard guard("volume create");
     bool ok = v->quad.create();
     for (int i = 0; ok && i < v->variants; i++) {
         v->march[i].id = link_program(src->fullscreen_vert, march[i].c_str(), "volume march");
@@ -740,6 +742,7 @@ int32_t cx_volume_render(cx_volume* v, const cx_volume_frame* frame) {
     if (!want_draw) v->drawn = false;
     if (!want_light && !want_draw) return CX_OK;
 
+    const mason::StateGuard guard("volume");
     // ---- save ----
     gl::GLint draw_fbo = 0, read_fbo = 0, program = 0, vertex_array = 0, active_unit = 0;
     gl::GLint viewport[4] = {0, 0, 0, 0};
@@ -944,6 +947,8 @@ int32_t cx_volume_light_bind(cx_volume* v, uint32_t program, int32_t first_unit,
         return CX_ERR_ARG;
     }
     if (!require_gl()) return CX_ERR_GL;
+    mason::StateGuard guard("volume light bind");
+    guard.leaves_unit(first_unit).leaves_unit(first_unit + 1);
     const gl::Api& g = gl::api();
     Program p;
     p.id = program;  // the host's: looked up by name, never deleted here

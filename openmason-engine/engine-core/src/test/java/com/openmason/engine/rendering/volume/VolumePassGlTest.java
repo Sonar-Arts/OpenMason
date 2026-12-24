@@ -1,6 +1,7 @@
 package com.openmason.engine.rendering.volume;
 
 import com.openmason.engine.rendering.CendaRender;
+import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import com.openmason.engine.rendering.shaders.ShaderResourceLoader;
 import org.joml.Matrix4f;
@@ -60,6 +61,7 @@ class VolumePassGlTest {
         """;
 
     private long window;
+    private NativePassCheck nativePasses;
     private int fbo, colorTexture, depthTexture, vao, vbo;
     private ShaderProgram flatProgram, probeProgram;
     private CendaRender.Volume volume;
@@ -82,6 +84,7 @@ class VolumePassGlTest {
         assertNotEquals(0, window);
         glfwMakeContextCurrent(window);
         GL.createCapabilities();
+        nativePasses = NativePassCheck.start();
 
         colorTexture = glGenTextures();
         glBindTexture(GL_TEXTURE_2D, colorTexture);
@@ -138,8 +141,10 @@ class VolumePassGlTest {
         if (volume != null) volume.close();
         if (flatProgram != null) flatProgram.cleanup();
         if (probeProgram != null) probeProgram.cleanup();
+        nativePasses.stop();
         glfwDestroyWindow(window);
         window = 0;
+        nativePasses.assertClean();
     }
 
     /** Clears to black sky (depth 1) and, with {@code distance} finite, draws a grey wall across the view. */

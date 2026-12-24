@@ -1,6 +1,7 @@
 package com.openmason.engine.rendering;
 
 import com.openmason.engine.cenda.CendaKernels;
+import com.openmason.engine.rendering.gl.GlStateGuard;
 import com.openmason.engine.rendering.postfx.PostFxSettings;
 import com.openmason.engine.rendering.shaders.ShaderResourceLoader;
 import com.openmason.engine.rendering.volume.VolumeFrame;
@@ -297,6 +298,7 @@ public final class CendaRender {
             MemorySegment getProc = Linker.nativeLinker().upcallStub(lookup, FunctionDescriptor.of(ADDR, ADDR), arena);
             check((int) GL_LOAD.invokeExact(getProc), "cx_gl_load");
             computeLoaded = GL.getCapabilities().OpenGL43;
+            if (GlStateGuard.ENABLED) GlStateGuard.enable(true);
         } catch (Throwable t) {
             throw rethrow(t);
         }

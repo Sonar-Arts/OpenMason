@@ -16,6 +16,10 @@
 #
 # Each platform's library is built on its own runner, then one job stages them all and deploys. The
 # deploy refuses to run unless every platform made it into the engine-core jar.
+#
+# SNAPSHOTS GO OUT WITHOUT macOS since 2026-12-24: GitHub is short of macOS runners until 2027, and a snapshot that
+# waits for one never publishes. Releases (tags) still build and require it. To restore: give both cases
+# marked MACOS below every platform.
 name: publish
 
 on:
@@ -37,11 +41,17 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        include:
-          - { os: ubuntu-latest,    platform: linux-x86_64,   lib: libcenda_kernels.so,    paint: libmason_paint.so }
-          - { os: ubuntu-24.04-arm, platform: linux-aarch64,  lib: libcenda_kernels.so,    paint: libmason_paint.so }
-          - { os: windows-latest,   platform: windows-x86_64, lib: cenda_kernels.dll,      paint: mason_paint.dll }
-          - { os: macos-latest,     platform: macos-aarch64,  lib: libcenda_kernels.dylib, paint: libmason_paint.dylib }
+        # MACOS: tags build every platform, snapshots all but macOS.
+        include: >-
+          ${{ fromJSON(startsWith(github.ref, 'refs/tags/v') && '[
+            {"os": "ubuntu-latest", "platform": "linux-x86_64", "lib": "libcenda_kernels.so", "paint": "libmason_paint.so"},
+            {"os": "ubuntu-24.04-arm", "platform": "linux-aarch64", "lib": "libcenda_kernels.so", "paint": "libmason_paint.so"},
+            {"os": "windows-latest", "platform": "windows-x86_64", "lib": "cenda_kernels.dll", "paint": "mason_paint.dll"},
+            {"os": "macos-latest", "platform": "macos-aarch64", "lib": "libcenda_kernels.dylib", "paint": "libmason_paint.dylib"}]'
+          || '[
+            {"os": "ubuntu-latest", "platform": "linux-x86_64", "lib": "libcenda_kernels.so", "paint": "libmason_paint.so"},
+            {"os": "ubuntu-24.04-arm", "platform": "linux-aarch64", "lib": "libcenda_kernels.so", "paint": "libmason_paint.so"},
+            {"os": "windows-latest", "platform": "windows-x86_64", "lib": "cenda_kernels.dll", "paint": "mason_paint.dll"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -99,6 +109,9 @@ jobs:
     needs: natives
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # MACOS: what must be in the jars; the same choice as the natives job's.
+      PLATFORMS: ${{ startsWith(github.ref, 'refs/tags/v') && 'linux-x86_64 linux-aarch64 windows-x86_64 macos-aarch64' || 'linux-x86_64 linux-aarch64 windows-x86_64' }}
     permissions:
       contents: write   # GitHub Release for tags
       packages: write   # GitHub Packages
@@ -114,11 +127,15 @@ jobs:
       - name: Every platform staged
         run: |
           find openmason-engine/cenda/build/natives-stage -type f | sort
-          for p in linux-x86_64/libcenda_kernels.so linux-aarch64/libcenda_kernels.so \
-                   windows-x86_64/cenda_kernels.dll macos-aarch64/libcenda_kernels.dylib \
-                   linux-x86_64/libmason_paint.so linux-aarch64/libmason_paint.so \
-                   windows-x86_64/mason_paint.dll macos-aarch64/libmason_paint.dylib; do
-            [[ -f "openmason-engine/cenda/build/natives-stage/natives/$p" ]] || { echo "::error::missing $p"; exit 1; }
+          for p in $PLATFORMS; do
+            case "$p" in
+              windows-*) files="cenda_kernels.dll mason_paint.dll" ;;
+              macos-*)   files="libcenda_kernels.dylib libmason_paint.dylib" ;;
+              *)         files="libcenda_kernels.so libmason_paint.so" ;;
+            esac
+            for f in $files; do
+              [[ -f "openmason-engine/cenda/build/natives-stage/natives/$p/$f" ]] || { echo "::error::missing $p/$f"; exit 1; }
+            done
           done
 
       - uses: actions/setup-java@v6
@@ -158,14 +175,16 @@ jobs:
           jar=openmason-engine/engine-core/target/openmason-engine-core-${{ steps.version.outputs.version }}.jar
           jar tf "$jar" | grep '^natives/' | sort
           n=$(jar tf "$jar" | grep -cE '^natives/[^/]+/(lib)?cenda_kernels\.(so|dll|dylib)$')
-          [[ "$n" -eq 4 ]] || { echo "::error::expected 4 platform libraries in $jar, found $n"; exit 1; }
+          want=$(wc -w <<< "$PLATFORMS")
+          [[ "$n" -eq "$want" ]] || { echo "::error::expected $want platform libraries in $jar, found $n"; exit 1; }
 
       - name: engine-ui carries MasonPaint for every platform
         run: |
           jar=openmason-engine/engine-ui/target/openmason-engine-ui-${{ steps.version.outputs.version }}.jar
           jar tf "$jar" | grep '^natives/' | sort
           n=$(jar tf "$jar" | grep -cE '^natives/[^/]+/(lib)?mason_paint\.(so|dll|dylib)$')
-          [[ "$n" -eq 4 ]] || { echo "::error::expected 4 MasonPaint libraries in $jar, found $n"; exit 1; }
+          want=$(wc -w <<< "$PLATFORMS")
+          [[ "$n" -eq "$want" ]] || { echo "::error::expected $want MasonPaint libraries in $jar, found $n"; exit 1; }
 
       - uses: ./.github/actions/maven-deploy-plugins
 

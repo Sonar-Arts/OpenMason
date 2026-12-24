@@ -1,5 +1,7 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.rendering.gl.NativePassCheck;
+
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,6 +37,7 @@ class ParticleGpuGlTest {
     private static final float DT = 1f / 60f;
 
     private long window;
+    private NativePassCheck nativePasses;
     private int fbo, colorTex, depthRb;
     private ParticleRenderer renderer;
     private final ParticleFrame frame = new ParticleFrame();
@@ -54,6 +57,7 @@ class ParticleGpuGlTest {
         assertNotEquals(0, window);
         glfwMakeContextCurrent(window);
         GL.createCapabilities();
+        nativePasses = NativePassCheck.start();
         assumeTrue(ParticleGpuBackend.isSupported(), "needs OpenGL 4.3");
 
         colorTex = glGenTextures();
@@ -87,10 +91,12 @@ class ParticleGpuGlTest {
         glDeleteRenderbuffers(depthRb);
         glDeleteTextures(colorTex);
         int error = glGetError();
+        nativePasses.stop();
         GL.setCapabilities(null);
         glfwDestroyWindow(window);
         glfwTerminate();
         assertEquals(GL_NO_ERROR, error, "GL error during the test");
+        nativePasses.assertClean();
     }
 
     // ------------------------------------------------------------------------------------------------

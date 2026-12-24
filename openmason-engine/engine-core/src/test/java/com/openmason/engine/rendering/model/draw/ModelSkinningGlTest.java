@@ -7,6 +7,7 @@ import com.openmason.engine.format.oma.ParsedAnimClip;
 import com.openmason.engine.format.oma.ParsedAnimTrack;
 import com.openmason.engine.format.oma.ParsedKeyframe;
 import com.openmason.engine.format.omo.OMOFormat;
+import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rig.CendaRig;
 import com.openmason.engine.rig.JointPalette;
 import com.openmason.engine.rig.RigModel;
@@ -45,6 +46,7 @@ class ModelSkinningGlTest {
     private static final int SIZE = 64;
 
     private long window;
+    private NativePassCheck nativePasses;
     private int fbo, colorTex, depthRb;
     private ModelRenderer renderer;
     private UploadedModel model;
@@ -65,6 +67,7 @@ class ModelSkinningGlTest {
         assertNotEquals(0, window);
         glfwMakeContextCurrent(window);
         GL.createCapabilities();
+        nativePasses = NativePassCheck.start();
 
         colorTex = glGenTextures();
         glBindTexture(GL_TEXTURE_2D, colorTex);
@@ -94,10 +97,12 @@ class ModelSkinningGlTest {
         glDeleteRenderbuffers(depthRb);
         glDeleteTextures(colorTex);
         int error = glGetError();
+        nativePasses.stop();
         GL.setCapabilities(null);
         glfwDestroyWindow(window);
         glfwTerminate();
         assertEquals(GL_NO_ERROR, error, "GL error during the test");
+        nativePasses.assertClean();
     }
 
     private static EntityGeometry geometry(boolean riderSkinnedToMover) {

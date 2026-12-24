@@ -213,7 +213,7 @@ public final class MmsRenderableHandle implements AutoCloseable {
 
     /**
      * Records the active {@link MmsVertexFormat}'s attribute pointers on the
-     * bound VAO. Public because {@code MmsChunkRegion.rebuildVao} shares it.
+     * bound VAO. The terrain pass has its own ({@code mason/terrain.h}).
      */
     public static void setupVertexAttributes() {
         MmsVertexFormat.active().setupVertexAttributes();

@@ -286,7 +286,8 @@ int32_t mlt_pshadow_commit(mlt_pshadow* shadows);
 /* GL. Opens the pass: saves the GL state it will change (framebuffer bindings, viewport, program,
  * vertex array, active texture, depth test/func/mask, blend, cull face, polygon offset), allocates
  * the two depth arrays (cached terrain, live) when needed, and sets depth state: test on, LESS,
- * writes on, no blend, no culling (both sides cast), polygon offset fill. */
+ * writes on, no blend, no culling (both sides cast), polygon offset fill. What the host's draws bind
+ * until _end (buffers, textures) is theirs to put back. */
 int32_t mlt_pshadow_begin(mlt_pshadow* shadows);
 
 /* GL. Binds and clears the CACHED terrain layer of (light, face), viewport = resolution. The host

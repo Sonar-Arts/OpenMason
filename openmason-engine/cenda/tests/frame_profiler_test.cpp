@@ -71,7 +71,8 @@ void FAKE_GLAPI fk_end(unsigned target) {
     fake.running.erase(target);
 }
 void FAKE_GLAPI fk_result(unsigned id, unsigned, unsigned long long* out) { *out = fake.results[id]; }
-void FAKE_GLAPI fk_get_integerv(unsigned name, int* out) { *out = name == 0x821B ? 4 : fake.minor; }
+// GL 4.minor without extensions.
+void FAKE_GLAPI fk_get_integerv(unsigned name, int* out) { *out = name == 0x821B ? 4 : name == 0x821C ? fake.minor : 0; }
 void FAKE_GLAPI fk_unused() {}
 
 cx_gl_proc fake_proc(const char* name) {

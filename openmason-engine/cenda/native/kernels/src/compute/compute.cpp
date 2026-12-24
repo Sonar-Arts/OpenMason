@@ -2,6 +2,7 @@
 
 #include "mason/compute.h"
 
+#include "../render/gl_guard.hpp"
 #include "kernel.hpp"
 
 #include <cctype>
@@ -138,7 +139,11 @@ void Kernel::begin() {
     gl::api().glUseProgram(program_);
 }
 
-void Kernel::end() const { gl::api().glUseProgram(static_cast<gl::GLuint>(saved_)); }
+void Kernel::end() const {
+    const gl::Api& g = gl::api();
+    for (const Buffer& b : signature.buffers) g.glBindBufferBase(gl::SHADER_STORAGE_BUFFER, b.binding, 0);
+    g.glUseProgram(static_cast<gl::GLuint>(saved_));
+}
 
 int32_t Kernel::binding(const char* buffer) const {
     for (const Buffer& b : signature.buffers) {
@@ -187,6 +192,7 @@ using mason::compute::Uniform;
 
 struct mcp_kernel {
     Kernel kernel;
+    mason::SplitGuard guard;
 };
 
 namespace {
@@ -278,6 +284,7 @@ int32_t mcp_uniform(const mcp_kernel* kernel, const char* name, int32_t type, in
 
 int32_t mcp_begin(mcp_kernel* kernel) {
     if (kernel == nullptr) return fail(MCP_ERR_ARG, "null kernel");
+    kernel->guard.begin(kernel->kernel.name.c_str(), mason::kResetsBuffers | mason::kResetsIndexed);
     kernel->kernel.begin();
     return MCP_OK;
 }
@@ -285,6 +292,7 @@ int32_t mcp_begin(mcp_kernel* kernel) {
 int32_t mcp_end(mcp_kernel* kernel) {
     if (kernel == nullptr) return fail(MCP_ERR_ARG, "null kernel");
     kernel->kernel.end();
+    kernel->guard.end();
     return MCP_OK;
 }
 

@@ -1107,6 +1107,11 @@ public final class MasonLights {
             return new PointShadows(settings);
         }
 
+        /** The native {@code mlt_pshadow}, for the engine's terrain pass, which plans and draws the terrain. */
+        public MemorySegment pointer() {
+            return live();
+        }
+
         private MemorySegment live() {
             if (ptr == null) throw new IllegalStateException("point shadows closed");
             return ptr;

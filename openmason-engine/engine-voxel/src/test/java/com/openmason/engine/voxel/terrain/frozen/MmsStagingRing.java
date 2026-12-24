@@ -1,4 +1,4 @@
-package com.openmason.engine.voxel.mms.mmsCore;
+package com.openmason.engine.voxel.terrain.frozen;
 
 import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.util.EngineProperties;

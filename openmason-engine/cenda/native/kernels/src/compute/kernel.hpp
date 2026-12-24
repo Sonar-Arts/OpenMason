@@ -42,6 +42,7 @@ public:
     [[nodiscard]] bool valid() const { return program_ != 0; }
 
     void begin();
+    // Binds the program begin() found and unbinds every storage buffer the kernel declares.
     void end() const;
     // -1 when the kernel has none of that name.
     [[nodiscard]] int32_t binding(const char* name) const;

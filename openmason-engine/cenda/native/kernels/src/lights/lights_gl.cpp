@@ -6,6 +6,7 @@
 #include "lights_internal.hpp"
 
 #include "../render/gl_api.hpp"
+#include "../render/gl_guard.hpp"
 
 #include <cstring>
 #include <new>
@@ -96,6 +97,8 @@ mlt_lights* mlt_lights_create(int32_t binding) {
         return nullptr;
     }
     lights->binding = static_cast<gl::GLuint>(binding);
+    mason::StateGuard guard("lights create");
+    guard.leaves_uniform_buffer(lights->binding);
     float block[MLT_BLOCK_FLOATS];
     empty_block(block);
     lights->buffer = make_buffer(block);
@@ -120,6 +123,8 @@ int32_t mlt_lights_publish(mlt_lights* lights, const mlt_lights_frame* frame, co
         r != MLT_OK) {
         return r;
     }
+    mason::StateGuard guard("lights publish");
+    guard.leaves_uniform_buffer(lights->binding);
     if (std::memcmp(block, lights->uploaded, sizeof(block)) != 0) {
         write(lights->buffer, 0, sizeof(block), block);
         std::memcpy(lights->uploaded, block, sizeof(block));
@@ -139,6 +144,7 @@ int32_t mlt_lights_set_flags(mlt_lights* lights, int32_t shadows, int32_t indire
     int32_t header[4];
     std::memcpy(header, lights->uploaded + kRowHeader * 4, sizeof(header));
     if (header[2] == shadows && header[3] == indirect) return MLT_OK;
+    const mason::StateGuard guard("lights flags");
     header[2] = shadows;
     header[3] = indirect;
     std::memcpy(lights->uploaded + kRowHeader * 4, header, sizeof(header));
@@ -151,6 +157,8 @@ int32_t mlt_lights_bind(mlt_lights* lights, int32_t none) {
     clear_error();
     if (lights == nullptr) return bad("null lights");
     if (!require_gl()) return MLT_ERR_GL;
+    mason::StateGuard guard("lights bind");
+    guard.leaves_uniform_buffer(lights->binding);
     bind_point(lights, none != 0 ? lights->empty : lights->buffer);
     return MLT_OK;
 }
@@ -162,6 +170,7 @@ int32_t mlt_lights_attach(const mlt_lights* lights, uint32_t program, int32_t sh
     if (shadow_unit < 0 || indirect_unit < 0 || shadow_unit == indirect_unit)
         return bad("sampler units must be distinct and >= 0");
     if (!require_gl()) return MLT_ERR_GL;
+    const mason::StateGuard guard("lights attach");
     const gl::Api& g = gl::api();
     gl::GLuint index = g.glGetUniformBlockIndex(program, "MasonLights");
     if (index != gl::INVALID_INDEX) g.glUniformBlockBinding(program, index, lights->binding);

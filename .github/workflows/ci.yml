@@ -84,7 +84,8 @@ jobs:
       fail-fast: false
       matrix:
         # macos-latest is Apple Silicon (macos-aarch64); ubuntu-24.04-arm is linux-aarch64.
-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
+        # macos-latest is OFF since 2026-12-24: GitHub is short of macOS runners until 2027. Put it back then.
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:

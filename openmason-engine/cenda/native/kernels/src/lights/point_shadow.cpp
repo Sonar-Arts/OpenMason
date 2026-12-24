@@ -12,6 +12,7 @@
 #include "lights_internal.hpp"
 
 #include "../render/gl_api.hpp"
+#include "../render/gl_guard.hpp"
 
 #include <algorithm>
 #include <cstring>
@@ -160,8 +161,15 @@ struct DepthArray {
 
     bool create(int32_t res, int32_t count) {
         const gl::Api& g = gl::api();
+        const mason::StateGuard guard("point shadow arrays");
         resolution = res;
         layers = count;
+        gl::GLint bound = 0;
+        gl::GLint draw = 0;
+        gl::GLint read = 0;
+        g.glGetIntegerv(gl::TEXTURE_BINDING_2D_ARRAY, &bound);
+        g.glGetIntegerv(gl::DRAW_FRAMEBUFFER_BINDING, &draw);
+        g.glGetIntegerv(gl::READ_FRAMEBUFFER_BINDING, &read);
         g.glGenTextures(1, &texture);
         g.glGenFramebuffers(1, &fbo);
         if (texture == 0 || fbo == 0) return false;
@@ -178,11 +186,12 @@ struct DepthArray {
         g.glTexParameteri(gl::TEXTURE_2D_ARRAY, gl::TEXTURE_COMPARE_MODE,
                           static_cast<gl::GLint>(gl::COMPARE_REF_TO_TEXTURE));
         g.glTexParameteri(gl::TEXTURE_2D_ARRAY, gl::TEXTURE_COMPARE_FUNC, static_cast<gl::GLint>(gl::LEQUAL));
-        g.glBindTexture(gl::TEXTURE_2D_ARRAY, 0);
+        g.glBindTexture(gl::TEXTURE_2D_ARRAY, static_cast<gl::GLuint>(bound));
         g.glBindFramebuffer(gl::FRAMEBUFFER, fbo);
         g.glDrawBuffer(gl::NONE);
         g.glReadBuffer(gl::NONE);
-        g.glBindFramebuffer(gl::FRAMEBUFFER, 0);
+        g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(draw));
+        g.glBindFramebuffer(gl::READ_FRAMEBUFFER, static_cast<gl::GLuint>(read));
         return true;
     }
 
@@ -314,6 +323,7 @@ struct mlt_pshadow {
     bool open = false;
     bool drawn = false;  // the live array holds a frame
     SavedState saved;
+    mason::SplitGuard guard;
     int64_t refreshes = 0;
     std::vector<char> still;  // by layer: the live layer IS the cached terrain, nothing drawn over it
     int64_t copies = 0;
@@ -529,7 +539,7 @@ int32_t mlt_pshadow_begin(mlt_pshadow* shadows) {
     if (shadows->open) return out_of_order("begin twice");
     if (!require_gl()) return MLT_ERR_GL;
     const gl::Api& g = gl::api();
-    // Save before lazy allocation too: allocating binds its own framebuffer.
+    shadows->guard.begin("point shadows", 0, mason::kLeavesHostDraws);
     shadows->saved.save();
     if (shadows->reallocate || shadows->terrain.texture == 0) {
         shadows->terrain.destroy();
@@ -540,6 +550,7 @@ int32_t mlt_pshadow_begin(mlt_pshadow* shadows) {
             shadows->terrain.destroy();
             shadows->live.destroy();
             shadows->saved.restore();
+            shadows->guard.end();
             set_error("point-shadow depth arrays failed");
             return MLT_ERR_GL;
         }
@@ -602,6 +613,7 @@ int32_t mlt_pshadow_end(mlt_pshadow* shadows, int32_t unit) {
     mlt_pshadow_commit(shadows);
     shadows->saved.restore();
     shadows->open = false;
+    shadows->guard.end();
     shadows->drawn = true;
     return mlt_pshadow_bind(shadows, unit);
 }
@@ -612,6 +624,8 @@ int32_t mlt_pshadow_bind(const mlt_pshadow* shadows, int32_t unit) {
     if (unit < 0 || unit > 79) return bad("unit must be 0..79");
     if (!require_gl()) return MLT_ERR_GL;
     if (shadows->live.texture == 0) return MLT_OK;
+    mason::StateGuard guard("point shadow bind");
+    guard.leaves_unit(unit);
     const gl::Api& g = gl::api();
     gl::GLint active = 0;
     g.glGetIntegerv(gl::ACTIVE_TEXTURE, &active);

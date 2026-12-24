@@ -12,6 +12,7 @@ import com.openmason.engine.format.omo.MaskPlan;
 import com.openmason.engine.format.omo.OMOFormat;
 import com.openmason.engine.format.omo.OMOReader;
 import com.openmason.engine.format.omo.OmoDocument;
+import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rig.CendaRig;
 import com.openmason.engine.rig.JointPalette;
 import com.openmason.engine.rig.RigModel;
@@ -57,6 +58,7 @@ class ModelMorphGlTest {
     private static final float EPS = 2e-5f;
 
     private long window;
+    private NativePassCheck nativePasses;
     private int fbo, colorTex, depthRb;
     private ModelRenderer renderer;
     private final Matrix4f projection = new Matrix4f().perspective((float) Math.toRadians(90), 1f, 0.1f, 100f);
@@ -77,6 +79,7 @@ class ModelMorphGlTest {
         assertNotEquals(0, window);
         glfwMakeContextCurrent(window);
         GL.createCapabilities();
+        nativePasses = NativePassCheck.start();
 
         colorTex = glGenTextures();
         glBindTexture(GL_TEXTURE_2D, colorTex);
@@ -105,10 +108,12 @@ class ModelMorphGlTest {
         glDeleteRenderbuffers(depthRb);
         glDeleteTextures(colorTex);
         int error = glGetError();
+        nativePasses.stop();
         GL.setCapabilities(null);
         glfwDestroyWindow(window);
         glfwTerminate();
         assertEquals(GL_NO_ERROR, error, "GL error during the test");
+        nativePasses.assertClean();
     }
 
     // --- fixtures ----------------------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 package com.openmason.engine.rendering.water;
 
 import com.openmason.engine.rendering.CendaRender;
+import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -47,6 +48,7 @@ class UnderwaterPassGlTest {
         """;
 
     private long window;
+    private NativePassCheck nativePasses;
     private int fbo, colorTexture, depthTexture, vao, vbo;
     private ShaderProgram flatProgram;
     private CendaRender.Underwater underwater;
@@ -69,6 +71,7 @@ class UnderwaterPassGlTest {
         assertNotEquals(0, window);
         glfwMakeContextCurrent(window);
         GL.createCapabilities();
+        nativePasses = NativePassCheck.start();
 
         colorTexture = glGenTextures();
         glBindTexture(GL_TEXTURE_2D, colorTexture);
@@ -109,8 +112,10 @@ class UnderwaterPassGlTest {
         if (window == 0) return;
         if (underwater != null) underwater.close();
         if (flatProgram != null) flatProgram.cleanup();
+        nativePasses.stop();
         glfwDestroyWindow(window);
         window = 0;
+        nativePasses.assertClean();
     }
 
     /** Clears to nothing (depth 1) and, with {@code wallZ} finite, draws a grey wall across the view at that z. */

@@ -4,8 +4,6 @@ import com.openmason.engine.voxel.cco.data.palette.CcoSectionIndexing;
 import com.openmason.engine.voxel.mms.mmsCore.MmsQuadCodec;
 import com.openmason.engine.voxel.mms.mmsCore.MmsVertexFormat;
 import com.openmason.engine.voxel.mms.mmsCore.MmsWaterQuadCodec;
-import com.openmason.engine.voxel.mms.mmsRegion.MmsChunkRegion;
-import com.openmason.engine.voxel.mms.mmsRegion.MmsRegionKey;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +20,7 @@ import java.util.List;
  *       sections (paletted storage, saves and the chunk wire codec are sectioned);</li>
  *   <li>{@code worldHeight} fits the pulled quads' absolute Y ({@link MmsQuadCodec#MAX_Y},
  *       {@link MmsWaterQuadCodec#MAX_Y}) and the {@link MmsVertexFormat#COMPACT20} Y window;</li>
- *   <li>a region ({@link MmsChunkRegion#REGION_SPAN} chunks a side) fits the pulled quads'
+ *   <li>a region ({@link #REGION_SPAN} chunks a side) fits the pulled quads'
  *       region-local x/z ({@link MmsQuadCodec#MAX_LOCAL_XZ}) and the COMPACT20 X/Z range;</li>
  *   <li>{@code seaLevel} lies inside the column.</li>
  * </ul>
@@ -35,25 +33,30 @@ import java.util.List;
  * Everything above is about the COLUMN world (chunk = full-height column, meshes
  * with absolute Y). The cubic runtime ({@code voxel.world}, 2026-11-17) has no
  * height rules at all: cubes are 32^3, meshes are REGION-local in all three axes
- * (region = {@link MmsRegionKey#REGION_BLOCKS}^3 blocks, which the packed
+ * (region = {@link #REGION_BLOCKS}^3 blocks, which the packed
  * formats address on every axis — see {@link #CUBE_REGION_FITS_FORMATS}), and the
  * world's Y bounds are game data. These checks stay only for code still on the
  * column path ({@code CcoBounds.configure}) and go away with it.
  */
 public final class VoxelWorldLimits {
 
+    /** Cubes along a render region's edge (the terrain pass's regions, {@code mason/terrain.h}). */
+    public static final int REGION_SPAN = 8;
+    /** Blocks along a render region's edge. */
+    public static final int REGION_BLOCKS = REGION_SPAN * 32;
+
     /**
-     * Whether a cubic region ({@link MmsRegionKey#REGION_BLOCKS} blocks a side)
+     * Whether a cubic region ({@link #REGION_BLOCKS} blocks a side)
      * fits every packed mesh format's region-local range on all three axes:
      * QUAD16 / WATERQUAD16 x/z (8 bits: cells 0..255) and y (10 bits), and the
      * COMPACT20 window (vertex positions 0..256 inclusive). Pinned by a test, so a
      * format change that breaks the cubic layout fails loudly.
      */
     public static final boolean CUBE_REGION_FITS_FORMATS =
-        MmsRegionKey.REGION_BLOCKS - 1 <= Math.min(MmsQuadCodec.MAX_LOCAL_XZ, MmsWaterQuadCodec.MAX_LOCAL_XZ)
-            && MmsRegionKey.REGION_BLOCKS - 1 <= Math.min(MmsQuadCodec.MAX_Y, MmsWaterQuadCodec.MAX_Y)
-            && MmsRegionKey.REGION_BLOCKS <= MmsVertexFormat.COMPACT_MAX_BLOCKS
-            && MmsRegionKey.REGION_BLOCKS <= MmsVertexFormat.COMPACT_MAX_Y
+        REGION_BLOCKS - 1 <= Math.min(MmsQuadCodec.MAX_LOCAL_XZ, MmsWaterQuadCodec.MAX_LOCAL_XZ)
+            && REGION_BLOCKS - 1 <= Math.min(MmsQuadCodec.MAX_Y, MmsWaterQuadCodec.MAX_Y)
+            && REGION_BLOCKS <= MmsVertexFormat.COMPACT_MAX_BLOCKS
+            && REGION_BLOCKS <= MmsVertexFormat.COMPACT_MAX_Y
             && 0f >= MmsVertexFormat.COMPACT_MIN_Y;
 
     /**
@@ -66,7 +69,7 @@ public final class VoxelWorldLimits {
 
     /** Widest supported chunk: a region of them must fit the pulled quads' local x/z. */
     public static final int MAX_CHUNK_SIZE =
-        (Math.min(MmsQuadCodec.MAX_LOCAL_XZ, MmsWaterQuadCodec.MAX_LOCAL_XZ) + 1) / MmsChunkRegion.REGION_SPAN;
+        (Math.min(MmsQuadCodec.MAX_LOCAL_XZ, MmsWaterQuadCodec.MAX_LOCAL_XZ) + 1) / REGION_SPAN;
 
     private VoxelWorldLimits() {
     }
@@ -94,10 +97,10 @@ public final class VoxelWorldLimits {
             out.add("worldHeight " + wh + " exceeds the COMPACT20 stamp mesh Y window (max "
                 + (int) MmsVertexFormat.COMPACT_MAX_Y + ")");
         }
-        int regionBlocks = cs * MmsChunkRegion.REGION_SPAN;
+        int regionBlocks = cs * REGION_SPAN;
         if (cs > MAX_CHUNK_SIZE) {
-            out.add("chunkSize " + cs + " exceeds " + MAX_CHUNK_SIZE + ": a " + MmsChunkRegion.REGION_SPAN
-                + "x" + MmsChunkRegion.REGION_SPAN + "-chunk region would be " + regionBlocks
+            out.add("chunkSize " + cs + " exceeds " + MAX_CHUNK_SIZE + ": a " + REGION_SPAN
+                + "x" + REGION_SPAN + "-chunk region would be " + regionBlocks
                 + " blocks wide, past the " + (MmsQuadCodec.MAX_LOCAL_XZ + 1)
                 + " the QUAD16/WATERQUAD16 records address (8-bit region-local x/z)");
         }

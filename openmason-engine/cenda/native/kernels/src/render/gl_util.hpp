@@ -32,7 +32,7 @@ bool invert4(const float m[16], float out[16]);
 struct FullscreenTriangle {
     gl::GLuint vao = 0;
     gl::GLuint vbo = 0;
-    bool create();
+    bool create();      // restores the bindings it changes
     void draw() const;  // binds its VAO, draws, unbinds the VAO
     void destroy();
 };
@@ -44,8 +44,8 @@ struct ColorTarget {
     gl::GLuint texture = 0;
     gl::GLsizei width = 0;
     gl::GLsizei height = 0;
-    bool create(gl::GLsizei w, gl::GLsizei h, gl::GLenum internal_format);
-    void bind() const;  // binds the framebuffer and sets the viewport to its size
+    bool create(gl::GLsizei w, gl::GLsizei h, gl::GLenum internal_format);  // restores the bindings it changes
+    void bind() const;  // binds the framebuffer for drawing and sets the viewport to its size
     void destroy();
 };
 

@@ -1,6 +1,7 @@
 package com.openmason.engine.rendering.postfx;
 
 import com.openmason.engine.rendering.CendaRender;
+import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import com.openmason.engine.rendering.shaders.ShaderResourceLoader;
 import org.joml.Matrix4f;
@@ -58,6 +59,7 @@ class PostStackGlTest {
         """;
 
     private long window;
+    private NativePassCheck nativePasses;
     private CendaRender.Post post;
     private final java.util.List<Runnable> cleanup = new java.util.ArrayList<>();
 
@@ -76,6 +78,7 @@ class PostStackGlTest {
         assertNotEquals(0, window);
         glfwMakeContextCurrent(window);
         GL.createCapabilities();
+        nativePasses = NativePassCheck.start();
         post = CendaRender.createPost();
     }
 
@@ -84,8 +87,10 @@ class PostStackGlTest {
         if (window == 0) return;
         for (int i = cleanup.size() - 1; i >= 0; i--) cleanup.get(i).run();
         if (post != null) post.close();
+        nativePasses.stop();
         glfwDestroyWindow(window);
         window = 0;
+        nativePasses.assertClean();
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -548,6 +553,23 @@ class PostStackGlTest {
         glBindFramebuffer(GL_FRAMEBUFFER, fbo);
         assertEquals(GL_NONE, glGetInteger(GL_DRAW_BUFFER1), "AO off: location 1 is no draw buffer");
         assertEquals(0, post.texture(CendaRender.Post.TEXTURE_AMBIENT), "nothing allocated while AO is off");
+        assertEquals(GL_NO_ERROR, glGetError());
+    }
+
+    @Test
+    void theGodRaysLeaveOnlyTheViewport() {
+        final int w = 32, h = 32;
+        int sky = depthTexture(w, h, 1f);
+        int color = floatTarget(w, h);
+        glBindFramebuffer(GL_FRAMEBUFFER, fbos.get(color));
+        glEnable(GL_CULL_FACE);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        float[] projection = new Matrix4f().perspective((float) Math.toRadians(70), 1f, 0.1f, 100f).get(new float[16]);
+        try (CendaRender.GodRays rays = CendaRender.createGodRays()) {
+            assertTrue(rays.apply(sky, 0, w, h, new Matrix4f().get(new float[16]), projection,
+                new float[] {0f, 0f, -1f, 1f, 0.9f, 0.7f}, 1f));
+        }
+        assertTrue(glIsEnabled(GL_CULL_FACE));
         assertEquals(GL_NO_ERROR, glGetError());
     }
 

@@ -24,6 +24,7 @@ using GLfloat = float;
 using GLchar = char;
 using GLsizeiptr = std::ptrdiff_t;
 using GLuint64 = unsigned long long;
+using GLsync = struct mason_gl_sync*;
 
 inline constexpr GLenum FALSE_ = 0;
 inline constexpr GLenum TRUE_ = 1;
@@ -79,6 +80,7 @@ inline constexpr GLenum ACTIVE_TEXTURE = 0x84E0;
 inline constexpr GLenum VERTEX_ARRAY_BINDING = 0x85B5;
 inline constexpr GLenum RGBA32F = 0x8814;
 inline constexpr GLenum ARRAY_BUFFER = 0x8892;
+inline constexpr GLenum ARRAY_BUFFER_BINDING = 0x8894;
 inline constexpr GLenum STATIC_DRAW = 0x88E4;
 inline constexpr GLenum FRAGMENT_SHADER = 0x8B30;
 inline constexpr GLenum VERTEX_SHADER = 0x8B31;
@@ -139,6 +141,25 @@ inline constexpr GLenum R16F = 0x822D;
 inline constexpr GLenum FRAMEBUFFER_BINDING = 0x8CA6;
 inline constexpr GLenum READ_BUFFER = 0x0C02;
 inline constexpr GLenum DRAW_BUFFER = 0x0C01;
+// Mason terrain (mtr_*): buffer textures, packed vertex attributes, upload rings, sparse arenas.
+inline constexpr GLenum COPY_READ_BUFFER = 0x8F36;
+inline constexpr GLenum COPY_WRITE_BUFFER = 0x8F37;
+inline constexpr GLenum TEXTURE_BUFFER = 0x8C2A;
+inline constexpr GLenum TEXTURE_BINDING_BUFFER = 0x8C2C;
+inline constexpr GLenum MAX_TEXTURE_BUFFER_SIZE = 0x8C2B;
+inline constexpr GLenum RGBA32UI = 0x8D70;
+inline constexpr GLenum BYTE = 0x1400;
+inline constexpr GLenum SHORT = 0x1402;
+inline constexpr GLenum UNSIGNED_SHORT = 0x1403;
+inline constexpr GLenum HALF_FLOAT = 0x140B;
+inline constexpr GLenum ELEMENT_ARRAY_BUFFER = 0x8893;
+inline constexpr GLenum STREAM_DRAW = 0x88E0;
+inline constexpr GLenum SAMPLE_BUFFERS = 0x80A8;
+inline constexpr GLbitfield MAP_WRITE_BIT = 0x0002;
+inline constexpr GLenum WAIT_FAILED = 0x911D;
+inline constexpr GLbitfield DYNAMIC_STORAGE_BIT = 0x0100;
+inline constexpr GLbitfield SPARSE_STORAGE_BIT_ARB = 0x0400;
+inline constexpr GLenum SPARSE_BUFFER_PAGE_SIZE_ARB = 0x82F8;
 
 // name, return type, parameter list
 #define CENDA_GL_FUNCTIONS(X)                                                                        \
@@ -246,12 +267,35 @@ inline constexpr GLenum DRAW_BUFFER = 0x0C01;
     X(glFramebufferTextureLayer, void, (GLenum target, GLenum attachment, GLuint texture,            \
                                         GLint level, GLint layer))                                   \
     X(glTexParameterfv, void, (GLenum target, GLenum pname, const GLfloat* params))                  \
-    X(glReadBuffer, void, (GLenum src))
+    X(glReadBuffer, void, (GLenum src))                                                              \
+    X(glDrawElements, void, (GLenum mode, GLsizei count, GLenum type, const void* indices))          \
+    X(glDrawElementsBaseVertex, void, (GLenum mode, GLsizei count, GLenum type, const void* indices, \
+                                       GLint basevertex))                                            \
+    X(glMultiDrawElementsBaseVertex, void, (GLenum mode, const GLsizei* count, GLenum type,          \
+                                            const void* const* indices, GLsizei drawcount,           \
+                                            const GLint* basevertex))                                \
+    X(glTexBuffer, void, (GLenum target, GLenum internalformat, GLuint buffer))                      \
+    X(glVertexAttribDivisor, void, (GLuint index, GLuint divisor))                                   \
+    X(glVertexAttrib4f, void, (GLuint index, GLfloat x, GLfloat y, GLfloat z, GLfloat w))            \
+    X(glDisableVertexAttribArray, void, (GLuint index))                                              \
+    X(glCopyBufferSubData, void, (GLenum read, GLenum write, GLsizeiptr read_offset,                 \
+                                  GLsizeiptr write_offset, GLsizeiptr size))                         \
+    X(glMapBufferRange, void*, (GLenum target, GLsizeiptr offset, GLsizeiptr length,                 \
+                                GLbitfield access))                                                  \
+    X(glFenceSync, GLsync, (GLenum condition, GLbitfield flags))                                     \
+    X(glClientWaitSync, GLenum, (GLsync sync, GLbitfield flags, GLuint64 timeout))                   \
+    X(glDeleteSync, void, (GLsync sync))                                                             \
+    X(glGetIntegeri_v, void, (GLenum target, GLuint index, GLint* data))
 
 struct Api {
 #define CENDA_GL_MEMBER(name, ret, params) ret(CENDA_GLAPI* name) params = nullptr;
     CENDA_GL_FUNCTIONS(CENDA_GL_MEMBER)
 #undef CENDA_GL_MEMBER
+    // Null without GL 4.4 / ARB_buffer_storage.
+    void(CENDA_GLAPI* glBufferStorage)(GLenum target, GLsizeiptr size, const void* data, GLbitfield flags) = nullptr;
+    // Null without ARB_sparse_buffer.
+    void(CENDA_GLAPI* glBufferPageCommitmentARB)(GLenum target, GLsizeiptr offset, GLsizeiptr size,
+                                                 GLboolean commit) = nullptr;
 };
 
 // The process-wide table; valid once loaded() is true.
@@ -267,8 +311,6 @@ inline constexpr GLenum SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT = 0x90DF;
 inline constexpr GLenum DRAW_INDIRECT_BUFFER = 0x8F3F;
 inline constexpr GLenum DISPATCH_INDIRECT_BUFFER = 0x90EE;
 inline constexpr GLenum DISPATCH_INDIRECT_BUFFER_BINDING = 0x90EF;
-inline constexpr GLenum COPY_READ_BUFFER = 0x8F36;
-inline constexpr GLenum COPY_WRITE_BUFFER = 0x8F37;
 inline constexpr GLenum DYNAMIC_COPY = 0x88EA;
 inline constexpr GLbitfield COMMAND_BARRIER_BIT = 0x0040;
 inline constexpr GLbitfield BUFFER_UPDATE_BARRIER_BIT = 0x0200;
@@ -286,8 +328,6 @@ inline constexpr GLbitfield MAP_PERSISTENT_BIT = 0x0040;
 inline constexpr GLbitfield MAP_COHERENT_BIT = 0x0080;
 inline constexpr GLbitfield CLIENT_STORAGE_BIT = 0x0200;
 
-using GLsync = struct mason_gl_sync*;
-
 #define CENDA_GL43_FUNCTIONS(X)                                                                      \
     X(glUniform1ui, void, (GLint location, GLuint v0))                                               \
     X(glDispatchCompute, void, (GLuint x, GLuint y, GLuint z))                                       \
@@ -297,15 +337,8 @@ using GLsync = struct mason_gl_sync*;
                                 GLsizeiptr size))                                                    \
     X(glClearBufferSubData, void, (GLenum target, GLenum internalformat, GLsizeiptr offset,          \
                                    GLsizeiptr size, GLenum format, GLenum type, const void* data))   \
-    X(glCopyBufferSubData, void, (GLenum read, GLenum write, GLsizeiptr read_offset,                 \
-                                  GLsizeiptr write_offset, GLsizeiptr size))                         \
     X(glMultiDrawElementsIndirect, void, (GLenum mode, GLenum type, const void* indirect,            \
                                           GLsizei drawcount, GLsizei stride))                        \
-    X(glFenceSync, GLsync, (GLenum condition, GLbitfield flags))                                     \
-    X(glClientWaitSync, GLenum, (GLsync sync, GLbitfield flags, GLuint64 timeout))                   \
-    X(glDeleteSync, void, (GLsync sync))                                                             \
-    X(glMapBufferRange, void*, (GLenum target, GLsizeiptr offset, GLsizeiptr length,                 \
-                                GLbitfield access))                                                  \
     X(glTexStorage2D, void, (GLenum target, GLsizei levels, GLenum internalformat, GLsizei width,    \
                              GLsizei height))                                                        \
     X(glGetTexParameteriv, void, (GLenum target, GLenum pname, GLint* params))                       \
@@ -317,8 +350,6 @@ struct Api43 {
 #define CENDA_GL_MEMBER(name, ret, params) ret(CENDA_GLAPI* name) params = nullptr;
     CENDA_GL43_FUNCTIONS(CENDA_GL_MEMBER)
 #undef CENDA_GL_MEMBER
-    // GL 4.4 / ARB_buffer_storage; null without it.
-    void(CENDA_GLAPI* glBufferStorage)(GLenum target, GLsizeiptr size, const void* data, GLbitfield flags) = nullptr;
 };
 
 // The GL 4.3 table, or null when the context load() ran on is older.

@@ -1,6 +1,7 @@
 package com.openmason.engine.rendering.lighting;
 
 import com.openmason.engine.rendering.CendaRender;
+import com.openmason.engine.rendering.gl.NativePassCheck;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL32;
@@ -38,11 +39,17 @@ class PointShadowStillFaceGlTest {
             glfwMakeContextCurrent(window);
             GL.createCapabilities();
             CendaRender.requireGl();
+            NativePassCheck nativePasses = NativePassCheck.start();
             MasonLights.PointShadowSettings d = MasonLights.PointShadowSettings.defaults();
             shadows = MasonLights.PointShadows.create(new MasonLights.PointShadowSettings(2, 16, d.radius(),
                     d.nearPlane(), d.cubeEdge(), 1f, 1f));
 
+            int own = glGenTextures(), target = glGenFramebuffers(); // bound while the pass makes its arrays
+            glBindTexture(GL_TEXTURE_2D_ARRAY, own);
+            glBindFramebuffer(GL_FRAMEBUFFER, target);
             frame(shadows, 0.25f, 0f);                          // terrain drawn, no caster
+            assertEquals(own, glGetInteger(GL_TEXTURE_BINDING_2D_ARRAY));
+            assertEquals(target, glGetInteger(GL_FRAMEBUFFER_BINDING));
             assertEquals(6, shadows.copies());
             assertEquals(0.25f, depth(), 1e-4f);
             frame(shadows, 0.9f, 0f);                           // nothing changed: nothing copied
@@ -54,11 +61,14 @@ class PointShadowStillFaceGlTest {
             frame(shadows, 0.9f, 0f);                           // and out: its shadow must go
             assertEquals(18, shadows.copies());
             assertEquals(0.25f, depth(), 1e-4f);
+            glDeleteTextures(own);
+            glDeleteFramebuffers(target);
             shadows.invalidate();                               // new terrain under a still face
             frame(shadows, 0.6f, 0f);
             assertEquals(24, shadows.copies());
             assertEquals(0.6f, depth(), 1e-4f);
             assertEquals(GL_NO_ERROR, glGetError());
+            nativePasses.stop().assertClean();
         } finally {
             if (shadows != null) shadows.close();
             GL.setCapabilities(null);

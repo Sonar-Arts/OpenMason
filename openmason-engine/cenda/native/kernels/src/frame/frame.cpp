@@ -4,6 +4,7 @@
 #include "mason/frame.h"
 
 #include "../render/gl_api.hpp"
+#include "../render/gl_guard.hpp"
 #include "../render/scene_copy.hpp"
 
 #include <algorithm>
@@ -294,6 +295,7 @@ int32_t mfg_scene(mfg_graph* graph, int32_t wants, uint32_t out[2]) {
 
     const int32_t stale = wants & ~graph->current;
     if (stale != 0) {
+        const mason::StateGuard guard("scene copy");
         const gl::Api& a = gl::api();
         gl::GLint draw = 0;
         gl::GLint read = 0;

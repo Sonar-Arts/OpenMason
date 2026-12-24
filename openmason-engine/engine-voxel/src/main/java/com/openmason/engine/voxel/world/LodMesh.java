@@ -26,6 +26,11 @@ public final class LodMesh {
         this.m = mesh.reinterpret(CendaVoxelWorld.LOD_MESH_BYTES);
     }
 
+    /** The native {@code cv_lod_mesh}, for the engine's terrain pass: valid as long as this mesh. */
+    public MemorySegment pointer() {
+        return m;
+    }
+
     public int level() {
         return m.get(I32, 0);
     }

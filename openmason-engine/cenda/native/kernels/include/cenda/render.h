@@ -30,8 +30,8 @@
  *  - Shaders: the caller passes GLSL source text with its #include lines already resolved (the
  *    engine's GLSL lives in engine-core's resources and is shared with Java-drawn shaders, such
  *    as sky.frag, that include the same files).
- *  - GL state: every call restores the GL state it changes, except where noted
- *    (cx_tonemap_draw, which documents what it leaves).
+ *  - GL state: every call restores the GL state it changes, except where noted. The state guard
+ *    (mason/gl_state.h) checks it.
  *  - Errors: functions returning a pointer return NULL on failure, functions returning an
  *    integer return a negative CX_ERR_* code; cx_last_error then describes the failure.
  */
@@ -339,7 +339,8 @@ int32_t cx_water_fade(cx_water* w, float fade);
 
 /* Ends the pass: restores every piece of GL state cx_water_begin changed (the program, the two
  * texture units, the active unit, depth test/func/mask, culling, blending, colour mask, polygon
- * offset). The depth buffer keeps the nearest water surface, so what draws next is occluded by
+ * offset). What the host's draws bound in between (vertex array, buffers, textures on other units)
+ * stays as they left it. The depth buffer keeps the nearest water surface, so what draws next is occluded by
  * water in front of it. Returns CX_OK, CX_ERR_ARG (null, no pass begun) or CX_ERR_GL. */
 int32_t cx_water_end(cx_water* w);
 
@@ -845,8 +846,8 @@ typedef struct cx_post_frame {
 /* TAA (resolving the scene with its history), bloom, the tone curve, the grade and the
  * display-space anti-aliasing, into the draw framebuffer bound at the call with its current
  * viewport. Advances cx_post_jitter's sequence. Leaves what cx_tonemap_draw leaves (depth test, depth writes
- * and blending off, unit 0 active with no 2D texture bound, no program, no vertex array) with the
- * host's draw framebuffer and viewport bound again. Returns CX_OK, CX_ERR_ARG or CX_ERR_GL. */
+ * and blending off, unit 0 active, no program, no vertex array), units 0 .. 2 with no 2D texture
+ * bound, and the host's framebuffers and viewport bound again. Returns CX_OK, CX_ERR_ARG or CX_ERR_GL. */
 int32_t cx_post_finish(cx_post* p, const cx_post_frame* frame);
 
 enum {

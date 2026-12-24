@@ -1,5 +1,6 @@
 package com.openmason.engine.atmosphere;
 
+import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.postfx.FullscreenQuad;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import com.openmason.engine.rendering.shaders.ShaderResourceLoader;
@@ -39,6 +40,7 @@ class FogBlockGlTest {
         """;
 
     private long window;
+    private NativePassCheck nativePasses;
     private int fbo, texture;
     private ShaderProgram probe, second;
     private FullscreenQuad quad;
@@ -59,6 +61,7 @@ class FogBlockGlTest {
         assertNotEquals(0, window);
         glfwMakeContextCurrent(window);
         GL.createCapabilities();
+        nativePasses = NativePassCheck.start();
 
         texture = glGenTextures();
         glBindTexture(GL_TEXTURE_2D, texture);
@@ -97,8 +100,10 @@ class FogBlockGlTest {
         if (probe != null) probe.cleanup();
         if (second != null) second.cleanup();
         if (quad != null) quad.cleanup();
+        nativePasses.stop();
         glfwDestroyWindow(window);
         window = 0;
+        nativePasses.assertClean();
     }
 
     private float[] shade(ShaderProgram program, Vector3f to, Vector3f surface, boolean apply) {

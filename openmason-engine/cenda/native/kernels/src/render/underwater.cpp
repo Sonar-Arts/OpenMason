@@ -6,6 +6,7 @@
 
 #include "cenda/render.h"
 
+#include "gl_guard.hpp"
 #include "gl_util.hpp"
 #include "scene_copy.hpp"
 
@@ -128,6 +129,7 @@ cx_underwater* cx_underwater_create(const char* vert, const char* frag) {
         return nullptr;
     }
     cx_underwater_settings_default(&u->settings);
+    const mason::StateGuard guard("underwater create");
     if (!u->quad.create()) {
         delete u;
         return nullptr;
@@ -187,6 +189,7 @@ int32_t cx_underwater_draw_with(cx_underwater* u, uint32_t host_program, const c
         return CX_ERR_ARG;
     }
     if (!require_gl()) return CX_ERR_GL;
+    const mason::StateGuard guard("underwater");
     const gl::Api& g = gl::api();
     const cx_underwater_settings& s = u->settings;
 
