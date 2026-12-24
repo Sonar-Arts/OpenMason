@@ -223,10 +223,14 @@ add_library(cenda_kernels SHARED
         src/replication/server.cpp
         src/replication/client.cpp
         src/replication/motion.cpp
+        src/settings/settings.cpp
         src/tool/tool_catalog.cpp)
 
 target_include_directories(cenda_kernels PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_include_directories(cenda_kernels SYSTEM PRIVATE ${smaa_area_SOURCE_DIR} ${smaa_search_SOURCE_DIR})
+# The settings file has the JSON layout libomformat writes its manifests in (its internal writer).
+set_source_files_properties(src/settings/settings.cpp PROPERTIES
+        INCLUDE_DIRECTORIES ${CMAKE_SOURCE_DIR}/libomformat/src)
 target_link_libraries(cenda_kernels
         PRIVATE FastNoise libzstd_static cenda_lua yogacore cenda_miniaudio cenda_pl_mpeg cenda::omformat cenda_yyjson cenda_warnings)
 

@@ -39,6 +39,7 @@ lighting-native	openmason-engine/engine-core	com/openmason/engine/rendering/ligh
 frame-graph	openmason-engine/engine-core	com/openmason/engine/rendering/frame/**/*Test
 asset-registry	openmason-engine/engine-core	com/openmason/engine/assets/**/*Test
 replication	openmason-engine/engine-core	com/openmason/engine/replication/**/*Test
+settings	openmason-engine/engine-core	com/openmason/engine/settings/**/*Test
 water	openmason-engine/engine-core	com/openmason/engine/rendering/water/**/*Test
 volume	openmason-engine/engine-core	com/openmason/engine/rendering/volume/**/*Test
 postfx	openmason-engine/engine-core	com/openmason/engine/rendering/postfx/**/*Test
