@@ -2,7 +2,9 @@
 
 Open Mason is a game-agnostic engine and toolset, developed in tandem with [Stonebreak](https://github.com/Sonar-Arts/Stonebreak). Our intention is to make it close to what the Aurora engine toolset does for Neverwinter Nights, so that players and developers alike can have access to modding and asset creation tools. Games plug into the editor through plugins (Stonebreak's lives in the Stonebreak repository).
 
-<img width="2910" height="1340" alt="image" src="https://github.com/user-attachments/assets/8b808cbc-7a01-42a0-b13c-c41445ccb0fc" />
+
+<img width="3002" height="1056" alt="image" src="https://github.com/user-attachments/assets/8363de7f-7e5d-49c7-8ad5-40c407de6736" />
+
 
 
 ## Running Open Mason
