@@ -226,6 +226,11 @@ add_library(cenda_kernels SHARED
         src/shadow/depth_layers.cpp
         src/shadow/casters.cpp
         src/shadow/pass.cpp
+        src/model_draw/mesh.cpp
+        src/model_draw/plan.cpp
+        src/model_draw/remap.cpp
+        src/model_draw/pass.cpp
+        src/model_draw/target.cpp
         src/particles/particle_gpu.cpp
         src/assets/asset_registry.cpp
         src/assets/file_watcher.cpp

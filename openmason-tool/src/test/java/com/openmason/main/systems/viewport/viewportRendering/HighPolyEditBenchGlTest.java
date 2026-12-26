@@ -247,7 +247,7 @@ class HighPolyEditBenchGlTest {
     // =========================================================================
 
     private final ModelLighting lighting = new ModelLighting(0.3f, new Vector3f(0.6f, 0.3f, 0.75f).normalize(), 1f,
-            0f, 0f, new Vector3f(), new Vector3f(), new Vector3f(1));
+             0f, false, new Vector3f(), new Vector3f(1));
 
     /** One viewport frame: the model's lit pass (GPU sync included) + the three overlays, finished. */
     private void drawFrame() {

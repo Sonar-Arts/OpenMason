@@ -1,134 +1,124 @@
 package com.openmason.engine.rendering.model.draw;
 
-import com.openmason.engine.rendering.model.IndexedDrawBatch;
+import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.rendering.lighting.MasonLights;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import com.openmason.engine.rendering.shadow.ShadowUniforms;
 import com.openmason.engine.rig.JointPalette;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
+import org.joml.Matrix4fc;
+import org.joml.Vector3fc;
+import org.joml.Vector4fc;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL20;
-import org.lwjgl.opengl.GL30;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
+import java.lang.invoke.MethodHandle;
+import java.util.Objects;
 import java.util.function.Consumer;
 
+import static com.openmason.engine.rendering.model.draw.ModelDraw.*;
+
 /**
- * The engine model renderer: one draw path for every model mesh — animated
- * entities in a game and editable models in the Open Mason viewport — so a model
- * looks the same in the editor as in game.
+ * The engine's model pass ({@code mmd_pass}, OpenMason #184): one draw path for every model, animated entities in a game
+ * and editable models in the Open Mason viewport, so that a model looks the same in both.
  *
- * <p>Inputs are neutral: a {@link ModelGpuMesh}, its {@link ModelDrawPlan}, a
- * {@link MaterialTextures} resolver, the pose — either per-part rigid matrices
- * ({@link PartMatrices}) or a native rig's {@link JointPalette} (GPU skinning through
- * {@link ModelSkinGlsl} when the mesh carries skin attributes) — and a
- * {@link ModelLighting}. Passes:
+ * <p>A draw takes a {@link ModelGpuMesh}, its {@link ModelDrawPlan}, the {@link MaterialTextures}, the pose as a native
+ * rig's {@link JointPalette} (a mesh without a skin has a joint for each part) and a {@link ModelLighting}:
  * <ul>
- *   <li>{@link #drawLit} — textured (times the material's base colour), lit with the mesh's corner normals
- *       ({@link ModelNormalGlsl}: smooth where the model says so, the exact face normal elsewhere) with CSM
- *       shadows, fog, self-glow and the host's {@link ModelShaderExtension} extra light.</li>
- *   <li>{@link #drawFlat} — one solid colour, depth-tested (untextured models,
- *       shadow casters into a bound depth target).</li>
- *   <li>{@link #drawWireframe} — see-through line overlay.</li>
+ *   <li>{@link #drawLit}: textured, lit by the key light with its cascaded shadows and the frame's point lights, in its
+ *       fog; a host shades on through a {@link ModelShaderExtension};</li>
+ *   <li>{@link #drawInstances}: many of one model, in one draw call a material;</li>
+ *   <li>{@link #drawFlat}: one solid colour, depth-tested;</li>
+ *   <li>{@link #drawWireframe}: its edges, through everything.</li>
  * </ul>
- * Each pass saves and restores the GL state it touches. Needs a GL context.
+ * A draw puts back the GL state it touches. Needs a GL context.
  */
 public final class ModelRenderer {
 
     private static final Logger logger = LoggerFactory.getLogger(ModelRenderer.class);
 
+    private static final MethodHandle CREATE = maker("mmd_pass_create", ADDR);
+    private static final MethodHandle DESTROY = destroyer("mmd_pass_destroy");
+    private static final MethodHandle PROGRAM = status("mmd_pass_program", ADDR);
+    private static final MethodHandle LIT = status("mmd_draw_lit", ADDR, ADDR, ADDR);
+    private static final MethodHandle FLAT = status("mmd_draw_flat", ADDR, ADDR, ADDR, ADDR, I32);
+
+    private static final int TRANSLUCENT = 1;
+    private static final int MATERIAL_BYTES = 80;
+
+    /**
+     * What a lit draw may add to a pose.
+     *
+     * @param base        applied after the joints, or null when they are in render space already
+     * @param appearance  hidden parts and groups, dyes, shape-key weights; null = the plain model
+     * @param looks       four numbers a part for the host's shading hooks ({@code u_partLook}); null = (1, 0, 0, 0) each
+     * @param translucent blended over what is there, without depth writes
+     */
+    public record Extras(Matrix4fc base, ModelAppearance appearance, float[] looks, boolean translucent) {
+        public static final Extras NONE = new Extras(null, null, null, false);
+    }
+
     private final ModelShaderExtension extension;
-
+    private final Arena arena = Arena.ofShared();
+    private final MemorySegment view = arena.allocate(160, 4);
+    private final MemorySegment draw = arena.allocate(104, 8);
+    private final MemorySegment base = arena.allocate(F32, 16);
+    private final MemorySegment light = arena.allocate(F32, 2);
+    private final MemorySegment color = arena.allocate(F32, 4);
+    /** Weights, looks and part bits of a draw, then its materials. */
+    private Arena listsArena = Arena.ofShared();
+    private MemorySegment lists = listsArena.allocate(4096, 8);
+    private MemorySegment pass;
     private ShaderProgram litShader;
-    private ShaderProgram flatShader;
     private boolean initialized;
-
-    private boolean currentUseTexture;
-    private final Vector3f scratch = new Vector3f();
-    private final JointPaletteTexture paletteTexture = new JointPaletteTexture();
-    private static final Matrix4f IDENTITY = new Matrix4f();
-    private static final Vector4f WHITE = new Vector4f(1f);
-    private final Vector4f materialColor = new Vector4f(1f);
-    private float[] currentMaterialColor;
+    private boolean shadowsOff;
 
     public ModelRenderer() {
         this(ModelShaderExtension.NONE);
     }
 
     public ModelRenderer(ModelShaderExtension extension) {
-        this.extension = java.util.Objects.requireNonNull(extension, "extension");
+        this.extension = Objects.requireNonNull(extension, "extension");
     }
 
-    /** Compiles the shaders. Must run on the GL thread; safe to call twice. */
+    /** Compiles the shaders. Must run on the GL thread; safe to call twice. A failure is logged, and nothing draws. */
     public void initialize() {
         if (initialized) return;
-        litShader = build(ModelShaderSource.LIT_VERTEX, ModelShaderSource.litFragment(extension), "lit");
-        flatShader = build(ModelShaderSource.FLAT_VERTEX, ModelShaderSource.FLAT_FRAGMENT, "flat");
-        if (litShader != null) {
-            for (String u : new String[]{"model", "view", "projection", "textureSampler", "u_cameraPos",
-                    "u_fogDensity", "u_fogColor", "u_jointPalette", "u_skinned", "u_skinInfluences"}) {
-                litShader.createUniform(u);
+        requireGl();
+        try (Arena once = Arena.ofConfined()) {
+            MemorySegment desc = once.allocate(ADDR, 4);
+            desc.setAtIndex(ADDR, 0, once.allocateFrom(ModelShaderSource.LIT_VERTEX));
+            desc.setAtIndex(ADDR, 1, once.allocateFrom(ModelShaderSource.litFragment(extension)));
+            desc.setAtIndex(ADDR, 2, once.allocateFrom(ModelShaderSource.FLAT_VERTEX));
+            desc.setAtIndex(ADDR, 3, once.allocateFrom(ModelShaderSource.FLAT_FRAGMENT));
+            MemorySegment made = (MemorySegment) CREATE.invokeExact(desc);
+            if (made.equals(MemorySegment.NULL)) {
+                logger.error("Failed to create the model shaders: {}", lastError());
+            } else {
+                pass = made;
+                litShader = ShaderProgram.adopt((int) PROGRAM.invokeExact(made));
+                int before = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
+                litShader.bind();
+                MasonLights.Block.shared().attach(litShader.getProgramId());
+                ShadowUniforms.applyDisabled(litShader, extension.shadowTextureUnit());
+                shadowsOff = true;
+                GL20.glUseProgram(before);
             }
-            // Fully lit until the first draw sets the real environment.
-            litShader.bind();
-            litShader.setFloat("u_ambientLight", ModelLighting.PREVIEW_AMBIENT);
-            litShader.setVec3("u_keyDirection", new Vector3f(0.4f, 0.8f, 0.4f).normalize());
-            litShader.setFloat("u_skyLight", 1.0f);
-            litShader.setBool("u_useTexture", true);
-            litShader.setUniform("u_jointPalette", JointPaletteTexture.DEFAULT_UNIT);
-            litShader.setUniform("u_skinned", false);
-            litShader.setUniform("u_skinInfluences", ModelSkinGlsl.INFLUENCES_UNIT);
-            litShader.setBool("u_hasNormals", false);
-            litShader.setVec4("u_materialColor", WHITE);
-            litShader.setInt("u_dyeMode", 0);
-            litShader.setInt("u_dyeMask", ModelAppearance.MASK_UNIT);
-            ModelMorphGlsl.bindSamplerUnits(litShader);
-            ModelNormalGlsl.bindSamplerUnits(litShader);
-            if (!extension.hasGlsl()) {
-                // The engine's point lights: the shared block and its samplers' units, once.
-                com.openmason.engine.rendering.lighting.MasonLights.Block.shared().attach(litShader.getProgramId());
-            }
-            currentUseTexture = true;
-            ShadowUniforms.applyDisabled(litShader, extension.shadowTextureUnit());
-            litShader.unbind();
-        }
-        if (flatShader != null) {
-            for (String u : new String[]{"model", "view", "projection", "color", "u_jointPalette", "u_skinned",
-                    "u_skinInfluences"}) {
-                flatShader.createUniform(u);
-            }
-            flatShader.bind();
-            flatShader.setUniform("u_jointPalette", JointPaletteTexture.DEFAULT_UNIT);
-            flatShader.setUniform("u_skinned", false);
-            flatShader.setUniform("u_skinInfluences", ModelSkinGlsl.INFLUENCES_UNIT);
-            ModelMorphGlsl.bindSamplerUnits(flatShader);
-            ModelNormalGlsl.bindSamplerUnits(flatShader);
-            flatShader.unbind();
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
         initialized = true;
-    }
-
-    private static ShaderProgram build(String vertex, String fragment, String name) {
-        try {
-            ShaderProgram program = new ShaderProgram();
-            program.createVertexShader(vertex);
-            program.createFragmentShader(fragment);
-            program.link();
-            return program;
-        } catch (Exception e) {
-            logger.error("Failed to create model {} shader: {}", name, e.getMessage());
-            return null;
-        }
     }
 
     public boolean isInitialized() {
         return initialized;
     }
 
-    /** The lit-pass program, for hosts that apply their own uniforms (bound inside {@link #drawLit}'s hook). */
+    /** The lit-pass program, for the uniforms of a host's extension; null when it did not build. */
     public ShaderProgram litShader() {
         return litShader;
     }
@@ -138,352 +128,253 @@ public final class ModelRenderer {
         return extension;
     }
 
+    // ---- lit ----
+
+    /** {@link #drawLit(ModelGpuMesh, ModelDrawPlan, MaterialTextures, JointPalette, Matrix4f, Matrix4f, ModelLighting,
+     *  Consumer, Extras)} of the plain model. */
+    public void drawLit(ModelGpuMesh mesh, ModelDrawPlan plan, MaterialTextures textures, JointPalette palette,
+                        Matrix4f view, Matrix4f projection, ModelLighting lighting, Consumer<ShaderProgram> stateHook) {
+        drawLit(mesh, plan, textures, palette, view, projection, lighting, stateHook, Extras.NONE);
+    }
+
+    /** .. with an appearance (null = the plain model). */
+    public void drawLit(ModelGpuMesh mesh, ModelDrawPlan plan, MaterialTextures textures, JointPalette palette,
+                        Matrix4f view, Matrix4f projection, ModelLighting lighting, Consumer<ShaderProgram> stateHook,
+                        ModelAppearance appearance) {
+        drawLit(mesh, plan, textures, palette, view, projection, lighting, stateHook,
+            appearance == null ? Extras.NONE : new Extras(null, appearance, null, false));
+    }
+
     /**
-     * Lit pass. For every part, binds each textured batch's texture (see
-     * {@link MaterialTextures} for 0 / negative results) and draws it with the
-     * part's matrix.
+     * Lit pass.
      *
-     * @param stateHook applies host uniforms to the bound lit shader after the
-     *                  engine's (point lights, the frame's shadow cascades); null
-     *                  disables shadows
+     * @param stateHook sets the host's uniforms on the bound lit shader (the frame's shadow cascades, the extension's own);
+     *                  null = no shadows
      */
-    public void drawLit(ModelGpuMesh mesh, ModelDrawPlan plan, MaterialTextures textures,
-                        PartMatrices parts, Matrix4f view, Matrix4f projection,
-                        ModelLighting lighting, Consumer<ShaderProgram> stateHook) {
-        drawLit(mesh, plan, textures, parts, null, view, projection, lighting, stateHook, null);
-    }
-
-    /**
-     * Lit pass posed by a native rig's palette: GPU-skinned when the mesh carries skin attributes,
-     * otherwise each part draws rigidly with its joint's skin matrix (part i = joint i).
-     */
-    public void drawLit(ModelGpuMesh mesh, ModelDrawPlan plan, MaterialTextures textures,
-                        JointPalette palette, Matrix4f view, Matrix4f projection,
-                        ModelLighting lighting, Consumer<ShaderProgram> stateHook) {
-        drawLit(mesh, plan, textures, palette, view, projection, lighting, stateHook, null);
-    }
-
-    /**
-     * Lit pass posed by a palette with an appearance (OpenMason #162): hidden parts issue no draw call, dyed
-     * materials are tinted, hidden / kept vertex groups cut the batches down to their visible ranges (#172) and the
-     * appearance's morph weights deform the mesh (#171; see {@link ModelAppearance}). {@code appearance} null = the
-     * plain pass (a mesh with shape keys draws its default weights).
-     */
-    public void drawLit(ModelGpuMesh mesh, ModelDrawPlan plan, MaterialTextures textures,
-                        JointPalette palette, Matrix4f view, Matrix4f projection,
-                        ModelLighting lighting, Consumer<ShaderProgram> stateHook, ModelAppearance appearance) {
-        if (mesh != null && mesh.hasSkin()) {
-            drawLit(mesh, plan, textures, everyPart(plan), palette, view, projection, lighting, stateHook, appearance);
-        } else {
-            drawLit(mesh, plan, textures, rigidParts(plan, palette), null, view, projection, lighting, stateHook,
-                appearance);
-        }
-    }
-
-    private void drawLit(ModelGpuMesh mesh, ModelDrawPlan plan, MaterialTextures textures,
-                         PartMatrices parts, JointPalette skinPalette, Matrix4f view, Matrix4f projection,
-                         ModelLighting lighting, Consumer<ShaderProgram> stateHook, ModelAppearance appearance) {
-        if (!initialized || litShader == null || !drawable(mesh, plan)) return;
-        if (mesh == captureMesh) capture.set(mesh, plan, appearance, parts, textures, skinPalette);
+    public void drawLit(ModelGpuMesh mesh, ModelDrawPlan plan, MaterialTextures textures, JointPalette palette,
+                        Matrix4f view, Matrix4f projection, ModelLighting lighting, Consumer<ShaderProgram> stateHook,
+                        Extras extras) {
+        if (!drawable(mesh, plan) || palette.count() == 0) return;
+        ModelAppearance appearance = extras.appearance;
+        if (mesh == captureMesh) capture.set(mesh, plan, appearance, palette, textures);
         plan = plan.forAppearance(appearance);
-        ModelDrawPlan drawPlan = plan;
-
-        int previousProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
-        int previousTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
-        int previousVertexArray = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
-        boolean wasCullFaceEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
-
-        GL11.glEnable(GL11.GL_DEPTH_TEST);
-        GL11.glDepthFunc(GL11.GL_LESS);
-        GL11.glDisable(GL11.GL_CULL_FACE);
-
-        ShaderProgram shader = litShader;
-        shader.bind();
-        shader.setUniform("view", view);
-        shader.setUniform("projection", projection);
-        shader.setUniform("textureSampler", 0);
-        shader.setUniform("u_cameraPos", scratch.set(lighting.cameraPos()));
-        shader.setUniform("u_fogDensity", lighting.fogDensity());
-        shader.setUniform("u_fogColor", scratch.set(lighting.fogColor()));
-        shader.setFloat("u_ambientLight", lighting.ambient());
-        shader.setVec3("u_keyDirection", scratch.set(lighting.keyDirection()));
-        shader.setFloat("u_skyLight", lighting.skyLight());
-        shader.setFloat("u_selfGlow", lighting.selfGlow());
-        shader.setVec3("u_baseColor", scratch.set(lighting.baseColor()));
-        if (stateHook != null) {
-            stateHook.accept(shader);
-        } else {
-            ShadowUniforms.applyDisabled(shader, extension.shadowTextureUnit());
+        light.setAtIndex(F32, 0, lighting.skyLight());
+        light.setAtIndex(F32, 1, lighting.selfGlow());
+        describe(mesh, plan, palette.nativeSkin(), palette.count(), 1, extras.base, appearance);
+        draw.set(ADDR, 56, light);
+        if (extras.looks != null) {
+            if (extras.looks.length < plan.partCount() * 4) throw new IllegalArgumentException("a look needs 4 numbers a part");
+            draw.set(ADDR, 88, append(extras.looks, plan.partCount() * 4));
         }
-
-        beginSkin(shader, skinPalette, mesh);
-        boolean morphed = mesh.beginMorphs(shader, appearance != null ? appearance.morphWeights() : null);
-        shader.setBool("u_hasNormals", mesh.hasNormals());
-        GL13.glActiveTexture(GL13.GL_TEXTURE0);
-        GL30.glBindVertexArray(mesh.vao());
-
-        boolean dyed = appearance != null && appearance.hasDyes();
-        currentDye = null;
-        currentMaterialColor = null;
-        shader.setVec4("u_materialColor", WHITE);
-        parts.forEachPart((partIndex, partMatrix) -> {
-            if (appearance != null && !appearance.partVisible(partIndex)) return;
-            shader.setUniform("model", partMatrix);
-            for (IndexedDrawBatch batch : drawPlan.forPart(partIndex).textured()) {
-                int texture = textures.textureFor(batch.materialId());
-                if (texture < 0) continue;
-                setUseTexture(shader, texture > 0);
-                if (dyed) applyDye(shader, appearance.dye(batch.materialId()));
-                applyMaterialColor(shader, textures.baseColorFor(batch.materialId()));
-                if (texture > 0) {
-                    GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
-                }
-                GL11.glDrawElements(GL11.GL_TRIANGLES, batch.indexCount(),
-                        GL11.GL_UNSIGNED_INT, batch.byteOffset());
-            }
-        });
-        if (dyed) {
-            applyDye(shader, null);
-            GL13.glActiveTexture(GL13.GL_TEXTURE0 + ModelAppearance.MASK_UNIT);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
-            GL13.glActiveTexture(GL13.GL_TEXTURE0);
-        }
-        setUseTexture(shader, true);
-        applyMaterialColor(shader, null);
-        if (morphed) ModelGpuMesh.endMorphs(shader);
-        endSkin(shader, skinPalette);
-
-        GL30.glBindVertexArray(0);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
-        shader.unbind();
-
-        if (wasCullFaceEnabled) {
-            GL11.glEnable(GL11.GL_CULL_FACE);
-        }
-        GL20.glUseProgram(previousProgram);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, previousTexture);
-        GL30.glBindVertexArray(previousVertexArray);
-    }
-
-    private ModelAppearance.Dye currentDye;
-    private final Vector3f dyeScratch = new Vector3f();
-    private static final String[] DYE_TINTS = {"u_dyeTints[0]", "u_dyeTints[1]", "u_dyeTints[2]", "u_dyeTints[3]"};
-
-    /** Sets the dye uniforms for the next batch (null = undyed); skips a repeat of the current dye. */
-    private void applyDye(ShaderProgram shader, ModelAppearance.Dye dye) {
-        if (dye == currentDye) return;
-        currentDye = dye;
-        if (dye == null) {
-            shader.setInt("u_dyeMode", 0);
-            return;
-        }
-        float[] t = dye.tints();
-        for (int k = 0; k < 4; k++) shader.setVec3(DYE_TINTS[k], dyeScratch.set(t[k * 3], t[k * 3 + 1], t[k * 3 + 2]));
-        if (dye.maskTexture() > 0) {
-            GL13.glActiveTexture(GL13.GL_TEXTURE0 + ModelAppearance.MASK_UNIT);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, dye.maskTexture());
-            GL13.glActiveTexture(GL13.GL_TEXTURE0);
-            shader.setInt("u_dyeMode", 2);
-        } else {
-            shader.setInt("u_dyeMode", 1);
-        }
-    }
-
-    /** Sets the material base colour for the next batch (null = white); skips a repeat. */
-    private void applyMaterialColor(ShaderProgram shader, float[] rgba) {
-        if (rgba == currentMaterialColor) return;
-        currentMaterialColor = rgba;
-        if (rgba == null || rgba.length < 4) {
-            shader.setVec4("u_materialColor", WHITE);
-        } else {
-            shader.setVec4("u_materialColor", materialColor.set(rgba[0], rgba[1], rgba[2], rgba[3]));
-        }
-    }
-
-    private void setUseTexture(ShaderProgram shader, boolean use) {
-        if (use != currentUseTexture) {
-            shader.setBool("u_useTexture", use);
-            currentUseTexture = use;
-        }
+        draw.set(I32, 96, extras.translucent ? TRANSLUCENT : 0);
+        lit(plan, textures, appearance, view, projection, lighting, stateHook);
     }
 
     /**
-     * Flat-colour pass: every face in {@code color}, no texture, depth-tested.
-     * Geometry and part matrices are identical to {@link #drawLit}.
+     * Lit pass over many instances of one model, in one draw call a material: a model costs its state changes and calls,
+     * not its triangles.
+     *
+     * @param joints each instance's skin matrices, one instance after another, in render space (native memory)
+     * @param count  instances
+     * @param light  each instance's sky light and own glow ({@link ModelLighting}'s are not read)
      */
-    public void drawFlat(ModelGpuMesh mesh, ModelDrawPlan plan, PartMatrices parts,
-                         Matrix4f view, Matrix4f projection, Vector4f color) {
-        drawFlat(mesh, plan, parts, null, view, projection, color, null);
+    public void drawInstances(ModelGpuMesh mesh, ModelDrawPlan plan, MaterialTextures textures, MemorySegment joints,
+                              int jointsEach, int count, float[] light, Matrix4f view, Matrix4f projection,
+                              ModelLighting lighting, Consumer<ShaderProgram> stateHook) {
+        if (count == 0 || !drawable(mesh, plan)) return;
+        if (light.length < count * 2 || joints.byteSize() < 64L * jointsEach * count) {
+            throw new IllegalArgumentException(count + " instances need as many poses and lights");
+        }
+        describe(mesh, plan, joints, jointsEach, count, null, null);
+        draw.set(ADDR, 56, append(light, count * 2));
+        draw.set(I32, 96, 0);
+        lit(plan, textures, null, view, projection, lighting, stateHook);
     }
 
-    /** Flat-colour pass posed by a native rig's palette (see the lit overload). */
-    public void drawFlat(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette,
-                         Matrix4f view, Matrix4f projection, Vector4f color) {
+    private void lit(ModelDrawPlan plan, MaterialTextures textures, ModelAppearance appearance, Matrix4f view,
+                     Matrix4f projection, ModelLighting lighting, Consumer<ShaderProgram> stateHook) {
+        materials(plan, textures, appearance, lighting.baseColor());
+        camera(view, projection);
+        put(this.view, 128, lighting.cameraPos());
+        this.view.set(F32, 140, lighting.ambient());
+        put(this.view, 144, lighting.keyDirection());
+        this.view.set(I32, 156, lighting.fog() ? 1 : 0);
+        if (stateHook != null || !shadowsOff) {
+            int before = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
+            litShader.bind();
+            if (stateHook != null) {
+                stateHook.accept(litShader);
+            } else {
+                ShadowUniforms.applyDisabled(litShader, extension.shadowTextureUnit());
+            }
+            shadowsOff = stateHook == null;
+            GL20.glUseProgram(before);
+        }
+        try {
+            check((int) LIT.invokeExact(pass, this.view, draw));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
+    }
+
+    /** The table of what the plan's materials look like ({@code mmd_material}). */
+    private void materials(ModelDrawPlan plan, MaterialTextures textures, ModelAppearance appearance, Vector3fc baseColor) {
+        int[] ids = plan.materials();
+        MemorySegment table = append((long) MATERIAL_BYTES * ids.length);
+        int count = 0;
+        for (int id : ids) {
+            int texture = textures.textureFor(id);
+            if (texture < 0) continue;
+            long at = (long) MATERIAL_BYTES * count++;
+            table.set(I32, at, id);
+            table.set(I32, at + 4, texture);
+            if (texture > 0) {
+                float[] rgba = textures.baseColorFor(id);
+                for (int c = 0; c < 4; c++) table.set(F32, at + 8 + c * 4L, rgba == null || rgba.length < 4 ? 1f : rgba[c]);
+            } else {
+                put(table, at + 8, baseColor);
+                table.set(F32, at + 20, 1f);
+            }
+            ModelAppearance.Dye dye = appearance == null ? null : appearance.dye(id);
+            table.set(I32, at + 24, dye == null ? 0 : dye.maskTexture() > 0 ? 2 : 1);
+            if (dye == null) continue;
+            table.set(I32, at + 28, dye.maskTexture());
+            MemorySegment.copy(dye.tints(), 0, table, F32, at + 32, 12);
+        }
+        draw.set(I32, 36, count);
+        draw.set(ADDR, 40, table);
+    }
+
+    // ---- flat ----
+
+    /** Every face in {@code color}, no texture, depth-tested. */
+    public void drawFlat(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette, Matrix4f view, Matrix4f projection,
+                         Vector4fc color) {
         drawFlat(mesh, plan, palette, view, projection, color, null);
     }
 
-    /** Flat-colour pass posed by a palette; parts {@code appearance} hides issue no draw call (null = all draw). */
-    public void drawFlat(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette,
-                         Matrix4f view, Matrix4f projection, Vector4f color, ModelAppearance appearance) {
-        PartMatrices parts = mesh != null && mesh.hasSkin() ? everyPart(plan) : rigidParts(plan, palette);
-        if (appearance != null) parts = visibleOnly(parts, appearance);
-        drawFlat(mesh, plan, parts, mesh != null && mesh.hasSkin() ? palette : null, view, projection, color,
-                appearance);
+    /** .. with an appearance (null = the plain model). */
+    public void drawFlat(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette, Matrix4f view, Matrix4f projection,
+                         Vector4fc color, ModelAppearance appearance) {
+        flat(mesh, plan, palette, null, view, projection, color, appearance, false);
     }
 
-    private static PartMatrices visibleOnly(PartMatrices parts, ModelAppearance appearance) {
-        return consumer -> parts.forEachPart((i, m) -> {
-            if (appearance.partVisible(i)) consumer.accept(i, m);
-        });
+    /** .. with {@code base} after the joints. */
+    public void drawFlat(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette, Matrix4fc base, Matrix4f view,
+                         Matrix4f projection, Vector4fc color, ModelAppearance appearance) {
+        flat(mesh, plan, palette, base, view, projection, color, appearance, false);
     }
 
-    private void drawFlat(ModelGpuMesh mesh, ModelDrawPlan plan, PartMatrices parts, JointPalette skinPalette,
-                          Matrix4f view, Matrix4f projection, Vector4f color, ModelAppearance appearance) {
-        if (!initialized || flatShader == null || !drawable(mesh, plan)) return;
-
-        int previousProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
-        int previousVertexArray = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
-        boolean wasCullFaceEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
-
-        GL11.glEnable(GL11.GL_DEPTH_TEST);
-        GL11.glDepthFunc(GL11.GL_LESS);
-        GL11.glDisable(GL11.GL_CULL_FACE);
-
-        drawUntextured(mesh, plan, parts, skinPalette, view, projection, color, appearance);
-
-        if (wasCullFaceEnabled) {
-            GL11.glEnable(GL11.GL_CULL_FACE);
-        }
-        GL20.glUseProgram(previousProgram);
-        GL30.glBindVertexArray(previousVertexArray);
-    }
-
-    /**
-     * See-through wireframe overlay of the model's own triangles in {@code color}:
-     * depth test off, so it doubles as a locator through geometry.
-     */
-    public void drawWireframe(ModelGpuMesh mesh, ModelDrawPlan plan, PartMatrices parts,
-                              Matrix4f view, Matrix4f projection, Vector4f color) {
-        drawWireframe(mesh, plan, parts, null, view, projection, color, null);
-    }
-
-    /** Wireframe overlay posed by a native rig's palette (see the lit overload). */
-    public void drawWireframe(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette,
-                              Matrix4f view, Matrix4f projection, Vector4f color) {
+    /** The model's own triangles as lines in {@code color}, through everything: a locator, too. */
+    public void drawWireframe(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette, Matrix4f view,
+                              Matrix4f projection, Vector4fc color) {
         drawWireframe(mesh, plan, palette, view, projection, color, null);
     }
 
-    /** Wireframe overlay posed by a palette with an appearance (hidden parts / groups, morph weights). */
-    public void drawWireframe(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette,
-                              Matrix4f view, Matrix4f projection, Vector4f color, ModelAppearance appearance) {
-        PartMatrices parts = mesh != null && mesh.hasSkin() ? everyPart(plan) : rigidParts(plan, palette);
-        if (appearance != null) parts = visibleOnly(parts, appearance);
-        drawWireframe(mesh, plan, parts, mesh != null && mesh.hasSkin() ? palette : null, view, projection, color,
-                appearance);
+    /** .. with an appearance (null = the plain model). */
+    public void drawWireframe(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette, Matrix4f view,
+                              Matrix4f projection, Vector4fc color, ModelAppearance appearance) {
+        flat(mesh, plan, palette, null, view, projection, color, appearance, true);
     }
 
-    private void drawWireframe(ModelGpuMesh mesh, ModelDrawPlan plan, PartMatrices parts, JointPalette skinPalette,
-                               Matrix4f view, Matrix4f projection, Vector4f color, ModelAppearance appearance) {
-        if (!initialized || flatShader == null || !drawable(mesh, plan)) return;
+    /** .. with {@code base} after the joints. */
+    public void drawWireframe(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette, Matrix4fc base, Matrix4f view,
+                              Matrix4f projection, Vector4fc color, ModelAppearance appearance) {
+        flat(mesh, plan, palette, base, view, projection, color, appearance, true);
+    }
 
-        int previousProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
-        int previousVertexArray = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
-        boolean wasCullFaceEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
-        boolean wasDepthTestEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
-        int[] previousPolygonMode = new int[2];
-        GL11.glGetIntegerv(GL11.GL_POLYGON_MODE, previousPolygonMode);
-        float previousLineWidth = GL11.glGetFloat(GL11.GL_LINE_WIDTH);
-
-        GL11.glDisable(GL11.GL_DEPTH_TEST);
-        GL11.glDisable(GL11.GL_CULL_FACE);
-        GL11.glPolygonMode(GL11.GL_FRONT_AND_BACK, GL11.GL_LINE);
-        GL11.glLineWidth(1.5f);
-
-        drawUntextured(mesh, plan, parts, skinPalette, view, projection, color, appearance);
-
-        GL11.glPolygonMode(GL11.GL_FRONT_AND_BACK, previousPolygonMode[0]);
-        GL11.glLineWidth(previousLineWidth);
-        if (wasCullFaceEnabled) {
-            GL11.glEnable(GL11.GL_CULL_FACE);
+    private void flat(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette, Matrix4fc base, Matrix4f view,
+                      Matrix4f projection, Vector4fc rgba, ModelAppearance appearance, boolean wireframe) {
+        if (!drawable(mesh, plan) || palette.count() == 0) return;
+        plan = plan.forAppearance(appearance);
+        describe(mesh, plan, palette.nativeSkin(), palette.count(), 1, base, appearance);
+        camera(view, projection);
+        for (int c = 0; c < 4; c++) color.setAtIndex(F32, c, rgba.get(c));
+        try {
+            check((int) FLAT.invokeExact(pass, this.view, draw, color, wireframe ? 1 : 0));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        if (wasDepthTestEnabled) {
-            GL11.glEnable(GL11.GL_DEPTH_TEST);
+    }
+
+    // ---- the native draw ----
+
+    private long listed;
+
+    /** The {@code mmd_draw} of a pose, as yet without materials, light and looks. */
+    private void describe(ModelGpuMesh mesh, ModelDrawPlan plan, MemorySegment joints, int jointsEach, int instances,
+                          Matrix4fc base, ModelAppearance appearance) {
+        long[] visible = appearance == null ? null : appearance.visibleParts();
+        float[] weights = appearance == null || mesh.morphs() == null ? null : appearance.morphWeights();
+        listed = 0;
+        reserve(8L * (visible == null ? 0 : visible.length) + 4L * (weights == null ? 0 : weights.length)
+            + 8L * instances + 16L * plan.partCount() + (long) MATERIAL_BYTES * plan.materials().length + 64);
+        draw.fill((byte) 0);
+        draw.set(ADDR, 0, mesh.pointer());
+        draw.set(ADDR, 8, plan.pointer());
+        draw.set(I32, 16, plan.mask());
+        draw.set(I32, 20, instances);
+        draw.set(ADDR, 24, joints);
+        draw.set(I32, 32, jointsEach);
+        if (base != null) {
+            put(this.base, 0, base);
+            draw.set(ADDR, 48, this.base);
         }
-        GL20.glUseProgram(previousProgram);
-        GL30.glBindVertexArray(previousVertexArray);
+        if (visible != null) {
+            MemorySegment bits = append(8L * visible.length);
+            MemorySegment.copy(visible, 0, bits, I64, 0, visible.length);
+            draw.set(ADDR, 64, bits);
+            draw.set(I32, 72, visible.length);
+        }
+        if (weights != null) {
+            draw.set(I32, 76, weights.length);
+            draw.set(ADDR, 80, append(weights, weights.length));
+        }
     }
 
-    private void drawUntextured(ModelGpuMesh mesh, ModelDrawPlan plan, PartMatrices parts, JointPalette skinPalette,
-                                Matrix4f view, Matrix4f projection, Vector4f color, ModelAppearance appearance) {
-        ShaderProgram shader = flatShader;
-        ModelDrawPlan drawPlan = plan.forAppearance(appearance);
-        shader.bind();
-        shader.setUniform("view", view);
-        shader.setUniform("projection", projection);
-        shader.setUniform("color", color);
-        beginSkin(shader, skinPalette, mesh);
-        boolean morphed = mesh.beginMorphs(shader, appearance != null ? appearance.morphWeights() : null);
-
-        GL30.glBindVertexArray(mesh.vao());
-        parts.forEachPart((partIndex, partMatrix) -> {
-            shader.setUniform("model", partMatrix);
-            for (IndexedDrawBatch batch : drawPlan.forPart(partIndex).untextured()) {
-                GL11.glDrawElements(GL11.GL_TRIANGLES, batch.indexCount(),
-                        GL11.GL_UNSIGNED_INT, batch.byteOffset());
-            }
-        });
-        if (morphed) ModelGpuMesh.endMorphs(shader);
-        endSkin(shader, skinPalette);
-        GL30.glBindVertexArray(0);
-        shader.unbind();
+    private void camera(Matrix4f view, Matrix4f projection) {
+        put(this.view, 0, view);
+        put(this.view, 64, projection);
     }
 
-    private void beginSkin(ShaderProgram shader, JointPalette skinPalette, ModelGpuMesh mesh) {
-        if (skinPalette == null) return;
-        paletteTexture.upload(skinPalette);
-        paletteTexture.bind(JointPaletteTexture.DEFAULT_UNIT);
-        mesh.bindSkinInfluences(ModelSkinGlsl.INFLUENCES_UNIT);
-        shader.setUniform("u_skinned", true);
-        ModelNormalGlsl.beginRings(shader, mesh);
+    /** The first {@code count} of {@code values}: callers keep larger arrays than a draw needs. */
+    private MemorySegment append(float[] values, int count) {
+        MemorySegment at = append(4L * count);
+        MemorySegment.copy(values, 0, at, F32, 0, count);
+        return at;
     }
 
-    private static void endSkin(ShaderProgram shader, JointPalette skinPalette) {
-        if (skinPalette == null) return;
-        shader.setUniform("u_skinned", false);
-        ModelNormalGlsl.endRings(shader);
-        JointPaletteTexture.unbind(JointPaletteTexture.DEFAULT_UNIT);
-        JointPaletteTexture.unbind(ModelSkinGlsl.INFLUENCES_UNIT);
+    /** The next {@code bytes} of the room {@link #describe} reserved for the draw. */
+    private MemorySegment append(long bytes) {
+        MemorySegment at = lists.asSlice(listed, bytes);
+        listed += (bytes + 7) & ~7L;
+        return at;
     }
 
-    /** Every part of the plan drawn once with the identity (the palette moves the vertices). */
-    private static PartMatrices everyPart(ModelDrawPlan plan) {
-        return consumer -> {
-            for (int i = 0; i < plan.partCount(); i++) consumer.accept(i, IDENTITY);
-        };
+    private void reserve(long bytes) {
+        if (bytes <= lists.byteSize()) return;
+        listsArena.close();
+        listsArena = Arena.ofShared();
+        lists = listsArena.allocate(Math.max(bytes, lists.byteSize() * 2), 8);
     }
 
-    /** Each part rigid with its joint's skin matrix (part i = joint i). */
-    private static PartMatrices rigidParts(ModelDrawPlan plan, JointPalette palette) {
-        return consumer -> {
-            Matrix4f m = new Matrix4f();
-            int n = Math.min(plan.partCount(), palette.count());
-            for (int i = 0; i < n; i++) consumer.accept(i, palette.skinMatrix(i, m));
-        };
+    private boolean drawable(ModelGpuMesh mesh, ModelDrawPlan plan) {
+        return pass != null && mesh != null && plan != null && mesh.isCreated() && mesh.indexCount() > 0;
     }
 
-    private static boolean drawable(ModelGpuMesh mesh, ModelDrawPlan plan) {
-        return mesh != null && plan != null && mesh.isCreated() && mesh.indexCount() > 0;
-    }
-
-    /** Release the shaders (meshes are owned by their callers). */
+    /** Release the shaders (meshes are owned by their callers); {@link #initialize} makes them again. */
     public void cleanup() {
         if (!initialized) return;
-        paletteTexture.close();
-        if (litShader != null) litShader.cleanup();
-        if (flatShader != null) flatShader.cleanup();
-        litShader = null;
-        flatShader = null;
         initialized = false;
+        litShader = null;
+        if (pass == null) return;
+        try {
+            DESTROY.invokeExact(pass);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        } finally {
+            pass = null;
+        }
     }
 
     // ---- Draw capture (OpenMason #175 F4) -----------------------------------------------------------------------
@@ -523,14 +414,20 @@ public final class ModelRenderer {
         private float[] morphWeights;
         private long serial;
 
-        void set(ModelGpuMesh mesh, ModelDrawPlan plan, ModelAppearance appearance, PartMatrices parts,
-                 MaterialTextures textures, JointPalette skinPalette) {
+        void set(ModelGpuMesh mesh, ModelDrawPlan plan, ModelAppearance appearance, JointPalette palette,
+                 MaterialTextures textures) {
             this.mesh = mesh;
             this.basePlan = plan;
             this.plan = plan.forAppearance(appearance);
-            this.parts = appearance != null ? visibleOnly(parts, appearance) : parts;
+            this.skinPalette = mesh.hasSkin() ? palette : null;
+            this.parts = consumer -> {
+                Matrix4f m = new Matrix4f();
+                for (int i = 0; i < plan.partCount(); i++) {
+                    if (appearance != null && !appearance.partVisible(i)) continue;
+                    consumer.accept(i, mesh.hasSkin() ? m.identity() : palette.skinMatrix(i, m));
+                }
+            };
             this.textures = textures;
-            this.skinPalette = skinPalette;
             this.morphWeights = appearance != null ? appearance.morphWeights() : null;
             serial++;
         }

@@ -8,20 +8,19 @@ import org.joml.Vector3fc;
  * Per-draw lighting inputs of the {@link ModelRenderer} lit pass.
  *
  * <p>Fragment brightness is {@code ambient · (0.5 + 0.55 · diffuse · shadow)},
- * scaled by {@code mix(0.3, 1, skyLight)}, plus the shader extension's extra light
- * and {@code selfGlow}; then distance fog toward {@code fogColor}.
+ * scaled by {@code mix(0.3, 1, skyLight)}, plus the frame's point lights
+ * and {@code selfGlow}; then the frame's fog.
  *
  * @param ambient      ambient light, 0..1 (day/night scaled by the host)
  * @param keyDirection direction toward the key light (sun, moon or preview lamp), world space
  * @param skyLight     sampled sky light at the model, 0..1 (1 = open sky)
  * @param selfGlow     flat extra brightness, 0 = none (a torch lit by its own flame)
- * @param fogDensity   exponential fog density, 0 = no fog
- * @param fogColor     fog colour
- * @param cameraPos    camera position in the space the part matrices produce (fog distance)
+ * @param fog          whether the engine's fog block (the frame's) is laid over the model
+ * @param cameraPos    camera position in render space (fog distance)
  * @param baseColor    albedo of batches drawn untextured ({@link MaterialTextures} returned 0)
  */
 public record ModelLighting(float ambient, Vector3fc keyDirection, float skyLight, float selfGlow,
-                            float fogDensity, Vector3fc fogColor, Vector3fc cameraPos,
+                            boolean fog, Vector3fc cameraPos,
                             Vector3fc baseColor) {
 
     /** Preview ambient: fully lit. */
@@ -38,7 +37,6 @@ public record ModelLighting(float ambient, Vector3fc keyDirection, float skyLigh
     public static final Vector3fc DEFAULT_BASE_COLOR = new Vector3f(1.0f, 1.0f, 1.0f);
 
     private static final Vector3fc ZERO = new Vector3f();
-    private static final Vector3fc DEFAULT_FOG = new Vector3f(0.1f, 0.3f, 0.5f);
 
     /**
      * The preview rig used by editor viewports and in-game model previews: full
@@ -55,7 +53,7 @@ public record ModelLighting(float ambient, Vector3fc keyDirection, float skyLigh
     public static ModelLighting preview(Matrix4f viewMatrix, Vector3fc baseColor) {
         return new ModelLighting(PREVIEW_AMBIENT,
                 previewKeyLight(viewMatrix, new Matrix4f(), new Vector3f()),
-                1.0f, 0f, 0f, DEFAULT_FOG, ZERO, baseColor);
+                1.0f, 0f, false, ZERO, baseColor);
     }
 
     /**
@@ -71,12 +69,12 @@ public record ModelLighting(float ambient, Vector3fc keyDirection, float skyLigh
     /** This lighting with another self-glow. */
     public ModelLighting withSelfGlow(float glow) {
         return new ModelLighting(ambient, keyDirection, skyLight, Math.max(0f, glow),
-                fogDensity, fogColor, cameraPos, baseColor);
+                fog, cameraPos, baseColor);
     }
 
     /** This lighting with another base colour. */
     public ModelLighting withBaseColor(Vector3fc color) {
         return new ModelLighting(ambient, keyDirection, skyLight, selfGlow,
-                fogDensity, fogColor, cameraPos, color);
+                fog, cameraPos, color);
     }
 }

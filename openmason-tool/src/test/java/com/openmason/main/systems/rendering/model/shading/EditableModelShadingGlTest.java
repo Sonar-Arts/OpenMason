@@ -132,8 +132,7 @@ class EditableModelShadingGlTest {
         glClearColor(0, 0, 0, 0);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glEnable(GL_DEPTH_TEST);
-        ModelLighting lighting = new ModelLighting(0.3f, new Vector3f(0.6f, 0.3f, 0.75f).normalize(), 1f, 0f, 0f,
-                new Vector3f(), new Vector3f(), new Vector3f(1));
+        ModelLighting lighting = new ModelLighting(0.3f, new Vector3f(0.6f, 0.3f, 0.75f).normalize(), 1f, 0f, false, new Vector3f(), new Vector3f(1));
         model.render(renderer, placement, new Matrix4f(), projection, lighting);
         ByteBuffer px = org.lwjgl.BufferUtils.createByteBuffer(SIZE * 4);
         glReadPixels(0, SIZE / 2, SIZE, 1, GL_RGBA, GL_UNSIGNED_BYTE, px);

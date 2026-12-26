@@ -230,7 +230,7 @@ class ModelSkinningGlTest {
         glBindFramebuffer(GL_FRAMEBUFFER, fbo);
         glClearColor(0, 0, 0, 0);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        ModelLighting lighting = new ModelLighting(0.8f, new Vector3f(0, 0, 1), 1f, 0f, 0f, new Vector3f(),
+        ModelLighting lighting = new ModelLighting(0.8f, new Vector3f(0, 0, 1), 1f, 0f, false,
                 new Vector3f(), new Vector3f(1));
         renderer.drawLit(model.mesh(), model.plan(), model, palette, new Matrix4f(), projection, lighting, null);
         ByteBuffer px = org.lwjgl.BufferUtils.createByteBuffer(4);

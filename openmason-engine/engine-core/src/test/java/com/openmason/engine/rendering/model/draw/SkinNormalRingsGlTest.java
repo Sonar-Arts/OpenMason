@@ -192,11 +192,11 @@ class SkinNormalRingsGlTest {
         glClear(GL_COLOR_BUFFER_BIT);
         palette.bind(JointPaletteTexture.DEFAULT_UNIT);
         mesh.bindSkinInfluences(ModelSkinGlsl.INFLUENCES_UNIT);
-        if (rings) ModelNormalGlsl.beginRings(program, mesh); else program.setBool("u_ringNormals", false);
+        program.setBool("u_ringNormals", rings);
         glBindVertexArray(mesh.vao());
         glDrawArrays(GL_POINTS, 0, N);
         glBindVertexArray(0);
-        ModelNormalGlsl.endRings(program);
+        program.setBool("u_ringNormals", false);
         FloatBuffer px = BufferUtils.createFloatBuffer(N * 4);
         glReadPixels(0, 0, N, 1, GL_RGBA, GL_FLOAT, px);
         float[] out = new float[N * 4];

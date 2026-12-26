@@ -373,7 +373,7 @@ class FirstPersonGlTest {
             for (int i = 0; i < cascades.length; i++) cascades[i] = new ShadowCascade();
             new CascadeCalculator().updateRelative(cascades, view, worldProj, sun, settings, null);
             int unit = renderer.extension().shadowTextureUnit();
-            ModelLighting lighting = new ModelLighting(1f, sun, 1f, 0f, 0f, new Vector3f(), eye, new Vector3f(1));
+            ModelLighting lighting = new ModelLighting(1f, sun, 1f, 0f, false, eye, new Vector3f(1));
 
             byte[] shadowed = floorPass(floor, csm, cascades, body, view, worldProj, lighting, sun, unit, settings);
             byte[] open = floorPass(floor, csm, cascades, null, view, worldProj, lighting, sun, unit, settings);

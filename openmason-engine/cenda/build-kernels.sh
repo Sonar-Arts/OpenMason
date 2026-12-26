@@ -263,6 +263,9 @@ check_abi "terrain" "$HERE/native/kernels/include/mason/terrain.h" MTR_ABI_VERSI
 # The shadow passes (msd_*, #192: the sun map and point-light faces, terrain and casters).
 check_abi "shadow passes" "$HERE/native/kernels/include/mason/shadow.h" MSD_ABI_VERSION \
   "$HERE/../engine-voxel/src/main/java/com/openmason/engine/voxel/terrain/ShadowPass.java"
+# Model drawing (mmd_*, #184: meshes, draw plans, palette remaps, the lit / flat / wireframe pass, thumbnail targets).
+check_abi "model drawing" "$HERE/native/kernels/include/mason/model_draw.h" MMD_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/model/draw/ModelDraw.java"
 check_abi "particle kernels" "$HERE/native/kernels/include/mason/particle_gpu.h" MPG_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/particles/ParticleGpuCodegen.java"
 

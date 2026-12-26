@@ -123,6 +123,11 @@ public final class ModelAppearance {
         return word < visible.length && (visible[word] & (1L << (part & 63))) != 0;
     }
 
+    /** The visible-part bits (null = every part), not to be written to. */
+    long[] visibleParts() {
+        return visible;
+    }
+
     /** The dye of a material, or null. */
     public Dye dye(int materialId) {
         return dyes.get(materialId);

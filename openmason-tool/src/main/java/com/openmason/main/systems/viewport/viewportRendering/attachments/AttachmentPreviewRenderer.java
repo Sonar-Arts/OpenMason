@@ -1,10 +1,12 @@
 package com.openmason.main.systems.viewport.viewportRendering.attachments;
 
 import com.openmason.engine.entity.model.EntityGeometry;
+import com.openmason.engine.rendering.model.draw.ClipLayers;
 import com.openmason.engine.rendering.model.draw.ModelLighting;
+import com.openmason.engine.rendering.model.draw.ModelPoseSolver;
 import com.openmason.engine.rendering.model.draw.ModelRenderer;
-import com.openmason.engine.rendering.model.draw.PartMatrices;
 import com.openmason.engine.rendering.model.draw.UploadedModel;
+import com.openmason.engine.rig.JointPalette;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.slf4j.Logger;
@@ -33,6 +35,7 @@ public class AttachmentPreviewRenderer {
     private static final Vector4f UNTEXTURED_TINT = new Vector4f(0.85f, 0.85f, 0.85f, 1f);
 
     private boolean initialized = false;
+    private final JointPalette pose = new JointPalette();
 
     private final Map<EntityGeometry, UploadedModel> gpuByGeometry = new IdentityHashMap<>();
 
@@ -61,12 +64,7 @@ public class AttachmentPreviewRenderer {
             return uploaded;
         });
 
-        int partCount = geometry.parts().size();
-        PartMatrices restPose = consumer -> {
-            for (int i = 0; i < partCount; i++) {
-                consumer.accept(i, modelMatrix);
-            }
-        };
+        JointPalette restPose = ModelPoseSolver.pose(geometry, ClipLayers.REST, modelMatrix, 0f, 0f, null, pose);
         if (geometry.materials().isEmpty()) {
             renderer.drawFlat(gpu.mesh(), gpu.plan(), restPose, viewMatrix, projectionMatrix, UNTEXTURED_TINT);
         } else {

@@ -3,10 +3,8 @@ package com.openmason.engine.rendering.model.draw;
 import org.joml.Matrix4f;
 
 /**
- * Supplies the world (render-space) matrix of every part a draw covers, in part
- * order. {@link ModelPoseSolver} produces these for animated entity models; a
- * model whose part transforms are baked into its vertices (an editable model) is
- * {@link #single} part with its model matrix.
+ * The matrix of every part a draw issued, in part order: what a pass that replays it ({@link ModelRenderer.DrawCapture})
+ * sets as {@code model}.
  */
 @FunctionalInterface
 public interface PartMatrices {
@@ -18,9 +16,4 @@ public interface PartMatrices {
     }
 
     void forEachPart(Consumer consumer);
-
-    /** One part (index 0) drawn with {@code modelMatrix}. */
-    static PartMatrices single(Matrix4f modelMatrix) {
-        return consumer -> consumer.accept(0, modelMatrix);
-    }
 }

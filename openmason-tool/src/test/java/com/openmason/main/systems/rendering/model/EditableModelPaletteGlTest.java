@@ -193,8 +193,7 @@ class EditableModelPaletteGlTest {
     }
 
     private static ModelLighting lighting() {
-        return new ModelLighting(0.3f, new Vector3f(0.6f, 0.3f, 0.75f).normalize(), 1f, 0f, 0f,
-                new Vector3f(), new Vector3f(), new Vector3f(1));
+        return new ModelLighting(0.3f, new Vector3f(0.6f, 0.3f, 0.75f).normalize(), 1f, 0f, false, new Vector3f(), new Vector3f(1));
     }
 
     private int[] drawFrame() {

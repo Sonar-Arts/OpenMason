@@ -170,8 +170,7 @@ class ModelPickPassGlTest {
     // =========================================================================
 
     private static ModelLighting lighting() {
-        return new ModelLighting(0.3f, new Vector3f(0.6f, 0.3f, 0.75f).normalize(), 1f, 0f, 0f,
-                new Vector3f(), new Vector3f(), new Vector3f(1));
+        return new ModelLighting(0.3f, new Vector3f(0.6f, 0.3f, 0.75f).normalize(), 1f, 0f, false, new Vector3f(), new Vector3f(1));
     }
 
     /** One viewport frame: the lit draw, then the pipeline's pick hook; finished so readbacks land. */
@@ -386,9 +385,8 @@ class ModelPickPassGlTest {
         int frontFace = gpuFace(s[0], s[1]);
         // Draw-range visibility (what a hidden part / vertex group becomes): the lit pass draws the plan without the
         // front quad's two triangles (the last 6 indices); the pick follows on the next frame.
-        ModelDrawPlan plan = renderer.capturedDraw().plan();
-        int indexCount = model.getGpuMesh().indexCount();
-        ModelDrawPlan cut = plan.masked(new int[]{0, indexCount - 6});
+        int triangles = model.getGpuMesh().indexCount() / 3 - 2;
+        ModelDrawPlan cut = ModelDrawPlan.materialSorted(new int[triangles * 3], new int[triangles]).plan();
         glBindFramebuffer(GL_FRAMEBUFFER, fbo);
         renderer.drawLit(model.getGpuMesh(), cut, MaterialTextures.UNTEXTURED, model.computePalette(modelMatrix),
                 view, projection, lighting(), null);

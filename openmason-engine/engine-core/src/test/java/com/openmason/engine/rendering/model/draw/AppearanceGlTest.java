@@ -220,7 +220,7 @@ class AppearanceGlTest {
 
         // Dye: every material dyed pure red -> the lit goblin has no green or blue left.
         clear();
-        renderer.drawLit(goblin.mesh(), goblin.plan(), goblin, body, view, PROJ, lighting, null, null);
+        renderer.drawLit(goblin.mesh(), goblin.plan(), goblin, body, view, PROJ, lighting, null);
         byte[] plain = read("plain");
         app.resolve(keep(app.defaults()).setColor("skin", 1, 0, 0));
         ModelAppearance red = new ModelAppearance();

@@ -211,6 +211,11 @@ public final class MaskPlan implements AutoCloseable {
         return h;
     }
 
+    /** The native {@code co_mask_plan}, for the engine's draw plans. Valid until {@link #close}. */
+    public MemorySegment nativeHandle() {
+        return h();
+    }
+
     public Info info() {
         return info;
     }

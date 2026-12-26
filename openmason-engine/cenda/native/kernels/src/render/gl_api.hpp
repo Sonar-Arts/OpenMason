@@ -149,6 +149,21 @@ inline constexpr GLenum TEXTURE_BINDING_BUFFER = 0x8C2C;
 inline constexpr GLenum MAX_TEXTURE_BUFFER_SIZE = 0x8C2B;
 inline constexpr GLenum RGBA32UI = 0x8D70;
 inline constexpr GLenum R32I = 0x8235;
+// Mason model drawing (mmd_*): integer buffer textures, wireframes, thumbnail targets.
+inline constexpr GLenum RG32UI = 0x823C;
+inline constexpr GLenum RG16UI = 0x823A;
+inline constexpr GLenum LINE = 0x1B01;
+inline constexpr GLenum FRONT_AND_BACK = 0x0408;
+inline constexpr GLenum POLYGON_MODE = 0x0B40;
+inline constexpr GLenum LINE_WIDTH = 0x0B21;
+inline constexpr GLenum SCISSOR_BOX = 0x0C10;
+inline constexpr GLenum COLOR_CLEAR_VALUE = 0x0C22;
+inline constexpr GLenum RENDERBUFFER = 0x8D41;
+inline constexpr GLenum RENDERBUFFER_BINDING = 0x8CA7;
+inline constexpr GLenum PIXEL_UNPACK_BUFFER = 0x88EC;
+inline constexpr GLenum PIXEL_UNPACK_BUFFER_BINDING = 0x88EF;
+inline constexpr GLbitfield MAP_INVALIDATE_RANGE_BIT = 0x0004;
+inline constexpr GLbitfield MAP_UNSYNCHRONIZED_BIT = 0x0020;
 inline constexpr GLenum BYTE = 0x1400;
 inline constexpr GLenum SHORT = 0x1402;
 inline constexpr GLenum UNSIGNED_SHORT = 0x1403;
@@ -278,6 +293,18 @@ inline constexpr GLenum SPARSE_BUFFER_PAGE_SIZE_ARB = 0x82F8;
     X(glDrawElementsInstanced, void, (GLenum mode, GLsizei count, GLenum type, const void* indices,  \
                                       GLsizei instancecount))                                        \
     X(glTexBuffer, void, (GLenum target, GLenum internalformat, GLuint buffer))                      \
+    X(glVertexAttribIPointer, void, (GLuint index, GLint size, GLenum type, GLsizei stride,          \
+                                     const void* pointer))                                           \
+    X(glUnmapBuffer, GLboolean, (GLenum target))                                                     \
+    X(glPolygonMode, void, (GLenum face, GLenum mode))                                               \
+    X(glLineWidth, void, (GLfloat width))                                                            \
+    X(glScissor, void, (GLint x, GLint y, GLsizei width, GLsizei height))                            \
+    X(glGenRenderbuffers, void, (GLsizei n, GLuint* renderbuffers))                                  \
+    X(glDeleteRenderbuffers, void, (GLsizei n, const GLuint* renderbuffers))                         \
+    X(glBindRenderbuffer, void, (GLenum target, GLuint renderbuffer))                                \
+    X(glRenderbufferStorage, void, (GLenum target, GLenum format, GLsizei width, GLsizei height))    \
+    X(glFramebufferRenderbuffer, void, (GLenum target, GLenum attachment, GLenum renderbuffertarget, \
+                                        GLuint renderbuffer))                                        \
     X(glVertexAttribDivisor, void, (GLuint index, GLuint divisor))                                   \
     X(glVertexAttrib4f, void, (GLuint index, GLfloat x, GLfloat y, GLfloat z, GLfloat w))            \
     X(glDisableVertexAttribArray, void, (GLuint index))                                              \
