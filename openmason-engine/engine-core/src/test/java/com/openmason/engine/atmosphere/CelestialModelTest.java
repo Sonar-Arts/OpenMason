@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * The celestial half of the native atmosphere through its Java binding ({@code matm_celestial_*},
- * {@code matm_clock_*}, {@code matm_track_*}, {@code matm_sky_at}; OpenMason #125): the structs cross the boundary
+ * {@code matm_clock_*}, {@code matm_track_*}; OpenMason #125): the structs cross the boundary
  * intact, refused values come back as {@link IllegalArgumentException} with the native reason, and the model does
  * what its header says for a world that is no game's (the arithmetic itself is ctest {@code atmosphere}'s).
  * No GL context.
@@ -177,30 +177,5 @@ class CelestialModelTest {
         assertThrows(IllegalArgumentException.class, () -> SkyTrack.of());
         assertThrows(IllegalArgumentException.class,
             () -> SkyTrack.of(SkyTrack.key(1f, 0f), SkyTrack.key(1f, 1f)));
-    }
-
-    @Test
-    void theSkyCurvesFollowTheSunAndBrightenUnderTheMoon() {
-        CelestialModel model = new CelestialModel(world());
-        SkyTrack ramp = SkyTrack.of(
-            SkyTrack.key(-18f, 0f, 0f, 0f, SkyTrack.Ease.LINEAR),
-            SkyTrack.key(10f, 0.5f, 0.8f, 0.9f, SkyTrack.Ease.SMOOTH));
-        SkyCurves curves = new SkyCurves(
-            SkyTrack.of(SkyTrack.key(-60f, 0.1f), SkyTrack.key(0f, 0.3f, SkyTrack.Ease.LINEAR_SINE),
-                SkyTrack.key(15f, 1f)),
-            ramp, ramp, new float[] {0.2f, 0.2f, 0.3f}, new float[] {0.3f, 0.3f, 0.4f}, -0.05f, 0.2f);
-        SkyCurves.Light noon = curves.at(model.at(250));
-        assertEquals(1f, noon.ambient(), 1e-6f);
-        assertArrayEquals(new float[] {0.5f, 0.8f, 0.9f}, noon.zenith(), 1e-6f);
-        SkyCurves.Light fullMoon = curves.at(model.at(5 * 1000 + 750));
-        assertEquals(1f, fullMoon.moonLight(), 1e-5f);
-        assertArrayEquals(new float[] {0.2f, 0.2f, 0.3f}, fullMoon.zenith(), 1e-5f);
-        assertArrayEquals(new float[] {0.3f, 0.3f, 0.4f}, fullMoon.horizon(), 1e-5f);
-        assertEquals(0.1f, fullMoon.ambient(), 1e-5f);
-        SkyCurves.Light newMoon = curves.at(model.at(750));
-        assertEquals(0f, newMoon.moonLight(), 1e-3f);
-        assertEquals(0f, newMoon.zenith()[2], 1e-3f);
-        assertThrows(IllegalArgumentException.class,
-            () -> new SkyCurves(ramp, ramp, ramp, new float[3], new float[3], 0.5f, 0.2f));
     }
 }

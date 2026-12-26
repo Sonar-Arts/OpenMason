@@ -13,13 +13,6 @@ namespace mason::atmosphere {
 
 namespace {
 
-bool finite3(const float v[3]) { return std::isfinite(v[0]) && std::isfinite(v[1]) && std::isfinite(v[2]); }
-
-float smoothstep(float e0, float e1, float x) {
-    float t = std::clamp((x - e0) / (e1 - e0), 0.0f, 1.0f);
-    return t * t * (3.0f - 2.0f * t);
-}
-
 float mix(float a, float b, float t) { return a * (1.0f - t) + b * t; }
 
 float* row(float* block, FogRow r) { return block + 4 * static_cast<int>(r); }
@@ -99,7 +92,7 @@ void horizon_color(const float* block, const float clear[3], const float to[3], 
     if (strength > 0.0f) {
         float coverage = row(block, kRowSun)[3];
         float from_sun = 0.5f - 0.5f * (dir[0] * sun_flat[0] + dir[2] * sun_flat[1]);
-        float around = 1.0f - smoothstep(coverage - kSunsetSoftness, coverage + kSunsetSoftness, from_sun);
+        float around = sunset_around(coverage, from_sun);
         float h = sunset_height(block, flat_x, flat_z);
         float up = std::max(dir[1], 0.0f);
         float weight = strength * around * std::exp(-up / h);

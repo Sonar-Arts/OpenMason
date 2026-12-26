@@ -1,4 +1,4 @@
-// Mason atmosphere (matm_*): the celestial cycle, the clock and the curves. No GL.
+// Mason atmosphere (matm_*): the celestial cycle, the clock and the tracks. No GL.
 //
 // The sun, the moon and the clock are ports of Stonebreak's TimeOfDay and MoonCycle (OpenMason
 // #125), kept operation for operation and in the same float / double widths so a game that moves
@@ -20,8 +20,6 @@ static_assert(sizeof(matm_celestial_state) == 80);
 static_assert(sizeof(matm_clock) == 24);
 static_assert(sizeof(matm_track_key) == 20);
 static_assert(sizeof(matm_track) == 244);
-static_assert(sizeof(matm_sky_settings) == 764);
-static_assert(sizeof(matm_sky_state) == 32);
 static_assert(sizeof(matm_fog_layer) == 20);
 static_assert(sizeof(matm_fog_settings) == 56);
 static_assert(sizeof(matm_fog_frame) == 144);
@@ -33,8 +31,6 @@ namespace {
 thread_local std::string t_error;
 
 constexpr double kPi = 3.14159265358979323846;
-constexpr double kDegToRad = 0.017453292519943295;  // java.lang.Math.toRadians' factor
-constexpr double kRadToDeg = 57.29577951308232;     // java.lang.Math.toDegrees' factor
 
 int64_t floor_mod(int64_t a, int64_t b) {
     int64_t m = a % b;
@@ -45,15 +41,6 @@ int64_t floor_div(int64_t a, int64_t b) {
     int64_t q = a / b;
     return (a % b != 0 && ((a < 0) != (b < 0))) ? q - 1 : q;
 }
-
-float clamp01(float v) { return v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v); }
-
-float smoothstep(float e0, float e1, float x) {
-    float t = clamp01((x - e0) / (e1 - e0));
-    return t * t * (3.0f - 2.0f * t);
-}
-
-bool finite3(const float v[3]) { return std::isfinite(v[0]) && std::isfinite(v[1]) && std::isfinite(v[2]); }
 
 struct Latitude {
     float sin_lat;
@@ -146,6 +133,8 @@ void snap(matm_clock* clock, int64_t ticks) {
     clock->sub_tick = 0.0f;
 }
 
+}  // namespace
+
 int32_t check_track(const matm_track* track, const char* name) {
     if (track == nullptr) return bad(std::string("null track: ") + name);
     if (track->key_count < 1 || track->key_count > MATM_TRACK_MAX_KEYS) {
@@ -162,7 +151,6 @@ int32_t check_track(const matm_track* track, const char* name) {
     return MATM_OK;
 }
 
-// `first` (when given) stands in for the first key's value: the moonlit night.
 void eval_track(const matm_track& track, const float* first, float x, float out[3]) {
     const float* v0 = first != nullptr ? first : track.keys[0].value;
     int hi = 1;
@@ -193,8 +181,6 @@ void eval_track(const matm_track& track, const float* first, float x, float out[
     }
     for (int i = 0; i < 3; i++) out[i] = va[i] + (b.value[i] - va[i]) * t;
 }
-
-}  // namespace
 
 void set_error(const std::string& text) { t_error = text; }
 
@@ -440,34 +426,6 @@ int32_t matm_track_eval(const matm_track* track, float x, float out[3]) {
     if (out == nullptr) return bad("null out");
     if (std::isnan(x)) return bad("x is not a number");
     eval_track(*track, nullptr, x, out);
-    return MATM_OK;
-}
-
-int32_t matm_sky_at(const matm_sky_settings* settings, const matm_celestial_state* celestial, matm_sky_state* out) {
-    clear_error();
-    if (settings == nullptr || celestial == nullptr || out == nullptr) return bad("null argument");
-    if (int32_t r = check_track(&settings->ambient, "ambient"); r != MATM_OK) return r;
-    if (int32_t r = check_track(&settings->zenith, "zenith"); r != MATM_OK) return r;
-    if (int32_t r = check_track(&settings->horizon, "horizon"); r != MATM_OK) return r;
-    if (!finite3(settings->moonlit_zenith) || !finite3(settings->moonlit_horizon)) return bad("a moonlit colour is not finite");
-    if (!(settings->moon_rise_low < settings->moon_rise_high)) return bad("moon_rise_low must be below moon_rise_high");
-    float elevation = celestial->sun_elevation_deg;
-    if (std::isnan(elevation)) return bad("the sun's elevation is not a number");
-    matm_sky_state st{};
-    // The moon lights the sky only while it is up, and fully only once clear of the horizon.
-    st.moon_light = celestial->moon_brightness
-                    * smoothstep(settings->moon_rise_low, settings->moon_rise_high, celestial->moon_direction[1]);
-    float ambient[3];
-    eval_track(settings->ambient, nullptr, elevation, ambient);
-    st.ambient = ambient[0];
-    float night[3];
-    const float* dark = settings->zenith.keys[0].value;
-    for (int i = 0; i < 3; i++) night[i] = dark[i] + (settings->moonlit_zenith[i] - dark[i]) * st.moon_light;
-    eval_track(settings->zenith, night, elevation, st.zenith);
-    dark = settings->horizon.keys[0].value;
-    for (int i = 0; i < 3; i++) night[i] = dark[i] + (settings->moonlit_horizon[i] - dark[i]) * st.moon_light;
-    eval_track(settings->horizon, night, elevation, st.horizon);
-    *out = st;
     return MATM_OK;
 }
 

@@ -1,5 +1,7 @@
 package com.openmason.engine.rendering.sky;
 
+import com.openmason.engine.atmosphere.CelestialState;
+import com.openmason.engine.atmosphere.SkyState;
 import org.joml.Vector3f;
 
 /**
@@ -44,4 +46,21 @@ public record SkyParams(Vector3f sunDirection, Vector3f moonDirection, float moo
                         float paintedSky, Vector3f horizonColor, Vector3f sunsetColor, float sunsetCoverage,
                         Vector3f sunGlow, Vector3f sunColor, Vector3f earthShadowColor, float earthShadowHeight,
                         float twilightBand, float aerosol, float aureole) {
+
+    /**
+     * The sky the engine's sky model resolved ({@code matm_sky_state}).
+     *
+     * @param sky          the frame's sky, {@linkplain SkyState#veiled veiled} by its weather
+     * @param celestial    the same moment's sun, moon and pole
+     * @param time         seconds, any origin
+     * @param viewAltitude the eye's height above the planet's surface, km
+     * @param aureole      0..1: how much of the painted aureole round the sun is drawn
+     */
+    public static SkyParams of(SkyState sky, CelestialState celestial, float time, float viewAltitude, float aureole) {
+        return new SkyParams(sky.sunDir(), sky.moonDir(), sky.moonLight(), sky.clearZenith(), sky.daylight(),
+                sky.seaHorizon(), new Vector3f(celestial.poleX(), celestial.poleY(), celestial.poleZ()),
+                celestial.skyAngle(), time, sky.exposure(), viewAltitude, sky.painted(), sky.clearHorizon(),
+                sky.sunsetColor(), sky.sunsetCoverage(), sky.sunGlow(), sky.sunColor(), sky.earthShadowColor(),
+                sky.earthShadowHeight(), sky.twilightBand(), sky.aerosol(), aureole);
+    }
 }

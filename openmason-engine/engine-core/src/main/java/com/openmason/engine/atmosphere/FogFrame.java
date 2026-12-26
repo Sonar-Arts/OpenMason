@@ -1,5 +1,7 @@
 package com.openmason.engine.atmosphere;
 
+import org.joml.Vector3f;
+
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 
@@ -45,6 +47,29 @@ public final class FogFrame {
     public static final int TONE_MAPPER_AGX = 1;
 
     private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
+
+    /**
+     * Takes from {@code sky} everything the fog shares with it: the horizon's colour, the evening's gold, the Earth's
+     * shadow, the aureole and the exposure. Pass the {@linkplain SkyState#veiled veiled} sky, the one the frame draws.
+     */
+    public void sky(SkyState sky) {
+        exposure = sky.exposure();
+        set3(color, sky.clearSkyColor());
+        set3(sunDirection, sky.sunDir());
+        sunsetCoverage = sky.sunsetCoverage();
+        set3(sunsetGold, sky.sunsetColor());
+        twilightBand = sky.twilightBand();
+        set3(earthShadow, sky.earthShadowColor());
+        earthShadowHeight = sky.earthShadowHeight();
+        set3(aureole, sky.aureole());
+        aureoleWidth = sky.aureoleWidth();
+    }
+
+    private static void set3(float[] dest, Vector3f v) {
+        dest[0] = v.x;
+        dest[1] = v.y;
+        dest[2] = v.z;
+    }
 
     private static void put3(MemorySegment out, long at, float[] v) {
         out.set(F32, at, v[0]);

@@ -2,6 +2,7 @@ package com.openmason.engine.atmosphere;
 
 import com.openmason.engine.cenda.CendaKernels;
 import com.openmason.engine.rendering.CendaRender;
+import org.joml.Vector3fc;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,7 +17,7 @@ import java.nio.file.Path;
 
 /**
  * FFM binding for the engine's native atmosphere ({@code mason/atmosphere.h}, {@code matm_*}, OpenMason #125): the
- * day/night and celestial cycle model ({@link CelestialModel}, {@link CelestialClock}, {@link SkyCurves}) and the
+ * day/night and celestial cycle model ({@link CelestialModel}, {@link CelestialClock}, {@link SkyModel}) and the
  * fog model ({@link Fog}, GLSL {@code /shaders/atmosphere/fog.glsl}). The model, its arithmetic and the fog's
  * uniform buffer are native; this class resolves the symbols, checks the handshake and marshals structs.
  *
@@ -29,7 +30,7 @@ public final class MasonAtmosphere {
     private static final Logger LOGGER = LoggerFactory.getLogger(MasonAtmosphere.class);
 
     /** Must equal {@code MATM_ABI_VERSION} in atmosphere.h (build-kernels.sh checks both sides). */
-    static final int EXPECTED_ABI = 1;
+    static final int EXPECTED_ABI = 2;
 
     /** {@code MATM_ERR_ARG}, {@code MATM_ERR_RANGE}: the caller's value was refused. */
     private static final int ERR_ARG = -1, ERR_RANGE = -2;
@@ -62,6 +63,9 @@ public final class MasonAtmosphere {
     static final MethodHandle CLOCK_NUDGE;
     private static final MethodHandle TRACK_EVAL;
     private static final MethodHandle SKY_AT;
+    private static final MethodHandle SKY_VEILED;
+    private static final MethodHandle SEA_HORIZON;
+    private static final MethodHandle SUNSET_WEIGHT;
     private static final MethodHandle FOG_DEFAULTS;
     private static final MethodHandle FOG_BLOCK;
     private static final MethodHandle FOG_EVAL;
@@ -123,6 +127,9 @@ public final class MasonAtmosphere {
         CLOCK_NUDGE = handle(lookup, "matm_clock_nudge", FunctionDescriptor.of(I32, ADDR, ADDR, I64, I64, F32));
         TRACK_EVAL = handle(lookup, "matm_track_eval", FunctionDescriptor.of(I32, ADDR, F32, ADDR));
         SKY_AT = handle(lookup, "matm_sky_at", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR));
+        SKY_VEILED = handle(lookup, "matm_sky_veiled", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR));
+        SEA_HORIZON = handle(lookup, "matm_sea_horizon", FunctionDescriptor.of(F32, F32, F32));
+        SUNSET_WEIGHT = handle(lookup, "matm_sunset_weight", FunctionDescriptor.of(F32, F32, ADDR, ADDR));
         FOG_DEFAULTS = handle(lookup, "matm_fog_settings_default", FunctionDescriptor.of(I32, ADDR));
         FOG_BLOCK = handle(lookup, "matm_fog_block", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR));
         FOG_EVAL = handle(lookup, "matm_fog_eval", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR, ADDR));
@@ -249,15 +256,48 @@ public final class MasonAtmosphere {
         }
     }
 
-    static SkyCurves.Light skyAt(MemorySegment settings, CelestialState celestial) {
+    static SkyState skyAt(MemorySegment settings, CelestialState celestial) {
         requireAvailable();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment in = arena.allocate(CelestialState.BYTES, 8);
             celestial.writeTo(in);
-            MemorySegment out = arena.allocate(32, 4);
+            MemorySegment out = arena.allocate(SkyState.BYTES, 4);
             check((int) SKY_AT.invokeExact(settings, in, out), "matm_sky_at");
-            return new SkyCurves.Light(out.get(F32, 0), out.get(F32, 4),
-                out.asSlice(8, 12).toArray(F32), out.asSlice(20, 12).toArray(F32));
+            return SkyState.readFrom(out);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    static SkyState skyVeiled(SkyState sky, SkyVeil veil) {
+        requireAvailable();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment state = arena.allocate(SkyState.BYTES, 4);
+            sky.writeTo(state);
+            MemorySegment in = arena.allocate(SkyVeil.BYTES, 4);
+            veil.writeTo(in);
+            check((int) SKY_VEILED.invokeExact(state, in, state), "matm_sky_veiled");
+            return SkyState.readFrom(state);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    static float seaHorizon(float eyeAboveSea, float reach) {
+        requireAvailable();
+        try {
+            return (float) SEA_HORIZON.invokeExact(eyeAboveSea, reach);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    static float sunsetWeight(float coverage, Vector3fc dir, Vector3fc sunDirection) {
+        requireAvailable();
+        try (Arena arena = Arena.ofConfined()) {
+            return (float) SUNSET_WEIGHT.invokeExact(coverage,
+                arena.allocateFrom(F32, dir.x(), dir.y(), dir.z()),
+                arena.allocateFrom(F32, sunDirection.x(), sunDirection.y(), sunDirection.z()));
         } catch (Throwable t) {
             throw rethrow(t);
         }

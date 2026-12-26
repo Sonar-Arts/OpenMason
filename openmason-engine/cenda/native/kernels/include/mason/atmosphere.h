@@ -4,10 +4,10 @@
  * Two halves:
  *
  *  1. CELESTIAL. A world clock in ticks, the sun's and the moon's place in the sky from it
- *     (latitude, season, a slowed twilight, the moon's month and phases), and curves keyed by the
- *     sun's elevation that turn it into light (ambient level, sky colours). Everything a game
- *     tunes is data it passes in: the engine holds no day length, no palette. No GL: a server
- *     runs it.
+ *     (latitude, season, a slowed twilight, the moon's month and phases), and the sky's light:
+ *     curves keyed by the sun's height that turn it into everything a frame is lit and exposed
+ *     by (matm_sky_at, #125 and #186). Everything a game tunes is data it passes in: the engine
+ *     holds no day length, no palette. No GL: a server runs it.
  *
  *  2. FOG. One model for everything that lies between the eye and a surface, evaluated in closed
  *     form (no march): height fog in up to two exponential layers, a uniform medium around the
@@ -39,7 +39,7 @@
 extern "C" {
 #endif
 
-#define MATM_ABI_VERSION 1
+#define MATM_ABI_VERSION 2
 
 enum {
     MATM_OK = 0,
@@ -223,30 +223,156 @@ typedef struct matm_track {
  * not increasing, an unknown ease, a non-finite value). */
 int32_t matm_track_eval(const matm_track* track, float x, float out[3]);
 
-/* How the sky's light follows the sun and the moon: three tracks keyed by the sun's elevation
- * (degrees), whose FIRST key is the moonless night. Under moonlight that key's colour moves toward
- * the moonlit one, by `moon_light`. */
+/* A soft step: 0 at `from`, 1 at `to` and beyond, smoothstep between. `from` may be the larger one
+ * (a step that rises as x falls); the two must differ. */
+typedef struct matm_ramp {
+    float from;
+    float to;
+} matm_ramp;
+
+/* A span with soft ends: rise(x) * (1 - fall(x)). */
+typedef struct matm_window {
+    matm_ramp rise;
+    matm_ramp fall;
+} matm_window;
+
+/* How the sky's light follows the sun and the moon: a host's palette and curves. "Degrees" are the
+ * sun's elevation; "y" is the height of a direction (the sine of its elevation).
+ *
+ * Tracks are keyed by the sun's elevation in degrees. The FIRST key of zenith, horizon and exposure
+ * is the moonless night: under moonlight it moves toward the moonlit value, by `moon_light`.
+ *
+ * The evening gold (and the dawn's, its mirror) is painted, not physical: its shape and hues are the
+ * engine's (/shaders/sky/painted_horizon.glsl, drawn by the sky and the fog); when it comes and how
+ * far it reaches are the host's. It follows the sun's angle round its daily circle from the horizon,
+ * a: it grows in from a = golden_span_deg to the horizon, reaches golden_coverage round the sky
+ * while the sun is up, and draws back toward the sun until a = -golden_span_deg. */
 typedef struct matm_sky_settings {
-    matm_track ambient;       /* ambient light level (value[0]) */
+    matm_track ambient;       /* ambient light level by day (value[0]); its value at 0 is the horizon's */
     matm_track zenith;        /* sky colour overhead */
     matm_track horizon;       /* sky colour at the horizon */
     float moonlit_zenith[3];  /* the night key of `zenith` under a full moon high in the sky */
     float moonlit_horizon[3]; /* ... and of `horizon` */
     float moon_rise_low;      /* moonlight fades in as the moon's direction climbs from this height ... */
-    float moon_rise_high;     /* ... to this one (its y: the sine of its elevation); low < high */
+    float moon_rise_high;     /* ... to this one (its y); low < high */
+
+    matm_track exposure;        /* the final pass's exposure in STOPS (value[0]): the multiplier is 2^value,
+                                 * so it is eased as an eye adapts */
+    float moonlit_exposure;     /* the night key of `exposure` under a full moon, stops */
+    matm_ramp daylight;         /* degrees: 0 with the sun down .. 1 in full day */
+    matm_ramp night_adaptation; /* degrees: 0 by day .. 1 with the eye dark-adapted */
+
+    float night_ambient;     /* the ambient level of a moonless night, a floor under the day's ... */
+    float moon_ambient;      /* ... and what a full moon adds to it */
+    float night_ambient_deg; /* with the sun down the ambient eases from the horizon's to the night's,
+                              * which it reaches this far down; < 0 */
+
+    float sun_color_low[3];    /* sunlight's hue on the horizon, ... */
+    float sun_color_golden[3]; /* ... at sun_golden_y ... */
+    float sun_color_high[3];   /* ... and from sun_white_y up: one easing over the whole climb */
+    float sun_golden_y;        /* 0 < sun_golden_y < sun_white_y */
+    float sun_white_y;
+    float sun_full_y;   /* sunlight on the world is whole from this sun y up ... */
+    float key_switch_y; /* ... and gone at this one, below which the moon is the key light; < sun_full_y */
+
+    float moon_color[3]; /* moonlight's hue on what it lights */
+    float moon_key;      /* a full moon's strength as the key light, the sun's being 1 */
+    float moon_full_y;   /* it grows in from nothing at key_switch_y to whole at this sun y; < key_switch_y */
+
+    float golden_span_deg; /* above; 0 < span <= 90 */
+    float golden_coverage; /* how far round from the sun the gold reaches (0.5 = overhead, 1 = opposite) */
+    float evening_cap;     /* the most the gold tints the sky overhead (`evening`), 0 .. 1 */
+
+    float afterglow[3];           /* the red light over the set sun, times its strength */
+    matm_window afterglow_window; /* degrees: when it shows */
+
+    float shadow_rise;         /* the Earth's shadow opposite the sun: degrees its edge climbs per degree
+                                * the sun is down ... */
+    float shadow_max_deg;      /* ... at most this many, 0 .. 90 */
+    matm_window twilight_band; /* degrees: when it and the Belt of Venus over it show */
+
+    matm_window painted; /* degrees: when the painted sky stands in for the physical atmosphere */
+
+    float aerosol_dusk;   /* the air's aerosol with the sun in the west (+X), a clear day's being 1; > 0 */
+    float aerosol_dawn;   /* ... and in the east; > 0 */
+    float aerosol_full_x; /* reached once the sun's |x| is this large, 1 on the meridian; > 0 */
 } matm_sky_settings;
 
+/* The sky's light at one moment: what the sky looks like and what it, the sun and the moon cast on the
+ * world. One per frame: the sky shader, the fog, the clouds, the water and the final pass all read it,
+ * so nothing glows brighter than the sky it hangs in. */
 typedef struct matm_sky_state {
-    float ambient;    /* the ambient track at the sun's elevation */
-    float moon_light; /* the moon's brightness x how far it has risen, 0 .. 1 */
-    float zenith[3];
+    float ambient;     /* the ambient light level: the day's track, the night's under it */
+    float day_ambient; /* the ambient track alone */
+    float moon_light;  /* the moon's brightness x how far it has risen, 0 .. 1 */
+    float daylight;    /* 0 with the sun down .. 1 in full day */
+    float evening;     /* 0 .. evening_cap: how much the gold holds the sky overhead */
+    float exposure;    /* multiplies the scene's linear light before the tone curve */
+    float night_adaptation; /* 0 .. 1 */
+    float painted;     /* 0 .. 1: how much of the sky is the painted one */
+    float aerosol;     /* the air's haze relative to a clear day's */
+
+    float zenith[3];          /* the sky overhead and at the horizon, the evening's gold in them ... */
     float horizon[3];
+    float clear_zenith[3];    /* ... and without: the sky shader and the fog draw the gold per direction */
+    float clear_horizon[3];
+    float sky_color[3];       /* between zenith and horizon: what distance fades toward ... */
+    float clear_sky_color[3]; /* ... and without the gold */
+
+    float sunset_color[3];     /* the gold at the horizon x how far it has grown in; 0 = none */
+    float sunset_coverage;     /* how far round from the sun it reaches (matm_sunset_weight) */
+    float sun_glow[3];         /* the afterglow x its strength */
+    float earth_shadow[3];     /* the Earth's shadow opposite the sun: its colour, ... */
+    float earth_shadow_height; /* ... its edge's height there (y) ... */
+    float twilight_band;       /* ... and how strongly it shows, 0 .. 1 */
+
+    float sun_direction[3];  /* the celestial state's */
+    float sun_color[3];      /* sunlight's hue */
+    float sun_light[3];      /* ... x what of it reaches the world: 0 once the sun is down */
+    float moon_direction[3];
+    float moon_phase;
+
+    float key_direction[3]; /* the light that casts shadows: the sun, or the moon at night */
+    float key_light[3];     /* its colour x strength */
+    int32_t key_is_moon;    /* 0 or 1 */
+
+    float aureole[3];    /* the painted glow the haze scatters round the sun, at its centre */
+    float aureole_width; /* its width, 1 - cos of the angle from the sun: wider in hazy air */
+    float sea_horizon;   /* the sea's edge from the eye (y, <= 0): 0 until matm_sky_veiled sets it */
 } matm_sky_state;
 
-/* The sky's light for `celestial`. Returns MATM_OK or MATM_ERR_ARG (null, a bad track,
- * moon_rise_low >= moon_rise_high). */
+/* The sky's light for `celestial` (its pole says how the sun's circle is tilted). Returns MATM_OK or
+ * MATM_ERR_ARG (null, a bad track, a value outside its range, a state without a pole). */
 int32_t matm_sky_at(const matm_sky_settings* settings, const matm_celestial_state* celestial,
                     matm_sky_state* out);
+
+/* What stands between the sky and the eye this frame: the host's weather, and where the eye is. */
+typedef struct matm_sky_veil {
+    float overcast;     /* 0 .. 1: how much cloud hides the sun: dims what it paints on the sky (the
+                         * afterglow, the Earth's shadow, the aureole) */
+    float greying;      /* 0 .. 1: how far the sky's colours move toward the overcast's grey, which is */
+    float grey[3];      /* `grey` x the colour's own luminance ... */
+    float luminance[3]; /* ... measured with these weights */
+    float aureole;      /* 0 .. 1: how much of the painted aureole is drawn (a host's bloom switch) */
+    float sea_horizon;  /* matm_sea_horizon; the aureole fades as the sun sinks below it */
+} matm_sky_veil;
+
+/* `sky` as seen through `veil`: its colours greyed, what the sun paints on it dimmed, the aureole
+ * faded behind the sea's edge. The light on the world (ambient, sun_light, key_light, exposure) is not
+ * touched: how weather dims that is the host's. `out` may be `sky`. Returns MATM_OK or MATM_ERR_ARG. */
+int32_t matm_sky_veiled(const matm_sky_state* sky, const matm_sky_veil* veil, matm_sky_state* out);
+
+/* The sea's edge seen from `eye_above_sea` blocks over it (below it counts as 0), the sea being drawn
+ * out to `reach` blocks: the sine of its elevation, 0 or below. The sun sets there, not on the
+ * eye-level horizon. */
+float matm_sea_horizon(float eye_above_sea, float reach);
+
+/* How golden the evening sky is in direction `dir` (unit), 0 .. 1, for the gold's `coverage` and the
+ * sun in `sun_direction`: the shape /shaders/sky/painted_horizon.glsl gives the sky and the fog. Round
+ * the sky it goes by 0.5 - 0.5 dot(dir, the sun's compass direction), leaving the far side first as
+ * the coverage falls; up the sky it thins as exp(-y / H), H low opposite the sun and high toward it.
+ * NaN for null. */
+float matm_sunset_weight(float coverage, const float dir[3], const float sun_direction[3]);
 
 /* ---------------------------------------------------------------------------------------------
  * Fog

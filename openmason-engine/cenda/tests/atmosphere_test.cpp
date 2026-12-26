@@ -1,4 +1,4 @@
-// Mason atmosphere (matm_*, OpenMason #125): the celestial cycle, the clock, the curves and the
+// Mason atmosphere (matm_*, OpenMason #125): the celestial cycle, the clock, the sky's light and the
 // fog model's closed form, all without a GL context. The fog's shader is checked against
 // matm_fog_eval by the engine's opt-in GL test (FogBlockGlTest, -Dopenmason.atmosphere.gl=true).
 // Plain CHECKs.
@@ -320,8 +320,8 @@ void test_tracks() {
     CHECK(matm_track_eval(nullptr, 0.0f, v) == MATM_ERR_ARG);
 }
 
-void test_sky() {
-    matm_celestial_settings s = world();
+// A whole sky: every ramp in degrees or in the sun's y, as the header says.
+matm_sky_settings evening_sky() {
     matm_sky_settings sky{};
     sky.ambient.key_count = 3;
     sky.ambient.keys[0] = key(-50.0f, 0.15f, 0, 0, MATM_EASE_LINEAR);
@@ -331,35 +331,222 @@ void test_sky() {
     sky.zenith.keys[0] = key(-18.0f, 0.0f, 0.0f, 0.0f, MATM_EASE_LINEAR);
     sky.zenith.keys[1] = key(10.0f, 0.5f, 0.8f, 0.9f, MATM_EASE_SMOOTH);
     sky.horizon = sky.zenith;
-    sky.moonlit_zenith[0] = sky.moonlit_zenith[1] = sky.moonlit_zenith[2] = 0.2f;
-    sky.moonlit_horizon[0] = sky.moonlit_horizon[1] = sky.moonlit_horizon[2] = 0.4f;
+    sky.exposure.key_count = 2;
+    sky.exposure.keys[0] = key(-18.0f, 2.0f, 0, 0, MATM_EASE_LINEAR);
+    sky.exposure.keys[1] = key(-6.0f, 0.0f, 0, 0, MATM_EASE_SMOOTH);
+    sky.moonlit_exposure = 1.0f;
+    for (int i = 0; i < 3; i++) {
+        sky.moonlit_zenith[i] = 0.2f;
+        sky.moonlit_horizon[i] = 0.4f;
+        sky.sun_color_high[i] = 1.0f;
+        sky.moon_color[i] = 1.0f;
+        sky.afterglow[i] = i == 0 ? 0.6f : 0.2f;
+    }
     sky.moon_rise_low = -0.05f;
     sky.moon_rise_high = 0.2f;
+    sky.daylight = {0.0f, 10.0f};
+    sky.night_adaptation = {-4.0f, -12.0f};
+    sky.night_ambient = 0.1f;
+    sky.moon_ambient = 0.2f;
+    sky.night_ambient_deg = -18.0f;
+    sky.sun_color_low[0] = 1.0f, sky.sun_color_low[1] = 0.5f, sky.sun_color_low[2] = 0.3f;
+    sky.sun_color_golden[0] = 1.0f, sky.sun_color_golden[1] = 0.8f, sky.sun_color_golden[2] = 0.5f;
+    sky.sun_golden_y = 0.2f;
+    sky.sun_white_y = 0.5f;
+    sky.sun_full_y = 0.02f;
+    sky.key_switch_y = -0.05f;
+    sky.moon_key = 0.6f;
+    sky.moon_full_y = -0.1f;
+    sky.golden_span_deg = 30.0f;
+    sky.golden_coverage = 0.6f;
+    sky.evening_cap = 0.15f;
+    sky.afterglow_window = {{-14.0f, -5.0f}, {-2.0f, 10.0f}};
+    sky.shadow_rise = 1.5f;
+    sky.shadow_max_deg = 20.0f;
+    sky.twilight_band = {{0.0f, -1.5f}, {-8.0f, -16.0f}};
+    sky.painted = {{22.0f, 12.0f}, {-6.0f, -12.0f}};
+    sky.aerosol_dusk = 1.3f;
+    sky.aerosol_dawn = 0.75f;
+    sky.aerosol_full_x = 0.5f;
+    return sky;
+}
+
+matm_sky_state sky_at_tick(const matm_sky_settings& sky, int64_t tick) {
+    matm_celestial_settings s = world();
     matm_celestial_state c{};
     matm_sky_state out{};
-    // Noon: full ambient, the day key.
-    CHECK(matm_celestial_at(&s, 6000, &c) == MATM_OK);
+    CHECK(matm_celestial_at(&s, tick, &c) == MATM_OK);
     CHECK(matm_sky_at(&sky, &c, &out) == MATM_OK);
-    CHECK_NEAR(out.ambient, 1.0, 1e-6);
-    CHECK_NEAR(out.zenith[1], 0.8, 1e-6);
-    // Sunrise: the horizon's ambient.
-    CHECK(matm_celestial_at(&s, 0, &c) == MATM_OK);
+    return out;
+}
+
+const int64_t kFullMoonDay = 4 * 24000;
+
+void test_sky() {
+    matm_sky_settings sky = evening_sky();
+    // Noon: full ambient, the day key, white sunlight, nothing of the evening.
+    matm_sky_state noon = sky_at_tick(sky, 6000);
+    CHECK_NEAR(noon.ambient, 1.0, 1e-6);
+    CHECK_NEAR(noon.day_ambient, 1.0, 1e-6);
+    CHECK_NEAR(noon.zenith[1], 0.8, 1e-6);
+    CHECK_NEAR(noon.daylight, 1.0, 0.0);
+    CHECK_NEAR(noon.exposure, 1.0, 1e-6);
+    CHECK_NEAR(noon.sun_light[2], 1.0, 1e-6);
+    CHECK_NEAR(noon.aerosol, 1.0, 1e-3);
+    CHECK(noon.key_is_moon == 0 && noon.key_light[1] == noon.sun_light[1]);
+    CHECK(noon.evening == 0.0f && noon.sunset_color[0] == 0.0f && noon.sunset_coverage == -0.3f);
+    CHECK(noon.sun_glow[0] == 0.0f && noon.twilight_band == 0.0f && noon.earth_shadow_height == 0.0f);
+    CHECK(noon.painted == 0.0f && noon.night_adaptation == 0.0f && noon.sea_horizon == 0.0f);
+    // Sunset: the horizon's ambient, the gold at its height, low toward the sun.
+    matm_sky_state dusk = sky_at_tick(sky, 12000);
+    CHECK_NEAR(dusk.ambient, 0.3, 1e-4);
+    CHECK_NEAR(dusk.sunset_coverage, 0.6, 1e-4);
+    CHECK_NEAR(dusk.sunset_color[0], 1.0, 1e-4);
+    CHECK_NEAR(dusk.sunset_color[2], 0.18, 1e-4);
+    CHECK_NEAR(dusk.evening, 0.15, 1e-6);  // capped
+    CHECK_NEAR(dusk.horizon[0], dusk.clear_horizon[0] + (1.0 - dusk.clear_horizon[0]) * 0.6, 1e-4);
+    CHECK(dusk.painted == 1.0f);
+    CHECK_NEAR(dusk.sun_color[1], 0.5, 1e-3);
+    CHECK_NEAR(dusk.aerosol, 1.3, 1e-5);
+    CHECK_NEAR(dusk.aureole_width, 0.25 * 1.3, 1e-5);
+    CHECK_NEAR(dusk.aureole[1], 0.8 * dusk.sun_color[1] * 0.4, 1e-6);
+    // Dawn mirrors it in cleaner air.
+    matm_sky_state dawn = sky_at_tick(sky, 0);
+    CHECK_NEAR(dawn.sunset_coverage, dusk.sunset_coverage, 1e-3);
+    CHECK_NEAR(dawn.aerosol, 0.75, 1e-5);
+    CHECK_NEAR(dawn.sun_glow[0] / dawn.aerosol, dusk.sun_glow[0] / dusk.aerosol, 1e-4);
+    // The gold's angle is the sun's round its circle, not its elevation: at 40 degrees north the sun
+    // 30 degrees round its circle stands 22.5 up. The gold is gone just outside, there just inside.
+    matm_celestial_settings s = world();
+    matm_celestial_state c{};
+    CHECK(matm_celestial_at(&s, 12000, &c) == MATM_OK);
+    double edge = std::asin(std::cos(40.0 * kPi / 180.0) * 0.5) * 180.0 / kPi;
+    matm_sky_state out{};
+    c.sun_elevation_deg = static_cast<float>(edge + 0.05);
     CHECK(matm_sky_at(&sky, &c, &out) == MATM_OK);
-    CHECK_NEAR(out.ambient, 0.3, 1e-5);
+    CHECK(out.sunset_color[0] == 0.0f);
+    c.sun_elevation_deg = static_cast<float>(edge - 0.05);
+    CHECK(matm_sky_at(&sky, &c, &out) == MATM_OK);
+    CHECK(out.sunset_color[0] > 0.0f && out.sunset_color[0] < 0.01f);
+    // Twilight: the Earth's shadow stands 1.5 degrees up per degree the sun is down, 20 at most.
+    c.sun_elevation_deg = -4.0f;
+    CHECK(matm_sky_at(&sky, &c, &out) == MATM_OK);
+    CHECK_NEAR(out.earth_shadow_height, std::sin(6.0 * kPi / 180.0), 1e-6);
+    CHECK(out.twilight_band == 1.0f);
+    CHECK(out.earth_shadow[2] == out.clear_horizon[2]);
+    c.sun_elevation_deg = -40.0f;
+    CHECK(matm_sky_at(&sky, &c, &out) == MATM_OK);
+    CHECK_NEAR(out.earth_shadow_height, std::sin(20.0 * kPi / 180.0), 1e-6);
     // Midnight under the full moon: the moonlit night. Under the new moon: the dark one.
-    CHECK(matm_celestial_at(&s, 4 * 24000 + 18000, &c) == MATM_OK);
-    CHECK(matm_sky_at(&sky, &c, &out) == MATM_OK);
-    CHECK_NEAR(out.moon_light, 1.0, 1e-5);
-    CHECK_NEAR(out.zenith[0], 0.2, 1e-5);
-    CHECK_NEAR(out.horizon[0], 0.4, 1e-5);
-    CHECK_NEAR(out.ambient, 0.15, 1e-5);
-    CHECK(matm_celestial_at(&s, 18000, &c) == MATM_OK);
-    CHECK(matm_sky_at(&sky, &c, &out) == MATM_OK);
-    CHECK(out.moon_light < 1e-3f);
-    CHECK(out.zenith[0] < 1e-3f);
-    sky.moon_rise_low = 0.3f;
-    CHECK(matm_sky_at(&sky, &c, &out) == MATM_ERR_ARG);
+    matm_sky_state full = sky_at_tick(sky, kFullMoonDay + 18000);
+    CHECK_NEAR(full.moon_light, 1.0, 1e-5);
+    CHECK_NEAR(full.zenith[0], 0.2, 1e-5);
+    CHECK_NEAR(full.horizon[0], 0.4, 1e-5);
+    CHECK_NEAR(full.day_ambient, 0.15, 1e-5);
+    CHECK_NEAR(full.ambient, 0.3, 1e-5);
+    CHECK_NEAR(full.exposure, 2.0, 1e-4);
+    CHECK(full.night_adaptation == 1.0f && full.daylight == 0.0f);
+    CHECK(full.key_is_moon == 1);
+    CHECK_NEAR(full.key_light[0], 0.6, 1e-5);
+    CHECK(full.key_direction[1] == full.moon_direction[1]);
+    CHECK(full.sun_light[0] == 0.0f);
+    matm_sky_state dark = sky_at_tick(sky, 18000);
+    CHECK(dark.moon_light < 1e-3f);
+    CHECK(dark.zenith[0] < 1e-3f);
+    CHECK_NEAR(dark.ambient, 0.1, 1e-3);
+    CHECK_NEAR(dark.exposure, 4.0, 1e-2);
+}
+
+void test_sky_errors() {
+    matm_celestial_settings s = world();
+    matm_celestial_state c{};
+    matm_sky_state out{};
+    CHECK(matm_celestial_at(&s, 6000, &c) == MATM_OK);
+    auto refused = [&](auto change, const char* names) {
+        matm_sky_settings sky = evening_sky();
+        change(sky);
+        CHECK(matm_sky_at(&sky, &c, &out) == MATM_ERR_ARG);
+        CHECK(error_mentions(names));
+    };
+    refused([](matm_sky_settings& k) { k.moon_rise_low = 0.3f; }, "moon_rise_low");
+    refused([](matm_sky_settings& k) { k.exposure.key_count = 0; }, "exposure");
+    refused([](matm_sky_settings& k) { k.daylight.to = k.daylight.from; }, "daylight");
+    refused([](matm_sky_settings& k) { k.painted.fall.to = k.painted.fall.from; }, "painted");
+    refused([](matm_sky_settings& k) { k.night_ambient_deg = 0.0f; }, "night_ambient_deg");
+    refused([](matm_sky_settings& k) { k.sun_golden_y = 0.6f; }, "sun_golden_y");
+    refused([](matm_sky_settings& k) { k.moon_full_y = 0.0f; }, "moon_full_y");
+    refused([](matm_sky_settings& k) { k.golden_span_deg = 0.0f; }, "golden_span_deg");
+    refused([](matm_sky_settings& k) { k.evening_cap = std::nanf(""); }, "evening_cap");
+    refused([](matm_sky_settings& k) { k.shadow_max_deg = 91.0f; }, "shadow_max_deg");
+    refused([](matm_sky_settings& k) { k.aerosol_dawn = 0.0f; }, "aerosol");
+    matm_sky_settings sky = evening_sky();
     CHECK(matm_sky_at(nullptr, &c, &out) == MATM_ERR_ARG);
+    c.pole[1] = c.pole[2] = 0.0f;
+    out.ambient = 7.0f;
+    CHECK(matm_sky_at(&sky, &c, &out) == MATM_ERR_ARG);
+    CHECK(error_mentions("pole"));
+    CHECK(out.ambient == 7.0f);  // untouched on failure
+}
+
+void test_sky_veil() {
+    matm_sky_state sky = sky_at_tick(evening_sky(), 12150);
+    matm_sky_veil veil{};
+    veil.grey[0] = veil.grey[1] = veil.grey[2] = 0.5f;
+    veil.luminance[0] = 0.25f, veil.luminance[1] = 0.5f, veil.luminance[2] = 0.25f;
+    veil.aureole = 1.0f;
+    veil.sea_horizon = -0.5f;  // from high up: the sun still stands clear of the sea
+    matm_sky_state out{};
+    // A clear sky passes unchanged.
+    CHECK(matm_sky_veiled(&sky, &veil, &out) == MATM_OK);
+    CHECK(out.sea_horizon == -0.5f);
+    out.sea_horizon = sky.sea_horizon;
+    CHECK(std::memcmp(&out, &sky, sizeof(sky)) == 0);
+    // The aureole goes as the sun sinks behind the sea's edge, and with the host's switch.
+    veil.sea_horizon = 0.0f;
+    CHECK(sky.sun_direction[1] < 0.0f);
+    CHECK(matm_sky_veiled(&sky, &veil, &out) == MATM_OK);
+    CHECK(out.aureole[0] > 0.0f && out.aureole[0] < sky.aureole[0]);
+    veil.aureole = 0.0f;
+    CHECK(matm_sky_veiled(&sky, &veil, &out) == MATM_OK);
+    CHECK(out.aureole[0] == 0.0f && out.sun_glow[0] == sky.sun_glow[0]);
+    // Overcast: what the sun paints dims, the colours go grey, the light on the world is the host's.
+    veil.aureole = 1.0f;
+    veil.overcast = 0.75f;
+    veil.greying = 1.0f;
+    CHECK(matm_sky_veiled(&sky, &veil, &out) == MATM_OK);
+    CHECK_NEAR(out.sun_glow[0], 0.25 * sky.sun_glow[0], 1e-7);
+    CHECK_NEAR(out.twilight_band, 0.25 * sky.twilight_band, 1e-7);
+    double lum = 0.25 * sky.sunset_color[0] + 0.5 * sky.sunset_color[1] + 0.25 * sky.sunset_color[2];
+    for (int i = 0; i < 3; i++) CHECK_NEAR(out.sunset_color[i], 0.5 * lum, 1e-6);
+    CHECK_NEAR(out.earth_shadow[0], out.clear_horizon[0], 0.0);
+    CHECK_NEAR(out.clear_sky_color[1], 0.5 * (out.clear_zenith[1] + out.clear_horizon[1]), 1e-6);
+    CHECK(out.key_light[0] == sky.key_light[0] && out.ambient == sky.ambient && out.exposure == sky.exposure);
+    // In place.
+    matm_sky_state same = sky;
+    CHECK(matm_sky_veiled(&same, &veil, &same) == MATM_OK);
+    CHECK(std::memcmp(&same, &out, sizeof(out)) == 0);
+    veil.overcast = 1.5f;
+    CHECK(matm_sky_veiled(&sky, &veil, &out) == MATM_ERR_ARG);
+    CHECK(error_mentions("overcast"));
+    CHECK(matm_sky_veiled(nullptr, &veil, &out) == MATM_ERR_ARG);
+
+    CHECK(matm_sea_horizon(0.0f, 1000.0f) == 0.0f);
+    CHECK(matm_sea_horizon(-20.0f, 1000.0f) == 0.0f);
+    CHECK_NEAR(matm_sea_horizon(1000.0f, 1000.0f), -std::sqrt(0.5), 1e-6);
+}
+
+void test_sunset_weight() {
+    const float sun[3] = {1.0f, 0.0f, 0.0f};
+    const float toward[3] = {1.0f, 0.0f, 0.0f}, opposite[3] = {-1.0f, 0.0f, 0.0f}, up[3] = {0.0f, 1.0f, 0.0f};
+    CHECK_NEAR(matm_sunset_weight(0.6f, toward, sun), 1.0, 1e-6);
+    CHECK_NEAR(matm_sunset_weight(0.6f, opposite, sun), 0.0, 1e-6);
+    CHECK(matm_sunset_weight(0.6f, up, sun) < 0.01f);
+    // One scale height up: 1/e of the horizon's, 0.35 toward the sun and 0.06 opposite.
+    const float high[3] = {std::sqrt(1.0f - 0.35f * 0.35f), 0.35f, 0.0f};
+    const float low[3] = {-std::sqrt(1.0f - 0.06f * 0.06f), 0.06f, 0.0f};
+    CHECK_NEAR(matm_sunset_weight(2.0f, high, sun), std::exp(-1.0), 1e-5);
+    CHECK_NEAR(matm_sunset_weight(2.0f, low, sun), std::exp(-1.0), 1e-5);
+    CHECK(std::isnan(matm_sunset_weight(1.0f, nullptr, sun)));
 }
 
 matm_fog_settings haze() {
@@ -621,6 +808,10 @@ void test_glsl_mirror() {
     CHECK(glsl.find("const float SUNSET_H_SUN = 0.35;") != std::string::npos);
     CHECK(glsl.find("const vec3 SUNSET_GOLD_LOW = vec3(1.0, 0.42, 0.18);") != std::string::npos);
     CHECK(glsl.find("const vec3 SUNSET_GOLD_HIGH = vec3(1.0, 0.80, 0.48);") != std::string::npos);
+    CHECK(glsl.find("const vec3 AUREOLE_TINT = vec3(1.0, 0.8, 0.5);") != std::string::npos);
+    CHECK(glsl.find("const float AUREOLE_STRENGTH = 0.4;") != std::string::npos);
+    CHECK(glsl.find("const float AUREOLE_WIDTH = 0.25;") != std::string::npos);
+    CHECK(glsl.find("const float SUN_SINK = 0.12;") != std::string::npos);
     // ... and the block the shader declares has the rows the packer writes, in order.
     std::ifstream fog_in(MASON_SHADER_ROOT "/atmosphere/fog.glsl");
     CHECK(fog_in.good());
@@ -654,6 +845,9 @@ int main() {
     test_nudge();
     test_tracks();
     test_sky();
+    test_sky_errors();
+    test_sky_veil();
+    test_sunset_weight();
     test_fog_layers();
     test_fog_eval();
     test_fog_block_and_errors();

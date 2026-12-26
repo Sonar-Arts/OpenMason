@@ -22,7 +22,7 @@ uniform float exposure;       // the final pass's exposure
 uniform int toneMapper;       // the final pass's tone curve (TONE_MAPPER_*): what painted colours go back through
 uniform float viewHeight;     // the eye's distance from the planet's centre, km
 uniform float paintedSky;     // 0..1: how much of the sky is the hand-painted one (the golden hour to the blue hour)
-// The hand-painted sky's palette and shapes (SkyLight), drawn where paintedSky is above 0.
+// The hand-painted sky's palette and shapes (the sky model's, matm_sky_at), drawn where paintedSky is above 0.
 uniform vec3 horizonColor;
 uniform vec3 sunGlow;         // the afterglow: red horizon band toward the set sun, premultiplied
 uniform vec3 sunColor;        // sunlight's hue: white high up, gold low, orange on the horizon
@@ -72,7 +72,8 @@ const vec3 LIMB_DARKENING = vec3(0.45, 0.55, 0.65);
 // Moonlight scattered round the disc, near neutral: the final pass's Purkinje grade blues it.
 const vec3 MOON_HALO = vec3(0.587, 0.621, 0.717);
 // The sunset gold's soft edge, scale heights and hues (SUNSET_SOFTNESS, SUNSET_H_AWAY / SUNSET_H_SUN,
-// SUNSET_GOLD_LOW / HIGH): shared with the fog that fades the world into this sky.
+// SUNSET_GOLD_LOW / HIGH) and the sun's aureole (AUREOLE_*, SUN_SINK): shared with the fog that fades
+// the world into this sky.
 #include "/shaders/sky/painted_horizon.glsl"
 // The gold seen over the land below the horizon, relative to the horizon's.
 const float SUNSET_BELOW = 0.67;
@@ -80,12 +81,6 @@ const float SUNSET_BELOW = 0.67;
 const vec3 BELT_PINK = vec3(1.0, 0.58, 0.56);
 // The sun disc's own tint over sunlight's hue: a touch yellow at noon.
 const vec3 SUN_DISC = vec3(1.0, 0.95, 0.7);
-// The width of the sun's aureole (1 - cos of the angle from it) with a clear day's
-// aerosol. Haze scatters forward in a lobe that widens
-// with how much of it there is, so it scales with `aerosol`.
-const float AUREOLE_WIDTH = 0.25;
-// How far (sun y) below the sea's edge the sun takes to fade out once it reaches it.
-const float SUN_SINK = 0.12;
 
 // Dave Hoskins' sine-free hash: uniform on [0, 1), no visible pattern.
 float hash12(vec2 p) {
@@ -129,8 +124,8 @@ vec3 skyRadiance(vec3 dir) {
          + NIGHT_SKY_GLOW;
 }
 
-// From the LUTs' units to the scene's linear light. Until SkyLight's lighting is physical
-// too (the fog, clouds and terrain still take SkyLight's painted palette), the sky keeps
+// From the LUTs' units to the scene's linear light. Until the host's lighting is physical
+// too (the fog, clouds and terrain still take its painted palette), the sky keeps
 // that palette's brightness, so it sits with them: the zenith's strongest channel is
 // matched to zenithColor's, read as linear light at this exposure. Not through the tone
 // curve's inverse, and not by luminance: the painted day zenith is far brighter than a
@@ -201,7 +196,7 @@ vec3 getTimedSkyColor(vec3 direction) {
 // and higher (SUNSET_H_SUN) toward it, where forward scattering lifts the glow.
 // Its hue follows the reddening: deep orange at the horizon, where the light
 // has crossed the most air, paling to a pale gold at height H.
-// SkyLight.sunsetWeight mirrors the shape for the fog and clouds.
+// matm_sunset_weight mirrors the shape on the CPU.
 vec3 applySunset(vec3 direction, vec3 sky) {
     float strength = max(sunsetColor.r, max(sunsetColor.g, sunsetColor.b));
     if (strength <= 0.0) return sky;
@@ -223,7 +218,7 @@ vec3 applySunset(vec3 direction, vec3 sky) {
 
 // The afterglow over `sky`: low on the horizon where the sun went down (or will
 // come up), deeper and redder than the gold, which it lies over. Hazier air
-// spreads it higher (its strength, from SkyLight, already follows the aerosol).
+// spreads it higher (its strength, from the sky model, already follows the aerosol).
 vec3 applyAfterglow(vec3 direction, vec3 sky) {
     float strength = max(sunGlow.r, max(sunGlow.g, sunGlow.b));
     if (strength <= 0.0) return sky;
@@ -237,7 +232,7 @@ vec3 applyAfterglow(vec3 direction, vec3 sky) {
 // The Earth's shadow over `sky`: after sunset it rises from the horizon opposite
 // the sun as a slate band, lowest toward the sides, with the pink Belt of Venus
 // on its edge. The gold draws back from that horizon at the same time, and the
-// shadow is the colour it leaves behind. sunset_fog.glsl mirrors it for the land.
+// shadow is the colour it leaves behind. fog.glsl mirrors it for the land.
 vec3 applyEarthShadow(vec3 direction, vec3 sky) {
     if (twilightBand <= 0.0) return sky;
     vec2 flatDir = direction.xz / max(length(direction.xz), 1e-4);
@@ -268,8 +263,8 @@ vec3 paintedSun(vec3 direction, float pixel, out vec3 discLight) {
     vec3 discColor = SUN_DISC * sunColor * limb;
     // The aureole: sunlight the haze scatters a little off its path, wider in hazy air.
     float glowRadius = AUREOLE_WIDTH * aerosol;
-    float glowIntensity = exp(-pow((1.0 - sunDot) / glowRadius, 1.5)) * 0.4 * aureole;
-    vec3 glowColor = vec3(1.0, 0.8, 0.5) * sunColor;
+    float glowIntensity = exp(-pow((1.0 - sunDot) / glowRadius, 1.5)) * AUREOLE_STRENGTH * aureole;
+    vec3 glowColor = AUREOLE_TINT * sunColor;
     // The aureole is full until the sun reaches the sea's edge, then fades as it sinks below it.
     float lit = smoothstep(seaHorizon - SUN_SINK, seaHorizon, sunDirection.y);
     discLight = discColor * disc;
