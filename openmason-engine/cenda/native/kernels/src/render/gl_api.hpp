@@ -176,6 +176,15 @@ inline constexpr GLenum WAIT_FAILED = 0x911D;
 inline constexpr GLbitfield DYNAMIC_STORAGE_BIT = 0x0100;
 inline constexpr GLbitfield SPARSE_STORAGE_BIT_ARB = 0x0400;
 inline constexpr GLenum SPARSE_BUFFER_PAGE_SIZE_ARB = 0x82F8;
+// Mason volume inputs (mvi_*): noise volumes, streamed maps, mipmapped column caches.
+inline constexpr GLenum RGB = 0x1907;
+inline constexpr GLenum RGB16F = 0x881B;
+inline constexpr GLenum LINEAR_MIPMAP_NEAREST = 0x2701;
+inline constexpr GLenum LINEAR_MIPMAP_LINEAR = 0x2703;
+inline constexpr GLenum TEXTURE_MAX_LEVEL = 0x813D;
+inline constexpr GLenum UNPACK_ROW_LENGTH = 0x0CF2;
+inline constexpr GLenum UNPACK_SKIP_ROWS = 0x0CF3;
+inline constexpr GLenum UNPACK_SKIP_PIXELS = 0x0CF4;
 
 // name, return type, parameter list
 #define CENDA_GL_FUNCTIONS(X)                                                                        \
@@ -315,7 +324,11 @@ inline constexpr GLenum SPARSE_BUFFER_PAGE_SIZE_ARB = 0x82F8;
     X(glFenceSync, GLsync, (GLenum condition, GLbitfield flags))                                     \
     X(glClientWaitSync, GLenum, (GLsync sync, GLbitfield flags, GLuint64 timeout))                   \
     X(glDeleteSync, void, (GLsync sync))                                                             \
-    X(glGetIntegeri_v, void, (GLenum target, GLuint index, GLint* data))
+    X(glGetIntegeri_v, void, (GLenum target, GLuint index, GLint* data))                             \
+    X(glTexSubImage2D, void, (GLenum target, GLint level, GLint xoffset, GLint yoffset,              \
+                              GLsizei width, GLsizei height, GLenum format, GLenum type,             \
+                              const void* pixels))                                                   \
+    X(glGenerateMipmap, void, (GLenum target))
 
 struct Api {
 #define CENDA_GL_MEMBER(name, ret, params) ret(CENDA_GLAPI* name) params = nullptr;

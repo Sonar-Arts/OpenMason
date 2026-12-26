@@ -201,6 +201,9 @@ add_library(cenda_kernels SHARED
         src/render/underwater.cpp
         src/render/volume_plan.cpp
         src/render/volume.cpp
+        src/volume_inputs/noise.cpp
+        src/volume_inputs/map.cpp
+        src/volume_inputs/columns.cpp
         src/atmosphere/atmosphere_core.cpp
         src/atmosphere/fog_model.cpp
         src/atmosphere/fog_gl.cpp

@@ -266,6 +266,9 @@ check_abi "shadow passes" "$HERE/native/kernels/include/mason/shadow.h" MSD_ABI_
 # Model drawing (mmd_*, #184: meshes, draw plans, palette remaps, the lit / flat / wireframe pass, thumbnail targets).
 check_abi "model drawing" "$HERE/native/kernels/include/mason/model_draw.h" MMD_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/model/draw/ModelDraw.java"
+# Volume inputs (mvi_*, #185: noise volumes, streamed maps, column caches).
+check_abi "volume inputs" "$HERE/native/kernels/include/mason/volume_inputs.h" MVI_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/volume/VolumeInputs.java"
 check_abi "particle kernels" "$HERE/native/kernels/include/mason/particle_gpu.h" MPG_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/particles/ParticleGpuCodegen.java"
 
