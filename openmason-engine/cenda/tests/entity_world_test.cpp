@@ -478,7 +478,7 @@ void testRaysMatchBruteForce(int64_t ox, int64_t oy, int64_t oz, double shift) {
     int32_t several = 0; // rays that entered more than one box: the ones that check the order
     for (int trial = 0; trial < 2000; ++trial) {
         for (size_t i = 0; i < bodies.size(); ++i) { // mostly inside a cell, sometimes across one
-            const float step = trial % 5 == 0 ? 3.0f : 0.05f;
+            const double step = trial % 5 == 0 ? 3.0 : 0.05;
             bodies[i].x += (unit(rng) - 0.5f) * step;
             bodies[i].z += (unit(rng) - 0.5f) * step;
             bodies[i].hit_yaw += 7.0f;
