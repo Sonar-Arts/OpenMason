@@ -95,6 +95,10 @@ int32_t mcl_cull(mcl_culler* culler, mcl_region* region, const mcl_mesh* meshes,
                  int32_t list_version, const float origin[3]);
 /* All regions of the round are culled: the host's program is bound again, the kernels' buffers are not. */
 int32_t mcl_end_cull(mcl_culler* culler);
+/* Before the first mcl_draw of a round, for a host that changes GL state between its draws and puts it back before
+ * mcl_end_draw. Optional. */
+int32_t mcl_begin_draw(mcl_culler* culler);
+
 /* Draws the region with the vertex array the host has bound; `index_type` as GL takes it. */
 int32_t mcl_draw(mcl_culler* culler, const mcl_region* region, uint32_t index_type);
 /* All regions of the round are drawn: vertex array 0 and no indirect buffer are bound. */

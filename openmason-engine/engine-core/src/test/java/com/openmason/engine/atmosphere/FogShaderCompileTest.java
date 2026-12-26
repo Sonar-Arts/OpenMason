@@ -15,8 +15,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * The engine's fog include ({@code /shaders/atmosphere/fog.glsl}) compiles under glslangValidator, the reference
- * front end, as a host takes it: on its own in a fragment and in a vertex stage, included twice, and with a host
- * layer. And its block declares {@link MasonAtmosphere#FOG_BLOCK_FLOATS} floats. Skipped when the validator is
+ * front end, as a host takes it: on its own in a fragment and in a vertex stage, and included twice. And its block declares {@link MasonAtmosphere#FOG_BLOCK_FLOATS} floats. Skipped when the validator is
  * not on the PATH.
  */
 class FogShaderCompileTest {
@@ -30,6 +29,8 @@ class FogShaderCompileTest {
             vec3 to = vPos - masonFogEye();
             vec3 c = masonApplyFog(vec3(0.5), to);
             c += masonFogHorizon(to) * masonFogFar(to) + masonFogMedium(length(to)).rgb + masonFogSky().rgb;
+            vec4 ground = masonFogGround(normalize(to), 1e9);
+            c = masonApplyFogBehind(masonFogGroundTo(to), c, to) * ground.a + ground.rgb;
             fragColor = vec4(c, masonFogLayers(to, length(to)) + masonSunsetWeight(normalize(to)));
         }
         """;
@@ -48,15 +49,10 @@ class FogShaderCompileTest {
                 gl_Position = vec4(aPos, 1.0);
             }
             """, "vert"), "vertex stage");
-        assertEquals("", validate("#version 330 core\n#define MASON_FOG_HOST_LAYER\n" + FOG + """
-            uniform float uMist;
-            bool masonFogHostActive() { return uMist > 0.0; }
-            vec3 masonFogHostLayer(vec3 color, vec3 toPoint) { return mix(color, vec3(0.5), uMist); }
-            """ + USE, "frag"), "with a host layer");
     }
 
     @Test
-    void theBlockIsSixteenRows() {
+    void theBlockHasTheNativeSize() {
         int at = FOG.indexOf("layout(std140) uniform MasonFog {");
         assertTrue(at >= 0, "fog.glsl declares the MasonFog block");
         String block = FOG.substring(at, FOG.indexOf("};", at));

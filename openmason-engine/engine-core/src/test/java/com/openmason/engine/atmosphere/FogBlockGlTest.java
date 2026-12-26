@@ -24,7 +24,8 @@ import static org.lwjgl.opengl.GL33.*;
  * #125): the shader, reading the uniform block the native side uploads, gives the colour the native closed form
  * ({@code matm_fog_eval}) gives, for the height layers, the medium, the far dissolve and the painted horizon;
  * one buffer serves two programs with no fog uniform set on either; an unchanged frame uploads nothing; a
- * surface the fog does not reach comes back untouched; and the uniform-buffer binding is left as it was.
+ * surface the fog does not reach comes back untouched; the uniform-buffer binding is left as it was; and the
+ * ground fog on its streamed map is {@code matm_fog_ground_eval}'s, wherever the window has moved (#187).
  * Needs a display: opt in with {@code -Dopenmason.atmosphere.gl=true}.
  */
 class FogBlockGlTest {
@@ -33,8 +34,13 @@ class FogBlockGlTest {
         uniform vec3 uTo;
         uniform vec3 uSurface;
         uniform bool uApply;
+        uniform bool uGround;
         out vec4 fragColor;
         void main() {
+            if (uGround) {
+                fragColor = masonFogGroundTo(uTo);
+                return;
+            }
             fragColor = vec4(uApply ? masonApplyFog(uSurface, uTo) : masonFogMix(uSurface, uTo), 1.0);
         }
         """;
@@ -237,5 +243,53 @@ class FogBlockGlTest {
             for (int c = 0; c < 3; c++) assertEquals(surface.get(c), got[c]);
             p.cleanup();
         }
+    }
+
+    @Test
+    void theGroundFogFollowsItsMap() {
+        FogSettings settings = FogModelTest.groundFog();
+        fog.settings(settings);
+        // Something else on the map's unit and on unit 0: the update takes the one and leaves the other.
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, texture);
+        try (FogMap map = new FogMap(64, 8f)) {
+            double[][] eyes = {{10.5, 73, -20.25}, {30, 74, -44}, {-70, 95, 10}, {-125, 66, 60}, {20, 71, -20}};
+            for (double[] eye : eyes) {
+                map.move((long) Math.floor(eye[0] / 8) - 32, (long) Math.floor(eye[2] / 8) - 32, FogModelTest::wood);
+                FogFrame frame = FogModelTest.night(eye[0], (float) eye[1], eye[2]);
+                fog.update(frame, map);
+                assertEquals(GL_TEXTURE0, glGetInteger(GL_ACTIVE_TEXTURE));
+                assertEquals(texture, glGetInteger(GL_TEXTURE_BINDING_2D));
+                for (int i = 0; i < 48; i++) {
+                    double yaw = Math.toRadians(i * 45 + 7), pitch = Math.toRadians(new double[] {-60, -20, -6, -1, 0, 15}[i / 8]);
+                    float dist = new float[] {5f, 25f, 90f, 400f, 1e6f}[i % 5];
+                    Vector3f dir = new Vector3f((float) (Math.cos(yaw) * Math.cos(pitch)), (float) Math.sin(pitch),
+                        (float) (Math.sin(yaw) * Math.cos(pitch)));
+                    float[] want = MasonAtmosphere.fogGroundEval(settings, frame, map, dir.x, dir.y, dir.z, dist);
+                    probe.bind();
+                    probe.setBool("uGround", true);
+                    float[] got = shade(probe, new Vector3f(dir).mul(dist), new Vector3f(), true);
+                    // The texture filters with 8 bits of fraction, the native side with all of them.
+                    assertEquals(want[0], got[3], 0.012f, "eye " + eye[0] + " ray " + i);
+                    for (int c = 0; c < 3; c++) assertEquals(want[1 + c], got[c], 0.002f, "eye " + eye[0] + " ray " + i);
+                }
+            }
+            // The whole call: the surface behind the ground fog.
+            FogFrame frame = FogModelTest.night(20, 71f, -20);
+            frame.flags = FogFrame.SCENE_MIX;
+            fog.update(frame, map);
+            Vector3f surface = new Vector3f(0.2f, 0.5f, 0.3f);
+            probe.bind();
+            probe.setBool("uGround", false);
+            float[] ground = MasonAtmosphere.fogGroundEval(settings, frame, map, 0f, 0f, 1f, 30f);
+            float[] shown = shade(probe, new Vector3f(0f, 0f, 30f), surface, true);
+            for (int c = 0; c < 3; c++) assertEquals(surface.get(c) * ground[0] + ground[1 + c], shown[c], 0.01f);
+            // By day there is none, and the surface comes back bit for bit.
+            frame.groundStrength = 0f;
+            fog.update(frame, map);
+            shown = shade(probe, new Vector3f(0f, 0f, 30f), surface, true);
+            for (int c = 0; c < 3; c++) assertEquals(surface.get(c), shown[c]);
+        }
+        glBindTexture(GL_TEXTURE_2D, 0);
     }
 }

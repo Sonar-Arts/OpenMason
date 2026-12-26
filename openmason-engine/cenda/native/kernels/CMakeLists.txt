@@ -207,6 +207,7 @@ add_library(cenda_kernels SHARED
         src/atmosphere/atmosphere_core.cpp
         src/atmosphere/sky_model.cpp
         src/atmosphere/fog_model.cpp
+        src/atmosphere/fog_ground.cpp
         src/atmosphere/fog_gl.cpp
         src/lights/lights_core.cpp
         src/lights/lights_gl.cpp

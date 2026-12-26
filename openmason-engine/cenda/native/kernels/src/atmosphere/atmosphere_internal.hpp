@@ -72,12 +72,34 @@ enum FogRow {
     kRowAureole,       // rgb
     kRowMedium,        // rgb, a density
     kRowSkyVeil,       // rgb the medium's light over the sky (premultiplied), a its transmittance
-    kRowMediumDepth,   // x depth
-    kRowReserved,
+    kRowMediumDepth,   // x depth, y tone curve
+    kRowGround,        // rgb the ground fog's light, a its extinction (0 = none this frame)
+    kRowGroundLow,     // xyz the box it can be in, from the eye: low corner, w the depth it thins out over
+    kRowGroundHigh,    // xyz high corner, w the depth it fades over below the ground
+    kRowGroundMap,     // xy the eye on the map (texture coordinates), z the same per block, w the eye above the map's base
+    kRowGroundEye,     // x how thick it is at the eye (0 .. 1), y the least blocks seen from the thick of it,
+                       // z the distance it is gone at, w cells per block
     kRowCount
 };
+static_assert(static_cast<int>(kRowCount) * 4 == MATM_FOG_BLOCK_FLOATS);
 
-// Packs the block; the inputs must already have passed the checks.
-void pack_fog_block(const matm_fog_settings& settings, const matm_fog_frame& frame, float out[MATM_FOG_BLOCK_FLOATS]);
+inline float* row(float* block, FogRow r) { return block + 4 * static_cast<int>(r); }
+inline const float* row(const float* block, FogRow r) { return block + 4 * static_cast<int>(r); }
+
+// Packs the block; the inputs must already have passed the checks. `map` may be null.
+void pack_fog_block(const matm_fog_settings& settings, const matm_fog_frame& frame, const matm_fog_map* map,
+                    float out[MATM_FOG_BLOCK_FLOATS]);
+// Its ground fog rows, zero before.
+void pack_ground(const matm_fog_ground& ground, const matm_fog_frame& frame, const matm_fog_map& map, float* block);
+
+// The ground fog's map as the texture is made from it.
+struct GroundMap {
+    int32_t cells;
+    int64_t x, z;       // the lowest cell
+    uint64_t contents;  // another number = nothing of an earlier texture holds
+};
+GroundMap ground_map(const matm_fog_map& map);
+// Writes the texels of a rectangle of cells: (coverage, height above the map's base) pairs.
+void ground_texels(const matm_fog_map& map, int64_t x, int64_t z, int32_t width, int32_t height, float* out);
 
 }  // namespace mason::atmosphere

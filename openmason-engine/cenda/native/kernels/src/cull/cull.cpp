@@ -387,6 +387,13 @@ int32_t mcl_end_cull(mcl_culler* culler) {
     return MCL_OK;
 }
 
+int32_t mcl_begin_draw(mcl_culler* culler) {
+    if (culler == nullptr) return fail(MCL_ERR_ARG, "null culler");
+    // The host binds its regions in here, their textures with them.
+    if (!culler->draws.open()) culler->draws.begin("culled draws", kDrawResets | mason::kResetsActiveTexture, mason::kLeavesTextures);
+    return MCL_OK;
+}
+
 int32_t mcl_draw(mcl_culler* culler, const mcl_region* region, uint32_t index_type) {
     if (culler == nullptr || region == nullptr) return fail(MCL_ERR_ARG, "null culler or region");
     if (region->count == 0) return MCL_OK;

@@ -436,7 +436,7 @@ void test_cubes() {
     CHECK(seen.walked == 0 && seen.cubes == 3 && seen.translucent == 1 && seen.water == 2);
 
     reset_draws();
-    CHECK(mtr_cubes_draw_camera(cubes) == MTR_OK);
+    CHECK(mtr_cubes_draw_camera(cubes, 0) == MTR_OK);
     check_state_left();
     // Nearest region first, then the stamps' region.
     CHECK((drawn_tags() == std::vector<uint32_t>{tag_of(4, 2, 0, 0), tag_of(12, 2, 0, 0), tag_of(12, 2, 0, 1),
@@ -477,13 +477,22 @@ void test_cubes() {
     mtr_cubes_begin_frame(cubes);
     mtr_cubes_view(cubes, nullptr, &v, &seen);
     reset_draws();
-    mtr_cubes_draw_camera(cubes);
+    mtr_cubes_draw_camera(cubes, 0);
     CHECK((drawn_tags()
            == std::vector<uint32_t>{tag_of(12, 2, 0, 0), tag_of(12, 2, 0, 1), tag_of(12, 2, 0, 4)}));
     CHECK(mtr_cubes_set_ready(cubes, 4, 0, 1) == MTR_OK && mtr_cubes_ready(cubes, 4, 0) == 1);
     reset_draws();
-    mtr_cubes_draw_camera(cubes);
+    mtr_cubes_draw_camera(cubes, 0);
     CHECK(drawn_tags().size() == 4);
+    // Depth first: the same draws twice, and the caller's program back.
+    const std::vector<uint32_t> once = drawn_tags();
+    fake.program = 21;
+    reset_draws();
+    CHECK(mtr_cubes_draw_camera(cubes, 9) == MTR_OK && fake.program == 21);
+    check_state_left();
+    const std::vector<uint32_t> twice = drawn_tags();
+    CHECK(twice.size() == 8 && std::equal(once.begin(), once.end(), twice.begin())
+          && std::equal(once.begin(), once.end(), twice.begin() + 4));
 
     mtr_cubes_begin_frame(cubes);
     mtr_cubes_stats s;
@@ -570,11 +579,11 @@ void test_growth_and_origin() {
             mtr_cubes_view(cubes, nullptr, &v, &seen);
             reset_draws();
             fake.origin_writes = 0;
-            mtr_cubes_draw_camera(cubes);
+            mtr_cubes_draw_camera(cubes, 0);
             CHECK(fake.origin_writes == 1);  // the origin moved; no other write
             fake.origin_writes = 0;
             const size_t once = fake.draws.size();
-            mtr_cubes_draw_camera(cubes);
+            mtr_cubes_draw_camera(cubes, 0);
             CHECK(fake.origin_writes == 0 && fake.draws.size() == once * 2);
             std::map<uint32_t, int> drawn;
             for (size_t i = 0; i < once; i++) drawn[fake.draws[i].first[0]] = fake.draws[i].count;
@@ -595,7 +604,7 @@ void test_growth_and_origin() {
     mtr_visible seen{};
     mtr_cubes_view(cubes, nullptr, &v, &seen);
     reset_draws();
-    mtr_cubes_draw_camera(cubes);
+    mtr_cubes_draw_camera(cubes, 0);
     CHECK(fake.draws.size() == 3 && fake.draws[0].count == 16384 * 6 && fake.draws[2].count == (40000 - 32768) * 6);
     mtr_cubes_destroy(cubes);
     mtr_context_destroy(c);
@@ -624,7 +633,7 @@ void test_walk_and_proxies() {
     CHECK(mtr_cubes_view(cubes, world, &v, &seen) == MTR_OK);
     CHECK(seen.walked == 1 && seen.cubes == 1 && seen.missing == 64 && seen.missing_total > 64);
     reset_draws();
-    CHECK(mtr_cubes_draw_camera(cubes) == MTR_OK && drawn_tags().size() == 1);
+    CHECK(mtr_cubes_draw_camera(cubes, 0) == MTR_OK && drawn_tags().size() == 1);
 
     const float color[3] = {1, 0, 0};
     const int32_t boxes = mtr_cubes_draw_proxies(cubes, color);

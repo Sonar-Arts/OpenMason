@@ -46,7 +46,7 @@
 extern "C" {
 #endif
 
-#define MTR_ABI_VERSION 2
+#define MTR_ABI_VERSION 3
 
 enum { MTR_OK = 0, MTR_ERR_ARG = -1, MTR_ERR_STATE = -2, MTR_ERR_GL = -3, MTR_ERR_MEMORY = -4 };
 
@@ -182,8 +182,14 @@ typedef struct mtr_visible {
 int32_t mtr_cubes_view(mtr_cubes* cubes, cv_world* world, const mtr_view* view, mtr_visible* out);
 
 /* Opaque terrain of the view, into the bound framebuffer. With occlusion the depth buffer must hold nothing
- * nearer than the sky yet. */
-int32_t mtr_cubes_draw_camera(mtr_cubes* cubes);
+ * nearer than the sky yet.
+ *
+ * With a `depth_program` everything is drawn twice, so that it is shaded once: first by that program, no colour
+ * written, then by the current one, no depth written, where the depth is its own. A program that discards writes
+ * its depth only after it has run, so without this hidden cut-outs and what lies behind them are shaded too. The
+ * depth program must place vertices as the current one does (an invariant gl_Position) and discard the same
+ * fragments. 0 = draw once. The program, the depth function and mask and the colour mask are put back. */
+int32_t mtr_cubes_draw_camera(mtr_cubes* cubes, uint32_t depth_program);
 
 enum { MTR_LAYER_SOLID = 0, MTR_LAYER_WATER = 1, MTR_LAYER_STAMP = 2, MTR_LAYER_TRANSLUCENT = 3, MTR_LAYERS = 4 };
 

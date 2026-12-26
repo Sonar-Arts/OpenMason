@@ -96,7 +96,7 @@ class FogModelTest {
         f.mediumColor[2] = 0.43f;
         f.mediumDensity = 0.05f;
         f.mediumDepth = 20f;
-        float[] b = MasonAtmosphere.fogBlock(s, f);
+        float[] b = MasonAtmosphere.fogBlock(s, f, null);
         assertEquals(MasonAtmosphere.FOG_BLOCK_FLOATS, b.length);
         float[] expected = {
             1f, 2f, 3f, 48f,                 // mfEye
@@ -119,7 +119,7 @@ class FogModelTest {
         assertEquals(0.41f * (1f - veil), b[52], 1e-6f);
         assertEquals(20f, b[56]);
         f.flags = FogFrame.SPHERICAL | FogFrame.SCENE_MIX;
-        b = MasonAtmosphere.fogBlock(s, f);
+        b = MasonAtmosphere.fogBlock(s, f, null);
         assertEquals(1f, b[6]);
         assertEquals(0f, b[11]);
     }
@@ -169,12 +169,91 @@ class FogModelTest {
         FogSettings s = haze();
         FogFrame f = clearDay();
         f.exposure = 0f;
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> MasonAtmosphere.fogBlock(s, f));
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> MasonAtmosphere.fogBlock(s, f, null));
         assertTrue(e.getMessage().contains("exposure"), e.getMessage());
         FogFrame ok = clearDay();
         s.layers[0].falloffAbove = 0f;
-        assertThrows(IllegalArgumentException.class, () -> MasonAtmosphere.fogBlock(s, ok));
+        assertThrows(IllegalArgumentException.class, () -> MasonAtmosphere.fogBlock(s, ok, null));
         assertThrows(IllegalArgumentException.class, () -> MasonAtmosphere.fogEval(s, ok, 1f, 1f, 1f));
         assertThrows(IllegalArgumentException.class, () -> MasonAtmosphere.fogLayerDepth(s, ok, 1f, 1f, 1f));
+    }
+
+    /** A wood of fog round (0, 0), 200 blocks across, on ground that climbs toward +X. */
+    static void wood(FogMap.Cells cells) {
+        for (long z = cells.z(); z < cells.z() + cells.height(); z++) {
+            for (long x = cells.x(); x < cells.x() + cells.width(); x++) {
+                double wx = (x + 0.5) * 8, wz = (z + 0.5) * 8;
+                float coverage = (float) Math.clamp((100 - Math.hypot(wx, wz)) / 30 + 0.5, 0, 1);
+                cells.put(coverage, (float) (70 + wx * 0.06 + 3 * Math.sin(wz / 20)));
+            }
+        }
+    }
+
+    static FogSettings groundFog() {
+        FogSettings s = MasonAtmosphere.fogDefaults();
+        s.ground.density = 0.08f;
+        s.ground.depth = 10f;
+        s.ground.below = 6f;
+        s.ground.haze = 24f;
+        return s;
+    }
+
+    static FogFrame night(double x, float y, double z) {
+        FogFrame f = clearDay();
+        f.eyeX = x;
+        f.eyeHeight = y;
+        f.eyeZ = z;
+        f.groundColor[0] = 0.10f;
+        f.groundColor[1] = 0.11f;
+        f.groundColor[2] = 0.13f;
+        f.groundStrength = 0.5f;
+        return f;
+    }
+
+    @Test
+    void theGroundFogCrossesTheBoundary() {
+        FogSettings s = groundFog();
+        FogFrame f = night(10.5, 73f, -20.25);
+        try (FogMap map = new FogMap(64, 8f)) {
+            assertEquals(16f, map.slack());
+            assertEquals(0f, MasonAtmosphere.fogBlock(s, f, map)[63], "an empty map has no fog");
+            int[] asked = {0};
+            map.move(-31, -35, cells -> {
+                asked[0] += cells.width() * cells.height();
+                wood(cells);
+            });
+            assertEquals(64 * 64, asked[0]);
+            map.move(-31, -34, cells -> {
+                asked[0] += cells.width() * cells.height();
+                wood(cells);
+            });
+            assertEquals(65 * 64, asked[0], "one row was new");
+
+            float[] b = MasonAtmosphere.fogBlock(s, f, map);
+            assertEquals(0.10f, b[60]);
+            assertEquals(0.11f, b[61]);
+            assertEquals(0.13f, b[62]);
+            assertEquals(0.04f, b[63], 1e-7f);
+            assertEquals(10f, b[67]);
+            assertEquals(6f, b[71]);
+            assertEquals(10.5f / 512f, b[72], 1e-6f);
+            assertEquals(1f - 20.25f / 512f, b[73], 1e-6f);
+            assertEquals(24f, b[77]);
+            assertEquals(FogMap.REACH * 512f, b[78]);
+            assertEquals(1f / 8f, b[79]);
+
+            float[] through = MasonAtmosphere.fogGroundEval(s, f, map, 0f, 0f, 1f, 60f);
+            assertTrue(through[0] > 0.05f && through[0] < 0.5f, "60 blocks through the wood: " + through[0]);
+            assertEquals(0.13f * (1f - through[0]), through[3], 1e-6f);
+            assertEquals(1f, MasonAtmosphere.fogGroundEval(s, f, null, 0f, 0f, 1f, 60f)[0]);
+            f.groundStrength = 0f;
+            assertEquals(1f, MasonAtmosphere.fogGroundEval(s, f, map, 0f, 0f, 1f, 60f)[0]);
+
+            assertThrows(IllegalArgumentException.class, () -> map.move(-20, -34, cells -> cells.put(2f, 70f)));
+            map.restart(-31, -34, cells -> { }); // another world, without any
+            f.groundStrength = 1f;
+            assertEquals(0f, MasonAtmosphere.fogBlock(s, f, map)[63]);
+        }
+        assertThrows(IllegalArgumentException.class, () -> new FogMap(2, 8f));
     }
 }

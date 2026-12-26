@@ -2,7 +2,7 @@
 #ifndef MASON_FOG_GLSL
 #define MASON_FOG_GLSL
 // The engine's fog model (OpenMason #125; native side matm_fog_*, mason/atmosphere.h): everything
-// that lies between the eye and a surface, in closed form.
+// that lies between the eye and a surface.
 //
 //   - HEIGHT FOG in up to two layers, each densest at its base height and thinning exponentially
 //     above and below it. The light it scatters toward the eye is the sky's own: the horizon's
@@ -12,6 +12,7 @@
 //   - a MEDIUM of even density round the eye (rain, snow, dust; the host's weather sets it),
 //     at most mfMediumDepth deep, which is also what veils the sky (masonFogSky).
 //   - the FAR DISSOLVE of the world into the sky behind it, between two distances.
+//   - GROUND FOG lying where the host's map says (#187), nearest the eye (masonFogGround).
 //
 // One call fogs a surface, in any fragment stage:
 //
@@ -20,16 +21,12 @@
 // The frame's values are ONE std140 uniform block, written once a frame by the native side and
 // shared by every program that includes this file: no fog uniforms are set per program. A
 // program's block binding is 0 until told otherwise, which is where the buffer lives by default
-// (matm_fog_attach moves it).
+// (matm_fog_attach moves it). A program that fogs surfaces MUST be attached: that also gives the
+// ground fog's map its texture unit.
 //
 // Colours are mixed as the screen shows them (through the tone curve and back), as the sky is
-// painted, unless the host asks for the scene's working space (inside water, say).
-//
-// A host with a fog of its own (a ground mist from a map) defines MASON_FOG_HOST_LAYER before
-// including this file and supplies, anywhere after it:
-//     bool masonFogHostActive();                         // false: nothing to add this frame
-//     vec3 masonFogHostLayer(vec3 color, vec3 toPoint);  // `color` in the mixing space
-// It is laid over the engine's fog, nearest the eye.
+// painted, unless the host asks for the scene's working space (inside water, say). The ground fog
+// is always mixed in that space.
 
 #include "/shaders/postfx/tone_curve.glsl"
 #include "/shaders/sky/painted_horizon.glsl"
@@ -50,13 +47,15 @@ layout(std140) uniform MasonFog {
     vec4 mfMedium;      // rgb the medium's light, a its density
     vec4 mfSkyVeil;     // rgb the medium's light over the sky (premultiplied), a its transmittance
     vec4 mfMediumDepth; // x the deepest the medium reaches, y the final pass's tone curve (TONE_MAPPER_*)
-    vec4 mfReserved;
+    vec4 mfGround;      // rgb the ground fog's light, a its extinction (0 = none this frame)
+    vec4 mfGroundLow;   // xyz the box it can be in, from the eye: low corner, w the depth it thins out over
+    vec4 mfGroundHigh;  // xyz high corner, w the depth it fades over below the ground
+    vec4 mfGroundMap;   // xy the eye on the map, z the same per block, w the eye above the map's base
+    vec4 mfGroundEye;   // x how thick it is at the eye, y the least blocks of it seen from its thick,
+                        // z the distance it is gone at, w cells per block
 };
 
-#ifdef MASON_FOG_HOST_LAYER
-bool masonFogHostActive();
-vec3 masonFogHostLayer(vec3 color, vec3 toPoint);
-#endif
+uniform sampler2D masonFogMap; // r coverage, g the ground above the map's base; repeating
 
 // The eye, render space.
 vec3 masonFogEye() {
@@ -129,7 +128,8 @@ vec4 masonFogMedium(float dist) {
     return vec4(mfMedium.rgb * (1.0 - t), t);
 }
 
-// The medium over the sky: every sky ray crosses its whole depth. Blend (ONE, SRC_ALPHA).
+// The medium over the sky: every sky ray crosses its whole depth. Blend (ONE, SRC_ALPHA). The ground fog
+// lies over it (masonFogGround).
 vec4 masonFogSky() {
     return mfSkyVeil;
 }
@@ -175,9 +175,6 @@ float masonFogLayers(vec3 toPoint, float dist) {
 // False when nothing of the fog reaches a surface at eye + toPoint: the caller's colour stands,
 // and the tone curve's round trip is not paid for.
 bool masonFogTouches(vec3 toPoint) {
-#ifdef MASON_FOG_HOST_LAYER
-    if (masonFogHostActive()) return true;
-#endif
     float d2 = dot(toPoint, toPoint);
     if (mfMedium.a > 0.0) return true;
     if (mfLayerLimit.z > 0.5 && d2 > mfEye.w * mfEye.w) return true;
@@ -227,14 +224,104 @@ vec3 masonFogPaintToScene(vec3 display) {
     return displayToScene(display, mfDistance.w, masonFogToneMapper());
 }
 
+// ---- Ground fog (native mirror: src/atmosphere/fog_ground.cpp) ----
+
+const int GROUND_STEPS = 10;          // map samples along a ray at most, beside the one it starts with
+const float GROUND_OPAQUE = 6.0;      // optical depth the march stops at: e^-6 lets 0.25 % through
+const float GROUND_FULL_REACH = 0.75; // of the reach: from here on the layer thins out
+// A surface less of which than this comes through is hidden: a stage may leave it unlit.
+const float MASON_FOG_HIDDEN = 0.0025;
+
+// How thick the fog is `above` blocks over the ground, 0..1.
+float masonGroundProfile(float above) {
+    float u = clamp(above / mfGroundLow.w, 0.0, 1.0);
+    float v = clamp(1.0 + above / mfGroundHigh.w, 0.0, 1.0);
+    return (1.0 - u * u * (3.0 - 2.0 * u)) * (v * v * (3.0 - 2.0 * v));
+}
+
+// Its integral over the height, 0 at the ground.
+float masonGroundSum(float above) {
+    float u = clamp(above / mfGroundLow.w, 0.0, 1.0);
+    float v = clamp(1.0 + above / mfGroundHigh.w, 0.0, 1.0);
+    return mfGroundLow.w * u * (1.0 - u * u * (1.0 - 0.5 * u)) + mfGroundHigh.w * (v * v * v * (1.0 - 0.5 * v) - 0.5);
+}
+
+// The coverage at eye + dir * t, and how far that point is over the ground.
+vec2 masonGroundAt(vec3 dir, float t, float level) {
+    vec2 cell = textureLod(masonFogMap, mfGroundMap.xy + dir.xz * (t * mfGroundMap.z), 0.0).rg;
+    float reach = 1.0 - smoothstep(GROUND_FULL_REACH * mfGroundEye.z, mfGroundEye.z, t * level);
+    return vec2(cell.r * reach, mfGroundMap.w + dir.y * t - cell.g);
+}
+
+// The ground fog between the eye and a point `dist` away along unit `dir`: rgb = the light it adds
+// (premultiplied), a = how much of what is behind arrives. For the sky, any large distance.
+//
+// The ray is clipped to the box the fog can be in, then walked from map sample to map sample, a cell apart
+// or, on a long ray, ever further from each other. Between two samples the ground is a slope, over which the
+// profile's integral is exact, so a few samples do and there is nothing to dither away. Standing in the fog
+// the eye also sees some blocks of it in every direction: the layer alone is a few blocks deep straight up,
+// and the sky overhead stayed clear from inside it. The ray takes whichever is deeper, not both.
+vec4 masonFogGround(vec3 dir, float dist) {
+    if (mfGround.a <= 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
+    float depth = mfGroundEye.x * min(dist, mfGroundEye.y);
+    // A zero component becomes a tiny one of its sign: an eye outside that slab misses, one inside spans it.
+    vec3 inverse = 1.0 / ((vec3(greaterThanEqual(dir, vec3(0.0))) * 2.0 - 1.0) * max(abs(dir), vec3(1e-6)));
+    vec3 a = mfGroundLow.xyz * inverse;
+    vec3 b = mfGroundHigh.xyz * inverse;
+    vec3 near = min(a, b);
+    vec3 far = max(a, b);
+    float level = length(dir.xz);
+    float t0 = max(0.0, max(near.x, max(near.y, near.z)));
+    float t1 = min(min(dist, mfGroundEye.z / max(level, 1e-6)), min(far.x, min(far.y, far.z)));
+    if (t1 > t0) {
+        float span = t1 - t0;
+        int steps = clamp(int(ceil(span * level * mfGroundEye.w)), 1, GROUND_STEPS);
+        vec2 last = masonGroundAt(dir, t0, level);
+        float lastSum = masonGroundSum(last.y);
+        float lastT = t0;
+        float layer = 0.0;
+        for (int i = 1; i <= steps; i++) {
+            float u = float(i) / float(steps);
+            float t = t0 + span * 0.5 * u * (1.0 + u);
+            vec2 at = masonGroundAt(dir, t, level);
+            float sum = masonGroundSum(at.y);
+            float climb = at.y - last.y;
+            float mean = abs(climb) > 0.05 ? (sum - lastSum) / climb : masonGroundProfile(0.5 * (at.y + last.y));
+            layer += 0.5 * (at.x + last.x) * mean * (t - lastT);
+            if (layer * mfGround.a > GROUND_OPAQUE) break;
+            last = at;
+            lastSum = sum;
+            lastT = t;
+        }
+        depth = max(depth, layer);
+    }
+    float t = exp(-mfGround.a * depth);
+    return vec4(mfGround.rgb * (1.0 - t), t);
+}
+
+// ... between the eye and eye + toPoint.
+vec4 masonFogGroundTo(vec3 toPoint) {
+    float dist = length(toPoint);
+    return masonFogGround(toPoint / max(dist, 1e-4), dist);
+}
+
+// ---- All of it ----
+
+// Everything but the ground fog over the scene colour of a surface at eye + toPoint (render space).
+vec3 masonApplyAir(vec3 scene, vec3 toPoint) {
+    return masonFogTouches(toPoint) ? masonFogFromMix(masonFogMix(masonFogToMix(scene), toPoint)) : scene;
+}
+
+// Fogs the scene colour of a surface at eye + toPoint, behind `ground` (masonFogGroundTo): for a stage that
+// fogs two colours, or asks first whether the surface shows at all.
+vec3 masonApplyFogBehind(vec4 ground, vec3 scene, vec3 toPoint) {
+    if (ground.a < MASON_FOG_HIDDEN) return ground.rgb;
+    return masonApplyAir(scene, toPoint) * ground.a + ground.rgb;
+}
+
 // Fogs the scene colour of a surface at eye + toPoint (render space).
 vec3 masonApplyFog(vec3 scene, vec3 toPoint) {
-    if (!masonFogTouches(toPoint)) return scene;
-    vec3 color = masonFogMix(masonFogToMix(scene), toPoint);
-#ifdef MASON_FOG_HOST_LAYER
-    color = masonFogHostLayer(color, toPoint);
-#endif
-    return masonFogFromMix(color);
+    return masonApplyFogBehind(masonFogGroundTo(toPoint), scene, toPoint);
 }
 
 #endif // MASON_FOG_GLSL

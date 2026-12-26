@@ -3,6 +3,8 @@
 #include "mesh.hpp"
 #include "plan.hpp"
 
+#include "mason/atmosphere.h"
+
 #include "../render/gl_guard.hpp"
 #include "../render/gl_util.hpp"
 
@@ -464,6 +466,7 @@ mmd_pass* mmd_pass_create(const mmd_pass_desc* desc) {
             if (fog != gl::INVALID_INDEX) g.glUniformBlockBinding(lit.id, fog, kFogBinding);
             lit.sampler("u_albedo", MMD_UNIT_ALBEDO);
             lit.sampler("u_dyeMask", MMD_UNIT_DYE);
+            lit.sampler("masonFogMap", MATM_FOG_MAP_UNIT);
             lit.camera.find(lit.id, "u_cameraPos");
             lit.key.find(lit.id, "u_keyDirection");
             lit.ambient.find(lit.id, "u_ambientLight");

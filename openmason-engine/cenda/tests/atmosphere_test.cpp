@@ -741,7 +741,7 @@ void test_fog_block_and_errors() {
     f.sun_direction[2] = 4.0f;
     s.start_distance = 48.0f;
     float b[MATM_FOG_BLOCK_FLOATS];
-    CHECK(matm_fog_block(&s, &f, b) == MATM_OK);
+    CHECK(matm_fog_block(&s, &f, nullptr, b) == MATM_OK);
     CHECK(b[0] == 1.0f && b[1] == 2.0f && b[2] == 3.0f && b[3] == 48.0f);
     CHECK(b[4] == 10.0f && b[5] == 20.0f && b[6] == 0.0f && b[7] == 0.82f);
     CHECK(b[11] == 1.0f);                   // mixes on screen
@@ -753,47 +753,306 @@ void test_fog_block_and_errors() {
     CHECK(b[55] == 1.0f);                   // no medium: the sky is not veiled
     CHECK(b[57] == 0.0f);                   // the tone curve: ACES (the old reserved 0)
     f.tone_mapper = 1;
-    CHECK(matm_fog_block(&s, &f, b) == MATM_OK);
+    CHECK(matm_fog_block(&s, &f, nullptr, b) == MATM_OK);
     CHECK(b[57] == 1.0f);                   // AgX
     f.tone_mapper = 0;
     f.flags = MATM_FOG_SPHERICAL | MATM_FOG_SCENE_MIX;
     f.haze_scale = 0.0f;
-    CHECK(matm_fog_block(&s, &f, b) == MATM_OK);
+    CHECK(matm_fog_block(&s, &f, nullptr, b) == MATM_OK);
     CHECK(b[6] == 1.0f && b[11] == 0.0f && b[12] == 0.0f && b[22] == 0.0f && b[23] == 0.0f);
     f.medium_density = 0.1f;
     f.medium_depth = 10.0f;
-    CHECK(matm_fog_block(&s, &f, b) == MATM_OK);
+    CHECK(matm_fog_block(&s, &f, nullptr, b) == MATM_OK);
     CHECK(b[22] == 0.0f && b[23] == 1.0f);
     CHECK_NEAR(b[55], std::exp(-1.0), 1e-6);
     matm_fog_frame bad = f;
     bad.exposure = 0.0f;
-    CHECK(matm_fog_block(&s, &bad, b) == MATM_ERR_ARG);
+    CHECK(matm_fog_block(&s, &bad, nullptr, b) == MATM_ERR_ARG);
     CHECK(error_mentions("exposure"));
     bad = f;
     bad.tone_mapper = 2;
-    CHECK(matm_fog_block(&s, &bad, b) == MATM_ERR_ARG);
+    CHECK(matm_fog_block(&s, &bad, nullptr, b) == MATM_ERR_ARG);
     CHECK(error_mentions("tone_mapper"));
     bad = f;
     bad.flags = 64;
-    CHECK(matm_fog_block(&s, &bad, b) == MATM_ERR_ARG);
+    CHECK(matm_fog_block(&s, &bad, nullptr, b) == MATM_ERR_ARG);
     bad = f;
     bad.medium_density = -1.0f;
-    CHECK(matm_fog_block(&s, &bad, b) == MATM_ERR_ARG);
+    CHECK(matm_fog_block(&s, &bad, nullptr, b) == MATM_ERR_ARG);
     matm_fog_settings bad_s = s;
     bad_s.layers[1].falloff_above = 0.0f;
-    CHECK(matm_fog_block(&bad_s, &f, b) == MATM_ERR_ARG);
+    CHECK(matm_fog_block(&bad_s, &f, nullptr, b) == MATM_ERR_ARG);
     bad_s = s;
     bad_s.layers[0].max_opacity = 1.5f;
-    CHECK(matm_fog_block(&bad_s, &f, b) == MATM_ERR_ARG);
-    CHECK(matm_fog_block(&s, &f, nullptr) == MATM_ERR_ARG);
+    CHECK(matm_fog_block(&bad_s, &f, nullptr, b) == MATM_ERR_ARG);
+    CHECK(matm_fog_block(&s, &f, nullptr, nullptr) == MATM_ERR_ARG);
     // The buffer needs GL, which this process never loads.
     CHECK(matm_fog_create(0) == nullptr);
     CHECK(error_mentions("GL"));
     CHECK(matm_fog_create(-1) == nullptr);
-    CHECK(matm_fog_update(nullptr, &f) == MATM_ERR_ARG);
+    CHECK(matm_fog_update(nullptr, &f, nullptr) == MATM_ERR_ARG);
     CHECK(matm_fog_attach(nullptr, 1) == MATM_ERR_ARG);
     CHECK(matm_fog_buffer(nullptr) == 0);
     matm_fog_destroy(nullptr);
+}
+
+// ---- Ground fog ----------------------------------------------------------------------------------
+
+constexpr int kCells = 128;
+constexpr float kCell = 8.0f;
+
+// A country for the map: a wood of soft edges about (wood_x, wood_z) on rolling ground.
+struct Country {
+    double wood_x = 30.0, wood_z = -60.0, radius = 220.0, relief = 14.0;
+
+    float coverage(int64_t cx, int64_t cz) const {
+        double dx = (double(cx) + 0.5) * kCell - wood_x, dz = (double(cz) + 0.5) * kCell - wood_z;
+        double edge = (radius - std::sqrt(dx * dx + dz * dz)) / 40.0 + 0.5;
+        return float(std::min(1.0, std::max(0.0, edge)));
+    }
+    float height(int64_t cx, int64_t cz) const {
+        double x = (double(cx) + 0.5) * kCell, z = (double(cz) + 0.5) * kCell;
+        return float(80.0 + relief * std::sin(x / 70.0) * std::cos(z / 55.0) + 0.05 * x);
+    }
+};
+
+int32_t fill(matm_fog_map* map, const Country& country, int64_t x, int64_t z, bool refill, int32_t* cells = nullptr) {
+    matm_fog_map_fill out[MATM_FOG_MAP_FILLS];
+    int32_t n = matm_fog_map_move(map, x, z, refill ? 1 : 0, out);
+    CHECK(n >= 0 && n <= MATM_FOG_MAP_FILLS);
+    for (int32_t i = 0; i < n; i++) {
+        if (cells != nullptr) *cells += out[i].width * out[i].height;
+        float* to = out[i].data;
+        for (int64_t cz = out[i].z; cz < out[i].z + out[i].height; cz++) {
+            for (int64_t cx = out[i].x; cx < out[i].x + out[i].width; cx++) {
+                *to++ = country.coverage(cx, cz);
+                *to++ = country.height(cx, cz);
+            }
+        }
+    }
+    CHECK(matm_fog_map_commit(map) == MATM_OK);
+    return n;
+}
+
+matm_fog_settings ground_settings() {
+    matm_fog_settings s{};
+    CHECK(matm_fog_settings_default(&s) == MATM_OK);
+    s.ground.density = 0.08f;
+    s.ground.depth = 10.0f;
+    s.ground.below = 6.0f;
+    s.ground.haze = 24.0f;
+    return s;
+}
+
+matm_fog_frame ground_frame(double x, double y, double z) {
+    matm_fog_frame f = clear_frame();
+    f.eye_x = x;
+    f.eye_z = z;
+    f.eye_height = float(y);
+    f.ground_color[0] = 0.09f;
+    f.ground_color[1] = 0.10f;
+    f.ground_color[2] = 0.12f;
+    f.ground_strength = 1.0f;
+    return f;
+}
+
+double soft(double e0, double e1, double x) {
+    double t = std::min(1.0, std::max(0.0, (x - e0) / (e1 - e0)));
+    return t * t * (3.0 - 2.0 * t);
+}
+
+// How thick the fog is at a world point, from the country itself.
+double thickness(const Country& c, const matm_fog_ground& g, double x, double y, double z) {
+    double fx = x / kCell - 0.5, fz = z / kCell - 0.5, x0 = std::floor(fx), z0 = std::floor(fz);
+    double coverage = 0.0, ground = 0.0;
+    for (int dz = 0; dz < 2; dz++) {
+        for (int dx = 0; dx < 2; dx++) {
+            double w = (dx == 0 ? 1.0 - (fx - x0) : fx - x0) * (dz == 0 ? 1.0 - (fz - z0) : fz - z0);
+            coverage += w * c.coverage(int64_t(x0) + dx, int64_t(z0) + dz);
+            ground += w * c.height(int64_t(x0) + dx, int64_t(z0) + dz);
+        }
+    }
+    double above = y - ground;
+    return coverage * (1.0 - soft(0.0, g.depth, above)) * soft(-double(g.below), 0.0, above);
+}
+
+// The ground fog's transmittance by brute force: a step every eighth of a block.
+double marched(const Country& c, const matm_fog_settings& s, const matm_fog_frame& f, const float dir[3], double dist) {
+    const matm_fog_ground& g = s.ground;
+    double reach = MATM_FOG_MAP_REACH * kCells * kCell, level = std::sqrt(double(dir[0]) * dir[0] + double(dir[2]) * dir[2]);
+    double end = std::min(dist, reach / std::max(level, 0.05)), depth = 0.0;
+    const double step = 0.125;
+    for (double t = step / 2; t < end; t += step) {
+        depth += step * thickness(c, g, f.eye_x + dir[0] * t, f.eye_height + dir[1] * t, f.eye_z + dir[2] * t)
+                 * (1.0 - soft(0.75 * reach, reach, t * level));
+    }
+    double haze = thickness(c, g, f.eye_x, f.eye_height, f.eye_z) * std::min(dist, double(g.haze));
+    return std::exp(-double(g.density) * f.ground_strength * std::max(depth, haze));
+}
+
+struct GroundError {
+    double mean = 0.0, worst = 0.0;
+};
+
+GroundError ground_error(const Country& country, double x, double y, double z) {
+    matm_fog_map* map = matm_fog_map_create(kCells, kCell);
+    fill(map, country, int64_t(std::floor(x / kCell)) - kCells / 2, int64_t(std::floor(z / kCell)) - kCells / 2, false);
+    matm_fog_settings s = ground_settings();
+    matm_fog_frame f = ground_frame(x, y, z);
+    GroundError e;
+    int n = 0;
+    for (int yaw = 0; yaw < 360; yaw += 15) {
+        for (double pitch : {-70.0, -35.0, -15.0, -8.0, -3.0, -1.0, 0.0, 2.0, 10.0, 60.0}) {
+            for (double dist : {6.0, 20.0, 60.0, 200.0, 1e9}) {
+                double a = yaw * 0.0174532925, b = pitch * 0.0174532925;
+                const float dir[3] = {float(std::cos(a) * std::cos(b)), float(std::sin(b)), float(std::sin(a) * std::cos(b))};
+                float t = -1.0f, light[3];
+                CHECK(matm_fog_ground_eval(&s, &f, map, dir, float(dist), &t, light) == MATM_OK);
+                CHECK_NEAR(light[2], 0.12 * (1.0 - t), 1e-6);
+                double off = std::fabs(t - marched(country, s, f, dir, dist));
+                e.mean += off;
+                e.worst = std::max(e.worst, off);
+                n++;
+            }
+        }
+    }
+    e.mean /= n;
+    matm_fog_map_destroy(map);
+    return e;
+}
+
+// The few map samples of the model against a fine march, from in the fog, over it and beside it.
+void test_ground_fog_depth() {
+    Country hills;
+    Country plain;
+    plain.relief = 0.0;
+    struct {
+        const char* what;
+        const Country* country;
+        double x, y, z, mean, worst;
+    } cases[] = {
+        {"standing in it", &hills, 20.0, 82.0, -40.0, 0.001, 0.05},
+        {"over it", &hills, 20.0, 125.0, -40.0, 0.003, 0.2},
+        {"beside it", &hills, 300.0, 98.0, -40.0, 0.003, 0.15},
+        {"on a plain", &plain, 20.0, 82.0, -40.0, 0.0005, 0.01},
+    };
+    for (const auto& c : cases) {
+        GroundError e = ground_error(*c.country, c.x, c.y, c.z);
+        std::printf("ground fog, %s: transmittance off by %.4f on average, %.4f at worst\n", c.what, e.mean, e.worst);
+        CHECK(e.mean < c.mean);
+        CHECK(e.worst < c.worst);
+    }
+}
+
+void test_ground_fog_map() {
+    Country country;
+    matm_fog_map* map = matm_fog_map_create(kCells, kCell);
+    CHECK(map != nullptr);
+    matm_fog_settings s = ground_settings();
+    float block[MATM_FOG_BLOCK_FLOATS];
+    matm_fog_frame f = ground_frame(20.0, 82.0, -40.0);
+    CHECK(matm_fog_block(&s, &f, map, block) == MATM_OK);
+    CHECK(block[63] == 0.0f);  // nothing in it yet
+    int32_t cells = 0;
+    CHECK(fill(map, country, -62, -69, false, &cells) == 1);
+    CHECK(cells == kCells * kCells);
+    CHECK(fill(map, country, -62, -69, false) == 0);  // where it is already
+
+    // The same cells reached in steps, in any direction, or all at once: the same fog.
+    int32_t moved = 0;
+    CHECK(fill(map, country, -58, -69, false, &moved) == 1);
+    CHECK(moved == 4 * kCells);
+    CHECK(fill(map, country, -61, -73, false, &moved) == 2);
+    matm_fog_map* whole = matm_fog_map_create(kCells, kCell);
+    fill(whole, country, -61, -73, false);
+    float once[MATM_FOG_BLOCK_FLOATS];
+    CHECK(matm_fog_block(&s, &f, map, block) == MATM_OK);
+    CHECK(matm_fog_block(&s, &f, whole, once) == MATM_OK);
+    CHECK(block[63] == 0.08f);
+    for (int i = 0; i < MATM_FOG_BLOCK_FLOATS; i++) {
+        if (i != 75) CHECK(block[i] == once[i]);  // 75 counts from the map's own base
+    }
+    const float dir[3] = {0.8f, -0.1f, 0.59f};
+    float t1 = 0.0f, t2 = 0.0f, light[3];
+    CHECK(matm_fog_ground_eval(&s, &f, map, dir, 90.0f, &t1, light) == MATM_OK);
+    CHECK(matm_fog_ground_eval(&s, &f, whole, dir, 90.0f, &t2, light) == MATM_OK);
+    CHECK(t1 == t2 && t1 < 0.3f);
+    matm_fog_map_destroy(whole);
+
+    // The box holds the fog: from the wood's edge to the reach.
+    float reach = MATM_FOG_MAP_REACH * kCells * kCell;
+    CHECK(block[64] <= 30.0f - 220.0f - 20.0f - 20.0f && block[64] >= -reach);
+    CHECK(block[68] >= 30.0f + 220.0f - 20.0f && block[68] <= reach);
+    CHECK(block[76] > 0.5f && block[76] <= 1.0f);  // the eye stands in it
+    // Out of the wood's reach, or with no strength, there is none.
+    matm_fog_frame off = f;
+    off.ground_strength = 0.0f;
+    CHECK(matm_fog_block(&s, &off, map, block) == MATM_OK);
+    CHECK(block[63] == 0.0f);
+    CHECK(matm_fog_ground_eval(&s, &off, map, dir, 90.0f, &t1, light) == MATM_OK);
+    CHECK(t1 == 1.0f && light[0] == 0.0f);
+    CHECK(matm_fog_ground_eval(&s, &f, nullptr, dir, 90.0f, &t1, light) == MATM_OK);
+    CHECK(t1 == 1.0f);
+
+    // A cave under the wood is clear, and so is the sky over it.
+    matm_fog_frame cave = ground_frame(20.0, 40.0, -40.0);
+    const float along[3] = {1.0f, 0.0f, 0.0f};
+    CHECK(matm_fog_ground_eval(&s, &cave, map, along, 1e9f, &t1, light) == MATM_OK);
+    CHECK(t1 == 1.0f);
+    // From inside, straight up shows the haze.
+    const float up[3] = {0.0f, 1.0f, 0.0f};
+    CHECK(matm_fog_ground_eval(&s, &f, map, up, 1e9f, &t1, light) == MATM_OK);
+    CHECK(t1 < std::exp(-0.08f * 24.0f * 0.5f) && t1 >= std::exp(-0.08f * 24.0f) - 1e-4f);
+
+    // Far from the origin the same country gives the same fog.
+    const int64_t shift = int64_t{1} << 28;  // cells
+    matm_fog_map* far_map = matm_fog_map_create(kCells, kCell);
+    matm_fog_map_fill out[MATM_FOG_MAP_FILLS];
+    CHECK(matm_fog_map_move(far_map, shift - 61, -73, 0, out) == 1);
+    float* to = out[0].data;
+    for (int64_t cz = -73; cz < -73 + kCells; cz++) {
+        for (int64_t cx = -61; cx < -61 + kCells; cx++) {
+            *to++ = country.coverage(cx, cz);
+            *to++ = country.height(cx, cz);
+        }
+    }
+    CHECK(matm_fog_map_commit(far_map) == MATM_OK);
+    matm_fog_frame far_frame = f;
+    far_frame.eye_x += double(shift) * kCell;
+    CHECK(matm_fog_ground_eval(&s, &f, map, dir, 90.0f, &t1, light) == MATM_OK);
+    CHECK(matm_fog_ground_eval(&s, &far_frame, far_map, dir, 90.0f, &t2, light) == MATM_OK);
+    CHECK_NEAR(t1, t2, 1e-6);
+    matm_fog_map_destroy(far_map);
+
+    // Refused cells leave the map as it was, and a map can be moved again after.
+    CHECK(matm_fog_map_move(map, -50, -73, 0, out) == 1);
+    out[0].data[0] = 1.5f;
+    CHECK(matm_fog_map_commit(map) == MATM_ERR_ARG);
+    CHECK(error_mentions("coverage"));
+    CHECK(matm_fog_ground_eval(&s, &f, map, dir, 90.0f, &t2, light) == MATM_OK);
+    CHECK(t1 == t2);
+    CHECK(matm_fog_map_commit(map) == MATM_OK);  // nothing handed out: nothing to do
+    // Another world.
+    Country bare;
+    bare.radius = -100.0;
+    CHECK(fill(map, bare, -61, -73, true) == 1);
+    CHECK(matm_fog_block(&s, &f, map, block) == MATM_OK);
+    CHECK(block[63] == 0.0f);
+    matm_fog_map_destroy(map);
+
+    CHECK(matm_fog_map_create(2, 8.0f) == nullptr);
+    CHECK(matm_fog_map_create(64, 0.0f) == nullptr);
+    CHECK(error_mentions("cell_size"));
+    CHECK(matm_fog_map_move(nullptr, 0, 0, 0, out) == MATM_ERR_ARG);
+    CHECK(matm_fog_map_commit(nullptr) == MATM_ERR_ARG);
+    matm_fog_map_destroy(nullptr);
+    matm_fog_settings bad = s;
+    bad.ground.depth = 0.0f;
+    CHECK(matm_fog_block(&bad, &f, nullptr, block) == MATM_ERR_ARG);
+    matm_fog_frame bad_f = f;
+    bad_f.ground_strength = -1.0f;
+    CHECK(matm_fog_block(&s, &bad_f, nullptr, block) == MATM_ERR_ARG);
+    CHECK(error_mentions("ground_strength"));
 }
 
 // The native model mirrors the horizon's shapes from the GLSL the sky is drawn with.
@@ -820,7 +1079,7 @@ void test_glsl_mirror() {
     std::string fog = fog_text.str();
     const char* rows[] = {"mfEye", "mfDistance", "mfColor", "mfLayerA", "mfLayerB", "mfLayerLimit", "mfHazeTint",
                           "mfSun", "mfSunFlat", "mfSunsetGold", "mfEarthShadow", "mfAureole", "mfMedium", "mfSkyVeil",
-                          "mfMediumDepth", "mfReserved"};
+                          "mfMediumDepth", "mfGround", "mfGroundLow", "mfGroundHigh", "mfGroundMap", "mfGroundEye"};
     size_t at = fog.find("uniform MasonFog {");
     CHECK(at != std::string::npos);
     size_t end = fog.find("};", at);
@@ -832,6 +1091,10 @@ void test_glsl_mirror() {
         count++;
     }
     CHECK(count * 4 == MATM_FOG_BLOCK_FLOATS);
+    // ... and the ground fog's constants.
+    CHECK(fog.find("const int GROUND_STEPS = 10;") != std::string::npos);
+    CHECK(fog.find("const float GROUND_OPAQUE = 6.0;") != std::string::npos);
+    CHECK(fog.find("const float GROUND_FULL_REACH = 0.75;") != std::string::npos);
 }
 
 }  // namespace
@@ -851,6 +1114,8 @@ int main() {
     test_fog_layers();
     test_fog_eval();
     test_fog_block_and_errors();
+    test_ground_fog_map();
+    test_ground_fog_depth();
     test_glsl_mirror();
     if (failures != 0) {
         std::fprintf(stderr, "%d check(s) failed\n", failures);

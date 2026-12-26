@@ -345,8 +345,11 @@ struct mtr_cubes {
 
     template <typename Draws>
     void draw_solid(const float projection[16], const Origin& from, bool camera, Draws draws);
+    gl::GLuint depth_program = 0;  // of the draw_solid in progress
     template <typename Draws>
     int32_t cull_and_draw(const Origin& from, Draws draws);
+    template <typename Issue>
+    void shade_once(Issue issue) const;
     bool ensure_culler();
     bool read_depth();
     void draw_refs(const std::vector<CubeRef>& refs, int32_t layer, const Origin& from);
@@ -595,26 +598,56 @@ void mtr_cubes::draw_solid(const float projection[16], const Origin& from, bool 
         }
         frame.gpu_draws += static_cast<int32_t>(regions.size());
     } else {
-        for (Region* r : regions) {
-            float corner[3];
-            r->corner_in(from, corner);
-            const std::vector<mcl_mesh>& records = r->records();
-            const std::vector<const mtr_mesh*>& meshes = r->record_meshes();
-            batch.clear();
-            for (size_t i = 0; i < records.size(); i++) {
-                if (draws(*static_cast<const Cube*>(meshes[i]->owner))
-                    && frustum.sees(corner, records[i].min, records[i].max)) {
-                    batch.add(records[i], 2);
+        shade_once([&] {
+            for (Region* r : regions) {
+                float corner[3];
+                r->corner_in(from, corner);
+                const std::vector<mcl_mesh>& records = r->records();
+                const std::vector<const mtr_mesh*>& meshes = r->record_meshes();
+                batch.clear();
+                for (size_t i = 0; i < records.size(); i++) {
+                    if (draws(*static_cast<const Cube*>(meshes[i]->owner))
+                        && frustum.sees(corner, records[i].min, records[i].max)) {
+                        batch.add(records[i], 2);
+                    }
                 }
+                if (batch.size() == 0) continue;
+                r->bind(from);
+                batch.draw(r->index_type());
+                frame.draws++;
+                frame.commands += batch.size();
             }
-            if (batch.size() == 0) continue;
-            r->bind(from);
-            batch.draw(r->index_type());
-            frame.draws++;
-            frame.commands += batch.size();
-        }
+        });
     }
     end_draws(context);
+}
+
+// Issues draws, after the same draws for depth alone when the camera pass was given a program for that.
+template <typename Issue>
+void mtr_cubes::shade_once(Issue issue) const {
+    if (depth_program == 0) {
+        issue();
+        return;
+    }
+    const gl::Api& g = gl::api();
+    gl::GLint shading = 0;
+    gl::GLint func = 0;
+    gl::GLboolean writes = 0;
+    gl::GLboolean colors[4] = {};
+    g.glGetIntegerv(gl::CURRENT_PROGRAM, &shading);
+    g.glGetIntegerv(gl::DEPTH_FUNC, &func);
+    g.glGetBooleanv(gl::DEPTH_WRITEMASK, &writes);
+    g.glGetBooleanv(gl::COLOR_WRITEMASK, colors);
+    g.glUseProgram(depth_program);
+    g.glColorMask(0, 0, 0, 0);
+    issue();
+    g.glUseProgram(static_cast<gl::GLuint>(shading));
+    g.glColorMask(colors[0], colors[1], colors[2], colors[3]);
+    g.glDepthMask(0);
+    g.glDepthFunc(gl::LEQUAL);
+    issue();
+    g.glDepthFunc(static_cast<gl::GLenum>(func));
+    g.glDepthMask(writes);
 }
 
 // One round of the GPU culler over `regions`. Returns the commands it wrote.
@@ -636,12 +669,15 @@ int32_t mtr_cubes::cull_and_draw(const Origin& from, Draws draws) {
         commands += std::max(n, 0);
     }
     mcl_end_cull(culler);
+    mcl_begin_draw(culler);  // what shade_once changes between the draws it puts back before they end
     // A region that got no commands this round still holds the last round's.
-    for (size_t i = 0; i < regions.size(); i++) {
-        if (region_commands[i] <= 0) continue;
-        regions[i]->bind(from);
-        mcl_draw(culler, regions[i]->cull_state(), regions[i]->index_type());
-    }
+    shade_once([&] {
+        for (size_t i = 0; i < regions.size(); i++) {
+            if (region_commands[i] <= 0) continue;
+            regions[i]->bind(from);
+            mcl_draw(culler, regions[i]->cull_state(), regions[i]->index_type());
+        }
+    });
     mcl_end_draw(culler);
     return commands;
 }
@@ -785,7 +821,7 @@ int32_t mtr_cubes_view(mtr_cubes* cubes, cv_world* world, const mtr_view* view, 
     });
 }
 
-int32_t mtr_cubes_draw_camera(mtr_cubes* cubes) {
+int32_t mtr_cubes_draw_camera(mtr_cubes* cubes, uint32_t depth_program) {
     if (cubes == nullptr) return fail(MTR_ERR_ARG, "null cubes");
     if (const int32_t e = require_gl(cubes->context); e != MTR_OK) return e;
     StateGuard guard("terrain camera", mason::kResetsVertexArray | mason::kResetsActiveTexture | mason::kResetsBuffers
@@ -793,9 +829,11 @@ int32_t mtr_cubes_draw_camera(mtr_cubes* cubes) {
     return contained([&] {
         cubes->frame.hidden = static_cast<int32_t>(
             std::count_if(cubes->live.begin(), cubes->live.end(), [&](const Cube* c) { return !cubes->may_draw(*c); }));
+        cubes->depth_program = depth_program;
         cubes->draw_solid(cubes->view_projection, cubes->origin, true, [&](const Cube& c) {
             return cubes->may_draw(c) && (!cubes->walked || c.seen == cubes->view_number);
         });
+        cubes->depth_program = 0;
         return MTR_OK;
     });
 }

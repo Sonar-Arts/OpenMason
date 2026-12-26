@@ -19,7 +19,7 @@ import java.nio.file.Path;
  * FFM binding for the engine's native atmosphere ({@code mason/atmosphere.h}, {@code matm_*}, OpenMason #125): the
  * day/night and celestial cycle model ({@link CelestialModel}, {@link CelestialClock}, {@link SkyModel}) and the
  * fog model ({@link Fog}, GLSL {@code /shaders/atmosphere/fog.glsl}). The model, its arithmetic and the fog's
- * uniform buffer are native; this class resolves the symbols, checks the handshake and marshals structs.
+ * uniform buffer are native, as is the map its ground fog lies on ({@link FogMap}); this class resolves the symbols, checks the handshake and marshals structs.
  *
  * <p>No Java fallback: when the library is missing or its ABI differs, every call throws
  * {@link IllegalStateException} with {@link #unavailableReason()}. Only the fog's buffer needs a GL context;
@@ -30,12 +30,12 @@ public final class MasonAtmosphere {
     private static final Logger LOGGER = LoggerFactory.getLogger(MasonAtmosphere.class);
 
     /** Must equal {@code MATM_ABI_VERSION} in atmosphere.h (build-kernels.sh checks both sides). */
-    static final int EXPECTED_ABI = 2;
+    static final int EXPECTED_ABI = 3;
 
     /** {@code MATM_ERR_ARG}, {@code MATM_ERR_RANGE}: the caller's value was refused. */
     private static final int ERR_ARG = -1, ERR_RANGE = -2;
     /** {@code MATM_FOG_BLOCK_FLOATS}. */
-    public static final int FOG_BLOCK_FLOATS = 64;
+    public static final int FOG_BLOCK_FLOATS = 80;
 
     private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
     private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
@@ -70,6 +70,11 @@ public final class MasonAtmosphere {
     private static final MethodHandle FOG_BLOCK;
     private static final MethodHandle FOG_EVAL;
     private static final MethodHandle FOG_LAYER_DEPTH;
+    private static final MethodHandle FOG_GROUND_EVAL;
+    static final MethodHandle FOG_MAP_CREATE;
+    static final MethodHandle FOG_MAP_DESTROY;
+    static final MethodHandle FOG_MAP_MOVE;
+    static final MethodHandle FOG_MAP_COMMIT;
     private static final MethodHandle FOG_CREATE;
     private static final MethodHandle FOG_SET_SETTINGS;
     private static final MethodHandle FOG_GET_SETTINGS;
@@ -131,13 +136,19 @@ public final class MasonAtmosphere {
         SEA_HORIZON = handle(lookup, "matm_sea_horizon", FunctionDescriptor.of(F32, F32, F32));
         SUNSET_WEIGHT = handle(lookup, "matm_sunset_weight", FunctionDescriptor.of(F32, F32, ADDR, ADDR));
         FOG_DEFAULTS = handle(lookup, "matm_fog_settings_default", FunctionDescriptor.of(I32, ADDR));
-        FOG_BLOCK = handle(lookup, "matm_fog_block", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR));
+        FOG_BLOCK = handle(lookup, "matm_fog_block", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR));
         FOG_EVAL = handle(lookup, "matm_fog_eval", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR, ADDR));
         FOG_LAYER_DEPTH = handle(lookup, "matm_fog_layer_depth", FunctionDescriptor.of(F32, ADDR, ADDR, ADDR));
+        FOG_GROUND_EVAL = handle(lookup, "matm_fog_ground_eval",
+            FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR, F32, ADDR, ADDR));
+        FOG_MAP_CREATE = handle(lookup, "matm_fog_map_create", FunctionDescriptor.of(ADDR, I32, F32));
+        FOG_MAP_DESTROY = handle(lookup, "matm_fog_map_destroy", FunctionDescriptor.ofVoid(ADDR));
+        FOG_MAP_MOVE = handle(lookup, "matm_fog_map_move", FunctionDescriptor.of(I32, ADDR, I64, I64, I32, ADDR));
+        FOG_MAP_COMMIT = handle(lookup, "matm_fog_map_commit", FunctionDescriptor.of(I32, ADDR));
         FOG_CREATE = handle(lookup, "matm_fog_create", FunctionDescriptor.of(ADDR, I32));
         FOG_SET_SETTINGS = handle(lookup, "matm_fog_set_settings", FunctionDescriptor.of(I32, ADDR, ADDR));
         FOG_GET_SETTINGS = handle(lookup, "matm_fog_get_settings", FunctionDescriptor.of(I32, ADDR, ADDR));
-        FOG_UPDATE = handle(lookup, "matm_fog_update", FunctionDescriptor.of(I32, ADDR, ADDR));
+        FOG_UPDATE = handle(lookup, "matm_fog_update", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR));
         FOG_ATTACH = handle(lookup, "matm_fog_attach", FunctionDescriptor.of(I32, ADDR, I32));
         FOG_BUFFER = handle(lookup, "matm_fog_buffer", FunctionDescriptor.of(I32, ADDR));
         FOG_UPLOADS = handle(lookup, "matm_fog_uploads", FunctionDescriptor.of(I64, ADDR));
@@ -168,7 +179,7 @@ public final class MasonAtmosphere {
         if (!isAvailable()) throw new IllegalStateException(FAILURE);
     }
 
-    private static String lastError() {
+    static String lastError() {
         try {
             MemorySegment text = (MemorySegment) LAST_ERROR.invokeExact();
             return text.reinterpret(4096).getString(0);
@@ -319,17 +330,18 @@ public final class MasonAtmosphere {
      * The {@code MasonFog} uniform block for a frame ({@code matm_fog_block}): {@link #FOG_BLOCK_FLOATS} floats, as
      * {@code /shaders/atmosphere/fog.glsl} declares them. Needs no GL context.
      *
+     * @param map where the ground fog lies; null = none
      * @throws IllegalArgumentException when a value is outside its range
      */
-    public static float[] fogBlock(FogSettings settings, FogFrame frame) {
+    public static float[] fogBlock(FogSettings settings, FogFrame frame, FogMap map) {
         requireAvailable();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment s = arena.allocate(FogSettings.BYTES, 4);
             settings.writeTo(s);
-            MemorySegment f = arena.allocate(FogFrame.BYTES, 4);
+            MemorySegment f = arena.allocate(FogFrame.BYTES, 8);
             frame.writeTo(f);
             MemorySegment out = arena.allocate(F32, FOG_BLOCK_FLOATS);
-            check((int) FOG_BLOCK.invokeExact(s, f, out), "matm_fog_block");
+            check((int) FOG_BLOCK.invokeExact(s, f, FogMap.pointer(map), out), "matm_fog_block");
             return out.toArray(F32);
         } catch (Throwable t) {
             throw rethrow(t);
@@ -338,8 +350,8 @@ public final class MasonAtmosphere {
 
     /**
      * What the fog does to a surface at the eye + (x, y, z) in render space ({@code matm_fog_eval}), exactly as
-     * the shader does: shown = surface x transmittance + light, in the space the frame mixes in. Needs no GL
-     * context.
+     * the shader does: shown = surface x transmittance + light, in the space the frame mixes in. Without the ground
+     * fog ({@link #fogGroundEval}). Needs no GL context.
      *
      * @return four values: the transmittance, then the light the air adds (r, g, b)
      */
@@ -348,11 +360,36 @@ public final class MasonAtmosphere {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment s = arena.allocate(FogSettings.BYTES, 4);
             settings.writeTo(s);
-            MemorySegment f = arena.allocate(FogFrame.BYTES, 4);
+            MemorySegment f = arena.allocate(FogFrame.BYTES, 8);
             frame.writeTo(f);
             MemorySegment to = arena.allocateFrom(F32, x, y, z);
             MemorySegment out = arena.allocate(F32, 4);
             check((int) FOG_EVAL.invokeExact(s, f, to, out, out.asSlice(4)), "matm_fog_eval");
+            return out.toArray(F32);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * What the ground fog does to a surface {@code dist} blocks from the eye along the unit direction (x, y, z)
+     * ({@code matm_fog_ground_eval}), exactly as the shader does: shown = surface x transmittance + light, in the
+     * scene's working space. Needs no GL context.
+     *
+     * @return four values: the transmittance, then the light the fog adds (r, g, b)
+     */
+    public static float[] fogGroundEval(FogSettings settings, FogFrame frame, FogMap map, float x, float y, float z,
+                                        float dist) {
+        requireAvailable();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment s = arena.allocate(FogSettings.BYTES, 4);
+            settings.writeTo(s);
+            MemorySegment f = arena.allocate(FogFrame.BYTES, 8);
+            frame.writeTo(f);
+            MemorySegment dir = arena.allocateFrom(F32, x, y, z);
+            MemorySegment out = arena.allocate(F32, 4);
+            check((int) FOG_GROUND_EVAL.invokeExact(s, f, FogMap.pointer(map), dir, dist, out, out.asSlice(4)),
+                "matm_fog_ground_eval");
             return out.toArray(F32);
         } catch (Throwable t) {
             throw rethrow(t);
@@ -365,7 +402,7 @@ public final class MasonAtmosphere {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment s = arena.allocate(FogSettings.BYTES, 4);
             settings.writeTo(s);
-            MemorySegment f = arena.allocate(FogFrame.BYTES, 4);
+            MemorySegment f = arena.allocate(FogFrame.BYTES, 8);
             frame.writeTo(f);
             float depth = (float) FOG_LAYER_DEPTH.invokeExact(s, f, arena.allocateFrom(F32, x, y, z));
             if (depth < 0f) throw new IllegalArgumentException(lastError());
@@ -401,9 +438,12 @@ public final class MasonAtmosphere {
      */
     public static final class Fog implements AutoCloseable {
 
+        /** {@code MATM_FOG_MAP_UNIT}: the texture unit reserved for the ground fog's map. */
+        public static final int MAP_UNIT = 24;
+
         private MemorySegment ptr;
         private final Arena arena = Arena.ofConfined();
-        private final MemorySegment frameStruct = arena.allocate(FogFrame.BYTES, 4);
+        private final MemorySegment frameStruct = arena.allocate(FogFrame.BYTES, 8);
         private final MemorySegment settingsStruct = arena.allocate(FogSettings.BYTES, 4);
 
         private Fog(MemorySegment ptr) {
@@ -435,17 +475,31 @@ public final class MasonAtmosphere {
             }
         }
 
-        /** Uploads this frame's block (nothing when it is unchanged) and re-binds the buffer to its binding point. */
+        /** {@link #update(FogFrame, FogMap)} without ground fog. */
         public void update(FogFrame frame) {
+            update(frame, null);
+        }
+
+        /**
+         * Uploads this frame's block (nothing when it is unchanged) and re-binds the buffer to its binding point; with
+         * ground fog this frame, also the cells that are new to {@code map}, whose texture stays on unit
+         * {@link #MAP_UNIT}.
+         *
+         * @param map where the ground fog lies; null = none
+         */
+        public void update(FogFrame frame, FogMap map) {
             frame.writeTo(frameStruct);
             try {
-                check((int) FOG_UPDATE.invokeExact(live(), frameStruct), "matm_fog_update");
+                check((int) FOG_UPDATE.invokeExact(live(), frameStruct, FogMap.pointer(map)), "matm_fog_update");
             } catch (Throwable t) {
                 throw rethrow(t);
             }
         }
 
-        /** Points a linked program's {@code MasonFog} block at this buffer: once per program. */
+        /**
+         * Points a linked program's {@code MasonFog} block at this buffer and its ground-fog sampler at
+         * {@link #MAP_UNIT}: once per program, and required for one that fogs surfaces.
+         */
         public void attach(int program) {
             try {
                 check((int) FOG_ATTACH.invokeExact(live(), program), "matm_fog_attach");

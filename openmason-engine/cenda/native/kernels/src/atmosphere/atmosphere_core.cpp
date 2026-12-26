@@ -21,8 +21,8 @@ static_assert(sizeof(matm_clock) == 24);
 static_assert(sizeof(matm_track_key) == 20);
 static_assert(sizeof(matm_track) == 244);
 static_assert(sizeof(matm_fog_layer) == 20);
-static_assert(sizeof(matm_fog_settings) == 56);
-static_assert(sizeof(matm_fog_frame) == 144);
+static_assert(sizeof(matm_fog_settings) == 72);
+static_assert(sizeof(matm_fog_frame) == 168);
 
 namespace mason::atmosphere {
 

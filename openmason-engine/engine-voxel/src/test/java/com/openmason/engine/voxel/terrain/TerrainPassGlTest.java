@@ -62,6 +62,7 @@ class TerrainPassGlTest {
         uniform mat4 vp;
         uniform usamplerBuffer quads;
         flat out uint tint;
+        invariant gl_Position;
         const vec3 CORNER[24] = vec3[24](
             vec3(0,1,1), vec3(1,1,1), vec3(1,1,0), vec3(0,1,0), vec3(0,0,0), vec3(1,0,0), vec3(1,0,1), vec3(0,0,1),
             vec3(1,0,0), vec3(0,0,0), vec3(0,1,0), vec3(1,1,0), vec3(0,0,1), vec3(1,0,1), vec3(1,1,1), vec3(0,1,1),
@@ -111,7 +112,7 @@ class TerrainPassGlTest {
 
     private long window;
     private NativePassCheck nativePasses;
-    private int program, atMatrix, atFade;
+    private int program, depthProgram, atMatrix, atFade;
     private int framebuffer;
     private int junkSampler, junkBuffer, junkArray;
     private final Matrix4f viewProjection = new Matrix4f();
@@ -146,11 +147,10 @@ class TerrainPassGlTest {
         glViewport(0, 0, W, H);
         glEnable(GL_DEPTH_TEST);
 
-        program = glCreateProgram();
-        attach(GL_VERTEX_SHADER, VERTEX.replace("NODE_XZ", "8.0").replace("NODE_Y", nodeYBias()));
-        attach(GL_FRAGMENT_SHADER, FRAGMENT);
-        glLinkProgram(program);
-        assertEquals(GL_TRUE, glGetProgrami(program, GL_LINK_STATUS), glGetProgramInfoLog(program));
+        depthProgram = link("#version 330 core\nvoid main() { }\n");
+        glUseProgram(depthProgram);
+        glUniform1i(glGetUniformLocation(depthProgram, "quads"), MmsQuadCodec.QUAD_TEXTURE_UNIT);
+        program = link(FRAGMENT);
         glUseProgram(program);
         atMatrix = glGetUniformLocation(program, "vp");
         atFade = glGetUniformLocation(program, "fade");
@@ -168,7 +168,16 @@ class TerrainPassGlTest {
         return (-com.openmason.engine.voxel.mms.mmsCore.MmsLodQuadCodec.nodeY(0)) + ".0";
     }
 
-    private void attach(int type, String source) {
+    private static int link(String fragment) {
+        int linked = glCreateProgram();
+        attach(linked, GL_VERTEX_SHADER, VERTEX.replace("NODE_XZ", "8.0").replace("NODE_Y", nodeYBias()));
+        attach(linked, GL_FRAGMENT_SHADER, fragment);
+        glLinkProgram(linked);
+        assertEquals(GL_TRUE, glGetProgrami(linked, GL_LINK_STATUS), glGetProgramInfoLog(linked));
+        return linked;
+    }
+
+    private static void attach(int program, int type, String source) {
         int s = glCreateShader(type);
         glShaderSource(s, source);
         glCompileShader(s);
@@ -290,6 +299,8 @@ class TerrainPassGlTest {
     private Picture picture(Matrix4f matrix, boolean clear, Runnable draws) {
         glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
         if (clear) glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glUseProgram(depthProgram);
+        glUniformMatrix4fv(glGetUniformLocation(depthProgram, "vp"), false, matrix.get(new float[16]));
         glUseProgram(program);
         glUniformMatrix4fv(atMatrix, false, matrix.get(new float[16]));
         draws.run();
@@ -383,7 +394,9 @@ class TerrainPassGlTest {
                     assertEquals(visibility.walkRadius(), seen.walkRadius(), what);
                     assertEquals(visibility.waterBackToFront().size(), seen.water(), what);
                     assertEquals(visibility.translucentBackToFront().size(), seen.translucent(), what);
-                    assertSame(solid, picture(viewProjection, true, amongJunk(cubes::drawCamera)), what + ": solid");
+                    assertSame(solid, picture(viewProjection, true, amongJunk(f % 2 == 0 ? cubes::drawCamera
+                        : () -> cubes.drawCamera(depthProgram))), what + (f % 2 == 0 ? ": solid" : ": solid, depth first"));
+                    assertTrue(glGetBoolean(GL_DEPTH_WRITEMASK) && glGetInteger(GL_DEPTH_FUNC) == GL_LESS, what);
                     assertSame(water, picture(viewProjection, false, amongJunk(cubes::drawWater)), what + ": water");
                     glEnable(GL_BLEND);
                     assertSame(glass, picture(viewProjection, false, amongJunk(cubes::drawTranslucent)), what + ": glass");

@@ -11,7 +11,7 @@ import java.lang.foreign.ValueLayout;
 public final class FogSettings {
 
     /** {@code sizeof(matm_fog_settings)}. */
-    public static final long BYTES = 56;
+    public static final long BYTES = 72;
     /** {@code MATM_FOG_LAYERS}. */
     public static final int LAYERS = 2;
 
@@ -27,6 +27,18 @@ public final class FogSettings {
     public final Layer[] layers = {new Layer(), new Layer()};
     public final float[] hazeTint = new float[3];
     public float startDistance;
+    public final Ground ground = new Ground();
+
+    /** Fog lying on the ground where a {@link FogMap} says ({@code matm_fog_ground}). */
+    public static final class Ground {
+        /** Extinction per block in the thick of it; 0 = no layer. */
+        public float density;
+        /** Blocks over the ground it thins out over, and under it. */
+        public float depth;
+        public float below;
+        /** Blocks of it an eye in the thick of it sees at least, whichever way it looks. */
+        public float haze;
+    }
 
     private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
 
@@ -42,6 +54,10 @@ public final class FogSettings {
         }
         for (int i = 0; i < 3; i++) out.set(F32, 40 + i * 4L, hazeTint[i]);
         out.set(F32, 52, startDistance);
+        out.set(F32, 56, ground.density);
+        out.set(F32, 60, ground.depth);
+        out.set(F32, 64, ground.below);
+        out.set(F32, 68, ground.haze);
     }
 
     /** Reads the struct from {@code in}. */
@@ -57,6 +73,10 @@ public final class FogSettings {
         }
         for (int i = 0; i < 3; i++) s.hazeTint[i] = in.get(F32, 40 + i * 4L);
         s.startDistance = in.get(F32, 52);
+        s.ground.density = in.get(F32, 56);
+        s.ground.depth = in.get(F32, 60);
+        s.ground.below = in.get(F32, 64);
+        s.ground.haze = in.get(F32, 68);
         return s;
     }
 }

@@ -12,7 +12,7 @@ import java.lang.foreign.ValueLayout;
 public final class FogFrame {
 
     /** {@code sizeof(matm_fog_frame)}. */
-    public static final long BYTES = 144;
+    public static final long BYTES = 168;
 
     /** {@code MATM_FOG_SPHERICAL}: the far dissolve measures a sphere round the eye, not a cylinder. */
     public static final int SPHERICAL = 1;
@@ -40,6 +40,12 @@ public final class FogFrame {
     public float mediumDepth;
     /** The final pass's tone curve ({@code tone_mapper}): {@link #TONE_MAPPER_ACES} or {@link #TONE_MAPPER_AGX}. */
     public int toneMapper;
+    /** The eye's world place, where the ground fog's map is read. */
+    public double eyeX;
+    public double eyeZ;
+    /** The light the ground fog scatters toward the eye, scene space, and its density's scale (0 = none). */
+    public final float[] groundColor = new float[3];
+    public float groundStrength;
 
     /** {@code CX_TONEMAPPER_ACES}. */
     public static final int TONE_MAPPER_ACES = 0;
@@ -99,7 +105,9 @@ public final class FogFrame {
         out.set(F32, 124, mediumDensity);
         out.set(F32, 128, mediumDepth);
         out.set(ValueLayout.JAVA_INT, 132, toneMapper);
-        out.set(F32, 136, 0f);
-        out.set(F32, 140, 0f);
+        out.set(ValueLayout.JAVA_DOUBLE, 136, eyeX);
+        out.set(ValueLayout.JAVA_DOUBLE, 144, eyeZ);
+        put3(out, 152, groundColor);
+        out.set(F32, 164, groundStrength);
     }
 }

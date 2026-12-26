@@ -39,7 +39,7 @@ public final class TerrainCubes implements AutoCloseable {
     private static final MethodHandle SET_HANDOVER = API.function("mtr_cubes_set_handover", FunctionDescriptor.of(I32, ADDR, I32));
     private static final MethodHandle BEGIN_FRAME = API.function("mtr_cubes_begin_frame", FunctionDescriptor.of(I32, ADDR));
     private static final MethodHandle VIEW = API.function("mtr_cubes_view", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR));
-    private static final MethodHandle DRAW_CAMERA = API.function("mtr_cubes_draw_camera", FunctionDescriptor.of(I32, ADDR));
+    private static final MethodHandle DRAW_CAMERA = API.function("mtr_cubes_draw_camera", FunctionDescriptor.of(I32, ADDR, I32));
     private static final MethodHandle DRAW_LAYER = API.function("mtr_cubes_draw_layer", FunctionDescriptor.of(I32, ADDR, I32));
     private static final MethodHandle DRAW_LIGHT = API.function("mtr_cubes_draw_light", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR));
     private static final MethodHandle PLAN_SHADOWS = API.function("mtr_cubes_plan_shadows",
@@ -273,8 +273,17 @@ public final class TerrainCubes implements AutoCloseable {
 
     /** Solid terrain of the view. Nothing nearer than the sky may be in the depth buffer yet. */
     public void drawCamera() {
+        drawCamera(0);
+    }
+
+    /**
+     * {@link #drawCamera()}, laying the depth down first with {@code depthProgram} (0 = not), so that the current
+     * program shades only what shows. The depth program must place vertices as the current one does (an invariant
+     * {@code gl_Position}) and discard the same fragments; it stays the caller's.
+     */
+    public void drawCamera(int depthProgram) {
         try {
-            check((int) DRAW_CAMERA.invokeExact(live()));
+            check((int) DRAW_CAMERA.invokeExact(live(), depthProgram));
         } catch (Throwable t) {
             throw NativeApi.rethrow(t);
         }

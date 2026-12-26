@@ -9,10 +9,10 @@
  *     by (matm_sky_at, #125 and #186). Everything a game tunes is data it passes in: the engine
  *     holds no day length, no palette. No GL: a server runs it.
  *
- *  2. FOG. One model for everything that lies between the eye and a surface, evaluated in closed
- *     form (no march): height fog in up to two exponential layers, a uniform medium around the
- *     eye (rain, snow, dust: the host's weather sets its density), and the far dissolve of the
- *     world into the sky. The air's light is the sky's own: the colour of the horizon in the
+ *  2. FOG. One model for everything that lies between the eye and a surface: height fog in up to
+ *     two exponential layers, a uniform medium around the eye (rain, snow, dust: the host's
+ *     weather sets its density) and the far dissolve of the world into the sky, all in closed
+ *     form, and a layer of GROUND FOG lying where a map of the host's says (#187). The air's light is the sky's own: the colour of the horizon in the
  *     direction looked along, with the evening's gold on the sun's side, the Earth's shadow
  *     opposite it and the sun's aureole, so fog and sky never part at the skyline. The frame's
  *     values live in ONE std140 uniform block (`MasonFog`, engine GLSL /shaders/atmosphere/fog.glsl),
@@ -21,7 +21,7 @@
  *
  * Contract notes:
  *  - Lives in libcenda_kernels with its OWN handshake (matm_abi_version).
- *  - GL: only matm_fog_create / update / attach / destroy touch GL, through the table cx_gl_load
+ *  - GL: only matm_fog_create / update / attach / destroy touch GL (a matm_fog_map does not), through the table cx_gl_load
  *    resolved (cenda/render.h); they fail with MATM_ERR_GL until it has. Everything else runs
  *    without a context.
  *  - Threading: the pure functions are reentrant. A matm_clock has ONE writer at a time (advance,
@@ -39,7 +39,7 @@
 extern "C" {
 #endif
 
-#define MATM_ABI_VERSION 2
+#define MATM_ABI_VERSION 3
 
 enum {
     MATM_OK = 0,
@@ -393,16 +393,28 @@ typedef struct matm_fog_layer {
     float max_opacity;   /* the most the layer hides however long the ray, 0 .. 1 */
 } matm_fog_layer;
 
+/* Fog lying on the ground wherever a matm_fog_map says: thickest at the ground, gone `depth` over it
+ * and `below` under it (smoothsteps), times the map's coverage. It is laid over the rest of the fog,
+ * nearest the eye, and mixed in the scene's working space whatever MATM_FOG_SCENE_MIX says. */
+typedef struct matm_fog_ground {
+    float density; /* extinction per block in the thick of it, >= 0; 0 = no layer */
+    float depth;   /* > 0 */
+    float below;   /* > 0: caves under it stay clear */
+    float haze;    /* an eye in the thick of it sees at least this many blocks of it whichever way it looks,
+                    * the sky overhead included; >= 0 */
+} matm_fog_ground;
+
 /* The fog's look: data the host owns. */
 typedef struct matm_fog_settings {
     matm_fog_layer layers[MATM_FOG_LAYERS];
     float haze_tint[3];   /* multiplies the sky light the layers scatter toward the eye (1 = the sky's own) */
     float start_distance; /* blocks from the eye before the layers begin, >= 0: nearer surfaces are
                            * untouched (and cost nothing) */
+    matm_fog_ground ground;
 } matm_fog_settings;
 
 /* No layers (density 0, base 64, scale heights of 64 blocks above and 16 below, opacity up to 1),
- * a white tint, start distance 0. Returns MATM_OK or MATM_ERR_ARG (null). */
+ * a white tint, start distance 0, no ground fog (density 0, 8 deep, 4 below, no haze). Returns MATM_OK or MATM_ERR_ARG (null). */
 int32_t matm_fog_settings_default(matm_fog_settings* out);
 
 enum {
@@ -438,21 +450,57 @@ typedef struct matm_fog_frame {
     int32_t tone_mapper;       /* the final pass's tone curve, which colours mixed as the screen shows
                                 * them go through and back: 0 ACES, 1 AgX (cenda/render.h
                                 * CX_TONEMAPPER_*). Was reserved (0 = ACES, as before). */
-    float reserved[2];         /* 0 */
+    double eye_x, eye_z;       /* the eye's WORLD place, where the ground fog's map is read */
+    float ground_color[3];     /* the light the ground fog scatters toward the eye, scene space */
+    float ground_strength;     /* scales its density this frame, >= 0; 0 = none */
 } matm_fog_frame;
 
-/* Floats in the MasonFog uniform block (16 vec4, std140). */
-#define MATM_FOG_BLOCK_FLOATS 64
+/* Where the ground fog lies: a window of an endless grid of square cells, kept round the eye. Each cell
+ * holds its coverage (0 = no fog .. 1) and the world height of its ground, both filtered linearly between
+ * the cells' centres; cell (x, z) spans the world from (x, z) * cell_size on. Moving the window asks only
+ * for the cells it has not had before. Host memory, no GL: a matm_fog keeps the texture (matm_fog_update).
+ *
+ * The fog thins out round the eye before the window ends, complete MATM_FOG_MAP_REACH of the window's side
+ * away, so keep the eye within the rest (half a side less the reach) of its centre. */
+typedef struct matm_fog_map matm_fog_map;
+
+#define MATM_FOG_MAP_FILLS 2
+#define MATM_FOG_MAP_REACH (15.0f / 32.0f)
+
+/* Cells to write: width * height (coverage, ground height) pairs without gaps, x fastest. The height of a
+ * cell matters where it or one of its eight neighbours has coverage. */
+typedef struct matm_fog_map_fill {
+    int64_t x, z;
+    int32_t width, height;
+    float* data;
+} matm_fog_map_fill;
+
+/* A window of cells * cells (4 .. 1024), empty until its first move. NULL on failure. */
+matm_fog_map* matm_fog_map_create(int32_t cells, float cell_size);
+void matm_fog_map_destroy(matm_fog_map* map);
+
+/* Moves the window's lowest cell to (x, z): the rectangles it now covers and did not before, at most
+ * MATM_FOG_MAP_FILLS (`refill`: all of it, for a world that has changed). Returns how many; write them, then
+ * matm_fog_map_commit. Until then the map stays as it was. */
+int32_t matm_fog_map_move(matm_fog_map* map, int64_t x, int64_t z, int32_t refill, matm_fog_map_fill out[MATM_FOG_MAP_FILLS]);
+
+/* Takes the cells the last matm_fog_map_move handed out. MATM_ERR_ARG (a coverage outside 0 .. 1, a height that
+ * is not finite) leaves the map as it was. */
+int32_t matm_fog_map_commit(matm_fog_map* map);
+
+/* Floats in the MasonFog uniform block (20 vec4, std140). */
+#define MATM_FOG_BLOCK_FLOATS 80
 
 /* Packs the block /shaders/atmosphere/fog.glsl declares, for a host that uploads it itself and
- * for tests. Returns MATM_OK or MATM_ERR_ARG (null, a value outside its range). No GL. */
-int32_t matm_fog_block(const matm_fog_settings* settings, const matm_fog_frame* frame,
+ * for tests. `map` may be NULL: no ground fog. Returns MATM_OK or MATM_ERR_ARG (null, a value outside
+ * its range). No GL. */
+int32_t matm_fog_block(const matm_fog_settings* settings, const matm_fog_frame* frame, const matm_fog_map* map,
                        float out[MATM_FOG_BLOCK_FLOATS]);
 
 /* What the fog does to a surface at eye + `to_point` (render space), exactly as the GLSL does:
  * `transmittance` (how much of the surface's own colour arrives) and `light` (what the air adds),
  * so that shown = surface * transmittance + light, in the space the frame mixes in. Includes the
- * far dissolve. For gameplay visibility, CPU-drawn things and tests. Returns MATM_OK or
+ * far dissolve, not the ground fog (matm_fog_ground_eval). For gameplay visibility, CPU-drawn things and tests. Returns MATM_OK or
  * MATM_ERR_ARG. No GL. */
 int32_t matm_fog_eval(const matm_fog_settings* settings, const matm_fog_frame* frame, const float to_point[3],
                       float* out_transmittance, float out_light[3]);
@@ -461,7 +509,17 @@ int32_t matm_fog_eval(const matm_fog_settings* settings, const matm_fog_frame* f
  * the closed form behind matm_fog_eval. Negative on bad input. No GL. */
 float matm_fog_layer_depth(const matm_fog_settings* settings, const matm_fog_frame* frame, const float to_point[3]);
 
+/* What the ground fog does to a surface `dist` blocks from the eye along `dir` (unit), exactly as the GLSL
+ * does (masonFogGround): shown = surface * transmittance + light, in the scene's working space, over the rest
+ * of the fog. `map` may be NULL. Returns MATM_OK or MATM_ERR_ARG. No GL. */
+int32_t matm_fog_ground_eval(const matm_fog_settings* settings, const matm_fog_frame* frame, const matm_fog_map* map,
+                             const float dir[3], float dist, float* out_transmittance, float out_light[3]);
+
 typedef struct matm_fog matm_fog;
+
+/* The texture unit the ground fog's map is bound to while there is one: reserved for it in every program
+ * that includes fog.glsl. */
+#define MATM_FOG_MAP_UNIT 24
 
 /* Creates the uniform buffer behind the MasonFog block and binds it to uniform-buffer binding
  * point `binding` (0 .. 35; programs' blocks start at 0, so 0 serves every program even without
@@ -475,12 +533,15 @@ int32_t matm_fog_set_settings(matm_fog* fog, const matm_fog_settings* settings);
 int32_t matm_fog_get_settings(const matm_fog* fog, matm_fog_settings* out);
 
 /* Uploads this frame's block (one glBufferSubData; skipped when nothing changed) and re-binds the
- * buffer to its binding point. The GL_UNIFORM_BUFFER binding is restored. Returns MATM_OK,
- * MATM_ERR_ARG or MATM_ERR_GL. */
-int32_t matm_fog_update(matm_fog* fog, const matm_fog_frame* frame);
+ * buffer to its binding point. With ground fog this frame it also brings the texture up to `map` (the
+ * cells that are new to it) and leaves it bound on MATM_FOG_MAP_UNIT. `map` may be NULL. The
+ * GL_UNIFORM_BUFFER binding and the active unit are restored. Returns MATM_OK, MATM_ERR_ARG or
+ * MATM_ERR_GL. */
+int32_t matm_fog_update(matm_fog* fog, const matm_fog_frame* frame, const matm_fog_map* map);
 
-/* Points `program`'s MasonFog block at the fog's binding point: once per program, after it is
- * linked. A program without the block is left alone. Returns MATM_OK, MATM_ERR_ARG (null,
+/* Points `program`'s MasonFog block at the fog's binding point and its ground-fog sampler at
+ * MATM_FOG_MAP_UNIT: once per program, after it is linked. REQUIRED for a program that fogs surfaces
+ * (masonApplyFog, masonFogGround). A program without them is left alone. Returns MATM_OK, MATM_ERR_ARG (null,
  * program 0) or MATM_ERR_GL. */
 int32_t matm_fog_attach(const matm_fog* fog, uint32_t program);
 

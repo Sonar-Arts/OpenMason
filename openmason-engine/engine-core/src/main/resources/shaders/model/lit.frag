@@ -3,7 +3,6 @@
 // A lit model, in a game as in the editor. The key light (sun, moon, a lamp) with its cascaded shadows, the frame's point
 // lights, its fog. A host shades on top of it: its GLSL is spliced in at the marker below, and may define
 //   MODEL_HOST_FINISH      vec4 modelFinish(vec3 lit, vec4 albedo, vec3 worldPos): the final colour, fog included
-//   MASON_FOG_HOST_LAYER   see /shaders/atmosphere/fog.glsl
 // It may read the uniforms and call the functions of this file.
 out vec4 FragColor;
 

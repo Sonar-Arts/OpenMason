@@ -1,4 +1,4 @@
-// Mason atmosphere (matm_fog_*): the fog model in closed form, without GL. The same arithmetic as
+// Mason atmosphere (matm_fog_*): the fog model in closed form, without GL (the ground fog: fog_ground.cpp). The same arithmetic as
 // the engine's /shaders/atmosphere/fog.glsl, which reads the block packed here: keep the two in
 // step (ctest `atmosphere` checks the closed form against a numeric integral, and the engine's
 // GL test checks the shader against matm_fog_eval).
@@ -14,9 +14,6 @@ namespace mason::atmosphere {
 namespace {
 
 float mix(float a, float b, float t) { return a * (1.0f - t) + b * t; }
-
-float* row(float* block, FogRow r) { return block + 4 * static_cast<int>(r); }
-const float* row(const float* block, FogRow r) { return block + 4 * static_cast<int>(r); }
 
 // The antiderivative of a layer's density profile over height y above its base (density 1 there):
 // exp(-k_above y) above, exp(k_below y) below.
@@ -132,6 +129,11 @@ int32_t check_fog_settings(const matm_fog_settings* s) {
     }
     if (!finite3(s->haze_tint)) return bad("haze_tint must be finite");
     if (!(s->start_distance >= 0.0f) || !std::isfinite(s->start_distance)) return bad("start_distance must be >= 0");
+    const matm_fog_ground& g = s->ground;
+    if (!(g.density >= 0.0f) || !std::isfinite(g.density)) return bad("the ground fog's density must be >= 0");
+    if (!(g.depth > 0.0f) || !std::isfinite(g.depth)) return bad("the ground fog's depth must be > 0");
+    if (!(g.below > 0.0f) || !std::isfinite(g.below)) return bad("the ground fog's below must be > 0");
+    if (!(g.haze >= 0.0f) || !std::isfinite(g.haze)) return bad("the ground fog's haze must be >= 0");
     return MATM_OK;
 }
 
@@ -153,10 +155,14 @@ int32_t check_fog_frame(const matm_fog_frame* f) {
     if (!(f->medium_density >= 0.0f) || !std::isfinite(f->medium_density)) return bad("medium_density must be >= 0");
     if (!(f->medium_depth >= 0.0f) || !std::isfinite(f->medium_depth)) return bad("medium_depth must be >= 0");
     if (f->tone_mapper < 0 || f->tone_mapper > 1) return bad("tone_mapper must be 0 (ACES) or 1 (AgX)");
+    if (!std::isfinite(f->eye_x) || !std::isfinite(f->eye_z)) return bad("the eye must be finite");
+    if (!finite3(f->ground_color)) return bad("ground_color must be finite");
+    if (!(f->ground_strength >= 0.0f) || !std::isfinite(f->ground_strength)) return bad("ground_strength must be >= 0");
     return MATM_OK;
 }
 
-void pack_fog_block(const matm_fog_settings& s, const matm_fog_frame& f, float out[MATM_FOG_BLOCK_FLOATS]) {
+void pack_fog_block(const matm_fog_settings& s, const matm_fog_frame& f, const matm_fog_map* map,
+                    float out[MATM_FOG_BLOCK_FLOATS]) {
     std::memset(out, 0, MATM_FOG_BLOCK_FLOATS * sizeof(float));
     float* eye = row(out, kRowEye);
     std::memcpy(eye, f.eye, 3 * sizeof(float));
@@ -213,6 +219,7 @@ void pack_fog_block(const matm_fog_settings& s, const matm_fog_frame& f, float o
     sky_veil[3] = veil;
     row(out, kRowMediumDepth)[0] = f.medium_depth;
     row(out, kRowMediumDepth)[1] = static_cast<float>(f.tone_mapper);
+    if (map != nullptr) pack_ground(s.ground, f, *map, out);
 }
 
 }  // namespace mason::atmosphere
@@ -234,16 +241,18 @@ int32_t matm_fog_settings_default(matm_fog_settings* out) {
     }
     out->haze_tint[0] = out->haze_tint[1] = out->haze_tint[2] = 1.0f;
     out->start_distance = 0.0f;
+    out->ground.depth = 8.0f;
+    out->ground.below = 4.0f;
     return MATM_OK;
 }
 
-int32_t matm_fog_block(const matm_fog_settings* settings, const matm_fog_frame* frame,
+int32_t matm_fog_block(const matm_fog_settings* settings, const matm_fog_frame* frame, const matm_fog_map* map,
                        float out[MATM_FOG_BLOCK_FLOATS]) {
     clear_error();
     if (int32_t r = check_fog_settings(settings); r != MATM_OK) return r;
     if (int32_t r = check_fog_frame(frame); r != MATM_OK) return r;
     if (out == nullptr) return bad("null out");
-    pack_fog_block(*settings, *frame, out);
+    pack_fog_block(*settings, *frame, map, out);
     return MATM_OK;
 }
 
@@ -255,7 +264,7 @@ int32_t matm_fog_eval(const matm_fog_settings* settings, const matm_fog_frame* f
     if (to_point == nullptr || out_transmittance == nullptr || out_light == nullptr) return bad("null argument");
     if (!finite3(to_point)) return bad("to_point must be finite");
     float block[MATM_FOG_BLOCK_FLOATS];
-    pack_fog_block(*settings, *frame, block);
+    pack_fog_block(*settings, *frame, nullptr, block);
     float dist = std::sqrt(to_point[0] * to_point[0] + to_point[1] * to_point[1] + to_point[2] * to_point[2]);
     float far = far_dissolve(block, to_point);
     const float* medium = row(block, kRowMedium);
@@ -294,7 +303,7 @@ float matm_fog_layer_depth(const matm_fog_settings* settings, const matm_fog_fra
         return -1.0f;
     }
     float block[MATM_FOG_BLOCK_FLOATS];
-    pack_fog_block(*settings, *frame, block);
+    pack_fog_block(*settings, *frame, nullptr, block);
     float dist = std::sqrt(to_point[0] * to_point[0] + to_point[1] * to_point[1] + to_point[2] * to_point[2]);
     Ray ray{};
     if (!layer_ray(block, to_point, dist, ray)) return 0.0f;
