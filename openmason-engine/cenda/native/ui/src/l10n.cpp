@@ -1,5 +1,7 @@
 #include "l10n.hpp"
 
+#include "text_edit.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -13,7 +15,7 @@ namespace mason::ui {
 
 namespace {
 
-// --- Characters, classified as Java's Character does ---------------------------------------------------------
+// --- Characters ------------------------------------------------------------------------------------------------
 
 struct CodePoint {
     char32_t value;
@@ -31,61 +33,9 @@ CodePoint code_point(std::string_view s, std::size_t at) {
     return {value, size};
 }
 
-// The basic plane is all the names, digits and accents below ever need.
-void append(std::string& out, char32_t c) {
-    if (c < 0x80) {
-        out += static_cast<char>(c);
-        return;
-    }
-    if (c < 0x800) {
-        out += static_cast<char>(0xC0 | c >> 6);
-    } else {
-        out += static_cast<char>(0xE0 | c >> 12);
-        out += static_cast<char>(0x80 | (c >> 6 & 0x3F));
-    }
-    out += static_cast<char>(0x80 | (c & 0x3F));
-}
+void append(std::string& out, char16_t c) { out += utf8({&c, 1}); }
 
-// Lengths of alternating runs from U+0000: not a letter or digit, letters and digits, not, ... Surrogates and beyond
-// are neither, because Java looks at single UTF-16 units.
-constexpr uint16_t kLetterRuns[] = {
-    48, 10, 7, 26, 6, 26, 47, 1, 10, 1, 4, 1, 5, 23, 1, 31, 1, 458, 4, 12, 14, 5, 7, 1, 1, 1, 129, 5, 1, 2, 2, 4, 1, 1,
-    6, 1, 1, 3, 1, 1, 1, 20, 1, 83, 1, 139, 8, 166, 1, 38, 2, 1, 6, 41, 71, 27, 4, 4, 45, 43, 21, 10, 4, 2, 1, 99, 1, 1,
-    15, 2, 7, 15, 2, 1, 16, 1, 1, 30, 29, 89, 11, 1, 14, 43, 9, 2, 4, 1, 5, 22, 4, 1, 9, 1, 3, 1, 23, 25, 7, 11, 5, 24,
-    1, 6, 17, 42, 58, 54, 3, 1, 18, 1, 7, 10, 4, 10, 1, 16, 4, 8, 2, 2, 2, 22, 1, 7, 1, 1, 3, 4, 3, 1, 16, 1, 13, 2, 1,
-    3, 4, 12, 10, 1, 8, 6, 4, 2, 2, 22, 1, 7, 1, 2, 1, 2, 1, 2, 31, 4, 1, 1, 7, 10, 2, 3, 16, 9, 1, 3, 1, 22, 1, 7, 1,
-    2, 1, 5, 3, 1, 18, 1, 15, 2, 4, 10, 9, 1, 11, 8, 2, 2, 2, 22, 1, 7, 1, 2, 1, 5, 3, 1, 30, 2, 1, 3, 4, 10, 1, 1, 17,
-    1, 1, 6, 3, 3, 1, 4, 3, 2, 1, 1, 1, 2, 3, 2, 3, 3, 3, 12, 22, 1, 21, 10, 21, 8, 1, 3, 1, 23, 1, 16, 3, 1, 26, 3, 2,
-    1, 2, 2, 4, 10, 16, 1, 4, 8, 1, 3, 1, 23, 1, 10, 1, 5, 3, 1, 31, 2, 1, 2, 4, 10, 1, 2, 17, 9, 1, 3, 1, 41, 2, 1, 16,
-    1, 5, 3, 8, 3, 4, 10, 10, 6, 5, 18, 3, 24, 1, 9, 1, 1, 2, 7, 31, 10, 17, 48, 1, 2, 12, 7, 9, 10, 39, 2, 1, 1, 1, 5,
-    1, 24, 1, 1, 1, 10, 1, 2, 9, 1, 2, 5, 1, 1, 9, 10, 2, 4, 32, 1, 31, 10, 22, 8, 1, 36, 27, 5, 115, 43, 20, 11, 6, 6,
-    4, 4, 3, 1, 3, 2, 7, 3, 4, 13, 12, 1, 1, 10, 6, 38, 1, 1, 5, 1, 2, 43, 1, 333, 1, 4, 2, 7, 1, 1, 1, 4, 2, 41, 1, 4,
-    2, 33, 1, 4, 2, 7, 1, 1, 1, 4, 2, 15, 1, 57, 1, 4, 2, 67, 37, 16, 16, 86, 2, 6, 3, 620, 2, 17, 1, 26, 5, 75, 6, 8,
-    7, 18, 13, 19, 14, 18, 14, 13, 1, 3, 15, 52, 35, 1, 4, 1, 3, 10, 38, 10, 6, 89, 7, 5, 2, 34, 1, 1, 5, 70, 10, 31,
-    39, 40, 2, 5, 11, 44, 4, 26, 6, 10, 38, 23, 9, 53, 43, 10, 6, 10, 13, 1, 93, 47, 17, 8, 3, 10, 41, 30, 13, 56, 26,
-    36, 28, 10, 3, 49, 2, 11, 5, 43, 2, 3, 41, 4, 1, 6, 1, 2, 3, 1, 5, 192, 64, 278, 2, 6, 2, 38, 2, 6, 2, 8, 1, 1, 1,
-    1, 1, 1, 1, 31, 2, 53, 1, 7, 1, 1, 3, 3, 1, 7, 3, 4, 2, 6, 4, 13, 5, 3, 1, 7, 116, 1, 13, 1, 16, 13, 101, 1, 4, 1,
-    2, 10, 1, 1, 3, 5, 6, 1, 1, 1, 1, 1, 1, 4, 1, 11, 2, 4, 5, 5, 4, 1, 52, 2, 2683, 229, 6, 4, 3, 2, 12, 38, 1, 1, 5,
-    1, 2, 56, 7, 1, 16, 23, 9, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 80, 1, 469, 2, 42, 5, 5, 2, 4, 86, 6, 3, 1,
-    90, 1, 4, 5, 43, 1, 94, 17, 32, 48, 16, 512, 6592, 64, 22157, 67, 46, 2, 269, 3, 28, 20, 47, 16, 31, 2, 70, 49, 9,
-    2, 103, 2, 67, 2, 2, 1, 1, 1, 8, 21, 16, 1, 3, 1, 4, 1, 23, 29, 52, 14, 50, 28, 10, 24, 6, 3, 1, 1, 2, 1, 38, 10,
-    23, 25, 29, 7, 47, 28, 11, 6, 5, 1, 25, 1, 41, 23, 3, 1, 8, 4, 10, 6, 23, 3, 1, 3, 50, 1, 1, 3, 2, 2, 5, 2, 1, 1, 1,
-    24, 3, 2, 11, 7, 3, 12, 6, 2, 6, 2, 6, 9, 7, 1, 7, 1, 43, 1, 14, 6, 115, 13, 10, 6, 11172, 12, 23, 4, 49, 8452, 366,
-    2, 106, 38, 7, 12, 5, 5, 1, 1, 10, 1, 13, 1, 5, 1, 1, 1, 2, 1, 2, 1, 108, 33, 363, 18, 64, 2, 54, 40, 12, 116, 5, 1,
-    135, 19, 10, 7, 26, 6, 26, 11, 89, 3, 6, 2, 6, 2, 6, 2, 3, 35,
-};
-
-bool is_letter_or_digit(char32_t c) {
-    char32_t end = 0;
-    bool letter = false;
-    for (const uint16_t run : kLetterRuns) {
-        end += run;
-        if (c < end) return letter;
-        letter = !letter;
-    }
-    return false;
-}
-
+// As Java's Character.isWhitespace: no-break spaces are none.
 bool is_space(char32_t c) {
     return (c >= 0x09 && c <= 0x0D) || (c >= 0x1C && c <= 0x20) || c == 0x1680 || (c >= 0x2000 && c <= 0x200A && c != 0x2007)
         || c == 0x2028 || c == 0x2029 || c == 0x205F || c == 0x3000;
@@ -243,7 +193,7 @@ void add_chain(const Locale& l, std::vector<std::string>& out) {
 // itself; what is not listed at all has the first, neutral format.
 struct NumberFormat {
     const char *group, *decimal, *minus, *before_percent, *after_percent;
-    char32_t zero;
+    char16_t zero;
     std::string_view locales;
 };
 constexpr NumberFormat kNumberFormats[] = {
@@ -307,7 +257,7 @@ std::string format(Decimal d, const NumberFormat& f, NumberStyle style) {
         d.whole += d.fraction.substr(0, 2);
         d.fraction.erase(0, 2);
     }
-    // Half even, except that Java takes a tie down when zeros follow the 5: "1.50" is 1, 13.5% is 13%.
+    // At most three decimals, or none; a tie goes to the even digit.
     std::string digits = d.whole + d.fraction;
     std::size_t decimals = d.fraction.size();
     const std::size_t most = style == NumberStyle::kPlain ? 3 : 0;
@@ -316,7 +266,7 @@ std::string format(Decimal d, const NumberFormat& f, NumberStyle style) {
         digits.resize(digits.size() - rest.size());
         decimals = most;
         const bool odd = !digits.empty() && (digits.back() - '0') % 2 != 0;
-        if (rest[0] > '5' || (rest[0] == '5' && (rest.size() == 1 ? odd : rest.find_first_not_of('0', 1) != std::string::npos))) {
+        if (rest[0] > '5' || (rest[0] == '5' && (odd || rest.find_first_not_of('0', 1) != std::string::npos))) {
             std::size_t i = digits.size();
             while (i > 0 && digits[i - 1] == '9') digits[--i] = '0';
             if (i == 0) digits.insert(0, 1, '1');
@@ -333,7 +283,7 @@ std::string format(Decimal d, const NumberFormat& f, NumberStyle style) {
     for (std::size_t i = zeros; i < digits.size(); i++) {
         if (i == whole) out += f.decimal;
         else if (i > zeros && i < whole && (whole - i) % 3 == 0) out += f.group;
-        append(out, f.zero + static_cast<char32_t>(digits[i] - '0'));
+        append(out, static_cast<char16_t>(f.zero + (digits[i] - '0')));
     }
     return out + (style == NumberStyle::kPercent ? f.after_percent : "");
 }
@@ -415,13 +365,7 @@ public:
 private:
     // Positions are told in UTF-16 units, as Java counts them.
     [[noreturn]] void fail(const std::string& problem, std::size_t at) const {
-        std::size_t units = 0;
-        for (std::size_t i = 0; i < at;) {
-            const std::size_t size = code_point(s_, i).size;
-            units += size == 4 ? 2 : 1;
-            i += size;
-        }
-        throw std::invalid_argument(problem + " (at " + std::to_string(units) + ")");
+        throw std::invalid_argument(problem + " (at " + std::to_string(utf16(s_.substr(0, at)).size()) + ")");
     }
 
     // To the end, or to the closing brace of a sub-message, which it leaves.
@@ -577,7 +521,9 @@ private:
         const std::size_t start = pos_;
         while (pos_ < s_.size()) {
             const CodePoint c = code_point(s_, pos_);
-            if (!is_letter_or_digit(c.value) && c.value != '_' && c.value != '-' && c.value != '.') break;
+            // Java looks at single UTF-16 units, so no letter beyond the basic plane counts.
+            const bool letter = c.value < 0x10000 && is_letter_or_digit(c.value);
+            if (!letter && c.value != '_' && c.value != '-' && c.value != '.') break;
             pos_ += c.size;
         }
         if (pos_ == start) fail(std::string("expected ") + what, start);
@@ -670,7 +616,7 @@ struct Renderer {
 
 // Deterministic: accented look-alikes for ASCII letters, brackets, and ~ up to 1.4 times the length.
 std::string pseudo_localized(std::string_view text) {
-    static constexpr std::u32string_view kLower = U"àƀçðéƒĝĥîĵķĺɱñöþǫŕšţûṽŵẋýž", kUpper = U"ÀƁÇÐÉƑĜĤÎĴĶĹṀÑÖÞǪŔŠŢÛṼŴẊÝŽ";
+    static constexpr std::u16string_view kLower = u"àƀçðéƒĝĥîĵķĺɱñöþǫŕšţûṽŵẋýž", kUpper = u"ÀƁÇÐÉƑĜĤÎĴĶĹṀÑÖÞǪŔŠŢÛṼŴẊÝŽ";
     static_assert(kLower.size() == 26 && kUpper.size() == 26);
     std::string out = "[";
     int length = 0;

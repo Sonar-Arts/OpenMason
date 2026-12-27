@@ -16,32 +16,32 @@
 
 namespace mason::ui {
 
-// --- Lines --------------------------------------------------------------------------------------------------
+// --- TextRows --------------------------------------------------------------------------------------------------
 
 struct TextStyle {
     std::optional<uint32_t> color;  // none: the element's
     bool bold = false, italic = false, underline = false;
     friend bool operator==(const TextStyle&, const TextStyle&) = default;
 };
-struct Span {
+struct TextSpan {
     TextStyle style;
     std::string text;
 };
-struct Run : Span {
+struct TextRun : TextSpan {
     float x = 0, width = 0;  // from the line's left edge
 };
-struct Line {
-    std::vector<Run> runs;
+struct TextRow {
+    std::vector<TextRun> runs;
     float width = 0;
 };
-struct Lines {
-    std::vector<Line> lines;
+struct TextRows {
+    std::vector<TextRow> lines;
     float width = 0;  // the widest
 };
 
 // [color=#RRGGBB], [color=#RRGGBBAA], [b], [i], [u] and their closing tags; "\[" and "\\" are literal, as is any other
 // bracket.
-std::vector<Span> parse_markup(std::string_view text);
+std::vector<TextSpan> parse_markup(std::string_view text);
 
 enum class WhiteSpace {
     kNoWrap,   // one line, as given
@@ -49,9 +49,11 @@ enum class WhiteSpace {
     kPreWrap,  // keeps spaces, breaks at \n, wraps at spaces
 };
 using MeasureText = std::function<float(std::string_view text, const TextStyle& style)>;
-// Lines no wider than `width`; spaces at a wrap are dropped, a word wider than a line breaks between grapheme clusters.
+// TextRows no wider than `width`; spaces at a wrap are dropped, a word wider than a line breaks between grapheme clusters.
 // max_lines 0: any number. `ellipsis` ends a cut or overfull last line with "...".
-Lines break_lines(const std::vector<Span>& text, WhiteSpace white_space, float width, int max_lines, bool ellipsis, const MeasureText& measure);
+TextRows break_lines(const std::vector<TextSpan>& text, WhiteSpace white_space, float width, int max_lines, bool ellipsis, const MeasureText& measure);
+
+bool is_blank(std::string_view text);  // nothing but white space
 
 // --- Elements -----------------------------------------------------------------------------------------------
 
@@ -78,7 +80,7 @@ public:
     // Labels that wrap, end in an ellipsis, limit their lines or carry markup; the others are one plain string.
     static bool breaks_lines(const Element& label);
     // Kept per label until something it depends on changes.
-    const Lines& lines(const Element& label, float width, float scale);
+    const TextRows& lines(const Element& label, float width, float scale);
     static SkFont styled(SkFont font, const TextStyle& style);
     static float line_pitch(const Element& label, const SkFont& font, float scale);  // from baseline to baseline
 
@@ -94,7 +96,7 @@ private:
     };
     struct Broken {
         std::optional<Key> key;
-        Lines lines;
+        TextRows lines;
     };
 
     Assets& assets_;

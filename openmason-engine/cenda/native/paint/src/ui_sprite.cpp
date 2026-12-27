@@ -23,9 +23,9 @@ std::optional<std::size_t> word(const Value* f, std::initializer_list<std::strin
     const auto it = s == nullptr ? words.end() : std::ranges::find(words, *s);
     return it == words.end() ? std::nullopt : std::optional(static_cast<std::size_t>(it - words.begin()));
 }
-std::optional<ScaleMode> scale_mode(const Value* f) {
+std::optional<ImageScale> scale_mode(const Value* f) {
     const auto i = word(f, {"stretch", "nine-slice", "tile", "integer"});
-    return i ? std::optional(static_cast<ScaleMode>(*i)) : std::nullopt;
+    return i ? std::optional(static_cast<ImageScale>(*i)) : std::nullopt;
 }
 
 Sprite read_sprite(const Value& v) {
@@ -41,8 +41,8 @@ Sprite read_sprite(const Value& v) {
     s.pivot_y = number(v, "pivotY", 0.5);
     if (const Value* slice = v.field("slice")) s.slice = {whole(*slice, "left"), whole(*slice, "top"), whole(*slice, "right"), whole(*slice, "bottom")};
     const std::initializer_list<std::string_view> fills = {"stretch", "tile", "hidden"};
-    s.edges = static_cast<Fill>(word(v.field("edges"), fills).value_or(0));
-    s.center = static_cast<Fill>(word(v.field("center"), fills).value_or(0));
+    s.edges = static_cast<SpriteFill>(word(v.field("edges"), fills).value_or(0));
+    s.center = static_cast<SpriteFill>(word(v.field("center"), fills).value_or(0));
     s.scale = scale_mode(v.field("scale"));
     if (const auto i = word(v.field("sampling"), {"nearest", "linear"})) s.linear = *i == 1;
     s.tint = parse_color(v.field("tint"), 0xFFFFFFFF);
@@ -50,7 +50,7 @@ Sprite read_sprite(const Value& v) {
     if (const Value* frames = v.field("frames"); frames != nullptr && frames->array() != nullptr) {
         for (const Value& f : *frames->array()) s.frames.push_back({whole(f, "x"), whole(f, "y"), number(f, "duration", 0)});
     }
-    s.loop = static_cast<Loop>(word(v.field("loop"), {"loop", "once", "ping-pong"}).value_or(0));
+    s.loop = static_cast<SpriteLoop>(word(v.field("loop"), {"loop", "once", "ping-pong"}).value_or(0));
     const Value* usable = v.field("sliceUsable");
     s.slice_usable = usable == nullptr || usable->is_true();
     return s;
@@ -122,19 +122,19 @@ sk_sp<SkTypeface> Assets::typeface(const std::string& component, const std::stri
 
 // --- Frames -------------------------------------------------------------------------------------------------
 
-FrameTime frame_at(const std::vector<SpriteFrame>& frames, Loop loop, double time) {
-    const std::size_t n = frames.size(), steps = loop == Loop::kPingPong && n > 1 ? 2 * n - 2 : n;  // 0 1 2 1, 0 1 2 1, ...
+FrameTime frame_at(const std::vector<SpriteFrame>& frames, SpriteLoop loop, double time) {
+    const std::size_t n = frames.size(), steps = loop == SpriteLoop::kPingPong && n > 1 ? 2 * n - 2 : n;  // 0 1 2 1, 0 1 2 1, ...
     const auto index = [&](std::size_t step) { return step < n ? step : 2 * n - 2 - step; };
     double period = 0;
     for (std::size_t i = 0; i < steps; i++) period += frames[index(i)].duration;
     if (n <= 1 || !(period > 0)) return {};
     const double t = std::max(0.0, time);
-    if (loop == Loop::kOnce && t >= period) return {n - 1, kNever};
-    const double cycle = loop == Loop::kOnce ? 0 : std::floor(t / period) * period, local = t - cycle;
+    if (loop == SpriteLoop::kOnce && t >= period) return {n - 1, kNever};
+    const double cycle = loop == SpriteLoop::kOnce ? 0 : std::floor(t / period) * period, local = t - cycle;
     double end = 0;
     for (std::size_t i = 0; i < steps; i++) {
         end += frames[index(i)].duration;
-        if (local < end) return {index(i), loop == Loop::kOnce && i == steps - 1 ? kNever : cycle + end};
+        if (local < end) return {index(i), loop == SpriteLoop::kOnce && i == steps - 1 ? kNever : cycle + end};
     }
     return {0, cycle + period + frames.front().duration};  // rounding at the very end of a cycle
 }
@@ -177,9 +177,9 @@ void nine_slice(std::vector<Patch>& out, const Sprite& s, int x, int y, const Re
         for (int col = 0; col < 3; col++) {
             Patch p{sx[col], sy[row], sx[col + 1] - sx[col], sy[row + 1] - sy[row], {dx[col], dy[row], dx[col + 1] - dx[col], dy[row + 1] - dy[row]}};
             const bool centre = col == 1 && row == 1;
-            if (p.sw <= 0 || p.sh <= 0 || p.to.empty() || (centre && s.center == Fill::kHidden)) continue;
-            p.tile_x = col == 1 && (centre ? s.center : s.edges) == Fill::kTile;
-            p.tile_y = row == 1 && (centre ? s.center : s.edges) == Fill::kTile;
+            if (p.sw <= 0 || p.sh <= 0 || p.to.empty() || (centre && s.center == SpriteFill::kHidden)) continue;
+            p.tile_x = col == 1 && (centre ? s.center : s.edges) == SpriteFill::kTile;
+            p.tile_y = row == 1 && (centre ? s.center : s.edges) == SpriteFill::kTile;
             p.tile_kx = p.tile_x ? cx * fit : p.to.width / static_cast<float>(p.sw);
             p.tile_ky = p.tile_y ? cy * fit : p.to.height / static_cast<float>(p.sh);
             out.push_back(p);
@@ -189,17 +189,17 @@ void nine_slice(std::vector<Patch>& out, const Sprite& s, int x, int y, const Re
 
 }  // namespace
 
-std::vector<Patch> lay_out(const Sprite& s, int x, int y, ScaleMode mode, const Rect& to, float kx, float ky, bool snap) {
+std::vector<Patch> lay_out_sprite(const Sprite& s, int x, int y, ImageScale mode, const Rect& to, float kx, float ky, bool snap) {
     std::vector<Patch> out;
     if (s.w <= 0 || s.h <= 0 || to.empty()) return out;
     const auto w = static_cast<float>(s.w), h = static_cast<float>(s.h);
-    if (mode == ScaleMode::kNineSlice) {
+    if (mode == ImageScale::kNineSlice) {
         nine_slice(out, s, x, y, to, kx, ky, snap);
-    } else if (mode == ScaleMode::kInteger) {
+    } else if (mode == ImageScale::kInteger) {
         const float k = integer_scale(std::min(to.width / w, to.height / h));
         out.push_back({x, y, s.w, s.h, {round_half_up(to.x + (to.width - w * k) * static_cast<float>(s.pivot_x)),
             round_half_up(to.y + (to.height - h * k) * static_cast<float>(s.pivot_y)), w * k, h * k}});
-    } else if (mode == ScaleMode::kTile) {
+    } else if (mode == ImageScale::kTile) {
         out.push_back({x, y, s.w, s.h, snapped(to, snap), true, true, texel_scale(kx, snap), texel_scale(ky, snap)});
     } else {
         out.push_back({x, y, s.w, s.h, snapped(to, snap)});
@@ -260,8 +260,8 @@ double draw_sprite(SkCanvas& c, const Picture& picture, const Sprite& s, const R
         y = s.frames[f.index].y;
         next = f.next;
     }
-    ScaleMode mode = scale_mode(style.get("-sb-image-scale")).value_or(s.scale.value_or(s.slice == Slice{} ? ScaleMode::kStretch : ScaleMode::kNineSlice));
-    if (mode == ScaleMode::kNineSlice && (s.slice == Slice{} || !s.slice_usable)) mode = ScaleMode::kStretch;
+    ImageScale mode = scale_mode(style.get("-sb-image-scale")).value_or(s.scale.value_or(s.slice == SpriteSlice{} ? ImageScale::kStretch : ImageScale::kNineSlice));
+    if (mode == ImageScale::kNineSlice && (s.slice == SpriteSlice{} || !s.slice_usable)) mode = ImageScale::kStretch;
     // The sheet's author knows whether the art is pixel art: a sprite's own sampling beats the element's.
     const std::string_view styled = style.keyword("-sb-sampling", "nearest");
     const bool linear = s.linear.value_or(styled == "linear");
@@ -275,7 +275,7 @@ double draw_sprite(SkCanvas& c, const Picture& picture, const Sprite& s, const R
     paint.setImageFilter(how.filter);
     const auto k = [&](double logical, int texels) { return static_cast<float>(logical * static_cast<double>(scale) / texels); };
     const SkSamplingOptions sampling(linear ? SkFilterMode::kLinear : SkFilterMode::kNearest);
-    for (const Patch& p : lay_out(s, x, y, mode, to, k(s.layout_width(), s.w), k(s.layout_height(), s.h), biased)) {
+    for (const Patch& p : lay_out_sprite(s, x, y, mode, to, k(s.layout_width(), s.w), k(s.layout_height(), s.h), biased)) {
         draw_patch(c, picture, p, sampling, biased, paint);
     }
     return next;

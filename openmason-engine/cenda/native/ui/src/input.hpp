@@ -44,6 +44,7 @@ std::string_view name(Device d);
 std::string_view name(Action a);
 std::string_view name(CancelReason r);
 std::string_view name(DismissReason r);
+std::optional<Action> action_named(std::string_view id);
 
 // GLFW's modifier bits and mouse buttons.
 enum Modifier { kShift = 1, kControl = 2, kAlt = 4, kSuper = 8 };
@@ -60,9 +61,9 @@ struct DragSession {
     const Value payload;
     const int button;
     const Device device;  // the mouse: follows the pointer; any other: moved by focus navigation
-    ElementPtr acceptor, drop_target;
+    ElementPtr acceptor = {}, drop_target = {};
     Outcome outcome = Outcome::kInProgress;
-    std::optional<CancelReason> cancel_reason;
+    std::optional<CancelReason> cancel_reason = {};
     bool superseded = false;
 
     bool live() const { return outcome == Outcome::kInProgress; }
@@ -469,6 +470,7 @@ private:
         bool blocked = false;  // by a modal
     };
     struct ThumbGrab {
+        ElementPtr container;
         bool vertical;
         float at;  // from the thumb's start
     };

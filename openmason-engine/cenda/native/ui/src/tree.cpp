@@ -48,12 +48,14 @@ WidgetTable WidgetTable::read(const Value& value) {
     const Value* widgets = value.field("widgets");
     if (const Array* list = widgets == nullptr ? nullptr : widgets->array()) {
         for (const Value& w : *list) {
-            Widget d{field_text(w, "type"), 1, false, false, {}};
+            Widget d;
+            d.type = field_text(w, "type");
             const Value* version = w.field("version");
             if (version != nullptr && version->number() != nullptr) d.version = static_cast<int>(*version->number());
             const Value *children = w.field("acceptsChildren"), *measured = w.field("measured"), *properties = w.field("properties");
             d.accepts_children = children != nullptr && children->is_true();
             d.measured = measured != nullptr && measured->is_true();
+            if (const Value* role = w.field("role"); role != nullptr && role->string() != nullptr) d.role = *role->string();
             if (const Array* props = properties == nullptr ? nullptr : properties->array()) {
                 for (const Value& p : *props) {
                     const Value *def = p.field("default"), *words = p.field("keywords");

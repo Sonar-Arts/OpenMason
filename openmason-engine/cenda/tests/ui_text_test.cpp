@@ -177,13 +177,9 @@ void trees(const Value& trace) {
             l10n.set_pseudo(at(s, 3).is_true());
             ui.set_metrics({400, 300, 1, 1});
             ui.update();
-            const std::size_t device = at(s, 4).is_true() ? 1 : 0;
-            const auto glyph = [&](std::string_view action) -> std::optional<std::string> {
-                const Value* keys = trace.field("glyphs")->field(action);
-                return keys == nullptr ? std::nullopt : std::optional(str(at(*keys, device)));
-            };
+            const Device device = at(s, 4).is_true() ? Device::kGamepad : Device::kKeyboard;
             std::string tree, missing, expected;
-            lines(accessibility_tree(ui, l10n, ui.find(str(at(s, 1))), glyph), 0, tree);
+            lines(accessibility_tree(ui, l10n, ui.find(str(at(s, 1))), ActionMap::defaults(), device), 0, tree);
             const std::string name = str(at(c, 0)) + " step " + std::to_string(step++);
             same(name, str(at(s, 5)), tree);
             for (const Diagnostic& d : ui.diagnostics()) if (d.code == "MISSING_TEXT_KEY") missing += "WARNING|" + d.element + "|" + d.message + "\n";

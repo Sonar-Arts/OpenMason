@@ -18,7 +18,7 @@ std::string localized(const Element& e, const Localizer& l10n, std::string_view 
     return l10n.text(key, e.prop("textArgs"), plain);
 }
 
-bool modal(const Element& e) { return e.text("focusScope") == "modal"; }
+bool modal(const Element& e) { return scope_kind(e) == ScopeKind::kModal; }
 
 // The visible labels in and below `e`, joined by spaces.
 void collect_labels(const Element& e, const Localizer& l10n, std::string& out) {
@@ -46,11 +46,10 @@ std::string value(const Element& e) {
 }
 
 std::vector<std::string> states(const Element& e, const Element* focused) {
-    const bool* focusable = e.prop("focusable").boolean();
     const std::string* status = e.prop("status").string();
     std::vector<std::string> out;
     const auto add = [&](bool on, std::string state) { if (on) out.push_back(std::move(state)); };
-    add(focusable != nullptr ? *focusable : e.is("Button") || e.is("TextField"), "focusable");
+    add(declares_focusable(e), "focusable");
     add(&e == focused, "focused");
     add(!e.enabled_in_hierarchy(), "disabled");
     add(e.has_state("checked"), "checked");
@@ -61,10 +60,10 @@ std::vector<std::string> states(const Element& e, const Element* focused) {
     return out;
 }
 
-void build(const Element& e, const Localizer& l10n, const Element* focused, const Glyph& glyph, std::vector<AccessibleNode>& out) {
+void build(const Element& e, const Localizer& l10n, const Element* focused, const ActionMap& map, Device device, std::vector<AccessibleNode>& out) {
     if (e.collapsed()) return;
     std::vector<AccessibleNode> children;
-    for (const ElementPtr& c : e.children) build(*c, l10n, focused, glyph, children);  // a hidden element can have visible ones
+    for (const ElementPtr& c : e.children) build(*c, l10n, focused, map, device, children);  // a hidden element can have visible ones
     AccessibleNode node{e.key, accessible_role(e), {}, {}, {}, {}, e.rect, {}, {}};
     if (e.visible()) node.name = accessible_name(e, l10n);
     if (!e.visible() || (node.role == "none" && node.name.empty() && !modal(e))) {
@@ -74,12 +73,7 @@ void build(const Element& e, const Localizer& l10n, const Element* focused, cons
     node.description = description(e, l10n);
     node.value = value(e);
     node.states = states(e, focused);
-    if (const Object* hints = e.prop("actionHints").object()) {
-        for (const auto& [action, label] : *hints) {
-            const std::optional<std::string> key = label.string() == nullptr ? std::nullopt : glyph(action);
-            if (key) node.hints.push_back(*key + ": " + *label.string());
-        }
-    }
+    for (const ActionHint& h : action_hints(e, map, device)) node.hints.push_back(h.glyph + ": " + h.label);
     node.children = std::move(children);
     out.push_back(std::move(node));
 }
@@ -97,7 +91,7 @@ std::string accessible_role(const Element& e) {
     if (!own.empty()) return std::string(own);
     if (modal(e)) return "dialog";
     const auto it = std::ranges::find_if(kRoles, [&](const auto& r) { return e.is(r.first); });
-    return it != std::end(kRoles) ? it->second : "none";
+    return it != std::end(kRoles) ? it->second : e.widget.role;
 }
 
 std::string accessible_name(const Element& e, const Localizer& l10n) {
@@ -111,9 +105,9 @@ std::string accessible_name(const Element& e, const Localizer& l10n) {
     return name.empty() ? tooltip_text(e, l10n) : name;
 }
 
-AccessibleNode accessibility_tree(const Instance& ui, const Localizer& l10n, const Element* focused, const Glyph& glyph) {
+AccessibleNode accessibility_tree(const Instance& ui, const Localizer& l10n, const Element* focused, const ActionMap& map, Device device) {
     std::vector<AccessibleNode> top;
-    build(ui.root(), l10n, focused, glyph, top);
+    build(ui.root(), l10n, focused, map, device, top);
     if (top.size() == 1) return std::move(top.front());
     return {"", "group", {}, {}, {}, {}, ui.root().rect, {}, std::move(top)};
 }

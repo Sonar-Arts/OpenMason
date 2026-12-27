@@ -161,8 +161,8 @@ std::size_t boundary_before(std::u16string_view s, std::size_t i, Next end_of) {
     return at;
 }
 
-bool is_word(std::u16string_view s) {
-    for (std::size_t i = 0; i < s.size();) {
+bool is_word(std::u16string_view s, std::size_t i, std::size_t end) {
+    while (i < end) {
         const char32_t c = code_point(s, i);
         if (is_letter_or_digit(c)) return true;
         i += units(c);
@@ -192,7 +192,7 @@ std::size_t next_word_end(std::u16string_view s, std::size_t i) {
     std::size_t start = std::min(i, s.size());
     for (std::size_t at = boundary_before(s, start, segment_end); at < s.size(); start = at) {
         at = segment_end(s, at);
-        if (is_word(s.substr(start, at - start))) return at;
+        if (is_word(s, start, at)) return at;
     }
     return s.size();
 }
@@ -200,7 +200,7 @@ std::size_t next_word_end(std::u16string_view s, std::size_t i) {
 std::size_t previous_word_start(std::u16string_view s, std::size_t i) {
     for (std::size_t end = std::min(i, s.size()); end > 0;) {
         const std::size_t start = boundary_before(s, end - 1, segment_end);
-        if (is_word(s.substr(start, end - start))) return start;
+        if (is_word(s, start, end)) return start;
         end = start;
     }
     return 0;
@@ -208,8 +208,11 @@ std::size_t previous_word_start(std::u16string_view s, std::size_t i) {
 
 std::pair<std::size_t, std::size_t> word_at(std::u16string_view s, std::size_t i) {
     if (s.empty()) return {0, 0};
-    const std::size_t start = boundary_before(s, std::min(i, s.size() - 1), segment_end);
-    return {snap_to_cluster(s, start), snap_to_cluster(s, segment_end(s, start))};
+    const std::size_t start = boundary_before(s, std::min(i, s.size() - 1), segment_end), end = segment_end(s, start);
+    // Java takes every position behind a surrogate pair for a boundary, except behind the text's first: a word of
+    // such letters selects from there on.
+    const bool behind_pair = i > 2 && i < s.size() && is_low(s[i - 1]) && is_high(s[i - 2]);
+    return {snap_to_cluster(s, behind_pair ? i : start), snap_to_cluster(s, end)};
 }
 
 std::size_t line_start(std::u16string_view s, std::size_t i) {

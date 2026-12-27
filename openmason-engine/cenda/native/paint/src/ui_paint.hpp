@@ -54,7 +54,7 @@ struct PaintHost {
     std::function<std::optional<CanvasCommands>(const Element& canvas)> canvas;
 };
 
-struct Frame {
+struct PaintFrame {
     double clock = 0;             // UI time in seconds, which animated sprites follow
     bool reduced_motion = false;  // sprites hold their still region
     const Tooltip* tooltip = nullptr;
@@ -67,15 +67,18 @@ struct NextChange {
     Rect area;
 };
 
+// A number as a script canvas writes it: at most 6 decimals, halves away from zero.
+std::string decimal(float value, int decimals);
+
 class Painter {
 public:
     Painter(Instance& ui, Assets& assets, Texts& texts, PaintHost host) : ui_(ui), assets_(assets), texts_(texts), host_(std::move(host)) {}
 
     // Every provider that will paint does its GL work. After layout, before the frame opens.
     void prepare();
-    NextChange paint(mp_surface& surface, const Frame& frame);
-    // For a widget the host is painting: draws its provider where the widget wants it.
-    void draw_provider(const Element& e, const Rect& rect);
+    NextChange paint(mp_surface& surface, const PaintFrame& frame);
+    // The element's draw provider. The host calls it back for a widget it is painting, at the widget's chosen moment.
+    void draw_provider(const Element& e);
 
 private:
     void entry(const PaintEntry& entry);
@@ -117,7 +120,7 @@ private:
     // Of the frame being painted.
     mp_surface* surface_ = nullptr;
     SkCanvas* canvas_ = nullptr;
-    Frame frame_;
+    PaintFrame frame_;
     NextChange next_;
     float scale_ = 1;
     SpritePaint lone_;  // a lone image's own tint and opacity

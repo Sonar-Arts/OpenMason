@@ -2,13 +2,11 @@
 // (docs/ui-program/ui-input.md sections 8 and 9). The tree is metadata for a platform bridge, tests and the editor.
 #pragma once
 
+#include "input.hpp"
 #include "instance.hpp"
 #include "l10n.hpp"
 
-#include <functional>
-#include <optional>
 #include <string>
-#include <string_view>
 #include <vector>
 
 namespace mason::ui {
@@ -24,7 +22,7 @@ struct AccessibleNode {
     // focusable, focused, disabled, checked, invalid, read-only, modal, status:<s>
     std::vector<std::string> states;
     Rect bounds;
-    std::vector<std::string> hints;  // "<glyph>: <label>"
+    std::vector<std::string> hints;  // "<key or button>: <label>"
     std::vector<AccessibleNode> children;
 };
 
@@ -33,10 +31,7 @@ std::string accessible_role(const Element& e);
 // `accessibleName`, else what the element shows: its text, its labels' for a control, its placeholder, its tooltip.
 std::string accessible_name(const Element& e, const Localizer& l10n);
 
-// What the player presses for an action ("ui.submit" -> "Enter"), empty when unbound; none for an unknown action.
-using Glyph = std::function<std::optional<std::string>(std::string_view action)>;
-
 // Collapsed and hidden elements are left out; an element without role and name gives its place to its children.
-AccessibleNode accessibility_tree(const Instance& ui, const Localizer& l10n, const Element* focused, const Glyph& glyph);
+AccessibleNode accessibility_tree(const Instance& ui, const Localizer& l10n, const Element* focused, const ActionMap& map, Device device);
 
 }  // namespace mason::ui

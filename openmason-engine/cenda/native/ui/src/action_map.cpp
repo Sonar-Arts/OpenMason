@@ -56,6 +56,11 @@ std::optional<KeyChord> parse_chord(std::string_view s) {
 
 }  // namespace
 
+std::optional<Action> action_named(std::string_view id) {
+    for (std::size_t i = 0; i < kActions; i++) if (name(static_cast<Action>(i)) == id) return static_cast<Action>(i);
+    return std::nullopt;
+}
+
 ActionMap ActionMap::defaults() {
     return {{{
         {{{265}}, {11}}, {{{264}}, {13}}, {{{263}}, {14}}, {{{262}}, {12}},  // arrows, D-pad
@@ -127,10 +132,8 @@ std::vector<ActionHint> action_hints(const Element& e, const ActionMap& map, Dev
     const Object* hints = e.prop("actionHints").object();
     if (hints == nullptr) return out;
     for (const auto& [id, label] : *hints) {
-        for (std::size_t i = 0; i < kActions; i++) {
-            const auto action = static_cast<Action>(i);
-            if (id == name(action) && label.string() != nullptr) out.push_back({action, map.glyph(action, device), *label.string()});
-        }
+        const auto action = action_named(id);
+        if (action && label.string() != nullptr) out.push_back({*action, map.glyph(*action, device), *label.string()});
     }
     return out;
 }

@@ -13,6 +13,7 @@ set_tests_properties(import PROPERTIES TIMEOUT 120)
 
 # The UI runtime (OpenMason #5): its objects, no shared library.
 file(GLOB _ui_tests CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/ui_*_test.cpp)
+list(FILTER _ui_tests EXCLUDE REGEX "ui_paint_test")  # needs Skia: at the end of this file
 foreach(_file IN LISTS _ui_tests)
     get_filename_component(_test ${_file} NAME_WE)
     string(REGEX REPLACE "_test$" "" _test ${_test})
@@ -238,4 +239,22 @@ if(TARGET mason_paint)
         add_custom_command(TARGET paint POST_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:mason_paint> $<TARGET_FILE_DIR:paint>)
     endif()
+endif()
+
+# The painting half of the UI runtime against pictures of the Java painter (fixtures/ui/paint). It links the library's
+# objects, because it looks behind the C ABI.
+if(TARGET mason_paint)
+    add_executable(ui_paint ui_paint_test.cpp)
+    target_link_libraries(ui_paint PRIVATE mason_paint_objects mason_ui)
+    target_compile_definitions(ui_paint PRIVATE MASON_PAINT_BUILD UI_PAINT_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/ui/paint"
+            UI_PAINT_FONTS="${CMAKE_SOURCE_DIR}/../engine-ui/src/test/resources/fonts")
+    if(MSVC)
+        set_property(TARGET ui_paint PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+        target_compile_options(ui_paint PRIVATE /GR-)
+    else()
+        target_compile_options(ui_paint PRIVATE -fno-rtti)
+        target_link_libraries(ui_paint PRIVATE cenda_warnings)
+    endif()
+    add_test(NAME ui_paint COMMAND ui_paint)
+    set_tests_properties(ui_paint PROPERTIES TIMEOUT 120)
 endif()

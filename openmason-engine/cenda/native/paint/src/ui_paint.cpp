@@ -28,16 +28,15 @@ const std::string* asset(const Value* v) {
     const std::string* s = v == nullptr ? nullptr : v->string();
     return s == nullptr || *s == "none" ? nullptr : s;
 }
-// The theme's name in `property`; null for a keyword.
-const std::string* theme_name(const Element& e, std::string_view property) {
-    const std::string* s = asset(e.computed.get(property));
+const std::string* surface_name(const Element& e) {
+    const std::string* s = asset(e.computed.get("-sb-surface"));
     return s == nullptr || *s == "auto" ? nullptr : s;
 }
 
 // An Image that is exactly one sprite draw. Its opacity and tint then ride on that draw's paint: a layer rounds twice.
 bool is_lone_image(const Element& e) {
     return e.is("Image") && e.children.empty() && !e.scroll_container() && !has(e, "background-color") && !has(e, "background-image")
-        && !has(e, "border-color") && !has(e, "-sb-shadow-color") && theme_name(e, "-sb-symbol") == nullptr && theme_name(e, "-sb-surface") == nullptr
+        && !has(e, "border-color") && !has(e, "-sb-shadow-color") && asset(e.computed.get("-sb-symbol")) == nullptr && surface_name(e) == nullptr
         && !e.states.contains("focus-visible");
 }
 
@@ -71,7 +70,7 @@ void Painter::prepare() {
 void Painter::prepare(const Element& e, const Rect& clip) {
     if (e.computed.collapsed() || e.computed.number("opacity", 1) <= 0) return;
     const Rect shown = clip.clipped(e.bounds);
-    const std::string* id = e.computed.hidden() || shown.empty() || e.bounds.empty() || e.rect.empty() ? nullptr : provider_of(e);
+    const std::string* id = e.computed.hidden() || shown.empty() || e.rect.empty() ? nullptr : provider_of(e);
     if (id != nullptr) {
         std::string problem;
         if (host_.prepare({HostDraw::Kind::kProvider, *id, e, e.rect, scale_}, problem) == HostAnswer::kFailed) {
@@ -83,7 +82,7 @@ void Painter::prepare(const Element& e, const Rect& clip) {
     for (const ElementPtr& c : e.children) if (!c->lifted) prepare(*c, inner);
 }
 
-NextChange Painter::paint(mp_surface& surface, const Frame& frame) {
+NextChange Painter::paint(mp_surface& surface, const PaintFrame& frame) {
     surface_ = &surface;
     canvas_ = surface.canvas();
     frame_ = frame;
@@ -124,7 +123,6 @@ void Painter::subtree(const Element& e) {
         const SkAutoCanvasRestore clip(canvas_, e.clips_children());
         if (e.clips_children()) canvas_->clipRect(sk(e.rect), e.computed.is("-sb-clip", "antialias"));
         for (const ElementPtr& c : e.children) if (!c->lifted) subtree(*c);
-        if (!e.clips_children()) canvas_->save();  // what the guard pops
     }
     if (e.scroll_container() && !hidden) scrollbars(e);
 }
@@ -153,8 +151,8 @@ void Painter::own(const Element& e, bool lone) {
     const float radius = px(e, "border-radius");
     if (const auto fill = color(e, "background-color")) fill_rounded(*canvas_, e.rect, radius, *fill);
     image(e, background_image);
-    if (const std::string* name = theme_name(e, "-sb-surface")) surface(e, *name);
-    if (const std::string* name = theme_name(e, "-sb-symbol")) symbol(e, *name);
+    if (const std::string* name = surface_name(e)) surface(e, *name);
+    if (const std::string* name = asset(e.computed.get("-sb-symbol"))) symbol(e, *name);
     if (e.is("Image")) image(e, asset(&e.prop("source")), image_shadow ? filter : nullptr);
     else content(e, has(e, "background-color") || background_image != nullptr, e.computed.keyword("-sb-surface", "auto") == "auto");
     border(e, radius);
@@ -174,7 +172,7 @@ void Painter::content(const Element& e, bool styled_background, bool auto_surfac
     } else if (e.is("Label")) {
         label(e);
     } else if (e.is("DrawProvider")) {
-        draw_provider(e, e.rect);
+        draw_provider(e);
     } else if (e.is("TextField")) {
         text_field(e, styled_background);
     } else if (e.is("Canvas")) {
@@ -205,15 +203,15 @@ HostAnswer Painter::ask(const HostDraw& what) {
     return answer;
 }
 
-void Painter::draw_provider(const Element& e, const Rect& rect) {
+void Painter::draw_provider(const Element& e) {
     const std::string* id = provider_of(e);
     // Clipped away: prepare skipped it too, and its texture may be an old one.
-    if (id == nullptr || canvas_->quickReject(sk(rect))) return;
-    const HostAnswer answer = ask({HostDraw::Kind::kProvider, *id, e, rect, scale_});
+    if (id == nullptr || canvas_->quickReject(sk(e.rect))) return;
+    const HostAnswer answer = ask({HostDraw::Kind::kProvider, *id, e, e.rect, scale_});
     if (answer == HostAnswer::kUnknown) {
         report(Diagnostic::Severity::kError, "MISSING_DRAW_PROVIDER", e, *id, "no draw provider '" + *id + "' is registered with this host");
     }
-    if (answer != HostAnswer::kDone) placeholder(rect);
+    if (answer != HostAnswer::kDone) placeholder(e.rect);
 }
 
 // Loud, so that a missing provider is never just an empty element.
@@ -261,9 +259,9 @@ void Painter::image(const Element& e, const std::string* reference, sk_sp<SkImag
     if (picture == nullptr) return;
     const Sprite& s = picture->region(e);
     double start = 0;  // looping sprites follow the document's clock, so all copies move in step
-    if (s.loop == Loop::kOnce && s.frames.size() > 1 && !frame_.reduced_motion) {
+    if (s.loop == SpriteLoop::kOnce && s.frames.size() > 1 && !frame_.reduced_motion) {
         Start& own = starts_[e];
-        if (own.sprite != s || frame_.clock < own.at) own = {s, frame_.clock};
+        if (!own.sprite) own = {s, frame_.clock};
         start = own.at;
     }
     SpritePaint how = lone_;
@@ -282,22 +280,22 @@ void Painter::label(const Element& e) {
     const uint32_t ink = text_color(e);
     const float baseline = r.y + texts_.baseline(e, r.width, r.height, scale_);
     const std::string_view effect = e.computed.keyword("-sb-text-effect", "shadow"), side = e.computed.keyword("text-align", "left");
-    const Align align = side == "center" ? Align::kCenter : side == "right" ? Align::kRight : Align::kLeft;
+    const TextAlign align = side == "center" ? TextAlign::kCenter : side == "right" ? TextAlign::kRight : TextAlign::kLeft;
     const auto shadow = color(e, "-sb-text-shadow-color");
-    const float anchor = align == Align::kCenter ? r.x + r.width / 2 : align == Align::kRight ? r.right() : r.x;
+    const float anchor = align == TextAlign::kCenter ? r.x + r.width / 2 : align == TextAlign::kRight ? r.right() : r.x;
     if (!Texts::breaks_lines(e)) return draw_text(*canvas_, text, anchor, baseline, *font, ink, align, effect, shadow);
 
-    const Lines& broken = texts_.lines(e, r.width, scale_);
+    const TextRows& broken = texts_.lines(e, r.width, scale_);
     const float pitch = Texts::line_pitch(e, *font, scale_);
     for (std::size_t i = 0; i < broken.lines.size(); i++) {
-        const Line& line = broken.lines[i];
+        const TextRow& line = broken.lines[i];
         const float y = baseline + static_cast<float>(i) * pitch;
-        const float x = align == Align::kCenter ? r.x + (r.width - line.width) / 2 : align == Align::kRight ? r.right() - line.width : r.x;
-        for (const Run& run : line.runs) {
+        const float x = align == TextAlign::kCenter ? r.x + (r.width - line.width) / 2 : align == TextAlign::kRight ? r.right() - line.width : r.x;
+        for (const TextRun& run : line.runs) {
             // A markup colour keeps the element's alpha, so fading the label fades every run.
             const uint32_t c = !run.style.color ? ink : ((*run.style.color >> 24) * (ink >> 24) / 255) << 24 | (*run.style.color & 0xFFFFFFu);
             const SkFont styled = Texts::styled(*font, run.style);
-            draw_text(*canvas_, run.text, x + run.x, y, styled, c, Align::kLeft, effect, shadow);
+            draw_text(*canvas_, run.text, x + run.x, y, styled, c, TextAlign::kLeft, effect, shadow);
             if (run.style.underline && !is_blank(run.text)) {
                 const float size = styled.getSize();
                 fill_rect(*canvas_, {x + run.x, y + std::max(1.0f, size * 0.1f), run.width, std::max(1.0f, size * 0.07f)}, c);
@@ -326,12 +324,12 @@ void Painter::text_field(const Element& e, bool styled_background) {
     const SkAutoCanvasRestore restore(canvas_, true);
     canvas_->clipRect(SkRect::MakeLTRB(g.left, r.y, g.left + g.width, r.bottom()), false);
     if (state->shown.empty() && !state->composing) {
-        draw_text(*canvas_, texts_.shown(e, "placeholder"), g.left, g.baseline(0), *font, kTextDisabled);
-        // falls through: an empty field still shows its caret, on its one empty line
+        return draw_text(*canvas_, texts_.shown(e, "placeholder"), g.left, g.baseline(0), *font, kTextDisabled);
     }
     const float x0 = g.left - state->scroll_x;
     const std::u16string_view shown = state->shown;
-    bool caret_due = state->caret.has_value();
+    std::optional<SkPoint> caret;  // the left end of its line's baseline at the caret
+    float caret_top = 0;
     for (std::size_t start = 0, i = 0; start <= shown.size(); i++) {
         const std::size_t end = line_end(shown, start);
         const std::u16string_view text = shown.substr(start, end - start);
@@ -349,14 +347,15 @@ void Painter::text_field(const Element& e, bool styled_background) {
                 fill_rect(*canvas_, {from, baseline + 2 * scale_, line.caret_x(text, b) - (from - x0), std::max(1.0f, scale_)}, ink);
             }
         }
-        if (caret_due && *state->caret <= end) {
-            caret_due = false;
-            const float x = x0 + line.caret_x(text, *state->caret - start);
-            if (e.computed.is("-sb-caret", "underscore")) draw_text(*canvas_, "_", x, baseline, *font, ink);
-            else fill_rect(*canvas_, {round_half_up(x), top + scale_, std::max(1.0f, 1.5f * scale_), g.line_height - 2 * scale_}, kTextPrimary);
+        if (!caret && state->caret && *state->caret <= end) {
+            caret = SkPoint::Make(x0 + line.caret_x(text, *state->caret - start), baseline);
+            caret_top = top;
         }
         start = end + 1;
     }
+    if (!caret) return;
+    if (e.computed.is("-sb-caret", "underscore")) draw_text(*canvas_, "_", caret->x(), caret->y(), *font, ink);
+    else fill_rect(*canvas_, {round_half_up(caret->x()), caret_top + scale_, std::max(1.0f, 1.5f * scale_), g.line_height - 2 * scale_}, kTextPrimary);
 }
 
 void Painter::tooltip(const Tooltip& t) {
@@ -417,12 +416,14 @@ void Painter::status(const Element& e) {
 
 namespace {
 
-// Java's (int) of a float: truncates, saturates, 0 for NaN.
-int to_int(float v) {
+// Java's conversion to an integer: truncates, saturates, 0 for NaN.
+template <typename T>
+T truncated(double v) {
+    const double limit = std::ldexp(1.0, std::numeric_limits<T>::digits);
     if (std::isnan(v)) return 0;
-    if (v >= 2147483648.0f) return std::numeric_limits<int>::max();
-    return v <= -2147483648.0f ? std::numeric_limits<int>::min() : static_cast<int>(v);
+    return v >= limit ? std::numeric_limits<T>::max() : v < -limit ? std::numeric_limits<T>::min() : static_cast<T>(v);
 }
+int to_int(float v) { return truncated<int>(static_cast<double>(v)); }
 
 float clamped(float v, float high) { return std::clamp(v, 0.0f, high); }
 
@@ -430,22 +431,18 @@ uint32_t argb(float rgb, float alpha) {
     return static_cast<uint32_t>(to_int(round_half_up(clamped(alpha, 1) * 255))) << 24 | (static_cast<uint32_t>(to_int(rgb)) & 0xFFFFFFu);
 }
 
-// Halves round away from zero. A float times 10^6 is exact in a double.
+}  // namespace
+
 std::string decimal(float value, int decimals) {
     const double v = static_cast<double>(value);
+    if (decimals <= 0) return std::to_string(truncated<int64_t>(std::floor(v + 0.5)));
     if (!std::isfinite(v)) return java_text(value);
     char out[64];
-    if (decimals <= 0) {
-        std::snprintf(out, sizeof out, "%.0f", std::floor(v + 0.5) + 0.0);
-        return out;
-    }
     const int places = std::min(decimals, 6);
-    const double power = std::pow(10.0, places);
+    const double power = std::pow(10.0, places);  // a float times 10^6 is exact in a double
     std::snprintf(out, sizeof out, "%.*f", places, std::round(v * power) / power);
     return out;
 }
-
-}  // namespace
 
 // Commands are floats, an opcode first. Coordinates are logical, from the element's corner; a colour is 0xRRGGBB and an
 // alpha. A command that is unknown or cut short ends the frame's drawing.
@@ -456,7 +453,6 @@ void Painter::script_canvas(const Element& e) {
     canvas_->clipRect(sk(e.rect), false);
     const int base = canvas_->getSaveCount();
     float tx = 0, ty = 0;
-    NextChange sprites;
     const auto named = [](std::span<const std::string> names, float index) {
         const int i = to_int(index);
         return i < 0 || static_cast<std::size_t>(i) >= names.size() ? nullptr : &names[static_cast<std::size_t>(i)];

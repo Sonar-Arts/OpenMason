@@ -54,15 +54,15 @@ void draw_symbol(SkCanvas& c, Symbol symbol, const Rect& box, uint32_t color);
 
 // `text` with typographic characters the font lacks (dashes, quotes, arrows, ...) as ASCII. Drawing and measuring
 // both go through it, so a line is as wide as what it shows.
-std::string fold(const SkFont& font, std::string_view text);
+std::string fold_text(const SkFont& font, std::string_view text);
 // Advance width. 0 for text with a character outside the basic plane, as the Java widgets measured it.
 float text_width(const SkFont& font, std::string_view text);
 
-enum class Align { kLeft, kCenter, kRight };
+enum class TextAlign { kLeft, kCenter, kRight };
 void draw_text(SkCanvas& c, std::string_view text, float x, float baseline, const SkFont& font, uint32_t color,
-               Align align = Align::kLeft);
+               TextAlign align = TextAlign::kLeft);
 // -sb-text-effect: "none", "title" or the house shadow, whose colour follows the text's alpha unless one is given.
-void draw_text(SkCanvas& c, std::string_view text, float x, float baseline, const SkFont& font, uint32_t color, Align align,
+void draw_text(SkCanvas& c, std::string_view text, float x, float baseline, const SkFont& font, uint32_t color, TextAlign align,
                std::string_view effect, std::optional<uint32_t> shadow);
 
 // A one-line box at (x, y), kept on a width x height screen.

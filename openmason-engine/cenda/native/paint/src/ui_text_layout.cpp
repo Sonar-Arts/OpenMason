@@ -20,7 +20,6 @@ bool is_space(char16_t c) {
     return (c >= 0x09 && c <= 0x0D) || (c >= 0x1C && c <= 0x20) || c == 0x1680 || (c >= 0x2000 && c <= 0x200A && c != 0x2007)
         || c == 0x2028 || c == 0x2029 || c == 0x205F || c == 0x3000;
 }
-bool blank(std::string_view text) { return std::ranges::all_of(utf16(text), is_space); }
 
 // "#rrggbb" or "#rrggbbaa" as ARGB. A sign may take the place of a digit, as in Java's parseLong.
 std::optional<uint32_t> markup_color(std::string_view v) {
@@ -38,8 +37,10 @@ std::optional<uint32_t> markup_color(std::string_view v) {
 
 }  // namespace
 
-std::vector<Span> parse_markup(std::string_view text) {
-    std::vector<Span> out;
+bool is_blank(std::string_view text) { return std::ranges::all_of(utf16(text), is_space); }
+
+std::vector<TextSpan> parse_markup(std::string_view text) {
+    std::vector<TextSpan> out;
     std::string pending;
     std::vector<uint32_t> colors;
     int bold = 0, italic = 0, underline = 0;
@@ -91,19 +92,19 @@ public:
     Breaker(float width, const MeasureText& measure)
         : limit_(std::isfinite(width) ? std::max(0.0f, width) + 1 : kInfinite), measure_(measure) {}  // boxes round to whole pixels
 
-    std::vector<std::vector<Span>> lines{1};
+    std::vector<std::vector<TextSpan>> lines{1};
 
-    float width(const std::vector<Span>& spans) const {
+    float width(const std::vector<TextSpan>& spans) const {
         float w = 0;
-        for (const Span& s : spans) w += measure_(s.text, s.style);
+        for (const TextSpan& s : spans) w += measure_(s.text, s.style);
         return w;
     }
-    bool fits(const std::vector<Span>& line) const { return !(width(line) > limit_); }
+    bool fits(const std::vector<TextSpan>& line) const { return !(width(line) > limit_); }
 
     // Words (which may span styles), single spaces and line breaks in order.
-    void wrap(const std::vector<Span>& text, bool keep_spaces) {
-        std::vector<Span> word;
-        for (const Span& s : text) {
+    void wrap(const std::vector<TextSpan>& text, bool keep_spaces) {
+        std::vector<TextSpan> word;
+        for (const TextSpan& s : text) {
             std::size_t start = 0;
             for (std::size_t i = 0; i < s.text.size(); i++) {
                 const char c = s.text[i];
@@ -122,15 +123,15 @@ public:
 
     // The last line, shortened by clusters until "..." fits behind it.
     void ellipsize() {
-        std::vector<Span>& line = lines.back();
+        std::vector<TextSpan>& line = lines.back();
         TextStyle style = line.empty() ? TextStyle{} : line.back().style;
-        while (!line.empty() && blank(line.back().text)) line.pop_back();
+        while (!line.empty() && is_blank(line.back().text)) line.pop_back();
         if (!line.empty()) style = line.back().style;
         while (true) {
             line.push_back({style, "..."});
             if (line.size() == 1 || fits(line)) return;
             line.pop_back();
-            Span& last = line.back();
+            TextSpan& last = line.back();
             std::u16string text = utf16(last.text);
             text.resize(previous_cluster(text, text.size()));
             while (!text.empty() && is_space(text.back())) text.pop_back();
@@ -146,7 +147,7 @@ public:
 private:
     const float limit_;
     const MeasureText& measure_;
-    std::vector<Span> spaces_;  // since the last word; dropped if the line wraps there
+    std::vector<TextSpan> spaces_;  // since the last word; dropped if the line wraps there
     float used_ = 0;
 
     void keep_lone_spaces() {
@@ -162,7 +163,7 @@ private:
         used_ = 0;
     }
 
-    void put(std::vector<Span> word) {
+    void put(std::vector<TextSpan> word) {
         if (word.empty()) return;
         const float word_width = width(word);
         float space_width = width(spaces_);
@@ -180,10 +181,10 @@ private:
     }
 
     // A word wider than a line continues the current one and breaks between clusters, at least one to a line.
-    void split(const std::vector<Span>& word) {
+    void split(const std::vector<TextSpan>& word) {
         used_ = width(lines.back());
         bool started = false;
-        for (const Span& s : word) {
+        for (const TextSpan& s : word) {
             const std::u16string text = utf16(s.text);
             std::size_t from = 0;
             const auto take = [&](std::size_t to) {
@@ -207,9 +208,9 @@ private:
 };
 
 // Collapsed (or with tabs as four spaces) and without carriage returns.
-std::vector<Span> normalized(std::vector<Span> text, bool collapse) {
+std::vector<TextSpan> normalized(std::vector<TextSpan> text, bool collapse) {
     bool after_space = true;  // drops leading white space
-    for (Span& s : text) {
+    for (TextSpan& s : text) {
         std::string out;
         for (const char c : s.text) {
             const bool space = c == ' ' || c == '\t' || c == '\n';
@@ -225,13 +226,13 @@ std::vector<Span> normalized(std::vector<Span> text, bool collapse) {
 }
 
 // Neighbours of one style become one run.
-Line to_line(std::vector<Span> spans, const MeasureText& measure) {
-    Line line;
-    for (Span& s : spans) {
+TextRow to_line(std::vector<TextSpan> spans, const MeasureText& measure) {
+    TextRow line;
+    for (TextSpan& s : spans) {
         if (!line.runs.empty() && line.runs.back().style == s.style) line.runs.back().text += s.text;
         else line.runs.push_back({std::move(s), 0, 0});
     }
-    for (Run& r : line.runs) {
+    for (TextRun& r : line.runs) {
         r.x = line.width;
         r.width = measure(r.text, r.style);
         line.width += r.width;
@@ -241,15 +242,15 @@ Line to_line(std::vector<Span> spans, const MeasureText& measure) {
 
 }  // namespace
 
-Lines break_lines(const std::vector<Span>& text, WhiteSpace white_space, float width, int max_lines, bool ellipsis, const MeasureText& measure) {
+TextRows break_lines(const std::vector<TextSpan>& text, WhiteSpace white_space, float width, int max_lines, bool ellipsis, const MeasureText& measure) {
     Breaker b(width, measure);
     if (white_space != WhiteSpace::kNoWrap) b.wrap(normalized(text, white_space == WhiteSpace::kNormal), white_space == WhiteSpace::kPreWrap);
-    else std::ranges::copy_if(text, std::back_inserter(b.lines.back()), [](const Span& s) { return !s.text.empty(); });
+    else std::ranges::copy_if(text, std::back_inserter(b.lines.back()), [](const TextSpan& s) { return !s.text.empty(); });
     const bool cut = max_lines > 0 && b.lines.size() > static_cast<std::size_t>(max_lines);
     if (cut) b.lines.resize(static_cast<std::size_t>(max_lines));
     if (ellipsis && (cut || !b.fits(b.lines.back()))) b.ellipsize();
-    Lines out;
-    for (std::vector<Span>& line : b.lines) {
+    TextRows out;
+    for (std::vector<TextSpan>& line : b.lines) {
         out.lines.push_back(to_line(std::move(line), measure));
         out.width = std::max(out.width, out.lines.back().width);
     }
@@ -331,7 +332,7 @@ bool Texts::breaks_lines(const Element& label) {
     return label.is("Label") && (label.flag("rich") || s.keyword("white-space", "nowrap") != "nowrap" || s.is("text-overflow", "ellipsis") || s.number("-sb-max-lines", 0) > 0);
 }
 
-const Lines& Texts::lines(const Element& label, float width, float scale) {
+const TextRows& Texts::lines(const Element& label, float width, float scale) {
     const auto f = font(label, scale);
     const std::string_view white_space = label.computed.keyword("white-space", "nowrap");
     Key key{shown(label, "text"), label.flag("rich"), label.computed.is("text-overflow", "ellipsis"),
@@ -342,7 +343,7 @@ const Lines& Texts::lines(const Element& label, float width, float scale) {
     if (b.key == key) return b.lines;
     b.lines = {};
     if (f) {
-        b.lines = break_lines(key.rich ? parse_markup(key.text) : std::vector<Span>{{{}, key.text}}, key.white_space, key.width, key.max_lines, key.ellipsis,
+        b.lines = break_lines(key.rich ? parse_markup(key.text) : std::vector<TextSpan>{{{}, key.text}}, key.white_space, key.width, key.max_lines, key.ellipsis,
                               [&](std::string_view text, const TextStyle& style) { return text_width(styled(*f, style), text); });
     }
     b.key = std::move(key);
@@ -368,7 +369,7 @@ Size Texts::measure(const Element& e, float width, MeasureMode width_mode, float
             w += 2 * kFieldPadX * scale;
             h = line_height(e, *f) * std::max(1.0f, lines) + 2 * kFieldPadY * scale;
         } else if (breaks_lines(e)) {
-            const Lines& broken = lines(e, width_mode == MeasureMode::kUndefined ? kInfinite : width, scale);
+            const TextRows& broken = lines(e, width_mode == MeasureMode::kUndefined ? kInfinite : width, scale);
             w = std::ceil(broken.width);
             h = line_pitch(e, *f, scale) * static_cast<float>(std::max<std::size_t>(1, broken.lines.size()));
         } else {

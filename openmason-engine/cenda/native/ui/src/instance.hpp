@@ -36,6 +36,7 @@ struct Widget {
     int version = 1;
     bool accepts_children = false, measured = false;
     std::map<std::string, WidgetProperty, std::less<>> properties;
+    std::string role = "none";  // the accessible role of a game's widget
 
     // Why `value` cannot be `property`; empty when it can.
     std::string problem(const std::string& property, const Value& value) const;

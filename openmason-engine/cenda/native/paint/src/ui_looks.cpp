@@ -312,8 +312,8 @@ float folded_width(const SkFont& font, const std::string& text) {
     return font.measureText(text.data(), text.size(), SkTextEncoding::kUTF8);
 }
 
-float aligned(const SkFont& font, const std::string& text, float x, Align align) {
-    return align == Align::kLeft ? x : align == Align::kCenter ? x - folded_width(font, text) / 2 : x - folded_width(font, text);
+float aligned(const SkFont& font, const std::string& text, float x, TextAlign align) {
+    return align == TextAlign::kLeft ? x : align == TextAlign::kCenter ? x - folded_width(font, text) / 2 : x - folded_width(font, text);
 }
 
 // A faint pass 2 px down-right, a crisp one 1 px, then the text.
@@ -325,7 +325,7 @@ void draw_shadowed(SkCanvas& c, const std::string& text, float x, float baseline
 
 }  // namespace
 
-std::string fold(const SkFont& font, std::string_view text) {
+std::string fold_text(const SkFont& font, std::string_view text) {
     std::string out;
     out.reserve(text.size());
     for (std::size_t i = 0; i < text.size();) {
@@ -342,19 +342,19 @@ std::string fold(const SkFont& font, std::string_view text) {
     return out;
 }
 
-float text_width(const SkFont& font, std::string_view text) { return text.empty() ? 0 : folded_width(font, fold(font, text)); }
+float text_width(const SkFont& font, std::string_view text) { return text.empty() ? 0 : folded_width(font, fold_text(font, text)); }
 
-void draw_text(SkCanvas& c, std::string_view text, float x, float baseline, const SkFont& font, uint32_t color, Align align) {
+void draw_text(SkCanvas& c, std::string_view text, float x, float baseline, const SkFont& font, uint32_t color, TextAlign align) {
     if (text.empty()) return;
-    const std::string shown = fold(font, text);
+    const std::string shown = fold_text(font, text);
     draw_folded(c, shown, aligned(font, shown, x, align), baseline, font, color);
 }
 
-void draw_text(SkCanvas& c, std::string_view text, float x, float baseline, const SkFont& font, uint32_t color, Align align,
+void draw_text(SkCanvas& c, std::string_view text, float x, float baseline, const SkFont& font, uint32_t color, TextAlign align,
                std::string_view effect, std::optional<uint32_t> shadow) {
     const bool title = effect == "title", plain = effect == "none";
     if (text.empty() || (!visible(color) && (title || plain || !shadow))) return;
-    const std::string shown = fold(font, text);
+    const std::string shown = fold_text(font, text);
     const float left = aligned(font, shown, x, align), alpha = static_cast<float>(color >> 24) / 255.0f;
     if (title) {
         // Three greys and a dark gold behind the text, 2 px apart at every scale.
@@ -371,7 +371,7 @@ void draw_text(SkCanvas& c, std::string_view text, float x, float baseline, cons
 
 void draw_tooltip(SkCanvas& c, const SkFont& font, std::string_view text, float x, float y, int width, int height, float ui_scale) {
     if (text.empty()) return;
-    const std::string shown = fold(font, text);
+    const std::string shown = fold_text(font, text);
     const float text_w = folded_width(font, shown), pad = 8 * ui_scale;
     const float w = text_w + pad * 2.5f, h = kTooltipFontSize + pad * 2;
     const float left = std::max(pad, std::min(x, static_cast<float>(width) - w - pad));

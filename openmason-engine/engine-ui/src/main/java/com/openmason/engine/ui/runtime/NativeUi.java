@@ -11,6 +11,8 @@ import com.openmason.engine.ui.cenda.LuaValueWriter;
 import com.openmason.engine.ui.paint.MasonPaint;
 import com.openmason.engine.ui.runtime.widget.PropertyDescriptor;
 import com.openmason.engine.ui.runtime.widget.WidgetDescriptor;
+import com.openmason.engine.ui.theme.UiThemeWidget;
+import com.openmason.engine.ui.theme.UiThemes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -222,11 +224,17 @@ public final class NativeUi implements AutoCloseable {
             }
             out.add(new UiValue.Obj(Map.of("type", UiValue.of(d.type()), "version", UiValue.of(d.version()),
                 "acceptsChildren", UiValue.of(d.acceptsChildren()), "measured", UiValue.of(d.measured()), "properties",
-                new UiValue.Arr(properties))));
+                new UiValue.Arr(properties), "role", UiValue.of(role(d.type())))));
         }
         Map<String, UiValue> aliases = new LinkedHashMap<>();
         UiVocabulary.widgetAliases().forEach((bare, type) -> aliases.put(bare, UiValue.of(type)));
         return new UiValue.Obj(Map.of("widgets", new UiValue.Arr(out), "aliases", new UiValue.Obj(aliases)));
+    }
+
+    /** What a game's own widget is to assistive technology; the built-in types' roles are native. */
+    private static String role(String type) {
+        UiThemeWidget w = UiThemes.installed().widget(type);
+        return w == null ? "none" : w.accessibleRole();
     }
 
     private static long check(long rc) {

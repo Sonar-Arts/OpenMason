@@ -24,7 +24,7 @@ std::shared_ptr<DragSession> Drag::start(const ElementPtr& source, Value payload
 
 std::shared_ptr<DragSession> Drag::begin(ElementPtr source, Value payload, float x, float y, int button, Device device) {
     if (latest_ != nullptr) latest_->superseded = true;
-    session_ = latest_ = std::make_shared<DragSession>(DragSession{next_id_++, std::move(source), std::move(payload), button, device, nullptr, nullptr});
+    session_ = latest_ = std::make_shared<DragSession>(DragSession{next_id_++, std::move(source), std::move(payload), button, device});
     x_ = x;
     y_ = y;
     return session_;

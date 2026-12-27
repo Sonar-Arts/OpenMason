@@ -26,7 +26,7 @@ public:
         }
         return it->second;
     }
-    void clear() { values_.clear(); }
+    std::size_t size() const { return values_.size(); }
 
 private:
     std::map<std::weak_ptr<const Element>, T, std::owner_less<>> values_;
@@ -38,13 +38,13 @@ struct SpriteFrame {
     double duration = 0;
     friend bool operator==(const SpriteFrame&, const SpriteFrame&) = default;
 };
-enum class Loop { kLoop, kOnce, kPingPong };
-enum class Fill { kStretch, kTile, kHidden };
-enum class ScaleMode { kStretch, kNineSlice, kTile, kInteger };
+enum class SpriteLoop { kLoop, kOnce, kPingPong };
+enum class SpriteFill { kStretch, kTile, kHidden };
+enum class ImageScale { kStretch, kNineSlice, kTile, kInteger };
 
-struct Slice {
+struct SpriteSlice {
     int left = 0, top = 0, right = 0, bottom = 0;
-    friend bool operator==(const Slice&, const Slice&) = default;
+    friend bool operator==(const SpriteSlice&, const SpriteSlice&) = default;
 };
 
 struct Sprite {
@@ -52,14 +52,14 @@ struct Sprite {
     int x = 0, y = 0, w = 0, h = 0;
     double logical_width = 0, logical_height = 0;  // 0: w, h
     double pivot_x = 0.5, pivot_y = 0.5;
-    Slice slice;
-    Fill edges = Fill::kStretch, center = Fill::kStretch;
-    std::optional<ScaleMode> scale;  // none: nine-slice when sliced, else stretched
+    SpriteSlice slice;
+    SpriteFill edges = SpriteFill::kStretch, center = SpriteFill::kStretch;
+    std::optional<ImageScale> scale;  // none: nine-slice when sliced, else stretched
     std::optional<bool> linear;      // none: the element's -sb-sampling
     uint32_t tint = 0xFFFFFFFF;
     double opacity = 1;
     std::vector<SpriteFrame> frames;
-    Loop loop = Loop::kLoop;
+    SpriteLoop loop = SpriteLoop::kLoop;
     bool slice_usable = true;  // false: the slice no longer fits its texture; drawn stretched
 
     double layout_width() const { return logical_width > 0 ? logical_width : w; }
@@ -115,7 +115,7 @@ struct FrameTime {
     std::size_t index = 0;
     double next = std::numeric_limits<double>::infinity();
 };
-FrameTime frame_at(const std::vector<SpriteFrame>& frames, Loop loop, double time);
+FrameTime frame_at(const std::vector<SpriteFrame>& frames, SpriteLoop loop, double time);
 
 // One draw of a sprite: source pixels into a device rect. A tiled axis repeats the source at `tile_kx` / `tile_ky`
 // device pixels per source pixel.
@@ -127,7 +127,7 @@ struct Patch {
 };
 // `x`, `y`: the current frame's region. kx, ky: device pixels per source pixel. `snap`: nearest sampling, whose corners
 // and tiles keep whole pixels.
-std::vector<Patch> lay_out(const Sprite& s, int x, int y, ScaleMode mode, const Rect& to, float kx, float ky, bool snap);
+std::vector<Patch> lay_out_sprite(const Sprite& s, int x, int y, ImageScale mode, const Rect& to, float kx, float ky, bool snap);
 
 // How the element colours a sprite it draws without a layer of its own.
 struct SpritePaint {
