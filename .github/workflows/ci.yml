@@ -1,4 +1,4 @@
-# Open Mason CI: the whole test suite on Linux, plus a per-platform job that builds the Cenda native
+# Open Mason CI: the tests a change affects on Linux, plus a per-platform job that builds the Cenda native
 # library (kernels + the mandatory Lua and Yoga UI hosts), runs its native tests, proves the Java side
 # loads it through the ABI handshake, runs the UI scripting suites against it, and packages the jars.
 #
@@ -60,9 +60,31 @@ jobs:
           java-version: "25"
           cache: maven
 
-      - name: Test harness (all systems)
+      - name: Restore the test-impact records
+        # What each test class used when it last passed (Testing/impact.py): the newest from this branch, else
+        # from main. Without them every test runs once.
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.local/state/openmason-tests/impact
+            !~/.local/state/openmason-tests/impact/records
+          key: test-impact-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: test-impact-${{ runner.os }}-
+
+      - name: Test harness (what the change affects)
         # Same runner as local development; --report writes the Markdown summary even on a build failure.
-        run: Testing/run-tests.sh all --report "${{ runner.temp }}/test-report.md"
+        # Data-intensive and slow tests never run here: the runner refuses --data and --slow on CI.
+        run: Testing/run-tests.sh affected --report "${{ runner.temp }}/test-report.md"
+
+      - name: Keep the test-impact records
+        # Also after a failure: the classes that passed need not run again, the red ones have no record.
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.local/state/openmason-tests/impact
+            !~/.local/state/openmason-tests/impact/records
+          key: test-impact-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Test summary
         if: always()
@@ -137,7 +159,7 @@ jobs:
         run: >
           mvn -B -q -ntp -pl openmason-engine/engine-core,openmason-engine/engine-ui -am test
           -Dtest='CendaKernelsTest,CendaLua*Test,CendaFlexTest,UiNativeHealthTest,Script*Test,MinigameBenchmarkTest,UiApiSurfaceTest,MasonPaintSpikeTest'
-          -Dsurefire.failIfNoSpecifiedTests=false
+          -Dsurefire.failIfNoSpecifiedTests=false -DexcludedGroups=slow,data
 
       - name: Package (engine, Cenda SDK, tool)
         # -DskipTests still compiles the test sources, so broken tests fail the build.
