@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
-import java.util.function.UnaryOperator;
 
 import static com.openmason.engine.ui.runtime.UiDocs.box;
 import static com.openmason.engine.ui.runtime.UiDocs.screen;
@@ -33,7 +32,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class UiAdditiveAnimationTest {
 
-    private static final UnaryOperator<String> SCREEN = k -> k;
     private static final UiAnimator.PlayOptions ADD = UiAnimator.PlayOptions.DEFAULTS
         .withComposite(UiAnimator.Composite.ADD);
     private static final UiAnimator.TweenOptions ADD_TWEEN = UiAnimator.TweenOptions.DEFAULTS
@@ -65,9 +63,9 @@ class UiAdditiveAnimationTest {
         AnimDocs.Log slideLog = new AnimDocs.Log();
         AnimDocs.Log shakeLog = new AnimDocs.Log();
         ui.animator().play(null, clip("slide", 1, LoopMode.ONCE,
-            track("panel", "style:translate-x", key(0, 0), key(1, 100))), SCREEN, UiAnimator.PlayOptions.DEFAULTS, slideLog);
+            track("panel", "style:translate-x", key(0, 0), key(1, 100))), UiAnimator.PlayOptions.DEFAULTS, slideLog);
         frame(ui, 0.25);
-        ui.animator().play(null, shake(), SCREEN, ADD, shakeLog);
+        ui.animator().play(null, shake(), ADD, shakeLog);
         frame(ui, 0.25);
         assertEquals(50 + 8, num(ui, "panel", "translate-x"), 1e-9, "slide at 0.5 + shake at 0.25");
         frame(ui, 0.5);
@@ -88,7 +86,7 @@ class UiAdditiveAnimationTest {
     @Test
     void additiveLayersSumAndAFinishedZeroDeltaLeavesNoChannel() {
         UiDocumentInstance ui = panel();
-        ui.animator().play(null, shake(), SCREEN, ADD, null);
+        ui.animator().play(null, shake(), ADD, null);
         ui.animator().tween(null, "panel", Map.of("translate-x", UiValue.of(2)), 0.25, UiEasing.LINEAR, ADD_TWEEN
             .withComposite(UiAnimator.Composite.ADD), null);
         frame(ui, 0.25);
@@ -118,7 +116,7 @@ class UiAdditiveAnimationTest {
         UiAnimationClip nudge = clip("nudge", 0.1, LoopMode.ONCE, track("panel", "style:translate-x",
             key(0, 0), key(0.1, 3)));
         for (int i = 0; i < 5; i++) {
-            ui.animator().play("owner", nudge, SCREEN, ADD, null);
+            ui.animator().play("owner", nudge, ADD, null);
             frame(ui, 0.2);
         }
         assertEquals(13, num(ui, "panel", "translate-x"), 1e-9, "one held +3, not five");
@@ -128,29 +126,13 @@ class UiAdditiveAnimationTest {
     }
 
     @Test
-    void unitsColoursAndOpacityAddByTheirOwnRules() {
-        AnimProperty tx = AnimProperty.style("translate-x");
-        assertEquals(UiValue.of("7dpx"), tx.add(UiValue.of("4dpx"), UiValue.of("3dpx")));
-        assertEquals(UiValue.of("30%"), tx.add(UiValue.of("10%"), UiValue.of("20%")));
-        assertEquals(UiValue.of("10%"), tx.add(UiValue.of("10%"), UiValue.of(5)), "mixed units: base unchanged");
-        assertEquals(UiValue.of(5.0), tx.add(null, UiValue.of(5)), "nothing set: the delta alone");
-        AnimProperty opacity = AnimProperty.style("opacity");
-        assertEquals(UiValue.of(1.0), opacity.add(UiValue.of(0.8), UiValue.of(0.5)), "clamped to 1");
-        AnimProperty color = AnimProperty.style("color");
-        assertEquals(UiValue.of("#FF4000FF"), color.add(UiValue.of("#F02000FF"), UiValue.of("#40200000")),
-            "per byte, clamped");
-        assertTrue(tx.isZero(UiValue.of(-0.0)));
-        assertFalse(AnimProperty.style("visibility").additive());
-    }
-
-    @Test
     void nonAdditiveChannelsAreRefused() {
         UiDocumentInstance ui = run(screen("t:ui/p", box("root").kids(box("panel"))));
         assertThrows(IllegalArgumentException.class, () -> ui.animator().tween(null, "panel",
             Map.of("visibility", UiValue.of("hidden")), 1, UiEasing.LINEAR, ADD_TWEEN, null));
         ui.animator().play(null, clip("v", 1, LoopMode.ONCE,
             track("panel", "style:visibility", key(0, "hidden")),
-            track("panel", "style:opacity", key(0, -0.5))), SCREEN, ADD, null);
+            track("panel", "style:opacity", key(0, -0.5))), ADD, null);
         frame(ui, 0);
         assertTrue(UiDocs.has(ui, UiRuntimeDiagnostic.Code.ANIMATION_TRACK), "the visibility track is reported");
         assertEquals(0.5, num(ui, "panel", "opacity"), 1e-9, "the opacity track still adds (1 − 0.5)");
@@ -161,7 +143,7 @@ class UiAdditiveAnimationTest {
     void aRemovedElementTakesItsAdditiveLayersAlong() {
         UiDocumentInstance ui = panel();
         AnimDocs.Log log = new AnimDocs.Log();
-        ui.animator().play(null, shake(), SCREEN, ADD, log);
+        ui.animator().play(null, shake(), ADD, log);
         frame(ui, 0.1);
         ui.find("panel").remove();
         frame(ui, 0.1);
@@ -174,7 +156,7 @@ class UiAdditiveAnimationTest {
     void anExternalClockDrivesAnAdditiveLayerDeterministically() {
         UiDocumentInstance ui = panel();
         ui.clocks().set("battle.sim", 0);
-        ui.animator().play(null, shake(), SCREEN, new UiAnimator.PlayOptions("battle.sim", 1, null, 0,
+        ui.animator().play(null, shake(), new UiAnimator.PlayOptions("battle.sim", 1, null, 0,
             UiAnimator.Fill.HOLD, 0, true, UiAnimator.Composite.ADD), null);
         ui.clocks().set("battle.sim", 0.25);
         frame(ui, 5); // the UI clock's step is irrelevant

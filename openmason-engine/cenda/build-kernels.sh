@@ -14,10 +14,9 @@
 # prints a warning and exits 0, leaving you with a (slower) working game rather
 # than a blocked launch.
 #
-# The Lua host (UI scripting, #292) and the Yoga flex host (UI layout, #287) share
-# the library but have NO fallback. A Lua/Flex ABI mismatch between the C headers
-# and the Java bindings is therefore a blocking error (exit 1): the launch stops
-# with the diagnostic instead of migrated UI failing later.
+# The UI runtime (libmason_paint: layout, scripts, painting) has NO fallback. An ABI mismatch between mason/ui.h and
+# the Java binding is therefore a blocking error (exit 1): the launch stops with the diagnostic instead of every
+# screen failing later.
 
 set -uo pipefail
 
@@ -101,30 +100,16 @@ if [[ -f "$HEADER" && -f "$BINDING" ]]; then
   fi
 fi
 
-# Same guard for the Lua host (#283/#292), which shares the library but has its own
-# handshake. UI scripting has no Java fallback, so a mismatch here means scripted UI
-# documents fail to load — CendaLua throws with this same diagnostic at startup.
-LUA_HEADER="$HERE/native/kernels/include/cenda/lua_host.h"
-LUA_BINDING="$HERE/../engine-ui/src/main/java/com/openmason/engine/ui/cenda/CendaLua.java"
-if [[ -f "$LUA_HEADER" && -f "$LUA_BINDING" ]]; then
-  NATIVE_CL="$(sed -n 's/^#define CL_ABI_VERSION[[:space:]]\+\([0-9]\+\).*/\1/p' "$LUA_HEADER" | head -1)"
-  JAVA_CL="$(sed -n 's/.*EXPECTED_ABI[[:space:]]*=[[:space:]]*\([0-9]\+\).*/\1/p' "$LUA_BINDING" | head -1)"
-  if [[ -n "$NATIVE_CL" && -n "$JAVA_CL" && "$NATIVE_CL" != "$JAVA_CL" ]]; then
-    echo "[cenda] ERROR: Lua host ABI mismatch: lua_host.h exports $NATIVE_CL but CendaLua.EXPECTED_ABI is $JAVA_CL." >&2
-    echo "[cenda] ERROR: UI scripting has no fallback; fix one side to match. Launch stopped." >&2
-    exit 1
-  fi
-fi
-
-# And for the retained Yoga tree (#287): migrated UI has no Java layout fallback either.
-FLEX_HEADER="$HERE/native/kernels/include/cenda/flex.h"
-FLEX_BINDING="$HERE/../engine-ui/src/main/java/com/openmason/engine/ui/cenda/CendaFlex.java"
-if [[ -f "$FLEX_HEADER" && -f "$FLEX_BINDING" ]]; then
-  NATIVE_CF="$(sed -n 's/^#define CF_ABI_VERSION[[:space:]]\+\([0-9]\+\).*/\1/p' "$FLEX_HEADER" | head -1)"
-  JAVA_CF="$(sed -n 's/.*EXPECTED_ABI[[:space:]]*=[[:space:]]*\([0-9]\+\).*/\1/p' "$FLEX_BINDING" | head -1)"
-  if [[ -n "$NATIVE_CF" && -n "$JAVA_CF" && "$NATIVE_CF" != "$JAVA_CF" ]]; then
-    echo "[cenda] ERROR: Flex ABI mismatch: flex.h exports $NATIVE_CF but CendaFlex.EXPECTED_ABI is $JAVA_CF." >&2
-    echo "[cenda] ERROR: UI layout has no fallback; fix one side to match. Launch stopped." >&2
+# Same guard for the UI runtime (libmason_paint, OpenMason #5): layout, scripts and painting have no Java fallback, so
+# with a mismatch no document would open.
+UI_HEADER="$HERE/native/ui/include/mason/ui.h"
+UI_BINDING="$HERE/../engine-ui/src/main/java/com/openmason/engine/ui/runtime/NativeUi.java"
+if [[ -f "$UI_HEADER" && -f "$UI_BINDING" ]]; then
+  NATIVE_UI="$(sed -n 's/^#define MUI_ABI_VERSION[[:space:]]\+\([0-9]\+\).*/\1/p' "$UI_HEADER" | head -1)"
+  JAVA_UI="$(sed -n 's/.*EXPECTED_ABI[[:space:]]*=[[:space:]]*\([0-9]\+\).*/\1/p' "$UI_BINDING" | head -1)"
+  if [[ -n "$NATIVE_UI" && -n "$JAVA_UI" && "$NATIVE_UI" != "$JAVA_UI" ]]; then
+    echo "[cenda] ERROR: UI ABI mismatch: ui.h exports $NATIVE_UI but NativeUi.EXPECTED_ABI is $JAVA_UI." >&2
+    echo "[cenda] ERROR: the UI has no fallback; fix one side to match. Launch stopped." >&2
     exit 1
   fi
 fi

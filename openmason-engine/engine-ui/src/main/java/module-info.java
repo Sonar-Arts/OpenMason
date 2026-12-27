@@ -1,7 +1,7 @@
 /**
  * Open Mason engine UI (#387): the OMUI/SBUI formats and runtime (element tree, cascade, Yoga layout, input,
  * bindings, Lua scripting, behavior graphs, animation, sprites, fidelity gates, budgets), theme-neutral Masonry
- * and its Skia render targets, and the Cenda Lua/Flex host bindings ({@code com.openmason.engine.ui.cenda}).
+ * and its Skia render targets.
  * Builds on {@code openmason.engine.core} only.
  */
 module openmason.engine.ui {
@@ -21,7 +21,6 @@ module openmason.engine.ui {
     exports com.openmason.engine.ui.assets.edit;
     exports com.openmason.engine.ui.assets.export;
     exports com.openmason.engine.ui.assets.live;
-    exports com.openmason.engine.ui.cenda;
     exports com.openmason.engine.ui.data;
     exports com.openmason.engine.ui.diag;
     exports com.openmason.engine.ui.fidelity;
@@ -38,12 +37,10 @@ module openmason.engine.ui {
     exports com.openmason.engine.ui.runtime.anim;
     exports com.openmason.engine.ui.runtime.binding;
     exports com.openmason.engine.ui.runtime.input;
-    exports com.openmason.engine.ui.runtime.layout;
     exports com.openmason.engine.ui.runtime.paint;
     exports com.openmason.engine.ui.runtime.style;
     exports com.openmason.engine.ui.runtime.widget;
     exports com.openmason.engine.ui.script;
-    exports com.openmason.engine.ui.text;
     exports com.openmason.engine.ui.theme;
 
     // UI theme registry (#384): neutral surfaces/symbols; games contribute theirs as services

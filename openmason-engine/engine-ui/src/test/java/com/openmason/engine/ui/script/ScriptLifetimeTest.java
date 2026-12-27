@@ -51,12 +51,13 @@ class ScriptLifetimeTest {
         rig.click("go");
         assertEquals("waiting", rig.text("out"));
         assertEquals(1, rig.rt.pendingCount());
-        rig.close();
+        rig.rt.close();
         assertEquals(0, rig.rt.pendingCount());
         h.complete(0, 5); // arrives after close: dropped
         assertEquals("waiting", rig.text("out"));
         assertTrue(rig.log().contains("task closed"), "the task's <close> handlers ran: " + rig.log());
         assertFalse(rig.log().stream().anyMatch(l -> l.contains("APPLIED")));
+        rig.close();
     }
 
     @Test

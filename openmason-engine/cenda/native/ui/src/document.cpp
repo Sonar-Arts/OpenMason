@@ -167,16 +167,25 @@ std::shared_ptr<const Document> read_document(const Value& v) {
     d->style_sheets = strings(*doc, "styleSheets");
     d->code_behind = text(*doc, "codeBehind");
     if (const Value* c = doc->field("component"); c != nullptr && c->object() != nullptr) {
-        d->component = Component{list_of(*c, "params", [](const Value& p) {
+        const auto param = [](const Value& p) {
             const Value* def = p.field("default");
             return Param{text(p, "name"), value_type(text(p, "type")).value_or(ValueType::kString), def == nullptr ? Value() : *def};
-        }), list_of(*c, "slots", [](const Value& s) { return Slot{text(s, "name"), text(s, "host")}; })};
+        };
+        d->component = Component{list_of(*c, "params", param), list_of(*c, "slots", [](const Value& s) { return Slot{text(s, "name"), text(s, "host")}; }),
+            list_of(*c, "events", [&](const Value& e) { return SignalDef{text(e, "name"), list_of(e, "args", param)}; })};
     }
     const Value* styles = v.field("styles");
     if (const Object* o = styles == nullptr ? nullptr : styles->object()) {
         for (const Field& f : *o) d->styles[f.first] = read_sheet(f.second);
     }
     d->animations = read_animations(v);
+    const Value* scripts = v.field("scripts");
+    if (const Object* o = scripts == nullptr ? nullptr : scripts->object()) {
+        for (const Field& f : *o) if (f.second.string() != nullptr) d->scripts[f.first] = *f.second.string();
+    }
+    d->script_dependencies = strings(v, "scriptDependencies");
+    d->has_graphs = !strings(v, "graphs").empty();
+    d->ui_api = static_cast<int>(number(v, "uiApi", 1));
     return d;
 }
 

@@ -390,20 +390,12 @@ public final class MPainter {
     // ─────────────────────────────────────────────── Text
 
     /**
-     * Skija's native measureTextWidth blows up on empty strings and lone
-     * surrogates. Every widget text layout goes through this helper instead.
-     *
-     * <p>Measures the same string {@link #drawString} would paint — the {@link MGlyphs} ASCII
-     * fold is applied here too, so a label containing an unsupported character still centres
-     * on the width it actually occupies.
+     * The width of {@code text} as {@link #drawString} paints it, the {@link MGlyphs} ASCII fold included: a label with
+     * an unsupported character still centres on the width it occupies. 0 without a font or text.
      */
     public static float measureWidth(Font font, String text) {
         if (font == null || text == null || text.isEmpty()) return 0f;
-        text = MGlyphs.fold(font, text);
-        for (int i = 0; i < text.length(); i++) {
-            if (Character.isSurrogate(text.charAt(i))) return 0f;
-        }
-        return font.measureTextWidth(text);
+        return font.measureTextWidth(MGlyphs.fold(font, text));
     }
 
     public static void drawString(Canvas canvas, String text, float x, float y, Font font, int color) {

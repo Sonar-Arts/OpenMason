@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.runtime.paint;
 
-import com.openmason.engine.ui.cenda.CendaFlex;
+import com.openmason.engine.ui.paint.MasonPaint;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.UiAnimationClip;
 import com.openmason.engine.format.omui.UiAnimationClip.AnimKey;
@@ -42,7 +42,7 @@ class UiAnimationVisualFixtureTest {
 
     @BeforeEach
     void requireNative() {
-        assumeTrue(CendaFlex.isAvailable(), "Cenda library with the retained flex ABI not built");
+        assumeTrue(MasonPaint.isAvailable(), "the native UI library is not built");
     }
 
     private static AnimKey key(double t, Object v, UiEasing e) {
@@ -77,7 +77,7 @@ class UiAnimationVisualFixtureTest {
     private static int[] pixelsAt(double step, int steps) {
         try (RasterDocHost host = new RasterDocHost(doc(), UiRuntimeContext.basic(), W, H)) {
             host.render(1f); // first layout, then the clip starts at UI time 0
-            host.ui().animator().play(null, intro(), k -> k, UiAnimator.PlayOptions.DEFAULTS, null);
+            host.ui().animator().play(null, intro(), UiAnimator.PlayOptions.DEFAULTS, null);
             for (int i = 0; i < steps; i++) {
                 host.view.frame(step);
             }

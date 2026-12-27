@@ -83,7 +83,15 @@ std::string printed(const Value& v) {
     if (const std::string* s = v.string()) return "Str[value=" + *s + "]";
     if (const double* n = v.number()) return "Num[value=" + java_text(*n) + "]";
     if (const bool* b = v.boolean()) return *b ? "Bool[value=true]" : "Bool[value=false]";
-    return v.is_null() ? "Null[]" : std::string(v.type_name());
+    if (v.is_null()) return "Null[]";
+    std::string out;
+    const auto item = [&out](const std::string& s) { out += (out.empty() ? "" : ", ") + s; };
+    if (const Array* a = v.array()) {
+        for (const Value& x : *a) item(printed(x));
+        return "Arr[items=[" + out + "]]";
+    }
+    for (const Field& f : *v.object()) item(f.first + "=" + printed(f.second));
+    return "Obj[fields={" + out + "}]";
 }
 
 // What a style property interpolates as; none when unknown or custom.
@@ -209,6 +217,7 @@ struct Animator::Channel {
     struct Add {
         Playback* owner;  // null once it ended and the delta is only held
         Owner holder;
+        int64_t token;  // the owner's, also after its end
         std::string source;  // clip id, empty for a tween: its next run replaces a held delta
         std::optional<Value> value;
     };
@@ -225,6 +234,7 @@ struct Animator::Channel {
     Property property;
     Playback* owner = nullptr;  // writes `value`; null once it ended and the value is only held
     Owner holder = 0;
+    int64_t token = 0;  // of the animation `value` is from, also after its end
     std::optional<Value> value = {};
     std::optional<Easer> easer = {};
     std::vector<Add> adds = {};
@@ -392,6 +402,11 @@ std::optional<Value> Animator::underlying(const Element& e, const Property& p) c
 
 int64_t Animator::tween(Owner owner, std::string_view key, const ValueMap& targets, double duration, const Easing& easing,
                         const TweenOptions& o, Listener listener) {
+    return tween(owner, key, std::span<const Field>(Object(targets.begin(), targets.end())), duration, easing, o, std::move(listener));
+}
+
+int64_t Animator::tween(Owner owner, std::string_view key, std::span<const Field> targets, double duration, const Easing& easing,
+                        const TweenOptions& o, Listener listener) {
     const Element* e = ui_.find(key);
     if (e == nullptr) throw std::invalid_argument("no element " + std::string(key));
     const double& clock = clocks_.at(o.clock);
@@ -460,13 +475,14 @@ int64_t Animator::start(const PlaybackPtr& p, double at, double speed) {
             const std::string source = p->clip ? p->clip->id : std::string();
             // Its last run's held delta goes: a shake replayed on every hit never piles up.
             std::erase_if(c.adds, [&](const Channel::Add& a) { return a.owner == nullptr && a.holder == p->owner && a.source == source; });
-            c.adds.push_back({p.get(), p->owner, source, {}});
+            c.adds.push_back({p.get(), p->owner, p->token, source, {}});
             continue;
         }
         if (p->blend > 0) s.blend_from = c.display() ? c.display() : underlying(*ui_.find(c.key), c.property);
         if (c.owner != nullptr) take(c, *c.owner);
         c.owner = p.get();
         c.holder = p->owner;
+        c.token = p->token;
     }
     running_.push_back(p);
     sample(p, p->elapsed());  // the first frame now: the unanimated state never flashes
@@ -528,12 +544,11 @@ void Animator::release(std::string_view key, std::string_view property) {
 
 void Animator::release_held(Owner owner, int64_t keep) {
     if (owner == 0) return;
-    const auto kept = [keep](const Playback* p) { return p != nullptr && p->token == keep; };
     std::vector<ChannelPtr> held, added;
     for (const auto& [key, channels] : channels_) {
         for (const ChannelPtr& c : channels) {
-            if (c->holder == owner && !kept(c->owner)) held.push_back(c);
-            if (std::ranges::any_of(c->adds, [&](const Channel::Add& a) { return a.holder == owner && !kept(a.owner); })) added.push_back(c);
+            if (c->holder == owner && c->token != keep) held.push_back(c);
+            if (std::ranges::any_of(c->adds, [&](const Channel::Add& a) { return a.holder == owner && a.token != keep; })) added.push_back(c);
         }
     }
     for (const ChannelPtr& c : added) {
@@ -707,11 +722,11 @@ void Animator::take(Channel& c, Playback& p) {
     if (std::ranges::none_of(p.slots, [&p](const Playback::Slot& s) { return p.has(*s.channel); })) end(p, Signal::kStopped, false);
 }
 
-// Removes the additive layers of `holder` (0: all) but that of the running animation `keep`.
+// Removes the additive layers of `holder` (0: all) but those of the animation `keep`.
 void Animator::drop_adds(Channel& c, Owner holder, int64_t keep) {
     for (std::size_t i = c.adds.size(); i-- > 0;) {
         const Channel::Add& a = c.adds[i];
-        if ((holder != 0 && a.holder != holder) || (a.owner != nullptr && a.owner->token == keep)) continue;
+        if ((holder != 0 && a.holder != holder) || (keep != 0 && a.token == keep)) continue;
         if (a.owner != nullptr) take(c, *a.owner);
         else c.adds.erase(c.adds.begin() + static_cast<std::ptrdiff_t>(i));
     }

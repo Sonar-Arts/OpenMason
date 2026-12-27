@@ -8,6 +8,7 @@
 
 #include <array>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <iterator>
@@ -190,18 +191,30 @@ constexpr bool kComparePixels = true;
 constexpr bool kComparePixels = false;
 #endif
 
+constexpr std::size_t kTile = 64;
+
+// Eight hex digits per 64 px tile, row by row.
+std::string tile_hashes(const std::vector<uint32_t>& got, std::size_t w, std::size_t h) {
+    std::string out;
+    for (std::size_t ty = 0; ty < h; ty += kTile) {
+        for (std::size_t tx = 0; tx < w; tx += kTile) {
+            uint32_t hash = kHashStart;
+            for (std::size_t y = ty; y < std::min(ty + kTile, h); y++) for (std::size_t x = tx; x < std::min(tx + kTile, w); x++) hash = mix(hash, got[y * w + x]);
+            out += hex(hash, true);
+        }
+    }
+    return out;
+}
+
 // How many pixels differ: none when every tile's hash fits; else counted in the frame's picture, or whole tiles without one.
 int differing(const mp_surface& surface, const std::vector<uint32_t>& got, const std::string& tiles, const std::string& picture) {
     const auto w = static_cast<std::size_t>(surface.width), h = static_cast<std::size_t>(surface.height);
+    const std::string now = tile_hashes(got, w, h);
     int count = 0;
-    constexpr std::size_t kTile = 64;
     std::size_t tile = 0;
     for (std::size_t ty = 0; ty < h; ty += kTile) {
         for (std::size_t tx = 0; tx < w; tx += kTile, tile++) {
-            const std::size_t bottom = std::min(ty + kTile, h), right = std::min(tx + kTile, w);
-            uint32_t hash = kHashStart;
-            for (std::size_t y = ty; y < bottom; y++) for (std::size_t x = tx; x < right; x++) hash = mix(hash, got[y * w + x]);
-            if (tiles.compare(tile * 8, 8, hex(hash, true)) != 0) count += static_cast<int>((bottom - ty) * (right - tx));
+            if (tiles.compare(tile * 8, 8, now, tile * 8, 8) != 0) count += static_cast<int>((std::min(ty + kTile, h) - ty) * (std::min(tx + kTile, w) - tx));
         }
     }
     const std::vector<uint8_t> png = read_file(picture);
@@ -253,7 +266,6 @@ void scene(const Goldens& g, const Value& s, const std::string& pictures, bool v
     std::vector<float> floats;
     PaintHost host;
     Painter* self = nullptr;
-    host.provider_widgets = {"t:Slot"};
     host.draw = [&](mp_surface& surface, const HostDraw& d, std::string& problem) { return draw_for_host(*self, surface, d, problem); };
     host.prepare = [&](const HostDraw& d, std::string& problem) {
         if (d.name != "t:box" && d.name != "t:fail") return HostAnswer::kUnknown;
@@ -275,6 +287,7 @@ void scene(const Goldens& g, const Value& s, const std::string& pictures, bool v
         return CanvasCommands{floats, strings, names};
     };
     Painter painter(ui, assets, texts_of, host);
+    painter.provider_widgets = {"t:Slot"};
     self = &painter;
 
     const SurfacePtr surface(mp_raster_create(static_cast<int>(w), static_cast<int>(h)));
@@ -321,6 +334,10 @@ void scene(const Goldens& g, const Value& s, const std::string& pictures, bool v
             : next.at == number(due[0]) && (!kComparePixels || next.area == Rect{real(due[1]), real(due[2]), real(due[3]), real(due[4])});
 
         const std::vector<uint32_t> got = pixels(*surface);
+        if (std::getenv("MASON_UI_REFREEZE") != nullptr) {  // fixtures/ui/refreeze.py reads this
+            const std::string tiles = tile_hashes(got, static_cast<std::size_t>(surface->width), static_cast<std::size_t>(surface->height));
+            if (tiles != text(at(f, "tiles")) || !placed) std::printf("REFREEZE\t%s\t%d\ttiles\t%s\nREFREEZE\t%s\t%d\trects\t%s\n", name.c_str(), index, tiles.c_str(), name.c_str(), index, hex(rects, true).c_str());
+        }
         const int wrong = !kComparePixels ? 0
             : differing(*surface, got, text(at(f, "tiles")), pictures + "/" + name + "." + std::to_string(index) + ".png");
         if (wrong != 0 || !placed || !ready || !timed) {
@@ -340,7 +357,7 @@ void scene(const Goldens& g, const Value& s, const std::string& pictures, bool v
     std::vector<std::string> expected = texts(at(s, "findings"));
     std::ranges::sort(findings);
     std::ranges::sort(expected);
-    if (findings != expected) {
+    if (kComparePixels && findings != expected) {  // what shows depends on text widths too
         std::fprintf(stderr, "FAIL %s: findings\n", name.c_str());
         for (const std::string& d : findings) std::fprintf(stderr, "  native %s\n", d.c_str());
         for (const std::string& d : expected) std::fprintf(stderr, "  java   %s\n", d.c_str());

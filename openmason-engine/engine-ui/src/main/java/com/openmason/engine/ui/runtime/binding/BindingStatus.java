@@ -1,5 +1,8 @@
 package com.openmason.engine.ui.runtime.binding;
 
+import com.openmason.engine.format.omui.UiValue;
+import com.openmason.engine.ui.runtime.Wire;
+
 /**
  * Where one binding stands (#289). Anything but {@link State#ACTIVE} means the target shows its
  * authored or default value, never a stale or half-built one.
@@ -24,10 +27,8 @@ public record BindingStatus(State state, String detail) {
         WRITE_ONLY
     }
 
-    static final BindingStatus LOADING = new BindingStatus(State.LOADING, "");
-    static final BindingStatus MISSING = new BindingStatus(State.MISSING, "");
-
-    static BindingStatus of(State s, String detail) {
-        return new BindingStatus(s, detail == null ? "" : detail);
+    static BindingStatus read(UiValue v) {
+        return v instanceof UiValue.Null ? null
+            : new BindingStatus(State.valueOf(Wire.text(Wire.item(v, 0))), Wire.text(Wire.item(v, 1)));
     }
 }

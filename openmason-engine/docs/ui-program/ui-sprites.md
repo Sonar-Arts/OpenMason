@@ -8,7 +8,7 @@ pixels or the pixel/layer editor.
 | --- | --- |
 | Wire shape | `format/omui/UiSpriteSheet`, `UiSpriteRef`, `UiSpriteSheets` (geometry checks), `io/SpriteSheetCodec` |
 | Resolution and export | `ui/assets/SpriteBinding`, `TextureSizes`, `export/SpriteChecks` |
-| Runtime | `ui/runtime/paint/UiImage`, `SpriteSlices` (geometry), `SpriteFrames` (timing), `SpritePainter`, `ResolvedUiAssets.image` |
+| Runtime | `ui/runtime/paint/UiImage`, `SpriteSlices` (geometry), `SpriteFrames` (timing) for the editor, `ResolvedUiAssets.image`; painting is native (`ui_sprite.cpp`) |
 | Editor | `openmason-tool` `systems/uiEditor/service/{UiImageAssets,SpriteSheetDraft,TextureEditBridge}`, `view/{SpritesPanel,ImagePicker,SheetTexture}` |
 
 ## 1. Sheets on the wire

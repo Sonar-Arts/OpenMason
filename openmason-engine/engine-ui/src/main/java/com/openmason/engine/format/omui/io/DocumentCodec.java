@@ -151,7 +151,8 @@ public final class DocumentCodec {
                 .build();
     }
 
-    private static UiValue writeNode(UiNode n) {
+    /** One node with its subtree, as the document stores it. */
+    public static UiValue writeNode(UiNode n) {
         return new ObjWriter()
                 .put("id", n.id())
                 .put("name", n.name())

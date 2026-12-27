@@ -8,12 +8,8 @@ and configure animations and receive completions, but sampling runs in the host'
 | --- | --- |
 | Clip format | `format/omui/UiAnimationClip` (`animations/<id>.anim.json`, wire contract §5.5) |
 | State machine format | `format/omui/UiStateMachine`, `io/StateMachineCodec` (`animations/<id>.states.json`, §5.7, feature `ui-states`) |
-| Sampler | `ui/runtime/anim/UiAnimator` (+ package-private `Channel`, `Playback`, `ClipPlayback`, `TweenPlayback`, `Transition`) |
-| Property types | `ui/runtime/anim/AnimProperty` |
-| Time sources | `ui/runtime/anim/UiClocks` |
-| State machines | `ui/runtime/anim/UiStateMachines` |
-| Transforms | `UiDocumentInstance.place` (bounds), `UiPainter` (canvas), `HitTester`, `UiCoordinates` |
-| Lua / graphs | `ui/script/ScriptOps`, `prelude.lua`, `UiApiCatalog`; `ui/graph/ElementKinds` (`ui:anim.*`) |
+| Runtime | native: `cenda/native/ui`, `cenda/native/paint` ([ui-native.md](ui-native.md) section 4); class names below that are not in the Java facade name rules of it |
+| Java facade | `ui/runtime/anim/{UiAnimator,UiClocks,UiStateMachines}`; `AnimProperty` = how values blend, for the timeline |
 | Game host | `com.stonebreak.ui.runtime.GameUiDocuments.frame(view, dt, gameRunning)` |
 | Editor | `openmason-tool` `systems/uiEditor/timeline/` (`ClipEdits`, `TimelineSession`, `TimelineScrubber`, `TimelineViewState`), `command/AnimationCommands`, `view/{TimelinePanel,TimelineKeyFields,StateMachineSection}` |
 
@@ -160,7 +156,7 @@ Decided when an animation starts (`UiPreferences.reducedMotion`, #288):
 | Source | Under reduced motion |
 | --- | --- |
 | Transitions and tweens | motion properties jump; others keep a fade of at most `UiAnimator.REDUCED_FADE_SECONDS` (0.15 s) with no delay |
-| One-shot clips | jump to their end (events still fire; completion is delivered) |
+| One-shot clips | jump to their end and hold it (events still fire; completion is delivered) |
 | Looping clips | hold their first frame |
 | `ui.play(clip, {reduced = "alt"})` | plays the declared alternate clip instead |
 | State-machine transitions | play their `reduced` clip; without one, go straight to the state |

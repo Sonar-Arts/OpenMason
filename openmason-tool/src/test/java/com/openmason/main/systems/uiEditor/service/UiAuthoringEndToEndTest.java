@@ -8,7 +8,6 @@ import com.openmason.engine.format.sbui.SbuiReader;
 import com.openmason.engine.ui.assets.export.ExportMode;
 import com.openmason.engine.ui.runtime.UiDocumentInstance;
 import com.openmason.engine.ui.runtime.UiElement;
-import com.openmason.engine.ui.runtime.layout.HitTester;
 import com.openmason.engine.ui.runtime.paint.UiDocumentView;
 import com.openmason.main.systems.uiEditor.canvas.Box;
 import com.openmason.main.systems.uiEditor.canvas.DropTargets;
@@ -124,14 +123,14 @@ class UiAuthoringEndToEndTest {
                 Box b = Box.of(panel.rect());
                 assertEquals(w / 2f, b.cx(), 1f, "centred by its flex parent");
 
-                UiElement picked = HitTester.pickDesign(ui.paintOrder(), b.cx(), b.t() + 4 * scale, e -> true);
+                UiElement picked = ui.hitDesign(b.cx(), b.t() + 4 * scale, e -> true);
                 assertNotNull(picked);
                 assertEquals("panel", picked.key(), "design picking ignores picking-mode and hits the panel's own rect");
                 UiElement title = ui.find("title");
-                UiElement onTitle = HitTester.pickDesign(ui.paintOrder(), title.rect().x() + 2, title.rect().y() + 2,
+                UiElement onTitle = ui.hitDesign(title.rect().x() + 2, title.rect().y() + 2,
                     e -> true);
                 assertEquals("title", onTitle.key());
-                UiElement inside = HitTester.pickDesign(ui.paintOrder(), ui.find("quit").rect().x() + 4 * scale,
+                UiElement inside = ui.hitDesign(ui.find("quit").rect().x() + 4 * scale,
                     ui.find("quit").rect().y() + 4 * scale, e -> true);
                 assertTrue(inside.key().startsWith("quit"), inside.key());
 

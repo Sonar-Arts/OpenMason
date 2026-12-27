@@ -334,67 +334,6 @@ class SpritePaintTest {
         }
     }
 
-    /** A fixed command buffer standing in for a Lua canvas. */
-    private record Commands(float[] floats, String texture) implements com.openmason.engine.ui.runtime.UiCanvasCommands {
-        @Override
-        public int size() {
-            return floats.length;
-        }
-
-        @Override
-        public float get(int index) {
-            return floats[index];
-        }
-
-        @Override
-        public String string(int id) {
-            return null;
-        }
-
-        @Override
-        public String texture(int id) {
-            return texture;
-        }
-    }
-
-    @Test
-    void canvasSpritesFollowTheClockReducedMotionAndStayInTheirRegion() throws Exception {
-        byte[] tex = frameTexture();
-        UiSpriteSheet sheet = frameSheet().withSprites(List.of(Sprite.of("dot", 4, 4, 4, 4),
-                Sprite.of("blink", 0, 0, 3, 3).withFrames(List.of(new Frame(0, 0, 0.1), new Frame(9, 0, 0.1)),
-                        LoopMode.LOOP)));
-        byte[] sheetBytes = sheetBytes(sheet);
-        UiNode blinkCanvas = new UiNode("cv", null, "Canvas", 1, List.of(), Map.of(),
-                Map.of("width", UiValue.of(12), "height", UiValue.of(12)), null, List.of(), null, List.of(), Map.of());
-        UiNode dotCanvas = new UiNode("dc", null, "Canvas", 1, List.of(), Map.of(),
-                Map.of("width", UiValue.of(12), "height", UiValue.of(12)), null, List.of(), null, List.of(), Map.of());
-        OmuiArchive doc = withChildren(screen("t:ui/s", sharedRows(tex, sheetBytes), "none", 1, 1), blinkCanvas,
-                dotCanvas);
-        try (RasterDocHost host = editor(doc, project(tex, sheetBytes), 60, 40)) {
-            host.ui().attachCanvas("cv", new Commands(new float[]{5, 0, 0, 0, 12, 12, 0, 0, -1, -1, 1},
-                    SHEET_ID + "#blink"));
-            // asks for 40x40 texels of a 4x4 sprite: clamped to the sprite, never its neighbours
-            host.ui().attachCanvas("dc", new Commands(new float[]{5, 0, 0, 0, 12, 12, 0, 0, 40, 40, 1},
-                    SHEET_ID + "#dot"));
-            host.render(1f);
-            UiRect cv = host.ui().find("cv").rect();
-            UiRect dc = host.ui().find("dc").rect();
-            assertEquals(TL, host.color((int) cv.x(), (int) cv.y()));
-            for (int y = 0; y < 12; y++) {
-                for (int x = 0; x < 12; x++) {
-                    assertEquals(CENTER, host.color((int) dc.x() + x, (int) dc.y() + y), "only the dot's texels");
-                }
-            }
-            assertTrue(host.ui().animating(), "an animated canvas sprite schedules its next frame");
-            host.ui().consumeDirtyRegion();
-            host.view.frame(0.11);
-            assertTrue(host.ui().consumeDirtyRegion().contains(cv.x() + 1, cv.y() + 1));
-            assertEquals(TR, host.render(1f).color((int) cv.x(), (int) cv.y()));
-            host.ui().setPreferences(new UiPreferences(true, 1f));
-            assertEquals(TL, host.render(1f).color((int) cv.x(), (int) cv.y()), "reduced motion holds the still");
-        }
-    }
-
     @Test
     void layersNotSizedLikeTheCanvasAreScaledNotDroppedAndHiddenOnesLeaveATransparentTexture() {
         byte[] art = omt(4, 2, new Layer("small", true, 1f, png(2, 1, (x, y) -> x == 0 ? 0xFFFF0000 : 0xFF0000FF)));

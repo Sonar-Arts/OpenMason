@@ -2,7 +2,7 @@ package com.openmason.engine.ui.runtime;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.openmason.engine.ui.cenda.CendaFlex;
+import com.openmason.engine.ui.paint.MasonPaint;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.UiValue;
 import com.openmason.engine.ui.runtime.UiDocs.N;
@@ -40,7 +40,7 @@ class UiLayoutTest {
 
     @BeforeEach
     void requireNative() {
-        assumeTrue(CendaFlex.isAvailable(), "Cenda library with the retained flex ABI not built");
+        assumeTrue(MasonPaint.isAvailable(), "the native UI library is not built");
     }
 
     private static UiDocumentInstance laid(OmuiArchive doc, UiRuntimeContext ctx, UiMetrics m) {

@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <iterator>
 #include <stdexcept>
@@ -228,6 +229,10 @@ void replay(const Value& all, std::ofstream& dump) {
                 dump << "## " << *run.field("name")->string() << " " << *(*step[0].array())[0].string() << "\n";
                 for (const std::string& l : lines) dump << l << "\n";
             } else if (hash(lines) != *step[1].number()) {
+                if (std::getenv("MASON_UI_REFREEZE") != nullptr) {  // fixtures/ui/refreeze.py reads this
+                    std::printf("REFREEZE\t%s\t%zu\thash\t%.0f\t%s\n", run.field("name")->string()->c_str(), i, hash(lines), (*step[0].array())[0].string()->c_str());
+                    continue;
+                }
                 std::fprintf(stderr, "FAIL %s step %zu (%s) differs\n", run.field("name")->string()->c_str(), i, (*step[0].array())[0].string()->c_str());
                 failures++;
                 break;

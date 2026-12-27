@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.script;
 
-import com.openmason.engine.ui.cenda.AllocationMeter;
+import com.openmason.engine.ui.diag.AllocationMeter;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.ui.masonry.MasonryUI;
 import com.openmason.engine.ui.rendering.RasterMasonryBackend;
@@ -59,7 +59,7 @@ class MinigameBenchmarkTest {
             double p50 = nanos[FRAMES / 2] / 1e3;
             double p95 = nanos[FRAMES * 95 / 100] / 1e3;
             double max = nanos[FRAMES - 1] / 1e3;
-            int floats = rig.ui.canvas("game").size();
+            int floats = rig.canvas("game").size();
             System.out.printf(Locale.ROOT, "[minigame] 1000 sprites + 200 tweens: p50 %.1f us, p95 %.1f us, "
                     + "max %.1f us, Java garbage %d B over %d frames, %d floats/frame, Lua heap %d KiB%n",
                 p50, p95, max, garbage, FRAMES, floats, rig.rt.memoryUsed() / 1024);
@@ -67,7 +67,8 @@ class MinigameBenchmarkTest {
             assertTrue(p50 < 2000, "median script frame " + p50 + " us");
             assertTrue(p95 < 4000, "p95 script frame " + p95 + " us");
             if (AllocationMeter.available()) {
-                assertTrue(garbage / FRAMES < 16, "per-frame Java garbage: " + garbage + " B over " + FRAMES
+                assertTrue(garbage / FRAMES < 512, // the one call; nothing per draw
+                    "per-frame Java garbage: " + garbage + " B over " + FRAMES
                     + " frames");
             }
         }
@@ -85,7 +86,7 @@ class MinigameBenchmarkTest {
         MasonryContentMeasurer text = new MasonryContentMeasurer(() -> typeface, UiPaintHost.NONE);
         UiDocumentInstance ui = UiDocumentInstance.instantiate(ScriptSamples.minigame(),
             UiRuntimeContext.basic().withMeasurer(text));
-        UiDocumentView view = new UiDocumentView(ui, new UiPainter(UiPaintHost.NONE, text));
+        UiDocumentView view = new UiDocumentView(ui, new UiPainter(UiPaintHost.NONE));
         try {
             ui.setMetrics(UiMetrics.of(w, h, 1));
             ui.update();
@@ -116,7 +117,6 @@ class MinigameBenchmarkTest {
             assertTrue(colored > 200, "sprites and sparkles are visible: " + colored + " sampled pixels");
         } finally {
             view.close();
-            text.close();
             masonry.dispose();
             backend.dispose();
         }

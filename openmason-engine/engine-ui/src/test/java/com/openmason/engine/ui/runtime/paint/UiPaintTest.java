@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.runtime.paint;
 
-import com.openmason.engine.ui.cenda.CendaFlex;
+import com.openmason.engine.ui.paint.MasonPaint;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.ui.masonry.MPainter;
 import com.openmason.engine.ui.masonry.MStyle;
@@ -31,7 +31,7 @@ class UiPaintTest {
 
     @BeforeEach
     void requireNative() {
-        assumeTrue(CendaFlex.isAvailable(), "Cenda library with the retained flex ABI not built");
+        assumeTrue(MasonPaint.isAvailable(), "the native UI library is not built");
     }
 
     /**
@@ -107,7 +107,7 @@ class UiPaintTest {
             try (RasterDocHost host = new RasterDocHost(doc, UiRuntimeContext.basic(), 360, 220).render(scale)) {
                 for (String key : List.of("small", "big", "r1", "r2")) {
                     UiElement el = host.ui().find(key);
-                    Font font = host.text.font(el, scale);
+                    Font font = host.font(el, scale);
                     UiRect r = el.rect();
                     assertEquals(MPainter.measureWidth(font, el.text("text")), r.width(), 0.51,
                         key + " width is its advance");
@@ -133,8 +133,8 @@ class UiPaintTest {
                 }
                 UiElement r1 = host.ui().find("r1");
                 UiElement r2 = host.ui().find("r2");
-                float b1 = r1.rect().y() + host.text.baseline(r1, r1.rect().width(), r1.rect().height(), scale);
-                float b2 = r2.rect().y() + host.text.baseline(r2, r2.rect().width(), r2.rect().height(), scale);
+                float b1 = r1.rect().y() + host.baseline(r1, scale);
+                float b2 = r2.rect().y() + host.baseline(r2, scale);
                 assertEquals(b2, b1, 1.01, "align-items: baseline lines the text up");
             }
         }

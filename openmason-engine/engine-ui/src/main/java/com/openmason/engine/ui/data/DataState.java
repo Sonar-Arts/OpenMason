@@ -1,6 +1,7 @@
 package com.openmason.engine.ui.data;
 
 import com.openmason.engine.format.omui.UiValue;
+import com.openmason.engine.ui.runtime.Wire;
 
 import java.util.Objects;
 
@@ -31,16 +32,25 @@ public sealed interface DataState {
         return this instanceof Ready r ? r.value() : null;
     }
 
-    /** The state at {@code path} below this one: a missing member is {@link #MISSING}. */
-    default DataState at(DataPath path) {
-        if (path.isSelf() || !(this instanceof Ready r)) {
-            return this;
-        }
-        UiValue v = path.evaluate(r.value());
-        return v == null ? MISSING : ready(v);
+    /** A value; {@link UiValue#NULL} is a ready null (the source exists and says "nothing"). */
+    /** As it crosses to the native scope. */
+    default UiValue wire() {
+        return switch (this) {
+            case Ready r -> Wire.object("ready", r.value());
+            case Loading l -> UiValue.of("loading");
+            case Missing m -> UiValue.of("missing");
+            case Failed f -> Wire.object("failed", UiValue.of(f.message()));
+        };
     }
 
-    /** A value; {@link UiValue#NULL} is a ready null (the source exists and says "nothing"). */
+    static DataState read(UiValue v) {
+        if (v instanceof UiValue.Str s) {
+            return "loading".equals(s.value()) ? LOADING : MISSING;
+        }
+        String failed = Wire.text(Wire.get(v, "failed"));
+        return failed != null ? failed(failed) : ready(Wire.get(v, "ready"));
+    }
+
     record Ready(UiValue value) implements DataState {
         public Ready {
             Objects.requireNonNull(value, "value");

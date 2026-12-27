@@ -5,7 +5,6 @@ import com.openmason.engine.format.omui.UiAnimationClip.LoopMode;
 import com.openmason.engine.ui.runtime.UiDocumentInstance;
 import org.junit.jupiter.api.Test;
 
-import java.util.function.UnaryOperator;
 
 import static com.openmason.engine.ui.runtime.UiDocs.box;
 import static com.openmason.engine.ui.runtime.UiDocs.screen;
@@ -21,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 /** UI, game and external clocks (#295): paused gameplay never freezes UI-only animation. */
 class UiTimeSourcesTest {
 
-    private static final UnaryOperator<String> SCREEN = k -> k;
 
     private static UiAnimationClip slide(String id, String target) {
         return clip(id, 1, LoopMode.ONCE, track(target, "style:translate-x", key(0, 0), key(1, 100)));
@@ -38,8 +36,8 @@ class UiTimeSourcesTest {
     @Test
     void pausedGameplayFreezesGameClipsButNotUiOnes() {
         UiDocumentInstance ui = twoPanels();
-        ui.animator().play(null, slide("menu_in", "menu"), SCREEN, on(UiClocks.UI), null);
-        ui.animator().play(null, slide("hint", "world_hint"), SCREEN, on(UiClocks.GAME), null);
+        ui.animator().play(null, slide("menu_in", "menu"), on(UiClocks.UI), null);
+        ui.animator().play(null, slide("hint", "world_hint"), on(UiClocks.GAME), null);
         // Running: the host advances both clocks by the frame time.
         ui.clocks().advance(UiClocks.GAME, 0.25);
         frame(ui, 0.25);
@@ -56,7 +54,7 @@ class UiTimeSourcesTest {
         UiDocumentInstance ui = twoPanels();
         ui.clocks().define("battle");
         ui.clocks().set("battle", 10);
-        ui.animator().play(null, slide("strike", "menu"), SCREEN, on("battle"), null);
+        ui.animator().play(null, slide("strike", "menu"), on("battle"), null);
         frame(ui, 3); // UI frames alone do nothing to an encounter clip
         assertEquals(0, num(ui, "menu", "translate-x"), 1e-9);
         ui.clocks().set("battle", 10.4); // slow-motion or not, the encounter says where it is
@@ -71,7 +69,7 @@ class UiTimeSourcesTest {
     void unknownClocksAreRefusedAndTheUiClockFollowsFramesOnly() {
         UiDocumentInstance ui = twoPanels();
         assertThrows(IllegalArgumentException.class,
-            () -> ui.animator().play(null, slide("x", "menu"), SCREEN, on("intro"), null));
+            () -> ui.animator().play(null, slide("x", "menu"), on("intro"), null));
         assertThrows(IllegalArgumentException.class, () -> ui.clocks().set(UiClocks.UI, 5));
         ui.clocks().advance(UiClocks.UI, -1);
         ui.clocks().advance(UiClocks.UI, Double.NaN);

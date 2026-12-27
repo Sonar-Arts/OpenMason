@@ -2,7 +2,7 @@
 // budget and coroutine cancellation (#283). The Java side re-tests the same
 // contract through FFM; this one runs without a JVM.
 
-#include "cenda/lua_host.h"
+#include "mason/lua_host.h"
 
 #include <cmath>
 #include <cstdio>

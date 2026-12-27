@@ -4,7 +4,6 @@ import com.openmason.engine.format.omui.UiNode;
 import com.openmason.engine.ui.runtime.UiDocumentInstance;
 import com.openmason.engine.ui.runtime.UiElement;
 import com.openmason.engine.ui.runtime.UiRect;
-import com.openmason.engine.ui.runtime.layout.HitTester;
 import com.openmason.main.systems.uiEditor.command.NodeCommands;
 import com.openmason.main.systems.uiEditor.document.NodeLocation;
 import com.openmason.main.systems.uiEditor.document.UiTree;
@@ -32,7 +31,7 @@ public final class DropTargets {
      * @return the drop, or null when the pointer is over no container
      */
     public static Drop resolve(UiDocumentInstance ui, UiNode docRoot, float fx, float fy, Set<String> excluded) {
-        UiElement hit = HitTester.pickDesign(ui.paintOrder(), fx, fy, el -> true);
+        UiElement hit = ui.hitDesign(fx, fy, el -> true);
         UiElement container = null;
         for (UiElement e = hit; e != null; e = e.parent()) {
             if (e.key().indexOf('/') >= 0 || excluded.contains(e.key()) || isInsideExcluded(docRoot, e.key(), excluded)) {

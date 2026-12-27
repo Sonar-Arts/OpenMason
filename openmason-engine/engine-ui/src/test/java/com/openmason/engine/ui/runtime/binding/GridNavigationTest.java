@@ -69,7 +69,7 @@ class GridNavigationTest {
                 box("root").style("width", WIDTH).style("height", HEIGHT).kids(list)), "stonebreak:inventory@1");
             ui = UiDocumentInstance.instantiate(doc, UiRuntimeContext.basic().withMeasurer(UiDocs.FIXED_TEXT));
             binder = UiBinder.open(ui, host, UiConverters.NONE);
-            view = new UiDocumentView(ui, new UiPainter(UiPaintHost.NONE, null)).bind(binder);
+            view = new UiDocumentView(ui, new UiPainter(UiPaintHost.NONE)).bind(binder);
             frame();
         }
 

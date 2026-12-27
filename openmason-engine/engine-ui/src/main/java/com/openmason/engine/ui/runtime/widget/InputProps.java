@@ -87,11 +87,6 @@ public final class InputProps {
         return COMMON;
     }
 
-    /** True for widget types that take focus unless {@code focusable} says otherwise. */
-    public static boolean focusableByDefault(String type) {
-        return FOCUSABLE_TYPES.contains(type);
-    }
-
     /** True when {@code name} is one of the common properties. */
     public static boolean isCommon(String name) {
         for (PropertyDescriptor p : COMMON) {

@@ -101,8 +101,8 @@ class UiScopeTest {
         held.get(1).complete(UiValue.of("twelve"));
         host.drain();
         assertEquals(ActionCall.State.FAILED, bad.state());
-        assertEquals(UiActionException.Code.RESULT_MISMATCH, ((UiActionException) bad.error()).code());
-        assertTrue(bad.error().getMessage().contains("node resync (script)"));
+        assertTrue(bad.error().startsWith("RESULT_MISMATCH"), bad.error());
+        assertTrue(bad.error().contains("node resync (script)"));
         assertTrue(problems.stream().anyMatch(p -> p.kind() == UiProblem.Kind.RESULT_MISMATCH));
     }
 
@@ -194,7 +194,7 @@ class UiScopeTest {
         UiScope s = open();
         ActionCall c = s.invoke("t:network.broken", null, s.site("x", CallSite.Origin.HOST));
         assertEquals(ActionCall.State.FAILED, c.state());
-        assertEquals("server said no", c.error().getMessage());
+        assertEquals("server said no", c.error());
     }
 
     @Test

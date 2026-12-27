@@ -163,7 +163,8 @@ final class InputReplay {
 
     /** The image covers exactly the canvas. */
     private static boolean onImage(UiInputRouter router, float x, float y) {
-        return UiCoordinates.onCanvas(router.instance().metrics(), x, y);
+        UiMetrics m = router.instance().metrics();
+        return x >= 0 && y >= 0 && x < m.viewportWidth() && y < m.viewportHeight();
     }
 
     private static String deepestHover(UiDocumentInstance ui) {

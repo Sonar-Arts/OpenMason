@@ -1,5 +1,9 @@
 package com.openmason.engine.ui.data;
 
+import com.openmason.engine.format.omui.OmuiArchive;
+import com.openmason.engine.ui.runtime.UiDocumentInstance;
+import com.openmason.engine.ui.runtime.UiRuntimeContext;
+import com.openmason.engine.ui.runtime.binding.UiConverters;
 import com.openmason.engine.format.omui.UiDiagnostic;
 import com.openmason.engine.format.omui.UiHostProfile;
 import com.openmason.engine.format.omui.UiRequirements;
@@ -125,9 +129,17 @@ public final class UiHost {
      * @param declaredVersions contract id → declared version; {@code null} skips both checks
      */
     public UiScope openScopeAt(String documentId, Map<String, Integer> declaredVersions, Consumer<UiProblem> problems) {
-        UiScope s = new UiScope(this, documentId, declaredVersions, problems);
+        UiDocumentInstance bare = UiDocumentInstance.instantiate(OmuiArchive.empty(documentId), UiRuntimeContext.basic());
+        return new UiScope(this, bare, true, declaredVersions, UiConverters.NONE, problems == null ? p -> { } : problems);
+    }
+
+    /** The scope of an open document. */
+    public UiScope openScope(UiDocumentInstance ui, Map<String, Integer> declaredVersions, UiConverters converters) {
+        return new UiScope(this, ui, false, declaredVersions, converters, null);
+    }
+
+    void opened(UiScope s) {
         scopes.add(s);
-        return s;
     }
 
     void closed(UiScope s) {
@@ -151,7 +163,7 @@ public final class UiHost {
         epoch++;
         String why = Objects.requireNonNullElse(reason, "");
         for (UiScope s : new ArrayList<>(scopes)) {
-            s.cancelPending("epoch change: " + why);
+            s.epochAdvanced(why);
         }
         for (Consumer<String> l : List.copyOf(epochListeners)) {
             try {

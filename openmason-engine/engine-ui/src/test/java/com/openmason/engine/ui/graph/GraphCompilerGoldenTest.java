@@ -1,7 +1,7 @@
 package com.openmason.engine.ui.graph;
 
-import com.openmason.engine.ui.cenda.CendaLua;
-import com.openmason.engine.ui.cenda.LuaState;
+import com.openmason.engine.ui.paint.MasonPaint;
+import com.openmason.engine.ui.runtime.NativeUi;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -103,43 +104,11 @@ class GraphCompilerGoldenTest {
     }
 
     @Test
-    void everyChunkLoadsAndReturnsItsHooks() {
+    void everyChunkIsValidLua() {
         assumeLua();
         Map<String, String> chunks = generated();
         GraphSamples.all().forEach((name, s) -> chunks.put(name + ".debug.lua", s.compile(true).lua()));
-        try (LuaState lua = CendaLua.newState(16 << 20)) {
-            for (var e : chunks.entrySet()) {
-                int status = lua.run(loader(e.getValue()), e.getKey(), 0);
-                assertEquals(LuaState.OK, status, e.getKey() + ": " + lua.lastError());
-            }
-        }
-    }
-
-    @Test
-    void theLoadCheckRejectsBrokenChunks() {
-        assumeLua();
-        try (LuaState lua = CendaLua.newState(16 << 20)) {
-            assertTrue(lua.run(loader("local x = = 1"), "syntax", 0) != LuaState.OK, "a syntax error fails");
-            assertTrue(lua.run(loader("return 1"), "no-hooks", 0) != LuaState.OK, "a chunk without hooks fails");
-            assertEquals(LuaState.OK, lua.run(loader("return { on_open = function() end }"), "minimal", 0),
-                lua.lastError());
-        }
-    }
-
-    /**
-     * Lua that compiles {@code chunk} without running any handler: its top level runs against
-     * stub arguments (variables, function definitions, converter registration) and must return
-     * the hooks table.
-     */
-    static String loader(String chunk) {
-        return """
-            local f, err = load(%s, "=graph", "t")
-            if not f then error(err, 0) end
-            local stub = setmetatable({}, { __index = function() return function() end end })
-            local G = f(stub, stub, function() end, function() end)
-            assert(type(G) == "table", "the chunk returns a table")
-            assert(type(G.on_open) == "function", "the chunk returns its on_open hook")
-            """.formatted(LuaText.quote(chunk));
+        chunks.forEach((name, lua) -> assertNull(NativeUi.scriptError(lua, name)));
     }
 
     /**
@@ -147,7 +116,7 @@ class GraphCompilerGoldenTest {
      * {@code -Dui.script.allowMissingNative=true} turns it into a skip (as ScriptRig does).
      */
     static void assumeLua() {
-        if (CendaLua.isAvailable()) {
+        if (MasonPaint.isAvailable()) {
             return;
         }
         String why = "the Cenda Lua host is unavailable (build it: openmason-engine/cenda/build-kernels.sh)";

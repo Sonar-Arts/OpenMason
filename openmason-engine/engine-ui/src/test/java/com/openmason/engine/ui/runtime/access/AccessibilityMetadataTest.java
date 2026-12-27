@@ -115,7 +115,7 @@ class AccessibilityMetadataTest {
             UiInputRouter router = new UiInputRouter(ui);
             router.sync();
             ui.update();
-            AccessibleNode root = AccessibilityTree.snapshot(ui, UiActionMap.defaults(), InputDevice.KEYBOARD);
+            AccessibleNode root = AccessibilityTree.snapshot(ui, InputDevice.KEYBOARD);
             AccessibleNode dialog = find(root, "dialog");
             assertEquals("dialog", dialog.role());
             assertEquals("Rename world", dialog.name());
@@ -145,7 +145,7 @@ class AccessibilityMetadataTest {
             save.setEnabled(false);
             ui.find("name").setState(UiElement.INVALID, true);
             ui.update();
-            AccessibleNode root = AccessibilityTree.snapshot(ui, UiActionMap.defaults(), InputDevice.KEYBOARD);
+            AccessibleNode root = AccessibilityTree.snapshot(ui, InputDevice.KEYBOARD);
             assertTrue(find(root, "save").states().contains("disabled"));
             assertTrue(find(root, "name").states().contains("invalid"));
             assertFalse(find(root, "save").states().contains("focused"));

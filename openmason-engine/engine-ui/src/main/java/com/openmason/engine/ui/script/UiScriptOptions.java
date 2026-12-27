@@ -55,11 +55,6 @@ public record UiScriptOptions(long memoryLimitBytes, double deadlineMillis, long
             trustDerivedGraphs);
     }
 
-    public UiScriptOptions withRandomHashSeed(boolean on) {
-        return new UiScriptOptions(memoryLimitBytes, deadlineMillis, instructionBudget, graphDebug, on,
-            trustDerivedGraphs);
-    }
-
     /** See {@link #trustDerivedGraphs()}: only for first-party documents the host shipped itself. */
     public UiScriptOptions withTrustedDerivedGraphs(boolean on) {
         return new UiScriptOptions(memoryLimitBytes, deadlineMillis, instructionBudget, graphDebug, randomHashSeed,

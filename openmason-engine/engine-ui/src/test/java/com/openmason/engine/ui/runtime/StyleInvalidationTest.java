@@ -3,10 +3,6 @@ package com.openmason.engine.ui.runtime;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.UiStyleSheet;
 import com.openmason.engine.format.omui.UiValue;
-import com.openmason.engine.ui.runtime.style.CompiledSheet;
-import com.openmason.engine.ui.runtime.style.Selector;
-import com.openmason.engine.ui.runtime.style.SelectorMatcher;
-import com.openmason.engine.ui.runtime.style.Styleable;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -123,68 +119,6 @@ class StyleInvalidationTest {
     }
 
     // ── the rule index finds exactly what brute force finds ────────────────
-
-    private record Stub(String styleType, String styleName, Set<String> classes, Set<String> states,
-                        Styleable styleParent, boolean listsClasses) implements Styleable {
-        @Override
-        public boolean hasClass(String className) {
-            return classes.contains(className);
-        }
-
-        @Override
-        public boolean hasState(String state) {
-            return states.contains(state);
-        }
-
-        @Override
-        public Iterable<String> styleClasses() {
-            return listsClasses ? classes : null;
-        }
-    }
-
-    @Test
-    void indexedCandidatesMatchExactlyTheRulesBruteForceMatches() {
-        UiStyleSheet src = sheet("s",
-            rule("Button", "width", 1), rule(".slot", "width", 2), rule("#resume", "width", 3),
-            rule("*", "width", 4), rule(":hover", "width", 5), rule("Button.slot:hover", "width", 6),
-            rule("#panel Label", "width", 7), rule(".a.b", "width", 8), rule(".b, Label", "width", 9),
-            rule("Box > .slot", "width", 10), rule("#resume.slot", "width", 11));
-        CompiledSheet sheet = CompiledSheet.compile("s", src, d -> {
-        });
-        Stub panel = new Stub("Box", "panel", Set.of(), Set.of(), null, true);
-        List<Stub> elements = List.of(
-            new Stub("Button", "resume", Set.of("slot"), Set.of("hover"), panel, true),
-            new Stub("Button", null, Set.of("slot", "a", "b"), Set.of(), panel, true),
-            new Stub("Label", null, Set.of(), Set.of("hover"), panel, true),
-            new Stub("Image", "x", Set.of("b"), Set.of(), null, true),
-            new Stub("Box", null, Set.of("slot"), Set.of(), panel, true));
-        for (Stub e : elements) {
-            Set<Integer> brute = new HashSet<>();
-            for (CompiledSheet.Rule r : sheet.rules()) {
-                if (r.match(e) >= 0) {
-                    brute.add(r.index());
-                }
-            }
-            Set<Integer> indexed = new HashSet<>();
-            sheet.candidates(e, entry -> {
-                if (SelectorMatcher.matches(entry.selector(), e)) {
-                    indexed.add(entry.rule().index());
-                }
-            });
-            assertEquals(brute, indexed, "element " + e.styleType() + " " + e.styleName() + " " + e.classes());
-        }
-    }
-
-    @Test
-    void elementsThatCannotListClassesGetEverySelector() {
-        CompiledSheet sheet = CompiledSheet.compile("s", sheet("s", rule(".a", "width", 1), rule("#b", "width", 2)),
-            d -> {
-            });
-        List<Selector> seen = new ArrayList<>();
-        sheet.candidates(new Stub("Box", null, Set.of("a"), Set.of(), null, false), e -> seen.add(e.selector()));
-        assertEquals(2, seen.size());
-    }
-
     @Test
     void indexedResolutionKeepsTheCascadeOrder() {
         UiDocumentInstance ui = UiDocumentInstance.instantiate(screen("t:ui/order", box("root").kids(

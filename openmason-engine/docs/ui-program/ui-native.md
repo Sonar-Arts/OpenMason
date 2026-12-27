@@ -12,24 +12,21 @@ defined by the existing specs in this folder; this file only says how the native
   single implementation, no option nobody sets.
 - **One codec.** Everything structured that crosses the boundary uses the CL value encoding (`cenda/lua_host.h`),
   which Lua already speaks. There is no second wire format.
-- **Coarse calls.** Per frame: one `frame`, one `layout`, one `prepare`, one `paint`. Element getters exist for
-  hosts and tests; the runtime itself never crosses the boundary per element.
+- **Coarse calls.** Per frame: one `mui_frame`, one `mui_layout`, one `mui_prepare`, one `mui_paint`. Everything else is
+  a named operation (`mui_call`) for hosts, tools and tests; the runtime itself never crosses the boundary per element.
 - Java strings are UTF-16 and text indices in the public API count UTF-16 units. The text model keeps that.
 
 ## 2. What is native, what stays Java
 
-| Native (`cenda/native/ui`, in `libmason_paint`) | Java |
+| Native (`cenda/native/ui`, `native/paint`, in `libmason_paint`) | Java (`engine-ui`) |
 | --- | --- |
 | document model, tree, components, cascade | format codecs, validation, upgrades (the editor's) |
 | Yoga layout, placement, hits, dirty regions | asset resolution (`UiDocumentSource`, answered on request) |
 | animation, state machines, clocks | the graph compiler (its output, Lua, runs natively) |
 | input, focus, drag, text editing | host data and actions (`UiHost`, `DataCell`, contracts) |
 | bindings, scopes, drafts, lists | draw providers and theme painters (on the Mason canvas) |
-| Lua host and `ui` API, l10n, accessibility | the façade classes hosts and tests use |
-| painting | |
-
-The UI runtime needs Skia (text measuring, paint), Lua and Yoga; nothing else in the engine does. So Lua and Yoga
-move out of `libcenda_kernels` into `libmason_paint`, the library only painting hosts load.
+| Lua, the `ui` API, graph debugging, l10n, accessibility | the facade hosts and tests use (section 5) |
+| measuring and painting | the editor's static checks (`UiReferences`, `UiScriptChecker`, `SelectorParser`) |
 
 ## 3. One Skia: the Mason canvas (done 2026-12-26)
 
@@ -54,29 +51,54 @@ Parity traps found on the way:
 Proof: `CanvasParityTest` (every call against Skija, raster, 0 px), `MasonPaintGlTest` (GL, 0 px, opt in), every
 `*DocumentGateTest`, the visual fixtures and the game's GL suites.
 
-## 4. Order of work
-
-1. **Canvas** (section 3). DONE.
-2. **Core** (section 5). DONE: values, document, cascade, tree, layout, placement, hits.
-3. In parallel on the core: animation; input and text; data and bindings; l10n and accessibility; painting.
-4. **Scripting** on top of all of them.
-5. `mason/ui.h` + the Java facade. The existing Java tests run unchanged against it: they are the parity proof.
-6. Game and editor on the facade, all gates, budgets; then the Java runtime goes.
-
-While both exist, differential tests run one document through both and compare styles, rects, hits and pixels.
-
-## 5. The native sources (`cenda/native/ui`)
+## 4. The native sources
 
 | File | What |
 | --- | --- |
-| `include/mason/ui.h`, `src/abi.cpp`, `src/session.hpp` | the C ABI (`mui_*`), one `Session` per instance |
-| `src/value.*` | the one structured value and its CL encoding |
-| `src/document.*` | immutable documents, read from what the Java codecs write |
-| `src/style.*` | properties, selectors, compiled sheets, the cascade |
-| `src/instance.hpp`, `src/tree.cpp` | elements and their layers, components, overrides, slots, tree edits, restyling |
-| `src/layout.cpp`, `src/geometry.hpp` | Yoga, placement, paint order, hits |
+| `ui/include/mason/ui.h` | the C ABI (`mui_*`): four calls a frame, `mui_call`, and what the runtime asks its host |
+| `paint/src/ui_abi.cpp` | one `mui_instance`: the session, scripts, texts, assets and painter of a document, and the table of operations by name |
+| `ui/src/session.*` | joins the parts of a document and drives them in one order; the parts do not know each other |
+| `ui/src/value.*` | the one structured value and its encoding |
+| `ui/src/document.*` | immutable documents, read from what the Java codecs write |
+| `ui/src/style.*` | properties, selectors, compiled sheets, the cascade |
+| `ui/src/instance.hpp`, `tree.cpp`, `layout.cpp`, `geometry.hpp` | elements and their layers, components, tree edits, restyling; Yoga, placement, paint order, hits |
+| `ui/src/animation*.*` | clocks, transitions, clips, tweens, state machines |
+| `ui/src/input.*`, `events.cpp`, `focus.cpp`, `drag.cpp`, `action_map.cpp`, `text_field.cpp`, `text_edit.*` | the interaction model |
+| `ui/src/data.*`, `binding.*` | the document's view of its host: scopes, drafts, calls; bindings and lists |
+| `ui/src/script*.*` | Lua: contexts, the `ui` API, graphs, journal, budgets, debugger |
+| `ui/src/l10n.*`, `access.*` | messages and plurals; the semantic tree |
+| `paint/src/ui_text_layout.*`, `ui_sprite.*`, `ui_looks.*`, `ui_paint.*` | measuring and breaking text, sprites, the house looks, the painter |
 
-**Proof.** `ui.fidelity.NativeTwin` opens one document in both runtimes, drives both with the same random changes and
-compares every element's classes, style, variables, layout, rects, bounds and scroll range, all findings and a grid of
-hits after each step. `NativeTwinTest` runs it over the engine's documents, the game's `NativeTwinScreensTest` over all
-29 shipped screens at three sizes: no difference (2026-12-26). It is deleted together with the Java runtime.
+Things that cost time before they were found:
+
+- **One-element braces.** `{Array{...}}` and `Array{array}` are a list of one to GCC and Clang and a copy of the inner
+  array to MSVC. Never write them; build such a list with `push_back`.
+- What every element is asked at every frame (`Element::visual`, `Instance::focus_scopes`) is read once per change, not
+  looked up by name. Both together were most of the cost of an idle frame.
+- A document may close itself from a handler: `NativeUi.close` waits until the call it is in returns.
+- An element is a number to its host. The number of one that left the tree answers nothing; the same element is always
+  the same `UiElement` object for as long as somebody holds it.
+
+## 5. The Java facade
+
+`UiDocumentInstance` holds one document (`NativeUi` is the binding) and answers its questions; the other classes are
+views on it with no state of their own: `UiElement`, `UiInputRouter` with `FocusManager` / `DragDropController` /
+`TooltipController` / `TextFieldController`, `UiAnimator`, `UiClocks`, `UiStateMachines`, `UiBinder` with `ListBinding`,
+`UiScope`, `UiScriptRuntime` with `UiScriptConsole` / `GraphDebugger`, `UiPainter`, `MasonryContentMeasurer`.
+
+A part that has to answer a question registers it with `UiDocumentInstance.answer`. A new operation is one entry in the
+table of `ui_abi.cpp` and one method here; a changed function signature or question needs a new `MUI_ABI_VERSION`.
+
+## 6. Proof
+
+The port was compared with the Java runtime while both existed, part by part, on recorded and random traces
+(`cenda/tests/ui_*_test.cpp` replay what Java did; generators next to the fixtures in `cenda/tests/fixtures/ui/`). They
+need the Java runtime to be regenerated: check out commit 79c8ae74. The Java tests of the runtime then ran against the
+facade, and so did every `*DocumentGateTest` of the game, at 0 px.
+
+An intended change of behaviour goes into the recordings of `ui_anim` and `ui_paint` with `fixtures/ui/refreeze.py`; read
+the list it prints. Two were made right after the port (2026-12-27): a one-shot clip of a state keeps its pose under
+reduced motion, and text with an emoji has a width.
+
+Not checked: macOS. The Skia archives are built without RTTI and bring their own `typeinfo` of the standard exceptions;
+where those are compared by address (Mach-O), a `catch (const std::exception&)` of ours may not match.

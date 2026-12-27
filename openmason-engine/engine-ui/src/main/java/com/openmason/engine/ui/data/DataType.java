@@ -1,6 +1,7 @@
 package com.openmason.engine.ui.data;
 
 import com.openmason.engine.format.omui.UiValue;
+import com.openmason.engine.ui.runtime.Wire;
 import com.openmason.engine.format.omui.ValueType;
 
 import java.util.Collections;
@@ -36,6 +37,20 @@ public sealed interface DataType {
 
     /** Wire-like description for messages: {@code number}, {@code {online: bool}}, {@code list<…>}. */
     String describe();
+
+    /** As it crosses to the native scope: {@code "int?"}, {@code {fields, nullable}} or {@code {item, identity, nullable}}. */
+    default UiValue wire() {
+        return switch (this) {
+            case Obj o -> {
+                Map<String, UiValue> types = new LinkedHashMap<>();
+                o.fields().forEach((name, type) -> types.put(name, type.wire()));
+                yield Wire.object("fields", new UiValue.Obj(types), "nullable", UiValue.of(o.nullable()));
+            }
+            case ListOf l -> Wire.object("item", l.item().wire(), "identity",
+                l.identity() == null ? null : UiValue.of(l.identity()), "nullable", UiValue.of(l.nullable()));
+            default -> UiValue.of(describe());
+        };
+    }
 
     /** Type of a field or item reached by {@code segment} (String field or Integer index), or {@code null}. */
     default DataType child(Object segment) {

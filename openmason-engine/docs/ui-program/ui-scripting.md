@@ -1,25 +1,23 @@
 # UI scripting: Lua code-behind, the `ui` API and minigames (#292)
 
-Documents run behaviour in **native Lua 5.5**, compiled into the Cenda library and called through FFM. The Open
+Documents run behaviour in **native Lua 5.5**, inside the native UI runtime. The Open
 Mason preview and Stonebreak use the same runtime, so a script behaves identically in both. Python (GraalPy) stays
 editor automation only. Compiled graphs (#291, [ui-graphs.md](ui-graphs.md)) run on this same runtime, in the same
 script contexts as code-behind.
 
 | Part | Where |
 | --- | --- |
-| Native host (ABI) | `cenda/native/kernels/{include/cenda/lua_host.h,src/lua_host.cpp}`, `CL_ABI_VERSION` **3** |
-| FFM binding | `engine/cenda/{CendaLua,LuaState,LuaValueWriter,LuaValueReader,LuaValueFunction,LuaWatchdog}` |
-| Runtime | `engine/ui/script`: `UiScriptRuntime`, `UiScripts` (host sequence), `ScriptOps` (host side of the API), `prelude.lua` (Lua side) |
-| Animation sampler | `engine/ui/runtime/anim/UiAnimator` (the seam #295 grows) |
-| Canvas | `Canvas` widget (`ui-canvas` feature), `UiCanvasCommands`, `paint/CanvasPainter` |
+| Runtime | native: `cenda/native/ui`, `cenda/native/paint` ([ui-native.md](ui-native.md) section 4); class names below that are not in the Java facade name rules of it |
+| Lua side of the API | `engine-ui/src/main/resources/.../ui/script/prelude.lua`, compiled into the library |
+| Java facade | `ui/script/{UiScripts,UiScriptRuntime,UiScriptConsole,GraphDebugger}`; `UiScriptRuntime` also compiles the graphs |
 | Editor support | `UiApiCatalog`, `UiApiStubs` (LuaLS), `UiScriptChecker`; tool `UiDocumentPreviewPanel` "Scripts" section |
 | Game host | `com.stonebreak.ui.runtime.GameUiDocuments.scripts/openBound/reload`, `GameUiScriptServices`, the dev overlay |
 | Samples | `openmason-engine/engine-ui/src/test/resources/ui/script/{scripted_pause,minigame}.omui` (sources under `samples/`) |
 
 ## 1. Native host and loading
 
-Lua 5.5.1 is built into `libcenda_kernels`. It is fetched by SHA-256, and `io`, `os`, `debug`, `package` and `linit`
-are not compiled in. It has its own handshake, `cl_abi_version`.
+Lua 5.5.1 is built into `libmason_paint`. It is fetched by SHA-256, and `io`, `os`, `debug`, `package` and `linit`
+are not compiled in.
 
 **Packaging (#282 C11).** The engine POM copies a built library into the jar as the classpath resource
 `natives/<platform>/<lib>` (`<platform>` = `linux-x86_64`, `windows-x86_64`, `macos-aarch64`, ...: the parent POM's
@@ -30,15 +28,10 @@ first; only then does it extract the packaged copy (`NativeLibraryExtractor`) to
 `~/.cache/stonebreak/natives`). The directory is keyed by the bytes, so two game versions never overwrite each
 other's library, and the file is written to a temp name and moved into place atomically.
 
-There is **no Java fallback**:
+There is **no Java fallback**: without the library, or with one of another `MUI_ABI_VERSION`, no document opens.
+`UiNativeHealth.check` says why at launch, and `build-kernels.sh` stops on a mismatch.
 
-- When a document has code-behind and the library is missing or has another ABI, `UiScriptRuntime.load` throws
-  `CendaLuaUnavailableException` with a diagnostic naming the path and both versions.
-- The game refuses the screen (`openBound`), and the preview shows the error instead of the document.
-- `build-kernels.sh` warns on a `CL_ABI_VERSION` / `CendaLua.EXPECTED_ABI` mismatch.
-
-A document **without** code-behind never creates a Lua state. It still needs the library, because layout is Yoga
-in Cenda.
+A document **without** code-behind never creates a Lua state.
 
 **Launch handshake.** `UiNativeHealth.check()` loads both mandatory bindings (Lua host and Yoga flex host) and logs
 every problem as an error. The game calls it in `Game.initCoreComponents` and also posts each problem to the chat
@@ -269,7 +262,7 @@ mismatch names what to fix.
 | Custom events (#291) | `ui.on(name, fn)` → id, `ui.raise(name, args)`: between a document's code-behind and its graphs; queued and delivered after the current dispatch, each handler a task |
 | Data (#289) | `ui.read(path)` → value, `"ready"\|"loading"\|"missing"\|"failed"`; `ui.watch(path, fn)` → `{cancel}`. Paths are absolute host paths. A root whose contract the document does not declare in `hostApis` raises `CAPABILITY_MISSING` (#327). |
 | Actions (#289) | `ui.action(id, args)` / `ui.request(id, args)` → handle, through `UiScope.invoke` with `CallSite.Origin.SCRIPT`, so the same parameter, capability and reentrancy checks apply as for bindings and graphs |
-| Converters | `ui.converter(name, {result = "string", to = fn [, back = fn]})`. `result` is a `ValueType` wire name or `any`; `?` makes it nullable. A plain module function of that name also works, typed `any`. |
+| Converters | `ui.converter(name, {result = "string", to = fn [, back = fn]})`. `result` is a `ValueType` wire name or `any`; `?` makes it nullable. |
 | Animation | `ui.tween(el, {opacity = 0, ["translate-y"] = 8}, 0.3, "ease-out", {delay, clock, fill, from})`, `ui.play(clipId, {speed, loop, on_event, clock, blend, fill, at, restart, reduced})`, `ui.stop(h or clipId, how)`, `ui.seek`, `ui.speed`, `ui.release(el, prop)`, `ui.setState(machine, state)`, `ui.machineState(machine)`, `ui.clock(name)`, `ui.sleep(s)` ([ui-animation.md](ui-animation.md) §8); `ui.metrics()` → `{width, height, uiScale, pixelRatio, scale}` of the last layout (device px; for documents that reproduce a legacy screen's integer pixel maths, #298) |
 | Host requests | `ui.sound(id, {volume})`, `ui.navigate(target, args)`, `ui.close()` (`UiScriptServices`: the game plays sounds; the preview lists requests) |
 | Misc | `ui.async(fn)`, `ui.await(h)`, `ui.focus(el)`, `ui.time()`, `ui.log(...)`, `ui.warn(...)`, `ui.api` |
@@ -446,14 +439,13 @@ and `-Dopenmason.uidoc.preview=<file>` in the tool. Regenerate them with `-Dui.s
 | Test | Covers |
 | --- | --- |
 | `cenda/tests/lua_host_test.cpp` | value codec round trips and refusals, holes, malformed and over-cap args, host errors, value calls, refs, buffer reset, coroutine tracebacks, re-entrant calls with one watch token and nested deadlines; ABI 3: C-loop deadlines (patterns, plain find, `table.move`, under `pcall`), `__gc` refusal, raw setup access against a hostile `_ENV`, the encode cap, seeded states |
-| `CendaLuaValuesTest` | the codec through FFM: UI value round trip, host exceptions, unencodable values, re-entrancy, buffer growth, allocation-free number calls |
 | `ScriptBehaviourTest` | the acceptance screen (events, Lua-converter binding, awaited action, tween), failed actions, clips and events, two isolated component instances with lifecycles and signals, scope limits, watches, `on_input`, `require`, documents without code-behind, canvas buffer, key events |
 | `LuaHostTimeDeadlineTest`, `ScriptHostTimeTest` | host-function time is not charged to the deadline (slow upcall, slow action from a click handler: script stays enabled); a busy loop after a slow host call, or in a callback the host makes, still trips |
 | `ScriptSafetyTest` | sandbox denials, tamper-proof shared metatables, binary refusal, rollback + disable + `chunk:line`, deadline, memory cap, opt-in budget, failing `update`, syntax errors, pure converters, binding ownership, `on_close` failure, widget type checks |
 | `ScriptLifetimeTest` | cancellation on close, reload and world change (stale results never apply), await outside a task, `ui.sleep`, hot reload (new code, kept globals), a broken edit keeping the last good version, contexts added and removed by reload |
 | `ScriptListRowsTest` | scripted components in ListView rows start with their rows and stop when they go; a recycled virtualized row's script closes and starts over with fresh module state, handlers and tasks; rows a script's own call removed close as that call returns |
 | `ScriptHardeningTest` | close and reload from inside a handler deferred to the call's end, `ui.close()` from `on_close`, a world change cancelling sleeps/tweens/watch tasks, a failed handler releasing what it started, handle and watch caps, no context reachable from element/handle tables, several waiters on one handle, script and graph call sites, host option defaults |
-| `CendaLuaTest` (ABI 3 part), `NativeLibraryExtractorTest` | close refused inside a call and closed-state calls, `__gc` refusal, C-loop deadlines, the encode cap, seeded states; platform names, extract-once, per-build directories |
+| `cenda/tests/{lua_host,ui_script}_test.cpp`, `NativeLibraryExtractorTest` | the Lua host itself; what the Java script runtime did, replayed; the packaged library |
 | `ScriptModuleResolutionTest` | a shared module from a moved project, from a collect-all export with no project, and after a portable import; an embedded module after the `.omui` file moves and through an export; a missing module names itself at `pause.lua:2` |
 | `ScriptSampleTest` | packed samples match their sources; the scripted pause on `FixtureHost` |
 | `MinigameBenchmarkTest` | 1,000-sprite frame budget and zero Java garbage; raster pixels of the canvas |

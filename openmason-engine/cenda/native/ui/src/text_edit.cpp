@@ -41,11 +41,14 @@ std::u16string utf16(std::string_view s) {
         char32_t c = more <= 0 ? lead : lead & (0x3Fu >> more);
         int read = 0;
         while (read < more && i < s.size() && (static_cast<unsigned char>(s[i]) & 0xC0) == 0x80) {
-            c = (c << 6) | (static_cast<unsigned char>(s[i++]) & 0x3Fu);
+            const auto next = static_cast<unsigned char>(s[i]);
+            // No second byte makes an overlong form or passes U+10FFFF: such a lead stands alone, as in Java.
+            if (read == 0 && ((lead == 0xE0 && next < 0xA0) || (lead == 0xF0 && next < 0x90) || (lead == 0xF4 && next > 0x8F))) break;
+            c = (c << 6) | (next & 0x3Fu);
+            i++;
             read++;
         }
-        const bool overlong = (more == 2 && c < 0x800) || (more == 3 && c < 0x10000);
-        append(out, read != more || overlong || c > 0x10FFFF || (c >= 0xD800 && c < 0xE000) ? kReplacement : c);
+        append(out, read != more || (c >= 0xD800 && c < 0xE000) ? kReplacement : c);
     }
     return out;
 }

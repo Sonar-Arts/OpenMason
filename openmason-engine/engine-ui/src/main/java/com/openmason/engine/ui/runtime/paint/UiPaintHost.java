@@ -35,19 +35,24 @@ public interface UiPaintHost {
      * component table (#285 {@code ResolvedUiAssets}) let a component's own embedded rows win over
      * another component's same-named rows. Painters and measurers call this one.
      */
-    default UiImage image(UiElement element, String assetRef) {
+    default UiImage image(String componentId, String assetRef) {
         return image(assetRef);
     }
 
     /** Draw provider registered under {@code id}, or null. */
     UiDrawProvider drawProvider(String id);
 
+    /** Changes when references may resolve to something else; pictures and fonts are asked for again then. */
+    default int revision() {
+        return 0;
+    }
+
     /**
      * The typeface of a {@code font} style reference made by {@code element} (a {@code font}
      * dependency), or null: the label then uses the backend's typeface. Borrowed, never closed.
      * Default: none (hosts without document fonts).
      */
-    default Typeface typeface(UiElement element, String fontRef) {
+    default Typeface typeface(String componentId, String fontRef) {
         return null;
     }
 
@@ -73,8 +78,8 @@ public interface UiPaintHost {
             }
 
             @Override
-            public UiImage image(UiElement element, String assetRef) {
-                return base.image(element, assetRef);
+            public UiImage image(String componentId, String assetRef) {
+                return base.image(componentId, assetRef);
             }
 
             @Override
@@ -83,8 +88,13 @@ public interface UiPaintHost {
             }
 
             @Override
-            public Typeface typeface(UiElement element, String fontRef) {
-                return base.typeface(element, fontRef);
+            public int revision() {
+                return base.revision();
+            }
+
+            @Override
+            public Typeface typeface(String componentId, String fontRef) {
+                return base.typeface(componentId, fontRef);
             }
 
             @Override

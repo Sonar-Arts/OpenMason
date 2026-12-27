@@ -5,8 +5,8 @@ laid-out and painted element tree.
 
 | Part | Where |
 | --- | --- |
-| Java reference | `openmason-engine/engine-ui/src/main/java/com/openmason/engine/ui/runtime`, plus `style/`, `widget/`, `layout/`, `paint/` |
-| Native layout host | `cenda/native/kernels/{include/cenda/flex.h,src/flex_host.cpp}` |
+| Runtime | native: `cenda/native/ui`, `cenda/native/paint` ([ui-native.md](ui-native.md) section 4); class names below that are not in the Java facade name rules of it |
+| Java facade | `openmason-engine/engine-ui/src/main/java/com/openmason/engine/ui/runtime` |
 | Game host | `com.stonebreak.ui.runtime.GameUiDocuments` |
 | Editor host | `openmason-tool` `systems/uiPreview/UiDocumentPreviewPanel` |
 
@@ -148,25 +148,10 @@ stages into the draft ([ui-data-binding.md](ui-data-binding.md) §3). Setting an
 
 ## 6. Layout
 
-**Engine:** Yoga v3.2.1 in the Cenda library, mandatory (`CendaFlex` throws `CendaFlexUnavailableException`; no
-Java fallback). `flex.h` ABI **2** adds a retained tree:
-
-- `cf_tree_new(point_scale, measure, baseline)`
-- `cf_node_new`/`free`/`insert`/`detach`
-- `cf_nodes_set_style` (batched)
-- `cf_node_mark_dirty`
-- `cf_tree_layout`, which returns how many parent-relative rects actually moved
-- `cf_nodes_read`
-
-The native side skips identical records, and Yoga compares before it dirties, so a restyle relayouts only what
-changed. The stateless `cf_layout` of the #283 spike shares the same 48-float record. `build-kernels.sh` warns on a
-`CF_ABI_VERSION` / `CendaFlex.EXPECTED_ABI` mismatch.
-
-**Record** (`FlexRecord`):
-- NaN means unset, which resolves to the `flex-1` defaults (column, shrink 0, align-items stretch, align-content
-  flex-start, border-box, auto sizes).
-- `PCT_MASK` and `AUTO_MASK` mark percentage and `auto` lengths.
-- `OVERFLOW` carries `overflow`: `scroll` and `ScrollView` map to Yoga's scroll overflow.
+**Engine:** Yoga v3.2.1, called directly by `ui/src/layout.cpp`. One tree is kept per document: a changed style is pushed
+to its node, Yoga compares before it dirties, so a restyle relayouts only what changed. Unset resolves to the `flex-1`
+defaults (column, shrink 0, align-items stretch, align-content flex-start, border-box, auto sizes); `overflow: scroll` and
+`ScrollView` are Yoga's scroll overflow.
 
 **Units and scales** (`UiMetrics`): documents author logical pixels; layout runs in device pixels.
 
@@ -236,7 +221,7 @@ feature in the manifest's `requires`; the format reports `UNDECLARED_FEATURE` ot
 - Overlays keep their layout position but escape ancestor clips, so a popup is not cut off by the scroll view that
   opened it.
 - Overlays keep their ancestors' `scale`/`rotate` **and opacity**: a popup fades with the panel that opened it.
-- `PaintOrder` is the single ordering both the painter and `HitTester` walk.
+- `Instance::paint_order` is the single ordering both the painter and hits walk.
 
 **Cursor layer** (`ui-cursor` feature): `-sb-anchor: pointer` places an element at the document's pointer plus its
 `left`/`top` (logical px) as an offset, free of ancestor scroll, translation, transforms, opacity and clips; its
@@ -305,7 +290,7 @@ that grows one row at a time).
 
 ## 10. Visibility and hits
 
-`HitTester.pick` uses the same rects and `PaintOrder` as painting. Edges are inclusive (today's input).
+Hits use the same rects and order as painting. Edges are inclusive (today's input).
 
 | State | Takes space | Paints | Hit |
 | --- | --- | --- | --- |
@@ -508,19 +493,15 @@ specified in [ui-scripting.md](ui-scripting.md) (#292).
 
 | Test | Covers |
 | --- | --- |
-| `cenda/tests/flex_host_test.cpp` | retained = stateless geometry, no-op restyles, reset to defaults, masks, tree-edit validation, measure dirtying, baseline upcall |
-| `CendaFlexTest` | the same through FFM, plus load diagnostics |
-| `SelectorMatcherTest` | parsing, specificity, combinators, namespaced types |
+| `cenda/tests/ui_{value,style,layout,session,paint}_test.cpp` | values, selectors, cascade, layout, placement, painting: what the Java runtime did, replayed |
 | `StyleCascadeTest` | rank/specificity/order, layers, states, variables, inheritance, transitions, ownership, undeclared states |
 | `ComponentInstanceTest` | isolation, golden pause expansion, overrides, slots, recursion, source edits, rename/reparent, sheet scope, descriptors |
 | `UiLayoutTest` | legacy pause geometry through documents and components (both grids, all cases); wrap/grow/shrink/justify/align/absolute/percent; scale and DPI; narrow and wide windows; visibility states; clipping; collapse reflow; invalidation; layout diagnostics |
 | `StyleInvalidationTest` | class/state reach (none/self/subtree, `:disabled`), inherited values without the cascade, custom-property changes, rule index = brute force |
 | `UiInstanceLifecycleTest` | repeated duplicate inserts, close before first layout, layout findings refreshed through parent changes, sub-pixel animated translation |
 | `RenderHitAgreementTest` | painted pixels vs hits at 0.75×/1×/1.25×/1.5× with translation, rotation, scale and nested transforms |
-| `FlexLayoutScratchTest` | geometric scratch growth, linear native memory, idempotent close |
 | `UiDynamicTreeTest` | scroll extents, clamping, visual-only scrolling, `scrollIntoView`, the `ui-scroll` feature, overlays, insert/remove, live reload with state carry-over, identity references after rename/reparent, rename impact |
 | `UiPaintTest` | every painted pixel equals the hit element's colour at 1×, 1.5× and 2× (overlays, scroll, clip, translate); label width = advance; glyphs inside their rect; baseline alignment; pseudo-state visuals; two hosts give identical pixels; click semantics; textures, tint, scale modes |
-| `TextLayoutTest` | wrapping modes, max-content width, hard breaks, grapheme-safe word breaking, line limits and ellipsis, rich markup parsing, runs across lines |
 | `UiPaintLayersTest` | wrapped label height/baseline/containment, `pointer-events`, the cursor layer (position, on top, never hit, hidden outside), overlay opacity, missing-provider placeholder, provider `prepare` only for painted elements and before `draw`, one update per steady frame, `ui-text`/`ui-cursor` inference |
 | `UiVisualFixtureTest` | committed PNGs (`src/test/resources/ui/runtime/visual/`): a menu at 1× and 1.5×, and text metrics; regenerate with `-Dui.visual.write=true` |
 | `UiDocumentGlTest` (game, GL-gated) | game window vs preview FBO, 0 px, across state changes |

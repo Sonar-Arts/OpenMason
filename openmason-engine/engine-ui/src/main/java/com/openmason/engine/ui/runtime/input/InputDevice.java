@@ -7,9 +7,4 @@ public enum InputDevice {
     GAMEPAD,
     /** Script or host code, not a person. */
     PROGRAM;
-
-    /** Keyboard and controller focus is indicated ({@code :focus-visible}); pointer focus is not. */
-    public boolean showsFocus() {
-        return this == KEYBOARD || this == GAMEPAD;
-    }
 }

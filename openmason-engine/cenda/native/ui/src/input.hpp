@@ -119,11 +119,16 @@ public:
     explicit Events(Instance& instance) : ui_(instance) {}
 
     double now = 0;
+    // Hears every event at its target and on the way up, before the handlers there (the binder does).
+    std::function<void(Event&, Element& at)> first;
 
     // Handlers run in the order they were added. A change during a dispatch does not affect the element whose handlers
     // are running. on() returns what off() takes; 0 for a removed element.
     int on(const Element& e, EventType type, Handler handler, bool trickle_down = false);
     void off(const std::string& key, int id);
+    // The same under a number of the caller's own (negative): adding what is there already does nothing.
+    void on_as(int id, const Element& e, EventType type, Handler handler, bool trickle_down);
+    void off_as(int id, const std::string& key, EventType type, bool trickle_down);
     void forget(const std::string& key) { handlers_.erase(key); }
 
     // Root to target, the target, and back for types that bubble. The path is fixed at the start.
@@ -137,6 +142,8 @@ private:
         Handler handler;
     };
     using Entries = std::vector<Entry>;
+    void add(const Element& e, Entry entry);
+    void drop(const std::string& key, const std::function<bool(const Entry&)>& which);
     void invoke(Event& e, Element& at, Phase phase, bool trickle_down);
 
     Instance& ui_;

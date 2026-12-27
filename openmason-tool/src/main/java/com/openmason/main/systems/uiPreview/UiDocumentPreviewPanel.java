@@ -472,7 +472,7 @@ public final class UiDocumentPreviewPanel implements AutoCloseable {
         UiElement f = input.router().focus().focused();
         if (f != null) {
             ImGui.text("Focus: " + f.key() + " (" + AccessibilityTree.role(f) + ") "
-                + AccessibilityTree.name(f, AccessibilityTree.role(f)));
+                + AccessibilityTree.name(f));
         }
     }
 

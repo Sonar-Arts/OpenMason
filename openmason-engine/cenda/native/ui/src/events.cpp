@@ -83,18 +83,37 @@ std::pair<float, float> Event::local() const {
 
 int Events::on(const Element& e, EventType type, Handler handler, bool trickle_down) {
     if (e.removed) return 0;
-    auto& entries = handlers_[e.key];
-    Entries next = entries == nullptr ? Entries() : *entries;
-    next.push_back({next_id_, type, trickle_down, std::move(handler)});
-    entries = std::make_shared<const Entries>(std::move(next));
+    add(e, {next_id_, type, trickle_down, std::move(handler)});
     return next_id_++;
 }
 
+void Events::on_as(int id, const Element& e, EventType type, Handler handler, bool trickle_down) {
+    if (e.removed) return;
+    const auto it = handlers_.find(e.key);
+    if (it != handlers_.end() && std::ranges::any_of(*it->second, [&](const Entry& h) { return h.id == id && h.type == type && h.trickle_down == trickle_down; })) return;
+    add(e, {id, type, trickle_down, std::move(handler)});
+}
+
 void Events::off(const std::string& key, int id) {
+    drop(key, [id](const Entry& h) { return h.id == id; });
+}
+
+void Events::off_as(int id, const std::string& key, EventType type, bool trickle_down) {
+    drop(key, [=](const Entry& h) { return h.id == id && h.type == type && h.trickle_down == trickle_down; });
+}
+
+void Events::add(const Element& e, Entry entry) {
+    auto& entries = handlers_[e.key];
+    Entries next = entries == nullptr ? Entries() : *entries;
+    next.push_back(std::move(entry));
+    entries = std::make_shared<const Entries>(std::move(next));
+}
+
+void Events::drop(const std::string& key, const std::function<bool(const Entry&)>& which) {
     const auto it = handlers_.find(key);
     if (it == handlers_.end()) return;
     Entries next = *it->second;
-    std::erase_if(next, [id](const Entry& e) { return e.id == id; });
+    std::erase_if(next, which);
     if (next.empty()) handlers_.erase(it);
     else it->second = std::make_shared<const Entries>(std::move(next));
 }
@@ -116,10 +135,12 @@ void Events::dispatch(Event& e, const ElementPtr& target) {
 }
 
 void Events::invoke(Event& e, Element& at, Phase phase, bool trickle_down) {
-    const auto it = handlers_.find(at.key);
-    if (it == handlers_.end() || at.removed) return;
+    if (at.removed) return;
     e.current = &at;
     e.phase = phase;
+    if (first && !trickle_down) first(e, at);
+    const auto it = handlers_.find(at.key);
+    if (it == handlers_.end() || at.removed) return;
     const std::shared_ptr<const Entries> entries = it->second;
     for (const Entry& entry : *entries) {
         if (entry.type != e.type || entry.trickle_down != trickle_down) continue;

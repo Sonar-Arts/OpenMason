@@ -1,6 +1,5 @@
 package com.openmason.engine.ui.script;
 
-import com.openmason.engine.ui.cenda.CendaLua;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.UiDocument;
 import com.openmason.engine.format.omui.UiValue;
@@ -12,6 +11,7 @@ import com.openmason.engine.ui.runtime.UiElement;
 import com.openmason.engine.ui.runtime.UiMetrics;
 import com.openmason.engine.ui.runtime.UiRect;
 import com.openmason.engine.ui.runtime.UiRuntimeContext;
+import com.openmason.engine.ui.runtime.Wire;
 import com.openmason.engine.ui.runtime.input.PointerEvent;
 import com.openmason.engine.ui.runtime.paint.UiDocumentView;
 import com.openmason.engine.ui.runtime.paint.UiPaintHost;
@@ -42,7 +42,7 @@ final class ScriptRig implements AutoCloseable {
             UiRuntimeContext.basic().withMeasurer(UiDocs.FIXED_TEXT).withSource(source));
         ui.setMetrics(UiMetrics.of(400, 300, 1));
         ui.update();
-        view = new UiDocumentView(ui, new UiPainter(UiPaintHost.NONE, null));
+        view = new UiDocumentView(ui, new UiPainter(UiPaintHost.NONE));
         rt = UiScripts.open(view, host, null, options, services);
         layout();
     }
@@ -53,22 +53,13 @@ final class ScriptRig implements AutoCloseable {
      * turns that into a skip for machines that cannot build Cenda.
      */
     static void assumeLua() {
-        if (CendaLua.isAvailable()) {
+        UiNativeHealth.Status status = UiNativeHealth.check();
+        if (status.ok()) {
             return;
         }
-        String why = "the Cenda Lua host is unavailable: " + failure()
-            + " (build it: openmason-engine/cenda/build-kernels.sh)";
+        String why = status.problems() + " (build it: openmason-engine/cenda/build-kernels.sh)";
         assumeTrue(Boolean.getBoolean("ui.script.allowMissingNative"), why);
         throw new AssertionError(why);
-    }
-
-    private static String failure() {
-        try {
-            CendaLua.require();
-            return "unknown";
-        } catch (RuntimeException e) {
-            return e.getMessage();
-        }
     }
 
     /** {@code doc} with {@code source} as its code-behind ({@code scripts/main.lua}). */
@@ -126,6 +117,11 @@ final class ScriptRig implements AutoCloseable {
 
     String text(String key) {
         return el(key).text("text");
+    }
+
+    /** The draw commands a script canvas holds. */
+    List<UiValue> canvas(String key) {
+        return Wire.items(Wire.item(ui.call("canvas", el(key).handle()), 0));
     }
 
     List<String> log() {

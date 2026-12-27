@@ -88,6 +88,7 @@ Element::Element(Instance& instance, std::string element_key, std::shared_ptr<co
       base_classes_(node->classes.begin(), node->classes.end()) {
     type = node->type.find(':') == std::string::npos ? std::string_view(node->type) : std::string_view();
     name = node->name;
+    visual.scrolls = visual.clips = scroll_widget();  // scripts may scroll before the first style resolve
     refresh_classes(false);
 }
 
@@ -129,7 +130,7 @@ bool assign(ValueMap& m, const std::string& name, const Value* value) {
 }  // namespace
 
 void Element::set_prop(Layer l, const std::string& n, const Value* value) {
-    if (assign(props_[static_cast<std::size_t>(l)], n, value)) prop_changed();
+    if (assign(props_[static_cast<std::size_t>(l)], n, value)) prop_changed(n);
 }
 
 void Element::set_style(Layer l, const std::string& n, const Value* value) {
@@ -145,7 +146,8 @@ void Element::set_class(Layer l, const std::string& n, std::optional<bool> on) {
     refresh_classes(true);
 }
 
-void Element::prop_changed() {
+void Element::prop_changed(std::string_view prop_name) {
+    if (prop_name == "focusScope") owner.focus_scopes_dirty_ = true;
     if (widget.measured) measure_dirty_ = true;
     owner.repaint(bounds);
 }
@@ -194,7 +196,7 @@ bool Element::write_prop(const std::string& n, const Value& value) {
     }
     if (refused("prop:" + n)) return false;
     if (assign(props_[static_cast<std::size_t>(Layer::kLocal)], n, &value)) {
-        prop_changed();
+        prop_changed(n);
         written("prop:" + n, value);
     }
     return true;
@@ -216,6 +218,11 @@ bool Element::write_class(const std::string& n, bool on) {
     set_class(Layer::kLocal, n, on);
     if (changed) written("class:" + n, on);
     return true;
+}
+
+std::optional<bool> Element::local_class(std::string_view n) const {
+    const auto it = local_classes_.find(n);
+    return it == local_classes_.end() ? std::nullopt : std::optional(it->second);
 }
 
 std::vector<std::string> Element::local_targets() const {
@@ -242,19 +249,20 @@ void Element::set_enabled(bool on) {
 }
 
 bool Element::collapsed() const {
-    for (const Element* e = this; e != nullptr; e = e->parent_element()) if (e->computed.collapsed()) return true;
+    for (const Element* e = this; e != nullptr; e = e->parent_element()) if (e->visual.collapsed) return true;
     return false;
 }
 
-bool Element::scroll_container() const {
+void Element::show(ComputedStyle style) {
+    computed = std::move(style);
     // A scroll widget scrolls unless its author asked for overflow: visible.
-    return scroll_widget() ? !computed.is("overflow", "visible") : computed.is("overflow", "scroll");
-}
-
-std::optional<int> Element::explicit_layer() const {
-    const Value* v = computed.get("-sb-layer");
-    const double* n = v == nullptr ? nullptr : v->number();
-    return n == nullptr ? std::nullopt : std::optional(static_cast<int>(std::floor(*n + 0.5)));
+    const std::string_view overflow = computed.keyword("overflow", {});
+    const bool scrolls = scroll_widget() ? overflow != "visible" : overflow == "scroll";
+    const Value* layer = computed.get("-sb-layer");
+    const double* n = layer == nullptr ? nullptr : layer->number();
+    visual = {computed.length("translate-x"), computed.length("translate-y"), static_cast<float>(computed.number("scale", 1)),
+        static_cast<float>(computed.number("rotate", 0)), n == nullptr ? std::nullopt : std::optional(static_cast<int>(std::floor(*n + 0.5))),
+        computed.collapsed(), computed.hidden(), computed.is("-sb-anchor", "pointer"), scrolls, scrolls || overflow == "hidden"};
 }
 
 bool Element::can_scroll_x() const { return is("ListView") ? false : is("ScrollView") ? flag("horizontal") : true; }
@@ -623,6 +631,7 @@ void Instance::install(std::shared_ptr<const Document> document) {
 const std::vector<Element*>& Instance::elements() {
     if (order_dirty_) {
         order_dirty_ = false;
+        focus_scopes_dirty_ = true;
         order_.clear();
         const auto walk = [this](auto&& self, Element& e) -> void {
             order_.push_back(&e);
@@ -631,6 +640,15 @@ const std::vector<Element*>& Instance::elements() {
         walk(walk, *root_);
     }
     return order_;
+}
+
+const std::vector<Element*>& Instance::focus_scopes() {
+    const std::vector<Element*>& all = elements();
+    if (std::exchange(focus_scopes_dirty_, false)) {
+        focus_scopes_.clear();
+        std::ranges::copy_if(all, std::back_inserter(focus_scopes_), [](const Element* e) { return !e->text("focusScope").empty(); });
+    }
+    return focus_scopes_;
 }
 
 Element* Instance::find(std::string_view key) const {
@@ -770,7 +788,7 @@ int Instance::resolve_styles() {
         if (next == e->computed) continue;
         const uint32_t effects = next.changes(e->computed);
         const bool customs_changed = !(next.customs == e->computed.customs);
-        e->computed = std::move(next);
+        e->show(std::move(next));
         if ((effects & kLayout) != 0) e->record_dirty_ = true;
         if ((effects & kMeasure) != 0 && e->widget.measured) e->measure_dirty_ = true;
         if ((effects & kVisual) != 0) visual_dirty_ = true;

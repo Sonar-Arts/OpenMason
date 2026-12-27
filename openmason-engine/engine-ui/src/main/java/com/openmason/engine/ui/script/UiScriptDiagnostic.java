@@ -56,11 +56,6 @@ public record UiScriptDiagnostic(Severity severity, Code code, String chunk, int
         this(severity, code, chunk, line, element, message, "");
     }
 
-    /** This diagnostic attributed to a graph node. */
-    public UiScriptDiagnostic atNode(String graphNode) {
-        return new UiScriptDiagnostic(severity, code, chunk, line, element, message, graphNode);
-    }
-
     /** {@code chunk:line} when known. */
     public String location() {
         return line > 0 ? chunk + ":" + line : chunk;

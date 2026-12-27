@@ -3,7 +3,6 @@ package com.openmason.engine.ui.runtime.paint;
 import com.openmason.engine.format.omui.UiSpriteSheet.Skin;
 import com.openmason.engine.format.omui.UiSpriteSheet.Sprite;
 import com.openmason.engine.ui.masonry.textures.MTexture;
-import com.openmason.engine.ui.runtime.UiElement;
 
 import java.util.Map;
 
@@ -13,9 +12,6 @@ import java.util.Map;
  * borrowed from the shared cache and never closed here.
  */
 public sealed interface UiImage {
-
-    /** The region to draw for {@code el}'s current state. */
-    Region region(UiElement el);
 
     /** The region used for layout (a skin's normal state). */
     Region still();
@@ -29,10 +25,6 @@ public sealed interface UiImage {
      * @param sliceUsable false when the sheet's slice no longer fits (drawn stretched, reported)
      */
     record Region(MTexture texture, Sprite sprite, boolean sliceUsable) implements UiImage {
-        @Override
-        public Region region(UiElement el) {
-            return this;
-        }
 
         @Override
         public Region still() {
@@ -49,16 +41,6 @@ public sealed interface UiImage {
     record Skinned(Skin skin, Map<String, Region> states) implements UiImage {
         public Skinned {
             states = Map.copyOf(states);
-        }
-
-        @Override
-        public Region region(UiElement el) {
-            String state = !el.isEnabledInHierarchy() ? "disabled"
-                : el.hasState(UiElement.ACTIVE) ? "pressed"
-                : el.hasState(UiElement.HOVER) ? "hover"
-                : el.hasState(UiElement.FOCUS_VISIBLE) ? "focused" : "normal";
-            Region r = states.get(state);
-            return r != null ? r : states.get("normal");
         }
 
         @Override

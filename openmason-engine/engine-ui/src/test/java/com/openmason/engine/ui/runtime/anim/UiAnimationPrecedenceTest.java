@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
-import java.util.function.UnaryOperator;
 
 import static com.openmason.engine.ui.runtime.UiDocs.box;
 import static com.openmason.engine.ui.runtime.UiDocs.screen;
@@ -44,7 +43,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class UiAnimationPrecedenceTest {
 
-    private static final UnaryOperator<String> SCREEN = k -> k;
 
     private static UiDocumentInstance panel() {
         return run(screen("t:ui/p", box("root").kids(box("panel").style("opacity", 1))));
@@ -90,7 +88,7 @@ class UiAnimationPrecedenceTest {
     void fillReleaseHandsBackWhenTheClipEnds() {
         UiDocumentInstance ui = panel();
         ui.animator().play(null, clip("f", 0.5, LoopMode.ONCE, track("panel", "style:opacity", key(0, 0), key(0.5, 0.2))),
-            SCREEN, new UiAnimator.PlayOptions(UiClocks.UI, 1, null, 0, UiAnimator.Fill.RELEASE, 0, true), null);
+            new UiAnimator.PlayOptions(UiClocks.UI, 1, null, 0, UiAnimator.Fill.RELEASE, 0, true), null);
         frame(ui, 0.25);
         assertEquals(0.1, num(ui, "panel", "opacity"), 1e-9);
         frame(ui, 0.25);
@@ -104,7 +102,7 @@ class UiAnimationPrecedenceTest {
         ui.animator().play(clip("c", 1, LoopMode.ONCE,
                 track("panel", "style:opacity", key(0, 0), key(1, 1)),
                 track("panel", "style:translate-x", key(0, 0), key(1, 100))),
-            SCREEN, 1, null, clipLog);
+            1, null, clipLog);
         frame(ui, 0.5);
         AnimDocs.Log tweenLog = new AnimDocs.Log();
         ui.animator().tween("panel", Map.of("opacity", UiValue.of(0)), 0.5, UiEasing.LINEAR, 0, tweenLog);
@@ -123,7 +121,7 @@ class UiAnimationPrecedenceTest {
         ui.animator().tween("panel", Map.of("translate-x", UiValue.of(40)), 0, UiEasing.LINEAR, 0, null);
         frame(ui, 0);
         UiAnimationClip c = clip("b", 1, LoopMode.ONCE, track("panel", "style:translate-x", key(0, 0), key(1, 0)));
-        ui.animator().play(null, c, SCREEN, UiAnimator.PlayOptions.DEFAULTS.withBlend(0.4), null);
+        ui.animator().play(null, c, UiAnimator.PlayOptions.DEFAULTS.withBlend(0.4), null);
         ui.resolveStyles();
         assertEquals(40, num(ui, "panel", "translate-x"), 1e-9, "no pop on the first frame");
         frame(ui, 0.2);
@@ -138,7 +136,7 @@ class UiAnimationPrecedenceTest {
         for (UiAnimator.StopMode mode : UiAnimator.StopMode.values()) {
             UiDocumentInstance ui = panel();
             AnimDocs.Log log = new AnimDocs.Log();
-            long t = ui.animator().play(c, SCREEN, 1, null, log);
+            long t = ui.animator().play(c, 1, null, log);
             frame(ui, 0.3);
             assertTrue(ui.animator().stop(t, mode));
             frame(ui, 0.5);
@@ -159,12 +157,12 @@ class UiAnimationPrecedenceTest {
         UiDocumentInstance ui = panel();
         Object owner = new Object();
         AnimDocs.Log first = new AnimDocs.Log();
-        long a = ui.animator().play(owner, c, SCREEN, UiAnimator.PlayOptions.DEFAULTS, first);
+        long a = ui.animator().play(owner, c, UiAnimator.PlayOptions.DEFAULTS, first);
         frame(ui, 0.5);
-        long kept = ui.animator().play(owner, c, SCREEN,
+        long kept = ui.animator().play(owner, c,
             new UiAnimator.PlayOptions(UiClocks.UI, 1, null, 0, UiAnimator.Fill.HOLD, 0, false), null);
         assertEquals(a, kept, "restart = false returns the running playback");
-        long b = ui.animator().play(owner, c, SCREEN, UiAnimator.PlayOptions.DEFAULTS, null);
+        long b = ui.animator().play(owner, c, UiAnimator.PlayOptions.DEFAULTS, null);
         ui.resolveStyles();
         assertTrue(b != a);
         assertEquals(List.of("stopped"), first.lines, "the retriggered playback interrupts the old one");

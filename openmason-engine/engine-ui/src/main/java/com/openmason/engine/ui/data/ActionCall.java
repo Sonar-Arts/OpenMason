@@ -1,65 +1,58 @@
 package com.openmason.engine.ui.data;
 
 import com.openmason.engine.format.omui.UiValue;
+import com.openmason.engine.ui.runtime.Wire;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * One invocation of a host action (#289), as the UI sees it: pending, then exactly one final
- * state. Settlement and every callback happen on the UI thread; a callback that throws is
- * reported and never stops the others, the scope or the screen.
- */
+/** One action called from code: pending, then exactly one final state. */
 public final class ActionCall {
 
     public enum State {
         PENDING,
         SUCCEEDED,
         FAILED,
-        /** Cancelled by the caller, a duplicate click (CANCEL_PREVIOUS), screen close, reload or world change. */
+        /** Superseded, or its document, world or caller went away. */
         CANCELLED,
-        /** Refused before running: a duplicate click under REJECT_WHILE_PENDING, or a closed scope. */
+        /** Never started: the same action was pending, or the scope was closed. */
         REJECTED
     }
 
-    private final ActionSpec spec;
-    private final CallSite site;
-    private final UiValue.Obj args;
-    private final ActionContext context;
     private final UiScope scope;
-    private final long epoch;
+    private final long id;
     private final List<Consumer<ActionCall>> callbacks = new ArrayList<>();
     private State state = State.PENDING;
     private UiValue result;
-    private Throwable error;
+    private String error;
 
-    ActionCall(ActionSpec spec, CallSite site, UiValue.Obj args, UiScope scope, long generation, long epoch) {
-        this.spec = spec;
-        this.site = site;
-        this.args = args;
+    ActionCall(UiScope scope, long id) {
         this.scope = scope;
-        this.epoch = epoch;
-        this.context = new ActionContext(site, generation);
+        this.id = id;
     }
 
-    static ActionCall rejected(ActionSpec spec, CallSite site, UiValue.Obj args, UiScope scope, String why) {
-        ActionCall c = new ActionCall(spec, site, args, scope, -1, -1);
+    static ActionCall rejected(UiScope scope) {
+        ActionCall c = new ActionCall(scope, 0);
         c.state = State.REJECTED;
-        c.error = new IllegalStateException(why);
+        c.error = "scope closed";
         return c;
     }
 
-    public ActionSpec spec() {
-        return spec;
+    long id() {
+        return id;
     }
 
-    public CallSite site() {
-        return site;
-    }
-
-    public UiValue.Obj args() {
-        return args;
+    /** {@code [id, state, result, error]} */
+    void settle(List<UiValue> v) {
+        state = State.valueOf(Wire.text(v.get(1)));
+        result = state == State.SUCCEEDED ? v.get(2) : null;
+        error = state == State.PENDING || state == State.SUCCEEDED ? null : Wire.text(v.get(3));
+        if (!isPending()) {
+            List<Consumer<ActionCall>> run = List.copyOf(callbacks);
+            callbacks.clear();
+            run.forEach(this::run);
+        }
     }
 
     public State state() {
@@ -70,88 +63,37 @@ public final class ActionCall {
         return state == State.PENDING;
     }
 
-    /** The result once {@link State#SUCCEEDED}, else {@code null}. */
+    /** Null unless it succeeded. */
     public UiValue result() {
         return result;
     }
 
-    /** Why the call failed, was rejected or cancelled; {@code null} otherwise. */
-    public Throwable error() {
+    /** Why it did not succeed; null when it did, or has not ended. */
+    public String error() {
         return error;
     }
 
-    /** Scope generation the call was made in. */
-    public long generation() {
-        return context.generation();
-    }
-
-    /** Host epoch (world/session) the call was made in. */
-    public long epoch() {
-        return epoch;
-    }
-
-    ActionContext context() {
-        return context;
-    }
-
-    /**
-     * Runs {@code callback} on the UI thread when the call settles (immediately when it already
-     * has). Callbacks run in registration order.
-     */
+    /** Runs {@code callback} when it settles; now, when it already has. */
     public ActionCall whenSettled(Consumer<ActionCall> callback) {
-        if (state == State.PENDING) {
+        if (isPending()) {
             callbacks.add(callback);
         } else {
-            runCallback(callback);
+            run(callback);
         }
         return this;
     }
 
-    /** Cancels a pending call; a no-op once settled. */
-    public void cancel() {
-        cancel("cancelled by caller");
-    }
-
-    /**
-     * Settles the call {@code CANCELLED}. Only a {@link ActionSpec#cancellable cancellable}
-     * handler is told (its context turns cancelled and its hooks run); any other keeps running
-     * and its result is dropped when it arrives.
-     */
-    void cancel(String why) {
-        if (state != State.PENDING) {
-            return;
-        }
-        if (spec.cancellable()) {
-            for (RuntimeException e : context.cancel()) {
-                scope.problem(new UiProblem(UiProblem.Kind.CANCEL_HOOK_FAILED, site, spec.id() + ": " + e));
-            }
-        }
-        settle(State.CANCELLED, null, new java.util.concurrent.CancellationException(why));
-    }
-
-    void settle(State s, UiValue value, Throwable t) {
-        if (state != State.PENDING) {
-            return;
-        }
-        state = s;
-        result = value;
-        error = t;
-        scope.settled(this);
-        List<Consumer<ActionCall>> run = new ArrayList<>(callbacks);
-        callbacks.clear();
-        run.forEach(this::runCallback);
-    }
-
-    private void runCallback(Consumer<ActionCall> cb) {
+    private void run(Consumer<ActionCall> callback) {
         try {
-            cb.accept(this);
+            callback.accept(this);
         } catch (RuntimeException e) {
-            scope.problem(new UiProblem(UiProblem.Kind.CALLBACK_FAILED, site, spec.id() + " callback: " + e));
+            scope.callbackFailed(e);
         }
     }
 
-    @Override
-    public String toString() {
-        return spec.id() + "[" + state + "]";
+    public void cancel() {
+        if (isPending()) {
+            scope.call("cancel_call", UiValue.of(id));
+        }
     }
 }

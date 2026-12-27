@@ -6,10 +6,8 @@ One interaction model for every Stonebreak UI document. It is built on the runti
 
 | Part | Where |
 | --- | --- |
-| Router, events, focus, drag, text fields | `openmason-engine/engine-ui/.../ui/runtime/input` |
-| Text editing model (graphemes, selection, IME) | `openmason-engine/engine-ui/.../ui/text` |
-| Localization (messages, plurals, pseudo-locale) | `openmason-engine/engine-ui/.../ui/l10n` |
-| Semantic tree | `openmason-engine/engine-ui/.../ui/runtime/access` |
+| Runtime | native: `cenda/native/ui`, `cenda/native/paint` ([ui-native.md](ui-native.md) section 4); class names below that are not in the Java facade name rules of it |
+| Java facade | `openmason-engine/engine-ui/.../ui/runtime/{input,access}`, `ui/l10n` |
 | Game host | `com.stonebreak.ui.runtime.GameUiInput` (+ `GamepadUiSource`), called first by `input/MenuInputRouter` |
 | Editor host | `openmason-tool` `systems/uiPreview/UiDocumentPreviewPanel` via `PreviewInput` and `platform/ToolInputTap` |
 
@@ -67,7 +65,7 @@ preview input stays within the displayed canvas.
 
 ### Pointer
 
-- Hit testing is #287's `HitTester` over the same `PaintOrder` painting uses, so nested clips, scroll offsets,
+- Hit testing walks the same order painting uses, so nested clips, scroll offsets,
   overlays and translation hit exactly what is drawn (`PointerRoutingTest`).
 - **Collapsed, `visibility: hidden` and `picking-mode: ignore`** elements never receive pointer events.
 - **Disabled** elements (and their subtrees) receive nothing, but a hit on one is still consumed: it blocks what lies
@@ -472,7 +470,7 @@ A reader that predates them refuses the document instead of dropping focus order
 | `DragDropTest` | drop, wiggle-is-click, reject, every cancellation (exactly one end, no stale drop, no item lost), Escape consumption, enter/leave, controller-started drags |
 | `TextFieldRoutingTest` | typing, Space, word deletion, emoji/ZWJ/combining marks, commit/invalid/revert, blur commit, filters and lengths on paste, password clipboard refusal, IME, multi-line, navigation out, click/double-click/drag selection, read-only, external writes, reduced motion |
 | `TextEditModelTest`, `TextBoundariesTest`, `TextDirectionTest` | the editing model and Unicode boundaries |
-| `PluralRulesTest`, `MessageFormatterTest`, `UiLocalizerTest`, `PseudoLocalizerTest`, `LocalizedTextTest` | localization, and labels re-measuring on a locale or text-scale change |
+| `cenda/tests/ui_text_test.cpp`, `LocalizedTextTest` | localization, and labels re-measuring on a locale or text-scale change |
 | `AccessibilityMetadataTest` | feature gating, OMUI/SBUI round trips, the semantic tree |
 | `ReviewRegressionTest` | release pairing with world presses and pre-modal keys, focus and hover tooltips, prevented submenu dismissal, drag cancelled by its own handler, throwing drop handlers, caret stability, live reload of a focused field and mid-press, binding typos |
 | `ActionMapTest`, `CoordinatesTest`, `UiInputGateTest` | bindings and hints, coordinate spaces and inversion, the gate (fallback fonts per field and per locale) |

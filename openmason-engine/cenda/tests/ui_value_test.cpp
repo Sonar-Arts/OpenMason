@@ -34,7 +34,7 @@ int main() {
     CHECK(!(Value(Array{1, 2}) == Value(Array{2, 1})) && !(Value(1) == Value(true)) && !(Value("") == Value()));
     CHECK(nested.field("b")->field("c")->number() != nullptr && nested.field("z") == nullptr && Value(1).field("a") == nullptr);
     CHECK(nested.type_name() == "object" && Value().type_name() == "null");
-    // The exact bytes cenda/lua_host.h defines and Java's LuaValueWriter writes: a map's key is a whole string value.
+    // The exact bytes mason/lua_host.h defines and Java's ValueCodec writes: a map's key is a whole string value.
     std::vector<uint8_t> bytes;
     encode(Object{{"k", true}}, bytes);
     CHECK((bytes == std::vector<uint8_t>{0x07, 1, 0, 0, 0, 0x05, 1, 0, 0, 0, 'k', 0x02}));

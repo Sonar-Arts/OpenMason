@@ -309,7 +309,6 @@ void draw_folded(SkCanvas& c, const std::string& text, float x, float baseline, 
 }
 
 float folded_width(const SkFont& font, const std::string& text) {
-    if (text.empty() || std::ranges::any_of(text, [](char ch) { return static_cast<unsigned char>(ch) >= 0xF0; })) return 0;
     return font.measureText(text.data(), text.size(), SkTextEncoding::kUTF8);
 }
 

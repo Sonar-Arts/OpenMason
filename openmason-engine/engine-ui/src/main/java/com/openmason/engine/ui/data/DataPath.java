@@ -87,12 +87,6 @@ public record DataPath(boolean relative, List<Object> segments) {
         return new DataPath(relative, segs);
     }
 
-    /** True when {@code other} is this path or lies below it. */
-    public boolean contains(DataPath other) {
-        return relative == other.relative && other.segments.size() >= segments.size()
-            && other.segments.subList(0, segments.size()).equals(segments);
-    }
-
     /**
      * The value this relative path reaches from {@code value} ({@code null} when a segment is
      * missing). For an absolute path, the root segment is skipped: {@code value} is the root's.

@@ -174,7 +174,7 @@ class BindingHardeningTest {
     }
 
     @Test
-    void aRecycledRowDropsTheLastItemsLocalEditsAndFocusFollowsTheItem() {
+    void aRecycledRowDropsTheLastItemsLocalEdits() {
         UiHost host = new UiHost();
         DataCollection inv = host.data().register("inventory", new DataCollection(SLOTS), INV);
         List<UiValue> items = new ArrayList<>();
@@ -184,16 +184,9 @@ class BindingHardeningTest {
         inv.setAll(items);
         UiDocumentInstance ui = layout(list(100, 20, 1));
         try (UiBinder b = UiBinder.open(ui, host, UiConverters.NONE)) {
-            List<UiElement[]> recycled = new ArrayList<>();
-            b.onRecycled((rows, replacements) -> {
-                for (int i = 0; i < rows.size(); i++) {
-                    recycled.add(new UiElement[] {rows.get(i), replacements.get(i)});
-                }
-            });
             frame(ui, b);
             ListBinding l = b.list("list");
             UiElement first = l.rows().getFirst();
-            UiElement second = l.rows().get(1);
             first.setStyle("background-color", UiValue.of("#ff0000")); // a script highlighted item0
             first.addClass("picked");
 
@@ -203,11 +196,6 @@ class BindingHardeningTest {
             assertNull(first.localStyle("background-color"), "the highlight belonged to item0");
             assertNull(first.localClass("picked"));
             assertEquals(UiValue.of(20.0), first.localStyle("height"), "the list's own row sizing stays");
-
-            UiElement[] firstEvent = recycled.stream().filter(e -> e[0] == first).findFirst().orElseThrow();
-            assertNull(firstEvent[1], "item0 scrolled out of the window: focus on it moves on");
-            UiElement[] secondEvent = recycled.stream().filter(e -> e[0] == second).findFirst().orElseThrow();
-            assertSame(first, secondEvent[1], "item1 is now shown by the first row: focus follows it there");
         }
     }
 

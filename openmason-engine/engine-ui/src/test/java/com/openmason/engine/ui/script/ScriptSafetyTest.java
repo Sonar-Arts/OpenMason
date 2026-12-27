@@ -269,10 +269,12 @@ class ScriptSafetyTest {
     void closeRunsEvenWhenOnCloseFails() {
         OmuiArchive doc = twoButtons("function on_close(ui) error('cleanup failed') end");
         ScriptRig rig = new ScriptRig(doc);
-        rig.close();
+        rig.rt.close();
         assertTrue(rig.rt.isClosed());
         assertTrue(rig.codes().contains(UiScriptDiagnostic.Code.RUNTIME));
         assertEquals(0, rig.rt.memoryUsed(), "the state was freed");
+        rig.close();
+        assertTrue(rig.ui.isClosed());
     }
 
     @Test

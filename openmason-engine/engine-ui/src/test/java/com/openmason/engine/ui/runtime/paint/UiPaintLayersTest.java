@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.runtime.paint;
 
-import com.openmason.engine.ui.cenda.CendaFlex;
+import com.openmason.engine.ui.paint.MasonPaint;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.UiFeatures;
 import com.openmason.engine.ui.runtime.UiElement;
@@ -8,6 +8,7 @@ import com.openmason.engine.ui.runtime.UiRect;
 import com.openmason.engine.ui.runtime.UiRuntimeContext;
 import com.openmason.engine.ui.runtime.UiRuntimeDiagnostic;
 import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.masonry.MPainter;
 import com.openmason.engine.ui.paint.Font;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +40,19 @@ class UiPaintLayersTest {
 
     @BeforeEach
     void requireNative() {
-        assumeTrue(CendaFlex.isAvailable(), "Cenda library with the retained flex ABI not built");
+        assumeTrue(MasonPaint.isAvailable(), "the native UI library is not built");
+    }
+
+    @Test
+    void textWithAnEmojiIsAsWideAsItPaints() {
+        String emoji = "Gold \uD83D\uDE00 found";
+        OmuiArchive doc = screen("t:ui/emoji", box("root").style("align-items", "flex-start").kids(
+            label("plain", "Gold  found"), label("emoji", emoji)));
+        try (RasterDocHost host = new RasterDocHost(doc, UiRuntimeContext.basic(), 300, 80).render(1f)) {
+            UiElement el = host.ui().find("emoji");
+            assertTrue(el.rect().width() >= host.ui().find("plain").rect().width(), "it used to measure 0");
+            assertEquals(MPainter.measureWidth(host.font(el, 1f), emoji), el.rect().width(), 0.51);
+        }
     }
 
     @Test
@@ -51,15 +64,13 @@ class UiPaintLayersTest {
         try (RasterDocHost host = new RasterDocHost(doc, UiRuntimeContext.basic(), 480, 260).render(1f)) {
             UiElement one = host.ui().find("one");
             UiElement wrap = host.ui().find("wrap");
-            Font font = host.text.font(wrap, 1f);
+            Font font = host.font(wrap, 1f);
             float line = (float) Math.ceil(font.getMetrics().getDescent() - font.getMetrics().getAscent());
-            int lines = host.text.labelLayout(wrap, wrap.rect().width(), 1f).lineCount();
+            int lines = Math.round(wrap.rect().height() / line);
             assertTrue(lines >= 3, "140 px wraps the sentence onto several lines, got " + lines);
             assertEquals(line, one.rect().height(), 0.51, "nowrap stays one line (legacy)");
             assertEquals(line * lines, wrap.rect().height(), 0.51, "height = lines x line height");
             assertEquals(140, wrap.rect().width(), 0.51);
-            float first = wrap.rect().y() + host.text.baseline(wrap, 140, wrap.rect().height(), 1f);
-            assertEquals(wrap.rect().y() - font.getMetrics().getAscent(), first, 0.51, "baseline of the first line");
             UiRect r = wrap.rect();
             int inside = 0;
             for (int y = 0; y < host.height; y++) {

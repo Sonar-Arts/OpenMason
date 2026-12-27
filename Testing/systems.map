@@ -10,7 +10,6 @@
 
 # ---- engine ----
 cenda	openmason-engine/engine-core	com/openmason/engine/cenda/**/*Test
-cenda	openmason-engine/engine-ui	com/openmason/engine/ui/cenda/**/*Test
 formats	openmason-engine/engine-core	com/openmason/engine/format/**/*Test
 formats	openmason-engine/engine-ui	com/openmason/engine/format/**/*Test
 networking	openmason-engine/engine-core	com/openmason/engine/net/**/*Test
@@ -47,7 +46,7 @@ water	openmason-engine/engine-core	com/openmason/engine/rendering/water/**/*Test
 volume	openmason-engine/engine-core	com/openmason/engine/rendering/volume/**/*Test
 postfx	openmason-engine/engine-core	com/openmason/engine/rendering/postfx/**/*Test
 particles	openmason-engine/engine-core	com/openmason/engine/rendering/particles/**/*Test
-ui-program	openmason-engine/engine-ui	com/openmason/engine/ui/**/*Test,!com/openmason/engine/ui/cenda/**,!com/openmason/engine/ui/boundary/**
+ui-program	openmason-engine/engine-ui	com/openmason/engine/ui/**/*Test,!com/openmason/engine/ui/boundary/**
 audio	openmason-engine/engine-core	com/openmason/engine/audio/**/*Test
 video	openmason-engine/engine-core	com/openmason/engine/video/**/*Test
 entities	openmason-engine/engine-core	com/openmason/engine/entity/**/*Test,com/openmason/engine/model/**/*Test

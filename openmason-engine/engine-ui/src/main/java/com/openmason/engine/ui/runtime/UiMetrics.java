@@ -33,12 +33,4 @@ public record UiMetrics(float viewportWidth, float viewportHeight, float uiScale
     public float scale() {
         return uiScale * pixelRatio;
     }
-
-    public UiMetrics withViewport(float width, float height) {
-        return new UiMetrics(width, height, uiScale, pixelRatio);
-    }
-
-    public UiMetrics withUiScale(float scale) {
-        return new UiMetrics(viewportWidth, viewportHeight, scale, pixelRatio);
-    }
 }

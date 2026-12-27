@@ -1,16 +1,19 @@
 package com.openmason.engine.ui.script;
 
-import com.openmason.engine.ui.cenda.CendaLua;
-import com.openmason.engine.ui.cenda.LuaState;
 import com.openmason.engine.ui.script.UiScriptDiagnostic.Code;
 import com.openmason.engine.ui.script.UiScriptDiagnostic.Severity;
 
+import com.openmason.engine.ui.runtime.NativeUi;
+import com.openmason.engine.ui.runtime.input.UiEventType;
+
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * The editor's static check of a code-behind module (#292), without running it: Lua syntax
@@ -21,6 +24,8 @@ import java.util.regex.Pattern;
  */
 public final class UiScriptChecker {
 
+    private static final Set<String> EVENTS = Arrays.stream(UiEventType.values()).map(Enum::name)
+        .collect(Collectors.toSet());
     private static final Pattern UI_MEMBER = Pattern.compile("(?<![\\w.:])ui\\.([A-Za-z_]\\w*)");
     private static final Pattern ON_EVENT = Pattern.compile(":on\\(\\s*([\"'])([^\"']+)\\1");
     private static final Pattern FUNCTION = Pattern.compile("function\\s+(?:[A-Za-z_]\\w*[.:])?([A-Za-z_]\\w*)\\s*\\(");
@@ -46,7 +51,7 @@ public final class UiScriptChecker {
         Matcher e = ON_EVENT.matcher(source);
         while (e.find()) {
             String event = e.group(2);
-            if (ScriptEvents.type(event) == null) {
+            if (!EVENTS.contains(event.toUpperCase(Locale.ROOT).replace('-', '_'))) {
                 out.add(new UiScriptDiagnostic(Severity.INFO, Code.UNKNOWN_API, chunk, line(source, e.start()), "",
                     "'" + event + "' is not a UI event; fine if it is a signal of the component instance"));
             }
@@ -65,27 +70,14 @@ public final class UiScriptChecker {
     }
 
     private static void syntax(String source, String chunk, List<UiScriptDiagnostic> out) {
-        if (!CendaLua.isAvailable()) {
-            out.add(new UiScriptDiagnostic(Severity.WARNING, Code.UNAVAILABLE, chunk, 0, "",
-                "syntax not checked: the Lua host is unavailable"));
-            return;
-        }
         if (!source.isEmpty() && source.charAt(0) == '\u001b') {
             out.add(new UiScriptDiagnostic(Severity.ERROR, Code.BINARY_SCRIPT, chunk, 0, "",
                 "binary chunks are refused; only Lua source runs"));
             return;
         }
-        try (LuaState lua = CendaLua.newState(32L << 20)) {
-            lua.run("function __check(src, name) local _, err = load(src, '=' .. name, 't') return err end",
-                "checker", 0);
-            int fn = lua.refFunction(0, "__check");
-            lua.args().string(source).string(chunk);
-            if (lua.callValues(fn, 1) == LuaState.OK) {
-                String err = lua.results().string();
-                if (err != null) {
-                    out.add(UiScriptDiagnostic.fromLua(Severity.ERROR, Code.SYNTAX, chunk, "", err));
-                }
-            }
+        String error = NativeUi.scriptError(source, chunk);
+        if (error != null) {
+            out.add(UiScriptDiagnostic.fromLua(Severity.ERROR, Code.SYNTAX, chunk, "", error));
         }
     }
 

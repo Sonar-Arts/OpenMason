@@ -154,6 +154,24 @@ class UiStateMachineTest {
     }
 
     @Test
+    void reducedMotionKeepsThePoseOfAOneShotState() {
+        UiDocumentInstance ui = twoButtons();
+        ui.setPreferences(new UiPreferences(true, 1f));
+        frame(ui, 0);
+        ui.find("a/frame").setState(UiElement.HOVER, true);
+        ui.find("a/frame").setState(UiElement.ACTIVE, true);
+        frame(ui, 0);
+        assertEquals("pressed", ui.stateMachines().state("a", "look"));
+        assertEquals(0.95, num(ui, "a/frame", "scale"), 1e-6, "the clip ends at once, its pose stays");
+        frame(ui, 1);
+        assertEquals(0.95, num(ui, "a/frame", "scale"), 1e-6);
+        ui.find("a/frame").setState(UiElement.ACTIVE, false);
+        ui.find("a/frame").setState(UiElement.HOVER, false);
+        frame(ui, 0);
+        assertTrue(Double.isNaN(num(ui, "a/frame", "scale")), "and goes with the state");
+    }
+
+    @Test
     void closingTheInstanceStopsItsMachines() {
         UiDocumentInstance ui = twoButtons();
         ui.find("a/frame").setState(UiElement.HOVER, true);

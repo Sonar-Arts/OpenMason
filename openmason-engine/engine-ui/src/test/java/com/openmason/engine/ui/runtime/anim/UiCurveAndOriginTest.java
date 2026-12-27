@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.runtime.anim;
 
-import com.openmason.engine.ui.cenda.CendaFlex;
+import com.openmason.engine.ui.paint.MasonPaint;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.UiAnimationClip;
 import com.openmason.engine.format.omui.UiAnimationClip.AnimKey;
@@ -45,7 +45,7 @@ class UiCurveAndOriginTest {
                 UiEasing.LINEAR, 0, EASE, Map.of())), Map.of())), Map.of())));
         UiAnimationClip c = clip(new AnimKey(0, UiValue.of(0), UiEasing.STEP, EASE, Map.of()),
             new AnimKey(1, UiValue.of(100), UiEasing.LINEAR, Map.of()));
-        ui.animator().play(c, k -> k, 1, null, null);
+        ui.animator().play(c, 1, null, null);
         frame(ui, 0.5);
         assertEquals(80.24033877, num(ui, "panel", "translate-x"), 1e-4, "the curve, not STEP");
 
@@ -81,7 +81,7 @@ class UiCurveAndOriginTest {
 
     @Test
     void scaleAndRotateTurnAboutTheTransformOriginOrTheSpritePivot() {
-        assumeTrue(CendaFlex.isAvailable(), "Cenda library with the retained flex ABI not built");
+        assumeTrue(MasonPaint.isAvailable(), "the native UI library is not built");
         UiDocumentSource pivots = new UiDocumentSource() {
             @Override
             public OmuiArchive component(String id) {

@@ -1,6 +1,7 @@
 package com.openmason.engine.ui.data;
 
 import com.openmason.engine.format.omui.UiValue;
+import com.openmason.engine.ui.runtime.Wire;
 
 /**
  * One incremental edit of a collection (#289), in the order it was applied: a list view
@@ -27,4 +28,26 @@ public sealed interface ListChange {
     }
 
     ListChange RESET = new Reset();
+
+    /** As it crosses to the native scope. */
+    default UiValue wire() {
+        return switch (this) {
+            case Inserted c -> Wire.array(UiValue.of("insert"), UiValue.of(c.index()), c.item());
+            case Removed c -> Wire.array(UiValue.of("remove"), UiValue.of(c.index()));
+            case Updated c -> Wire.array(UiValue.of("update"), UiValue.of(c.index()), c.item());
+            case Moved c -> Wire.array(UiValue.of("move"), UiValue.of(c.from()), UiValue.of(c.to()));
+            case Reset r -> throw new IllegalStateException("a replaced list crosses as its new state");
+        };
+    }
+
+    static ListChange read(UiValue v) {
+        java.util.List<UiValue> c = Wire.items(v);
+        int index = Wire.whole(c.get(1));
+        return switch (Wire.text(c.get(0))) {
+            case "insert" -> new Inserted(index, c.get(2));
+            case "remove" -> new Removed(index, null);
+            case "update" -> new Updated(index, c.get(2));
+            default -> new Moved(index, Wire.whole(c.get(2)));
+        };
+    }
 }

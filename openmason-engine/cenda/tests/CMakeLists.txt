@@ -13,6 +13,7 @@ set_tests_properties(import PROPERTIES TIMEOUT 120)
 
 # The UI runtime (OpenMason #5): its objects, no shared library.
 file(GLOB _ui_tests CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/ui_*_test.cpp)
+list(APPEND _ui_tests ${CMAKE_CURRENT_SOURCE_DIR}/lua_host_test.cpp)
 list(FILTER _ui_tests EXCLUDE REGEX "ui_paint_test")  # needs Skia: at the end of this file
 foreach(_file IN LISTS _ui_tests)
     get_filename_component(_test ${_file} NAME_WE)
@@ -25,7 +26,7 @@ foreach(_file IN LISTS _ui_tests)
 endforeach()
 
 if(CENDA_BUILD_KERNELS)
-    set(_kernel_tests kernels_smoke kernels_chunk lua_host flex_host audio_engine video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication settings compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array)
+    set(_kernel_tests kernels_smoke kernels_chunk audio_engine video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication settings compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array)
     foreach(_test IN LISTS _kernel_tests)
         add_executable(${_test} ${_test}_test.cpp)
         target_link_libraries(${_test} PRIVATE cenda_kernels cenda_warnings)

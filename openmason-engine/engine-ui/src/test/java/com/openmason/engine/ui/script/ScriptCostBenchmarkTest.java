@@ -86,44 +86,6 @@ class ScriptCostBenchmarkTest {
     }
 
     @Test
-    void typedValueFfmCrossings() {
-        ScriptRig.assumeLua();
-        try (com.openmason.engine.ui.cenda.LuaState lua = com.openmason.engine.ui.cenda.CendaLua.newState(0)) {
-            lua.registerValues(0, "host", (in, out) -> {
-                out.number(in.number() + 1);
-                return 1;
-            });
-            lua.run("function noop(x) return x end\n"
-                + "function loop(n) local s = 0 for i = 1, n do s = s + host(i) end return s end", "bench", 0);
-            int noop = lua.refFunction(0, "noop");
-            int loop = lua.refFunction(0, "loop");
-            int n = 200_000;
-            for (int warm = 0; warm < 3; warm++) {
-                for (int i = 0; i < n; i++) {
-                    lua.args().number(i);
-                    lua.callValues(noop, 1);
-                }
-                lua.args().number(n);
-                lua.callValues(loop, 1);
-            }
-            long t0 = System.nanoTime();
-            for (int i = 0; i < n; i++) {
-                lua.args().number(i);
-                lua.callValues(noop, 1);
-            }
-            double javaToLua = (System.nanoTime() - t0) / (double) n;
-            lua.args().number(n);
-            long t1 = System.nanoTime();
-            lua.callValues(loop, 1);
-            double luaToJava = (System.nanoTime() - t1) / (double) n;
-            System.out.printf(Locale.ROOT, "[ui-script cost] typed-value FFM crossing (ABI 2): Java->Lua %.0f ns, "
-                + "Lua->Java %.0f ns (numbers; #283 measured 22 / 26 ns on the number-only ABI)%n",
-                javaToLua, luaToJava);
-            assertTrue(javaToLua < 5000 && luaToJava < 5000, javaToLua + " / " + luaToJava);
-        }
-    }
-
-    @Test
     void perInstanceEnvironmentMemory() {
         int instances = 20;
         List<UiDocs.N> kids = new ArrayList<>();

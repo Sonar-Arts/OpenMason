@@ -8,7 +8,6 @@ import com.openmason.engine.ui.runtime.UiDocumentInstance;
 import com.openmason.engine.ui.runtime.UiElement;
 import com.openmason.engine.ui.runtime.UiRect;
 import com.openmason.engine.ui.runtime.input.PreviewInput;
-import com.openmason.engine.ui.runtime.layout.HitTester;
 import com.openmason.main.platform.ToolInputTap;
 import com.openmason.main.systems.themes.utils.ThemeColors;
 import com.openmason.main.systems.uiEditor.canvas.Box;
@@ -410,7 +409,7 @@ final class CanvasView {
 
     /** Topmost eligible element; design clicks resolve to document nodes unless drilling in. */
     private String pick(UiDocumentInstance ui, UiEditorDocument doc, DocumentViewState v, float fx, float fy, boolean deep) {
-        UiElement el = HitTester.pickDesign(ui.paintOrder(), fx, fy,
+        UiElement el = ui.hitDesign(fx, fy,
             e -> !v.locked.contains(e.key()) && !v.hidden.contains(e.key()));
         if (el == null) {
             return null;

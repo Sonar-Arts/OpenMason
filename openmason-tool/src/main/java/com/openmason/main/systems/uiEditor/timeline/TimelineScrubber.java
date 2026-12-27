@@ -108,7 +108,7 @@ public final class TimelineScrubber {
     private void start(UiAnimationClip c, LoopMode mode, double speed) {
         clip = c;
         ui.animator().clear(owner);
-        token = ui.animator().play(owner, c, k -> k,
+        token = ui.animator().play(owner, c,
             new UiAnimator.PlayOptions(UiClocks.UI, speed, mode, 0, UiAnimator.Fill.HOLD, 0, true),
             UiAnimator.Listener.NONE);
         ui.animator().releaseHeld(owner, token); // channels of tracks the edited clip no longer has

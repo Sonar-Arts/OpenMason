@@ -1,6 +1,6 @@
 // The one structured value of the UI runtime: document props, styles, host data, script arguments.
 // Immutable and cheap to copy; compounds are shared. It crosses the C ABI in the CL value encoding
-// (cenda/lua_host.h), the encoding Lua values already use: there is no second wire format.
+// (mason/lua_host.h), the encoding Lua values already use: there is no second wire format.
 #pragma once
 
 #include <cstddef>

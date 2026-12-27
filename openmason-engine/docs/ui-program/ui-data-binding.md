@@ -7,7 +7,8 @@ validation and the same lifetime rules.
 | Part | Where |
 | --- | --- |
 | Host contract (data, actions, scopes, edits, fixtures) | `openmason-engine/engine-ui/src/main/java/com/openmason/engine/ui/data` |
-| Bindings, list views, activation gate | `openmason-engine/engine-ui/src/main/java/com/openmason/engine/ui/runtime/binding` |
+| Runtime | native: `cenda/native/ui`, `cenda/native/paint` ([ui-native.md](ui-native.md) section 4); class names below that are not in the Java facade name rules of it |
+| Java facade, activation gate | `openmason-engine/engine-ui/.../ui/runtime/binding`; `ui/data/UiScope` answers the native scope |
 | Game host | `com.stonebreak.ui.runtime.GameUiHost` (+ `GameUiDocuments.openBound/bind/activationGate`) |
 | Editor host | `openmason-tool` `systems/uiPreview/UiDocumentPreviewPanel` on `FixtureHost` |
 

@@ -166,7 +166,7 @@ public final class SpriteSheetCodec {
                 .put("texture", sheet.texture())
                 .put("width", sheet.width())
                 .put("height", sheet.height())
-                .putList("sprites", sheet.sprites(), SpriteSheetCodec::sprite)
+                .putList("sprites", sheet.sprites(), SpriteSheetCodec::encode)
                 .putList("skins", sheet.skins(), k -> new ObjWriter()
                         .put("name", k.name())
                         .put("normal", k.normal())
@@ -180,7 +180,8 @@ public final class SpriteSheetCodec {
                 .build();
     }
 
-    private static UiValue sprite(Sprite s) {
+    /** One sprite, as the sheet stores it. */
+    public static UiValue encode(Sprite s) {
         ObjWriter w = new ObjWriter()
                 .put("name", s.name())
                 .put("x", s.x())

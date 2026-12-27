@@ -1,10 +1,14 @@
 package com.openmason.engine.ui.runtime.paint;
 
 import com.openmason.engine.format.omui.OmuiArchive;
+import com.openmason.engine.ui.masonry.MStyle;
 import com.openmason.engine.ui.masonry.MasonryUI;
 import com.openmason.engine.ui.rendering.RasterMasonryBackend;
 import com.openmason.engine.ui.runtime.UiDocumentInstance;
+import com.openmason.engine.ui.runtime.UiElement;
 import com.openmason.engine.ui.runtime.UiRuntimeContext;
+import com.openmason.engine.ui.paint.Font;
+import com.openmason.engine.ui.paint.FontMetrics;
 import com.openmason.engine.ui.paint.Typeface;
 
 import java.io.InputStream;
@@ -33,7 +37,7 @@ final class RasterDocHost implements AutoCloseable {
         masonry = new MasonryUI(backend);
         text = new MasonryContentMeasurer(() -> TYPEFACE, host);
         UiRuntimeContext ctx = base.withMeasurer(text);
-        view = new UiDocumentView(UiDocumentInstance.instantiate(doc, ctx), new UiPainter(host, text));
+        view = new UiDocumentView(UiDocumentInstance.instantiate(doc, ctx), new UiPainter(host));
     }
 
     RasterDocHost(OmuiArchive doc, UiRuntimeContext base, int width, int height) {
@@ -58,6 +62,18 @@ final class RasterDocHost implements AutoCloseable {
         return this;
     }
 
+    /** The house font as the runtime sizes it for {@code el}: on the half-pixel grid. */
+    Font font(UiElement el, float scale) {
+        double size = el.computedStyle().number("font-size", MStyle.FONT_BUTTON);
+        return new Font(TYPEFACE, Math.round((float) (size * scale) * 2f) / 2f);
+    }
+
+    /** Of a one-line label, from its top. */
+    float baseline(UiElement el, float scale) {
+        FontMetrics m = font(el, scale).getMetrics();
+        return (el.rect().height() - (m.getDescent() - m.getAscent())) / 2f - m.getAscent();
+    }
+
     /** Unpremultiplied ARGB. */
     int color(int x, int y) {
         return backend.colorAt(x, y);
@@ -76,7 +92,6 @@ final class RasterDocHost implements AutoCloseable {
     @Override
     public void close() {
         view.close();
-        text.close();
         masonry.dispose();
         backend.dispose();
     }

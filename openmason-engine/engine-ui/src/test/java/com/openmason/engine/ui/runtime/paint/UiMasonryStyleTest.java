@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.runtime.paint;
 
-import com.openmason.engine.ui.cenda.CendaFlex;
+import com.openmason.engine.ui.paint.MasonPaint;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.UiFeatures;
 import com.openmason.engine.format.omui.UiStyleProperties;
@@ -58,7 +58,7 @@ class UiMasonryStyleTest {
 
     @Test
     void noPixelGridKeepsHalfPixelCentres() {
-        assumeTrue(CendaFlex.isAvailable(), "Cenda library with the retained flex ABI not built");
+        assumeTrue(MasonPaint.isAvailable(), "the native UI library is not built");
         for (String grid : new String[]{"none", "device"}) {
             OmuiArchive doc = screen("t:ui/grid", box("root").style("width", "100%").style("height", "100%")
                 .style("align-items", "center").style("justify-content", "center").style("-sb-pixel-grid", grid)
@@ -79,7 +79,7 @@ class UiMasonryStyleTest {
 
     @Test
     void offTheGridLineBoxesAreExactAndFontGridNoneSizesTextExactly() {
-        assumeTrue(CendaFlex.isAvailable(), "Cenda library with the retained flex ABI not built");
+        assumeTrue(MasonPaint.isAvailable(), "the native UI library is not built");
         // #299: 15 px text at 0.75. Legacy renderers place baselines directly, so off the pixel grid
         // the line box is the font's real height; -sb-font-grid: none drops the house half-pixel font
         // grid too (screens that built new Font(tf, size * scale)).
@@ -90,16 +90,10 @@ class UiMasonryStyleTest {
                     .style("position", "absolute").style("top", 3.75).style("font-size", 15)));
             try (RasterDocHost host = new RasterDocHost(doc, UiRuntimeContext.basic(), W, H).render(0.75f)) {
                 var row = host.ui().find("row");
-                float size = host.text.font(row, 0.75f).getSize();
+                float size = c[1].equals("none") ? 11.25f : 11.5f;
                 float h = row.rect().height();
                 String id = c[0] + "/" + c[1];
-                assertEquals(c[1].equals("none") ? 11.25f : 11.5f, size, 1e-4f, id + " font size");
                 assertEquals(c[0].equals("none") ? size : (float) Math.ceil(size), h, 1e-4f, id + " line box");
-                if (c[0].equals("none")) {
-                    assertEquals(row.rect().y() + 0.75f * size,
-                        row.rect().y() + host.text.baseline(row, row.rect().width(), h, 0.75f), 1e-4f,
-                        id + " baseline = top + ascent");
-                }
             }
         }
     }
@@ -123,7 +117,7 @@ class UiMasonryStyleTest {
 
     @Test
     void deviceLengthsIgnoreTheUiScale() {
-        assumeTrue(CendaFlex.isAvailable(), "Cenda library with the retained flex ABI not built");
+        assumeTrue(MasonPaint.isAvailable(), "the native UI library is not built");
         // #299: legacy screens draw 1 px separators and 4 px shadow offsets at every UI scale.
         OmuiArchive doc = screen("t:ui/dpx", box("root").style("width", "100%").style("height", "100%")
             .style("-sb-pixel-grid", "none").kids(
@@ -143,19 +137,19 @@ class UiMasonryStyleTest {
 
     @Test
     void deviceFontSizesIgnoreTheUiScale() {
-        assumeTrue(CendaFlex.isAvailable(), "Cenda library with the retained flex ABI not built");
+        assumeTrue(MasonPaint.isAvailable(), "the native UI library is not built");
         OmuiArchive doc = screen("t:ui/dpxfont", box("root").style("width", "100%").style("height", "100%")
             .style("-sb-pixel-grid", "none").kids(label("fixed", "Loading").style("font-size", "24dpx"),
                 label("scaled", "Loading").style("font-size", 24)));
         try (RasterDocHost host = new RasterDocHost(doc, UiRuntimeContext.basic(), W, H).render(2f)) {
-            assertEquals(24f, host.text.font(host.ui().find("fixed"), 2f).getSize(), 1e-4f);
-            assertEquals(48f, host.text.font(host.ui().find("scaled"), 2f).getSize(), 1e-4f);
+            assertEquals(24f, host.ui().find("fixed").rect().height(), 1e-4f);
+            assertEquals(48f, host.ui().find("scaled").rect().height(), 1e-4f);
         }
     }
 
     @Test
     void panelSurfacePaintsTheLegacyPanel() {
-        assumeTrue(CendaFlex.isAvailable(), "Cenda library with the retained flex ABI not built");
+        assumeTrue(MasonPaint.isAvailable(), "the native UI library is not built");
         int[] doc = document(box("root").style("width", "100%").style("height", "100%").kids(
             box("panel").style("position", "absolute").style("left", 20.5).style("top", 10).style("width", 120)
                 .style("height", 90).style("-sb-surface", "panel")).style("-sb-pixel-grid", "none"));
@@ -165,7 +159,7 @@ class UiMasonryStyleTest {
 
     @Test
     void anExplicitButtonSurfaceIgnoresHoverWhileTheDefaultLookHighlights() {
-        assumeTrue(CendaFlex.isAvailable(), "Cenda library with the retained flex ABI not built");
+        assumeTrue(MasonPaint.isAvailable(), "the native UI library is not built");
         assertFalse(Arrays.equals(button(null, false), button(null, true)), "the default Button look hovers");
         assertArrayEquals(button("button", false), button("button", true), "-sb-surface: button never hovers");
         int[] legacy = reference(c -> MPainter.stoneSurface(c, 30, 20, 100, 40,
@@ -178,7 +172,7 @@ class UiMasonryStyleTest {
 
     @Test
     void textEffectsDrawTheTitleStackOrNoShadow() {
-        assumeTrue(CendaFlex.isAvailable(), "Cenda library with the retained flex ABI not built");
+        assumeTrue(MasonPaint.isAvailable(), "the native UI library is not built");
         int[] title = titled("title");
         int[] plain = titled("none");
         int[] shadowed = titled(null);

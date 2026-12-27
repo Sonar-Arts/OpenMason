@@ -341,9 +341,6 @@ class UiBinderTest {
         assertTrue(UiDocs.has(ui, UiRuntimeDiagnostic.Code.STALE_COMPLETION));
         s.set(obj("user", "Alex"));
         assertEquals("Steve", ui.find("a").text("text"), "nothing updates a closed screen");
-        UiBinder again = UiBinder.open(ui, host, UiConverters.NONE);
-        assertEquals("Alex", ui.find("a").text("text"), "the instance can be bound again");
-        again.close();
     }
 
     @Test

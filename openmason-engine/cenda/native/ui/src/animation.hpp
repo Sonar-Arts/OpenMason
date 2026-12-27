@@ -6,6 +6,7 @@
 #include "instance.hpp"
 
 #include <deque>
+#include <span>
 
 namespace mason::ui {
 
@@ -67,6 +68,9 @@ public:
     // Both throw std::invalid_argument for what cannot be animated. `targets`: style properties, or "prop:<name>".
     int64_t tween(Owner owner, std::string_view key, const ValueMap& targets, double duration, const Easing& easing,
                   const TweenOptions& options = {}, Listener listener = {});
+    // In this order: what the tween interrupts hears of it in the order the targets were written.
+    int64_t tween(Owner owner, std::string_view key, std::span<const Field> targets, double duration, const Easing& easing,
+                  const TweenOptions& options = {}, Listener listener = {});
     // `scope` is the key of the component instance the clip belongs to, empty for the screen. Tracks that do not fit
     // are reported and skipped.
     int64_t play(Owner owner, const std::shared_ptr<const Clip>& clip, std::string_view scope, const PlayOptions& options = {},
@@ -82,7 +86,8 @@ public:
 
     // Back to the cascade, through the property's declared transition. Running animations lose the channel.
     void release(std::string_view key, std::string_view property);
-    // The same for everything `owner` wrote, except what the running animation `keep` animates.
+    // The same for everything `owner` wrote, except what the animation `keep` shows, running or ended: one that
+    // ends at once, as every one-shot does under reduced motion, keeps its pose too.
     void release_held(Owner owner, int64_t keep = 0);
     // Ends `owner`'s animations without telling anyone; their values stay.
     void clear(Owner owner);

@@ -68,9 +68,15 @@ struct Slot {
     std::string name, host;
 };
 
+struct SignalDef {  // what a component's script may raise on its instance
+    std::string name;
+    std::vector<Param> args;
+};
+
 struct Component {
     std::vector<Param> params;
     std::vector<Slot> slots;
+    std::vector<SignalDef> signals;
 };
 
 // A named curve, or a cubic bezier when one is given.
@@ -115,11 +121,16 @@ struct Document {
     std::optional<Component> component;
     std::map<std::string, std::shared_ptr<const Sheet>, std::less<>> styles;
     std::shared_ptr<const Animations> animations;  // clips and state machines; never null once read
+    std::map<std::string, std::string, std::less<>> scripts;  // embedded Lua sources
+    std::vector<std::string> script_dependencies;             // shared modules it declares
+    bool has_graphs = false;                                  // behaviour graphs, which the host compiles
+    int ui_api = 1;                                           // the `ui` API its scripts are written for
 };
 
 std::shared_ptr<const Node> read_node(const Value& value);
 std::shared_ptr<const Sheet> read_sheet(const Value& value);
-// {id, kind, document, styles: {id: sheet}, animations: {id: clip}, stateMachines: {id: machine}}
+// {id, kind, document, styles: {id: sheet}, animations: {id: clip}, stateMachines: {id: machine}, scripts: {id: source},
+// scriptDependencies: [id], graphs: [id], uiApi}
 std::shared_ptr<const Document> read_document(const Value& value);
 
 // Relative data paths (".", ".items[2].name") against a value; null (the pointer) when absent or not relative.

@@ -15,6 +15,7 @@ import com.openmason.engine.ui.data.DataCell;
 import com.openmason.engine.ui.data.DataType;
 import com.openmason.engine.ui.data.HostContract;
 import com.openmason.engine.ui.data.UiHost;
+import com.openmason.engine.ui.runtime.Wire;
 import com.openmason.engine.ui.runtime.UiDocs;
 import com.openmason.engine.ui.runtime.UiDocumentSource;
 import org.junit.jupiter.api.Test;
@@ -250,11 +251,12 @@ class ScriptBehaviourTest {
             assertEquals("1", rig.text("b/value"), "each instance counts in its own environment");
             assertEquals("b=1 total=3", rig.text("total"), "signals reach the screen's handlers");
             assertTrue(rig.log().containsAll(List.of("open a", "open b")), rig.log().toString());
+            rig.rt.close();
+            assertTrue(rig.log().containsAll(List.of("close a", "close b")), rig.log().toString());
+            assertTrue(rig.rt.isClosed());
         } finally {
             rig.close();
         }
-        assertTrue(rig.log().containsAll(List.of("close a", "close b")), rig.log().toString());
-        assertTrue(rig.rt.isClosed());
     }
 
     @Test
@@ -354,7 +356,6 @@ class ScriptBehaviourTest {
         OmuiArchive doc = screen("t:ui/plain", root(label("out", "x")));
         try (ScriptRig rig = new ScriptRig(doc)) {
             assertFalse(rig.rt.isScripted());
-            assertNotNull(rig.rt.converters());
             rig.frame(0.016);
         }
     }
@@ -374,15 +375,15 @@ class ScriptBehaviourTest {
             """), List.of(UiFeatures.CANVAS));
         try (ScriptRig rig = new ScriptRig(doc)) {
             rig.frame(0.016);
-            var cmds = rig.ui.canvas("game");
-            assertNotNull(cmds);
+            List<UiValue> cmds = rig.canvas("game");
             assertEquals(7 + 7 + 7, cmds.size());
-            assertEquals(2f, cmds.get(0));
-            assertEquals(0xff0000, (int) cmds.get(5));
-            assertEquals("score", cmds.string((int) cmds.get(8)));
+            assertEquals(UiValue.of(2), cmds.get(0));
+            assertEquals(UiValue.of(0xff0000), cmds.get(5));
+            UiValue strings = Wire.item(rig.ui.call("canvas", rig.el("game").handle()), 1);
+            assertEquals(UiValue.of("score"), Wire.item(strings, Wire.whole(cmds.get(8))));
             assertEquals(cmds.get(8), cmds.get(15), "a string is registered once");
             rig.frame(0.016);
-            assertEquals(21, cmds.size(), "clear() resets each frame");
+            assertEquals(21, rig.canvas("game").size(), "clear() resets each frame");
         }
     }
 

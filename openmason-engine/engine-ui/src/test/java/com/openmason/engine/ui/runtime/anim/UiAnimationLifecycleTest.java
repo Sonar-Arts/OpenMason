@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
-import java.util.function.UnaryOperator;
 
 import static com.openmason.engine.ui.runtime.UiDocs.box;
 import static com.openmason.engine.ui.runtime.UiDocs.screen;
@@ -36,7 +35,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class UiAnimationLifecycleTest {
 
-    private static final UnaryOperator<String> SCREEN = k -> k;
 
     private static OmuiArchive list() {
         return screen("t:ui/list", box("root").kids(box("row1").style("opacity", 1), box("row2").style("opacity", 1)));
@@ -106,7 +104,7 @@ class UiAnimationLifecycleTest {
     void pingPongFiresEachEventOncePerPassInBothDirections() {
         UiDocumentInstance ui = run(list());
         AnimDocs.Log log = new AnimDocs.Log();
-        ui.animator().play(slide(LoopMode.PING_PONG, 0.2, "e"), SCREEN, 1, null, log);
+        ui.animator().play(slide(LoopMode.PING_PONG, 0.2, "e"), 1, null, log);
         for (int i = 0; i < 40; i++) {
             frame(ui, 0.05); // 2 s: forward to 1, back to 0
         }
@@ -121,7 +119,7 @@ class UiAnimationLifecycleTest {
     void pingPongEndpointsFireOncePerTurn() {
         UiDocumentInstance ui = run(list());
         AnimDocs.Log log = new AnimDocs.Log();
-        ui.animator().play(slide(LoopMode.PING_PONG, 0.0, "start", 1.0, "far"), SCREEN, 1, null, log);
+        ui.animator().play(slide(LoopMode.PING_PONG, 0.0, "start", 1.0, "far"), 1, null, log);
         for (int i = 0; i < 40; i++) {
             frame(ui, 0.05);
         }
@@ -132,7 +130,7 @@ class UiAnimationLifecycleTest {
     void aFrameStepLongerThanTheClipFiresEveryCrossedEventInOrder() {
         UiDocumentInstance ui = run(list());
         AnimDocs.Log log = new AnimDocs.Log();
-        ui.animator().play(slide(LoopMode.LOOP, 0.25, "a", 0.75, "b"), SCREEN, 1, null, log);
+        ui.animator().play(slide(LoopMode.LOOP, 0.25, "a", 0.75, "b"), 1, null, log);
         frame(ui, 2.5); // crosses 0.25, 0.75, 1.25, 1.75, 2.25
         assertEquals(List.of("event:a", "event:b", "event:a", "event:b", "event:a"), log.lines);
     }
@@ -142,7 +140,7 @@ class UiAnimationLifecycleTest {
         UiDocumentInstance ui = run(list());
         AnimDocs.Log log = new AnimDocs.Log();
         ui.clocks().set("ext", 5);
-        ui.animator().play(null, slide(LoopMode.LOOP, 0.5, "e"), SCREEN,
+        ui.animator().play(null, slide(LoopMode.LOOP, 0.5, "e"),
             new UiAnimator.PlayOptions("ext", 1, null, 0, UiAnimator.Fill.HOLD, 0, true), log);
         ui.clocks().set("ext", 5.9);
         frame(ui, 0);
@@ -159,7 +157,7 @@ class UiAnimationLifecycleTest {
         UiDocumentInstance ui = run(list());
         ui.setPreferences(new com.openmason.engine.ui.runtime.UiPreferences(true, 1f));
         AnimDocs.Log log = new AnimDocs.Log();
-        ui.animator().play(slide(LoopMode.LOOP, 0.0, "start", 0.5, "mid"), SCREEN, 1, null, log);
+        ui.animator().play(slide(LoopMode.LOOP, 0.0, "start", 0.5, "mid"), 1, null, log);
         frame(ui, 3);
         assertEquals(List.of("event:start"), log.lines);
     }

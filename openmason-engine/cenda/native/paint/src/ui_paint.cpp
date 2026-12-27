@@ -185,7 +185,7 @@ void Painter::content(const Element& e, bool styled_background, bool auto_surfac
 // --- The host's things --------------------------------------------------------------------------------------------
 
 const std::string* Painter::provider_of(const Element& e) const {
-    if (!e.is("DrawProvider") && !host_.provider_widgets.contains(e.widget.type)) return nullptr;
+    if (!e.is("DrawProvider") && !provider_widgets.contains(e.widget.type)) return nullptr;
     const std::string* id = e.prop("provider").string();
     return id == nullptr || id->empty() ? nullptr : id;
 }

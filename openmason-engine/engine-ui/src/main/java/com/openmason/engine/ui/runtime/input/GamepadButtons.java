@@ -28,9 +28,4 @@ public final class GamepadButtons {
 
     private GamepadButtons() {
     }
-
-    /** Short label for hints ("A", "LB", "D-Pad Up"). */
-    public static String name(int button) {
-        return button >= 0 && button < NAMES.length ? NAMES[button] : "Button " + button;
-    }
 }

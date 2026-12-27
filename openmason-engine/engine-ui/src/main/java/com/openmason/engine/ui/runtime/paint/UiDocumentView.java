@@ -39,13 +39,6 @@ public final class UiDocumentView implements AutoCloseable {
     public interface Extension extends AutoCloseable {
         void frame(double dt);
 
-        /**
-         * The end of {@link #layout}: the tree, its bindings and virtualized rows are consistent
-         * again. Extensions apply structure changes they queued meanwhile here.
-         */
-        default void settled() {
-        }
-
         @Override
         void close();
     }
@@ -70,7 +63,6 @@ public final class UiDocumentView implements AutoCloseable {
             throw new IllegalArgumentException("binder belongs to another document instance");
         }
         this.binder = b;
-        b.onRecycled(router.focus()::recycled); // focus follows a virtualized row's item
         return this;
     }
 
@@ -95,7 +87,7 @@ public final class UiDocumentView implements AutoCloseable {
      * Hosts call it once per frame before {@link #render}, next to {@code input().tick(dt)}.
      */
     public void frame(double dt) {
-        ui.advanceClock(dt);
+        ui.frame(dt);
         for (int i = 0; i < extensions.size(); i++) {
             extensions.get(i).frame(dt);
         }
@@ -117,22 +109,7 @@ public final class UiDocumentView implements AutoCloseable {
      * first one changed styles, rows or placement.
      */
     public void layout(int width, int height, float uiScale, float pixelRatio) {
-        ui.setMetrics(new UiMetrics(width, height, uiScale, pixelRatio));
-        ui.setPointer(router.pointerX(), router.pointerY());
-        ui.update();
-        router.sync();
-        if (binder != null) {
-            binder.sync(); // after layout: virtualized lists read the laid-out viewport
-        }
-        if (ui.needsUpdate()) {
-            ui.update();
-        }
-        for (int i = 0; i < extensions.size(); i++) {
-            extensions.get(i).settled();
-        }
-        if (ui.needsUpdate()) {
-            ui.update(); // what settled extensions changed (a new row's on_open) shows this frame
-        }
+        ui.layout(new UiMetrics(width, height, uiScale, pixelRatio));
     }
 
     /**
@@ -149,7 +126,7 @@ public final class UiDocumentView implements AutoCloseable {
      * {@code beginFrame}/{@code endFrame} around it and clears first).
      */
     public void paint(MasonryUI masonry) {
-        painter.paint(ui, masonry, router);
+        painter.paint(ui, masonry);
     }
 
     /**

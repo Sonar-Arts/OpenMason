@@ -3,6 +3,8 @@ package com.openmason.engine.ui.runtime.input;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.UiFeatures;
 import com.openmason.engine.ui.masonry.MKeys;
+import com.openmason.engine.ui.runtime.access.AccessibilityTree;
+import com.openmason.engine.ui.runtime.access.AccessibleNode;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -55,18 +57,17 @@ class ActionMapTest {
                 "ui.cancel", com.openmason.engine.format.omui.UiValue.of("Back"),
                 "ui.nonsense", com.openmason.engine.format.omui.UiValue.of("ignored")))))), UiFeatures.INPUT);
         try (InputRig r = new InputRig(doc)) {
-            UiActionMap map = UiActionMap.defaults();
-            assertEquals(List.of(new ActionHints.Hint(UiAction.CANCEL, "Esc", "Back"),
-                    new ActionHints.Hint(UiAction.SUBMIT, "Enter", "Select")),
-                ActionHints.of(r.el("ok"), map, InputDevice.KEYBOARD));
-            assertEquals("A", ActionHints.of(r.el("ok"), map, InputDevice.GAMEPAD).get(1).glyph());
-            UiActionMap remapped = map.withKeys(UiAction.SUBMIT, List.of(com.openmason.engine.input.KeyChord.exact(69, MKeys.MOD_SHIFT)));
-            assertEquals("Shift+E", ActionHints.of(r.el("ok"), remapped, InputDevice.KEYBOARD).get(1).glyph(),
+            assertEquals(List.of("Esc: Back", "Enter: Select"), hints(r, InputDevice.KEYBOARD));
+            assertEquals("A: Select", hints(r, InputDevice.GAMEPAD).get(1));
+            r.router.setActionMap(UiActionMap.defaults().withKeys(UiAction.SUBMIT,
+                List.of(com.openmason.engine.input.KeyChord.exact(69, MKeys.MOD_SHIFT))));
+            assertEquals("Shift+E: Select", hints(r, InputDevice.KEYBOARD).get(1),
                 "a remap changes the hint without touching the document");
-            assertEquals("Shift+Tab", ActionHints.glyph(UiAction.PREVIOUS, map, InputDevice.KEYBOARD));
-            assertEquals("LB", ActionHints.glyph(UiAction.PREVIOUS, map, InputDevice.GAMEPAD));
-            assertEquals("", ActionHints.glyph(UiAction.SUBMIT, map.withKeys(UiAction.SUBMIT, List.of()),
-                InputDevice.KEYBOARD), "unbound: no glyph");
         }
+    }
+
+    private static List<String> hints(InputRig r, InputDevice device) {
+        AccessibleNode n = AccessibilityTree.snapshot(r.ui, device);
+        return n.hints().isEmpty() ? n.children().getFirst().hints() : n.hints();
     }
 }

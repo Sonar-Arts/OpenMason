@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static com.openmason.engine.ui.runtime.UiDocs.box;
@@ -99,13 +100,20 @@ class ScriptHardeningTest {
     @Test
     void onCloseAskingToCloseAgainIsANoOp() {
         AtomicReference<ScriptRig> holder = new AtomicReference<>();
+        AtomicInteger asked = new AtomicInteger();
         ScriptRig rig = new ScriptRig(doc("""
-            function on_close(ui) ui.close() ui.log("closing once") end
-            """), UiDocumentSource.EMPTY, null, UiScriptOptions.DEFAULTS, immediate(holder, false));
+            function on_close(ui) ui.close() end
+            """), UiDocumentSource.EMPTY, null, UiScriptOptions.DEFAULTS, new UiScriptServices() {
+                @Override
+                public void requestClose() {
+                    asked.incrementAndGet();
+                    holder.get().close();
+                }
+            });
         holder.set(rig);
         rig.close();
         assertTrue(rig.rt.isClosed());
-        assertEquals(1, rig.log().stream().filter("closing once"::equals).count(), rig.log().toString());
+        assertEquals(1, asked.get(), "on_close ran once");
     }
 
     // ── C5: world change ────────────────────────────────────────────────────
@@ -191,7 +199,7 @@ class ScriptHardeningTest {
             """))) {
             assertTrue(rig.log().stream().anyMatch(l -> l.startsWith("false") && l.contains("unsettled handles")),
                 rig.log().toString());
-            assertEquals(UiScriptRuntime.MAX_HANDLES, rig.rt.pendingCount());
+            assertEquals(4096, rig.rt.pendingCount());
         }
     }
 

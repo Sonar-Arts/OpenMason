@@ -1,47 +1,38 @@
 package com.openmason.engine.ui.script;
 
-import java.util.ArrayDeque;
-import java.util.List;
+import com.openmason.engine.ui.runtime.UiDocumentInstance;
+import com.openmason.engine.ui.runtime.Wire;
 
-/**
- * The script log of one screen (#292): {@code ui.log}/{@code print}, warnings, errors and
- * lifecycle notes, newest last, bounded. The editor's script pane shows it; tests read it.
- */
-public final class UiScriptConsole {
+import java.util.List;
+import java.util.Locale;
+
+/** What the scripts of a document printed, with their errors and warnings; the last 500. */
+public record UiScriptConsole(UiDocumentInstance ui) {
 
     public enum Level { INFO, WARN, ERROR }
 
     public record Entry(double time, Level level, String source, String message) {
         @Override
         public String toString() {
-            return String.format(java.util.Locale.ROOT, "%8.3f %-5s %s: %s", time, level, source, message);
+            return String.format(Locale.ROOT, "%8.3f %-5s %s: %s", time, level, source, message);
         }
     }
 
-    private static final int CAPACITY = 500;
-
-    private final ArrayDeque<Entry> entries = new ArrayDeque<>();
-    private int revision;
-
-    synchronized void add(double time, Level level, String source, String message) {
-        if (entries.size() == CAPACITY) {
-            entries.removeFirst();
-        }
-        entries.addLast(new Entry(time, level, source, message));
-        revision++;
+    public List<Entry> entries() {
+        return Wire.list(ui.call("script_console"), e -> new Entry(Wire.number(Wire.item(e, 0)),
+            switch (Wire.text(Wire.item(e, 1))) {
+                case "ERROR" -> Level.ERROR;
+                case "WARNING" -> Level.WARN;
+                default -> Level.INFO;
+            }, Wire.text(Wire.item(e, 2)), Wire.text(Wire.item(e, 3))));
     }
 
-    public synchronized List<Entry> entries() {
-        return List.copyOf(entries);
+    /** Changes with the entries. */
+    public int revision() {
+        return Wire.whole(Wire.get(ui.call("scripts"), "consoleRevision"));
     }
 
-    /** Changes whenever an entry is added or the log is cleared. */
-    public synchronized int revision() {
-        return revision;
-    }
-
-    public synchronized void clear() {
-        entries.clear();
-        revision++;
+    public void clear() {
+        ui.call("clear_console");
     }
 }

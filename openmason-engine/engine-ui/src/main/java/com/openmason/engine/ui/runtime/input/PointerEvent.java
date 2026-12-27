@@ -1,7 +1,5 @@
 package com.openmason.engine.ui.runtime.input;
 
-import com.openmason.engine.ui.runtime.UiElement;
-
 /**
  * Pointer down/up/move/enter/leave/cancel and click (#288). Positions are device pixels of the
  * document's viewport (the frame the document is laid out in; the editor converts its own
@@ -17,6 +15,8 @@ public final class PointerEvent extends UiEvent {
 
     private final float x;
     private final float y;
+    private final float localX;
+    private final float localY;
     private final float scale;
     private final int button;
     private final int modifiers;
@@ -24,18 +24,15 @@ public final class PointerEvent extends UiEvent {
     private final InputDevice device;
     private final int buttons;
 
-    public PointerEvent(UiEventType type, double time, float x, float y, float scale, int button, int modifiers,
-                        int clickCount, InputDevice device) {
-        this(type, time, x, y, scale, button, modifiers, clickCount, device, 0);
-    }
-
     /** @param buttons mouse buttons held when the event happened, as {@link #buttons()} */
-    public PointerEvent(UiEventType type, double time, float x, float y, float scale, int button, int modifiers,
+    PointerEvent(UiEventType type, double time, float x, float y, float localX, float localY, float scale, int button, int modifiers,
                         int clickCount, InputDevice device, int buttons) {
         super(type, time);
         this.buttons = buttons;
         this.x = x;
         this.y = y;
+        this.localX = localX;
+        this.localY = localY;
         this.scale = scale;
         this.button = button;
         this.modifiers = modifiers;
@@ -63,13 +60,11 @@ public final class PointerEvent extends UiEvent {
 
     /** Device pixels relative to the current target's top-left, through its inverse transform. */
     public float localX() {
-        UiElement el = currentTarget() != null ? currentTarget() : target();
-        return el == null ? x : UiCoordinates.toLocal(el, x, y)[0];
+        return localX;
     }
 
     public float localY() {
-        UiElement el = currentTarget() != null ? currentTarget() : target();
-        return el == null ? y : UiCoordinates.toLocal(el, x, y)[1];
+        return localY;
     }
 
     /** The button that changed; {@code -1} for moves. */

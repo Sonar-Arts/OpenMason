@@ -1,6 +1,7 @@
 package com.openmason.engine.ui.runtime.style;
 
 import com.openmason.engine.format.omui.UiValue;
+import com.openmason.engine.ui.runtime.Wire;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -44,6 +45,18 @@ public record StyleTrace(List<MatchedRule> rules, Map<String, Declaration> winne
     public StyleTrace {
         rules = List.copyOf(rules);
         winners = Collections.unmodifiableMap(new LinkedHashMap<>(winners));
+    }
+
+    /** What the native cascade answers. */
+    public static StyleTrace read(UiValue v) {
+        List<MatchedRule> rules = Wire.list(Wire.get(v, "rules"), r -> new MatchedRule(Wire.text(Wire.get(r, "sheet")),
+            Wire.whole(Wire.get(r, "index")), Wire.text(Wire.get(r, "selector")), Wire.whole(Wire.get(r, "specificity")),
+            Wire.whole(Wire.get(r, "rank")), Wire.fields(Wire.get(r, "style"))));
+        Map<String, Declaration> winners = new LinkedHashMap<>();
+        Wire.fields(Wire.get(v, "winners")).forEach((property, w) -> winners.put(property, new Declaration(
+            Layer.valueOf(Wire.text(Wire.get(w, "layer"))),
+            Wire.get(w, "rule") instanceof UiValue.Num n ? rules.get((int) n.value()) : null, Wire.get(w, "value"))));
+        return new StyleTrace(rules, winners);
     }
 
     /** True when {@code rule} sets at least one property that no later declaration overrides. */

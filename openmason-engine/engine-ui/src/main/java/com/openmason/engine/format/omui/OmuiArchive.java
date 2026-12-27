@@ -62,6 +62,12 @@ public record OmuiArchive(UiManifest manifest, UiDocument document, Map<String, 
         extraEntries = Canon.sortedMap(extraEntries);
     }
 
+    /** A screen with nothing on it. */
+    public static OmuiArchive empty(String documentId) {
+        return of(UiManifest.create(documentId, UiManifest.DocumentKind.SCREEN, documentId),
+            new UiDocument(UiNode.of("root", "VisualElement", List.of()), List.of(), null, null, Map.of()));
+    }
+
     /** A document with only a manifest and a tree. */
     public static OmuiArchive of(UiManifest manifest, UiDocument document) {
         return new OmuiArchive(manifest, document, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), UiDependencies.EMPTY,

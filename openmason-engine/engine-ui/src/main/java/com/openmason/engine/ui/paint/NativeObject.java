@@ -48,6 +48,11 @@ public abstract class NativeObject implements AutoCloseable {
         return a;
     }
 
+    /** Names the object to other native code, for as long as it stays open. */
+    public final long nativeAddress() {
+        return address().address();
+    }
+
     static MemorySegment addressOf(NativeObject o) {
         return o == null ? MemorySegment.NULL : o.address();
     }

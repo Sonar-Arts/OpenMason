@@ -98,7 +98,7 @@ public final class UiDocuments {
         UiPaintHost host = assets.paintHost(providers);
         MasonryContentMeasurer text = new MasonryContentMeasurer(typeface, host);
         UiRuntimeContext context = UiRuntimeContext.basic().withSource(assets).withMeasurer(text);
-        return new UiDocumentView(UiDocumentInstance.instantiate(doc, context), new UiPainter(host, text));
+        return new UiDocumentView(UiDocumentInstance.instantiate(doc, context), new UiPainter(host));
     }
 
     /**

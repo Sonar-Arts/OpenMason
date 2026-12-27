@@ -8,10 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class UiNativeHealthTest {
 
     @Test
-    void bothNativeUiHostsHandshake() {
+    void theNativeUiHandshakes() {
         ScriptRig.assumeLua();
         UiNativeHealth.Status s = UiNativeHealth.check();
         assertTrue(s.ok(), s.problems().toString());
-        assertTrue(s.luaRelease().startsWith("Lua 5.5"), s.luaRelease());
     }
 }

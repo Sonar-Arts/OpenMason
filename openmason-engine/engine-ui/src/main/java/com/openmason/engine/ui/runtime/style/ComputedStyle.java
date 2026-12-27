@@ -1,16 +1,15 @@
 package com.openmason.engine.ui.runtime.style;
 
-import com.openmason.engine.format.omui.UiStyleProperties;
+import com.openmason.engine.format.omui.UiBezier;
+import com.openmason.engine.format.omui.UiEasing;
 import com.openmason.engine.format.omui.UiStyleSheet;
 import com.openmason.engine.format.omui.UiValue;
-import com.openmason.engine.ui.runtime.UiRuntimeDiagnostic;
+import com.openmason.engine.ui.runtime.Wire;
 
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
-import java.util.function.Consumer;
 
 /**
  * The resolved style of one element: every declared or inherited property with
@@ -30,6 +29,29 @@ public final class ComputedStyle {
         this.values = Map.copyOf(values);
         this.customs = Map.copyOf(customs);
         this.transitions = Map.copyOf(transitions);
+    }
+
+    /** What the native cascade answers. */
+    public static ComputedStyle read(UiValue v) {
+        Map<String, UiStyleSheet.StyleTransition> transitions = new HashMap<>();
+        for (UiValue t : Wire.items(Wire.get(v, "transitions"))) {
+            List<UiValue> b = Wire.items(Wire.get(t, "bezier"));
+            String property = Wire.text(Wire.get(t, "property"));
+            transitions.put(property, new UiStyleSheet.StyleTransition(property, Wire.number(Wire.get(t, "duration")),
+                easing(Wire.text(Wire.get(t, "easing"))), Wire.number(Wire.get(t, "delay")),
+                b.size() != 4 ? null : new UiBezier(Wire.number(b.get(0)), Wire.number(b.get(1)), Wire.number(b.get(2)),
+                    Wire.number(b.get(3))), Map.of()));
+        }
+        return new ComputedStyle(Wire.fields(Wire.get(v, "values")), Wire.fields(Wire.get(v, "customs")), transitions);
+    }
+
+    private static UiEasing easing(String wire) {
+        for (UiEasing e : UiEasing.values()) {
+            if (e.wire().equals(wire)) {
+                return e;
+            }
+        }
+        return UiEasing.LINEAR;
     }
 
     /** @return the property's value, or {@code null} when neither declared nor inherited */
@@ -52,10 +74,6 @@ public final class ComputedStyle {
         return t != null ? t : transitions.get("all");
     }
 
-    public StyleValues.Length length(String property) {
-        return StyleValues.length(values.get(property));
-    }
-
     public double number(String property, double fallback) {
         return StyleValues.number(values.get(property), fallback);
     }
@@ -64,91 +82,9 @@ public final class ComputedStyle {
         return StyleValues.keyword(values.get(property), fallback);
     }
 
-    public int color(String property, int fallbackArgb) {
-        return StyleValues.color(values.get(property), fallbackArgb);
-    }
-
     /** {@code display: none}: the element and its subtree take no space and never paint or hit. */
     public boolean collapsed() {
         return "none".equals(keyword("display", "flex"));
-    }
-
-    /** {@code visibility: hidden}: keeps its space, never paints or hits. Inherited. */
-    public boolean hidden() {
-        return "hidden".equals(keyword("visibility", "visible"));
-    }
-
-    /** {@code picking-mode: ignore}: paints, but pointer hits pass through to what is below. */
-    public boolean pickingIgnored() {
-        return "ignore".equals(keyword("picking-mode", "position"));
-    }
-
-    /**
-     * {@code pointer-events: none} (inherited, so a whole subtree unless a descendant sets
-     * {@code auto}): never hit; pointer input goes to what is below.
-     */
-    public boolean pointerEventsNone() {
-        return "none".equals(keyword("pointer-events", "auto"));
-    }
-
-    /**
-     * This style with animated values on top (#295): each value replaces the property's, after
-     * {@code var()} resolves against this style's customs. A value that does not fit is reported
-     * and skipped. Inherited properties of children follow the result.
-     */
-    public ComputedStyle overlay(Map<String, UiValue> animated, String elementKey,
-                                 Consumer<UiRuntimeDiagnostic> report) {
-        if (animated.isEmpty()) {
-            return this;
-        }
-        Map<String, UiValue> out = new HashMap<>(values);
-        animated.forEach((property, raw) -> {
-            UiValue v = StyleValues.isVar(raw) ? customs.get(StyleValues.varName(raw)) : raw;
-            String problem = v == null ? "unresolved " + raw : UiStyleProperties.problem(property, v);
-            if (problem != null) {
-                report.accept(UiRuntimeDiagnostic.warning(UiRuntimeDiagnostic.Code.STYLE_VALUE, elementKey,
-                    "animated " + property + ": " + problem));
-                return;
-            }
-            out.put(property, v);
-        });
-        return new ComputedStyle(out, customs, transitions);
-    }
-
-    /**
-     * This style with {@code parent}'s inherited properties ({@link StyleValues#INHERITED}) filled
-     * in where this one does not declare them. Returns {@code this} when nothing is added.
-     */
-    public ComputedStyle inheriting(ComputedStyle parent) {
-        Map<String, UiValue> out = null;
-        for (String property : StyleValues.INHERITED) {
-            if (!values.containsKey(property)) {
-                UiValue v = parent.values.get(property);
-                if (v != null) {
-                    if (out == null) {
-                        out = new HashMap<>(values);
-                    }
-                    out.put(property, v);
-                }
-            }
-        }
-        return out == null ? this : new ComputedStyle(out, customs, transitions);
-    }
-
-    /** Names of properties whose value differs from {@code other} (customs excluded). */
-    public Set<String> changedProperties(ComputedStyle other) {
-        Set<String> changed = new HashSet<>();
-        values.forEach((k, v) -> {
-            if (!v.equals(other.values.get(k))) {
-                changed.add(k);
-            }
-        });
-        other.values.keySet().forEach(k -> {
-            if (!values.containsKey(k)) {
-                changed.add(k);
-            }
-        });
-        return changed;
     }
 
     @Override

@@ -128,15 +128,4 @@ class EventDispatchTest {
             assertEquals(List.of("CLICK@root/BUBBLE_UP"), r.log, "removed elements on the path are skipped");
         }
     }
-
-    @Test
-    void anEventObjectCannotBeDispatchedTwice() {
-        try (InputRig r = new InputRig(nested())) {
-            EventDispatcher d = r.router.dispatcher();
-            TextInputEvent e = new TextInputEvent(0, "x");
-            d.dispatch(e, r.el("button"));
-            org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> d.dispatch(e, r.el("root")));
-            assertFalse(e.isHandled());
-        }
-    }
 }

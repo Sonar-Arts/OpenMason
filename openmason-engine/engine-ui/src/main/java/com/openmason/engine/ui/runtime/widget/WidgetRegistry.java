@@ -82,49 +82,6 @@ public final class WidgetRegistry {
         return Collections.unmodifiableCollection(descriptors.values());
     }
 
-    /**
-     * Checks a node against its descriptor and returns the authored properties that are safe
-     * to use: unknown properties are reported and dropped, mistyped ones likewise, never coerced.
-     *
-     * @return the node's valid authored props, or {@code null} when the widget type is unusable
-     */
-    public Map<String, UiValue> validate(UiNode node, String elementKey, Consumer<UiRuntimeDiagnostic> diagnostics) {
-        WidgetDescriptor d = get(node.type());
-        if (d == null) {
-            diagnostics.accept(UiRuntimeDiagnostic.error(Code.UNKNOWN_WIDGET, elementKey,
-                "no widget registered for type " + node.type()));
-            return null;
-        }
-        if (node.typeVersion() > d.version()) {
-            diagnostics.accept(UiRuntimeDiagnostic.error(Code.UNSUPPORTED_WIDGET_VERSION, elementKey,
-                node.type() + " v" + node.typeVersion() + " is newer than this runtime (v" + d.version() + ")"));
-            return null;
-        }
-        if (!d.acceptsChildren() && !node.children().isEmpty()) {
-            diagnostics.accept(UiRuntimeDiagnostic.error(Code.CHILDREN_NOT_ALLOWED, elementKey,
-                node.type() + " cannot have children; " + node.children().size() + " ignored"));
-        }
-        return validProps(d, node.props(), elementKey, diagnostics);
-    }
-
-    /** Filters {@code props} against {@code d}, reporting unknown and mistyped entries. */
-    public static Map<String, UiValue> validProps(WidgetDescriptor d, Map<String, UiValue> props, String elementKey,
-                                                  Consumer<UiRuntimeDiagnostic> diagnostics) {
-        Map<String, UiValue> valid = new LinkedHashMap<>();
-        props.forEach((name, value) -> {
-            PropertyDescriptor p = d.property(name);
-            if (p == null) {
-                diagnostics.accept(UiRuntimeDiagnostic.warning(Code.UNKNOWN_PROPERTY, elementKey,
-                    d.type() + " has no property " + name));
-            } else if (p.problem(value) != null) {
-                diagnostics.accept(UiRuntimeDiagnostic.error(Code.PROPERTY_TYPE, elementKey, p.problem(value)));
-            } else {
-                valid.put(name, value);
-            }
-        });
-        return valid;
-    }
-
     /** Convenience for descriptors: a property list in inspector order. */
     static List<PropertyDescriptor> props(PropertyDescriptor... p) {
         return List.of(p);

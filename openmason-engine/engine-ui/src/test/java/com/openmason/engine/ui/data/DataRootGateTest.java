@@ -56,8 +56,8 @@ class DataRootGateTest {
         DataState.Failed f = assertInstanceOf(DataState.Failed.class, st);
         assertTrue(f.message().contains("CAPABILITY_MISSING") && f.message().contains("t:vitals"), f.message());
         assertNull(st.valueOrNull());
-        assertNull(s.typeOf(HEALTH), "not even the schema");
-        assertNotNull(s.typeOf(ONLINE));
+        assertFalse(s.declares(HEALTH.rootName()), "not even the schema");
+        assertTrue(s.declares(ONLINE.rootName()));
         s.close();
     }
 

@@ -50,14 +50,14 @@ class DragDropTest {
         Slots s = new Slots();
         s.counts.put("from", 5);
         s.counts.put("to", 0);
-        r.el("from").on(UiEventType.DRAG_START, e -> ((DragEvent) e).setPayload("from"));
+        r.el("from").on(UiEventType.DRAG_START, e -> ((DragEvent) e).setPayload(UiValue.of("from")));
         r.el("to").on(UiEventType.DRAG_OVER, e -> ((DragEvent) e).acceptDrop());
         r.el("to").on(UiEventType.DRAG_DROP, e -> {
             DragEvent d = (DragEvent) e;
             s.sessions.add(d.session());
             s.drops++;
-            s.counts.merge("to", s.counts.get(d.payload()), Integer::sum);
-            s.counts.put((String) d.payload(), 0);
+            s.counts.merge("to", s.counts.get(((UiValue.Str) d.payload()).value()), Integer::sum);
+            s.counts.put(((UiValue.Str) d.payload()).value(), 0);
         });
         Consumer<UiEvent> end = e -> s.ends.add(((DragEvent) e).session().outcome() + ":"
             + ((DragEvent) e).session().cancelReason());
@@ -198,12 +198,12 @@ class DragDropTest {
         try (InputRig r = new InputRig(slots())) {
             Slots s = wire(r);
             UiElement from = r.el("from");
-            DragSession session = r.router.drag().start(from, "from");
+            DragSession session = r.router.drag().start(from, UiValue.of("from"), InputDevice.PROGRAM);
             assertTrue(session.isLive());
             assertTrue(r.router.gamepadButton(GamepadButtons.B, true), "B cancels the drag");
             assertEquals(List.of("CANCELLED:ESCAPE"), s.ends);
             assertTrue(session.id() > 0);
-            DragSession next = r.router.drag().start(from, "from");
+            DragSession next = r.router.drag().start(from, UiValue.of("from"), InputDevice.PROGRAM);
             assertTrue(next.id() > session.id(), "ids are never reused");
         }
     }

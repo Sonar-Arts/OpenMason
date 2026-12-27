@@ -115,7 +115,7 @@ jobs:
         working-directory: openmason-engine/cenda
         run: cmake --build --preset release --parallel
 
-      - name: Native tests (lua_host, flex_host, kernels)
+      - name: Native tests
         working-directory: openmason-engine/cenda
         timeout-minutes: 10
         # Independent processes, run side by side (the runners have 3 to 4 cores).

@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.runtime;
 
-import com.openmason.engine.ui.cenda.CendaFlex;
+import com.openmason.engine.ui.paint.MasonPaint;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.UiSamples;
 import com.openmason.engine.format.omui.UiValue;
@@ -41,7 +41,7 @@ class UiDynamicTreeTest {
 
     @BeforeEach
     void requireNative() {
-        assumeTrue(CendaFlex.isAvailable(), "Cenda library with the retained flex ABI not built");
+        assumeTrue(MasonPaint.isAvailable(), "the native UI library is not built");
     }
 
     private static UiDocumentInstance laid(OmuiArchive doc, UiRuntimeContext ctx, float w, float h) {
@@ -134,8 +134,6 @@ class UiDynamicTreeTest {
         try (UiDocumentInstance ui = laid(doc)) {
             assertSame(ui.find("tooltip"), ui.hitTest(60, 60),
                 "an overlay sits above the later sibling and is not cut off by its ancestor's clip");
-            var order = ui.paintOrder();
-            assertEquals(ui.find("tooltip"), order.entries().getLast().root(), "overlays paint last");
             ui.find("tooltip").setStyle("-sb-layer", UiValue.of(0));
             ui.update();
             assertSame(ui.find("later"), ui.hitTest(60, 60), "back in the clip, under the later sibling");

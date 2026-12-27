@@ -279,7 +279,7 @@ void Focus::close_at(std::size_t index) {
 void Focus::sync() {
     for (const auto& s : scopes_) if (ElementPtr twin = live(s->element)) s->element = std::move(twin);
     std::vector<ElementPtr> declared;
-    for (Element* e : ui_.elements()) {
+    for (Element* e : ui_.focus_scopes()) {
         const ScopeKind kind = scope_kind(*e);
         if ((kind == ScopeKind::kModal || kind == ScopeKind::kPopup) && e->visible()) declared.push_back(e->shared_from_this());
     }

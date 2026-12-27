@@ -85,6 +85,14 @@ inline constexpr std::size_t kLayers = 5;
 
 struct BuildScope;
 
+// What placement, paint order and hits read of a style, for every element at every frame.
+struct Visual {
+    Length translate_x, translate_y;
+    float scale = 1, rotate = 0;
+    std::optional<int> layer;  // -sb-layer
+    bool collapsed = false, hidden = false, pointer_anchored = false, scrolls = false, clips = false;
+};
+
 struct Element : Styled, std::enable_shared_from_this<Element> {
     Element(Instance& instance, std::string element_key, std::shared_ptr<const Node> definition, const Widget& descriptor);
     ~Element();
@@ -111,6 +119,7 @@ struct Element : Styled, std::enable_shared_from_this<Element> {
     bool flag(std::string_view n) const { return prop(n).is_true(); }
     const Value* layer_prop(Layer layer, std::string_view name) const;
     const Value* layer_style(Layer layer, std::string_view name) const;
+    const ValueMap& layer_styles(Layer layer) const { return styles_[static_cast<std::size_t>(layer)]; }
 
     // Writes to the binding and animation layers; a null pointer clears. Changing nothing costs nothing.
     void set_prop(Layer layer, const std::string& name, const Value* value);
@@ -123,6 +132,7 @@ struct Element : Styled, std::enable_shared_from_this<Element> {
     bool write_class(const std::string& name, bool on);
     // "prop:x", "style:x", "class:x" for everything the local layer sets.
     std::vector<std::string> local_targets() const;
+    std::optional<bool> local_class(std::string_view name) const;  // what the local layer does to it; none: nothing
     std::optional<BindingMode> binding_mode(std::string_view target) const;
 
     void set_state(const std::string& state, bool on);
@@ -130,12 +140,12 @@ struct Element : Styled, std::enable_shared_from_this<Element> {
 
     const ComputedStyle& style() const { return computed; }
     bool collapsed() const;  // display: none, here or above
-    bool visible() const { return !collapsed() && !computed.hidden(); }
-    bool scroll_container() const;
+    bool visible() const { return !visual.hidden && !collapsed(); }
+    bool scroll_container() const { return visual.scrolls; }
     bool scroll_widget() const { return is("ScrollView") || is("ListView"); }
-    bool clips_children() const { return scroll_container() || computed.is("overflow", "hidden"); }
-    bool pointer_anchored() const { return computed.is("-sb-anchor", "pointer"); }
-    std::optional<int> explicit_layer() const;
+    bool clips_children() const { return visual.clips; }
+    bool pointer_anchored() const { return visual.pointer_anchored; }
+    std::optional<int> explicit_layer() const { return visual.layer; }
     bool can_scroll_x() const;
     bool can_scroll_y() const;
     void scroll_to(float x, float y);
@@ -152,16 +162,18 @@ struct Element : Styled, std::enable_shared_from_this<Element> {
     bool lifted = false;  // painted by its own layer entry, not by its parent
     ComputedStyle base;      // the cascade, before transitions and animations
     ComputedStyle computed;  // what it shows
+    Visual visual;           // read from `computed`
     std::set<std::string, std::less<>> host_classes;  // the runtime's own ("sb-reduced-motion")
 
 private:
     friend class Instance;
     friend class TreeBuilder;
     const Value& prop_below(std::string_view name, std::size_t layers) const;
-    void prop_changed();
+    void prop_changed(std::string_view name);
     void refresh_classes(bool notify);
     bool refused(const std::string& target);
     void written(const std::string& target, const Value& value);
+    void show(ComputedStyle style);
     void adopt_state(const Element& old);
 
     std::array<ValueMap, kLayers> props_, styles_;  // styles_[kAuthored] stays empty: that is node->style
@@ -218,6 +230,7 @@ public:
     const std::shared_ptr<const Document>& document() const { return document_; }
     Element& root() const { return *root_; }
     const std::vector<Element*>& elements();  // pre-order
+    const std::vector<Element*>& focus_scopes();  // those with a focusScope
     Element* find(std::string_view key) const;
     std::vector<Element*> select(std::string_view selector);  // throws std::invalid_argument
     const std::vector<AuthoringScope>& scopes() const { return scopes_; }
@@ -287,7 +300,7 @@ private:
     std::shared_ptr<const Document> document_;
     ElementPtr root_;
     std::unordered_map<std::string, Element*> by_key_;
-    std::vector<Element*> order_;
+    std::vector<Element*> order_, focus_scopes_;
     std::vector<SheetBinding> sheets_;
     std::vector<AuthoringScope> scopes_;
     States custom_states_;
@@ -304,7 +317,7 @@ private:
     float yoga_grid_ = 0;
     bool yoga_exact_fonts_ = false;
     Rect dirty_;
-    bool order_dirty_ = true, styles_dirty_ = true, visual_dirty_ = true, layout_forced_ = true, structure_changed_ = false;
+    bool order_dirty_ = true, focus_scopes_dirty_ = true, styles_dirty_ = true, visual_dirty_ = true, layout_forced_ = true, structure_changed_ = false;
     bool paint_order_dirty_ = true, placing_free_ = false;
 };
 

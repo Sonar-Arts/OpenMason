@@ -1,6 +1,6 @@
 #include "value.hpp"
 
-#include "cenda/lua_host.h"
+#include "mason/lua_host.h"
 
 #include <algorithm>
 #include <bit>
@@ -28,8 +28,9 @@ bool operator==(const Value& a, const Value& b) {
     if (const Array* x = a.array()) return x == b.array() || *x == *b.array();
     if (const Object* x = a.object()) {
         const Object* y = b.object();
-        return x == y || (x->size() == y->size() && std::ranges::all_of(*x, [&](const Field& f) {
-            const Value* other = b.field(f.first);
+        return x == y || (x->size() == y->size() && std::ranges::all_of(*x, [&, i = std::size_t{0}](const Field& f) mutable {
+            const Field& same_place = (*y)[i++];  // mostly
+            const Value* other = same_place.first == f.first ? &same_place.second : b.field(f.first);
             return other != nullptr && f.second == *other;
         }));
     }
@@ -142,7 +143,10 @@ void encode(const Value& value, std::vector<uint8_t>& out) {
         out.push_back(CL_TAG_NIL);
     } else if (const bool* b = value.boolean()) {
         out.push_back(*b ? CL_TAG_TRUE : CL_TAG_FALSE);
-    } else if (const double* n = value.number()) {
+    } else if (const double* n = value.number(); n != nullptr && is_integral(*n)) {  // Lua shows 3, not 3.0
+        out.push_back(CL_TAG_INTEGER);
+        put(out, static_cast<int64_t>(*n));
+    } else if (n != nullptr) {
         out.push_back(CL_TAG_NUMBER);
         put(out, *n);
     } else if (const std::string* s = value.string()) {

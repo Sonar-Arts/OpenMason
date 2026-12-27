@@ -15,12 +15,4 @@ public interface UiConverters {
         Map<String, UiConverter> copy = Map.copyOf(converters);
         return copy::get;
     }
-
-    /** This set, falling back to {@code other} for names it lacks. */
-    default UiConverters or(UiConverters other) {
-        return name -> {
-            UiConverter c = find(name);
-            return c != null ? c : other.find(name);
-        };
-    }
 }

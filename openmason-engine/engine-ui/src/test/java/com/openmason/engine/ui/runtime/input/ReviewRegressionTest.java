@@ -115,7 +115,7 @@ class ReviewRegressionTest {
     void aHandlerThatCancelsTheDragMidNegotiationEndsItOnce() {
         try (InputRig r = new InputRig(slots())) {
             List<String> ends = new ArrayList<>();
-            r.el("from").on(UiEventType.DRAG_START, e -> ((DragEvent) e).setPayload("x"));
+            r.el("from").on(UiEventType.DRAG_START, e -> ((DragEvent) e).setPayload(UiValue.of("x")));
             r.el("from").on(UiEventType.DRAG_END, e -> ends.add(String.valueOf(((DragEvent) e).session().cancelReason())));
             r.el("to").on(UiEventType.DRAG_ENTER, e -> r.router.cancelInteractions(CancelReason.DISCONNECT));
             r.router.pointerDown(r.cx("from"), r.cy("from"), PointerEvent.PRIMARY, 0);
@@ -130,7 +130,7 @@ class ReviewRegressionTest {
     void aDropHandlerThatThrowsLeavesThePayloadWithItsSource() {
         try (InputRig r = new InputRig(slots())) {
             List<String> ends = new ArrayList<>();
-            r.el("from").on(UiEventType.DRAG_START, e -> ((DragEvent) e).setPayload("x"));
+            r.el("from").on(UiEventType.DRAG_START, e -> ((DragEvent) e).setPayload(UiValue.of("x")));
             r.el("from").on(UiEventType.DRAG_END, e -> ends.add(((DragEvent) e).session().outcome() + ":"
                 + ((DragEvent) e).session().cancelReason()));
             r.el("to").on(UiEventType.DRAG_OVER, e -> ((DragEvent) e).acceptDrop());
@@ -158,7 +158,7 @@ class ReviewRegressionTest {
             r.press(MKeys.KEY_HOME);
             r.frame();
             r.frame();
-            assertEquals(0, tf.model().caret(), "the caret stays where the player put it");
+            assertEquals(0, tf.caret(), "the caret stays where the player put it");
         }
     }
 

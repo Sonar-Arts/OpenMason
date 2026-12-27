@@ -407,7 +407,7 @@ void Instance::place(Element& e, float dx, float dy, std::optional<Rect> clip, c
     if (e.pointer_anchored()) {
         // At the pointer plus left/top, free of ancestor scroll, translation, transforms and clips.
         anchors_++;
-        if (!e.computed.collapsed() && !e.computed.hidden()) shown_anchors_++;
+        if (!e.visual.collapsed && !e.visual.hidden) shown_anchors_++;
         clip.reset();
         outer.reset();
         dx = (pointer_inside() ? pointer_x_ : l.x) + px(e.computed, "left", scale) - l.x;
@@ -417,7 +417,7 @@ void Instance::place(Element& e, float dx, float dy, std::optional<Rect> clip, c
     // whose translation animates glides instead.
     const bool was_free = placing_free_;
     placing_free_ |= subpixel_animation_ && (e.layer_style(Layer::kAnimation, "translate-x") != nullptr || e.layer_style(Layer::kAnimation, "translate-y") != nullptr);
-    const float tx = snap(dx + px(e.computed, "translate-x", scale)), ty = snap(dy + px(e.computed, "translate-y", scale));
+    const float tx = snap(dx + e.visual.translate_x.px(scale, 0)), ty = snap(dy + e.visual.translate_y.px(scale, 0));
     e.rect = tx == 0 && ty == 0 ? l : Rect{l.x + tx, l.y + ty, l.width, l.height};
     e.transform = own_transform(e, e.rect);
     const std::optional<Transform> total = !outer ? e.transform : !e.transform ? outer : std::optional(outer->then(*e.transform));
@@ -436,7 +436,7 @@ void Instance::place(Element& e, float dx, float dy, std::optional<Rect> clip, c
 
 // scale and rotate about transform-origin, else the pivot of the sprite the element shows, else its centre.
 std::optional<Transform> Instance::own_transform(const Element& e, const Rect& r) const {
-    const auto scale = static_cast<float>(e.computed.number("scale", 1)), degrees = static_cast<float>(e.computed.number("rotate", 0));
+    const float scale = e.visual.scale, degrees = e.visual.rotate;
     if (scale == 1 && degrees == 0) return std::nullopt;
     const Value* sprite = e.is("Image") ? &e.prop("source") : nullptr;
     if (sprite == nullptr || sprite->string() == nullptr) sprite = e.computed.get("background-image");
@@ -457,7 +457,7 @@ std::optional<Transform> Instance::own_transform(const Element& e, const Rect& r
 void Instance::collect_order(Element& e, int layer) {
     for (const ElementPtr& c : e.children) {
         c->lifted = false;
-        if (c->computed.collapsed()) continue;
+        if (c->visual.collapsed) continue;
         const std::optional<int> own = c->pointer_anchored() ? std::optional(kCursorLayer) : c->explicit_layer();
         c->lifted = own && *own != layer;
         if (c->lifted) paint_order_.push_back({c.get(), *own});

@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.UnaryOperator;
 
 import static com.openmason.engine.ui.runtime.UiDocs.box;
 import static com.openmason.engine.ui.runtime.UiDocs.has;
@@ -34,7 +33,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Deterministic keyframe sampling, easing, loop modes, logical property types and events (#295). */
 class UiClipSamplingTest {
 
-    private static final UnaryOperator<String> SCREEN = k -> k;
 
     static OmuiArchive panelDoc() {
         return screen("t:ui/anim", box("root").kids(
@@ -57,7 +55,7 @@ class UiClipSamplingTest {
     @Test
     void keysInterpolateByLogicalTypeAtFixedTimes() {
         UiDocumentInstance ui = run(panelDoc());
-        ui.animator().play(intro(), SCREEN, 1, null, UiAnimator.Listener.NONE);
+        ui.animator().play(intro(), 1, null, UiAnimator.Listener.NONE);
         ui.resolveStyles();
         assertEquals(0.0, num(ui, "panel", "opacity"), "first frame shows at once");
         assertEquals(20.0, num(ui, "panel", "translate-y"));
@@ -97,7 +95,7 @@ class UiClipSamplingTest {
 
     private static double[] sample(double step, double until) {
         UiDocumentInstance ui = run(panelDoc());
-        ui.animator().play(intro(), SCREEN, 1, null, UiAnimator.Listener.NONE);
+        ui.animator().play(intro(), 1, null, UiAnimator.Listener.NONE);
         int n = (int) Math.round(until / step);
         for (int i = 0; i < n; i++) {
             ui.clocks().advance(UiClocks.UI, step);
@@ -112,7 +110,7 @@ class UiClipSamplingTest {
         for (UiEasing e : UiEasing.values()) {
             UiDocumentInstance ui = run(panelDoc());
             ui.animator().play(clip("e", 1, LoopMode.ONCE, track("panel", "style:translate-x", key(0, 0, e), key(1, 100))),
-                SCREEN, 1, null, UiAnimator.Listener.NONE);
+                1, null, UiAnimator.Listener.NONE);
             for (double t : new double[]{0.1, 0.4, 0.7}) {
                 frame(ui, t - ui.clock());
                 assertEquals(100 * e.curve().apply((float) t), num(ui, "panel", "translate-x"), 1e-4, e + " at " + t);
@@ -124,11 +122,11 @@ class UiClipSamplingTest {
     void loopAndPingPongWrapClipTime() {
         UiAnimationClip c = clip("l", 1, LoopMode.LOOP, track("panel", "style:translate-x", key(0, 0), key(1, 10)));
         UiDocumentInstance ui = run(panelDoc());
-        ui.animator().play(c, SCREEN, 1, null, UiAnimator.Listener.NONE);
+        ui.animator().play(c, 1, null, UiAnimator.Listener.NONE);
         frame(ui, 1.25);
         assertEquals(2.5, num(ui, "panel", "translate-x"), 1e-9);
         UiDocumentInstance pp = run(panelDoc());
-        pp.animator().play(c, SCREEN, 1, LoopMode.PING_PONG, UiAnimator.Listener.NONE);
+        pp.animator().play(c, 1, LoopMode.PING_PONG, UiAnimator.Listener.NONE);
         frame(pp, 1.25);
         assertEquals(7.5, num(pp, "panel", "translate-x"), 1e-9, "reflects on the way back");
         assertEquals(1, pp.animator().active(), "loops never end on their own");
@@ -140,7 +138,7 @@ class UiClipSamplingTest {
             track("panel", "style:translate-x", key(0, 0), key(1, 10))), 0.0, "start", 0.5, "mid");
         UiDocumentInstance ui = run(panelDoc());
         AnimDocs.Log log = new AnimDocs.Log();
-        ui.animator().play(c, SCREEN, 1, null, log);
+        ui.animator().play(c, 1, null, log);
         assertEquals(List.of("event:start"), log.lines, "time-0 events fire on the first sample");
         frame(ui, 0.6);
         frame(ui, 0.6); // wraps to 0.2: "start" is crossed again, "mid" not yet
@@ -151,7 +149,7 @@ class UiClipSamplingTest {
     void speedChangesAndSeeksRebaseWithoutJumps() {
         UiDocumentInstance ui = run(panelDoc());
         long t = ui.animator().play(clip("s", 4, LoopMode.ONCE,
-            track("panel", "style:translate-x", key(0, 0), key(4, 40))), SCREEN, 1, null, UiAnimator.Listener.NONE);
+            track("panel", "style:translate-x", key(0, 0), key(4, 40))), 1, null, UiAnimator.Listener.NONE);
         frame(ui, 1);
         ui.animator().setSpeed(t, 2);
         frame(ui, 0);
@@ -174,7 +172,7 @@ class UiClipSamplingTest {
             track("panel", "style:opacity", key(0, 0), key(1, 7)),
             track("title", "prop:nonsense", key(0, 1)),
             track("panel", "style:translate-x", key(0, 0), key(1, 10)));
-        ui.animator().play(c, SCREEN, 1, null, UiAnimator.Listener.NONE);
+        ui.animator().play(c, 1, null, UiAnimator.Listener.NONE);
         frame(ui, 0.5);
         assertTrue(has(ui, UiRuntimeDiagnostic.Code.ANIMATION_TRACK));
         assertEquals(3, ui.diagnostics().stream().filter(d -> d.code() == UiRuntimeDiagnostic.Code.ANIMATION_TRACK)
@@ -188,14 +186,14 @@ class UiClipSamplingTest {
         UiDocumentInstance ui = run(panelDoc());
         ui.setPreferences(new UiPreferences(true, 1f));
         AnimDocs.Log log = new AnimDocs.Log();
-        ui.animator().play(withEvents(intro(), 1.0, "end"), SCREEN, 1, null, log);
+        ui.animator().play(withEvents(intro(), 1.0, "end"), 1, null, log);
         ui.resolveStyles();
         assertEquals(1.0, num(ui, "panel", "opacity"));
         assertEquals(List.of("event:end", "done"), log.lines, "events still fire");
         UiDocumentInstance loop = run(panelDoc());
         loop.setPreferences(new UiPreferences(true, 1f));
         loop.animator().play(clip("l", 1, LoopMode.LOOP, track("panel", "style:translate-x", key(0, 3), key(1, 10))),
-            SCREEN, 1, null, UiAnimator.Listener.NONE);
+            1, null, UiAnimator.Listener.NONE);
         frame(loop, 0.5);
         assertEquals(3, num(loop, "panel", "translate-x"));
     }
@@ -205,7 +203,7 @@ class UiClipSamplingTest {
         UiDocumentInstance ui = run(screen("t:ui/v", box("root").style("--accent", "#00FF00FF").kids(box("panel"))));
         ui.animator().play(clip("v", 1, LoopMode.ONCE,
                 track("panel", "style:color", key(0, "#000000FF"), key(1, "var(--accent)"))),
-            SCREEN, 1, null, UiAnimator.Listener.NONE);
+            1, null, UiAnimator.Listener.NONE);
         frame(ui, 1);
         assertEquals(UiValue.of("#00FF00FF"), shown(ui, "panel", "color"));
         List<String> none = new ArrayList<>();

@@ -71,6 +71,7 @@ public final class ResolvedUiAssets implements UiDocumentSource {
     private final Map<String, OmuiArchive> components = new HashMap<>();
     private final Map<String, UiStyleSheet> sheets = new HashMap<>();
     private final Map<String, DerivedLua> derived = new HashMap<>();
+    private volatile int revision; // of what references resolve to
     private String derivedDocument;
     private final Map<String, Optional<ResolvedAsset>> resolved = new ConcurrentHashMap<>();
     private final Map<String, Optional<UiSpriteSheet>> parsedSheets = new ConcurrentHashMap<>();
@@ -127,6 +128,7 @@ public final class ResolvedUiAssets implements UiDocumentSource {
                 images.values().removeIf(Optional::isEmpty);
                 texturesById.values().removeIf(Optional::isEmpty);
                 typefacesById.values().removeIf(Optional::isEmpty);
+                revision++;
             } catch (Exception e) {
                 LOGGER.warn("Component {} could not be read: {}", dependencyId, e.getMessage());
             }
@@ -295,12 +297,6 @@ public final class ResolvedUiAssets implements UiDocumentSource {
         return asset == null ? null : parse(sheetId, asset);
     }
 
-    /** The geometry check of a sheet against its resolved texture, or null when either is missing. */
-    public UiSpriteSheets.Check spriteCheck(String sheetId) {
-        SheetView view = sheetView(null, sheetId);
-        return view == null ? null : view.check;
-    }
-
     /** Every sprite problem met so far (invalid sheets, regions, slices, unknown names), oldest first. */
     public synchronized List<UiDiagnostic> spriteDiagnostics() {
         return List.copyOf(spriteFindings.values());
@@ -423,6 +419,7 @@ public final class ResolvedUiAssets implements UiDocumentSource {
     }
 
     private void dropDerivedLookups() {
+        revision++;
         images.clear();
         texturesById.clear();
         typefacesById.clear();
@@ -552,19 +549,23 @@ public final class ResolvedUiAssets implements UiDocumentSource {
             }
 
             @Override
-            public UiImage image(com.openmason.engine.ui.runtime.UiElement element, String assetRef) {
-                return ResolvedUiAssets.this.image(element == null ? null : element.componentId(), assetRef);
+            public UiImage image(String componentId, String assetRef) {
+                return ResolvedUiAssets.this.image(componentId, assetRef);
             }
 
             @Override
-            public com.openmason.engine.ui.paint.Typeface typeface(com.openmason.engine.ui.runtime.UiElement element,
-                                                              String fontRef) {
-                return ResolvedUiAssets.this.typeface(element == null ? null : element.componentId(), fontRef);
+            public com.openmason.engine.ui.paint.Typeface typeface(String componentId, String fontRef) {
+                return ResolvedUiAssets.this.typeface(componentId, fontRef);
             }
 
             @Override
             public UiDrawProvider drawProvider(String id) {
                 return id == null ? null : p.get(id);
+            }
+
+            @Override
+            public int revision() {
+                return revision;
             }
         };
     }

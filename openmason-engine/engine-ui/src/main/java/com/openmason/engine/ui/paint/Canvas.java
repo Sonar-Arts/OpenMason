@@ -17,6 +17,11 @@ public final class Canvas {
         this.surface = surface;
     }
 
+    /** What native painters draw on. */
+    public MemorySegment surfaceAddress() {
+        return surface.address();
+    }
+
     private MemorySegment s() {
         return surface.address();
     }

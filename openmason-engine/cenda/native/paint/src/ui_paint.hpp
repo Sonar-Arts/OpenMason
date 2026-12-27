@@ -48,7 +48,6 @@ struct PaintHost {
     std::function<HostAnswer(mp_surface& surface, const HostDraw& what, std::string& problem)> draw;
     // A provider's GL work before the frame.
     std::function<HostAnswer(const HostDraw& what, std::string& problem)> prepare;
-    std::set<std::string, std::less<>> provider_widgets;  // widget types whose `provider` property names a draw provider
     // None: a field nobody has edited, which shows its value.
     std::function<std::optional<FieldState>(const Element& field, const TextFieldGeometry& geometry, const TextLine& line)> field;
     std::function<std::optional<CanvasCommands>(const Element& canvas)> canvas;
@@ -73,6 +72,8 @@ std::string decimal(float value, int decimals);
 class Painter {
 public:
     Painter(Instance& ui, Assets& assets, Texts& texts, PaintHost host) : ui_(ui), assets_(assets), texts_(texts), host_(std::move(host)) {}
+
+    std::set<std::string, std::less<>> provider_widgets;  // of the host's theme: types whose `provider` property names a draw provider
 
     // Every provider that will paint does its GL work. After layout, before the frame opens.
     void prepare();

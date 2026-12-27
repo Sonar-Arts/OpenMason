@@ -1,6 +1,7 @@
 package com.openmason.engine.ui.runtime.input;
 
 import com.openmason.engine.format.omui.OmuiArchive;
+import com.openmason.engine.format.omui.UiValue;
 import com.openmason.engine.ui.masonry.MKeys;
 import com.openmason.engine.ui.runtime.UiElement;
 import org.junit.jupiter.api.Test;
@@ -44,7 +45,8 @@ class InputHardeningTest {
         InputRig r = new InputRig(form());
         assertTrue(r.router.focus().focus(r.el("field"), InputDevice.MOUSE));
         r.frame();
-        r.router.textField(r.el("field")).model().moveDocumentEnd(false);
+        TextFieldController field = r.router.textField(r.el("field"));
+        field.select(field.text().length(), field.text().length());
         return r;
     }
 
@@ -164,7 +166,7 @@ class InputHardeningTest {
     /** "to" accepts and takes the stack; returns the counts and the outcomes seen at DRAG_END. */
     private static Map<String, Integer> wire(InputRig r, List<String> ends) {
         Map<String, Integer> counts = new LinkedHashMap<>(Map.of("from", 5, "to", 0));
-        r.el("from").on(UiEventType.DRAG_START, e -> ((DragEvent) e).setPayload("from"));
+        r.el("from").on(UiEventType.DRAG_START, e -> ((DragEvent) e).setPayload(UiValue.of("from")));
         r.el("to").on(UiEventType.DRAG_OVER, e -> ((DragEvent) e).acceptDrop());
         r.el("to").on(UiEventType.DRAG_DROP, e -> {
             counts.merge("to", counts.get("from"), Integer::sum);
@@ -180,7 +182,7 @@ class InputHardeningTest {
             List<String> ends = new ArrayList<>();
             Map<String, Integer> counts = wire(r, ends);
             r.router.focus().focus(r.el("from"), InputDevice.GAMEPAD);
-            DragSession s = r.router.startDrag(r.el("from"), "from", InputDevice.GAMEPAD);
+            DragSession s = r.router.startDrag(r.el("from"), UiValue.of("from"), InputDevice.GAMEPAD);
             assertEquals(InputDevice.GAMEPAD, s.device());
             assertTrue(r.router.gamepadButton(GamepadButtons.DPAD_RIGHT, true));
             r.router.gamepadButton(GamepadButtons.DPAD_RIGHT, false);
@@ -205,12 +207,12 @@ class InputHardeningTest {
             r.router.pointerUp(r.cx("to"), r.cy("to"), PointerEvent.PRIMARY, 0);
             assertFalse(dropped.isLive());
             assertTrue(dropped.isCurrent(), "the server-confirmed move must still apply");
-            DragSession next = r.router.drag().start(r.el("from"), "from");
+            DragSession next = r.router.drag().start(r.el("from"), UiValue.of("from"), InputDevice.PROGRAM);
             assertFalse(dropped.isCurrent(), "a newer drag supersedes the reply");
             r.router.screenClosed();
             assertFalse(next.isCurrent(), "a cancelled drag is never current");
 
-            DragSession cancelled = r.router.drag().start(r.el("from"), "from");
+            DragSession cancelled = r.router.drag().start(r.el("from"), UiValue.of("from"), InputDevice.PROGRAM);
             r.router.drag().cancel(CancelReason.PROGRAM);
             assertFalse(cancelled.isCurrent());
         }

@@ -18,7 +18,7 @@ Code: `openmason-tool/src/main/java/com/openmason/main/systems/uiEditor/`.
 | Views | `view` | `UiEditorWorkspace` (wiring, shortcuts, file flows, session), `DesignerRuntime`, `CanvasView`, panels, `UiEditorDialogs`, `widgets/` (`Glyphs`, `EditorWidgets`, `ValueFields`) |
 
 Engine additions: `StyleResolver.trace` / `StyleTrace` + `UiDocumentInstance.styleTrace(el)` (the cascade
-explained, same matching as styling), `HitTester.pickDesign` (design-time picking that ignores
+explained, same matching as styling), `UiDocumentInstance.hitDesign` (design-time picking that ignores
 `picking-mode`), `UiFeatures.used(archive)`, `GameUiDocuments.open(omui, projectSources, ...)`.
 
 ## Commands and undo

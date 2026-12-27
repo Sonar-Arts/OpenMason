@@ -468,6 +468,14 @@ void replay_units(const Value& units) {
 
 // --- What the trace does not show ---
 
+// One binding in braces, {Array{...}}, is a list of one to GCC and Clang and the inner array to MSVC; `list` says it.
+template <typename... Items>
+Array list(Items... items) {
+    Array out;
+    (out.push_back(Value(std::move(items))), ...);
+    return out;
+}
+
 Value node(const char* id, const char* type, Object props, Array bindings, Array children = {}) {
     for (Value& b : bindings) b = Object{{"target", at(b, 0)}, {"path", at(b, 1)}, {"mode", at(b, 2).is_null() ? Value("to-target") : at(b, 2)}};
     return Object{{"id", id}, {"type", type}, {"props", std::move(props)}, {"style", Object{{"height", 50}, {"flex-shrink", 0}}}, {"bindings", std::move(bindings)}, {"children", std::move(children)}};
@@ -491,7 +499,7 @@ void direct(const Context& context) {
     {
         // Drafts: conflicts, a failed apply, edits staged while the commit runs, what the commit is told.
         World w;
-        open(w, context, {node("t", "Label", {}, {Array{"prop:text", "settings.name"}}), node("f", "TextField", {}, {Array{"prop:text", "settings.name", "two-way"}})});
+        open(w, context, {node("t", "Label", {}, list(Array{"prop:text", "settings.name"})), node("f", "TextField", {}, list(Array{"prop:text", "settings.name", "two-way"}))});
         Element& field = *w.ui->find("f");
         field.write_prop("text", "typing");
         CHECK(w.ui->find("t")->text("text") == "a" && w.scope->dirty_roots().empty());
@@ -522,7 +530,7 @@ void direct(const Context& context) {
         d.stage(path(".n"), Object{{"b", 2}, {"a", 1}}, committed);
         CHECK(d.staged().empty() && !d.over(committed));
         World w;
-        open(w, context, {node("t", "Label", {}, {Array{"prop:text", "settings.name", "to-source"}})});
+        open(w, context, {node("t", "Label", {}, list(Array{"prop:text", "settings.name", "to-source"}))});
         w.ui->find("t")->write_prop("text", "mine");
         CHECK(str(w.scope->read(path("settings.name")).value) == "mine" && w.ui->find("t")->layer_prop(Layer::kLocal, "text") != nullptr);
         w.binder->revert_edits();
@@ -572,7 +580,7 @@ void direct(const Context& context) {
     {
         // A listener may close the binder in the middle of a refresh, and a script may remove rows.
         World w;
-        open(w, context, {node("list", "ListView", {{"itemHeight", 10}}, {Array{"prop:items", "inv"}}, {node("row", "Box", {}, {})})});
+        open(w, context, {node("list", "ListView", {{"itemHeight", 10}}, list(Array{"prop:items", "inv"}), {node("row", "Box", {}, {})})});
         Element& view = *w.ui->find("list");
         w.ui->remove(*w.binder->list(view)->rows()[1]);
         w.binder->sync();

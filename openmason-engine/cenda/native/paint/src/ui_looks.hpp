@@ -53,7 +53,7 @@ void draw_symbol(SkCanvas& c, Symbol symbol, const Rect& box, uint32_t color);
 // `text` with typographic characters the font lacks (dashes, quotes, arrows, ...) as ASCII. Drawing and measuring
 // both go through it, so a line is as wide as what it shows.
 std::string fold_text(const SkFont& font, std::string_view text);
-// Advance width; 0 for text with a character outside the basic plane (an emoji), which every screen was made with.
+// Advance width.
 float text_width(const SkFont& font, std::string_view text);
 
 enum class TextAlign { kLeft, kCenter, kRight };

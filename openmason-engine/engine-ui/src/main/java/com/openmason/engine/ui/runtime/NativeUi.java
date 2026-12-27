@@ -1,20 +1,8 @@
 package com.openmason.engine.ui.runtime;
 
-import com.openmason.engine.format.omui.OmuiArchive;
-import com.openmason.engine.format.omui.UiStyleSheet;
 import com.openmason.engine.format.omui.UiValue;
-import com.openmason.engine.format.omui.UiVocabulary;
-import com.openmason.engine.format.omui.io.AnimationCodec;
-import com.openmason.engine.format.omui.io.DocumentCodec;
-import com.openmason.engine.format.omui.io.StateMachineCodec;
-import com.openmason.engine.format.omui.io.StyleCodec;
-import com.openmason.engine.ui.cenda.LuaValueReader;
-import com.openmason.engine.ui.cenda.LuaValueWriter;
+import com.openmason.engine.ui.paint.Canvas;
 import com.openmason.engine.ui.paint.MasonPaint;
-import com.openmason.engine.ui.runtime.widget.PropertyDescriptor;
-import com.openmason.engine.ui.runtime.widget.WidgetDescriptor;
-import com.openmason.engine.ui.theme.UiThemeWidget;
-import com.openmason.engine.ui.theme.UiThemes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,13 +15,9 @@ import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Function;
 
 /**
  * The native UI runtime's binding ({@code mui_*}, mason/ui.h, OpenMason #5): one document instance. Structured data
@@ -41,17 +25,15 @@ import java.util.function.Function;
  */
 public final class NativeUi implements AutoCloseable {
 
-    /** Must equal {@code MUI_ABI_VERSION}. */
-    private static final int EXPECTED_ABI = 2;
+    /** Answers what the runtime asks (mason/ui.h lists the questions); null or {@link UiValue#NULL} for nothing. */
+    @FunctionalInterface
+    public interface Host {
+        UiValue ask(String question, UiValue about);
+    }
 
-    // MUI_OP_*
-    public static final int DUMP = 1;
-    public static final int DIAGNOSTICS = 2;
-    public static final int HIT = 3;
-    public static final int WRITE = 4;
-    public static final int STATE = 5;
-    public static final int SCROLL = 6;
-    public static final int POINTER = 7;
+    /** Must equal {@code MUI_ABI_VERSION}. */
+    private static final int EXPECTED_ABI = 3;
+    private static final int ERR_ARG = -1;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(NativeUi.class);
     private static final AddressLayout ADDR = ValueLayout.ADDRESS;
@@ -65,39 +47,62 @@ public final class NativeUi implements AutoCloseable {
     private static final MethodHandle CLOSE = MasonPaint.function("mui_close", null, ADDR);
     private static final MethodHandle FRAME = MasonPaint.function("mui_frame", I32, ADDR, ValueLayout.JAVA_DOUBLE);
     private static final MethodHandle LAYOUT = MasonPaint.function("mui_layout", I32, ADDR, F32, F32, F32, F32);
-    private static final MethodHandle CALL = MasonPaint.function("mui_call", I64, ADDR, I32, ADDR, I64, ADDR);
+    private static final MethodHandle PREPARE = MasonPaint.function("mui_prepare", I32, ADDR);
+    private static final MethodHandle PAINT = MasonPaint.function("mui_paint", I32, ADDR, ADDR, F32);
+    private static final MethodHandle SCRIPT_ERROR =
+        MasonPaint.function("mui_script_error", ADDR, ADDR, I64, ADDR);
+    private static final MethodHandle CALL = MasonPaint.function("mui_call", I64, ADDR, ADDR, ADDR, I64, ADDR);
 
-    /** Finds the element a measure call is about by its key. */
-    private final Function<String, UiElement> elements;
-    private final UiRuntimeContext context;
+    private static final Map<String, MemorySegment> OPERATIONS = new HashMap<>(); // names as C strings
+
+    private final Host host;
     private final Arena arena = Arena.ofShared();
     private final MemorySegment result = arena.allocate(ADDR);
-    private final LuaValueWriter in = new LuaValueWriter(arena, 1 << 12);
-    private final LuaValueWriter answer = new LuaValueWriter(arena, 1 << 12);
-    private final float[] size = new float[2];
+    private final ValueCodec in = new ValueCodec(arena);
+    private final ValueCodec answer = new ValueCodec(arena);
     private MemorySegment address;
+    private int depth; // of native calls on the stack
+    private boolean closeWanted;
+    private Error thrown; // by the host, below native code
 
-    /** @param elements the Java elements whose content {@code context}'s measurer reads */
-    public NativeUi(OmuiArchive document, UiRuntimeContext context, Function<String, UiElement> elements) {
-        this.context = context;
-        this.elements = elements;
+    /** @throws IllegalStateException when the native library is missing or of another build */
+    public static void require() {
+        if (!MasonPaint.isAvailable()) {
+            throw new IllegalStateException("the native UI is unavailable: " + MasonPaint.unavailableReason());
+        }
+        int abi;
         try {
-            int abi = (int) ABI.invokeExact();
-            if (abi != EXPECTED_ABI) {
-                throw new IllegalStateException("native UI ABI " + abi + ", expected " + EXPECTED_ABI + "; rebuild it");
-            }
-            MemorySegment host = arena.allocate(MemoryLayout.structLayout(ADDR, ADDR, ADDR, ADDR));
-            host.setAtIndex(ADDR, 1, upcall("ask", FunctionDescriptor.of(I64, ADDR, I32, ADDR, I64, ADDR)));
-            host.setAtIndex(ADDR, 2, upcall("measure",
-                FunctionDescriptor.ofVoid(ADDR, ADDR, F32, I32, F32, I32, F32, ADDR)));
-            host.setAtIndex(ADDR, 3, upcall("baseline", FunctionDescriptor.of(F32, ADDR, ADDR, F32, F32, F32)));
-            Map<String, UiValue> setup = new LinkedHashMap<>();
-            setup.put("document", document(document));
-            setup.put("widgets", widgets(context));
-            setup.put("theme", new UiValue.Arr(context.theme().stream().map(s -> (UiValue) StyleCodec.write(s)).toList()));
-            setup.put("pixelGrid", UiValue.of(context.pixelGrid()));
-            in.reset().value(new UiValue.Obj(setup));
-            address = (MemorySegment) OPEN.invokeExact(in.segment(), (long) in.length(), host);
+            abi = (int) ABI.invokeExact();
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+        if (abi != EXPECTED_ABI) {
+            throw new IllegalStateException("native UI ABI " + abi + ", expected " + EXPECTED_ABI + "; rebuild it");
+        }
+    }
+
+    /** Why {@code source} is not valid Lua, as {@code chunk:line: message}; null when it is. */
+    public static String scriptError(String source, String chunk) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment bytes = a.allocateFrom(source);
+            MemorySegment error = (MemorySegment) SCRIPT_ERROR.invokeExact(bytes, bytes.byteSize() - 1,
+                a.allocateFrom(chunk));
+            return error.equals(MemorySegment.NULL) ? null : error.reinterpret(Long.MAX_VALUE).getString(0);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    NativeUi(UiValue setup, Host host) {
+        this.host = host;
+        try {
+            require();
+            MemorySegment callbacks = arena.allocate(MemoryLayout.structLayout(ADDR, ADDR));
+            FunctionDescriptor ask = FunctionDescriptor.of(I64, ADDR, ADDR, ADDR, I64, ADDR);
+            callbacks.setAtIndex(ADDR, 1, Linker.nativeLinker().upcallStub(
+                MethodHandles.lookup().bind(this, "ask", ask.toMethodType()), ask, arena));
+            in.encode(setup);
+            address = (MemorySegment) OPEN.invokeExact(in.segment(), in.length(), callbacks);
         } catch (Throwable t) {
             arena.close();
             throw rethrow(t);
@@ -108,41 +113,86 @@ public final class NativeUi implements AutoCloseable {
         }
     }
 
-    // ── calls ───────────────────────────────────────────────────────────────
+    @FunctionalInterface
+    private interface Downcall {
+        long run() throws Throwable;
+    }
+
+    private long down(Downcall call) {
+        if (address == null) {
+            throw new IllegalStateException("the document is closed");
+        }
+        depth++;
+        long rc;
+        try {
+            rc = call.run();
+        } catch (Throwable t) {
+            throw rethrow(t);
+        } finally {
+            depth--;
+        }
+        if (depth == 0 && thrown != null) {
+            Error e = thrown;
+            thrown = null;
+            throw e;
+        }
+        if (rc == ERR_ARG) {
+            throw new IllegalArgumentException(lastError());
+        }
+        if (rc < 0) {
+            throw new IllegalStateException(lastError());
+        }
+        return rc;
+    }
 
     /** Time passes: input timers, then animations. Before {@link #layout}, once per host frame. */
-    public void frame(double seconds) {
-        try {
-            check((int) FRAME.invokeExact(address, seconds));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+    void frame(double seconds) {
+        down(() -> (int) FRAME.invokeExact(address, seconds));
+        closeIfWanted();
     }
 
-    public void layout(UiMetrics m) {
-        try {
-            check((int) LAYOUT.invokeExact(address, m.viewportWidth(), m.viewportHeight(), m.uiScale(), m.pixelRatio()));
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+    void layout(UiMetrics m) {
+        down(() -> (int) LAYOUT.invokeExact(address, m.viewportWidth(), m.viewportHeight(), m.uiScale(), m.pixelRatio()));
+        closeIfWanted();
     }
 
-    /** Operation {@code op} with positional arguments. */
-    public UiValue call(int op, UiValue... args) {
-        in.reset().value(args.length == 0 ? UiValue.NULL : new UiValue.Arr(Arrays.asList(args)));
-        try {
-            long length = check((long) CALL.invokeExact(address, op, in.segment(), (long) in.length(), result));
-            return LuaValueReader.decode(result.get(ADDR, 0), length);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
+    /** Draw providers do their GL work, before the frame's surface is begun. */
+    void prepare() {
+        down(() -> (int) PREPARE.invokeExact(address));
+        closeIfWanted();
     }
 
+    void paint(Canvas canvas, float tooltipScale) {
+        down(() -> (int) PAINT.invokeExact(address, canvas.surfaceAddress(), tooltipScale));
+        closeIfWanted();
+    }
+
+    /** Operation {@code op} (native/paint/src/ui_abi.cpp) with positional arguments. */
+    public UiValue call(String op, UiValue... args) {
+        MemorySegment name = OPERATIONS.computeIfAbsent(op, o -> Arena.global().allocateFrom(o));
+        in.encode(args.length == 0 ? UiValue.NULL : new UiValue.Arr(Arrays.asList(args)));
+        long length = down(() -> (long) CALL.invokeExact(address, name, in.segment(), in.length(), result));
+        UiValue v = ValueCodec.decode(result.get(ADDR, 0), length);
+        closeIfWanted();
+        return v;
+    }
+
+    boolean isClosed() {
+        return address == null || closeWanted;
+    }
+
+    /** A document may close itself from a handler: then it goes when the call it is in returns. */
     @Override
     public void close() {
-        if (address == null) {
+        closeWanted = address != null;
+        closeIfWanted();
+    }
+
+    private void closeIfWanted() {
+        if (!closeWanted || depth > 0) {
             return;
         }
+        closeWanted = false;
         try {
             CLOSE.invokeExact(address);
         } catch (Throwable t) {
@@ -153,112 +203,24 @@ public final class NativeUi implements AutoCloseable {
         }
     }
 
-    // ── what the runtime asks for; nothing may throw through native code ────
-
-    private MemorySegment upcall(String method, FunctionDescriptor fd) throws ReflectiveOperationException {
-        MethodType type = fd.toMethodType();
-        return Linker.nativeLinker().upcallStub(MethodHandles.lookup().bind(this, method, type), fd, arena);
-    }
-
-    private long ask(MemorySegment user, int op, MemorySegment question, long length, MemorySegment out) {
+    /** What the runtime asks; nothing may throw through native code. */
+    @SuppressWarnings("unused") // the upcall
+    private long ask(MemorySegment user, MemorySegment question, MemorySegment about, long length, MemorySegment out) {
+        String q = question.reinterpret(Long.MAX_VALUE).getString(0);
         try {
-            String id = ((UiValue.Str) LuaValueReader.decode(question, length)).value();
-            UiValue v = switch (op) {
-                case 1 -> document(context.source().component(id));
-                case 2 -> {
-                    UiStyleSheet sheet = context.source().styleSheet(id);
-                    yield sheet == null ? null : StyleCodec.write(sheet);
-                }
-                case 3 -> {
-                    double[] pivot = context.source().spritePivot(id);
-                    yield pivot == null ? null : new UiValue.Arr(List.of(UiValue.of(pivot[0]), UiValue.of(pivot[1])));
-                }
-                default -> null;
-            };
-            if (v == null) {
+            UiValue v = host.ask(q, ValueCodec.decode(about, length));
+            if (v == null || v instanceof UiValue.Null) {
                 return 0;
             }
-            answer.reset().value(v);
+            answer.encode(v);
             out.reinterpret(ADDR.byteSize()).set(ADDR, 0, answer.segment());
             return answer.length();
         } catch (RuntimeException e) {
-            LOGGER.error("UI host question {} failed", op, e);
-            return 0;
+            LOGGER.error("UI host question '{}' failed", q, e);
+        } catch (Error e) {
+            thrown = e;
         }
-    }
-
-    private void measure(MemorySegment user, MemorySegment key, float w, int wMode, float h, int hMode, float scale,
-                         MemorySegment out) {
-        size[0] = 0;
-        size[1] = 0;
-        try {
-            context.measurer().measure(element(key), w, wMode, h, hMode, scale, size);
-        } catch (RuntimeException e) {
-            LOGGER.error("measuring failed", e);
-        }
-        MemorySegment.copy(size, 0, out.reinterpret(8), F32, 0, 2);
-    }
-
-    private float baseline(MemorySegment user, MemorySegment key, float w, float h, float scale) {
-        try {
-            return context.measurer().baseline(element(key), w, h, scale);
-        } catch (RuntimeException e) {
-            LOGGER.error("measuring a baseline failed", e);
-            return h;
-        }
-    }
-
-    private UiElement element(MemorySegment key) {
-        return elements.apply(key.reinterpret(Long.MAX_VALUE).getString(0));
-    }
-
-    // ── values ──────────────────────────────────────────────────────────────
-
-    private static UiValue document(OmuiArchive a) {
-        if (a == null) {
-            return null;
-        }
-        return new UiValue.Obj(Map.of("id", UiValue.of(a.manifest().documentId()), "kind",
-            UiValue.of(a.manifest().kind().wire()), "document", DocumentCodec.write(a.document()), "styles",
-            written(a.styles(), StyleCodec::write), "animations", written(a.animations(), AnimationCodec::write),
-            "stateMachines", written(a.stateMachines(), StateMachineCodec::write)));
-    }
-
-    private static <T> UiValue written(Map<String, T> parts, Function<T, UiValue.Obj> codec) {
-        Map<String, UiValue> out = new LinkedHashMap<>();
-        parts.forEach((id, part) -> out.put(id, codec.apply(part)));
-        return new UiValue.Obj(out);
-    }
-
-    private static UiValue widgets(UiRuntimeContext context) {
-        List<UiValue> out = new ArrayList<>();
-        for (WidgetDescriptor d : context.widgets().all()) {
-            List<UiValue> properties = new ArrayList<>();
-            for (PropertyDescriptor p : d.properties().values()) {
-                properties.add(new UiValue.Obj(Map.of("name", UiValue.of(p.name()), "type", UiValue.of(p.type().wire()),
-                    "default", p.defaultValue(), "keywords",
-                    new UiValue.Arr(p.keywords().stream().map(k -> (UiValue) UiValue.of(k)).toList()))));
-            }
-            out.add(new UiValue.Obj(Map.of("type", UiValue.of(d.type()), "version", UiValue.of(d.version()),
-                "acceptsChildren", UiValue.of(d.acceptsChildren()), "measured", UiValue.of(d.measured()), "properties",
-                new UiValue.Arr(properties), "role", UiValue.of(role(d.type())))));
-        }
-        Map<String, UiValue> aliases = new LinkedHashMap<>();
-        UiVocabulary.widgetAliases().forEach((bare, type) -> aliases.put(bare, UiValue.of(type)));
-        return new UiValue.Obj(Map.of("widgets", new UiValue.Arr(out), "aliases", new UiValue.Obj(aliases)));
-    }
-
-    /** What a game's own widget is to assistive technology; the built-in types' roles are native. */
-    private static String role(String type) {
-        UiThemeWidget w = UiThemes.installed().widget(type);
-        return w == null ? "none" : w.accessibleRole();
-    }
-
-    private static long check(long rc) {
-        if (rc < 0) {
-            throw new IllegalArgumentException(lastError());
-        }
-        return rc;
+        return 0;
     }
 
     private static String lastError() {

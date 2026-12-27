@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Style transitions declared in sheets (#295): any style change triggers them, no script involved. */
 class UiStyleTransitionTest {
 
+    /** animation.cpp: opacity still fades under reduced motion, this briefly. */
+    private static final double REDUCED_FADE_SECONDS = 0.15;
+
     /** A button that scales and brightens on hover (transform + colour, no relayout). */
     static OmuiArchive button() {
         return screen("t:ui/btn", box("root").kids(node("play", "Button").cls("btn")),
@@ -114,9 +117,9 @@ class UiStyleTransitionTest {
         ui.find("play").setState(UiElement.HOVER, true);
         ui.resolveStyles();
         assertEquals(1.2, num(ui, "play", "scale"), 1e-9, "motion jumps");
-        frame(ui, UiAnimator.REDUCED_FADE_SECONDS / 2);
+        frame(ui, REDUCED_FADE_SECONDS / 2);
         assertTrue(!UiValue.of("#A0A0A0FF").equals(shown(ui, "play", "background-color")), "colour still fades");
-        frame(ui, UiAnimator.REDUCED_FADE_SECONDS / 2 + 1e-6);
+        frame(ui, REDUCED_FADE_SECONDS / 2 + 1e-6);
         assertEquals(UiValue.of("#A0A0A0FF"), shown(ui, "play", "background-color"), "within the shortened 0.15 s");
     }
 
@@ -129,7 +132,7 @@ class UiStyleTransitionTest {
         assertNull(shown(ui, "panel", "opacity"));
         ui.setPreferences(new UiPreferences(true, 1f));
         ui.resolveStyles();
-        assertTrue(ui.root().hasClass(UiDocumentInstance.REDUCED_MOTION_CLASS));
+        assertTrue(ui.root().hasClass("sb-reduced-motion"));
         frame(ui, 1);
         assertEquals(0.9, num(ui, "panel", "opacity"), 1e-9, "the authored alternate applies");
     }

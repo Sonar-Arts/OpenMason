@@ -8,10 +8,10 @@ import com.openmason.engine.ui.assets.AssetOrigin;
 import com.openmason.engine.ui.assets.AssetResolver;
 import com.openmason.engine.ui.assets.AssetSource;
 import com.openmason.engine.ui.assets.ResolvedAsset;
-import com.openmason.engine.ui.cenda.CendaFlex;
+import com.openmason.engine.ui.paint.MasonPaint;
 import com.openmason.engine.ui.masonry.textures.MTextureCache;
 import com.openmason.engine.ui.runtime.UiRuntimeContext;
-import com.openmason.engine.ui.paint.Font;
+import com.openmason.engine.ui.paint.FontMetrics;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -84,7 +84,7 @@ class DocumentFontTest {
 
     @Test
     void labelsUseTheirInheritedDocumentFontAndFallBackToTheHouseFont() throws IOException {
-        assumeTrue(CendaFlex.isAvailable(), "Cenda library with the retained flex ABI not built");
+        assumeTrue(MasonPaint.isAvailable(), "the native UI library is not built");
         UiBytes mono = monoBytes();
         OmuiArchive doc = doc(mono);
         AssetSource source = fonts(mono);
@@ -94,23 +94,13 @@ class DocumentFontTest {
                 assets.paintHost(Map.of()), 200, 120).render(1.5f)) {
             var narrow = host.ui().find("narrow");
             var wide = host.ui().find("wide");
-            Font font = host.text.font(narrow, 1.5f);
-            assertNotEquals(RasterDocHost.TYPEFACE, font.getTypeface(), "the inherited font style");
-            assertEquals(font.getTypeface(), assets.typeface(null, MONO), "the resolved face");
+            assertNotEquals(RasterDocHost.TYPEFACE, assets.typeface(null, MONO), "the document's own face");
             assertSame(assets.typeface(null, MONO), assets.typeface(null, MONO), "resolved once per reference");
-            assertEquals(21f, font.getSize(), 1e-4f, "14 px at 1.5");
-            assertTrue(font.isSubpixel(), "outline text: subpixel positioning");
-            assertEquals(narrow.rect().width(), wide.rect().width(), 0.5f, "monospaced advances");
-
-            Font house = host.text.font(host.ui().find("house"), 1.5f);
-            assertEquals(RasterDocHost.TYPEFACE, house.getTypeface(), "no font style: the backend's face");
-            assertFalse(house.isSubpixel(), "the house font is built as before");
-            assertEquals(RasterDocHost.TYPEFACE,
-                host.text.font(host.ui().find("fallback"), 1.5f).getTypeface(), "unresolvable: the house font");
-
-            Font bold = host.text.font(narrow, 1.5f, true, false);
-            assertEquals(font.getTypeface(), bold.getTypeface(), "rich bold keeps the document face");
-            assertTrue(bold.isEmboldened());
+            assertEquals(narrow.rect().width(), wide.rect().width(), 0.5f, "monospaced advances: the inherited font");
+            FontMetrics house = host.font(host.ui().find("house"), 1.5f).getMetrics();
+            for (String key : List.of("house", "fallback")) { // no font style, and an unresolvable one
+                assertEquals(Math.ceil(house.getDescent() - house.getAscent()), host.ui().find(key).rect().height(), 0.51, key);
+            }
         }
     }
 

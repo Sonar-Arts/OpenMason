@@ -1,6 +1,6 @@
 package com.openmason.main.systems.uiPreview;
 
-import com.openmason.engine.ui.cenda.CendaLua;
+import com.openmason.engine.ui.paint.MasonPaint;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.OmuiReader;
 import com.openmason.engine.ui.data.FixtureHost;
@@ -40,9 +40,9 @@ class GraphPreviewTest {
     @Test
     void theGraphSampleRunsInThePreviewWithTraces() throws Exception {
         // UI scripting has no fallback: fail, never skip silently, without the native library (#292).
-        if (!CendaLua.isAvailable()) {
-            assumeTrue(Boolean.getBoolean("ui.script.allowMissingNative"), "Cenda Lua host unavailable");
-            throw new AssertionError("Cenda Lua host unavailable (build openmason-engine/cenda/build-kernels.sh): "
+        if (!MasonPaint.isAvailable()) {
+            assumeTrue(Boolean.getBoolean("ui.script.allowMissingNative"), "the native UI library is not built");
+            throw new AssertionError("the native UI library is not built (build openmason-engine/cenda/build-kernels.sh): "
                 + com.openmason.engine.ui.script.UiNativeHealth.check().problems());
         }
         assumeTrue(Files.exists(SAMPLE), "engine sample missing: " + SAMPLE.toAbsolutePath());
@@ -51,7 +51,7 @@ class GraphPreviewTest {
         UiDocumentInstance ui = UiDocumentInstance.instantiate(doc, UiRuntimeContext.basic());
         ui.setMetrics(UiMetrics.of(800, 600, 1));
         ui.update();
-        UiDocumentView view = new UiDocumentView(ui, new UiPainter(UiPaintHost.NONE, null));
+        UiDocumentView view = new UiDocumentView(ui, new UiPainter(UiPaintHost.NONE));
         try {
             UiScriptRuntime scripts = UiDocuments.scripts(view, fixture.host(), null, UiScriptServices.NONE,
                 UiScriptOptions.DEFAULTS.withGraphDebug(true));

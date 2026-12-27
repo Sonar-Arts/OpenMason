@@ -7,6 +7,7 @@ import com.openmason.engine.ui.masonry.MKeys;
 import com.openmason.engine.ui.masonry.MasonryEnvironment;
 import com.openmason.engine.ui.runtime.UiDocs;
 import com.openmason.engine.ui.runtime.UiElement;
+import com.openmason.engine.ui.runtime.UiPreferences;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -190,7 +191,7 @@ class TextFieldRoutingTest {
             assertEquals("ok", r.focusKey());
             r.press(MKeys.KEY_TAB, MKeys.MOD_SHIFT);
             assertEquals("name", r.focusKey());
-            assertTrue(r.router.textField(r.el("name")).model().hasSelection() || r.el("name").text("text").isEmpty(),
+            assertTrue(r.router.textField(r.el("name")).selectedText().length() > 0 || r.el("name").text("text").isEmpty(),
                 "keyboard focus selects the whole value");
             r.press(MKeys.KEY_DOWN);
             assertEquals("ok", r.focusKey());
@@ -208,16 +209,16 @@ class TextFieldRoutingTest {
             r.router.pointerDown(x, r.cy("name"), PointerEvent.PRIMARY, 0);
             r.router.pointerUp(x, r.cy("name"), PointerEvent.PRIMARY, 0);
             TextFieldController tf = r.router.textField(f);
-            assertEquals(2, tf.model().caret());
+            assertEquals(2, tf.caret());
             r.router.pointerDown(x, r.cy("name"), PointerEvent.PRIMARY, 0);
             r.router.pointerUp(x, r.cy("name"), PointerEvent.PRIMARY, 0);
-            assertEquals("abc", tf.model().selectedText());
+            assertEquals("abc", tf.selectedText());
             r.router.tick(1);
             float end = f.rect().x() + 10 + 9 * 6;
             r.router.pointerDown(x, r.cy("name"), PointerEvent.PRIMARY, 0);
             r.router.pointerMove(end, r.cy("name"));
             r.router.pointerUp(end, r.cy("name"), PointerEvent.PRIMARY, 0);
-            assertEquals("c de", tf.model().selectedText(), "dragging selects");
+            assertEquals("c de", tf.selectedText(), "dragging selects");
         }
     }
 
@@ -249,8 +250,9 @@ class TextFieldRoutingTest {
             TextFieldController tf = r.router.textField(r.el("name"));
             double blink = r.router.settings().caretBlinkInterval();
             r.router.tick(blink * 1.5);
-            assertFalse(tf.caretVisible(r.router.time(), blink, false), "blinking off half the time");
-            assertTrue(tf.caretVisible(r.router.time(), blink, true), "steady with reduced motion");
+            assertFalse(tf.caretVisible(), "blinking off half the time");
+            r.ui.setPreferences(new UiPreferences(true, 1f));
+            assertTrue(tf.caretVisible(), "steady with reduced motion");
         }
     }
 }
