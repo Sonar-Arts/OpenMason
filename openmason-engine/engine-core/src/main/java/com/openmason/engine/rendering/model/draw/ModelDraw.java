@@ -16,7 +16,7 @@ import java.lang.invoke.MethodHandle;
 final class ModelDraw {
 
     /** Must equal {@code MMD_ABI_VERSION} in model_draw.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
+    static final int EXPECTED_ABI = 2;
 
     static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;

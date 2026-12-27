@@ -2,7 +2,8 @@
 // pixel (a closed box), a full rectangle (6 quads), an L shape, a ring (walls facing into the hole), merge vs no
 // merge covering the same texels, closedness (edges paired by direction; exactly two triangles per edge on manifold
 // sprites), the enclosed volume, winding against the normals, UV bounds = texel rectangles, bounds = the voxel union,
-// the SpriteVoxels layout, determinism, the output order and the error paths. Plain CHECKs.
+// the item sprites' layout, determinism, the output order and the error paths. A transition between two sprites is closed
+// at every time and its picture holds both and the timing. Plain CHECKs.
 //
 // The -Z front (2026-12-04): fixtures/sprite_mesh/pre_minus_z_front.txt holds outputs of the old (+Z front) mesher,
 // frozen before the change; the current mesher, given the same pixels with origin_x and center_z negated, must
@@ -477,7 +478,7 @@ void test_alpha_threshold() {
     CHECK(m.info.opaque_pixels == 0 && m.info.quad_count == 0);
 }
 
-// Open Mason's SpriteVoxels layout (front -Z): voxel (x, y) of a w x h sprite centred at ((w s)/2 - x s, -(h s)/2 +
+// Open Mason's item sprite layout (front -Z): the cell of (x, y) of a w x h sprite centred at ((w s)/2 - x s, -(h s)/2 +
 // (h-1-y) s + 0.3, 0) with edge s = 0.02.
 void test_sprite_voxels_layout() {
     const float s = 0.02f;
@@ -635,7 +636,124 @@ void test_frozen_half_turn() {
 
 }  // namespace
 
+// ---- transitions ----------------------------------------------------------------------------------------------------
+
+struct Texel {
+    bool from = false, to = false;
+    double start = 0;
+    // sprite_mesh.h: gone, or there, from half way on.
+    [[nodiscard]] bool there(double t, double length) const {
+        double s = std::min(std::max((t - start) / length, 0.0), 1.0);
+        s = s * s * (3 - 2 * s);
+        return s >= 0.5 ? to : from;
+    }
+};
+
+// Whatever the time, the walls and faces of the texels that are there enclose them.
+void test_transition() {
+    std::mt19937 rng(77);
+    for (int iter = 0; iter < 60; ++iter) {
+        const bool merge = iter % 2 == 0;
+        const int32_t fw = 1 + static_cast<int32_t>(rng() % 9), fh = 1 + static_cast<int32_t>(rng() % 9);
+        const int32_t tw = 1 + static_cast<int32_t>(rng() % 9), th = 1 + static_cast<int32_t>(rng() % 9);
+        const int32_t w = std::max(fw, tw), h = std::max(fh, th);
+        const auto pixels = [&](int32_t pw, int32_t ph) {
+            std::vector<uint32_t> out(static_cast<size_t>(pw * ph));
+            for (uint32_t& p : out) p = static_cast<uint32_t>((rng() % 3 == 0 ? rng() % 10 : 10 + rng() % 246) << 24 | (rng() & 0xFFFFFFu));
+            return out;
+        };
+        const std::vector<uint32_t> from = pixels(fw, fh), to = pixels(tw, th);
+        const float length = 0.4f;
+        std::vector<float> starts(static_cast<size_t>(w * h));
+        for (float& s : starts) s = static_cast<float>(rng() % 1000) / 999.0f * (1.0f - length);
+        const co_sprite_transition desc{from.data(), to.data(), fw, fh, tw, th, starts.data(), length, 0};
+        const co_sprite_mesh_params p = params(merge);
+        co_sprite_mesh* m = co_sprite_mesh_build_transition(&desc, &p);
+        CHECK(m != nullptr);
+        if (m == nullptr) return;
+        co_sprite_mesh_info info{};
+        co_sprite_mesh_info_get(m, &info);
+        CHECK(info.width == w && info.height == h);
+
+        const std::vector<uint32_t> picture = array_of<uint32_t>(m, CO_SPRITE_A_PICTURE);
+        CHECK(picture.size() == static_cast<size_t>(w * h * 3));
+        std::vector<Texel> texels(static_cast<size_t>(w * h));
+        int either = 0;
+        for (int32_t y = 0; y < h; ++y) {
+            for (int32_t x = 0; x < w; ++x) {
+                const auto i = static_cast<size_t>(y * w + x);
+                const auto pixel = [&](const std::vector<uint32_t>& s, int32_t sw, int32_t sh) {
+                    const int32_t sx = x - (w - sw) / 2, sy = y - (h - sh) / 2;
+                    const uint32_t v = sx < 0 || sy < 0 || sx >= sw || sy >= sh ? 0 : s[static_cast<size_t>(sy * sw + sx)];
+                    return (v >> 24) >= 10 ? v : 0u;
+                };
+                const uint32_t a = pixel(from, fw, fh), b = pixel(to, tw, th);
+                CHECK(picture[i] == a && picture[static_cast<size_t>(w * h) + i] == b);
+                const uint32_t timing = picture[2 * static_cast<size_t>(w * h) + i];
+                const uint32_t start = timing >> 8 & 0xFFFFu, len = (timing & 0xFFu) << 8 | timing >> 24;
+                CHECK(std::abs(start / 65535.0 - static_cast<double>(starts[i])) < 1e-5 && std::abs(len / 65535.0 - 0.4) < 1e-5);
+                texels[i] = {a != 0, b != 0, start / 65535.0};
+                either += a != 0 || b != 0;
+            }
+        }
+        CHECK(info.opaque_pixels == either);
+
+        const std::vector<int32_t> dirs = array_of<int32_t>(m, CO_SPRITE_A_QUAD_DIRS);
+        const std::vector<int32_t> rects = array_of<int32_t>(m, CO_SPRITE_A_QUAD_TEXELS);
+        std::map<std::tuple<int32_t, int32_t, int32_t>, int> quads;  // (dir, x, y)
+        for (size_t q = 0; q < dirs.size(); ++q) {
+            for (int32_t y = rects[4 * q + 1]; y < rects[4 * q + 3]; ++y) {
+                for (int32_t x = rects[4 * q]; x < rects[4 * q + 2]; ++x) ++quads[{dirs[q], x, y}];
+            }
+        }
+        static constexpr int kStep[6][2] = {{0, 0}, {0, 0}, {1, 0}, {-1, 0}, {0, -1}, {0, 1}};
+        for (int32_t y = 0; y < h; ++y) {
+            for (int32_t x = 0; x < w; ++x) {
+                const Texel& texel = texels[static_cast<size_t>(y * w + x)];
+                for (int32_t d = 0; d < CO_SPRITE_DIR_COUNT; ++d) {
+                    const int32_t nx = x + kStep[d][0], ny = y + kStep[d][1];
+                    const bool inside = nx >= 0 && ny >= 0 && nx < w && ny < h;
+                    const Texel none;
+                    const Texel& next = d < 2 || !inside ? none : texels[static_cast<size_t>(ny * w + nx)];
+                    const auto at = quads.find({d, x, y});
+                    const int have = at == quads.end() ? 0 : at->second;
+                    CHECK(have <= 1);
+                    if (!texel.from && !texel.to) CHECK(have == 0);
+                    if (next.from && next.to) CHECK(have == 0);  // never seen
+                    for (int step = 0; step <= 50; ++step) {
+                        const double t = step / 50.0;
+                        if (texel.there(t, 0.4) && !next.there(t, 0.4)) CHECK(have == 1);
+                    }
+                }
+            }
+        }
+        co_sprite_mesh_destroy(m);
+    }
+
+    // A sprite that turns into itself has the walls of a plain one; a plain one has no picture.
+    const Sprite s = Sprite::of({"##.", ".##"});
+    const std::vector<float> starts(6, 0.5f);
+    const co_sprite_mesh_params p = params(true);
+    co_sprite_transition desc{s.px.data(), s.px.data(), 3, 2, 3, 2, starts.data(), 0.5f, 0};
+    co_sprite_mesh* same = co_sprite_mesh_build_transition(&desc, &p);
+    co_sprite_mesh* plain = co_sprite_mesh_build(s.px.data(), 3, 2, &p);
+    CHECK(array_of<float>(same, CO_SPRITE_A_POSITIONS) == array_of<float>(plain, CO_SPRITE_A_POSITIONS));
+    CHECK(co_sprite_mesh_array(plain, CO_SPRITE_A_PICTURE, nullptr) == 0);
+    co_sprite_mesh_destroy(same);
+    co_sprite_mesh_destroy(plain);
+
+    desc.length = 0.6f;  // the last texels would not be done at 1
+    CHECK(co_sprite_mesh_build_transition(&desc, &p) == nullptr && std::string(co_last_error()).find("start") != std::string::npos);
+    desc.length = 0.0f;
+    CHECK(co_sprite_mesh_build_transition(&desc, &p) == nullptr);
+    desc.length = 0.5f;
+    desc.starts = nullptr;
+    CHECK(co_sprite_mesh_build_transition(&desc, &p) == nullptr);
+    CHECK(co_sprite_mesh_build_transition(nullptr, &p) == nullptr);
+}
+
 int main() {
+    test_transition();
     test_empty();
     test_single_pixel();
     test_full_rect();

@@ -50,7 +50,7 @@ public final class ModelRenderer {
     private static final MethodHandle LIT = status("mmd_draw_lit", ADDR, ADDR, ADDR);
     private static final MethodHandle FLAT = status("mmd_draw_flat", ADDR, ADDR, ADDR, ADDR, I32);
 
-    private static final int TRANSLUCENT = 1;
+    private static final int TRANSLUCENT = 1, TRANSITION = 2;
     private static final int MATERIAL_BYTES = 80;
 
     /**
@@ -60,9 +60,17 @@ public final class ModelRenderer {
      * @param appearance  hidden parts and groups, dyes, shape-key weights; null = the plain model
      * @param looks       four numbers a part for the host's shading hooks ({@code u_partLook}); null = (1, 0, 0, 0) each
      * @param translucent blended over what is there, without depth writes
+     * @param transition  0 .. 1: how far the model, one of a sprite transition
+     *                    ({@link com.openmason.engine.rendering.sprite.SpriteTransition}), has turned; {@link #PLAIN} for
+     *                    any other
      */
-    public record Extras(Matrix4fc base, ModelAppearance appearance, float[] looks, boolean translucent) {
+    public record Extras(Matrix4fc base, ModelAppearance appearance, float[] looks, boolean translucent, float transition) {
+        public static final float PLAIN = -1f;
         public static final Extras NONE = new Extras(null, null, null, false);
+
+        public Extras(Matrix4fc base, ModelAppearance appearance, float[] looks, boolean translucent) {
+            this(base, appearance, looks, translucent, PLAIN);
+        }
     }
 
     private final ModelShaderExtension extension;
@@ -174,7 +182,8 @@ public final class ModelRenderer {
             if (extras.looks.length < plan.partCount() * 4) throw new IllegalArgumentException("a look needs 4 numbers a part");
             draw.set(ADDR, 88, append(extras.looks, plan.partCount() * 4));
         }
-        draw.set(I32, 96, extras.translucent ? TRANSLUCENT : 0);
+        draw.set(I32, 96, (extras.translucent ? TRANSLUCENT : 0) | (extras.transition >= 0 ? TRANSITION : 0));
+        draw.set(F32, 100, extras.transition);
         lit(plan, textures, appearance, view, projection, lighting, stateHook);
     }
 

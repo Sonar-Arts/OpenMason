@@ -13,6 +13,7 @@ flat in vec2 vLight;            // sky light, own glow
 
 uniform sampler2D u_albedo;
 uniform bool u_useTexture;
+uniform float u_transition;     // how far one sprite has turned into another; below 0: a plain texture
 uniform vec4 u_materialColor;   // multiplies the texture (white = none), or is the colour
 uniform vec3 u_cameraPos;
 uniform bool u_fog;
@@ -34,6 +35,20 @@ vec3 modelFog(vec3 color, vec3 worldPos) {
     return u_fog ? masonApplyFog(color, worldPos - u_cameraPos) : color;
 }
 
+// The texel of a sprite transition (cenda/sprite_mesh.h): three pictures, one below the other.
+vec4 transitionTexel(vec2 uv) {
+    ivec2 size = textureSize(u_albedo, 0) / ivec2(1, 3);
+    ivec2 at = clamp(ivec2(floor(uv * vec2(size))), ivec2(0), size - 1);
+    vec4 from = texelFetch(u_albedo, at, 0);
+    vec4 to = texelFetch(u_albedo, at + ivec2(0, size.y), 0);
+    vec4 timing = texelFetch(u_albedo, at + ivec2(0, 2 * size.y), 0) * (255.0 / 65535.0);
+    float turned = clamp((u_transition - (timing.r * 256.0 + timing.g)) / (timing.b * 256.0 + timing.a), 0.0, 1.0);
+    turned *= turned * (3.0 - 2.0 * turned);
+    if (from.a == 0.0) return turned >= 0.5 ? to : vec4(0.0);
+    if (to.a == 0.0) return turned >= 0.5 ? vec4(0.0) : from;
+    return mix(from, to, turned);
+}
+
 //@HOST
 
 #ifndef MODEL_HOST_FINISH
@@ -43,7 +58,8 @@ vec4 modelFinish(vec3 lit, vec4 albedo, vec3 worldPos) {
 #endif
 
 void main() {
-    vec4 albedo = u_useTexture ? texture(u_albedo, TexCoord) * u_materialColor : u_materialColor;
+    vec4 albedo = u_materialColor;
+    if (u_useTexture) albedo *= u_transition < 0.0 ? texture(u_albedo, TexCoord) : transitionTexel(TexCoord);
     if (u_dyeMode != 0) {
         vec4 m = u_dyeMode == 2 ? texture(u_dyeMask, TexCoord) : vec4(1.0, 0.0, 0.0, 0.0);
         albedo.rgb *= vec3(1.0) + m.r * (u_dyeTints[0] - 1.0) + m.g * (u_dyeTints[1] - 1.0)

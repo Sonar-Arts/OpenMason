@@ -2,6 +2,7 @@ package com.openmason.engine.format.omo;
 
 import com.openmason.engine.cenda.CendaKernels;
 import com.openmason.engine.rendering.sprite.SpriteMesh;
+import com.openmason.engine.rendering.sprite.SpriteTransition;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,20 +45,23 @@ public final class CendaSpriteMesh {
     private static final int A_TRI_FACE_IDS = 4;
     private static final int A_QUAD_DIRS = 5;
     private static final int A_QUAD_TEXELS = 6;
+    private static final int A_PICTURE = 7;
 
     // Struct sizes (sprite_mesh.h; static_asserts in sprite_mesh.cpp).
     private static final long PARAMS_BYTES = 32;
     private static final long INFO_BYTES = 72;
+    private static final long TRANSITION_BYTES = 48;
 
     private static final String FAILURE;
     private static final MethodHandle BUILD;
+    private static final MethodHandle BUILD_TRANSITION;
     private static final MethodHandle DESTROY;
     private static final MethodHandle INFO_GET;
     private static final MethodHandle ARRAY;
 
     static {
         String failure = null;
-        MethodHandle build = null, destroy = null, info = null, array = null;
+        MethodHandle build = null, transition = null, destroy = null, info = null, array = null;
         if (!CendaOmo.isAvailable()) {
             failure = CendaOmo.unavailableReason();
         } else {
@@ -65,13 +69,14 @@ public final class CendaSpriteMesh {
                 Path lib = CendaKernels.libraryPath().orElseThrow();
                 SymbolLookup lookup = SymbolLookup.libraryLookup(lib, Arena.global());
                 build = handle(lookup, "co_sprite_mesh_build", FunctionDescriptor.of(ADDR, ADDR, I32, I32, ADDR));
+                transition = handle(lookup, "co_sprite_mesh_build_transition", FunctionDescriptor.of(ADDR, ADDR, ADDR));
                 destroy = handle(lookup, "co_sprite_mesh_destroy", FunctionDescriptor.ofVoid(ADDR));
                 info = handle(lookup, "co_sprite_mesh_info_get", FunctionDescriptor.of(I32, ADDR, ADDR));
                 array = handle(lookup, "co_sprite_mesh_array", FunctionDescriptor.of(I64, ADDR, I32, ADDR));
             } catch (Throwable t) {
                 failure = "Cenda sprite mesher failed to load (rebuild with openmason-engine/cenda/build-kernels.sh): "
                     + t.getMessage();
-                build = destroy = info = array = null;
+                build = transition = destroy = info = array = null;
             }
         }
         if (failure != null) {
@@ -79,6 +84,7 @@ public final class CendaSpriteMesh {
         }
         FAILURE = failure;
         BUILD = build;
+        BUILD_TRANSITION = transition;
         DESTROY = destroy;
         INFO_GET = info;
         ARRAY = array;
@@ -124,37 +130,80 @@ public final class CendaSpriteMesh {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment px = argb == null || pixels == 0 ? MemorySegment.NULL
                 : arena.allocateFrom(I32, argb);
-            MemorySegment p = arena.allocate(PARAMS_BYTES, 8);
-            p.set(F32, 0, pixelSizeX);
-            p.set(F32, 4, pixelSizeY);
-            p.set(F32, 8, depth);
-            p.set(F32, 12, originX);
-            p.set(F32, 16, originY);
-            p.set(F32, 20, centerZ);
-            p.set(I32, 24, alphaThreshold);
-            p.set(I32, 28, flags);
-            MemorySegment mesh = (MemorySegment) BUILD.invokeExact(px, width, height, p);
-            if (mesh.equals(MemorySegment.NULL)) {
-                throw new IllegalArgumentException("co_sprite_mesh_build: " + CendaOmo.lastError());
-            }
-            try {
-                MemorySegment info = arena.allocate(INFO_BYTES, 8);
-                int rc = (int) INFO_GET.invokeExact(mesh, info);
-                if (rc != 0) throw new IllegalStateException("co_sprite_mesh_info_get: " + CendaOmo.lastError());
-                MemorySegment ptr = arena.allocate(ADDR);
-                return new SpriteMesh(info.get(I32, 0), info.get(I32, 4), info.get(I32, 8),
-                    floats(mesh, A_POSITIONS, ptr), floats(mesh, A_UVS, ptr), floats(mesh, A_NORMALS, ptr),
-                    ints(mesh, A_INDICES, ptr), ints(mesh, A_TRI_FACE_IDS, ptr), ints(mesh, A_QUAD_DIRS, ptr),
-                    ints(mesh, A_QUAD_TEXELS, ptr),
-                    new float[]{info.get(F32, 48), info.get(F32, 52), info.get(F32, 56)},
-                    new float[]{info.get(F32, 60), info.get(F32, 64), info.get(F32, 68)});
-            } finally {
-                DESTROY.invokeExact(mesh);
-            }
+            MemorySegment p = params(arena, pixelSizeX, pixelSizeY, depth, originX, originY, centerZ, alphaThreshold, flags);
+            return read((MemorySegment) BUILD.invokeExact(px, width, height, p), arena).mesh();
         } catch (RuntimeException e) {
             throw e;
         } catch (Throwable t) {
             throw new IllegalStateException(t);
+        }
+    }
+
+    /**
+     * {@code co_sprite_mesh_build_transition}: the mesh and picture of {@code from} turning into {@code to}.
+     *
+     * @param starts when each texel of the canvas (the larger width x the larger height) begins to turn
+     * @param length how long each takes
+     */
+    public static SpriteTransition buildTransition(int[] from, int fromWidth, int fromHeight, int[] to, int toWidth,
+                                                   int toHeight, float[] starts, float length, float pixelSizeX,
+                                                   float pixelSizeY, float depth, float originX, float originY,
+                                                   float centerZ, int alphaThreshold, int flags) {
+        if (FAILURE != null) throw new IllegalStateException("Cenda sprite mesher unavailable: " + FAILURE);
+        if (from.length != fromWidth * fromHeight || to.length != toWidth * toHeight
+            || starts.length != Math.max(fromWidth, toWidth) * Math.max(fromHeight, toHeight)) {
+            throw new IllegalArgumentException("pixels or starts do not fit the sprites' sizes");
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment t = arena.allocate(TRANSITION_BYTES, 8);
+            t.set(ADDR, 0, arena.allocateFrom(I32, from));
+            t.set(ADDR, 8, arena.allocateFrom(I32, to));
+            t.set(I32, 16, fromWidth);
+            t.set(I32, 20, fromHeight);
+            t.set(I32, 24, toWidth);
+            t.set(I32, 28, toHeight);
+            t.set(ADDR, 32, arena.allocateFrom(F32, starts));
+            t.set(F32, 40, length);
+            MemorySegment p = params(arena, pixelSizeX, pixelSizeY, depth, originX, originY, centerZ, alphaThreshold, flags);
+            return read((MemorySegment) BUILD_TRANSITION.invokeExact(t, p), arena);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new IllegalStateException(t);
+        }
+    }
+
+    private static MemorySegment params(Arena arena, float pixelSizeX, float pixelSizeY, float depth, float originX,
+                                        float originY, float centerZ, int alphaThreshold, int flags) {
+        MemorySegment p = arena.allocate(PARAMS_BYTES, 8);
+        p.set(F32, 0, pixelSizeX);
+        p.set(F32, 4, pixelSizeY);
+        p.set(F32, 8, depth);
+        p.set(F32, 12, originX);
+        p.set(F32, 16, originY);
+        p.set(F32, 20, centerZ);
+        p.set(I32, 24, alphaThreshold);
+        p.set(I32, 28, flags);
+        return p;
+    }
+
+    /** Copies a native mesh out and destroys it; the picture is empty for a mesh of one sprite. */
+    private static SpriteTransition read(MemorySegment mesh, Arena arena) throws Throwable {
+        if (mesh.equals(MemorySegment.NULL)) throw new IllegalArgumentException(CendaOmo.lastError());
+        try {
+            MemorySegment info = arena.allocate(INFO_BYTES, 8);
+            int rc = (int) INFO_GET.invokeExact(mesh, info);
+            if (rc != 0) throw new IllegalStateException("co_sprite_mesh_info_get: " + CendaOmo.lastError());
+            MemorySegment ptr = arena.allocate(ADDR);
+            return new SpriteTransition(new SpriteMesh(info.get(I32, 0), info.get(I32, 4), info.get(I32, 8),
+                    floats(mesh, A_POSITIONS, ptr), floats(mesh, A_UVS, ptr), floats(mesh, A_NORMALS, ptr),
+                    ints(mesh, A_INDICES, ptr), ints(mesh, A_TRI_FACE_IDS, ptr), ints(mesh, A_QUAD_DIRS, ptr),
+                    ints(mesh, A_QUAD_TEXELS, ptr),
+                    new float[]{info.get(F32, 48), info.get(F32, 52), info.get(F32, 56)},
+                    new float[]{info.get(F32, 60), info.get(F32, 64), info.get(F32, 68)}),
+                ints(mesh, A_PICTURE, ptr));
+        } finally {
+            DESTROY.invokeExact(mesh);
         }
     }
 

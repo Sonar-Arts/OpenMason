@@ -39,7 +39,7 @@
 extern "C" {
 #endif
 
-#define MMD_ABI_VERSION 1
+#define MMD_ABI_VERSION 2
 
 enum { MMD_OK = 0, MMD_ERR_ARG = -1, MMD_ERR_STATE = -2, MMD_ERR_GL = -3, MMD_ERR_MEMORY = -4 };
 
@@ -191,7 +191,11 @@ typedef struct mmd_material {
     float tints[12];   /* 4 x rgb */
 } mmd_material;
 
-enum { MMD_TRANSLUCENT = 1 /* blended over what is there, without depth writes */ };
+enum {
+    MMD_TRANSLUCENT = 1, /* blended over what is there, without depth writes */
+    MMD_TRANSITION = 2   /* the model is one sprite turning into another: its textures are the pictures cenda/sprite_mesh.h
+                            describes, drawn at the time `transition`. A flat draw and a shadow show both sprites. */
+};
 
 typedef struct mmd_draw {
     const mmd_mesh* mesh;
@@ -209,8 +213,8 @@ typedef struct mmd_draw {
     int32_t weight_count;
     const float* weights;          /* shape keys, for every instance; NULL = their defaults */
     const float* looks;            /* 4 a part, for the host's hooks (u_partLook); NULL = 1, 0, 0, 0 */
-    uint32_t flags;                /* MMD_TRANSLUCENT */
-    int32_t reserved;              /* 0 */
+    uint32_t flags;                /* MMD_TRANSLUCENT, MMD_TRANSITION */
+    float transition;              /* 0 .. 1 */
 } mmd_draw;
 
 /* Textured and lit. Depth test LESS, both sides of a face. Returns the draw calls. */

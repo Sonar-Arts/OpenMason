@@ -34,7 +34,7 @@ A decline is `reason: user_declined|timeout|busy|prompt_unavailable`, never a pr
   as `<model> - <clip>.omanim` only with `save_clips_to` (`project` = `project:Animations`); never overwrites.
 - `sprite_mesh {source, output?, pixel_size?, depth?, alpha_threshold?, merge?, open?, dry_run?, overwrite?}`: an item
   sprite (.png, an .omt's visible layers, or `texture_editor` = the open texture document) becomes a closed, textured
-  .omo (native `co_sprite_mesh`: greedy-merged front/back + edge walls, the SpriteVoxels layout: 0.02 texels, raised
+  .omo (native `co_sprite_mesh`: greedy-merged front/back + edge walls, the item sprite layout: 0.02 texels, raised
   0.3; the picture's front faces -Z like every model, its right edge at -X). `output` is written like
   `model_save {file_path}`; `open` then loads it (unsaved work asks); `dry_run` returns only the stats (quads,
   triangles, quads_by_direction, bounds).

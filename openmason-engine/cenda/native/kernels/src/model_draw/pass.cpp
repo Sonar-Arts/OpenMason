@@ -341,7 +341,7 @@ int32_t check(const mmd_pass* pass, const mmd_view* view, const mmd_draw* d) {
 struct mmd_pass {
     struct Lit : Program {
         Uniform<3> camera, key;
-        Uniform<1> ambient, sky, glow;
+        Uniform<1> ambient, sky, glow, transition;
         Uniform<4> color, look;
         Uniform<12> tints;
         Switch fog, textured, dye, lights;
@@ -485,6 +485,7 @@ mmd_pass* mmd_pass_create(const mmd_pass_desc* desc) {
             lit.ambient.find(lit.id, "u_ambientLight");
             lit.sky.find(lit.id, "u_skyLight");
             lit.glow.find(lit.id, "u_selfGlow");
+            lit.transition.find(lit.id, "u_transition");
             lit.color.find(lit.id, "u_materialColor");
             lit.look.find(lit.id, "u_partLook");
             lit.tints.find(lit.id, "u_dyeTints[0]");
@@ -539,6 +540,8 @@ int32_t mmd_draw_lit(mmd_pass* pass, const mmd_view* view, const mmd_draw* draw)
         p.key.set(view->key_direction);
         p.ambient.set(&view->ambient);
         p.fog.set(view->fog != 0 ? 1 : 0);
+        const float transition = (d.flags & MMD_TRANSITION) != 0 ? std::clamp(d.transition, 0.0F, 1.0F) : -1.0F;
+        p.transition.set(&transition);
         pass->bind_mesh(p, d);
 
         int32_t calls = 0;

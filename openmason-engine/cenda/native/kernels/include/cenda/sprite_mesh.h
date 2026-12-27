@@ -26,7 +26,7 @@
  * origin_y + k * pixel_size_y. So pixel (x, y) (image coordinates, y down) covers X in [X(x+1), X(x)], Y in
  * [Y(height-1-y), Y(height-y)] and Z in [center_z - depth/2 (front), center_z + depth/2 (back)]. Every coordinate is
  * computed from integer grid indices with exactly these float expressions, so corners shared by neighbouring quads
- * are bit-identical. (Open Mason's SpriteVoxels layout - voxel of edge s centred at ((w s)/2 - x s, -(h s)/2 + (h-1-y)
+ * are bit-identical. (Open Mason's item sprite layout - a cell of edge s centred at ((w s)/2 - x s, -(h s)/2 + (h-1-y)
  * s + 0.3, 0) - is origin_x = (w s)/2 + s/2, origin_y = -(h s)/2 - s/2 + 0.3, pixel size s, depth s, center_z 0; the
  * engine's Java SpriteMesher supplies it.)
  *
@@ -58,6 +58,17 @@
  * ORDER (deterministic): all FRONT quads, then all BACK, then the walls RIGHT, LEFT, TOP, BOTTOM; walls +-X column by
  * column (x ascending), runs top to bottom; walls +-Y row by row (image y ascending), runs left to right.
  *
+ * TRANSITIONS (co_sprite_mesh_build_transition): one mesh for a sprite that turns into another, texel by texel. Its canvas
+ * is as wide and as high as the larger of the two, both centred on it (rounded toward the top left), and layout, UVs and
+ * texels are the canvas'. A texel is there while either sprite has it; which one shows is up to the picture and the time
+ * t the mesh is drawn with, so there is a wall wherever a neighbour is not there at EVERY time. (Between two texels that
+ * both show, such a wall is inside the solid.)
+ *   The PICTURE goes with the mesh: width x (3 height) ARGB pixels, one below the other the first sprite, the second (in
+ * both a texel that is not there is 0) and each texel's timing: 65535 x start in its R (high byte) and G, 65535 x length
+ * in B (high byte) and A. At time t a texel is s = smoothstep(start, start + length, t) of the way. One both sprites have
+ * is mixed by s; one only the first has is gone from s = 0.5 on, one only the second has is there from then on. The model
+ * pass draws it so (mason/model_draw.h MMD_TRANSITION).
+ *
  * LIMITS: width, height >= 0 and width x height <= CO_SPRITE_MESH_MAX_PIXELS (the worst case, a checkerboard without
  * merging, then still fits int32 vertex counts). pixel sizes and depth finite and > 0, origin / center_z finite.
  *
@@ -73,6 +84,7 @@
  *   CO_SPRITE_A_QUAD_TEXELS  int32[4Q]  the texel rectangle the quad samples, image coordinates, half open:
  *                                       x0, y0, x1, y1 (a wall: its 1-texel strip). Its UV bounds are exactly
  *                                       (x0/w, y0/h) - (x1/w, y1/h).
+ *   CO_SPRITE_A_PICTURE      uint32[]   a transition's picture; empty for a mesh of one sprite
  *
  * Struct layouts (64-bit; static_asserts in sprite_mesh.cpp):
  *   co_sprite_mesh_params 32 B: float pixel_size_x, pixel_size_y, depth, origin_x, origin_y, center_z;
@@ -118,7 +130,8 @@ enum {
     CO_SPRITE_A_TRI_FACE_IDS = 4,
     CO_SPRITE_A_QUAD_DIRS = 5,
     CO_SPRITE_A_QUAD_TEXELS = 6,
-    CO_SPRITE_A_COUNT = 7
+    CO_SPRITE_A_PICTURE = 7,
+    CO_SPRITE_A_COUNT = 8
 };
 
 typedef struct co_sprite_mesh_params {
@@ -154,6 +167,21 @@ int32_t co_sprite_mesh_default_params(co_sprite_mesh_params* out);
  * CO_SPRITE_MESH_MAX_PIXELS (co_last_error says which). */
 co_sprite_mesh* co_sprite_mesh_build(const uint32_t* argb, int32_t width, int32_t height,
                                      const co_sprite_mesh_params* params);
+
+typedef struct co_sprite_transition {
+    const uint32_t* from;  /* ARGB, as co_sprite_mesh_build's */
+    const uint32_t* to;
+    int32_t from_width, from_height;
+    int32_t to_width, to_height;
+    const float* starts;   /* when each texel of the canvas begins to turn, row by row, 0 .. 1 - length */
+    float length;          /* how long each takes, > 0 .. 1; at 1 all have turned */
+    int32_t reserved;      /* 0 */
+} co_sprite_transition;    /* 48 bytes */
+
+/* The mesh and picture of a transition (see TRANSITIONS); params lay out the canvas. Errors as co_sprite_mesh_build's,
+ * and CO_ERR_ARG for null starts, or a time out of range. */
+co_sprite_mesh* co_sprite_mesh_build_transition(const co_sprite_transition* transition,
+                                                const co_sprite_mesh_params* params);
 
 void co_sprite_mesh_destroy(co_sprite_mesh* m);
 

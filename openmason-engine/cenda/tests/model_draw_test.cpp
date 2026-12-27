@@ -452,6 +452,18 @@ void test_draws() {
     CHECK(mmd_draw_lit(pass, &view, &d) == MMD_ERR_ARG);
     d.joint_count = 2;
 
+    // A sprite transition's time, and none for the draws after it.
+    const auto transition = [&] { return fake.floats[{mmd_pass_program(pass), fake.locations["u_transition"]}].at(0); };
+    CHECK(transition() == -1);
+    d.flags = MMD_TRANSITION;
+    d.transition = 0.25F;
+    CHECK(mmd_draw_lit(pass, &view, &d) == 2 && transition() == 0.25F);
+    d.transition = 7;
+    CHECK(mmd_draw_lit(pass, &view, &d) == 2 && transition() == 1);
+    d.flags = 0;
+    CHECK(mmd_draw_lit(pass, &view, &d) == 2 && transition() == -1);
+    fake.calls.clear();
+
     // What did not change is not sent again.
     fake.uniforms = 0;
     CHECK(mmd_draw_lit(pass, &view, &d) == 2);

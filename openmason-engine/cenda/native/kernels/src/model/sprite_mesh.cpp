@@ -3,6 +3,7 @@
 #include "model_internal.hpp"
 #include "cenda/sprite_mesh.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -19,6 +20,9 @@ static_assert(sizeof(co_sprite_mesh_info) == 72 && offsetof(co_sprite_mesh_info,
                       offsetof(co_sprite_mesh_info, bounds_max) == 60,
               "co_sprite_mesh_info layout (cenda/sprite_mesh.h)");
 
+static_assert(sizeof(co_sprite_transition) == 48 && offsetof(co_sprite_transition, starts) == 32,
+              "co_sprite_transition layout (cenda/sprite_mesh.h)");
+
 struct co_sprite_mesh {
     int32_t width = 0;
     int32_t height = 0;
@@ -33,6 +37,7 @@ struct co_sprite_mesh {
     std::vector<int32_t> tri_faces; // 1 per triangle
     std::vector<int32_t> quad_dirs; // 1 per quad
     std::vector<int32_t> texels;    // 4 per quad
+    std::vector<uint32_t> picture;  // a transition's
 };
 
 namespace {
@@ -140,25 +145,30 @@ int32_t validate(const uint32_t* argb, int32_t width, int32_t height, const co_s
     return CO_OK;
 }
 
-void build(co_sprite_mesh& m, const uint32_t* argb, const co_sprite_mesh_params& p) {
+using Mask = std::vector<uint8_t>;  // 1 per pixel
+
+Mask opaque_pixels(const uint32_t* argb, size_t count, int32_t threshold) {
+    Mask out(count, 0);
+    for (size_t i = 0; i < count; ++i) out[i] = static_cast<int32_t>((argb[i] >> 24) & 0xFFu) >= threshold ? 1 : 0;
+    return out;
+}
+
+// `opaque`: the pixels there are; `hides`: those that hide the wall of a neighbour.
+void build(co_sprite_mesh& m, const Mask& opaque, const Mask& hides, const co_sprite_mesh_params& p) {
     const int32_t w = m.width;
     const int32_t h = m.height;
     const bool merge = (p.flags & CO_SPRITE_MESH_NO_MERGE) == 0;
     const auto at = [w](int32_t x, int32_t y) { return static_cast<size_t>(y) * static_cast<size_t>(w) +
                                                        static_cast<size_t>(x); };
 
-    std::vector<uint8_t> opaque(static_cast<size_t>(w) * static_cast<size_t>(h), 0);
-    for (size_t i = 0; i < opaque.size(); ++i) {
-        const auto alpha = static_cast<int32_t>((argb[i] >> 24) & 0xFFu);
-        if (alpha >= p.alpha_threshold) {
-            opaque[i] = 1;
-            ++m.opaque_pixels;
-        }
-    }
+    for (const uint8_t o : opaque) m.opaque_pixels += o;
     if (m.opaque_pixels == 0) return;
-    // Opacity with the outside of the image transparent.
-    const auto solid = [&](int32_t x, int32_t y) {
-        return x >= 0 && y >= 0 && x < w && y < h && opaque[at(x, y)] != 0;
+    // The outside of the image is transparent.
+    const auto in = [&](const Mask& mask, int32_t x, int32_t y) {
+        return x >= 0 && y >= 0 && x < w && y < h && mask[at(x, y)] != 0;
+    };
+    const auto wall = [&](int32_t x, int32_t y, int32_t dx, int32_t dy) {
+        return in(opaque, x, y) && !in(hides, x + dx, y + dy);
     };
 
     Grid g;
@@ -222,13 +232,13 @@ void build(co_sprite_mesh& m, const uint32_t* argb, const co_sprite_mesh_params&
         for (int32_t x = 0; x < w; ++x) {
             int32_t y = 0;
             while (y < h) {
-                if (!(solid(x, y) && !solid(x + dx, y))) {
+                if (!wall(x, y, dx, 0)) {
                     ++y;
                     continue;
                 }
                 int32_t y1 = y + 1;
                 if (merge) {
-                    while (y1 < h && solid(x, y1) && !solid(x + dx, y1)) ++y1;
+                    while (y1 < h && wall(x, y1, dx, 0)) ++y1;
                 }
                 const float yt = g.top(y), yb = g.bottom(y1 - 1);
                 const float vt = g.v(y), vb = g.v(y1);
@@ -251,13 +261,13 @@ void build(co_sprite_mesh& m, const uint32_t* argb, const co_sprite_mesh_params&
         for (int32_t y = 0; y < h; ++y) {
             int32_t x = 0;
             while (x < w) {
-                if (!(solid(x, y) && !solid(x, y + dy))) {
+                if (!wall(x, y, 0, dy)) {
                     ++x;
                     continue;
                 }
                 int32_t x1 = x + 1;
                 if (merge) {
-                    while (x1 < w && solid(x1, y) && !solid(x1, y + dy)) ++x1;
+                    while (x1 < w && wall(x1, y, 0, dy)) ++x1;
                 }
                 const float xl = g.x(x), xr = g.x(x1);
                 const float ul = g.u(x), ur = g.u(x1);
@@ -317,7 +327,82 @@ co_sprite_mesh* co_sprite_mesh_build(const uint32_t* argb, int32_t width, int32_
         auto m = std::make_unique<co_sprite_mesh>();
         m->width = width;
         m->height = height;
-        if (static_cast<int64_t>(width) * height > 0) build(*m, argb, p);
+        if (static_cast<int64_t>(width) * height > 0) {
+            const Mask opaque = opaque_pixels(argb, static_cast<size_t>(width) * static_cast<size_t>(height), p.alpha_threshold);
+            build(*m, opaque, opaque, p);
+        }
+        clear_error();
+        return m.release();
+    });
+}
+
+co_sprite_mesh* co_sprite_mesh_build_transition(const co_sprite_transition* transition,
+                                                const co_sprite_mesh_params* params) {
+    return guarded("co_sprite_mesh_build_transition", [&]() -> co_sprite_mesh* {
+        const std::string fn = "co_sprite_mesh_build_transition";
+        if (transition == nullptr) {
+            fail(CO_ERR_ARG, fn + ": null transition");
+            return nullptr;
+        }
+        const co_sprite_transition& t = *transition;
+        co_sprite_mesh_params p{};
+        co_sprite_mesh_default_params(&p);
+        if (params != nullptr) p = *params;
+        if (validate(t.from, t.from_width, t.from_height, p) != CO_OK || validate(t.to, t.to_width, t.to_height, p) != CO_OK) {
+            return nullptr;
+        }
+        const int32_t w = std::max(t.from_width, t.to_width);
+        const int32_t h = std::max(t.from_height, t.to_height);
+        const auto count = static_cast<size_t>(w) * static_cast<size_t>(h);
+        if (count > CO_SPRITE_MESH_MAX_PIXELS) {
+            fail(CO_ERR_RANGE, fn + ": the canvas exceeds CO_SPRITE_MESH_MAX_PIXELS");
+            return nullptr;
+        }
+        if (!(t.length > 0.0f && t.length <= 1.0f) || (count > 0 && t.starts == nullptr)) {
+            fail(CO_ERR_ARG, fn + ": null starts, or a length not in 0 .. 1");
+            return nullptr;
+        }
+        constexpr float kRounding = 1e-5f;
+        for (size_t i = 0; i < count; ++i) {
+            if (!(t.starts[i] >= 0.0f && t.starts[i] + t.length <= 1.0f + kRounding)) {
+                fail(CO_ERR_ARG, fn + ": start " + std::to_string(t.starts[i]) + " not in 0 .. 1 - length");
+                return nullptr;
+            }
+        }
+        auto m = std::make_unique<co_sprite_mesh>();
+        m->width = w;
+        m->height = h;
+        m->picture.assign(count * 3, 0);
+        const auto put = [&](const uint32_t* argb, int32_t from_w, int32_t from_h, size_t band) {
+            const int32_t left = (w - from_w) / 2;
+            const int32_t top = (h - from_h) / 2;
+            for (int32_t y = 0; y < from_h; ++y) {
+                for (int32_t x = 0; x < from_w; ++x) {
+                    const uint32_t pixel = argb[static_cast<size_t>(y) * static_cast<size_t>(from_w) + static_cast<size_t>(x)];
+                    if (static_cast<int32_t>(pixel >> 24) < p.alpha_threshold) continue;
+                    m->picture[band * count + static_cast<size_t>(y + top) * static_cast<size_t>(w)
+                               + static_cast<size_t>(x + left)] = pixel;
+                }
+            }
+        };
+        put(t.from, t.from_width, t.from_height, 0);
+        put(t.to, t.to_width, t.to_height, 1);
+        const auto steps = [](float v) { return static_cast<uint32_t>(std::lround(std::min(v, 1.0f) * 65535.0f)); };
+        const uint32_t length = steps(t.length);
+        for (size_t i = 0; i < count; ++i) {
+            const uint32_t start = steps(t.starts[i]);
+            m->picture[2 * count + i] = (length & 0xFFu) << 24 | start << 8 | length >> 8;
+        }
+        // A pixel of alpha 0 is not there for the picture, whatever the threshold.
+        const Mask from = opaque_pixels(m->picture.data(), count, 1);
+        const Mask to = opaque_pixels(m->picture.data() + count, count, 1);
+        Mask either(count);
+        Mask both(count);
+        for (size_t i = 0; i < count; ++i) {
+            either[i] = from[i] | to[i];
+            both[i] = from[i] & to[i];
+        }
+        if (count > 0) build(*m, either, both, p);
         clear_error();
         return m.release();
     });
@@ -363,6 +448,7 @@ int64_t co_sprite_mesh_array(const co_sprite_mesh* m, int32_t which, const void*
         case CO_SPRITE_A_TRI_FACE_IDS: return give(m->tri_faces);
         case CO_SPRITE_A_QUAD_DIRS: return give(m->quad_dirs);
         case CO_SPRITE_A_QUAD_TEXELS: return give(m->texels);
+        case CO_SPRITE_A_PICTURE: return give(m->picture);
         default:
             fail(CO_ERR_ARG, "co_sprite_mesh_array: unknown array " + std::to_string(which));
             return -1;

@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * The native sprite mesher binding ({@code co_sprite_mesh_*}) and the sprite mesh OMO: SpriteVoxels' layout, merge
+ * The native sprite mesher binding ({@code co_sprite_mesh_*}) and the sprite mesh OMO: the item layout, merge
  * vs per-pixel quads, and a round trip through {@link OmoDocument} / {@link OMOReader} /
  * {@link EntityModelLoader#buildGeometry}. Native-gated: skipped when the Cenda library is unavailable.
  */
@@ -62,17 +62,17 @@ class SpriteMesherTest {
         assertEquals(24, mesh.vertexCount());
         assertEquals(12, mesh.triangleCount());
         for (int d = SpriteMesh.FRONT; d <= SpriteMesh.BOTTOM; d++) assertEquals(1, mesh.quadCount(d));
-        // SpriteVoxels: the voxel of a 1 x 1 sprite is centred at (0.01, 0.29, 0) with edge 0.02 (its grid is
+        // The cell of a 1 x 1 sprite is centred at (0.01, 0.29, 0) with edge 0.02 (its grid is
         // shifted half a cell from the sprite centre, toward the picture's left = +X since the front faces -Z).
-        float h = SpriteVoxels.VOXEL_SIZE / 2;
-        float cx = SpriteVoxels.SPRITE_SCALE / 2;
-        float cy = -SpriteVoxels.SPRITE_SCALE / 2 + SpriteVoxels.VERTICAL_OFFSET;
+        float h = SpriteMesher.PIXEL_SIZE / 2;
+        float cx = SpriteMesher.PIXEL_SIZE / 2;
+        float cy = -SpriteMesher.PIXEL_SIZE / 2 + SpriteMesher.LIFT;
         assertArrayEquals(new float[]{cx - h, cy - h, -h}, mesh.boundsMin(), 1e-6f);
         assertArrayEquals(new float[]{cx + h, cy + h, h}, mesh.boundsMax(), 1e-6f);
     }
 
     @Test
-    void boundsAreTheUnionOfSpriteVoxelsCubes() {
+    void boundsAreTheUnionOfThePixelsCells() {
         int w = 16, hgt = 16;
         BufferedImage img = new BufferedImage(w, hgt, BufferedImage.TYPE_INT_ARGB);
         for (int y = 2; y < 14; y++) {
@@ -81,12 +81,16 @@ class SpriteMesherTest {
         SpriteMesh mesh = SpriteMesher.mesh(img, SpriteMesher.Params.voxelCompatible());
         float[] min = {Float.MAX_VALUE, Float.MAX_VALUE};
         float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE};
-        float s = SpriteVoxels.VOXEL_SIZE / 2;
-        for (VoxelData v : SpriteVoxels.voxelize(img, argb -> 0f)) {
-            min[0] = Math.min(min[0], v.getPosition().x - s);
-            min[1] = Math.min(min[1], v.getPosition().y - s);
-            max[0] = Math.max(max[0], v.getPosition().x + s);
-            max[1] = Math.max(max[1], v.getPosition().y + s);
+        float p = SpriteMesher.PIXEL_SIZE, s = p / 2;
+        for (int y = 0; y < hgt; y++) {
+            for (int x = 0; x < w; x++) {
+                if (img.getRGB(x, y) != O) continue;
+                float cx = w * p / 2 - x * p, cy = -hgt * p / 2 + (hgt - 1 - y) * p + SpriteMesher.LIFT;
+                min[0] = Math.min(min[0], cx - s);
+                min[1] = Math.min(min[1], cy - s);
+                max[0] = Math.max(max[0], cx + s);
+                max[1] = Math.max(max[1], cy + s);
+            }
         }
         assertEquals(min[0], mesh.boundsMin()[0], 1e-6f);
         assertEquals(min[1], mesh.boundsMin()[1], 1e-6f);

@@ -16,7 +16,7 @@ public enum RenderingMode {
     BLOCK_MODEL,
 
     /**
-     * Render voxelized items.
+     * Render items.
      */
     ITEM
 }
