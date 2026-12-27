@@ -5,7 +5,7 @@ import com.openmason.engine.ui.masonry.MasonryUI;
 import com.openmason.engine.ui.runtime.UiElement;
 import com.openmason.engine.ui.runtime.UiRect;
 import com.openmason.engine.ui.runtime.widget.WidgetDescriptor;
-import io.github.humbleui.skija.Canvas;
+import com.openmason.engine.ui.paint.Canvas;
 
 /**
  * A widget a game adds to the runtime (#384): its namespaced descriptor, how it paints, its

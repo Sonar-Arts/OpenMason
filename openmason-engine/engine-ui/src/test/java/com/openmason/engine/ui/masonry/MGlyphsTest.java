@@ -1,13 +1,10 @@
 package com.openmason.engine.ui.masonry;
 
-import io.github.humbleui.skija.Bitmap;
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Data;
-import io.github.humbleui.skija.Font;
-import io.github.humbleui.skija.FontMgr;
-import io.github.humbleui.skija.ImageInfo;
-import io.github.humbleui.skija.Paint;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Font;
+import com.openmason.engine.ui.paint.MasonPaint;
+import com.openmason.engine.ui.paint.Paint;
+import com.openmason.engine.ui.paint.Typeface;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -35,8 +32,8 @@ class MGlyphsTest {
 
     private static final Typeface TYPEFACE = loadGameTypeface();
 
-    private final Bitmap bitmap = newBitmap();
-    private final Canvas canvas = new Canvas(bitmap);
+    private final MasonPaint.Surface surface = MasonPaint.Surface.raster(SIZE, SIZE);
+    private final Canvas canvas = surface.canvas();
 
     @Test
     void plainAsciiPassesThroughUntouched() {
@@ -115,7 +112,7 @@ class MGlyphsTest {
         int[] pixels = new int[SIZE * SIZE];
         for (int y = 0; y < SIZE; y++) {
             for (int x = 0; x < SIZE; x++) {
-                pixels[y * SIZE + x] = bitmap.getColor(x, y);
+                pixels[y * SIZE + x] = surface.colorAt(x, y);
             }
         }
         return pixels;
@@ -133,18 +130,12 @@ class MGlyphsTest {
         return count;
     }
 
-    private static Bitmap newBitmap() {
-        Bitmap bitmap = new Bitmap();
-        bitmap.allocPixels(ImageInfo.makeN32Premul(SIZE, SIZE));
-        return bitmap;
-    }
-
     private static Typeface loadGameTypeface() {
         try (InputStream in = MGlyphsTest.class.getResourceAsStream("/fonts/Minecraft.ttf")) {
             if (in == null) {
                 throw new IllegalStateException("bundled game font missing: /fonts/Minecraft.ttf");
             }
-            return FontMgr.getDefault().makeFromData(Data.makeFromBytes(in.readAllBytes()));
+            return Typeface.makeFromData(in.readAllBytes());
         } catch (Exception e) {
             throw new IllegalStateException("could not load the game typeface", e);
         }

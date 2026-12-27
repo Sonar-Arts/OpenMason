@@ -1,7 +1,7 @@
 package com.openmason.engine.ui.masonry;
 
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Font;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Font;
 
 /**
  * Beveled stone button. Fluent builders, single-responsibility

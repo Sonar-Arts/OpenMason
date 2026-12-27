@@ -1,14 +1,14 @@
 package com.openmason.engine.ui.masonry;
 
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Paint;
-import io.github.humbleui.skija.PaintMode;
-import io.github.humbleui.skija.PaintStrokeCap;
-import io.github.humbleui.skija.PaintStrokeJoin;
-import io.github.humbleui.skija.Path;
-import io.github.humbleui.skija.PathBuilder;
-import io.github.humbleui.types.RRect;
-import io.github.humbleui.types.Rect;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Paint;
+import com.openmason.engine.ui.paint.PaintMode;
+import com.openmason.engine.ui.paint.PaintStrokeCap;
+import com.openmason.engine.ui.paint.PaintStrokeJoin;
+import com.openmason.engine.ui.paint.Path;
+import com.openmason.engine.ui.paint.PathBuilder;
+import com.openmason.engine.ui.paint.RRect;
+import com.openmason.engine.ui.paint.Rect;
 
 /**
  * Vector symbol library for MasonryUI. Each constant draws itself into an

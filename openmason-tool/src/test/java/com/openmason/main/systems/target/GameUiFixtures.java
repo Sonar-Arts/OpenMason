@@ -8,9 +8,7 @@ import com.openmason.engine.ui.assets.ResourceOpener;
 import com.openmason.engine.ui.hosting.UiDocuments;
 import com.openmason.engine.ui.masonry.textures.MTextureCache;
 import com.openmason.engine.ui.runtime.paint.UiDocumentView;
-import io.github.humbleui.skija.Data;
-import io.github.humbleui.skija.FontMgr;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Typeface;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -52,7 +50,7 @@ public final class GameUiFixtures {
     /** A new typeface (caller closes it): the game's UI font. */
     public static Typeface loadTypeface() throws IOException {
         byte[] bytes = Files.readAllBytes(tree().resolve(TYPEFACE));
-        return FontMgr.getDefault().makeFromData(Data.makeFromBytes(bytes));
+        return Typeface.makeFromData(bytes);
     }
 
     /** A shipped document as the game opens it: embedded rows, then the packaged root. */

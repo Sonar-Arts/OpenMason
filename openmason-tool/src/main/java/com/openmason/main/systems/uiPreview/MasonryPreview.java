@@ -9,7 +9,7 @@ import com.openmason.engine.ui.rendering.RasterMasonryBackend;
 import com.openmason.engine.ui.rendering.RasterTextureUpload;
 import com.openmason.engine.ui.rendering.UiRenderTarget;
 import imgui.ImGui;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Typeface;
 
 import java.util.function.BiConsumer;
 

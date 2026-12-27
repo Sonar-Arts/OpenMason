@@ -7,8 +7,8 @@ import com.openmason.engine.ui.runtime.UiElement;
 import com.openmason.engine.ui.runtime.UiRect;
 import com.openmason.engine.ui.runtime.UiRuntimeContext;
 import com.openmason.engine.ui.runtime.UiRuntimeDiagnostic;
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Font;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Font;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

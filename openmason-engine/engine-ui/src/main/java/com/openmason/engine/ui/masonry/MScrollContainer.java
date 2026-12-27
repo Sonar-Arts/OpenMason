@@ -1,8 +1,7 @@
 package com.openmason.engine.ui.masonry;
 
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.ClipMode;
-import io.github.humbleui.types.Rect;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Rect;
 
 /**
  * Viewport that clips its content to a rectangle and delegates scrolling to
@@ -164,7 +163,7 @@ public final class MScrollContainer {
         MPainter.fillRect(canvas, x, y, width, height, 0x1A000000);
 
         int save = canvas.save();
-        canvas.clipRect(Rect.makeXYWH(x, y, width, height), ClipMode.INTERSECT, true);
+        canvas.clipRect(Rect.makeXYWH(x, y, width, height), true);
         if (contentPainter != null) contentPainter.run();
         canvas.restoreToCount(save);
 

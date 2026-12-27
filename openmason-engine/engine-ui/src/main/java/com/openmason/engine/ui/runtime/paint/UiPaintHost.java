@@ -5,8 +5,8 @@ import com.openmason.engine.ui.runtime.UiElement;
 import com.openmason.engine.ui.runtime.UiRect;
 import com.openmason.engine.ui.theme.UiTheme;
 import com.openmason.engine.ui.theme.UiThemes;
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Typeface;
 
 import java.util.Map;
 import java.util.function.Function;

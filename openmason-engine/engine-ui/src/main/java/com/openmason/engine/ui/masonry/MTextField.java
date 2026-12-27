@@ -2,12 +2,12 @@ package com.openmason.engine.ui.masonry;
 
 import static com.openmason.engine.ui.masonry.MKeys.*;
 
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Font;
-import io.github.humbleui.skija.Paint;
-import io.github.humbleui.skija.PaintMode;
-import io.github.humbleui.types.RRect;
-import io.github.humbleui.types.Rect;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Font;
+import com.openmason.engine.ui.paint.Paint;
+import com.openmason.engine.ui.paint.PaintMode;
+import com.openmason.engine.ui.paint.RRect;
+import com.openmason.engine.ui.paint.Rect;
 
 /**
  * Full-featured single-line text input widget for MasonryUI.

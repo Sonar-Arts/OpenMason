@@ -11,9 +11,9 @@ import com.openmason.engine.ui.runtime.UiElement;
 import com.openmason.engine.ui.runtime.UiTexts;
 import com.openmason.engine.ui.text.TextBoundaries;
 import com.openmason.engine.ui.text.TextMeasure;
-import io.github.humbleui.skija.Font;
-import io.github.humbleui.skija.FontMetrics;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Font;
+import com.openmason.engine.ui.paint.FontMetrics;
+import com.openmason.engine.ui.paint.Typeface;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -319,8 +319,6 @@ public final class MasonryContentMeasurer implements ContentMeasurer, AutoClosea
         Font f = new Font(face, px);
         if (documentFont) {
             f.setSubpixel(true);
-            f.setEdging(io.github.humbleui.skija.FontEdging.ANTI_ALIAS);
-            f.setHinting(io.github.humbleui.skija.FontHinting.SLIGHT);
         }
         return f;
     }

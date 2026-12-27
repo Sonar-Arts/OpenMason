@@ -4,7 +4,7 @@ import com.openmason.engine.format.omui.UiHostProfile;
 import com.openmason.engine.ui.assets.AssetSource;
 import com.openmason.engine.ui.data.UiHost;
 import com.openmason.engine.ui.runtime.paint.UiPaintHost;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Typeface;
 
 import java.io.IOException;
 import java.util.List;

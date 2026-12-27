@@ -1,10 +1,9 @@
 package com.openmason.engine.ui.masonry;
 
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.GradientStyle;
-import io.github.humbleui.skija.Paint;
-import io.github.humbleui.skija.Shader;
-import io.github.humbleui.types.Rect;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Paint;
+import com.openmason.engine.ui.paint.Shader;
+import com.openmason.engine.ui.paint.Rect;
 
 /**
  * Full-screen effects any screen can lay under (or over) its widgets: cinematic letterbox bars, edge
@@ -22,13 +21,6 @@ import io.github.humbleui.types.Rect;
  * {@link #CORNER_RADIUS} (√2) in the corners.
  */
 public final class MScreenFx {
-
-    /**
-     * Gradients interpolate premultiplied colours, as every baseline was painted. Skija 0.145 changed
-     * {@code GradientStyle.DEFAULT} to unpremultiplied interpolation (Skia's own default), so premultiplied is
-     * asked for by name.
-     */
-    private static final GradientStyle PREMUL_GRADIENT = GradientStyle.DEFAULT.withPremul(true);
 
     private MScreenFx() {}
 
@@ -152,7 +144,7 @@ public final class MScreenFx {
             // Unit circle → screen ellipse: radius 1 touches the middle of each edge.
             canvas.translate(w / 2f, h / 2f);
             canvas.scale(w / 2f, h / 2f);
-            try (Shader shader = Shader.makeRadialGradient(0f, 0f, CORNER_RADIUS, colors, positions, PREMUL_GRADIENT);
+            try (Shader shader = Shader.makeRadialGradient(0f, 0f, CORNER_RADIUS, colors, positions);
                  Paint p = new Paint().setShader(shader)) {
                 canvas.drawRect(Rect.makeLTRB(-1f, -1f, 1f, 1f), p);
             }

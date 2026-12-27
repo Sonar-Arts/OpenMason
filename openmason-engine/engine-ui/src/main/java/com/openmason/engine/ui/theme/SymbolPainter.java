@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.theme;
 
-import io.github.humbleui.skija.Canvas;
+import com.openmason.engine.ui.paint.Canvas;
 
 /**
  * Draws one named {@code -sb-symbol} into a box in a colour (#384): vector geometry, never a font

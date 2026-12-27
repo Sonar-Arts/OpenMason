@@ -7,7 +7,7 @@ import com.openmason.engine.ui.assets.AssetSource;
 import com.openmason.engine.ui.masonry.MasonryUI;
 import com.openmason.engine.ui.rendering.RasterMasonryBackend;
 import com.openmason.engine.ui.runtime.paint.UiDocumentView;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Typeface;
 
 import java.awt.image.BufferedImage;
 import java.util.List;

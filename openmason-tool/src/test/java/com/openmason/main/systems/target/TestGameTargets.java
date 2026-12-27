@@ -9,7 +9,7 @@ import com.openmason.api.target.WriteRules;
 import com.openmason.engine.format.omui.UiHostProfile;
 import com.openmason.engine.ui.assets.AssetSource;
 import com.openmason.engine.ui.data.UiHost;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Typeface;
 
 import java.io.IOException;
 import java.nio.file.Path;

@@ -1,9 +1,7 @@
 package com.openmason.engine.ui.runtime.paint;
 
 import com.openmason.engine.format.omui.UiBytes;
-import io.github.humbleui.skija.Data;
-import io.github.humbleui.skija.FontMgr;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Typeface;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,13 +29,9 @@ public final class UiTypefaces {
     }
 
     private static Typeface decode(String sha256, UiBytes bytes) {
-        try (Data data = Data.makeFromBytes(bytes.toArray())) {
-            Typeface tf = FontMgr.getDefault().makeFromData(data);
-            if (tf == null) {
-                LOGGER.warn("UI font {} is not a font Skia can read", sha256);
-            }
-            return tf;
-        } catch (RuntimeException | UnsatisfiedLinkError e) {
+        try {
+            return Typeface.makeFromData(bytes.toArray());
+        } catch (RuntimeException e) {
             LOGGER.warn("UI font {} could not be decoded: {}", sha256, e.getMessage());
             return null;
         }

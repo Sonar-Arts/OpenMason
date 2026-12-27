@@ -1,7 +1,7 @@
 package com.openmason.engine.ui.masonry;
 
 import com.openmason.engine.ui.rendering.MasonryBackend;
-import io.github.humbleui.skija.Canvas;
+import com.openmason.engine.ui.paint.Canvas;
 
 import java.util.ArrayList;
 import java.util.List;

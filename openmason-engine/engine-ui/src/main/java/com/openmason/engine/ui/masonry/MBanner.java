@@ -2,9 +2,9 @@ package com.openmason.engine.ui.masonry;
 
 import com.openmason.engine.util.easing.EasingFunctions;
 import com.openmason.engine.util.easing.EasingType;
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Font;
-import io.github.humbleui.types.Rect;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Font;
+import com.openmason.engine.ui.paint.Rect;
 
 /**
  * A transient name plate: the move being executed, the zone just entered, a quest update. Its bounds

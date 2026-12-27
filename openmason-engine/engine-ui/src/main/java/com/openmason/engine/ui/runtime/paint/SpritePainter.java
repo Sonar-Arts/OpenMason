@@ -13,16 +13,15 @@ import com.openmason.engine.ui.runtime.UiElement;
 import com.openmason.engine.ui.runtime.UiRect;
 import com.openmason.engine.ui.runtime.style.ComputedStyle;
 import com.openmason.engine.ui.runtime.style.StyleValues;
-import io.github.humbleui.skija.BlendMode;
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.ColorFilter;
-import io.github.humbleui.skija.FilterTileMode;
-import io.github.humbleui.skija.Image;
-import io.github.humbleui.skija.Matrix33;
-import io.github.humbleui.skija.Paint;
-import io.github.humbleui.skija.SamplingMode;
-import io.github.humbleui.skija.Shader;
-import io.github.humbleui.types.Rect;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.ColorFilter;
+import com.openmason.engine.ui.paint.FilterTileMode;
+import com.openmason.engine.ui.paint.Image;
+import com.openmason.engine.ui.paint.Matrix33;
+import com.openmason.engine.ui.paint.Paint;
+import com.openmason.engine.ui.paint.SamplingMode;
+import com.openmason.engine.ui.paint.Shader;
+import com.openmason.engine.ui.paint.Rect;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -66,7 +65,7 @@ public final class SpritePainter {
 
     private static final ThreadLocal<Caches> CACHES = ThreadLocal.withInitial(Caches::new);
     /** An image filter the next draws on this thread put on their paint ({@link #withFilter}). */
-    private static final ThreadLocal<io.github.humbleui.skija.ImageFilter> FILTER = new ThreadLocal<>();
+    private static final ThreadLocal<com.openmason.engine.ui.paint.ImageFilter> FILTER = new ThreadLocal<>();
     /** An element's own tint and opacity carried onto the sprite paint (a lone Image, #301), or null. */
     private static final ThreadLocal<float[]> CARRY = new ThreadLocal<>();
     private static final Map<String, Integer> TINTS = new ConcurrentHashMap<>();
@@ -132,7 +131,7 @@ public final class SpritePainter {
             opacity *= carry[1];
         }
         Paint paint = caches.paint(tint, opacity);
-        io.github.humbleui.skija.ImageFilter filter = FILTER.get();
+        com.openmason.engine.ui.paint.ImageFilter filter = FILTER.get();
         if (filter != null) {
             paint.setImageFilter(filter);
         }
@@ -152,7 +151,7 @@ public final class SpritePainter {
      * Runs {@code draw} with {@code filter} on the sprite paint (a drop shadow under an Image,
      * applied as the legacy screens applied it, #299).
      */
-    public static void withFilter(io.github.humbleui.skija.ImageFilter filter, Runnable draw) {
+    public static void withFilter(com.openmason.engine.ui.paint.ImageFilter filter, Runnable draw) {
         FILTER.set(filter);
         try {
             draw.run();
@@ -227,7 +226,7 @@ public final class SpritePainter {
                               boolean nearest, Paint paint, Caches caches) {
         if (!p.tiled() && !nearest) {
             Rect dst = Rect.makeXYWH(p.dx(), p.dy(), p.dw(), p.dh());
-            canvas.drawImageRect(img, Rect.makeXYWH(p.sx(), p.sy(), p.sw(), p.sh()), dst, sampling, paint, true);
+            canvas.drawImageRect(img, Rect.makeXYWH(p.sx(), p.sy(), p.sw(), p.sh()), dst, sampling, paint);
             return;
         }
         Image sub = texture.region(p.sx(), p.sy(), p.sw(), p.sh());
@@ -297,9 +296,7 @@ public final class SpritePainter {
             if (paint == null) {
                 paint = new Paint();
                 if (tint != 0xFFFFFFFF) {
-                    try (ColorFilter filter = ColorFilter.makeBlend(tint, BlendMode.MODULATE)) {
-                        paint.setColorFilter(filter); // the paint keeps its own reference
-                    }
+                    paint.setColorFilter(ColorFilter.makeModulate(tint)); // lives as long as the cached paint
                 }
                 if (opacity < 1) {
                     paint.setAlphaf(opacity);

@@ -1,17 +1,11 @@
 // MasonPaint (mp_*): Skia behind a C ABI. Contract in mason/paint.h. No exception leaves this file.
-#include "mason/paint.h"
+#include "paint_internal.hpp"
 
-#include "include/core/SkBitmap.h"
-#include "include/core/SkCanvas.h"
 #include "include/core/SkColor.h"
 #include "include/core/SkColorSpace.h"
 #include "include/core/SkImageInfo.h"
 #include "include/core/SkMilestone.h"
-#include "include/core/SkPicture.h"
-#include "include/core/SkRefCnt.h"
-#include "include/core/SkSurface.h"
 #include "include/gpu/ganesh/GrBackendSurface.h"
-#include "include/gpu/ganesh/GrDirectContext.h"
 #include "include/gpu/ganesh/SkSurfaceGanesh.h"
 #include "include/gpu/ganesh/gl/GrGLAssembleInterface.h"
 #include "include/gpu/ganesh/gl/GrGLBackendSurface.h"
@@ -20,63 +14,15 @@
 #include "include/gpu/ganesh/gl/GrGLTypes.h"
 
 #include <cstddef>
-#include <cstring>
-#include <exception>
-#include <memory>
-#include <new>
-#include <string>
 
 #ifndef MASON_SKIA_RELEASE
 #  error "MASON_SKIA_RELEASE is set by native/paint/CMakeLists.txt from cmake/MasonSkia.cmake"
 #endif
 
-struct mp_gl_context {
-    sk_sp<GrDirectContext> context;
-};
-
-struct mp_surface {
-    int32_t width = 0;
-    int32_t height = 0;
-    // Raster: the bitmap owns the pixels and the canvas draws straight into it (as Skija's Canvas(Bitmap)).
-    SkBitmap bitmap;
-    std::unique_ptr<SkCanvas> raster_canvas;
-    // GL: a surface wrapping the host's framebuffer.
-    sk_sp<SkSurface> gpu;
-    sk_sp<GrDirectContext> gpu_context;
-
-    SkCanvas* canvas() { return gpu ? gpu->getCanvas() : raster_canvas.get(); }
-};
-
 namespace {
 
 constexpr int32_t kMaxSide = 16384;
 constexpr GrGLenum kGlRgba8 = 0x8058;  // GL_RGBA8
-
-thread_local std::string g_error;
-
-int32_t fail(int32_t code, std::string message) {
-    g_error = std::move(message);
-    return code;
-}
-
-template <typename T>
-T* fail_null(std::string message) {
-    g_error = std::move(message);
-    return nullptr;
-}
-
-// Every entry point runs inside this: Skia does not throw, but std::bad_alloc must not cross the ABI.
-template <typename Fn>
-auto guarded(Fn&& fn, decltype(fn()) on_throw) -> decltype(fn()) {
-    try {
-        return fn();
-    } catch (const std::exception& e) {
-        g_error = e.what();
-    } catch (...) {
-        g_error = "unknown error";
-    }
-    return on_throw;
-}
 
 GrGLFuncPtr resolve_gl(void* ctx, const char name[]) {
     // Function pointers do not convert to void*: the host's getter travels behind a pointer to it.
@@ -85,6 +31,11 @@ GrGLFuncPtr resolve_gl(void* ctx, const char name[]) {
 }
 
 }  // namespace
+
+using mason::paint::fail;
+using mason::paint::fail_null;
+using mason::paint::g_error;
+using mason::paint::guarded;
 
 int32_t mp_abi_version(void) { return MP_ABI_VERSION; }
 
@@ -132,17 +83,6 @@ int32_t mp_surface_clear(mp_surface* surface, uint32_t argb) {
     }, MP_ERR_STATE);
 }
 
-int32_t mp_surface_draw_picture(mp_surface* surface, const uint8_t* skp, int64_t size) {
-    if (surface == nullptr) return fail(MP_ERR_ARG, "mp_surface_draw_picture: null surface");
-    if (skp == nullptr || size <= 0) return fail(MP_ERR_ARG, "mp_surface_draw_picture: no bytes");
-    return guarded([&]() -> int32_t {
-        const sk_sp<SkPicture> picture = SkPicture::MakeFromData(skp, static_cast<size_t>(size));
-        if (!picture) return fail(MP_ERR_FORMAT, "mp_surface_draw_picture: not a picture of Skia m" + std::to_string(SK_MILESTONE));
-        surface->canvas()->drawPicture(picture);
-        return MP_OK;
-    }, MP_ERR_STATE);
-}
-
 int32_t mp_surface_flush(mp_surface* surface) {
     if (surface == nullptr) return fail(MP_ERR_ARG, "mp_surface_flush: null surface");
     return guarded([&]() -> int32_t {
@@ -165,6 +105,15 @@ int64_t mp_surface_read_pixels(mp_surface* surface, uint8_t* out, int64_t capaci
     }, static_cast<int64_t>(MP_ERR_STATE));
 }
 
+void* mp_surface_pixels(mp_surface* surface) {
+    return surface == nullptr || surface->gpu ? nullptr : surface->bitmap.getPixels();
+}
+
+uint32_t mp_surface_color_at(const mp_surface* surface, int32_t x, int32_t y) {
+    if (surface == nullptr || surface->gpu || x < 0 || y < 0 || x >= surface->width || y >= surface->height) return 0;
+    return surface->bitmap.getColor(x, y);
+}
+
 mp_gl_context* mp_gl_context_create(mp_gl_get_proc get_proc) {
     if (get_proc == nullptr) return fail_null<mp_gl_context>("mp_gl_context_create: null proc getter");
     return guarded([&]() -> mp_gl_context* {
@@ -179,6 +128,10 @@ mp_gl_context* mp_gl_context_create(mp_gl_get_proc get_proc) {
 }
 
 void mp_gl_context_destroy(mp_gl_context* context) { delete context; }
+
+void mp_gl_context_abandon(mp_gl_context* context) {
+    if (context != nullptr) context->context->abandonContext();
+}
 
 int32_t mp_gl_context_reset(mp_gl_context* context) {
     if (context == nullptr) return fail(MP_ERR_ARG, "mp_gl_context_reset: null context");

@@ -39,12 +39,12 @@
 extern "C" {
 #endif
 
-#define MP_ABI_VERSION 1
+#define MP_ABI_VERSION 2
 
 enum {
     MP_OK = 0,
     MP_ERR_ARG = -1,    /* null handle, bad size, bad pointer */
-    MP_ERR_FORMAT = -2, /* bytes that are not a picture this Skia reads */
+    MP_ERR_FORMAT = -2, /* bytes that are not an image this Skia reads */
     MP_ERR_GL = -3,     /* no usable GL context, or Skia could not wrap the framebuffer */
     MP_ERR_STATE = -4   /* allocation or an internal Skia failure */
 };
@@ -70,16 +70,125 @@ MP_API int32_t mp_surface_info(const mp_surface* surface, int32_t* width, int32_
                                int32_t* bgra);
 /* Fills the whole surface with an unpremultiplied 0xAARRGGBB colour, replacing what was there. */
 MP_API int32_t mp_surface_clear(mp_surface* surface, uint32_t argb);
-/* Plays a serialized picture (SkPicture::serialize / Skija Picture.serializeToData, same milestone) at the
- * origin. Typefaces embedded in the picture are rebuilt from their font data. MP_ERR_FORMAT when the
- * bytes are not a picture. */
-MP_API int32_t mp_surface_draw_picture(mp_surface* surface, const uint8_t* skp, int64_t size);
 /* Submits pending GL work (a no-op for a raster surface). */
 MP_API int32_t mp_surface_flush(mp_surface* surface);
 /* Copies the pixels, top row first, 4 bytes each, premultiplied, in N32 order (see mp_surface_info bgra;
  * a GL surface is read back in the same layout). Returns the bytes written (width * height * 4), or
  * MP_ERR_ARG when capacity is smaller. */
 MP_API int64_t mp_surface_read_pixels(mp_surface* surface, uint8_t* out, int64_t capacity);
+
+/* Raster only: the live pixels (N32 premultiplied, row_bytes apart), valid until the surface dies. NULL for GL. */
+MP_API void* mp_surface_pixels(mp_surface* surface);
+/* Raster only: one pixel as unpremultiplied 0xAARRGGBB; 0 outside the surface or for GL. */
+MP_API uint32_t mp_surface_color_at(const mp_surface* surface, int32_t x, int32_t y);
+
+/* --- Objects ------------------------------------------------------------------------------------------
+ *
+ * Immutable things a drawing refers to: images, typefaces, fonts, paths, shaders, filters, effects. One
+ * opaque type, one destructor; a function handed the wrong kind returns MP_ERR_ARG / NULL. An object keeps
+ * what it was made from alive, so its sources can be destroyed first. Constructors return NULL on failure
+ * (mp_last_error says why). Objects may be destroyed on any thread, except images borrowed from a GL
+ * texture: those go on the GL thread, before their texture does. */
+typedef struct mp_object mp_object;
+MP_API void mp_object_destroy(mp_object* object);
+
+/* Pixel formats of image bytes. */
+enum { MP_RGBA_PREMUL = 0, MP_RGBA_UNPREMUL = 1, MP_RGBA_OPAQUE = 2, MP_N32_PREMUL = 3, MP_N32_OPAQUE = 4 };
+/* tile: 0 clamp, 1 repeat. sampling: 0 nearest, 1 linear. */
+
+/* Copies the pixels. */
+MP_API mp_object* mp_image_from_pixels(const uint8_t* pixels, int32_t width, int32_t height, int64_t row_bytes,
+                                       int32_t format);
+/* Keeps a copy of the encoded bytes (PNG, JPEG, GIF, WebP) and decodes on first use. */
+MP_API mp_object* mp_image_from_encoded(const uint8_t* data, int64_t size);
+/* Shows a GL_TEXTURE_2D / RGBA8 texture (premultiplied, sRGB) without copying; the host keeps owning it. */
+MP_API mp_object* mp_image_from_texture(struct mp_gl_context* context, uint32_t texture, int32_t width, int32_t height,
+                                        int32_t bottom_left);
+MP_API mp_object* mp_image_subset(const mp_object* image, int32_t x, int32_t y, int32_t width, int32_t height);
+MP_API int32_t mp_image_size(const mp_object* image, int32_t* width, int32_t* height);
+/* Encoded bytes -> tightly packed pixels, straight from the codec: unpremultiplied output is exact, which reading
+ * a deferred image back (it decodes premultiplied) is not. With out == NULL only the size is written. */
+MP_API int32_t mp_decode_pixels(const uint8_t* data, int64_t size, int32_t format, int32_t* width, int32_t* height,
+                                uint8_t* out, int64_t capacity);
+/* The image's pixels, tightly packed, in `format`. MP_ERR_ARG when encoded bytes turn out not to decode. */
+MP_API int32_t mp_image_read_pixels(const mp_object* image, int32_t format, uint8_t* out, int64_t capacity);
+
+MP_API mp_object* mp_typeface_from_data(const uint8_t* data, int64_t size);
+
+MP_API mp_object* mp_font_create(const mp_object* typeface, float size);
+/* flags: MP_FONT_*; skew_x as SkFont (negative leans right). */
+enum { MP_FONT_SUBPIXEL = 1, MP_FONT_EMBOLDEN = 2, MP_FONT_SLIGHT_HINTING = 4 };
+MP_API int32_t mp_font_style(mp_object* font, int32_t flags, float skew_x);
+/* out: ascent (negative: up), descent. */
+MP_API int32_t mp_font_metrics(const mp_object* font, float out[2]);
+/* Advance width of UTF-8 text. */
+MP_API float mp_font_measure(const mp_object* font, const char* utf8, int32_t length);
+/* Glyph id of a code point, 0 when the typeface lacks it. */
+MP_API int32_t mp_font_glyph(const mp_object* font, int32_t code_point);
+
+/* verbs: 'M' x y, 'L' x y, 'Z'; points holds the coordinates in order. */
+MP_API mp_object* mp_path_create(const uint8_t* verbs, int32_t verb_count, const float* points, int32_t point_floats);
+
+/* matrix: 9 floats, row-major, or NULL. */
+MP_API mp_object* mp_shader_image(const mp_object* image, int32_t tile_x, int32_t tile_y, int32_t sampling,
+                                  const float* matrix);
+/* Colours are interpolated premultiplied; positions rise from 0 to 1. */
+MP_API mp_object* mp_shader_radial(float cx, float cy, float radius, const uint32_t* argb, const float* positions,
+                                   int32_t count);
+MP_API mp_object* mp_effect_create(const char* sksl, int32_t length);
+MP_API int32_t mp_effect_uniform_size(const mp_object* effect);
+MP_API mp_object* mp_shader_effect(const mp_object* effect, const uint8_t* uniforms, int32_t size,
+                                   const mp_object* child_shader);
+/* Multiplies what is drawn by an unpremultiplied colour. */
+MP_API mp_object* mp_color_filter_modulate(uint32_t argb);
+/* What is drawn plus its shadow. */
+MP_API mp_object* mp_image_filter_drop_shadow(float dx, float dy, float sigma, uint32_t argb);
+
+/* --- Drawing ------------------------------------------------------------------------------------------
+ *
+ * Immediate: each call draws on the surface now, under its current matrix, clip and layers. Bad arguments
+ * draw nothing. Paints travel by value; a NULL paint is an opaque black fill (for images: just the image). */
+enum { MP_PAINT_AA = 1, MP_PAINT_STROKE = 2, MP_PAINT_CAP_SHIFT = 4, MP_PAINT_JOIN_SHIFT = 6 };
+typedef struct mp_paint {
+    uint32_t argb;      /* unpremultiplied; its alpha byte is ignored in favour of `alpha` */
+    float alpha;        /* 0..1, not quantized to 8 bits */
+    float stroke_width;
+    uint32_t flags;     /* MP_PAINT_AA | MP_PAINT_STROKE | cap << 4 | join << 6 (butt/round/square, miter/round/bevel) */
+    const mp_object* shader;
+    const mp_object* color_filter;
+    const mp_object* image_filter;
+} mp_paint;
+
+MP_API int32_t mp_save(mp_surface* s);
+/* bounds: 4 floats (l, t, r, b) or NULL for the whole clip. Returns the save count before the call. */
+MP_API int32_t mp_save_layer(mp_surface* s, const float* bounds, const mp_paint* paint);
+MP_API int32_t mp_save_count(const mp_surface* s);
+MP_API void mp_restore_to(mp_surface* s, int32_t count);
+MP_API void mp_translate(mp_surface* s, float x, float y);
+MP_API void mp_scale(mp_surface* s, float x, float y);
+MP_API void mp_rotate(mp_surface* s, float degrees);
+MP_API void mp_concat(mp_surface* s, const float matrix[9]);
+MP_API void mp_clip_rect(mp_surface* s, float l, float t, float r, float b, int32_t antialias);
+MP_API void mp_clip_rrect(mp_surface* s, const float rect[4], const float radii[4], int32_t antialias);
+MP_API void mp_clip_path(mp_surface* s, const mp_object* path, int32_t antialias);
+/* 1 when nothing drawn inside the rect could show. */
+MP_API int32_t mp_quick_reject(const mp_surface* s, float l, float t, float r, float b);
+/* The clip in local coordinates (l, t, r, b), empty when everything is clipped. */
+MP_API void mp_clip_bounds(const mp_surface* s, float out[4]);
+
+MP_API void mp_draw_rect(mp_surface* s, float l, float t, float r, float b, const mp_paint* paint);
+/* radii: top-left, top-right, bottom-right, bottom-left. */
+MP_API void mp_draw_rrect(mp_surface* s, const float rect[4], const float radii[4], const mp_paint* paint);
+MP_API void mp_draw_circle(mp_surface* s, float cx, float cy, float radius, const mp_paint* paint);
+MP_API void mp_draw_line(mp_surface* s, float x0, float y0, float x1, float y1, const mp_paint* paint);
+MP_API void mp_draw_arc(mp_surface* s, float l, float t, float r, float b, float start, float sweep, int32_t pie,
+                        const mp_paint* paint);
+MP_API void mp_draw_path(mp_surface* s, const mp_object* path, const mp_paint* paint);
+MP_API void mp_draw_text(mp_surface* s, const char* utf8, int32_t length, float x, float y, const mp_object* font,
+                         const mp_paint* paint);
+/* src, dst: l, t, r, b. Sampling never reaches outside src. */
+MP_API void mp_draw_image(mp_surface* s, const mp_object* image, const float src[4], const float dst[4],
+                          int32_t sampling, const mp_paint* paint);
 
 /* --- GL ---------------------------------------------------------------------------------------------- */
 
@@ -91,6 +200,8 @@ typedef mp_gl_proc (*mp_gl_get_proc)(const char* name);
 MP_API mp_gl_context* mp_gl_context_create(mp_gl_get_proc get_proc);
 /* Destroy its surfaces first, with the GL context current. */
 MP_API void mp_gl_context_destroy(mp_gl_context* context);
+/* The GL context is already gone: forget every GL object without touching GL. Then destroy it as usual. */
+MP_API void mp_gl_context_abandon(mp_gl_context* context);
 /* Tells Skia the host changed GL state behind its back (call before painting after foreign GL calls). */
 MP_API int32_t mp_gl_context_reset(mp_gl_context* context);
 /* Wraps framebuffer `framebuffer` (0 = the window) of width x height; top_left = 0 for GL's own

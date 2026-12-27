@@ -26,7 +26,7 @@ import com.openmason.engine.ui.script.UiScriptOptions;
 import com.openmason.engine.ui.script.UiScriptRuntime;
 import com.openmason.engine.ui.script.UiScriptServices;
 import com.openmason.engine.ui.script.UiScripts;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Typeface;
 
 import java.io.IOException;
 import java.nio.file.Path;

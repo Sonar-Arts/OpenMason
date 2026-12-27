@@ -1,17 +1,17 @@
 package com.openmason.engine.ui.masonry;
 
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Font;
-import io.github.humbleui.skija.Image;
-import io.github.humbleui.skija.Paint;
-import io.github.humbleui.skija.PaintMode;
-import io.github.humbleui.skija.PaintStrokeCap;
-import io.github.humbleui.skija.PaintStrokeJoin;
-import io.github.humbleui.skija.Path;
-import io.github.humbleui.skija.PathBuilder;
-import io.github.humbleui.skija.SamplingMode;
-import io.github.humbleui.types.RRect;
-import io.github.humbleui.types.Rect;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Font;
+import com.openmason.engine.ui.paint.Image;
+import com.openmason.engine.ui.paint.Paint;
+import com.openmason.engine.ui.paint.PaintMode;
+import com.openmason.engine.ui.paint.PaintStrokeCap;
+import com.openmason.engine.ui.paint.PaintStrokeJoin;
+import com.openmason.engine.ui.paint.Path;
+import com.openmason.engine.ui.paint.PathBuilder;
+import com.openmason.engine.ui.paint.SamplingMode;
+import com.openmason.engine.ui.paint.RRect;
+import com.openmason.engine.ui.paint.Rect;
 
 /**
  * Stateless Skija drawing primitives shared by every MasonryUI widget.
@@ -383,7 +383,7 @@ public final class MPainter {
         try (Paint paint = new Paint()) {
             Rect src = Rect.makeWH(image.getWidth(), image.getHeight());
             Rect dst = Rect.makeXYWH(x, y, w, h);
-            canvas.drawImageRect(image, src, dst, SamplingMode.DEFAULT, paint, true);
+            canvas.drawImageRect(image, src, dst, SamplingMode.DEFAULT, paint);
         }
     }
 

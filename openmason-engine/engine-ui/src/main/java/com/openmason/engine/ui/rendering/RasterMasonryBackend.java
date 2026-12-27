@@ -1,11 +1,8 @@
 package com.openmason.engine.ui.rendering;
 
-import io.github.humbleui.skija.Bitmap;
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.ColorType;
-import io.github.humbleui.skija.ImageInfo;
-import io.github.humbleui.skija.Pixmap;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.MasonPaint;
+import com.openmason.engine.ui.paint.Typeface;
 
 /**
  * Masonry on the CPU: the raster reference path. Same widget code, Skia's software rasterizer,
@@ -25,10 +22,7 @@ public final class RasterMasonryBackend extends MasonryBackend {
 
     private final Typeface typeface;
     private final boolean ownsTypeface;
-    private Bitmap bitmap;
-    private Canvas canvas;
-    private int width;
-    private int height;
+    private MasonPaint.Surface surface;
     private int frameDepth;
 
     /** @param ownsTypeface close {@code typeface} on {@link #dispose()} */
@@ -45,10 +39,10 @@ public final class RasterMasonryBackend extends MasonryBackend {
 
     @Override
     public void beginFrame(int newWidth, int newHeight, float pixelRatio) {
-        if (frameDepth == 0 && newWidth > 0 && newHeight > 0 && (newWidth != width || newHeight != height)) {
+        if (frameDepth == 0 && newWidth > 0 && newHeight > 0 && (newWidth != width() || newHeight != height())) {
             allocate(newWidth, newHeight);
         }
-        if (canvas != null) {
+        if (surface != null) {
             frameDepth++;
         }
     }
@@ -65,15 +59,15 @@ public final class RasterMasonryBackend extends MasonryBackend {
 
     @Override
     public Canvas getCanvas() {
-        if (canvas == null) {
+        if (surface == null) {
             throw new IllegalStateException("Raster backend has no surface yet");
         }
-        return canvas;
+        return surface.canvas();
     }
 
     @Override
     public boolean isAvailable() {
-        return canvas != null;
+        return surface != null;
     }
 
     @Override
@@ -82,54 +76,35 @@ public final class RasterMasonryBackend extends MasonryBackend {
     }
 
     public int width() {
-        return width;
+        return surface == null ? 0 : surface.width();
     }
 
     public int height() {
-        return height;
+        return surface == null ? 0 : surface.height();
     }
 
     /** Unpremultiplied ARGB of one pixel (for assertions). */
     public int colorAt(int x, int y) {
-        return bitmap.getColor(x, y);
+        return surface.colorAt(x, y);
     }
 
     /** True when pixels are stored B, G, R, A (Skia N32 on little-endian); else R, G, B, A. */
     public boolean isBgra() {
-        return bitmap.getImageInfo().getColorType() == ColorType.BGRA_8888;
+        return surface.isBgra();
     }
 
     /** Premultiplied pixels, top-down, packed as {@code 0xRRGGBBAA} whatever the storage order. */
     public int[] premultipliedRgba() {
-        byte[] raw = bitmap.readPixels();
-        int[] out = new int[width * height];
-        int stride = rowBytes();
-        boolean bgra = isBgra();
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                int i = y * stride + x * 4;
-                int c0 = raw[i] & 0xFF;
-                int c2 = raw[i + 2] & 0xFF;
-                int r = bgra ? c2 : c0;
-                int b = bgra ? c0 : c2;
-                out[y * width + x] = r << 24 | (raw[i + 1] & 0xFF) << 16 | b << 8 | (raw[i + 3] & 0xFF);
-            }
-        }
-        return out;
+        return surface.premultipliedRgba();
     }
 
     /** Native address of the pixels, valid until the next resize or {@link #dispose()}. */
     public long pixelAddress() {
-        Pixmap pixmap = bitmap.peekPixels();
-        try {
-            return pixmap.getAddr();
-        } finally {
-            pixmap.close();
-        }
+        return surface.pixelAddress();
     }
 
     public int rowBytes() {
-        return (int) bitmap.getRowBytes();
+        return surface.rowBytes();
     }
 
     @Override
@@ -142,25 +117,14 @@ public final class RasterMasonryBackend extends MasonryBackend {
 
     private void allocate(int w, int h) {
         release();
-        bitmap = new Bitmap();
-        bitmap.allocPixels(ImageInfo.makeN32Premul(w, h));
-        bitmap.erase(0);
-        canvas = new Canvas(bitmap);
-        width = w;
-        height = h;
+        surface = MasonPaint.Surface.raster(w, h);
     }
 
     private void release() {
         frameDepth = 0;
-        if (canvas != null) {
-            canvas.close();
-            canvas = null;
+        if (surface != null) {
+            surface.close();
+            surface = null;
         }
-        if (bitmap != null) {
-            bitmap.close();
-            bitmap = null;
-        }
-        width = 0;
-        height = 0;
     }
 }

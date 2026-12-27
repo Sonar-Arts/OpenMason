@@ -1,7 +1,7 @@
 package com.openmason.engine.ui.theme;
 
 import com.openmason.engine.ui.runtime.UiRect;
-import io.github.humbleui.skija.Canvas;
+import com.openmason.engine.ui.paint.Canvas;
 
 /**
  * Paints one named {@code -sb-surface} into an element's box (#384): after the element's

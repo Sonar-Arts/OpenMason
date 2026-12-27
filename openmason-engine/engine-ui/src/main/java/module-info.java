@@ -8,11 +8,6 @@ module openmason.engine.ui {
 
     requires transitive openmason.engine.core;
 
-    // Skija (Skia bindings) for Masonry (#286). Transitive: Canvas, Font, Image and Typeface appear in
-    // the exported Masonry API.
-    requires transitive io.github.humbleui.skija.shared;
-    requires transitive io.github.humbleui.types;
-
     requires com.fasterxml.jackson.core;
     requires com.fasterxml.jackson.annotation;
     requires java.logging;

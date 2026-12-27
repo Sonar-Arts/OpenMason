@@ -1,10 +1,7 @@
 package com.openmason.main.systems.uiEditor.view;
 
 import com.openmason.engine.ui.masonry.textures.MTexture;
-import io.github.humbleui.skija.Bitmap;
-import io.github.humbleui.skija.ColorAlphaType;
-import io.github.humbleui.skija.ColorType;
-import io.github.humbleui.skija.ImageInfo;
+import com.openmason.engine.ui.paint.PixelFormat;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
@@ -32,14 +29,7 @@ final class SheetTexture implements AutoCloseable {
         }
         int w = texture.width();
         int h = texture.height();
-        byte[] rgba;
-        try (Bitmap bm = new Bitmap()) {
-            bm.allocPixels(new ImageInfo(w, h, ColorType.RGBA_8888, ColorAlphaType.UNPREMUL));
-            if (!texture.image().readPixels(bm)) {
-                return;
-            }
-            rgba = bm.readPixels();
-        }
+        byte[] rgba = texture.image().readPixels(PixelFormat.RGBA_UNPREMUL).bytes();
         ByteBuffer buf = BufferUtils.createByteBuffer(rgba.length).put(rgba).flip();
         int previous = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
         int alignment = GL11.glGetInteger(GL11.GL_UNPACK_ALIGNMENT);

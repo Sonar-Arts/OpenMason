@@ -19,7 +19,7 @@ import com.openmason.main.systems.uiEditor.command.NodeCommands;
 import com.openmason.main.systems.uiEditor.document.NodeLocation;
 import com.openmason.main.systems.uiEditor.document.UiEditorDocument;
 import com.openmason.main.systems.target.GameUiFixtures;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Typeface;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;

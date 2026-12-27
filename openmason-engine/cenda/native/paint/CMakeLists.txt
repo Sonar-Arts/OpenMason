@@ -4,17 +4,18 @@
 # Linux, and only hosts that paint (the UI runtime, the editor) should carry that. The engine's core
 # library stays loadable on a server. The Skia it links is the one Skija links (cmake/MasonSkia.cmake).
 
-add_library(mason_paint SHARED src/paint.cpp)
+add_library(mason_paint SHARED src/paint.cpp src/objects.cpp src/draw.cpp)
 target_include_directories(mason_paint PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_definitions(mason_paint PRIVATE MASON_PAINT_BUILD "MASON_SKIA_RELEASE=\"${MASON_SKIA_RELEASE}\"")
-target_link_libraries(mason_paint PRIVATE mason::skia)
+# The UI runtime is part of this library: it needs Skia, and nothing else in the engine needs it.
+target_link_libraries(mason_paint PRIVATE mason::skia mason_ui)
 if(NOT MSVC)
     # MSVC is left out: Skia's templates instantiate in our translation unit and trip /W4 there, which
     # /external does not silence.
     target_link_libraries(mason_paint PRIVATE cenda_warnings)
 endif()
 
-# Only mp_* leaves the library: Skia's own symbols stay private, so this copy of Skia can never be bound to
+# Only mp_* and mui_* leave the library: Skia's own symbols stay private, so this copy of Skia can never be bound to
 # (or bind to) the one inside Skija's library in the same process.
 set_target_properties(mason_paint PROPERTIES
         CXX_VISIBILITY_PRESET hidden

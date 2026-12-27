@@ -16,7 +16,7 @@ import com.openmason.engine.ui.theme.UiTheme;
 import com.openmason.engine.ui.theme.UiThemeProvider;
 import com.openmason.engine.ui.theme.UiThemeWidget;
 import com.openmason.engine.ui.theme.UiThemes;
-import io.github.humbleui.skija.Canvas;
+import com.openmason.engine.ui.paint.Canvas;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

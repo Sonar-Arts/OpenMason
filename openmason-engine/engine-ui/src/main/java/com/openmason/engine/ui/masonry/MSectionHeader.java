@@ -1,7 +1,7 @@
 package com.openmason.engine.ui.masonry;
 
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Font;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Font;
 
 /**
  * Section divider: a centered label flanked by thin horizontal rules, the

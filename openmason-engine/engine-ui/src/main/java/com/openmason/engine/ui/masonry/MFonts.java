@@ -1,8 +1,8 @@
 package com.openmason.engine.ui.masonry;
 
 import com.openmason.engine.ui.rendering.MasonryBackend;
-import io.github.humbleui.skija.Font;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Font;
+import com.openmason.engine.ui.paint.Typeface;
 
 import java.util.HashMap;
 import java.util.Map;

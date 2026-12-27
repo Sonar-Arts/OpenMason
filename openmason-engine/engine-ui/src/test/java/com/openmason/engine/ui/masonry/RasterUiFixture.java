@@ -1,10 +1,8 @@
 package com.openmason.engine.ui.masonry;
 
 import com.openmason.engine.ui.rendering.RasterMasonryBackend;
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Data;
-import io.github.humbleui.skija.FontMgr;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Typeface;
 
 import java.io.InputStream;
 
@@ -87,7 +85,7 @@ final class RasterUiFixture {
             if (in == null) {
                 throw new IllegalStateException("pinned test font missing: /fonts/Minecraft.ttf");
             }
-            return FontMgr.getDefault().makeFromData(Data.makeFromBytes(in.readAllBytes()));
+            return Typeface.makeFromData(in.readAllBytes());
         } catch (Exception e) {
             throw new IllegalStateException("could not load the game typeface", e);
         }

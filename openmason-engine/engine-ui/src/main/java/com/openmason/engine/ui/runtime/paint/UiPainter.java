@@ -28,14 +28,13 @@ import com.openmason.engine.ui.runtime.layout.PaintOrder;
 import com.openmason.engine.ui.runtime.layout.ScrollbarGeometry;
 import com.openmason.engine.ui.runtime.style.ComputedStyle;
 import com.openmason.engine.ui.runtime.style.StyleValues;
-import io.github.humbleui.skija.BlendMode;
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.ClipMode;
-import io.github.humbleui.skija.ColorFilter;
-import io.github.humbleui.skija.Font;
-import io.github.humbleui.skija.Matrix33;
-import io.github.humbleui.skija.Paint;
-import io.github.humbleui.types.Rect;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.ColorFilter;
+import com.openmason.engine.ui.paint.Font;
+import com.openmason.engine.ui.paint.ImageFilter;
+import com.openmason.engine.ui.paint.Matrix33;
+import com.openmason.engine.ui.paint.Paint;
+import com.openmason.engine.ui.paint.Rect;
 
 import java.util.List;
 
@@ -307,7 +306,7 @@ public final class UiPainter {
             if (clip) {
                 canvas.save();
                 UiRect r = el.rect();
-                canvas.clipRect(Rect.makeXYWH(r.x(), r.y(), r.width(), r.height()), ClipMode.INTERSECT,
+                canvas.clipRect(Rect.makeXYWH(r.x(), r.y(), r.width(), r.height()), 
                     "antialias".equals(s.keyword("-sb-clip", "hard")));
             }
             for (UiElement c : children) {
@@ -356,7 +355,7 @@ public final class UiPainter {
         if (tintValue != null) {
             int tint = StyleValues.color(tintValue, 0xFFFFFFFF);
             if (tint != 0xFFFFFFFF) {
-                try (ColorFilter f = ColorFilter.makeBlend(tint, BlendMode.MODULATE);
+                try (ColorFilter f = ColorFilter.makeModulate(tint);
                      Paint p = new Paint().setColorFilter(f)) {
                     canvas.saveLayer(null, p);
                 }
@@ -402,7 +401,7 @@ public final class UiPainter {
                 UiImage img = host.image(el, assetRef(el.prop("source")));
                 if (img != null) {
                     if (imageShadow && s.get("-sb-shadow-color") != null) {
-                        try (io.github.humbleui.skija.ImageFilter f = shadowFilter(s, scale)) {
+                        try (ImageFilter f = shadowFilter(s, scale)) {
                             SpritePainter.withFilter(f, () -> image(ui, canvas, el, img, r, s, scale));
                         }
                     } else {
@@ -446,19 +445,18 @@ public final class UiPainter {
             return -1;
         }
         int count = canvas.getSaveCount();
-        try (io.github.humbleui.skija.ImageFilter f = shadowFilter(s, scale);
+        try (ImageFilter f = shadowFilter(s, scale);
              Paint p = new Paint().setImageFilter(f)) {
             canvas.saveLayer(null, p);
         }
         return count;
     }
 
-    private static io.github.humbleui.skija.ImageFilter shadowFilter(ComputedStyle s, float scale) {
+    private static ImageFilter shadowFilter(ComputedStyle s, float scale) {
         float dx = s.length("-sb-shadow-offset-x").px(scale, 0);
         float dy = s.length("-sb-shadow-offset-y").px(scale, 0);
         float sigma = s.length("-sb-shadow-blur").px(scale, 0);
-        return io.github.humbleui.skija.ImageFilter.makeDropShadow(dx, dy, sigma, sigma,
-            StyleValues.color(s.get("-sb-shadow-color"), 0), null);
+        return ImageFilter.makeDropShadow(dx, dy, sigma, StyleValues.color(s.get("-sb-shadow-color"), 0));
     }
 
     // ── text fields (#288) ──────────────────────────────────────────────────

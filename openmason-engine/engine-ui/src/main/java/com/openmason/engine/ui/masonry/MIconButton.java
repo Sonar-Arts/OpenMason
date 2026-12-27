@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.masonry;
 
-import io.github.humbleui.skija.Canvas;
+import com.openmason.engine.ui.paint.Canvas;
 
 /**
  * Square-ish stone button that draws an {@link MSymbol} instead of a text

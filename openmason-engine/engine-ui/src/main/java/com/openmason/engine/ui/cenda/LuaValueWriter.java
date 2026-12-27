@@ -43,7 +43,7 @@ public final class LuaValueWriter {
     private long position;
     private int count;
 
-    LuaValueWriter(Arena arena, long initialCapacity) {
+    public LuaValueWriter(Arena arena, long initialCapacity) {
         this.arena = arena;
         this.segment = arena.allocate(Math.max(64, initialCapacity), 8);
     }

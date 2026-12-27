@@ -50,6 +50,13 @@ public final class LuaValueReader {
         read = 0;
     }
 
+    /** The one value encoded at {@code bytes}; {@link UiValue#NULL} for none. */
+    public static UiValue decode(MemorySegment bytes, long byteLength) {
+        LuaValueReader r = new LuaValueReader();
+        r.bind(bytes.address(), byteLength, byteLength == 0 ? 0 : 1);
+        return r.value();
+    }
+
     /** Number of top-level values. */
     public int count() {
         return count;

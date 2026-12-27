@@ -1,7 +1,7 @@
 package com.openmason.engine.ui.masonry;
 
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Font;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Font;
 
 /**
  * A keycap and what it does: {@code [SPACE] Confirm}, {@code [E] Talk}, {@code [ESC] Skip}. The

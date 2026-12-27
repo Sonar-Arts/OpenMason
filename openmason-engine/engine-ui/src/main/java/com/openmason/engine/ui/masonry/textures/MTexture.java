@@ -5,14 +5,8 @@ import com.openmason.engine.format.omt.OMTReader;
 import com.openmason.engine.format.omt.OmtCompositor;
 import com.openmason.engine.format.omt.TextureBytes;
 import com.openmason.engine.format.spi.Formats;
-import io.github.humbleui.skija.Bitmap;
-import io.github.humbleui.skija.Codec;
-import io.github.humbleui.skija.ColorAlphaType;
-import io.github.humbleui.skija.ColorType;
-import io.github.humbleui.skija.Data;
-import io.github.humbleui.skija.Image;
-import io.github.humbleui.skija.ImageInfo;
-import io.github.humbleui.types.IRect;
+import com.openmason.engine.ui.paint.Image;
+import com.openmason.engine.ui.paint.PixelFormat;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -41,7 +35,10 @@ public final class MTexture implements AutoCloseable {
     private final Image image;
     private final int width;
     private final int height;
-    private final Map<IRect, Image> regions = new HashMap<>();
+    private record Region(int x, int y, int w, int h) {
+    }
+
+    private final Map<Region, Image> regions = new HashMap<>();
     private volatile boolean closed;
 
     private MTexture(String resourcePath, Image image, int width, int height) {
@@ -75,7 +72,7 @@ public final class MTexture implements AutoCloseable {
         if (x == 0 && y == 0 && w == width && h == height) {
             return image;
         }
-        return regions.computeIfAbsent(IRect.makeXYWH(x, y, w, h), image::makeSubset);
+        return regions.computeIfAbsent(new Region(x, y, w, h), r -> image.makeSubset(x, y, w, h));
     }
 
     @Override
@@ -230,8 +227,7 @@ public final class MTexture implements AutoCloseable {
 
     /** Straight-alpha RGBA bytes as an image; Skia premultiplies once, at draw time. */
     public static Image rgbaImage(int w, int h, byte[] rgba) {
-        return Image.makeRasterFromBytes(new ImageInfo(w, h, ColorType.RGBA_8888, ColorAlphaType.UNPREMUL),
-                rgba, w * 4L);
+        return Image.makeRaster(w, h, PixelFormat.RGBA_UNPREMUL, rgba, w * 4L);
     }
 
     /**
@@ -240,17 +236,9 @@ public final class MTexture implements AutoCloseable {
      * {@code Image.makeFromEncoded} drew, down to the rounding of translucent pixels (#299).
      */
     static Image decodePngPremul(byte[] png) {
-        try (Data data = Data.makeFromBytes(png); Codec codec = Codec.makeFromData(data)) {
-            int w = codec.getSize().getX();
-            int h = codec.getSize().getY();
-            ImageInfo info = new ImageInfo(w, h, ColorType.N32, ColorAlphaType.PREMUL);
-            try (Bitmap bitmap = new Bitmap()) {
-                if (!bitmap.allocPixels(info)) {
-                    return null;
-                }
-                codec.readPixels(bitmap);
-                return Image.makeRasterFromBytes(info, bitmap.readPixels(), w * 4L);
-            }
+        try {
+            Image.Pixels p = Image.decode(png, PixelFormat.N32_PREMUL);
+            return Image.makeRaster(p.width(), p.height(), PixelFormat.N32_PREMUL, p.bytes(), p.width() * 4L);
         } catch (RuntimeException e) {
             System.err.println("[MTexture] Failed to decode a PNG texture: " + e.getMessage());
             return null;
@@ -260,16 +248,9 @@ public final class MTexture implements AutoCloseable {
     /** Decodes a PNG to straight-alpha RGBA without colour management (texture bytes are data). */
     public static OmtCompositor.PngDecoder.Decoded decodePng(byte[] png) {
         if (png == null || png.length == 0) return null;
-        try (Data data = Data.makeFromBytes(png); Codec codec = Codec.makeFromData(data)) {
-            int w = codec.getSize().getX();
-            int h = codec.getSize().getY();
-            try (Bitmap bitmap = new Bitmap()) {
-                if (!bitmap.allocPixels(new ImageInfo(w, h, ColorType.RGBA_8888, ColorAlphaType.UNPREMUL))) {
-                    return null;
-                }
-                codec.readPixels(bitmap);
-                return new OmtCompositor.PngDecoder.Decoded(w, h, bitmap.readPixels());
-            }
+        try {
+            Image.Pixels p = Image.decode(png, PixelFormat.RGBA_UNPREMUL);
+            return new OmtCompositor.PngDecoder.Decoded(p.width(), p.height(), p.bytes());
         } catch (RuntimeException e) {
             System.err.println("[MTexture] Failed to decode a PNG layer: " + e.getMessage());
             return null;

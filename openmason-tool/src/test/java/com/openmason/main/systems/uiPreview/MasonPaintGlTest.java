@@ -8,8 +8,6 @@ import io.github.humbleui.skija.ColorType;
 import io.github.humbleui.skija.DirectContext;
 import io.github.humbleui.skija.FramebufferFormat;
 import io.github.humbleui.skija.Paint;
-import io.github.humbleui.skija.Picture;
-import io.github.humbleui.skija.PictureRecorder;
 import io.github.humbleui.skija.Surface;
 import io.github.humbleui.skija.SurfaceOrigin;
 import io.github.humbleui.types.RRect;
@@ -17,10 +15,8 @@ import io.github.humbleui.types.Rect;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL;
 
-import java.lang.foreign.MemorySegment;
 import java.nio.ByteBuffer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,11 +27,9 @@ import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33.*;
 
 /**
- * OpenMason #4: MasonPaint's GL backend against Skija's on the same context (opt in with
- * {@code -Dopenmason.paint.gl=true}; needs a display). The same picture is painted into two identical
- * framebuffers, one through Skija ({@code DirectContext.makeGL}, as {@code SkiaGlRenderer} wraps its target) and
- * one through MasonPaint ({@code mp_gl_*}, GL entry points resolved through GLFW). Same Skia, same driver, same
- * target: the framebuffers must hold the same pixels.
+ * The Mason canvas on GL against Skija on the same context (OpenMason #4, #5; opt in with
+ * {@code -Dopenmason.paint.gl=true}, needs a display): the same calls into two identical framebuffers, one through
+ * Skija, one through {@link MasonPaint}. Same Skia, same driver, same target: the same pixels.
  */
 class MasonPaintGlTest {
 
@@ -98,53 +92,60 @@ class MasonPaintGlTest {
     }
 
     /** Anti-aliased shapes, a clip that needs the stencil, translucency over an opaque ground. */
-    private static byte[] scene() {
-        try (PictureRecorder recorder = new PictureRecorder()) {
-            Canvas c = recorder.beginRecording(Rect.makeWH(W, H));
-            c.clear(0xFF203040);
-            try (Paint p = new Paint().setAntiAlias(true)) {
-                p.setColor(0xF04E4E4E);
-                c.drawRRect(RRect.makeXYWH(20.5f, 15.25f, 180f, 120f, 9f), p);
-                c.save();
-                c.translate(W / 2f, H / 2f);
-                c.rotate(12f);
-                c.translate(-W / 2f, -H / 2f);
-                c.clipRRect(RRect.makeXYWH(60f, 40f, 200f, 110f, 30f), true);
-                p.setColor(0xFFFFDC64);
-                c.drawCircle(150f, 100f, 70f, p);
-                p.setColor(0x8033AAFF);
-                c.drawRect(Rect.makeXYWH(100f, 30f, 150f, 150f), p);
-                c.restore();
-                p.setColor(0xFFE02020).setStrokeWidth(2.5f).setMode(io.github.humbleui.skija.PaintMode.STROKE);
-                c.drawLine(10f, 190f, 310f, 12f, p);
-            }
-            try (Picture picture = recorder.finishRecordingAsPicture()) {
-                return picture.serializeToData().getBytes();
-            }
+    private static void skijaScene(Canvas c) {
+        c.clear(0xFF203040);
+        try (Paint p = new Paint().setAntiAlias(true)) {
+            p.setColor(0xF04E4E4E);
+            c.drawRRect(RRect.makeXYWH(20.5f, 15.25f, 180f, 120f, 9f), p);
+            c.save();
+            c.translate(W / 2f, H / 2f).rotate(12f).translate(-W / 2f, -H / 2f);
+            c.clipRRect(RRect.makeXYWH(60f, 40f, 200f, 110f, 30f), true);
+            p.setColor(0xFFFFDC64);
+            c.drawCircle(150f, 100f, 70f, p);
+            c.saveLayer(null, new Paint().setAlphaf(0.5f));
+            p.setColor(0xFF33AAFF);
+            c.drawRect(Rect.makeXYWH(100f, 30f, 150f, 150f), p);
+            c.restore();
+            c.restore();
+            p.setColor(0xFFE02020).setStrokeWidth(2.5f).setMode(io.github.humbleui.skija.PaintMode.STROKE);
+            c.drawLine(10f, 190f, 310f, 12f, p);
         }
+    }
+
+    private static void masonScene(com.openmason.engine.ui.paint.Canvas c) {
+        var p = new com.openmason.engine.ui.paint.Paint();
+        c.clear(0xFF203040);
+        c.drawRRect(com.openmason.engine.ui.paint.RRect.makeXYWH(20.5f, 15.25f, 180f, 120f, 9f), p.setColor(0xF04E4E4E));
+        c.save();
+        c.translate(W / 2f, H / 2f).rotate(12f).translate(-W / 2f, -H / 2f);
+        c.clipRRect(com.openmason.engine.ui.paint.RRect.makeXYWH(60f, 40f, 200f, 110f, 30f), true);
+        c.drawCircle(150f, 100f, 70f, p.setColor(0xFFFFDC64));
+        c.saveLayer(null, new com.openmason.engine.ui.paint.Paint().setAlphaf(0.5f));
+        c.drawRect(com.openmason.engine.ui.paint.Rect.makeXYWH(100f, 30f, 150f, 150f), p.setColor(0xFF33AAFF));
+        c.restore();
+        c.restore();
+        c.drawLine(10f, 190f, 310f, 12f, p.setColor(0xFFE02020).setStrokeWidth(2.5f)
+            .setMode(com.openmason.engine.ui.paint.PaintMode.STROKE));
     }
 
     @Test
     void theGlBackendPaintsWhatSkijaPaintsOnTheSameContext() {
-        byte[] skp = scene();
         int javaFbo = framebuffer(), nativeFbo = framebuffer();
 
         try (DirectContext context = DirectContext.makeGL();
              BackendRenderTarget target = BackendRenderTarget.makeGL(W, H, 0, 8, javaFbo, FramebufferFormat.GR_GL_RGBA8);
              Surface surface = Surface.wrapBackendRenderTarget(context, target, SurfaceOrigin.BOTTOM_LEFT,
-                 ColorType.RGBA_8888, ColorSpace.getSRGB());
-             Picture picture = Picture.makeFromData(io.github.humbleui.skija.Data.makeFromBytes(skp))) {
-            surface.getCanvas().drawPicture(picture);
+                 ColorType.RGBA_8888, ColorSpace.getSRGB())) {
+            skijaScene(surface.getCanvas());
             context.flush();
             context.submit(true);
         }
         byte[] expected = read(javaFbo);
 
         // Skija left its own GL state behind; MasonPaint starts from a fresh context object, which assumes nothing.
-        MemorySegment getProc = MemorySegment.ofAddress(GLFW.Functions.GetProcAddress);
-        try (MasonPaint.GlContext context = MasonPaint.GlContext.create(getProc)) {
+        try (MasonPaint.GlContext context = MasonPaint.GlContext.current()) {
             try (MasonPaint.Surface surface = context.wrap(W, H, nativeFbo, false)) {
-                surface.drawPicture(skp);
+                masonScene(surface.canvas());
                 surface.flush();
             }
         }

@@ -27,13 +27,13 @@ final class NeutralTheme {
         for (MSymbol sym : MSymbol.values()) {
             b.symbol(sym.name().toLowerCase(Locale.ROOT).replace('_', '-'), new SymbolPainter() {
                 @Override
-                public void draw(io.github.humbleui.skija.Canvas canvas, float x, float y, float w, float h,
+                public void draw(com.openmason.engine.ui.paint.Canvas canvas, float x, float y, float w, float h,
                                  int color) {
                     sym.draw(canvas, x, y, w, h, color);
                 }
 
                 @Override
-                public void drawWithShadow(io.github.humbleui.skija.Canvas canvas, float x, float y, float w,
+                public void drawWithShadow(com.openmason.engine.ui.paint.Canvas canvas, float x, float y, float w,
                                            float h, int color, int shadow) {
                     sym.drawWithShadow(canvas, x, y, w, h, color, shadow);
                 }
@@ -43,7 +43,7 @@ final class NeutralTheme {
     }
 
     /** The stone button at its device-px radius, as the legacy painters drew it. */
-    private static void button(io.github.humbleui.skija.Canvas canvas,
+    private static void button(com.openmason.engine.ui.paint.Canvas canvas,
                                com.openmason.engine.ui.runtime.UiRect r, int fill) {
         MPainter.stoneSurface(canvas, r.x(), r.y(), r.width(), r.height(), MStyle.BUTTON_RADIUS,
             fill, MStyle.BUTTON_BORDER, MStyle.BUTTON_HIGHLIGHT, MStyle.BUTTON_SHADOW,

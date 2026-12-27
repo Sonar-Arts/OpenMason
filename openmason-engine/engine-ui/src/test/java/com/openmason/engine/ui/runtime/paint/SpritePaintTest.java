@@ -15,6 +15,9 @@ import com.openmason.engine.format.omui.UiSpriteSheet.Sprite;
 import com.openmason.engine.format.omui.UiValue;
 import com.openmason.engine.format.sbui.SbuiArchive;
 import com.openmason.engine.ui.assets.AssetResolver;
+import com.openmason.engine.ui.paint.Rect;
+import com.openmason.engine.ui.paint.PixelFormat;
+import com.openmason.engine.ui.paint.Image;
 import com.openmason.engine.ui.assets.ProjectAssetSource;
 import com.openmason.engine.ui.assets.ProjectFolder;
 import com.openmason.engine.ui.assets.SpriteFixtures;
@@ -27,10 +30,6 @@ import com.openmason.engine.ui.runtime.UiElement;
 import com.openmason.engine.ui.runtime.UiPreferences;
 import com.openmason.engine.ui.runtime.UiRect;
 import com.openmason.engine.ui.runtime.UiRuntimeContext;
-import io.github.humbleui.skija.Bitmap;
-import io.github.humbleui.skija.ColorAlphaType;
-import io.github.humbleui.skija.ColorType;
-import io.github.humbleui.skija.ImageInfo;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -170,15 +169,11 @@ class SpritePaintTest {
                 new Layer("glaze", true, 0.5f, png(2, 1, (x, y) -> x == 0 ? 0x800000FF : 0xFF00FF00)));
         MTexture t = MTexture.loadFromOmtBytes("t", art);
         assertNotNull(t);
-        try (Bitmap bm = new Bitmap()) {
-            bm.allocPixels(new ImageInfo(2, 1, ColorType.RGBA_8888, ColorAlphaType.UNPREMUL));
-            assertTrue(t.image().readPixels(bm));
-            byte[] px = bm.readPixels();
-            // srcA = 128/255 * 0.5 = 0.251; red * 0.749 + blue * 0.251
-            assertArrayEquals(new byte[]{(byte) 191, 0, 64, (byte) 255}, java.util.Arrays.copyOfRange(px, 0, 4));
-            // an opaque layer at 50 %: half red, half green
-            assertArrayEquals(new byte[]{(byte) 128, (byte) 128, 0, (byte) 255}, java.util.Arrays.copyOfRange(px, 4, 8));
-        }
+        byte[] px = t.image().readPixels(PixelFormat.RGBA_UNPREMUL).bytes();
+        // srcA = 128/255 * 0.5 = 0.251; red * 0.749 + blue * 0.251
+        assertArrayEquals(new byte[]{(byte) 191, 0, 64, (byte) 255}, java.util.Arrays.copyOfRange(px, 0, 4));
+        // an opaque layer at 50 %: half red, half green
+        assertArrayEquals(new byte[]{(byte) 128, (byte) 128, 0, (byte) 255}, java.util.Arrays.copyOfRange(px, 4, 8));
         assertNotNull(new OMTReader().read(art), "fixture is a real OMT");
         t.close();
     }
@@ -332,7 +327,7 @@ class SpritePaintTest {
             assertEquals(afterFirst, finds[0], "frames never touch the sources again");
             assertEquals(textures, cache.size(), "one decoded texture serves every frame");
             assertSame(region, assets.image(SHEET_ID + "#blink"), "regions are resolved once per sheet revision");
-            io.github.humbleui.skija.Image sub = region.texture().region(0, 0, 3, 3);
+            com.openmason.engine.ui.paint.Image sub = region.texture().region(0, 0, 3, 3);
             assertSame(sub, region.texture().region(0, 0, 3, 3), "sub-images are cut once and owned by the texture");
             region.texture().close();
             assertTrue(sub.isClosed(), "closing the texture releases its sub-images");
@@ -406,13 +401,9 @@ class SpritePaintTest {
         MTexture t = MTexture.decode("t", art);
         assertNotNull(t);
         assertEquals(4, t.width());
-        try (Bitmap bm = new Bitmap()) {
-            bm.allocPixels(new ImageInfo(4, 2, ColorType.RGBA_8888, ColorAlphaType.UNPREMUL));
-            assertTrue(t.image().readPixels(bm));
-            byte[] px = bm.readPixels();
-            assertEquals((byte) 255, px[0], "left half red");
-            assertEquals((byte) 255, px[3 * 4 + 2], "right half blue");
-        }
+        byte[] px = t.image().readPixels(PixelFormat.RGBA_UNPREMUL).bytes();
+        assertEquals((byte) 255, px[0], "left half red");
+        assertEquals((byte) 255, px[3 * 4 + 2], "right half blue");
         t.close();
         byte[] hidden = omt(5, 3, new Layer("off", false, 1f, png(5, 3, (x, y) -> 0xFFFFFFFF)));
         MTexture empty = MTexture.decode("h", hidden);

@@ -1,15 +1,9 @@
 package com.openmason.engine.ui.rendering;
 
-import io.github.humbleui.skija.BackendTexture;
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.ColorAlphaType;
-import io.github.humbleui.skija.ColorSpace;
-import io.github.humbleui.skija.ColorType;
-import io.github.humbleui.skija.DirectContext;
-import io.github.humbleui.skija.GLTextureInfo;
-import io.github.humbleui.skija.Image;
-import io.github.humbleui.skija.ImageInfo;
-import io.github.humbleui.skija.SurfaceOrigin;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Image;
+import com.openmason.engine.ui.paint.MasonPaint;
+import com.openmason.engine.ui.paint.PixelFormat;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
@@ -26,7 +20,7 @@ import java.util.Map;
  * that lets a draw provider do its GL work in {@code prepare} and paint the result through the
  * document's canvas, so it follows the document's transforms, clips, opacity and paint order.
  *
- * <p><b>GPU frames.</b> {@link SkiaGlRenderer} announces the {@link DirectContext} of the frame
+ * <p><b>GPU frames.</b> {@link SkiaGlRenderer} announces the {@link MasonPaint.GlContext} of the frame
  * it is painting ({@link #beginGpuFrame}); {@link #borrow} wraps the texture without copying.
  * The texture stays the caller's: Skia never deletes it.
  *
@@ -41,15 +35,12 @@ import java.util.Map;
  */
 public final class GlTextureImages {
 
-    private static final int GL_RGBA8 = 0x8058;
-    /** The texture is the caller's: nothing to release when Skia drops its wrapper. */
-    private static final Runnable NO_RELEASE = () -> { };
 
     private record Key(int texture, int width, int height, boolean bottomLeft) {
     }
 
     private static final class FrameState {
-        DirectContext context;
+        MasonPaint.GlContext context;
         final Map<Key, Image> images = new HashMap<>();
         final List<Image> retired = new ArrayList<>();
     }
@@ -92,7 +83,7 @@ public final class GlTextureImages {
     }
 
     /** Called by {@link SkiaGlRenderer#begin}: images now wrap textures through {@code context}. */
-    static void beginGpuFrame(DirectContext context) {
+    static void beginGpuFrame(MasonPaint.GlContext context) {
         FrameState state = STATE.get();
         retireAll(state);
         state.context = context;
@@ -121,16 +112,8 @@ public final class GlTextureImages {
         return STATE.get().images.size();
     }
 
-    private static Image wrap(DirectContext context, Key key) {
-        BackendTexture backend = BackendTexture.makeGL(key.width(), key.height(), false,
-                new GLTextureInfo(GL11.GL_TEXTURE_2D, key.texture(), GL_RGBA8));
-        try {
-            return Image.borrowTextureFrom(context, backend,
-                    key.bottomLeft() ? SurfaceOrigin.BOTTOM_LEFT : SurfaceOrigin.TOP_LEFT,
-                    ColorType.RGBA_8888, ColorAlphaType.PREMUL, ColorSpace.getSRGB(), NO_RELEASE);
-        } finally {
-            backend.close();
-        }
+    private static Image wrap(MasonPaint.GlContext context, Key key) {
+        return Image.borrowTexture(context, key.texture(), key.width(), key.height(), key.bottomLeft());
     }
 
     private static Image readBack(Key key) {
@@ -170,8 +153,7 @@ public final class GlTextureImages {
         if (key.bottomLeft()) {
             flipRows(pixels, w, h);
         }
-        return Image.makeRasterFromBytes(new ImageInfo(w, h, ColorType.RGBA_8888, ColorAlphaType.PREMUL),
-                pixels, w * 4L);
+        return Image.makeRaster(w, h, PixelFormat.RGBA_PREMUL, pixels, w * 4L);
     }
 
     private static void flipRows(byte[] pixels, int w, int h) {

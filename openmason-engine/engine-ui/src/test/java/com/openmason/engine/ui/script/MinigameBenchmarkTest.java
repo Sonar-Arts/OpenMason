@@ -12,9 +12,7 @@ import com.openmason.engine.ui.runtime.paint.MasonryContentMeasurer;
 import com.openmason.engine.ui.runtime.paint.UiDocumentView;
 import com.openmason.engine.ui.runtime.paint.UiPaintHost;
 import com.openmason.engine.ui.runtime.paint.UiPainter;
-import io.github.humbleui.skija.Data;
-import io.github.humbleui.skija.FontMgr;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Typeface;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -126,7 +124,7 @@ class MinigameBenchmarkTest {
 
     static Typeface typeface() {
         try (InputStream in = MinigameBenchmarkTest.class.getResourceAsStream("/fonts/Minecraft.ttf")) {
-            return in == null ? null : FontMgr.getDefault().makeFromData(Data.makeFromBytes(in.readAllBytes()));
+            return in == null ? null : Typeface.makeFromData(in.readAllBytes());
         } catch (Exception e) {
             return null;
         }

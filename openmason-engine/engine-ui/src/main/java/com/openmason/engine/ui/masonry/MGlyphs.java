@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.masonry;
 
-import io.github.humbleui.skija.Font;
+import com.openmason.engine.ui.paint.Font;
 
 /**
  * ASCII stand-ins for typographic code points a UI typeface has no glyph for.

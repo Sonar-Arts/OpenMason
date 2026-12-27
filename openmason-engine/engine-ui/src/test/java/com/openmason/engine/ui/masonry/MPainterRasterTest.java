@@ -1,12 +1,9 @@
 package com.openmason.engine.ui.masonry;
 
-import io.github.humbleui.skija.Bitmap;
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Data;
-import io.github.humbleui.skija.Font;
-import io.github.humbleui.skija.FontMgr;
-import io.github.humbleui.skija.ImageInfo;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Font;
+import com.openmason.engine.ui.paint.MasonPaint;
+import com.openmason.engine.ui.paint.Typeface;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -27,20 +24,14 @@ class MPainterRasterTest {
     private static final int BACKGROUND = 0xFF101010;
     private static final int RED = 0xFFFF0000;
 
-    private final Bitmap bitmap = newBitmap();
-    private final Canvas canvas = new Canvas(bitmap);
-
-    private static Bitmap newBitmap() {
-        Bitmap bitmap = new Bitmap();
-        bitmap.allocPixels(ImageInfo.makeN32Premul(SIZE, SIZE));
-        return bitmap;
-    }
+    private final MasonPaint.Surface surface = MasonPaint.Surface.raster(SIZE, SIZE);
+    private final Canvas canvas = surface.canvas();
 
     private int countPainted(int x0, int y0, int x1, int y1) {
         int painted = 0;
         for (int y = y0; y < y1; y++) {
             for (int x = x0; x < x1; x++) {
-                if (bitmap.getColor(x, y) != BACKGROUND) {
+                if (surface.colorAt(x, y) != BACKGROUND) {
                     painted++;
                 }
             }
@@ -57,9 +48,9 @@ class MPainterRasterTest {
         clear();
         MPainter.fillRect(canvas, 10, 10, 20, 20, RED);
 
-        assertEquals(RED, bitmap.getColor(20, 20), "the interior takes the fill color");
-        assertEquals(BACKGROUND, bitmap.getColor(5, 5), "outside stays untouched");
-        assertEquals(BACKGROUND, bitmap.getColor(35, 20), "the fill stops at its right edge");
+        assertEquals(RED, surface.colorAt(20, 20), "the interior takes the fill color");
+        assertEquals(BACKGROUND, surface.colorAt(5, 5), "outside stays untouched");
+        assertEquals(BACKGROUND, surface.colorAt(35, 20), "the fill stops at its right edge");
     }
 
     @Test
@@ -67,8 +58,8 @@ class MPainterRasterTest {
         clear();
         MPainter.fillRoundedRect(canvas, 10, 10, 40, 40, 12, RED);
 
-        assertEquals(RED, bitmap.getColor(30, 30), "the body is solid");
-        assertEquals(BACKGROUND, bitmap.getColor(11, 11),
+        assertEquals(RED, surface.colorAt(30, 30), "the body is solid");
+        assertEquals(BACKGROUND, surface.colorAt(11, 11),
                 "the corner pixel sits outside the radius and must stay background");
     }
 
@@ -78,7 +69,7 @@ class MPainterRasterTest {
         MPainter.strokeRect(canvas, 10, 10, 40, 40, RED, 2);
 
         assertTrue(countPainted(8, 28, 13, 33) > 0, "the left edge carries the stroke");
-        assertEquals(BACKGROUND, bitmap.getColor(30, 30), "a stroke must not fill");
+        assertEquals(BACKGROUND, surface.colorAt(30, 30), "a stroke must not fill");
     }
 
     @Test
@@ -97,7 +88,7 @@ class MPainterRasterTest {
         Typeface typeface;
         try (InputStream in = MPainterRasterTest.class.getResourceAsStream("/fonts/Minecraft.ttf")) {
             assertNotNull(in, "the game font the Skija backend loads must exist");
-            typeface = FontMgr.getDefault().makeFromData(Data.makeFromBytes(in.readAllBytes()));
+            typeface = Typeface.makeFromData(in.readAllBytes());
         }
         assertNotNull(typeface, "the bundled font must decode");
 
@@ -114,7 +105,7 @@ class MPainterRasterTest {
         Typeface typeface;
         try (InputStream in = MPainterRasterTest.class.getResourceAsStream("/fonts/Minecraft.ttf")) {
             assertNotNull(in);
-            typeface = FontMgr.getDefault().makeFromData(Data.makeFromBytes(in.readAllBytes()));
+            typeface = Typeface.makeFromData(in.readAllBytes());
         }
         try (Font font = new Font(typeface, 16f)) {
             float shortText = MPainter.measureWidth(font, "hi");

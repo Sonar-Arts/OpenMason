@@ -1,13 +1,7 @@
 package com.openmason.engine.ui.rendering;
 
-import io.github.humbleui.skija.BackendRenderTarget;
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.ColorSpace;
-import io.github.humbleui.skija.ColorType;
-import io.github.humbleui.skija.DirectContext;
-import io.github.humbleui.skija.FramebufferFormat;
-import io.github.humbleui.skija.Surface;
-import io.github.humbleui.skija.SurfaceOrigin;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.MasonPaint;
 
 /**
  * Paints with Skia into a {@link UiRenderTarget} on the current GL context. One renderer per GL
@@ -29,9 +23,8 @@ import io.github.humbleui.skija.SurfaceOrigin;
  */
 public final class SkiaGlRenderer implements AutoCloseable {
 
-    private DirectContext context;
-    private BackendRenderTarget renderTarget;
-    private Surface surface;
+    private MasonPaint.GlContext context;
+    private MasonPaint.Surface surface;
     private UiRenderTarget surfaceTarget;
     private UiRenderTarget painting;
     private GlStateSnapshot saved;
@@ -45,7 +38,7 @@ public final class SkiaGlRenderer implements AutoCloseable {
         if (context == null) {
             GlStateSnapshot state = GlStateSnapshot.capture();
             try {
-                context = DirectContext.makeGL();
+                context = MasonPaint.GlContext.current();
             } finally {
                 state.restore();
             }
@@ -72,9 +65,9 @@ public final class SkiaGlRenderer implements AutoCloseable {
             rebuildSurface(target);
         }
         painting = target;
-        context.resetAll();
+        context.reset();
         GlTextureImages.beginGpuFrame(context);
-        return surface.getCanvas();
+        return surface.canvas();
     }
 
     public void end() {
@@ -84,9 +77,9 @@ public final class SkiaGlRenderer implements AutoCloseable {
         UiRenderTarget target = painting;
         painting = null;
         try {
-            context.flushAndSubmit(surface);
+            surface.flush();
             GlTextureImages.endGpuFrame();
-            context.resetAll();
+            context.reset();
         } finally {
             if (saved != null) {
                 saved.restore();
@@ -123,7 +116,6 @@ public final class SkiaGlRenderer implements AutoCloseable {
             context.abandon();
         }
         surface = null;
-        renderTarget = null;
         surfaceTarget = null;
         context = null;
     }
@@ -148,16 +140,8 @@ public final class SkiaGlRenderer implements AutoCloseable {
 
     private void rebuildSurface(UiRenderTarget target) {
         disposeSurface();
-        renderTarget = BackendRenderTarget.makeGL(target.width(), target.height(), /*samples*/ 0,
-                /*stencilBits*/ 8, target.framebufferId(), FramebufferFormat.GR_GL_RGBA8);
-        surface = Surface.wrapBackendRenderTarget(context, renderTarget,
-                target.origin() == UiRenderTarget.Origin.TOP_LEFT ? SurfaceOrigin.TOP_LEFT : SurfaceOrigin.BOTTOM_LEFT,
-                ColorType.RGBA_8888, ColorSpace.getSRGB());
-        if (surface == null) {
-            disposeSurface();
-            throw new IllegalStateException("Skia cannot wrap framebuffer " + target.framebufferId()
-                    + " (" + target.width() + "x" + target.height() + ")");
-        }
+        surface = context.wrap(target.width(), target.height(), target.framebufferId(),
+                target.origin() == UiRenderTarget.Origin.TOP_LEFT);
         surfaceTarget = target;
     }
 
@@ -165,10 +149,6 @@ public final class SkiaGlRenderer implements AutoCloseable {
         if (surface != null) {
             surface.close();
             surface = null;
-        }
-        if (renderTarget != null) {
-            renderTarget.close();
-            renderTarget = null;
         }
         surfaceTarget = null;
     }

@@ -143,7 +143,8 @@ int32_t cl_thread_status(cl_state* s, int32_t thread_ref);
  *   0x05 string: u32 byte length, bytes (UTF-8 by convention, not checked)
  *   0x06 array: u32 n, n values          (a Lua table whose keys are 1..n; dense
  *                                          holes, at most one per element, are nils)
- *   0x07 map: u32 n, n x (string, value) (a Lua table whose keys are all strings;
+ *   0x07 map: u32 n, n x (key, value), each key a whole 0x05 string value, tag included
+ *                                         (a Lua table whose keys are all strings;
  *                                          an empty table encodes as an empty map)
  *   0x08 ref: i32 registry ref           (host -> Lua only: pushes that value)
  * Tables nest at most CL_MAX_DEPTH deep (so cycles fail). Functions, threads,

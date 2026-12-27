@@ -5,9 +5,7 @@ import com.openmason.engine.ui.masonry.MasonryUI;
 import com.openmason.engine.ui.rendering.RasterMasonryBackend;
 import com.openmason.engine.ui.runtime.UiDocumentInstance;
 import com.openmason.engine.ui.runtime.UiRuntimeContext;
-import io.github.humbleui.skija.Data;
-import io.github.humbleui.skija.FontMgr;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Typeface;
 
 import java.io.InputStream;
 
@@ -85,7 +83,7 @@ final class RasterDocHost implements AutoCloseable {
 
     private static Typeface loadTypeface() {
         try (InputStream in = RasterDocHost.class.getResourceAsStream("/fonts/Minecraft.ttf")) {
-            return FontMgr.getDefault().makeFromData(Data.makeFromBytes(in.readAllBytes()));
+            return Typeface.makeFromData(in.readAllBytes());
         } catch (Exception e) {
             throw new IllegalStateException("pinned test font missing", e);
         }

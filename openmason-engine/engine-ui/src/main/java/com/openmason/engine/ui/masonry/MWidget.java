@@ -43,7 +43,7 @@ public abstract class MWidget {
     }
 
     /** Fetches a font at {@code baseSize} times {@link #textScale()}. */
-    protected io.github.humbleui.skija.Font fontFor(MasonryUI ui, float baseSize) {
+    protected com.openmason.engine.ui.paint.Font fontFor(MasonryUI ui, float baseSize) {
         if (explicitScale > 0f) return ui.fonts().get(baseSize, explicitScale);
         return scaleText ? ui.fonts().getScaled(baseSize) : ui.fonts().get(baseSize);
     }

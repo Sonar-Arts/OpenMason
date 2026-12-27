@@ -2,10 +2,10 @@ package com.openmason.engine.ui.masonry;
 
 import com.openmason.engine.util.easing.EasingFunctions;
 import com.openmason.engine.util.easing.EasingType;
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Paint;
-import io.github.humbleui.skija.Path;
-import io.github.humbleui.skija.PathBuilder;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Paint;
+import com.openmason.engine.ui.paint.Path;
+import com.openmason.engine.ui.paint.PathBuilder;
 
 /**
  * A row of discrete pips: charges, combo points, ammo, a hit counter. The first {@link #filled(int)}

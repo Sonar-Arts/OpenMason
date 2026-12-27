@@ -4,13 +4,13 @@ import com.openmason.engine.format.omui.UiSpriteSheet;
 import com.openmason.engine.ui.runtime.UiCanvasCommands;
 import com.openmason.engine.ui.runtime.UiDocumentInstance;
 import com.openmason.engine.ui.runtime.UiRect;
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Font;
-import io.github.humbleui.skija.Image;
-import io.github.humbleui.skija.Paint;
-import io.github.humbleui.skija.PaintMode;
-import io.github.humbleui.skija.SamplingMode;
-import io.github.humbleui.types.Rect;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Font;
+import com.openmason.engine.ui.paint.Image;
+import com.openmason.engine.ui.paint.Paint;
+import com.openmason.engine.ui.paint.PaintMode;
+import com.openmason.engine.ui.paint.SamplingMode;
+import com.openmason.engine.ui.paint.Rect;
 
 import java.util.Locale;
 
@@ -150,7 +150,7 @@ final class CanvasPainter {
                         sprite.setAlphaf(Math.clamp(cmds.get(i + 10), 0f, 1f));
                         canvas.drawImageRect(img, src, Rect.makeXYWH(ox + (cmds.get(i + 2) + tx) * scale,
                                 oy + (cmds.get(i + 3) + ty) * scale, cmds.get(i + 4) * scale, cmds.get(i + 5) * scale),
-                            SamplingMode.DEFAULT, sprite, true);
+                            SamplingMode.DEFAULT, sprite);
                     }
                     i += 11;
                 }

@@ -8,7 +8,7 @@ import com.openmason.main.systems.uiEditor.document.UiEditorDocument;
 import com.openmason.main.systems.uiEditor.document.UiTree;
 import com.openmason.main.systems.uiEditor.service.UiDocumentService;
 import com.openmason.main.systems.uiEditor.service.UiProjectContext;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Typeface;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

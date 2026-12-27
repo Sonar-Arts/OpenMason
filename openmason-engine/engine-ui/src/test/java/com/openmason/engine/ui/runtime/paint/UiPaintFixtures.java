@@ -1,9 +1,8 @@
 package com.openmason.engine.ui.runtime.paint;
 
 import com.openmason.engine.ui.masonry.textures.MTexture;
-import io.github.humbleui.skija.Bitmap;
-import io.github.humbleui.skija.Image;
-import io.github.humbleui.skija.ImageInfo;
+import com.openmason.engine.ui.paint.Image;
+import com.openmason.engine.ui.paint.PixelFormat;
 
 /** Procedural textures for paint tests. Not a test class. */
 final class UiPaintFixtures {
@@ -13,8 +12,6 @@ final class UiPaintFixtures {
 
     /** 4x4 black/white checker, one texel per square, white at (0, 0). */
     static MTexture checker() {
-        Bitmap bitmap = new Bitmap();
-        bitmap.allocPixels(ImageInfo.makeN32Premul(4, 4));
         byte[] px = new byte[4 * 4 * 4];
         for (int y = 0; y < 4; y++) {
             for (int x = 0; x < 4; x++) {
@@ -26,10 +23,6 @@ final class UiPaintFixtures {
                 px[i + 3] = (byte) 0xFF;
             }
         }
-        bitmap.installPixels(px);
-        bitmap.setImmutable();
-        Image image = Image.makeRasterFromBitmap(bitmap);
-        bitmap.close();
-        return MTexture.fromImage("checker", image);
+        return MTexture.fromImage("checker", Image.makeRaster(4, 4, PixelFormat.N32_PREMUL, px, 16));
     }
 }

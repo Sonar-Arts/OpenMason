@@ -1,15 +1,20 @@
 package com.openmason.engine.ui.masonry.textures;
 
-import io.github.humbleui.skija.Bitmap;
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.EncodedImageFormat;
-import io.github.humbleui.skija.Image;
-import io.github.humbleui.skija.ImageInfo;
-import io.github.humbleui.skija.SamplingMode;
-import io.github.humbleui.types.Rect;
+import com.openmason.engine.ui.paint.MasonPaint;
+import com.openmason.engine.ui.paint.Image;
+import com.openmason.engine.ui.paint.SamplingMode;
+import com.openmason.engine.ui.paint.PixelFormat;
+import com.openmason.engine.ui.paint.Rect;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
@@ -20,43 +25,48 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class MTexturePngDecodeTest {
 
     @Test
-    void aPngTextureDrawsLikeTheEncodedImage() {
+    void aPngTextureDrawsLikeTheEncodedImage() throws IOException {
         byte[] png = translucentPng();
-        Image legacy = Image.makeFromEncoded(png);
+        Image legacy = Image.makeDeferredFromEncodedBytes(png);
         MTexture texture = MTexture.decode("test.png", png);
         assertNotNull(texture);
         assertArrayEquals(draw(legacy), draw(texture.image()));
     }
 
-    /** 7x5 pixels of every alpha level band, so premultiply rounding shows. */
-    private static byte[] translucentPng() {
-        try (Bitmap b = new Bitmap()) {
-            b.allocPixels(ImageInfo.makeN32Premul(7, 5));
-            try (Canvas c = new Canvas(b)) {
-                for (int y = 0; y < 5; y++) {
-                    for (int x = 0; x < 7; x++) {
-                        int a = (x * 37 + y * 11) % 256;
-                        c.drawRect(Rect.makeXYWH(x, y, 1, 1), new io.github.humbleui.skija.Paint()
-                            .setColor((a << 24) | (0x9A << 16) | ((x * 40) << 8) | (y * 50)).setBlendMode(
-                                io.github.humbleui.skija.BlendMode.SRC));
-                    }
-                }
-            }
-            try (Image img = Image.makeRasterFromBitmap(b)) {
-                return img.encodeToData(EncodedImageFormat.PNG).getBytes();
+    /** Layers composite in straight alpha: a detour through premultiplied would cost translucent pixels a level. */
+    @Test
+    void translucentPixelsDecodeExactly() throws IOException {
+        byte[] png = translucentPng();
+        BufferedImage expected = ImageIO.read(new ByteArrayInputStream(png));
+        byte[] rgba = Image.decode(png, PixelFormat.RGBA_UNPREMUL).bytes();
+        for (int i = 0; i < 35; i++) {
+            int argb = (rgba[i * 4 + 3] & 0xFF) << 24 | (rgba[i * 4] & 0xFF) << 16 | (rgba[i * 4 + 1] & 0xFF) << 8
+                | rgba[i * 4 + 2] & 0xFF;
+            if (argb >>> 24 != 0) {
+                assertEquals(Integer.toHexString(expected.getRGB(i % 7, i / 7)), Integer.toHexString(argb), "pixel " + i);
             }
         }
     }
 
-    private static byte[] draw(Image img) {
-        try (Bitmap b = new Bitmap()) {
-            b.allocPixels(ImageInfo.makeN32Premul(40, 30));
-            try (Canvas c = new Canvas(b)) {
-                c.clear(0xFF203040);
-                c.drawImageRect(img, Rect.makeWH(img.getWidth(), img.getHeight()), Rect.makeXYWH(1.37f, 2.5f, 31.3f, 21.7f),
-                    SamplingMode.DEFAULT, null, true);
+    /** 7x5 pixels of every alpha level band, so premultiply rounding shows. */
+    private static byte[] translucentPng() throws IOException {
+        BufferedImage image = new BufferedImage(7, 5, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < 5; y++) {
+            for (int x = 0; x < 7; x++) {
+                int a = (x * 37 + y * 11) % 256;
+                image.setRGB(x, y, (a << 24) | (0x9A << 16) | ((x * 40) << 8) | (y * 50));
             }
-            return b.readPixels();
+        }
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", out);
+        return out.toByteArray();
+    }
+
+    private static byte[] draw(Image img) {
+        try (MasonPaint.Surface surface = MasonPaint.Surface.raster(40, 30)) {
+            surface.canvas().clear(0xFF203040).drawImageRect(img, Rect.makeWH(img.getWidth(), img.getHeight()),
+                Rect.makeXYWH(1.37f, 2.5f, 31.3f, 21.7f), SamplingMode.DEFAULT, null);
+            return surface.readPixels();
         }
     }
 }

@@ -1,7 +1,7 @@
 package com.openmason.engine.ui.rendering;
 
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Typeface;
 
 /**
  * Masonry on the GPU through Skia, drawing into a {@link UiRenderTarget}: the game window or an

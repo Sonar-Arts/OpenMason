@@ -11,9 +11,7 @@ import com.openmason.engine.ui.assets.ResolvedAsset;
 import com.openmason.engine.ui.cenda.CendaFlex;
 import com.openmason.engine.ui.masonry.textures.MTextureCache;
 import com.openmason.engine.ui.runtime.UiRuntimeContext;
-import io.github.humbleui.skija.Font;
-import io.github.humbleui.skija.FontEdging;
-import io.github.humbleui.skija.FontHinting;
+import com.openmason.engine.ui.paint.Font;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -26,6 +24,7 @@ import static com.openmason.engine.ui.runtime.UiDocs.box;
 import static com.openmason.engine.ui.runtime.UiDocs.label;
 import static com.openmason.engine.ui.runtime.UiDocs.screen;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -101,13 +100,11 @@ class DocumentFontTest {
             assertSame(assets.typeface(null, MONO), assets.typeface(null, MONO), "resolved once per reference");
             assertEquals(21f, font.getSize(), 1e-4f, "14 px at 1.5");
             assertTrue(font.isSubpixel(), "outline text: subpixel positioning");
-            assertEquals(FontEdging.ANTI_ALIAS, font.getEdging());
-            assertEquals(FontHinting.SLIGHT, font.getHinting());
             assertEquals(narrow.rect().width(), wide.rect().width(), 0.5f, "monospaced advances");
 
             Font house = host.text.font(host.ui().find("house"), 1.5f);
             assertEquals(RasterDocHost.TYPEFACE, house.getTypeface(), "no font style: the backend's face");
-            assertEquals(FontHinting.NORMAL, house.getHinting(), "the house font is built as before");
+            assertFalse(house.isSubpixel(), "the house font is built as before");
             assertEquals(RasterDocHost.TYPEFACE,
                 host.text.font(host.ui().find("fallback"), 1.5f).getTypeface(), "unresolvable: the house font");
 

@@ -6,11 +6,9 @@ import com.openmason.engine.ui.masonry.MasonryEnvironment;
 import com.openmason.engine.ui.masonry.MasonryUI;
 import com.openmason.engine.ui.masonry.textures.MTexture;
 import com.openmason.engine.ui.masonry.textures.MTextureCache;
-import io.github.humbleui.skija.Data;
-import io.github.humbleui.skija.FontMgr;
-import io.github.humbleui.skija.Paint;
-import io.github.humbleui.skija.Typeface;
-import io.github.humbleui.types.Rect;
+import com.openmason.engine.ui.paint.Paint;
+import com.openmason.engine.ui.paint.Typeface;
+import com.openmason.engine.ui.paint.Rect;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -126,7 +124,7 @@ class MasonryRenderingContractTest {
             if (v != 0) painted++;
         }
         assertTrue(painted > 2000, "the surviving screen still draws its body and text");
-        assertNotNull(raster.typeface().getFamilyName(), "the shared typeface is still open");
+        assertFalse(raster.typeface().isClosed(), "the shared typeface is still open");
         second.dispose();
         raster.dispose();
     }
@@ -180,7 +178,7 @@ class MasonryRenderingContractTest {
 
     private static Typeface loadFont() {
         try (InputStream in = MasonryRenderingContractTest.class.getResourceAsStream("/fonts/Minecraft.ttf")) {
-            return FontMgr.getDefault().makeFromData(Data.makeFromBytes(in.readAllBytes()));
+            return Typeface.makeFromData(in.readAllBytes());
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }

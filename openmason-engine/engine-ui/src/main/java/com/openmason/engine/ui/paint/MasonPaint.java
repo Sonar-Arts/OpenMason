@@ -1,259 +1,133 @@
 package com.openmason.engine.ui.paint;
 
 import com.openmason.engine.cenda.NativeLibraryLocator;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
+import org.lwjgl.opengl.GL;
+import org.lwjgl.system.FunctionProvider;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
+import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;
-import java.lang.foreign.SymbolLookup;
-import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.ref.Cleaner;
 import java.nio.file.Path;
-import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
  * MasonPaint: Open Mason's native painting library ({@code libmason_paint}, the {@code mp_*} C ABI in
- * {@code mason/paint.h}, OpenMason #4). It is Skia, the exact build Skija links, so what it paints matches the
- * Java raster reference pixel for pixel. Its own library, loaded only by hosts that paint: the engine's core
- * native library carries no Skia.
+ * {@code mason/paint.h}, OpenMason #4, #5). It is Skia, so everything the UI paints goes through one Skia in one
+ * process. Its own library, loaded only by hosts that paint: the engine's core native library carries no Skia.
  *
- * <p>This class is the binding: the library search, the {@code mp_abi_version} handshake and the surface
- * handles. Nothing paints through it in production yet; the native UI runtime (OpenMason #5) builds on it.
+ * <p>This class holds the library's state and its drawing targets; {@link Canvas} draws on them, and
+ * {@link Image}, {@link Font}, {@link Shader} and the rest are what drawings refer to.
  *
- * <p>Search order: {@code -Dmason.paint.path}, {@code MASON_PAINT_PATH}, the build folders, then the copy
- * packaged in this module's jar ({@code natives/<platform>/}). When the library is missing or fails the
- * handshake, {@link #isAvailable()} is false and {@link #unavailableReason()} says why.
+ * <p>Search order: {@code -Dmason.paint.path}, {@code MASON_PAINT_PATH}, the build folders, then the copy packaged in
+ * this module's jar ({@code natives/<platform>/}). When the library is missing or fails its {@code mp_abi_version}
+ * handshake, {@link #isAvailable()} is false, {@link #unavailableReason()} says why and every use throws it.
  */
 public final class MasonPaint {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(MasonPaint.class);
-
-    /** Must equal {@code MP_ABI_VERSION} in mason/paint.h. */
-    static final int EXPECTED_ABI = 1;
-
-    private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
-    private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
-    private static final java.lang.foreign.AddressLayout ADDR = ValueLayout.ADDRESS;
-
-    static final NativeLibraryLocator.Spec LIBRARY = new NativeLibraryLocator.Spec(
-        "mason_paint", "mason.paint.path", "MASON_PAINT_PATH",
-        List.of(
-            "openmason-engine/cenda/build/release/native/paint/",
-            "openmason-engine/cenda/build/debug/native/paint/",
-            "../openmason-engine/cenda/build/release/native/paint/",
-            "../openmason-engine/cenda/build/debug/native/paint/",
-            "cenda/build/release/native/paint/",
-            // an engine module's own directory (openmason-engine/engine-*)
-            "../cenda/build/release/native/paint/",
-            "../cenda/build/debug/native/paint/",
-            // openmason-engine/samples/*
-            "../../cenda/build/release/native/paint/"),
-        MasonPaint.class::getResourceAsStream);
-
     private static final Cleaner CLEANER = Cleaner.create();
-
-    private static final String FAILURE;
-    private static final int MILESTONE;
-    private static final String RELEASE;
-    private static final MethodHandle LAST_ERROR;
-    private static final MethodHandle RASTER_CREATE;
-    private static final MethodHandle SURFACE_DESTROY;
-    private static final MethodHandle SURFACE_INFO;
-    private static final MethodHandle SURFACE_CLEAR;
-    private static final MethodHandle SURFACE_DRAW_PICTURE;
-    private static final MethodHandle SURFACE_FLUSH;
-    private static final MethodHandle SURFACE_READ_PIXELS;
-    private static final MethodHandle GL_CONTEXT_CREATE;
-    private static final MethodHandle GL_CONTEXT_DESTROY;
-    private static final MethodHandle GL_CONTEXT_RESET;
-    private static final MethodHandle GL_SURFACE_WRAP;
-
-    static {
-        String failure = null;
-        int milestone = 0;
-        String release = "";
-        MethodHandle[] h = new MethodHandle[12];
-        try {
-            Path lib = NativeLibraryLocator.locate(LIBRARY);
-            if (lib == null) {
-                failure = "MasonPaint library not found (searched -Dmason.paint.path, MASON_PAINT_PATH, the build "
-                    + "folders and the copy packaged in engine-ui); build it with openmason-engine/cenda "
-                    + "(cmake --build --preset release --target mason_paint)";
-            } else {
-                Linker linker = Linker.nativeLinker();
-                SymbolLookup lookup = SymbolLookup.libraryLookup(lib, Arena.global());
-                int have = (int) handle(linker, lookup, "mp_abi_version", FunctionDescriptor.of(I32)).invokeExact();
-                if (have != EXPECTED_ABI) {
-                    failure = "MasonPaint at " + lib + " has ABI " + have + " (expected " + EXPECTED_ABI + "); rebuild it";
-                } else {
-                    milestone = (int) handle(linker, lookup, "mp_skia_milestone", FunctionDescriptor.of(I32)).invokeExact();
-                    release = string((MemorySegment) handle(linker, lookup, "mp_skia_release",
-                        FunctionDescriptor.of(ADDR)).invokeExact());
-                    h[0] = handle(linker, lookup, "mp_last_error", FunctionDescriptor.of(ADDR));
-                    h[1] = handle(linker, lookup, "mp_raster_create", FunctionDescriptor.of(ADDR, I32, I32));
-                    h[2] = handle(linker, lookup, "mp_surface_destroy", FunctionDescriptor.ofVoid(ADDR));
-                    h[3] = handle(linker, lookup, "mp_surface_info", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR, ADDR, ADDR));
-                    h[4] = handle(linker, lookup, "mp_surface_clear", FunctionDescriptor.of(I32, ADDR, I32));
-                    h[5] = handle(linker, lookup, "mp_surface_draw_picture", FunctionDescriptor.of(I32, ADDR, ADDR, I64));
-                    h[6] = handle(linker, lookup, "mp_surface_flush", FunctionDescriptor.of(I32, ADDR));
-                    h[7] = handle(linker, lookup, "mp_surface_read_pixels", FunctionDescriptor.of(I64, ADDR, ADDR, I64));
-                    h[8] = handle(linker, lookup, "mp_gl_context_create", FunctionDescriptor.of(ADDR, ADDR));
-                    h[9] = handle(linker, lookup, "mp_gl_context_destroy", FunctionDescriptor.ofVoid(ADDR));
-                    h[10] = handle(linker, lookup, "mp_gl_context_reset", FunctionDescriptor.of(I32, ADDR));
-                    h[11] = handle(linker, lookup, "mp_gl_surface_wrap", FunctionDescriptor.of(ADDR, ADDR, I32, I32, I32, I32));
-                    LOGGER.info("MasonPaint (ABI {}, Skia {}) loaded from {}", have, release, lib);
-                }
-            }
-        } catch (Throwable t) {
-            failure = "MasonPaint failed to load: " + t;
-            h = new MethodHandle[12];
-        }
-        if (failure != null) {
-            LOGGER.warn("Native painting unavailable: {}", failure);
-        }
-        FAILURE = failure;
-        MILESTONE = milestone;
-        RELEASE = release;
-        LAST_ERROR = h[0];
-        RASTER_CREATE = h[1];
-        SURFACE_DESTROY = h[2];
-        SURFACE_INFO = h[3];
-        SURFACE_CLEAR = h[4];
-        SURFACE_DRAW_PICTURE = h[5];
-        SURFACE_FLUSH = h[6];
-        SURFACE_READ_PIXELS = h[7];
-        GL_CONTEXT_CREATE = h[8];
-        GL_CONTEXT_DESTROY = h[9];
-        GL_CONTEXT_RESET = h[10];
-        GL_SURFACE_WRAP = h[11];
-    }
 
     private MasonPaint() {
     }
 
-    private static MethodHandle handle(Linker linker, SymbolLookup lookup, String name, FunctionDescriptor fd) {
-        return lookup.find(name)
-            .map(symbol -> linker.downcallHandle(symbol, fd))
-            .orElseThrow(() -> new IllegalStateException("MasonPaint symbol missing: " + name));
-    }
-
-    /** True when the library loaded and passed its handshake. */
     public static boolean isAvailable() {
-        return FAILURE == null;
+        return Mp.FAILURE == null;
     }
 
-    /** Why {@link #isAvailable()} is false, or null. */
+    /** Why the library is unusable, or null when it is available. */
     public static String unavailableReason() {
-        return FAILURE;
+        return Mp.FAILURE;
     }
 
-    /** Where the library would be loaded from, for diagnostics. */
     public static Optional<Path> libraryPath() {
-        return Optional.ofNullable(NativeLibraryLocator.locate(LIBRARY));
+        return Optional.ofNullable(NativeLibraryLocator.locate(Mp.LIBRARY));
     }
 
-    /** Skia's milestone inside the library (145 for the build Skija 0.145 links); 0 when unavailable. */
+    /** Skia's milestone, e.g. 145. */
     public static int skiaMilestone() {
-        return MILESTONE;
+        return Mp.integer(() -> (int) Mp.SKIA_MILESTONE.invokeExact());
     }
 
-    /** The pinned Skia build, e.g. {@code m145-f2bc5d570a}; "" when unavailable. */
+    /** The pinned Skia build, e.g. {@code m145-f2bc5d570a}. */
     public static String skiaRelease() {
-        return RELEASE;
+        return Mp.string(Mp.object(() -> (MemorySegment) Mp.SKIA_RELEASE.invokeExact()));
     }
 
-    private static void requireAvailable() {
-        if (FAILURE != null) throw new IllegalStateException("MasonPaint unavailable: " + FAILURE);
+    /** A function of the library outside {@code mp_*}: the UI runtime's {@code mui_*} (mason/ui.h). */
+    public static MethodHandle function(String name, MemoryLayout result, MemoryLayout... args) {
+        return Mp.of(name, result, args);
     }
 
-    private static String lastError() {
-        try {
-            return string((MemorySegment) LAST_ERROR.invokeExact());
-        } catch (Throwable t) {
-            return "unknown error";
-        }
-    }
-
-    private static String string(MemorySegment cString) {
-        if (cString == null || cString.equals(MemorySegment.NULL)) return "";
-        return cString.reinterpret(Long.MAX_VALUE).getString(0);
-    }
-
-    private static RuntimeException rethrow(Throwable t) {
-        if (t instanceof RuntimeException r) return r;
-        if (t instanceof Error e) throw e;
-        return new IllegalStateException(t);
-    }
-
-    private static void check(long rc, String what) {
-        if (rc >= 0) return;
-        String message = what + ": " + lastError();
-        if (rc == -1) throw new IllegalArgumentException(message);
-        throw new IllegalStateException(message);
-    }
-
+    /** Frees a surface or context once. */
     private static final class Handle implements Runnable {
         private MemorySegment address;
-        private final MethodHandle destroy;
+        private final Mp.VoidCall destroy;
 
         Handle(MemorySegment address, MethodHandle destroy) {
             this.address = address;
-            this.destroy = destroy;
+            this.destroy = () -> { destroy.invokeExact(address); };
         }
 
         @Override
-        public void run() {
-            MemorySegment a = address;
-            address = null;
-            if (a != null && !a.equals(MemorySegment.NULL)) {
-                try {
-                    destroy.invokeExact(a);
-                } catch (Throwable ignored) {
-                    // best effort at shutdown
-                }
+        public synchronized void run() {
+            if (address != null) {
+                address = null;
+                Mp.run(destroy);
             }
         }
 
         MemorySegment get(String what) {
-            if (address == null) throw new IllegalStateException(what + " is closed");
-            return address;
+            MemorySegment a = address;
+            if (a == null) {
+                throw new IllegalStateException(what + " is closed");
+            }
+            return a;
         }
     }
 
-    /**
-     * A surface Skia paints on. Raster surfaces are 8-bit premultiplied N32, untagged: the format of every Masonry
-     * raster baseline. One thread at a time; close it (a GL surface with its context current).
-     */
+    /** A drawing target: pixels in memory, or a GL framebuffer. One thread at a time. */
     public static final class Surface implements AutoCloseable {
 
         private final Handle handle;
         private final Cleaner.Cleanable cleanable;
         private final int width;
         private final int height;
+        private Canvas canvas;
 
         private Surface(MemorySegment address, int width, int height, boolean cleanerBackstop) {
-            this.handle = new Handle(address, SURFACE_DESTROY);
+            this.handle = new Handle(address, Mp.SURFACE_DESTROY);
             // A GL surface must die on the GL thread, so only raster surfaces get the unreachable-object backstop.
             this.cleanable = cleanerBackstop ? CLEANER.register(this, handle) : null;
             this.width = width;
             this.height = height;
         }
 
-        /** A raster surface cleared to transparent. */
+        /** A transparent {@code width x height} raster surface (N32 premultiplied, untagged). */
         public static Surface raster(int width, int height) {
-            requireAvailable();
-            try {
-                MemorySegment s = (MemorySegment) RASTER_CREATE.invokeExact(width, height);
-                if (s.equals(MemorySegment.NULL)) throw new IllegalArgumentException(lastError());
-                return new Surface(s, width, height, true);
-            } catch (Throwable t) {
-                throw rethrow(t);
+            MemorySegment s = Mp.object(() -> (MemorySegment) Mp.RASTER_CREATE.invokeExact(width, height));
+            if (s.equals(MemorySegment.NULL)) {
+                throw new IllegalArgumentException(Mp.lastError());
             }
+            return new Surface(s, width, height, true);
+        }
+
+        MemorySegment address() {
+            return handle.get("surface");
+        }
+
+        /** The surface's canvas, always the same one. */
+        public Canvas canvas() {
+            if (canvas == null) {
+                canvas = new Canvas(this);
+            }
+            return canvas;
         }
 
         public int width() {
@@ -264,67 +138,69 @@ public final class MasonPaint {
             return height;
         }
 
-        /** True when a pixel of {@link #readPixels()} is stored B, G, R, A (N32 on Linux and Windows; macOS is R, G, B, A). */
+        /** True when pixels are stored B, G, R, A (Linux, Windows); false for R, G, B, A (macOS). */
         public boolean isBgra() {
+            return info(3) != 0;
+        }
+
+        /** Bytes from one row to the next in {@link #pixelAddress()} (0 for a GL surface). */
+        public int rowBytes() {
+            return info(2);
+        }
+
+        private int info(int index) {
             try (Arena arena = Arena.ofConfined()) {
-                MemorySegment bgra = arena.allocate(I32);
-                check((int) SURFACE_INFO.invokeExact(handle.get("surface"), MemorySegment.NULL, MemorySegment.NULL,
-                    MemorySegment.NULL, bgra), "mp_surface_info");
-                return bgra.get(I32, 0) != 0;
-            } catch (Throwable t) {
-                throw rethrow(t);
+                MemorySegment out = arena.allocate(Mp.I32, 4);
+                Mp.check(() -> (int) Mp.SURFACE_INFO.invokeExact(address(), out, out.asSlice(4), out.asSlice(8),
+                    out.asSlice(12)));
+                return out.getAtIndex(Mp.I32, index);
             }
         }
 
-        /** Fills the surface with an unpremultiplied {@code 0xAARRGGBB} colour. */
+        /** Address of a raster surface's live pixels, valid until {@link #close}. */
+        public long pixelAddress() {
+            MemorySegment p = Mp.object(() -> (MemorySegment) Mp.SURFACE_PIXELS.invokeExact(address()));
+            if (p.equals(MemorySegment.NULL)) {
+                throw new IllegalStateException("a GL surface has no pixels in memory");
+            }
+            return p.address();
+        }
+
+        /** One pixel of a raster surface as unpremultiplied {@code 0xAARRGGBB}. */
+        public int colorAt(int x, int y) {
+            return Mp.integer(() -> (int) Mp.SURFACE_COLOR_AT.invokeExact(address(), x, y));
+        }
+
+        /** Fills the whole surface with an unpremultiplied {@code 0xAARRGGBB}, replacing what was there. */
         public void clear(int argb) {
-            try {
-                check((int) SURFACE_CLEAR.invokeExact(handle.get("surface"), argb), "mp_surface_clear");
-            } catch (Throwable t) {
-                throw rethrow(t);
-            }
-        }
-
-        /** Plays a serialized picture (Skija {@code Picture.serializeToData()}, same Skia milestone) at the origin. */
-        public void drawPicture(byte[] skp) {
-            try (Arena arena = Arena.ofConfined()) {
-                MemorySegment data = arena.allocate(Math.max(1, skp.length));
-                MemorySegment.copy(skp, 0, data, ValueLayout.JAVA_BYTE, 0, skp.length);
-                check((int) SURFACE_DRAW_PICTURE.invokeExact(handle.get("surface"), data, (long) skp.length),
-                    "mp_surface_draw_picture");
-            } catch (Throwable t) {
-                throw rethrow(t);
-            }
+            Mp.check(() -> (int) Mp.SURFACE_CLEAR.invokeExact(address(), argb));
         }
 
         /** Submits pending GL work; nothing to do for a raster surface. */
         public void flush() {
-            try {
-                check((int) SURFACE_FLUSH.invokeExact(handle.get("surface")), "mp_surface_flush");
-            } catch (Throwable t) {
-                throw rethrow(t);
-            }
+            Mp.check(() -> (int) Mp.SURFACE_FLUSH.invokeExact(address()));
         }
 
-        /** The pixels, top row first, 4 bytes each, premultiplied, in N32 order ({@link #isBgra()}). */
+        /** Top row first, 4 bytes each, premultiplied, in {@link #isBgra} order. */
         public byte[] readPixels() {
             long bytes = (long) width * height * 4;
             try (Arena arena = Arena.ofConfined()) {
                 MemorySegment out = arena.allocate(bytes);
-                check((long) SURFACE_READ_PIXELS.invokeExact(handle.get("surface"), out, bytes), "mp_surface_read_pixels");
-                return out.toArray(ValueLayout.JAVA_BYTE);
+                Mp.checked((long) Mp.SURFACE_READ_PIXELS.invokeExact(address(), out, bytes));
+                return out.toArray(Mp.I8);
             } catch (Throwable t) {
-                throw rethrow(t);
+                throw Mp.rethrow(t);
             }
         }
 
-        /** Premultiplied pixels, top-down, packed {@code 0xRRGGBBAA} whatever the storage order. */
+        /** {@link #readPixels} as {@code 0xRRGGBBAA}, still premultiplied. */
         public int[] premultipliedRgba() {
             byte[] raw = readPixels();
             boolean bgra = isBgra();
             int[] out = new int[width * height];
             for (int p = 0, i = 0; p < out.length; p++, i += 4) {
-                int c0 = raw[i] & 0xFF, c2 = raw[i + 2] & 0xFF;
+                int c0 = raw[i] & 0xFF;
+                int c2 = raw[i + 2] & 0xFF;
                 out[p] = (bgra ? c2 : c0) << 24 | (raw[i + 1] & 0xFF) << 16 | (bgra ? c0 : c2) << 8 | (raw[i + 3] & 0xFF);
             }
             return out;
@@ -332,58 +208,77 @@ public final class MasonPaint {
 
         @Override
         public void close() {
-            if (cleanable != null) cleanable.clean();
-            else handle.run();
+            if (cleanable != null) {
+                cleanable.clean();
+            } else {
+                handle.run();
+            }
         }
     }
 
-    /**
-     * Skia's GPU context over the GL context current on the calling thread. Every GL entry point is resolved
-     * through the host's proc-address function. Use and close it on that thread, after its surfaces.
-     */
+    /** Skia over the GL context current on this thread. GL thread only. */
     public static final class GlContext implements AutoCloseable {
 
         private final Handle handle;
 
         private GlContext(MemorySegment address) {
-            this.handle = new Handle(address, GL_CONTEXT_DESTROY);
+            this.handle = new Handle(address, Mp.GL_CONTEXT_DESTROY);
         }
 
-        /**
-         * @param getProcAddress a native {@code void (*(*)(const char*))(void)}: GLFW's {@code glfwGetProcAddress}
-         */
-        public static GlContext create(MemorySegment getProcAddress) {
-            requireAvailable();
-            try {
-                MemorySegment c = (MemorySegment) GL_CONTEXT_CREATE.invokeExact(getProcAddress);
-                if (c.equals(MemorySegment.NULL)) throw new IllegalStateException(lastError());
+        /** Over the GL context current on this thread, its functions resolved as LWJGL resolves them. */
+        public static GlContext current() {
+            FunctionProvider functions = Objects.requireNonNull(GL.getFunctionProvider(), "OpenGL is not loaded");
+            try (Arena arena = Arena.ofConfined()) {
+                MethodHandle find = MethodHandles.lookup().bind(new GlLookup(functions), "find",
+                    MethodType.methodType(MemorySegment.class, MemorySegment.class));
+                MemorySegment stub = Linker.nativeLinker().upcallStub(find, FunctionDescriptor.of(Mp.ADDR, Mp.ADDR), arena);
+                MemorySegment c = Mp.object(() -> (MemorySegment) Mp.GL_CONTEXT_CREATE.invokeExact(stub));
+                if (c.equals(MemorySegment.NULL)) {
+                    throw new IllegalStateException(Mp.lastError());
+                }
                 return new GlContext(c);
-            } catch (Throwable t) {
-                throw rethrow(t);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
             }
+        }
+
+        /** Skia asks for each GL function by name while a context is created; none may throw through native code. */
+        private record GlLookup(FunctionProvider functions) {
+            MemorySegment find(MemorySegment name) {
+                try {
+                    return MemorySegment.ofAddress(functions.getFunctionAddress(Mp.string(name)));
+                } catch (Throwable t) {
+                    return MemorySegment.NULL;
+                }
+            }
+        }
+
+        MemorySegment address() {
+            return handle.get("GL context");
         }
 
         /** Tells Skia the host changed GL state behind its back. */
         public void reset() {
-            try {
-                check((int) GL_CONTEXT_RESET.invokeExact(handle.get("GL context")), "mp_gl_context_reset");
-            } catch (Throwable t) {
-                throw rethrow(t);
-            }
+            Mp.check(() -> (int) Mp.GL_CONTEXT_RESET.invokeExact(address()));
         }
 
-        /** Wraps a framebuffer (0 = the window) as RGBA8 / sRGB with an 8-bit stencil. */
+        /** The GL context is already gone: forgets every GL object without touching GL, then closes. */
+        public void abandon() {
+            Mp.run(() -> { Mp.GL_CONTEXT_ABANDON.invokeExact(address()); });
+            close();
+        }
+
+        /** Draws into {@code framebuffer} (0 = the window); {@code topLeft} false = GL's own bottom-left origin. */
         public Surface wrap(int width, int height, int framebuffer, boolean topLeft) {
-            try {
-                MemorySegment s = (MemorySegment) GL_SURFACE_WRAP.invokeExact(handle.get("GL context"), width, height,
-                    framebuffer, topLeft ? 1 : 0);
-                if (s.equals(MemorySegment.NULL)) throw new IllegalStateException(lastError());
-                return new Surface(s, width, height, false);
-            } catch (Throwable t) {
-                throw rethrow(t);
+            MemorySegment s = Mp.object(() -> (MemorySegment) Mp.GL_SURFACE_WRAP.invokeExact(address(), width, height,
+                framebuffer, topLeft ? 1 : 0));
+            if (s.equals(MemorySegment.NULL)) {
+                throw new IllegalStateException(Mp.lastError());
             }
+            return new Surface(s, width, height, false);
         }
 
+        /** Close its surfaces and borrowed images first, with the GL context current. */
         @Override
         public void close() {
             handle.run();

@@ -15,7 +15,7 @@ import com.openmason.main.systems.uiEditor.document.UiEditorDocument;
 import com.openmason.main.systems.uiEditor.service.UiSnapshot;
 import com.openmason.main.systems.uiEditor.view.DesignerRuntime;
 import com.openmason.main.systems.uiEditor.view.DocumentViewState;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Typeface;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;

@@ -1,11 +1,11 @@
 package com.openmason.engine.ui.masonry;
 
-import io.github.humbleui.skija.Canvas;
-import io.github.humbleui.skija.Font;
-import io.github.humbleui.skija.Paint;
-import io.github.humbleui.skija.Path;
-import io.github.humbleui.skija.PathBuilder;
-import io.github.humbleui.types.Rect;
+import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.Font;
+import com.openmason.engine.ui.paint.Paint;
+import com.openmason.engine.ui.paint.Path;
+import com.openmason.engine.ui.paint.PathBuilder;
+import com.openmason.engine.ui.paint.Rect;
 
 import java.util.HashMap;
 import java.util.List;
@@ -436,7 +436,7 @@ public class MMenuList extends MWidget {
             try (Path path = pb.build();
                  Paint fill = new Paint().setColor(color).setAntiAlias(true);
                  Paint edge = new Paint().setColor(MStyle.GAUGE_OUTLINE).setAntiAlias(true)
-                         .setMode(io.github.humbleui.skija.PaintMode.STROKE).setStrokeWidth(1f)) {
+                         .setMode(com.openmason.engine.ui.paint.PaintMode.STROKE).setStrokeWidth(1f)) {
                 canvas.drawPath(path, fill);
                 canvas.drawPath(path, edge);
             }

@@ -6,9 +6,7 @@ import com.openmason.engine.ui.assets.AssetSource;
 import com.openmason.engine.ui.masonry.textures.MTexture;
 import com.openmason.engine.ui.masonry.textures.MTextureCache;
 import com.openmason.engine.ui.runtime.paint.UiPaintHost;
-import io.github.humbleui.skija.Data;
-import io.github.humbleui.skija.FontMgr;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Typeface;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -52,7 +50,7 @@ public final class TargetUi {
             if (in == null) {
                 throw new IOException("Missing tool font " + FALLBACK_TYPEFACE);
             }
-            return FontMgr.getDefault().makeFromData(Data.makeFromBytes(in.readAllBytes()));
+            return Typeface.makeFromData(in.readAllBytes());
         }
     }
 

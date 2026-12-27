@@ -19,7 +19,7 @@ import com.openmason.engine.ui.script.UiScripts;
 import com.openmason.main.systems.uiEditor.document.UiEditorDocument;
 import com.openmason.main.systems.uiEditor.service.UiProjectContext;
 import com.openmason.main.systems.uiPreview.MasonryPreview;
-import io.github.humbleui.skija.Typeface;
+import com.openmason.engine.ui.paint.Typeface;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
