@@ -1,7 +1,9 @@
 package com.openmason.engine.rendering.viewer;
 
+import com.openmason.engine.rendering.debug.DebugDraw;
 import com.openmason.engine.rendering.shaders.ShaderManager;
 import com.openmason.engine.rendering.viewer.camera.ViewerCamera;
+import org.joml.Vector3d;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,6 +31,8 @@ public final class ModelViewer implements AutoCloseable {
 
     private static final Logger logger = LoggerFactory.getLogger(ModelViewer.class);
 
+    private static final Vector3d WORLD = new Vector3d();
+
     private final ShaderManager shaderManager;
     private final boolean ownsShaders;
     private final ViewerSettings settings;
@@ -38,6 +42,8 @@ public final class ModelViewer implements AutoCloseable {
     private final ViewerFramebuffer framebuffer = new ViewerFramebuffer();
 
     private final List<ViewerPass> passes = new ArrayList<>();
+
+    private DebugDraw debug;
 
     private boolean initialized = false;
 
@@ -117,12 +123,17 @@ public final class ModelViewer implements AutoCloseable {
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
-        ViewerFrame frame = new ViewerFrame(context, shaderManager, settings,
+        ViewerFrame frame = new ViewerFrame(context, shaderManager, settings, debug(),
                 settings.getWidth(), settings.getHeight(), deltaTime);
 
+        boolean debugDrawn = false;
         for (ViewerPass pass : passes) {
             if (!pass.isEnabled()) {
                 continue;
+            }
+            if (!debugDrawn && pass.order() > ViewerPassOrder.DEBUG) {
+                drawDebug(deltaTime);
+                debugDrawn = true;
             }
             try {
                 pass.render(frame);
@@ -131,7 +142,20 @@ public final class ModelViewer implements AutoCloseable {
             }
         }
 
+        if (!debugDrawn) {
+            drawDebug(deltaTime);
+        }
+
         framebuffer.unbind();
+    }
+
+    private void drawDebug(float deltaTime) {
+        try {
+            debug.draw(camera.getViewMatrix(), camera.getProjectionMatrix(), WORLD, shaderManager.modelRenderer());
+            debug.advance(deltaTime);
+        } catch (Exception e) {
+            logger.error("Error drawing the viewer's debug shapes", e);
+        }
     }
 
     @Override
@@ -144,6 +168,10 @@ public final class ModelViewer implements AutoCloseable {
             }
         }
         passes.clear();
+        if (debug != null) {
+            debug.close();
+            debug = null;
+        }
         framebuffer.close();
         if (ownsShaders) {
             shaderManager.cleanup();
@@ -178,6 +206,17 @@ public final class ModelViewer implements AutoCloseable {
     public ViewerRenderContext context() { return context; }
     public ViewerSettings settings() { return settings; }
     public ShaderManager shaders() { return shaderManager; }
+
+    /**
+     * Lines, boxes and other shapes drawn over this view's models ({@link ViewerPassOrder#DEBUG}): passes add theirs
+     * each frame, others ones that stay a while.
+     */
+    public DebugDraw debug() {
+        if (debug == null) {
+            debug = new DebugDraw();
+        }
+        return debug;
+    }
 
     /** Texture holding the last rendered frame, for compositing into a UI. */
     public int colorTexture() { return framebuffer.getColorTextureId(); }

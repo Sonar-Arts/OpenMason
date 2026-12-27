@@ -302,17 +302,6 @@ public class EditableModel {
                 palette, view, projection, lighting, null, previewAppearance());
     }
 
-    /** Draws the model as a see-through wireframe overlay in {@code color}. */
-    public void renderWireframe(ModelRenderer renderer, Matrix4f modelMatrix, Matrix4f view,
-                                Matrix4f projection, org.joml.Vector4f color) {
-        if (!initialized || renderer == null || vertexManager.getTotalVertexCount() == 0) {
-            return;
-        }
-        syncGpu();
-        fillPalette(modelMatrix);
-        renderer.drawWireframe(gpuMesh, drawPlan, palette, view, projection, color, previewAppearance());
-    }
-
     private void fillPalette(Matrix4f modelMatrix) {
         partPalette.fill(partManager, modelMatrix, palette);
     }

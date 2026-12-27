@@ -179,6 +179,15 @@ public final class ViewportToolDefinitions {
                         .build(),
                 args -> view.gizmo(optBool(args, "visible"), optString(args, "mode"),
                         optBool(args, "uniform_scale"))));
+
+        registry.register(new McpTool(
+                "viewport_debug_draw",
+                "Mark places over the scene viewport's model with lines, points, boxes, spheres, circles or a "
+                        + "camera's volume (viewport_capture shows them); space as viewport_camera_get. View only, "
+                        + "never saved. Returns {lines}.",
+                DebugShapes.schema(mapper),
+                args -> view.debugDraw(DebugShapes.read(args.get("shapes")),
+                        Boolean.TRUE.equals(optBool(args, "clear")))));
     }
 
     /** viewport_held on the GL thread. */

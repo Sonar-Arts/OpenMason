@@ -31,6 +31,7 @@ inline constexpr GLenum TRUE_ = 1;
 inline constexpr GLenum NONE = 0;
 inline constexpr GLenum NO_ERROR_ = 0;
 inline constexpr GLenum TRIANGLES = 0x0004;
+inline constexpr GLenum TRIANGLE_STRIP = 0x0005;
 inline constexpr GLenum DEPTH_BUFFER_BIT = 0x00000100;
 inline constexpr GLenum COLOR_BUFFER_BIT = 0x00004000;
 inline constexpr GLenum LEQUAL = 0x0203;
@@ -45,6 +46,7 @@ inline constexpr GLenum NEAREST = 0x2600;
 inline constexpr GLenum POLYGON_OFFSET_UNITS = 0x2A00;
 inline constexpr GLenum POLYGON_OFFSET_FACTOR = 0x8038;
 inline constexpr GLenum POLYGON_OFFSET_FILL = 0x8037;
+inline constexpr GLenum POLYGON_OFFSET_LINE = 0x2A02;
 inline constexpr GLenum BLEND_DST_RGB = 0x80C8;
 inline constexpr GLenum BLEND_SRC_RGB = 0x80C9;
 inline constexpr GLenum BLEND_DST_ALPHA = 0x80CA;
@@ -155,6 +157,7 @@ inline constexpr GLenum RG16UI = 0x823A;
 inline constexpr GLenum LINE = 0x1B01;
 inline constexpr GLenum FRONT_AND_BACK = 0x0408;
 inline constexpr GLenum POLYGON_MODE = 0x0B40;
+inline constexpr GLenum FILL = 0x1B02;
 inline constexpr GLenum LINE_WIDTH = 0x0B21;
 inline constexpr GLenum SCISSOR_BOX = 0x0C10;
 inline constexpr GLenum COLOR_CLEAR_VALUE = 0x0C22;
@@ -299,6 +302,7 @@ inline constexpr GLenum UNPACK_SKIP_PIXELS = 0x0CF4;
     X(glMultiDrawElementsBaseVertex, void, (GLenum mode, const GLsizei* count, GLenum type,          \
                                             const void* const* indices, GLsizei drawcount,           \
                                             const GLint* basevertex))                                \
+    X(glDrawArraysInstanced, void, (GLenum mode, GLint first, GLsizei count, GLsizei instancecount)) \
     X(glDrawElementsInstanced, void, (GLenum mode, GLsizei count, GLenum type, const void* indices,  \
                                       GLsizei instancecount))                                        \
     X(glTexBuffer, void, (GLenum target, GLenum internalformat, GLuint buffer))                      \

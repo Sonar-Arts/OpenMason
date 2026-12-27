@@ -76,6 +76,7 @@ module openmason.engine.core {
     exports com.openmason.engine.rendering.api;
     exports com.openmason.engine.rendering.blockdisplay;
     exports com.openmason.engine.rendering.compute;
+    exports com.openmason.engine.rendering.debug;
     exports com.openmason.engine.rendering.frame;
     exports com.openmason.engine.rendering.gl;
     exports com.openmason.engine.rendering.lighting;

@@ -253,8 +253,9 @@ public class ViewportRenderPipeline implements ViewerPass {
             renderVertices(renderingState, transformState,
                     editMode == EditMode.NONE || editMode == EditMode.VERTEX);
             renderEdges(renderingState, transformState);
-            renderKnifePreview(transformState);  // Render knife preview after edges, before faces
-            renderToolPreview(transformState);   // Render inset/extrude preview alongside the knife overlay
+            // Modal tool previews go to the viewer's debug shapes, over all of this
+            knifePreviewRenderer.draw(frame.debug(), transformState.getTransformMatrix());
+            toolPreviewRenderer.draw(frame.debug(), transformState.getTransformMatrix());
             if (editMode == EditMode.NONE || editMode == EditMode.FACE) {
                 renderFaces(renderingState, transformState);  // Render face overlays LAST for proper blending
             }
@@ -714,49 +715,6 @@ public class ViewportRenderPipeline implements ViewerPass {
         return out;
     }
 
-
-    /**
-     * Render knife tool preview (cut point + preview line).
-     * Renders after edges and before faces for correct layering.
-     */
-    private void renderKnifePreview(TransformState transformState) {
-        if (knifePreviewRenderer == null || !knifePreviewRenderer.isActive()) {
-            return;
-        }
-
-        try {
-            if (!knifePreviewRenderer.isInitialized()) {
-                knifePreviewRenderer.initialize();
-            }
-
-            ShaderProgram basicShader = shaderManager.getShaderProgram(ShaderType.BASIC);
-            knifePreviewRenderer.render(basicShader, context, transformState.getTransformMatrix());
-        } catch (Exception e) {
-            logger.error("Error rendering knife preview", e);
-        }
-    }
-
-    /**
-     * Render the modal tool preview (inset/extrude overlay lines).
-     * Renders after edges (same layering as the knife preview).
-     */
-    private void renderToolPreview(TransformState transformState) {
-        if (toolPreviewRenderer == null || !toolPreviewRenderer.isActive()) {
-            return;
-        }
-
-        try {
-            if (!toolPreviewRenderer.isInitialized()) {
-                toolPreviewRenderer.initialize();
-            }
-
-            ShaderProgram basicShader = shaderManager.getShaderProgram(ShaderType.BASIC);
-            toolPreviewRenderer.render(basicShader, context, transformState.getTransformMatrix());
-        } catch (Exception e) {
-            logger.error("Error rendering tool preview", e);
-        }
-    }
-
     /**
      * Check if diagnostic logging should occur (throttled).
      */
@@ -823,12 +781,6 @@ public class ViewportRenderPipeline implements ViewerPass {
         }
         if (faceRenderer.isInitialized()) {
             faceRenderer.cleanup();
-        }
-        if (knifePreviewRenderer != null && knifePreviewRenderer.isInitialized()) {
-            knifePreviewRenderer.cleanup();
-        }
-        if (toolPreviewRenderer != null && toolPreviewRenderer.isInitialized()) {
-            toolPreviewRenderer.cleanup();
         }
         if (boneGizmoRenderer.isInitialized()) {
             boneGizmoRenderer.cleanup();

@@ -18,6 +18,7 @@ networking	openmason-engine/engine-voxel	com/openmason/engine/net/**/*Test,com/o
 mesh-editing	openmason-engine/engine-modeling	com/openmason/engine/modeling/**/*Test,!com/openmason/engine/modeling/boundary/**/*Test
 mesh-editing	openmason-engine/engine-core	com/openmason/engine/rendering/model/*Test
 model-draw	openmason-engine/engine-core	com/openmason/engine/rendering/model/draw/**/*Test
+debug-draw	openmason-engine/engine-core	com/openmason/engine/rendering/debug/**/*Test
 rig	openmason-engine/engine-core	com/openmason/engine/rig/**/*Test
 character	openmason-engine/engine-core	com/openmason/engine/character/**/*Test
 anim-clips	openmason-engine/engine-core	com/openmason/engine/anim/**/*Test

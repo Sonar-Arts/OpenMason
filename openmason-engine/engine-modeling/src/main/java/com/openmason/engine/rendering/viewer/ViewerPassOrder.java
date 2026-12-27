@@ -21,6 +21,9 @@ public final class ViewerPassOrder {
     /** Editing overlays: vertices, edges, faces, tool previews. */
     public static final int MESH_OVERLAY = 300;
 
+    /** Where the viewer draws its {@link ModelViewer#debug} shapes. What a later pass adds shows a frame later. */
+    public static final int DEBUG = 350;
+
     /** Transform gizmo. */
     public static final int GIZMO = 400;
 

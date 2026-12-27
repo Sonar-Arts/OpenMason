@@ -7,15 +7,14 @@ import com.openmason.engine.rendering.model.draw.ModelRenderer;
 import com.openmason.engine.rendering.model.draw.UploadedModel;
 import com.openmason.engine.rig.JointPalette;
 import com.openmason.main.systems.particles.PreviewGround;
+import com.openmason.main.systems.viewport.viewportRendering.common.OverlayLines;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import org.lwjgl.system.MemoryStack;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.nio.ByteBuffer;
-import java.nio.FloatBuffer;
 
 import static org.lwjgl.opengl.GL33C.*;
 
@@ -55,7 +54,7 @@ final class CharacterViewport implements AutoCloseable {
 
     private EntityGeometry uploadedFor;
     private UploadedModel gpu;
-    private final Lines lines = new Lines();
+    private final OverlayLines lines = new OverlayLines();
 
     private int fbo;
     private int colorTex;
@@ -130,12 +129,7 @@ final class CharacterViewport implements AutoCloseable {
                 drawModel(doc, overlay);
             }
             buildLines(doc, overlay, selectedJoint, selectedSocket);
-            glEnable(GL_BLEND);
-            glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-            if (xray) {
-                glDisable(GL_DEPTH_TEST);
-            }
-            lines.draw(viewProjection);
+            lines.draw(view, projection, xray);
         } finally {
             glBindFramebuffer(GL_FRAMEBUFFER, prevFbo);
             glViewport(prevViewport[0], prevViewport[1], prevViewport[2], prevViewport[3]);
@@ -340,142 +334,5 @@ final class CharacterViewport implements AutoCloseable {
         lines.close();
         ground.close();
         renderer.cleanup();
-    }
-
-    /** A batch of coloured lines and points (position + RGBA), re-uploaded each frame. */
-    private static final class Lines implements AutoCloseable {
-        private float[] lineData = new float[7 * 512];
-        private float[] pointData = new float[8 * 256];
-        private int lineCount;
-        private int pointCount;
-        private int program;
-        private int vao;
-        private int vbo;
-        private int uViewProj;
-
-        void clear() {
-            lineCount = 0;
-            pointCount = 0;
-        }
-
-        void line(float ax, float ay, float az, float bx, float by, float bz, float[] c) {
-            if ((lineCount + 2) * 7 > lineData.length) lineData = java.util.Arrays.copyOf(lineData, lineData.length * 2);
-            put(lineData, lineCount++ * 7, ax, ay, az, c);
-            put(lineData, lineCount++ * 7, bx, by, bz, c);
-        }
-
-        void point(float x, float y, float z, float[] c, float size) {
-            if ((pointCount + 1) * 8 > pointData.length) pointData = java.util.Arrays.copyOf(pointData, pointData.length * 2);
-            int o = pointCount++ * 8;
-            put(pointData, o, x, y, z, c);
-            pointData[o + 7] = size;
-        }
-
-        private static void put(float[] d, int o, float x, float y, float z, float[] c) {
-            d[o] = x;
-            d[o + 1] = y;
-            d[o + 2] = z;
-            d[o + 3] = c[0];
-            d[o + 4] = c[1];
-            d[o + 5] = c[2];
-            d[o + 6] = c[3];
-        }
-
-        void draw(Matrix4f viewProjection) {
-            if (program == 0) {
-                init();
-            }
-            int prevProgram = glGetInteger(GL_CURRENT_PROGRAM);
-            int prevVao = glGetInteger(GL_VERTEX_ARRAY_BINDING);
-            boolean prevPointSize = glIsEnabled(GL_PROGRAM_POINT_SIZE);
-            glUseProgram(program);
-            try (MemoryStack stack = MemoryStack.stackPush()) {
-                glUniformMatrix4fv(uViewProj, false, viewProjection.get(stack.mallocFloat(16)));
-            }
-            glBindVertexArray(vao);
-            glBindBuffer(GL_ARRAY_BUFFER, vbo);
-            glEnable(GL_PROGRAM_POINT_SIZE);
-            if (lineCount > 0) {
-                upload(lineData, lineCount * 7, 7);
-                glVertexAttrib1f(2, 1f);
-                glDisableVertexAttribArray(2);
-                glDrawArrays(GL_LINES, 0, lineCount);
-            }
-            if (pointCount > 0) {
-                upload(pointData, pointCount * 8, 8);
-                glEnableVertexAttribArray(2);
-                glVertexAttribPointer(2, 1, GL_FLOAT, false, 32, 28);
-                glDrawArrays(GL_POINTS, 0, pointCount);
-            }
-            glBindVertexArray(prevVao);
-            glUseProgram(prevProgram);
-            if (!prevPointSize) glDisable(GL_PROGRAM_POINT_SIZE);
-        }
-
-        private void upload(float[] data, int floats, int stride) {
-            try (MemoryStack stack = MemoryStack.stackPush()) {
-                FloatBuffer buf = floats * 4 < 64 * 1024 ? stack.mallocFloat(floats) : org.lwjgl.BufferUtils.createFloatBuffer(floats);
-                buf.put(data, 0, floats).flip();
-                glBufferData(GL_ARRAY_BUFFER, buf, GL_STREAM_DRAW);
-            }
-            glEnableVertexAttribArray(0);
-            glVertexAttribPointer(0, 3, GL_FLOAT, false, stride * 4, 0);
-            glEnableVertexAttribArray(1);
-            glVertexAttribPointer(1, 4, GL_FLOAT, false, stride * 4, 12);
-        }
-
-        private void init() {
-            String vs = """
-                    #version 330 core
-                    layout(location = 0) in vec3 a_pos;
-                    layout(location = 1) in vec4 a_color;
-                    layout(location = 2) in float a_size;
-                    uniform mat4 u_viewProj;
-                    out vec4 v_color;
-                    void main() {
-                        v_color = a_color;
-                        gl_Position = u_viewProj * vec4(a_pos, 1.0);
-                        gl_PointSize = a_size;
-                    }
-                    """;
-            String fs = """
-                    #version 330 core
-                    in vec4 v_color;
-                    out vec4 o_color;
-                    void main() { o_color = v_color; }
-                    """;
-            program = glCreateProgram();
-            int v = shader(GL_VERTEX_SHADER, vs);
-            int f = shader(GL_FRAGMENT_SHADER, fs);
-            glAttachShader(program, v);
-            glAttachShader(program, f);
-            glLinkProgram(program);
-            glDeleteShader(v);
-            glDeleteShader(f);
-            if (glGetProgrami(program, GL_LINK_STATUS) == GL_FALSE) {
-                throw new IllegalStateException("character overlay shader: " + glGetProgramInfoLog(program));
-            }
-            uViewProj = glGetUniformLocation(program, "u_viewProj");
-            vao = glGenVertexArrays();
-            vbo = glGenBuffers();
-        }
-
-        private static int shader(int type, String src) {
-            int s = glCreateShader(type);
-            glShaderSource(s, src);
-            glCompileShader(s);
-            if (glGetShaderi(s, GL_COMPILE_STATUS) == GL_FALSE) {
-                throw new IllegalStateException("character overlay shader: " + glGetShaderInfoLog(s));
-            }
-            return s;
-        }
-
-        @Override
-        public void close() {
-            if (program != 0) glDeleteProgram(program);
-            if (vao != 0) glDeleteVertexArrays(vao);
-            if (vbo != 0) glDeleteBuffers(vbo);
-            program = vao = vbo = 0;
-        }
     }
 }

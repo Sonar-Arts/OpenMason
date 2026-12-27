@@ -647,7 +647,7 @@ public final class AnimationWorkspace implements WorkspaceDock, com.openmason.ma
     }
 
     private void fillOverlay(AnimationSession doc, CharacterOverlay overlay, Matrix4f base) {
-        AnimationViewport.Lines lines = viewport.lines();
+        var lines = viewport.lines();
         lines.clear();
         Vector3f a = new Vector3f(), b = new Vector3f();
         if (overlay != null && viewport.showSkeleton) {

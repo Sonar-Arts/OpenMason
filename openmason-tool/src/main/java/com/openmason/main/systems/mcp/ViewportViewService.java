@@ -4,6 +4,7 @@ import com.openmason.engine.format.omo.OMOFormat;
 import com.openmason.engine.modeling.parts.ModelPartDescriptor;
 import com.openmason.engine.modeling.parts.ModelPartManager;
 import com.openmason.engine.modeling.parts.PartMeshRebuilder;
+import com.openmason.engine.rendering.debug.DebugDraw;
 import com.openmason.engine.rendering.viewer.camera.CameraMath;
 import com.openmason.engine.rendering.viewer.camera.ViewerCamera;
 import com.openmason.engine.rendering.viewer.gizmo.GizmoDisplayMode;
@@ -25,6 +26,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Consumer;
 
 /**
  * View-only control of the model viewport for the MCP server: the orbit camera
@@ -199,6 +201,18 @@ public final class ViewportViewService {
             camera.update(1f);
             settle(vp, camera);
             return describe(vp, null);
+        }));
+    }
+
+    // ===================== Debug shapes =====================
+
+    /** Adds shapes over the viewport's model, dropping those there are first if {@code clear}. */
+    public Map<String, Object> debugDraw(List<Consumer<DebugDraw>> shapes, boolean clear) {
+        return await(MainThreadExecutor.submit(() -> {
+            DebugDraw debug = requireViewport().debugDraw();
+            if (clear) debug.clear();
+            shapes.forEach(shape -> shape.accept(debug));
+            return Map.of("lines", debug.lineCount());
         }));
     }
 

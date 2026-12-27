@@ -25,7 +25,8 @@ and skinned vertices), per-vertex **skin weights**, and **attachment sockets**
 4. `viewport_capture` - see the model. Aim first with `viewport_camera_frame`
    (parts/bone/box/point + view preset front/back/left/right/top/bottom/
    three_quarter; models face -Z) or `viewport_camera_set`; hide the gizmo
-   with `viewport_gizmo {visible:false}`. All view-only (no undo).
+   with `viewport_gizmo {visible:false}`; mark places with
+   `viewport_debug_draw` (lines, boxes, spheres). All view-only (no undo).
    No vision? `model_face_describe` / `tex_describe` render pixels as a
    glyph grid with legend + symmetry/orphan stats.
 

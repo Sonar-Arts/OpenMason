@@ -273,12 +273,20 @@ private:
 
 class Lines {
 public:
-    explicit Lines(bool on) : on_(on) {
+    explicit Lines(int32_t wireframe) : on_(wireframe != MMD_FILLED), tested_(wireframe == MMD_WIRE_TESTED) {
         if (!on_) return;
         const gl::Api& g = gl::api();
         g.glGetIntegerv(gl::POLYGON_MODE, mode_);
         g.glGetFloatv(gl::LINE_WIDTH, &width_);
-        g.glDisable(gl::DEPTH_TEST);
+        if (tested_) {
+            // In front of the faces they belong to, whoever drew those.
+            g.glGetFloatv(gl::POLYGON_OFFSET_FACTOR, &offset_[0]);
+            g.glGetFloatv(gl::POLYGON_OFFSET_UNITS, &offset_[1]);
+            g.glEnable(gl::POLYGON_OFFSET_LINE);
+            g.glPolygonOffset(-1.0F, -2.0F);
+        } else {
+            g.glDisable(gl::DEPTH_TEST);
+        }
         g.glPolygonMode(gl::FRONT_AND_BACK, gl::LINE);
         g.glLineWidth(1.5F);
     }
@@ -288,15 +296,20 @@ public:
         const gl::Api& g = gl::api();
         g.glPolygonMode(gl::FRONT_AND_BACK, static_cast<gl::GLenum>(mode_[0]));
         g.glLineWidth(width_);
+        if (tested_) {
+            g.glDisable(gl::POLYGON_OFFSET_LINE);
+            g.glPolygonOffset(offset_[0], offset_[1]);
+        }
         g.glEnable(gl::DEPTH_TEST);
     }
     Lines(const Lines&) = delete;
     Lines& operator=(const Lines&) = delete;
 
 private:
-    bool on_;
+    bool on_, tested_;
     gl::GLint mode_[2] = {0, 0};
     gl::GLfloat width_ = 1;
+    gl::GLfloat offset_[2] = {0, 0};
 };
 
 // The fog block's binding point (matm_fog_create's default) and more bytes than it has.
@@ -573,7 +586,9 @@ int32_t mmd_draw_lit(mmd_pass* pass, const mmd_view* view, const mmd_draw* draw)
 
 int32_t mmd_draw_flat(mmd_pass* pass, const mmd_view* view, const mmd_draw* draw, const float color[4], int32_t wireframe) {
     if (const int32_t e = check(pass, view, draw); e != MMD_OK) return e;
-    if (color == nullptr) return fail(MMD_ERR_ARG, "null colour");
+    if (color == nullptr || wireframe < MMD_FILLED || wireframe > MMD_WIRE_TESTED) {
+        return fail(MMD_ERR_ARG, "null colour, or no such wireframe");
+    }
     const mmd_draw& d = *draw;
     if (d.mesh->index_count == 0) return 0;
     mason::StateGuard guard(wireframe != 0 ? "model wireframe" : "flat model", mason::kResetsBuffers);
@@ -584,7 +599,7 @@ int32_t mmd_draw_flat(mmd_pass* pass, const mmd_view* view, const mmd_draw* draw
         g.glEnable(gl::DEPTH_TEST);
         g.glDepthFunc(gl::LESS);
         g.glDisable(gl::CULL_FACE);
-        const Lines lines(wireframe != 0);
+        const Lines lines(wireframe);
         const_cast<mmd_mesh*>(d.mesh)->upload_weights(d.weights, d.weight_count);
 
         Program& p = pass->flat;

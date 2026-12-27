@@ -1036,6 +1036,9 @@ public class ViewportController {
 
     // ========== State Accessors ==========
 
+    /** Shapes over the model for whoever wants to show something in the viewport. */
+    public com.openmason.engine.rendering.debug.DebugDraw debugDraw() { return modelViewer.debug(); }
+
     public int getColorTexture() { return modelViewer.colorTexture(); }
     public int getFramebufferWidth() { return modelViewer.framebufferWidth(); }
     public int getFramebufferHeight() { return modelViewer.framebufferHeight(); }

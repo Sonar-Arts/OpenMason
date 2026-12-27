@@ -18,7 +18,7 @@
  * record, count), 4 octahedral normal ivec2 (-32768, -32768 = flat); the element buffer holds uint32.
  *
  * GL state. A draw restores program, vertex array, active texture, depth test and func, culling, blending, depth writes,
- * polygon mode, line width and texture unit 0. It leaves its last buffer textures on units 30 .. 39 (MMD_UNIT_*) and no
+ * polygon mode and offset, line width and texture unit 0. It leaves its last buffer textures on units 30 .. 39 (MMD_UNIT_*) and no
  * generic buffer bound. A lit draw without fog puts an empty buffer behind the fog block's binding point (0) when there
  * is none. The state guard (mason/gl_state.h) checks it.
  *
@@ -215,7 +215,12 @@ typedef struct mmd_draw {
 
 /* Textured and lit. Depth test LESS, both sides of a face. Returns the draw calls. */
 int32_t mmd_draw_lit(mmd_pass* pass, const mmd_view* view, const mmd_draw* draw);
-/* One colour, every face. `wireframe`: its edges as lines, through everything. The view's matrices alone are read. */
+enum {
+    MMD_FILLED = 0,
+    MMD_WIRE_THROUGH = 1, /* the faces' edges as lines, through everything */
+    MMD_WIRE_TESTED = 2   /* .. where the scene does not hide them */
+};
+/* One colour, every face. The view's matrices alone are read. Debug draw (mason/debug_draw.h) queues wireframes. */
 int32_t mmd_draw_flat(mmd_pass* pass, const mmd_view* view, const mmd_draw* draw, const float color[4], int32_t wireframe);
 
 /* ---- 5. Targets -------------------------------------------------------------------------------- */

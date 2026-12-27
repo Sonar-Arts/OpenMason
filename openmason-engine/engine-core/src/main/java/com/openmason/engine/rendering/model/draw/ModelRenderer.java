@@ -1,12 +1,15 @@
 package com.openmason.engine.rendering.model.draw;
 
 import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.rendering.debug.DebugDraw;
+import com.openmason.engine.rendering.debug.DebugStyle;
 import com.openmason.engine.rendering.lighting.MasonLights;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import com.openmason.engine.rendering.shadow.ShadowUniforms;
 import com.openmason.engine.rig.JointPalette;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
+import org.joml.Vector3dc;
 import org.joml.Vector3fc;
 import org.joml.Vector4fc;
 import org.lwjgl.opengl.GL11;
@@ -33,7 +36,7 @@ import static com.openmason.engine.rendering.model.draw.ModelDraw.*;
  *       fog; a host shades on through a {@link ModelShaderExtension};</li>
  *   <li>{@link #drawInstances}: many of one model, in one draw call a material;</li>
  *   <li>{@link #drawFlat}: one solid colour, depth-tested;</li>
- *   <li>{@link #drawWireframe}: its edges, through everything.</li>
+ *   <li>{@link #wireframe}: its edges, among the frame's debug shapes ({@link DebugDraw}).</li>
  * </ul>
  * A draw puts back the GL state it touches. Needs a GL context.
  */
@@ -121,6 +124,11 @@ public final class ModelRenderer {
     /** The lit-pass program, for the uniforms of a host's extension; null when it did not build. */
     public ShaderProgram litShader() {
         return litShader;
+    }
+
+    /** The native pass ({@code mmd_pass}), for engine code that draws through it; null when it did not build. */
+    public MemorySegment pointer() {
+        return pass;
     }
 
     /** The shader extension this renderer was compiled with. */
@@ -256,42 +264,39 @@ public final class ModelRenderer {
     /** .. with an appearance (null = the plain model). */
     public void drawFlat(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette, Matrix4f view, Matrix4f projection,
                          Vector4fc color, ModelAppearance appearance) {
-        flat(mesh, plan, palette, null, view, projection, color, appearance, false);
+        flat(mesh, plan, palette, null, view, projection, color, appearance);
     }
 
     /** .. with {@code base} after the joints. */
     public void drawFlat(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette, Matrix4fc base, Matrix4f view,
                          Matrix4f projection, Vector4fc color, ModelAppearance appearance) {
-        flat(mesh, plan, palette, base, view, projection, color, appearance, false);
+        flat(mesh, plan, palette, base, view, projection, color, appearance);
     }
 
-    /** The model's own triangles as lines in {@code color}, through everything: a locator, too. */
-    public void drawWireframe(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette, Matrix4f view,
-                              Matrix4f projection, Vector4fc color) {
-        drawWireframe(mesh, plan, palette, view, projection, color, null);
-    }
-
-    /** .. with an appearance (null = the plain model). */
-    public void drawWireframe(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette, Matrix4f view,
-                              Matrix4f projection, Vector4fc color, ModelAppearance appearance) {
-        flat(mesh, plan, palette, null, view, projection, color, appearance, true);
-    }
-
-    /** .. with {@code base} after the joints. */
-    public void drawWireframe(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette, Matrix4fc base, Matrix4f view,
-                              Matrix4f projection, Vector4fc color, ModelAppearance appearance) {
-        flat(mesh, plan, palette, base, view, projection, color, appearance, true);
+    /**
+     * Queues the model's own edges in {@code into}, which draws them with the frame's other debug shapes; the mesh must
+     * live until then.
+     *
+     * @param base       after the joints, or null
+     * @param origin     what the pose is relative to (a game's render origin)
+     * @param appearance null = the plain model
+     */
+    public void wireframe(DebugDraw into, ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette, Matrix4fc base,
+                          Vector3dc origin, ModelAppearance appearance, DebugStyle style) {
+        if (!drawable(mesh, plan) || palette.count() == 0) return;
+        describe(mesh, plan.forAppearance(appearance), palette.nativeSkin(), palette.count(), 1, base, appearance);
+        into.model(draw, origin, style);
     }
 
     private void flat(ModelGpuMesh mesh, ModelDrawPlan plan, JointPalette palette, Matrix4fc base, Matrix4f view,
-                      Matrix4f projection, Vector4fc rgba, ModelAppearance appearance, boolean wireframe) {
+                      Matrix4f projection, Vector4fc rgba, ModelAppearance appearance) {
         if (!drawable(mesh, plan) || palette.count() == 0) return;
         plan = plan.forAppearance(appearance);
         describe(mesh, plan, palette.nativeSkin(), palette.count(), 1, base, appearance);
         camera(view, projection);
         for (int c = 0; c < 4; c++) color.setAtIndex(F32, c, rgba.get(c));
         try {
-            check((int) FLAT.invokeExact(pass, this.view, draw, color, wireframe ? 1 : 0));
+            check((int) FLAT.invokeExact(pass, this.view, draw, color, 0));
         } catch (Throwable t) {
             throw NativeApi.rethrow(t);
         }

@@ -1,37 +1,21 @@
 package com.openmason.main.systems.rendering.model.editing.subrenders.edge;
 
-import com.openmason.engine.rendering.shaders.ShaderProgram;
-import com.openmason.engine.rendering.viewer.ViewerRenderContext;
+import com.openmason.engine.rendering.debug.DebugDraw;
+import com.openmason.engine.rendering.debug.DebugStyle;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import static org.lwjgl.opengl.GL11.*;
-import static org.lwjgl.opengl.GL15.*;
-import static org.lwjgl.opengl.GL20.*;
-import static org.lwjgl.opengl.GL30.*;
 
 /**
- * Renders the knife tool preview line and cut point indicator.
- * Lightweight OpenGL renderer using the BASIC shader.
- *
- * <p>Draws a preview line from the first cut point to the current hover position,
- * rendered on top of all geometry using {@code GL_ALWAYS} depth test.
+ * The knife tool's preview: a line from the first cut point to the hovered position and a mark on each, seen through
+ * the model, among the viewport's debug shapes.
  *
  * <p>Color: orange (1.0, 0.6, 0.0) to match edge hover highlighting.
  */
 public class KnifePreviewRenderer {
 
-    private static final Logger logger = LoggerFactory.getLogger(KnifePreviewRenderer.class);
+    private static final DebugStyle LINE = DebugStyle.of(1.0f, 0.6f, 0.0f, 1.0f).width(2.0f).seenThrough();
+    private static final DebugStyle MARK = LINE.width(8.0f);
 
-    private static final Vector3f PREVIEW_COLOR = new Vector3f(1.0f, 0.6f, 0.0f);
-    private static final float PREVIEW_LINE_WIDTH = 2.0f;
-    private static final int VERTEX_STRIDE_BYTES = 6 * Float.BYTES; // pos(3) + color(3)
-
-    private int vao = 0;
-    private int vbo = 0;
-    private boolean initialized = false;
     private boolean active = false;
 
     // Preview line endpoints (model space)
@@ -46,37 +30,6 @@ public class KnifePreviewRenderer {
     // Hover point indicator (where the next cut will land)
     private Vector3f hoverPoint = null;
     private boolean hasHoverPoint = false;
-
-    /**
-     * Initialize OpenGL resources. Lazily allocates a small VAO/VBO.
-     */
-    public void initialize() {
-        if (initialized) {
-            return;
-        }
-
-        vao = glGenVertexArrays();
-        vbo = glGenBuffers();
-
-        glBindVertexArray(vao);
-        glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        // Allocate for 4 vertices max (2 for line + 2 for cut point cross)
-        glBufferData(GL_ARRAY_BUFFER, (long) 4 * VERTEX_STRIDE_BYTES, GL_DYNAMIC_DRAW);
-
-        // Position attribute (location = 0)
-        glVertexAttribPointer(0, 3, GL_FLOAT, false, VERTEX_STRIDE_BYTES, 0);
-        glEnableVertexAttribArray(0);
-
-        // Color attribute (location = 1)
-        glVertexAttribPointer(1, 3, GL_FLOAT, false, VERTEX_STRIDE_BYTES, 3L * Float.BYTES);
-        glEnableVertexAttribArray(1);
-
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
-        glBindVertexArray(0);
-
-        initialized = true;
-        logger.debug("KnifePreviewRenderer initialized");
-    }
 
     /**
      * Set the preview line from first cut point to the current hover position.
@@ -141,102 +94,29 @@ public class KnifePreviewRenderer {
     }
 
     /**
-     * @return true if the renderer has been initialized
-     */
-    public boolean isInitialized() {
-        return initialized;
-    }
-
-    /**
-     * Render the knife preview overlay.
+     * Adds the preview to this frame's shapes.
      *
-     * @param shader BASIC shader program
-     * @param context Render context with camera matrices
      * @param modelMatrix Model transformation matrix
      */
-    public void render(ShaderProgram shader, ViewerRenderContext context, Matrix4f modelMatrix) {
-        if (!initialized || !active || (!hasPreviewLine && !hasCutPoint && !hasHoverPoint)) {
+    public void draw(DebugDraw debug, Matrix4f modelMatrix) {
+        if (!active) {
             return;
         }
-
-        try {
-            shader.use();
-
-            // Compute MVP
-            Matrix4f viewMatrix = context.getCamera().getViewMatrix();
-            Matrix4f projectionMatrix = context.getCamera().getProjectionMatrix();
-            Matrix4f mvpMatrix = new Matrix4f(projectionMatrix).mul(viewMatrix).mul(modelMatrix);
-            shader.setMat4("uMVPMatrix", mvpMatrix);
-            shader.setFloat("uIntensity", 1.0f);
-
-            // Draw on top of everything
-            int prevDepthFunc = glGetInteger(GL_DEPTH_FUNC);
-            glDepthFunc(GL_ALWAYS);
-            glLineWidth(PREVIEW_LINE_WIDTH);
-
-            glBindVertexArray(vao);
-            glBindBuffer(GL_ARRAY_BUFFER, vbo);
-
-            if (hasPreviewLine) {
-                // Upload line vertices: [pos(3) + color(3)] x 2
-                float[] lineData = {
-                    startPoint.x, startPoint.y, startPoint.z,
-                    PREVIEW_COLOR.x, PREVIEW_COLOR.y, PREVIEW_COLOR.z,
-                    endPoint.x, endPoint.y, endPoint.z,
-                    PREVIEW_COLOR.x, PREVIEW_COLOR.y, PREVIEW_COLOR.z
-                };
-                glBufferSubData(GL_ARRAY_BUFFER, 0, lineData);
-                glDrawArrays(GL_LINES, 0, 2);
-            }
-
-            if (hasCutPoint) {
-                // Draw a small point at the committed cut location
-                float[] pointData = {
-                    cutPoint.x, cutPoint.y, cutPoint.z,
-                    PREVIEW_COLOR.x, PREVIEW_COLOR.y, PREVIEW_COLOR.z
-                };
-                glBufferSubData(GL_ARRAY_BUFFER, 0, pointData);
-                glPointSize(8.0f);
-                glDrawArrays(GL_POINTS, 0, 1);
-            }
-
-            if (hasHoverPoint) {
-                // Draw a point where the next cut will land on the hovered edge
-                float[] hoverData = {
-                    hoverPoint.x, hoverPoint.y, hoverPoint.z,
-                    PREVIEW_COLOR.x, PREVIEW_COLOR.y, PREVIEW_COLOR.z
-                };
-                glBufferSubData(GL_ARRAY_BUFFER, 0, hoverData);
-                glPointSize(8.0f);
-                glDrawArrays(GL_POINTS, 0, 1);
-            }
-
-            glBindBuffer(GL_ARRAY_BUFFER, 0);
-            glBindVertexArray(0);
-
-            // Restore state
-            glDepthFunc(prevDepthFunc);
-
-        } catch (Exception e) {
-            logger.error("Error rendering knife preview", e);
-        } finally {
-            glUseProgram(0);
+        if (hasPreviewLine) {
+            Vector3f a = modelMatrix.transformPosition(startPoint, new Vector3f());
+            Vector3f b = modelMatrix.transformPosition(endPoint, new Vector3f());
+            debug.line(a.x, a.y, a.z, b.x, b.y, b.z, LINE);
+        }
+        if (hasCutPoint) {
+            mark(debug, modelMatrix, cutPoint);
+        }
+        if (hasHoverPoint) {
+            mark(debug, modelMatrix, hoverPoint);
         }
     }
 
-    /**
-     * Free OpenGL resources.
-     */
-    public void cleanup() {
-        if (vao != 0) {
-            glDeleteVertexArrays(vao);
-            vao = 0;
-        }
-        if (vbo != 0) {
-            glDeleteBuffers(vbo);
-            vbo = 0;
-        }
-        initialized = false;
-        logger.debug("KnifePreviewRenderer cleaned up");
+    private static void mark(DebugDraw debug, Matrix4f modelMatrix, Vector3f point) {
+        Vector3f p = modelMatrix.transformPosition(point, new Vector3f());
+        debug.point(p.x, p.y, p.z, MARK);
     }
 }
