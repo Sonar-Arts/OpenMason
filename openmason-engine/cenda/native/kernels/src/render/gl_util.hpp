@@ -5,6 +5,7 @@
 
 #include "gl_api.hpp"
 
+#include <array>
 #include <string>
 
 namespace cenda::render {
@@ -47,6 +48,22 @@ struct ColorTarget {
     bool create(gl::GLsizei w, gl::GLsizei h, gl::GLenum internal_format);  // restores the bindings it changes
     void bind() const;  // binds the framebuffer for drawing and sets the viewport to its size
     void destroy();
+};
+
+// Texture bindings and unpacking of the active unit, put back at the end of the scope. Inside it, uploads read
+// tightly packed host memory. TEXTURE_2D, TEXTURE_3D or TEXTURE_2D_ARRAY.
+class TextureScope {
+public:
+    explicit TextureScope(gl::GLenum target);
+    ~TextureScope();
+    TextureScope(const TextureScope&) = delete;
+    TextureScope& operator=(const TextureScope&) = delete;
+
+private:
+    gl::GLenum target_;
+    gl::GLint texture_ = 0;
+    gl::GLint unpack_buffer_ = 0;
+    std::array<gl::GLint, 6> unpack_{};
 };
 
 }  // namespace cenda::render

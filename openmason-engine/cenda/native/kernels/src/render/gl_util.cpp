@@ -246,4 +246,35 @@ bool invert4(const float m[16], float out[16]) {
     return true;
 }
 
+namespace {
+constexpr std::array<gl::GLenum, 6> kUnpack = {gl::UNPACK_ALIGNMENT,   gl::UNPACK_ROW_LENGTH,   gl::UNPACK_SKIP_ROWS,
+                                               gl::UNPACK_SKIP_PIXELS, gl::UNPACK_IMAGE_HEIGHT, gl::UNPACK_SKIP_IMAGES};
+
+gl::GLenum binding_of(gl::GLenum target) {
+    switch (target) {
+        case gl::TEXTURE_3D: return gl::TEXTURE_BINDING_3D;
+        case gl::TEXTURE_2D_ARRAY: return gl::TEXTURE_BINDING_2D_ARRAY;
+        default: return gl::TEXTURE_BINDING_2D;
+    }
+}
+}  // namespace
+
+TextureScope::TextureScope(gl::GLenum target) : target_(target) {
+    const gl::Api& g = gl::api();
+    g.glGetIntegerv(binding_of(target), &texture_);
+    g.glGetIntegerv(gl::PIXEL_UNPACK_BUFFER_BINDING, &unpack_buffer_);
+    if (unpack_buffer_ != 0) g.glBindBuffer(gl::PIXEL_UNPACK_BUFFER, 0);
+    for (size_t i = 0; i < kUnpack.size(); i++) {
+        g.glGetIntegerv(kUnpack[i], &unpack_[i]);
+        g.glPixelStorei(kUnpack[i], i == 0 ? 1 : 0);
+    }
+}
+
+TextureScope::~TextureScope() {
+    const gl::Api& g = gl::api();
+    for (size_t i = 0; i < kUnpack.size(); i++) g.glPixelStorei(kUnpack[i], unpack_[i]);
+    if (unpack_buffer_ != 0) g.glBindBuffer(gl::PIXEL_UNPACK_BUFFER, static_cast<gl::GLuint>(unpack_buffer_));
+    g.glBindTexture(target_, static_cast<gl::GLuint>(texture_));
+}
+
 }  // namespace cenda::render

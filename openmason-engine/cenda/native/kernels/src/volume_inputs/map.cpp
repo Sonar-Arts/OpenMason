@@ -27,29 +27,6 @@ int32_t fail(int32_t code, const std::string& why) {
     return code;
 }
 
-namespace {
-constexpr std::array<gl::GLenum, 4> kUnpack = {gl::UNPACK_ALIGNMENT, gl::UNPACK_ROW_LENGTH, gl::UNPACK_SKIP_ROWS,
-                                               gl::UNPACK_SKIP_PIXELS};
-}
-
-TextureScope::TextureScope(gl::GLenum target) : target_(target) {
-    const gl::Api& g = gl::api();
-    g.glGetIntegerv(target == gl::TEXTURE_3D ? gl::TEXTURE_BINDING_3D : gl::TEXTURE_BINDING_2D, &texture_);
-    g.glGetIntegerv(gl::PIXEL_UNPACK_BUFFER_BINDING, &unpack_buffer_);
-    if (unpack_buffer_ != 0) g.glBindBuffer(gl::PIXEL_UNPACK_BUFFER, 0);
-    for (size_t i = 0; i < kUnpack.size(); i++) {
-        g.glGetIntegerv(kUnpack[i], &unpack_[i]);
-        g.glPixelStorei(kUnpack[i], i == 0 ? 1 : 0);
-    }
-}
-
-TextureScope::~TextureScope() {
-    const gl::Api& g = gl::api();
-    for (size_t i = 0; i < kUnpack.size(); i++) g.glPixelStorei(kUnpack[i], unpack_[i]);
-    if (unpack_buffer_ != 0) g.glBindBuffer(gl::PIXEL_UNPACK_BUFFER, static_cast<gl::GLuint>(unpack_buffer_));
-    g.glBindTexture(target_, static_cast<gl::GLuint>(texture_));
-}
-
 }  // namespace mason::volume_inputs
 
 using namespace mason::volume_inputs;

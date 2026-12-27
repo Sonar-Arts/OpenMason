@@ -56,7 +56,7 @@ struct Fake {
     std::map<unsigned, Texture> textures;
     std::map<unsigned, unsigned> bound;     // unit -> 2D texture
     std::map<unsigned, unsigned> samplers;  // unit -> sampler
-    std::map<Enum, int> unpack{{0x0CF5, 4}, {0x0CF2, 0}, {0x0CF3, 0}, {0x0CF4, 0}};
+    std::map<Enum, int> unpack{{0x0CF5, 4}, {0x0CF2, 0}, {0x0CF3, 0}, {0x0CF4, 0}, {0x806D, 0}, {0x806E, 0}};
     std::map<Enum, bool> on;
     std::map<std::string, int> locations;
     std::vector<Drawn> draws;
@@ -291,12 +291,12 @@ void check_window(const uint32_t* textures, int64_t x0, int64_t z0) {
 void host_bindings() {
     fake.active = 5;
     fake.bound[5] = 77;
-    fake.unpack = {{0x0CF5, 4}, {0x0CF2, 9}, {0x0CF3, 2}, {0x0CF4, 3}};
+    fake.unpack = {{0x0CF5, 4}, {0x0CF2, 9}, {0x0CF3, 2}, {0x0CF4, 3}, {0x806D, 5}, {0x806E, 6}};
     fake.unpack_buffer = 44;
 }
 void check_host_bindings() {
     CHECK(fake.active == 5 && fake.bound[5] == 77 && fake.unpack_buffer == 44);
-    CHECK((fake.unpack == std::map<Enum, int>{{0x0CF5, 4}, {0x0CF2, 9}, {0x0CF3, 2}, {0x0CF4, 3}}));
+    CHECK((fake.unpack == std::map<Enum, int>{{0x0CF5, 4}, {0x0CF2, 9}, {0x0CF3, 2}, {0x0CF4, 3}, {0x806D, 5}, {0x806E, 6}}));
 }
 
 void test_map() {

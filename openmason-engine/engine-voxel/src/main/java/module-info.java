@@ -31,5 +31,6 @@ module openmason.engine.voxel {
     exports com.openmason.engine.voxel.stamp;
     exports com.openmason.engine.voxel.stamp.render;
     exports com.openmason.engine.voxel.terrain;
+    exports com.openmason.engine.voxel.tiles;
     exports com.openmason.engine.voxel.world;
 }

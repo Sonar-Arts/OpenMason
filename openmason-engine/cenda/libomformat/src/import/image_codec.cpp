@@ -13,6 +13,8 @@
 
 #include <miniz.h>
 
+#include "omformat/image.hpp"
+
 #include "image_resize.hpp"
 #include "import_internal.hpp"
 
@@ -20,6 +22,29 @@
 #include <cstring>
 #include <initializer_list>
 #include <memory>
+
+namespace cenda::omformat {
+
+namespace {
+struct StbiFree {
+    void operator()(stbi_uc* p) const { stbi_image_free(p); }
+};
+}  // namespace
+
+bool decode_image(std::span<const std::byte> bytes, RgbaImage& out) {
+    out = {};
+    if (bytes.empty() || bytes.size() > static_cast<std::size_t>(INT_MAX)) return false;
+    int w = 0, h = 0, c = 0;
+    const std::unique_ptr<stbi_uc, StbiFree> data(stbi_load_from_memory(
+        reinterpret_cast<const stbi_uc*>(bytes.data()), static_cast<int>(bytes.size()), &w, &h, &c, STBI_rgb_alpha));
+    if (!data || w <= 0 || h <= 0) return false;
+    out.pixels.assign(data.get(), data.get() + static_cast<std::size_t>(w) * static_cast<std::size_t>(h) * 4);
+    out.width = w;
+    out.height = h;
+    return true;
+}
+
+}  // namespace cenda::omformat
 
 namespace cenda::omformat::import::detail {
 
@@ -33,10 +58,6 @@ bool starts_with(const std::vector<std::byte>& b, std::initializer_list<unsigned
     }
     return true;
 }
-
-struct StbiFree {
-    void operator()(stbi_uc* p) const { stbi_image_free(p); }
-};
 
 }  // namespace
 

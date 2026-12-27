@@ -4,8 +4,8 @@
 #include "mason/volume_inputs.h"
 
 #include "../render/gl_api.hpp"
+#include "../render/gl_util.hpp"
 
-#include <array>
 #include <cstdint>
 #include <string>
 
@@ -26,19 +26,6 @@ const Format* format_of(int32_t format);
 
 int32_t fail(int32_t code, const std::string& why);
 
-// Texture bindings and unpacking of the active unit, put back at the end of the scope.
-class TextureScope {
-public:
-    explicit TextureScope(gl::GLenum target);
-    ~TextureScope();
-    TextureScope(const TextureScope&) = delete;
-    TextureScope& operator=(const TextureScope&) = delete;
-
-private:
-    gl::GLenum target_;
-    gl::GLint texture_ = 0;
-    gl::GLint unpack_buffer_ = 0;
-    std::array<gl::GLint, 4> unpack_{};
-};
+using cenda::render::TextureScope;
 
 }  // namespace mason::volume_inputs

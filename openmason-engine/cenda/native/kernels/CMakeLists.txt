@@ -236,6 +236,8 @@ add_library(cenda_kernels SHARED
         src/model_draw/remap.cpp
         src/model_draw/pass.cpp
         src/model_draw/target.cpp
+        src/tile_array/tile_array.cpp
+        src/tile_array/texture.cpp
         src/debug_draw/buffer.cpp
         src/debug_draw/pass.cpp
         src/particles/particle_gpu.cpp

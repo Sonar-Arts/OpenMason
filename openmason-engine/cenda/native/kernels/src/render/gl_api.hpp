@@ -188,6 +188,13 @@ inline constexpr GLenum TEXTURE_MAX_LEVEL = 0x813D;
 inline constexpr GLenum UNPACK_ROW_LENGTH = 0x0CF2;
 inline constexpr GLenum UNPACK_SKIP_ROWS = 0x0CF3;
 inline constexpr GLenum UNPACK_SKIP_PIXELS = 0x0CF4;
+inline constexpr GLenum UNPACK_SKIP_IMAGES = 0x806D;
+inline constexpr GLenum UNPACK_IMAGE_HEIGHT = 0x806E;
+// Mason tile array (mta_*).
+inline constexpr GLenum NEAREST_MIPMAP_LINEAR = 0x2702;
+inline constexpr GLenum MAX_ARRAY_TEXTURE_LAYERS = 0x88FF;
+inline constexpr GLenum TEXTURE_MAX_ANISOTROPY = 0x84FE;
+inline constexpr GLenum MAX_TEXTURE_MAX_ANISOTROPY = 0x84FF;
 
 // name, return type, parameter list
 #define CENDA_GL_FUNCTIONS(X)                                                                        \
