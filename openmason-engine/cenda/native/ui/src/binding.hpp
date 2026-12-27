@@ -8,9 +8,11 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace mason::ui {
@@ -153,7 +155,7 @@ public:
     std::function<void(Element& row)> row_recycled;  // it shows another item: its animations and scripts start over
     // One window refresh: rows that got another item or were dropped, each with the row now showing its old item (or
     // null), all as before the refresh. Focus follows its item; apply the batch at once.
-    std::function<void(const std::vector<Element*>& rows, const std::vector<Element*>& replacements)> rows_recycled;
+    std::function<void(std::span<const std::pair<Element*, Element*>>)> rows_recycled;
     std::function<void(const ListBinding&)> selection_changed;
 
     void bind();   // binds every element; set the callbacks and the instance's hooks first

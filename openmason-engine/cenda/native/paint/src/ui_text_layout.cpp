@@ -263,10 +263,7 @@ namespace {
 
 constexpr float kLabelSize = 20, kFieldSize = 18, kFieldPadX = 10, kFieldPadY = 6;
 
-bool off_grid(const Element& e) {
-    const std::string_view declared = e.owner.root().computed.keyword("-sb-pixel-grid", {});
-    return declared.empty() ? e.owner.context().pixel_grid == 0 : declared == "none";
-}
+bool off_grid(const Element& e) { return e.owner.pixel_grid() == 0; }
 
 SkFontMetrics metrics(const SkFont& font) {
     SkFontMetrics m;

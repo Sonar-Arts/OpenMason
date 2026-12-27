@@ -339,10 +339,12 @@ struct World {
             std::ranges::sort(keys, {}, [](const Value& v) { return str(v); });
             if (!keys.empty()) add({"scopes", std::move(keys)});
         };
-        binder->rows_recycled = [this, key](const std::vector<Element*>& rows, const std::vector<Element*>& to) {
+        binder->rows_recycled = [this, key](std::span<const std::pair<Element*, Element*>> rows) {
             Array x, y;
-            for (const Element* e : rows) x.push_back(key(e));
-            for (const Element* e : to) y.push_back(key(e));
+            for (const auto& [row, now] : rows) {
+                x.push_back(key(row));
+                y.push_back(key(now));
+            }
             add({"recycled", std::move(x), std::move(y)});
         };
         binder->selection_changed = [this](const ListBinding& l) {
@@ -464,6 +466,126 @@ void replay_units(const Value& units) {
     }
 }
 
+// --- What the trace does not show ---
+
+Value node(const char* id, const char* type, Object props, Array bindings, Array children = {}) {
+    for (Value& b : bindings) b = Object{{"target", at(b, 0)}, {"path", at(b, 1)}, {"mode", at(b, 2).is_null() ? Value("to-target") : at(b, 2)}};
+    return Object{{"id", id}, {"type", type}, {"props", std::move(props)}, {"style", Object{{"height", 50}, {"flex-shrink", 0}}}, {"bindings", std::move(bindings)}, {"children", std::move(children)}};
+}
+
+void open(World& w, const Context& context, Array children) {
+    w.roots.push_back({"settings", Object{{"type", Object{{"fields", Object{{"name", "string"}, {"volume", "number"}, {"rowH", "number"}}}}}, {"contract", "t:settings"}, {"commit", "t:settings.apply"}},
+        DataState::ready(Object{{"name", "a"}, {"volume", 1}, {"rowH", 10}})});
+    w.roots.push_back({"inv", Object{{"type", Object{{"item", "any"}, {"identity", "id"}}}, {"contract", "t:inv"}}, DataState()});
+    if (w.held["inv"].empty()) for (int i = 0; i < 40; i++) w.held["inv"].push_back(Object{{"id", i}});
+    w.roots[1].state = DataState::ready(w.held["inv"]);
+    w.actions = Array{Object{{"id", "t:settings.apply"}, {"contract", "t:settings"}, {"since", 1}, {"params", Object{{"fields", Object{{"value", "any"}, {"changed", Object{{"item", "string"}}}}}}}, {"result", "any"}}};
+    w.docs.push_back(read_document(Object{{"id", "d"}, {"document", Object{{"root", node("root", "Box", {}, {}, std::move(children))}}}}));
+    w.open(context);
+    w.exec(Array{"layout", 200, 50, 1});
+}
+
+void direct(const Context& context) {
+    const auto path = [](const char* text) { return DataPath::parse(text); };
+    const CallSite site{"x", CallSite::Origin::kScript};
+    {
+        // Drafts: conflicts, a failed apply, edits staged while the commit runs, what the commit is told.
+        World w;
+        open(w, context, {node("t", "Label", {}, {Array{"prop:text", "settings.name"}}), node("f", "TextField", {}, {Array{"prop:text", "settings.name", "two-way"}})});
+        Element& field = *w.ui->find("f");
+        field.write_prop("text", "typing");
+        CHECK(w.ui->find("t")->text("text") == "a" && w.scope->dirty_roots().empty());
+        w.binder->committed(field, "b");
+        CHECK(w.ui->find("t")->text("text") == "b" && field.text("text") == "b" && field.layer_prop(Layer::kLocal, "text") == nullptr);
+        CHECK(!w.scope->stage(path("settings.volume"), 5, site) && w.scope->conflicts("settings").empty());
+        w.set("settings", DataState::ready(Object{{"name", "c"}, {"volume", 1}, {"rowH", 7}}));
+        CHECK(w.scope->conflicts("settings") == std::vector{path("settings.name")});
+        CHECK(*w.scope->read(path("settings.rowH")).value.number() == 7 && str(w.scope->read(path("settings.name")).value) == "b");
+        w.apply_mode = Object{{"mode", "fail"}};
+        CHECK(w.scope->apply("settings", site)->error == "refused" && *w.scope->last_error("settings") == "refused" && w.scope->staged_paths("settings").size() == 2);
+        CHECK(get(w.started.back(), "changed") == Value(Array{"settings.name", "settings.volume"}));
+        w.apply_mode = Object{{"mode", "later"}};
+        const CallPtr call = w.scope->apply("settings", site);
+        CHECK(!w.scope->stage(path("settings.volume"), 6, site) && call->pending());
+        w.exec(Array{"complete", 1, Object{{"ok", Value()}}});
+        CHECK(call->state == ActionCall::State::kSucceeded && w.scope->last_error("settings") == nullptr);
+        CHECK(w.scope->staged_paths("settings") == std::vector{path("settings.volume")} && str(w.scope->read(path("settings.name")).value) == "c");
+        w.scope->complete(77, Value());  // nobody's
+    }
+    {
+        // An edit inside a staged object counts even where it repeats the source; a to-source target keeps its edit.
+        const Value committed = Object{{"n", Object{{"a", 1}, {"b", 2}}}};
+        Draft d;
+        d.stage(path(".n"), Object{{"a", 5}, {"b", 3}}, committed);
+        d.stage(path(".n.a"), 1, committed);
+        CHECK(d.staged().size() == 2 && *d.over(committed) == Value(Object{{"n", Object{{"a", 1}, {"b", 3}}}}));
+        d.stage(path(".n"), Object{{"b", 2}, {"a", 1}}, committed);
+        CHECK(d.staged().empty() && !d.over(committed));
+        World w;
+        open(w, context, {node("t", "Label", {}, {Array{"prop:text", "settings.name", "to-source"}})});
+        w.ui->find("t")->write_prop("text", "mine");
+        CHECK(str(w.scope->read(path("settings.name")).value) == "mine" && w.ui->find("t")->layer_prop(Layer::kLocal, "text") != nullptr);
+        w.binder->revert_edits();
+        CHECK(w.scope->dirty_roots().empty() && w.ui->find("t")->text("text").empty());
+    }
+    {
+        // One batch: each change is finished, watchers in order, before the next; a watcher may drop a later one.
+        World w;
+        open(w, context, {});
+        std::string seen;
+        WatchPtr second;
+        const WatchPtr first = w.scope->watch(path("settings.volume"), [&](const DataState& s, const ListChanges&) {
+            seen += "a" + std::to_string(num(s.value));
+            if (num(s.value) == 4) w.scope->unwatch(second);
+        });
+        second = w.scope->watch(path("settings"), [&](const DataState& s, const ListChanges&) { seen += "b" + std::to_string(num(get(s.value, "volume"))); });
+        const auto volume = [](int n) { return Object{{"root", "settings"}, {"state", Object{{"ready", Object{{"name", "a"}, {"volume", n}, {"rowH", 10}}}}}}; };
+        w.scope->changed(Array{volume(2), volume(3), volume(3), Object{{"root", "nobody"}, {"state", "missing"}}, volume(4), volume(5)});
+        CHECK(seen == "a2b2a3b3a4a5" && w.scope->watch_count() == 1);
+        w.scope->unwatch(first);
+        CHECK(w.scope->watch_count() == 0 && !w.root("settings")->observed);
+        CHECK(failure([&] { w.scope->watch(path(".x"), {}); }) == "watch needs an absolute path, got .x");
+    }
+    {
+        // A list that stops being virtualized has fewer rows than items; the next change finds out and rebuilds.
+        World w;
+        open(w, context, {node("list", "ListView", {{"columns", 1}}, {Array{"prop:itemHeight", "settings.rowH"}, Array{"prop:items", "inv"}}, {node("row", "Box", {}, {})})});
+        ListBinding& list = *w.binder->list(*w.ui->find("list"));
+        CHECK(list.virtualized() && list.rows().size() < 40);
+        w.set("settings", DataState::ready(Object{{"name", "a"}, {"volume", 1}, {"rowH", 0}}));
+        w.exec(Array{"update", "inv", Object{{"id", 39}, {"new", true}}});
+        CHECK(list.rows().size() == 40 && w.ui->diagnostics().back().message.starts_with("list rows out of step (Index 39 out of bounds for length "));
+        CHECK(*list.item_of(*list.rows()[39]) == Value(Object{{"id", 39}, {"new", true}}));
+    }
+    {
+        // The host's own changes are replayed, not a diff that ends in the same items. It shows where Java's list is
+        // off: spacers left from its virtualized days are not counted when a row moves.
+        World w;
+        w.held["inv"] = {Object{{"id", "a"}}, Object{{"id", "b"}}, Object{{"id", "c"}}};
+        open(w, context, {node("list", "ListView", {}, {Array{"prop:itemHeight", "settings.rowH"}, Array{"prop:items", "inv"}}, {node("row", "Box", {}, {})})});
+        w.set("settings", DataState::ready(Object{{"name", "a"}, {"volume", 1}, {"rowH", 0}}));
+        w.exec(Array{"move", "inv", 0, 2});
+        std::string order;
+        for (const ElementPtr& c : w.ui->find("list")->children) order += c->key.substr(5) + " ";
+        CHECK(order == "~top v1 v0 v2 ~bottom ");
+    }
+    {
+        // A listener may close the binder in the middle of a refresh, and a script may remove rows.
+        World w;
+        open(w, context, {node("list", "ListView", {{"itemHeight", 10}}, {Array{"prop:items", "inv"}}, {node("row", "Box", {}, {})})});
+        Element& view = *w.ui->find("list");
+        w.ui->remove(*w.binder->list(view)->rows()[1]);
+        w.binder->sync();
+        CHECK(w.binder->list(view)->rows().size() > 2 && !w.binder->list(view)->rows()[1]->removed);
+        w.ui->update();
+        w.binder->rows_recycled = [&](const auto&) { w.binder->close(); };
+        view.scroll_to(0, 200);
+        CHECK(w.binder->bound_elements() == 0 && w.scope->watch_count() == 0);
+        w.binder->sync();
+        view.scroll_to(0, 0);
+    }
+}
+
 void replay(const std::string& path) {
     std::ifstream in(path, std::ios::binary);
     const std::string bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
@@ -478,6 +600,7 @@ void replay(const std::string& path) {
     Context context;
     context.widgets = WidgetTable::read(get(trace, "widgets"));
     context.component = [&](const std::string& id) { const auto it = components.find(id); return it == components.end() ? nullptr : it->second; };
+    direct(context);
     std::size_t number_of_case = 0, steps = 0;
     for (const Value& c : *get(trace, "cases").array()) {
         const std::size_t case_index = number_of_case++;

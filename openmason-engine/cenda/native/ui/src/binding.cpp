@@ -260,10 +260,10 @@ void ListBinding::changed(const DataState& s, const ListChanges& changes) {
         return show_items(diff_lists(items_, {}, identity_), {});
     }
     status = {kActive, {}};
-    const Array items = *next;  // a selection listener may replace the state it came in
+    // The host's own changes, when they start from the items shown here.
     Array replayed = items_;
-    const bool incremental = !changes.empty() && apply_changes(replayed, changes) && replayed == items;
-    show_items(incremental ? changes : diff_lists(items_, items, identity_), items);
+    const bool incremental = !changes.empty() && apply_changes(replayed, changes) && replayed == *next;
+    show_items(incremental ? changes : diff_lists(items_, *next, identity_), *next);
 }
 
 void ListBinding::show_items(const std::optional<ListChanges>& changes, const Array& next) {
@@ -417,9 +417,9 @@ void ListBinding::refresh_window(bool force) {
         previous.push_back(gone.back().id);
     }
     if (!recycled.empty() && binder_.rows_recycled) {
-        std::vector<Element*> replacements;
-        for (const auto& id : previous) replacements.push_back(row_showing(id));
-        binder_.rows_recycled(recycled, replacements);
+        std::vector<std::pair<Element*, Element*>> moves;
+        for (std::size_t i = 0; i < recycled.size(); i++) moves.emplace_back(recycled[i], row_showing(previous[i]));
+        binder_.rows_recycled(moves);
     }
     for (const Row& r : gone) binder_.drop_row(*r.el);
     if (top_ == nullptr) return;  // a listener closed the list

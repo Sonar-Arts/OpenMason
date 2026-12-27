@@ -82,6 +82,7 @@ struct Easing {
     friend bool operator==(const Easing&, const Easing&) = default;
 };
 std::optional<Easing::Curve> easing_curve(std::string_view wire);
+Easing read_easing(const Value& value);  // its fields "easing" and "bezier"
 
 struct Transition {
     std::string property;  // or "all"
@@ -103,6 +104,8 @@ struct Sheet {
     std::vector<Rule> rules;
 };
 
+struct Animations;  // animation_model.hpp
+
 struct Document {
     std::string id;
     bool is_component = false;
@@ -111,11 +114,12 @@ struct Document {
     std::string code_behind;
     std::optional<Component> component;
     std::map<std::string, std::shared_ptr<const Sheet>, std::less<>> styles;
+    std::shared_ptr<const Animations> animations;  // clips and state machines; never null once read
 };
 
 std::shared_ptr<const Node> read_node(const Value& value);
 std::shared_ptr<const Sheet> read_sheet(const Value& value);
-// {id, kind, document, styles: {id: sheet}}
+// {id, kind, document, styles: {id: sheet}, animations: {id: clip}, stateMachines: {id: machine}}
 std::shared_ptr<const Document> read_document(const Value& value);
 
 // Relative data paths (".", ".items[2].name") against a value; null (the pointer) when absent or not relative.

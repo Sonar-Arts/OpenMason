@@ -11,7 +11,7 @@ namespace mason::ui {
 
 namespace {
 
-enum class Kind { kLength, kLengthNoAuto, kNumber, kUnit, kColor, kString, kKeyword, kName };
+using Kind = PropertyKind;
 
 struct Property {
     Kind kind;
@@ -118,6 +118,11 @@ float parse_float(std::string_view s, float fallback) {
 uint32_t property_effects(std::string_view property) {
     const auto it = properties().find(property);
     return it == properties().end() ? 0 : it->second.effects;
+}
+
+std::optional<PropertyKind> property_kind(std::string_view property) {
+    const auto it = properties().find(property);
+    return it == properties().end() ? std::nullopt : std::optional(it->second.kind);
 }
 
 bool is_custom_property(std::string_view name) {

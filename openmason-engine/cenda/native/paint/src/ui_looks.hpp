@@ -19,8 +19,6 @@ inline constexpr uint32_t kTextPrimary = 0xFFF7F7F2, kTextShadow = 0xFF1A1A1A, k
 inline constexpr uint32_t kSliderFill = 0xFF6A82C8, kScrollbarTrack = 0xFF3C3C3C, kScrollbarThumb = 0xFF8C8C8C;
 }  // namespace palette
 
-// Java's Math.round(float): halves up, exact for every float.
-inline float round_half_up(float v) { return static_cast<float>(std::floor(static_cast<double>(v) + 0.5)); }
 
 // An anti-aliased fill, or a stroke when `stroke` is given.
 SkPaint paint_of(uint32_t argb, std::optional<float> stroke = std::nullopt);
@@ -55,7 +53,7 @@ void draw_symbol(SkCanvas& c, Symbol symbol, const Rect& box, uint32_t color);
 // `text` with typographic characters the font lacks (dashes, quotes, arrows, ...) as ASCII. Drawing and measuring
 // both go through it, so a line is as wide as what it shows.
 std::string fold_text(const SkFont& font, std::string_view text);
-// Advance width. 0 for text with a character outside the basic plane, as the Java widgets measured it.
+// Advance width; 0 for text with a character outside the basic plane (an emoji), which every screen was made with.
 float text_width(const SkFont& font, std::string_view text);
 
 enum class TextAlign { kLeft, kCenter, kRight };

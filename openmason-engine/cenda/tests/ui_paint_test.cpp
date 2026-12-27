@@ -2,7 +2,7 @@
 // PaintGoldenGen beside it, which paints with the real UiPainter) must come out the same to the last pixel. Then what a
 // picture does not show: how often the host is asked, restored canvases, the caches.
 //
-//   ui_paint [golden.bin [folder with <scene>.<frame>.raw]]   the raw pixels turn differing tiles into pixel counts
+//   ui_paint [golden.bin [folder of <scene>.<frame>.png]]   with a frame's picture the count of wrong pixels is exact
 #include "ui_looks.hpp"
 #include "ui_paint.hpp"
 
@@ -190,17 +190,11 @@ constexpr bool kComparePixels = true;
 constexpr bool kComparePixels = false;
 #endif
 
-// How many pixels differ: exactly with the raw picture, else every pixel of each tile whose hash differs.
-int differing(const std::vector<uint32_t>& got, std::size_t w, std::size_t h, const std::string& tiles, const std::string& raw) {
+// How many pixels differ: none when every tile's hash fits; else counted in the frame's picture, or whole tiles without one.
+int differing(const mp_surface& surface, const std::vector<uint32_t>& got, const std::string& tiles, const std::string& picture) {
+    const auto w = static_cast<std::size_t>(surface.width), h = static_cast<std::size_t>(surface.height);
     int count = 0;
-    if (const std::vector<uint8_t> bytes = raw.empty() ? std::vector<uint8_t>() : read_file(raw); bytes.size() == got.size() * 4) {
-        for (std::size_t i = 0; i < got.size(); i++) {
-            const uint8_t* p = &bytes[i * 4];
-            count += got[i] != (static_cast<uint32_t>(p[0]) << 24 | static_cast<uint32_t>(p[1]) << 16 | static_cast<uint32_t>(p[2]) << 8 | p[3]);
-        }
-        return count;
-    }
-    constexpr std::size_t kTile = 32;
+    constexpr std::size_t kTile = 64;
     std::size_t tile = 0;
     for (std::size_t ty = 0; ty < h; ty += kTile) {
         for (std::size_t tx = 0; tx < w; tx += kTile, tile++) {
@@ -210,7 +204,18 @@ int differing(const std::vector<uint32_t>& got, std::size_t w, std::size_t h, co
             if (tiles.compare(tile * 8, 8, hex(hash, true)) != 0) count += static_cast<int>((bottom - ty) * (right - tx));
         }
     }
-    return count;
+    const std::vector<uint8_t> png = read_file(picture);
+    if (count == 0 || png.empty()) return count;
+    std::vector<uint8_t> rgba(w * h * 4);
+    int32_t pw = 0, ph = 0;
+    if (mp_decode_pixels(png.data(), static_cast<int64_t>(png.size()), MP_RGBA_UNPREMUL, &pw, &ph, rgba.data(), static_cast<int64_t>(rgba.size())) != MP_OK) return count;
+    int exact = 0;
+    for (std::size_t i = 0; i < w * h; i++) {
+        const uint8_t* p = &rgba[i * 4];
+        const uint32_t argb = static_cast<uint32_t>(p[3]) << 24 | static_cast<uint32_t>(p[0]) << 16 | static_cast<uint32_t>(p[1]) << 8 | p[2];
+        exact += mp_surface_color_at(&surface, static_cast<int32_t>(i % w), static_cast<int32_t>(i / w)) != argb;
+    }
+    return std::max(exact, 1);
 }
 
 struct Totals {
@@ -218,7 +223,7 @@ struct Totals {
     long differing = 0, pixels = 0;
 };
 
-void scene(const Goldens& g, const Value& s, const std::string& raw, bool verbose, Totals& totals) {
+void scene(const Goldens& g, const Value& s, const std::string& pictures, bool verbose, Totals& totals) {
     const std::string& name = text(at(s, "name"));
     const Array& size = items(at(s, "size"));
     const float w = real(size[0]), h = real(size[1]), scale = real(size[2]);
@@ -317,15 +322,11 @@ void scene(const Goldens& g, const Value& s, const std::string& raw, bool verbos
 
         const std::vector<uint32_t> got = pixels(*surface);
         const int wrong = !kComparePixels ? 0
-            : differing(got, static_cast<std::size_t>(w), static_cast<std::size_t>(h), text(at(f, "tiles")), raw.empty() ? "" : raw + "/" + name + "." + std::to_string(index) + ".raw");
+            : differing(*surface, got, text(at(f, "tiles")), pictures + "/" + name + "." + std::to_string(index) + ".png");
         if (wrong != 0 || !placed || !ready || !timed) {
             std::fprintf(stderr, "FAIL %s frame %d: %d pixels%s%s%s\n", name.c_str(), index, wrong, placed ? "" : ", layout", ready ? "" : ", prepared", timed ? "" : ", next change");
             failures++;
             totals.bad++;
-            if (!raw.empty()) {
-                std::ofstream out(raw + "/" + name + "." + std::to_string(index) + ".native", std::ios::binary);
-                out.write(reinterpret_cast<const char*>(got.data()), static_cast<std::streamsize>(got.size() * 4));
-            }
         }
         worst = std::max(worst, wrong);
         totals.frames++;
@@ -474,11 +475,11 @@ void pictures_of_garbage() {
 
 int main(int argc, char** argv) {
     const Goldens g(argc > 1 ? argv[1] : kFixtures + "/golden.bin");
-    const std::string raw = argc > 2 ? argv[2] : "";
+    const std::string pictures = argc > 2 ? argv[2] : kFixtures;
     const Array& scenes = items(at(g.file, "scenes"));
     CHECK(!scenes.empty());
     Totals totals;
-    for (const Value& s : scenes) scene(g, s, raw, scenes.size() < 100, totals);
+    for (const Value& s : scenes) scene(g, s, pictures, scenes.size() < 100, totals);
     layouts(items(at(g.file, "layouts")));
     slices(items(at(g.file, "slices")));
     sprite_times(items(at(g.file, "frames")));

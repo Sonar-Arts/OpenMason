@@ -36,6 +36,9 @@ enum PropertyEffect : uint32_t {
     kPaintOrder = 32,
 };
 uint32_t property_effects(std::string_view property);
+// What values a property takes; none for unknown and custom ones.
+enum class PropertyKind { kLength, kLengthNoAuto, kNumber, kUnit, kColor, kString, kKeyword, kName };
+std::optional<PropertyKind> property_kind(std::string_view property);
 bool is_custom_property(std::string_view name);  // "--accent"
 // Why `value` does not fit `property`; empty when it does or the property is unknown.
 std::string style_problem(const std::string& property, const Value& value);

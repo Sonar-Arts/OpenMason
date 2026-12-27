@@ -334,7 +334,7 @@ std::string positions(const std::string& hex) {
     out += right_to_left(s) ? 'r' : 'l';
     for (std::size_t i = 0; i < s.size(); i++) {
         const bool pair = i + 1 < s.size() && (s[i] & 0xFC00) == 0xD800 && (s[i + 1] & 0xFC00) == 0xDC00;
-        const char32_t c = pair ? static_cast<char32_t>(0x10000 + ((s[i] & 0x3FF) << 10) + (s[i + 1] & 0x3FF)) : s[i];
+        const char32_t c = pair ? static_cast<char32_t>(0x10000 + ((s[i] & 0x3FF) << 10) + (s[i + 1] & 0x3FF)) : static_cast<char32_t>(s[i]);
         out += is_letter_or_digit(c) ? '1' : '0';
         if (pair) i++;
     }
@@ -400,6 +400,68 @@ void replay(const std::filesystem::path& path) {
     CHECK(steps + texts > 1000);
     std::printf("ui_input: %d steps, %d texts\n", steps, texts);
 }
+// --- What the trace does not show ----------------------------------------------------------------------------------------
+
+Value node(const char* id, const char* type, Object props = {}, Array children = {}) {
+    return Object{{"id", id}, {"type", type}, {"props", std::move(props)}, {"children", std::move(children)}};
+}
+
+void direct() {
+    CHECK(utf16("a\xC3\xA9\xF0\x9F\x91\x8D") == u"a\u00E9\U0001F44D" && utf8(u"a\u00E9\U0001F44D") == "a\xC3\xA9\xF0\x9F\x91\x8D");
+    CHECK(utf16("\xFF|\xE2\x82|\xC0\x80|\xED\xA0\x80") == u"\uFFFD|\uFFFD|\uFFFD\uFFFD|\uFFFD");  // malformed input never reaches a field
+    CHECK(utf8(std::u16string{0xD800}) == "\xEF\xBF\xBD");
+
+    const WidgetTable widgets = WidgetTable::read(Object{{"widgets", Array{
+        Object{{"type", "Box"}, {"acceptsChildren", true}, {"properties", Array{Object{{"name", "actionHints"}, {"type", "object"}}}}},
+        Object{{"type", "Button"}, {"acceptsChildren", true}}}}});
+    const auto document = read_document(Object{{"id", "t"}, {"kind", "screen"}, {"document", Object{{"root",
+        node("root", "Box", {{"actionHints", Object{{"ui.submit", "Select"}, {"ui.previous", "Back"}, {"ui.nope", "x"}}}}, {node("a", "Button"), node("b", "Button")})}}}});
+    Context context;
+    context.widgets = widgets;
+    Instance ui(document, std::move(context));
+    ui.set_metrics({100, 100, 1, 1});
+    ui.update();
+    Input input(ui, {});
+    ui.hooks.forgotten = [&](const std::string& k) { input.forgotten(k); };
+    ui.hooks.removing = [&](Element& e) { input.removing(e); };
+
+    std::string hints;
+    for (const ActionHint& h : action_hints(ui.root(), input.actions, Device::kKeyboard)) hints += h.glyph + "=" + h.label + ";";
+    for (const ActionHint& h : action_hints(ui.root(), input.actions, Device::kGamepad)) hints += h.glyph + "=" + h.label + ";";
+    CHECK(hints == "Enter=Select;Shift+Tab=Back;A=Select;LB=Back;");
+
+    // A handler added while its element's handlers run waits for the next event; off() during a dispatch likewise.
+    std::string log;
+    int second = 0;
+    input.events.on(*ui.find("a"), EventType::kClick, [&](Event&) {
+        log += '1';
+        if (second == 0) second = input.events.on(*ui.find("a"), EventType::kClick, [&](Event&) { log += '2'; });
+    });
+    const auto click = [&](const char* key) {
+        input.focus.focus(*ui.find(key), Device::kKeyboard);
+        input.perform(Action::kSubmit, Device::kKeyboard, false);
+        return std::exchange(log, {});
+    };
+    CHECK(click("a") == "1" && click("a") == "12");
+    input.events.off("a", second);
+    CHECK(click("a") == "1");
+
+    // Handlers live as long as their key: through a reload, but not through a removal.
+    input.removing(ui.root());
+    ui.reload(document);
+    ui.update();
+    input.sync();
+    CHECK(input.focus.focused() == ui.find("a") && click("a") == "1");
+    ui.remove(*ui.find("a"));
+    ui.insert(ui.root(), 0, read_node(node("a", "Button")));
+    ui.update();
+    input.sync();
+    CHECK(click("a").empty());
+
+    // What only one kind of event can do is that handler's error, reported like any other.
+    input.events.on(*ui.find("b"), EventType::kClick, [](Event& e) { e.accept_drop(); });
+    CHECK(click("b").empty() && ui.diagnostics().size() == 1 && ui.diagnostics()[0].message == "CLICK handler threw acceptDrop is only valid on DRAG_OVER");
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -407,6 +469,7 @@ int main(int argc, char** argv) {
         for (int i = 1; i < argc; i++) replay(argv[i]);
         return failures == 0 ? 0 : 1;
     }
+    direct();
     replay(std::filesystem::path(__FILE__).parent_path() / "fixtures" / "ui" / "input" / "trace.txt");
     if (failures == 0) std::puts("ui_input: ok");
     return failures == 0 ? 0 : 1;

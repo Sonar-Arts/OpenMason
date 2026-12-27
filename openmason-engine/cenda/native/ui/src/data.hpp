@@ -6,7 +6,7 @@
 //    next. Watchers run in registration order, only when their value differs from the last one they saw; one that was
 //    dropped by an earlier one in the same round is not called.
 //  - The host pushes before anything else enters the runtime: at the end of its drain, and when a handler it ran from
-//    `DataHost::start` returns. Every push may come from inside a DataHost call.
+//    `DataHost::start` returns. A push may come from inside `start` or `cancel`.
 //  - `advance_epoch` cancels the pending calls first; the host resets its data after it.
 #pragma once
 
@@ -172,9 +172,10 @@ struct ActionCall {
 using CallPtr = std::shared_ptr<ActionCall>;
 
 struct Watch {
+    // The changes are those that led to the state; empty when it was replaced, or `path` is not a whole root.
     using Changed = std::function<void(const DataState&, const ListChanges&)>;
     DataPath path;
-    Changed changed;  // the changes are empty unless a watched list says how it got here
+    Changed changed;
     DataState last;
     bool live = true;
 };

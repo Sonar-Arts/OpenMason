@@ -7,6 +7,9 @@
 
 namespace mason::ui {
 
+// Java's Math.round(float): halves up, exact for every float.
+inline float round_half_up(float v) { return static_cast<float>(std::floor(static_cast<double>(v) + 0.5)); }
+
 struct Rect {
     float x = 0, y = 0, width = 0, height = 0;
 

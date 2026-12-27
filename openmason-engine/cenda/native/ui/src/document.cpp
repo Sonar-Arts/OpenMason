@@ -1,5 +1,8 @@
 #include "document.hpp"
 
+#include "animation_model.hpp"
+#include "fields.hpp"
+
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -20,18 +23,6 @@ std::optional<E> named(const std::string_view (&names)[N], std::string_view name
     return static_cast<E>(it - std::begin(names));
 }
 
-std::string text(const Value& v, std::string_view key) {
-    const Value* f = v.field(key);
-    const std::string* s = f == nullptr ? nullptr : f->string();
-    return s == nullptr ? std::string() : *s;
-}
-
-double number(const Value& v, std::string_view key, double fallback) {
-    const Value* f = v.field(key);
-    const double* n = f == nullptr ? nullptr : f->number();
-    return n == nullptr ? fallback : *n;
-}
-
 ValueMap map_of(const Value& v, std::string_view key) {
     ValueMap out;
     const Value* f = v.field(key);
@@ -39,21 +30,11 @@ ValueMap map_of(const Value& v, std::string_view key) {
     return out;
 }
 
-// Every element of an array field through `read`.
-template <typename Fn>
-auto list_of(const Value& v, std::string_view key, Fn&& read) {
-    std::vector<decltype(read(v))> out;
-    const Value* f = v.field(key);
-    if (const Array* a = f == nullptr ? nullptr : f->array()) {
-        out.reserve(a->size());
-        for (const Value& item : *a) out.push_back(read(item));
-    }
-    return out;
-}
-
 std::vector<std::string> strings(const Value& v, std::string_view key) {
     return list_of(v, key, [](const Value& s) { return s.string() == nullptr ? std::string() : *s.string(); });
 }
+
+}  // namespace
 
 Easing read_easing(const Value& v) {
     Easing e;
@@ -65,6 +46,8 @@ Easing read_easing(const Value& v) {
     }
     return e;
 }
+
+namespace {
 
 ComponentUse read_instance(const Value& v) {
     ComponentUse out{text(v, "component"), map_of(v, "params"), list_of(v, "overrides", [](const Value& o) {
@@ -193,6 +176,7 @@ std::shared_ptr<const Document> read_document(const Value& v) {
     if (const Object* o = styles == nullptr ? nullptr : styles->object()) {
         for (const Field& f : *o) d->styles[f.first] = read_sheet(f.second);
     }
+    d->animations = read_animations(v);
     return d;
 }
 

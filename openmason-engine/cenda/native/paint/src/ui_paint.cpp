@@ -261,7 +261,7 @@ void Painter::image(const Element& e, const std::string* reference, sk_sp<SkImag
     double start = 0;  // looping sprites follow the document's clock, so all copies move in step
     if (s.loop == SpriteLoop::kOnce && s.frames.size() > 1 && !frame_.reduced_motion) {
         Start& own = starts_[e];
-        if (!own.sprite) own = {s, frame_.clock};
+        if (own.sprite != s || frame_.clock < own.at) own = {s, frame_.clock};
         start = own.at;
     }
     SpritePaint how = lone_;

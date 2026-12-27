@@ -41,15 +41,15 @@ Context context_of(const Value& setup, const mui_host& host) {
     if (const Array* theme = field(setup, "theme").array()) for (const Value& s : *theme) c.theme.push_back(read_sheet(s));
     if (const double* grid = field(setup, "pixelGrid").number()) c.pixel_grid = static_cast<float>(*grid);
     c.component = [host](const std::string& id) {
-        const Value v = Session::ask(host, MUI_HOST_COMPONENT, id);
+        const Value v = ask(host, MUI_HOST_COMPONENT, id);
         return v.is_null() ? nullptr : read_document(v);
     };
     c.sheet = [host](const std::string& id) {
-        const Value v = Session::ask(host, MUI_HOST_STYLESHEET, id);
+        const Value v = ask(host, MUI_HOST_STYLESHEET, id);
         return v.is_null() ? nullptr : read_sheet(v);
     };
     c.sprite_pivot = [host](const std::string& ref) -> std::optional<std::pair<double, double>> {
-        const Value v = Session::ask(host, MUI_HOST_SPRITE_PIVOT, ref);
+        const Value v = ask(host, MUI_HOST_SPRITE_PIVOT, ref);
         const Array* p = v.array();
         if (p == nullptr || p->size() != 2) return std::nullopt;
         return std::pair(*(*p)[0].number(), *(*p)[1].number());
@@ -120,17 +120,18 @@ Value call(Instance& ui, int32_t op, const Value& in) {
 
 }  // namespace
 
-struct mui_instance : Session {
-    using Session::Session;
+struct mui_instance {
+    mui_instance(std::shared_ptr<const Document> document, Context context)
+        : session(std::move(document), std::move(context), InputHost{}), ui(session.ui) {}
+
+    Session session;
+    Instance& ui;
+    std::vector<uint8_t> result;  // of the last mui_call
 };
 
 namespace mason::ui {
 
-Session::Session(std::shared_ptr<const Document> document, Context context, const mui_host& callbacks)
-    : host(callbacks), ui(std::move(document), std::move(context)) {}
-Session::~Session() = default;
-
-Value Session::ask(const mui_host& host, int32_t op, const Value& question) {
+Value ask(const mui_host& host, int32_t op, const Value& question) {
     if (host.ask == nullptr) return {};
     std::vector<uint8_t> in;
     encode(question, in);
@@ -172,7 +173,7 @@ mui_instance* mui_open(const uint8_t* setup, int64_t length, const mui_host* hos
     return guarded([&]() -> mui_instance* {
         const Value v = read(setup, length, kDocumentDepth);
         const mui_host callbacks = host == nullptr ? mui_host{} : *host;
-        return new mui_instance(read_document(field(v, "document")), context_of(v, callbacks), callbacks);
+        return new mui_instance(read_document(field(v, "document")), context_of(v, callbacks));
     }, nullptr);
 }
 
@@ -180,8 +181,7 @@ void mui_close(mui_instance* ui) { delete ui; }
 
 int32_t mui_layout(mui_instance* ui, float width, float height, float ui_scale, float pixel_ratio) {
     return guarded([&]() -> int32_t {
-        ui->ui.set_metrics({width, height, ui_scale, pixel_ratio});
-        ui->ui.update();
+        ui->session.layout({width, height, ui_scale, pixel_ratio});
         return MUI_OK;
     }, MUI_ERR_STATE);
 }

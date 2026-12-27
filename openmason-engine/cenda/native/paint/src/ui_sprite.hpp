@@ -99,7 +99,7 @@ public:
 
     const Picture* picture(const std::string& component, const std::string& reference);
     sk_sp<SkTypeface> typeface(const std::string& component, const std::string& reference);
-    // Assets changed: everything is asked for again.
+    // Assets changed: everything is asked for again. Not during a paint, whose pictures it frees.
     void forget() { pictures_.clear(), faces_.clear(); }
 
 private:

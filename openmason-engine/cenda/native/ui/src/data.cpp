@@ -488,7 +488,6 @@ void Scope::fire(Root& root, const ListChanges& changes) {
     for (const WatchPtr& w : round) {
         if (!w->live) continue;
         DataState now = read(w->path);
-        // Incremental changes are those of the whole root as the host holds it.
         const bool incremental = !changes.empty() && w->path.is_source() && !drafted(root);
         if (now == w->last && !incremental) continue;
         w->last = now;

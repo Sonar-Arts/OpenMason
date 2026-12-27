@@ -1,4 +1,5 @@
 // Elements, and building them from definitions: components, parameters, overrides, slots, sheets.
+#include "fields.hpp"
 #include "instance.hpp"
 
 #include <algorithm>
@@ -24,11 +25,6 @@ std::pair<std::string_view, std::string_view> split_target(std::string_view targ
     return {target.substr(0, colon), target.substr(colon + 1)};
 }
 
-std::string field_text(const Value& v, std::string_view key) {
-    const Value* f = v.field(key);
-    return f == nullptr || f->string() == nullptr ? std::string() : *f->string();
-}
-
 }  // namespace
 
 // --- Widgets --------------------------------------------------------------------------------------------
@@ -49,7 +45,7 @@ WidgetTable WidgetTable::read(const Value& value) {
     if (const Array* list = widgets == nullptr ? nullptr : widgets->array()) {
         for (const Value& w : *list) {
             Widget d;
-            d.type = field_text(w, "type");
+            d.type = text(w, "type");
             const Value* version = w.field("version");
             if (version != nullptr && version->number() != nullptr) d.version = static_cast<int>(*version->number());
             const Value *children = w.field("acceptsChildren"), *measured = w.field("measured"), *properties = w.field("properties");
@@ -59,10 +55,10 @@ WidgetTable WidgetTable::read(const Value& value) {
             if (const Array* props = properties == nullptr ? nullptr : properties->array()) {
                 for (const Value& p : *props) {
                     const Value *def = p.field("default"), *words = p.field("keywords");
-                    WidgetProperty property{value_type(field_text(p, "type")).value_or(ValueType::kString), def == nullptr ? Value() : *def, {}};
+                    WidgetProperty property{value_type(text(p, "type")).value_or(ValueType::kString), def == nullptr ? Value() : *def, {}};
                     if (const Array* k = words == nullptr ? nullptr : words->array()) for (const Value& word : *k) property.keywords.push_back(*word.string());
                     std::ranges::sort(property.keywords);
-                    d.properties.insert_or_assign(field_text(p, "name"), std::move(property));
+                    d.properties.insert_or_assign(text(p, "name"), std::move(property));
                 }
             }
             out.widgets.insert_or_assign(d.type, d);
@@ -94,7 +90,9 @@ Element::Element(Instance& instance, std::string element_key, std::shared_ptr<co
     refresh_classes(false);
 }
 
-Element::~Element() = default;
+Element::~Element() {
+    for (const ElementPtr& c : children) c->parent = nullptr;  // a script may still hold a child
+}
 
 const Value& Element::prop_below(std::string_view prop_name, std::size_t layers) const {
     while (layers-- > 0) if (const Value* v = mason::ui::find(props_[layers], prop_name)) return *v;

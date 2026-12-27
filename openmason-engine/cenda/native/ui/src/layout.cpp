@@ -12,9 +12,6 @@ namespace {
 
 constexpr float kUnset = YGUndefined;
 
-// Java's Math.round(float): halves up, exact for every float.
-float round_half_up(float v) { return static_cast<float>(std::floor(static_cast<double>(v) + 0.5)); }
-
 float px(const ComputedStyle& s, std::string_view property, float scale) { return s.length(property).px(scale, 0); }
 
 template <typename E>
@@ -167,7 +164,7 @@ void Instance::free_yoga(Element& e) {
 // Nodes for a subtree, hung into the parent's at the element's place.
 void Instance::create_yoga(Element& e) {
     e.yoga_ = YGNodeNewWithConfig(yoga_);
-    e.yoga_rect_ = {NAN, NAN, NAN, NAN};
+    e.yoga_rect_ = {};
     YGNodeSetContext(e.yoga_, &e);
     if (e.widget.measured) {
         YGNodeSetMeasureFunc(e.yoga_, measure);
@@ -286,7 +283,10 @@ bool Instance::layout(UpdateStats& stats) {
     for (Element* e : elements()) {
         if (!YGNodeGetHasNewLayout(e->yoga_)) continue;
         YGNodeSetHasNewLayout(e->yoga_, false);
-        const Rect now{YGNodeLayoutGetLeft(e->yoga_), YGNodeLayoutGetTop(e->yoga_), YGNodeLayoutGetWidth(e->yoga_), YGNodeLayoutGetHeight(e->yoga_)};
+        // A new node says it has a layout before Yoga ever visited it (inside a collapsed parent): that is no size.
+        const auto known = [](float v) { return YGFloatIsUndefined(v) ? 0.0f : v; };
+        const Rect now{known(YGNodeLayoutGetLeft(e->yoga_)), known(YGNodeLayoutGetTop(e->yoga_)),
+                       known(YGNodeLayoutGetWidth(e->yoga_)), known(YGNodeLayoutGetHeight(e->yoga_))};
         moved |= !(std::exchange(e->yoga_rect_, now) == now);
     }
     // A structural edit can change a scroll extent without moving any surviving rect.

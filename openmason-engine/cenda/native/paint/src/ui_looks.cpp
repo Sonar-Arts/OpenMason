@@ -379,7 +379,8 @@ void draw_tooltip(SkCanvas& c, const SkFont& font, std::string_view text, float 
     Stone look = kPanel;
     look.fill = 0xFF4E4E4E;
     stone(c, {left, top, w, h}, kPanelRadius, look);
-    // Centres the capitals, 0.7 of the font size high. Each pass is centred on its own offset centre, as the Java one was.
+    // Centres the capitals, 0.7 of the font size high. The passes are shifted before they are centred, which rounds
+    // differently from draw_shadowed.
     const float centre = left + w / 2, baseline = top + h / 2 + kTooltipFontSize * 0.35f;
     draw_folded(c, shown, centre + 2 - text_w / 2, baseline + 2, font, with_alpha(palette::kTextShadow, 0xFF * 2 / 5));
     draw_folded(c, shown, centre + 1 - text_w / 2, baseline + 1, font, palette::kTextShadow);

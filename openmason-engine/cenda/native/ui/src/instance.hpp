@@ -170,7 +170,7 @@ private:
     std::shared_ptr<const BuildScope> scope_;  // so children inserted later build like authored ones
     ComputedStyle own_;  // base before inherited fallbacks
     YGNode* yoga_ = nullptr;
-    Rect yoga_rect_{NAN, NAN, NAN, NAN};
+    Rect yoga_rect_;  // relative to the parent; empty until Yoga visits the node
     bool base_resolved_ = false;
     bool style_dirty_ = true, overlay_dirty_ = false, inherit_dirty_ = false, record_dirty_ = true, measure_dirty_ = false;
 };
@@ -238,6 +238,7 @@ public:
     const Metrics& metrics() const { return metrics_; }
     void set_metrics(const Metrics& m);
     void set_reduced_motion(bool on);
+    bool reduced_motion() const { return reduced_motion_; }
     void remeasure_all();  // text scale, language or fonts changed
     void set_pointer(float x, float y);  // NaN: outside
     bool pointer_inside() const { return !std::isnan(pointer_x_) && !std::isnan(pointer_y_); }
@@ -247,6 +248,8 @@ public:
     UpdateStats update();
     bool needs_update();
     int resolve_styles();
+    // The next resolve of `e` is a first one: nothing eases from what it showed (a recycled list row).
+    void settle(Element& e) { e.base_resolved_ = false; restyle(e); }
     void place();
     const std::vector<PaintEntry>& paint_order();
     Element* hit(float x, float y);
@@ -254,6 +257,7 @@ public:
     Element* hit_if(float x, float y, const std::function<bool(const Element&)>& eligible);
     Rect take_dirty_region() { return std::exchange(dirty_, {}); }
     void repaint(const Rect& area) { dirty_ = dirty_.united(area); }
+    float pixel_grid() const;  // the root's -sb-pixel-grid, else the host's
     bool exact_fonts() const { return root_ != nullptr && root_->computed.is("-sb-font-grid", "none"); }
 
 private:
@@ -274,7 +278,6 @@ private:
     void read_scroll_extent(Element& e) const;
     void check_layout(Element& e);
     void drop_findings(const std::string& key);
-    float pixel_grid() const;
     void place(Element& e, float dx, float dy, std::optional<Rect> clip, const std::optional<Transform>& outer);
     std::optional<Transform> own_transform(const Element& e, const Rect& r) const;
     float snap(float v) const;
