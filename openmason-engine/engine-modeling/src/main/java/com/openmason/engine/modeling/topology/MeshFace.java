@@ -9,7 +9,7 @@ package com.openmason.engine.modeling.topology;
  * forming the polygon outline, where {@code edgeIds[i]} connects
  * {@code vertexIndices[i]} to {@code vertexIndices[(i+1) % length]}.
  *
- * @param faceId         Stable face identifier (matches ITriangleFaceMapper face IDs)
+ * @param faceId         Stable face identifier
  * @param vertexIndices  Unique vertex indices forming the polygon (ordered)
  * @param edgeIds        Edge IDs forming the outline (same length as vertexIndices)
  */

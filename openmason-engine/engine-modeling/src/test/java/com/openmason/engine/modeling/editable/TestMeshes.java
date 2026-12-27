@@ -91,4 +91,18 @@ public final class TestMeshes {
             new Vector3f(0, 2, 0),
         };
     }
+
+    /** Where the edge a-b starts in a face's loop, whichever way it runs there; -1 = it does not have it. */
+    public static int edgeAt(EditableFace face, int a, int b) {
+        for (int i = 0; i < face.loopLength(); i++) {
+            int v = face.vertexAt(i);
+            int w = face.vertexAt((i + 1) % face.loopLength());
+            if (v == a && w == b || v == b && w == a) return i;
+        }
+        return -1;
+    }
+
+    public static long facesWithEdge(EditableMesh mesh, int a, int b) {
+        return mesh.faces().stream().filter(f -> edgeAt(f, a, b) >= 0).count();
+    }
 }

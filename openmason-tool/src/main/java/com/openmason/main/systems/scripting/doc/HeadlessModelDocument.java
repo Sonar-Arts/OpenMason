@@ -11,8 +11,7 @@ import com.openmason.engine.modeling.uv.FaceTextureManager;
  * GPU.
  *
  * <p>Face-id remaps produced by part add/remove are applied to the
- * {@link FaceTextureManager} exactly as the live pipeline does (see
- * {@code PartMeshBridge}); the latest combined buffers are kept for
+ * {@link FaceTextureManager} exactly as a live model does; the latest combined buffers are kept for
  * {@link #extractMeshData()}.
  */
 public final class HeadlessModelDocument implements ModelDocument {

@@ -9,7 +9,6 @@ import com.openmason.engine.modeling.editable.RenderMeshBuilder;
 import com.openmason.engine.modeling.meshparity.legacy.LegacyMeshImporter;
 import com.openmason.engine.modeling.meshparity.legacy.LegacyRenderMeshBuilder;
 import com.openmason.engine.modeling.meshparity.legacy.LegacyTopology;
-import com.openmason.engine.modeling.topology.MeshTopologyBuilder;
 import com.openmason.engine.modeling.uv.FaceTextureManager;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -92,12 +91,8 @@ class MeshPipelineBenchmarkTest {
         double nativeRender = medianMs(runs, () -> RenderMeshBuilder.build(mesh, ftm));
         RenderMesh rm = RenderMeshBuilder.build(mesh, ftm);
         double javaTopo = medianMs(runs, () -> LegacyTopology.build(mesh, rm));
-        double nativeTopo = medianMs(runs, () -> MeshTopologyBuilder.build(mesh, rm));
-        double nativeDerive = medianMs(runs, () -> {
-            try (RenderMeshBuilder.Derivation d = RenderMeshBuilder.derive(mesh, ftm)) {
-                d.renderMesh();
-            }
-        });
+        double nativeDerive = medianMs(runs, () -> RenderMeshBuilder.derive(mesh, ftm));
+        double nativeTopo = nativeDerive - nativeRender;
 
         // Drag: one vertex moved, then a full rebuild (Java) vs the incremental refresh (native).
         int[] moved = {mesh.faces().iterator().next().vertexAt(0)};
@@ -108,21 +103,14 @@ class MeshPipelineBenchmarkTest {
             RenderMesh r = LegacyRenderMeshBuilder.build(mesh, ftm);
             LegacyTopology.build(mesh, r);
         });
-        double nativeDrag;
-        try (RenderMeshBuilder.Derivation d = RenderMeshBuilder.derive(mesh, ftm)) {
-            nativeDrag = medianMs(runs * 3, () -> {
-                p.y += 1e-3f;
-                mesh.setPosition(moved[0], p);
-                d.movePositions(mesh, moved);
-            });
-        }
-
-        // The editor path: EditableModel load (import + derive + caches + topology) and a positions frame through
-        // EditableModel.updateVertexPositions (MeshRebuildPipeline.refreshPositionsFromEditable = a full derive until
-        // the drag path calls RenderMeshBuilder.Derivation.movePositions).
+        // The editor: a load (import, derive, copies, topology), a drag frame, and new positions for everything.
         double modelLoad = medianMs(5, () -> new HeadlessModel().loadMeshData(data));
         HeadlessModel model = new HeadlessModel();
         model.loadMeshData(data);
+        double nativeDrag = medianMs(runs * 3, () -> {
+            p.y += 1e-3f;
+            model.moveVertices(moved, new float[] {p.x, p.y, p.z});
+        });
         float[] all = model.getAllMeshVertexPositions();
         double modelDrag = medianMs(5, () -> {
             all[1] += 1e-3f;
@@ -141,7 +129,7 @@ class MeshPipelineBenchmarkTest {
         System.out.printf("[mesh-bench]   chain     Java %8.2f ms   native %8.2f ms (import+render+topology)%n",
                 javaImport + javaRender + javaTopo, nativeImport + nativeRender + nativeTopo);
         System.out.printf("[mesh-bench]   derive (render+topology in one native pass) %8.2f ms%n", nativeDerive);
-        System.out.printf("[mesh-bench]   drag 1 vertex: Java full rebuild %8.2f ms   native movePositions %8.3f ms%n",
+        System.out.printf("[mesh-bench]   drag 1 vertex: Java full rebuild %8.2f ms   moveVertices %8.3f ms%n",
                 javaDrag, nativeDrag);
         System.out.printf("[mesh-bench]   EditableModel.loadMeshData native %8.2f ms (Java chain estimate %8.2f ms),"
                 + " updateVertexPositions (full positions refresh) %8.2f ms%n", modelLoad, modelLoadJava, modelDrag);

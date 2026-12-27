@@ -1,10 +1,14 @@
 package com.openmason.engine.modeling.meshparity;
 
+import com.openmason.engine.modeling.core.MeshGpuState;
+import com.openmason.engine.modeling.core.MeshRebuildPipeline;
+import com.openmason.engine.modeling.core.NativeModel;
 import com.openmason.engine.modeling.editable.CendaMesh;
 import com.openmason.engine.modeling.editable.EditableFace;
 import com.openmason.engine.modeling.editable.EditableMesh;
 import com.openmason.engine.modeling.editable.RenderMesh;
-import com.openmason.engine.modeling.editable.RenderMeshBuilder;
+import com.openmason.engine.modeling.notification.MeshChangeNotifier;
+import com.openmason.engine.modeling.uv.FaceTextureManager;
 import com.openmason.engine.modeling.meshparity.MeshPipelineCases.MeshCase;
 import com.openmason.engine.modeling.meshparity.MeshPipelineParityTest.Legacy;
 import com.openmason.engine.modeling.meshparity.MeshPipelineParityTest.Report;
@@ -38,8 +42,12 @@ final class DragParity {
         int[] ids = new int[n];
         for (int i = 0; i < n; i++) ids[i] = c.mappings().get(i).faceId();
         List<EditableFace> faces = new ArrayList<>(mesh.faces());
-        try (CendaMesh cm = CendaMesh.create();
-             RenderMeshBuilder.Derivation derivation = RenderMeshBuilder.derive(mesh, l0.ftm())) {
+        NativeModel model = new NativeModel(false);
+        model.copyMesh(mesh.nativeModel());
+        new FaceTextureManager(model).setFaceMappings(c.mappings());
+        MeshRebuildPipeline pipeline = new MeshRebuildPipeline(model, new MeshChangeNotifier(), new MeshGpuState());
+        model.derive();
+        try (CendaMesh cm = CendaMesh.create()) {
             cm.setMappings(ids, c.mappings().toArray(new FaceTextureMapping[0]), n);
             cm.setFaces(mesh, CendaMesh.STAGE_TRIANGULATE | CendaMesh.STAGE_RENDER | CendaMesh.STAGE_TOPOLOGY);
             for (int frame = 0; frame < FRAMES; frame++) {
@@ -53,22 +61,21 @@ final class DragParity {
                     xyz[3 * i + 2] = p.z;
                 }
                 cm.moveVertices(moved, xyz);
-                derivation.movePositions(mesh, moved);
+                pipeline.moveVertices(moved, xyz);
                 RenderMesh rm = LegacyRenderMeshBuilder.build(mesh, l0.ftm());
                 Legacy l = new Legacy(null, null, null, mesh, null, l0.ftm(), rm, LegacyTopology.build(mesh, rm));
                 String ctx = c.name() + " drag frame " + frame;
                 MeshPipelineParityTest.compareNative(ctx, l, cm, r);
-                production(ctx, l, derivation, r);
+                production(ctx, l, pipeline, r);
             }
         }
         return FRAMES;
     }
 
-    /** The production incremental path ({@link RenderMeshBuilder.Derivation#movePositions}) vs the full rebuild. */
-    static void production(String ctx, Legacy l, RenderMeshBuilder.Derivation derivation, Report r) {
-        MeshPipelineParityTest.compareRenderMeshes(ctx, "prod Derivation.renderMesh", l.rm(), derivation.renderMesh(),
-                r);
-        MeshPipelineParityTest.compareTopology(ctx, "prod Derivation.topology", l, derivation.topology(), r);
+    /** A drag frame through the model document ({@link MeshRebuildPipeline#moveVertices}) vs the full rebuild. */
+    static void production(String ctx, Legacy l, MeshRebuildPipeline pipeline, Report r) {
+        MeshPipelineParityTest.compareRenderMeshes(ctx, "prod render mesh", l.rm(), pipeline.getLastRenderMesh(), r);
+        MeshPipelineParityTest.compareTopology(ctx, "prod topology", l, pipeline.getTopology(), r);
     }
 
     private static int[] pickVertices(EditableMesh mesh, List<EditableFace> faces, SplittableRandom rnd) {

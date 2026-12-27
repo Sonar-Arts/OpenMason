@@ -1,5 +1,6 @@
 package com.openmason.engine.modeling.editable.ops;
 
+import com.openmason.engine.modeling.editable.TestMeshes;
 import com.openmason.engine.modeling.editable.EditableFace;
 import com.openmason.engine.modeling.editable.EditableMesh;
 import com.openmason.engine.modeling.editable.MeshInvariants;
@@ -60,10 +61,10 @@ class MergeVerticesOpTest {
         EditableMesh mesh = twoQuads();
         MergeVerticesOp.apply(mesh, 1, new int[]{4});
 
-        assertTrue(mesh.facesWithVertex(4).isEmpty(), "merged vertex referenced nowhere");
+        assertTrue(mesh.faces().stream().noneMatch(f -> f.containsVertex(4)), "merged vertex referenced nowhere");
         // Edge (1,5) now exists on the rewritten face; (4,5) does not.
-        assertTrue(mesh.facesWithEdge(4, 5).isEmpty());
-        assertEquals(1, mesh.facesWithEdge(1, 5).size());
+        assertEquals(0, TestMeshes.facesWithEdge(mesh, 4, 5));
+        assertEquals(1, TestMeshes.facesWithEdge(mesh, 1, 5));
     }
 
     @Test

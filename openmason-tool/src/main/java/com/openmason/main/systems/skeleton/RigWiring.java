@@ -41,7 +41,7 @@ public final class RigWiring {
         if (skins != null) {
             SkinPosePalette preview = new SkinPosePalette(parts, bones, skins);
             parts.setPartSkinSource(preview);
-            parts.setCombinedMeshDeformer(preview);
+            parts.setBakeListener(preview::partsBaked);
         }
     }
 }

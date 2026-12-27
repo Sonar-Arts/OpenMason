@@ -34,7 +34,7 @@ import java.util.Map;
  * It is also the part manager's post-bake hook that keeps the skins in step with edited / deleted parts
  * ({@link SkinStore#reconcile}); it never moves a baked vertex.
  */
-public final class SkinPosePalette implements PartSkinSource, ModelPartManager.CombinedMeshDeformer {
+public final class SkinPosePalette implements PartSkinSource {
 
     private final ModelPartManager partManager;
     private final BoneStore boneStore;
@@ -68,9 +68,8 @@ public final class SkinPosePalette implements PartSkinSource, ModelPartManager.C
         return skinStore.skinOf(partId);
     }
 
-    /** Post-bake hook: every rebuild (rest included) keeps the skins in step with edited / deleted parts. */
-    @Override
-    public void deform(PartMeshRebuilder.RebuildResult result) {
+    /** After every bake of the parts: keeps the skins in step with edited and deleted ones. */
+    public void partsBaked() {
         if (skinStore.reconcile(this::localPositions)) revision++;
     }
 

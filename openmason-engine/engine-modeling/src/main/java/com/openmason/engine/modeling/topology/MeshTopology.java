@@ -1,507 +1,340 @@
 package com.openmason.engine.modeling.topology;
 
+import com.openmason.engine.modeling.editable.CendaMesh;
 import org.joml.Vector3f;
 
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
- * Pure microservice coordinator composing 15 focused topology sub-services.
- * Built by {@link MeshTopologyBuilder} from the model's flat vertex/index arrays.
+ * How the faces, edges and vertices of a derived mesh hang together: a view of the native topology
+ * ({@code cenda/model_mesh.h}; the walks are {@code med_edge_loop} ... in {@code mason/model_edit.h}).
  *
- * <p>Contains zero domain logic — all computation is delegated to sub-services.
- * The constructor performs pure field assignment with no computation, allocation, or loops.
- *
- * <p>Callers can access sub-services directly for focused work:
- * <ul>
- *   <li>{@link #indexMappingQuery()} — index space translations (mesh/unique/triangle)</li>
- *   <li>{@link #topologyMetadataQuery()} — uniform topology, vertex counts, offsets</li>
- *   <li>{@link #elementAdjacencyQuery()} — vertex/edge/face adjacency lookups</li>
- *   <li>{@link #faceGeometryCache()} — face normals, centroids, areas with dirty tracking</li>
- *   <li>{@link #dihedralAngleCache()} — per-edge dihedral angles with dirty tracking</li>
- *   <li>{@link #edgeClassifier()} — edge kinds (open / manifold / non-manifold)</li>
- *   <li>{@link #vertexClassifier()} — valence, boundary, interior, pole queries</li>
- *   <li>{@link #vertexRingQuery()} — connected vertices and ordered vertex ring traversal</li>
- *   <li>{@link #vertexAdjacencyQuery()} — vertex-to-vertex connectivity and neighbor counts</li>
- *   <li>{@link #faceEdgeTraversal()} — winding-aware directed edge traversal within faces</li>
- *   <li>{@link #edgeLoopTracer()} — edge loop and edge ring tracing across quad faces</li>
- *   <li>{@link #faceLoopTracer()} — face loop tracing across quad faces</li>
- *   <li>{@link #faceIslandDetector()} — connected component (island) detection for faces</li>
- *   <li>{@link #vertexBoundaryWalker()} — boundary edge chain walking from boundary vertices</li>
- *   <li>{@link MeshGeometry} — stateless geometry math (static utility)</li>
- * </ul>
- *
- * <p>All delegation methods are retained for backward compatibility.
+ * <p>It holds on to its mesh, so it stays as it is when an edit derives another one. While vertices move, the mesh is
+ * refreshed in place: normals, centroids, areas and dihedral angles are always the current ones, and the rest cannot
+ * change by that. Vertices here are the mesh's (unique) ones; faces go by id, with nothing at the gaps.
  */
-public class MeshTopology {
+public final class MeshTopology {
 
-    // Core topology data (retained for getEdge/getEdgeByVertices/getEdgeCount/getFace/getFaceCount)
+    private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
+
+    private final CendaMesh mesh;
+    private final CendaMesh.Info info;
     private final MeshEdge[] edges;
     private final MeshFace[] faces;
-    private final Map<Long, Integer> edgeKeyToId;
+    // Rows: values[offsets[r] .. offsets[r + 1])
+    private final int[] vertexEdgeOffsets, vertexEdges, vertexFaceOffsets, vertexFaces, nearOffsets, near, nearEdges;
+    private final int[] cornerVertices, triangleFaces, edgeKinds;
+    private int[] vertexCornerOffsets, vertexCorners;
+    private List<Set<Integer>> islands;
 
-    // 6 new sub-services
-    private final IndexMappingQuery indexMappingQuery;
-    private final TopologyMetadataQuery topologyMetadataQuery;
-    private final ElementAdjacencyQuery elementAdjacencyQuery;
-    private final FaceGeometryCache faceGeometryCache;
-    private final DihedralAngleCache dihedralAngleCache;
+    private MeshTopology(CendaMesh mesh) {
+        this.mesh = mesh;
+        info = mesh.info();
+        vertexEdgeOffsets = mesh.ints(CendaMesh.A_VERTEX_EDGE_OFFSETS);
+        vertexEdges = mesh.ints(CendaMesh.A_VERTEX_EDGES);
+        vertexFaceOffsets = mesh.ints(CendaMesh.A_VERTEX_FACE_OFFSETS);
+        vertexFaces = mesh.ints(CendaMesh.A_VERTEX_FACES);
+        nearOffsets = mesh.ints(CendaMesh.A_FACE_ADJ_OFFSETS);
+        near = mesh.ints(CendaMesh.A_FACE_ADJ);
+        nearEdges = mesh.ints(CendaMesh.A_FACE_ADJ_EDGES);
+        cornerVertices = mesh.ints(CendaMesh.A_LOOP_VERTICES);
+        edgeKinds = mesh.ints(CendaMesh.A_EDGE_KIND);
+        triangleFaces = mesh.has(CendaMesh.A_TRI_FACE_IDS) ? mesh.ints(CendaMesh.A_TRI_FACE_IDS) : new int[0];
 
-    // 9 existing sub-services
-    private final EdgeClassifier edgeClassifier;
-    private final VertexClassifier vertexClassifier;
-    private final FaceEdgeTraversal faceEdgeTraversal;
-    private final EdgeLoopTracer edgeLoopTracer;
-    private final FaceLoopTracer faceLoopTracer;
-    private final FaceIslandDetector faceIslandDetector;
-    private final VertexRingQuery vertexRingQuery;
-    private final VertexAdjacencyQuery vertexAdjacencyQuery;
-    private final VertexBoundaryWalker vertexBoundaryWalker;
+        int[] ends = mesh.ints(CendaMesh.A_EDGE_VERTICES);
+        int[][] edgeFaces = mesh.csr(CendaMesh.A_EDGE_FACE_OFFSETS, CendaMesh.A_EDGE_FACES);
+        edges = new MeshEdge[edgeFaces.length];
+        for (int e = 0; e < edges.length; e++) edges[e] = new MeshEdge(e, ends[2 * e], ends[2 * e + 1], edgeFaces[e]);
 
-    /**
-     * Package-private constructor used by {@link MeshTopologyBuilder}.
-     * Pure field assignment — no computation, no allocation, no loops.
-     */
-    MeshTopology(MeshEdge[] edges, MeshFace[] faces, Map<Long, Integer> edgeKeyToId,
-                 IndexMappingQuery indexMappingQuery,
-                 TopologyMetadataQuery topologyMetadataQuery,
-                 ElementAdjacencyQuery elementAdjacencyQuery,
-                 FaceGeometryCache faceGeometryCache,
-                 DihedralAngleCache dihedralAngleCache,
-                 EdgeClassifier edgeClassifier,
-                 VertexClassifier vertexClassifier,
-                 FaceEdgeTraversal faceEdgeTraversal,
-                 EdgeLoopTracer edgeLoopTracer,
-                 FaceLoopTracer faceLoopTracer,
-                 FaceIslandDetector faceIslandDetector,
-                 VertexRingQuery vertexRingQuery,
-                 VertexAdjacencyQuery vertexAdjacencyQuery,
-                 VertexBoundaryWalker vertexBoundaryWalker) {
-        this.edges = edges;
-        this.faces = faces;
-        this.edgeKeyToId = edgeKeyToId;
-        this.indexMappingQuery = indexMappingQuery;
-        this.topologyMetadataQuery = topologyMetadataQuery;
-        this.elementAdjacencyQuery = elementAdjacencyQuery;
-        this.faceGeometryCache = faceGeometryCache;
-        this.dihedralAngleCache = dihedralAngleCache;
-        this.edgeClassifier = edgeClassifier;
-        this.vertexClassifier = vertexClassifier;
-        this.faceEdgeTraversal = faceEdgeTraversal;
-        this.edgeLoopTracer = edgeLoopTracer;
-        this.faceLoopTracer = faceLoopTracer;
-        this.faceIslandDetector = faceIslandDetector;
-        this.vertexRingQuery = vertexRingQuery;
-        this.vertexAdjacencyQuery = vertexAdjacencyQuery;
-        this.vertexBoundaryWalker = vertexBoundaryWalker;
+        int[] ids = mesh.ints(CendaMesh.A_FACE_IDS);
+        int[][] loops = mesh.csr(CendaMesh.A_LOOP_OFFSETS, CendaMesh.A_LOOP_VERTICES);
+        int[][] loopEdges = mesh.csr(CendaMesh.A_LOOP_OFFSETS, CendaMesh.A_CORNER_EDGES);
+        faces = new MeshFace[info.faceIdUpperBound()];
+        for (int f = 0; f < ids.length; f++) faces[ids[f]] = new MeshFace(ids[f], loops[f], loopEdges[f]);
     }
 
-    // =========================================================================
-    // SUB-SERVICE ACCESSORS
-    // =========================================================================
-
-    /** @return The index mapping query service (never null) */
-    public IndexMappingQuery indexMappingQuery() {
-        return indexMappingQuery;
+    /** The topology of a mesh derived with it, or null when it has no faces. */
+    public static MeshTopology of(CendaMesh mesh) {
+        return mesh == null || mesh.info().faceCount() == 0 ? null : new MeshTopology(mesh);
     }
 
-    /** @return The topology metadata query service (never null) */
-    public TopologyMetadataQuery topologyMetadataQuery() {
-        return topologyMetadataQuery;
+    private static List<Integer> row(int[] offsets, int[] values, int row) {
+        if (row < 0 || row + 1 >= offsets.length) return List.of();
+        List<Integer> out = new ArrayList<>(offsets[row + 1] - offsets[row]);
+        for (int i = offsets[row]; i < offsets[row + 1]; i++) out.add(values[i]);
+        return Collections.unmodifiableList(out);
     }
 
-    /** @return The element adjacency query service (never null) */
-    public ElementAdjacencyQuery elementAdjacencyQuery() {
-        return elementAdjacencyQuery;
-    }
+    // ── Edges ──────────────────────────────────────────────────────────────
 
-    /** @return The face geometry cache (never null) */
-    public FaceGeometryCache faceGeometryCache() {
-        return faceGeometryCache;
-    }
-
-    /** @return The dihedral angle cache (never null) */
-    public DihedralAngleCache dihedralAngleCache() {
-        return dihedralAngleCache;
-    }
-
-    /** @return The edge classifier (never null) */
-    public EdgeClassifier edgeClassifier() {
-        return edgeClassifier;
-    }
-
-    /** @return The vertex classifier (never null) */
-    public VertexClassifier vertexClassifier() {
-        return vertexClassifier;
-    }
-
-    /** @return The face-edge traversal service (never null) */
-    public FaceEdgeTraversal faceEdgeTraversal() {
-        return faceEdgeTraversal;
-    }
-
-    /** @return The edge loop tracer (never null) */
-    public EdgeLoopTracer edgeLoopTracer() {
-        return edgeLoopTracer;
-    }
-
-    /** @return The face loop tracer (never null) */
-    public FaceLoopTracer faceLoopTracer() {
-        return faceLoopTracer;
-    }
-
-    /** @return The face island detector (never null) */
-    public FaceIslandDetector faceIslandDetector() {
-        return faceIslandDetector;
-    }
-
-    /** @return The vertex ring query service (never null) */
-    public VertexRingQuery vertexRingQuery() {
-        return vertexRingQuery;
-    }
-
-    /** @return The vertex adjacency query service (never null) */
-    public VertexAdjacencyQuery vertexAdjacencyQuery() {
-        return vertexAdjacencyQuery;
-    }
-
-    /** @return The vertex boundary walker (never null) */
-    public VertexBoundaryWalker vertexBoundaryWalker() {
-        return vertexBoundaryWalker;
-    }
-
-    // =========================================================================
-    // EDGE QUERIES
-    // =========================================================================
-
-    /**
-     * Get an edge by its stable ID.
-     *
-     * @param edgeId Edge identifier (0..edgeCount-1)
-     * @return The edge, or null if out of range
-     */
+    /** @return the edge, or null if there is none with this id */
     public MeshEdge getEdge(int edgeId) {
-        if (edgeId < 0 || edgeId >= edges.length) {
-            return null;
-        }
-        return edges[edgeId];
+        return edgeId < 0 || edgeId >= edges.length ? null : edges[edgeId];
     }
 
-    /**
-     * Get an edge by its two vertex endpoints (O(1) via hash map).
-     *
-     * @param v0 First vertex index
-     * @param v1 Second vertex index
-     * @return The edge, or null if no edge connects these vertices
-     */
+    /** @return the edge between two vertices (either order), or null */
     public MeshEdge getEdgeByVertices(int v0, int v1) {
-        long key = MeshEdge.canonicalKey(v0, v1);
-        Integer id = edgeKeyToId.get(key);
-        return id != null ? edges[id] : null;
+        return getEdge(mesh.findEdge(v0, v1));
     }
 
-    /** @return Total number of edges */
     public int getEdgeCount() {
         return edges.length;
     }
 
-    /** @see DihedralAngleCache#getDihedralAngle(int) */
+    /** Radians between the normals of an edge's two faces; NaN unless it has exactly two. */
     public float getDihedralAngle(int edgeId) {
-        return dihedralAngleCache.getDihedralAngle(edgeId);
+        return getEdge(edgeId) == null ? Float.NaN : mesh.view(CendaMesh.A_EDGE_DIHEDRAL).getAtIndex(F32, edgeId);
     }
 
-    // =========================================================================
-    // EDGE CLASSIFICATION (delegation to EdgeClassifier)
-    // =========================================================================
-
-    /** @see EdgeClassifier#getKind(int) */
+    /** @return the edge's kind, or null if there is no such edge */
     public EdgeKind getEdgeKind(int edgeId) {
-        return edgeClassifier.getKind(edgeId);
+        return getEdge(edgeId) == null ? null : EdgeKind.values()[edgeKinds[edgeId]];
     }
 
-    /** @see EdgeClassifier#isOpen(int) */
-    public boolean isOpenEdge(int edgeId) {
-        return edgeClassifier.isOpen(edgeId);
-    }
-
-    /** @see EdgeClassifier#isManifold(int) */
-    public boolean isManifoldEdge(int edgeId) {
-        return edgeClassifier.isManifold(edgeId);
-    }
-
-    /** @see EdgeClassifier#isNonManifold(int) */
-    public boolean isNonManifoldEdge(int edgeId) {
-        return edgeClassifier.isNonManifold(edgeId);
-    }
-
-    /** @see EdgeClassifier#countByKind(EdgeKind) */
     public int countEdgesByKind(EdgeKind kind) {
-        return edgeClassifier.countByKind(kind);
+        int count = 0;
+        for (int k : edgeKinds) if (k == kind.ordinal()) count++;
+        return count;
     }
 
+    public int[] getFacesForEdge(int edgeId) {
+        MeshEdge edge = getEdge(edgeId);
+        return edge == null ? new int[0] : edge.adjacentFaceIds();
+    }
 
-    // =========================================================================
-    // FACE QUERIES
-    // =========================================================================
+    /** The face across an edge; -1 at a border and where more than two faces meet. */
+    public int getOtherFace(int edgeId, int knownFaceId) {
+        int[] f = getFacesForEdge(edgeId);
+        if (f.length != 2) return -1;
+        return f[0] == knownFaceId ? f[1] : f[1] == knownFaceId ? f[0] : -1;
+    }
 
-    /**
-     * Get a face by its ID.
-     *
-     * @param faceId Face identifier
-     * @return The face, or null if out of range
-     */
+    // ── Faces ──────────────────────────────────────────────────────────────
+
+    /** @return the face, or null at a gap */
     public MeshFace getFace(int faceId) {
-        if (faceId < 0 || faceId >= faces.length) {
-            return null;
-        }
-        return faces[faceId];
+        return faceId < 0 || faceId >= faces.length ? null : faces[faceId];
     }
 
-    /** @return Total number of faces */
+    /** Faces are numbered below this; with gaps there are fewer. */
     public int getFaceCount() {
         return faces.length;
     }
 
-    /** @see FaceGeometryCache#getFaceNormal(int) */
+    /** Unit normal, or null when there is no such face. */
     public Vector3f getFaceNormal(int faceId) {
-        return faceGeometryCache.getFaceNormal(faceId);
+        return vector(CendaMesh.A_FACE_NORMALS, faceId);
     }
 
-    /** @see FaceGeometryCache#getFaceCentroid(int) */
     public Vector3f getFaceCentroid(int faceId) {
-        return faceGeometryCache.getFaceCentroid(faceId);
+        return vector(CendaMesh.A_FACE_CENTROIDS, faceId);
     }
 
-    /** @see FaceGeometryCache#getFaceArea(int) */
+    /** NaN outside the ids, 0 at a gap. */
     public float getFaceArea(int faceId) {
-        return faceGeometryCache.getFaceArea(faceId);
+        return faceId < 0 || faceId >= faces.length ? Float.NaN
+            : mesh.view(CendaMesh.A_FACE_AREAS).getAtIndex(F32, faceId);
     }
 
-    /** @see FaceGeometryCache#isFacePlanar(int, float) */
+    private Vector3f vector(int array, int faceId) {
+        if (getFace(faceId) == null) return null;
+        MemorySegment v = mesh.view(array);
+        long at = faceId * 3L;
+        return new Vector3f(v.getAtIndex(F32, at), v.getAtIndex(F32, at + 1), v.getAtIndex(F32, at + 2));
+    }
+
+    /** Whether every corner is within {@code tolerance} of the face's plane. */
     public boolean isFacePlanar(int faceId, float tolerance) {
-        return faceGeometryCache.isFacePlanar(faceId, tolerance);
+        float bend = mesh.faceBend(faceId);
+        return bend >= 0 && bend <= tolerance;
     }
 
-    // =========================================================================
-    // ADJACENCY QUERIES
-    // =========================================================================
-
-    /** @see ElementAdjacencyQuery#getEdgesForVertex(int) */
-    public List<Integer> getEdgesForVertex(int uniqueVertexIdx) {
-        return elementAdjacencyQuery.getEdgesForVertex(uniqueVertexIdx);
-    }
-
-    /** @see ElementAdjacencyQuery#getFacesForVertex(int) */
-    public List<Integer> getFacesForVertex(int uniqueVertexIdx) {
-        return elementAdjacencyQuery.getFacesForVertex(uniqueVertexIdx);
-    }
-
-    /** @see ElementAdjacencyQuery#getAdjacentFaces(int) */
+    /** Faces that share an edge with this one. */
     public List<Integer> getAdjacentFaces(int faceId) {
-        return elementAdjacencyQuery.getAdjacentFaces(faceId);
+        return row(nearOffsets, near, faceId);
     }
 
-    /** @see ElementAdjacencyQuery#getSharedEdge(int, int) */
+    /** @return an edge two faces share, or null */
     public MeshEdge getSharedEdge(int faceIdA, int faceIdB) {
-        return elementAdjacencyQuery.getSharedEdge(faceIdA, faceIdB);
+        int at = getAdjacentFaces(faceIdA).indexOf(faceIdB);
+        return at < 0 ? null : edges[nearEdges[nearOffsets[faceIdA] + at]];
     }
 
-    // =========================================================================
-    // CONVENIENCE QUERIES
-    // =========================================================================
-
-    /** @see ElementAdjacencyQuery#getFacesForEdge(int) */
-    public int[] getFacesForEdge(int edgeId) {
-        return elementAdjacencyQuery.getFacesForEdge(edgeId);
+    /** The edge {@code step} places on in a face's winding order, or -1. */
+    private int stepInFace(int faceId, int edgeId, int step) {
+        MeshFace face = getFace(faceId);
+        int at = face == null ? -1 : indexOf(face.edgeIds(), edgeId);
+        return at < 0 ? -1 : face.edgeIds()[Math.floorMod(at + step, face.edgeIds().length)];
     }
 
-    /** @see ElementAdjacencyQuery#getOtherFace(int, int) */
-    public int getOtherFace(int edgeId, int knownFaceId) {
-        return elementAdjacencyQuery.getOtherFace(edgeId, knownFaceId);
+    private static int indexOf(int[] values, int value) {
+        for (int i = 0; i < values.length; i++) if (values[i] == value) return i;
+        return -1;
     }
 
-    /** @see ElementAdjacencyQuery#getOppositeEdge(int, int) */
-    public int getOppositeEdge(int faceId, int edgeId) {
-        return elementAdjacencyQuery.getOppositeEdge(faceId, edgeId);
-    }
-
-    // =========================================================================
-    // DIRECTED EDGE TRAVERSAL (delegation to FaceEdgeTraversal)
-    // =========================================================================
-
-    /** @see FaceEdgeTraversal#getNextEdgeInFace(int, int) */
     public int getNextEdgeInFace(int faceId, int edgeId) {
-        return faceEdgeTraversal.getNextEdgeInFace(faceId, edgeId);
+        return stepInFace(faceId, edgeId, 1);
     }
 
-    /** @see FaceEdgeTraversal#getPrevEdgeInFace(int, int) */
     public int getPrevEdgeInFace(int faceId, int edgeId) {
-        return faceEdgeTraversal.getPrevEdgeInFace(faceId, edgeId);
+        return stepInFace(faceId, edgeId, -1);
     }
 
-    /** @see FaceEdgeTraversal#getDirectedVertices(int, int) */
+    /** The edge across a quad; -1 in any other face. */
+    public int getOppositeEdge(int faceId, int edgeId) {
+        MeshFace face = getFace(faceId);
+        return face == null || face.vertexCount() != 4 ? -1 : stepInFace(faceId, edgeId, 2);
+    }
+
+    /** An edge's vertices in the order the face winds past them, or null when it is not the face's. */
     public int[] getDirectedVertices(int faceId, int edgeId) {
-        return faceEdgeTraversal.getDirectedVertices(faceId, edgeId);
+        MeshFace face = getFace(faceId);
+        int at = face == null ? -1 : indexOf(face.edgeIds(), edgeId);
+        if (at < 0) return null;
+        int[] v = face.vertexIndices();
+        return new int[] {v[at], v[(at + 1) % v.length]};
     }
 
-    // =========================================================================
-    // EDGE LOOP / RING TRACING (delegation to EdgeLoopTracer)
-    // =========================================================================
+    // ── Walks ──────────────────────────────────────────────────────────────
 
-    /** @see EdgeLoopTracer#traceEdgeLoop(int) */
+    /** Edges across quads from this one, both ways; from it round when the loop closes. */
     public List<Integer> traceEdgeLoop(int startEdgeId) {
-        return edgeLoopTracer.traceEdgeLoop(startEdgeId);
+        return mesh.walk(CendaMesh.Walk.EDGE_LOOP, startEdgeId, 0);
     }
 
-    /** @see EdgeLoopTracer#traceEdgeRing(int) */
+    /** Edges beside this one through quads, both ways. */
     public List<Integer> traceEdgeRing(int startEdgeId) {
-        return edgeLoopTracer.traceEdgeRing(startEdgeId);
+        return mesh.walk(CendaMesh.Walk.EDGE_RING, startEdgeId, 0);
     }
 
-    // =========================================================================
-    // FACE LOOP TRACING (delegation to FaceLoopTracer)
-    // =========================================================================
-
-    /** @see FaceLoopTracer#traceFaceLoop(int, int) */
+    /** Quads in a row through this one, across the given edge and the one opposite. Empty for a face that is no quad. */
     public List<Integer> traceFaceLoop(int startFaceId, int directionEdgeId) {
-        return faceLoopTracer.traceFaceLoop(startFaceId, directionEdgeId);
+        return mesh.walk(CendaMesh.Walk.FACE_LOOP, startFaceId, directionEdgeId);
     }
 
-    // =========================================================================
-    // FACE ISLAND DETECTION (delegation to FaceIslandDetector)
-    // =========================================================================
+    /** Vertices around a vertex in winding order. */
+    public List<Integer> getOrderedVertexRing(int vertex) {
+        return mesh.walk(CendaMesh.Walk.VERTEX_RING, vertex, 0);
+    }
 
-    /** @see FaceIslandDetector#getIslands() */
+    /** Vertices along the open border from this one; empty when it is on none. */
+    public List<Integer> traceBoundaryFromVertex(int vertex) {
+        return mesh.walk(CendaMesh.Walk.BORDER_CHAIN, vertex, 0);
+    }
+
+    /** Groups of faces that hang together. A face without neighbours is in none. */
     public List<Set<Integer>> getFaceIslands() {
-        return faceIslandDetector.getIslands();
+        if (islands == null) {
+            int[] island = new int[faces.length];
+            int count = mesh.faceIslands(island);
+            List<Set<Integer>> out = new ArrayList<>(count);
+            for (int i = 0; i < count; i++) out.add(new LinkedHashSet<>());
+            for (int f = 0; f < island.length; f++) if (island[f] >= 0) out.get(island[f]).add(f);
+            out.replaceAll(Collections::unmodifiableSet);
+            islands = Collections.unmodifiableList(out);
+        }
+        return islands;
     }
 
-    /** @see FaceIslandDetector#getIslandCount() */
     public int getFaceIslandCount() {
-        return faceIslandDetector.getIslandCount();
+        return getFaceIslands().size();
     }
 
-    /** @see FaceIslandDetector#getIslandForFace(int) */
+    /** The island a face is in; empty for none. */
     public Set<Integer> getFaceIslandForFace(int faceId) {
-        return faceIslandDetector.getIslandForFace(faceId);
+        for (Set<Integer> island : getFaceIslands()) if (island.contains(faceId)) return island;
+        return Set.of();
     }
 
-    // =========================================================================
-    // TOPOLOGY QUERIES
-    // =========================================================================
+    // ── Vertices ───────────────────────────────────────────────────────────
 
-    /** @see TopologyMetadataQuery#isUniformTopology() */
-    public boolean isUniformTopology() {
-        return topologyMetadataQuery.isUniformTopology();
+    public List<Integer> getEdgesForVertex(int vertex) {
+        return row(vertexEdgeOffsets, vertexEdges, vertex);
     }
 
-    /** @see TopologyMetadataQuery#getUniformVerticesPerFace() */
-    public int getUniformVerticesPerFace() {
-        return topologyMetadataQuery.getUniformVerticesPerFace();
+    public List<Integer> getFacesForVertex(int vertex) {
+        return row(vertexFaceOffsets, vertexFaces, vertex);
     }
 
-    /** @see TopologyMetadataQuery#getVerticesPerFace() */
-    public int[] getVerticesPerFace() {
-        return topologyMetadataQuery.getVerticesPerFace();
+    /** Vertices one edge away. */
+    public List<Integer> getConnectedVertices(int vertex) {
+        List<Integer> out = new ArrayList<>(getEdgesForVertex(vertex));
+        out.replaceAll(e -> edges[e].vertexA() == vertex ? edges[e].vertexB() : edges[e].vertexA());
+        return Collections.unmodifiableList(out);
     }
 
-    /** @see TopologyMetadataQuery#computeFacePositionOffsets() */
-    public int[] computeFacePositionOffsets() {
-        return topologyMetadataQuery.computeFacePositionOffsets();
-    }
-
-    // =========================================================================
-    // VERTEX CLASSIFICATION (delegation to VertexClassifier)
-    // =========================================================================
-
-    /** @see VertexClassifier#getValence(int) */
-    public int getVertexValence(int uniqueVertexIdx) {
-        return vertexClassifier.getValence(uniqueVertexIdx);
-    }
-
-    /** @see VertexClassifier#isBoundary(int) */
-    public boolean isBoundaryVertex(int uniqueVertexIdx) {
-        return vertexClassifier.isBoundary(uniqueVertexIdx);
-    }
-
-    /** @see VertexClassifier#isInterior(int) */
-    public boolean isInteriorVertex(int uniqueVertexIdx) {
-        return vertexClassifier.isInterior(uniqueVertexIdx);
-    }
-
-    /** @see VertexClassifier#isPole(int) */
-    public boolean isPoleVertex(int uniqueVertexIdx) {
-        return vertexClassifier.isPole(uniqueVertexIdx);
-    }
-
-    // =========================================================================
-    // VERTEX RING QUERIES (delegation to VertexRingQuery)
-    // =========================================================================
-
-    /** @see VertexRingQuery#getConnectedVertices(int) */
-    public List<Integer> getConnectedVertices(int uniqueVertexIdx) {
-        return vertexRingQuery.getConnectedVertices(uniqueVertexIdx);
-    }
-
-    /** @see VertexRingQuery#getOrderedVertexRing(int) */
-    public List<Integer> getOrderedVertexRing(int uniqueVertexIdx) {
-        return vertexRingQuery.getOrderedVertexRing(uniqueVertexIdx);
-    }
-
-    // =========================================================================
-    // VERTEX ADJACENCY QUERIES (delegation to VertexAdjacencyQuery)
-    // =========================================================================
-
-    /** @see VertexAdjacencyQuery#areVerticesConnected(int, int) */
     public boolean areVerticesConnected(int v0, int v1) {
-        return vertexAdjacencyQuery.areVerticesConnected(v0, v1);
+        return getEdgeByVertices(v0, v1) != null;
     }
 
-    /** @see VertexAdjacencyQuery#getNeighborCount(int) */
-    public int getVertexNeighborCount(int uniqueVertexIdx) {
-        return vertexAdjacencyQuery.getNeighborCount(uniqueVertexIdx);
+    /** How many edges meet at a vertex. */
+    public int getVertexValence(int vertex) {
+        return vertex < 0 || vertex + 1 >= vertexEdgeOffsets.length ? 0
+            : vertexEdgeOffsets[vertex + 1] - vertexEdgeOffsets[vertex];
     }
 
-    // =========================================================================
-    // VERTEX BOUNDARY WALK (delegation to VertexBoundaryWalker)
-    // =========================================================================
-
-    /** @see VertexBoundaryWalker#traceBoundaryFromVertex(int) */
-    public List<Integer> traceBoundaryFromVertex(int uniqueVertexIdx) {
-        return vertexBoundaryWalker.traceBoundaryFromVertex(uniqueVertexIdx);
+    /** Whether an edge with only one face ends here. */
+    public boolean isBoundaryVertex(int vertex) {
+        return getEdgesForVertex(vertex).stream().anyMatch(e -> edges[e].adjacentFaceCount() == 1);
     }
 
-    // =========================================================================
-    // VERTEX MAPPING QUERIES
-    // =========================================================================
-
-    /** @see IndexMappingQuery#getUniqueIndexForMeshVertex(int) */
-    public int getUniqueIndexForMeshVertex(int meshIdx) {
-        return indexMappingQuery.getUniqueIndexForMeshVertex(meshIdx);
+    /** Whether two faces meet at every edge here. */
+    public boolean isInteriorVertex(int vertex) {
+        List<Integer> around = getEdgesForVertex(vertex);
+        return !around.isEmpty() && around.stream().allMatch(e -> edges[e].adjacentFaceCount() == 2);
     }
 
-    /** @see IndexMappingQuery#getMeshIndicesForUniqueVertex(int) */
-    public int[] getMeshIndicesForUniqueVertex(int uniqueIdx) {
-        return indexMappingQuery.getMeshIndicesForUniqueVertex(uniqueIdx);
+    /** In a mesh of only quads (or only triangles): whether not 4 (or 6) edges meet here. */
+    public boolean isPoleVertex(int vertex) {
+        int regular = switch (getUniformVerticesPerFace()) {
+            case 4 -> 4;
+            case 3 -> 6;
+            default -> -1;
+        };
+        return regular >= 0 && getVertexValence(vertex) != regular;
     }
 
-    /** @see IndexMappingQuery#getUniqueVertexCount() */
     public int getUniqueVertexCount() {
-        return indexMappingQuery.getUniqueVertexCount();
+        return info.vertexCount();
     }
 
-    // =========================================================================
-    // TRIANGLE-FACE MAPPING QUERIES
-    // =========================================================================
+    // ── Shape of the mesh, render indices ──────────────────────────────────
 
-    /** @see IndexMappingQuery#getOriginalFaceIdForTriangle(int) */
-    public int getOriginalFaceIdForTriangle(int triIdx) {
-        return indexMappingQuery.getOriginalFaceIdForTriangle(triIdx);
+    public boolean isUniformTopology() {
+        return info.uniform();
     }
 
-    /** @see IndexMappingQuery#getTriangleCount() */
+    /** How many vertices every face has, or -1 when they differ. */
+    public int getUniformVerticesPerFace() {
+        return info.uniform() ? info.firstFaceVertexCount() : -1;
+    }
+
+    /** The vertex at a render corner, or -1. */
+    public int getUniqueIndexForMeshVertex(int corner) {
+        return corner < 0 || corner >= cornerVertices.length ? -1 : cornerVertices[corner];
+    }
+
+    /** The render corners of a vertex. */
+    public int[] getMeshIndicesForUniqueVertex(int vertex) {
+        if (vertexCornerOffsets == null) {
+            vertexCornerOffsets = mesh.ints(CendaMesh.A_VERTEX_CORNER_OFFSETS);
+            vertexCorners = mesh.ints(CendaMesh.A_VERTEX_CORNERS);
+        }
+        return vertex < 0 || vertex + 1 >= vertexCornerOffsets.length ? new int[0]
+            : java.util.Arrays.copyOfRange(vertexCorners, vertexCornerOffsets[vertex], vertexCornerOffsets[vertex + 1]);
+    }
+
+    public int getOriginalFaceIdForTriangle(int triangle) {
+        return triangle < 0 || triangle >= triangleFaces.length ? -1 : triangleFaces[triangle];
+    }
+
     public int getTriangleCount() {
-        return indexMappingQuery.getTriangleCount();
+        return triangleFaces.length;
     }
 }

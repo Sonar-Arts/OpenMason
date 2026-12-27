@@ -14,9 +14,6 @@ import org.joml.Vector4f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -440,10 +437,6 @@ public abstract class TranslationHandlerBase implements ITranslationHandler {
      * a structural change: the model fires a geometry rebuild, so callers must
      * clear stale selections afterwards.
      *
-     * <p>The nearest-target search runs over a {@link com.openmason.engine.modeling.core.PointGrid} of the
-     * stationary live vertices built once (#175), not a scan of every vertex per dragged vertex; the choice is
-     * the same (nearest within epsilon, the higher vertex id on a tie).
-     *
      * @param gmr              The model renderer (single source of truth)
      * @param draggedVertexIds Unique vertex ids that were dragged
      * @return true if at least one merge was applied
@@ -453,63 +446,6 @@ public abstract class TranslationHandlerBase implements ITranslationHandler {
         if (gmr == null || draggedVertexIds == null || draggedVertexIds.isEmpty()) {
             return false;
         }
-        float[] positions = gmr.getAllUniqueVertexPositions();
-        if (positions == null) {
-            return false;
-        }
-        int vertexCount = positions.length / 3;
-        float epsilonSq = ModelingConstants.POSITION_MATCH_EPSILON * ModelingConstants.POSITION_MATCH_EPSILON;
-
-        // Stationary vertices, indexed once (liveness is checked only for candidates within epsilon).
-        int[] stationary = new int[vertexCount];
-        int count = 0;
-        for (int v = 0; v < vertexCount; v++) {
-            if (!draggedVertexIds.contains(v)) {
-                stationary[count++] = v;
-            }
-        }
-        com.openmason.engine.modeling.core.PointGrid grid = new com.openmason.engine.modeling.core.PointGrid(
-                positions, java.util.Arrays.copyOf(stationary, count), ModelingConstants.POSITION_MATCH_EPSILON);
-
-        // Dragged vertex → nearest coincident stationary vertex, grouped by target.
-        Map<Integer, List<Integer>> mergedByTarget = new LinkedHashMap<>();
-        int[] best = new int[1];
-        float[] bestDistSq = new float[1];
-        for (int dragged : draggedVertexIds) {
-            if (dragged < 0 || dragged >= vertexCount) {
-                continue;
-            }
-            best[0] = -1;
-            bestDistSq[0] = epsilonSq;
-            grid.query(positions[dragged * 3], positions[dragged * 3 + 1], positions[dragged * 3 + 2], epsilonSq,
-                    (v, distSq) -> {
-                        if ((distSq < bestDistSq[0] || (distSq == bestDistSq[0] && v > best[0]))
-                                && isLiveVertex(gmr, v)) {
-                            best[0] = v;
-                            bestDistSq[0] = distSq;
-                        }
-                    });
-            if (best[0] >= 0) {
-                mergedByTarget.computeIfAbsent(best[0], k -> new ArrayList<>()).add(dragged);
-            }
-        }
-
-        // EditableMesh vertex ids are stable (orphans are kept, ids never
-        // shift), so groups computed up front stay valid across merges.
-        boolean merged = false;
-        for (Map.Entry<Integer, List<Integer>> entry : mergedByTarget.entrySet()) {
-            int[] mergedIds = new int[entry.getValue().size()];
-            for (int i = 0; i < mergedIds.length; i++) {
-                mergedIds[i] = entry.getValue().get(i);
-            }
-            merged |= gmr.mergeVertices(entry.getKey(), mergedIds);
-        }
-        return merged;
-    }
-
-    /** A vertex still referenced by faces (orphans have no render corners). */
-    private static boolean isLiveVertex(EditableModel gmr, int uniqueVertexId) {
-        int[] corners = gmr.getMeshIndicesForUniqueVertex(uniqueVertexId);
-        return corners != null && corners.length > 0;
+        return gmr.mergeCoincidentVertices(draggedVertexIds.stream().mapToInt(Integer::intValue).toArray());
     }
 }

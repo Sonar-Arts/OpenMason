@@ -11,7 +11,6 @@ import com.openmason.main.systems.rendering.model.editing.subrenders.vertex.Vert
 import com.openmason.engine.modeling.topology.MeshEdge;
 import com.openmason.engine.modeling.topology.MeshTopology;
 import com.openmason.engine.rendering.viewer.ViewerRenderContext;
-import com.openmason.engine.modeling.mesh.edgeOperations.MeshEdgeGeometryQuery;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
@@ -750,8 +749,10 @@ public class EdgeRenderer implements MeshChangeListener {
      * @return array containing [endpoint1, endpoint2], or null if index is invalid
      */
     public Vector3f[] getEdgeEndpoints(int edgeIndex) {
-        MeshEdgeGeometryQuery query = new MeshEdgeGeometryQuery();
-        return query.getEdgeVertices(edgeIndex, edgePositions, VERTICES_PER_EDGE);
+        int first = edgeIndex * 6;
+        if (edgePositions == null || edgeIndex < 0 || first + 6 > edgePositions.length) return null;
+        return new Vector3f[] {new Vector3f(edgePositions[first], edgePositions[first + 1], edgePositions[first + 2]),
+            new Vector3f(edgePositions[first + 3], edgePositions[first + 4], edgePositions[first + 5])};
     }
 
     /**

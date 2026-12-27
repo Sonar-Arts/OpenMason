@@ -3,6 +3,7 @@ package com.openmason.engine.modeling.meshparity;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.openmason.engine.modeling.core.NativeModel;
 import com.openmason.engine.modeling.editable.CendaMesh;
 import com.openmason.engine.modeling.editable.EditableFace;
 import com.openmason.engine.modeling.editable.EditableMesh;
@@ -21,7 +22,6 @@ import com.openmason.engine.modeling.meshparity.legacy.LegacyVertexWelder;
 import com.openmason.engine.modeling.topology.MeshEdge;
 import com.openmason.engine.modeling.topology.MeshFace;
 import com.openmason.engine.modeling.topology.MeshTopology;
-import com.openmason.engine.modeling.topology.MeshTopologyBuilder;
 import com.openmason.engine.modeling.uv.FaceTextureManager;
 import com.openmason.engine.modeling.uv.FaceTextureMapping;
 import org.joml.Vector3f;
@@ -407,13 +407,11 @@ class MeshPipelineParityTest {
         }
         RenderMesh prm = RenderMeshBuilder.build(l.mesh(), l.ftm());
         compareRenderMeshes(ctx, "prod RenderMeshBuilder", l.rm(), prm, r);
-        MeshTopology pt = MeshTopologyBuilder.build(l.mesh(), prm);
-        compareTopology(ctx, "prod MeshTopology", l, pt, r);
-        try (RenderMeshBuilder.Derivation d = RenderMeshBuilder.derive(l.mesh(), l.ftm())) {
-            compareRenderMeshes(ctx, "prod derive.renderMesh", l.rm(), d.renderMesh(), r);
-            compareTopology(ctx, "prod derive.topology", l, d.topology(), r);
-        }
-        // PolygonTriangulator + authoredUVsMatchProjection per face (capped).
+        RenderMeshBuilder.Derivation d = RenderMeshBuilder.derive(l.mesh(), l.ftm());
+        compareRenderMeshes(ctx, "prod derive.renderMesh", l.rm(), d.renderMesh(), r);
+        compareTopology(ctx, "prod derive.topology", l, d.topology(), r);
+        for (float tol : new float[]{0f, 1e-4f}) compareAdoption(ctx, l, tol, r);
+        // PolygonTriangulator per face (capped).
         int checked = 0;
         for (EditableFace face : l.mesh().faces()) {
             if (checked++ >= 64) break;
@@ -424,15 +422,26 @@ class MeshPipelineParityTest {
             Vector3f jn = LegacyPolygonTriangulator.newellNormal(loop), pn = PolygonTriangulator.newellNormal(loop);
             r.floats(ctx, "prod PolygonTriangulator.newellNormal(face " + face.faceId() + ")",
                     new float[]{jn.x, jn.y, jn.z}, new float[]{pn.x, pn.y, pn.z}, 0);
-            if (face.hasAuthoredUVs()) {
-                FaceTextureMapping m = l.ftm().getFaceMapping(face.faceId());
-                for (float tol : new float[]{0f, 1e-4f}) {
-                    boolean j = LegacyRenderMeshBuilder.authoredUVsMatchProjection(l.mesh(), face, m, tol);
-                    boolean p = RenderMeshBuilder.authoredUVsMatchProjection(l.mesh(), face, m, tol);
-                    r.check(ctx, "prod authoredUVsMatchProjection(face " + face.faceId() + ", " + tol + ")", j == p,
-                            "" + j, "" + p);
-                }
+        }
+    }
+
+    /** Which explicitly mapped faces keep their authored UVs: those whose UVs are not the projection. */
+    private static void compareAdoption(String ctx, Legacy l, float tolerance, Report r) {
+        NativeModel model = new NativeModel(false);
+        model.copyMesh(l.mesh().nativeModel());
+        FaceTextureManager textures = new FaceTextureManager(model);
+        textures.setFaceMappings(l.ftm().getAllMappings());
+        model.adoptAuthoredUVs(tolerance);
+        for (EditableFace face : l.mesh().faces()) {
+            FaceTextureMapping m = l.ftm().getFaceMapping(face.faceId());
+            if (!face.hasAuthoredUVs() || m == null || m.authoredUVs() || m.materialId() == 0
+                    && m.uvRegion().equals(FaceTextureMapping.FULL_REGION)) {
+                continue;
             }
+            boolean java = !LegacyRenderMeshBuilder.authoredUVsMatchProjection(l.mesh(), face, m, tolerance);
+            boolean prod = textures.getFaceMapping(face.faceId()).authoredUVs();
+            r.check(ctx, "prod adoptAuthoredUVs(face " + face.faceId() + ", " + tolerance + ")", java == prod, "" + java,
+                    "" + prod);
         }
     }
 

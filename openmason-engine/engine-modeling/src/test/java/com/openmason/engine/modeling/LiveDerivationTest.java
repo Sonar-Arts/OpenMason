@@ -97,26 +97,25 @@ class LiveDerivationTest {
     private static void assertEqualsFullDerive(String ctx, EditableModel m) {
         MeshRebuildPipeline p = pipeline(m);
         EditableMesh copy = p.getEditableMesh().deepCopy();
-        try (RenderMeshBuilder.Derivation full = RenderMeshBuilder.derive(copy, m.getFaceTextureManager())) {
-            RenderMesh a = full.renderMesh();
-            RenderMesh b = p.getLastRenderMesh();
-            assertArrayEquals(a.vertices(), b.vertices(), ctx + ": positions");
-            assertArrayEquals(a.texCoords(), b.texCoords(), ctx + ": uvs");
-            assertArrayEquals(a.indices(), b.indices(), ctx + ": indices");
-            assertArrayEquals(a.triangleToFaceId(), b.triangleToFaceId(), ctx + ": tri faces");
-            assertArrayEquals(a.vertices(), m.getAllMeshVertexPositions(), ctx + ": vertex manager positions");
-            assertArrayEquals(a.indices(), m.getIndices(), ctx + ": vertex manager indices");
-            MeshTopology ta = full.topology();
-            MeshTopology tb = m.getTopology();
-            assertEquals(ta.getEdgeCount(), tb.getEdgeCount(), ctx);
-            for (int f = 0; f < ta.getFaceCount(); f++) {
-                assertEquals(ta.getFaceNormal(f), tb.getFaceNormal(f), ctx + ": normal " + f);
-                assertEquals(ta.getFaceCentroid(f), tb.getFaceCentroid(f), ctx + ": centroid " + f);
-                assertEquals(ta.getFaceArea(f), tb.getFaceArea(f), ctx + ": area " + f);
-            }
-            for (int e = 0; e < ta.getEdgeCount(); e++) {
-                assertEquals(ta.getDihedralAngle(e), tb.getDihedralAngle(e), ctx + ": dihedral " + e);
-            }
+        RenderMeshBuilder.Derivation full = RenderMeshBuilder.derive(copy, m.getFaceTextureManager());
+        RenderMesh a = full.renderMesh();
+        RenderMesh b = p.getLastRenderMesh();
+        assertArrayEquals(a.vertices(), b.vertices(), ctx + ": positions");
+        assertArrayEquals(a.texCoords(), b.texCoords(), ctx + ": uvs");
+        assertArrayEquals(a.indices(), b.indices(), ctx + ": indices");
+        assertArrayEquals(a.triangleToFaceId(), b.triangleToFaceId(), ctx + ": tri faces");
+        assertArrayEquals(a.vertices(), m.getAllMeshVertexPositions(), ctx + ": vertex manager positions");
+        assertArrayEquals(a.indices(), m.getIndices(), ctx + ": vertex manager indices");
+        MeshTopology ta = full.topology();
+        MeshTopology tb = m.getTopology();
+        assertEquals(ta.getEdgeCount(), tb.getEdgeCount(), ctx);
+        for (int f = 0; f < ta.getFaceCount(); f++) {
+            assertEquals(ta.getFaceNormal(f), tb.getFaceNormal(f), ctx + ": normal " + f);
+            assertEquals(ta.getFaceCentroid(f), tb.getFaceCentroid(f), ctx + ": centroid " + f);
+            assertEquals(ta.getFaceArea(f), tb.getFaceArea(f), ctx + ": area " + f);
+        }
+        for (int e = 0; e < ta.getEdgeCount(); e++) {
+            assertEquals(ta.getDihedralAngle(e), tb.getDihedralAngle(e), ctx + ": dihedral " + e);
         }
     }
 
@@ -192,6 +191,11 @@ class LiveDerivationTest {
         assertEqualsFullDerive("after commit", m);
     }
 
+    private static com.openmason.engine.rig.PackedSkin skinAfterFill(EditableModel m) {
+        m.computePalette(new org.joml.Matrix4f());
+        return m.getCornerSkin();
+    }
+
     private static boolean inSpans(int[] spans, int corner) {
         for (int i = 0; i < spans.length; i += 2) {
             if (corner >= spans[i] && corner < spans[i] + spans[i + 1]) return true;
@@ -211,52 +215,31 @@ class LiveDerivationTest {
     }
 
     @Test
-    void aReleasedDerivationFallsBackToTheFullRefresh() {
+    void movesWithoutALiveDerivationAreDerivedByTheCommit() {
         EditableModel m = model(4, 4);
         MeshRebuildPipeline p = pipeline(m);
-        p.releaseNative();
+        m.beginDeferredRebuild();
+        assertTrue(m.deleteFace(15));
         assertFalse(p.isDerivationLive());
         m.moveVertices(new int[] {6}, new float[] {1.3f, 1.4f, 0.9f});
-        EditCostStats.reset();
-        EditCostStats.setEnabled(true);
-        m.commitVertexPositions();
-        assertEquals(1, EditCostStats.totalCalls(EditCostStats.Span.DERIVE), "the commit derives in full");
+        int corner = m.getMeshIndicesForUniqueVertex(6)[0];
+        assertEquals(new org.joml.Vector3f(1.3f, 1.4f, 0.9f), m.getVertexPosition(corner), "the corners go along");
+        m.endDeferredRebuild();
         assertTrue(p.isDerivationLive());
+        m.commitVertexPositions();
         assertEqualsFullDerive("fallback", m);
     }
 
     @Test
-    void anImportDerivesOnItsOwnNativeMeshLikeAFreshDerive() {
-        OMOFormat.MeshData g = grid(6, 4);
-        FaceTextureManager ftm = new FaceTextureManager();
-        ftm.registerMaterial(new MaterialDefinition(301, "M", 0, MaterialDefinition.RenderLayer.OPAQUE,
-                MaterialDefinition.MaterialProperties.NONE));
-        for (int f = 0; f < 24; f += 2) ftm.assignDefaultMapping(f, 301);
-        MeshImporter.Imported imported = MeshImporter.importForDerive(g.vertices(), g.texCoords(), g.indices(),
-                g.triangleToFaceId());
-        MeshImporter.ImportResult plain = MeshImporter.importSoup(g.vertices(), g.texCoords(), g.indices(),
-                g.triangleToFaceId());
-        assertTrue(plain.mesh().contentEquals(imported.result().mesh()));
-        assertEquals(Arrays.deepToString(plain.vertexIdToSoupIndices()),
-                Arrays.deepToString(imported.result().vertexIdToSoupIndices()));
-        try (RenderMeshBuilder.Derivation a = RenderMeshBuilder.deriveImported(imported.nativeMesh(),
-                     imported.result().mesh(), ftm);
-             RenderMeshBuilder.Derivation b = RenderMeshBuilder.derive(plain.mesh(), ftm)) {
-            assertArrayEquals(b.renderMesh().vertices(), a.renderMesh().vertices());
-            assertArrayEquals(b.renderMesh().texCoords(), a.renderMesh().texCoords());
-            assertArrayEquals(b.renderMesh().indices(), a.renderMesh().indices());
-            assertArrayEquals(b.renderMesh().triangleToFaceId(), a.renderMesh().triangleToFaceId());
-            assertArrayEquals(b.renderMesh().cornerToVertexId(), a.renderMesh().cornerToVertexId());
-            assertEquals(b.topology().getEdgeCount(), a.topology().getEdgeCount());
-            for (int e = 0; e < b.topology().getEdgeCount(); e++) {
-                assertEquals(b.topology().getEdge(e).vertexA(), a.topology().getEdge(e).vertexA());
-                assertEquals(b.topology().getEdge(e).vertexB(), a.topology().getEdge(e).vertexB());
-                assertEquals(b.topology().getDihedralAngle(e), a.topology().getDihedralAngle(e));
-            }
-            for (int f = 0; f < 24; f++) {
-                assertEquals(b.topology().getFaceNormal(f), a.topology().getFaceNormal(f));
-            }
-        }
+    void aCleanedUpModelIsStillAModel() {
+        EditableModel m = model(4, 4);
+        float[] outlines = m.extractFaceData().positions();
+        m.cleanup();
+        assertArrayEquals(outlines, m.extractFaceData().positions());
+        assertEquals(16, m.getFaceCount());
+        assertEquals(m.getAllMeshVertexPositions().length / 3, skinAfterFill(m).vertexCount());
+        assertTrue(m.deleteFace(0));
+        assertEqualsFullDerive("edited after the cleanup", m);
     }
 
     @Test
@@ -274,47 +257,38 @@ class LiveDerivationTest {
     }
 
     @Test
-    void theBatchedAuthoredUvCheckEqualsThePerFaceCheck() {
-        OMOFormat.MeshData g = grid(5, 4);
-        // Authored UVs: half are the projection (what the editor saves), half are not.
-        EditableMesh mesh = MeshImporter.importSoup(g.vertices(), g.texCoords(), g.indices(),
-                g.triangleToFaceId()).mesh();
-        List<EditableFace> faces = new ArrayList<>(mesh.faces());
-        List<FaceTextureMapping> mappings = new ArrayList<>();
-        FaceTextureMapping.UVRotation[] rot = FaceTextureMapping.UVRotation.values();
-        EditableMesh authored = new EditableMesh();
-        for (int v = 0; v < mesh.vertexCount(); v++) authored.addVertex(mesh.position(v));
-        for (int i = 0; i < faces.size(); i++) {
-            EditableFace face = faces.get(i);
-            FaceTextureMapping mapping = new FaceTextureMapping(face.faceId(), 302,
-                    new FaceTextureMapping.UVRegion(0.1f * (i % 4), 0f, 0.5f + 0.1f * (i % 4), 0.5f), rot[i % 4]);
-            mappings.add(mapping);
-            float[] uvs;
-            try (RenderMeshBuilder.Derivation d = single(mesh, face, mapping)) {
-                uvs = d.renderMesh().texCoords().clone();
-            }
-            if (i % 2 == 1) uvs[0] += 0.01f;
-            if (i % 5 == 0) uvs[1] += 1e-5f; // within tolerance
-            authored.addFaceWithId(face.faceId(), face.loop(), uvs);
-        }
-        List<EditableFace> authoredFaces = new ArrayList<>(authored.faces());
-        boolean[] batch = RenderMeshBuilder.authoredUVsMatchProjection(authored, authoredFaces, mappings, 2.5e-4f);
-        for (int i = 0; i < authoredFaces.size(); i++) {
-            assertEquals(RenderMeshBuilder.authoredUVsMatchProjection(authored, authoredFaces.get(i),
-                    mappings.get(i), 2.5e-4f), batch[i], "face " + i);
-            assertEquals(i % 2 == 0, batch[i], "face " + i);
-        }
+    void aLoadDerivesOnTheImportsOwnMeshLikeAFreshDerive() {
+        assertEqualsFullDerive("load", model(6, 4));
+        EditableModel moved = new EditableModel();
+        moved.beginDeferredRebuild();
+        moved.loadMeshData(grid(6, 4));
+        moved.moveVertices(new int[] {3}, new float[] {0.4f, 1.3f, 2f}); // before the import was ever derived
+        moved.endDeferredRebuild();
+        moved.commitVertexPositions();
+        assertEqualsFullDerive("moved before the first derivation", moved);
+        assertEquals(new org.joml.Vector3f(0.4f, 1.3f, 2f), moved.getUniqueVertexPosition(3));
     }
 
-    /** The face alone, derived with its mapping (no authored UVs). */
-    private static RenderMeshBuilder.Derivation single(EditableMesh mesh, EditableFace face, FaceTextureMapping m) {
-        EditableMesh one = new EditableMesh();
-        int[] loop = new int[face.loopLength()];
-        for (int k = 0; k < loop.length; k++) loop[k] = one.addVertex(mesh.position(face.vertexAt(k)));
-        one.addFaceWithId(face.faceId(), loop);
-        FaceTextureManager ftm = new FaceTextureManager();
-        ftm.setFaceMapping(m);
-        return RenderMeshBuilder.derive(one, ftm);
+    @Test
+    void onlyUvsThatAreNotTheProjectionAreAdopted() {
+        // What the editor saved for faces in regions of their own; then some of it by another hand.
+        EditableModel saved = model(5, 4);
+        OMOFormat.MeshData file = saved.toMeshData();
+        float[] uvs = file.texCoords();
+        for (int f = 1; f < 20; f += 2) uvs[f * 8] += 0.01f;
+        for (int f = 0; f < 20; f += 5) uvs[f * 8 + 1] += 1e-5f; // within tolerance
+
+        EditableModel loaded = new EditableModel();
+        loaded.loadMeshData(file);
+        loaded.getFaceTextureManager().registerMaterial(saved.getFaceTextureManager().getMaterial(300));
+        loaded.getFaceTextureManager().setFaceMappings(saved.getFaceTextureManager().getAllMappings());
+        assertEquals(10, loaded.adoptAuthoredUVs());
+        for (int f = 0; f < 20; f++) {
+            assertEquals(f % 2 == 1, loaded.getFaceTextureManager().getFaceMapping(f).authoredUVs(), "face " + f);
+        }
+        loaded.refreshUVs();
+        assertEquals(uvs[8], loaded.getTexCoords()[8], "an adopted face draws its own UVs");
+        assertEquals(saved.getTexCoords()[1], loaded.getTexCoords()[1], "the others stay projected");
     }
 
     @Test

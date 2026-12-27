@@ -3,7 +3,6 @@ package com.openmason.engine.modeling.editable;
 import com.openmason.engine.cenda.CendaKernels;
 import com.openmason.engine.format.omo.CendaOmo;
 import com.openmason.engine.modeling.uv.FaceTextureMapping;
-import com.openmason.engine.modeling.uv.IFaceTextureManager;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,7 +22,8 @@ import java.nio.file.Path;
  * FFM binding of the native mesh pipeline ({@code co_mesh_*} in {@code libcenda_kernels}; contract in
  * {@code cenda/native/kernels/include/cenda/model_mesh.h}, OpenMason #175 phase F3): soup weld, soup import (polygon
  * loop reconstruction), polygon triangulation, render mesh derivation (corners, projected / authored UVs) and the
- * topology arrays, plus an incremental positions-only refresh ({@link #moveVertices}). Every rule is native; this
+ * topology arrays, plus an incremental positions-only refresh ({@link #moveVertices}). A model's own derived mesh is one of these
+ * ({@code NativeModel.derived()}): there this class only reads. Every rule is native; this
  * class marshals, owns the handle and copies results out. Part of the {@code co_*} ABI: available exactly when
  * {@link CendaOmo} is (same library, same {@code co_abi_version} handshake). No Java fallback.
  *
@@ -136,6 +136,9 @@ public final class CendaMesh implements AutoCloseable {
     private static final MethodHandle FIND_EDGE;
     private static final MethodHandle TRIANGULATE;
     private static final MethodHandle LAST_ERROR;
+    private static final MethodHandle FACE_ISLANDS;
+    private static final MethodHandle FACE_BEND;
+    private static final SymbolLookup LIBRARY;
 
     static {
         String failure = null;
@@ -173,6 +176,9 @@ public final class CendaMesh implements AutoCloseable {
         FIND_EDGE = handle(lookup, "co_mesh_find_edge", FunctionDescriptor.of(I32, ADDR, I32, I32));
         TRIANGULATE = handle(lookup, "co_polygon_triangulate", FunctionDescriptor.of(I32, ADDR, I32, ADDR, ADDR));
         LAST_ERROR = handle(lookup, "co_last_error", FunctionDescriptor.of(ADDR));
+        FACE_ISLANDS = handle(lookup, "med_face_islands", FunctionDescriptor.of(I32, ADDR, ADDR, I32));
+        FACE_BEND = handle(lookup, "med_face_bend", FunctionDescriptor.of(F32, ADDR, I32));
+        LIBRARY = lookup;
     }
 
     private static MethodHandle handle(SymbolLookup lookup, String name, FunctionDescriptor fd) {
@@ -254,6 +260,12 @@ public final class CendaMesh implements AutoCloseable {
         }
         this.state = new State(handle);
         this.cleanable = CLEANER.register(this, state);
+    }
+
+    /** Takes over a reference to a mesh that native code handed out ({@code med_derived}, {@code med_derive_with}). */
+    public static CendaMesh adopt(MemorySegment mesh) {
+        requireAvailable();
+        return new CendaMesh(mesh);
     }
 
     /** An empty mesh (no stages, no mappings). */
@@ -368,31 +380,6 @@ public final class CendaMesh implements AutoCloseable {
     }
 
     // --- Settings -----------------------------------------------------------------------------------------------
-
-    /**
-     * Replaces the face mapping table with the mappings {@code textureManager} holds for the mesh's live faces
-     * ({@code co_mesh_set_mappings}; {@link FaceTextureMapping#authoredUVs()} -> {@link #MAPPING_AUTHORED_UVS}).
-     * A null manager clears it. The id passed is the face's own id.
-     */
-    public void setMappings(EditableMesh mesh, IFaceTextureManager textureManager) {
-        if (textureManager == null || mesh == null || mesh.faceCount() == 0) {
-            setMappings(new int[0], null, 0);
-            return;
-        }
-        int n = mesh.faceCount();
-        int[] faceIds = new int[n];
-        FaceTextureMapping[] mappings = new FaceTextureMapping[n];
-        int count = 0;
-        for (EditableFace face : mesh.faces()) {
-            FaceTextureMapping m = textureManager.getFaceMapping(face.faceId());
-            if (m != null) {
-                faceIds[count] = face.faceId();
-                mappings[count] = m;
-                count++;
-            }
-        }
-        setMappings(faceIds, mappings, count);
-    }
 
     /** Replaces the face mapping table: {@code mappings[i]} applies to face {@code faceIds[i]}, i < count. */
     public void setMappings(int[] faceIds, FaceTextureMapping[] mappings, int count) {
@@ -566,6 +553,65 @@ public final class CendaMesh implements AutoCloseable {
     public int findEdge(int a, int b) {
         try {
             return (int) FIND_EDGE.invokeExact(h(), a, b);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    // --- Walks over the topology (mason/model_edit.h) -------------------------------------------------------------
+
+    /** {@code med_edge_loop} ... {@code med_border_chain}. */
+    public enum Walk {
+        EDGE_LOOP("med_edge_loop"), EDGE_RING("med_edge_ring"), FACE_LOOP("med_face_loop"), VERTEX_RING("med_vertex_ring"),
+        BORDER_CHAIN("med_border_chain");
+
+        private final MethodHandle function;
+
+        Walk(String name) {
+            function = handle(LIBRARY, name, this.ordinal() == 2 ? FunctionDescriptor.of(I32, ADDR, I32, I32, ADDR, I32)
+                : FunctionDescriptor.of(I32, ADDR, I32, ADDR, I32));
+        }
+    }
+
+    /**
+     * The ids a walk passes.
+     *
+     * @param edge only for {@link Walk#FACE_LOOP}: which way
+     */
+    public java.util.List<Integer> walk(Walk walk, int from, int edge) {
+        try (Arena arena = Arena.ofConfined()) {
+            int capacity = 64;
+            while (true) {
+                MemorySegment out = arena.allocate(I32, capacity);
+                int n = walk == Walk.FACE_LOOP ? (int) walk.function.invokeExact(h(), from, edge, out, capacity)
+                    : (int) walk.function.invokeExact(h(), from, out, capacity);
+                if (n < 0) throw new IllegalStateException("walk " + walk + " failed");
+                if (n <= capacity) {
+                    return java.util.Arrays.stream(out.asSlice(0, 4L * n).toArray(I32)).boxed().toList();
+                }
+                capacity = n;
+            }
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /** {@code med_face_islands}: writes each face id's island (-1 = none). @return how many there are */
+    public int faceIslands(int[] out) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment s = arena.allocate(I32, Math.max(1, out.length));
+            int count = (int) FACE_ISLANDS.invokeExact(h(), s, out.length);
+            MemorySegment.copy(s, I32, 0, out, 0, out.length);
+            return count;
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /** {@code med_face_bend}: how far a face is from flat; negative for no face. */
+    public float faceBend(int face) {
+        try {
+            return (float) FACE_BEND.invokeExact(h(), face);
         } catch (Throwable t) {
             throw rethrow(t);
         }

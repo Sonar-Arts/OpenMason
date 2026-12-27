@@ -1,6 +1,5 @@
 package com.openmason.engine.modeling.uv;
 
-import com.openmason.engine.modeling.core.MeshRebuildPipeline;
 import org.lwjgl.BufferUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,51 +8,15 @@ import java.nio.ByteBuffer;
 
 import static org.lwjgl.opengl.GL11.*;
 
-/**
- * Handles GPU texture I/O and material state.
- *
- * <p>UV generation is no longer a responsibility of this class: corner UVs
- * are projected during render-mesh derivation ({@code RenderMeshBuilder}),
- * and material seams cannot occur because render corners are per-face by
- * construction — the legacy seam-duplication machinery is gone.
- * {@link #regenerateUVsAndUpload()} simply re-derives the render mesh.
- */
-public class TextureGPUOperations implements ITextureGPUOperations {
+/** Reads and writes the GL textures materials draw with. GL thread. */
+public final class TextureGPUOperations {
 
     private static final Logger logger = LoggerFactory.getLogger(TextureGPUOperations.class);
 
-    private final FaceTextureManager faceTextureManager;
-    private final MeshRebuildPipeline rebuildPipeline;
-
-    // Texture state
-    private int textureId = 0;
-    private boolean useTexture = false;
-
-    public TextureGPUOperations(
-            FaceTextureManager faceTextureManager,
-            MeshRebuildPipeline rebuildPipeline) {
-        this.faceTextureManager = faceTextureManager;
-        this.rebuildPipeline = rebuildPipeline;
+    private TextureGPUOperations() {
     }
 
-    @Override
-    public void setTexture(int textureId) {
-        this.textureId = textureId;
-        this.useTexture = textureId > 0;
-    }
-
-    @Override
-    public int getTextureId() {
-        return textureId;
-    }
-
-    @Override
-    public boolean isTextureActive() {
-        return useTexture && textureId > 0;
-    }
-
-    @Override
-    public void updateTextureRegion(int targetTextureId, int x, int y,
+    public static void updateTextureRegion(int targetTextureId, int x, int y,
                                      int width, int height, byte[] rgbaBytes) {
         if (targetTextureId <= 0 || rgbaBytes == null || rgbaBytes.length == 0) {
             return;
@@ -69,8 +32,7 @@ public class TextureGPUOperations implements ITextureGPUOperations {
         glBindTexture(GL_TEXTURE_2D, 0);
     }
 
-    @Override
-    public byte[] readTexturePixels(int gpuTextureId) {
+    public static byte[] readTexturePixels(int gpuTextureId) {
         if (gpuTextureId <= 0) {
             return null;
         }
@@ -93,8 +55,7 @@ public class TextureGPUOperations implements ITextureGPUOperations {
         return pixels;
     }
 
-    @Override
-    public int[] getTextureDimensions(int gpuTextureId) {
+    public static int[] getTextureDimensions(int gpuTextureId) {
         if (gpuTextureId <= 0) {
             return null;
         }
@@ -110,26 +71,24 @@ public class TextureGPUOperations implements ITextureGPUOperations {
         return new int[]{width, height};
     }
 
-    @Override
-    public void setFaceMaterial(int faceId, int materialId) {
-        faceTextureManager.assignDefaultMapping(faceId, materialId);
-        regenerateUVsAndUpload();
-        rebuildPipeline.markDrawBatchesDirty();
-    }
-
-    @Override
-    public boolean hasCustomMaterials() {
-        for (FaceTextureMapping mapping : faceTextureManager.getAllMappings()) {
-            if (mapping.materialId() != MaterialDefinition.DEFAULT.materialId()) {
-                return true;
+    /** A new solid grey texture, or 0 on failure. */
+    public static int createBlank(int width, int height) {
+        try {
+            int texId = glGenTextures();
+            glBindTexture(GL_TEXTURE_2D, texId);
+            ByteBuffer pixels = BufferUtils.createByteBuffer(width * height * 4);
+            for (int i = 0; i < width * height; i++) {
+                pixels.put((byte) 192).put((byte) 192).put((byte) 192).put((byte) 255);
             }
+            pixels.flip();
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+            glBindTexture(GL_TEXTURE_2D, 0);
+            return texId;
+        } catch (Exception e) {
+            logger.error("Failed to create blank GPU texture {}x{}", width, height, e);
+            return 0;
         }
-        return false;
-    }
-
-    @Override
-    public void regenerateUVsAndUpload() {
-        // Corner UVs are projected from face regions during derivation.
-        rebuildPipeline.rebuildFromEditable();
     }
 }

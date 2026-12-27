@@ -37,13 +37,7 @@ public final class PolygonTriangulator {
         if (n == 3) {
             return new int[]{0, 1, 2};
         }
-        float[] xyz = new float[n * 3];
-        for (int i = 0; i < n; i++) {
-            xyz[i * 3] = loop[i].x;
-            xyz[i * 3 + 1] = loop[i].y;
-            xyz[i * 3 + 2] = loop[i].z;
-        }
-        CendaMesh.Triangulation t = CendaMesh.triangulate(xyz);
+        CendaMesh.Triangulation t = CendaMesh.triangulate(coordinates(loop));
         logFallback(t.flags(), n, -1);
         return t.indices();
     }
@@ -67,25 +61,19 @@ public final class PolygonTriangulator {
      * Newell normal of a polygon loop — robust for non-planar and collinear
      * inputs, unlike a single cross product of the first three vertices.
      * Points out of a counter-clockwise loop. Not normalized.
-     *
-     * <p>Kept in Java on purpose (#175 F3): pure math used by edit ops per face, cheaper than a native call; the
-     * native triangulator computes the same value (double accumulation relative to {@code loop[0]}).
      */
     public static Vector3f newellNormal(Vector3f[] loop) {
-        double nx = 0, ny = 0, nz = 0;
-        int n = loop.length;
-        if (n == 0) return new Vector3f();
-        Vector3f origin = loop[0];
-        for (int i = 0; i < n; i++) {
-            Vector3f c = loop[i];
-            Vector3f x = loop[(i + 1) % n];
-            double cy = (double) c.y - origin.y, xy = (double) x.y - origin.y;
-            double cz = (double) c.z - origin.z, xz = (double) x.z - origin.z;
-            double cx = (double) c.x - origin.x, xx = (double) x.x - origin.x;
-            nx += (cy - xy) * (cz + xz);
-            ny += (cz - xz) * (cx + xx);
-            nz += (cx - xx) * (cy + xy);
+        float[] n = CendaMesh.triangulate(coordinates(loop)).newell();
+        return new Vector3f(n[0], n[1], n[2]);
+    }
+
+    private static float[] coordinates(Vector3f[] loop) {
+        float[] xyz = new float[loop.length * 3];
+        for (int i = 0; i < loop.length; i++) {
+            xyz[i * 3] = loop[i].x;
+            xyz[i * 3 + 1] = loop[i].y;
+            xyz[i * 3 + 2] = loop[i].z;
         }
-        return new Vector3f((float) nx, (float) ny, (float) nz);
+        return xyz;
     }
 }

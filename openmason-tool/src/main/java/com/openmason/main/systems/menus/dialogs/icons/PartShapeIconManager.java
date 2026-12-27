@@ -1,7 +1,6 @@
 package com.openmason.main.systems.menus.dialogs.icons;
 
 import com.openmason.engine.modeling.parts.PartShapeFactory;
-import com.openmason.engine.modeling.parts.shapes.PartShape;
 import org.apache.batik.transcoder.TranscoderException;
 import org.apache.batik.transcoder.TranscoderInput;
 import org.apache.batik.transcoder.TranscoderOutput;
@@ -26,7 +25,7 @@ import static org.lwjgl.opengl.GL30.*;
 /**
  * Loads and caches OpenGL textures for {@link PartShapeFactory.Shape} icons.
  *
- * <p>Each shape's SVG (declared by {@link PartShape#iconFilename()}) is loaded
+ * <p>Each shape's SVG (declared by {@link PartShapeFactory.Shape#iconFilename()}) is loaded
  * from the {@code /icons/shapes/} classpath directory, transcoded to PNG via
  * Apache Batik, and uploaded as an RGBA OpenGL texture. The icon textures are
  * displayed in {@code AddPartDialog} next to each shape's radio button.
@@ -60,7 +59,7 @@ public final class PartShapeIconManager {
     private void loadAllIcons() {
         logger.info("Loading part shape icons...");
         for (PartShapeFactory.Shape shape : PartShapeFactory.Shape.values()) {
-            String filename = shape.impl().iconFilename();
+            String filename = shape.iconFilename();
             try {
                 int textureId = loadSvgIcon(filename);
                 iconTextures.put(shape, textureId);

@@ -15,7 +15,7 @@ import java.util.Arrays;
  *   <li>G - the corner's welded (unique) vertex id, the vertex overlay's index;</li>
  *   <li>B - the next corner of its face loop ({@link #NONE} if unknown), so a drawn triangle side is a mesh edge
  *       exactly when one corner's next is the other - triangulation diagonals are skipped;</li>
- *   <li>A - that loop edge's index in the edge overlay's list ({@code EdgeExtractor}'s per-face order), the LOWEST
+ *   <li>A - that loop edge's index in the edge overlay's list ({@code EditableModel.extractEdgePositions}: face by face), the LOWEST
  *       index of the edge's duplicates (one per adjacent face) - the one the CPU detector returns.</li>
  * </ul>
  * The ids live in the editor's own index spaces, so the pass works over any index order the GPU mesh draws (the
@@ -120,7 +120,7 @@ public final class PickCornerTable {
             if (cornerFace[c] >= 0) faceCorners[cursor[cornerFace[c]]++] = c;
         }
 
-        // Loop edges in EdgeExtractor's order: per face id, one record per loop corner. Duplicates of one edge
+        // Loop edges in the overlay's order: per face id, one record per loop corner. Duplicates of one edge
         // collapse onto its first record.
         int[] firstRecordOfEdge = new int[Math.max(0, topology.getEdgeCount())];
         Arrays.fill(firstRecordOfEdge, NONE);

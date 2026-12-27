@@ -1,504 +1,275 @@
 package com.openmason.engine.modeling.core;
 
+import com.openmason.engine.modeling.core.EditCostStats.Span;
+import com.openmason.engine.modeling.core.NativeModel.Change;
 import com.openmason.engine.modeling.editable.CendaMesh;
 import com.openmason.engine.modeling.editable.EditableMesh;
 import com.openmason.engine.modeling.editable.MeshImporter;
 import com.openmason.engine.modeling.editable.RenderMesh;
 import com.openmason.engine.modeling.editable.RenderMeshBuilder;
-import com.openmason.engine.modeling.mapping.EditableMeshVertexMapper;
-import com.openmason.engine.modeling.mapping.ITriangleFaceMapper;
-import com.openmason.engine.modeling.notification.IMeshChangeNotifier;
+import com.openmason.engine.modeling.notification.MeshChangeNotifier;
 import com.openmason.engine.modeling.topology.MeshTopology;
-import com.openmason.engine.modeling.uv.IFaceTextureManager;
-import com.openmason.engine.modeling.uv.IVertexDataManager;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.joml.Vector3f;
+
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
+import java.util.Arrays;
 
 /**
- * Owner of the authoritative {@link EditableMesh} and the shared post-mutation
- * rebuild sequence. Every structural or positional edit funnels through
- * {@link #rebuildFromEditable()} / {@link #refreshPositionsFromEditable()}:
+ * The host's side of an edit. The native model ({@link NativeModel}) edits and derives; from the {@link Change} it reports
+ * this keeps the Java copy of the render mesh up to date, marks what the GPU copy has to send again, and tells the
+ * listeners. The GPU copy itself is synced at the next draw, so several edits in a frame upload once.
  *
- * <p>Sequence: derive render mesh (corners + projected UVs + triangulation) →
- * write the render-facing caches (vertex manager, face mapper, corner maps) →
- * rebuild topology from authoritative loops → mark the GPU copy stale →
- * invalidate caches → notify listeners. The GPU copy itself syncs on the
- * next draw (GL thread), so several edits in one frame upload once.
- *
- * <p>UVs are produced during derivation ({@link RenderMeshBuilder}), so there
- * is no separate UV-regeneration re-entry and no seam-duplication pass —
- * corners are per-face by construction.
- *
- * <p><b>Native pipeline (#175 INTEG):</b> a derivation is ONE native pass ({@link RenderMeshBuilder#derive}: render
- * mesh + topology) whose {@link RenderMeshBuilder.Derivation} stays alive. An import (load, part re-bake) hands its
- * native mesh over ({@link #setImportedMesh}), so the soup is imported once and derived once. Positions-only moves
- * ({@link #movePositions}, the drag path) refresh that derivation in place: corner positions, projected UVs,
- * re-triangulated faces and the topology's face geometry follow every drag frame in O(moved corners), the GPU sync
- * uploads only the touched corner ranges, and {@link #commitPositions} on release costs nothing unless a face
- * re-triangulated. Structural edits, authored-UV and mapping changes still derive again. The derivation's native
- * mesh is closed when it is replaced and by {@link #releaseNative()}.
+ * <p>A drag frame ({@link #moveVertices}) updates the copy in place, only where corners moved: whoever holds
+ * {@link #getLastRenderMesh()}'s arrays sees the new values.
  */
-public class MeshRebuildPipeline implements IMeshRebuildPipeline {
-
-    private static final Logger logger = LoggerFactory.getLogger(MeshRebuildPipeline.class);
-
-    private final IVertexDataManager vertexManager;
-    private final EditableMeshVertexMapper vertexMapper;
-    private final ITriangleFaceMapper faceMapper;
-    private final IMeshChangeNotifier changeNotifier;
-    private final IMeshGpuSync gpuSync;
-
-    // UV region/rotation source for render-mesh derivation — set by EditableModel after
-    // the FaceTextureManager is constructed.
-    private IFaceTextureManager faceTextureManager;
-
-    // Authoritative mesh + latest derivation
-    private EditableMesh editableMesh = new EditableMesh();
-    private RenderMesh lastRenderMesh;
-
-    // The live native derivation behind lastRenderMesh / topology (#175 INTEG); current = it matches editableMesh.
-    private RenderMeshBuilder.Derivation derivation;
-    private boolean derivationCurrent;
-    // Structure the derivation was made from (a cheap guard against a mesh edited without a rebuild).
-    private int derivedVertices;
-    private int derivedFaces;
-    // An import's native mesh waiting for the next derive (consumed by it), with the mesh it was imported into.
-    private CendaMesh pendingImport;
-    private EditableMesh pendingImportMesh;
-    private int pendingImportFaces;
-    private int pendingImportVertices;
-    // Moves since the last commit: any, ones that re-triangulated a face, ones the derivation could not take.
-    private boolean movedSinceCommit;
-    private boolean trianglesMovedSinceCommit;
-    private boolean positionsPending;
-
-    // ALL combined-soup vertex indices per editable vertex id, from the last
-    // import — the part system's MeshRange index space. Welding crosses part
-    // boundaries, so one editable vertex can map into several parts' ranges.
-    // Vertices created by ops after the import have no soup indices.
-    private int[][] vertexIdToSoupIndices;
+public final class MeshRebuildPipeline {
 
     private static final int[] NO_SOUP_INDICES = new int[0];
+    private static final Runnable NOTHING = () -> { };
 
-    // Shared mutable state
+    private final NativeModel model;
+    private final EditableMesh mesh;
+    private final MeshChangeNotifier listeners;
+    private final MeshGpuState gpu;
+
+    private RenderMesh renderMesh;
     private MeshTopology topology;
+    private CendaMesh derived;
     private boolean drawBatchesDirty = true;
 
-    // Cached model bounds — nulled on geometry changes, recomputed lazily by EditableModel
-    private Runnable boundsInvalidator;
+    private int[][] soupMapping;
+    private long soupMappingEpoch = -1;
 
-    // Shading stores follow every derivation (#169): before = catch up with the outgoing mesh, after = follow
-    // the new one (moved positions or a new topology).
-    private Runnable beforeDerive = () -> { };
-    private Runnable afterDerive = () -> { };
+    // Shading stores follow every derivation: before = catch up with the outgoing mesh, after = follow the new one.
+    private Runnable beforeDerive = NOTHING;
+    private Runnable afterDerive = NOTHING;
+    private Runnable partsBaked = NOTHING;
 
-    public MeshRebuildPipeline(
-            IVertexDataManager vertexManager,
-            EditableMeshVertexMapper vertexMapper,
-            ITriangleFaceMapper faceMapper,
-            IMeshChangeNotifier changeNotifier,
-            IMeshGpuSync gpuSync) {
-        this.vertexManager = vertexManager;
-        this.vertexMapper = vertexMapper;
-        this.faceMapper = faceMapper;
-        this.changeNotifier = changeNotifier;
-        this.gpuSync = gpuSync;
-    }
-
-    /** Set the per-face UV mapping source used during render-mesh derivation. */
-    public void setFaceTextureManager(IFaceTextureManager faceTextureManager) {
-        this.faceTextureManager = faceTextureManager;
-    }
-
-    /**
-     * Set the bounds invalidation callback.
-     * Called during rebuild to clear cached model bounds.
-     */
-    public void setBoundsInvalidator(Runnable boundsInvalidator) {
-        this.boundsInvalidator = boundsInvalidator;
+    public MeshRebuildPipeline(NativeModel model, MeshChangeNotifier listeners, MeshGpuState gpu) {
+        this.model = model;
+        this.mesh = new EditableMesh(model);
+        this.listeners = listeners;
+        this.gpu = gpu;
+        model.onChange(this::publish);
     }
 
     /** Hooks run around every derivation (the shading stores keep their keys in step with the mesh). */
     public void setDeriveHooks(Runnable before, Runnable after) {
-        this.beforeDerive = before != null ? before : () -> { };
-        this.afterDerive = after != null ? after : () -> { };
+        this.beforeDerive = before != null ? before : NOTHING;
+        this.afterDerive = after != null ? after : NOTHING;
     }
 
-    // ── Editable mesh ownership ─────────────────────────────────────────────
+    /** Run when the parts were baked, before anything else hears of it. */
+    public void setBakeHook(Runnable hook) {
+        this.partsBaked = hook != null ? hook : NOTHING;
+    }
 
-    /** The authoritative mesh. Never null (empty mesh before any load). */
+    // ── An edit's consequences ──────────────────────────────────────────────
+
+    private void publish(Change change) {
+        long start = EditCostStats.begin();
+        if (change.has(NativeModel.BAKED)) partsBaked.run();
+        if (change.has(NativeModel.DERIVED)) {
+            derived(change);
+        } else if (change.has(NativeModel.MOVED)) {
+            EditCostStats.add(Span.MOVE_REFRESH, change.moveNanos());
+            beforeDerive.run();
+            copyWhole(change);
+            gpu.verticesChanged();
+            if (change.has(NativeModel.TRIANGLES)) drawBatchesDirty = true;
+            afterDerive.run();
+            tellRebuilt();
+        } else if (change.has(NativeModel.SETTLED)) {
+            afterDerive.run();
+            EditCostStats.end(Span.DRAG_COMMIT, start);
+        }
+        if (EditCostStats.isEnabled() && change.has(NativeModel.BAKED)) {
+            EditCostStats.add(Span.IMPORT_SOUP, change.importNanos());
+            EditCostStats.add(Span.REBUILD_COMBINED, change.bakeNanos() + change.importNanos() + change.renderNanos()
+                + change.topologyNanos() + System.nanoTime() - start);
+        }
+    }
+
+    private void derived(Change change) {
+        long start = EditCostStats.begin();
+        beforeDerive.run();
+        derived = model.derived();
+        RenderMeshBuilder.logTriangulationFallbacks(derived);
+        RenderMeshBuilder.Derivation copies = RenderMeshBuilder.derivationOf(derived);
+        renderMesh = copies.renderMesh();
+        topology = copies.topology();
+        if (change.has(NativeModel.STRUCTURE)) {
+            gpu.structureChanged();
+        } else {
+            gpu.verticesChanged();
+        }
+        if (change.has(NativeModel.TRIANGLES)) drawBatchesDirty = true;
+        afterDerive.run();
+        tellRebuilt();
+        if (EditCostStats.isEnabled()) {
+            EditCostStats.add(Span.RENDER_MESH, change.renderNanos());
+            EditCostStats.add(Span.TOPOLOGY, change.topologyNanos());
+            EditCostStats.add(Span.DERIVE, change.renderNanos() + change.topologyNanos() + System.nanoTime() - start);
+        }
+    }
+
+    private void tellRebuilt() {
+        long start = EditCostStats.begin();
+        listeners.notifyTopologyRebuilt(topology);
+        listeners.notifyGeometryRebuilt();
+        EditCostStats.end(Span.OVERLAY_REBUILD, start);
+    }
+
+    private void copyWhole(Change change) {
+        copy(CendaMesh.A_CORNER_POSITIONS, renderMesh.vertices(), 0, renderMesh.vertices().length);
+        if (change.has(NativeModel.UVS)) copy(CendaMesh.A_CORNER_UVS, renderMesh.texCoords(), 0, renderMesh.texCoords().length);
+        copyTriangles(change);
+    }
+
+    private void copyTriangles(Change change) {
+        if (!change.has(NativeModel.TRIANGLES)) return;
+        MemorySegment.copy(derived.view(CendaMesh.A_TRI_INDICES), ValueLayout.JAVA_INT, 0, renderMesh.indices(), 0,
+            renderMesh.indices().length);
+    }
+
+    private void copy(int array, float[] to, int first, int count) {
+        MemorySegment.copy(derived.view(array), ValueLayout.JAVA_FLOAT, first * 4L, to, first, count);
+    }
+
+    // ── Dragging ────────────────────────────────────────────────────────────
+
+    /**
+     * A drag frame: moves vertices, and what is derived follows at a cost that depends on the faces they touch. Listeners
+     * hear of all of them at once; when a face was cut into other triangles by it, also that the geometry is new. Ids that
+     * do not exist are skipped. End the drag with {@link #commitPositions()}.
+     *
+     * @param positions {@code x, y, z} per id
+     */
+    public void moveVertices(int[] vertexIds, float[] positions) {
+        if (vertexIds == null || positions == null || vertexIds.length == 0) return;
+        int n = Math.min(vertexIds.length, positions.length / 3);
+        apply(model.moveVertices(vertexIds, positions, n), vertexIds, positions, n);
+        if (listeners.getListenerCount() == 0) return;
+        int[][] corners = new int[n][];
+        for (int i = 0; i < n; i++) corners[i] = cornersOf(vertexIds[i]);
+        listeners.notifyVertexPositionsChanged(n == vertexIds.length ? vertexIds : Arrays.copyOf(vertexIds, n), positions,
+            corners);
+        tellRetriangulated();
+    }
+
+    /** {@link #moveVertices} for the vertex at a render corner; false when there is none. */
+    public boolean moveCorner(int corner, Vector3f position) {
+        int vertex = vertexAt(corner);
+        if (vertex < 0) return false;
+        int[] ids = {vertex};
+        float[] xyz = {position.x, position.y, position.z};
+        apply(model.moveVertices(ids, xyz, 1), ids, xyz, 1);
+        if (listeners.getListenerCount() > 0) listeners.notifyVertexPositionChanged(vertex, position, cornersOf(vertex));
+        tellRetriangulated();
+        return true;
+    }
+
+    private boolean retriangulated;
+
+    private void apply(Change change, int[] vertexIds, float[] xyz, int n) {
+        EditCostStats.add(Span.MOVE_REFRESH, change.moveNanos());
+        retriangulated = change.has(NativeModel.TRIANGLES);
+        if (change.has(NativeModel.STALE)) {
+            // Nothing derived follows (a load is under way): only the corners, until the commit.
+            for (int i = 0; i < n; i++) {
+                for (int corner : cornersOf(vertexIds[i])) {
+                    System.arraycopy(xyz, i * 3, renderMesh.vertices(), corner * 3, 3);
+                }
+            }
+            gpu.positionsChanged();
+        } else if (change.has(NativeModel.MOVED)) {
+            boolean uvs = change.has(NativeModel.UVS);
+            int[] spans = change.spans();
+            for (int s = 0; s < spans.length; s += 2) {
+                copy(CendaMesh.A_CORNER_POSITIONS, renderMesh.vertices(), spans[s] * 3, spans[s + 1] * 3);
+                if (uvs) copy(CendaMesh.A_CORNER_UVS, renderMesh.texCoords(), spans[s] * 2, spans[s + 1] * 2);
+            }
+            copyTriangles(change);
+            gpu.cornersChanged(spans, uvs);
+            if (retriangulated) drawBatchesDirty = true;
+        }
+    }
+
+    /** The overlays' updates while dragging only cover positions; new triangles need everything. */
+    private void tellRetriangulated() {
+        if (retriangulated) tellRebuilt();
+        retriangulated = false;
+    }
+
+    /**
+     * Ends a drag. The derived mesh already holds it, so only the shading catches up; moves it could not follow are derived
+     * now.
+     */
+    public void commitPositions() {
+        model.commit();
+    }
+
+    // ── What there is ───────────────────────────────────────────────────────
+
+    /** The authoritative mesh (empty before any load). */
     public EditableMesh getEditableMesh() {
-        return editableMesh;
-    }
-
-    /** Replace the authoritative mesh (import/load/snapshot-restore path). */
-    public void setEditableMesh(EditableMesh mesh) {
-        this.editableMesh = mesh != null ? mesh : new EditableMesh();
-        this.vertexIdToSoupIndices = null;
-        dropPendingImport();
-        releaseDerivation();
-    }
-
-    /**
-     * Replace the authoritative mesh with a fresh import and keep the import's native mesh for the next derivation
-     * (one import + one derive, #175 INTEG). Takes ownership of {@code imported}'s native mesh.
-     */
-    public void setImportedMesh(MeshImporter.Imported imported) {
-        setEditableMesh(imported.result().mesh());
-        setImportSoupMapping(imported.result().vertexIdToSoupIndices());
-        if (imported.nativeMesh() != null) {
-            pendingImport = imported.nativeMesh();
-            pendingImportMesh = editableMesh;
-            pendingImportFaces = editableMesh.faceCount();
-            pendingImportVertices = editableMesh.vertexCount();
-        }
-    }
-
-    /**
-     * Frees the native meshes (the live derivation, a pending import). The derived Java data stays readable; the next
-     * move falls back to the full refresh on commit and the next derivation starts a new native mesh. Safe to call
-     * twice (model cleanup / dispose).
-     */
-    public void releaseNative() {
-        dropPendingImport();
-        releaseDerivation();
-    }
-
-    private void dropPendingImport() {
-        if (pendingImport != null) {
-            pendingImport.close();
-            pendingImport = null;
-            pendingImportMesh = null;
-        }
-    }
-
-    private void releaseDerivation() {
-        if (derivation != null) {
-            derivation.close();
-            derivation = null;
-        }
-        derivationCurrent = false;
-    }
-
-    /** True while moves refresh the live derivation incrementally (diagnostics and tests). */
-    public boolean isDerivationLive() {
-        return derivation != null && derivationCurrent && !deferredPending
-            && derivedVertices == editableMesh.vertexCount() && derivedFaces == editableMesh.faceCount();
-    }
-
-    /** Record the import's vertexId→soup-indices mapping (part index space). */
-    public void setImportSoupMapping(int[][] vertexIdToSoupIndices) {
-        this.vertexIdToSoupIndices = vertexIdToSoupIndices;
-    }
-
-    /** The import's vertexId→soup-indices mapping, or null (snapshot support). */
-    public int[][] getImportSoupMapping() {
-        return vertexIdToSoupIndices;
-    }
-
-    /**
-     * ALL combined-soup vertex indices (the part system's {@code MeshRange}
-     * index space) welded into the vertex a render corner belongs to. Empty
-     * when unknown (no import yet, or the vertex was created by an edit after
-     * the import). A shared seam vertex can map into several parts' ranges.
-     */
-    public int[] cornerToSoupIndices(int cornerIndex) {
-        if (lastRenderMesh == null || vertexIdToSoupIndices == null
-                || cornerIndex < 0 || cornerIndex >= lastRenderMesh.cornerToVertexId().length) {
-            return NO_SOUP_INDICES;
-        }
-        int vertexId = lastRenderMesh.cornerToVertexId()[cornerIndex];
-        return vertexId >= 0 && vertexId < vertexIdToSoupIndices.length
-            ? vertexIdToSoupIndices[vertexId] : NO_SOUP_INDICES;
+        return mesh;
     }
 
     /** The render mesh from the most recent derivation, or null before it. */
     public RenderMesh getLastRenderMesh() {
-        return lastRenderMesh;
+        return renderMesh;
     }
 
-    // ── Rebuild entry points ────────────────────────────────────────────────
-
-    @Override
-    public void rebuildFromEditable() {
-        derive(true);
-        logger.trace("Structural rebuild complete: {} corners, {} triangles",
-            lastRenderMesh != null ? lastRenderMesh.cornerCount() : 0,
-            lastRenderMesh != null ? lastRenderMesh.triangleCount() : 0);
-    }
-
-    /**
-     * Positions changed (which ones unknown: a scale op, a bulk update). With a live derivation every vertex moves
-     * through it in one native call (no re-import of the structure, no new topology); otherwise a full derive.
-     * Listeners get the usual "rebuilt" notices either way.
-     */
-    @Override
-    public void refreshPositionsFromEditable() {
-        if (!isDerivationLive() || positionsPending || deferDepth > 0) {
-            derive(false);
-            logger.trace("Position refresh complete");
-            return;
-        }
-        long span = EditCostStats.begin();
-        beforeDerive.run();
-        int n = editableMesh.vertexCount();
-        int[] all = new int[n];
-        for (int v = 0; v < n; v++) all[v] = v;
-        int changes = moveLive(all);
-        if (changes != 0) {
-            gpuSync.verticesChanged();
-        }
-        movedSinceCommit = false;
-        trianglesMovedSinceCommit = false;
-        afterDerive.run();
-        long t = EditCostStats.begin();
-        changeNotifier.notifyTopologyRebuilt(topology);
-        changeNotifier.notifyGeometryRebuilt();
-        EditCostStats.end(EditCostStats.Span.OVERLAY_REBUILD, t);
-        EditCostStats.end(EditCostStats.Span.DERIVE, span);
-    }
-
-    /**
-     * Positions-only refresh of the live derivation after {@code EditableMesh.setPosition} on {@code vertexIds}
-     * (a drag frame, #175 INTEG): the render mesh's corner positions / projected UVs / triangles and the topology's
-     * face geometry are updated in place, the GPU copy is marked stale for the touched corner ranges only, and the
-     * draw batches when a face re-triangulated. Listeners are NOT notified (the caller sends the batched move, then
-     * {@link #notifyRetriangulated()} when the result has {@code CHANGED_INDICES}).
-     *
-     * @return the {@link CendaMesh} {@code CHANGED_*} bits, or -1 when there is no live derivation (deferred or stale:
-     *         the caller writes the corners itself and {@link #commitPositions} derives in full)
-     */
-    public int movePositions(int[] vertexIds) {
-        if (!isDerivationLive()) {
-            positionsPending = true;
-            return -1;
-        }
-        if (vertexIds == null || vertexIds.length == 0) {
-            return 0;
-        }
-        int changes = moveLive(vertexIds);
-        if (changes != 0) {
-            gpuSync.cornersChanged(derivation.lastCornerSpans(), (changes & CendaMesh.CHANGED_UVS) != 0);
-            movedSinceCommit = true;
-        }
-        return changes;
-    }
-
-    /** The native move in place + the derived-state bookkeeping shared by every live move. */
-    private int moveLive(int[] vertexIds) {
-        long t = EditCostStats.begin();
-        int changes = derivation.movePositionsInPlace(editableMesh, vertexIds);
-        EditCostStats.end(EditCostStats.Span.MOVE_REFRESH, t);
-        if (changes == 0) {
-            return 0;
-        }
-        invalidateBounds();
-        if ((changes & CendaMesh.CHANGED_INDICES) != 0) {
-            // A face re-triangulated: the material-sorted index buffer is stale (same triangles per face).
-            drawBatchesDirty = true;
-            trianglesMovedSinceCommit = true;
-        }
-        return changes;
-    }
-
-    /**
-     * After a live move that re-triangulated a face ({@code CHANGED_INDICES}): the listeners rebuild from the current
-     * render mesh (the overlays' per-move updates only cover positions; their triangle data must follow the new
-     * triangulation). Only frames where a face's triangulation flipped pay for it.
-     */
-    public void notifyRetriangulated() {
-        if (!trianglesMovedSinceCommit) {
-            return;
-        }
-        trianglesMovedSinceCommit = false;
-        long t = EditCostStats.begin();
-        changeNotifier.notifyTopologyRebuilt(topology);
-        changeNotifier.notifyGeometryRebuilt();
-        EditCostStats.end(EditCostStats.Span.OVERLAY_REBUILD, t);
-    }
-
-    /**
-     * Ends an interactive position edit ({@link #movePositions} frames): the derivation already holds everything,
-     * so only the shading stores catch up (and the overlays rebuild if a re-triangulation was not reported yet:
-     * their per-move updates cover positions). Moves the derivation could not take, or a stale derivation, get the
-     * full position refresh instead.
-     */
-    public void commitPositions() {
-        if (positionsPending || !isDerivationLive() || deferDepth > 0) {
-            positionsPending = false;
-            derive(false);
-            return;
-        }
-        if (!movedSinceCommit) {
-            return;
-        }
-        long span = EditCostStats.begin();
-        boolean retriangulated = trianglesMovedSinceCommit;
-        movedSinceCommit = false;
-        trianglesMovedSinceCommit = false;
-        afterDerive.run();
-        if (retriangulated) {
-            long t = EditCostStats.begin();
-            changeNotifier.notifyTopologyRebuilt(topology);
-            changeNotifier.notifyGeometryRebuilt();
-            EditCostStats.end(EditCostStats.Span.OVERLAY_REBUILD, t);
-        }
-        EditCostStats.end(EditCostStats.Span.DRAG_COMMIT, span);
-    }
-
-    /**
-     * Shared derivation. {@code structural} marks the whole GPU copy stale
-     * (loop/face changes); otherwise only the vertex data (positions + UVs).
-     */
-    // Deferred derivation (#175): while > 0, derive requests only accumulate; the last end runs one.
-    private int deferDepth;
-    private boolean deferredPending;
-    private boolean deferredStructural;
-
-    /**
-     * Starts coalescing derivations: until the matching {@link #endDeferredDerive()}, rebuild / refresh requests
-     * are recorded instead of run, and the end runs ONE derivation (structural if any request was). For multi-step
-     * loads (parts, then face textures) that would otherwise derive the whole mesh once per step. Derived data
-     * (render mesh, topology, overlays) is stale in between - only touch the editable mesh, parts and face
-     * texture state inside the bracket. Nests.
-     */
-    public void beginDeferredDerive() {
-        deferDepth++;
-    }
-
-    /** Ends a {@link #beginDeferredDerive()} bracket; the outermost end runs the pending derivation, if any. */
-    public void endDeferredDerive() {
-        if (deferDepth == 0) return;
-        if (--deferDepth == 0 && deferredPending) {
-            boolean structural = deferredStructural;
-            deferredPending = false;
-            deferredStructural = false;
-            derive(structural);
-        }
-    }
-
-    private void derive(boolean structural) {
-        if (deferDepth > 0) {
-            deferredPending = true;
-            deferredStructural |= structural;
-            return;
-        }
-        long span = EditCostStats.begin();
-        beforeDerive.run();
-        invalidateBounds();
-
-        RenderMesh previous = lastRenderMesh;
-        long t = EditCostStats.begin();
-        RenderMeshBuilder.Derivation next = takePendingImport();
-        if (next == null) {
-            next = RenderMeshBuilder.derive(editableMesh, faceTextureManager);
-        }
-        EditCostStats.end(EditCostStats.Span.RENDER_MESH, t);
-        releaseDerivation();
-        this.derivation = next;
-        this.derivationCurrent = true;
-        this.derivedVertices = editableMesh.vertexCount();
-        this.derivedFaces = editableMesh.faceCount();
-        this.positionsPending = false;
-        this.movedSinceCommit = false;
-        this.trianglesMovedSinceCommit = false;
-        RenderMesh rm = next.renderMesh();
-        this.lastRenderMesh = rm;
-
-        // Write the render-facing caches (GPU sync, extractors and serialization
-        // all keep reading these).
-        vertexManager.setData(rm.vertices(), rm.texCoords(), rm.indices());
-        if (rm.triangleCount() > 0) {
-            faceMapper.setMapping(rm.triangleToFaceId().clone());
-        } else {
-            faceMapper.clear();
-        }
-        vertexMapper.update(editableMesh, rm);
-
-        // Topology from authoritative loops (same native pass) — winding is never reconstructed.
-        this.topology = next.topology();
-
-        if (structural) {
-            gpuSync.structureChanged();
-        } else {
-            gpuSync.verticesChanged();
-        }
-        // The material-sorted index buffer only goes stale when the triangles (or their faces) changed: a
-        // position refresh can re-triangulate a non-planar polygon, so compare instead of assuming.
-        if (structural || !sameTriangles(previous, rm)) {
-            drawBatchesDirty = true;
-        }
-
-        afterDerive.run();
-
-        // Notify listeners
-        t = EditCostStats.begin();
-        changeNotifier.notifyTopologyRebuilt(topology);
-        changeNotifier.notifyGeometryRebuilt();
-        EditCostStats.end(EditCostStats.Span.OVERLAY_REBUILD, t);
-        EditCostStats.end(EditCostStats.Span.DERIVE, span);
-    }
-
-    /** The pending import's native mesh as a derivation when it still matches the mesh, else null (dropped). */
-    private RenderMeshBuilder.Derivation takePendingImport() {
-        CendaMesh imported = pendingImport;
-        if (imported == null) {
-            return null;
-        }
-        boolean matches = pendingImportMesh == editableMesh
-            && pendingImportFaces == editableMesh.faceCount()
-            && pendingImportVertices == editableMesh.vertexCount();
-        pendingImport = null;
-        pendingImportMesh = null;
-        if (!matches) {
-            imported.close();
-            return null;
-        }
-        return RenderMeshBuilder.deriveImported(imported, editableMesh, faceTextureManager);
-    }
-
-    /** Same triangles in the same order with the same faces (the draw batches stay valid). */
-    private static boolean sameTriangles(RenderMesh a, RenderMesh b) {
-        return a != null && b != null
-            && java.util.Arrays.equals(a.indices(), b.indices())
-            && java.util.Arrays.equals(a.triangleToFaceId(), b.triangleToFaceId());
-    }
-
-    // ── Shared state ────────────────────────────────────────────────────────
-
-    @Override
+    /** The topology from the most recent derivation; null before it and for an empty mesh. */
     public MeshTopology getTopology() {
         return topology;
     }
 
-    @Override
-    public void setTopology(MeshTopology topology) {
-        if (topology != this.topology) {
-            derivationCurrent = false; // moves can no longer refresh this topology
-        }
-        this.topology = topology;
+    /** True while moves refresh the derived mesh in place (diagnostics and tests). */
+    public boolean isDerivationLive() {
+        return model.isLive();
     }
 
-    @Override
+    /** The vertex at a render corner, or -1. */
+    public int vertexAt(int corner) {
+        return renderMesh == null || corner < 0 || corner >= renderMesh.cornerToVertexId().length ? -1
+            : renderMesh.cornerToVertexId()[corner];
+    }
+
+    /** The render corners of a vertex. */
+    public int[] cornersOf(int vertex) {
+        return renderMesh == null || vertex < 0 || vertex >= renderMesh.vertexIdToCorners().length ? NO_SOUP_INDICES
+            : renderMesh.vertexIdToCorners()[vertex].clone();
+    }
+
+    /**
+     * All vertices of the baked parts ({@code MeshRange}'s numbers) that were welded into the vertex at a render corner: one
+     * on a seam comes from several parts. Empty without an import, and for a vertex made since.
+     */
+    public int[] cornerToSoupIndices(int cornerIndex) {
+        if (soupMappingEpoch != model.facesEpoch()) {
+            soupMappingEpoch = model.facesEpoch();
+            soupMapping = MeshImporter.soupMapping(model);
+        }
+        int vertex = vertexAt(cornerIndex);
+        return soupMapping == null || vertex < 0 || vertex >= soupMapping.length ? NO_SOUP_INDICES : soupMapping[vertex];
+    }
+
+    // ── Draw batches ────────────────────────────────────────────────────────
+
+    /** The material-sorted index buffer is stale (a face's material changed). */
     public void markDrawBatchesDirty() {
         drawBatchesDirty = true;
     }
 
-    @Override
     public boolean isDrawBatchesDirty() {
         return drawBatchesDirty;
     }
 
-    /**
-     * Clear the dirty flag after batches are rebuilt.
-     */
+    /** Clear the dirty flag after batches are rebuilt. */
     public void clearDrawBatchesDirty() {
         drawBatchesDirty = false;
-    }
-
-    private void invalidateBounds() {
-        if (boundsInvalidator != null) {
-            boundsInvalidator.run();
-        }
     }
 }

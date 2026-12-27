@@ -10,16 +10,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Implementation of IMeshChangeNotifier.
- * Manages mesh change listeners using the Observer pattern.
+ * Tells a model's listeners what changed. One that throws is logged and does not keep the others from hearing.
  */
-public class MeshChangeNotifier implements IMeshChangeNotifier {
+public class MeshChangeNotifier {
 
     private static final Logger logger = LoggerFactory.getLogger(MeshChangeNotifier.class);
 
     private final List<MeshChangeListener> listeners = new ArrayList<>();
 
-    @Override
     public void addListener(MeshChangeListener listener) {
         if (listener != null && !listeners.contains(listener)) {
             listeners.add(listener);
@@ -27,7 +25,6 @@ public class MeshChangeNotifier implements IMeshChangeNotifier {
         }
     }
 
-    @Override
     public void removeListener(MeshChangeListener listener) {
         if (listener != null) {
             boolean removed = listeners.remove(listener);
@@ -37,7 +34,6 @@ public class MeshChangeNotifier implements IMeshChangeNotifier {
         }
     }
 
-    @Override
     public void notifyVertexPositionChanged(int uniqueIndex, Vector3f newPosition, int[] affectedMeshIndices) {
         for (MeshChangeListener listener : listeners) {
             try {
@@ -49,7 +45,6 @@ public class MeshChangeNotifier implements IMeshChangeNotifier {
         }
     }
 
-    @Override
     public void notifyVertexPositionsChanged(int[] uniqueIndices, float[] positions, int[][] affectedMeshIndices) {
         for (MeshChangeListener listener : listeners) {
             try {
@@ -61,7 +56,6 @@ public class MeshChangeNotifier implements IMeshChangeNotifier {
         }
     }
 
-    @Override
     public void notifyGeometryRebuilt() {
         for (MeshChangeListener listener : listeners) {
             try {
@@ -73,17 +67,14 @@ public class MeshChangeNotifier implements IMeshChangeNotifier {
         }
     }
 
-    @Override
     public int getListenerCount() {
         return listeners.size();
     }
 
-    @Override
     public boolean hasListener(MeshChangeListener listener) {
         return listener != null && listeners.contains(listener);
     }
 
-    @Override
     public void notifyTopologyRebuilt(MeshTopology topology) {
         for (MeshChangeListener listener : listeners) {
             try {

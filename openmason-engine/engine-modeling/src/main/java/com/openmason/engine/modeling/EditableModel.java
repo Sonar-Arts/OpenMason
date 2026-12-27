@@ -1,100 +1,79 @@
 package com.openmason.engine.modeling;
 
 import com.openmason.engine.diagnostics.GpuMemoryTracker;
+import com.openmason.engine.format.omo.MaskPlan;
+import com.openmason.engine.format.omo.OMOFormat;
+import com.openmason.engine.modeling.core.EditCostStats;
+import com.openmason.engine.modeling.core.MeshGpuState;
+import com.openmason.engine.modeling.core.MeshRebuildPipeline;
+import com.openmason.engine.modeling.core.NativeModel;
+import com.openmason.engine.modeling.editable.EditableMeshSnapshot;
+import com.openmason.engine.modeling.editable.MeshImporter;
+import com.openmason.engine.modeling.editable.RenderMesh;
+import com.openmason.engine.modeling.extraction.FaceExtractor;
+import com.openmason.engine.modeling.notification.MeshChangeNotifier;
+import com.openmason.engine.modeling.parts.MeshRange;
+import com.openmason.engine.modeling.parts.ModelPartDescriptor;
+import com.openmason.engine.modeling.parts.ModelPartManager;
+import com.openmason.engine.modeling.parts.PartMeshRebuilder;
+import com.openmason.engine.modeling.parts.PartPalette;
+import com.openmason.engine.modeling.shading.ModelShading;
+import com.openmason.engine.modeling.topology.MeshTopology;
+import com.openmason.engine.modeling.uv.FaceProjectionUtil;
+import com.openmason.engine.modeling.uv.FaceTextureManager;
+import com.openmason.engine.modeling.uv.FaceTextureMapping;
+import com.openmason.engine.modeling.uv.MaterialDefinition;
+import com.openmason.engine.modeling.uv.TextureGPUOperations;
 import com.openmason.engine.rendering.model.draw.MaterialTextures;
+import com.openmason.engine.rendering.model.draw.ModelAppearance;
 import com.openmason.engine.rendering.model.draw.ModelDrawPlan;
 import com.openmason.engine.rendering.model.draw.ModelGpuMesh;
 import com.openmason.engine.rendering.model.draw.ModelLighting;
 import com.openmason.engine.rendering.model.draw.ModelRenderer;
-import com.openmason.engine.modeling.ModelingConstants;
-import com.openmason.engine.modeling.core.MeshGpuState;
-import com.openmason.engine.modeling.core.MeshMutationCoordinator;
-import com.openmason.engine.modeling.core.MeshRebuildPipeline;
-import com.openmason.engine.modeling.core.MeshSerializationAdapter;
-import com.openmason.engine.modeling.core.PartMeshBridge;
-import com.openmason.engine.modeling.core.VertexDataManager;
-import com.openmason.engine.modeling.parts.ModelPartManager;
-import com.openmason.engine.modeling.parts.PartMeshRebuilder;
-import com.openmason.engine.modeling.UVMode;
-import com.openmason.engine.modeling.extraction.FaceTriangleQuery;
-import com.openmason.engine.modeling.extraction.EdgeExtractor;
-import com.openmason.engine.modeling.extraction.FaceExtractor;
-import com.openmason.engine.modeling.editable.EditableMesh;
-import com.openmason.engine.modeling.mapping.EditableMeshVertexMapper;
-import com.openmason.engine.modeling.mapping.ITriangleFaceMapper;
-import com.openmason.engine.modeling.mapping.IUniqueVertexMapper;
-import com.openmason.engine.modeling.mapping.TriangleFaceMapper;
-import com.openmason.engine.modeling.notification.IMeshChangeNotifier;
-import com.openmason.engine.modeling.notification.MeshChangeNotifier;
-import com.openmason.engine.modeling.topology.MeshTopology;
-import com.openmason.engine.modeling.uv.*;
-import com.openmason.engine.format.omo.OMOFormat;
+import com.openmason.engine.rig.JointPalette;
+import com.openmason.engine.rig.PackedSkin;
+import com.openmason.engine.rig.RigMorphs;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import java.util.Arrays;
-
-import static org.lwjgl.opengl.GL11.*;
-
 /**
- * The editable model: authoritative {@link EditableMesh}, parts, per-face
- * materials/UVs and topology, plus the mesh operations over them. Coordinator
- * class that wires and delegates to focused subsystems:
+ * The editable model: the mesh with its parts, per-face textures and topology, and every edit of them. All of that is one
+ * native document ({@link NativeModel}); its views are {@link #getPartManager()}, {@link #getFaceTextureManager()} and the
+ * mesh behind {@link MeshRebuildPipeline}, which keeps the Java copies of the derived mesh and says what an edit left stale.
  *
- * <ul>
- *   <li>{@link MeshMutationCoordinator} — vertex updates, subdivision, edge/face operations</li>
- *   <li>{@link TextureGPUOperations} — texture I/O, UV regeneration, material management</li>
- *   <li>{@link MeshSerializationAdapter} — OMO load/save, snapshot restore</li>
- *   <li>{@link MeshRebuildPipeline} — shared post-mutation rebuild sequence</li>
- * </ul>
- *
- * <p>It owns no draw code: {@link #render} hands its {@link ModelGpuMesh} and a
- * material-sorted {@link ModelDrawPlan} to the engine {@link ModelRenderer} — the
- * same path games draw entity models through. The GPU copy is synced lazily
- * at draw time from the dirty state the mesh subsystems report.
+ * <p>It owns no draw code: {@link #render} hands its {@link ModelGpuMesh} and a material-sorted {@link ModelDrawPlan} to the
+ * engine {@link ModelRenderer}, the path games draw models through. The GPU copy is synced at draw time. Everything but
+ * drawing works without GL.
  */
 public class EditableModel {
 
     private static final Logger logger = LoggerFactory.getLogger(EditableModel.class);
 
-    // Core subsystems (dependency injection via interfaces)
-    private final IVertexDataManager vertexManager;
-    private final IUniqueVertexMapper uniqueMapper;
-    private final IMeshChangeNotifier changeNotifier;
-    private final ITriangleFaceMapper faceMapper;
-    private final IModelStateManager stateManager;
-    private final FaceTextureManager faceTextureManager;
-
-    // Extractors
-    private final FaceExtractor faceExtractor;
-    private final EdgeExtractor edgeExtractor;
-
-    // Coordinated subsystems
-    private final MeshRebuildPipeline rebuildPipeline;
-    private final MeshMutationCoordinator mutationCoordinator;
-    private final TextureGPUOperations textureOps;
-    private final MeshSerializationAdapter serializationAdapter;
-    private final PartMeshBridge partMeshBridge;
-
-    // Part management
-    private final ModelPartManager partManager;
-
-    // Cached model bounds (AABB) — nulled on geometry changes, recomputed lazily
-    private ModelBounds cachedBounds;
+    private final NativeModel model = new NativeModel(false);
+    private final MeshChangeNotifier changeNotifier = new MeshChangeNotifier();
+    private final FaceTextureManager faceTextureManager = new FaceTextureManager(model);
+    private final ModelPartManager partManager = new ModelPartManager(model);
 
     // When true, render() draws every face untextured in the lighting's base colour
     private boolean forceUnrendered = false;
 
     // GPU copy: created by initialize(), synced from gpuState at draw time
     private final MeshGpuState gpuState = new MeshGpuState();
+    private final MeshRebuildPipeline rebuildPipeline = new MeshRebuildPipeline(model, changeNotifier, gpuState);
+
+    // The model's texture (0 = none) and how a file says its UVs are laid out
+    private int textureId;
+    private UVMode uvMode = UVMode.FLAT;
 
     // Smooth shading (#169): one native store per part; corner normals derived per rebuild
-    private final com.openmason.engine.modeling.shading.ModelShading shading;
+    private final ModelShading shading;
     private boolean normalsUploaded;
     private short[] uploadedNormals;
     private ModelGpuMesh gpuMesh;
@@ -104,19 +83,14 @@ public class EditableModel {
 
     // Scene-viewport preview of shape keys / vertex groups (#171 / #172, #175 INTEG): fed by the host's rigging data.
     private VertexDataPreviewSource vertexDataPreview;
-    private final com.openmason.engine.rendering.model.draw.ModelAppearance appearance =
-            new com.openmason.engine.rendering.model.draw.ModelAppearance();
-    private com.openmason.engine.rig.RigMorphs cornerMorphs;          // on the GPU mesh, owned here
+    private final ModelAppearance appearance = new ModelAppearance();
+    private RigMorphs cornerMorphs;          // on the GPU mesh, owned here
     private long morphsDataRevision = Long.MIN_VALUE;
-    private com.openmason.engine.modeling.editable.RenderMesh morphsMesh;
+    private RenderMesh morphsMesh;
     private long previewRevision = Long.MIN_VALUE;
-    private com.openmason.engine.format.omo.MaskPlan maskPlan;         // over the uploaded index buffer, owned here
+    private MaskPlan maskPlan;         // over the uploaded index buffer, owned here
     private long maskDataRevision = Long.MIN_VALUE;
-    private com.openmason.engine.modeling.editable.RenderMesh maskMesh;
-    // The render corner -> combined-soup vertex map the preview data is translated through (per structure).
-    private int[] cornerSource;
-    private com.openmason.engine.modeling.editable.RenderMesh cornerSourceMesh;
-    private int[][] cornerSourceMapping;
+    private RenderMesh maskMesh;
     // Triangle order of the uploaded index buffer (slot -> render triangle), built on request.
     private int[] uploadedTriangleKeys;
     private int[] uploadedMaskPermutation;
@@ -124,11 +98,10 @@ public class EditableModel {
 
     // Part / bone transforms as GPU matrices (#175 F2): a per-corner skin bound at each structural rebuild and
     // a palette filled every draw, so a gizmo drag or a preview pose costs a palette upload, not a re-bake.
-    private final com.openmason.engine.modeling.parts.PartPalette partPalette =
-            new com.openmason.engine.modeling.parts.PartPalette();
-    private final com.openmason.engine.rig.JointPalette palette = new com.openmason.engine.rig.JointPalette();
+    private final PartPalette partPalette = new PartPalette(model);
+    private final JointPalette palette = new JointPalette();
 
-    // Engine-level material ID counter (replaces editor-specific FaceMaterialSection.allocateNextMaterialId).
+    // Material ids.
     //
     // Per-instance, NOT static: ids only have to be unique within one model's
     // FaceTextureManager, and allocateMaterialId() already self-heals against this
@@ -138,89 +111,28 @@ public class EditableModel {
     private final java.util.concurrent.atomic.AtomicInteger materialIdCounter =
             new java.util.concurrent.atomic.AtomicInteger(100);
 
-    // Cached identity matrix to avoid per-frame allocation in setUniforms
-    private static final org.joml.Matrix4f IDENTITY_MATRIX = new org.joml.Matrix4f();
-
-    /**
-     * Create an EditableModel with default subsystems.
-     */
     public EditableModel() {
-        this(new FaceTextureManager());
-    }
-
-    /**
-     * Create an EditableModel with a specific FaceTextureManager.
-     */
-    private EditableModel(FaceTextureManager faceTextureManager) {
-        this(
-            new VertexDataManager(),
-            new EditableMeshVertexMapper(),
-            new MeshChangeNotifier(),
-            new TriangleFaceMapper(),
-            new ModelStateManager(),
-            new FaceExtractor(),
-            new EdgeExtractor(),
-            faceTextureManager
-        );
-    }
-
-    /**
-     * Create an EditableModel with custom subsystems (for testing/extension).
-     */
-    public EditableModel(
-            IVertexDataManager vertexManager,
-            EditableMeshVertexMapper uniqueMapper,
-            IMeshChangeNotifier changeNotifier,
-            ITriangleFaceMapper faceMapper,
-            IModelStateManager stateManager,
-            FaceExtractor faceExtractor,
-            EdgeExtractor edgeExtractor,
-            FaceTextureManager faceTextureManager) {
-        this.vertexManager = vertexManager;
-        this.uniqueMapper = uniqueMapper;
-        this.changeNotifier = changeNotifier;
-        this.faceMapper = faceMapper;
-        this.stateManager = stateManager;
-        this.faceExtractor = faceExtractor;
-        this.edgeExtractor = edgeExtractor;
-        this.faceTextureManager = faceTextureManager != null ? faceTextureManager : new FaceTextureManager();
-
-        // Wire rebuild pipeline (owner of the authoritative EditableMesh)
-        this.rebuildPipeline = new MeshRebuildPipeline(
-            vertexManager, uniqueMapper, faceMapper, changeNotifier, gpuState);
-        this.rebuildPipeline.setBoundsInvalidator(() -> cachedBounds = null);
-        this.rebuildPipeline.setFaceTextureManager(this.faceTextureManager);
-
-        // Wire texture operations
-        this.textureOps = new TextureGPUOperations(this.faceTextureManager, rebuildPipeline);
-
-        // Wire mutation coordinator
-        this.mutationCoordinator = new MeshMutationCoordinator(
-            vertexManager, uniqueMapper, changeNotifier,
-            this.faceTextureManager, rebuildPipeline, gpuState);
-
-        // Wire serialization adapter
-        this.serializationAdapter = new MeshSerializationAdapter(
-            this.faceTextureManager, stateManager, rebuildPipeline);
-
-        // Wire part→pipeline bridge (shared with headless model documents)
-        this.partMeshBridge = new PartMeshBridge(
-            rebuildPipeline, this.faceTextureManager, serializationAdapter, stateManager);
-
-        // Wire part manager with mesh consumer that pushes data through the serialization pipeline
-        this.partManager = new ModelPartManager();
-        this.partManager.setMeshConsumer(this::onPartMeshRebuilt);
-        // Render corners diverge from combined-soup indices for shapes that
-        // share vertices across faces — translate before part-range lookups.
-        this.partManager.setCombinedVertexResolver(rebuildPipeline::cornerToSoupIndices);
-
+        partManager.setCombinedVertexResolver(rebuildPipeline::cornerToSoupIndices);
         // Shading stores follow every derivation and report edits as "normals dirty"
-        this.shading = new com.openmason.engine.modeling.shading.ModelShading(
-            rebuildPipeline::getLastRenderMesh, this::partSpans);
-        this.shading.setChangeListener(gpuState::normalsChanged);
-        this.rebuildPipeline.setDeriveHooks(shading::beforeDerive, shading::afterDerive);
+        shading = new ModelShading(rebuildPipeline::getLastRenderMesh, this::partSpans);
+        shading.setChangeListener(gpuState::normalsChanged);
+        rebuildPipeline.setDeriveHooks(shading::beforeDerive, shading::afterDerive);
+        rebuildPipeline.setBakeHook(partManager::baked);
+    }
 
-        logger.debug("EditableModel created with subsystems");
+    private float[] positions() {
+        RenderMesh rm = rebuildPipeline.getLastRenderMesh();
+        return rm != null ? rm.vertices() : null;
+    }
+
+    private float[] texCoords() {
+        RenderMesh rm = rebuildPipeline.getLastRenderMesh();
+        return rm != null ? rm.texCoords() : null;
+    }
+
+    private int[] indices() {
+        RenderMesh rm = rebuildPipeline.getLastRenderMesh();
+        return rm != null ? rm.indices() : null;
     }
 
     // =========================================================================
@@ -245,8 +157,8 @@ public class EditableModel {
     }
 
     /**
-     * Releases the GPU mesh (GL thread) and the native derivation / preview data. The model's data stays usable (the
-     * next structural edit or drag commit derives again).
+     * Releases the GPU mesh (GL thread) and the preview data. The model itself stays usable, also for another
+     * {@link #initialize()}; its document goes with it.
      */
     public void cleanup() {
         if (gpuMesh != null) {
@@ -261,7 +173,6 @@ public class EditableModel {
         uploadedSkinVersion = -1;
         initialized = false;
         releasePreviewData();
-        rebuildPipeline.releaseNative();
     }
 
     private void releasePreviewData() {
@@ -286,14 +197,14 @@ public class EditableModel {
     /**
      * Draws the model through the engine {@link ModelRenderer} lit pass. Part transforms are baked into the
      * vertices at each structural rebuild; every corner is GPU-skinned by its part's palette slot
-     * ({@link com.openmason.engine.modeling.parts.PartPalette}): {@code modelMatrix} while the part sits where it was
+     * ({@link PartPalette}): {@code modelMatrix} while the part sits where it was
      * baked, {@code modelMatrix · W · B⁻¹} while a gizmo drag moves it, posed skin matrices while a preview pose
      * deforms a skinned part. Faces without a material texture use the model's texture, or the lighting's base
      * colour when there is none; in unrendered mode every face uses the base colour.
      */
     public void render(ModelRenderer renderer, Matrix4f modelMatrix, Matrix4f view,
                        Matrix4f projection, ModelLighting lighting) {
-        if (!initialized || renderer == null || vertexManager.getTotalVertexCount() == 0) {
+        if (!initialized || renderer == null || getTotalVertexCount() == 0) {
             return;
         }
         syncGpu();
@@ -310,7 +221,7 @@ public class EditableModel {
      * GL-free: brings the per-corner skin up to date and fills the joint palette the next draw would use with
      * {@code modelMatrix} (tests, diagnostics). The returned palette is reused by the next call.
      */
-    public com.openmason.engine.rig.JointPalette computePalette(Matrix4f modelMatrix) {
+    public JointPalette computePalette(Matrix4f modelMatrix) {
         // GL-free callers never clear the GPU dirty state: a new derivation (a new render mesh) is the signal.
         if (rebuildPipeline.getLastRenderMesh() != paletteMesh) {
             partPalette.invalidate();
@@ -326,7 +237,7 @@ public class EditableModel {
     }
 
     /** The per-corner skin the GPU draws with (null before the first sync / {@link #computePalette}). */
-    public com.openmason.engine.rig.PackedSkin getCornerSkin() {
+    public PackedSkin getCornerSkin() {
         return partPalette.packed();
     }
 
@@ -335,8 +246,8 @@ public class EditableModel {
      * shader's skinning; tests and diagnostics).
      */
     public float[] getDisplayedCornerPositions(Matrix4f modelMatrix) {
-        com.openmason.engine.rig.JointPalette p = computePalette(modelMatrix);
-        float[] baked = vertexManager.getVertices();
+        JointPalette p = computePalette(modelMatrix);
+        float[] baked = positions();
         return partPalette.deform(baked != null ? baked : new float[0], p);
     }
 
@@ -348,14 +259,14 @@ public class EditableModel {
         return partManager.isTransformInteractionActive() || partPalette.lastFillDeformed(partManager);
     }
 
-    /** Rebinds corners to palette slots when the structure or the skins changed; returns the skin to upload. */
-    private com.openmason.engine.rig.PackedSkin refreshPartSkin() {
+    /** Rebinds corners to palette slots when the structure or the skins changed. */
+    private void refreshPartSkin() {
         paletteMesh = rebuildPipeline.getLastRenderMesh();
-        return partPalette.refresh(paletteMesh, rebuildPipeline.getImportSoupMapping(), partManager);
+        partPalette.refresh(partManager);
     }
 
     // The render mesh the corner bindings were last refreshed against, and the binding version on the GPU.
-    private com.openmason.engine.modeling.editable.RenderMesh paletteMesh;
+    private RenderMesh paletteMesh;
     private long uploadedSkinVersion = -1;
 
     /**
@@ -365,18 +276,18 @@ public class EditableModel {
      * corner normals' changed range, and the shape-key / vertex-group preview data when it changed.
      */
     private void syncGpu() {
-        long span = com.openmason.engine.modeling.core.EditCostStats.begin();
+        long span = EditCostStats.begin();
         try {
             syncGpuNow();
         } finally {
-            com.openmason.engine.modeling.core.EditCostStats.end(
-                com.openmason.engine.modeling.core.EditCostStats.Span.GPU_SYNC, span);
+            EditCostStats.end(
+                EditCostStats.Span.GPU_SYNC, span);
         }
     }
 
     private void syncGpuNow() {
         if (gpuState.positionsDirty()) {
-            float[] positions = vertexManager.getVertices();
+            float[] positions = positions();
             int[] spans = gpuState.positionSpans();
             if (spans != null && positions != null && gpuMesh.vertexCount() * 3 == positions.length) {
                 for (int i = 0; i < spans.length; i += 2) {
@@ -387,7 +298,7 @@ public class EditableModel {
             }
         }
         if (gpuState.uvsDirty()) {
-            float[] uvs = vertexManager.getTexCoords();
+            float[] uvs = texCoords();
             int[] spans = gpuState.uvSpans();
             if (spans != null && uvs != null && uploadedUvs != null && uploadedUvs.length == uvs.length) {
                 for (int i = 0; i < spans.length; i += 2) {
@@ -405,12 +316,12 @@ public class EditableModel {
             partPalette.invalidate();
         }
         refreshPartSkin();
-        com.openmason.engine.rig.PackedSkin skin = partPalette.packed();
+        PackedSkin skin = partPalette.packed();
         if (skin != null && partPalette.version() != uploadedSkinVersion) {
             uploadedSkinVersion = partPalette.version();
             // A skin that does not cover every uploaded corner must not be bound (the range attribute would be
             // read past its end); without one the palette's slot 0 (the model matrix) draws the whole mesh.
-            boolean covers = skin.vertexCount() > 0 && skin.vertexCount() == vertexManager.getTotalVertexCount();
+            boolean covers = skin.vertexCount() > 0 && skin.vertexCount() == getTotalVertexCount();
             gpuMesh.updateSkin(covers ? skin : null);
         }
         syncMorphs();
@@ -455,12 +366,12 @@ public class EditableModel {
      * indices are uploaded instead.
      */
     private void uploadSortedIndices() {
-        int[] indices = vertexManager.getIndices();
-        int[] keys = triangleMaterialKeys();
+        int[] indices = indices();
+        int[] keys = model.triangleTextures();
         ModelDrawPlan.Sorted sorted = ModelDrawPlan.materialSorted(indices, keys);
         int[] upload = sorted.indices();
         ModelDrawPlan plan = sorted.plan();
-        com.openmason.engine.format.omo.MaskPlan nextMask = buildMaskPlan(upload, keys);
+        MaskPlan nextMask = buildMaskPlan(upload, keys);
         int[] permutation = null;
         if (nextMask != null) {
             upload = nextMask.indices();
@@ -503,12 +414,12 @@ public class EditableModel {
     }
 
     /** The appearance the lit / wireframe passes draw with (null without a preview source). */
-    private com.openmason.engine.rendering.model.draw.ModelAppearance previewAppearance() {
+    private ModelAppearance previewAppearance() {
         return vertexDataPreview != null ? appearance : null;
     }
 
     /** The preview appearance (morph weights, hidden groups) of the last sync - tests and diagnostics. */
-    public com.openmason.engine.rendering.model.draw.ModelAppearance getPreviewAppearance() {
+    public ModelAppearance getPreviewAppearance() {
         return appearance;
     }
 
@@ -546,23 +457,20 @@ public class EditableModel {
     }
 
     /** A mask plan over {@code sortedIndices} for the preview's vertex groups, or null (no source / no groups). */
-    private com.openmason.engine.format.omo.MaskPlan buildMaskPlan(int[] sortedIndices, int[] keys) {
+    private MaskPlan buildMaskPlan(int[] sortedIndices, int[] keys) {
         VertexDataPreviewSource source = vertexDataPreview;
         maskMesh = rebuildPipeline.getLastRenderMesh();
         maskDataRevision = source != null ? source.dataRevision() : Long.MIN_VALUE;
         if (source == null || sortedIndices.length == 0
-                || !com.openmason.engine.format.omo.MaskPlan.isAvailable()) {
+                || !MaskPlan.isAvailable()) {
             return null;
         }
         VertexDataPreviewSource.SoupGroups groups = source.soupGroups();
         if (groups == null || groups.names().isEmpty()) {
             return null;
         }
-        int corners = vertexManager.getTotalVertexCount();
-        int[] src = cornerSource();
-        if (src == null) {
-            return null;
-        }
+        int corners = getTotalVertexCount();
+        int[] src = model.cornerSources();
         // Soup vertex -> its corners (CSR), then every group row onto those corners.
         int soupCount = 0;
         for (int s : src) soupCount = Math.max(soupCount, s + 1);
@@ -597,7 +505,7 @@ public class EditableModel {
         int[] slotKeys = new int[order.length];
         for (int t = 0; t < order.length; t++) slotKeys[t] = keys[order[t]];
         try {
-            return com.openmason.engine.format.omo.MaskPlan.create(sortedIndices, corners, slotKeys, groups.names(),
+            return MaskPlan.create(sortedIndices, corners, slotKeys, groups.names(),
                     rowOffsets, Arrays.copyOf(rowVertices, rows), Arrays.copyOf(rowWeights, rows));
         } catch (RuntimeException e) {
             logger.warn("Vertex-group preview unavailable: {}", e.getMessage());
@@ -617,7 +525,7 @@ public class EditableModel {
             return;
         }
         long revision = source.dataRevision();
-        com.openmason.engine.modeling.editable.RenderMesh rm = rebuildPipeline.getLastRenderMesh();
+        RenderMesh rm = rebuildPipeline.getLastRenderMesh();
         if (revision == morphsDataRevision && rm == morphsMesh
                 && (cornerMorphs == null || cornerMorphs.vertexCount() == gpuMesh.vertexCount())) {
             return;
@@ -625,10 +533,10 @@ public class EditableModel {
         morphsDataRevision = revision;
         morphsMesh = rm;
         previewRevision = Long.MIN_VALUE; // the weights follow the targets
-        com.openmason.engine.rig.RigMorphs next = null;
-        int[] src = cornerSource();
-        if (src != null && src.length == gpuMesh.vertexCount()) {
-            try (com.openmason.engine.rig.RigMorphs soup = source.soupMorphs()) {
+        RigMorphs next = null;
+        int[] src = model.cornerSources();
+        if (src.length == gpuMesh.vertexCount()) {
+            try (RigMorphs soup = source.soupMorphs()) {
                 if (soup != null && soup.targetCount() > 0) {
                     int[] clamped = new int[src.length];
                     for (int c = 0; c < src.length; c++) clamped[c] = src[c] < soup.vertexCount() ? src[c] : -1;
@@ -657,81 +565,16 @@ public class EditableModel {
         appearance.setHiddenGroups(source.hiddenGroups());
     }
 
-    /**
-     * Render corner -> the combined-soup vertex its preview data comes from (-1 = none, e.g. a vertex created by an
-     * edit after the import): the corner's welded vertex's soup vertex inside the part that owns the corner's face
-     * (welding joins seams across parts; each corner keeps its own part's data). Cached per structure.
-     */
-    private int[] cornerSource() {
-        com.openmason.engine.modeling.editable.RenderMesh rm = rebuildPipeline.getLastRenderMesh();
-        int[][] vertexToSoup = rebuildPipeline.getImportSoupMapping();
-        if (rm == null || vertexToSoup == null) {
-            return null;
-        }
-        if (rm == cornerSourceMesh && vertexToSoup == cornerSourceMapping && cornerSource != null) {
-            return cornerSource;
-        }
-        int corners = rm.cornerCount();
-        int[] cornerFace = new int[corners];
-        Arrays.fill(cornerFace, -1);
-        int[] idx = rm.indices();
-        int[] triToFace = rm.triangleToFaceId();
-        for (int t = 0; t < triToFace.length; t++) {
-            for (int k = 0; k < 3; k++) {
-                int c = idx[t * 3 + k];
-                if (c >= 0 && c < corners && cornerFace[c] < 0) cornerFace[c] = triToFace[t];
-            }
-        }
-        // Part ranges by face start (the owner of a face: the greatest faceStart <= face).
-        List<com.openmason.engine.modeling.parts.MeshRange> ranges = new java.util.ArrayList<>();
-        for (com.openmason.engine.modeling.parts.ModelPartDescriptor part : partManager.getAllParts()) {
-            if (part.meshRange() != null && part.meshRange().vertexCount() > 0) ranges.add(part.meshRange());
-        }
-        ranges.sort(java.util.Comparator.comparingInt(com.openmason.engine.modeling.parts.MeshRange::faceStart));
-        int[] faceStarts = new int[ranges.size()];
-        for (int i = 0; i < faceStarts.length; i++) faceStarts[i] = ranges.get(i).faceStart();
-        int[] src = new int[corners];
-        int[] cornerToVertex = rm.cornerToVertexId();
-        for (int c = 0; c < corners; c++) {
-            int v = cornerToVertex[c];
-            int[] soups = v >= 0 && v < vertexToSoup.length ? vertexToSoup[v] : null;
-            if (soups == null || soups.length == 0) {
-                src[c] = -1;
-                continue;
-            }
-            int pick = soups[0];
-            int f = cornerFace[c];
-            if (f >= 0 && soups.length > 1 && faceStarts.length > 0) {
-                int r = Arrays.binarySearch(faceStarts, f);
-                if (r < 0) r = -r - 2;
-                if (r >= 0) {
-                    com.openmason.engine.modeling.parts.MeshRange range = ranges.get(r);
-                    for (int s : soups) {
-                        if (range.containsVertex(s)) {
-                            pick = s;
-                            break;
-                        }
-                    }
-                }
-            }
-            src[c] = pick;
-        }
-        cornerSource = src;
-        cornerSourceMesh = rm;
-        cornerSourceMapping = vertexToSoup;
-        return src;
-    }
-
     /** The parts' face ranges in the render mesh (shading store ownership). */
-    private List<com.openmason.engine.modeling.shading.ModelShading.PartSpan> partSpans() {
+    private List<ModelShading.PartSpan> partSpans() {
         if (partManager == null) {
             return List.of();
         }
-        List<com.openmason.engine.modeling.shading.ModelShading.PartSpan> out = new java.util.ArrayList<>();
-        for (com.openmason.engine.modeling.parts.ModelPartDescriptor part : partManager.getAllParts()) {
-            com.openmason.engine.modeling.parts.MeshRange r = part.meshRange();
+        List<ModelShading.PartSpan> out = new ArrayList<>();
+        for (ModelPartDescriptor part : partManager.getAllParts()) {
+            MeshRange r = part.meshRange();
             if (r != null) {
-                out.add(new com.openmason.engine.modeling.shading.ModelShading.PartSpan(
+                out.add(new ModelShading.PartSpan(
                     part.id(), r.faceStart(), r.faceCount()));
             }
         }
@@ -742,7 +585,7 @@ public class EditableModel {
      * The model's smooth shading (#169): Shade Smooth / Flat / Auto Smooth, sharp edges, custom normals, OMO 1.9
      * load / save. Edits through it mark the GPU normals dirty; undo snapshots capture it.
      */
-    public com.openmason.engine.modeling.shading.ModelShading getShading() {
+    public ModelShading getShading() {
         return shading;
     }
 
@@ -752,31 +595,6 @@ public class EditableModel {
      */
     public short[] getCornerNormals() {
         return shading.cornerNormals();
-    }
-
-    /**
-     * Per-triangle batch key: the face material's texture id, or 0 for "the model
-     * texture". Without custom materials every triangle shares key 0, so the model
-     * draws in one batch.
-     */
-    private int[] triangleMaterialKeys() {
-        int[] indices = vertexManager.getIndices();
-        int triangleCount = indices != null ? indices.length / 3 : 0;
-        int[] keys = new int[triangleCount];
-        if (triangleCount == 0 || !textureOps.hasCustomMaterials()) {
-            return keys;
-        }
-        for (int t = 0; t < triangleCount; t++) {
-            int faceId = faceMapper.getOriginalFaceIdForTriangle(t);
-            if (faceId < 0) continue;
-            FaceTextureMapping mapping = faceTextureManager.getFaceMapping(faceId);
-            if (mapping == null) continue;
-            MaterialDefinition material = faceTextureManager.getMaterial(mapping.materialId());
-            if (material != null && material.textureId() > 0) {
-                keys[t] = material.textureId();
-            }
-        }
-        return keys;
     }
 
     // Batch key (a material's texture id) → its OMO 1.9 base colour, refreshed every sync (materials are few).
@@ -810,7 +628,7 @@ public class EditableModel {
         if (key > 0) {
             return key;
         }
-        return textureOps.isTextureActive() ? textureOps.getTextureId() : 0;
+        return Math.max(0, textureId);
     }
 
     /** GPU-sync dirty state (tests and edit-cost diagnostics). */
@@ -824,164 +642,179 @@ public class EditableModel {
     }
 
     // =========================================================================
-    // UV MODE (legacy — delegates to stateManager)
+    // MOVING VERTICES
     // =========================================================================
 
-    /** @deprecated Per-face UV is the only mode. Use {@link #getFaceTextureManager()} instead. */
-    @Deprecated
-    public void setUVMode(UVMode uvMode) {
-        logger.debug("setUVMode({}) called — ignored, per-face UV is the only mode", uvMode);
-        if (uvMode != null) {
-            stateManager.setUVMode(uvMode);
+    /** Moves the vertex at a render corner. A drag frame, like {@link #moveVertices}. */
+    public void updateVertexPosition(int globalIndex, Vector3f position) {
+        if (!rebuildPipeline.moveCorner(globalIndex, position)) {
+            logger.warn("Vertex corner index {} has no mapped vertex", globalIndex);
         }
     }
 
-    /** @deprecated Per-face UV is the only mode. Use {@link #getFaceTextureManager()} instead. */
-    @Deprecated
-    public UVMode getUVMode() {
-        return stateManager.getUVMode();
-    }
-
-    // =========================================================================
-    // VERTEX POSITION MANAGEMENT (delegates to MeshMutationCoordinator)
-    // =========================================================================
-
-    public void updateVertexPosition(int globalIndex, Vector3f position) {
-        mutationCoordinator.updateVertexPosition(globalIndex, position);
-    }
-
+    /**
+     * New positions for the vertices at the first corners of the render mesh, {@code x, y, z} each. Corners change with every
+     * structural edit: take the array after it.
+     */
     public void updateVertexPositions(float[] positions) {
-        mutationCoordinator.updateVertexPositions(positions);
+        RenderMesh rm = rebuildPipeline.getLastRenderMesh();
+        if (positions == null || rm == null || rm.cornerCount() == 0) return;
+        if (positions.length / 3 != rm.cornerCount()) {
+            logger.warn("Bulk position array has {} vertices but the mesh has {} corners: likely captured before an edit; "
+                + "applying the common prefix", positions.length / 3, rm.cornerCount());
+        }
+        model.moveCorners(positions);
     }
 
     /**
-     * Positions-only move of several vertices (editable vertex ids = unique vertex indices) with one batched
-     * listener notification: the interactive drag path (#175). Call {@link #commitVertexPositions()} when the
-     * interaction ends so projected UVs, triangulation and topology follow.
+     * A drag frame: moves vertices (unique vertex ids), with one notification for all of them. Projected UVs, triangles and
+     * topology follow. Call {@link #commitVertexPositions()} when the interaction ends.
+     *
+     * @param positions {@code x, y, z} per id
      */
     public void moveVertices(int[] uniqueVertexIds, float[] positions) {
-        mutationCoordinator.moveVertices(uniqueVertexIds, positions);
+        rebuildPipeline.moveVertices(uniqueVertexIds, positions);
+    }
+
+    /** Ends an interactive position edit ({@link #moveVertices}). */
+    public void commitVertexPositions() {
+        rebuildPipeline.commitPositions();
     }
 
     /**
-     * Coalesces the mesh derivations of a multi-step load (parts, face textures, UV refresh) into one, run by
-     * {@link #endDeferredRebuild()} (#175). Inside the bracket only edit parts / face textures; derived data
-     * (render mesh, topology, overlays) is stale until the end. Always pair in try/finally.
+     * Until {@link #endDeferredRebuild()} edits derive nothing: a load of several steps (parts, face textures, UVs) then
+     * derives once. What is derived is stale in between. Always pair in try/finally; they nest.
      */
     public void beginDeferredRebuild() {
-        rebuildPipeline.beginDeferredDerive();
+        model.beginDefer();
     }
 
-    /** Ends {@link #beginDeferredRebuild()}: the outermost end runs the one pending derivation. */
+    /** Ends {@link #beginDeferredRebuild()}: the outermost end derives, if anything asked for it. */
     public void endDeferredRebuild() {
-        rebuildPipeline.endDeferredDerive();
+        model.endDefer();
     }
 
-    /** Ends an interactive position edit ({@link #moveVertices}): one position refresh. */
-    public void commitVertexPositions() {
-        mutationCoordinator.commitVertexPositions();
-    }
+    // =========================================================================
+    // THE RENDER MESH
+    // =========================================================================
 
-    /**
-     * The live triangle index array (render corners, 3 per triangle) WITHOUT a copy - read only, valid until the
-     * next derivation. For per-frame readers that must not copy the whole index buffer.
-     */
+    /** The live triangle indices (render corners, 3 per triangle) WITHOUT a copy: read only, until the next derivation. */
     public int[] triangleIndicesView() {
-        return vertexManager.getIndices();
+        return indices();
     }
 
-    /** The live corner position array ({@code x,y,z} per render corner) WITHOUT a copy - read only. */
+    /** The live corner positions ({@code x, y, z} each) WITHOUT a copy: read only. */
     public float[] meshVertexPositionsView() {
-        return vertexManager.getVertices();
+        return positions();
     }
 
+    /** Position of a render corner, or null. */
     public Vector3f getVertexPosition(int globalIndex) {
-        return vertexManager.getVertexPosition(globalIndex);
+        float[] p = positions();
+        return p == null || globalIndex < 0 || globalIndex * 3 + 2 >= p.length ? null
+            : new Vector3f(p[globalIndex * 3], p[globalIndex * 3 + 1], p[globalIndex * 3 + 2]);
     }
 
+    /** Render corners. */
     public int getTotalVertexCount() {
-        return vertexManager.getTotalVertexCount();
+        float[] p = positions();
+        return p != null ? p.length / 3 : 0;
     }
 
     public float[] getAllMeshVertexPositions() {
-        return vertexManager.getAllMeshVertexPositions();
+        float[] p = positions();
+        return p != null ? p.clone() : null;
     }
 
-    public List<Integer> findMeshVerticesAtPosition(Vector3f position, float epsilon) {
-        return vertexManager.findMeshVerticesAtPosition(position, epsilon);
+    public float[] getTexCoords() {
+        float[] uvs = texCoords();
+        return uvs != null ? uvs.clone() : null;
     }
 
-    /**
-     * Set unrendered mode — when true, every face draws untextured in the
-     * lighting's base colour (Blender solid-view style).
-     */
+    public int[] getIndices() {
+        int[] indices = indices();
+        return indices != null ? indices.clone() : null;
+    }
+
+    public int[] getTriangleIndices() {
+        return getIndices();
+    }
+
+    public int getTriangleCount() {
+        int[] indices = indices();
+        return indices != null ? indices.length / 3 : 0;
+    }
+
+    /** The face each triangle belongs to, or null without triangles. */
+    public int[] getTriangleToFaceMapping() {
+        return hasTriangleToFaceMapping() ? rebuildPipeline.getLastRenderMesh().triangleToFaceId().clone() : null;
+    }
+
+    public boolean hasTriangleToFaceMapping() {
+        return getTriangleCount() > 0;
+    }
+
+    /** The face of a triangle, or -1. */
+    public int getOriginalFaceIdForTriangle(int triangleIndex) {
+        return triangleIndex < 0 || triangleIndex >= getTriangleCount() ? -1
+            : rebuildPipeline.getLastRenderMesh().triangleToFaceId()[triangleIndex];
+    }
+
+    /** How many faces there are (their ids may go higher). */
+    public int getFaceCount() {
+        return (getTotalVertexCount() - getTriangleCount()) / 2; // a face of n corners has n - 2 triangles
+    }
+
+    public int getOriginalFaceCount() {
+        return getFaceCount();
+    }
+
+    /** The edges of each face, counted face by face. */
+    public int getEdgeCount() {
+        return getTotalVertexCount();
+    }
+
+    /** Box around the render mesh. */
+    public ModelBounds getModelBounds() {
+        float[] b = model.bounds();
+        if (b == null) return ModelBounds.EMPTY;
+        return new ModelBounds(new Vector3f(b[0], b[1], b[2]), new Vector3f(b[3], b[4], b[5]),
+            new Vector3f((b[0] + b[3]) * 0.5f, (b[1] + b[4]) * 0.5f, (b[2] + b[5]) * 0.5f),
+            new Vector3f(b[3] - b[0], b[4] - b[1], b[5] - b[2]));
+    }
+
+    /** With true every face draws untextured in the lighting's base colour (Blender's solid view). */
     public void setForceUnrendered(boolean forceUnrendered) {
         this.forceUnrendered = forceUnrendered;
     }
 
-    public ModelBounds getModelBounds() {
-        if (cachedBounds == null) {
-            cachedBounds = ModelBoundsCalculator.compute(vertexManager.getVertices());
-        }
-        return cachedBounds;
-    }
-
     // =========================================================================
-    // TRIANGLE & FACE QUERIES (delegates to faceMapper / topology)
+    // UNIQUE VERTICES, TOPOLOGY
     // =========================================================================
 
-    public int getTriangleCount() {
-        int[] indices = vertexManager.getIndices();
-        return indices != null ? indices.length / 3 : 0;
-    }
-
-    public int[] getTriangleIndices() {
-        int[] indices = vertexManager.getIndices();
-        return indices != null ? indices.clone() : null;
-    }
-
-    public int getOriginalFaceIdForTriangle(int triangleIndex) {
-        MeshTopology topology = rebuildPipeline.getTopology();
-        if (topology != null) {
-            return topology.getOriginalFaceIdForTriangle(triangleIndex);
-        }
-        return faceMapper.getOriginalFaceIdForTriangle(triangleIndex);
-    }
-
-    public int getOriginalFaceCount() {
-        return faceMapper.getOriginalFaceCount();
-    }
-
-    public boolean hasTriangleToFaceMapping() {
-        return faceMapper.hasMapping();
-    }
-
-    // =========================================================================
-    // UNIQUE VERTEX MAPPING (delegates to uniqueMapper / topology)
-    // =========================================================================
-
+    /** Position of a vertex, or null. */
     public Vector3f getUniqueVertexPosition(int uniqueIndex) {
-        return uniqueMapper.getUniqueVertexPosition(uniqueIndex, vertexManager.getVertices());
+        return rebuildPipeline.getEditableMesh().isValidVertex(uniqueIndex)
+            ? rebuildPipeline.getEditableMesh().position(uniqueIndex) : null;
     }
 
+    /** The render corners of a vertex. */
     public int[] getMeshIndicesForUniqueVertex(int uniqueIndex) {
-        MeshTopology topology = rebuildPipeline.getTopology();
-        if (topology != null) {
-            return topology.getMeshIndicesForUniqueVertex(uniqueIndex);
-        }
-        return uniqueMapper.getMeshIndicesForUniqueVertex(uniqueIndex);
+        return rebuildPipeline.cornersOf(uniqueIndex);
     }
 
+    /** The vertex at a render corner, or -1. */
     public int getUniqueIndexForMeshVertex(int meshIndex) {
-        MeshTopology topology = rebuildPipeline.getTopology();
-        if (topology != null) {
-            return topology.getUniqueIndexForMeshVertex(meshIndex);
-        }
-        return uniqueMapper.getUniqueIndexForMeshVertex(meshIndex);
+        return rebuildPipeline.vertexAt(meshIndex);
     }
 
+    /** {@code x, y, z} per vertex, or null without any. */
     public float[] getAllUniqueVertexPositions() {
-        return uniqueMapper.getAllUniqueVertexPositions(vertexManager.getVertices());
+        return getUniqueVertexCount() == 0 ? null : rebuildPipeline.getEditableMesh().positionsCopy();
+    }
+
+    public int getUniqueVertexCount() {
+        return rebuildPipeline.getEditableMesh().vertexCount();
     }
 
     public MeshTopology getTopology() {
@@ -989,7 +822,7 @@ public class EditableModel {
     }
 
     // =========================================================================
-    // CHANGE NOTIFICATION (delegates to changeNotifier)
+    // LISTENERS
     // =========================================================================
 
     public void addMeshChangeListener(MeshChangeListener listener) {
@@ -1001,146 +834,173 @@ public class EditableModel {
     }
 
     // =========================================================================
-    // MESH MUTATIONS (delegates to MeshMutationCoordinator)
+    // EDITS
     // =========================================================================
 
+    private static boolean applied(boolean done, String what) {
+        if (!done) logger.warn("{}: does not apply to this selection", what);
+        return done;
+    }
+
+    /**
+     * Adds a vertex where {@code midpointPosition} lies along the edge between the vertices at the two endpoints.
+     *
+     * @return its first render corner, or -1
+     */
     public int applyEdgeSubdivisionByPosition(Vector3f midpointPosition, Vector3f endpoint1, Vector3f endpoint2) {
-        return mutationCoordinator.applyEdgeSubdivisionByPosition(midpointPosition, endpoint1, endpoint2);
+        if (midpointPosition == null || endpoint1 == null || endpoint2 == null) return -1;
+        int vertex = model.subdivideEdgeAt(midpointPosition, endpoint1, endpoint2);
+        return applied(vertex >= 0, "Subdivide edge") ? rebuildPipeline.cornersOf(vertex)[0] : -1;
     }
 
+    /**
+     * Adds one shared vertex on an edge.
+     *
+     * @param t where from A to B
+     * @return the new vertex, or -1 when there is no such edge
+     */
     public int subdivideEdgeAtParameter(int uniqueVertexA, int uniqueVertexB, float t) {
-        return mutationCoordinator.subdivideEdgeAtParameter(uniqueVertexA, uniqueVertexB, t);
+        int vertex = model.subdivideEdge(uniqueVertexA, uniqueVertexB, t, true);
+        applied(vertex >= 0, "Subdivide edge");
+        return vertex;
     }
 
+    /** Joins two vertices by an edge across every face that has both. The halves share the face's texture region. */
     public boolean insertEdgeBetweenVertices(int uniqueVertexA, int uniqueVertexB) {
-        return mutationCoordinator.insertEdgeBetweenVertices(uniqueVertexA, uniqueVertexB);
+        return applied(model.splitFaces(uniqueVertexA, uniqueVertexB, true) > 0, "Insert edge");
     }
 
     public boolean deleteFace(int faceId) {
-        return mutationCoordinator.deleteFace(faceId);
+        return applied(model.deleteFace(faceId, true), "Delete face");
     }
 
     public boolean createFaceFromVertices(int[] selectedUniqueVertices) {
-        return mutationCoordinator.createFaceFromVertices(selectedUniqueVertices);
+        return createFaceFromVertices(selectedUniqueVertices, MaterialDefinition.DEFAULT.materialId());
     }
 
+    /** A face over the vertices in this order. */
     public boolean createFaceFromVertices(int[] selectedUniqueVertices, int activeMaterialId) {
-        return mutationCoordinator.createFaceFromVertices(selectedUniqueVertices, activeMaterialId);
+        return applied(model.createFace(selectedUniqueVertices, activeMaterialId, true) >= 0, "Create face");
     }
 
     /**
-     * Topologically merge vertices into {@code keepUniqueVertexId} — faces
-     * genuinely share the kept vertex afterward (edges between merged
-     * vertices collapse; degenerated faces are removed). Move the vertices
-     * together first; this op does not touch positions.
+     * Merges vertices into {@code keepUniqueVertexId}: faces share it afterwards, edges between merged vertices collapse, and
+     * faces without area go. Positions are not touched: move the vertices together first.
      */
     public boolean mergeVertices(int keepUniqueVertexId, int[] mergedUniqueVertexIds) {
-        return mutationCoordinator.mergeVertices(keepUniqueVertexId, mergedUniqueVertexIds);
+        return applied(model.mergeVertices(keepUniqueVertexId, mergedUniqueVertexIds, true) > 0, "Merge vertices");
     }
 
     /**
-     * Scale the selected faces' vertices about a pivot ({@code null} = the
-     * selection's area-weighted centroid). Vertices shared with unselected
-     * faces move too (Blender face-scale semantics).
+     * What dropping vertices onto others means: each merges into the nearest other vertex at its place
+     * ({@link ModelingConstants#POSITION_MATCH_EPSILON}) that a face uses.
+     *
+     * @return true if any did; selections are stale then
+     */
+    public boolean mergeCoincidentVertices(int[] droppedUniqueVertexIds) {
+        return model.mergeCoincident(droppedUniqueVertexIds) > 0;
+    }
+
+    /**
+     * Scales the faces' vertices about a pivot ({@code null} = their centre by area). Other faces that share them are pulled
+     * along.
      */
     public boolean scaleFaces(int[] faceIds, float factor, Vector3f pivotOrNull) {
-        return mutationCoordinator.scaleFaces(faceIds, factor, pivotOrNull);
+        return applied(model.scaleFaces(faceIds, factor, pivotOrNull, true) > 0, "Scale faces");
     }
 
     /**
-     * Inset each selected face individually (even-thickness border of quads;
-     * the original face id keeps the inner cap).
+     * Insets each face by itself, with borders of even width. The face keeps its id inside; the border quads get its material.
      *
-     * @return the new border-quad face ids, or {@code null} on failure
+     * @return the border quads, or {@code null} on failure
      */
     public int[] insetFaces(int[] faceIds, float amount) {
-        return mutationCoordinator.insetFaces(faceIds, amount);
+        return applied(model.insetFaces(faceIds, amount, true) > 0, "Inset faces") ? newQuads() : null;
     }
 
     /**
-     * Extrude each selected face individually along its normal (the original
-     * face id keeps the moved cap).
+     * Extrudes each face by itself along its normal. The face keeps its id on the moved cap; the side quads get its material.
      *
-     * @return the new side-quad face ids, or {@code null} on failure
+     * @return the side quads, or {@code null} on failure
      */
     public int[] extrudeFaces(int[] faceIds, float offset) {
-        return mutationCoordinator.extrudeFaces(faceIds, offset);
+        return applied(model.extrudeFaces(faceIds, offset, true) > 0, "Extrude faces") ? newQuads() : null;
+    }
+
+    /** From {@code med_inset_faces} / {@code med_extrude_faces}: face, n, its n quads, its n vertices, and again. */
+    private int[] newQuads() {
+        int[] r = model.results();
+        int[] quads = new int[r.length];
+        int count = 0;
+        for (int i = 0; i < r.length; i += 2 + 2 * r[i + 1]) {
+            System.arraycopy(r, i + 2, quads, count, r[i + 1]);
+            count += r[i + 1];
+        }
+        return Arrays.copyOf(quads, count);
     }
 
     // =========================================================================
-    // TEXTURE MANAGEMENT (delegates to TextureGPUOperations)
+    // TEXTURES
     // =========================================================================
 
+    /** The texture of faces without a material of their own (0 = none). */
     public void setTexture(int textureId) {
-        textureOps.setTexture(textureId);
+        this.textureId = textureId;
     }
 
     public int getTextureId() {
-        return textureOps.getTextureId();
+        return textureId;
     }
 
     public void updateTextureRegion(int targetTextureId, int x, int y,
                                     int width, int height, byte[] rgbaBytes) {
-        textureOps.updateTextureRegion(targetTextureId, x, y, width, height, rgbaBytes);
+        TextureGPUOperations.updateTextureRegion(targetTextureId, x, y, width, height, rgbaBytes);
     }
 
     public byte[] readTexturePixels(int gpuTextureId) {
-        return textureOps.readTexturePixels(gpuTextureId);
+        return TextureGPUOperations.readTexturePixels(gpuTextureId);
     }
 
     public int[] getTextureDimensions(int gpuTextureId) {
-        return textureOps.getTextureDimensions(gpuTextureId);
+        return TextureGPUOperations.getTextureDimensions(gpuTextureId);
     }
 
     public void setFaceMaterial(int faceId, int materialId) {
-        textureOps.setFaceMaterial(faceId, materialId);
+        setFaceMaterials(new int[] {faceId}, new int[] {materialId});
     }
 
     /**
-     * Assign materials to several faces in a single pass, regenerating UVs and
-     * re-uploading the mesh exactly once at the end.
+     * Gives faces the whole texture of registered materials, and derives once.
      *
-     * <p>This is the safe path for bulk per-face texturing: calling
-     * {@link #setFaceMaterial(int, int)} N times runs the full-mesh UV
-     * seam-duplication + GPU upload N times (O(N²) work that compounds
-     * intermediate mesh state). Batching defers that to a single regeneration.
-     *
-     * @param faceIds    face identifiers
-     * @param materialIds material id to assign to the face at the same index
-     *                    (must be already registered via
-     *                    {@link FaceTextureManager#registerMaterial})
+     * @param materialIds the material of the face at the same index
      */
     public void setFaceMaterials(int[] faceIds, int[] materialIds) {
         if (faceIds == null || materialIds == null || faceIds.length != materialIds.length) {
             throw new IllegalArgumentException(
                     "faceIds and materialIds must be non-null and the same length");
         }
-        if (faceIds.length == 0) {
-            return;
-        }
-        for (int i = 0; i < faceIds.length; i++) {
-            faceTextureManager.assignDefaultMapping(faceIds[i], materialIds[i]);
-        }
-        textureOps.regenerateUVsAndUpload();
-        rebuildPipeline.markDrawBatchesDirty();
+        if (faceIds.length == 0) return;
+        faceTextureManager.assignDefaultMappings(faceIds, materialIds);
+        refreshUVs();
     }
 
-    /**
-     * Allocate a material id that is unique across both the engine-level counter
-     * and any materials already registered on this model (e.g. loaded from disk
-     * or created by another allocation path).
-     *
-     * <p>Single source of truth for material-id allocation — prevents two
-     * independent allocators from handing out the same id, which would make
-     * {@link FaceTextureManager#registerMaterial} silently overwrite an existing
-     * material and orphan its GPU texture.
-     */
+    /** What {@link #packFaceTextures()} did. @param utilization share of the textures in use, 0 .. 1 */
+    public record PackResult(int packedFaceCount, int shelfCount, float utilization) {
+    }
+
+    /** Lays the mapped faces of each material side by side in its texture, each in proportion to its size. */
+    public PackResult packFaceTextures() {
+        float[] stats = new float[2];
+        int faces = model.packUVs(stats);
+        if (faces > 0) refreshUVs();
+        return new PackResult(faces, (int) stats[0], stats[1]);
+    }
+
+    /** A material id nobody has: the only place that hands them out, so that no two materials share one. */
     public int allocateMaterialId() {
         int maxExisting = 0;
         for (MaterialDefinition m : faceTextureManager.getAllMaterials()) {
-            if (m.materialId() > maxExisting) {
-                maxExisting = m.materialId();
-            }
+            maxExisting = Math.max(maxExisting, m.materialId());
         }
         int id = materialIdCounter.getAndIncrement();
         if (id <= maxExisting) {
@@ -1158,360 +1018,156 @@ public class EditableModel {
         rebuildPipeline.markDrawBatchesDirty();
     }
 
-    // =========================================================================
-    // PART MANAGEMENT
-    // =========================================================================
-
-    /**
-     * Get the model part manager for multi-part model operations.
-     *
-     * @return The ModelPartManager instance
-     */
-    public ModelPartManager getPartManager() {
-        return partManager;
-    }
-
-    /**
-     * Assign a distinct default material to each face of a model part.
-     * Each face gets its own 16x16 solid gray GPU texture and material,
-     * ensuring per-face texture edits are fully isolated.
-     *
-     * @param part The part descriptor (must have a valid meshRange)
-     */
-    public void assignDefaultMaterialToPartFaces(
-            com.openmason.engine.modeling.parts.ModelPartDescriptor part) {
-        if (part == null || part.meshRange() == null) {
-            logger.warn("Cannot assign default material: part or meshRange is null");
-            return;
-        }
-
-        com.openmason.engine.modeling.parts.MeshRange range = part.meshRange();
-
-        for (int faceId = range.faceStart(); faceId < range.faceStart() + range.faceCount(); faceId++) {
-            int gpuTextureId = createBlankGpuTexture(16, 16);
-            if (gpuTextureId <= 0) {
-                logger.warn("Failed to create default texture for part '{}' face {}", part.name(), faceId);
-                continue;
-            }
-
-            int materialId = allocateMaterialId();
-            MaterialDefinition material = new MaterialDefinition(
-                    materialId, "Face " + faceId, gpuTextureId,
-                    MaterialDefinition.RenderLayer.OPAQUE,
-                    MaterialDefinition.MaterialProperties.NONE
-            );
-            faceTextureManager.registerMaterial(material);
-            faceTextureManager.assignDefaultMapping(faceId, materialId);
-        }
-
-        // Trigger UV refresh and draw batch rebuild
-        rebuildPipeline.markDrawBatchesDirty();
-        textureOps.regenerateUVsAndUpload();
-
-        logger.info("Assigned per-face materials to part '{}' faces [{}-{})",
-                part.name(), range.faceStart(), range.faceStart() + range.faceCount());
-    }
-
-    /**
-     * Callback from ModelPartManager when the combined mesh buffer is rebuilt.
-     * Bridges part-level changes into the existing serialization/render pipeline.
-     */
-    private void onPartMeshRebuilt(PartMeshRebuilder.RebuildResult result) {
-        partMeshBridge.onPartMeshRebuilt(result);
-    }
-
-    /**
-     * Load mesh data as a single root part via the ModelPartManager.
-     * This is the preferred entry point for loading model geometry — it ensures
-     * the part manager is the single source of truth for all mesh data.
-     *
-     * @param meshData  The mesh data to load
-     * @param partName  Display name for the root part
-     */
-    public void loadMeshDataAsPart(OMOFormat.MeshData meshData, String partName) {
-        if (meshData == null || !meshData.hasCustomGeometry()) {
-            logger.debug("No custom mesh data to load as part");
-            return;
-        }
-
-        // Clear stale face texture data from any previously loaded model.
-        // This is the "load a fresh model" entry point — old per-face materials
-        // must not carry over. (updateMeshGeometry intentionally preserves them
-        // for part-level changes, so the clear must happen here.)
-        faceTextureManager.clear();
-        shading.clear();
-
-        // Update UV mode before importing (so the rebuild callback uses the right mode)
-        if (meshData.uvMode() != null) {
-            try {
-                stateManager.setUVMode(UVMode.valueOf(meshData.uvMode()));
-            } catch (IllegalArgumentException e) {
-                stateManager.setUVMode(UVMode.FLAT);
-            }
-        }
-
-        // Build PartGeometry directly from MeshData — preserves the exact
-        // triangle-to-face mapping from the .OMO file instead of regenerating it.
-        PartMeshRebuilder.PartGeometry geo = PartMeshRebuilder.PartGeometry.of(
-                meshData.vertices(),
-                meshData.texCoords(),
-                meshData.indices(),
-                meshData.triangleToFaceId()
-        );
-
-        // Import as single part — clears existing parts, adds the root,
-        // rebuilds the combined mesh, and pushes through the pipeline via onPartMeshRebuilt
-        String name = partName != null ? partName : "Root";
-        partManager.importAsSinglePartFromGeometry(name, geo);
-
-        logger.info("Loaded mesh data as part '{}': {} vertices, {} triangles",
-                name, meshData.getVertexCount(), meshData.getTriangleCount());
-    }
-
-    // =========================================================================
-    // SERIALIZATION (delegates to MeshSerializationAdapter)
-    // =========================================================================
-
-    public void loadMeshData(OMOFormat.MeshData meshData) {
-        shading.clear();
-        serializationAdapter.loadMeshData(meshData);
-    }
-
-    public OMOFormat.MeshData toMeshData() {
-        // Serialize the derived render mesh — always self-consistent: corners
-        // are per-face by construction, so there are no seam-duplicate
-        // vertices to strip and indices always stay within part MeshRanges.
-        return serializationAdapter.toMeshData();
-    }
-
-    /**
-     * @deprecated Array-based restore re-imports (and re-welds) the mesh; use
-     *             {@link #captureSnapshot()} / {@link #restoreSnapshot} for an
-     *             exact restore.
-     */
-    @Deprecated
-    public void restoreFromSnapshot(float[] vertices, float[] texCoords, int[] indices,
-                                     int[] triangleToFaceId,
-                                     Map<Integer, FaceTextureMapping> faceMappings,
-                                     Map<Integer, MaterialDefinition> materials) {
-        serializationAdapter.restoreFromSnapshot(vertices, texCoords, indices,
-            triangleToFaceId, faceMappings, materials);
-    }
-
-    /**
-     * Exact snapshot of the authoritative mesh + per-face texture state —
-     * the engine-side undo unit. Restoring never re-welds, so vertices
-     * dragged within welding distance of each other survive an undo intact.
-     */
-    public com.openmason.engine.modeling.editable.EditableMeshSnapshot captureSnapshot() {
-        Map<Integer, FaceTextureMapping> mappings = new java.util.LinkedHashMap<>();
-        for (FaceTextureMapping m : faceTextureManager.getAllMappings()) {
-            mappings.put(m.faceId(), m);
-        }
-        Map<Integer, MaterialDefinition> materials = new java.util.LinkedHashMap<>();
-        for (MaterialDefinition md : faceTextureManager.getAllMaterials()) {
-            materials.put(md.materialId(), md);
-        }
-        return com.openmason.engine.modeling.editable.EditableMeshSnapshot.capture(
-            rebuildPipeline.getEditableMesh(), mappings, materials,
-            rebuildPipeline.getImportSoupMapping(),
-            com.openmason.engine.modeling.shading.ModelShading.isAvailable() ? shading.capture() : null);
-    }
-
-    /**
-     * Restore a {@link #captureSnapshot()} exactly (mesh, textures, part
-     * index mapping). Part GEOMETRY is not captured — same as the legacy
-     * array-based restore — so undo commands that span part-structure changes
-     * must keep using the part-driven paths.
-     */
-    public void restoreSnapshot(com.openmason.engine.modeling.editable.EditableMeshSnapshot snapshot) {
-        faceTextureManager.clear();
-        for (MaterialDefinition mat : snapshot.materials().values()) {
-            if (mat.materialId() != MaterialDefinition.DEFAULT.materialId()) {
-                faceTextureManager.registerMaterial(mat);
-            }
-        }
-        for (FaceTextureMapping mapping : snapshot.faceMappings().values()) {
-            faceTextureManager.setFaceMapping(mapping);
-        }
-
-        rebuildPipeline.setEditableMesh(snapshot.meshCopy());
-        rebuildPipeline.setImportSoupMapping(snapshot.vertexIdToSoupIndices());
-        rebuildPipeline.rebuildFromEditable();
-        shading.restore(snapshot.shading());
-    }
-
+    /** Derives again, so that a change of the face textures shows. */
     public void refreshUVs() {
-        serializationAdapter.refreshUVs();
+        rebuildPipeline.markDrawBatchesDirty();
+        model.derive();
     }
 
     /**
-     * After a model's face mappings were restored from a file: every mapped face whose loaded corner UVs are not
-     * the projection into its region (an imported or hand-authored UV layout) keeps them
-     * ({@link FaceTextureMapping#authoredUVs()}); faces whose UVs ARE the projection (what the texture editor
-     * saves) stay projected, so they keep following later geometry and region edits exactly as before. Call
-     * before {@link #refreshUVs()}.
+     * After a file's face mappings were restored: a mapped face whose UVs are not the projection into its region (an imported
+     * or hand-made layout) keeps them ({@link FaceTextureMapping#authoredUVs()}). One whose UVs are the projection, which is what
+     * the editor saves, stays projected and follows later edits. Call before {@link #refreshUVs()}.
      *
      * @return the number of faces that keep their authored UVs
      */
     public int adoptAuthoredUVs() {
-        com.openmason.engine.modeling.editable.EditableMesh mesh = rebuildPipeline.getEditableMesh();
-        List<com.openmason.engine.modeling.editable.EditableFace> candidates = new java.util.ArrayList<>();
-        List<FaceTextureMapping> mappings = new java.util.ArrayList<>();
-        for (com.openmason.engine.modeling.editable.EditableFace face : mesh.faces()) {
-            if (!face.hasAuthoredUVs()) continue;
-            FaceTextureMapping mapping = faceTextureManager.getFaceMapping(face.faceId());
-            if (mapping == null || mapping.authoredUVs()
-                    || !com.openmason.engine.modeling.editable.RenderMeshBuilder.isExplicit(mapping)) {
-                continue;
-            }
-            candidates.add(face);
-            mappings.add(mapping);
-        }
-        // Every candidate's projection in one native derivation (#175 INTEG), the per-face rule unchanged.
-        boolean[] matches = com.openmason.engine.modeling.editable.RenderMeshBuilder.authoredUVsMatchProjection(
-                mesh, candidates, mappings, AUTHORED_UV_TOLERANCE);
-        int adopted = 0;
-        for (int i = 0; i < candidates.size(); i++) {
-            if (matches[i]) continue;
-            faceTextureManager.setFaceMapping(mappings.get(i).withAuthoredUVs(true));
-            adopted++;
-        }
-        if (adopted > 0) {
-            logger.debug("{} face(s) keep their authored UVs", adopted);
-        }
-        return adopted;
+        return model.adoptAuthoredUVs(AUTHORED_UV_TOLERANCE);
     }
 
     /** UV distance under which loaded UVs count as the region projection (about a texel of a 4096 texture). */
     private static final float AUTHORED_UV_TOLERANCE = 2.5e-4f;
 
     // =========================================================================
-    // DATA ACCESS & EXTRACTION
+    // PARTS
     // =========================================================================
 
-    public float[] getTexCoords() {
-        float[] texCoords = vertexManager.getTexCoords();
-        return texCoords != null ? texCoords.clone() : null;
-    }
-
-    public int[] getIndices() {
-        int[] indices = vertexManager.getIndices();
-        return indices != null ? indices.clone() : null;
-    }
-
-    public int[] getTriangleToFaceMapping() {
-        return faceMapper.getMappingCopy();
-    }
-
-    public FaceExtractor.FaceExtractionResult extractFaceData() {
-        MeshTopology topology = rebuildPipeline.getTopology();
-        if (topology != null) {
-            return faceExtractor.extractFaceData(vertexManager.getVertices(), topology);
-        }
-        return faceExtractor.extractFaceData(
-            vertexManager.getVertices(), vertexManager.getIndices(), faceMapper);
-    }
-
-    public float[][] extractFacePolygonFromUVs(int faceId) {
-        float[] texCoords = vertexManager.getTexCoords();
-        int[] indices = vertexManager.getIndices();
-        if (texCoords == null || indices == null) {
-            return null;
-        }
-
-        FaceTextureMapping mapping = faceTextureManager.getFaceMapping(faceId);
-        if (mapping == null) {
-            return null;
-        }
-        FaceTextureMapping.UVRegion uvRegion = mapping.uvRegion();
-
-        // The render mesh emits each face's corners as a contiguous ascending
-        // run in loop order, so the sorted unique corner set IS the polygon
-        // boundary in winding order.
-        java.util.TreeSet<Integer> cornerSet = new java.util.TreeSet<>();
-        List<Integer> triangles = FaceTriangleQuery.findTrianglesForFace(faceId, indices, faceMapper);
-        for (int triIdx : triangles) {
-            cornerSet.add(indices[triIdx * 3]);
-            cornerSet.add(indices[triIdx * 3 + 1]);
-            cornerSet.add(indices[triIdx * 3 + 2]);
-        }
-        if (cornerSet.size() < 3) {
-            return null;
-        }
-        Integer[] boundaryIndices = cornerSet.toArray(new Integer[0]);
-
-        float regionW = uvRegion.width();
-        float regionH = uvRegion.height();
-        if (regionW < ModelingConstants.UV_REGION_MIN || regionH < ModelingConstants.UV_REGION_MIN) {
-            return null;
-        }
-
-        float[] localX = new float[boundaryIndices.length];
-        float[] localY = new float[boundaryIndices.length];
-        for (int i = 0; i < boundaryIndices.length; i++) {
-            int idx = boundaryIndices[i];
-            float u = texCoords[idx * 2];
-            float v = texCoords[idx * 2 + 1];
-            localX[i] = Math.clamp((u - uvRegion.u0()) / regionW, 0.0f, 1.0f);
-            localY[i] = Math.clamp((v - uvRegion.v0()) / regionH, 0.0f, 1.0f);
-        }
-
-        return new float[][]{localX, localY};
-    }
-
-    public float[] extractEdgePositions() {
-        MeshTopology topology = rebuildPipeline.getTopology();
-        if (topology != null) {
-            return edgeExtractor.extractEdgePositions(vertexManager.getVertices(), topology);
-        }
-        return edgeExtractor.extractEdgePositions(
-            vertexManager.getVertices(), vertexManager.getIndices(), faceMapper);
-    }
-
-    public int getFaceCount() {
-        return faceMapper.getOriginalFaceCount();
-    }
-
-    public int getEdgeCount() {
-        int upperBound = faceMapper.getFaceIdUpperBound();
-        int totalEdges = 0;
-        for (int i = 0; i < upperBound; i++) {
-            totalEdges += faceMapper.getEdgeCountForFace(i);
-        }
-        return totalEdges;
-    }
-
-    public int getUniqueVertexCount() {
-        return uniqueMapper.getUniqueVertexCount();
+    /** The model's parts. */
+    public ModelPartManager getPartManager() {
+        return partManager;
     }
 
     /**
-     * Create a blank solid-gray GPU texture of the given dimensions.
-     * Used for initializing per-face materials with a default texture.
+     * Gives each face of a part a grey 16x16 texture and a material of its own, so that painting one touches no other. GL thread.
      *
-     * @param width  texture width in pixels
-     * @param height texture height in pixels
-     * @return OpenGL texture ID, or 0 on failure
+     * @param part The part descriptor (must have a valid meshRange)
      */
-    private int createBlankGpuTexture(int width, int height) {
-        try {
-            int texId = glGenTextures();
-            glBindTexture(GL_TEXTURE_2D, texId);
-            // Fill with solid gray (192,192,192,255)
-            java.nio.ByteBuffer pixels = java.nio.ByteBuffer.allocateDirect(width * height * 4);
-            for (int i = 0; i < width * height; i++) {
-                pixels.put((byte) 192).put((byte) 192).put((byte) 192).put((byte) 255);
-            }
-            pixels.flip();
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-            glBindTexture(GL_TEXTURE_2D, 0);
-            return texId;
-        } catch (Exception e) {
-            logger.error("Failed to create blank GPU texture {}x{}", width, height, e);
-            return 0;
+    public void assignDefaultMaterialToPartFaces(ModelPartDescriptor part) {
+        if (part == null || part.meshRange() == null) {
+            logger.warn("Cannot assign default material: part or meshRange is null");
+            return;
         }
+        MeshRange range = part.meshRange();
+        for (int faceId = range.faceStart(); faceId < range.faceStart() + range.faceCount(); faceId++) {
+            int gpuTextureId = TextureGPUOperations.createBlank(16, 16);
+            if (gpuTextureId <= 0) {
+                logger.warn("Failed to create default texture for part '{}' face {}", part.name(), faceId);
+                continue;
+            }
+            int materialId = allocateMaterialId();
+            faceTextureManager.registerMaterial(new MaterialDefinition(materialId, "Face " + faceId, gpuTextureId,
+                MaterialDefinition.RenderLayer.OPAQUE, MaterialDefinition.MaterialProperties.NONE));
+            faceTextureManager.assignDefaultMapping(faceId, materialId);
+        }
+        refreshUVs();
+        logger.info("Assigned per-face materials to part '{}' faces [{}-{})",
+                part.name(), range.faceStart(), range.faceStart() + range.faceCount());
+    }
+
+    /**
+     * Loads a file's mesh as the model's only part, with its face ids. The model starts afresh: textures and shading of an
+     * earlier one go.
+     */
+    public void loadMeshDataAsPart(OMOFormat.MeshData meshData, String partName) {
+        if (meshData == null || !meshData.hasCustomGeometry()) {
+            logger.debug("No custom mesh data to load as part");
+            return;
+        }
+        faceTextureManager.clear();
+        shading.clear();
+        readUVMode(meshData);
+        partManager.importAsSinglePartFromGeometry(partName != null ? partName : "Root", PartMeshRebuilder.PartGeometry.of(
+            meshData.vertices(), meshData.texCoords(), meshData.indices(), meshData.triangleToFaceId()));
+        logger.info("Loaded mesh data as part '{}': {} vertices, {} triangles",
+                partName, meshData.getVertexCount(), meshData.getTriangleCount());
+    }
+
+    // =========================================================================
+    // FILES, UNDO
+    // =========================================================================
+
+    /** How a file says the UVs are laid out. Only kept: UVs are per face. */
+    public void setUVMode(UVMode uvMode) {
+        if (uvMode != null) this.uvMode = uvMode;
+    }
+
+    private void readUVMode(OMOFormat.MeshData meshData) {
+        if (meshData.uvMode() == null) return;
+        try {
+            uvMode = UVMode.valueOf(meshData.uvMode());
+        } catch (IllegalArgumentException e) {
+            logger.warn("Unknown UV mode '{}', defaulting to FLAT", meshData.uvMode());
+            uvMode = UVMode.FLAT;
+        }
+    }
+
+    /** Loads a mesh without parts; textures and shading of an earlier one go. */
+    public void loadMeshData(OMOFormat.MeshData meshData) {
+        shading.clear();
+        if (meshData == null || !meshData.hasCustomGeometry()) {
+            logger.debug("No custom mesh data to load");
+            return;
+        }
+        MeshImporter.checkVertices(meshData.vertices());
+        readUVMode(meshData);
+        model.load(meshData.vertices(), meshData.texCoords(), meshData.indices(), meshData.triangleToFaceId(), true);
+        logger.info("Loaded custom mesh data: {} shared vertices, {} faces, uvMode={}", getUniqueVertexCount(),
+            getFaceCount(), uvMode);
+    }
+
+    /** The render mesh as files keep it, or null when it is empty. */
+    public OMOFormat.MeshData toMeshData() {
+        RenderMesh rm = rebuildPipeline.getLastRenderMesh();
+        if (rm == null || rm.cornerCount() == 0) {
+            logger.warn("No mesh data available to snapshot");
+            return null;
+        }
+        return new OMOFormat.MeshData(rm.vertices().clone(), rm.texCoords().clone(), rm.indices().clone(),
+            rm.triangleToFaceId().clone(), uvMode.name());
+    }
+
+    /** The mesh, its textures and its shading, exactly: what an undo step goes back to. */
+    public EditableMeshSnapshot captureSnapshot() {
+        return new EditableMeshSnapshot(model.capture(), ModelShading.isAvailable() ? shading.capture() : null);
+    }
+
+    /**
+     * Back to a {@link #captureSnapshot()}, exactly. The parts' geometry is not in one, so undoing a change of the parts goes
+     * another way.
+     */
+    public void restoreSnapshot(EditableMeshSnapshot snapshot) {
+        model.restore(snapshot.model());
+        shading.restore(snapshot.shading());
+    }
+
+    // =========================================================================
+    // OUTLINES
+    // =========================================================================
+
+    /** The outline of every face, or null without any. */
+    public FaceExtractor.FaceExtractionResult extractFaceData() {
+        return FaceExtractor.extractFaceData(model);
+    }
+
+    /** A face's corners inside its texture region (every x, every y; 0 .. 1), or null when it is not mapped. */
+    public float[][] extractFacePolygonFromUVs(int faceId) {
+        float[] flat = model.faceInRegion(faceId);
+        return flat == null ? null : FaceProjectionUtil.split(flat);
+    }
+
+    /** The edges of each face, face by face: 6 floats an edge. */
+    public float[] extractEdgePositions() {
+        float[] edges = model.edgeSegments();
+        return edges != null ? edges : new float[0];
     }
 }

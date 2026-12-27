@@ -178,6 +178,16 @@ add_library(cenda_kernels SHARED
         src/model_draw/remap.cpp
         src/model_draw/pass.cpp
         src/model_draw/target.cpp
+        src/model_edit/edit_mesh.cpp
+        src/model_edit/mesh_ops.cpp
+        src/model_edit/textures.cpp
+        src/model_edit/parts.cpp
+        src/model_edit/palette.cpp
+        src/model_edit/model.cpp
+        src/model_edit/shapes.cpp
+        src/model_edit/winding.cpp
+        src/model_edit/topology.cpp
+        src/model_edit/abi.cpp
         src/tile_array/tile_array.cpp
         src/tile_array/texture.cpp
         src/debug_draw/buffer.cpp

@@ -1,7 +1,7 @@
 package com.openmason.engine.modeling.uv;
 
 import com.openmason.engine.modeling.extraction.FaceExtractor;
-import org.joml.Vector3f;
+import com.openmason.engine.modeling.core.NativeModel;
 
 /**
  * Stateless utility that computes pixel dimensions for a face texture
@@ -63,43 +63,12 @@ public final class FaceTextureSizer {
 
         // Compute face normal robustly — after subdivision, the first three
         // vertices may be collinear (e.g., [A, midpoint(A,B), B, ...])
-        Vector3f normal = FaceProjectionUtil.computeRobustFaceNormal(positions, vertexCount);
-
-        Vector3f[] frame = FaceProjectionUtil.computeTangentFrame(normal);
-        if (frame == null) {
+        float[] size = NativeModel.polygonSize(positions, vertexCount);
+        if (size == null) {
             return null; // Degenerate face
         }
-
-        Vector3f tangent = frame[0];
-        Vector3f bitangent = frame[1];
-
-        // Use first vertex as reference point
-        float refX = positions[0];
-        float refY = positions[1];
-        float refZ = positions[2];
-
-        // Project all vertices onto tangent frame and compute bounds
-        float minS = Float.MAX_VALUE, maxS = -Float.MAX_VALUE;
-        float minT = Float.MAX_VALUE, maxT = -Float.MAX_VALUE;
-
-        for (int i = 0; i < vertexCount; i++) {
-            float dx = positions[i * 3]     - refX;
-            float dy = positions[i * 3 + 1] - refY;
-            float dz = positions[i * 3 + 2] - refZ;
-
-            float s = dx * tangent.x + dy * tangent.y + dz * tangent.z;
-            float t = dx * bitangent.x + dy * bitangent.y + dz * bitangent.z;
-
-            minS = Math.min(minS, s);
-            maxS = Math.max(maxS, s);
-            minT = Math.min(minT, t);
-            maxT = Math.max(maxT, t);
-        }
-
-        float worldWidth = maxS - minS;
-        float worldHeight = maxT - minT;
-
-        // Convert to pixels
+        float worldWidth = size[0];
+        float worldHeight = size[1];
         int pixelW = toEvenClamped(Math.round(worldWidth * pixelsPerUnit));
         int pixelH = toEvenClamped(Math.round(worldHeight * pixelsPerUnit));
 

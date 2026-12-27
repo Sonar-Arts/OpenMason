@@ -3,7 +3,6 @@ package com.openmason.engine.modeling;
 import com.openmason.engine.format.omo.OMOFormat;
 import com.openmason.engine.modeling.core.EditCostStats;
 import com.openmason.engine.modeling.core.MeshGpuState;
-import com.openmason.engine.modeling.core.PointGrid;
 import com.openmason.engine.modeling.parts.ModelPartDescriptor;
 import com.openmason.engine.modeling.parts.ModelPartManager;
 import com.openmason.engine.modeling.parts.PartMeshRebuilder;
@@ -28,8 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * #175 F1, GL-free: the positions-only drag path (batched move + one commit) ends where the old full path ended,
  * listeners get one batched call per move, a position refresh keeps the draw batches when the triangles did not
- * change, a deferred load derives once, the batched part sync equals the one-by-one sync, and the point grid
- * equals a brute-force scan.
+ * change, a deferred load derives once, the batched part sync equals the one-by-one sync.
  */
 class EditCostFixesTest {
 
@@ -256,21 +254,4 @@ class EditCostFixesTest {
                 g.triangleToFaceId().clone());
     }
 
-    @Test
-    void thePointGridFindsWhatABruteForceScanFinds() {
-        Random r = new Random(11);
-        float[] xyz = new float[3000];
-        for (int i = 0; i < xyz.length; i++) xyz[i] = Math.round(r.nextFloat() * 40f) * 0.05f;
-        float radius = 0.06f;
-        PointGrid grid = new PointGrid(xyz, null, radius);
-        for (int q = 0; q < 200; q++) {
-            float x = r.nextFloat() * 2f, y = r.nextFloat() * 2f, z = r.nextFloat() * 2f;
-            boolean[] hit = new boolean[1000];
-            grid.query(x, y, z, radius * radius, (i, d) -> hit[i] = true);
-            for (int i = 0; i < 1000; i++) {
-                float dx = xyz[i * 3] - x, dy = xyz[i * 3 + 1] - y, dz = xyz[i * 3 + 2] - z;
-                assertEquals(dx * dx + dy * dy + dz * dz <= radius * radius, hit[i], "point " + i);
-            }
-        }
-    }
 }

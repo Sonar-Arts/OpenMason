@@ -2,15 +2,10 @@ package com.openmason.engine.modeling.editable.ops;
 
 import com.openmason.engine.modeling.editable.EditableMesh;
 
-/**
- * Delete a face, leaving its vertices in place (holes and later re-fills are
- * a feature; orphan vertices are allowed). The caller is responsible for
- * removing the face's texture mapping ({@code FaceTextureManager}).
- */
+/** Deletes a face and leaves its vertices. Its texture mapping is the caller's to remove. */
 public final class DeleteFaceOp {
 
     private DeleteFaceOp() {
-        // Static op — no instantiation
     }
 
     /** @return true if the face existed and was removed */

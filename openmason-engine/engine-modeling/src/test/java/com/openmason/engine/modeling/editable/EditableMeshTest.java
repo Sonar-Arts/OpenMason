@@ -26,7 +26,7 @@ class EditableMeshTest {
     void setPositionMovesSharedVertexForAllFaces() {
         EditableMesh mesh = TestMeshes.cube();
         // Vertex 0 is shared by 3 cube faces.
-        int sharedFaces = mesh.facesWithVertex(0).size();
+        long sharedFaces = mesh.faces().stream().filter(f -> f.containsVertex(0)).count();
         assertEquals(3, sharedFaces);
 
         mesh.setPosition(0, new Vector3f(9, 9, 9));
@@ -88,16 +88,6 @@ class EditableMeshTest {
         assertTrue(copy.face(0) != null);
         MeshInvariants.assertValid(copy);
         MeshInvariants.assertClosedManifold(copy);
-    }
-
-    @Test
-    void facesWithEdgeFindsBothBorderingFaces() {
-        EditableMesh mesh = TestMeshes.cube();
-        // Every cube edge borders exactly 2 faces.
-        EditableFace front = mesh.face(0);
-        int a = front.vertexAt(0);
-        int b = front.vertexAt(1);
-        assertEquals(2, mesh.facesWithEdge(a, b).size());
     }
 
     @Test

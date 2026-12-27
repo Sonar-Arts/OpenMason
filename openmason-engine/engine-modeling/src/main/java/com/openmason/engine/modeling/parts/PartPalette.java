@@ -1,325 +1,119 @@
 package com.openmason.engine.modeling.parts;
 
-import com.openmason.engine.modeling.editable.RenderMesh;
+import com.openmason.engine.modeling.core.NativeModel;
 import com.openmason.engine.rig.JointPalette;
 import com.openmason.engine.rig.PackedSkin;
 import com.openmason.engine.rig.Skin;
 import org.joml.Matrix4f;
 
+import java.lang.foreign.MemorySegment;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
- * The editable model's part and bone transforms as GPU matrices (OpenMason #175 F2). GL-free.
+ * Draws parts where they are over a mesh baked where they were: every render corner is skinned to a slot of a palette, so a
+ * gizmo drag or a preview pose costs one palette a frame. Binding and matrices are native ({@code med_palette_bind},
+ * {@code med_palette_fill}); this remembers when to bind again and asks the {@link PartSkinSource} for skins and pose.
  *
- * <p>The part manager bakes every visible part's effective world matrix {@code B_p} into the combined mesh at each
- * structural rebuild ({@link ModelPartManager#getBakedWorldMatrix}). This class binds every render corner to a
- * palette SLOT once per structural rebuild ({@link #refresh}, a per-corner {@link PackedSkin}) and fills the slots
- * every frame ({@link #fill}):
- * <ul>
- *   <li>slot 0: corners no part owns: {@code base};</li>
- *   <li>slot {@code 1 + i}: the rigid corners of part {@code i}: {@code base · W_i · B_i⁻¹} ({@code W_i} = the part's
- *       CURRENT effective world matrix; exactly {@code base} while {@code W_i == B_i});</li>
- *   <li>one slot per (skinned part {@code p}, source joint {@code j}) pair while the {@link PartSkinSource} poses:
- *       {@code base · K_j · R_p · B_p⁻¹}: the baked vertex back to part-local space, to its rest (bind) placement
- *       {@code R_p}, then skinned by {@code K_j}. Weights are the source skin's own {@link Skin#pack} quantization, so
- *       the GPU result equals {@link Skin#deform} of the rest positions with the source's skin matrices.</li>
- * </ul>
- * A part / bone gizmo drag or a pose change therefore costs a palette upload; the vertices are re-baked only when
- * the part manager rebuilds (gizmo release).
+ * <p>Slot 0 is the model matrix (what belongs to no part), then one slot a part, then one for each joint a part's skin uses.
  */
 public final class PartPalette {
 
-    /** Marker the native packer writes for unweighted vertices (rigid to their part). */
+    /** The joint in a packed skin that means the part itself. */
     private static final int RIGID_MARK = 65535;
 
-    private String[] slotPart = new String[0];
-    private int[] slotJoint = new int[0];
-    private int slotCount;
-    private PackedSkin packed;
-
+    private final NativeModel model;
+    private NativeModel.Binding binding;
     private boolean structureDirty = true;
-    private boolean packedPosing;
-    private long packedRevision;
-    private int packedCorners = -1;
-    private boolean lastDeformed;
-    private long lastFillRebuild = -1;
+    private boolean boundPosing;
+    private long boundRevision;
     private long version;
+    private boolean lastDeformed;
+    private long lastFillBakes = -1;
 
-    private final Matrix4f scratch = new Matrix4f();
-    private final Matrix4f scratch2 = new Matrix4f();
+    public PartPalette(NativeModel model) {
+        this.model = model;
+    }
 
-    /** The corner bindings must be rebuilt (a structural derive: corners, faces or parts changed). */
+    /** The mesh or the parts changed: bind again at the next {@link #refresh}. */
     public void invalidate() {
         structureDirty = true;
     }
 
-    /** The current per-corner skin (null before the first {@link #refresh}). */
+    /** The skin of the render corners, or null before the first {@link #refresh}. */
     public PackedSkin packed() {
-        return packed;
+        return binding == null ? null : binding.skin();
     }
 
-    /** Bumped by every rebuild of the corner bindings (hosts upload {@link #packed()} when it moved). */
+    /** Changes with {@link #packed()}. */
     public long version() {
         return version;
     }
 
-    /** Palette slots of the current binding. */
     public int slotCount() {
-        return slotCount;
+        return binding == null ? 0 : binding.slots();
     }
 
-    /**
-     * Whether the last {@link #fill} moved anything away from the baked vertices, and the part manager has not
-     * re-baked since.
-     */
+    /** Whether the last {@link #fill} drew something where it is not baked, and no bake has happened since. */
     public boolean lastFillDeformed(ModelPartManager parts) {
-        return lastDeformed && lastFillRebuild == parts.getRebuildCount();
+        return lastDeformed && lastFillBakes == parts.getRebuildCount();
     }
 
-    /**
-     * Rebuilds the corner bindings when stale.
-     *
-     * @param mesh    the render mesh the GPU draws (corners)
-     * @param soupMap the import's editable-vertex-id → combined-soup-indices map (null = unknown: skinned parts
-     *                then draw rigidly)
-     * @param parts   the part manager
-     * @return the new per-corner skin when it changed (upload it), else null
-     */
-    public PackedSkin refresh(RenderMesh mesh, int[][] soupMap, ModelPartManager parts) {
+    /** Binds the corners if the structure, the skins or whether they are posed changed. */
+    public void refresh(ModelPartManager parts) {
         PartSkinSource source = parts.getPartSkinSource();
         boolean posing = source != null && source.posing();
         long revision = posing ? source.revision() : 0L;
-        int corners = mesh != null ? mesh.cornerCount() : 0;
-        if (!structureDirty && packed != null && posing == packedPosing && revision == packedRevision
-                && corners == packedCorners) {
-            return null;
-        }
-        build(mesh, soupMap, parts.getAllParts(), parts, posing ? source : null);
+        if (!structureDirty && binding != null && posing == boundPosing && revision == boundRevision) return;
+        binding = model.bindPalette(posing ? skins(parts.getAllParts(), source) : null);
         structureDirty = false;
-        packedPosing = posing;
-        packedRevision = revision;
-        packedCorners = corners;
-        return packed;
-    }
-
-    private void build(RenderMesh mesh, int[][] soupMap, List<ModelPartDescriptor> parts, ModelPartManager pm,
-                       PartSkinSource source) {
-        int corners = mesh != null ? mesh.cornerCount() : 0;
-        int partCount = parts.size();
-
-        // Slots: 0 static, 1 + i rigid part i, then skinned (part, joint) pairs.
-        Map<Long, Integer> pairSlots = new HashMap<>();
-        int[] pairJoint = new int[8];
-        int[] pairPart = new int[8];
-        int slots = 1 + partCount;
-
-        // Face → part index (visible parts' stable face ranges).
-        int[] cornerPart = new int[corners];
-        Arrays.fill(cornerPart, -1);
-        if (mesh != null && corners > 0) {
-            int maxFace = -1;
-            for (int f : mesh.triangleToFaceId()) maxFace = Math.max(maxFace, f);
-            int[] facePart = new int[maxFace + 1];
-            Arrays.fill(facePart, -1);
-            for (int i = 0; i < partCount; i++) {
-                MeshRange r = parts.get(i).meshRange();
-                if (r == null || r.vertexCount() == 0) continue;
-                int end = Math.min(facePart.length, r.faceStart() + r.faceCount());
-                for (int f = Math.max(0, r.faceStart()); f < end; f++) facePart[f] = i;
-            }
-            int[] indices = mesh.indices();
-            int[] triFace = mesh.triangleToFaceId();
-            for (int t = 0; t < triFace.length; t++) {
-                int f = triFace[t];
-                int p = f >= 0 && f < facePart.length ? facePart[f] : -1;
-                for (int k = 0; k < 3; k++) {
-                    int c = indices[t * 3 + k];
-                    if (c >= 0 && c < corners) cornerPart[c] = p;
-                }
-            }
-        }
-
-        // Skinned parts (only while posing): their own packed skins over part-local vertices.
-        PackedSkin[] partSkin = new PackedSkin[partCount];
-        if (source != null && soupMap != null && mesh != null) {
-            for (int i = 0; i < partCount; i++) {
-                ModelPartDescriptor p = parts.get(i);
-                Skin skin = source.skinOf(p.id());
-                MeshRange r = p.meshRange();
-                PartMeshRebuilder.PartGeometry geo = pm.getPartGeometry(p.id());
-                if (skin == null || skin.weightedCount() == 0 || r == null || geo == null
-                        || r.vertexCount() != geo.vertexCount() || skin.vertexCount() != geo.vertexCount()) {
-                    continue;
-                }
-                int[] mark = new int[skin.vertexCount()];
-                Arrays.fill(mark, RIGID_MARK);
-                partSkin[i] = skin.pack(mark);
-            }
-        }
-
-        int[] ranges = new int[corners * 2];
-        short[] influences = new short[Math.max(2, corners * 2)];
-        int records = 0;
-        for (int c = 0; c < corners; c++) {
-            int p = cornerPart[c];
-            PackedSkin ps = p >= 0 ? partSkin[p] : null;
-            int local = ps != null ? localVertex(mesh, soupMap, c, parts.get(p).meshRange()) : -1;
-            ranges[c * 2] = records;
-            if (ps == null || local < 0) {
-                influences = grow(influences, records + 1);
-                influences[records * 2] = (short) (p >= 0 ? 1 + p : 0);
-                influences[records * 2 + 1] = (short) PackedSkin.WEIGHT_ONE;
-                records++;
-                ranges[c * 2 + 1] = 1;
-                continue;
-            }
-            int off = ps.ranges()[local * 2];
-            int count = ps.ranges()[local * 2 + 1];
-            influences = grow(influences, records + count);
-            for (int k = 0; k < count; k++) {
-                int joint = Short.toUnsignedInt(ps.influences()[(off + k) * 2]);
-                short weight = ps.influences()[(off + k) * 2 + 1];
-                int slot;
-                if (joint == RIGID_MARK) {
-                    slot = 1 + p;
-                } else {
-                    long key = ((long) p << 32) | joint;
-                    Integer s = pairSlots.get(key);
-                    if (s == null) {
-                        s = slots++;
-                        pairSlots.put(key, s);
-                        int pi = s - 1 - partCount;
-                        if (pi >= pairJoint.length) {
-                            pairJoint = Arrays.copyOf(pairJoint, pi * 2 + 2);
-                            pairPart = Arrays.copyOf(pairPart, pi * 2 + 2);
-                        }
-                        pairJoint[pi] = joint;
-                        pairPart[pi] = p;
-                    }
-                    slot = s;
-                }
-                influences[(records + k) * 2] = (short) slot;
-                influences[(records + k) * 2 + 1] = weight;
-            }
-            records += count;
-            ranges[c * 2 + 1] = count;
-        }
-
-        slotCount = slots;
-        slotPart = new String[slots];
-        slotJoint = new int[slots];
-        slotJoint[0] = -1;
-        for (int i = 0; i < partCount; i++) {
-            slotPart[1 + i] = parts.get(i).id();
-            slotJoint[1 + i] = -1;
-        }
-        for (int s = 1 + partCount; s < slots; s++) {
-            int pi = s - 1 - partCount;
-            slotPart[s] = parts.get(pairPart[pi]).id();
-            slotJoint[s] = pairJoint[pi];
-        }
-        packed = new PackedSkin(ranges, Arrays.copyOf(influences, records * 2));
+        boundPosing = posing;
+        boundRevision = revision;
         version++;
     }
 
-    /** The part-local vertex corner {@code c} stands for inside {@code range}, or -1. */
-    private static int localVertex(RenderMesh mesh, int[][] soupMap, int c, MeshRange range) {
-        int vertexId = mesh.cornerToVertexId()[c];
-        if (vertexId < 0 || vertexId >= soupMap.length || soupMap[vertexId] == null) return -1;
-        for (int s : soupMap[vertexId]) {
-            if (range.containsVertex(s)) return range.toLocalVertex(s);
+    private static PackedSkin[] skins(List<ModelPartDescriptor> parts, PartSkinSource source) {
+        PackedSkin[] out = new PackedSkin[parts.size()];
+        for (int i = 0; i < out.length; i++) {
+            Skin skin = source.skinOf(parts.get(i).id());
+            if (skin == null || skin.weightedCount() == 0) continue;
+            int[] mark = new int[skin.vertexCount()];
+            Arrays.fill(mark, RIGID_MARK);
+            out[i] = skin.pack(mark);
         }
-        return -1;
-    }
-
-    private static short[] grow(short[] a, int records) {
-        return records * 2 <= a.length ? a : Arrays.copyOf(a, Math.max(records * 2, a.length * 2));
+        return out;
     }
 
     /**
-     * Fills {@code out} with this frame's slot matrices (see the class doc), sized to {@link #slotCount()}.
+     * Fills the palette for one draw.
      *
-     * @param base the model matrix every slot starts with
-     * @return true when any slot moves its corners away from the baked positions
+     * @param base the model matrix
+     * @return true when a slot is not {@code base}: something is drawn where it is not baked
      */
     public boolean fill(ModelPartManager parts, Matrix4f base, JointPalette out) {
-        int slots = Math.max(1, slotCount);
+        int slots = Math.max(1, slotCount());
         out.ensureCapacity(slots);
-        out.set(0, base, base);
-        boolean deformed = false;
-        Map<String, Matrix4f> current = new HashMap<>();
-        for (int s = 1; s < slotCount; s++) {
-            String partId = slotPart[s];
-            Matrix4f baked = parts.getBakedWorldMatrix(partId);
-            if (baked == null) {
-                out.set(s, base, base);
-                continue;
-            }
-            Matrix4f world = current.computeIfAbsent(partId, parts::getEffectiveWorldMatrix);
-            if (slotJoint[s] < 0) {
-                if (world.equals(baked)) {
-                    out.set(s, base, base);
-                } else {
-                    scratch.set(base).mul(world).mul(parts.getBakedInverse(partId, scratch2));
-                    out.set(s, scratch, scratch);
-                    deformed = true;
-                }
-            }
-        }
-        if (hasPairs()) {
-            fillPairs(parts, base, out);
-            deformed = true; // a posed skin
-        }
-        out.nativeWritten(slots);
-        lastDeformed = deformed;
-        lastFillRebuild = parts.getRebuildCount();
-        return deformed;
-    }
-
-    private boolean hasPairs() {
-        for (int s = 1; s < slotCount; s++) if (slotJoint[s] >= 0) return true;
-        return false;
-    }
-
-    private void fillPairs(ModelPartManager parts, Matrix4f base, JointPalette out) {
+        Matrix4f[] joints = null;
+        Matrix4f[] rest = null;
         PartSkinSource source = parts.getPartSkinSource();
-        PartSkinSource.Pose pose = source != null && source.posing() ? source.pose(parts.getAllParts()) : null;
-        Map<String, Matrix4f> current = new HashMap<>();
-        for (int s = 1; s < slotCount; s++) {
-            if (slotJoint[s] < 0) continue;
-            String partId = slotPart[s];
-            Matrix4f baked = parts.getBakedWorldMatrix(partId);
-            if (baked == null) {
-                out.set(s, base, base);
-                continue;
-            }
-            Matrix4f rest = pose != null ? pose.partRest().get(partId) : null;
-            int j = slotJoint[s];
-            Matrix4f k = pose != null && j < pose.jointSkin().length ? pose.jointSkin()[j] : null;
-            if (rest == null) {
-                // Unresolvable pose: the corner follows its part rigidly.
-                Matrix4f world = current.computeIfAbsent(partId, parts::getEffectiveWorldMatrix);
-                scratch.set(base).mul(world);
-            } else {
-                scratch.set(base);
-                if (k != null) scratch.mul(k);
-                scratch.mul(rest);
-            }
-            scratch.mul(parts.getBakedInverse(partId, scratch2));
-            out.set(s, scratch, scratch);
+        List<ModelPartDescriptor> all = parts.getAllParts();
+        if (slots > 1 + all.size() && source != null && source.posing()) {
+            PartSkinSource.Pose pose = source.pose(all);
+            joints = pose.jointSkin();
+            rest = all.stream().map(p -> pose.partRest().get(p.id())).toArray(Matrix4f[]::new);
         }
+        lastDeformed = model.fillPalette(base, joints, rest, out.nativeSkin(), slots);
+        MemorySegment.copy(out.nativeSkin(), 0, out.nativeWorld(), 0, 64L * slots);
+        out.nativeWritten(slots);
+        lastFillBakes = parts.getRebuildCount();
+        return lastDeformed;
     }
 
-    /**
-     * The CPU twin of the GPU skin: every corner of {@code bakedCorners} ({@code x,y,z} per corner) moved by its
-     * slots in {@code palette} with the packed unorm16 weights, accumulated in double (tests, diagnostics).
-     */
+    /** What the vertex shader makes of the baked corners with a palette (tests and diagnostics). */
     public float[] deform(float[] bakedCorners, JointPalette palette) {
-        float[] out = new float[bakedCorners.length];
+        PackedSkin packed = packed();
         if (packed == null) return bakedCorners.clone();
+        float[] out = new float[bakedCorners.length];
         Matrix4f m = new Matrix4f();
         int n = Math.min(packed.vertexCount(), bakedCorners.length / 3);
         for (int c = 0; c < n; c++) {

@@ -1,5 +1,6 @@
 package com.openmason.engine.modeling.editable.ops;
 
+import com.openmason.engine.modeling.editable.TestMeshes;
 import com.openmason.engine.modeling.editable.EditableFace;
 import com.openmason.engine.modeling.editable.EditableMesh;
 import com.openmason.engine.modeling.editable.MeshInvariants;
@@ -73,8 +74,8 @@ class FaceOpsTest {
         assertEquals(4, child.loopLength());
 
         // Shared edge (1,4) traversed once per direction — consistent winding.
-        int p = parent.adjacentPairIndex(1, 4);
-        int c = child.adjacentPairIndex(1, 4);
+        int p = TestMeshes.edgeAt(parent, 1, 4);
+        int c = TestMeshes.edgeAt(child, 1, 4);
         assertTrue(p >= 0 && c >= 0);
         assertTrue(parent.vertexAt(p) != child.vertexAt(c),
             "the two halves traverse the shared edge in opposite directions");

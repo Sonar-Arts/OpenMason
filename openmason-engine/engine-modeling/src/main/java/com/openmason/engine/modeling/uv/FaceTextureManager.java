@@ -1,42 +1,69 @@
 package com.openmason.engine.modeling.uv;
 
+import com.openmason.engine.modeling.core.NativeModel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
- * Central coordinator for per-face UV data.
+ * Which material, and which rectangle of its texture, each face shows, and the materials. A view of the native model
+ * document ({@link NativeModel}), either of its own or of an {@link com.openmason.engine.modeling.EditableModel}'s; edits of
+ * the mesh keep the mappings in step there.
  *
- * <p>Manages two maps:
- * <ul>
- *   <li>{@code faceId → FaceTextureMapping} — one entry per mesh face</li>
- *   <li>{@code materialId → MaterialDefinition} — registered materials</li>
- * </ul>
- *
- * <p>Called by processors after topology changes to keep UV data consistent:
- * <ul>
- *   <li><b>Edge insertion (face split)</b> → {@link #propagateSplitUV} — children inherit proportional UV sub-regions</li>
- *   <li><b>Face deletion</b> → {@link #removeFaceMapping} — UV mapping removed</li>
- *   <li><b>Face creation</b> → {@link #assignDefaultMapping} — full region of assigned material</li>
- *   <li><b>Knife tool</b> → combination of subdivision + split propagation</li>
- * </ul>
- *
- * <p>The default material ({@link MaterialDefinition#DEFAULT}, ID 0) is always
- * registered and cannot be removed.
+ * <p>The default material ({@link MaterialDefinition#DEFAULT}, ID 0) is always registered. A change here is seen in the
+ * render mesh at the next derivation.
  */
 public final class FaceTextureManager implements IFaceTextureManager {
 
     private static final Logger logger = LoggerFactory.getLogger(FaceTextureManager.class);
 
-    private final Map<Integer, FaceTextureMapping> faceMappings = new HashMap<>();
-    private final Map<Integer, MaterialDefinition> materials = new HashMap<>();
+    private final NativeModel model;
 
-    /**
-     * Creates a new manager with the default material pre-registered.
-     */
+    // Copies of what was last read; `epoch` says from when. Lookups come once per face, often between writes, so a write here
+    // goes into them too. The lists (null = ask again) have an order of their own.
+    private final Map<Integer, FaceTextureMapping> mappings = new HashMap<>();
+    private final Map<Integer, MaterialDefinition> materials = new HashMap<>();
+    private List<FaceTextureMapping> mappingList = List.of();
+    private List<MaterialDefinition> materialList = List.of();
+    private long epoch = -1;
+
     public FaceTextureManager() {
-        materials.put(MaterialDefinition.DEFAULT.materialId(), MaterialDefinition.DEFAULT);
+        this(new NativeModel(true));
+    }
+
+    /** The textures of a model document. */
+    public FaceTextureManager(NativeModel model) {
+        this.model = model;
+    }
+
+    /** The document behind this view. */
+    public NativeModel nativeModel() {
+        return model;
+    }
+
+    private void refresh() {
+        if (epoch == model.texturesEpoch()) return;
+        epoch = model.texturesEpoch();
+        mappingList = Collections.unmodifiableList(model.mappings());
+        materialList = Collections.unmodifiableList(model.materials());
+        mappings.clear();
+        for (FaceTextureMapping m : mappingList) mappings.put(m.faceId(), m);
+        materials.clear();
+        for (MaterialDefinition m : materialList) materials.put(m.materialId(), m);
+    }
+
+    /** Makes a change to the document and the same one to the copies. */
+    private void write(Runnable change, Runnable copies) {
+        refresh();
+        change.run();
+        copies.run();
+        epoch = model.texturesEpoch();
     }
 
     // ── Face mapping operations ──────────────────────────────────────────
@@ -46,29 +73,42 @@ public final class FaceTextureManager implements IFaceTextureManager {
         if (mapping == null) {
             throw new IllegalArgumentException("mapping must not be null");
         }
-        faceMappings.put(mapping.faceId(), mapping);
-        logger.debug("Set face mapping: face {} → material {}, region {}",
-            mapping.faceId(), mapping.materialId(), mapping.uvRegion());
+        setFaceMappings(List.of(mapping));
+    }
+
+    /** {@link #setFaceMapping} for many faces. */
+    public void setFaceMappings(Collection<FaceTextureMapping> changed) {
+        write(() -> model.mapFaces(changed), () -> {
+            for (FaceTextureMapping m : changed) mappings.put(m.faceId(), complete(m));
+            mappingList = null;
+        });
+    }
+
+    /** As the document keeps it: no region is the whole texture, no rotation is none. */
+    private static FaceTextureMapping complete(FaceTextureMapping m) {
+        if (m.uvRegion() != null && m.uvRotation() != null) return m;
+        return new FaceTextureMapping(m.faceId(), m.materialId(),
+            m.uvRegion() != null ? m.uvRegion() : FaceTextureMapping.FULL_REGION,
+            m.uvRotation() != null ? m.uvRotation() : FaceTextureMapping.UVRotation.NONE, m.autoResize(), m.authoredUVs());
     }
 
     @Override
     public FaceTextureMapping getFaceMapping(int faceId) {
-        return faceMappings.get(faceId);
+        refresh();
+        return mappings.get(faceId);
     }
 
     @Override
     public boolean hasFaceMapping(int faceId) {
-        return faceMappings.containsKey(faceId);
+        return getFaceMapping(faceId) != null;
     }
 
     @Override
     public void removeFaceMapping(int faceId) {
-        FaceTextureMapping removed = faceMappings.remove(faceId);
-        if (removed != null) {
-            logger.debug("Removed face mapping: face {}", faceId);
-        } else {
-            logger.debug("No face mapping to remove for face {}", faceId);
-        }
+        write(() -> model.unmapFace(faceId), () -> {
+            mappings.remove(faceId);
+            mappingList = null;
+        });
     }
 
     // ── Material operations ──────────────────────────────────────────────
@@ -78,31 +118,28 @@ public final class FaceTextureManager implements IFaceTextureManager {
         if (material == null) {
             throw new IllegalArgumentException("material must not be null");
         }
-        materials.put(material.materialId(), material);
+        write(() -> model.setMaterial(material), () -> {
+            materials.put(material.materialId(), material);
+            materialList = null;
+        });
         logger.debug("Registered material: {} (ID {})", material.name(), material.materialId());
     }
 
     @Override
     public MaterialDefinition getMaterial(int materialId) {
+        refresh();
         return materials.get(materialId);
     }
 
     @Override
     public boolean hasMaterial(int materialId) {
-        return materials.containsKey(materialId);
+        return getMaterial(materialId) != null;
     }
 
     @Override
     public void removeMaterial(int materialId) {
-        if (materialId == MaterialDefinition.DEFAULT.materialId()) {
+        if (!model.removeMaterial(materialId) && materialId == MaterialDefinition.DEFAULT.materialId()) {
             logger.warn("Cannot remove the default material (ID {})", materialId);
-            return;
-        }
-        MaterialDefinition removed = materials.remove(materialId);
-        if (removed != null) {
-            logger.debug("Removed material: {} (ID {})", removed.name(), materialId);
-        } else {
-            logger.debug("No material to remove for ID {}", materialId);
         }
     }
 
@@ -110,49 +147,29 @@ public final class FaceTextureManager implements IFaceTextureManager {
 
     @Override
     public void assignDefaultMapping(int faceId, int materialId) {
-        int resolvedMaterialId = materials.containsKey(materialId)
-            ? materialId
-            : MaterialDefinition.DEFAULT.materialId();
+        assignDefaultMappings(new int[] {faceId}, new int[] {materialId});
+    }
 
-        if (resolvedMaterialId != materialId) {
-            logger.warn("Material {} not registered — falling back to default material for face {}",
-                materialId, faceId);
-        }
-
-        FaceTextureMapping mapping = FaceTextureMapping.defaultMapping(faceId, resolvedMaterialId);
-        faceMappings.put(faceId, mapping);
-        logger.debug("Assigned default mapping: face {} → material {}", faceId, resolvedMaterialId);
+    /** {@link #assignDefaultMapping} for many faces: {@code materialIds[i]} for {@code faceIds[i]}. */
+    public void assignDefaultMappings(int[] faceIds, int[] materialIds) {
+        write(() -> {
+            int unknown = model.mapWhole(faceIds, materialIds);
+            if (unknown > 0) {
+                logger.warn("{} of {} face(s) got the default material: theirs is not registered", unknown, faceIds.length);
+            }
+        }, () -> {
+            for (int i = 0; i < faceIds.length; i++) {
+                int material = materials.containsKey(materialIds[i]) ? materialIds[i] : MaterialDefinition.DEFAULT.materialId();
+                mappings.put(faceIds[i], FaceTextureMapping.defaultMapping(faceIds[i], material));
+            }
+            mappingList = null;
+        });
     }
 
     @Override
     public void propagateSplitUV(int parentFaceId, int childFaceIdA, int childFaceIdB,
                                  float t, boolean horizontal) {
-        FaceTextureMapping parentMapping = faceMappings.get(parentFaceId);
-
-        if (parentMapping == null) {
-            logger.debug("No mapping for parent face {} — assigning default mappings to children {} and {}",
-                parentFaceId, childFaceIdA, childFaceIdB);
-            assignDefaultMapping(childFaceIdA, MaterialDefinition.DEFAULT.materialId());
-            assignDefaultMapping(childFaceIdB, MaterialDefinition.DEFAULT.materialId());
-            return;
-        }
-
-        float clampedT = Math.clamp(t, 0.0f, 1.0f);
-
-        FaceTextureMapping childA = FaceTextureMapping.fromParentSplit(
-            childFaceIdA, parentMapping, 0.0f, clampedT, horizontal);
-
-        FaceTextureMapping childB = FaceTextureMapping.fromParentSplit(
-            childFaceIdB, parentMapping, clampedT, 1.0f, horizontal);
-
-        // Remove parent first to handle childFaceIdA == parentFaceId (edge insertion reuses parent ID)
-        faceMappings.remove(parentFaceId);
-        faceMappings.put(childFaceIdA, childA);
-        faceMappings.put(childFaceIdB, childB);
-
-        logger.debug("Split UV: parent face {} → child A {} [0..{}], child B {} [{}..1] ({})",
-            parentFaceId, childFaceIdA, clampedT, childFaceIdB, clampedT,
-            horizontal ? "horizontal" : "vertical");
+        model.splitMapping(parentFaceId, childFaceIdA, childFaceIdB, t, horizontal);
     }
 
     // ── Queries ──────────────────────────────────────────────────────────
@@ -160,74 +177,48 @@ public final class FaceTextureManager implements IFaceTextureManager {
     @Override
     public Map<Integer, List<Integer>> getFaceIdsByMaterial() {
         Map<Integer, List<Integer>> grouped = new HashMap<>();
-
-        for (FaceTextureMapping mapping : faceMappings.values()) {
-            grouped.computeIfAbsent(mapping.materialId(), k -> new ArrayList<>())
-                   .add(mapping.faceId());
+        for (FaceTextureMapping m : getAllMappings()) {
+            grouped.computeIfAbsent(m.materialId(), k -> new ArrayList<>()).add(m.faceId());
         }
-
-        // Wrap inner lists as unmodifiable
-        Map<Integer, List<Integer>> result = new HashMap<>();
-        for (Map.Entry<Integer, List<Integer>> entry : grouped.entrySet()) {
-            result.put(entry.getKey(), Collections.unmodifiableList(entry.getValue()));
-        }
-        return Collections.unmodifiableMap(result);
+        grouped.replaceAll((material, faces) -> Collections.unmodifiableList(faces));
+        return Collections.unmodifiableMap(grouped);
     }
 
+    /** As they are now, in the order files list them. */
     @Override
     public Collection<FaceTextureMapping> getAllMappings() {
-        return Collections.unmodifiableCollection(faceMappings.values());
+        refresh();
+        if (mappingList == null) mappingList = Collections.unmodifiableList(model.mappings());
+        return mappingList;
     }
 
+    /** As they are now, in the order files list them. */
     @Override
     public Collection<MaterialDefinition> getAllMaterials() {
-        return Collections.unmodifiableCollection(materials.values());
+        refresh();
+        if (materialList == null) materialList = Collections.unmodifiableList(model.materials());
+        return materialList;
     }
 
     @Override
     public int getFaceMappingCount() {
-        return faceMappings.size();
+        return getAllMappings().size();
     }
 
     @Override
     public int getMaterialCount() {
-        return materials.size();
+        return getAllMaterials().size();
     }
 
     // ── Bulk operations ───────────────────────────────────────────────────
 
     @Override
     public void remapFaceIds(Map<Integer, Integer> oldToNew) {
-        if (oldToNew == null || oldToNew.isEmpty()) {
-            return;
-        }
-
-        // Collect all mappings that need remapping. Every old id is removed before any new one is written, so a
-        // face that moves onto an id another face (or a dropped one) held never loses its mapping to that one.
-        // A negative new id (PartMeshRebuilder.RebuildResult.DROPPED_FACE) means the face is gone: no new entry.
-        Map<Integer, FaceTextureMapping> remapped = new HashMap<>();
-        for (var entry : oldToNew.entrySet()) {
-            int oldId = entry.getKey();
-            int newId = entry.getValue();
-            FaceTextureMapping existing = faceMappings.remove(oldId);
-            if (existing != null && newId >= 0) {
-                remapped.put(newId, existing.withFaceId(newId));
-            }
-        }
-
-        // Apply remapped entries
-        faceMappings.putAll(remapped);
-
-        logger.debug("Remapped {} face IDs", remapped.size());
+        if (oldToNew != null && !oldToNew.isEmpty()) model.renumberMappings(oldToNew);
     }
-
-    // ── Lifecycle ────────────────────────────────────────────────────────
 
     @Override
     public void clear() {
-        faceMappings.clear();
-        materials.clear();
-        materials.put(MaterialDefinition.DEFAULT.materialId(), MaterialDefinition.DEFAULT);
-        logger.debug("Cleared all face mappings and non-default materials");
+        model.clearTextures();
     }
 }

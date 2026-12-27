@@ -19,13 +19,13 @@ public final class EditCostStats {
     public enum Span {
         /** ModelPartManager: combined-mesh rebuild (bake + import + derive, the whole event). */
         REBUILD_COMBINED("Part rebuild"),
-        /** MeshImporter.importSoup (weld + loops). */
+        /** Import of the baked parts or a loaded mesh (weld + loops), native. */
         IMPORT_SOUP("Import soup"),
         /** MeshRebuildPipeline.derive (render mesh + topology + listeners). */
         DERIVE("Derive"),
         /** The native derivation inside a derive (render mesh + topology, one pass: RenderMeshBuilder.derive). */
         RENDER_MESH("Render mesh"),
-        /** Java assembly of the topology query services inside a derive (MeshTopologyBuilder). */
+        /** Topology inside a derive, native. */
         TOPOLOGY("Topology"),
         /** Positions-only refresh of the live derivation (a drag frame / move: Derivation.movePositionsInPlace). */
         MOVE_REFRESH("Move refresh"),
@@ -128,10 +128,15 @@ public final class EditCostStats {
     /** End of a span started with {@link #begin()}. */
     public static void end(Span span, long start) {
         if (!enabled || start == 0L) return;
-        long d = System.nanoTime() - start;
+        add(span, System.nanoTime() - start);
+    }
+
+    /** A span somebody else timed (native code); 0 = it did not run. */
+    public static void add(Span span, long nanos) {
+        if (!enabled || nanos == 0L) return;
         int i = span.ordinal();
-        frameNanos[i] += d;
-        totalNanos[i] += d;
+        frameNanos[i] += nanos;
+        totalNanos[i] += nanos;
         totalCalls[i]++;
     }
 

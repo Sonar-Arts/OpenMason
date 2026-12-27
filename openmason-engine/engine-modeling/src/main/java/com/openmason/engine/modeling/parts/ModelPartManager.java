@@ -1,1406 +1,552 @@
 package com.openmason.engine.modeling.parts;
 
 import com.openmason.engine.modeling.ModelPart;
-import com.openmason.engine.modeling.ModelingConstants;
+import com.openmason.engine.modeling.core.EditCostStats;
+import com.openmason.engine.modeling.core.NativeModel;
+import com.openmason.engine.modeling.parts.PartMeshRebuilder.PartGeometry;
+import com.openmason.engine.modeling.parts.PartMeshRebuilder.RebuildResult;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.IntFunction;
 
 /**
- * Default implementation of {@link IModelPartManager}.
+ * The parts of a model: named pieces with a transform, a parent and geometry of their own, baked together into the mesh. A
+ * view of the native model document ({@link NativeModel}), either of its own or of an
+ * {@link com.openmason.engine.modeling.EditableModel}'s, plus what is only the host's: which parts are selected, and who
+ * listens.
  *
- * <p>Manages an ordered collection of {@link ModelPartDescriptor} entries,
- * each backed by raw geometry data. When parts are added, removed, transformed,
- * or merged, the manager rebuilds the combined mesh via {@link PartMeshRebuilder}
- * and provides the result to a {@link MeshConsumer} callback for GPU upload.
- *
- * <h2>Design Principles</h2>
- * <ul>
- *   <li><b>Single Responsibility</b>: Manages part descriptors and coordinates rebuilds.
- *       Does not own GPU state or rendering logic.</li>
- *   <li><b>Open/Closed</b>: New part types can be added via the same interface
- *       without modifying manager internals.</li>
- *   <li><b>Dependency Inversion</b>: Depends on abstractions ({@link MeshConsumer})
- *       rather than concrete renderer classes.</li>
- * </ul>
- *
- * <h2>Thread Safety</h2>
- * <p>Not thread-safe. All calls must be made from the main/render thread.
- * Listeners are stored in a CopyOnWriteArrayList for safe iteration during notification.
+ * <p>Any change to a part bakes the visible ones again, except inside a
+ * {@linkplain #beginTransformInteraction() transform interaction}. Then listeners are told. Not thread-safe.
  */
-public class ModelPartManager implements IModelPartManager {
+public final class ModelPartManager {
 
-    // Translates a LIVE render-mesh vertex index (corner) into ALL of its
-    // combined-soup vertex indices (the space MeshRange describes). Identity by
-    // default; EditableModel installs a resolver because the derived render mesh
-    // duplicates corners per face AND welds coincident soup vertices — a shared
-    // seam vertex maps into several parts' ranges. Empty array = unknown vertex.
-    private java.util.function.IntFunction<int[]> combinedVertexResolver = i -> new int[]{i};
+    private static final Logger logger = LoggerFactory.getLogger(ModelPartManager.class);
 
-    /** Install the live-index → combined-soup-indices translator (see field doc). */
-    public void setCombinedVertexResolver(java.util.function.IntFunction<int[]> resolver) {
-        this.combinedVertexResolver = resolver != null ? resolver : (i -> new int[]{i});
+    private final NativeModel model;
+
+    // Copies of what was last read, and the epoch they are from.
+    private final Map<String, ModelPartDescriptor> parts = new LinkedHashMap<>();
+    private final Map<String, Integer> places = new HashMap<>();
+    private long epoch = -1;
+    private final Map<String, CachedGeometry> geometry = new HashMap<>();
+
+    private record CachedGeometry(long revision, PartGeometry geometry) {
+    }
+
+    private final LinkedHashSet<String> selectedPartIds = new LinkedHashSet<>();
+    private final List<IPartChangeListener> listeners = new CopyOnWriteArrayList<>();
+    private MeshConsumer meshConsumer;
+    private Runnable bakeListener;
+    private PartSkinSource partSkinSource;
+    private IntFunction<int[]> combinedVertexResolver = i -> new int[] {i};
+
+    /** Parts by themselves: what they are baked into goes to the {@linkplain #setMeshConsumer consumer}. */
+    public ModelPartManager() {
+        this(new NativeModel(true));
+        model.onChange(change -> {
+            if (!change.has(NativeModel.BAKED)) return;
+            EditCostStats.add(EditCostStats.Span.REBUILD_COMBINED, change.bakeNanos());
+            baked();
+        });
+    }
+
+    /** The parts of a model document. Its owner calls {@link #baked()}. */
+    public ModelPartManager(NativeModel model) {
+        this.model = model;
+    }
+
+    private Map<String, ModelPartDescriptor> parts() {
+        if (epoch != model.partsEpoch()) {
+            epoch = model.partsEpoch();
+            parts.clear();
+            places.clear();
+            for (ModelPartDescriptor part : model.parts()) {
+                places.put(part.id(), places.size());
+                parts.put(part.id(), part);
+            }
+        }
+        return parts;
+    }
+
+    /** A part's place in the document, or -1. */
+    private int place(String id) {
+        return parts().containsKey(id) ? places.get(id) : -1;
+    }
+
+    // ========== Baking ==========
+
+    /** Receives what the parts were baked into. */
+    @FunctionalInterface
+    public interface MeshConsumer {
+        void accept(RebuildResult result);
+    }
+
+    /** Only for parts by themselves; in a model the mesh follows without it. */
+    public void setMeshConsumer(MeshConsumer consumer) {
+        this.meshConsumer = consumer;
+    }
+
+    /** Run after every bake, before anybody else hears of it (null = nobody): the parts' geometry may have changed. */
+    public void setBakeListener(Runnable listener) {
+        this.bakeListener = listener;
+    }
+
+    /** The document baked its parts. */
+    public void baked() {
+        if (bakeListener != null) {
+            try {
+                bakeListener.run();
+            } catch (RuntimeException e) {
+                logger.warn("What follows a bake failed; the mesh is as baked", e);
+            }
+        }
+        if (meshConsumer != null) meshConsumer.accept(lastBake());
+    }
+
+    private RebuildResult lastBake() {
+        PartGeometry mesh = model.lastBake();
+        int[] moved = model.results();
+        Map<Integer, Integer> remap = LinkedHashMap.newLinkedHashMap(moved.length / 2);
+        for (int i = 0; i < moved.length; i += 2) remap.put(moved[i], moved[i + 1]);
+        Map<String, MeshRange> ranges = new LinkedHashMap<>();
+        for (ModelPartDescriptor part : parts().values()) {
+            if (part.visible()) ranges.put(part.id(), part.meshRange());
+        }
+        return new RebuildResult(mesh.vertices(), mesh.texCoords() != null ? mesh.texCoords() : new float[0], mesh.indices(),
+            mesh.triangleToFaceId() != null ? mesh.triangleToFaceId() : new int[0], ranges, remap);
+    }
+
+    /** Bakes the parts as they are now. */
+    public void refreshCombinedMesh() {
+        model.bake();
+    }
+
+    /** Installs the translation behind {@link #resolveCombinedVertex} (null = none needed). */
+    public void setCombinedVertexResolver(IntFunction<int[]> resolver) {
+        this.combinedVertexResolver = resolver != null ? resolver : (i -> new int[] {i});
     }
 
     /**
-     * The combined-soup vertex indices a LIVE render-mesh vertex (corner) stands for — the
-     * space {@link MeshRange} describes. Identity without an installed resolver. Empty array =
-     * unknown vertex. Used by exporters that write the render mesh but key data by part-local
-     * soup vertices (skin weights).
+     * The vertices of the baked parts ({@link MeshRange}'s numbers) behind a render corner. A vertex on a seam comes from
+     * several parts. Empty = unknown. Exporters that write the render mesh find data kept by part vertex with it (skin
+     * weights).
      */
     public int[] resolveCombinedVertex(int liveVertexIndex) {
         return combinedVertexResolver.apply(liveVertexIndex);
     }
 
-    private static final Logger logger = LoggerFactory.getLogger(ModelPartManager.class);
-
-    // Part storage (insertion-ordered)
-    private final LinkedHashMap<String, ModelPartDescriptor> parts = new LinkedHashMap<>();
-
-    // Raw geometry backing each part (partId → geometry)
-    private final Map<String, PartMeshRebuilder.PartGeometry> partGeometry = new HashMap<>();
-
-    // Selection state
-    private final LinkedHashSet<String> selectedPartIds = new LinkedHashSet<>();
-
-    // Services
-    private final PartMeshRebuilder rebuilder = new PartMeshRebuilder();
-
-    // Listeners
-    private final List<IPartChangeListener> listeners = new CopyOnWriteArrayList<>();
-
-    // Mesh consumer callback (set by EditableModel or similar)
-    private MeshConsumer meshConsumer;
-
-    // Optional post-bake step run before the consumer sees a rebuild
-    private CombinedMeshDeformer combinedMeshDeformer;
-
-    // Counter for generating unique part names
-    private int partNameCounter = 0;
-
-    // GPU palette path (#175 F2): the matrices each visible part was baked with at the last rebuild, their
-    // inverses, the open transform interactions (gizmo drags) that defer re-baking, and the skin source.
-    private final Map<String, Matrix4f> bakedMatrices = new HashMap<>();
-    private final Map<String, Matrix4f> bakedInverses = new HashMap<>();
-    private int transformInteractionDepth;
-    private boolean bakePending;
-    private long rebuildCount;
-    private PartSkinSource partSkinSource;
-
-    // Cache of effective (hierarchical) world matrices, keyed by partId.
-    // Cleared on any structural or transform change.
-    private final Map<String, Matrix4f> effectiveMatrixCache = new HashMap<>();
-
-    /**
-     * Resolver for parent IDs that are not known parts (e.g. bones in a unified rigging
-     * hierarchy). When a part's parent is not in the {@link #parts} map, the resolver
-     * is consulted to obtain its world matrix so part rendering composes with it.
-     * Returning {@code null} treats the parent as a root.
-     */
-    private java.util.function.Function<String, Matrix4f> externalParentResolver;
-
-    /**
-     * Re-entrancy guard for {@link #getEffectiveWorldMatrix(String)}. Cross-store
-     * recursion (parts ↔ bones) can cycle through pathological data; if a recursive
-     * call re-enters with the same id, we break the chain by returning identity for
-     * that branch instead of stack-overflowing.
-     */
-    private final Set<String> matrixVisiting = new HashSet<>();
-
-    /**
-     * Functional interface for receiving rebuilt mesh data.
-     * Decouples the manager from specific renderer implementations.
-     */
-    @FunctionalInterface
-    public interface MeshConsumer {
-        /**
-         * Called after a rebuild with the combined mesh data.
-         *
-         * @param result The rebuild result containing combined buffers and ranges
-         */
-        void accept(PartMeshRebuilder.RebuildResult result);
-    }
-
-    /**
-     * Set the callback that receives rebuilt mesh data.
-     * Must be set before any part operations to enable GPU uploads.
-     *
-     * @param consumer Mesh consumer callback
-     */
-    public void setMeshConsumer(MeshConsumer consumer) {
-        this.meshConsumer = consumer;
-    }
-
-    /**
-     * A thin post-bake step over a freshly rebuilt combined mesh, run after every part's
-     * effective matrix was baked into {@link PartMeshRebuilder.RebuildResult#combinedVertices()}
-     * and before the {@link MeshConsumer} sees the result. It may rewrite vertex positions in
-     * place (the array is owned by this rebuild); it must not change counts, indices or ranges.
-     * The editor keeps its skins in step with edited parts here; its skinned preview no longer
-     * deforms baked vertices (it draws through the GPU palette, {@link PartSkinSource}, #175 F2).
-     */
-    @FunctionalInterface
-    public interface CombinedMeshDeformer {
-        void deform(PartMeshRebuilder.RebuildResult result);
-    }
-
-    /** Install (or clear, with null) the post-bake deformer. Takes effect on the next rebuild. */
-    public void setCombinedMeshDeformer(CombinedMeshDeformer deformer) {
-        this.combinedMeshDeformer = deformer;
-    }
-
     // ========== Query ==========
 
-    @Override
     public List<ModelPartDescriptor> getAllParts() {
-        return List.copyOf(parts.values());
+        return List.copyOf(parts().values());
     }
 
-    @Override
     public Optional<ModelPartDescriptor> getPartById(String id) {
-        return Optional.ofNullable(parts.get(id));
+        return Optional.ofNullable(parts().get(id));
     }
 
-    @Override
     public Optional<ModelPartDescriptor> getPartByName(String name) {
-        return parts.values().stream()
-                .filter(p -> p.name().equals(name))
-                .findFirst();
+        return parts().values().stream().filter(p -> Objects.equals(p.name(), name)).findFirst();
     }
 
-    @Override
+    /** The part a render corner belongs to. */
     public Optional<ModelPartDescriptor> getPartForVertex(int globalVertexIndex) {
-        for (int soupIndex : combinedVertexResolver.apply(globalVertexIndex)) {
-            for (ModelPartDescriptor part : parts.values()) {
-                if (part.meshRange() != null && part.meshRange().containsVertex(soupIndex)) {
-                    return Optional.of(part);
-                }
+        for (int soupIndex : resolveCombinedVertex(globalVertexIndex)) {
+            for (ModelPartDescriptor part : parts().values()) {
+                if (part.meshRange() != null && part.meshRange().containsVertex(soupIndex)) return Optional.of(part);
             }
         }
         return Optional.empty();
     }
 
-    @Override
     public Optional<ModelPartDescriptor> getPartForFace(int faceId) {
-        for (ModelPartDescriptor part : parts.values()) {
-            if (part.meshRange() != null && part.meshRange().containsFace(faceId)) {
-                return Optional.of(part);
-            }
-        }
-        return Optional.empty();
+        return parts().values().stream().filter(p -> p.meshRange() != null && p.meshRange().containsFace(faceId)).findFirst();
     }
 
-    @Override
     public int getPartCount() {
-        return parts.size();
+        return parts().size();
+    }
+
+    public List<ModelPartDescriptor> getChildren(String parentId) {
+        return parts().values().stream().filter(p -> Objects.equals(p.parentId(), parentId)).toList();
+    }
+
+    /** A part's own geometry (a copy, as it is now), or null if there is no such part. */
+    public PartGeometry getPartGeometry(String partId) {
+        int place = place(partId);
+        if (place < 0) return null;
+        long revision = model.geometryRevision(place);
+        CachedGeometry cached = geometry.get(partId);
+        if (cached == null || cached.revision() != revision) {
+            cached = new CachedGeometry(revision, model.geometry(place));
+            geometry.keySet().retainAll(parts().keySet());
+            geometry.put(partId, cached);
+        }
+        return cached.geometry();
     }
 
     // ========== CRUD ==========
 
-    @Override
-    public ModelPartDescriptor addPart(String name, ModelPart geometry) {
-        // Build face mapping from topology hint (for ModelPart-based geometry only)
-        int[] triangleToFaceId = buildTriangleToFaceMapping(geometry);
-        PartMeshRebuilder.PartGeometry geo = PartMeshRebuilder.PartGeometry.of(
-                geometry.vertices(), geometry.texCoords(), geometry.indices(), triangleToFaceId
-        );
+    /** Adds a part; without a face hint every triangle is a face. */
+    public ModelPartDescriptor addPart(String name, ModelPart part) {
+        int[] faces = null;
+        if (part.indices() != null) {
+            int each = part.trianglesPerFace() != null && part.trianglesPerFace() > 0 ? part.trianglesPerFace() : 1;
+            faces = new int[part.indices().length / 3];
+            for (int i = 0; i < faces.length; i++) faces[i] = i / each;
+        }
+        return addPartFromGeometry(name, PartGeometry.of(part.vertices(), part.texCoords(), part.indices(), faces),
+            part.origin());
+    }
 
-        Vector3f origin = geometry.origin() != null ? geometry.origin() : new Vector3f(0, 0, 0);
-        return addPartFromGeometry(name, geo, origin);
+    /** Adds a part whose triangles say which face they belong to. */
+    public ModelPartDescriptor addPartFromGeometry(String name, PartGeometry geometry, Vector3f origin) {
+        return addPartFromGeometry(null, name, geometry, origin);
     }
 
     /**
-     * Add a new part from pre-built geometry data.
-     * Preserves the exact triangle-to-face mapping — does NOT regenerate it.
-     * Use this when loading from .OMO files or any source with an explicit face mapping.
+     * {@link #addPartFromGeometry(String, PartGeometry, Vector3f)} with an id of the caller's: files keep theirs, because
+     * animation tracks go by them. A taken or blank one is replaced by a new one, a blank name by "Part n".
      *
-     * @param name     Display name for the part
-     * @param geometry Pre-built geometry with original face mapping intact
-     * @param origin   Part origin/pivot point
-     * @return The newly created part descriptor
+     * @throws IllegalArgumentException when the geometry contradicts itself; nothing changes then
      */
-    public ModelPartDescriptor addPartFromGeometry(String name, PartMeshRebuilder.PartGeometry geometry,
-                                                    Vector3f origin) {
-        return addPartFromGeometry(UUID.randomUUID().toString(), name, geometry, origin);
+    public ModelPartDescriptor addPartFromGeometry(String requestedId, String name, PartGeometry geometry, Vector3f origin) {
+        String id = requestedId != null && !requestedId.isBlank() && !parts().containsKey(requestedId)
+            ? requestedId : newId();
+        PartTransform transform = PartTransform.identity(origin != null ? origin : new Vector3f());
+        model.addPart(new ModelPartDescriptor(id, name, transform, null, true, false), geometry);
+        ModelPartDescriptor added = parts().get(id);
+        tell(l -> l.onPartAdded(added));
+        logger.info("Added part '{}' (id={}, {} vertices, {} faces)", added.name(), id, geometry.vertexCount(),
+            geometry.faceCount());
+        return added;
     }
 
-    /**
-     * Add a part with a caller-supplied ID. Used by deserializers (OMO load,
-     * project import) that need part IDs to remain stable across save/load so
-     * external references — most importantly animation clips that key tracks
-     * by partId — keep binding correctly.
-     *
-     * <p>If the requested ID is null/blank or already in use, a fresh UUID is
-     * generated instead.
-     */
-    public ModelPartDescriptor addPartFromGeometry(String requestedId, String name,
-                                                    PartMeshRebuilder.PartGeometry geometry,
-                                                    Vector3f origin) {
-        requireConsistent(geometry, name);
-        String id = (requestedId != null && !requestedId.isBlank() && !parts.containsKey(requestedId))
-                ? requestedId : UUID.randomUUID().toString();
-        String partName = (name != null && !name.isBlank()) ? name : generatePartName();
-
-        Vector3f partOrigin = origin != null ? origin : new Vector3f(0, 0, 0);
-        PartTransform transform = PartTransform.identity(partOrigin);
-
-        ModelPartDescriptor descriptor = new ModelPartDescriptor(id, partName, transform, null, true, false);
-
-        parts.put(id, descriptor);
-        partGeometry.put(id, geometry);
-
-        // Rebuild and notify
-        rebuildCombinedMesh();
-        notifyPartAdded(parts.get(id)); // Re-fetch to get updated meshRange
-
-        logger.info("Added part '{}' (id={}, {} vertices, {} faces)",
-                partName, id, geometry.vertexCount(), geometry.faceCount());
-
-        return parts.get(id);
+    private static String newId() {
+        return UUID.randomUUID().toString();
     }
 
-    @Override
     public Optional<ModelPartDescriptor> duplicatePart(String sourceId) {
-        ModelPartDescriptor source = parts.get(sourceId);
-        if (source == null) {
+        int source = place(sourceId);
+        if (source < 0) {
             logger.warn("Cannot duplicate: part not found (id={})", sourceId);
             return Optional.empty();
         }
-
-        PartMeshRebuilder.PartGeometry sourceGeo = partGeometry.get(sourceId);
-        if (sourceGeo == null) {
-            logger.warn("Cannot duplicate: no geometry for part (id={})", sourceId);
-            return Optional.empty();
-        }
-
-        String newId = UUID.randomUUID().toString();
-        String newName = source.name() + " Copy";
-
-        // Deep copy geometry arrays
-        float[] verticesCopy = sourceGeo.vertices().clone();
-        float[] texCoordsCopy = sourceGeo.texCoords() != null ? sourceGeo.texCoords().clone() : null;
-        int[] indicesCopy = sourceGeo.indices() != null ? sourceGeo.indices().clone() : null;
-        int[] faceMappingCopy = sourceGeo.triangleToFaceId() != null ? sourceGeo.triangleToFaceId().clone() : null;
-
-        PartMeshRebuilder.PartGeometry newGeo = new PartMeshRebuilder.PartGeometry(
-                verticesCopy, texCoordsCopy, indicesCopy, faceMappingCopy,
-                sourceGeo.vertexCount(), sourceGeo.indexCount(), sourceGeo.faceCount()
-        );
-
-        // Copy transform with a slight offset so the duplicate is visible
-        PartTransform newTransform = source.transform().withTranslation(new Vector3f(0.1f, 0, 0));
-
-        ModelPartDescriptor duplicate = new ModelPartDescriptor(
-                newId, newName, newTransform, null, source.visible(), false
-        );
-
-        parts.put(newId, duplicate);
-        partGeometry.put(newId, newGeo);
-
-        rebuildCombinedMesh();
-        notifyPartAdded(parts.get(newId));
-
-        logger.info("Duplicated part '{}' -> '{}' (id={})", source.name(), newName, newId);
-        return Optional.of(parts.get(newId));
+        String id = newId();
+        model.duplicatePart(source, id);
+        ModelPartDescriptor added = parts().get(id);
+        tell(l -> l.onPartAdded(added));
+        return Optional.of(added);
     }
 
-    /** Face ranges of parts removed since the last rebuild: their face ids are dropped from the texture mappings. */
-    private final List<MeshRange> droppedFaceRanges = new ArrayList<>();
-
-    @Override
+    /** Removes a part. Its children go to its parent, and its faces' texture mappings with it. */
     public boolean removePart(String id) {
-        ModelPartDescriptor removed = parts.get(id);
+        ModelPartDescriptor removed = parts().get(id);
         if (removed == null) {
             logger.warn("Cannot remove: part not found (id={})", id);
             return false;
         }
-
-        // Promote direct children up to the removed part's parent so subtrees are
-        // preserved rather than orphaned.
-        String promotedParent = removed.parentId();
-        for (ModelPartDescriptor child : new ArrayList<>(parts.values())) {
-            if (id.equals(child.parentId())) {
-                parts.put(child.id(), child.withParent(promotedParent));
-                notifyParentChanged(child.id(), promotedParent);
-            }
-        }
-
-        // Its faces' texture mappings go with it (the rebuild drops this range, see rebuildCombinedMeshNow).
-        if (removed.meshRange() != null) {
-            droppedFaceRanges.add(removed.meshRange());
-        }
-        parts.remove(id);
-        partGeometry.remove(id);
+        List<ModelPartDescriptor> children = getChildren(id);
+        model.removePart(place(id));
         selectedPartIds.remove(id);
-        invalidateEffectiveMatrixCache();
-
-        rebuildCombinedMesh();
-        notifyPartRemoved(id);
-
+        for (ModelPartDescriptor child : children) tell(l -> l.onPartParentChanged(child.id(), removed.parentId()));
+        tell(l -> l.onPartRemoved(id));
         logger.info("Removed part '{}' (id={})", removed.name(), id);
         return true;
     }
 
-    @Override
+    /** Makes one part of several, each where its own transform puts it. */
     public Optional<ModelPartDescriptor> mergeParts(List<String> partIds, String mergedName) {
-        if (partIds == null || partIds.size() < 2) {
-            logger.warn("Merge requires at least 2 parts");
+        if (partIds == null || partIds.size() < 2 || !partIds.stream().allMatch(id -> place(id) >= 0)) {
+            logger.warn("Merge needs two or more parts that exist: {}", partIds);
             return Optional.empty();
         }
-
-        // Validate all parts exist
-        List<ModelPartDescriptor> toMerge = new ArrayList<>();
-        List<PartMeshRebuilder.PartGeometry> geometries = new ArrayList<>();
-        for (String id : partIds) {
-            ModelPartDescriptor part = parts.get(id);
-            PartMeshRebuilder.PartGeometry geo = partGeometry.get(id);
-            if (part == null || geo == null) {
-                logger.warn("Merge aborted: part not found (id={})", id);
-                return Optional.empty();
-            }
-            toMerge.add(part);
-            geometries.add(geo);
-        }
-
-        // Combine geometry (apply transforms, then merge into flat arrays)
-        PartMeshRebuilder.RebuildResult mergedResult = rebuilder.rebuild(toMerge,
-                buildGeometryMap(toMerge, geometries));
-
-        // Create merged geometry
-        PartMeshRebuilder.PartGeometry mergedGeo = PartMeshRebuilder.PartGeometry.of(
-                mergedResult.combinedVertices(),
-                mergedResult.combinedTexCoords(),
-                mergedResult.combinedIndices(),
-                mergedResult.triangleToFaceId()
-        );
-
-        // Remove source parts
-        for (String id : partIds) {
-            parts.remove(id);
-            partGeometry.remove(id);
-            selectedPartIds.remove(id);
-        }
-
-        // Add merged part
-        String mergedId = UUID.randomUUID().toString();
-        String name = (mergedName != null && !mergedName.isBlank()) ? mergedName : "Merged";
-
-        ModelPartDescriptor mergedDescriptor = new ModelPartDescriptor(
-                mergedId, name, PartTransform.identity(), null, true, false
-        );
-
-        parts.put(mergedId, mergedDescriptor);
-        partGeometry.put(mergedId, mergedGeo);
-
-        rebuildCombinedMesh();
-        notifyPartsMerged(partIds, parts.get(mergedId));
-
-        logger.info("Merged {} parts into '{}' (id={})", partIds.size(), name, mergedId);
-        return Optional.of(parts.get(mergedId));
+        String id = newId();
+        model.mergeParts(partIds.stream().mapToInt(this::place).toArray(), id, mergedName);
+        partIds.forEach(selectedPartIds::remove);
+        ModelPartDescriptor merged = parts().get(id);
+        tell(l -> l.onPartsMerged(partIds, merged));
+        logger.info("Merged {} parts into '{}' (id={})", partIds.size(), merged.name(), id);
+        return Optional.of(merged);
     }
 
-    @Override
     public Optional<ModelPartDescriptor> renamePart(String id, String newName) {
-        ModelPartDescriptor existing = parts.get(id);
-        if (existing == null) {
-            return Optional.empty();
-        }
-
-        ModelPartDescriptor renamed = existing.withName(newName);
-        parts.put(id, renamed);
-
-        logger.debug("Renamed part '{}' -> '{}' (id={})", existing.name(), newName, id);
-        return Optional.of(renamed);
+        if (place(id) < 0) return Optional.empty();
+        model.renamePart(place(id), newName);
+        return getPartById(id);
     }
 
-    // ========== Selection ==========
-
-    @Override
-    public Set<String> getSelectedPartIds() {
-        return Collections.unmodifiableSet(selectedPartIds);
+    /**
+     * Replaces every part, in this order, with one bake. Parents may come after their children.
+     *
+     * @throws IllegalArgumentException for a missing or duplicate id or geometry that contradicts itself; nothing changes then
+     */
+    public void replaceAllParts(List<ModelPartDescriptor> descriptors, Map<String, PartGeometry> geometry) {
+        model.replaceParts(descriptors, geometry);
+        selectedPartIds.clear();
+        tell(IPartChangeListener::onPartsRebuilt);
     }
 
-    @Override
-    public void selectPart(String id) {
-        if (parts.containsKey(id) && selectedPartIds.add(id)) {
-            notifySelectionChanged();
-        }
+    public void clear() {
+        replaceAllParts(List.of(), Map.of());
+        logger.info("Cleared all parts");
     }
 
-    @Override
-    public void deselectPart(String id) {
-        if (selectedPartIds.remove(id)) {
-            notifySelectionChanged();
-        }
+    /** Replaces every part by one. */
+    public ModelPartDescriptor importAsSinglePartFromGeometry(String name, PartGeometry geometry) {
+        clear();
+        return addPartFromGeometry(name, geometry, new Vector3f());
     }
 
-    @Override
-    public void togglePartSelection(String id) {
-        if (parts.containsKey(id)) {
-            if (!selectedPartIds.remove(id)) {
-                selectedPartIds.add(id);
-            }
-            notifySelectionChanged();
-        }
+    // ========== Geometry ==========
+
+    /**
+     * Gives a part other geometry (part-local; anything about it may differ).
+     *
+     * @return false if there is no such part, or it is locked
+     * @throws IllegalArgumentException when the geometry contradicts itself
+     */
+    public boolean replacePartGeometry(String partId, PartGeometry geometry) {
+        ModelPartDescriptor part = parts().get(partId);
+        return part != null && !part.locked() && geometry != null && model.setGeometry(place(partId), geometry, part.name());
     }
 
-    @Override
-    public void selectAllParts() {
-        selectedPartIds.addAll(parts.keySet());
-        notifySelectionChanged();
+    /**
+     * Moves a part-local vertex, and those at the same place with it (corners split for their UVs), so that the part stays
+     * closed.
+     *
+     * @return how many moved; 0 for no such part or vertex, or a locked part
+     */
+    public int updatePartVertex(String partId, int localVertexIndex, float x, float y, float z) {
+        int place = place(partId);
+        return place < 0 ? 0 : model.movePartVertex(place, localVertexIndex, x, y, z);
     }
 
-    @Override
-    public void deselectAllParts() {
-        if (!selectedPartIds.isEmpty()) {
-            selectedPartIds.clear();
-            notifySelectionChanged();
-        }
+    /** {@link #syncPartVerticesFromWorldPos} for one render corner. */
+    public void syncPartVertexFromWorldPos(int globalIndex, Vector3f newWorldPos) {
+        syncPartVerticesFromWorldPos(new int[] {globalIndex}, new float[] {newWorldPos.x, newWorldPos.y, newWorldPos.z});
     }
 
-    @Override
-    public boolean isPartSelected(String id) {
-        return selectedPartIds.contains(id);
+    /**
+     * Takes edited render corners back into the parts they come from, so that the next bake keeps the edit. Everything at a
+     * vertex's old place in a part moves with it; a vertex on a seam goes back into every part there. Bakes nothing.
+     *
+     * @param worldPositions {@code x, y, z} per corner, as in the mesh
+     */
+    public void syncPartVerticesFromWorldPos(int[] globalIndices, float[] worldPositions) {
+        if (globalIndices == null || worldPositions == null || globalIndices.length == 0) return;
+        model.takeCorners(globalIndices, worldPositions, Math.min(globalIndices.length, worldPositions.length / 3));
     }
 
     // ========== Transforms ==========
 
-    @Override
+    /** Places a part. A locked part stays, and the same transform changes nothing. */
     public void setPartTransform(String id, PartTransform transform) {
-        ModelPartDescriptor existing = parts.get(id);
-        if (existing == null || existing.locked()) {
-            return;
-        }
-
-        // Skip rebuild if transform hasn't actually changed
-        if (existing.transform().equals(transform)) {
-            return;
-        }
-
-        parts.put(id, existing.withTransform(transform));
-        transformsChanged();
-        notifyTransformChanged(id, transform);
+        if (id != null && transform != null) setPartTransformsBatch(Map.of(id, transform));
     }
 
     /**
-     * Apply many part transforms at once, deferring the combined-mesh rebuild
-     * until the end of the batch. Intended for animation playback where every
-     * frame may touch every part — the per-call rebuild in
-     * {@link #setPartTransform(String, PartTransform)} would otherwise mean N
-     * rebuilds per frame for N parts.
+     * {@link #setPartTransform} for many parts, with one bake.
      *
-     * <p>Locked parts are skipped silently. Unchanged transforms are skipped
-     * (no listener fires). At least one descriptor change triggers exactly one
-     * rebuild.
-     *
-     * <p>Inside a {@link #beginTransformInteraction() transform interaction} the rebuild is deferred to its end
-     * like every other transform change (the editor draws the new matrices through the GPU palette).
-     *
-     * @param updates Map of partId → new transform (iteration order = notification order)
-     * @return true when at least one part changed (and the mesh was rebuilt or the re-bake scheduled)
+     * @return true when a part moved
      */
     public boolean setPartTransformsBatch(Map<String, PartTransform> updates) {
         if (updates == null || updates.isEmpty()) return false;
-
-        boolean anyChanged = false;
-        List<String> changedIds = new ArrayList<>();
-        List<PartTransform> changedTransforms = new ArrayList<>();
-        for (Map.Entry<String, PartTransform> entry : updates.entrySet()) {
-            ModelPartDescriptor existing = parts.get(entry.getKey());
-            if (existing == null || existing.locked()) continue;
-            PartTransform target = entry.getValue();
-            if (target == null || existing.transform().equals(target)) continue;
-            parts.put(entry.getKey(), existing.withTransform(target));
-            changedIds.add(entry.getKey());
-            changedTransforms.add(target);
-            anyChanged = true;
+        List<String> ids = new ArrayList<>();
+        List<PartTransform> transforms = new ArrayList<>();
+        updates.forEach((id, transform) -> {
+            if (transform == null || place(id) < 0) return;
+            ids.add(id);
+            transforms.add(transform);
+        });
+        if (ids.isEmpty()) return false;
+        int[] moved = model.transformParts(ids.stream().mapToInt(this::place).toArray(), transforms);
+        List<ModelPartDescriptor> all = getAllParts();
+        for (int place : moved) {
+            ModelPartDescriptor part = all.get(place);
+            tell(l -> l.onPartTransformChanged(part.id(), part.transform()));
         }
-        if (!anyChanged) return false;
-
-        transformsChanged();
-        for (int i = 0; i < changedIds.size(); i++) {
-            notifyTransformChanged(changedIds.get(i), changedTransforms.get(i));
-        }
-        return true;
+        return moved.length > 0;
     }
 
-    @Override
     public void translatePart(String id, Vector3f delta) {
-        ModelPartDescriptor existing = parts.get(id);
-        if (existing == null || existing.locked()) {
-            return;
-        }
-
-        PartTransform newTransform = existing.transform().withTranslation(delta);
-        parts.put(id, existing.withTransform(newTransform));
-        transformsChanged();
-        notifyTransformChanged(id, newTransform);
+        getPartById(id).ifPresent(p -> setPartTransform(id, p.transform().withTranslation(delta)));
     }
 
-    @Override
+    /** @param eulerDelta degrees */
     public void rotatePart(String id, Vector3f eulerDelta) {
-        ModelPartDescriptor existing = parts.get(id);
-        if (existing == null || existing.locked()) {
-            return;
-        }
-
-        PartTransform newTransform = existing.transform().withRotation(eulerDelta);
-        parts.put(id, existing.withTransform(newTransform));
-        transformsChanged();
-        notifyTransformChanged(id, newTransform);
+        getPartById(id).ifPresent(p -> setPartTransform(id, p.transform().withRotation(eulerDelta)));
     }
 
-    @Override
     public void scalePart(String id, Vector3f scaleFactors) {
-        ModelPartDescriptor existing = parts.get(id);
-        if (existing == null || existing.locked()) {
-            return;
-        }
-
-        PartTransform newTransform = existing.transform().withScale(scaleFactors);
-        parts.put(id, existing.withTransform(newTransform));
-        transformsChanged();
-        notifyTransformChanged(id, newTransform);
-    }
-
-    // ========== Geometry replacement ==========
-
-    /**
-     * Replace a part's geometry wholesale with caller-supplied vertex/index/face
-     * data. Topology, vertex count, and face count may all change. The part's
-     * transform is preserved.
-     *
-     * <p>Triggers a combined-mesh rebuild so the new geometry shows immediately.
-     *
-     * @param partId            Part ID
-     * @param geometry          New {@link PartMeshRebuilder.PartGeometry}; positions are part-local
-     * @return true if the part was found and updated; false if not found or locked
-     */
-    public boolean replacePartGeometry(String partId, PartMeshRebuilder.PartGeometry geometry) {
-        ModelPartDescriptor existing = parts.get(partId);
-        if (existing == null || existing.locked()) return false;
-        if (geometry == null) return false;
-        requireConsistent(geometry, existing.name());
-        partGeometry.put(partId, geometry);
-        rebuildCombinedMesh();
-        return true;
+        getPartById(id).ifPresent(p -> setPartTransform(id, p.transform().withScale(scaleFactors)));
     }
 
     /**
-     * Reject internally inconsistent geometry BEFORE it is registered — a part
-     * whose indices reference vertices past its own array would poison every
-     * subsequent combined rebuild (out-of-bounds deep in the mesh importer,
-     * long after the bad data entered). Sources: corrupted files, buggy
-     * callers, hand-built geometry.
+     * Hangs a part from another one, or from something of the host's such as a bone (its id then means something to the
+     * {@linkplain #setExternalParentResolver resolver}). Null = from nothing.
      *
-     * @throws IllegalArgumentException with the first offending index
+     * @return false if it already is, or would end up its own ancestor
      */
-    private static void requireConsistent(PartMeshRebuilder.PartGeometry geometry, String partName) {
-        if (geometry == null || geometry.vertices() == null || geometry.indices() == null) {
-            throw new IllegalArgumentException(
-                    "Part '" + partName + "' geometry is missing vertices or indices");
-        }
-        int vertexCount = geometry.vertices().length / 3;
-        int[] indices = geometry.indices();
-        for (int i = 0; i < indices.length; i++) {
-            if (indices[i] < 0 || indices[i] >= vertexCount) {
-                throw new IllegalArgumentException("Part '" + partName + "' geometry is inconsistent: "
-                        + "index " + indices[i] + " at position " + i
-                        + " references a vertex outside 0.." + (vertexCount - 1)
-                        + " — refusing to register it (this would corrupt every later mesh rebuild)");
-            }
-        }
-        int[] triToFace = geometry.triangleToFaceId();
-        if (triToFace != null && triToFace.length != indices.length / 3) {
-            throw new IllegalArgumentException("Part '" + partName + "' geometry is inconsistent: "
-                    + "triangleToFaceId has " + triToFace.length + " entries for "
-                    + indices.length / 3 + " triangles");
-        }
-    }
-
-    // ========== Vertex edits ==========
-
-    /**
-     * Move a part-local vertex to a new local position. All co-located vertices
-     * (split-UV duplicates that share the same spatial position within an
-     * epsilon) are moved together so the mesh stays watertight.
-     *
-     * <p>Mutates the per-part {@link PartMeshRebuilder.PartGeometry} in place
-     * and rebuilds the combined mesh so the change survives subsequent
-     * transform/topology rebuilds.
-     *
-     * @param partId            Part ID
-     * @param localVertexIndex  Part-local vertex index (0-based)
-     * @param x                 New local X
-     * @param y                 New local Y
-     * @param z                 New local Z
-     * @return Number of vertex slots actually updated (1 if no duplicates,
-     *         3 for a typical cube corner). Returns 0 if the part was not
-     *         found, locked, or had no geometry.
-     */
-    public int updatePartVertex(String partId, int localVertexIndex, float x, float y, float z) {
-        ModelPartDescriptor part = parts.get(partId);
-        if (part == null || part.locked()) return 0;
-        PartMeshRebuilder.PartGeometry geo = partGeometry.get(partId);
-        if (geo == null || geo.vertices() == null) return 0;
-        float[] verts = geo.vertices();
-        if (localVertexIndex < 0 || localVertexIndex * 3 + 2 >= verts.length) return 0;
-
-        final float oldX = verts[localVertexIndex * 3];
-        final float oldY = verts[localVertexIndex * 3 + 1];
-        final float oldZ = verts[localVertexIndex * 3 + 2];
-        final float epsSq = ModelingConstants.POSITION_EPSILON_SQ;
-        int updated = 0;
-        int count = verts.length / 3;
-        for (int i = 0; i < count; i++) {
-            float dx = verts[i * 3] - oldX;
-            float dy = verts[i * 3 + 1] - oldY;
-            float dz = verts[i * 3 + 2] - oldZ;
-            if (dx * dx + dy * dy + dz * dz < epsSq) {
-                verts[i * 3] = x;
-                verts[i * 3 + 1] = y;
-                verts[i * 3 + 2] = z;
-                updated++;
-            }
-        }
-        if (updated > 0) {
-            rebuildCombinedMesh();
-        }
-        return updated;
-    }
-
-    /**
-     * Back-propagate a combined-mesh vertex position (world space) to part-local geometry,
-     * without triggering a rebuild. Call this after committing viewport vertex edits to
-     * EditableModel so that partGeometry stays in sync. The next rebuildCombinedMesh()
-     * (e.g. caused by a part transform change) will then use the updated local positions
-     * instead of the stale originals.
-     *
-     * <p>Handles UV-split duplicates: any co-located local vertices are updated together,
-     * matching the behaviour of {@link #updatePartVertex}.
-     *
-     * @param globalIndex  Vertex index in the combined mesh buffer
-     * @param newWorldPos  New position in combined-mesh (world) space
-     */
-    public void syncPartVertexFromWorldPos(int globalIndex, Vector3f newWorldPos) {
-        // A welded vertex can occur in SEVERAL parts' ranges (touching seams) —
-        // every owning part's geometry must receive the update, or the next
-        // part rebuild snaps the shared vertex back for the parts that missed it.
-        java.util.Set<String> syncedParts = new java.util.HashSet<>();
-        for (int soupIndex : combinedVertexResolver.apply(globalIndex)) {
-            for (Map.Entry<String, ModelPartDescriptor> entry : parts.entrySet()) {
-                MeshRange range = entry.getValue().meshRange();
-                if (range == null || !range.containsVertex(soupIndex)) continue;
-                if (!syncedParts.add(entry.getKey())) break;
-
-                PartMeshRebuilder.PartGeometry geo = partGeometry.get(entry.getKey());
-                if (geo == null || geo.vertices() == null) break;
-
-                // The combined mesh holds positions baked with the part's BAKED matrix (it differs from the
-                // current one while a preview pose or a gizmo drag draws through the GPU palette).
-                Matrix4f baked = bakedInverses.get(entry.getKey());
-                Matrix4f inv = baked != null ? new Matrix4f(baked)
-                        : new Matrix4f(getEffectiveWorldMatrix(entry.getKey())).invert();
-                Vector4f local = new Vector4f(newWorldPos.x, newWorldPos.y, newWorldPos.z, 1f);
-                inv.transform(local);
-
-                int li = range.toLocalVertex(soupIndex);
-                float[] verts = geo.vertices();
-                final float ox = verts[li * 3], oy = verts[li * 3 + 1], oz = verts[li * 3 + 2];
-                final float epsSq = ModelingConstants.POSITION_EPSILON_SQ;
-                for (int i = 0, n = verts.length / 3; i < n; i++) {
-                    float dx = verts[i * 3] - ox, dy = verts[i * 3 + 1] - oy, dz = verts[i * 3 + 2] - oz;
-                    if (dx * dx + dy * dy + dz * dz < epsSq) {
-                        verts[i * 3] = local.x;
-                        verts[i * 3 + 1] = local.y;
-                        verts[i * 3 + 2] = local.z;
-                    }
-                }
-                break;
-            }
-        }
-    }
-
-    /**
-     * {@link #syncPartVertexFromWorldPos} for many vertices at once (drag release, undo, #175): one pass per part
-     * over its geometry instead of one per moved vertex. Every update reads its part's ORIGINAL position first, so
-     * a vertex dragged onto another moved vertex's old spot does not drag that one along (the one-by-one version
-     * did). Co-located duplicates (UV splits) move together, as in the single version.
-     *
-     * @param globalIndices combined-mesh vertex indices (render corners)
-     * @param worldPositions {@code x,y,z} per index, in combined-mesh (world) space
-     */
-    public void syncPartVerticesFromWorldPos(int[] globalIndices, float[] worldPositions) {
-        if (globalIndices == null || worldPositions == null || globalIndices.length == 0) return;
-        // part id -> updates (old local x,y,z, new local x,y,z), in call order
-        Map<String, float[]> updates = new LinkedHashMap<>();
-        Map<String, Integer> updateCounts = new HashMap<>();
-        Map<String, Matrix4f> inverse = new HashMap<>();
-        Vector4f local = new Vector4f();
-        int n = Math.min(globalIndices.length, worldPositions.length / 3);
-        for (int g = 0; g < n; g++) {
-            java.util.Set<String> syncedParts = new java.util.HashSet<>();
-            for (int soupIndex : combinedVertexResolver.apply(globalIndices[g])) {
-                for (Map.Entry<String, ModelPartDescriptor> entry : parts.entrySet()) {
-                    MeshRange range = entry.getValue().meshRange();
-                    if (range == null || !range.containsVertex(soupIndex)) continue;
-                    String id = entry.getKey();
-                    if (!syncedParts.add(id)) break;
-                    PartMeshRebuilder.PartGeometry geo = partGeometry.get(id);
-                    if (geo == null || geo.vertices() == null) break;
-                    Matrix4f inv = inverse.computeIfAbsent(id, k -> new Matrix4f(getEffectiveWorldMatrix(k)).invert());
-                    local.set(worldPositions[g * 3], worldPositions[g * 3 + 1], worldPositions[g * 3 + 2], 1f);
-                    inv.transform(local);
-                    int li = range.toLocalVertex(soupIndex);
-                    float[] verts = geo.vertices();
-                    int count = updateCounts.getOrDefault(id, 0);
-                    float[] list = updates.get(id);
-                    if (list == null || list.length < (count + 1) * 6) {
-                        list = list == null ? new float[48] : Arrays.copyOf(list, list.length * 2);
-                        updates.put(id, list);
-                    }
-                    int o = count * 6;
-                    list[o] = verts[li * 3];
-                    list[o + 1] = verts[li * 3 + 1];
-                    list[o + 2] = verts[li * 3 + 2];
-                    list[o + 3] = local.x;
-                    list[o + 4] = local.y;
-                    list[o + 5] = local.z;
-                    updateCounts.put(id, count + 1);
-                    break;
-                }
-            }
-        }
-        final float epsSq = ModelingConstants.POSITION_EPSILON_SQ;
-        for (Map.Entry<String, float[]> e : updates.entrySet()) {
-            int count = updateCounts.get(e.getKey());
-            float[] list = e.getValue();
-            float[] olds = new float[count * 3];
-            float minX = Float.POSITIVE_INFINITY, minY = Float.POSITIVE_INFINITY, minZ = Float.POSITIVE_INFINITY;
-            float maxX = Float.NEGATIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY, maxZ = Float.NEGATIVE_INFINITY;
-            for (int u = 0; u < count; u++) {
-                System.arraycopy(list, u * 6, olds, u * 3, 3);
-                minX = Math.min(minX, olds[u * 3]);
-                minY = Math.min(minY, olds[u * 3 + 1]);
-                minZ = Math.min(minZ, olds[u * 3 + 2]);
-                maxX = Math.max(maxX, olds[u * 3]);
-                maxY = Math.max(maxY, olds[u * 3 + 1]);
-                maxZ = Math.max(maxZ, olds[u * 3 + 2]);
-            }
-            float pad = ModelingConstants.POSITION_EPSILON;
-            minX -= pad; minY -= pad; minZ -= pad;
-            maxX += pad; maxY += pad; maxZ += pad;
-            com.openmason.engine.modeling.core.PointGrid grid = new com.openmason.engine.modeling.core.PointGrid(
-                    olds, null, ModelingConstants.POSITION_EPSILON);
-            float[] verts = partGeometry.get(e.getKey()).vertices();
-            int[] winner = new int[1];
-            for (int i = 0, vc = verts.length / 3; i < vc; i++) {
-                float vx = verts[i * 3], vy = verts[i * 3 + 1], vz = verts[i * 3 + 2];
-                // outside the updates' box: cannot match (cheap reject before the grid lookups)
-                if (vx < minX || vx > maxX || vy < minY || vy > maxY || vz < minZ || vz > maxZ) continue;
-                winner[0] = -1;
-                // the last update (call order) whose old position matches wins, as sequential calls would
-                grid.query(vx, vy, vz, epsSq - Math.ulp(epsSq),
-                        (u, d) -> winner[0] = Math.max(winner[0], u));
-                if (winner[0] < 0) continue;
-                int o = winner[0] * 6;
-                verts[i * 3] = list[o + 3];
-                verts[i * 3 + 1] = list[o + 4];
-                verts[i * 3 + 2] = list[o + 5];
-            }
-        }
-    }
-
-    // ========== Hierarchy ==========
-
-    @Override
     public boolean setPartParent(String id, String parentId) {
-        ModelPartDescriptor existing = parts.get(id);
-        if (existing == null) {
-            logger.warn("Cannot reparent: part not found (id={})", id);
+        int place = place(id);
+        if (place < 0 || !model.attachPart(place, parentId)) {
+            logger.debug("Part {} not attached to {}", id, parentId);
             return false;
         }
-        if (id.equals(parentId)) {
-            logger.warn("Cannot reparent part to itself (id={})", id);
-            return false;
-        }
-        // parentId may reference a non-part node (e.g. a bone in a unified rigging hierarchy).
-        // Such parents are treated as roots for matrix composition — getEffectiveWorldMatrix
-        // already falls back to the part's local transform when parents.containsKey is false —
-        // but the parent ID is still recorded so external systems (UI tree, file format) can
-        // rebuild the unified hierarchy.
-        if (Objects.equals(existing.parentId(), parentId)) {
-            return false; // no-op
-        }
-        if (parentId != null && wouldCreateCycle(id, parentId)) {
-            logger.warn("Refusing reparent: would create cycle (id={} -> parent={})", id, parentId);
-            return false;
-        }
-
-        parts.put(id, existing.withParent(parentId));
-        invalidateEffectiveMatrixCache();
-        rebuildCombinedMesh();
-        notifyParentChanged(id, parentId);
+        tell(l -> l.onPartParentChanged(id, parentId));
         return true;
     }
 
-    @Override
-    public List<ModelPartDescriptor> getChildren(String parentId) {
-        List<ModelPartDescriptor> children = new ArrayList<>();
-        for (ModelPartDescriptor p : parts.values()) {
-            if (Objects.equals(p.parentId(), parentId)) {
-                children.add(p);
-            }
-        }
-        return children;
-    }
-
-    @Override
+    /** World matrix of a part through its parents; the identity if there is no such part. */
     public Matrix4f getEffectiveWorldMatrix(String id) {
-        Matrix4f cached = effectiveMatrixCache.get(id);
-        if (cached != null) {
-            return new Matrix4f(cached);
-        }
-
-        ModelPartDescriptor part = parts.get(id);
-        if (part == null) {
-            return new Matrix4f();
-        }
-
-        if (!matrixVisiting.add(id)) {
-            logger.warn("Cycle detected at part {} during effective-matrix walk — returning identity", id);
-            return new Matrix4f();
-        }
-        try {
-            Matrix4f local = part.transform().toMatrix();
-            Matrix4f effective;
-            String parentId = part.parentId();
-            if (parentId == null) {
-                effective = local;
-            } else if (parts.containsKey(parentId)) {
-                effective = new Matrix4f(getEffectiveWorldMatrix(parentId)).mul(local);
-            } else if (externalParentResolver != null) {
-                // Parent isn't a part — it might be a bone or other external node.
-                // Compose with the external matrix when available; otherwise treat as root.
-                Matrix4f external = externalParentResolver.apply(parentId);
-                effective = external != null ? new Matrix4f(external).mul(local) : local;
-            } else {
-                effective = local;
-            }
-            effectiveMatrixCache.put(id, new Matrix4f(effective));
-            return effective;
-        } finally {
-            matrixVisiting.remove(id);
-        }
+        int place = place(id);
+        return place < 0 ? new Matrix4f() : model.partMatrix(place, false);
     }
 
-    /**
-     * Wire a resolver for parent IDs that are not known parts. Used by the editor to
-     * compose part transforms with bone matrices in a unified parts+bones hierarchy.
-     * The resolver may return {@code null} to indicate the parent has no transform
-     * (effectively treating the part as a root for matrix composition).
-     */
-    public void setExternalParentResolver(java.util.function.Function<String, Matrix4f> resolver) {
-        this.externalParentResolver = resolver;
-        invalidateEffectiveMatrixCache();
+    /** World matrices of parents that are no parts; null from it = the part hangs from nothing. It must not change parts. */
+    public void setExternalParentResolver(Function<String, Matrix4f> resolver) {
+        model.setParents(resolver);
     }
 
-    /**
-     * Notify the manager that the external hierarchy (bones, etc.) has changed.
-     * Invalidates the effective-matrix cache and rebuilds the combined mesh so the
-     * vertex buffer reflects the new world transforms (deferred to the end of an open
-     * {@link #beginTransformInteraction() transform interaction}).
-     */
+    /** Something parts hang from moved: they are baked again (at the end of an open transform interaction). */
     public void notifyExternalHierarchyChanged() {
-        transformsChanged();
+        model.parentsMoved(false);
     }
 
-    /**
-     * Notify the manager that an external PREVIEW pose moved matrices (the skeleton's pose layer): the
-     * effective-matrix cache is invalidated and nothing is re-baked; the editor draws the pose through the GPU
-     * palette ({@link PartPalette}). The baked vertices keep their rest placement.
-     */
+    /** Something parts hang from is posed for display: matrices follow, and nothing is baked. */
     public void notifyExternalPoseChanged() {
-        invalidateEffectiveMatrixCache();
+        model.parentsMoved(true);
     }
 
-    // ========== GPU palette path (#175 F2) ==========
+    // ========== Interactions, palette ==========
 
     /**
-     * Open a transform interaction (a gizmo drag): until the matching {@link #endTransformInteraction()}, part
-     * transform changes and external hierarchy changes update the descriptors, the matrices and the listeners but
-     * do NOT rebuild the combined mesh; the editor draws them through the GPU palette. Nested calls count.
+     * Until the matching {@link #endTransformInteraction()} (they nest) a moved part changes its matrix and tells its
+     * listeners, but bakes nothing; it is drawn through the palette ({@link PartPalette}).
      */
     public void beginTransformInteraction() {
-        transformInteractionDepth++;
+        model.holdParts();
     }
 
-    /**
-     * Close a transform interaction: when it was the outermost and anything changed during it, the combined mesh
-     * is rebuilt once with the final matrices (the same vertices the per-change rebuilds used to end with).
-     *
-     * @return true when the mesh was re-baked
-     */
+    /** @return true when this was the outermost and something had moved, so that the parts were baked */
     public boolean endTransformInteraction() {
-        if (transformInteractionDepth == 0) return false;
-        if (--transformInteractionDepth > 0) return false;
-        if (!bakePending) return false;
-        rebuildCombinedMesh();
-        return true;
+        return model.releaseParts();
     }
 
-    /** True while a transform interaction defers re-baking. */
     public boolean isTransformInteractionActive() {
-        return transformInteractionDepth > 0;
+        return model.partsState().holds() > 0;
     }
 
-    /** True when transforms changed since the last bake (only inside an interaction). */
+    /** True when something moved and is not baked yet (only inside an interaction). */
     public boolean isBakePending() {
-        return bakePending;
+        return model.partsState().pending();
     }
 
-    /**
-     * Re-bake when any visible part's current effective matrix differs from the one its vertices were baked with
-     * (e.g. a rebuild happened while a preview pose was active and the pose was then cleared).
-     *
-     * @return true when the mesh was rebuilt
-     */
+    /** Bakes if a part is not where it was baked (a bake happened while a pose was shown). @return true if it did */
     public boolean rebakeIfStale() {
-        for (ModelPartDescriptor part : parts.values()) {
-            Matrix4f baked = bakedMatrices.get(part.id());
-            if (baked != null && !baked.equals(getEffectiveWorldMatrix(part.id()))) {
-                rebuildCombinedMesh();
-                return true;
-            }
-        }
-        return false;
+        return model.bakeIfMoved();
     }
 
-    /** The world matrix the part's vertices were baked with at the last rebuild (a copy), or null (hidden). */
+    /** The world matrix a part's vertices were baked with, or null while it is hidden. */
     public Matrix4f getBakedWorldMatrix(String partId) {
-        Matrix4f m = bakedMatrices.get(partId);
-        return m != null ? new Matrix4f(m) : null;
+        int place = place(partId);
+        return place < 0 ? null : model.partMatrix(place, true);
     }
 
-    /** The inverse of {@link #getBakedWorldMatrix} into {@code dest} (identity when not baked). */
-    public Matrix4f getBakedInverse(String partId, Matrix4f dest) {
-        Matrix4f m = bakedInverses.get(partId);
-        return m != null ? dest.set(m) : dest.identity();
-    }
-
-    /** Combined-mesh rebuilds since creation (diagnostics and tests). */
+    /** Bakes since creation (diagnostics and tests). */
     public long getRebuildCount() {
-        return rebuildCount;
+        return model.partsState().bakes();
     }
 
-    /** The source of the GPU skinned preview's skins and pose (null = every part rigid). */
+    /** Skins and pose of the skinned preview (null = every part is rigid). */
     public void setPartSkinSource(PartSkinSource source) {
         this.partSkinSource = source;
     }
 
-    /** See {@link #setPartSkinSource}. */
     public PartSkinSource getPartSkinSource() {
         return partSkinSource;
     }
 
-    /** A transform-only change: rebuild now, or schedule the re-bake inside an interaction. */
-    private void transformsChanged() {
-        invalidateEffectiveMatrixCache();
-        if (transformInteractionDepth > 0) {
-            bakePending = true;
-        } else {
-            rebuildCombinedMesh();
-        }
-    }
-
-    /**
-     * Walk the parent chain from {@code candidateParent} upward and check if {@code childId}
-     * appears — that would create a cycle if {@code childId} were assigned as a descendant.
-     */
-    private boolean wouldCreateCycle(String childId, String candidateParent) {
-        String cursor = candidateParent;
-        // Bound the walk to part count to defend against pre-existing cycles in data.
-        int safety = parts.size() + 1;
-        while (cursor != null && safety-- > 0) {
-            if (cursor.equals(childId)) {
-                return true;
-            }
-            ModelPartDescriptor next = parts.get(cursor);
-            cursor = next != null ? next.parentId() : null;
-        }
-        return false;
-    }
-
-    private void invalidateEffectiveMatrixCache() {
-        effectiveMatrixCache.clear();
-    }
-
     // ========== Visibility / Locking ==========
 
-    @Override
+    /** A hidden part keeps its face ids. */
     public void setPartVisible(String id, boolean visible) {
-        ModelPartDescriptor existing = parts.get(id);
-        if (existing != null && existing.visible() != visible) {
-            parts.put(id, existing.withVisible(visible));
-            rebuildCombinedMesh();
-        }
+        if (place(id) >= 0) model.showPart(place(id), visible);
     }
 
-    @Override
     public void setPartLocked(String id, boolean locked) {
-        ModelPartDescriptor existing = parts.get(id);
-        if (existing != null && existing.locked() != locked) {
-            parts.put(id, existing.withLocked(locked));
-        }
+        if (place(id) >= 0) model.lockPart(place(id), locked);
+    }
+
+    // ========== Selection ==========
+
+    public Set<String> getSelectedPartIds() {
+        return Collections.unmodifiableSet(selectedPartIds);
+    }
+
+    public boolean isPartSelected(String id) {
+        return selectedPartIds.contains(id);
+    }
+
+    public void selectPart(String id) {
+        if (parts().containsKey(id) && selectedPartIds.add(id)) tellSelection();
+    }
+
+    public void deselectPart(String id) {
+        if (selectedPartIds.remove(id)) tellSelection();
+    }
+
+    public void togglePartSelection(String id) {
+        if (!parts().containsKey(id)) return;
+        if (!selectedPartIds.remove(id)) selectedPartIds.add(id);
+        tellSelection();
+    }
+
+    public void selectAllParts() {
+        selectedPartIds.addAll(parts().keySet());
+        tellSelection();
+    }
+
+    public void deselectAllParts() {
+        if (selectedPartIds.isEmpty()) return;
+        selectedPartIds.clear();
+        tellSelection();
+    }
+
+    private void tellSelection() {
+        Set<String> now = Collections.unmodifiableSet(new LinkedHashSet<>(selectedPartIds));
+        tell(l -> l.onPartSelectionChanged(now));
     }
 
     // ========== Listeners ==========
 
-    @Override
     public void addPartChangeListener(IPartChangeListener listener) {
-        if (listener != null) {
-            listeners.add(listener);
-        }
+        if (listener != null) listeners.add(listener);
     }
 
-    @Override
     public void removePartChangeListener(IPartChangeListener listener) {
         listeners.remove(listener);
     }
 
-    // ========== Bulk Operations ==========
-
-    /**
-     * Replace a document's parts in their saved order and rebuild once. All parents
-     * are registered before matrices are evaluated, including parents after children.
-     * Validation happens before modifying the current document.
-     */
-    public void replaceAllParts(List<ModelPartDescriptor> descriptors,
-                                Map<String, PartMeshRebuilder.PartGeometry> geometry) {
-        Map<String, ModelPartDescriptor> replacement = new LinkedHashMap<>();
-        for (ModelPartDescriptor part : descriptors) {
-            if (part.id() == null || replacement.putIfAbsent(part.id(), part.withMeshRange(null)) != null) {
-                throw new IllegalArgumentException("Missing or duplicate part ID: " + part.id());
-            }
-            requireConsistent(geometry.get(part.id()), part.name());
-        }
-        parts.clear();
-        parts.putAll(replacement);
-        partGeometry.clear();
-        for (String id : replacement.keySet()) partGeometry.put(id, geometry.get(id));
-        selectedPartIds.clear();
-        partNameCounter = 0;
-        invalidateEffectiveMatrixCache();
-        rebuildCombinedMesh();
-        notifyPartsRebuilt();
-    }
-
-    @Override
-    public void clear() {
-        parts.clear();
-        partGeometry.clear();
-        selectedPartIds.clear();
-        invalidateEffectiveMatrixCache();
-        partNameCounter = 0;
-        bakedMatrices.clear();
-        bakedInverses.clear();
-        bakePending = false;
-
-        if (meshConsumer != null) {
-            meshConsumer.accept(PartMeshRebuilder.RebuildResult.empty());
-        }
-
-        notifyPartsRebuilt();
-        logger.info("Cleared all parts");
-    }
-
-    @Override
-    public ModelPartDescriptor importAsSinglePart(ModelPart geometry) {
-        clear();
-        return addPart("Root", geometry);
-    }
-
-    /**
-     * Import pre-built geometry as a single root part.
-     * Preserves the exact triangle-to-face mapping from the source data.
-     * Use this when loading from .OMO files to avoid regenerating the face mapping.
-     *
-     * @param name     Display name for the root part
-     * @param geometry Pre-built geometry with original face mapping
-     * @return The root part descriptor
-     */
-    public ModelPartDescriptor importAsSinglePartFromGeometry(String name, PartMeshRebuilder.PartGeometry geometry) {
-        clear();
-        return addPartFromGeometry(name, geometry, new Vector3f(0, 0, 0));
-    }
-
-    /**
-     * Force a combined-mesh rebuild from the current part-local geometry.
-     *
-     * <p>Viewport vertex/edge/face edits back-propagate into part geometry via
-     * {@link #syncPartVertexFromWorldPos} without triggering a rebuild, so
-     * downstream part-consistent snapshots (used by serialization) can go
-     * stale. Call this before reading such a snapshot to bring it current.
-     */
-    public void refreshCombinedMesh() {
-        rebuildCombinedMesh();
-    }
-
-    // ========== Internal ==========
-
-    /**
-     * Rebuild the combined mesh from all visible parts and push to consumer.
-     */
-    private void rebuildCombinedMesh() {
-        long span = com.openmason.engine.modeling.core.EditCostStats.begin();
-        try {
-            rebuildCombinedMeshNow();
-        } finally {
-            com.openmason.engine.modeling.core.EditCostStats.end(
-                com.openmason.engine.modeling.core.EditCostStats.Span.REBUILD_COMBINED, span);
-        }
-    }
-
-    private void rebuildCombinedMeshNow() {
-        // Use ALL parts (visible and hidden) for stable face ID assignment.
-        // Hidden parts reserve their face ID range but contribute no geometry.
-        // This ensures face IDs never shift on hide/show, only on add/remove.
-        List<ModelPartDescriptor> allParts = new ArrayList<>(parts.values());
-        List<ModelPartDescriptor> visibleParts = allParts.stream()
-                .filter(ModelPartDescriptor::visible)
-                .toList();
-
-        // Capture old face ranges from all parts (for remap on part deletion)
-        Map<String, MeshRange> oldRanges = new HashMap<>();
-        for (ModelPartDescriptor part : allParts) {
-            if (part.meshRange() != null) {
-                oldRanges.put(part.id(), part.meshRange());
-            }
-        }
-
-        // Compute stable face offsets for ALL parts (visible and hidden).
-        // Each part gets a contiguous face ID range regardless of visibility.
-        Map<String, Integer> stableFaceOffsets = new LinkedHashMap<>();
-        int faceOffset = 0;
-        for (ModelPartDescriptor part : allParts) {
-            stableFaceOffsets.put(part.id(), faceOffset);
-            PartMeshRebuilder.PartGeometry geo = partGeometry.get(part.id());
-            if (geo != null) {
-                faceOffset += geo.faceCount();
-            }
-        }
-
-        // Build geometry map for visible parts only
-        Map<String, PartMeshRebuilder.PartGeometry> geoMap = new HashMap<>();
-        for (ModelPartDescriptor part : visibleParts) {
-            PartMeshRebuilder.PartGeometry geo = partGeometry.get(part.id());
-            if (geo != null) {
-                geoMap.put(part.id(), geo);
-            }
-        }
-
-        // Compute effective (hierarchical) world matrices for each visible part so the
-        // rebuilder bakes parent chains into the combined buffer.
-        Map<String, Matrix4f> effectiveMatrices = new HashMap<>();
-        for (ModelPartDescriptor part : visibleParts) {
-            effectiveMatrices.put(part.id(), getEffectiveWorldMatrix(part.id()));
-        }
-
-        // The palette path draws later matrix changes relative to these (PartPalette).
-        rebuildCount++;
-        bakePending = false;
-        bakedMatrices.clear();
-        bakedInverses.clear();
-        for (var e : effectiveMatrices.entrySet()) {
-            if (partGeometry.get(e.getKey()) == null) continue;
-            bakedMatrices.put(e.getKey(), new Matrix4f(e.getValue()));
-            bakedInverses.put(e.getKey(), new Matrix4f(e.getValue()).invert());
-        }
-
-        // Rebuild with stable face offsets so face IDs don't shift on hide/show
-        PartMeshRebuilder.RebuildResult result = rebuilder.rebuildWithFaceOffsets(
-                visibleParts, geoMap, stableFaceOffsets, effectiveMatrices);
-
-        // Face ID remap for the texture mappings: removed parts' faces are dropped, and every remaining part - hidden
-        // ones too, they hold stable ranges - whose stable offset moved carries its faces along. Without the drops a
-        // removed part's mappings stayed behind under their old ids and were saved (mappings far past the model's face
-        // count, which crashed the next load); hidden parts used to keep their old ids after a shift.
-        Map<Integer, Integer> faceIdRemap = new HashMap<>();
-        for (MeshRange dropped : droppedFaceRanges) {
-            for (int local = 0; local < dropped.faceCount(); local++) {
-                faceIdRemap.put(dropped.faceStart() + local, PartMeshRebuilder.RebuildResult.DROPPED_FACE);
-            }
-        }
-        droppedFaceRanges.clear();
-        for (ModelPartDescriptor part : allParts) {
-            MeshRange oldRange = oldRanges.get(part.id());
-            Integer newStart = stableFaceOffsets.get(part.id());
-            if (oldRange == null || newStart == null) continue;
-            PartMeshRebuilder.PartGeometry geo = partGeometry.get(part.id());
-            int newCount = geo != null ? geo.faceCount() : 0;
-            int kept = Math.min(oldRange.faceCount(), newCount);
-            if (oldRange.faceStart() != newStart) {
-                for (int local = 0; local < kept; local++) {
-                    faceIdRemap.put(oldRange.faceStart() + local, newStart + local);
-                }
-            }
-        }
-
-        if (!faceIdRemap.isEmpty()) {
-            result = new PartMeshRebuilder.RebuildResult(
-                    result.combinedVertices(), result.combinedTexCoords(),
-                    result.combinedIndices(), result.triangleToFaceId(),
-                    result.partRanges(), faceIdRemap
-            );
-        }
-
-        // Update mesh ranges on descriptors (visible parts get real ranges)
-        for (var entry : result.partRanges().entrySet()) {
-            ModelPartDescriptor existing = parts.get(entry.getKey());
-            if (existing != null) {
-                parts.put(entry.getKey(), existing.withMeshRange(entry.getValue()));
-            }
-        }
-
-        // Hidden parts get a range with their stable face offset but zero vertex/index counts
-        for (ModelPartDescriptor part : allParts) {
-            if (!part.visible()) {
-                Integer stableOffset = stableFaceOffsets.get(part.id());
-                PartMeshRebuilder.PartGeometry geo = partGeometry.get(part.id());
-                int fc = geo != null ? geo.faceCount() : 0;
-                parts.put(part.id(), parts.get(part.id()).withMeshRange(
-                        new MeshRange(0, 0, 0, 0, stableOffset != null ? stableOffset : 0, fc)));
-            }
-        }
-
-        // Post-bake step — positions only, in place
-        if (combinedMeshDeformer != null && result.totalVertexCount() > 0) {
-            try {
-                combinedMeshDeformer.deform(result);
-            } catch (RuntimeException e) {
-                logger.warn("Combined-mesh deformer failed; showing the rigid bake", e);
-            }
-        }
-
-        // Push to consumer
-        if (meshConsumer != null) {
-            meshConsumer.accept(result);
-        }
-    }
-
-    /**
-     * Build triangle-to-face mapping from a ModelPart's topology hint.
-     */
-    private int[] buildTriangleToFaceMapping(ModelPart geometry) {
-        if (geometry.indices() == null) {
-            return null;
-        }
-
-        int triangleCount = geometry.indices().length / 3;
-        int[] mapping = new int[triangleCount];
-
-        Integer trianglesPerFace = geometry.trianglesPerFace();
-        if (trianglesPerFace != null && trianglesPerFace > 0) {
-            for (int i = 0; i < triangleCount; i++) {
-                mapping[i] = i / trianglesPerFace;
-            }
-        } else {
-            // 1:1 mapping (each triangle is its own face)
-            for (int i = 0; i < triangleCount; i++) {
-                mapping[i] = i;
-            }
-        }
-
-        return mapping;
-    }
-
-    /**
-     * Build a geometry map from parallel lists (for merge operations).
-     */
-    private Map<String, PartMeshRebuilder.PartGeometry> buildGeometryMap(
-            List<ModelPartDescriptor> descriptors, List<PartMeshRebuilder.PartGeometry> geometries) {
-        Map<String, PartMeshRebuilder.PartGeometry> map = new HashMap<>();
-        for (int i = 0; i < descriptors.size(); i++) {
-            map.put(descriptors.get(i).id(), geometries.get(i));
-        }
-        return map;
-    }
-
-    /**
-     * Generate a unique part name.
-     */
-    private String generatePartName() {
-        return "Part " + (++partNameCounter);
-    }
-
-    // ========== Notification Helpers ==========
-
-    private void notifyPartAdded(ModelPartDescriptor part) {
-        for (IPartChangeListener l : listeners) {
-            l.onPartAdded(part);
-        }
-    }
-
-    private void notifyPartRemoved(String partId) {
-        for (IPartChangeListener l : listeners) {
-            l.onPartRemoved(partId);
-        }
-    }
-
-    private void notifyTransformChanged(String partId, PartTransform transform) {
-        for (IPartChangeListener l : listeners) {
-            l.onPartTransformChanged(partId, transform);
-        }
-    }
-
-    private void notifySelectionChanged() {
-        Set<String> snapshot = Collections.unmodifiableSet(new LinkedHashSet<>(selectedPartIds));
-        for (IPartChangeListener l : listeners) {
-            l.onPartSelectionChanged(snapshot);
-        }
-    }
-
-    private void notifyPartsMerged(List<String> sourceIds, ModelPartDescriptor merged) {
-        for (IPartChangeListener l : listeners) {
-            l.onPartsMerged(sourceIds, merged);
-        }
-    }
-
-    private void notifyPartsRebuilt() {
-        for (IPartChangeListener l : listeners) {
-            l.onPartsRebuilt();
-        }
-    }
-
-    private void notifyParentChanged(String partId, String newParentId) {
-        for (IPartChangeListener l : listeners) {
-            l.onPartParentChanged(partId, newParentId);
-        }
-    }
-
-    // ========== Accessors for Serialization ==========
-
-    /**
-     * Get raw geometry for a part (used by serialization).
-     *
-     * @param partId Part ID
-     * @return Raw geometry, or null if not found
-     */
-    public PartMeshRebuilder.PartGeometry getPartGeometry(String partId) {
-        return partGeometry.get(partId);
-    }
-
-    /**
-     * Get all part geometries (used by serialization).
-     *
-     * @return Unmodifiable map of partId → geometry
-     */
-    public Map<String, PartMeshRebuilder.PartGeometry> getAllPartGeometry() {
-        return Collections.unmodifiableMap(partGeometry);
+    private void tell(Consumer<IPartChangeListener> what) {
+        listeners.forEach(what);
     }
 }

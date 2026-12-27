@@ -9,7 +9,7 @@ package com.openmason.engine.modeling.core;
  * ({@link #cornersChanged}, a drag frame of the live derivation, #175): {@link #positionSpans()} /
  * {@link #uvSpans()} then list the corner ranges to sub-upload; null means the whole buffer.
  */
-public final class MeshGpuState implements IMeshGpuSync {
+public final class MeshGpuState {
 
     /** More disjoint ranges than this collapse into their bounding range (a few uploads, never hundreds). */
     static final int MAX_SPANS = 16;
@@ -22,14 +22,14 @@ public final class MeshGpuState implements IMeshGpuSync {
     private int[] positionSpans;
     private int[] uvSpans;
 
-    @Override
+    /** Every position may have changed. */
     public void positionsChanged() {
         positionsDirty = true;
         positionSpans = null;
         normalsDirty = true;
     }
 
-    @Override
+    /** Every position and UV may have changed. */
     public void verticesChanged() {
         positionsDirty = true;
         uvsDirty = true;
@@ -38,7 +38,7 @@ public final class MeshGpuState implements IMeshGpuSync {
         normalsDirty = true;
     }
 
-    @Override
+    /** Corners in these ranges moved ({@code first, count} pairs; null = any), and with {@code uvs} their UVs changed. */
     public void cornersChanged(int[] spans, boolean uvs) {
         if (spans == null) {
             if (uvs) verticesChanged(); else positionsChanged();
@@ -53,7 +53,7 @@ public final class MeshGpuState implements IMeshGpuSync {
         normalsDirty = true;
     }
 
-    @Override
+    /** Triangles, corners, everything. */
     public void structureChanged() {
         positionsDirty = true;
         uvsDirty = true;
@@ -63,7 +63,7 @@ public final class MeshGpuState implements IMeshGpuSync {
         uvSpans = null;
     }
 
-    @Override
+    /** Only the shading. */
     public void normalsChanged() {
         normalsDirty = true;
     }

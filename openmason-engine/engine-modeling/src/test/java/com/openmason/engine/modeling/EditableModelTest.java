@@ -359,24 +359,4 @@ class EditableModelTest {
         assertNull(gmr.extrudeFaces(new int[]{999}, 0.5f), "unknown face fails cleanly");
     }
 
-    @Test
-    @SuppressWarnings("deprecation") // pins the legacy array-restore path until it is removed
-    void snapshotRestoreUndoesAMutation() {
-        float[] vertices = gmr.getAllMeshVertexPositions().clone();
-        float[] texCoords = gmr.getTexCoords();
-        int[] indices = gmr.getIndices();
-        int[] faceMap = gmr.getTriangleToFaceMapping();
-
-        var edge = gmr.getTopology().getEdge(0);
-        gmr.subdivideEdgeAtParameter(edge.vertexA(), edge.vertexB(), 0.5f);
-        assertEquals(9, gmr.getUniqueVertexCount());
-
-        gmr.restoreFromSnapshot(vertices, texCoords, indices, faceMap,
-            new LinkedHashMap<>(), new LinkedHashMap<>());
-
-        assertEquals(8, gmr.getUniqueVertexCount());
-        assertEquals(24, gmr.getTotalVertexCount());
-        assertEquals(12, gmr.getTriangleCount());
-        assertEquals(6, gmr.getOriginalFaceCount());
-    }
 }

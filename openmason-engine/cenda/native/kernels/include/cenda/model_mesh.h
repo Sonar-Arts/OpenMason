@@ -2,8 +2,9 @@
  * #175 phase F3). Part of the co_* ABI (CO_ABI_VERSION 1: these functions are additions; result codes and
  * co_face_mapping are cenda/model.h's).
  *
- * It reproduces, array for array, what engine-modeling's Java classes compute (they are the wire truth; a switch
- * of the Java side to this ABI is parity-tested against them):
+ * It reproduces, array for array, what the Java classes it replaced computed (named below; frozen copies in
+ * engine-modeling's meshparity tests hold it to them). An editor's model has one of these inside (mason/model_edit.h,
+ * med_derived):
  *   stage WELD         editable/VertexWelder.weld                     soup positions -> welded vertex ids
  *   stage FACES        editable/MeshImporter.importSoup               soup + triangle face ids -> polygon loops
  *                      (or co_mesh_set_faces: an EditableMesh handed over as is)
@@ -251,6 +252,8 @@ typedef struct co_mesh_info {
 /* An empty mesh (no stages, no mappings). NULL only on OOM. */
 co_mesh* co_mesh_create(void);
 co_mesh* co_mesh_clone(const co_mesh* m);
+/* Another owner of the same mesh (returned as is): it lives until every owner called co_mesh_destroy. Any thread. */
+co_mesh* co_mesh_retain(co_mesh* m);
 void co_mesh_destroy(co_mesh* m);
 int32_t co_mesh_info_get(const co_mesh* m, co_mesh_info* out);
 
