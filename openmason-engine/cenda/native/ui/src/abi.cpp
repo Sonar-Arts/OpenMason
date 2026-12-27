@@ -179,6 +179,13 @@ mui_instance* mui_open(const uint8_t* setup, int64_t length, const mui_host* hos
 
 void mui_close(mui_instance* ui) { delete ui; }
 
+int32_t mui_frame(mui_instance* ui, double seconds) {
+    return guarded([&]() -> int32_t {
+        ui->session.frame(seconds);
+        return MUI_OK;
+    }, MUI_ERR_STATE);
+}
+
 int32_t mui_layout(mui_instance* ui, float width, float height, float ui_scale, float pixel_ratio) {
     return guarded([&]() -> int32_t {
         ui->session.layout({width, height, ui_scale, pixel_ratio});

@@ -4,7 +4,9 @@ import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.UiStyleSheet;
 import com.openmason.engine.format.omui.UiValue;
 import com.openmason.engine.format.omui.UiVocabulary;
+import com.openmason.engine.format.omui.io.AnimationCodec;
 import com.openmason.engine.format.omui.io.DocumentCodec;
+import com.openmason.engine.format.omui.io.StateMachineCodec;
 import com.openmason.engine.format.omui.io.StyleCodec;
 import com.openmason.engine.ui.cenda.LuaValueReader;
 import com.openmason.engine.ui.cenda.LuaValueWriter;
@@ -40,7 +42,7 @@ import java.util.function.Function;
 public final class NativeUi implements AutoCloseable {
 
     /** Must equal {@code MUI_ABI_VERSION}. */
-    private static final int EXPECTED_ABI = 1;
+    private static final int EXPECTED_ABI = 2;
 
     // MUI_OP_*
     public static final int DUMP = 1;
@@ -61,6 +63,7 @@ public final class NativeUi implements AutoCloseable {
     private static final MethodHandle LAST_ERROR = MasonPaint.function("mui_last_error", ADDR);
     private static final MethodHandle OPEN = MasonPaint.function("mui_open", ADDR, ADDR, I64, ADDR);
     private static final MethodHandle CLOSE = MasonPaint.function("mui_close", null, ADDR);
+    private static final MethodHandle FRAME = MasonPaint.function("mui_frame", I32, ADDR, ValueLayout.JAVA_DOUBLE);
     private static final MethodHandle LAYOUT = MasonPaint.function("mui_layout", I32, ADDR, F32, F32, F32, F32);
     private static final MethodHandle CALL = MasonPaint.function("mui_call", I64, ADDR, I32, ADDR, I64, ADDR);
 
@@ -106,6 +109,15 @@ public final class NativeUi implements AutoCloseable {
     }
 
     // ── calls ───────────────────────────────────────────────────────────────
+
+    /** Time passes: input timers, then animations. Before {@link #layout}, once per host frame. */
+    public void frame(double seconds) {
+        try {
+            check((int) FRAME.invokeExact(address, seconds));
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
 
     public void layout(UiMetrics m) {
         try {
@@ -206,11 +218,16 @@ public final class NativeUi implements AutoCloseable {
         if (a == null) {
             return null;
         }
-        Map<String, UiValue> styles = new LinkedHashMap<>();
-        a.styles().forEach((id, sheet) -> styles.put(id, StyleCodec.write(sheet)));
         return new UiValue.Obj(Map.of("id", UiValue.of(a.manifest().documentId()), "kind",
             UiValue.of(a.manifest().kind().wire()), "document", DocumentCodec.write(a.document()), "styles",
-            new UiValue.Obj(styles)));
+            written(a.styles(), StyleCodec::write), "animations", written(a.animations(), AnimationCodec::write),
+            "stateMachines", written(a.stateMachines(), StateMachineCodec::write)));
+    }
+
+    private static <T> UiValue written(Map<String, T> parts, Function<T, UiValue.Obj> codec) {
+        Map<String, UiValue> out = new LinkedHashMap<>();
+        parts.forEach((id, part) -> out.put(id, codec.apply(part)));
+        return new UiValue.Obj(out);
     }
 
     private static UiValue widgets(UiRuntimeContext context) {

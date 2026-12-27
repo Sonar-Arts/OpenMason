@@ -3,6 +3,7 @@
 #include "instance.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <stdexcept>
 
 namespace mason::ui {

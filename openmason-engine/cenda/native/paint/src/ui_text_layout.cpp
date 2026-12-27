@@ -5,6 +5,7 @@
 #include "include/core/SkFontMetrics.h"
 
 #include <algorithm>
+#include <iterator>
 #include <charconv>
 #include <cmath>
 #include <ranges>

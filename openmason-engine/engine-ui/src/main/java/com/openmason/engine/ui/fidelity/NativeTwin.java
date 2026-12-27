@@ -52,10 +52,12 @@ public final class NativeTwin implements AutoCloseable {
     /** Lays both out at {@code m}, applies {@code steps} random changes, and compares after each. */
     public List<String> run(UiMetrics m, int steps, long seed) {
         Random random = new Random(seed);
-        List<String> out = new ArrayList<>(compare(m, "first layout"));
+        List<String> out = new ArrayList<>(compare(m, 0, "first layout"));
         for (int i = 0; i < steps && out.isEmpty(); i++) {
             List<UiElement> all = java.elements();
-            out.addAll(compare(m, "step " + i + ": " + change(all.get(random.nextInt(all.size())), random)));
+            String change = change(all.get(random.nextInt(all.size())), random);
+            double seconds = random.nextInt(4) == 0 ? 0 : random.nextDouble() * 0.2; // transitions are caught midway
+            out.addAll(compare(m, seconds, "step " + i + ": " + change));
         }
         return out;
     }
@@ -100,14 +102,12 @@ public final class NativeTwin implements AutoCloseable {
         }
     }
 
-    private List<String> compare(UiMetrics m, String step) {
+    private List<String> compare(UiMetrics m, double seconds, String step) {
         List<String> out = new ArrayList<>();
         java.setMetrics(m);
+        java.advanceClock(seconds);
         java.update();
-        if (java.animator().animating()) { // transitions are not native yet: compare where they end
-            java.advanceClock(1_000);
-            java.update();
-        }
+        nativeUi.frame(seconds);
         nativeUi.layout(m);
         List<UiValue> dump = items(nativeUi.call(NativeUi.DUMP));
         List<UiElement> elements = java.elements();

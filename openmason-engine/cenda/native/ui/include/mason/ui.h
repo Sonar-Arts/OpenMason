@@ -25,7 +25,7 @@
 extern "C" {
 #endif
 
-#define MUI_ABI_VERSION 1
+#define MUI_ABI_VERSION 2
 
 enum { MUI_OK = 0, MUI_ERR_ARG = -1, MUI_ERR_STATE = -2 };
 
@@ -50,11 +50,14 @@ typedef struct mui_host {
 MUI_API int32_t mui_abi_version(void);
 MUI_API const char* mui_last_error(void);
 
-/* setup: {document: {id, kind, document, styles}, widgets: {widgets, aliases}, theme: [sheets], pixelGrid}. The host
+/* setup: {document: {id, kind, document, styles, animations, stateMachines}, widgets: {widgets, aliases}, theme: [sheets], pixelGrid}. The host
  * struct is copied. */
 MUI_API mui_instance* mui_open(const uint8_t* setup, int64_t length, const mui_host* host);
 MUI_API void mui_close(mui_instance* ui);
 
+/* One host frame: mui_frame, then mui_layout, then painting.
+ * Time passes: input timers and the ui clock, which animations and transitions follow. */
+MUI_API int32_t mui_frame(mui_instance* ui, double seconds);
 /* Styles, layout and placement at this viewport and scale. */
 MUI_API int32_t mui_layout(mui_instance* ui, float width, float height, float ui_scale, float pixel_ratio);
 
