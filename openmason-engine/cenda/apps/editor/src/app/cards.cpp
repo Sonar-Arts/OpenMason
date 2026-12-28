@@ -443,6 +443,35 @@ CardUse list_row(const char* id, ImVec2 size, const CardText& text, bool selecte
     return use;
 }
 
+bool foldout(const char* title, bool& open) {
+    const Item item = invisible_item(title, {std::max(1.f, ImGui::GetContentRegionAvail().x), points(26.f)});
+    if (item.pressed) open = !open;
+    if (!item.visible) return open;
+    const Motion motion = motion_of(title, item, false);
+    ImGui::PushID(title);
+    const float turned = eased(ImGui::GetID("open"), open ? 1.f : 0.f, open ? 1.f : 0.f);
+    ImGui::PopID();
+    const Palette palette = capture_palette();
+    ImDrawList* draw = ImGui::GetWindowDrawList();
+    ImVec4 fill = mix(with_alpha(palette.surface, 0.9f), palette.surface_hover, motion.hover);
+    if (motion.press > 0.f) fill = shade(fill, -0.05f * motion.press);
+    const float bottom = item.max.y - points(2.f), cy = (item.min.y + bottom) * 0.5f;
+    draw->AddRectFilled(item.min, {item.max.x, bottom}, quiet(fill), points(5.f));
+
+    // ">" that turns to point down.
+    const float angle = turned * 1.5707963f, c = std::cos(angle), s = std::sin(angle);
+    const auto at = [&](float x, float y) {
+        return ImVec2{item.min.x + points(13.f + x * c - y * s), cy + points(x * s + y * c)};
+    };
+    const ImVec2 chevron[]{at(-3.f, -4.f), at(3.f, 0.f), at(-3.f, 4.f)};
+    draw->AddPolyline(chevron, 3, u32(mix(palette.dim, palette.text, std::max(motion.hover, turned * 0.5f))), ImDrawFlags_None, points(1.6f));
+    draw_ellipsized(draw, medium_font(), letters(13.f), item.min.x + points(26.f), cy, item.max.x - item.min.x - points(26.f), false,
+                    u32(palette.text), title);
+    draw->AddRectFilled({item.min.x, item.max.y - points(1.f)}, item.max, quiet(palette.separator));
+    focus_of(item, points(5.f));
+    return open;
+}
+
 bool nav_row(const char* label, bool selected) {
     const float width = ImGui::GetContentRegionAvail().x;
     const Item item = invisible_item(label, {width, points(38.f)});

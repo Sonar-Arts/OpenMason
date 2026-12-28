@@ -20,11 +20,12 @@ struct OpenMesh final : MeshDocument {
 
     MeshSelection selection;           // vertices, edges, faces
     std::vector<std::string> parts;    // chosen ones, by id; the last is the active one
-    std::int32_t material = 0;         // for faces that are made or given one
     std::unique_ptr<MeshTool> tool;    // at work
     bool boxing = false;               // the next drag chooses what is in its rectangle
     std::optional<ImVec2> box_from;    // where it began, in the view
     std::string error, note;           // of the last thing that was done
+    // The file a texture was chosen from; the model keeps only what was in it.
+    std::pair<std::shared_ptr<const std::string>, std::string> texture_from;
 
     Camera camera;
     std::unique_ptr<EditModel> gpu;    // made when it is first drawn
@@ -135,11 +136,11 @@ private:
     void draw_transform(OpenMesh& m, const MeshState& s);
 
     // mesh_properties.cpp
-    void draw_properties(OpenMesh& m);
-    void draw_faces(OpenMesh& m, const MeshState& s);
-    void draw_material(OpenMesh& m, const MeshState& s);
-    void draw_shading(OpenMesh& m, const MeshState& s);
-    void draw_statistics(OpenMesh& m, const MeshState& s);
+    void draw_properties(OpenMesh* m);  // with its window
+    void draw_placement(OpenMesh& m);
+    void draw_texture(OpenMesh& m);
+    void draw_face_material(OpenMesh& m);
+    void draw_shading(OpenMesh& m);
 
     ProjectSession& session_;
     Preferences& preferences_;
@@ -175,6 +176,7 @@ private:
     int shape_ = 0;
     std::array<float, 3> size_{1, 1, 1};
     float smooth_angle_ = 30;
+    bool shows_placement_ = true, shows_texture_ = true, shows_face_material_ = true, shows_shading_ = false;  // sections that are open
 };
 
 }  // namespace mason::editor

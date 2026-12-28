@@ -108,6 +108,8 @@ workspace (`app/mesh_workspace`, with `mesh_parts_panel` and `mesh_properties`) 
 - **Toolbars** (`app/toolbar.hpp`) are the Java editor's, to the texts: files and camera above the panels, gizmo, camera and display above the picture, "Camera", "Rendering"
   and "Transform" as panels over its left edge, and labels in the picture. Only Tab changes what is edited: no buttons for it. The grid lies at height 0, wherever the
   model is. The gizmo shows while a part is chosen (Preferences > General > "Gizmo Display Mode").
+- **"Model Properties"** (`app/mesh_properties.cpp`) is the Java panel as it was before #205. "Edit Texture" waits for #208 and "Add Socket" for #206; a PNG is refused as the
+  model's texture, because the file keeps an OMT; a texture that came with the file is called `texture.omt`, not after a temporary file.
 - **A blank model is there to begin with** (`create_default`), as in Java: at the start, and in a project that records none. Untouched it is no document: nobody is asked about
   it, a project does not record it, and the first model that opens takes its place.
 - "Edit Texture" comes with #208, bones and weights with #206.

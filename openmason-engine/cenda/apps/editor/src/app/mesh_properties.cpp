@@ -1,10 +1,9 @@
 #include "app/mesh_workspace.hpp"
+#include "app/cards.hpp"
 #include "app/ui.hpp"
 #include "core/files.hpp"
 #include "model/model_asset.hpp"
 #include "view/viewport.hpp"
-
-#include <misc/cpp/imgui_stdlib.h>
 
 #include <algorithm>
 #include <array>
@@ -100,11 +99,6 @@ std::int32_t next_material_id(med_model* model) {
     return static_cast<std::int32_t>(next);
 }
 
-std::string material_name(med_model* model, std::int32_t id) {
-    if (const auto record = material_at(model, id); record && !record->name.empty()) return record->name;
-    return id == 0 ? "Default" : "Unknown material";
-}
-
 struct MappingRecord {
     co_face_mapping map{};
     std::int32_t flags = 0;
@@ -183,45 +177,6 @@ std::shared_ptr<const MeshPicture> required_picture(const fs::path& file) {
     return picture;
 }
 
-struct TextState {
-    std::string value;
-    bool editing = false;
-    int frame = -1;
-};
-
-std::map<ImGuiID, TextState>& text_states() {
-    static std::map<ImGuiID, TextState> states;
-    return states;
-}
-
-// Keep the typed value while the field is active, and commit only when it is left or Enter is pressed.
-template <typename Commit>
-void text_field(const char* label, const std::string& initial, Commit commit) {
-    TextState& state = text_states()[ImGui::GetID(label)];
-    const int frame = ImGui::GetFrameCount();
-    // A field that was not drawn last frame has not been left by the user.
-    if (state.editing && state.frame != frame && state.frame != frame - 1) state.editing = false;
-    state.frame = frame;
-    if (!state.editing) state.value = initial;
-    const bool entered = ImGui::InputText(label, &state.value, ImGuiInputTextFlags_EnterReturnsTrue);
-    const bool active = ImGui::IsItemActive();
-    const bool left = ImGui::IsItemDeactivatedAfterEdit();
-    if (entered || (state.editing && left)) {
-        const std::string value = state.value;
-        const bool keep_active = entered && active;
-        state.editing = keep_active;
-        if (value != initial) commit(value);
-        if (!keep_active) state.value = initial;
-        return;
-    }
-    if (active) {
-        state.editing = true;
-        return;
-    }
-    state.editing = false;
-    state.value = initial;
-}
-
 template <std::size_t N>
 bool finite(const std::array<float, N>& values) {
     for (const float value : values) {
@@ -255,330 +210,235 @@ std::vector<float> edge_positions(const OpenMesh& m) {
     return out;
 }
 
+constexpr const char* kPropertiesPanel = "Model Properties###model.properties";
 constexpr const char* kLayerNames[] = {"Opaque", "Cutout", "Translucent"};
+
+// ---- Rows: what it is, dim, at the left; its fields in the rest. All rows have one width for the first.
+
+void row(const char* label) {
+    const float start = ImGui::GetCursorPosX(), width = std::clamp(ImGui::GetContentRegionAvail().x * 0.4f, points(70), points(160));
+    ImGui::AlignTextToFramePadding();
+    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+    ImGui::TextUnformatted(label);
+    ImGui::PopStyleColor();
+    ImGui::SameLine();
+    ImGui::SetCursorPosX(start + width);
+}
+
+bool axes_row(const char* label, float* values, float step, const char* format, float low = 0, float high = 0) {
+    constexpr ImVec4 colors[]{{0.85f, 0.25f, 0.25f, 1}, {0.25f, 0.72f, 0.25f, 1}, {0.25f, 0.45f, 0.90f, 1}};
+    constexpr const char *names[]{"X", "Y", "Z"}, *ids[]{"##x", "##y", "##z"};
+    row(label);
+    ImGui::PushID(label);
+    const float pill = points(18), gap = points(4), height = ImGui::GetFrameHeight();
+    const float field = std::max(points(24), (ImGui::GetContentRegionAvail().x - gap * 2) / 3 - pill - gap);
+    bool changed = false;
+    for (int k = 0; k < 3; ++k) {
+        if (k > 0) ImGui::SameLine(0, gap);
+        const ImVec2 at = ImGui::GetCursorScreenPos(), size = ImGui::CalcTextSize(names[k]);
+        ImVec4 back = colors[k];
+        back.w = 0.25f;
+        ImDrawList* const draw = ImGui::GetWindowDrawList();
+        draw->AddRectFilled(at, {at.x + pill, at.y + height}, ImGui::GetColorU32(back), points(3));
+        draw->AddText({at.x + (pill - size.x) / 2, at.y + (height - size.y) / 2}, ImGui::GetColorU32(colors[k]), names[k]);
+        ImGui::Dummy({pill, height});
+        ImGui::SameLine(0, gap);
+        ImGui::SetNextItemWidth(field);
+        changed |= ImGui::DragFloat(ids[k], values + k, step, low, high, format, low < high ? ImGuiSliderFlags_AlwaysClamp : 0);
+    }
+    ImGui::PopID();
+    return changed;
+}
+
+void tooltip_even_if_disabled(const char* text) {
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) ImGui::SetTooltip("%s", text);
+}
 
 }  // namespace
 
-void MeshWorkspace::draw_properties(OpenMesh& m) {
-    const auto header = [](const char* title, const auto& draw) {
-        if (ImGui::CollapsingHeader(title, ImGuiTreeNodeFlags_DefaultOpen)) draw();
-    };
-
-    header("Model", [&] {
-        text_field("Name", m.file().name, [&](const std::string& name) {
-            edit(m, "Rename Model", [&](MeshDocument::Edit& e) { e.file().name = name; });
-        });
-
-        const auto apply = [&](const char* label, const std::array<float, 9>& placed, const std::string& merge_key) {
-            if (!finite(placed)) return;
-            edit(m, label, [&](MeshDocument::Edit& e) { e.file().placed = placed; }, merge_key);
-        };
-        const auto drag = [&](const char* label, const char* action, std::size_t offset, float step, const char* format,
-                              const std::string& merge_key) {
-            std::array<float, 3> values{m.file().placed[offset], m.file().placed[offset + 1], m.file().placed[offset + 2]};
-            if (!ImGui::DragFloat3(label, values.data(), step, 0.f, 0.f, format)) return;
-            auto placed = m.file().placed;
-            for (std::size_t c = 0; c < 3; ++c) placed[offset + c] = values[c];
-            apply(action, placed, merge_key);
-        };
-        drag("Position", "Move Model", 0, 0.01f, "%.3f", "model:position");
-        drag("Rotation", "Turn Model", 3, 0.5f, "%.1f", "model:rotation");
-
-        static bool uniform_scale = true;
-        ImGui::Checkbox("Uniform", &uniform_scale);
-        std::array<float, 3> scale{m.file().placed[6], m.file().placed[7], m.file().placed[8]};
-        if (ImGui::DragFloat3("Scale", scale.data(), 0.01f, 0.1f, 3.f, "%.3f", ImGuiSliderFlags_AlwaysClamp)) {
-            if (uniform_scale) {
-                const float value = std::clamp(std::max({scale[0], scale[1], scale[2]}), 0.1f, 3.f);
-                scale.fill(value);
+// Java's "Model Properties": its sections, rows, texts and measures (PropertyPanelImGui).
+void MeshWorkspace::draw_properties(OpenMesh* m) {
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {points(8), points(8)});
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {points(4), points(6)});
+    ImGui::SetNextWindowSizeConstraints({points(300), points(200)}, {points(500), points(800)});
+    if (ImGui::Begin(kPropertiesPanel, nullptr, ImGuiWindowFlags_NoScrollbar) && m) {
+        ImGui::BeginChild("##properties_content");
+        ImGui::PushID(m);  // so that what somebody types into belongs to this model
+        ImGui::BeginDisabled(m->tool != nullptr);
+        const auto section = [&](const char* title, bool& open, void (MeshWorkspace::*draw)(OpenMesh&)) {
+            if (foldout(title, open)) {
+                ImGui::Spacing();
+                (this->*draw)(*m);
             }
-            auto placed = m.file().placed;
-            for (std::size_t c = 0; c < 3; ++c) placed[6 + c] = scale[c];
-            apply("Resize Model", placed, "model:scale");
-        }
-        if (ImGui::Button("Reset")) {
-            const std::array<float, 9> reset{0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 1.f, 1.f};
-            apply("Reset Model", reset, {});
-        }
-
-        ImGui::TextUnformatted("Texture");
-        const auto& own = m.file().own_texture;
-        const bool has_own = own && !own->empty();
-        struct SizeCache {
-            std::shared_ptr<const std::string> texture;
-            int width = 0, height = 0;
-            bool valid = false;
+            ImGui::Spacing();
         };
-        static SizeCache cache;
-        if (cache.texture != own) {
-            cache.texture = own;
-            cache.width = cache.height = 0;
-            cache.valid = false;
-            if (own && !own->empty()) {
-                const auto image = load_texture(*own);
-                cache.valid = valid_image(image);
-                if (cache.valid) cache.width = image.width, cache.height = image.height;
-            }
-        }
-        if (!has_own) {
-            ImGui::TextDisabled("None");
-        } else if (cache.valid) {
-            ImGui::TextDisabled("Texture size: %d x %d", cache.width, cache.height);
-        } else {
-            ImGui::TextDisabled("Texture size: unknown");
-        }
-
-        ImGui::BeginDisabled(!pick_picture);
-        if (ImGui::Button("Choose...")) {
-            pick_picture({".omt", ".png"}, later_picture(documents_, m, [this](OpenMesh& still, const fs::path& file) {
-                attempt(still, [&] {
-                    const std::string extension = lower(to_utf8(file.extension()));
-                    if (extension == ".png") {
-                        still.note = "A PNG belongs on faces, as a material. Use New from Picture... in Faces.";
-                        return;
-                    }
-                    if (extension != ".omt") throw std::runtime_error("Choose an OMT or PNG texture");
-                    const auto bytes = read_file(file);
-                    if (!bytes || !valid_image(load_texture(*bytes))) throw std::runtime_error("Cannot read " + to_utf8(file.filename()));
-                    edit(still, "Set Texture", [&](MeshDocument::Edit& e) {
-                        e.file().own_texture = std::make_shared<const std::string>(*bytes);
-                    });
-                });
-            }));
-        }
+        section("Transform", shows_placement_, &MeshWorkspace::draw_placement);
+        section("Texture", shows_texture_, &MeshWorkspace::draw_texture);
+        if (m->selection.mode() == MeshMode::faces) section("Face Material", shows_face_material_, &MeshWorkspace::draw_face_material);
+        section("Shading", shows_shading_, &MeshWorkspace::draw_shading);
         ImGui::EndDisabled();
+        ImGui::PopID();
+        ImGui::EndChild();
+    }
+    ImGui::End();
+    ImGui::PopStyleVar(2);
+}
+
+void MeshWorkspace::draw_placement(OpenMesh& m) {
+    const auto apply = [&](const char* label, const std::array<float, 9>& placed, const std::string& merge_key) {
+        if (finite(placed)) edit(m, label, [&](MeshDocument::Edit& e) { e.file().placed = placed; }, merge_key);
+    };
+    auto placed = m.file().placed;
+    if (axes_row("Position", placed.data(), 0.01f, "%.3f")) apply("Move Model", placed, "model:position");
+    if (axes_row("Rotation", placed.data() + 3, 0.5f, "%.1f")) apply("Turn Model", placed, "model:rotation");
+    if (axes_row("Scale", placed.data() + 6, 0.01f, "%.3f", 0.1f, 3)) {
+        if (gizmo_.uniform) placed[6] = placed[7] = placed[8] = std::clamp(std::max({placed[6], placed[7], placed[8]}), 0.1f, 3.f);
+        apply("Resize Model", placed, "model:scale");
+    }
+    row("Uniform");
+    ImGui::Checkbox("##uniform", &gizmo_.uniform);
+    ImGui::Spacing();
+
+    ImVec4 dim = ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
+    for (const auto& [slot, alpha] : {std::pair{ImGuiCol_Button, 0.15f}, {ImGuiCol_ButtonHovered, 0.30f}, {ImGuiCol_ButtonActive, 0.45f}}) {
+        dim.w = alpha;
+        ImGui::PushStyleColor(slot, dim);
+    }
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, points(3));
+    if (ImGui::Button("Reset", {-1, 0})) {
+        apply("Reset Model", {0, 0, 0, 0, 0, 0, 1, 1, 1}, {});
+        gizmo_.uniform = true;
+    }
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor(3);
+}
+
+void MeshWorkspace::draw_texture(OpenMesh& m) {
+    const auto& own = m.file().own_texture;
+    row("Texture");
+    if (own && !own->empty()) {
+        ImGui::TextUnformatted(m.texture_from.first == own ? m.texture_from.second.c_str() : "texture.omt");
         ImGui::SameLine();
-        ImGui::BeginDisabled(!has_own);
-        if (ImGui::Button("Clear")) {
+        if (ImGui::SmallButton("Clear")) {
             edit(m, "Clear Texture", [&](MeshDocument::Edit& e) { e.file().own_texture = std::make_shared<const std::string>(); });
         }
-        ImGui::EndDisabled();
-    });
-
-    if (m.selection.mode() == MeshMode::faces) header("Faces", [&] { draw_faces(m, *m.state()); });
-    header("Materials", [&] { draw_material(m, *m.state()); });
-    header("Shading", [&] { draw_shading(m, *m.state()); });
-    header("Statistics", [&] { draw_statistics(m, *m.state()); });
-}
-
-void MeshWorkspace::draw_faces(OpenMesh& m, const MeshState& s) {
-    const std::vector<std::int32_t> faces = live_faces(m, m.selection.chosen());
-    if (faces.empty()) {
-        hint("No face is chosen");
     } else {
-        const std::int32_t active = faces.back();
-        auto mapping = mapping_at(m.model(), active);
-        const std::string active_name = material_name(m.model(), mapping ? mapping->map.material_id : 0);
-        ImGui::TextDisabled("Active material: %s", active_name.c_str());
-        if (m.material != 0 && !material_at(m.model(), m.material)) m.material = 0;
-        const std::string assigned = material_name(m.model(), m.material);
-        if (ImGui::BeginCombo("Material", assigned.c_str())) {
-            if (ImGui::Selectable("Default", m.material == 0)) m.material = 0;
-            for (const MeshState::Material& material : s.materials) {
-                ImGui::PushID(material.id);
-                const std::string label = material.name.empty() ? "Unnamed" : material.name;
-                if (ImGui::Selectable(label.c_str(), m.material == material.id)) m.material = material.id;
-                ImGui::PopID();
-            }
-            ImGui::EndCombo();
-        }
-        if (ImGui::Button("Set Material")) {
-            const std::int32_t material = m.material;
-            edit(m, "Set Material", [&](MeshDocument::Edit& e) {
-                const std::vector<std::int32_t> materials(faces.size(), material);
-                e.check(med_map_whole(e.model(), faces.data(), materials.data(), size32(faces.size())));
-                e.check(med_derive(e.model(), e.change()));
-            });
-            mapping = mapping_at(m.model(), active);
-        }
-        ImGui::SameLine();
-        ImGui::BeginDisabled(!pick_picture);
-        if (ImGui::Button("New from Picture...")) {
-            pick_picture({".png", ".omt"}, later_picture(documents_, m, [this, faces](OpenMesh& still, const fs::path& file) {
-                attempt(still, [&] {
-                    const std::vector<std::int32_t> live = live_faces(still, faces);
-                    if (live.empty()) {
-                        still.note = "The chosen faces no longer exist";
-                        return;
-                    }
-                    const auto picture = required_picture(file);
-                    const std::string name = to_utf8(file.filename());
-                    std::int32_t made = MED_NONE;
-                    const bool done = edit(still, "Assign Texture", [&](MeshDocument::Edit& e) {
-                        const std::int32_t id = next_material_id(e.model());
-                        MaterialRecord record;
-                        record.id = id;
-                        record.name = name;
-                        const med_material raw = as_med_material(record);
-                        e.check(med_set_material(e.model(), &raw));
-                        e.file().pictures[id] = picture;
-                        const std::vector<std::int32_t> materials(live.size(), id);
-                        e.check(med_map_whole(e.model(), live.data(), materials.data(), size32(live.size())));
-                        e.check(med_derive(e.model(), e.change()));
-                        made = id;
-                    });
-                    if (done && made >= 0) still.material = made;
-                });
-            }));
-        }
-        ImGui::EndDisabled();
-
-        if (mapping && faces.size() == 1) {
-            MappingRecord updated = *mapping;
-            bool changed = false;
-            // Do not clamp here: an authored rectangle can lie outside 0 .. 1.
-            changed |= ImGui::DragFloat("U0", &updated.map.u0, 1.f / 64.f, 0.f, 1.f, "%.4f");
-            changed |= ImGui::DragFloat("V0", &updated.map.v0, 1.f / 64.f, 0.f, 1.f, "%.4f");
-            changed |= ImGui::DragFloat("U1", &updated.map.u1, 1.f / 64.f, 0.f, 1.f, "%.4f");
-            changed |= ImGui::DragFloat("V1", &updated.map.v1, 1.f / 64.f, 0.f, 1.f, "%.4f");
-
-            std::int32_t rotation = updated.map.uv_rotation_degrees;
-            const std::string rotation_label = std::to_string(rotation);
-            if (ImGui::BeginCombo("Rotation", rotation_label.c_str())) {
-                constexpr std::array<int, 4> turns{0, 90, 180, 270};
-                for (const int turn : turns) {
-                    const std::string label = std::to_string(turn);
-                    if (ImGui::Selectable(label.c_str(), turn == rotation)) rotation = turn;
+        ImGui::TextDisabled("None");
+    }
+    ImGui::Spacing();
+    row("");
+    ImGui::BeginDisabled(!pick_picture);
+    if (ImGui::Button("Choose Texture...", {-1, 0})) {
+        pick_picture({".omt", ".png"}, later_picture(documents_, m, [this](OpenMesh& still, const fs::path& file) {
+            attempt(still, [&] {
+                if (lower(to_utf8(file.extension())) != ".omt") throw std::runtime_error("The file of a model keeps its texture as an OMT; a PNG does not fit in");
+                const auto bytes = read_file(file);
+                if (!bytes || !valid_image(load_texture(*bytes))) throw std::runtime_error("Cannot read " + to_utf8(file.filename()));
+                const auto texture = std::make_shared<const std::string>(*bytes);
+                if (edit(still, "Set Texture", [&](MeshDocument::Edit& e) { e.file().own_texture = texture; })) {
+                    still.texture_from = {texture, to_utf8(file.filename())};
                 }
-                ImGui::EndCombo();
-            }
-            if (rotation != updated.map.uv_rotation_degrees) {
-                updated.map.uv_rotation_degrees = rotation;
-                changed = true;
-            }
-            bool auto_resize = updated.map.auto_resize != 0;
-            if (ImGui::Checkbox("Auto Resize", &auto_resize)) {
-                updated.map.auto_resize = auto_resize ? 1 : 0;
-                changed = true;
-            }
-            if (ImGui::Button("Whole Texture")) {
-                updated.map.u0 = updated.map.v0 = 0.f;
-                updated.map.u1 = updated.map.v1 = 1.f;
-                changed = true;
-            }
-            if (changed) {
-                edit(m, "Map Face", [&](MeshDocument::Edit& e) {
-                    e.check(med_map_faces(e.model(), &updated.map, &updated.flags, 1));
-                    e.check(med_derive(e.model(), e.change()));
-                }, std::format("face:{}", active));
-            }
-            if (ImGui::Button("Unmap")) {
-                edit(m, "Unmap Face", [&](MeshDocument::Edit& e) {
-                    e.check(med_unmap_face(e.model(), active));
-                    e.check(med_derive(e.model(), e.change()));
-                });
-            }
-        }
-    }
-
-    if (ImGui::Button("Pack UVs")) {
-        float stats[2]{};
-        edit(m, "Pack UVs", [&](MeshDocument::Edit& e) {
-            e.check(med_pack_uvs(e.model(), stats));
-            e.check(med_derive(e.model(), e.change()));
-        });
-        if (m.error.empty()) m.note = std::format("{:.1f}% of the texture is used", static_cast<double>(stats[1]) * 100.0);
-    }
-}
-
-void MeshWorkspace::draw_material(OpenMesh& m, const MeshState& s) {
-    if (m.material != 0 && !material_at(m.model(), m.material)) m.material = 0;
-    const auto change_record = [&](std::int32_t id, const char* field, auto change) {
-        return edit(m, "Edit Material", [&](MeshDocument::Edit& e) {
-            update_material(e, id, [&](MaterialRecord& record) { change(record); });
-        }, std::format("material:{}:{}", id, field));
-    };
-
-    if (ImGui::Selectable("Default", m.material == 0)) m.material = 0;
-    ImGui::SameLine();
-    ImGui::TextDisabled("model texture");
-    for (const MeshState::Material& material : s.materials) {
-        ImGui::PushID(material.id);
-        const std::string label = material.name.empty() ? "Unnamed" : material.name;
-        if (ImGui::Selectable(label.c_str(), m.material == material.id, ImGuiSelectableFlags_AllowOverlap)) m.material = material.id;
-        ImGui::SameLine();
-        std::array<float, 4> color{1.f, 1.f, 1.f, 1.f};
-        if (material.color) color = *material.color;
-        if (ImGui::ColorEdit4("##colour", color.data(), ImGuiColorEditFlags_NoInputs)) {
-            change_record(material.id, "colour", [&](MaterialRecord& record) {
-                record.has_base = true;
-                record.base = color;
             });
-        }
-        if (!material.picture) {
-            ImGui::SameLine();
-            ImGui::TextDisabled("no picture");
-        }
-        ImGui::PopID();
-    }
-
-    if (m.material == 0) {
-        ImGui::Separator();
-        ImGui::TextDisabled("Default material");
-        return;
-    }
-    const std::int32_t id = m.material;
-    const auto record = material_at(m.model(), id);
-    if (!record) {
-        m.material = 0;
-        return;
-    }
-    ImGui::Separator();
-    ImGui::PushID(id);
-    text_field("Name", record->name, [&](const std::string& name) {
-        change_record(id, "name", [&](MaterialRecord& changed) { changed.name = name; });
-    });
-
-    std::int32_t layer = record->layer;
-    if (ImGui::Combo("Layer", &layer, kLayerNames, IM_ARRAYSIZE(kLayerNames)) && layer != record->layer) {
-        change_record(id, "layer", [&](MaterialRecord& changed) { changed.layer = layer; });
-    }
-    std::array<float, 4> color{1.f, 1.f, 1.f, 1.f};
-    if (record->has_base) color = record->base;
-    if (ImGui::ColorEdit4("Colour", color.data())) {
-        change_record(id, "colour", [&](MaterialRecord& changed) {
-            changed.has_base = true;
-            changed.base = color;
-        });
-    }
-    ImGui::BeginDisabled(!record->has_base);
-    if (ImGui::Button("Clear Colour")) {
-        change_record(id, "colour", [](MaterialRecord& changed) { changed.has_base = false; });
+        }));
     }
     ImGui::EndDisabled();
-    ImGui::SameLine();
-    bool emissive = record->emissive;
-    if (ImGui::Checkbox("Emissive", &emissive) && emissive != record->emissive) {
-        change_record(id, "emissive", [&](MaterialRecord& changed) { changed.emissive = emissive; });
-    }
+    help("Select .OMT or .PNG texture file");
+}
 
+void MeshWorkspace::draw_face_material(OpenMesh& m) {
+    const std::vector<std::int32_t> faces = live_faces(m, m.selection.chosen());
+    if (faces.empty()) {
+        ImGui::TextDisabled("No face selected");
+        ImGui::Spacing();
+        return;
+    }
+    row("Selection");
+    if (faces.size() == 1) ImGui::Text("Face %d", faces.front());
+    else ImGui::Text("%d faces", size32(faces.size()));
+
+    const auto mapping = mapping_at(m.model(), faces.front());
+    const auto material = mapping ? material_at(m.model(), mapping->map.material_id) : std::nullopt;
+    const std::string name = material && !material->name.empty() ? material->name : "Default";
+    const bool has_own = name != "Default";
+    row("Material");
+    ImGui::TextDisabled("%s", name.c_str());
+
+    if (has_own) {
+        row("Render Layer");
+        ImGui::SetNextItemWidth(-1);
+        std::int32_t layer = material->layer;
+        if (ImGui::Combo("##layer", &layer, kLayerNames, IM_ARRAYSIZE(kLayerNames)) && layer != material->layer) {
+            edit(m, "Change Render Layer", [&](MeshDocument::Edit& e) {
+                update_material(e, material->id, [&](MaterialRecord& changed) { changed.layer = layer; });
+            });
+        }
+        help("Opaque: no transparency\nCutout: binary transparency (alpha test)\nTranslucent: full alpha blending");
+
+        row("Auto-resize");
+        bool resizes = mapping->map.auto_resize != 0;
+        if (ImGui::Checkbox("##resizes", &resizes)) {
+            edit(m, "Change Auto-resize", [&](MeshDocument::Edit& e) {
+                for (const std::int32_t face : faces) {
+                    auto one = mapping_at(e.model(), face);
+                    if (!one || (one->map.auto_resize != 0) == resizes) continue;
+                    one->map.auto_resize = resizes ? 1 : 0;
+                    e.check(med_map_faces(e.model(), &one->map, &one->flags, 1));
+                }
+                e.check(med_derive(e.model(), e.change()));
+            });
+        }
+        help("When enabled, the editor rescales this face's texture\nto match geometry-derived dimensions on the next edit.\n"
+             "Disable to preserve a manually chosen texture size.");
+    }
+    ImGui::Spacing();
+
+    const auto give = [](MeshDocument::Edit& e, const std::vector<std::int32_t>& to, std::int32_t id) {
+        const std::vector<std::int32_t> materials(to.size(), id);
+        e.check(med_map_whole(e.model(), to.data(), materials.data(), size32(to.size())));
+        e.check(med_derive(e.model(), e.change()));
+    };
     ImGui::BeginDisabled(!pick_picture);
-    if (ImGui::Button("Replace Picture...")) {
-        pick_picture({".png", ".omt"}, later_picture(documents_, m, [this, id](OpenMesh& still, const fs::path& file) {
+    if (ImGui::Button("Assign OMT Texture...")) {
+        pick_picture({".omt"}, later_picture(documents_, m, [this, faces, give](OpenMesh& still, const fs::path& file) {
             attempt(still, [&] {
+                const std::vector<std::int32_t> live = live_faces(still, faces);
+                if (live.empty()) throw std::runtime_error("The chosen faces no longer exist");
                 const auto picture = required_picture(file);
-                edit(still, "Replace Picture", [&](MeshDocument::Edit& e) {
-                    if (!material_at(e.model(), id)) throw std::runtime_error("The material no longer exists");
-                    e.file().pictures[id] = picture;
+                edit(still, "Assign Texture", [&](MeshDocument::Edit& e) {
+                    MaterialRecord record;
+                    record.id = next_material_id(e.model());
+                    record.name = to_utf8(file.filename());
+                    const med_material raw = as_med_material(record);
+                    e.check(med_set_material(e.model(), &raw));
+                    e.file().pictures[record.id] = picture;
+                    give(e, live, record.id);
                 });
             });
         }));
     }
     ImGui::EndDisabled();
-    ImGui::SameLine();
-    if (danger_button("Delete")) {
-        const bool done = edit(m, "Delete Material", [&](MeshDocument::Edit& e) {
-            if (!material_at(e.model(), id)) throw std::runtime_error("The material no longer exists");
-            e.check(med_remove_material(e.model(), id));
-            e.check(med_derive(e.model(), e.change()));
-            e.file().pictures.erase(id);
-        });
-        if (done && m.material == id) m.material = 0;
+    help("Select an .OMT file to assign as material to the selected face(s)");
+    if (has_own) {
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Clear")) edit(m, "Clear Material", [&](MeshDocument::Edit& e) { give(e, faces, 0); });
+        help("Revert to default material");
     }
-    ImGui::PopID();
+
+    // They wait for the texture editor (#208) and for sockets (#206).
+    ImGui::BeginDisabled();
+    ImGui::Button("Edit Texture");
+    ImGui::EndDisabled();
+    tooltip_even_if_disabled("Texture editor bridge not configured");
+    ImGui::BeginDisabled();
+    ImGui::Button("Add Socket");
+    ImGui::EndDisabled();
+    tooltip_even_if_disabled(faces.size() != 1 ? "Select exactly one face to place a socket on it"
+                                               : "Create an attachment point at this face's center,\nfacing along the face normal. Other models attach to\n"
+                                                 "sockets at runtime (accessories, armor, ...).");
+    ImGui::Spacing();
 }
 
-void MeshWorkspace::draw_shading(OpenMesh& m, const MeshState& s) {
+void MeshWorkspace::draw_shading(OpenMesh& m) {
     ShadingTarget target;
     if (m.selection.mode() == MeshMode::faces && !m.selection.chosen().empty()) {
         target.faces = live_faces(m, m.selection.chosen());
@@ -586,22 +446,10 @@ void MeshWorkspace::draw_shading(OpenMesh& m, const MeshState& s) {
     }
     if (!target.face_mode) target.parts = m.part_places();
 
-    std::string what;
-    if (target.face_mode) {
-        what = std::format("{} face{}", target.faces.size(), target.faces.size() == 1 ? "" : "s");
-    } else if (target.parts.size() == 1) {
-        const std::int32_t place = target.parts.front();
-        if (place >= 0 && static_cast<std::size_t>(place) < s.parts.size()) {
-            const auto& part = s.parts[static_cast<std::size_t>(place)];
-            what = std::format("Part '{}'", part.name.empty() ? part.id : part.name);
-        }
-    } else if (target.parts.size() > 1) {
-        what = std::format("{} parts", target.parts.size());
-    } else {
-        what = "The whole model";
-    }
-    if (what.empty()) what = "The whole model";
-    hint(what);
+    const std::string what = target.face_mode ? std::format("{} selected face(s)", target.faces.size())
+                             : !target.parts.empty() ? std::format("{} selected part(s)", target.parts.size()) : "the whole model";
+    ImGui::TextDisabled("Applies to %s", what.c_str());
+    const ImVec2 half{(ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ItemSpacing.x) / 2, 0};
 
     const auto shade = [&](bool smooth, const char* label) {
         edit(m, label, [&](MeshDocument::Edit& e) {
@@ -612,14 +460,14 @@ void MeshWorkspace::draw_shading(OpenMesh& m, const MeshState& s) {
             }
         });
     };
-    if (ImGui::Button("Smooth")) shade(true, "Shade Smooth");
+    if (ImGui::Button("Shade Smooth", half)) shade(true, "Shade Smooth");
     ImGui::SameLine();
-    if (ImGui::Button("Flat")) shade(false, "Shade Flat");
-    ImGui::SetNextItemWidth(ImGui::GetFontSize() * 5);
-    ImGui::DragFloat("Angle", &smooth_angle_, 0.5f, 0.f, 180.f, "%.1f", ImGuiSliderFlags_AlwaysClamp);
+    if (ImGui::Button("Shade Flat", half)) shade(false, "Shade Flat");
+    ImGui::SetNextItemWidth(half.x);
+    ImGui::DragFloat("##angle", &smooth_angle_, 0.5f, 0.f, 180.f, "%.1f deg", ImGuiSliderFlags_AlwaysClamp);
     ImGui::SameLine();
-    if (ImGui::Button("Auto Smooth")) {
-        edit(m, "Auto Smooth", [&](MeshDocument::Edit& e) {
+    if (ImGui::Button("Shade Auto Smooth", half)) {
+        edit(m, "Shade Auto Smooth", [&](MeshDocument::Edit& e) {
             e.check(med_shade_auto(e.model(), target.part_data(), target.part_count(), target.face_data(), target.face_count(), smooth_angle_, e.change()));
         });
     }
@@ -627,20 +475,21 @@ void MeshWorkspace::draw_shading(OpenMesh& m, const MeshState& s) {
     const bool edge_mode = m.selection.mode() == MeshMode::edges;
     const std::vector<float> edges = edge_mode ? edge_positions(m) : std::vector<float>{};
     ImGui::BeginDisabled(!edge_mode || edges.empty());
-    if (ImGui::Button("Mark Sharp")) {
+    if (ImGui::Button("Mark Sharp", half)) {
         edit(m, "Mark Sharp", [&](MeshDocument::Edit& e) {
             e.check(med_mark_sharp(e.model(), nullptr, 0, edges.data(), size32(edges.size() / 6), 1, e.change()));
         });
     }
     ImGui::SameLine();
-    if (ImGui::Button("Clear Sharp")) {
+    if (ImGui::Button("Clear Sharp", half)) {
         edit(m, "Clear Sharp", [&](MeshDocument::Edit& e) {
             e.check(med_mark_sharp(e.model(), nullptr, 0, edges.data(), size32(edges.size() / 6), 0, e.change()));
         });
     }
     ImGui::EndDisabled();
+    if (edges.empty()) tooltip_even_if_disabled("Select edges to mark or clear them sharp");
 
-    if (ImGui::Button("Clear All Sharp")) {
+    if (ImGui::Button("Clear All Sharp", half)) {
         // med_clear_sharp has no face list: clear the chosen parts, or the whole model.
         const std::vector<std::int32_t> parts = m.part_places();
         edit(m, "Clear All Sharp", [&](MeshDocument::Edit& e) {
@@ -648,65 +497,10 @@ void MeshWorkspace::draw_shading(OpenMesh& m, const MeshState& s) {
         });
     }
     ImGui::SameLine();
-    if (ImGui::Button("Clear Custom Normals")) {
+    if (ImGui::Button("Clear Custom Normals", half)) {
         edit(m, "Clear Custom Normals", [&](MeshDocument::Edit& e) {
             e.check(med_clear_custom_normals(e.model(), target.part_data(), target.part_count(), target.face_data(), target.face_count(), e.change()));
         });
-    }
-
-    struct SummaryCache {
-        const OpenMesh* owner = nullptr;
-        const med_model* model = nullptr;
-        std::int64_t revision = -1;
-        std::vector<std::string> lines;
-    };
-    static SummaryCache cache;
-    if (cache.owner != &m || cache.model != m.model() || cache.revision != m.revision()) {
-        cache.owner = &m;
-        cache.model = m.model();
-        cache.revision = m.revision();
-        cache.lines.clear();
-        const std::int32_t count = med_shading_summary(m.model(), nullptr, 0);
-        if (count > 0) {
-            std::vector<med_shading_info> info(static_cast<std::size_t>(count));
-            const std::int32_t got = med_shading_summary(m.model(), info.data(), count);
-            const auto state = m.state();
-            for (std::int32_t i = 0; i < got && i < count; ++i) {
-                const auto& item = info[static_cast<std::size_t>(i)];
-                std::string name;
-                if (item.part >= 0 && static_cast<std::size_t>(item.part) < state->parts.size()) {
-                    const auto& part = state->parts[static_cast<std::size_t>(item.part)];
-                    name = part.name.empty() ? part.id : part.name;
-                } else if (item.part == -1) {
-                    name = "No part";
-                } else {
-                    name = text(item.key);
-                }
-                if (name.empty()) name = "Part";
-                cache.lines.push_back(std::format("{}; {} of {} faces smooth; {} sharp edges; {} custom normals; angle {:.1f} deg",
-                                                  name, item.smooth_faces, item.faces, item.sharp_edges, item.custom_normals,
-                                                  static_cast<double>(item.auto_smooth)));
-            }
-        }
-    }
-    for (const std::string& line : cache.lines) hint(line);
-}
-
-void MeshWorkspace::draw_statistics(OpenMesh& m, const MeshState& s) {
-    const auto line = [](const std::string& value) { ImGui::TextUnformatted(value.c_str()); };
-    line(std::format("Vertices: {}", s.vertices));
-    line(std::format("Edges: {}", s.edges));
-    line(std::format("Faces: {}", s.faces));
-    line(std::format("Triangles: {}", s.triangles));
-    line(std::format("Parts: {}", s.parts.size()));
-    line(std::format("Materials: {}", s.materials.size()));
-    if (!m.parts.empty()) {
-        const int place = s.part(m.parts.back());
-        if (place >= 0) {
-            const auto& part = s.parts[static_cast<std::size_t>(place)];
-            line(std::format("Active part '{}': {} faces, {} vertices, {} triangles", part.name.empty() ? part.id : part.name,
-                             part.face_count, part.vertices, part.triangles));
-        }
     }
 }
 

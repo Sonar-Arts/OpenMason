@@ -502,20 +502,26 @@ void models(const AppPaths& paths, Window& window) {
     CHECK(!m->tool && m->state()->faces == base_faces + 1);
     mesh_clean(m);
 
-    // 7. While the model name is being typed, command keys do not reach the workspace.
-    mesh_in(s, *m, "Properties###model.properties", {"Name"});
+    // 7. While something is being typed, command keys do not reach the workspace.
+    s.press("Project###model.browser", {"##search"});
     CHECK(ImGui::GetIO().WantTextInput);
-    s.key(ImGuiKey_A, true);
-    s.type("Edited Model");
     const int typed_faces = m->state()->faces;
     const std::string typed_label = m->history().undo_label();
     s.key(ImGuiKey_G);
     s.key(ImGuiKey_X);
     CHECK(!m->tool && m->state()->faces == typed_faces && m->history().undo_label() == typed_label);
-    s.key(ImGuiKey_Enter);
+    s.key(ImGuiKey_Escape);
     s.frames(2);
-    CHECK(m->file().name == "Edited Model" && m->history().undo_label() == "Rename Model");
     mesh_clean(m);
+
+    // The properties have the Java editor's sections: Face Material only while faces are edited, Shading shut at first.
+    const char* const properties = "##properties_content";
+    mesh_mode(s, *m, MeshMode::none);
+    const float without = Session::window(properties) ? Session::window(properties)->ContentSize.y : 0;
+    mesh_mode(s, *m, MeshMode::faces);
+    s.frames(3);
+    CHECK(Session::window(properties) && Session::window(properties)->ContentSize.y > without + 26);
+    mesh_mode(s, *m, MeshMode::none);
 
     // 8. Smooth shades the whole model; undo returns to flat normals.
     mesh_clear_parts(s, w);
@@ -523,7 +529,8 @@ void models(const AppPaths& paths, Window& window) {
     const std::int16_t* normals = nullptr;
     std::int32_t changed[2]{};
     CHECK(med_corner_normals(m->model(), &normals, changed) == MED_NONE);
-    mesh_in(s, *m, "Properties###model.properties", {"Smooth"});
+    mesh_in(s, *m, properties, {"Shading"});  // opens it
+    mesh_in(s, *m, properties, {"Shade Smooth"});
     normals = nullptr;
     const int normal_count = med_corner_normals(m->model(), &normals, changed);
     CHECK(normal_count > 0 && normals != nullptr);
@@ -570,12 +577,8 @@ void models(const AppPaths& paths, Window& window) {
     CHECK(m && m->path() == file && same_counts(*m));
     mesh_clean(m);
 
-    // 10. Closing a workspace with an unsaved rename asks first; Cancel keeps it open.
-    mesh_in(s, *m, "Properties###model.properties", {"Name"});
-    s.key(ImGuiKey_A, true);
-    s.type("Unsaved Model");
-    s.key(ImGuiKey_Enter);
-    s.frames(2);
+    // 10. Closing a workspace with an unsaved edit asks first; Cancel keeps it open.
+    mesh_in(s, *m, properties, {"Shade Smooth"});
     CHECK(m->unsaved());
     s.editor.workspaces().ask_to_close(MeshWorkspace::kId);
     s.frames(3);

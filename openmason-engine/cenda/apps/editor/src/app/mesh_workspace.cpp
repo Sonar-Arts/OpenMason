@@ -19,7 +19,7 @@ namespace mason::editor {
 
 namespace {
 
-constexpr const char *kView = "Model###model.view", *kParts = "Parts###model.parts", *kProperties = "Properties###model.properties",
+constexpr const char *kView = "Model###model.view", *kParts = "Parts###model.parts", *kProperties = "Model Properties###model.properties",
                      *kFiles = "Project###model.browser";
 
 
@@ -285,7 +285,7 @@ void MeshWorkspace::join_chosen() {
 void MeshWorkspace::make_face_of_chosen() {
     OpenMesh* const m = active();
     if (!m || working() || m->selection.mode() != MeshMode::vertices || m->selection.chosen().size() < 3) return;
-    attempt(*m, [&] { make_face(*m, m->selection.chosen(), m->material); });
+    attempt(*m, [&] { make_face(*m, m->selection.chosen()); });
 }
 
 void MeshWorkspace::delete_chosen() {
@@ -436,7 +436,7 @@ void MeshWorkspace::draw_panels(float seconds, bool shown) {
         }
         ImGui::End();
     };
-    panel(kProperties, &MeshWorkspace::draw_properties);
+    draw_properties(m);
     panel(kParts, &MeshWorkspace::draw_parts);
     if (ImGui::Begin(kFiles)) browser_.draw();
     ImGui::End();

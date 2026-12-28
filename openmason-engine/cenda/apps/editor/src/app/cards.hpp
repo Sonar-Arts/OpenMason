@@ -35,6 +35,9 @@ bool nav_row(const char* label, bool selected);
 // A value and what pressing it does, at the right: "~/Projects      Change".
 bool value_row(const char* id, const std::string& value, const char* action);
 
+// The head of a section that opens and shuts, as wide as there is room. True while it is open.
+bool foldout(const char* title, bool& open);
+
 // A line that begins in the accent colour.
 void rule();
 // Letters of a size as Java's painter counts it (16 is a title, 14 a name, 13 a button, 12 and 11 beside them), for ImGui's own
