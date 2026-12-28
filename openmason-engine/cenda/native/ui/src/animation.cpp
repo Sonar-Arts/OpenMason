@@ -814,7 +814,7 @@ void StateMachines::sync() {
             const auto source = [&](const Document& d) {
                 const StateMachine::State* s = m.definition->state(m.state);
                 const auto& clips = d.animations->clips;
-                const auto c = s == nullptr ? clips.end() : clips.find(s->clip);
+                const auto c = s == nullptr || !s->clip ? clips.end() : clips.find(*s->clip);
                 return c == clips.end() ? Value() : c->second->source;
             };
             if (before == scope.document || source(*before) == source(*scope.document)) continue;
@@ -913,18 +913,18 @@ int64_t StateMachines::play(Machine& m, const std::shared_ptr<const Clip>& c, do
     return token;
 }
 
-std::shared_ptr<const Clip> StateMachines::clip(const Machine& m, const std::string& id) {
-    if (id.empty()) return nullptr;
+std::shared_ptr<const Clip> StateMachines::clip(const Machine& m, const std::optional<std::string>& id) {
+    if (!id) return nullptr;
     const auto& clips = m.scope.document->animations->clips;
-    if (const auto c = clips.find(id); c != clips.end()) return c->second;
-    ui_.report({Diagnostic::Severity::kWarning, "STATE_MACHINE", m.scope.key, "state machine " + m.definition->id + ": no clip '" + id + "'"});
+    if (const auto c = clips.find(*id); c != clips.end()) return c->second;
+    ui_.report({Diagnostic::Severity::kWarning, "STATE_MACHINE", m.scope.key, "state machine " + m.definition->id + ": no clip '" + *id + "'"});
     return nullptr;
 }
 
 // The state its element asks for: the first declared of these. Null without the element.
 const std::string* StateMachines::wanted(const Machine& m) const {
-    const std::string& node = m.definition->element;
-    const Element* e = node.empty() ? nullptr : ui_.find(key_in(m.scope.key, node));
+    const std::optional<std::string>& node = m.definition->element;
+    const Element* e = !node ? nullptr : ui_.find(key_in(m.scope.key, *node));
     if (e == nullptr) return nullptr;
     static constexpr std::pair<std::string_view, std::string_view> kStates[] = {{"disabled", "disabled"}, {"pressed", "active"}, {"hover", "hover"}, {"focused", "focus"}, {"normal", ""}};
     for (const auto& [name, pseudo] : kStates) {

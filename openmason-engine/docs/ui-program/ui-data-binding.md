@@ -357,6 +357,13 @@ against the real game host headless. The canonical preview fixture `ui/fixtures/
 
 The game services behind it are an interface (`GameUiHost.Services`), so tests run the host without game singletons.
 
+**A host as data.** `UiHost.describe()` gives what a host offers without its values, for JSON: `{uiApi, layoutSemantics:
+[id], hostApis: {id: version}, providers: {id: version}, roots: {name: {contract, type, commit?}}, actions: {id: {contract,
+since, params, result, reentrancy: "reject" | "cancel" | "parallel", cancellable}}}`. A type is `"any"`, a value type
+(`"int"`, `"int?"` when null fits), `{fields: {name: type}, nullable}` or `{item: type, identity, nullable}`. Native code
+reads it, and fixtures, without a JVM (`native/ui_author/src/contracts.hpp`: `read_host`, `check_host`, `read_fixture`,
+`compatibility`), so a game's plugin can hand both to the C++ editor as files.
+
 **Editor: `FixtureHost`.** Deterministic, with no game services. It offers every contract the document declares, and
 records every call. `FixtureHost.compatibility(realHost)` lists where the fixture disagrees with the host the document
 really runs against: roots or actions the host lacks, a root or action under another contract, fixture values or
@@ -377,6 +384,8 @@ members are:
 - `actions` (`result`, `error`, or `pending` held until `release`)
 
 Any other top-level member is shorthand for a data root, so `{"session": {"online": true}}` works as it is.
+
+Whatever is wrong with a fixture (ids, duplicates, items without identity) is reported together.
 
 The preview drains the fixture queue once per frame.
 

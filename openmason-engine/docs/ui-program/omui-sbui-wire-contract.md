@@ -1,9 +1,10 @@
 # OMUI / SBUI wire contract (#284)
 
-Normative description of the `.omui` (authoring) and `.sbui` (game export) archives, schema **1.0**. The Java
-reference implementation is `openmason-engine/engine-ui/src/main/java/com/openmason/engine/format/{omui,sbui,uiarchive}`.
+Normative description of the `.omui` (authoring) and `.sbui` (game export) archives, schema **1.0**. The
+implementation is native, `openmason-engine/cenda/native/ui_author` ([ui-author-native.md](ui-author-native.md)); the Java
+packages `com.openmason.engine.format.{omui,sbui,uiarchive}` hold data records and call it.
 The golden fixtures that pin this contract are in `openmason-engine/engine-ui/src/test/resources/ui/omui/`
-(see [Conformance fixtures](#conformance-fixtures)). A future C++ reader or writer conforms when it reproduces
+(see [Conformance fixtures](#conformance-fixtures)). A reader or writer conforms when it reproduces
 those fixtures.
 
 "MUST" and "MUST NOT" are requirements. Everything else is explanation.
@@ -80,8 +81,8 @@ to `assets/a/b`), both `DUPLICATE_ENTRY`, so an archive extracts the same way on
 
 - Entries are written in **canonical entry order**: `manifest.json` first, then all other names by Unicode code
   point (equivalently, UTF-8 byte order).
-- Every entry is `STORED` (uncompressed), with CRC-32 and sizes in the local header, no general-purpose flags
-  (no data descriptor), DOS time **1980-01-01 00:00:02** (time field `0x0001`, date field `0x0021`), no extra
+- Every entry is `STORED` (uncompressed), with CRC-32 and sizes in the local header, no general-purpose flag but
+  the one for UTF-8 names (no data descriptor), DOS time **1980-01-01 00:00:02** (time field `0x0001`, date field `0x0021`), no extra
   fields, no comments, UTF-8 names. Not 00:00:00: the JDK writes that exact instant as its "before 1980" sentinel
   plus a `UT` extra field in the machine's timezone, which made archive bytes machine-dependent.
 - Without a compressor, the archive bytes are a function of the entries alone, so the golden fixtures compare byte

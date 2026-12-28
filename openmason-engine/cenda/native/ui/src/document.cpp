@@ -1,64 +1,148 @@
 #include "document.hpp"
 
 #include "animation_model.hpp"
-#include "fields.hpp"
-
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <utility>
 
 namespace mason::ui {
 
 namespace {
 
-constexpr std::string_view kTypeNames[] = {"bool", "int", "number", "string", "color", "asset", "list", "object"};
-constexpr std::string_view kCurveNames[] = {"linear", "ease-in", "ease-out", "ease-in-out", "step"};
-constexpr std::string_view kModeNames[] = {"to-target", "two-way", "to-source", "once"};
-
-// Position of `name` in a table of wire names.
-template <typename E, std::size_t N>
-std::optional<E> named(const std::string_view (&names)[N], std::string_view name) {
-    const auto it = std::ranges::find(names, name);
-    if (it == std::end(names)) return std::nullopt;
-    return static_cast<E>(it - std::begin(names));
+// Sorted by what `key` gives, equal ones as they were.
+template <typename T, typename Key>
+std::vector<T> sorted(std::vector<T> items, Key key) {
+    std::ranges::stable_sort(items, {}, key);
+    return items;
 }
 
-ValueMap map_of(const Value& v, std::string_view key) {
-    ValueMap out;
-    const Value* f = v.field(key);
-    if (const Object* o = f == nullptr ? nullptr : f->object()) out.insert(o->begin(), o->end());
+class TreeReader {
+public:
+    explicit TreeReader(const TreeLimits& limits) : limits_(limits) {}
+
+    std::shared_ptr<const Node> node(RecordReader& r, int depth) {
+        auto n = std::make_shared<Node>();
+        if (r.reports() && (++count_ > limits_.nodes || depth > limits_.depth)) {
+            if (!std::exchange(reported_, true)) {
+                r.error("LIMIT_EXCEEDED", {}, count_ > limits_.nodes ? "More than " + std::to_string(limits_.nodes) + " nodes"
+                                                                     : "Tree deeper than " + std::to_string(limits_.depth));
+            }
+            n->id = "_";
+            n->type = "Box";
+            return n;
+        }
+        n->id = r.required_text("id");
+        n->name = r.text("name");
+        n->type = r.required_text("type");
+        n->type_version = r.optional_int("typeVersion", 1, 1, kMaxVersion);
+        n->classes = sorted_unique(r.texts("classes"));
+        n->props = r.free_map("props");
+        n->style = r.free_map("style");
+        n->data_source = r.text("dataSource");
+        n->bindings = sorted(r.list("bindings", [](RecordReader& b) {
+            return Binding{b.required_text("target"), b.required_text("path"), b.optional_enum("mode", BindingMode::kToTarget), b.text("converter"), b.unknown()};
+        }), &Binding::target);
+        if (auto use = r.record("instance")) n->instance = instance(*use, depth);
+        n->children = children(r, "children", depth);
+        n->unknown = r.unknown();
+        return n;
+    }
+
+private:
+    NodeList children(RecordReader& r, std::string_view key, int depth) {
+        return r.list(key, [&](RecordReader& c) { return node(c, depth + 1); });
+    }
+
+    ComponentUse instance(RecordReader& r, int depth) {
+        ComponentUse out{r.required_text("component"), r.free_map("params"), sorted(r.list("overrides", [](RecordReader& o) {
+            return Override{o.required_text("target"), o.free_map("props"), o.free_map("style"), sorted_unique(o.texts("addClasses")),
+                            sorted_unique(o.texts("removeClasses")), o.unknown()};
+        }), &Override::target), {}, {}};
+        if (auto slots = r.record("slots")) {
+            for (const auto& [name, content] : r.free_map("slots")) out.slots[name] = children(*slots, name, depth);
+        }
+        out.unknown = r.unknown();
+        return out;
+    }
+
+    TreeLimits limits_;
+    int count_ = 0;
+    bool reported_ = false;
+};
+
+Component read_component(RecordReader& r) {
+    return {r.list("params", read_param), r.list("events", [](RecordReader& e) {
+        std::vector<Param> args = e.list("args", read_param);
+        return SignalDef{e.required_text("name"), std::move(args), e.unknown()};
+    }), r.list("slots", [](RecordReader& s) { return Slot{s.required_text("name"), s.required_text("host"), s.unknown()}; }), r.unknown()};
+}
+
+Value write_component(const Component& c, Form form) {
+    const auto param = [form](const Param& p) { return write_param(p, form); };
+    return RecordWriter(form).list("params", c.params, param)
+        .list("events", c.signals, [&](const SignalDef& e) { return RecordWriter(form).put("name", e.name).list("args", e.args, param).unknown(e.unknown).build(); })
+        .list("slots", c.slots, [&](const Slot& s) { return RecordWriter(form).put("name", s.name).put("host", s.host).unknown(s.unknown).build(); })
+        .unknown(c.unknown).build();
+}
+
+Value write_nodes(const NodeList& nodes, Form form) {
+    Array out;
+    out.reserve(nodes.size());
+    for (const auto& n : nodes) out.push_back(write_node(*n, form));
     return out;
 }
 
-std::vector<std::string> strings(const Value& v, std::string_view key) {
-    return list_of(v, key, [](const Value& s) { return s.string() == nullptr ? std::string() : *s.string(); });
+Value write_instance(const ComponentUse& i, Form form) {
+    RecordWriter w(form);
+    w.put("component", i.component).map("params", i.params).list("overrides", i.overrides, [form](const Override& o) {
+        return RecordWriter(form).put("target", o.target).map("props", o.props).map("style", o.style).texts("addClasses", o.add_classes)
+            .texts("removeClasses", o.remove_classes).unknown(o.unknown).build();
+    });
+    if (!i.slots.empty()) {
+        Object slots;
+        for (const auto& [name, nodes] : i.slots) slots.emplace_back(name, write_nodes(nodes, form));
+        w.put("slots", std::move(slots));
+    }
+    return w.unknown(i.unknown).build();
 }
 
 }  // namespace
 
-Easing read_easing(const Value& v) {
-    Easing e;
-    e.curve = easing_curve(text(v, "easing")).value_or(Easing::Curve::kLinear);
-    const Value* b = v.field("bezier");
-    const Array* points = b == nullptr ? nullptr : b->array();
+Easing read_easing(RecordReader& r) { return read_easing(r, r.optional_enum("easing", Easing::Curve::kLinear)); }
+
+Easing read_easing(RecordReader& r, Easing::Curve curve) {
+    Easing e{curve};
+    const Value* b = r.raw("bezier");
+    if (b == nullptr) return e;
+    const Array* points = b->array();
     if (points != nullptr && points->size() == 4 && std::ranges::all_of(*points, [](const Value& p) { return p.number() != nullptr; })) {
         e.bezier = {*(*points)[0].number(), *(*points)[1].number(), *(*points)[2].number(), *(*points)[3].number()};
+    } else {
+        r.error("WRONG_TYPE", "bezier", "bezier must be four numbers [x1, y1, x2, y2]");
     }
     return e;
 }
 
-namespace {
-
-ComponentUse read_instance(const Value& v) {
-    ComponentUse out{text(v, "component"), map_of(v, "params"), list_of(v, "overrides", [](const Value& o) {
-        return Override{text(o, "target"), map_of(o, "props"), map_of(o, "style"), strings(o, "addClasses"), strings(o, "removeClasses")};
-    }), {}};
-    const Value* slots = v.field("slots");
-    if (const Object* o = slots == nullptr ? nullptr : slots->object()) {
-        for (const Field& f : *o) out.slots[f.first] = list_of(*slots, f.first, read_node);
-    }
-    return out;
+void write_bezier(RecordWriter& w, const Easing& e) {
+    if (e.bezier) w.put("bezier", Array(e.bezier->begin(), e.bezier->end()));
 }
+
+Param read_param(RecordReader& r) {
+    Param p{r.required_text("name"), r.required_enum("type", ValueType::kString)};
+    if (const Value* v = r.raw("default")) p.default_value = canonical(*v);
+    p.unknown = r.unknown();
+    return p;
+}
+
+Value write_param(const Param& p, Form form) {
+    RecordWriter w(form);
+    w.put("name", p.name).put("type", word(p.type));
+    if (p.default_value) w.put("default", *p.default_value);
+    return w.unknown(p.unknown).build();
+}
+
+namespace {
 
 double bezier(double p1, double p2, double t) {
     const double mt = 1 - t;
@@ -93,10 +177,6 @@ double apply_bezier(const std::array<double, 4>& c, double u) {
 
 }  // namespace
 
-std::string_view wire_name(ValueType type) { return kTypeNames[static_cast<std::size_t>(type)]; }
-std::optional<ValueType> value_type(std::string_view wire) { return named<ValueType>(kTypeNames, wire); }
-std::optional<Easing::Curve> easing_curve(std::string_view wire) { return named<Easing::Curve>(kCurveNames, wire); }
-
 bool is_hex_color(std::string_view s) {
     return (s.size() == 7 || s.size() == 9) && s[0] == '#' && std::ranges::all_of(s.substr(1), [](char c) {
         return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
@@ -127,65 +207,108 @@ float Easing::apply(float u) const {
     return x;
 }
 
-std::shared_ptr<const Node> read_node(const Value& v) {
-    auto n = std::make_shared<Node>();
-    n->id = text(v, "id");
-    n->name = text(v, "name");
-    n->type = text(v, "type");
-    n->type_version = static_cast<int>(number(v, "typeVersion", 1));
-    n->classes = strings(v, "classes");
-    n->props = map_of(v, "props");
-    n->style = map_of(v, "style");
-    n->data_source = text(v, "dataSource");
-    n->bindings = list_of(v, "bindings", [](const Value& b) {
-        return Binding{text(b, "target"), text(b, "path"),
-                       named<BindingMode>(kModeNames, text(b, "mode")).value_or(BindingMode::kToTarget), text(b, "converter")};
+Content read_content(RecordReader& r, const TreeLimits& limits) {
+    Content c;
+    if (auto root = r.record("root")) {
+        c.root = TreeReader(limits).node(*root, 1);
+    } else {
+        r.missing("root");
+        auto n = std::make_shared<Node>();
+        n->id = "root";
+        n->type = "Box";
+        c.root = std::move(n);
+    }
+    c.style_sheets = r.texts("styleSheets");
+    c.code_behind = r.text("codeBehind");
+    if (auto component = r.record("component")) c.component = read_component(*component);
+    c.unknown = r.unknown();
+    return c;
+}
+
+Value write_content(const Content& c, Form form) {
+    RecordWriter w(form);
+    w.put("root", write_node(*c.root, form)).texts("styleSheets", c.style_sheets).text("codeBehind", c.code_behind);
+    if (c.component) w.put("component", write_component(*c.component, form));
+    return w.unknown(c.unknown).build();
+}
+
+Value write_node(const Node& n, Form form) {
+    RecordWriter w(form);
+    w.put("id", n.id).text("name", n.name).put("type", n.type).put_unless("typeVersion", n.type_version, 1).texts("classes", n.classes)
+        .map("props", n.props).map("style", n.style).text("dataSource", n.data_source)
+        .list("bindings", n.bindings, [form](const Binding& b) {
+            return RecordWriter(form).put("target", b.target).put("path", b.path).word_unless("mode", b.mode, BindingMode::kToTarget)
+                .text("converter", b.converter).unknown(b.unknown).build();
+        });
+    if (n.instance) w.put("instance", write_instance(*n.instance, form));
+    if (!n.children.empty()) w.put("children", write_nodes(n.children, form));
+    return w.unknown(n.unknown).build();
+}
+
+std::string read_part_id(RecordReader& r, std::string_view what, const std::string* id) {
+    std::string declared = r.required_text("id");
+    if (id == nullptr) return declared;
+    if (declared != *id) r.error("INCONSISTENT_MANIFEST", "id", std::string(what) + " id '" + declared + "' does not match its entry name '" + *id + "'");
+    return *id;
+}
+
+Sheet read_sheet(RecordReader& r, const std::string* id) {
+    Sheet s;
+    s.id = read_part_id(r, "Sheet", id);
+    s.rules = r.list("rules", [](RecordReader& rule) {
+        std::vector<Transition> transitions = sorted(rule.list("transitions", [](RecordReader& t) {
+            Transition out{t.required_text("property"), t.required_number("duration", 0, kMaxSeconds)};
+            const Easing::Curve curve = t.optional_enum("easing", Easing::Curve::kLinear);
+            out.delay = t.optional_number("delay", 0, 0, kMaxSeconds);
+            out.easing = read_easing(t, curve);
+            out.unknown = t.unknown();
+            return out;
+        }), &Transition::property);
+        return Rule{rule.required_text("selector"), rule.free_map("style"), std::move(transitions), rule.unknown()};
     });
-    if (const Value* i = v.field("instance"); i != nullptr && i->object() != nullptr) n->instance = read_instance(*i);
-    n->children = list_of(v, "children", read_node);
-    return n;
+    s.variables = r.free_map("variables");
+    s.custom_states = sorted_unique(r.texts("customStates"));
+    s.unknown = r.unknown();
+    return s;
+}
+
+Value write_sheet(const Sheet& s, Form form) {
+    return RecordWriter(form).put("id", s.id).map("variables", s.variables).texts("customStates", s.custom_states)
+        .list("rules", s.rules, [form](const Rule& rule) {
+            return RecordWriter(form).put("selector", rule.selector).map("style", rule.style)
+                .list("transitions", rule.transitions, [form](const Transition& t) {
+                    RecordWriter w(form);
+                    w.put("property", t.property).put("duration", t.duration).word_unless("easing", t.easing.curve, Easing::Curve::kLinear)
+                        .put_unless("delay", t.delay, 0.0);
+                    write_bezier(w, t.easing);
+                    return w.unknown(t.unknown).build();
+                }).unknown(rule.unknown).build();
+        }).unknown(s.unknown).build();
+}
+
+std::shared_ptr<const Node> read_node(const Value& v) {
+    RecordReader r(&v, {}, nullptr);
+    return TreeReader({}).node(r, 1);
 }
 
 std::shared_ptr<const Sheet> read_sheet(const Value& v) {
-    return std::make_shared<const Sheet>(Sheet{text(v, "id"), map_of(v, "variables"), strings(v, "customStates"),
-        list_of(v, "rules", [](const Value& r) {
-            return Rule{text(r, "selector"), map_of(r, "style"), list_of(r, "transitions", [](const Value& t) {
-                return Transition{text(t, "property"), number(t, "duration", 0), number(t, "delay", 0), read_easing(t)};
-            })};
-        })});
+    RecordReader r(&v, {}, nullptr);
+    return std::make_shared<const Sheet>(read_sheet(r));
 }
 
 std::shared_ptr<const Document> read_document(const Value& v) {
     auto d = std::make_shared<Document>();
-    d->id = text(v, "id");
-    d->is_component = text(v, "kind") == "component";
-    static const Value kNone;
-    const Value* doc = v.field("document");
-    if (doc == nullptr) doc = &kNone;
-    const Value* root = doc->field("root");
-    d->root = read_node(root == nullptr ? kNone : *root);
-    d->style_sheets = strings(*doc, "styleSheets");
-    d->code_behind = text(*doc, "codeBehind");
-    if (const Value* c = doc->field("component"); c != nullptr && c->object() != nullptr) {
-        const auto param = [](const Value& p) {
-            const Value* def = p.field("default");
-            return Param{text(p, "name"), value_type(text(p, "type")).value_or(ValueType::kString), def == nullptr ? Value() : *def};
-        };
-        d->component = Component{list_of(*c, "params", param), list_of(*c, "slots", [](const Value& s) { return Slot{text(s, "name"), text(s, "host")}; }),
-            list_of(*c, "events", [&](const Value& e) { return SignalDef{text(e, "name"), list_of(e, "args", param)}; })};
-    }
-    const Value* styles = v.field("styles");
-    if (const Object* o = styles == nullptr ? nullptr : styles->object()) {
-        for (const Field& f : *o) d->styles[f.first] = read_sheet(f.second);
-    }
+    RecordReader r(&v, {}, nullptr);
+    RecordReader content(v.field("document"), {}, nullptr);
+    static_cast<Content&>(*d) = read_content(content, {});
+    d->id = r.text("id");
+    d->is_component = r.text("kind") == "component";
+    for (const auto& [id, sheet] : r.free_map("styles")) d->styles[id] = read_sheet(sheet);
     d->animations = read_animations(v);
-    const Value* scripts = v.field("scripts");
-    if (const Object* o = scripts == nullptr ? nullptr : scripts->object()) {
-        for (const Field& f : *o) if (f.second.string() != nullptr) d->scripts[f.first] = *f.second.string();
-    }
-    d->script_dependencies = strings(v, "scriptDependencies");
-    d->has_graphs = !strings(v, "graphs").empty();
-    d->ui_api = static_cast<int>(number(v, "uiApi", 1));
+    for (const auto& [id, source] : r.free_map("scripts")) if (source.string() != nullptr) d->scripts[id] = *source.string();
+    d->script_dependencies = r.texts("scriptDependencies");
+    d->has_graphs = !r.texts("graphs").empty();
+    d->ui_api = r.optional_int("uiApi", 1, 0, kMaxVersion);
     return d;
 }
 

@@ -3,7 +3,6 @@ package com.openmason.engine.ui.assets.export;
 import com.openmason.engine.format.omui.UiBytes;
 import com.openmason.engine.format.omui.UiDiagnostic;
 import com.openmason.engine.format.omui.UiManifest.HostRequirement;
-import com.openmason.engine.format.sbui.SbuiExporter;
 
 import java.util.List;
 import java.util.Map;
@@ -19,10 +18,12 @@ import java.util.Map;
  * @param collected   dependency id → bytes the SBUI will carry (collect-all)
  * @param packs       shared dependency id → resource pack it ships in
  * @param diagnostics findings; any error blocks the export
+ * @param report      the dependency/provenance report written next to the export: canonical JSON, the same bytes for
+ *                    the same plan (docs/ui-program/ui-asset-resolution.md section 5)
  */
 public record ExportPlan(String documentId, ExportMode mode, List<PlanItem> items, List<HostRequirement> hostApis,
                          List<HostRequirement> providers, Map<String, UiBytes> collected, Map<String, String> packs,
-                         List<UiDiagnostic> diagnostics) {
+                         List<UiDiagnostic> diagnostics, UiBytes report) {
 
     public ExportPlan {
         items = List.copyOf(items);
@@ -44,10 +45,5 @@ public record ExportPlan(String documentId, ExportMode mode, List<PlanItem> item
     /** Shared resources that must be deployed alongside the SBUI for it to run. */
     public List<PlanItem> mustShip() {
         return items.stream().filter(i -> i.action() == PlanItem.Action.SHIPS_SHARED).toList();
-    }
-
-    /** Exporter options that realize this plan. */
-    public SbuiExporter.Options toOptions(String assetId, List<SbuiExporter.DerivedInput> derived) {
-        return new SbuiExporter.Options(assetId, collected, mode == ExportMode.COLLECT_ALL, packs, derived);
     }
 }

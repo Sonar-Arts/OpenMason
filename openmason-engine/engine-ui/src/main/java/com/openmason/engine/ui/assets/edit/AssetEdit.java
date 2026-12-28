@@ -2,6 +2,7 @@ package com.openmason.engine.ui.assets.edit;
 
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.UiDiagnostic;
+import com.openmason.engine.format.omui.io.NativeAuthor;
 import com.openmason.engine.ui.assets.ProjectFolder;
 
 import java.io.IOException;
@@ -40,13 +41,7 @@ public record AssetEdit(String label, OmuiArchive before, OmuiArchive after, Lis
      * half a command.
      */
     public OmuiArchive apply(ProjectFolder folder) throws IOException {
-        java.util.Set<String> seen = new java.util.HashSet<>();
-        for (ProjectWrite w : writes) {
-            if (seen.add(w.path())) {
-                w.checkApplicable(folder); // a later write to the same path starts from this one's result
-            }
-        }
-        transition(folder, true);
+        write(folder, false);
         return after;
     }
 
@@ -57,41 +52,14 @@ public record AssetEdit(String label, OmuiArchive before, OmuiArchive after, Lis
      * reverted, so the document and the project never disagree.
      */
     public OmuiArchive undo(ProjectFolder folder) throws IOException {
-        java.util.Set<String> seen = new java.util.HashSet<>();
-        for (int i = writes.size() - 1; i >= 0; i--) {
-            if (seen.add(writes.get(i).path())) {
-                writes.get(i).checkRevertible(folder);
-            }
-        }
-        transition(folder, false);
+        write(folder, true);
         return before;
     }
 
-    private void transition(ProjectFolder folder, boolean forward) throws IOException {
-        int n = writes.size();
-        for (int step = 0; step < n; step++) {
-            ProjectWrite w = writes.get(forward ? step : n - 1 - step);
-            try {
-                if (forward) {
-                    w.apply(folder);
-                } else {
-                    w.revert(folder);
-                }
-            } catch (IOException e) {
-                for (int back = step - 1; back >= 0; back--) {
-                    ProjectWrite done = writes.get(forward ? back : n - 1 - back);
-                    try {
-                        if (forward) {
-                            done.revert(folder);
-                        } else {
-                            done.apply(folder);
-                        }
-                    } catch (IOException suppressed) {
-                        e.addSuppressed(suppressed);
-                    }
-                }
-                throw e;
-            }
+    private void write(ProjectFolder folder, boolean undo) throws IOException {
+        String refused = NativeAuthor.ask(String.class, "project_write", folder.root().toString(), writes, undo);
+        if (refused != null) {
+            throw new IOException(refused);
         }
     }
 }

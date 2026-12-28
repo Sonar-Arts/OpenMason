@@ -11,8 +11,7 @@ import com.openmason.engine.format.omui.UiSpriteSheets;
 import com.openmason.engine.format.omui.UiStyleSheet;
 import com.openmason.engine.format.omui.UiValue;
 import com.openmason.engine.format.omui.io.SpriteSheetCodec;
-import com.openmason.engine.format.omui.io.CanonicalJson;
-import com.openmason.engine.format.omui.io.StyleCodec;
+import com.openmason.engine.format.omui.io.PartCodec;
 import com.openmason.engine.format.sbui.SbuiArchive;
 import com.openmason.engine.format.sbui.SbuiFormat;
 import com.openmason.engine.format.sbui.SbuiManifest;
@@ -146,10 +145,7 @@ public final class ResolvedUiAssets implements UiDocumentSource {
         ResolvedAsset asset = resolve(dependencyId);
         if (asset != null) {
             UiDiagnostics d = new UiDiagnostics();
-            UiValue root = CanonicalJson.parse(asset.bytes().toArray(), dependencyId, d);
-            if (root instanceof UiValue.Obj o && o.get("id") instanceof UiValue.Str id) {
-                sheet = StyleCodec.read(id.value(), dependencyId, root, d);
-            }
+            sheet = PartCodec.styleSheet(asset.bytes().toArray(), dependencyId, d);
             if (sheet == null || d.hasErrors()) {
                 LOGGER.warn("Style sheet {} could not be read: {}", dependencyId, d.list());
                 sheet = d.hasErrors() ? null : sheet;

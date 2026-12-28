@@ -1,7 +1,6 @@
 package com.openmason.engine.format.omui;
 
 import java.util.Locale;
-import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -36,17 +35,10 @@ public final class OmuiFormat {
     /** Yoga v3.2.1 defaults as frozen by #283 (owned by #287). */
     public static final String LAYOUT_SEMANTICS = "flex-1";
 
-    /** Largest value of any integer version field ({@code uiApi}, {@code typeVersion}, ...). */
-    public static final int MAX_VERSION = 1_000_000;
     /** Times, durations and delays are seconds in [0, MAX_SECONDS]. */
     public static final double MAX_SECONDS = 3600;
-    /** Graph canvas coordinates lie in [-MAX_COORD, MAX_COORD]. */
-    public static final double MAX_COORD = 1e7;
     /** Rows in a dependency table (and derived rows in an SBUI). */
     public static final int MAX_DEPENDENCIES = 4096;
-
-    /** Format features this reader understands. Documents list what they need in {@code requires}. */
-    public static final Set<String> SUPPORTED_FEATURES = UiFeatures.ALL;
 
     // ── entries ──
     public static final String MANIFEST = "manifest.json";
@@ -77,10 +69,6 @@ public final class OmuiFormat {
     public static final Pattern LOCAL_ID = Pattern.compile("[A-Za-z_][A-Za-z0-9_-]{0,63}");
     /** Ids of in-archive style sheets, graphs, clips and scripts ({@code menu/buttons}). */
     public static final Pattern PART_ID = Pattern.compile("[a-z0-9_-]{1,64}(/[a-z0-9_-]{1,64}){0,7}");
-    /** Widget type: built-in {@code Button} or namespaced {@code stonebreak:CrucibleView}. */
-    public static final Pattern WIDGET_TYPE = Pattern.compile("([a-z0-9_.-]{1,64}:)?[A-Z][A-Za-z0-9]{0,63}");
-    /** Lowercase hex SHA-256. */
-    public static final Pattern SHA256 = Pattern.compile("[0-9a-f]{64}");
 
     private OmuiFormat() {
     }

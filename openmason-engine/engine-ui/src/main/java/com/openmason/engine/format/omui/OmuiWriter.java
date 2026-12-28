@@ -1,19 +1,11 @@
 package com.openmason.engine.format.omui;
 
-import com.openmason.engine.format.omui.io.AnimationCodec;
-import com.openmason.engine.format.omui.io.StateMachineCodec;
-import com.openmason.engine.format.omui.io.ArchiveIO;
 import com.openmason.engine.format.omui.io.AtomicFiles;
-import com.openmason.engine.format.omui.io.CanonicalJson;
-import com.openmason.engine.format.omui.io.DependencyCodec;
-import com.openmason.engine.format.omui.io.DocumentCodec;
-import com.openmason.engine.format.omui.io.GraphCodec;
-import com.openmason.engine.format.omui.io.ManifestCodec;
-import com.openmason.engine.format.omui.io.StyleCodec;
+import com.openmason.engine.format.omui.io.NativeAuthor;
+import com.openmason.engine.format.omui.io.WireTypes;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -31,50 +23,22 @@ public final class OmuiWriter {
     private OmuiWriter() {
     }
 
-    /** Canonical entries (name → bytes), the form pack/unpack and digests work on. */
+    /** Canonical entries of {@code a}, in the order they are written. */
     public static Map<String, UiBytes> entries(OmuiArchive a) throws UiFormatException {
         return entries(a, ArchiveLimits.DEFAULT);
     }
 
-    /** {@link #entries(OmuiArchive)} checked against {@code limits} instead of the defaults. */
+    /** Canonical entries of {@code a}, refused when a reader with {@code limits} could not reopen them. */
     public static Map<String, UiBytes> entries(OmuiArchive a, ArchiveLimits limits) throws UiFormatException {
-        a = UiFeatures.withInferred(a);
-        UiDiagnostics d = new UiDiagnostics();
-        OmuiValidator.validate(a, d);
-        d.throwIfErrors("Refusing to write an invalid OMUI document");
-
-        Map<String, UiBytes> out = new LinkedHashMap<>();
-        out.put(OmuiFormat.MANIFEST, json(ManifestCodec.write(a.manifest())));
-        out.put(OmuiFormat.DOCUMENT, json(DocumentCodec.write(a.document())));
-        if (!a.dependencies().entries().isEmpty() || !a.dependencies().unknown().isEmpty()) {
-            out.put(OmuiFormat.DEPENDENCIES, json(DependencyCodec.write(a.dependencies())));
-        }
-        a.styles().forEach((id, s) -> out.put(OmuiFormat.styleEntry(id), json(StyleCodec.write(s))));
-        a.graphs().forEach((id, g) -> out.put(OmuiFormat.graphEntry(id), json(GraphCodec.write(g))));
-        a.animations().forEach((id, c) -> out.put(OmuiFormat.animationEntry(id), json(AnimationCodec.write(c))));
-        a.stateMachines().forEach((id, m) -> out.put(OmuiFormat.stateMachineEntry(id),
-                json(StateMachineCodec.write(m))));
-        a.scripts().forEach((id, src) -> out.put(OmuiFormat.scriptEntry(id), UiBytes.utf8(src)));
-        out.putAll(a.assets());
-        out.putAll(a.editor());
-        a.extraEntries().forEach(out::putIfAbsent);
-        WriteLimits.check(out, limits, d);
-        d.throwIfErrors("Refusing to write an OMUI document the reader could not reopen");
-        return out;
+        return NativeAuthor.call(WireTypes.UI_BYTES_BY_NAME, "omui_entries", a, limits.wire());
     }
 
     public static byte[] write(OmuiArchive a) throws UiFormatException {
-        byte[] bytes = ArchiveIO.write(entries(a));
-        WriteLimits.checkArchiveSize(bytes, ArchiveLimits.DEFAULT, "OMUI");
-        return bytes;
+        return NativeAuthor.call(byte[].class, "omui_write", a);
     }
 
-    /** Atomic save: the target is either the old file or the complete new one, never a mix. */
+    /** Writes the archive atomically: the target is the old file or the complete new one, never a mix. */
     public static void save(OmuiArchive a, Path target) throws IOException {
         AtomicFiles.write(target, write(a));
-    }
-
-    static UiBytes json(UiValue value) {
-        return UiBytes.copyOf(CanonicalJson.write(value));
     }
 }

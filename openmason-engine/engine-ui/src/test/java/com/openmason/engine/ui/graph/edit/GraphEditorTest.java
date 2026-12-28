@@ -307,7 +307,7 @@ class GraphEditorTest {
         e.connect("", open, "then", log, "exec");
         e.arrange("");
         assertEquals(0, e.node("", "click").x());
-        assertEquals(GraphEditor.ARRANGE_COLUMN, e.node("", "set_text").x(), "one column per exec step");
+        assertEquals(280, e.node("", "set_text").x(), "one column per exec step");
         assertEquals(e.node("", "click").y(), e.node("", "set_text").y());
         assertTrue(e.node("", fmt).y() > e.node("", "set_text").y(), "a pure input sits below its reader");
         assertTrue(e.node("", open).y() > e.node("", fmt).y(), "the next event gets its own band");

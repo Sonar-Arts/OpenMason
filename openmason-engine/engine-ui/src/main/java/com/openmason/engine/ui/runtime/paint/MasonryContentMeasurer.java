@@ -1,7 +1,7 @@
 package com.openmason.engine.ui.runtime.paint;
 
 import com.openmason.engine.format.omui.UiValue;
-import com.openmason.engine.format.omui.io.SpriteSheetCodec;
+import com.openmason.engine.format.omui.io.WireCodec;
 import com.openmason.engine.ui.paint.Typeface;
 import com.openmason.engine.ui.runtime.ContentMeasurer;
 import com.openmason.engine.ui.runtime.UiDocumentInstance;
@@ -89,7 +89,7 @@ public final class MasonryContentMeasurer implements ContentMeasurer {
     }
 
     private static UiValue region(UiImage.Region r) {
-        Map<String, UiValue> fields = new LinkedHashMap<>(Wire.fields(SpriteSheetCodec.encode(r.sprite())));
+        Map<String, UiValue> fields = new LinkedHashMap<>(Wire.fields(WireCodec.value(r.sprite())));
         fields.put("sliceUsable", UiValue.of(r.sliceUsable()));
         return new UiValue.Obj(fields);
     }

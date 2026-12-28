@@ -15,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Generated-line → graph-node mapping (#291), read back from the {@code -- @node} markers alone. */
 class SourceMapTest {
 
+    static final String MARKER = "-- @node ";
+
     static final Pattern TRACE = Pattern.compile("^\\s*dbgv?\\(\"([^\"]+)\"");
 
     static String[] lines(String lua) {
@@ -126,7 +128,7 @@ class SourceMapTest {
     void lineOfIsTheLineAfterTheMarker() {
         CompiledGraph c = GraphSamples.counter().compile(false);
         int count = c.sourceMap().lineOf("", "count");
-        assertFalse(lines(c.lua())[count - 1].strip().startsWith(LuaWriter.MARKER), lines(c.lua())[count - 1]);
+        assertFalse(lines(c.lua())[count - 1].strip().startsWith(MARKER), lines(c.lua())[count - 1]);
     }
 
     @Test
@@ -170,8 +172,8 @@ class SourceMapTest {
             for (boolean debug : new boolean[]{false, true}) {
                 String[] l = lines(e.getValue().compile(debug).lua());
                 for (int i = 1; i < l.length; i++) {
-                    boolean marker = l[i].strip().startsWith(LuaWriter.MARKER);
-                    boolean previous = l[i - 1].strip().startsWith(LuaWriter.MARKER);
+                    boolean marker = l[i].strip().startsWith(MARKER);
+                    boolean previous = l[i - 1].strip().startsWith(MARKER);
                     assertFalse(marker && previous, e.getKey() + (debug ? " (debug)" : "") + " lines " + i + "-" + (i + 1)
                         + ": " + l[i - 1] + " / " + l[i]);
                 }
@@ -186,8 +188,8 @@ class SourceMapTest {
             String last = "-";
             for (String s : l) {
                 String t = s.strip();
-                if (t.startsWith(LuaWriter.MARKER)) {
-                    String loc = t.substring(LuaWriter.MARKER.length()).split("\\s+")[0];
+                if (t.startsWith(MARKER)) {
+                    String loc = t.substring(MARKER.length()).split("\\s+")[0];
                     assertFalse(loc.equals(last), e.getKey() + ": repeated marker " + t);
                     last = loc;
                 }

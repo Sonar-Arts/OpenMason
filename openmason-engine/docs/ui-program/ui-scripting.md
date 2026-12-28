@@ -250,8 +250,8 @@ mismatch names what to fix.
 
 ## 5. The `ui` API (uiApi 1)
 
-`UiApiCatalog` is the single list: the prelude implements it, `UiApiStubs` generates LuaLS stubs from it, and
-`UiApiSurfaceTest` fails when the two drift.
+The table in `native/ui_author/src/script_check.cpp` is the single list: the prelude implements it, Java's `UiApiCatalog`
+asks for it, `UiApiStubs` generates LuaLS stubs from it, and `ui_author_checks_test` fails when prelude and table drift.
 
 | Area | Calls |
 | --- | --- |

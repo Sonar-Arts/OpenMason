@@ -415,7 +415,7 @@ void direct() {
         Object{{"type", "Box"}, {"acceptsChildren", true}, {"properties", Array{Object{{"name", "actionHints"}, {"type", "object"}}}}},
         Object{{"type", "Button"}, {"acceptsChildren", true}}}}});
     const auto document = read_document(Object{{"id", "t"}, {"kind", "screen"}, {"document", Object{{"root",
-        node("root", "Box", {{"actionHints", Object{{"ui.submit", "Select"}, {"ui.previous", "Back"}, {"ui.nope", "x"}}}}, {node("a", "Button"), node("b", "Button")})}}}});
+        node("root", "Box", {{"actionHints", Object{{"ui.nope", "x"}, {"ui.previous", "Back"}, {"ui.submit", "Select"}}}}, {node("a", "Button"), node("b", "Button")})}}}});
     Context context;
     context.widgets = widgets;
     Instance ui(document, std::move(context));
@@ -428,7 +428,7 @@ void direct() {
     std::string hints;
     for (const ActionHint& h : action_hints(ui.root(), input.actions, Device::kKeyboard)) hints += h.glyph + "=" + h.label + ";";
     for (const ActionHint& h : action_hints(ui.root(), input.actions, Device::kGamepad)) hints += h.glyph + "=" + h.label + ";";
-    CHECK(hints == "Enter=Select;Shift+Tab=Back;A=Select;LB=Back;");
+    CHECK(hints == "Shift+Tab=Back;Enter=Select;LB=Back;A=Select;");
 
     // A handler added while its element's handlers run waits for the next event; off() during a dispatch likewise.
     std::string log;

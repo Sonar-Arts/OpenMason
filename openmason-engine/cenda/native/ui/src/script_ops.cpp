@@ -96,7 +96,7 @@ Easing easing_of(const std::string& name) {
             return {Easing::Curve::kLinear, std::array{*points[0], *points[1], *points[2], *points[3]}};
         }
     }
-    const auto curve = easing_curve(name);
+    const auto curve = from_word<Easing::Curve>(name);
     if (!curve) throw std::invalid_argument("unknown easing '" + name + "' (linear, ease-in, ease-out, ease-in-out, step or cubic-bezier(x1, y1, x2, y2))");
     return {*curve};
 }
@@ -104,7 +104,7 @@ Easing easing_of(const std::string& name) {
 DataType converter_result(const std::string& name) {
     if (name.empty() || name == "any") return {};
     const bool nullable = name.ends_with('?');
-    const auto kind = value_type(std::string_view(name).substr(0, name.size() - (nullable ? 1 : 0)));
+    const auto kind = from_word<ValueType>(std::string_view(name).substr(0, name.size() - (nullable ? 1 : 0)));
     if (!kind) {
         throw std::invalid_argument("unknown converter result type '" + name
             + "' (bool, int, number, string, color, asset, list, object or any; ? makes it nullable)");
@@ -643,7 +643,7 @@ int64_t ScriptRuntime::play(const ContextPtr& c, const Args& a) {
     o.speed = number(options, "speed", 1);
     const Value& loop = option(options, "loop");
     if (loop.string() != nullptr) {
-        o.loop = loop_mode(*loop.string());
+        o.loop = from_word<Loop>(*loop.string());
         if (!o.loop) throw std::invalid_argument("loop must be once, loop or ping-pong");
     } else if (loop.boolean() != nullptr) {
         o.loop = loop.is_true() ? Loop::kLoop : Loop::kOnce;

@@ -245,7 +245,7 @@ Agents and scripts edit UI documents through the same command layer as the panel
   component where its placer lists it (embedded in that archive, embedded in the document, else the
   project). Placing a component adds its whole closure to the document's table
   (`service/ComponentDependencies`: nested components and their shared assets, the component's row
-  `requires` them), which the export's `ComponentClosure` demands. The palette uses the same rows.
+  `requires` them), which the export demands. The palette uses the same rows.
 * Tests: `UiOpBatchTest`, `UiToolsEndToEndTest` (new → ops → capture → save → export → load like the
   game; preview never dirties; sandbox), `UiNestedComponentsTest`, `UiScriptEquivalenceTest`,
   `UiAssetOpsTest` (table/graph/state-machine ops, write reversal), `UiAgentHardeningTest` (own autosave,

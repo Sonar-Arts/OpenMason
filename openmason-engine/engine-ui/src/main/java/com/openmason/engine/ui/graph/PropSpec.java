@@ -64,16 +64,4 @@ public record PropSpec(String name, Kind kind, boolean required, UiValue default
         options = options == null ? List.of() : List.copyOf(options);
         doc = doc == null ? "" : doc;
     }
-
-    public static PropSpec required(String name, Kind kind, String doc) {
-        return new PropSpec(name, kind, true, null, List.of(), doc);
-    }
-
-    public static PropSpec optional(String name, Kind kind, UiValue defaultValue, String doc) {
-        return new PropSpec(name, kind, false, defaultValue, List.of(), doc);
-    }
-
-    public static PropSpec choice(String name, String defaultValue, List<String> options, String doc) {
-        return new PropSpec(name, Kind.ENUM, false, UiValue.of(defaultValue), options, doc);
-    }
 }

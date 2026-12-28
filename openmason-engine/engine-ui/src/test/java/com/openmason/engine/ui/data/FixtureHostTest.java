@@ -138,14 +138,6 @@ class FixtureHostTest {
     }
 
     @Test
-    void contractNamingPrefersAnExactLocalIdThenTheShortest() {
-        assertEquals("a:session", FixtureHost.declaredContractOf("session", List.of("b:net.session", "a:session")));
-        assertEquals("b:x.vitals", FixtureHost.declaredContractOf("vitals", List.of("b:player.vitals", "b:x.vitals")));
-        assertEquals(null, FixtureHost.declaredContractOf("vitals", List.of("b:vitalsx", "b:player.vitalsx")));
-        assertEquals("plain", FixtureHost.declaredContractOf("plain", List.of("plain")), "no namespace");
-    }
-
-    @Test
     void theSamplePauseFixturePreviewsUnderItsDeclaredContracts() throws Exception {
         com.openmason.engine.format.omui.OmuiArchive pause = com.openmason.engine.format.omui.UiSamples.pauseMenu();
         FixtureHost f = FixtureHost.forArchive(pause);

@@ -1,5 +1,6 @@
 package com.openmason.engine.format.omui;
 
+import com.openmason.engine.format.omui.io.WireName;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -42,7 +43,7 @@ public record UiDocument(UiNode root, List<String> styleSheets, String codeBehin
     }
 
     /** A typed parameter or event argument; {@code defaultValue} is {@code null} when absent. */
-    public record Param(String name, ValueType type, UiValue defaultValue, Map<String, UiValue> unknown) {
+    public record Param(String name, ValueType type, @WireName("default") UiValue defaultValue, Map<String, UiValue> unknown) {
         public Param {
             Objects.requireNonNull(name, "name");
             Objects.requireNonNull(type, "type");

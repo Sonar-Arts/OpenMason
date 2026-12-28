@@ -105,7 +105,7 @@ struct Player {
             if (const Value* from = op[6].field("from")) o.from.insert(from->object()->begin(), from->object()->end());
             Easing easing;
             if (const Array* c = op[5].array()) easing.bezier = {*(*c)[0].number(), *(*c)[1].number(), *(*c)[2].number(), *(*c)[3].number()};
-            else easing.curve = *easing_curve(text(5));
+            else easing.curve = *from_word<Easing::Curve>(text(5));
             const Array* empty = op[3].array();  // an empty table encodes as an array
             const ValueMap targets = empty != nullptr ? ValueMap() : ValueMap(op[3].object()->begin(), op[3].object()->end());
             last = a.tween(owner(1), text(2), targets, number(4), easing, o, listener());
@@ -121,7 +121,7 @@ struct Player {
             o.blend = option(4, "blend", 0);
             o.at = option(4, "at", 0);
             o.restart = op[4].field("keep") == nullptr;
-            if (const Value* loop = op[4].field("loop")) o.loop = loop_mode(*loop->string());
+            if (const Value* loop = op[4].field("loop")) o.loop = from_word<Loop>(*loop->string());
             last = a.play(owner(1), clip->second, scope->key, o, listener());
             return "token " + std::to_string(last - kFirst);
         } else if (kind == "stop") {

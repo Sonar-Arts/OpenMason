@@ -1,5 +1,6 @@
 package com.openmason.engine.format.omui;
 
+import com.openmason.engine.format.omui.io.WireList;
 import java.util.Objects;
 
 /**
@@ -13,6 +14,7 @@ import java.util.Objects;
  *                 or {@code ""}
  * @param message  human-readable detail
  */
+@WireList
 public record UiDiagnostic(Severity severity, Code code, String entry, String pointer, String message) {
 
     public enum Severity { ERROR, WARNING, INFO }

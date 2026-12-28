@@ -71,7 +71,7 @@ add_library(omformat STATIC
         src/omfx/json.cpp
         src/omfx/archive.cpp
         ${CMAKE_CURRENT_BINARY_DIR}/builtin_profiles.cpp)
-target_include_directories(omformat PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(omformat PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/../native/common)
 add_library(cenda::omformat ALIAS omformat)
 
 target_include_directories(omformat PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

@@ -1,14 +1,20 @@
 package com.openmason.engine.ui.graph;
 
-import java.util.ArrayList;
-import java.util.Collections;
+import com.openmason.engine.format.omui.io.NativeAuthor;
+import com.openmason.engine.format.omui.io.WireList;
+
 import java.util.List;
 
 /**
  * Generated line → originating graph node (#291), read from the {@code -- @node} markers in the
  * Lua itself, so a cached {@code derived/} chunk maps exactly like a fresh one.
  */
-public final class SourceMap {
+public record SourceMap(String graph, List<Line> lines) {
+
+    /** Whose a line is; {@code node} is empty for scaffolding. A marker is the comment that says so. */
+    @WireList
+    public record Line(String function, String node, String kind, boolean marker) {
+    }
 
     /** A node location: {@code function} is "" for the event graph. */
     public record Location(String graph, String function, String node, String kind) {
@@ -23,65 +29,24 @@ public final class SourceMap {
         }
     }
 
-    private final String graph;
-    private final List<Location> byLine;
-    private final List<Boolean> markers;
-
-    private SourceMap(String graph, List<Location> byLine, List<Boolean> markers) {
-        this.graph = graph;
-        this.byLine = byLine;
-        this.markers = markers;
-    }
-
     public static SourceMap parse(String graph, String lua) {
-        List<Location> lines = new ArrayList<>();
-        List<Boolean> markers = new ArrayList<>();
-        Location current = null;
-        for (String line : lua.split("\n", -1)) {
-            String t = line.strip();
-            boolean marker = t.startsWith(LuaWriter.MARKER);
-            if (marker) {
-                current = location(graph, t.substring(LuaWriter.MARKER.length()));
-            }
-            lines.add(current);
-            markers.add(marker);
-        }
-        return new SourceMap(graph, Collections.unmodifiableList(lines), Collections.unmodifiableList(markers));
-    }
-
-    static Location location(String graph, String spec) {
-        String[] parts = spec.strip().split("\\s+", 2);
-        String loc = parts[0];
-        if (loc.equals("-")) {
-            return null;
-        }
-        String kind = parts.length > 1 ? parts[1] : "";
-        if (loc.startsWith("fn:")) {
-            int slash = loc.indexOf('/');
-            if (slash > 3) {
-                return new Location(graph, loc.substring(3, slash), loc.substring(slash + 1), kind);
-            }
-        }
-        return new Location(graph, "", loc, kind);
+        return NativeAuthor.ask(SourceMap.class, "graph_source_map", graph, lua);
     }
 
     /** The node owning 1-based {@code line}, or null for scaffolding lines and out-of-range lines. */
     public Location at(int line) {
-        return line >= 1 && line <= byLine.size() ? byLine.get(line - 1) : null;
+        Line l = line >= 1 && line <= lines.size() ? lines.get(line - 1) : null;
+        return l == null || l.node().isEmpty() ? null : new Location(graph, l.function(), l.node(), l.kind());
     }
 
     /** First line of a node's code (the line after its first marker), or 0. */
     public int lineOf(String function, String node) {
-        for (int i = 0; i < byLine.size(); i++) {
-            Location l = byLine.get(i);
-            if (l != null && !markers.get(i) && l.function().equals(function) && l.node().equals(node)) {
+        for (int i = 0; i < lines.size(); i++) {
+            Line l = lines.get(i);
+            if (!l.marker() && !node.isEmpty() && l.function().equals(function) && l.node().equals(node)) {
                 return i + 1;
             }
         }
         return 0;
-    }
-
-    public String graph() {
-        return graph;
     }
 }

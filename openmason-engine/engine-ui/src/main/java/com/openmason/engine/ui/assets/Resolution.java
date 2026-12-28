@@ -2,6 +2,9 @@ package com.openmason.engine.ui.assets;
 
 import com.openmason.engine.format.omui.UiDiagnostic;
 
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -24,6 +27,19 @@ public record Resolution(Map<String, ResolvedAsset> assets, Map<String, String> 
         fallbacks = Map.copyOf(fallbacks);
         missing = Set.copyOf(missing);
         diagnostics = List.copyOf(diagnostics);
+    }
+
+    /** @param assets what served the {@code ids} it could, by the id asked for */
+    static Resolution of(Collection<String> ids, Map<String, ResolvedAsset> assets, List<UiDiagnostic> diagnostics) {
+        Map<String, String> fallbacks = new HashMap<>();
+        assets.forEach((id, a) -> {
+            if (!a.id().equals(id)) {
+                fallbacks.put(id, a.id());
+            }
+        });
+        Set<String> missing = new HashSet<>(ids);
+        missing.removeAll(assets.keySet());
+        return new Resolution(assets, fallbacks, missing, diagnostics);
     }
 
     public ResolvedAsset get(String id) {

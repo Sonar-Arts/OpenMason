@@ -72,6 +72,11 @@ struct ScriptDiagnostic {
     std::string text() const;  // in one line
 };
 
+// Reads "chunk:12:" at the start of a Lua message.
+std::optional<std::pair<std::string, int>> location_of(std::string_view message);
+// Why `source` is not valid Lua, as "chunk:line: message"; empty when it is.
+std::string script_error(std::string_view source, const std::string& chunk);
+
 struct ConsoleEntry {
     double time;
     Diagnostic::Severity level;

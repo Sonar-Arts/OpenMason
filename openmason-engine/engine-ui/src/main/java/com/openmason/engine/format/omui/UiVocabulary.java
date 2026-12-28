@@ -1,5 +1,6 @@
 package com.openmason.engine.format.omui;
 
+import com.openmason.engine.format.omui.io.NativeAuthor;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.ServiceLoader;
@@ -16,6 +17,7 @@ public final class UiVocabulary {
 
     private static final Map<String, String> registered = new LinkedHashMap<>();
     private static volatile Map<String, String> aliases;
+    private static volatile boolean published;
 
     private UiVocabulary() {
     }
@@ -24,6 +26,7 @@ public final class UiVocabulary {
     public static synchronized void register(UiVocabularyProvider provider) {
         merge(registered, provider.widgetAliases());
         aliases = null;
+        published = false;
     }
 
     /** @return the namespaced type a legacy bare {@code type} stands for, or null */
@@ -40,6 +43,19 @@ public final class UiVocabulary {
     public static String canonicalType(String type) {
         String alias = widgetAlias(type);
         return alias == null ? type : alias;
+    }
+
+    /** Hands the names to the native format code, once each time they change. Called before every operation of it. */
+    public static void publish() {
+        if (published || Thread.holdsLock(UiVocabulary.class)) { // held: this very call, or the names being read
+            return;
+        }
+        synchronized (UiVocabulary.class) {
+            if (!published) {
+                NativeAuthor.ask(UiValue.class, "widget_aliases", current());
+                published = true;
+            }
+        }
     }
 
     private static Map<String, String> current() {
@@ -66,7 +82,8 @@ public final class UiVocabulary {
                 throw new IllegalArgumentException("a widget alias maps a bare type to a namespaced one: "
                     + legacy + " -> " + type);
             }
-            if (UiWidgets.isBuiltIn(legacy)) {
+            // Asked for directly: the tables of UiWidgets may be loading, which is what brought us here.
+            if (NativeAuthor.<Integer>ask(int.class, "widget_version", legacy) > 0) {
                 throw new IllegalArgumentException("widget alias " + legacy + " shadows a built-in type");
             }
             String prev = into.putIfAbsent(legacy, type);

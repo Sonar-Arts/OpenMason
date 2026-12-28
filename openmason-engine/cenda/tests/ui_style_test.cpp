@@ -78,7 +78,7 @@ int main() {
         {"bindings", Array{Object{{"target", "prop:text"}, {"path", ".items[1].name"}, {"mode", "once"}}}}, {"children", Array{Object{{"id", "c"}, {"type", "Label"}}}}}},
         {"component", Object{{"params", Array{Object{{"name", "p"}, {"type", "int"}, {"default", 3}}}}}}}}});
     CHECK(doc->is_component && doc->root->children.size() == 1 && doc->root->bindings[0].mode == BindingMode::kOnce);
-    CHECK(doc->component->params[0].type == ValueType::kInt && *doc->component->params[0].default_value.number() == 3);
+    CHECK(doc->component->params[0].type == ValueType::kInt && *doc->component->params[0].default_value->number() == 3);
     const Value data(Object{{"items", Array{1, Object{{"name", "x"}}}}});
     CHECK(*eval_path(&data, ".items[1].name")->string() == "x" && eval_path(&data, ".items[2]") == nullptr && eval_path(&data, "items") == nullptr && eval_path(&data, ".") == &data);
     const Easing in_out{.curve = Easing::Curve::kInOut}, line{.bezier = std::array{0.3, 0.3, 0.6, 0.6}};

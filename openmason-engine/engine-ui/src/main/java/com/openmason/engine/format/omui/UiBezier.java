@@ -1,5 +1,6 @@
 package com.openmason.engine.format.omui;
 
+import com.openmason.engine.format.omui.io.WireList;
 import java.util.List;
 import java.util.Locale;
 
@@ -13,6 +14,7 @@ import java.util.Locale;
  * @param x1 first control point x, in [0, 1] (so x is monotonic and the curve a function of time)
  * @param y1 first control point y, in [{@link #MIN_Y}, {@link #MAX_Y}] (overshoot allowed)
  */
+@WireList
 public record UiBezier(double x1, double y1, double x2, double y2) {
 
     public static final double MIN_Y = -10;

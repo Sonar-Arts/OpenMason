@@ -7,6 +7,8 @@ import com.openmason.engine.ui.runtime.binding.UiConverters;
 import com.openmason.engine.format.omui.UiDiagnostic;
 import com.openmason.engine.format.omui.UiHostProfile;
 import com.openmason.engine.format.omui.UiRequirements;
+import com.openmason.engine.format.omui.UiValue;
+import com.openmason.engine.format.omui.io.WireCodec;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -88,6 +90,23 @@ public final class UiHost {
 
     public UiHostProfile profile() {
         return new UiHostProfile(UI_API, LAYOUT_SEMANTICS, contracts(), providers);
+    }
+
+    private record Description(int uiApi, Set<String> layoutSemantics, Map<String, Integer> hostApis,
+                               Map<String, Integer> providers, Map<String, UiValue> roots,
+                               Map<String, UiValue> actions) {
+    }
+
+    /**
+     * This host as data: its profile, and the schema of every data root and action. Saved as JSON it tells an editor
+     * without the game what documents run against (docs/ui-program/ui-data-binding.md).
+     */
+    public UiValue describe() {
+        Map<String, UiValue> roots = new TreeMap<>();
+        data.roots().forEach(r -> roots.put(r.name(), r.wire()));
+        Map<String, UiValue> specs = new TreeMap<>();
+        actions.specs().forEach(s -> specs.put(s.id(), s.wire()));
+        return WireCodec.value(new Description(UI_API, LAYOUT_SEMANTICS, contracts(), providers, roots, specs));
     }
 
     /** Requirement check of a document or export against this host (format diagnostics). */

@@ -1,7 +1,8 @@
 package com.openmason.engine.ui.graph;
 
 import com.openmason.engine.ui.paint.MasonPaint;
-import com.openmason.engine.ui.runtime.NativeUi;
+import com.openmason.engine.ui.script.UiScriptChecker;
+import com.openmason.engine.ui.script.UiScriptDiagnostic;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -13,7 +14,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -98,7 +98,6 @@ class GraphCompilerGoldenTest {
         CompiledGraph c = s.compile(false);
         assertEquals(GraphCompiler.VERSION, c.compilerVersion());
         assertEquals(GraphCompiler.sourceSha256(s.graph()), c.sourceSha256());
-        assertEquals("counter.graph.lua", c.chunkName());
         assertTrue(c.lua().startsWith("-- " + GraphCompiler.COMPILER + " " + GraphCompiler.VERSION
             + ": graphs/counter.graph.json, source sha256 " + c.sourceSha256() + "\n"), c.lua());
     }
@@ -108,7 +107,8 @@ class GraphCompilerGoldenTest {
         assumeLua();
         Map<String, String> chunks = generated();
         GraphSamples.all().forEach((name, s) -> chunks.put(name + ".debug.lua", s.compile(true).lua()));
-        chunks.forEach((name, lua) -> assertNull(NativeUi.scriptError(lua, name)));
+        chunks.forEach((name, lua) -> assertTrue(UiScriptChecker.check(lua, name).stream()
+            .noneMatch(d -> d.severity() == UiScriptDiagnostic.Severity.ERROR), name));
     }
 
     /**

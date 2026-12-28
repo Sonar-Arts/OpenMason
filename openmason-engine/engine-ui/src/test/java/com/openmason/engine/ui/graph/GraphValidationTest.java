@@ -148,12 +148,12 @@ class GraphValidationTest {
 
     @Test
     void invalidPropSequenceCountOutOfRange() {
-        for (int count : new int[]{1, FlowKinds.MAX_SEQUENCE + 1}) {
+        for (int count : new int[]{1, 17}) {
             List<GraphDiagnostic> d = check(clickLog().node("seq", "ui:flow.sequence", "count", count)
                 .link("log.then", "seq.exec").build());
             onlyError(d, Code.INVALID_PROP, "", "seq", "");
         }
-        assertEquals(List.of(), check(clickLog().node("seq", "ui:flow.sequence", "count", FlowKinds.MAX_SEQUENCE)
+        assertEquals(List.of(), check(clickLog().node("seq", "ui:flow.sequence", "count", 16)
             .link("log.then", "seq.exec").build()));
     }
 

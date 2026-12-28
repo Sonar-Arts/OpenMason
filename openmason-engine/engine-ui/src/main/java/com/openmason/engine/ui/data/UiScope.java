@@ -79,17 +79,11 @@ public final class UiScope implements AutoCloseable {
     // ── what the native scope asks ──────────────────────────────────────────
 
     private static UiValue root(DataRoot r) {
-        return r == null ? null : Wire.object("contract", UiValue.of(r.contract().id()), "type", r.source().type().wire(),
-            "commit", r.edit() == null ? null : UiValue.of(r.edit().commitAction()));
+        return r == null ? null : r.wire();
     }
 
     private static UiValue action(ActionSpec s) {
-        return s == null ? null : Wire.object("contract", UiValue.of(s.contract().id()), "since", UiValue.of(s.since()),
-            "params", s.params().wire(), "result", s.result().wire(), "reentrancy", UiValue.of(switch (s.reentrancy()) {
-                case REJECT_WHILE_PENDING -> "reject";
-                case CANCEL_PREVIOUS -> "cancel";
-                case PARALLEL -> "parallel";
-            }), "cancellable", UiValue.of(s.cancellable()));
+        return s == null ? null : s.wire();
     }
 
     private UiValue state(String name, boolean observe) {

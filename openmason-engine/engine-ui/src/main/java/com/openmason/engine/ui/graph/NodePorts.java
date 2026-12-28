@@ -37,10 +37,6 @@ public record NodePorts(List<PortSpec> inputs, List<PortSpec> outputs) {
         return inputs.stream().filter(p -> !p.isExec()).toList();
     }
 
-    public List<PortSpec> dataOutputs() {
-        return outputs.stream().filter(p -> !p.isExec()).toList();
-    }
-
     private static PortSpec find(List<PortSpec> ports, String name) {
         for (PortSpec p : ports) {
             if (p.name().equals(name)) {
@@ -50,7 +46,7 @@ public record NodePorts(List<PortSpec> inputs, List<PortSpec> outputs) {
         return null;
     }
 
-    /** Builds a port list: {@code NodePorts.builder().in(...).out(...).build()}. */
+    /** Ports by hand, exec ports first: {@code NodePorts.builder().in(...).out(...).build()}. */
     public static Builder builder() {
         return new Builder();
     }
@@ -69,22 +65,8 @@ public record NodePorts(List<PortSpec> inputs, List<PortSpec> outputs) {
             return this;
         }
 
-        public Builder in(List<PortSpec> ports) {
-            in.addAll(ports);
-            return this;
-        }
-
-        public Builder out(List<PortSpec> ports) {
-            out.addAll(ports);
-            return this;
-        }
-
         public NodePorts build() {
-            List<PortSpec> i = new ArrayList<>(in.stream().filter(PortSpec::isExec).toList());
-            i.addAll(in.stream().filter(p -> !p.isExec()).toList());
-            List<PortSpec> o = new ArrayList<>(out.stream().filter(PortSpec::isExec).toList());
-            o.addAll(out.stream().filter(p -> !p.isExec()).toList());
-            return new NodePorts(i, o);
+            return new NodePorts(in, out);
         }
     }
 }

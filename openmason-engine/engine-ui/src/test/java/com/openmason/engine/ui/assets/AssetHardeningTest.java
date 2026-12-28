@@ -20,7 +20,6 @@ import com.openmason.engine.ui.assets.edit.SbuiProjectImport;
 import com.openmason.engine.ui.assets.export.ExportMode;
 import com.openmason.engine.ui.assets.export.ExportPlan;
 import com.openmason.engine.ui.assets.export.ExportPlanner;
-import com.openmason.engine.ui.assets.live.UiAssetCache;
 import com.openmason.engine.ui.masonry.textures.MTexture;
 import com.openmason.engine.ui.masonry.textures.MTextureCache;
 import com.openmason.engine.ui.runtime.UiDocs;
@@ -35,9 +34,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.openmason.engine.ui.assets.SpriteFixtures.*;
 import static com.openmason.engine.ui.assets.UiAssetFixtures.*;
@@ -46,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * #285/#294 hardening: runtime fallbacks and diagnostics, per-component resolution, component
  * embedded sprite sheets at export, all-or-nothing asset edits, symlink containment, import
- * placement, deterministic texture release and the asset cache's close race.
+ * placement and deterministic texture release.
  */
 class AssetHardeningTest {
 
@@ -283,31 +279,5 @@ class AssetHardeningTest {
         assertNull(t.region(0, 0, 1, 1));
         assertEquals(0, cache.pendingReleases());
         assertNotSame(t, cache.get("k", key -> MTexture.decode(key, solid(2, 2, 0xFFFFFFFF))));
-    }
-
-    @Test
-    void aLoadFinishingAfterCloseIsReleasedNotInstalled() throws Exception {
-        CountDownLatch loading = new CountDownLatch(1);
-        CountDownLatch proceed = new CountDownLatch(1);
-        AtomicInteger released = new AtomicInteger();
-        UiAssetCache<String> cache = new UiAssetCache<>(id -> new ResolvedAsset(id, UiDependency.Kind.IMAGE,
-                bytes("x"), AssetOrigin.PROJECT, "project", "x"), a -> {
-            loading.countDown();
-            proceed.await();
-            return "value";
-        }, v -> released.incrementAndGet());
-        var pool = Executors.newSingleThreadExecutor();
-        try {
-            var future = cache.getAsync("id", pool);
-            loading.await();
-            cache.close();
-            proceed.countDown();
-            assertNull(future.get());
-            assertEquals(1, released.get());
-            assertNull(cache.peek("id"));
-            assertNull(cache.get("id"), "a closed cache loads nothing");
-        } finally {
-            pool.shutdownNow();
-        }
     }
 }

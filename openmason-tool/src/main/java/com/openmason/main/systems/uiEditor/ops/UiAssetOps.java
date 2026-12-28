@@ -14,8 +14,8 @@ import com.openmason.engine.format.omui.io.SpriteSheetCodec;
 import com.openmason.engine.ui.assets.AssetResolver;
 import com.openmason.engine.ui.assets.TextureSizes;
 import com.openmason.engine.format.omui.UiStateMachine;
-import com.openmason.engine.format.omui.io.GraphCodec;
-import com.openmason.engine.format.omui.io.StateMachineCodec;
+import com.openmason.engine.format.omui.io.CanonicalJson;
+import com.openmason.engine.format.omui.io.PartCodec;
 import com.openmason.engine.ui.assets.AssetSource;
 import com.openmason.engine.ui.assets.DependencyRefs;
 import com.openmason.engine.ui.assets.ProjectAssetSource;
@@ -180,7 +180,7 @@ final class UiAssetOps {
         UiDiagnostics problems = new UiDiagnostics();
         UiSpriteSheet next;
         try {
-            next = SpriteSheetCodec.read(new UiValue.Obj(root), sheetId, problems);
+            next = SpriteSheetCodec.read(CanonicalJson.write(new UiValue.Obj(root)), sheetId, problems);
         } catch (RuntimeException e) {
             throw new UiCommandException("Not a sprite sheet: " + e.getMessage(), e);
         }
@@ -302,8 +302,7 @@ final class UiAssetOps {
             throw new UiCommandException("graph.id '" + id + "' is not a valid graph id (lowercase, digits, _ - /)");
         }
         UiDiagnostics d = new UiDiagnostics();
-        UiGraph graph = GraphCodec.read(id, OmuiFormat.graphEntry(id), UiJson.value(json),
-            com.openmason.engine.format.omui.ArchiveLimits.DEFAULT, d);
+        UiGraph graph = PartCodec.read(UiGraph.class, OmuiFormat.graphEntry(id), UiJson.value(json), d);
         if (d.hasErrors() || graph == null) {
             throw new UiCommandException("Graph '" + id + "': " + (d.list().isEmpty() ? "unreadable"
                 : d.list().getFirst().message()));
@@ -334,7 +333,8 @@ final class UiAssetOps {
             throw new UiCommandException("machine.id '" + id + "' is not a valid id (lowercase, digits, _ - /)");
         }
         UiDiagnostics d = new UiDiagnostics();
-        UiStateMachine m = StateMachineCodec.read(id, OmuiFormat.stateMachineEntry(id), UiJson.value(json), d);
+        UiStateMachine m = PartCodec.read(UiStateMachine.class, OmuiFormat.stateMachineEntry(id),
+            UiJson.value(json), d);
         if (d.hasErrors() || m == null) {
             throw new UiCommandException("State machine '" + id + "': " + (d.list().isEmpty() ? "unreadable"
                 : d.list().getFirst().message()));

@@ -207,9 +207,9 @@ class ExportPlannerTest {
     @Test
     void reportIsDeterministicCanonicalJson() {
         ExportPlan plan = ExportPlanner.plan(pause, List.of(project), ExportPlanner.Request.of(ExportMode.SHARED));
-        byte[] first = ExportReport.json(plan).toArray();
-        byte[] second = ExportReport.json(ExportPlanner.plan(pause, List.of(project),
-                ExportPlanner.Request.of(ExportMode.SHARED))).toArray();
+        byte[] first = plan.report().toArray();
+        byte[] second = ExportPlanner.plan(pause, List.of(project), ExportPlanner.Request.of(ExportMode.SHARED))
+                .report().toArray();
 
         assertArrayEquals(first, second);
         String text = new String(first, StandardCharsets.UTF_8);

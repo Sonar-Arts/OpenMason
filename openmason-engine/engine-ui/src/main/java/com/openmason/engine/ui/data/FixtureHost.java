@@ -1,20 +1,24 @@
 package com.openmason.engine.ui.data;
 
+import com.openmason.engine.format.omui.OmuiArchive;
+import com.openmason.engine.format.omui.UiBytes;
+import com.openmason.engine.format.omui.UiDiagnostic;
 import com.openmason.engine.format.omui.UiDiagnostics;
 import com.openmason.engine.format.omui.UiManifest;
 import com.openmason.engine.format.omui.UiRequirements;
 import com.openmason.engine.format.omui.UiValue;
-import com.openmason.engine.format.omui.ValueType;
 import com.openmason.engine.format.omui.io.CanonicalJson;
+import com.openmason.engine.format.omui.io.NativeAuthor;
+import com.openmason.engine.format.omui.io.WireTypes;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 /**
  * The editor's stand-in host (#289): deterministic data and action responses from a fixture,
@@ -38,8 +42,8 @@ import java.util.concurrent.CompletableFuture;
  * }</pre>
  * Any other top-level member is shorthand for a {@code data} root, so the format's in-archive
  * {@code editor/fixtures.json} ({@code {"session": {"online": true}}}) is a fixture as it is.
- * Data types are inferred from the fixture values. A root without a {@code contracts} entry
- * belongs to the declared contract it names: the one whose local id (after the namespace) is the
+ * Reading it is native (native/ui_author/src/contracts.hpp). Data types are inferred from the fixture values. A root
+ * without a {@code contracts} entry belongs to the declared contract it names: the one whose local id (after the namespace) is the
  * root or ends in {@code .<root>} ({@code session} → {@code stonebreak:session}, {@code vitals} →
  * {@code stonebreak:player.vitals}); with no such contract it belongs to {@code fixture:<root>},
  * which no document declares, so the document cannot observe it (#327) — name the contract in
@@ -55,22 +59,47 @@ public final class FixtureHost {
     private final UiHost host = new UiHost();
     private final List<Call> calls = new ArrayList<>();
     private final Map<String, Deque<CompletableFuture<UiValue>>> held = new HashMap<>();
-    /** Fixture values as written (before type inference), for {@link #compatibility}. */
-    private final Map<String, UiValue> fixtureData = new LinkedHashMap<>();
-    private final Map<String, List<UiValue>> fixtureCollections = new LinkedHashMap<>();
-    private final Map<String, UiValue> fixtureResults = new LinkedHashMap<>();
+    private final UiValue fixture;
+    private final Map<String, List<UiManifest.HostRequirement>> declared;
 
-    private FixtureHost() {
+    /** A fixture as it was read; the types are {@link DataType#wire}. */
+    private record Content(List<Root> roots, List<Action> actions) {
+    }
+
+    /** @param commit the action that applies edits; null: read-only */
+    private record Root(String name, String contract, int version, UiValue type, UiValue value, String commit,
+                        boolean collection) {
+    }
+
+    /** @param commits the root whose edits it applies; null: it only answers */
+    private record Action(String id, String contract, int version, UiValue params, UiValue result,
+                          ActionSpec.Reentrancy reentrancy, boolean cancellable, UiValue answer, String error,
+                          boolean pending, String commits) {
+    }
+
+    /** @throws IllegalArgumentException with everything that is wrong with it */
+    private FixtureHost(UiValue fixture, UiRequirements needs) {
+        this.fixture = fixture;
+        declared = Map.of("hostApis", needs == null ? List.of() : needs.hostApis());
+        if (needs != null) {
+            needs.hostApis().forEach(h -> host.offer(HostContract.of(h.id(), h.version())));
+            needs.providers().forEach(p -> host.offerProvider(p.id(), p.version()));
+        }
+        UiDiagnostics d = new UiDiagnostics();
+        Content c = NativeAuthor.find(Content.class, d, "fixture_read", fixture, declared);
+        if (d.hasErrors()) {
+            throw new IllegalArgumentException(d.list().stream().map(UiDiagnostic::message)
+                .collect(Collectors.joining("; ")));
+        }
+        c.roots().forEach(this::register);
+        c.actions().forEach(this::register);
     }
 
     /** The archive's own {@code editor/fixtures.json} (#284), or no data when it has none. */
     public static final String ARCHIVE_ENTRY = "editor/fixtures.json";
 
-    private static final java.util.Set<String> SECTIONS = java.util.Set.of("data", "collections", "contracts",
-        "editable", "actions");
-
-    public static FixtureHost forArchive(com.openmason.engine.format.omui.OmuiArchive doc) {
-        com.openmason.engine.format.omui.UiBytes bytes = doc.editor().get(ARCHIVE_ENTRY);
+    public static FixtureHost forArchive(OmuiArchive doc) {
+        UiBytes bytes = doc.editor().get(ARCHIVE_ENTRY);
         return bytes == null ? empty(doc.manifest()) : parse(bytes.toArray(), ARCHIVE_ENTRY, doc.manifest());
     }
 
@@ -89,9 +118,7 @@ public final class FixtureHost {
     }
 
     public static FixtureHost of(UiValue fixture, UiRequirements declared) {
-        FixtureHost f = new FixtureHost();
-        f.load(fixture instanceof UiValue.Obj o ? o : UiValue.Obj.EMPTY, declared);
-        return f;
+        return new FixtureHost(fixture, declared);
     }
 
     public UiHost host() {
@@ -137,96 +164,40 @@ public final class FixtureHost {
 
     // ── loading ─────────────────────────────────────────────────────────────
 
-    private void load(UiValue.Obj f, UiRequirements declared) {
-        Map<String, Integer> versions = new LinkedHashMap<>();
-        if (declared != null) {
-            for (UiManifest.HostRequirement h : declared.hostApis()) {
-                versions.merge(h.id(), h.version(), Math::max);
-                host.offer(HostContract.of(h.id(), h.version()));
-            }
-            for (UiManifest.HostRequirement p : declared.providers()) {
-                host.offerProvider(p.id(), p.version());
-            }
+    private void register(Root r) {
+        HostContract contract = HostContract.of(r.contract(), r.version());
+        DataType type = DataType.read(r.type());
+        if (r.collection()) {
+            DataCollection col = new DataCollection((DataType.ListOf) type);
+            col.setAll(((UiValue.Arr) r.value()).items());
+            host.data().register(r.name(), col, contract);
+        } else if (r.commit() == null) {
+            host.data().register(r.name(), new DataCell(type, r.value()), contract);
+        } else {
+            host.data().registerEditable(r.name(), new DataCell(type, r.value()), contract,
+                new EditPolicy(r.commit(), null));
         }
-        Map<String, String> contracts = strings(f.get("contracts"));
-        Map<String, String> commits = new HashMap<>();
-        obj(f.get("editable")).fields().forEach((root, spec) -> {
-            if (obj(spec).get("commit") instanceof UiValue.Str s) {
-                commits.put(root, s.value());
-            }
-        });
-        Map<String, UiValue> data = new LinkedHashMap<>(obj(f.get("data")).fields());
-        f.fields().forEach((k, v) -> {
-            if (!SECTIONS.contains(k)) {
-                data.putIfAbsent(k, v);
-            }
-        });
-        data.forEach((root, value) -> {
-            fixtureData.put(root, value);
-            HostContract c = contract(root, contracts, versions);
-            DataCell cell = new DataCell(DataType.infer(value), value);
-            String commit = commits.get(root);
-            if (commit == null) {
-                host.data().register(root, cell, c);
-            } else {
-                host.data().registerEditable(root, cell, c, new EditPolicy(commit, null));
-                host.actions().register(ActionSpec.of(commit, c, DataType.object("value", DataType.ANY), DataType.ANY),
-                    (args, ctx) -> {
-                        record(commit, args, ctx);
-                        cell.set(args.get("value"));
-                        return CompletableFuture.completedFuture(UiValue.NULL);
-                    });
-            }
-        });
-        obj(f.get("collections")).fields().forEach((root, spec) -> {
-            UiValue.Obj s = obj(spec);
-            String identity = s.get("identity") instanceof UiValue.Str i ? i.value() : "id";
-            DataCollection col = new DataCollection(DataType.list(DataType.ANY, identity));
-            if (s.get("items") instanceof UiValue.Arr items) {
-                col.setAll(items.items());
-                fixtureCollections.put(root, items.items());
-            } else {
-                fixtureCollections.put(root, List.of());
-            }
-            host.data().register(root, col, contract(root, contracts, versions));
-        });
-        obj(f.get("actions")).fields().forEach((id, spec) -> registerAction(id, obj(spec), versions));
     }
 
-    private void registerAction(String id, UiValue.Obj spec, Map<String, Integer> versions) {
-        String contractId = spec.get("contract") instanceof UiValue.Str s ? s.value()
-            : versions.keySet().stream().filter(k -> id.equals(k) || id.startsWith(k + "."))
-                .max(java.util.Comparator.comparingInt(String::length)).orElse("fixture:actions");
-        HostContract c = HostContract.of(contractId, versions.getOrDefault(contractId, 1));
-        Map<String, DataType> params = new LinkedHashMap<>();
-        strings(spec.get("params")).forEach((name, type) -> {
-            ValueType t = ValueType.fromWire(type);
-            params.put(name, t == null || t == ValueType.LIST || t == ValueType.OBJECT ? DataType.ANY : DataType.of(t));
+    private void register(Action a) {
+        ActionSpec spec = new ActionSpec(a.id(), HostContract.of(a.contract(), a.version()), 1,
+            (DataType.Obj) DataType.read(a.params()), DataType.read(a.result()), a.reentrancy(), a.cancellable());
+        host.actions().register(spec, (args, ctx) -> {
+            calls.add(new Call(a.id(), args, ctx.site()));
+            if (a.commits() != null) {
+                cell(a.commits()).set(args.get("value"));
+            }
+            if (a.error() != null) {
+                return CompletableFuture.failedFuture(new IllegalStateException(a.error()));
+            }
+            if (!a.pending()) {
+                return CompletableFuture.completedFuture(a.answer());
+            }
+            CompletableFuture<UiValue> future = new CompletableFuture<>();
+            held.computeIfAbsent(a.id(), k -> new ArrayDeque<>()).addLast(future);
+            ctx.onCancel(() -> held.get(a.id()).remove(future));
+            return future;
         });
-        UiValue result = spec.get("result");
-        if (result != null) {
-            fixtureResults.put(id, result);
-        }
-        DataType resultType = result == null ? DataType.ANY : DataType.infer(result);
-        boolean pending = spec.get("pending") instanceof UiValue.Bool b && b.value();
-        String error = spec.get("error") instanceof UiValue.Str e ? e.value() : null;
-        ActionSpec.Reentrancy reentrancy = spec.get("reentrancy") instanceof UiValue.Str r
-            ? ActionSpec.Reentrancy.valueOf(r.value().toUpperCase(java.util.Locale.ROOT).replace('-', '_'))
-            : ActionSpec.Reentrancy.REJECT_WHILE_PENDING;
-        host.actions().register(new ActionSpec(id, c, 1, DataType.object(params), resultType, reentrancy, true),
-            (args, ctx) -> {
-                record(id, args, ctx);
-                if (error != null) {
-                    return CompletableFuture.failedFuture(new IllegalStateException(error));
-                }
-                if (pending) {
-                    CompletableFuture<UiValue> future = new CompletableFuture<>();
-                    held.computeIfAbsent(id, k -> new ArrayDeque<>()).addLast(future);
-                    ctx.onCancel(() -> held.getOrDefault(id, new ArrayDeque<>()).remove(future));
-                    return future;
-                }
-                return CompletableFuture.completedFuture(result == null ? UiValue.NULL : result);
-            });
     }
 
     // ── drift against the real host ─────────────────────────────────────────
@@ -242,165 +213,6 @@ public final class FixtureHost {
      * @return problems, empty when the fixture is a faithful stand-in
      */
     public List<String> compatibility(UiHost reference) {
-        List<String> out = new ArrayList<>();
-        fixtureData.forEach((root, value) -> {
-            DataRoot ref = reference.data().root(root);
-            if (ref == null) {
-                out.add("data root '" + root + "': the host has none");
-                return;
-            }
-            sameContract(root, ref, out);
-            String p = conforms(ref.source().type(), value, root);
-            if (p != null) {
-                out.add("data root '" + root + "': " + p);
-            }
-            DataRoot mine = host.data().root(root);
-            if (mine != null && mine.editable() != ref.editable()) {
-                out.add("data root '" + root + "': " + (ref.editable() ? "editable" : "read-only")
-                    + " on the host, " + (mine.editable() ? "editable" : "read-only") + " in the fixture");
-            }
-        });
-        fixtureCollections.forEach((root, items) -> {
-            DataRoot ref = reference.data().root(root);
-            if (ref == null) {
-                out.add("collection '" + root + "': the host has none");
-                return;
-            }
-            sameContract(root, ref, out);
-            if (!(ref.source().type() instanceof DataType.ListOf l)) {
-                out.add("collection '" + root + "': the host's root is " + ref.source().type().describe());
-                return;
-            }
-            for (int i = 0; i < items.size(); i++) {
-                String p = conforms(l.item(), items.get(i), root + "[" + i + "]");
-                if (p != null) {
-                    out.add("collection '" + root + "': " + p);
-                }
-            }
-        });
-        for (ActionSpec mine : host.actions().specs()) {
-            ActionRegistry.Entry ref = reference.actions().entry(mine.id());
-            if (ref == null) {
-                out.add("action " + mine.id() + ": the host has none");
-                continue;
-            }
-            ActionSpec r = ref.spec();
-            if (!r.contract().id().equals(mine.contract().id())) {
-                out.add("action " + mine.id() + ": contract " + mine.contract().id() + " in the fixture, "
-                    + r.contract().id() + " on the host");
-            }
-            mine.params().fields().forEach((name, type) -> {
-                DataType rt = r.params().fields().get(name);
-                if (rt == null) {
-                    out.add("action " + mine.id() + ": parameter '" + name + "' is not declared by the host");
-                } else if (!(type instanceof DataType.Any) && !rt.describe().equals(type.describe())
-                    && !rt.orNull().describe().equals(type.orNull().describe())) {
-                    out.add("action " + mine.id() + ": parameter '" + name + "' is " + type.describe()
-                        + " in the fixture, " + rt.describe() + " on the host");
-                }
-            });
-            // A parameter the fixture leaves out makes every real call fail in the preview (PARAM_MISMATCH).
-            r.params().fields().keySet().stream().filter(name -> !mine.params().fields().containsKey(name))
-                .forEach(name -> out.add("action " + mine.id() + ": parameter '" + name
-                    + "' is declared by the host but missing from the fixture"));
-            UiValue result = fixtureResults.get(mine.id());
-            if (result != null) {
-                String p = r.result().problem(result);
-                if (p != null) {
-                    out.add("action " + mine.id() + ": fixture result " + p);
-                }
-            }
-        }
-        return out;
-    }
-
-    private void sameContract(String root, DataRoot ref, List<String> out) {
-        DataRoot mine = host.data().root(root);
-        if (mine != null && !mine.contract().id().startsWith("fixture:")
-            && !mine.contract().id().equals(ref.contract().id())) {
-            out.add("data root '" + root + "': contract " + mine.contract().id() + " in the fixture, "
-                + ref.contract().id() + " on the host");
-        }
-    }
-
-    /** {@code type.problem}, except that members the fixture leaves out are fine. */
-    private static String conforms(DataType type, UiValue value, String at) {
-        if (type instanceof DataType.Obj o && value instanceof UiValue.Obj v) {
-            for (Map.Entry<String, UiValue> f : v.fields().entrySet()) {
-                DataType ft = o.fields().get(f.getKey());
-                if (ft == null) {
-                    return at + "." + f.getKey() + " is not a field of " + o.describe();
-                }
-                String p = conforms(ft, f.getValue(), at + "." + f.getKey());
-                if (p != null) {
-                    return p;
-                }
-            }
-            return null;
-        }
-        if (type instanceof DataType.ListOf l && value instanceof UiValue.Arr a) {
-            for (int i = 0; i < a.items().size(); i++) {
-                String p = conforms(l.item(), a.items().get(i), at + "[" + i + "]");
-                if (p != null) {
-                    return p;
-                }
-            }
-            return null;
-        }
-        return type.problem(value, at);
-    }
-
-    private void record(String id, UiValue.Obj args, ActionContext ctx) {
-        calls.add(new Call(id, args, ctx.site()));
-    }
-
-    private static HostContract contract(String root, Map<String, String> contracts, Map<String, Integer> versions) {
-        String id = contracts.get(root);
-        if (id == null) {
-            id = declaredContractOf(root, versions.keySet());
-        }
-        if (id == null) {
-            id = "fixture:" + root.toLowerCase(java.util.Locale.ROOT);
-        }
-        return HostContract.of(id, versions.getOrDefault(id, 1));
-    }
-
-    /**
-     * The declared contract a fixture root stands for by name: local id (after {@code ns:}) equal
-     * to the root, else ending in {@code .<root>}; the shortest, then alphabetically first, wins.
-     */
-    static String declaredContractOf(String root, java.util.Collection<String> declared) {
-        String exact = null;
-        String suffix = null;
-        for (String id : declared) {
-            String local = id.substring(id.indexOf(':') + 1);
-            if (local.equals(root)) {
-                exact = pick(exact, id);
-            } else if (local.endsWith("." + root)) {
-                suffix = pick(suffix, id);
-            }
-        }
-        return exact != null ? exact : suffix;
-    }
-
-    private static String pick(String best, String id) {
-        if (best == null || id.length() < best.length() || id.length() == best.length() && id.compareTo(best) < 0) {
-            return id;
-        }
-        return best;
-    }
-
-    private static UiValue.Obj obj(UiValue v) {
-        return v instanceof UiValue.Obj o ? o : UiValue.Obj.EMPTY;
-    }
-
-    private static Map<String, String> strings(UiValue v) {
-        Map<String, String> out = new LinkedHashMap<>();
-        obj(v).fields().forEach((k, x) -> {
-            if (x instanceof UiValue.Str s) {
-                out.put(k, s.value());
-            }
-        });
-        return out;
+        return NativeAuthor.ask(WireTypes.TEXTS, "fixture_compatibility", fixture, declared, reference.describe());
     }
 }

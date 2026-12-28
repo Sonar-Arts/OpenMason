@@ -39,7 +39,12 @@ uint32_t property_effects(std::string_view property);
 // What values a property takes; none for unknown and custom ones.
 enum class PropertyKind { kLength, kLengthNoAuto, kNumber, kUnit, kColor, kString, kKeyword, kName };
 std::optional<PropertyKind> property_kind(std::string_view property);
+std::vector<std::string_view> property_names();  // sorted
+std::vector<std::string_view> property_words(std::string_view property);  // of a keyword property, sorted
 bool is_custom_property(std::string_view name);  // "--accent"
+bool is_identifier(std::string_view s);  // names, classes, states, parameters, ports
+bool is_theme_name(std::string_view s);  // "name" or "namespace:name"
+bool is_device_length(std::string_view s);  // "2.5dpx"
 // Why `value` does not fit `property`; empty when it does or the property is unknown.
 std::string style_problem(const std::string& property, const Value& value);
 
@@ -116,6 +121,7 @@ using States = std::set<std::string, std::less<>>;
 bool is_built_in_state(std::string_view state);
 // Throws std::invalid_argument naming the problem.
 std::vector<Selector> parse_selectors(std::string_view list, const States& custom_states);
+std::string selector_problem(std::string_view list, const States& custom_states);  // empty: none
 
 // --- Sheets and the cascade -------------------------------------------------------------------------------
 

@@ -1,7 +1,10 @@
 package com.openmason.engine.ui.assets;
 
 import com.openmason.engine.format.omui.UiDependency.Kind;
+import com.openmason.engine.format.omui.io.NativeAuthor;
+import com.openmason.engine.format.spi.Formats;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -34,46 +37,24 @@ public final class AssetKinds {
     }
 
     private static List<String> textureExtensions() {
-        List<String> out = new java.util.ArrayList<>(com.openmason.engine.format.spi.Formats.textureContainerExtensions());
+        List<String> out = new ArrayList<>(Formats.textureContainerExtensions());
         if (!out.contains(".omt")) {
             out.add(".omt");
         }
         return List.copyOf(out);
     }
 
-    /** {@code stonebreak:ui/panel} → {@code stonebreak/ui/panel}. Safe because logical ids never contain dots-only segments. */
-    public static String idPath(String id) {
-        return id.replace(':', '/');
-    }
-
     /**
-     * Extension for a file of {@code kind}: the kind extension {@code hint} ends with, else
-     * the hint's last {@code .ext}, else the kind's preferred extension.
+     * Convention-relative file for {@code id}: {@code <namespace>/<path><extension>}, with the extension {@code hint}
+     * (nullable) has, else the kind's preferred one. Native.
      */
-    public static String extension(Kind kind, String hint) {
-        if (hint != null) {
-            for (String ext : extensions(kind)) {
-                if (hint.endsWith(ext)) {
-                    return ext;
-                }
-            }
-            String file = hint.substring(hint.lastIndexOf('/') + 1);
-            int dot = file.lastIndexOf('.');
-            if (dot > 0) {
-                return file.substring(dot);
-            }
-        }
-        return extensions(kind).getFirst();
-    }
-
-    /** Convention-relative file for {@code id}: {@code <namespace>/<path><extension>}. */
     public static String fileName(String id, Kind kind, String hint) {
-        return idPath(id) + extension(kind, hint);
+        return NativeAuthor.ask(String.class, "asset_file", id, kind, hint, Formats.textureContainerExtensions());
     }
 
     /** Every convention-relative candidate for {@code id}, in lookup order. */
     public static List<String> candidates(String id, Kind kind) {
-        String base = idPath(id);
+        String base = id.replace(':', '/');
         return extensions(kind).stream().map(ext -> base + ext).toList();
     }
 }

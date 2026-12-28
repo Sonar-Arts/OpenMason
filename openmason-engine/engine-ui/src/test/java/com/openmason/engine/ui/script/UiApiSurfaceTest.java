@@ -4,59 +4,20 @@ import com.openmason.engine.format.omui.OmuiFormat;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Set;
-import java.util.TreeSet;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * The {@code ui} API's three views agree (#292): the prelude that implements it, the catalog,
- * the LuaLS stubs generated from the catalog, and the editor's static check.
- */
+/** The {@code ui} API's catalog, the LuaLS stubs generated from it, and the editor's static check agree (#292). */
 class UiApiSurfaceTest {
 
-    private static String prelude() throws Exception {
-        try (InputStream in = UiScriptRuntime.class.getResourceAsStream("prelude.lua")) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
-        }
-    }
-
-    @Test
-    void catalogMatchesThePrelude() throws Exception {
-        String prelude = prelude();
+    @Test // that the table and prelude.lua agree is checked natively (ui_author_checks_test)
+    void theCatalogIsOfTheVersionDocumentsTarget() {
         assertEquals(OmuiFormat.UI_API_VERSION, UiApiCatalog.VERSION);
-        assertEquals(defined(prelude, "function ui\\.([A-Za-z_]\\w*)"), functions("ui"), "ui.* functions");
-        assertEquals(defined(prelude, "function Element:([A-Za-z_]\\w*)"), functions("ui.Element"), "Element methods");
-        assertEquals(defined(prelude, "function Canvas:([A-Za-z_]\\w*)"), functions("ui.Canvas"), "Canvas methods");
-        assertEquals(defined(prelude, "function Handle:([A-Za-z_]\\w*)"), functions("ui.Handle"), "Handle methods");
-        assertEquals(defined(prelude, "^\\s+([a-zA-Z]+) = function\\(e\\)"), functions("ui.Event"), "Event methods");
-    }
-
-    private static Set<String> defined(String src, String regex) {
-        Set<String> out = new TreeSet<>();
-        Matcher m = Pattern.compile(regex, Pattern.MULTILINE).matcher(src);
-        while (m.find()) {
-            out.add(m.group(1));
-        }
-        return out;
-    }
-
-    private static Set<String> functions(String owner) {
-        Set<String> out = new TreeSet<>();
-        for (UiApiCatalog.Member m : UiApiCatalog.of(owner)) {
-            if (!m.field()) {
-                out.add(m.name());
-            }
-        }
-        return out;
     }
 
     @Test

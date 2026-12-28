@@ -8,7 +8,7 @@ import com.openmason.engine.format.omui.UiDiagnostics;
 import com.openmason.engine.format.omui.UiNode;
 import com.openmason.engine.format.omui.UiStyleSheet;
 import com.openmason.engine.format.omui.UiValue;
-import com.openmason.engine.format.omui.io.AnimationCodec;
+import com.openmason.engine.format.omui.io.PartCodec;
 import com.openmason.engine.ui.runtime.widget.WidgetDescriptor;
 import com.openmason.engine.ui.runtime.widget.WidgetRegistry;
 import com.openmason.main.systems.uiEditor.command.AnimationCommands;
@@ -804,7 +804,7 @@ final class UiOpCatalog {
             throw new UiCommandException("'" + id + "' is not a valid clip id (lowercase, digits, _ - /)");
         }
         UiDiagnostics d = new UiDiagnostics();
-        UiAnimationClip clip = AnimationCodec.read(id, OmuiFormat.ANIMATIONS_DIR + id + ".anim.json",
+        UiAnimationClip clip = PartCodec.read(UiAnimationClip.class, OmuiFormat.animationEntry(id),
             UiJson.value(clipJson), d);
         if (d.hasErrors()) {
             throw new UiCommandException("Clip '" + id + "': " + d.list().getFirst().message());

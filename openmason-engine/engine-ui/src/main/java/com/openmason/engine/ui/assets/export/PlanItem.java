@@ -2,6 +2,7 @@ package com.openmason.engine.ui.assets.export;
 
 import com.openmason.engine.format.omui.UiDependency.Kind;
 import com.openmason.engine.format.omui.WireEnum;
+import com.openmason.engine.format.omui.io.WireName;
 import com.openmason.engine.ui.assets.AssetOrigin;
 
 import java.util.List;
@@ -19,7 +20,8 @@ import java.util.Objects;
  * @param fallback       fallback id that serves a missing optional row, else {@code null}
  * @param shadowed       lower-precedence sources that also hold the id with different bytes
  */
-public record PlanItem(String id, Kind kind, Action action, boolean optional, AssetOrigin origin, String location,
+public record PlanItem(String id, Kind kind, Action action, boolean optional, AssetOrigin origin,
+                       @WireName("source") String location,
                        String recordedSha256, String sha256, long size, String pack, String license,
                        String fallback, List<String> shadowed) {
 

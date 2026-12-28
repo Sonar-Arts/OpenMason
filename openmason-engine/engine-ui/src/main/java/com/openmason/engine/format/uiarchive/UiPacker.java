@@ -1,5 +1,7 @@
 package com.openmason.engine.format.uiarchive;
 
+import com.openmason.engine.format.omui.io.WireTypes;
+import com.openmason.engine.format.omui.io.NativeAuthor;
 import com.openmason.engine.format.omui.ArchiveLimits;
 import com.openmason.engine.format.omui.OmuiFormat;
 import com.openmason.engine.format.omui.OmuiReader;
@@ -116,25 +118,8 @@ public final class UiPacker {
         return detect(raw);
     }
 
-    static Kind detect(Map<String, byte[]> entries) throws UiFormatException {
-        UiDiagnostics d = new UiDiagnostics();
-        byte[] manifest = entries.get(OmuiFormat.MANIFEST);
-        if (manifest == null) {
-            d.error(Code.MISSING_ENTRY, OmuiFormat.MANIFEST, "", "No manifest.json");
-            d.throwIfErrors("Not a UI archive");
-        }
-        UiValue json = CanonicalJson.parse(manifest, OmuiFormat.MANIFEST, d);
-        d.throwIfErrors("Not a UI archive");
-        if (json instanceof UiValue.Obj o && o.get("format") instanceof UiValue.Str s) {
-            if (s.value().equals(OmuiFormat.FORMAT_ID)) {
-                return Kind.OMUI;
-            }
-            if (s.value().equals(SbuiFormat.FORMAT_ID)) {
-                return Kind.SBUI;
-            }
-        }
-        d.error(Code.NOT_AN_ARCHIVE, OmuiFormat.MANIFEST, "/format", "Expected format \"omui\" or \"sbui\"");
-        throw new UiFormatException("Not a UI archive", d.list());
+    private static Kind detect(Map<String, byte[]> entries) throws UiFormatException {
+        return NativeAuthor.call(Kind.class, "archive_kind", entries);
     }
 
     private static Map<String, byte[]> readDirectory(Path dir) throws IOException {
@@ -173,12 +158,11 @@ public final class UiPacker {
             }
         });
         d.throwIfErrors("Cannot pack " + dir);
-        Map<String, String> folded = new LinkedHashMap<>();
-        for (String name : entries.keySet()) {
-            String prev = folded.putIfAbsent(EntryPaths.collisionKey(name), name);
-            if (prev != null) {
-                d.error(Code.DUPLICATE_ENTRY, name, "", "Collides with '" + prev + "' on a case-insensitive filesystem");
-            }
+        for (String[] clash : NativeAuthor.<java.util.List<java.util.List<String>>>ask(
+            WireTypes.list(WireTypes.TEXTS), "collisions", entries.keySet()).stream()
+            .map(c -> c.toArray(String[]::new)).toList()) {
+            d.error(Code.DUPLICATE_ENTRY, clash[1], "", "Collides with '" + clash[0]
+                + "' on a case-insensitive filesystem");
         }
         d.throwIfErrors("Cannot pack " + dir);
         return entries;

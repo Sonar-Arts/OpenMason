@@ -182,6 +182,8 @@ check_abi() { # name header define binding
     fi
   fi
 }
+check_abi "UI authoring" "$HERE/native/ui_author/include/mason/ui_author.h" MUA_ABI_VERSION \
+  "$HERE/../engine-ui/src/main/java/com/openmason/engine/format/omui/io/NativeAuthor.java"
 check_abi "behaviour scheduler" "$HERE/native/kernels/include/cenda/behavior.h" CB_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/entity/CendaBehaviors.java"
 check_abi "navigation" "$HERE/native/kernels/include/cenda/nav.h" CN_ABI_VERSION \

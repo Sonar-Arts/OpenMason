@@ -11,7 +11,7 @@ add_library(mason_paint_objects OBJECT src/paint.cpp src/objects.cpp src/draw.cp
 target_include_directories(mason_paint_objects PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_definitions(mason_paint_objects PRIVATE MASON_PAINT_BUILD "MASON_SKIA_RELEASE=\"${MASON_SKIA_RELEASE}\"")
 target_link_libraries(mason_paint_objects PUBLIC mason::skia mason_ui)
-# Only mp_* and mui_* leave the library: Skia's own symbols stay private, so this copy of Skia can never be bound to
+# Only mp_*, mui_* and mua_* leave the library: Skia's own symbols stay private, so this copy of Skia can never be bound to
 # (or bind to) the one inside Skija's library in the same process.
 set_target_properties(mason_paint_objects PROPERTIES
         CXX_VISIBILITY_PRESET hidden
@@ -21,7 +21,7 @@ set_target_properties(mason_paint_objects PROPERTIES
 add_library(mason_paint SHARED $<TARGET_OBJECTS:mason_paint_objects>)
 target_include_directories(mason_paint PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 # The UI runtime is part of this library: it needs Skia, and nothing else in the engine needs it.
-target_link_libraries(mason_paint PRIVATE mason::skia mason_ui)
+target_link_libraries(mason_paint PRIVATE mason::skia mason_ui mason_ui_author mason_ui_author_miniz)
 
 # Skia is built without RTTI; a TU that subclasses its types must match. Geometry must round exactly like the Java
 # painter it is compared with.

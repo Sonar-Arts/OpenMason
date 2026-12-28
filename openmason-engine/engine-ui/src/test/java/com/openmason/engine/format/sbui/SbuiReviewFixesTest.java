@@ -78,7 +78,8 @@ class SbuiReviewFixesTest {
     @Test
     void portableImportNeverOverwritesAnEmbeddedAsset() throws Exception {
         // The source embeds its own bytes at the very entry the collected panel texture maps to.
-        String clash = SbuiExporter.collectedEntry(UiSamples.pauseMenu().dependencies().find(UiSamples.PANEL_TEXTURE_ID));
+        String clash = SbuiExporter.export(UiSamples.pauseMenu(), new SbuiExporter.Options(null, collectedShared(), true,
+                Map.of(), List.of())).archive().manifest().dependency(UiSamples.PANEL_TEXTURE_ID).entry();
         UiBytes mine = UiBytes.utf8("embedded-by-the-source");
         OmuiArchive pause = withRows(UiSamples.pauseMenu(), rows -> {
             UiDependency t = rows.get(UiSamples.PANEL_TEXTURE_ID);
@@ -99,14 +100,6 @@ class SbuiReviewFixesTest {
     }
 
     @Test
-    void freeEntryAvoidsFileDirectoryOverlaps() {
-        assertEquals("assets/a~2.png", SbuiImporter.freeEntry("assets/a.png", java.util.Set.of("assets/a.png")));
-        assertEquals("assets/a~2", SbuiImporter.freeEntry("assets/a", java.util.Set.of("assets/a/b.png")));
-        assertEquals("assets/collected~2/a/b", SbuiImporter.freeEntry("assets/a/b", java.util.Set.of("assets/a")));
-        assertEquals("assets/x.png", SbuiImporter.freeEntry("assets/x.png", java.util.Set.of("assets/a.png")));
-    }
-
-    @Test
     void nestedArchivesShareTheContainersMemoryBudget() throws Exception {
         byte[] bytes = SbuiWriter.write(SbuiExporter.export(UiSamples.pauseMenu(), SbuiExporter.Options.shared())
                 .archive());
@@ -115,7 +108,7 @@ class SbuiReviewFixesTest {
             outer += b.length;
         }
         // Enough for the outer entries, not for inflating the embedded OMUI on top of them.
-        ArchiveLimits tight = ArchiveLimits.DEFAULT.withRemainingTotal(outer + 64);
+        ArchiveLimits tight = limitedTo(outer + 64);
         UiFormatException e = assertThrows(UiFormatException.class, () -> SbuiReader.read(bytes,
                 new SbuiReader.Options(SbuiReader.StalePolicy.REJECT, Map.of(), tight)));
         assertTrue(e.has(Code.LIMIT_EXCEEDED), e.getMessage());
@@ -165,5 +158,11 @@ class SbuiReviewFixesTest {
     private static UiDependency copy(UiDependency t, String id, String hint, Map<String, UiValue> unknown) {
         return new UiDependency(id, t.kind(), t.version(), t.sha256(), t.size(), t.mode(), t.entry(), hint,
                 t.requires(), t.optional(), t.fallback(), t.license(), unknown);
+    }
+
+    private static ArchiveLimits limitedTo(long totalBytes) {
+        ArchiveLimits d = ArchiveLimits.DEFAULT;
+        return new ArchiveLimits(d.maxEntries(), d.maxEntryBytes(), totalBytes, d.maxJsonBytes(), d.maxNodes(),
+                d.maxTreeDepth(), d.maxGraphNodes());
     }
 }

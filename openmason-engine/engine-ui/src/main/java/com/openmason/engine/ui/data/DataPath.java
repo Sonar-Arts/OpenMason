@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.data;
 
-import com.openmason.engine.format.omui.UiPaths;
+import com.openmason.engine.format.omui.io.NativeAuthor;
 import com.openmason.engine.format.omui.UiValue;
 
 import java.util.ArrayList;
@@ -27,7 +27,7 @@ public record DataPath(boolean relative, List<Object> segments) {
 
     /** @throws IllegalArgumentException when {@code path} is not a data path */
     public static DataPath parse(String path) {
-        if (!UiPaths.isDataPath(path)) {
+        if (path == null || !NativeAuthor.<Boolean>ask(boolean.class, "is_data_path", path)) {
             throw new IllegalArgumentException("not a data path: '" + path + "'");
         }
         if (path.equals(".")) {

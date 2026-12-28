@@ -14,11 +14,6 @@
 #include <unordered_map>
 #include <utility>
 
-extern "C" {
-#include "lauxlib.h"
-#include "lua.h"
-}
-
 using namespace mason::ui;
 using mason::paint::guarded;
 
@@ -48,7 +43,7 @@ Value value_of(float f) { return std::isnan(f) ? Value() : Value(static_cast<dou
 Value value_of(int64_t n) { return static_cast<double>(n); }
 Value value_of(std::size_t n) { return static_cast<double>(n); }
 Value value_of(const Rect& r) { return Array{value_of(r.x), value_of(r.y), value_of(r.width), value_of(r.height)}; }
-Value value_of(const ValueMap& m) { return Object(m.begin(), m.end()); }
+using mason::ui::value_of;
 template <typename Strings>
 Value list_of_text(const Strings& s) { return Array(s.begin(), s.end()); }
 const char* severity_name(Diagnostic::Severity s) {
@@ -407,7 +402,7 @@ PlayOptions play_options(const Value& v) {
     PlayOptions o;
     if (const std::string* clock = member(v, "clock").string()) o.clock = *clock;
     o.speed = number(v, "speed", 1);
-    o.loop = loop_mode(text(v, "loop"));
+    o.loop = from_word<Loop>(text(v, "loop"));
     o.blend = number(v, "blend", 0);
     o.fill = fill_of(text(v, "fill"));
     o.at = number(v, "at", 0);
@@ -678,7 +673,8 @@ const std::unordered_map<std::string_view, Op>& operations() {
         // Animation. Owners are numbers the host picks with "new_owner"; listeners are its own numbers.
         {"new_owner", [](mui_instance& m, const Args&) -> Value { return static_cast<double>(m.session.motion.animator.new_owner()); }},
         {"tween", [](mui_instance& m, const Args& a) -> Value {  // owner, key, targets, seconds, easing, options, listener
-            return value_of(m.session.motion.animator.tween(static_cast<Animator::Owner>(a.token(0)), a.text(1), map_of(a.at(2)), a.number(3), read_easing(a.at(4)), tween_options(a.at(5)), listener(m, a.token(6))));
+            RecordReader easing(&a.at(4), {}, nullptr);
+            return value_of(m.session.motion.animator.tween(static_cast<Animator::Owner>(a.token(0)), a.text(1), map_of(a.at(2)), a.number(3), read_easing(easing), tween_options(a.at(5)), listener(m, a.token(6))));
         }},
         {"play", [](mui_instance& m, const Args& a) -> Value {  // owner, clip, component instance, options, listener
             return value_of(m.session.motion.animator.play(static_cast<Animator::Owner>(a.token(0)), read_clip(a.at(1)), a.text(2), play_options(a.at(3)), listener(m, a.token(4))));
@@ -930,16 +926,6 @@ const std::unordered_map<std::string_view, Op>& operations() {
 
 int32_t mui_abi_version(void) { return MUI_ABI_VERSION; }
 const char* mui_last_error(void) { return mason::paint::g_error.c_str(); }
-
-const char* mui_script_error(const char* source, int64_t length, const char* chunk) {
-    return guarded([&]() -> const char* {
-        const std::unique_ptr<lua_State, decltype(&lua_close)> lua(luaL_newstate(), lua_close);
-        if (lua == nullptr) throw std::bad_alloc();
-        if (luaL_loadbufferx(lua.get(), source, static_cast<std::size_t>(length), (std::string("=") + chunk).c_str(), "t") == LUA_OK) return nullptr;
-        mason::paint::g_error = lua_tostring(lua.get(), -1);
-        return mason::paint::g_error.c_str();
-    }, "out of memory");
-}
 
 mui_instance* mui_open(const uint8_t* setup, int64_t length, const mui_host* host) {
     return guarded([&]() -> mui_instance* { return new mui_instance(read(setup, length), host); }, nullptr);

@@ -98,20 +98,21 @@ public sealed interface DataType {
         return new ListOf(item, identity, false);
     }
 
-    /** Best-effort type of a literal (fixtures): numbers stay {@code number}, containers recurse. */
-    static DataType infer(UiValue value) {
-        return switch (value) {
-            case UiValue.Null n -> ANY;
-            case UiValue.Bool b -> bool();
-            case UiValue.Num n -> number();
-            case UiValue.Str s -> string();
-            case UiValue.Arr a -> new ListOf(ANY, null, false);
-            case UiValue.Obj o -> {
-                Map<String, DataType> fields = new LinkedHashMap<>();
-                o.fields().forEach((k, v) -> fields.put(k, infer(v).orNull()));
-                yield new Obj(fields, false);
-            }
-        };
+    /** What {@link #wire} wrote. */
+    static DataType read(UiValue wire) {
+        if (wire instanceof UiValue.Str s) {
+            String name = s.value();
+            boolean nullable = name.endsWith("?");
+            return name.equals("any") ? ANY
+                : new Scalar(ValueType.fromWire(nullable ? name.substring(0, name.length() - 1) : name), nullable);
+        }
+        boolean nullable = Wire.flag(Wire.get(wire, "nullable"));
+        if (wire instanceof UiValue.Obj o && o.get("item") != null) {
+            return new ListOf(read(o.get("item")), Wire.text(o.get("identity")), nullable);
+        }
+        Map<String, DataType> fields = new LinkedHashMap<>();
+        Wire.fields(Wire.get(wire, "fields")).forEach((name, type) -> fields.put(name, read(type)));
+        return new Obj(fields, nullable);
     }
 
     record Scalar(ValueType kind, boolean nullable) implements DataType {

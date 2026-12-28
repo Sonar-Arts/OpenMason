@@ -20,6 +20,13 @@ foreach(_file IN LISTS _ui_tests)
     string(REGEX REPLACE "_test$" "" _test ${_test})
     add_executable(${_test} ${_file})
     target_link_libraries(${_test} PRIVATE mason_ui cenda_warnings)
+    if(_test MATCHES "^ui_author_")  # documents as files (native/ui_author)
+        target_link_libraries(${_test} PRIVATE mason_ui_author mason_ui_author_miniz)
+        target_include_directories(${_test} PRIVATE ${CMAKE_SOURCE_DIR}/native/common)
+        target_compile_definitions(${_test} PRIVATE UI_AUTHOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/ui_author"
+                UI_DOCUMENTS="${CMAKE_SOURCE_DIR}/../engine-ui/src/test/resources/ui"
+                GAME_DOCUMENTS="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources/ui")
+    endif()
     set_target_properties(${_test} PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreaded)  # as mason_ui (native/ui/CMakeLists.txt)
     add_test(NAME ${_test} COMMAND ${_test})
     set_tests_properties(${_test} PROPERTIES TIMEOUT 60)

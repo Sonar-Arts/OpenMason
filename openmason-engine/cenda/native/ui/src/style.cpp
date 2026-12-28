@@ -88,6 +88,8 @@ bool is_measure(std::string_view s, std::string_view suffix) {
     return s[i] == '.' && i + 1 < s.size() && std::ranges::all_of(s.substr(i + 1), is_digit);
 }
 
+}  // namespace
+
 // ([a-z0-9_.-]{1,64}:)?[a-z][a-z0-9-]{0,63}
 bool is_theme_name(std::string_view s) {
     const auto lower = [](char c) { return c >= 'a' && c <= 'z'; };
@@ -100,11 +102,7 @@ bool is_theme_name(std::string_view s) {
         && std::ranges::all_of(s, [&](char c) { return lower(c) || is_digit(c) || c == '-'; });
 }
 
-std::string joined(const std::vector<std::string_view>& words) {
-    std::string out = "[";
-    for (const std::string_view w : words) out.append(out.size() > 1 ? ", " : "").append(w);
-    return out + "]";
-}
+namespace {
 
 float parse_float(std::string_view s, float fallback) {
     float value = fallback;
@@ -124,6 +122,21 @@ std::optional<PropertyKind> property_kind(std::string_view property) {
     const auto it = properties().find(property);
     return it == properties().end() ? std::nullopt : std::optional(it->second.kind);
 }
+
+std::vector<std::string_view> property_names() {
+    std::vector<std::string_view> out;
+    for (const auto& [name, p] : properties()) out.push_back(name);
+    return out;
+}
+
+std::vector<std::string_view> property_words(std::string_view property) {
+    const auto it = properties().find(property);
+    return it == properties().end() ? std::vector<std::string_view>() : it->second.words;
+}
+
+bool is_identifier(std::string_view s) { return !s.empty() && is_ident_start(s[0]) && std::ranges::all_of(s, is_ident_char); }
+
+bool is_device_length(std::string_view s) { return is_measure(s, "dpx"); }
 
 bool is_custom_property(std::string_view name) {
     return name.size() > 2 && name.starts_with("--") && std::ranges::all_of(name, is_ident_char);
@@ -155,7 +168,7 @@ std::string style_problem(const std::string& name, const Value& value) {
         case Kind::kUnit: return n != nullptr && *n >= 0 && *n <= 1 ? "" : "expected a number in [0, 1]";
         case Kind::kColor: return s != nullptr && is_hex_color(*s) ? "" : "expected \"#RRGGBB\" or \"#RRGGBBAA\"";
         case Kind::kString: return s != nullptr ? "" : "expected a asset";
-        case Kind::kKeyword: return s != nullptr && std::ranges::binary_search(p.words, *s) ? "" : "expected one of " + joined(p.words);
+        case Kind::kKeyword: return s != nullptr && std::ranges::binary_search(p.words, *s) ? "" : "expected one of " + bracketed(p.words);
         case Kind::kName: return s != nullptr && is_theme_name(*s) ? "" : "expected a theme name (\"name\" or \"namespace:name\")";
     }
     return {};
@@ -283,10 +296,22 @@ std::string_view strip(std::string_view s) {
 
 constexpr std::size_t kMaxSelectorLength = 1024, kMaxCompounds = 32;
 
+// The length of UTF-8 text in UTF-16 units, which is what the format counts.
+std::size_t units(std::string_view s) {
+    std::size_t n = 0;
+    for (const char c : s) {
+        const auto u = static_cast<unsigned char>(c);
+        n += (u & 0xC0U) == 0x80U ? 0 : u >= 0xF0U ? 2 : 1;
+    }
+    return n;
+}
+
 Selector parse_selector(std::string_view s, const States& custom) {
     const auto fail = [&](std::size_t at, std::size_t start) {
-        throw std::invalid_argument(at < s.size() ? "unexpected '" + std::string(1, s[at]) + "' at " + std::to_string(at)
-                                                  : "incomplete selector at " + std::to_string(start));
+        if (at >= s.size()) throw std::invalid_argument("incomplete selector at " + std::to_string(units(s.substr(0, start))));
+        std::size_t end = at + 1;
+        while (end < s.size() && (static_cast<unsigned char>(s[end]) & 0xC0U) == 0x80U) end++;
+        throw std::invalid_argument("unexpected '" + std::string(s.substr(at, end - at)) + "' at " + std::to_string(units(s.substr(0, at))));
     };
     if (s.empty()) throw std::invalid_argument("empty selector");
     Selector out;
@@ -342,20 +367,35 @@ bool is_built_in_state(std::string_view s) {
     return s == "hover" || s == "active" || s == "focus" || s == "disabled" || s == "checked" || s == "focus-visible" || s == "invalid";
 }
 
+namespace {
+
+std::vector<Selector> selectors_of(std::string_view list, const States& custom) {
+    if (units(list) > kMaxSelectorLength) throw std::invalid_argument("selector longer than " + std::to_string(kMaxSelectorLength) + " characters");
+    std::vector<Selector> out;
+    for (std::size_t from = 0;;) {
+        const std::size_t comma = list.find(',', from);
+        out.push_back(parse_selector(strip(list.substr(from, comma - from)), custom));
+        if (comma == std::string_view::npos) return out;
+        from = comma + 1;
+    }
+}
+
+}  // namespace
+
 std::vector<Selector> parse_selectors(std::string_view list, const States& custom) {
     try {
-        if (list.size() > kMaxSelectorLength) {
-            throw std::invalid_argument("selector longer than " + std::to_string(kMaxSelectorLength) + " characters");
-        }
-        std::vector<Selector> out;
-        for (std::size_t from = 0;;) {
-            const std::size_t comma = list.find(',', from);
-            out.push_back(parse_selector(strip(list.substr(from, comma - from)), custom));
-            if (comma == std::string_view::npos) return out;
-            from = comma + 1;
-        }
+        return selectors_of(list, custom);
     } catch (const std::invalid_argument& e) {
         throw std::invalid_argument("invalid selector '" + std::string(list) + "': " + e.what());
+    }
+}
+
+std::string selector_problem(std::string_view list, const States& custom) {
+    try {
+        selectors_of(list, custom);
+        return {};
+    } catch (const std::invalid_argument& e) {
+        return e.what();
     }
 }
 

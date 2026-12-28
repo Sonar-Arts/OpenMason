@@ -1,5 +1,6 @@
 package com.openmason.engine.ui.runtime;
 
+import com.openmason.engine.format.omui.io.WireCodec;
 import com.openmason.engine.format.omui.UiValue;
 import com.openmason.engine.ui.paint.Canvas;
 import com.openmason.engine.ui.paint.MasonPaint;
@@ -32,7 +33,7 @@ public final class NativeUi implements AutoCloseable {
     }
 
     /** Must equal {@code MUI_ABI_VERSION}. */
-    private static final int EXPECTED_ABI = 3;
+    private static final int EXPECTED_ABI = 4;
     private static final int ERR_ARG = -1;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(NativeUi.class);
@@ -49,8 +50,6 @@ public final class NativeUi implements AutoCloseable {
     private static final MethodHandle LAYOUT = MasonPaint.function("mui_layout", I32, ADDR, F32, F32, F32, F32);
     private static final MethodHandle PREPARE = MasonPaint.function("mui_prepare", I32, ADDR);
     private static final MethodHandle PAINT = MasonPaint.function("mui_paint", I32, ADDR, ADDR, F32);
-    private static final MethodHandle SCRIPT_ERROR =
-        MasonPaint.function("mui_script_error", ADDR, ADDR, I64, ADDR);
     private static final MethodHandle CALL = MasonPaint.function("mui_call", I64, ADDR, ADDR, ADDR, I64, ADDR);
 
     private static final Map<String, MemorySegment> OPERATIONS = new HashMap<>(); // names as C strings
@@ -58,8 +57,8 @@ public final class NativeUi implements AutoCloseable {
     private final Host host;
     private final Arena arena = Arena.ofShared();
     private final MemorySegment result = arena.allocate(ADDR);
-    private final ValueCodec in = new ValueCodec(arena);
-    private final ValueCodec answer = new ValueCodec(arena);
+    private final WireCodec in = new WireCodec(arena);
+    private final WireCodec answer = new WireCodec(arena);
     private MemorySegment address;
     private int depth; // of native calls on the stack
     private boolean closeWanted;
@@ -81,19 +80,7 @@ public final class NativeUi implements AutoCloseable {
         }
     }
 
-    /** Why {@code source} is not valid Lua, as {@code chunk:line: message}; null when it is. */
-    public static String scriptError(String source, String chunk) {
-        try (Arena a = Arena.ofConfined()) {
-            MemorySegment bytes = a.allocateFrom(source);
-            MemorySegment error = (MemorySegment) SCRIPT_ERROR.invokeExact(bytes, bytes.byteSize() - 1,
-                a.allocateFrom(chunk));
-            return error.equals(MemorySegment.NULL) ? null : error.reinterpret(Long.MAX_VALUE).getString(0);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
-    }
-
-    NativeUi(UiValue setup, Host host) {
+    NativeUi(Object setup, Host host) {
         this.host = host;
         try {
             require();
@@ -168,11 +155,11 @@ public final class NativeUi implements AutoCloseable {
     }
 
     /** Operation {@code op} (native/paint/src/ui_abi.cpp) with positional arguments. */
-    public UiValue call(String op, UiValue... args) {
+    public UiValue call(String op, Object... args) {
         MemorySegment name = OPERATIONS.computeIfAbsent(op, o -> Arena.global().allocateFrom(o));
-        in.encode(args.length == 0 ? UiValue.NULL : new UiValue.Arr(Arrays.asList(args)));
+        in.encode(args.length == 0 ? null : Arrays.asList(args));
         long length = down(() -> (long) CALL.invokeExact(address, name, in.segment(), in.length(), result));
-        UiValue v = ValueCodec.decode(result.get(ADDR, 0), length);
+        UiValue v = WireCodec.decode(result.get(ADDR, 0), length);
         closeIfWanted();
         return v;
     }
@@ -208,7 +195,7 @@ public final class NativeUi implements AutoCloseable {
     private long ask(MemorySegment user, MemorySegment question, MemorySegment about, long length, MemorySegment out) {
         String q = question.reinterpret(Long.MAX_VALUE).getString(0);
         try {
-            UiValue v = host.ask(q, ValueCodec.decode(about, length));
+            UiValue v = host.ask(q, WireCodec.decode(about, length));
             if (v == null || v instanceof UiValue.Null) {
                 return 0;
             }

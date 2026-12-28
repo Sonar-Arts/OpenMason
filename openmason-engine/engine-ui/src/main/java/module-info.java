@@ -20,7 +20,6 @@ module openmason.engine.ui {
     exports com.openmason.engine.ui.assets;
     exports com.openmason.engine.ui.assets.edit;
     exports com.openmason.engine.ui.assets.export;
-    exports com.openmason.engine.ui.assets.live;
     exports com.openmason.engine.ui.data;
     exports com.openmason.engine.ui.diag;
     exports com.openmason.engine.ui.fidelity;

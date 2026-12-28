@@ -181,19 +181,6 @@ class OmuiMalformedTest {
         OmuiArchive recursive = button.withDocument(new UiDocument(button.document().root().withChildren(kids),
                 button.document().styleSheets(), null, button.document().component(), Map.of()));
         assertTrue(assertThrows(UiFormatException.class, () -> OmuiWriter.write(recursive)).has(Code.RECURSIVE_COMPONENT));
-
-        // A → B → A across documents.
-        OmuiArchive pause = UiSamples.pauseMenu();
-        UiDiagnostics d = new UiDiagnostics();
-        OmuiArchive buttonThatUsesPause = button.withDocument(new UiDocument(
-                button.document().root().withChildren(List.of(new UiNode("back", null, UiNode.INSTANCE_TYPE, 1,
-                        List.of(), Map.of(), Map.of(), null, List.of(),
-                        new UiNode.ComponentInstance(UiSamples.PAUSE_ID, Map.of(), List.of(), Map.of(), Map.of()),
-                        List.of(), Map.of()))),
-                List.of(), null, button.document().component(), Map.of()));
-        OmuiValidator.componentCycles(pause,
-                id -> id.equals(UiSamples.BUTTON_ID) ? buttonThatUsesPause : id.equals(UiSamples.PAUSE_ID) ? pause : null, d);
-        assertTrue(d.list().stream().anyMatch(x -> x.code() == Code.RECURSIVE_COMPONENT), d.list().toString());
     }
 
     @Test

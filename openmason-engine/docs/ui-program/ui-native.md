@@ -20,13 +20,13 @@ defined by the existing specs in this folder; this file only says how the native
 
 | Native (`cenda/native/ui`, `native/paint`, in `libmason_paint`) | Java (`engine-ui`) |
 | --- | --- |
-| document model, tree, components, cascade | format codecs, validation, upgrades (the editor's) |
-| Yoga layout, placement, hits, dirty regions | asset resolution (`UiDocumentSource`, answered on request) |
-| animation, state machines, clocks | the graph compiler (its output, Lua, runs natively) |
+| document model, tree, components, cascade | data records of documents (their files are native: [ui-author-native.md](ui-author-native.md)) |
+| Yoga layout, placement, hits, dirty regions | where assets come from (`UiDocumentSource`, answered on request) |
+| animation, state machines, clocks | |
 | input, focus, drag, text editing | host data and actions (`UiHost`, `DataCell`, contracts) |
 | bindings, scopes, drafts, lists | draw providers and theme painters (on the Mason canvas) |
 | Lua, the `ui` API, graph debugging, l10n, accessibility | the facade hosts and tests use (section 5) |
-| measuring and painting | the editor's static checks (`UiReferences`, `UiScriptChecker`, `SelectorParser`) |
+| measuring and painting | |
 
 ## 3. One Skia: the Mason canvas (done 2026-12-26)
 
@@ -59,7 +59,7 @@ Proof: `CanvasParityTest` (every call against Skija, raster, 0 px), `MasonPaintG
 | `paint/src/ui_abi.cpp` | one `mui_instance`: the session, scripts, texts, assets and painter of a document, and the table of operations by name |
 | `ui/src/session.*` | joins the parts of a document and drives them in one order; the parts do not know each other |
 | `ui/src/value.*` | the one structured value and its encoding |
-| `ui/src/document.*` | immutable documents, read from what the Java codecs write |
+| `ui/src/document.*`, `animation_model.*`, `record.*` | immutable documents; reading and writing their records, for files and for the runtime |
 | `ui/src/style.*` | properties, selectors, compiled sheets, the cascade |
 | `ui/src/instance.hpp`, `tree.cpp`, `layout.cpp`, `geometry.hpp` | elements and their layers, components, tree edits, restyling; Yoga, placement, paint order, hits |
 | `ui/src/animation*.*` | clocks, transitions, clips, tweens, state machines |

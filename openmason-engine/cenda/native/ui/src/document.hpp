@@ -1,9 +1,9 @@
-// A UI document as the runtime reads it: immutable, shared by every instance. Built from the plain values the format
-// codecs write (DocumentCodec, StyleCodec, ...), which have validated them already: whatever is missing or odd here
-// takes its default, nothing is reported twice.
+// A UI document: immutable, shared by every instance of it. The parts here are what an archive stores as JSON entries
+// (docs/ui-program/omui-sbui-wire-contract.md section 5) and what the runtime runs; `unknown` fields are kept for the
+// writer. The readers bring a part into its canonical order; what is wrong is reported when the reader reports.
 #pragma once
 
-#include "value.hpp"
+#include "record.hpp"
 
 #include <array>
 #include <map>
@@ -14,21 +14,23 @@
 
 namespace mason::ui {
 
-using ValueMap = std::map<std::string, Value, std::less<>>;
-
 enum class BindingMode { kToTarget, kTwoWay, kToSource, kOnce };
+template <>
+struct Words<BindingMode> { static constexpr std::string_view names[] = {"to-target", "two-way", "to-source", "once"}; };
 
 struct Binding {
     std::string target;  // "prop:text", "style:color", "class:active"
     std::string path;
     BindingMode mode = BindingMode::kToTarget;
     std::string converter;  // empty: none
+    ValueMap unknown = {};
 };
 
 struct Override {
     std::string target;
     ValueMap props, style;
     std::vector<std::string> add_classes, remove_classes;
+    ValueMap unknown = {};
 };
 
 struct Node;
@@ -39,6 +41,7 @@ struct ComponentUse {
     ValueMap params;
     std::vector<Override> overrides;
     std::map<std::string, NodeList, std::less<>> slots;
+    ValueMap unknown = {};
 };
 
 struct Node {
@@ -50,33 +53,38 @@ struct Node {
     std::vector<Binding> bindings;
     std::optional<ComponentUse> instance;
     NodeList children;
+    ValueMap unknown;
 };
 
 enum class ValueType { kBool, kInt, kNumber, kString, kColor, kAsset, kList, kObject };
+template <>
+struct Words<ValueType> { static constexpr std::string_view names[] = {"bool", "int", "number", "string", "color", "asset", "list", "object"}; };
 bool accepts(ValueType type, const Value& value);
 bool is_hex_color(std::string_view s);  // "#RRGGBB" or "#RRGGBBAA"
-std::string_view wire_name(ValueType type);
-std::optional<ValueType> value_type(std::string_view wire);
 
 struct Param {
     std::string name;
     ValueType type = ValueType::kString;
-    Value default_value;
+    std::optional<Value> default_value = {};
+    ValueMap unknown = {};
 };
 
 struct Slot {
     std::string name, host;
+    ValueMap unknown = {};
 };
 
 struct SignalDef {  // what a component's script may raise on its instance
     std::string name;
     std::vector<Param> args;
+    ValueMap unknown = {};
 };
 
 struct Component {
     std::vector<Param> params;
-    std::vector<Slot> slots;
     std::vector<SignalDef> signals;
+    std::vector<Slot> slots;
+    ValueMap unknown = {};
 };
 
 // A named curve, or a cubic bezier when one is given.
@@ -87,13 +95,14 @@ struct Easing {
     float apply(float u) const;
     friend bool operator==(const Easing&, const Easing&) = default;
 };
-std::optional<Easing::Curve> easing_curve(std::string_view wire);
-Easing read_easing(const Value& value);  // its fields "easing" and "bezier"
+template <>
+struct Words<Easing::Curve> { static constexpr std::string_view names[] = {"linear", "ease-in", "ease-out", "ease-in-out", "step"}; };
 
 struct Transition {
     std::string property;  // or "all"
     double duration = 0, delay = 0;
-    Easing easing;
+    Easing easing = {};
+    ValueMap unknown = {};
     friend bool operator==(const Transition&, const Transition&) = default;
 };
 
@@ -101,6 +110,7 @@ struct Rule {
     std::string selector;
     ValueMap style;
     std::vector<Transition> transitions;
+    ValueMap unknown = {};
 };
 
 struct Sheet {
@@ -108,17 +118,23 @@ struct Sheet {
     ValueMap variables;
     std::vector<std::string> custom_states;
     std::vector<Rule> rules;
+    ValueMap unknown = {};
 };
 
 struct Animations;  // animation_model.hpp
 
-struct Document {
-    std::string id;
-    bool is_component = false;
+// document.json.
+struct Content {
     std::shared_ptr<const Node> root;
     std::vector<std::string> style_sheets;
-    std::string code_behind;
+    std::string code_behind;  // empty: none
     std::optional<Component> component;
+    ValueMap unknown = {};
+};
+
+struct Document : Content {
+    std::string id;
+    bool is_component = false;
     std::map<std::string, std::shared_ptr<const Sheet>, std::less<>> styles;
     std::shared_ptr<const Animations> animations;  // clips and state machines; never null once read
     std::map<std::string, std::string, std::less<>> scripts;  // embedded Lua sources
@@ -127,6 +143,27 @@ struct Document {
     int ui_api = 1;                                           // the `ui` API its scripts are written for
 };
 
+inline constexpr int kMaxVersion = 1'000'000;
+inline constexpr double kMaxSeconds = 3600;
+
+struct TreeLimits {
+    int nodes = 20'000, depth = 48;
+};
+Content read_content(RecordReader& r, const TreeLimits& limits);
+// `id`: what the entry's name says the part is called; one that disagrees is reported.
+Sheet read_sheet(RecordReader& r, const std::string* id = nullptr);
+Value write_content(const Content& c, Form form = Form::kCanonical);
+Value write_node(const Node& n, Form form = Form::kCanonical);
+Value write_sheet(const Sheet& s, Form form = Form::kCanonical);
+std::string read_part_id(RecordReader& r, std::string_view what, const std::string* id);
+// {name, type, default?}: a parameter, an event's argument, a graph's variable.
+Param read_param(RecordReader& r);
+Value write_param(const Param& p, Form form = Form::kCanonical);
+Easing read_easing(RecordReader& r);  // its fields "easing" and "bezier"
+Easing read_easing(RecordReader& r, Easing::Curve curve);  // "bezier"; "easing" was read before
+void write_bezier(RecordWriter& w, const Easing& e);
+
+// From values a program made, which nothing is reported about.
 std::shared_ptr<const Node> read_node(const Value& value);
 std::shared_ptr<const Sheet> read_sheet(const Value& value);
 // {id, kind, document, styles: {id: sheet}, animations: {id: clip}, stateMachines: {id: machine}, scripts: {id: source},

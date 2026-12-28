@@ -1,9 +1,10 @@
 # UI asset resolution, embedding and portable export (#285)
 
 How the dependency rows of the [wire contract](omui-sbui-wire-contract.md) (§5.6, §7.1) turn into bytes, in the
-editor and in the game. Reference implementation: `openmason-engine/engine-ui/src/main/java/com/openmason/engine/ui/assets/`
-(no GL, no tool or game dependency). Tests: `openmason-engine/engine-ui/src/test/java/com/openmason/engine/ui/assets/`
-(system `ui-program`).
+editor and in the game. The rules are native: `openmason-engine/cenda/native/ui_author/src/` `assets`, `asset_edits`,
+`export_plan`, `live_index` ([ui-author-native.md](ui-author-native.md)); test `ui_author_assets` (what the Java code
+before it answered, replayed). Java (`engine-ui`, `com.openmason.engine.ui.assets`) has the data records, the sources a
+host implements, and calls; its tests are in system `ui-program`.
 
 ## 1. Identity
 
@@ -34,7 +35,7 @@ never identities:
 | Packaged resources | `MountedAssetSource.packaged(prefix, opener)` | `PACKAGED` | no | shared rows without a pack |
 | Resource pack | `MountedAssetSource.pack(id, opener)` | `PACK` | no | only rows whose `pack` is this id |
 
-Paths are contained twice: lexically (`EntryPaths`, no `..`, absolute or drive paths) and on disk —
+Paths are contained twice: lexically (`path_problem`, no `..`, absolute or drive paths) and on disk —
 `ProjectFolder` resolves the deepest existing part of a path through symbolic links and refuses anything whose real
 location leaves the project's real root (a symlinked folder inside the project cannot be used to read or write
 elsewhere; a dangling link is refused).
@@ -93,7 +94,7 @@ never produce an unsavable document.
 | `RelinkOperations.relink` | points a shared row at another project file and records its hash | embedded rows must be extracted first |
 | `RelinkOperations.rename` | renames an id in the table and every reference | the new id must be free |
 
-**References** (`DependencyRefs`): `styleSheets`, `codeBehind`, `instance.component`, a row's `requires`/`fallback`,
+**References** (`References` in `assets.cpp`): `styleSheets`, `codeBehind`, `instance.component`, a row's `requires`/`fallback`,
 and any string value exactly equal to a dependency id in props, inline/sheet styles, sheet variables, instance params
 and overrides, parameter defaults, graph literals and clip keys. Lua source and preserved unknown fields are never
 rewritten. Scripts that mention a renamed id are reported.
@@ -133,7 +134,7 @@ a component row whose `requires` misses what the component needs.
 **Host requirements are listed apart from artwork**: the plan carries the union of `hostApis`/`providers` over the
 document and every component it carries. Shipping a texture does not ship the Java code a document calls.
 
-### Report (`ExportReport`, canonical JSON)
+### Report (`ExportPlan.report`, canonical JSON)
 
 ```json
 {
@@ -174,24 +175,12 @@ contracts, providers) with resolving every dependency. `runnable()` is false whe
 refuses the screen and shows the diagnostics instead of claiming the export is portable. An optional contract the
 host lacks is a warning. The editor previews with its own profile and fixture data.
 
-## 7. Live invalidation (`ui.assets.live`)
+## 7. Live invalidation
 
-- `LiveAssets.track(doc, project)` records the document's dependency ids and, for each shared row, its hint and
-  every convention path, whether or not the asset currently exists.
-- `projectFileChanged(path)` and `assetChanged(id)` invalidate the id in every registered `UiAssetCache` and notify
-  listeners with the affected documents. This includes documents reached through components (texture → component →
-  screen).
-- `UiAssetCache<T>` (not used by the shipped editor or game, which resolve through `ResolvedUiAssets` and the shared
-  `MTextureCache`; kept as the generic per-id cache for hosts that load asynchronously):
-  - A current entry is a map hit.
-  - A failed load is remembered per revision and never retried per frame. Invalidation clears it, so a file that
-    appears, or a relink, recovers.
-  - Loads record their starting revision and install only if it is still current, so stale loads never overwrite
-    newer ones.
-  - Replaced values are queued and freed by `drainReleases()` on the thread that owns the GL/Skia context.
-    `peek(id)` keeps the old value drawable until the new one is ready.
-  - `close()` stops the cache: later lookups return null and a load still in flight is released instead of
-    installed (on its loading thread: it was never drawn).
+- `LiveIndex` (`live_index.hpp`, native only so far) knows which open documents a changed asset reaches.
+  `track(doc, project)` records the document's dependency ids and, for each shared row, its hint and every convention
+  path, whether or not the asset currently exists. `file_changed(path)` and `asset_changed(id)` answer the documents to
+  refresh, those reached through components (texture → component → screen) included.
 - **Texture release.** Superseded texture revisions (`ResolvedUiAssets.forget`) go through
   `MTextureCache.release(key)`: dropped from the cache at once and closed after a grace of
   `RELEASE_GRACE_NANOS` (500 ms) by `drainReleases()` (also run opportunistically by lookups), so memory comes back
@@ -204,7 +193,7 @@ host lacks is a warning. The editor previews with its own profile and fixture da
   sprite authoring. A shared row whose file changed since it was recorded is badged `changed` and can be
   re-recorded with Accept Current Version, a relink to the same file.)
 - Preview rendering of resolved assets (#286) goes through `ResolvedUiAssets` + `MTextureCache`, refreshed by the
-  editor's file polling and Texture Editor saves (`refresh()`), not through `LiveAssets`/`UiAssetCache`.
+  editor's file polling and Texture Editor saves (`refresh()`), not through `LiveIndex`.
 - The `UiArchiveTool export` command still performs a plain shared export without resolving a project.
 - `SbuiExporter.collectedEntry` uses the hint's last extension (`.json` for `x.uss.json`). The OMUI embed naming uses
   the kind extension. Both are deterministic, and the runtime reads entries by the name the table records.

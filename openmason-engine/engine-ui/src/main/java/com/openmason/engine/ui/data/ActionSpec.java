@@ -1,5 +1,8 @@
 package com.openmason.engine.ui.data;
 
+import com.openmason.engine.format.omui.UiValue;
+import com.openmason.engine.ui.runtime.Wire;
+
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -63,5 +66,15 @@ public record ActionSpec(String id, HostContract contract, int since, DataType.O
 
     public ActionSpec withCancellable(boolean c) {
         return new ActionSpec(id, contract, since, params, result, reentrancy, c);
+    }
+
+    /** As data: {@code {contract, since, params, result, reentrancy, cancellable}}. */
+    UiValue wire() {
+        return Wire.object("contract", UiValue.of(contract.id()), "since", UiValue.of(since),
+            "params", params.wire(), "result", result.wire(), "reentrancy", UiValue.of(switch (reentrancy) {
+                case REJECT_WHILE_PENDING -> "reject";
+                case CANCEL_PREVIOUS -> "cancel";
+                case PARALLEL -> "parallel";
+            }), "cancellable", UiValue.of(cancellable));
     }
 }

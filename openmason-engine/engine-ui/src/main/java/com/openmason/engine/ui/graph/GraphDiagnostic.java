@@ -1,5 +1,7 @@
 package com.openmason.engine.ui.graph;
 
+import com.openmason.engine.format.omui.io.WireList;
+
 import java.util.Objects;
 
 /**
@@ -10,6 +12,7 @@ import java.util.Objects;
  * @param node     node id, {@code ""} for a graph-level problem
  * @param port     port name, {@code ""} when the node itself is the problem
  */
+@WireList
 public record GraphDiagnostic(Severity severity, Code code, String graph, String function, String node, String port,
                               String message) {
 

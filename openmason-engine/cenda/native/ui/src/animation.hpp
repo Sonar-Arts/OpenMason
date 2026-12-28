@@ -160,7 +160,7 @@ private:
     int64_t enter(Machine& machine, const std::string& state, Listener listener);
     int64_t play_state(Machine& machine, double blend, Listener listener);
     int64_t play(Machine& machine, const std::shared_ptr<const Clip>& clip, double blend, Listener listener);
-    std::shared_ptr<const Clip> clip(const Machine& machine, const std::string& id);
+    std::shared_ptr<const Clip> clip(const Machine& machine, const std::optional<std::string>& id);
     const std::string* wanted(const Machine& machine) const;
 
     Instance& ui_;

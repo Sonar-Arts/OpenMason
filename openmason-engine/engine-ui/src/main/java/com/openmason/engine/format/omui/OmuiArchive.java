@@ -1,5 +1,6 @@
 package com.openmason.engine.format.omui;
 
+import com.openmason.engine.format.omui.io.WireName;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +31,7 @@ public record OmuiArchive(UiManifest manifest, UiDocument document, Map<String, 
                           Map<String, UiBytes> editor, Map<String, UiBytes> extraEntries) {
 
     /** {@code dependencies.json}: rows sorted by id, plus preserved unknown root fields. */
-    public record UiDependencies(List<UiDependency> entries, Map<String, UiValue> unknown) {
+    public record UiDependencies(@WireName("dependencies") List<UiDependency> entries, Map<String, UiValue> unknown) {
         public static final UiDependencies EMPTY = new UiDependencies(List.of(), Map.of());
 
         public UiDependencies {

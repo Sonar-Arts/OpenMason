@@ -1,10 +1,12 @@
 package com.openmason.engine.ui.assets;
 
-import com.openmason.engine.format.omui.UiDependency.Kind;
 import com.openmason.engine.format.omui.UiSpriteSheet;
+import com.openmason.engine.format.omui.io.NativeAuthor;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 /**
  * Which texture a sprite sheet draws from (#294). The binding is the sheet row's
@@ -25,29 +27,14 @@ public record SpriteBinding(String texture, String problem, boolean fatal) {
 
     /**
      * @param sheetId the sprites row
+     * @param sheet   nullable: not at hand
      * @param rows    the table the sheet resolves through ({@code id → row}, null when absent)
      */
     public static SpriteBinding of(String sheetId, UiSpriteSheet sheet, Function<String, AssetRow> rows) {
         AssetRow row = rows.apply(sheetId);
-        List<String> textures = row == null ? List.of() : row.requires().stream()
-                .filter(id -> isTexture(rows.apply(id))).toList();
-        if (textures.size() == 1) {
-            return new SpriteBinding(textures.getFirst(), null, false);
-        }
-        if (textures.size() > 1) {
-            return new SpriteBinding(null, "Sprite sheet '" + sheetId + "' requires several textures " + textures
-                    + "; it must require exactly one", true);
-        }
-        if (sheet != null && isTexture(rows.apply(sheet.texture()))) {
-            return new SpriteBinding(sheet.texture(), "Sprite sheet '" + sheetId + "' does not require its texture '"
-                    + sheet.texture() + "'; embedding the sheet would leave it behind", false);
-        }
-        return new SpriteBinding(null, "Sprite sheet '" + sheetId + "' requires no texture"
-                + (sheet == null ? "" : " and its authored texture '" + sheet.texture()
-                + "' is not in the dependency table"), true);
-    }
-
-    private static boolean isTexture(AssetRow r) {
-        return r != null && (r.kind() == Kind.TEXTURE || r.kind() == Kind.IMAGE);
+        String authored = sheet == null ? null : sheet.texture();
+        List<AssetRow> needed = Stream.concat(Stream.of(sheetId), Stream.concat(Stream.ofNullable(authored),
+                row == null ? Stream.empty() : row.requires().stream())).distinct().map(rows).filter(Objects::nonNull).toList();
+        return NativeAuthor.ask(SpriteBinding.class, "sprite_binding", sheetId, authored, needed);
     }
 }

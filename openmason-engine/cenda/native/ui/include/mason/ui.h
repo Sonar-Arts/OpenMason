@@ -25,7 +25,7 @@
 extern "C" {
 #endif
 
-#define MUI_ABI_VERSION 3
+#define MUI_ABI_VERSION 4
 
 enum { MUI_OK = 0, MUI_ERR_ARG = -1, MUI_ERR_STATE = -2 };
 
@@ -57,8 +57,6 @@ typedef struct mui_host {
 
 MUI_API int32_t mui_abi_version(void);
 MUI_API const char* mui_last_error(void);
-/* Why Lua source does not compile ("chunk:line: message"), valid until the next call; NULL when it does. */
-MUI_API const char* mui_script_error(const char* source, int64_t length, const char* chunk);
 
 /* setup: {document: {id, kind, document, styles, animations, stateMachines, scripts,
  * scriptDependencies, graphs, uiApi}, widgets: {widgets, aliases}, theme:

@@ -1,8 +1,6 @@
 package com.openmason.engine.ui.script;
 
 import java.util.Objects;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * A script problem with its source location (#292). {@code chunk} is the module's chunk name
@@ -41,8 +39,6 @@ public record UiScriptDiagnostic(Severity severity, Code code, String chunk, int
         GRAPH_INVALID
     }
 
-    private static final Pattern LOCATION = Pattern.compile("^([^\\s:][^:\\n]*):(\\d+):");
-
     public UiScriptDiagnostic {
         Objects.requireNonNull(severity, "severity");
         Objects.requireNonNull(code, "code");
@@ -67,16 +63,6 @@ public record UiScriptDiagnostic(Severity severity, Code code, String chunk, int
         String first = nl < 0 ? message : message.substring(0, nl);
         String prefix = location() + ": ";
         return line > 0 && first.startsWith(prefix) ? first.substring(prefix.length()) : first;
-    }
-
-    /** Builds a diagnostic whose location is read from a Lua message ({@code chunk:line: text}). */
-    static UiScriptDiagnostic fromLua(Severity severity, Code code, String fallbackChunk, String element,
-                                      String message) {
-        Matcher m = LOCATION.matcher(message);
-        if (m.find()) {
-            return new UiScriptDiagnostic(severity, code, m.group(1), Integer.parseInt(m.group(2)), element, message);
-        }
-        return new UiScriptDiagnostic(severity, code, fallbackChunk, 0, element, message);
     }
 
     @Override

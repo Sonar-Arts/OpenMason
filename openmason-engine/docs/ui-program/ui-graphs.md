@@ -8,14 +8,14 @@ never edited.
 | Part | Where |
 | --- | --- |
 | Graph source | `graphs/<id>.graph.json` in an OMUI (wire contract §5.4), record `format.omui.UiGraph` |
-| Node kinds, typing | `engine/ui/graph`: `NodeKinds` (+ `EventKinds`, `FlowKinds`, `ValueKinds`, `ElementKinds`, `HostKinds`, `CallKinds`), `PortType`, `PortSpec`, `PropSpec` |
-| Checks | `GraphPlan` (via `GraphCompiler.validate`), `GraphDiagnostic` |
-| Compiler | `GraphCompiler` → `LuaGenerator` + `LuaWriter`; `CompiledGraph`, `SourceMap` |
-| Environment | `GraphEnvironment` / `DocumentEnvironment` (elements, Lua signatures from `LuaSignatures`, clips, contract) |
+| Node kinds, typing | native: `cenda/native/ui_author/src/graph_kinds*.cpp`, `graph.hpp` (ports); Java `engine/ui/graph`: the data an editor shows (`NodeKind`, `PropSpec`, `PortSpec`, `PortType`) |
+| Checks | `graph_plan.cpp` (via `GraphCompiler.validate`), `GraphDiagnostic` |
+| Compiler | `graph_lua.cpp` (via `GraphCompiler`); `CompiledGraph`, `SourceMap` |
+| Environment | `GraphEnvironment`, gathered by `DocumentEnvironment` (the document, its components and shared scripts); read by `graph.cpp` and `lua_signatures.cpp` |
 | Derived caches | `GraphDerived` (export), `UiDocumentSource.derivedGraph` + `ResolvedUiAssets.withDerived` (runtime) |
 | Runtime | `engine/ui/script/UiScriptRuntime` (graph modules per script context), `prelude.lua` (`OP_GRAPH_LOAD`, `OP_GRAPH_HOOK`, `ui.on`/`ui.raise`) |
 | Debugger | `engine/ui/script/GraphDebugger` (hits, watches, breakpoints over debug builds) |
-| Editing model | `engine/ui/graph/edit`: `GraphEditor`, `GraphLayout`, `PaletteEntry`; `GraphScripts` (Convert to script) |
+| Editing model | `graph_editor.cpp` (the edits, the palette, Convert to script in `graph.cpp`); Java `engine/ui/graph/edit`: `GraphEditor` (document, history), `GraphLayout`, `PaletteEntry` |
 | Editor UI | `openmason-tool` `systems/uiPreview/graph/` (dev window beside the UI document preview) |
 | Samples | `openmason-engine/engine-ui/src/test/resources/ui/script/graph_pause.omui` (built by `ScriptSamples.graphPause`) |
 
@@ -82,7 +82,7 @@ refused (`NEWER_KIND_VERSION`), so an older host never runs semantics it does no
 - **Recursion.** Graph functions may not recurse (`SYNC_CYCLE`).
 
 **Lua functions.** An exported function of the code-behind, an in-archive script or a declared script dependency
-becomes a palette node automatically when it has a LuaLS `---@` signature (`LuaSignatures`):
+becomes a palette node automatically when it has a LuaLS `---@` signature (`lua_signatures.cpp`):
 
 - `---@param` and `---@return` give typed ports;
 - `?` and `|nil` make a port optional;
@@ -92,7 +92,7 @@ Lifecycle hooks are never nodes. A `lua:call` can be made pure (`props.pure`), u
 
 ## 2. Checks before compiling
 
-`GraphCompiler.validate` (`GraphPlan`) reports every problem with its graph, function, node and port. Nothing with an
+`GraphCompiler.validate` (`graph_plan.cpp`) reports every problem with its graph, function, node and port. Nothing with an
 error compiles.
 
 | Code | When |
@@ -264,7 +264,7 @@ a drag token merges a drag's moves into one step.
 - **Jump to element.** `elementTargets` and `nodesTargeting` link nodes and elements in both directions.
 - **Live checks.** `diagnostics()` re-validates after each edit.
 - **Convert to script.** `convertToScript(moduleId)` copies the release Lua into a new editable module
-  `scripts/<moduleId>.lua`, through `GraphScripts`. The markers become plain comments, and a `bind(M)` function
+  `scripts/<moduleId>.lua`. The markers become plain comments, and a `bind(M)` function
   replaces the chunk arguments. The graph stays, and nothing regenerates the copy.
 - **Several graphs, one history.** `switchGraph(id)` edits another graph of the document, creating it as an undo
   step. Undo returns to the graph each step was made in, and dirty state is measured against the last save.
@@ -324,7 +324,8 @@ with `-Dui.script.write=true`.
 | Test | Covers |
 | --- | --- |
 | `GraphRuntimeTest` | a graph driving events, state, branch, awaited tween and action; Lua function calls and custom events both ways; isolated component instances; cancellation on reload and close; a graph converter in a binding; runtime errors at their node; invalid graphs reported per node; the debugger |
-| `GraphValidationTest`, `GraphCompilerGoldenTest`, `SourceMapTest`, `LuaSignaturesTest`, `GraphDerivedTest` | every check, golden Lua (regenerate with `-Dui.graph.write=true`), determinism, release vs debug, the source map, signature parsing, derived inputs and blocked exports |
+| `ui_author_graph_test.cpp` (native) | the native compiler and editor against a recording of the last Java version |
+| `GraphValidationTest`, `GraphCompilerGoldenTest`, `SourceMapTest`, `GraphDerivedTest` | every check, golden Lua (regenerate with `-Dui.graph.write=true`), determinism, release vs debug, the source map, signature parsing, derived inputs and blocked exports |
 | `GraphEditorTest` | undo and redo, linking rules, drag merging, copy and paste remapping, removals, comments and groups apart from semantics, renames, live diagnostics, palette and pickers, the save, export and import round trip with reproducible Lua, Convert to script |
 | `ScriptSampleTest` | the graph sample on the fixture host, and graph vs handwritten-Lua parity |
 | `GraphScreenGameTest` (game), `GraphPreviewTest` (tool) | the same sample on `GameUiHost` from derived Lua, and through the preview path with traces |

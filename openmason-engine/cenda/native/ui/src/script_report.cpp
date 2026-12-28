@@ -13,7 +13,12 @@ namespace {
 
 constexpr std::size_t kDiagnostics = 200, kConsoleEntries = 500;
 
-// Reads "chunk:12:" at the start of a Lua message.
+std::string severity_name(Diagnostic::Severity s) {
+    return s == Diagnostic::Severity::kError ? "ERROR" : s == Diagnostic::Severity::kWarning ? "WARNING" : "INFO";
+}
+
+}  // namespace
+
 std::optional<std::pair<std::string, int>> location_of(std::string_view message) {
     const std::size_t colon = message.find(':');
     if (colon == 0 || colon == std::string_view::npos || std::string_view(" \t\n\v\f\r").contains(message[0])) return std::nullopt;
@@ -24,12 +29,6 @@ std::optional<std::pair<std::string, int>> location_of(std::string_view message)
     if (error != std::errc() || *first == '-' || end == last || *end != ':') return std::nullopt;
     return std::pair(std::string(message.substr(0, colon)), line);
 }
-
-std::string severity_name(Diagnostic::Severity s) {
-    return s == Diagnostic::Severity::kError ? "ERROR" : s == Diagnostic::Severity::kWarning ? "WARNING" : "INFO";
-}
-
-}  // namespace
 
 std::string_view name(ScriptCode code) {
     static constexpr std::array<std::string_view, 14> kNames{"UNAVAILABLE", "API_VERSION", "SYNTAX", "RUNTIME", "DEADLINE", "MEMORY", "BUDGET",

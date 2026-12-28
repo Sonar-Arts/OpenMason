@@ -115,16 +115,4 @@ class GraphDerivedTest {
             UiDocumentSource.EMPTY);
         assertEquals(1, out.size());
     }
-
-    @Test
-    void pointersOfUnknownLocationsFallBackToTheirContainer() {
-        UiGraph g = broken();
-        GraphDiagnostic.Severity e = GraphDiagnostic.Severity.ERROR;
-        GraphDiagnostic.Code c = GraphDiagnostic.Code.BROKEN_LINK;
-        assertEquals("", GraphDerived.pointer(g, new GraphDiagnostic(e, c, "broken", "", "", "", "m")));
-        assertEquals("", GraphDerived.pointer(g, new GraphDiagnostic(e, c, "broken", "", "missing", "", "m")));
-        assertEquals("/functions/1", GraphDerived.pointer(g, new GraphDiagnostic(e, c, "broken", "g", "missing", "", "m")));
-        assertEquals("", GraphDerived.pointer(g, new GraphDiagnostic(e, c, "broken", "nope", "", "", "m")));
-        assertEquals("/nodes/1", GraphDerived.pointer(g, new GraphDiagnostic(e, c, "broken", "", "log", "exec", "m")));
-    }
 }

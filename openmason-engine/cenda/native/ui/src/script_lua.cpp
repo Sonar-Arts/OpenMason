@@ -1,5 +1,6 @@
 #include "script_lua.hpp"
 
+#include "script.hpp"
 #include "text_edit.hpp"
 
 #include <algorithm>
@@ -12,6 +13,11 @@
 #include <stdexcept>
 #include <thread>
 #include <utility>
+
+extern "C" {
+#include "lauxlib.h"
+#include "lua.h"
+}
 
 namespace mason::ui {
 
@@ -214,6 +220,13 @@ void LuaState::check_deadline(int64_t now) {
     } else if (call != 0 && (now - seen_at_) - (host - seen_host_) > deadline_ns_) {
         cl_interrupt(state_, call);
     }
+}
+
+std::string script_error(std::string_view source, const std::string& chunk) {
+    const std::unique_ptr<lua_State, decltype(&lua_close)> lua(luaL_newstate(), lua_close);
+    if (lua == nullptr) throw std::bad_alloc();
+    if (luaL_loadbufferx(lua.get(), source.data(), source.size(), ("=" + chunk).c_str(), "t") == LUA_OK) return {};
+    return lua_tostring(lua.get(), -1);
 }
 
 }  // namespace mason::ui

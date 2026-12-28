@@ -1,5 +1,8 @@
 package com.openmason.engine.ui.data;
 
+import com.openmason.engine.format.omui.UiValue;
+import com.openmason.engine.ui.runtime.Wire;
+
 import java.util.Objects;
 
 /**
@@ -14,6 +17,12 @@ public record DataRoot(String name, DataSource source, HostContract contract, Ed
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(source, "source");
         Objects.requireNonNull(contract, "contract");
+    }
+
+    /** As data: {@code {contract, type, commit?}}. */
+    UiValue wire() {
+        return Wire.object("contract", UiValue.of(contract.id()), "type", source.type().wire(),
+            "commit", edit == null ? null : UiValue.of(edit.commitAction()));
     }
 
     public boolean editable() {

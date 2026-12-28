@@ -32,7 +32,7 @@ std::pair<std::string_view, std::string_view> split_target(std::string_view targ
 
 std::string Widget::problem(const std::string& name, const Value& value) const {
     const WidgetProperty& p = properties.at(name);
-    if (!accepts(p.type, value)) return name + " expects " + std::string(wire_name(p.type)) + ", got " + std::string(value.type_name());
+    if (!accepts(p.type, value)) return name + " expects " + std::string(word(p.type)) + ", got " + std::string(value.type_name());
     const std::string* s = value.string();
     if (p.keywords.empty() || s == nullptr || std::ranges::binary_search(p.keywords, *s)) return {};
     std::string words;
@@ -56,7 +56,7 @@ WidgetTable WidgetTable::read(const Value& value) {
             if (const Array* props = properties == nullptr ? nullptr : properties->array()) {
                 for (const Value& p : *props) {
                     const Value *def = p.field("default"), *words = p.field("keywords");
-                    WidgetProperty property{value_type(text(p, "type")).value_or(ValueType::kString), def == nullptr ? Value() : *def, {}};
+                    WidgetProperty property{from_word<ValueType>(text(p, "type")).value_or(ValueType::kString), def == nullptr ? Value() : *def, {}};
                     if (const Array* k = words == nullptr ? nullptr : words->array()) for (const Value& word : *k) property.keywords.push_back(*word.string());
                     std::ranges::sort(property.keywords);
                     d.properties.insert_or_assign(text(p, "name"), std::move(property));
@@ -538,7 +538,7 @@ private:
     Value parameters(const Element& e, const Component& def, const std::optional<Value>& data) {
         const ComponentUse& inst = *e.node->instance;
         Object values;
-        for (const Param& p : def.params) values.emplace_back(p.name, p.default_value);
+        for (const Param& p : def.params) values.emplace_back(p.name, p.default_value.value_or(Value()));
         const auto slot_of = [&](const std::string& n) { return std::ranges::find(values, n, &Field::first); };
         const auto type_of = [&](const std::string& n) { return std::ranges::find(def.params, n, &Param::name)->type; };
         std::vector<std::pair<std::string, const Value*>> bound;
@@ -556,7 +556,7 @@ private:
         for (const auto& [n, v] : inst.params) {
             const auto slot = slot_of(n);
             if (slot == values.end()) report(kError, "UNKNOWN_PARAM", e.key, inst.component + " has no parameter '" + n + "'");
-            else if (!accepts(type_of(n), v)) report(kError, "PARAM_TYPE", e.key, "parameter " + n + " expects " + std::string(wire_name(type_of(n))) + ", got " + std::string(v.type_name()));
+            else if (!accepts(type_of(n), v)) report(kError, "PARAM_TYPE", e.key, "parameter " + n + " expects " + std::string(word(type_of(n))) + ", got " + std::string(v.type_name()));
             else slot->second = v;
         }
         for (const auto& [n, v] : bound) slot_of(n)->second = *v;

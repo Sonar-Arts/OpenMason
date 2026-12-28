@@ -1,7 +1,5 @@
 package com.openmason.engine.format.omui;
 
-import java.util.Map;
-
 /**
  * Built-in widget types schema 1.0 knows and the newest descriptor version of each. Property
  * descriptors and their validation belong to #287; the format only checks that a node's type
@@ -14,40 +12,26 @@ import java.util.Map;
  */
 public final class UiWidgets {
 
-    private static final Map<String, Integer> BUILT_IN = Map.ofEntries(
-            Map.entry("Box", 1),
-            Map.entry("Label", 1),
-            Map.entry("Button", 1),
-            Map.entry("Image", 1),
-            Map.entry("DrawProvider", 1),
-            Map.entry("ScrollView", 1),
-            Map.entry("TextField", 1),
-            Map.entry("ListView", 1),
-            Map.entry("Canvas", 1),
-            Map.entry(UiNode.INSTANCE_TYPE, 1));
-
-    /** Built-ins newer than schema 1.0 and the {@code requires} feature a document must list to use them. */
-    private static final Map<String, String> FEATURE = Map.of("ScrollView", UiFeatures.SCROLL,
-            "TextField", UiFeatures.INPUT, "ListView", UiFeatures.DATA, "Canvas", UiFeatures.CANVAS);
-
     private UiWidgets() {
     }
 
-    /** True for a type of the engine's own built-in table (not a game alias). */
     public static boolean isBuiltIn(String type) {
-        return BUILT_IN.containsKey(type);
+        return Vocabulary.get().widgets().containsKey(type);
     }
 
-    /** @return the newest supported version, or 0 for an unknown built-in type */
+    /** The highest version of a built-in type this build reads, 0 for a type that is not built in. */
     public static int supportedVersion(String type) {
-        return BUILT_IN.getOrDefault(type, 0);
+        Vocabulary.Widget w = Vocabulary.get().widgets().get(type);
+        return w == null ? 0 : w.version();
     }
 
-    /** @return the feature a document must declare in {@code requires} to use {@code type}, or null */
+    /** The feature a document needs to use {@code type}, or null. */
     public static String requiredFeature(String type) {
-        return FEATURE.get(type);
+        Vocabulary.Widget w = Vocabulary.get().widgets().get(type);
+        return w == null ? null : w.feature();
     }
 
+    /** Whether {@code type} is a game's widget ({@code ns:Name}). */
     public static boolean isNamespaced(String type) {
         return type.indexOf(':') >= 0;
     }

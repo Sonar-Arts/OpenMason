@@ -30,25 +30,8 @@ public record PortSpec(String name, PortType type, UiValue defaultValue, boolean
         return new PortSpec(name, PortType.EXEC, null, false, "");
     }
 
-    public static PortSpec exec(String name, String doc) {
-        return new PortSpec(name, PortType.EXEC, null, false, doc);
-    }
-
     public static PortSpec data(String name, PortType type) {
         return new PortSpec(name, type, null, false, "");
-    }
-
-    public static PortSpec data(String name, PortType type, String doc) {
-        return new PortSpec(name, type, null, false, doc);
-    }
-
-    /** A data input with a default literal. */
-    public static PortSpec data(String name, PortType type, UiValue defaultValue, String doc) {
-        return new PortSpec(name, type, defaultValue, false, doc);
-    }
-
-    public static PortSpec optional(String name, PortType type, String doc) {
-        return new PortSpec(name, type, null, true, doc);
     }
 
     public boolean isExec() {

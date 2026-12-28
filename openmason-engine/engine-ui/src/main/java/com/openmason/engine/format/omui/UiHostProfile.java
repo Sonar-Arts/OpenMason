@@ -1,7 +1,8 @@
 package com.openmason.engine.format.omui;
 
-import com.openmason.engine.format.omui.UiDiagnostic.Code;
 import com.openmason.engine.format.omui.UiManifest.HostRequirement;
+import com.openmason.engine.format.omui.io.NativeAuthor;
+import com.openmason.engine.format.omui.io.WireTypes;
 
 import java.util.List;
 import java.util.Map;
@@ -30,35 +31,12 @@ public record UiHostProfile(int uiApi, Set<String> layoutSemantics, Map<String, 
      * them instead of claiming full portability)
      */
     public List<UiDiagnostic> check(UiRequirements r) {
-        UiDiagnostics d = new UiDiagnostics();
-        OmuiValidator.requiredFeatures(r.requires(), d);
-        if (r.uiApi() > uiApi) {
-            d.error(Code.UNSUPPORTED_UI_API, OmuiFormat.MANIFEST, "/uiApi",
-                    "Document targets ui API " + r.uiApi() + "; host implements " + uiApi);
-        }
-        if (!layoutSemantics.contains(r.layoutSemantics())) {
-            d.error(Code.UNSUPPORTED_LAYOUT_SEMANTICS, OmuiFormat.MANIFEST, "/layoutSemantics",
-                    "Host cannot lay out '" + r.layoutSemantics() + "'");
-        }
-        contracts(r.hostApis(), hostApis, "/hostApis", "host API", d);
-        contracts(r.providers(), providers, "/providers", "provider", d);
-        return d.list();
+        return NativeAuthor.ask(WireTypes.DIAGNOSTICS, "host_check", new Needs(r.uiApi(), r.layoutSemantics(),
+            r.requires(), r.hostApis(), r.providers()), this);
     }
 
-    private static void contracts(List<HostRequirement> needed, Map<String, Integer> offered, String ptr,
-                                  String what, UiDiagnostics d) {
-        for (HostRequirement h : needed) {
-            Integer have = offered.get(h.id());
-            if (have != null && have >= h.version()) {
-                continue;
-            }
-            String msg = "Requires " + what + " " + h.id() + " v" + h.version()
-                    + (have == null ? "; host lacks it" : "; host has v" + have);
-            if (h.optional()) {
-                d.warning(Code.UNSUPPORTED_HOST_API, OmuiFormat.MANIFEST, ptr, msg + " (optional, degraded)");
-            } else {
-                d.error(Code.UNSUPPORTED_HOST_API, OmuiFormat.MANIFEST, ptr, msg);
-            }
-        }
+    /** Requirements as they cross, whatever class they are. */
+    private record Needs(int uiApi, String layoutSemantics, List<String> requires, List<HostRequirement> hostApis,
+                         List<HostRequirement> providers) {
     }
 }

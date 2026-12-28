@@ -133,7 +133,7 @@ DataType DataType::read(const Value& v) {
     if (const std::string* s = v.string()) {
         if (*s == "any") return out;
         out.nullable = s->ends_with('?');
-        out.kind = value_type(std::string_view(*s).substr(0, s->size() - (out.nullable ? 1 : 0)));
+        out.kind = from_word<ValueType>(std::string_view(*s).substr(0, s->size() - (out.nullable ? 1 : 0)));
         if (!out.kind) throw std::invalid_argument("unknown data type " + *s);
         return out;
     }
@@ -156,7 +156,7 @@ DataType DataType::read(const Value& v) {
 
 std::string DataType::describe() const {
     if (!kind) return "any";
-    std::string out(wire_name(*kind));
+    std::string out(word(*kind));
     if (kind == ValueType::kList) {
         out = "list<" + members[0].describe() + (identity.empty() ? "" : " by " + identity) + ">";
     } else if (kind == ValueType::kObject) {

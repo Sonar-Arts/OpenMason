@@ -1,15 +1,12 @@
 package com.openmason.engine.ui.runtime;
 
+import com.openmason.engine.format.omui.io.WireCodec;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.UiDependency;
 import com.openmason.engine.format.omui.UiNode;
 import com.openmason.engine.format.omui.UiStyleSheet;
 import com.openmason.engine.format.omui.UiValue;
 import com.openmason.engine.format.omui.UiVocabulary;
-import com.openmason.engine.format.omui.io.AnimationCodec;
-import com.openmason.engine.format.omui.io.DocumentCodec;
-import com.openmason.engine.format.omui.io.StateMachineCodec;
-import com.openmason.engine.format.omui.io.StyleCodec;
 import com.openmason.engine.ui.l10n.MessageCatalog;
 import com.openmason.engine.ui.l10n.UiLocalizer;
 import com.openmason.engine.ui.masonry.MClipboard;
@@ -92,10 +89,7 @@ public final class UiDocumentInstance implements AutoCloseable {
         this.context = Objects.requireNonNull(context, "context");
         UiDocumentSource source = context.source();
         answer("component", id -> document(source.component(Wire.text(id))));
-        answer("stylesheet", id -> {
-            UiStyleSheet sheet = source.styleSheet(Wire.text(id));
-            return sheet == null ? null : StyleCodec.write(sheet);
-        });
+        answer("stylesheet", id -> WireCodec.value(source.styleSheet(Wire.text(id))));
         answer("sprite_pivot", ref -> {
             double[] pivot = source.spritePivot(Wire.text(ref));
             return pivot == null ? null : Wire.array(UiValue.of(pivot[0]), UiValue.of(pivot[1]));
@@ -112,7 +106,7 @@ public final class UiDocumentInstance implements AutoCloseable {
         });
         context.measurer().attach(this);
         nativeUi = new NativeUi(Wire.object("document", document(document), "widgets", widgets(context),
-            "theme", new UiValue.Arr(context.theme().stream().map(s -> (UiValue) StyleCodec.write(s)).toList()),
+            "theme", WireCodec.value(context.theme()),
             "pixelGrid", UiValue.of(context.pixelGrid()),
             "hostMeasures", UiValue.of(context.measurer().measuresItself())), this::ask);
         localize();
@@ -197,7 +191,7 @@ public final class UiDocumentInstance implements AutoCloseable {
 
     UiElement insert(UiElement parent, int index, UiNode definition) {
         definition.flatten().forEach(n -> inserted.put(n.id(), n));
-        return element(call("insert", parent.handle(), UiValue.of(index), DocumentCodec.writeNode(definition)));
+        return element(call("insert", parent.handle(), UiValue.of(index), WireCodec.value(definition)));
     }
 
     UiNode definition(UiElement el) {
@@ -490,18 +484,12 @@ public final class UiDocumentInstance implements AutoCloseable {
 
     private static UiValue document(OmuiArchive a) {
         return a == null ? null : Wire.object("id", UiValue.of(a.manifest().documentId()),
-            "kind", UiValue.of(a.manifest().kind().wire()), "document", DocumentCodec.write(a.document()),
-            "styles", written(a.styles(), StyleCodec::write), "animations", written(a.animations(), AnimationCodec::write),
-            "stateMachines", written(a.stateMachines(), StateMachineCodec::write),
-            "scripts", written(a.scripts(), UiValue::of), "scriptDependencies", Wire.texts(a.dependencies().entries()
+            "kind", UiValue.of(a.manifest().kind().wire()), "document", WireCodec.value(a.document()),
+            "styles", WireCodec.value(a.styles()), "animations", WireCodec.value(a.animations()),
+            "stateMachines", WireCodec.value(a.stateMachines()),
+            "scripts", WireCodec.value(a.scripts()), "scriptDependencies", Wire.texts(a.dependencies().entries()
                 .stream().filter(d -> d.kind() == UiDependency.Kind.SCRIPT).map(UiDependency::id).toList()),
             "graphs", Wire.texts(a.graphs().keySet()), "uiApi", UiValue.of(a.manifest().uiApi()));
-    }
-
-    private static <T> UiValue written(Map<String, T> parts, Function<T, ? extends UiValue> codec) {
-        Map<String, UiValue> out = new LinkedHashMap<>();
-        parts.forEach((id, part) -> out.put(id, codec.apply(part)));
-        return new UiValue.Obj(out);
     }
 
     private static UiValue widgets(UiRuntimeContext context) {

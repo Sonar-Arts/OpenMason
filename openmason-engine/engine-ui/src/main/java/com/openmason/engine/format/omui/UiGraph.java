@@ -1,5 +1,6 @@
 package com.openmason.engine.format.omui;
 
+import com.openmason.engine.format.omui.io.WireName;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -66,7 +67,7 @@ public record UiGraph(String id, List<GraphVariable> variables, List<GraphNode> 
         }
     }
 
-    public record GraphVariable(String name, ValueType type, UiValue defaultValue, Map<String, UiValue> unknown) {
+    public record GraphVariable(String name, ValueType type, @WireName("default") UiValue defaultValue, Map<String, UiValue> unknown) {
         public GraphVariable {
             Objects.requireNonNull(name, "name");
             Objects.requireNonNull(type, "type");

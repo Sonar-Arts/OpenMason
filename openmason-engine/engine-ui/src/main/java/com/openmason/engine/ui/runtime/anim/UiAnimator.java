@@ -6,7 +6,7 @@ import com.openmason.engine.format.omui.UiBezier;
 import com.openmason.engine.format.omui.UiEasing;
 import com.openmason.engine.format.omui.UiValue;
 import com.openmason.engine.format.omui.WireEnum;
-import com.openmason.engine.format.omui.io.AnimationCodec;
+import com.openmason.engine.format.omui.io.WireCodec;
 import com.openmason.engine.ui.runtime.UiDocumentInstance;
 import com.openmason.engine.ui.runtime.Wire;
 
@@ -300,7 +300,7 @@ public final class UiAnimator {
     }
 
     private static UiValue clip(UiAnimationClip c) {
-        return new UiValue.Obj(with(AnimationCodec.write(c).fields(), "id", UiValue.of(c.id())));
+        return WireCodec.value(c);
     }
 
     private static Map<String, UiValue> with(Map<String, UiValue> fields, String name, UiValue value) {
