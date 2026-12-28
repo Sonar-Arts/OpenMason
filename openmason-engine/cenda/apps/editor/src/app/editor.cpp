@@ -68,7 +68,8 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
                         DocumentSet* d = w->workspace->documents();
                         if (Document* open = d ? d->find(p) : nullptr) open->lose_file();
                     }
-                }}),
+                },
+                [this] { keys_.run("model.new"); }}),
       workspaces_(preferences_), viewer_(std::make_shared<Viewer>(known_, targets_, session_, preferences_, browser_)),
       models_(std::make_shared<MeshWorkspace>(session_, preferences_, saving_, browser_)),
       import_(dialog_, [this] { return session_.is_open() ? session_.root() : fs::path(); }),
@@ -203,6 +204,11 @@ void Editor::register_core() {
         known_.menu_entries.add(kCoreId, {id, menu, id, order += 10, separator});
     };
     const auto project = [this] { return session_.is_open(); };
+    command("File", "model.new", "New Model", "", [this] {
+        in_hub_ = false;
+        workspaces_.open(MeshWorkspace::kId);
+        models_->create();
+    });
     command("File", "project.new", "New Project...", "Ctrl+N", [this] {
         after_saving([this] {
             close_project();
@@ -219,6 +225,7 @@ void Editor::register_core() {
         }
         dialog_.open_file("Open File", folder(), extensions, [this](const fs::path& p) { open_path(p); });
     });
+    command("File", "model.import", "Import Model...", "", [this] { import_.start(folder()); });
     command("File", "file.save", "Save", "Ctrl+S", [this] { saving_.save({active()}); }, [this] { return active() != nullptr; }, true);
     command("File", "file.save_as", "Save As...", "Ctrl+Shift+S", [this] { saving_.save_as(active()); }, [this] { return active() != nullptr; });
     command("File", "file.save_all", "Save All", "Ctrl+Alt+S", [this] {
@@ -268,12 +275,6 @@ void Editor::register_core() {
     in_animation("animation.delete", "Delete Chosen Keys", "Del", [this] { animations_->remove_chosen(); });
     command("View", "layout.reset", "Reset Layout", "", [this] { workspaces_.reset_layout(workspaces_.active()); },
             [this] { return !in_hub_ && !workspaces_.active().empty(); }, true);
-    command("Tools", "model.new", "New Model", "", [this] {
-        in_hub_ = false;
-        workspaces_.open(MeshWorkspace::kId);
-        models_->create();
-    });
-    command("Tools", "model.import", "Import glTF / OBJ Model...", "", [this] { import_.start(folder()); });
     command("Tools", "character.new", "New Character from Model...", "", [this] { new_character(); });
     command("Tools", "animation.new", "New Animation...", "", [this] { new_animation(); });
     command("Tools", "graph.new", "New Animation Graph", "", [this] {

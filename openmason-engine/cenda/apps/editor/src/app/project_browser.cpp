@@ -74,6 +74,12 @@ void ProjectBrowser::draw() {
 
 void ProjectBrowser::draw_toolbar() {
     const float em = ImGui::GetFontSize();
+    // In a row of their own: the panel is narrow where it is docked.
+    if (ImGui::Button("New Model") && actions_.new_model) actions_.new_model();
+    help("Create a new blank cube model");
+    ImGui::SameLine();
+    if (ImGui::Button("Refresh")) refresh();
+    help("Rescan the project folder");
     ImGui::SetNextItemWidth(std::clamp(ImGui::GetContentRegionAvail().x - em * 22, em * 6, em * 16));
     ImGui::InputTextWithHint("##search", "Search", &search_, ImGuiInputTextFlags_EscapeClearsAll);
     ImGui::SameLine();
@@ -95,8 +101,6 @@ void ProjectBrowser::draw_toolbar() {
         preferences_.set(kDownKey, descending_);
     }
     help(descending_ ? "Z to A" : "A to Z");
-    ImGui::SameLine();
-    if (ImGui::Button("Refresh")) refresh();
 }
 
 void ProjectBrowser::draw_assets(const char* id, const std::vector<Asset>& assets, const char* none) {

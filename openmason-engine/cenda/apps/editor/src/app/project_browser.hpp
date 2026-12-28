@@ -18,6 +18,7 @@ public:
         std::function<bool(std::string_view type)> opens;          // something is registered for it
         std::function<bool(const fs::path&)> is_open;              // in some workspace, as a document
         std::function<void(const fs::path&)> deleted;
+        std::function<void()> new_model;
     };
     ProjectBrowser(const Contributions& known, const GameTargets& targets, const ProjectSession& session, Preferences& preferences, Actions actions);
 
