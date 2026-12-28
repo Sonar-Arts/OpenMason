@@ -20,6 +20,9 @@ endforeach()
 foreach(_font JetBrainsMono-Regular.ttf JetBrainsMono-Medium.ttf)
     list(APPEND _embedded "/fonts/${_font}|${_tool}/masonFonts/${_font}")
 endforeach()
+foreach(_shader pick.vert pick_face.frag pick_edge.geom pick_edge.frag pick_vertex.frag)
+    list(APPEND _embedded "/shaders/editor/${_shader}|${CMAKE_CURRENT_SOURCE_DIR}/shaders/${_shader}")
+endforeach()
 foreach(_theme mason-spectrum-dark mason-spectrum-light)
     list(APPEND _embedded "/themes/${_theme}.json|${CMAKE_CURRENT_SOURCE_DIR}/themes/${_theme}.json")
 endforeach()
@@ -43,11 +46,11 @@ set_target_properties(mason_editor_lua PROPERTIES C_STANDARD 99)
 
 add_library(mason_editor_core STATIC
         src/core/value.cpp src/core/files.cpp src/core/log.cpp src/core/preferences.cpp src/core/keybinds.cpp
-        src/core/theme.cpp src/core/project.cpp src/core/embedded.cpp ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp
+        src/core/theme.cpp src/core/disk_file.cpp src/core/history.cpp src/core/document.cpp src/core/project.cpp src/core/embedded.cpp ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp
         src/plugin/source.cpp src/plugin/schema.cpp src/plugin/target.cpp src/plugin/manifest.cpp src/plugin/lua_logic.cpp
-        src/plugin/host.cpp
-        src/model/model_asset.cpp src/model/model_file.cpp src/model/scaffold.cpp
-        src/view/camera.cpp)
+        src/plugin/host.cpp src/plugin/assets.cpp
+        src/model/model_asset.cpp src/model/model_file.cpp src/model/scaffold.cpp src/model/pick_table.cpp
+        src/view/camera.cpp src/view/gizmo.cpp)
 target_include_directories(mason_editor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_include_directories(mason_editor_core PRIVATE ${CMAKE_SOURCE_DIR}/libomformat/src)  # its JSON layout
 find_package(Threads REQUIRED)

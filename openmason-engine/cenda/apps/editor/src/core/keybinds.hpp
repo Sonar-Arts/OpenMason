@@ -32,6 +32,7 @@ struct Command {
     KeyChord default_key;
     std::function<void()> run;
     std::function<bool()> enabled;  // none = always
+    std::function<std::string()> detail = {};  // what a menu adds to the title now ("Undo" "Move")
 };
 
 class Keybinds {

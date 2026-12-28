@@ -132,7 +132,10 @@ using Handler = void (*)(Fields&, const std::string& owner, const Files&, Contri
 const std::pair<std::string_view, Handler> kKinds[] = {
     {"fileTypes",
      [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
-         FileType t{f.required("id"), f.required("name"), lower(f.required("extension"))};
+         FileType t;
+         t.id = f.required("id");
+         t.name = f.required("name");
+         t.extension = lower(f.required("extension"));
          if (!t.extension.starts_with('.')) throw std::invalid_argument(f.at("extension") + " must begin with a dot");
          into.file_types.add(owner, std::move(t));
      }},
@@ -254,6 +257,30 @@ const std::pair<std::string_view, Handler> kKinds[] = {
 };
 
 }  // namespace
+
+const FileType* Contributions::type_of(const fs::path& file) const {
+    const std::string extension = lower(to_utf8(file.extension()));
+    for (const FileType* t : file_types.all()) {
+        if (t->extension == extension) return t;
+    }
+    return nullptr;
+}
+
+void Contributions::add_core_file_types() {
+    for (const FileType& t : {
+             FileType{"omo", "Model", ".omo", 0},
+             FileType{"omt", "Texture", ".omt", 1},
+             FileType{"omsc", "Scene", ".omsc", 2},
+             FileType{"omui", "UI Document", ".omui", 3},
+             FileType{"omp", "Project", ".omp", 0, false},
+             FileType{"omanim", "Animation", ".omanim", 0, false},
+             FileType{"omanimgraph", "Animation Graph", ".omanimgraph", 0, false},
+             FileType{"omchar", "Character", ".omchar", 0, false},
+             FileType{"omfx", "Particle Library", ".omfx", 0, false},
+         }) {
+        file_types.add(kCoreId, t);
+    }
+}
 
 void Contributions::remove_owner(std::string_view owner) {
     commands.remove_owner(owner);

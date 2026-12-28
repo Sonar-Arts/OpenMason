@@ -10,9 +10,10 @@ target_link_libraries(mason_imgui PUBLIC glfw ${CMAKE_DL_LIBS})
 
 # Everything but main, so that the layout test can drive it.
 add_library(mason_editor_app STATIC
-        src/view/gl.cpp src/view/viewport.cpp
+        src/view/gl.cpp src/view/program.cpp src/view/pick.cpp src/view/viewport.cpp
         src/app/window.cpp src/app/ui.cpp src/app/schema_editor.cpp src/app/file_dialog.cpp src/app/workspaces.cpp
-        src/app/viewer.cpp src/app/hub.cpp src/app/preferences_window.cpp src/app/editor.cpp)
+        src/app/save_flow.cpp src/app/document_tabs.cpp src/app/viewport_panel.cpp src/app/thumbnails.cpp
+        src/app/project_browser.cpp src/app/viewer.cpp src/app/hub.cpp src/app/preferences_window.cpp src/app/editor.cpp)
 target_include_directories(mason_editor_app SYSTEM PUBLIC ${glfw_SOURCE_DIR}/deps)  # glad
 target_link_libraries(mason_editor_app PUBLIC mason_editor_core mason_imgui PRIVATE cenda_miniz cenda_warnings)
 if(MSVC)

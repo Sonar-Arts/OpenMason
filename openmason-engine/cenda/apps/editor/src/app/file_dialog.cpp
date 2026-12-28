@@ -1,6 +1,7 @@
 #include "app/file_dialog.hpp"
 
 #include "app/ui.hpp"
+#include "core/project.hpp"
 
 #include <imgui_stdlib.h>
 
@@ -10,13 +11,21 @@ namespace mason::editor {
 
 void FileDialog::open_file(std::string title, fs::path start, std::vector<std::string> extensions, Chosen chosen) {
     extensions_ = std::move(extensions);
-    folders_only_ = false;
+    kind_ = Kind::open;
     ask(std::move(title), std::move(start), std::move(chosen));
+}
+
+void FileDialog::save_file(std::string title, fs::path start, std::string extension, Chosen chosen) {
+    extensions_ = extension.empty() ? std::vector<std::string>{} : std::vector{std::move(extension)};
+    kind_ = Kind::save;
+    name_ = to_utf8(start.filename());
+    if (!extensions_.empty() && lower(name_).ends_with(extensions_.front())) name_.resize(name_.size() - extensions_.front().size());
+    ask(std::move(title), start.parent_path(), std::move(chosen));
 }
 
 void FileDialog::choose_folder(std::string title, fs::path start, Chosen chosen) {
     extensions_.clear();
-    folders_only_ = true;
+    kind_ = Kind::folder;
     ask(std::move(title), std::move(start), std::move(chosen));
 }
 
@@ -48,8 +57,8 @@ void FileDialog::enter(const fs::path& folder) {
         std::error_code unreadable;
         const bool is_folder = it->is_directory(unreadable);
         if (name.starts_with('.')) continue;
-        if (!is_folder && (folders_only_ || (!extensions_.empty() &&
-                                             std::ranges::find(extensions_, lower(to_utf8(it->path().extension()))) == extensions_.end()))) {
+        if (!is_folder && (kind_ == Kind::folder || (!extensions_.empty() &&
+                                                      std::ranges::find(extensions_, lower(to_utf8(it->path().extension()))) == extensions_.end()))) {
             continue;
         }
         entries_.push_back({name, is_folder});
@@ -63,6 +72,28 @@ void FileDialog::finish(const fs::path& p) {
     open_ = false;
     ImGui::CloseCurrentPopup();
     if (const Chosen chosen = std::exchange(chosen_, nullptr)) chosen(p);
+}
+
+// True when a file was decided on: `take`, or without one what is typed. A file in the way makes the button say so.
+bool FileDialog::draw_name(fs::path& take) {
+    if (ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();
+    ImGui::SetNextItemWidth(-ImGui::GetFontSize() * 8);
+    const bool entered = ImGui::InputText("Name", &name_, ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
+    const bool named = name_.find_first_not_of(" .") != std::string::npos && safe_file_name(name_) == name_;
+    fs::path file = folder_ / from_utf8(name_);
+    if (!extensions_.empty() && lower(to_utf8(file.extension())) != extensions_.front()) file += extensions_.front();
+    std::error_code ec;
+    const bool taken = named && fs::exists(file, ec);
+    if (taken) toned_text(Tone::warning, to_utf8(file.filename()) + " is there already.");
+    else ImGui::TextDisabled("%s", named ? to_utf8(file.filename()).c_str() : "");
+    // A double click on a file and Enter are too quick to replace one with.
+    const bool quick = (entered || !take.empty()) && named && !taken;
+    ImGui::BeginDisabled(!named);
+    const ImVec2 size{ImGui::GetFontSize() * 10, 0};
+    const bool pressed = taken ? danger_button("Replace###save", size) : primary_button("Save###save", size);
+    ImGui::EndDisabled();
+    take = file;
+    return named && (pressed || quick);
 }
 
 void FileDialog::draw() {
@@ -81,7 +112,7 @@ void FileDialog::draw() {
     if (ImGui::InputText("##path", &typed_, ImGuiInputTextFlags_EnterReturnsTrue)) {
         const fs::path p = from_utf8(typed_);
         std::error_code ec;
-        if (!folders_only_ && fs::is_regular_file(p, ec)) finish(p);
+        if (kind_ == Kind::open && fs::is_regular_file(p, ec)) finish(p);
         else enter(p);
     }
     ImGui::SameLine();
@@ -90,13 +121,15 @@ void FileDialog::draw() {
     if (!error_.empty()) toned_text(Tone::error, error_);
 
     fs::path go, take;
-    if (ImGui::BeginChild("##entries", {0, -ImGui::GetFrameHeightWithSpacing() - ImGui::GetStyle().ItemSpacing.y}, ImGuiChildFlags_Borders)) {
+    const float rows = kind_ == Kind::save ? 3 : 1;
+    if (ImGui::BeginChild("##entries", {0, -rows * ImGui::GetFrameHeightWithSpacing() - ImGui::GetStyle().ItemSpacing.y}, ImGuiChildFlags_Borders)) {
         const std::string wanted = lower(filter_);
         for (const Entry& e : entries_) {
             if (!lower(e.name).contains(wanted)) continue;
             const std::string text = e.folder ? e.name + "/" : e.name;
             if (ImGui::Selectable(text.c_str(), selected_ == e.name, ImGuiSelectableFlags_AllowDoubleClick | ImGuiSelectableFlags_NoAutoClosePopups)) {
                 selected_ = e.name;
+                if (kind_ == Kind::save && !e.folder) name_ = to_utf8(from_utf8(e.name).stem());
                 if (ImGui::IsMouseDoubleClicked(0)) (e.folder ? go : take) = folder_ / from_utf8(e.name);
             }
         }
@@ -105,12 +138,16 @@ void FileDialog::draw() {
 
     const auto chosen = std::ranges::find(entries_, selected_, &Entry::name);
     const bool picked = chosen != entries_.end();
-    const bool ready = folders_only_ || (picked && !chosen->folder);
-    ImGui::BeginDisabled(!ready);
-    if (primary_button(folders_only_ ? "Use This Folder" : "Open", {em * 10, 0}) || (ready && dialog_confirmed() && !ImGui::IsAnyItemActive())) {
-        take = picked ? folder_ / from_utf8(selected_) : folder_;
+    if (kind_ == Kind::save) {
+        if (!draw_name(take)) take.clear();
+    } else {
+        const bool ready = kind_ == Kind::folder || (picked && !chosen->folder);
+        ImGui::BeginDisabled(!ready);
+        if (primary_button(kind_ == Kind::folder ? "Use This Folder" : "Open", {em * 10, 0}) || (ready && dialog_confirmed() && !ImGui::IsAnyItemActive())) {
+            take = picked ? folder_ / from_utf8(selected_) : folder_;
+        }
+        ImGui::EndDisabled();
     }
-    ImGui::EndDisabled();
     ImGui::SameLine();
     if (ImGui::Button("Cancel", {em * 7, 0}) || dialog_cancelled()) {
         open_ = false;

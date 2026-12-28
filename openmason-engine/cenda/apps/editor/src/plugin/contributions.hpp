@@ -13,6 +13,8 @@ struct FileType {
     std::string id;         // "sbe"
     std::string name;       // "Stonebreak Entity"
     std::string extension;  // ".sbe"
+    int order = 100;        // among the types in the project browser
+    bool browse = true;     // whether that lists it
 };
 
 // How to find the models in a game's own container: a ZIP with a JSON manifest that names .omo models and .omanim clips.
@@ -76,6 +78,10 @@ struct Contributions {
     Registry<PreferencePage> preference_pages{"preference page"};
     Registry<AssetSection> asset_sections{"asset section"};
 
+    // By the extension; null for a file nobody knows.
+    const FileType* type_of(const fs::path& file) const;
+    // Open Mason's own file types, with the ids they have in the Java editor.
+    void add_core_file_types();
     void remove_owner(std::string_view owner);
 };
 

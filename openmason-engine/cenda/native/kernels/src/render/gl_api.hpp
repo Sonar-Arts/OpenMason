@@ -159,6 +159,7 @@ inline constexpr GLenum FRONT_AND_BACK = 0x0408;
 inline constexpr GLenum POLYGON_MODE = 0x0B40;
 inline constexpr GLenum FILL = 0x1B02;
 inline constexpr GLenum LINE_WIDTH = 0x0B21;
+inline constexpr GLenum CONTEXT_FLAGS = 0x821E;
 inline constexpr GLenum SCISSOR_BOX = 0x0C10;
 inline constexpr GLenum COLOR_CLEAR_VALUE = 0x0C22;
 inline constexpr GLenum RENDERBUFFER = 0x8D41;

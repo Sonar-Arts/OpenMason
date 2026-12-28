@@ -1,13 +1,17 @@
 // The C++ editor without a window (apps/editor, OpenMason #7): values, settings, keys, projects, plugins, models.
 
+#include "core/document.hpp"
 #include "core/embedded.hpp"
 #include "core/keybinds.hpp"
 #include "core/log.hpp"
 #include "core/project.hpp"
 #include "model/model_file.hpp"
+#include "model/native_history.hpp"
+#include "model/pick_table.hpp"
 #include "model/scaffold.hpp"
+#include "plugin/assets.hpp"
 #include "plugin/host.hpp"
-#include "view/camera.hpp"
+#include "view/gizmo.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -15,6 +19,8 @@
 #include <cmath>
 #include <cstdio>
 #include <fstream>
+#include <set>
+#include <sstream>
 #include <stdexcept>
 #include <thread>
 
@@ -159,12 +165,14 @@ void projects() {
     CHECK(session.open(path, "stonebreak", &error) && session.target() == "stonebreak");
     CHECK(session.resolve(session.file().model()) == normalized(base / "shared" / "Fence.omo"));
     session.set_target("");
-    CHECK(session.dirty() && session.save(&error) && !session.dirty());
+    CHECK(session.dirty() && session.save(false, &error) == SaveResult::saved && !session.dirty());
     const auto saved = ProjectFile::parse(*read_file(path));
     CHECK(saved && saved->version() == "1.5" && saved->target("stonebreak").empty());  // none is not "old"
     CHECK(saved->json()["uiEditor"] == file->json()["uiEditor"] && saved->json()["scene"] == file->json()["scene"]);
     CHECK(session.save_as(folder / "Elsewhere" / "deep" / "copy", "Copy", &error));
     CHECK(session.path().filename() == "copy.omp" && session.resolve(session.file().model()) == normalized(base / "shared" / "Fence.omo"));
+    CHECK(session.resolve(session.file().scene()->file) == normalized(base / "Old/Scenes/yard.omsc"));
+    CHECK(session.resolve(session.file().session()->active_document) == normalized(base / "Old/UI/b.omui"));
 
     ProjectList list(folder / "recent.json", base);
     CHECK(list.entries().size() == 1 && !list.entries()[0].external);
@@ -179,6 +187,276 @@ void projects() {
     put(base / "Old" / "model.omo", "x");
     CHECK(!list.remove(base / "Old" / "model.omo", &error) && list.remove(*renamed, &error) && fs::exists(base / "Old" / "model.omo"));
     CHECK(timestamp_now().size() == 29);
+}
+
+// What another program writes into an open project is not written over.
+void shared_project() {
+    const TempFolder folder;
+    const fs::path path = folder / "p.omp";
+    std::string error;
+    ProjectSession here, there;
+    CHECK(here.save_as(path, "P", &error) && there.open(path, {}, &error));
+    there.file().set_name("Q");
+    CHECK(there.save(false, &error) == SaveResult::saved);
+    here.mark_dirty();
+    CHECK(here.save(false, &error) == SaveResult::changed && error.contains("another program") && here.dirty());
+    CHECK(ProjectFile::parse(*read_file(path))->name() == "Q");
+    CHECK(here.save(true, &error) == SaveResult::saved && ProjectFile::parse(*read_file(path))->name() == "P");
+}
+
+// The session a project records, in the fields of the Java editor. Its OMPNativeEditorTest reads and writes the same file.
+void sessions() {
+    ProjectFile file = ProjectFile::create("Native", "stonebreak", "2026-12-27T12:00:00.5");
+    CHECK(!file.session() && !file.scene());
+    file.set_camera({"ARCBALL", 7.5f, -12.25f, 200, 60});
+    file.set_viewport({false, true, true, false, true, 0.125f});
+    file.set_model("Models/Fence.omo", "Fence");
+    file.set_scene({"Scenes/yard.omsc", "SCENE_VIEWER"});
+    file.set_session({"TEXTURE", {"UI/a.omui", "UI/b.omui"}, "UI/a.omui", {"UI"}, {{"gridStep", "16"}, {"snapGrid", "true"}}});
+    const fs::path fixture = kFixtures / "native_session.omp";
+    CHECK(file.text() == read_file(fixture).value_or(""));
+    const auto again = ProjectFile::parse(file.text());
+    CHECK(again && again->session() == file.session() && again->scene() == file.scene() && again->viewport() == file.viewport());
+
+    // Changing a part of it keeps the rest, also what is not known here.
+    const auto newer = [](std::string_view text) { return *ProjectFile::parse(text); };
+    ProjectFile other = newer(R"({"version": "1.9", "uiEditor": {"workspace": "UI", "documents": ["a"], "zoom": 3}, "scene": {"grid": 1}})");
+    SessionState s = *other.session();
+    s.detached = {"UI"};
+    other.set_session(s);
+    other.set_scene({"x.omsc", "MODEL_EDITOR"});
+    CHECK(other.json()["uiEditor"]["zoom"] == Value(3) && other.json()["scene"]["grid"] == Value(1));
+    CHECK(other.session() == s && other.json()["uiEditor"]["documents"] == Value(Array{"a"}));
+}
+
+struct Note final : Document {
+    std::string text, trouble;
+    explicit Note(const char* name) : Document(name) {}
+    static std::shared_ptr<Note> open(const fs::path& file) {
+        const auto n = std::make_shared<Note>("");
+        n->text = n->read(file);
+        return n;
+    }
+    std::string_view type() const override { return "txt"; }
+    std::string bytes() const override {
+        if (!trouble.empty()) throw std::runtime_error(trouble);
+        return text;
+    }
+    void write(std::string now, std::string key = {}) {
+        const std::string before = std::exchange(text, now);
+        static_cast<StepHistory&>(history()).push(
+            {"Write " + now, [this, before] { text = before; }, [this, now] { text = now; }, std::move(key)});
+    }
+};
+
+void documents() {
+    const TempFolder folder;
+    std::string error;
+    Note n("Note");
+    CHECK(!n.unsaved() && !n.history().can_undo() && !n.history().undo() && n.title() == "Note");
+    n.write("a");
+    n.write("ab");
+    CHECK(n.unsaved() && n.history().undo_label() == "Write ab" && n.save(false, &error) == SaveResult::nowhere);
+    CHECK(n.save_as(folder / "deep/note.txt", &error) == SaveResult::saved && !n.unsaved() && n.title() == "note");
+    CHECK(read_file(folder / "deep/note.txt") == "ab");
+
+    // Unsaved is what differs from the file, not what has been done.
+    CHECK(n.history().undo() && n.text == "a" && n.unsaved() && n.history().redo_label() == "Write ab");
+    CHECK(n.history().redo() && n.text == "ab" && !n.unsaved() && !n.history().can_redo());
+    n.history().undo();
+    n.write("x");  // the state that was saved cannot come back
+    CHECK(!n.history().can_redo() && n.unsaved() && n.history().undo() && n.unsaved());
+    n.history().redo();
+
+    // A drag is one step; not across a save.
+    for (const char* t : {"x1", "x2", "x3"}) n.write(t, "drag");
+    CHECK(n.history().undo() && n.text == "x" && n.history().redo() && n.text == "x3");
+    n.write("y1", "type");
+    CHECK(n.save(false, &error) == SaveResult::saved);
+    n.write("y2", "type");
+    CHECK(n.unsaved() && n.history().undo() && n.text == "y1" && !n.unsaved());
+
+    // Somebody else changes the file: nothing is written over until it is said so. Touching it is no change.
+    const fs::path file = n.path();
+    put(file, "y1");
+    CHECK(!n.changed_on_disk());
+    n.write("mine");
+    put(file, "theirs");
+    CHECK(n.changed_on_disk() && n.save(false, &error) == SaveResult::changed && error.contains("another program"));
+    CHECK(read_file(file) == "theirs" && n.unsaved() && n.save(true, &error) == SaveResult::saved && read_file(file) == "mine");
+    fs::remove(file);
+    n.write("more");
+    CHECK(n.save(false, &error) == SaveResult::changed && error.contains("no longer") && !fs::exists(file));
+    CHECK(n.save(true, &error) == SaveResult::saved && read_file(file) == "more");
+
+    // A save that fails leaves the file and what is open as they were.
+    n.write("bad");
+    n.trouble = "not like this";
+    CHECK(n.save(false, &error) == SaveResult::failed && error == "not like this" && n.unsaved() && read_file(file) == "more");
+    n.trouble.clear();
+    put(folder / "plain", "");
+    CHECK(n.save_as(folder / "plain/below.txt", &error) == SaveResult::failed && !error.empty() && n.path() == file && n.unsaved());
+    for (const auto& e : fs::directory_iterator(folder / "deep")) CHECK(e.path().extension() == ".txt");  // nothing half written stays
+
+    // Deleted here: what is open is the last copy.
+    CHECK(n.save(false, &error) == SaveResult::saved && !n.unsaved());
+    n.lose_file();
+    CHECK(n.unsaved() && n.title() == "note" && n.path().empty() && n.save(false, &error) == SaveResult::nowhere);
+    CHECK(refusal([&] { Note::open(folder / "none.txt"); }) == "cannot be read");
+
+    StepHistory few(3);
+    int at = 0;
+    for (int i = 1; i <= 5; ++i) few.push({"", [&at, i] { at = i - 1; }, [&at, i] { at = i; }, {}});
+    at = 5;
+    while (few.undo()) {}
+    CHECK(at == 2 && few.dirty());
+
+    DocumentSet set;
+    const auto one = std::make_shared<Note>("1"), two = Note::open(file), three = std::make_shared<Note>("3");
+    for (const auto& d : {one, two, three}) set.add(d);
+    CHECK(set.active() == three.get() && set.find(folder / "deep/../deep/note.txt") == two.get() && !set.find(folder / "x"));
+    one->write("!");
+    CHECK(set.unsaved().size() == 1 && set.unsaved()[0] == one);
+    set.activate(two.get());
+    set.close(one.get());
+    CHECK(set.active() == two.get() && set.all().size() == 2);
+    set.close(two.get());
+    CHECK(set.active() == three.get());
+    set.close(three.get());
+    CHECK(!set.active());
+}
+
+// The engine's own histories are the document's, not copies of it.
+void native_histories() {
+    const Handle<cg_doc, cg_doc_destroy> graph(cg_doc_create("walk", nullptr));
+    struct Graph final : Document {
+        cg_doc* doc;
+        explicit Graph(cg_doc* d) : Document("walk"), doc(d) { history_ = std::make_unique<GraphHistory>(d); }
+        std::string_view type() const override { return "omanimgraph"; }
+        std::string bytes() const override { return cg_doc_json(doc); }
+    } document(graph.get());
+    const std::string before = document.bytes(), ops = R"([{"op": "param", "name": "speed", "type": "float"}])";
+    CHECK(!document.unsaved() && !document.history().undo());
+    if (cg_doc_apply(graph.get(), ops.data(), static_cast<std::int64_t>(ops.size()), "Add speed", nullptr) < 0) std::fprintf(stderr, "%s\n", cg_last_error());
+    CHECK(document.unsaved() && document.history().undo_label() == "Add speed" && document.bytes() != before);
+    CHECK(document.history().undo() && document.bytes() == before && !document.unsaved() && document.history().redo_label() == "Add speed");
+    CHECK(document.history().redo());
+    const TempFolder folder;
+    CHECK(document.save_as(folder / "walk.omanimgraph", nullptr) == SaveResult::saved && !document.unsaved() && !cg_doc_dirty(graph.get()));
+
+    const Handle<cc_char, cc_char_destroy> character(cc_char_create());
+    const Handle<cc_charedit, cc_charedit_destroy> edit(cc_charedit_create(character.get(), 0));
+    CharacterHistory history(edit.get());
+    cc_charedit_begin(edit.get(), "Rename", nullptr);
+    cc_char_set_string(character.get(), CC_FIELD_NAME, "Mo");
+    CHECK(cc_charedit_commit(edit.get()) == 1 && history.dirty() && history.can_undo() && history.undo_label() == "Rename");
+    CHECK(history.undo() && !history.dirty() && history.can_redo() && !history.undo());
+}
+
+void assets() {
+    const TempFolder folder;
+    Contributions known;
+    known.add_core_file_types();
+    known.file_types.add("test", {"sbe", "Entity", ".sbe"});
+    for (const char* f : {"b.omo", "A.omo", "c.omt", "p.omp", "notes.txt", "clip.omanim", "Scenes/s.omsc", "UI/x/y/a.omui", "deep/B.OMO",
+                          "Backups/b.omo", ".git/z.omo", "cow.sbe"}) {
+        put(folder / f, "x");
+    }
+    const auto names = [&](AssetOrder order, bool down, std::string_view search = {}) {
+        const std::vector<Asset> all = assets_in(folder.path(), known);
+        std::string out;
+        for (const Asset* a : arranged(all, search, order, down)) out += (a->folder.empty() ? "" : a->folder + "/") + a->name + " ";
+        return out;
+    };
+    CHECK(names(AssetOrder::name, false) == "A UI/x/y/a b deep/B c cow Scenes/s ");
+    CHECK(names(AssetOrder::type, false) == "A b deep/B c Scenes/s UI/x/y/a cow ");
+    CHECK(names(AssetOrder::type, true) == "cow UI/x/y/a Scenes/s c deep/B b A ");
+    CHECK(names(AssetOrder::name, false, "C") == "c cow " && names(AssetOrder::name, false, "zz").empty());
+}
+
+// The same mouse, the same transforms as the Java editor's gizmo.
+void gizmo() {
+    std::istringstream in(*read_file(kFixtures / "gizmo_drags.txt"));
+    const auto numbers = [&]<std::size_t N>(std::array<float, N> out) {
+        for (float& f : out) {
+            std::string word;
+            in >> word;
+            f = std::strtof(word.c_str(), nullptr);
+        }
+        return out;
+    };
+    const auto transform = [&] {
+        const auto v = numbers(std::array<float, 9>{});
+        return Transform{{v[0], v[1], v[2]}, {v[3], v[4], v[5]}, {v[6], v[7], v[8]}};
+    };
+    Gizmo g;
+    Eye eye;
+    Transform now;
+    int cases = 0, drags = 0, exact = 0;
+    float worst = 0;
+    for (std::string word; in >> word;) {
+        if (word == "case") {
+            std::string mode, uniform, snap;
+            in >> mode >> uniform >> snap;
+            const auto v = numbers(std::array<float, 4>{});
+            g = {};
+            g.mode = mode == "TRANSLATE" ? Gizmo::Mode::move : mode == "ROTATE" ? Gizmo::Mode::turn : Gizmo::Mode::scale;
+            g.uniform = uniform == "true";
+            g.snap = {snap == "true", v[0], 0, 0};
+            eye.width = v[2];
+            eye.height = v[3];
+            now = {};
+            g.place({}, v[1]);
+            ++cases;
+        } else if (word == "view") {
+            eye.view = numbers(Mat4{});
+        } else if (word == "projection") {
+            eye.projection = numbers(Mat4{});
+        } else if (word == "start") {
+            now = transform();
+        } else if (word == "at") {
+            const auto m = numbers(std::array<float, 2>{});
+            std::string handle;
+            in >> handle;
+            constexpr const char* names[] = {"nothing", "X", "Y", "Z", "XY", "XZ", "YZ", "ALL"};
+            g.place(now.position, g.size());
+            CHECK(names[static_cast<int>(g.hover(eye, m[0], m[1]))] == handle);
+            CHECK(g.press(m[0], m[1], now) == (handle != "nothing"));
+        } else if (word == "to") {
+            const auto m = numbers(std::array<float, 2>{});
+            in >> word;
+            const Transform java = transform();
+            g.place(now.position, g.size());
+            if (const auto t = g.drag(eye, m[0], m[1])) now = *t;
+            exact += now == java;
+            ++drags;
+            for (const auto& [a, b] : {std::pair{&now.position, &java.position}, std::pair{&now.rotation, &java.rotation}, std::pair{&now.scale, &java.scale}}) {
+                for (std::size_t i = 0; i < 3; ++i) worst = std::max(worst, std::abs((*a)[i] - (*b)[i]) / std::max(1.f, std::abs((*b)[i])));
+            }
+            now = java;
+        }
+    }
+    std::printf("gizmo: %d cases, %d drags, %d of them to the last bit, worst %g\n", cases, drags, exact, static_cast<double>(worst));
+    CHECK(cases == 60 && drags > 300 && worst < 1e-5f);
+
+    // The middle box scales everything; what a turn and a scale are snapped to; and the matrix.
+    g = {};
+    g.mode = Gizmo::Mode::scale;
+    g.uniform = false;
+    g.snap = {true, 0, 15, 0.25f};
+    Camera c;
+    c.set(5, 30, 30, 60);
+    eye = {c.view(), c.projection(1), 100, 100};
+    CHECK(g.hover(eye, 50, 50) == Gizmo::Handle::all && g.press(50, 50, {}) && g.drag(eye, 50, 56)->scale == (Vec3{1.25f, 1.25f, 1.25f}));
+    g.release();
+    CHECK(!g.dragging() && !g.drag(eye, 0, 0));
+    g.mode = Gizmo::Mode::turn;
+    c.set(5, 0, 0, 60);
+    eye.view = c.view();
+    CHECK(g.hover(eye, 50 + 100 / (2 * 5 * std::tan(0.5235988f)), 50) == Gizmo::Handle::z && g.press(67.32f, 50, {}));
+    CHECK(g.drag(eye, 60, 40)->rotation == (Vec3{0, 0, 45}) && !g.drag(eye, 50, 50));
+    const Mat4 m = matrix_of({{1, 2, 3}, {90, 0, 90}, {2, 1, 1}});
+    CHECK(std::abs(m[0]) < 1e-6f && std::abs(m[1]) < 1e-6f && std::abs(m[2] - 2) < 1e-6f && m[12] == 1 && m[14] == 3);
 }
 
 void schemas() {
@@ -378,6 +656,16 @@ void models(const fs::path& game) {
         CHECK(a.name == m.name && a.parts.size() == 1 && a.parts[0].triangles == static_cast<int>(a.indices.size() / 3));
         CHECK(a.materials.contains(kOwnTexture) && a.faces[0].lit);  // it shows, though it has no texture
     }
+
+    // A cube to pick from: its corners are 8 vertices, and it has 12 edges, no diagonals.
+    const PickTable cube = pick_table(ModelFile::open(first, *read_file(first), e.known).model({}, {}));
+    std::set<int> faces, edges, vertices(cube.vertices.begin(), cube.vertices.end());
+    int cuts = 0;
+    for (const PickTable::Triangle& t : cube.triangles) {
+        faces.insert(t.face);
+        for (const int edge : t.edges) edge < 0 ? void(++cuts) : void(edges.insert(edge));
+    }
+    CHECK(faces.size() == 6 && edges.size() == 12 && vertices.size() == 8 && cuts == 12);
 }
 
 void resources() {
@@ -412,6 +700,12 @@ int main(int argc, char** argv) {
         settings();
         keys();
         projects();
+        shared_project();
+        sessions();
+        documents();
+        native_histories();
+        assets();
+        gizmo();
         schemas();
         resources();
     } else if (part == "plugins") {

@@ -21,33 +21,97 @@ fs::path projects_folder(const Preferences& p, const AppPaths& paths) {
 }
 }  // namespace
 
+// The session of every workspace goes into the project before it is written.
+class Editor::OpenProject final : public Savable {
+public:
+    explicit OpenProject(Editor& editor) : e_(editor) {}
+    std::string title() const override { return e_.session_.file().name(); }
+    std::string_view type() const override { return "omp"; }
+    fs::path path() const override { return e_.session_.path(); }
+    bool unsaved() const override { return e_.session_.dirty(); }
+    SaveResult save(bool over, std::string* error) override {
+        capture();
+        return e_.session_.save(over, error);
+    }
+    SaveResult save_as(const fs::path& file, std::string* error) override {
+        capture();
+        if (!e_.session_.save_as(file, to_utf8(file.stem()), error)) return SaveResult::failed;
+        e_.projects_.opened(e_.session_.path(), title());
+        e_.browser_.refresh();
+        return SaveResult::saved;
+    }
+
+private:
+    void capture() {
+        for (const WorkspaceInfo* w : e_.workspaces_.registry().all()) w->workspace->save_session(e_.session_);
+        e_.workspaces_.save_session(e_.session_.file());
+    }
+    Editor& e_;
+};
+
 Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Window* window)
     : paths_(paths), window_(window), preferences_(paths.config / "config.properties"), targets_(known_.targets),
       plugins_(known_, targets_, paths.plugin_settings()), keys_(known_.commands, preferences_),
-      projects_(paths.config / "recent-projects.json", projects_folder(preferences_, paths)), workspaces_(preferences_),
-      viewer_(std::make_shared<Viewer>(known_, targets_, session_, preferences_)),
+      projects_(paths.config / "recent-projects.json", projects_folder(preferences_, paths)),
+      project_(std::make_shared<OpenProject>(*this)),
+      saving_(dialog_, known_, [this] { return session_.is_open() ? session_.root() : projects_.base(); }),
+      browser_(known_, targets_, session_, preferences_,
+               {[this](const Asset& a) { open_path(a.path); }, [this](std::string_view type) { return workspaces_.opener_of(type) != nullptr; },
+                [this](const fs::path& p) {
+                    return std::ranges::any_of(workspaces_.registry().all(), [&](const WorkspaceInfo* w) {
+                        const DocumentSet* d = w->workspace->documents();
+                        return d && d->find(p);
+                    });
+                },
+                [this](const fs::path& p) {
+                    for (const WorkspaceInfo* w : workspaces_.registry().all()) {
+                        DocumentSet* d = w->workspace->documents();
+                        if (Document* open = d ? d->find(p) : nullptr) open->lose_file();
+                    }
+                }}),
+      workspaces_(preferences_), viewer_(std::make_shared<Viewer>(known_, targets_, session_, preferences_, browser_)),
       hub_(projects_, known_, dialog_,
            {[this](const fs::path& p) { open_path(p); },
             [this](const std::string& n, const fs::path& f, const ProjectTemplate& t, const std::string& g) { create_project(n, f, t, g); },
             [this] { in_hub_ = false; }}),
       preferences_window_({preferences_, known_, plugins_, keys_, dialog_, [this] { apply_look(); }, [this] { apply_general(); }}) {
     register_core();
-    plugins_.set_services({[this](std::string_view text) {
-                               status_ = text;
-                               status_until_ = ImGui::GetTime() + 8;
-                           },
+    plugins_.set_services({[this](std::string_view text) { say(std::string(text)); },
                            [this]() -> Value {
                                if (!session_.is_open()) return {};
                                return Object{{"name", session_.file().name()}, {"path", to_utf8(session_.path())}, {"target", session_.target()}};
                            },
                            [this](std::string_view path) { return open_path(from_utf8(path)); }});
     plugins_.load(plugins);
+    // A game's containers have models to look at, until a workspace comes that edits them.
+    for (const ModelContainer* c : std::as_const(known_.containers).all()) {
+        if (!workspaces_.openers().find(c->id)) workspaces_.openers().add(kCoreId, {c->id, Viewer::kId});
+    }
     targets_.on_change = [this] {
-        viewer_->refresh_files();
+        browser_.refresh();
         const GameTarget* t = targets_.active();
         plugins_.event("targetChanged", Object{{"id", t ? Value(t->id) : Value()}});
     };
-    viewer_->on_open = [this](const fs::path& p) { open_path(p); };
+    viewer_->on_drop = [this](const fs::path& p) { open_path(p); };
+    viewer_->takes = [this](std::string_view type) { return workspaces_.opener_of(type) != nullptr; };
+    saving_.on_saved = [this](const Savable& s) {
+        say("Saved " + s.title());
+        browser_.refresh();
+    };
+    workspaces_.before_close = [this](const WorkspaceInfo& w, std::function<void()> close) {
+        DocumentSet* d = w.workspace->documents();
+        if (!d) return close();
+        saving_.before_closing(d->unsaved(), [d, close = std::move(close)] {
+            d->close_all();
+            close();
+        });
+    };
+    workspaces_.on_change = [this] {
+        if (!session_.is_open() || session_.dirty()) return;
+        ProjectFile now = session_.file();
+        workspaces_.save_session(now);
+        if (now.session() != session_.file().session()) session_.mark_dirty();
+    };
 }
 
 Editor::~Editor() {
@@ -71,8 +135,10 @@ void Editor::register_core() {
     blank.name = "Blank";
     blank.description = "An empty project.";
     known_.templates.add(kCoreId, std::move(blank));
+    known_.add_core_file_types();
 
-    workspaces_.registry().add(kCoreId, {Viewer::kId, "Viewer", true, Viewer::kLayoutVersion, viewer_});
+    workspaces_.registry().add(kCoreId, {Viewer::kId, "Viewer", true, Viewer::kLayoutVersion, viewer_, "MODELING"});
+    workspaces_.openers().add(kCoreId, {"omo", Viewer::kId});
     workspaces_.open(Viewer::kId);
 
     int order = 0;
@@ -93,14 +159,34 @@ void Editor::register_core() {
         dialog_.open_file("Open Project", projects_.base(), {std::string(kProjectExtension)}, [this](const fs::path& p) { open_path(p); });
     });
     command("File", "file.open", "Open File...", "Ctrl+O", [this] {
-        std::vector<std::string> extensions{".omo", std::string(kProjectExtension)};
-        for (const ModelContainer* c : std::as_const(known_.containers).all()) extensions.push_back(known_.file_types.find(c->id)->extension);
+        std::vector<std::string> extensions{std::string(kProjectExtension)};
+        for (const FileType* t : std::as_const(known_.file_types).all()) {
+            if (workspaces_.opener_of(t->id)) extensions.push_back(t->extension);
+        }
         dialog_.open_file("Open File", session_.is_open() ? session_.root() : projects_.base(), extensions, [this](const fs::path& p) { open_path(p); });
     });
-    command("File", "project.save", "Save Project", "Ctrl+S", [this] { save_project(); }, project, true);
+    command("File", "file.save", "Save", "Ctrl+S", [this] { saving_.save({active()}); }, [this] { return active() != nullptr; }, true);
+    command("File", "file.save_as", "Save As...", "Ctrl+Shift+S", [this] { saving_.save_as(active()); }, [this] { return active() != nullptr; });
+    command("File", "file.save_all", "Save All", "Ctrl+Alt+S", [this] {
+        auto all = all_open();
+        std::erase_if(all, [](const auto& s) { return !s->unsaved(); });
+        saving_.save(std::move(all));
+    }, [this] { return std::ranges::any_of(all_open(), &Savable::unsaved); });
+    command("File", "project.save", "Save Project", "", [this] { saving_.save({project_}); }, project, true);
+    command("File", "project.save_as", "Save Project As...", "", [this] { saving_.save_as(project_); }, project);
     command("File", "project.close", "Close Project", "", [this] { after_saving([this] { close_project(); }); }, {}, false);
     command("File", "editor.preferences", "Preferences...", "Ctrl+,", [this] { preferences_window_.open(); }, {}, true);
     command("File", "editor.quit", "Quit", "Ctrl+Q", [this] { ask_to_quit(); }, {}, true);
+    const auto can = [this](bool (History::*question)() const) {
+        return [this, question] {
+            const Document* d = document();
+            return d && !ImGui::IsAnyMouseDown() && (d->history().*question)();  // not in the middle of a drag
+        };
+    };
+    command("Edit", "edit.undo", "Undo", "Ctrl+Z", [this] { document()->history().undo(); }, can(&History::can_undo));
+    command("Edit", "edit.redo", "Redo", "Ctrl+Y", [this] { document()->history().redo(); }, can(&History::can_redo));
+    known_.commands.find("edit.undo")->detail = [this] { return document() ? document()->history().undo_label() : ""; };
+    known_.commands.find("edit.redo")->detail = [this] { return document() ? document()->history().redo_label() : ""; };
     const auto model = [this] { return viewer_->file().has_value(); };
     command("View", "viewer.frame", "Frame Model", "F", [this] { viewer_->frame_model(); }, model, false, Viewer::kId);
     command("View", "viewer.reset", "Reset View", "Key 268", [this] { viewer_->camera().reset(); }, {}, false, Viewer::kId);
@@ -133,12 +219,50 @@ bool Editor::open_path(const fs::path& file) {
         return true;
     }
     in_hub_ = false;
-    workspaces_.open(Viewer::kId);
-    if (!viewer_->open(file)) return false;
-    // The project remembers a model of its own; a game's container is only looked at.
-    if (session_.is_open() && viewer_->file()->type() == "omo") session_.mark_dirty();
-    plugins_.event("fileOpened", Object{{"path", to_utf8(file)}, {"type", viewer_->file()->type()}});
-    return true;
+    const FileType* type = known_.type_of(file);
+    const WorkspaceInfo* w = type ? workspaces_.opener_of(type->id) : nullptr;
+    std::string error = type ? "nothing opens " + type->extension + " files yet" : "no plugin knows " + to_utf8(file.extension()) + " files";
+    if (w) {
+        workspaces_.open(w->id);
+        error.clear();
+        if (w->workspace->open_file(file, &error)) {
+            plugins_.event("fileOpened", Object{{"path", to_utf8(file)}, {"type", type->id}});
+            return true;
+        }
+    }
+    say(to_utf8(file.filename()) + ": " + error);
+    log_warning("{} not opened: {}", to_utf8(file), error);
+    return false;
+}
+
+void Editor::say(std::string text) {
+    status_ = std::move(text);
+    status_until_ = ImGui::GetCurrentContext() ? ImGui::GetTime() + 8 : 0;
+}
+
+Document* Editor::document() {
+    if (in_hub_) return nullptr;
+    const WorkspaceInfo* w = workspaces_.registry().find(workspaces_.active());
+    const DocumentSet* d = w ? w->workspace->documents() : nullptr;
+    return d ? d->active() : nullptr;
+}
+
+std::vector<std::shared_ptr<Savable>> Editor::all_open() const {
+    std::vector<std::shared_ptr<Savable>> out;
+    for (const WorkspaceInfo* w : const_cast<Workspaces&>(workspaces_).registry().all()) {
+        if (const DocumentSet* d = w->workspace->documents()) out.insert(out.end(), d->all().begin(), d->all().end());
+    }
+    if (session_.is_open()) out.push_back(project_);  // last: it records what the others are called now
+    return out;
+}
+
+std::shared_ptr<Savable> Editor::active() {
+    if (const Document* d = document()) {
+        for (const auto& s : all_open()) {
+            if (s.get() == d) return s;
+        }
+    }
+    return session_.is_open() ? project_ : nullptr;
 }
 
 bool Editor::open_project(const fs::path& file) {
@@ -152,18 +276,15 @@ bool Editor::open_project(const fs::path& file) {
     targets_.project_opened(session_.target());
     if (targets_.missing()) log_warning("The project is for \"{}\", a game no installed plugin brings", session_.target());
     projects_.opened(session_.path(), session_.file().name());
-    const CameraState camera = session_.file().camera();
-    viewer_->camera().set(camera.distance, camera.pitch, camera.yaw, camera.fov);
-    viewer_->camera().set_target({});
-    const ViewportState view = session_.file().viewport();
-    viewer_->options().grid = view.grid;
-    viewer_->options().unrendered = view.unrendered;
-    viewer_->close();
-    viewer_->refresh_files();
+    browser_.refresh();
     in_hub_ = false;
-    workspaces_.open(Viewer::kId);
     log_info("Opened project {}", session_.file().name());
-    if (const fs::path model = session_.resolve(session_.file().model()); !model.empty()) viewer_->open(model);
+    for (const WorkspaceInfo* w : workspaces_.registry().all()) {
+        if (DocumentSet* d = w->workspace->documents()) d->close_all();
+        w->workspace->restore_session(session_);
+    }
+    workspaces_.restore_session(session_.file());
+    if (workspaces_.active().empty()) workspaces_.open(Viewer::kId);
     plugins_.event("projectOpened", Object{{"name", session_.file().name()}, {"path", to_utf8(session_.path())}, {"target", session_.target()}});
     return true;
 }
@@ -180,7 +301,7 @@ void Editor::create_project(const std::string& name, const fs::path& folder, con
     const fs::path model = scaffold(t, folder, targets_, known_);
     if (!model.empty()) {
         fresh.file().set_model(fresh.relative(model), to_utf8(model.stem()));
-        fresh.save(&error);
+        fresh.save(false, &error);
     }
     open_project(file);
 }
@@ -188,45 +309,17 @@ void Editor::create_project(const std::string& name, const fs::path& folder, con
 void Editor::close_project() {
     if (session_.is_open()) plugins_.event("projectClosed", Object{{"path", to_utf8(session_.path())}});
     session_.close();
-    viewer_->close();
+    for (const WorkspaceInfo* w : workspaces_.registry().all()) {
+        if (DocumentSet* d = w->workspace->documents()) d->close_all();
+        w->workspace->restore_session(session_);
+    }
+    browser_.refresh();
     targets_.project_closed();
     projects_.refresh();
     in_hub_ = true;
 }
 
-void Editor::capture() {
-    const Camera& c = viewer_->camera();
-    session_.file().set_camera({session_.file().camera().mode, c.distance(), c.pitch(), c.yaw(), c.fov()});
-    ViewportState view = session_.file().viewport();
-    view.grid = viewer_->options().grid;
-    view.unrendered = viewer_->options().unrendered;
-    session_.file().set_viewport(view);
-    if (const auto& file = viewer_->file(); file && file->type() == "omo") {
-        session_.file().set_model(session_.relative(file->path()), to_utf8(file->path().stem()));
-    }
-}
-
-bool Editor::save_project() {
-    if (!session_.is_open()) return false;
-    capture();
-    std::string error;
-    if (!session_.save(&error)) {
-        log_error("Project not saved: {}", error);
-        save_error_ = error;
-        return false;
-    }
-    save_error_.clear();
-    status_ = "Saved " + session_.file().name();
-    status_until_ = ImGui::GetCurrentContext() ? ImGui::GetTime() + 4 : 0;
-    return true;
-}
-
-void Editor::after_saving(std::function<void()> then) {
-    if (!session_.dirty()) return then();
-    then_ = std::move(then);
-    save_error_.clear();
-    ask_save_ = true;
-}
+void Editor::after_saving(std::function<void()> then) { saving_.before_closing(all_open(), std::move(then)); }
 
 void Editor::ask_to_quit() {
     after_saving([this] { quit_ = true; });
@@ -235,6 +328,7 @@ void Editor::ask_to_quit() {
 void Editor::title() {
     std::string t = "Open Mason";
     if (session_.is_open()) t = session_.file().name() + (session_.dirty() ? "* - " : " - ") + t;
+    if (const Document* d = document()) t = d->title() + (d->unsaved() ? "* - " : " - ") + t;
     if (t == title_) return;
     title_ = t;
     if (window_) window_->set_title(t);
@@ -275,7 +369,7 @@ void Editor::draw(float seconds) {
 void Editor::draw_menus() {
     if (!ImGui::BeginMenuBar()) return;
     // The editor's own menus in their order, then those only plugins fill.
-    std::vector<std::string> menus{"File", "View", "Tools", "Help"};
+    std::vector<std::string> menus{"File", "Edit", "View", "Tools", "Help"};
     std::map<std::string, std::vector<const MenuEntry*>> of;
     for (const MenuEntry* e : std::as_const(known_.menu_entries).all()) {
         of[e->menu].push_back(e);
@@ -290,13 +384,15 @@ void Editor::draw_menus() {
             if (!c) continue;
             if (e->separator) ImGui::Separator();
             const bool here = c->context == kGlobalContext || (!in_hub_ && c->context == workspaces_.active());
-            if (ImGui::MenuItem(c->title.c_str(), keys_.label_of(c->id).c_str(), false, here && (!c->enabled || c->enabled()))) keys_.run(c->id);
+            std::string title = c->title;
+            if (const std::string detail = c->detail ? c->detail() : ""; !detail.empty()) title += " " + detail;
+            if (ImGui::MenuItem((title + "###" + c->id).c_str(), keys_.label_of(c->id).c_str(), false, here && (!c->enabled || c->enabled()))) keys_.run(c->id);
         }
         if (menu == "View") {
             ImGui::Separator();
             for (const WorkspaceInfo* w : workspaces_.registry().all()) {
                 if (ImGui::MenuItem(w->title.c_str(), nullptr, workspaces_.is_open(w->id))) {
-                    if (workspaces_.is_open(w->id)) workspaces_.close(w->id);
+                    if (workspaces_.is_open(w->id)) workspaces_.ask_to_close(w->id);
                     else in_hub_ = false, workspaces_.open(w->id);
                 }
             }
@@ -325,26 +421,9 @@ void Editor::draw_status() {
 
 void Editor::draw_dialogs() {
     const float em = ImGui::GetFontSize();
-    if (std::exchange(ask_save_, false)) ImGui::OpenPopup("Unsaved Changes");
+    saving_.draw();
+    browser_.draw_dialogs();
     if (std::exchange(about_, false)) ImGui::OpenPopup("About Open Mason");
-    if (begin_dialog("Unsaved Changes", 440)) {
-        ImGui::TextWrapped("%s has changes that are not saved.", session_.file().name().c_str());
-        if (!save_error_.empty()) toned_text(Tone::error, save_error_);
-        ImGui::Spacing();
-        const auto go_on = [&] {
-            ImGui::CloseCurrentPopup();
-            if (const auto then = std::exchange(then_, nullptr)) then();
-        };
-        if ((primary_button("Save", {em * 7, 0}) || dialog_confirmed()) && save_project()) go_on();
-        ImGui::SameLine();
-        if (ImGui::Button("Don't Save", {em * 7, 0})) go_on();
-        ImGui::SameLine();
-        if (ImGui::Button("Cancel", {em * 7, 0}) || dialog_cancelled()) {
-            then_ = nullptr;
-            ImGui::CloseCurrentPopup();
-        }
-        end_dialog();
-    }
     if (begin_dialog("About Open Mason", 380)) {
         ImGui::TextUnformatted("Open Mason");
         hint("The C++ editor, on the engine's native core.");

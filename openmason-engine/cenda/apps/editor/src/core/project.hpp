@@ -1,10 +1,11 @@
 // Projects: the .omp file, the project that is open, and the list the hub shows.
 #pragma once
 
-#include "core/files.hpp"
+#include "core/disk_file.hpp"
 #include "core/value.hpp"
 
 #include <functional>
+#include <map>
 
 namespace mason::editor {
 
@@ -18,7 +19,26 @@ struct CameraState {
 
 struct ViewportState {
     bool grid = true, axes = true, unrendered = false;
+    bool gizmo = true, snap = false;
+    float snap_increment = 0.5f;
     friend bool operator==(const ViewportState&, const ViewportState&) = default;
+};
+
+// The scene that is open, and which of the Java editor's centre tabs is in front.
+struct SceneState {
+    std::string file;  // as the project stores files; "" for none
+    std::string center_tab = "MODEL_EDITOR";
+    friend bool operator==(const SceneState&, const SceneState&) = default;
+};
+
+// The workspaces, and the UI documents that are open.
+struct SessionState {
+    std::string workspace = "MODELING";  // in front, by its name in projects (WorkspaceInfo::session)
+    std::vector<std::string> documents;  // as the project stores files
+    std::string active_document;
+    std::vector<std::string> detached;   // workspaces in windows of their own
+    std::map<std::string, std::string> settings;
+    friend bool operator==(const SessionState&, const SessionState&) = default;
 };
 
 // An .omp document. It keeps the JSON it was read from: sections this editor does not know, or does not edit yet (scene, UI
@@ -44,9 +64,18 @@ public:
     ViewportState viewport() const;
     void set_viewport(const ViewportState& v);
 
+    // Nothing in a project from before they were recorded.
+    std::optional<SceneState> scene() const;
+    void set_scene(const SceneState& s);
+    std::optional<SessionState> session() const;
+    void set_session(const SessionState& s);
+
     // The open model's file: relative to the project, or absolute when it lies elsewhere. "" for none.
     std::string model() const;
     void set_model(std::string_view stored_path, std::string_view model_name);
+
+    // Every file it names, as `moved` gives it: the project went to another folder.
+    void move_files(const std::function<std::string(const std::string&)>& moved);
 
     void stamp(std::string_view now) { json_.set("version", kVersion), json_.set("lastSavedAt", now); }
     const Value& json() const { return json_; }
@@ -62,13 +91,14 @@ std::string timestamp_now();
 class ProjectSession {
 public:
     bool open(const fs::path& file, std::string_view legacy_target, std::string* error);
-    bool save(std::string* error);
+    // As DiskFile::write.
+    SaveResult save(bool over, std::string* error);
     bool save_as(const fs::path& file, std::string_view name, std::string* error);
     void close() { *this = {}; }
 
-    bool is_open() const { return !path_.empty(); }
-    const fs::path& path() const { return path_; }
-    fs::path root() const { return path_.parent_path(); }
+    bool is_open() const { return !path().empty(); }
+    const fs::path& path() const { return disk_.path(); }
+    fs::path root() const { return path().parent_path(); }
     ProjectFile& file() { return file_; }
     const ProjectFile& file() const { return file_; }
     const std::string& target() const { return target_; }
@@ -82,7 +112,9 @@ public:
     fs::path resolve(std::string_view stored) const;
 
 private:
-    fs::path path_;
+    std::string text();  // stamped, to write
+
+    DiskFile disk_;
     ProjectFile file_;
     std::string target_;
     bool dirty_ = false;

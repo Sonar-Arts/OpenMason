@@ -64,6 +64,9 @@ enum class Bare {
 // Throws std::runtime_error with the reason.
 ModelAsset load_model(std::string_view omo, Bare bare);
 
+// The picture of an .omt: its visible layers over each other. Empty (width 0) when there is none or it cannot be read.
+cenda::omformat::RgbaImage load_texture(std::string_view omt);
+
 struct ModelClip {
     Handle<cr_clip, cr_clip_destroy> clip;
     float duration = 0;

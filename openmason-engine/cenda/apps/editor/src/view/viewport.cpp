@@ -2,6 +2,7 @@
 
 #include "core/embedded.hpp"
 #include "view/gl.hpp"
+#include "view/program.hpp"
 
 #include <miniz.h>
 
@@ -22,47 +23,6 @@ void check(int status, const char* what, const char* why) {
     if (status < 0) throw std::runtime_error(std::string(what) + ": " + why);
 }
 
-unsigned upload(const cenda::omformat::RgbaImage& image) {
-    unsigned t = 0;
-    glGenTextures(1, &t);
-    glBindTexture(GL_TEXTURE_2D, t);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image.width, image.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, image.pixels.data());
-    glBindTexture(GL_TEXTURE_2D, 0);
-    return t;
-}
-
-unsigned build(const std::string& vertex, const std::string& fragment) {
-    const unsigned program = glCreateProgram();
-    char log[2048] = "";
-    int ok = 0;
-    for (const auto& [kind, source] : {std::pair{GL_VERTEX_SHADER, &vertex}, std::pair{GL_FRAGMENT_SHADER, &fragment}}) {
-        const unsigned shader = glCreateShader(static_cast<GLenum>(kind));
-        const char* text = source->c_str();
-        glShaderSource(shader, 1, &text, nullptr);
-        glCompileShader(shader);
-        glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
-        if (!ok) glGetShaderInfoLog(shader, sizeof log, nullptr, log);
-        else glAttachShader(program, shader);
-        glDeleteShader(shader);
-        if (!ok) break;
-    }
-    if (ok) {
-        glLinkProgram(program);
-        glGetProgramiv(program, GL_LINK_STATUS, &ok);
-        if (!ok) glGetProgramInfoLog(program, sizeof log, nullptr, log);
-    }
-    if (!ok) {
-        glDeleteProgram(program);
-        throw std::runtime_error(std::string("grid shader: ") + log);
-    }
-    return program;
-}
-
 }  // namespace
 
 GpuModel::GpuModel(const ModelAsset& a) : mesh_(mmd_mesh_create(0)) {
@@ -81,7 +41,7 @@ GpuModel::GpuModel(const ModelAsset& a) : mesh_(mmd_mesh_create(0)) {
     for (const auto& [id, m] : a.materials) {
         mmd_material out{};
         out.id = id;
-        out.texture = upload(m.image);
+        out.texture = upload_picture(m.image);
         std::ranges::copy(m.color, out.color);
         materials_.push_back(out);
     }
@@ -107,11 +67,11 @@ Viewport::Viewport() {
     glUniform1i(glGetUniformLocation(program, "u_shadowsEnabled"), 0);
     glUseProgram(0);
 
-    edges_.reset(mdd_pass_create(shader_source("/shaders/debug/lines.vert").c_str(), shader_source("/shaders/debug/lines.frag").c_str()));
+    lines_.reset(mdd_pass_create(shader_source("/shaders/debug/lines.vert").c_str(), shader_source("/shaders/debug/lines.frag").c_str()));
     shapes_.reset(mdd_buffer_create());
-    if (!edges_ || !shapes_) throw std::runtime_error(std::string("line shaders: ") + mdd_last_error());
+    if (!lines_ || !shapes_) throw std::runtime_error(std::string("line shaders: ") + mdd_last_error());
 
-    grid_ = build(shader_source("/shaders/viewer/grid.vert"), shader_source("/shaders/viewer/grid.frag"));
+    grid_ = build_program("grid", shader_source("/shaders/viewer/grid.vert"), "", shader_source("/shaders/viewer/grid.frag"));
     constexpr float quad[] = {-1, -1, 0, 0, 0, 1, -1, 0, 1, 0, 1, 1, 0, 1, 1, -1, 1, 0, 0, 1};
     glGenVertexArrays(1, &quad_);
     glGenBuffers(1, &corners_);
@@ -159,10 +119,10 @@ void Viewport::resize(int width, int height) {
     height_ = height;
 }
 
-void Viewport::render(int width, int height, const Camera& camera, const Scene& scene, const ViewOptions& options) {
+void Viewport::render(int width, int height, const Camera& camera, std::span<const Scene> scenes, const ViewOptions& options) {
     resize(std::max(1, width), std::max(1, height));
-    const Mat4 view = camera.view();
-    const Mat4 projection = camera.projection(static_cast<float>(width_) / static_cast<float>(height_));
+    const Mat4 view = view_ = camera.view();
+    const Mat4 projection = projection_ = camera.projection(static_cast<float>(width_) / static_cast<float>(height_));
     glBindFramebuffer(GL_FRAMEBUFFER, frame_);
     glViewport(0, 0, width_, height_);
     glDisable(GL_SCISSOR_TEST);
@@ -176,8 +136,54 @@ void Viewport::render(int width, int height, const Camera& camera, const Scene& 
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
     if (options.grid) draw_grid(view, projection);
-    if (scene.asset && scene.model) draw_model(view, projection, scene, options);
+    drawn_.resize(scenes.size());
+    for (std::size_t i = 0; i < scenes.size(); ++i) {
+        drawn_[i] = {};
+        if (scenes[i].asset && scenes[i].model) draw_model(view, projection, scenes[i], options, drawn_[i]);
+    }
+    if (int lines = 0, models = 0; mdd_count(shapes_.get(), &lines, &models) == MDD_OK && lines + models > 0) {
+        mdd_view v{};
+        std::ranges::copy(view, v.view);
+        std::ranges::copy(projection, v.projection);
+        check(mdd_draw(lines_.get(), shapes_.get(), &v, pass_.get()), "lines", mdd_last_error());
+        mdd_advance(shapes_.get(), 0);
+    }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+void Viewport::outline(const Scene& scene, const std::vector<bool>& parts, const mdd_style& style) {
+    if (!scene.asset || !scene.model) return;
+    const Pickable p = posed(scene, &parts);
+    const mmd_draw d = draw_of(scene, p);
+    const double origin[3] = {};
+    check(mdd_model(shapes_.get(), &d, origin, &style), "outline", mdd_last_error());
+}
+
+PickPass::Picture Viewport::picture() {
+    if (!pick_) pick_ = std::make_unique<PickPass>();
+    // Everything that decides what is where; an answer for the same number is still true.
+    std::uint64_t h = 0xcbf29ce484222325;
+    const auto mix = [&](const void* data, std::size_t bytes) {
+        for (std::size_t i = 0; i < bytes; ++i) h = (h ^ static_cast<const unsigned char*>(data)[i]) * 0x100000001b3;
+    };
+    for (const Pickable& p : drawn_) {
+        mix(&p.mesh, sizeof p.mesh);
+        mix(&p.table, sizeof p.table);
+        mix(p.joints.data(), p.joints.size() * sizeof(float));
+        mix(p.parts.data(), p.parts.size() * sizeof(std::uint64_t));
+        mix(p.placed.data(), sizeof p.placed);
+    }
+    return {view_, projection_, width_, height_, drawn_, h};
+}
+
+Picked Viewport::pick(const PickQuery& query) {
+    const PickPass::Picture p = picture();
+    return pick_->at(p, query);
+}
+
+std::optional<Picked> Viewport::hover(const PickQuery& query) {
+    const PickPass::Picture p = picture();
+    return pick_->soon(p, query);
 }
 
 void Viewport::draw_grid(const Mat4& view, const Mat4& projection) {
@@ -200,17 +206,40 @@ void Viewport::draw_grid(const Mat4& view, const Mat4& projection) {
     glUseProgram(0);
 }
 
-void Viewport::draw_model(const Mat4& view, const Mat4& projection, const Scene& scene, const ViewOptions& options) {
+Pickable Viewport::posed(const Scene& scene, const std::vector<bool>* parts) const {
     const ModelAsset& a = *scene.asset;
-    std::vector<float> joints(static_cast<std::size_t>(a.joint_count()) * 16);
+    Pickable p;
+    p.mesh = scene.model->mesh_.get();
+    p.plan = scene.model->plan_.get();
+    p.table = scene.table;
+    p.placed = scene.placed;
+    p.joints.resize(static_cast<std::size_t>(a.joint_count()) * 16);
     const Mat4 base = identity();
-    check(cr_rig_pose(a.rig.get(), scene.clip, scene.time, nullptr, 0, nullptr, 0, base.data(), joints.data(), nullptr, nullptr), "pose",
+    check(cr_rig_pose(a.rig.get(), scene.clip, scene.time, nullptr, 0, nullptr, 0, base.data(), p.joints.data(), nullptr, nullptr), "pose",
           cr_last_error());
-    std::vector<std::uint64_t> parts(a.parts.size() / 64 + 1);
+    p.parts.resize(a.parts.size() / 64 + 1);
     for (std::size_t i = 0; i < a.parts.size(); ++i) {
-        const bool shows = scene.parts && i < scene.parts->size() ? (*scene.parts)[i] : a.parts[i].visible;
-        if (shows) parts[i / 64] |= std::uint64_t{1} << (i % 64);
+        const bool shows = parts && i < parts->size() ? (*parts)[i] : a.parts[i].visible;
+        if (shows) p.parts[i / 64] |= std::uint64_t{1} << (i % 64);
     }
+    return p;
+}
+
+mmd_draw Viewport::draw_of(const Scene& scene, const Pickable& p) {
+    mmd_draw d{};
+    d.mesh = p.mesh;
+    d.plan = p.plan;
+    d.instances = 1;
+    d.joints = p.joints.data();
+    d.joint_count = scene.asset->joint_count();
+    d.model = p.placed.data();
+    d.parts = p.parts.data();
+    d.part_words = static_cast<int>(p.parts.size());
+    return d;
+}
+
+void Viewport::draw_model(const Mat4& view, const Mat4& projection, const Scene& scene, const ViewOptions& options, Pickable& drawn) {
+    drawn = posed(scene, scene.parts);
     std::vector<mmd_material> materials = scene.model->materials_;
     if (options.unrendered) {
         for (mmd_material& m : materials) {
@@ -224,26 +253,14 @@ void Viewport::draw_model(const Mat4& view, const Mat4& projection, const Scene&
     std::ranges::copy(projection, v.projection);
     v.ambient = 1;
     std::ranges::copy(preview_light(view), v.key_direction);
-    mmd_draw d{};
-    d.mesh = scene.model->mesh_.get();
-    d.plan = scene.model->plan_.get();
-    d.instances = 1;
-    d.joints = joints.data();
-    d.joint_count = a.joint_count();
+    mmd_draw d = draw_of(scene, drawn);
     d.material_count = static_cast<int>(materials.size());
     d.materials = materials.data();
-    d.parts = parts.data();
-    d.part_words = static_cast<int>(parts.size());
     check(mmd_draw_lit(pass_.get(), &v, &d), "drawing", mmd_last_error());
     if (options.wireframe) {
         const mdd_style style{{0.95f, 0.65f, 0.25f, 0.8f}, 1, 0, 0, 0};
         const double origin[3] = {};
-        mdd_view lines{};
-        std::ranges::copy(view, lines.view);
-        std::ranges::copy(projection, lines.projection);
         check(mdd_model(shapes_.get(), &d, origin, &style), "edges", mdd_last_error());
-        check(mdd_draw(edges_.get(), shapes_.get(), &lines, pass_.get()), "edges", mdd_last_error());
-        mdd_advance(shapes_.get(), 1);
     }
 }
 
@@ -260,6 +277,33 @@ std::vector<unsigned char> Viewport::pixels() const {
                     out.begin() + static_cast<std::ptrdiff_t>(y * row));
     }
     return out;
+}
+
+unsigned upload_picture(const cenda::omformat::RgbaImage& image) {
+    unsigned t = 0;
+    glGenTextures(1, &t);
+    glBindTexture(GL_TEXTURE_2D, t);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image.width, image.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, image.pixels.data());
+    glBindTexture(GL_TEXTURE_2D, 0);
+    return t;
+}
+
+unsigned Viewport::copy() const {
+    unsigned t = 0;
+    glGenTextures(1, &t);
+    glBindTexture(GL_TEXTURE_2D, t);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glBindFramebuffer(GL_FRAMEBUFFER, frame_);
+    glCopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, 0, 0, width_, height_, 0);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glBindTexture(GL_TEXTURE_2D, 0);
+    return t;
 }
 
 std::string encode_png(int width, int height, int channels, const unsigned char* pixels) {

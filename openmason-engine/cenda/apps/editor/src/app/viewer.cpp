@@ -4,10 +4,8 @@
 #include "app/ui.hpp"
 #include "core/log.hpp"
 #include "core/project.hpp"
-#include "view/viewport.hpp"
 
 #include <imgui_internal.h>
-#include <imgui_stdlib.h>
 
 #include <algorithm>
 #include <cmath>
@@ -16,12 +14,13 @@
 namespace mason::editor {
 
 namespace {
-constexpr const char *kFiles = "Files###viewer.files", *kView = "Model###viewer.view", *kInspector = "Inspector###viewer.inspector",
+constexpr const char *kFiles = "Project###viewer.browser", *kView = "Model###viewer.view", *kInspector = "Inspector###viewer.inspector",
                      *kLog = "Log###viewer.log";
 }
 
-Viewer::Viewer(const Contributions& known, const GameTargets& targets, ProjectSession& session, const Preferences& preferences)
-    : known_(known), targets_(targets), session_(session), preferences_(preferences), options_(std::make_unique<ViewOptions>()) {}
+Viewer::Viewer(const Contributions& known, const GameTargets& targets, ProjectSession& session, const Preferences& preferences,
+               ProjectBrowser& browser)
+    : known_(known), targets_(targets), session_(session), preferences_(preferences), browser_(browser) {}
 
 Viewer::~Viewer() = default;
 
@@ -43,7 +42,9 @@ bool Viewer::open(const fs::path& file) {
         clip_.reset();
         time_ = 0;
         model_.reset();
+        table_.reset();
         asset_ = std::move(asset);
+        selected_ = -1;
         parts_.clear();
         for (const ModelPart& p : asset_->parts) parts_.push_back(p.visible);
         log_info("Opened {}: {} triangles, {} parts, {} bones", to_utf8(file.filename()), asset_->indices.size() / 3, asset_->parts.size(),
@@ -61,7 +62,41 @@ void Viewer::close() {
     asset_.reset();
     clip_.reset();
     model_.reset();
+    table_.reset();
+    selected_ = -1;
     message_.clear();
+}
+
+bool Viewer::open_file(const fs::path& file, std::string* error) {
+    if (!open(file)) {
+        if (error) *error = message_;
+        return false;
+    }
+    // The project remembers a model of its own; a game's container is only looked at.
+    if (file_->type() == "omo") session_.mark_dirty();
+    return true;
+}
+
+void Viewer::save_session(ProjectSession& project) {
+    ProjectFile& f = project.file();
+    f.set_camera({f.camera().mode, camera_.distance(), camera_.pitch(), camera_.yaw(), camera_.fov()});
+    ViewportState view = f.viewport();
+    view.grid = options_.grid;
+    view.unrendered = options_.unrendered;
+    f.set_viewport(view);
+    if (file_ && file_->type() == "omo") f.set_model(project.relative(file_->path()), to_utf8(file_->path().stem()));
+}
+
+void Viewer::restore_session(const ProjectSession& project) {
+    close();
+    if (!project.is_open()) return;
+    const CameraState c = project.file().camera();
+    camera_.set(c.distance, c.pitch, c.yaw, c.fov);
+    camera_.set_target({});
+    const ViewportState view = project.file().viewport();
+    options_.grid = view.grid;
+    options_.unrendered = view.unrendered;
+    if (const fs::path model = project.resolve(project.file().model()); !model.empty()) open(model);
 }
 
 // The model of the variant and state in use.
@@ -71,8 +106,10 @@ bool Viewer::load() {
         if (asset.parts.size() != parts_.size()) {
             parts_.clear();
             for (const ModelPart& p : asset.parts) parts_.push_back(p.visible);
+            selected_ = -1;
         }
         model_.reset();
+        table_.reset();
         asset_ = std::move(asset);
         return true;
     } catch (const std::exception& e) {
@@ -108,24 +145,30 @@ void Viewer::frame_model() {
 }
 
 Viewport& Viewer::render(int width, int height) {
-    if (!viewport_) viewport_ = std::make_unique<Viewport>();
-    if (asset_ && !model_) model_ = std::make_unique<GpuModel>(*asset_);
-    viewport_->render(width, height, camera_, {asset_ ? &*asset_ : nullptr, model_.get(), &parts_, clip_ ? clip_->clip.get() : nullptr, time_},
-                      *options_);
-    return *viewport_;
+    Viewport& view = panel_.viewport();
+    if (asset_ && !model_) {
+        model_ = std::make_unique<GpuModel>(*asset_);
+        table_ = std::make_unique<GpuPickTable>(pick_table(*asset_));
+    }
+    const Scene s = scene();
+    if (selected_ >= 0) {
+        std::vector<bool> only(parts_.size());
+        only[static_cast<std::size_t>(selected_)] = parts_[static_cast<std::size_t>(selected_)];
+        view.outline(s, only, {{1, 0.62f, 0.15f, 0.9f}, 1, 0, 0, 0});
+    }
+    view.render(width, height, camera_, {&s, 1}, options_);
+    return view;
 }
 
 void Viewer::build_layout(ImGuiID dock, ImVec2) {
     ImGuiID middle = dock;
-    const ImGuiID left = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Left, 0.2f, nullptr, &middle);
-    const ImGuiID right = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Right, 0.27f, nullptr, &middle);
-    const ImGuiID below = ImGui::DockBuilderSplitNode(left, ImGuiDir_Down, 0.25f, nullptr, nullptr);
+    const ImGuiID right = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Right, 0.24f, nullptr, &middle);
+    const ImGuiID below = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Down, 0.32f, nullptr, &middle);
     ImGui::DockBuilderDockWindow(kView, middle);
     ImGui::DockBuilderDockWindow(kInspector, right);
+    ImGui::DockBuilderDockWindow(kFiles, below);
     ImGui::DockBuilderDockWindow(kLog, below);
-    // The rest of the left side: the split made a new node of it.
-    const ImGuiDockNode* bottom = ImGui::DockBuilderGetNode(below);
-    ImGui::DockBuilderDockWindow(kFiles, bottom->ParentNode->ChildNodes[0]->ID);
+    Workspaces::show_first(below, kFiles);
 }
 
 std::vector<std::string> Viewer::panels() const { return {kFiles, kView, kInspector, kLog}; }
@@ -143,13 +186,13 @@ void Viewer::draw_toolbar() {
     ImGui::SameLine();
     if (ImGui::Button("Reset View")) camera_.reset();
     ImGui::SameLine();
-    bool grid = options_->grid, unrendered = options_->unrendered;
+    bool grid = options_.grid, unrendered = options_.unrendered;
     toggle("Grid", grid, "The ground, one line a block");
     toggle("Unrendered", unrendered, "The shape alone, without textures");
-    toggle("Edges", options_->wireframe, "The model's triangles");
-    if (grid != options_->grid || unrendered != options_->unrendered) session_.mark_dirty();
-    options_->grid = grid;
-    options_->unrendered = unrendered;
+    toggle("Edges", options_.wireframe, "The model's triangles");
+    if (grid != options_.grid || unrendered != options_.unrendered) session_.mark_dirty();
+    options_.grid = grid;
+    options_.unrendered = unrendered;
     if (file_) ImGui::TextDisabled("%s", file_->object_id().empty() ? file_->title().c_str() : file_->object_id().c_str());
     else ImGui::NewLine();
 }
@@ -163,116 +206,42 @@ void Viewer::draw_panels(float seconds, bool shown) {
         if (clip_->duration > 0) time_ = clip_->loop ? std::fmod(time_, clip_->duration) : std::min(time_, clip_->duration);
     }
     if (!shown) return;
+    // The first time, ImGui gives each the focus as it comes, and shows the last in its place: the project, not the log.
+    if (ImGui::Begin(kLog)) draw_log();
+    ImGui::End();
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0, 0});
     const bool view = ImGui::Begin(kView);
     ImGui::PopStyleVar();
-    if (view) draw_viewport(seconds);
-    ImGui::End();
-    if (ImGui::Begin(kFiles)) draw_files();
+    if (view) draw_viewport();
     ImGui::End();
     if (ImGui::Begin(kInspector)) draw_inspector();
     ImGui::End();
-    if (ImGui::Begin(kLog)) draw_log();
+    if (ImGui::Begin(kFiles)) browser_.draw();
     ImGui::End();
 }
 
-void Viewer::draw_viewport(float) {
-    const ImVec2 size = ImGui::GetContentRegionAvail(), at = ImGui::GetCursorScreenPos();
-    if (size.x < 1 || size.y < 1) return;
-    // A viewport only knows its own scale when panels may leave the main window.
-    const float own = ImGui::GetWindowViewport()->FramebufferScale.x;
-    const float scale = own > 0 ? own : ImGui::GetIO().DisplayFramebufferScale.x;
-    const Viewport& v = render(static_cast<int>(size.x * scale), static_cast<int>(size.y * scale));
-    // GL's rows go upwards.
-    ImGui::GetWindowDrawList()->AddImage(static_cast<ImTextureID>(v.texture()), at, {at.x + size.x, at.y + size.y}, {0, 1}, {1, 0});
-    ImGui::InvisibleButton("##view", size, ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonMiddle);
-    const ImGuiIO& io = ImGui::GetIO();
-    if (ImGui::IsItemActive()) {
-        constexpr float turn = 0.1f;  // degrees a pixel, before the sensitivity
-        const bool pan = ImGui::IsMouseDown(ImGuiMouseButton_Middle) || io.KeyShift;
-        if (pan) camera_.pan(io.MouseDelta.x, io.MouseDelta.y);
-        else camera_.rotate(io.MouseDelta.x * turn, -io.MouseDelta.y * turn);
+Scene Viewer::scene() const {
+    if (!asset_ || !model_) return {};
+    return {&*asset_, model_.get(), &parts_, clip_ ? clip_->clip.get() : nullptr, time_, identity(), table_.get()};
+}
+
+void Viewer::draw_viewport() {
+    const ViewportPanel::Result r = panel_.draw(camera_, [this](int width, int height) { render(width, height); });
+    if (r.size.x < 1 || r.size.y < 1) return;
+    if (r.clicked) {
+        const Picked p = panel_.viewport().pick(*r.mouse);
+        selected_ = p.face ? asset_->faces[static_cast<std::size_t>(p.face.id)].part : -1;
     }
-    if (ImGui::IsItemHovered() && io.MouseWheel != 0) camera_.zoom(-io.MouseWheel);
+    if (ImGui::BeginDragDropTarget()) {
+        if (const auto file = accept_asset(takes); file && on_drop) on_drop(file->path);
+        ImGui::EndDragDropTarget();
+    }
     if (!asset_) {
-        const char* text = message_.empty() ? "Open a model from the list, or drop a file here" : message_.c_str();
-        const ImVec2 w = ImGui::CalcTextSize(text, nullptr, false, size.x * 0.8f);
-        ImGui::GetWindowDrawList()->AddText(nullptr, 0, {at.x + (size.x - w.x) / 2, at.y + size.y * 0.4f}, IM_COL32(230, 230, 235, 220), text,
-                                            nullptr, size.x * 0.8f);
+        const char* text = message_.empty() ? "Open a model from the project, or drop a file here" : message_.c_str();
+        const ImVec2 w = ImGui::CalcTextSize(text, nullptr, false, r.size.x * 0.8f);
+        ImGui::GetWindowDrawList()->AddText(nullptr, 0, {r.at.x + (r.size.x - w.x) / 2, r.at.y + r.size.y * 0.4f}, IM_COL32(230, 230, 235, 220),
+                                            text, nullptr, r.size.x * 0.8f);
     }
-}
-
-const Viewer::Files& Viewer::files() {
-    if (files_) return *files_;
-    Files f;
-    const auto by_name = [](const Listed& a, const Listed& b) {
-        return a.folder != b.folder ? a.folder < b.folder : lower(a.name) < lower(b.name);
-    };
-    if (session_.is_open()) {
-        const auto source = open_folder(session_.root());
-        for (const std::string& name : source->list("")) {
-            const fs::path p = from_utf8(name);
-            if (name.starts_with("Backups/") || !ModelFile::can_open(p, known_)) continue;
-            f.project.push_back({to_utf8(p.filename()), to_utf8(p.parent_path()), session_.root() / p, {}});
-        }
-        std::ranges::sort(f.project, by_name);
-    }
-    if (const GameTarget* t = targets_.active()) {
-        f.game_name = t->name;
-        const fs::path tree = targets_.place(*t).tree;
-        std::set<std::string> seen;
-        for (const ModelContainer* c : known_.containers.all()) {
-            for (const std::string& folder : t->folders_of(c->id)) {
-                for (const std::string& name : targets_.list(*t, folder)) {
-                    const fs::path p = from_utf8(name);
-                    if (!ModelFile::can_open(p, known_) || !seen.insert(name).second) continue;
-                    f.game.push_back({to_utf8(p.filename()), to_utf8(p.parent_path()), tree.empty() ? p : tree / p, tree.empty() ? name : ""});
-                }
-            }
-        }
-        std::ranges::sort(f.game, by_name);
-    }
-    return files_.emplace(std::move(f));
-}
-
-void Viewer::list(const char* id, const std::vector<Listed>& entries) {
-    if (!ImGui::BeginChild(id)) return ImGui::EndChild();
-    const std::string wanted = lower(search_);
-    std::string folder = "\n";
-    bool open = true;
-    for (const Listed& e : entries) {
-        if (!wanted.empty() && !lower(e.name).contains(wanted)) continue;
-        if (e.folder != folder) {
-            folder = e.folder;
-            open = folder.empty() || ImGui::CollapsingHeader(folder.c_str(), ImGuiTreeNodeFlags_DefaultOpen);
-        }
-        if (!open) continue;
-        ImGui::PushID(e.folder.c_str());
-        if (ImGui::Selectable(e.name.c_str(), file_ && file_->path() == e.path) && on_open) on_open(e.path);
-        ImGui::PopID();
-    }
-    ImGui::EndChild();
-}
-
-void Viewer::draw_files() {
-    ImGui::SetNextItemWidth(-ImGui::CalcTextSize("Refresh").x - ImGui::GetStyle().FramePadding.x * 2 - ImGui::GetStyle().ItemSpacing.x);
-    ImGui::InputTextWithHint("##search", "Search", &search_);
-    ImGui::SameLine();
-    if (ImGui::Button("Refresh")) refresh_files();
-    const Files& f = files();
-    if (!ImGui::BeginTabBar("##sources")) return;
-    if (ImGui::BeginTabItem("Project")) {
-        if (!session_.is_open()) hint("No project is open.");
-        else if (f.project.empty()) hint("The project has no models yet.");
-        else list("##project", f.project);
-        ImGui::EndTabItem();
-    }
-    if (!f.game_name.empty() && ImGui::BeginTabItem((f.game_name + "###game").c_str())) {
-        if (f.game.empty()) hint("Its resources were not found. Preferences has a page for the game.");
-        else list("##game", f.game);
-        ImGui::EndTabItem();
-    }
-    ImGui::EndTabBar();
 }
 
 void Viewer::draw_inspector() {
@@ -333,7 +302,10 @@ void Viewer::draw_inspector() {
             const ModelPart& p = asset_->parts[i];
             bool shows = parts_[i];
             ImGui::PushID(static_cast<int>(i));
-            if (ImGui::Checkbox(p.name.empty() ? p.id.c_str() : p.name.c_str(), &shows)) parts_[i] = shows;
+            if (ImGui::Checkbox("##shows", &shows)) parts_[i] = shows;
+            ImGui::SameLine();
+            const bool chosen = selected_ == static_cast<int>(i);
+            if (ImGui::Selectable(p.name.empty() ? p.id.c_str() : p.name.c_str(), chosen)) selected_ = chosen ? -1 : static_cast<int>(i);
             help(std::format("{} triangles", p.triangles));
             ImGui::PopID();
         }

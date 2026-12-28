@@ -288,7 +288,11 @@ public:
             g.glDisable(gl::DEPTH_TEST);
         }
         g.glPolygonMode(gl::FRONT_AND_BACK, gl::LINE);
-        g.glLineWidth(1.5F);
+        // A forward-compatible context refuses lines wider than a pixel.
+        constexpr gl::GLint forward_compatible = 1;
+        gl::GLint flags = 0;
+        g.glGetIntegerv(gl::CONTEXT_FLAGS, &flags);
+        if ((flags & forward_compatible) == 0) g.glLineWidth(1.5F);
     }
     // Returns the depth test itself: SavedState only takes it away.
     ~Lines() {

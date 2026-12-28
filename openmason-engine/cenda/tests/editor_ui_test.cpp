@@ -1,18 +1,23 @@
 // The C++ editor with its windows (apps/editor, OpenMason #7), worked like somebody would, without a desktop: GLFW's null
 // platform. Exit code 77 (skipped) where the machine has no OpenGL 3.3 to offer there.
 
+#include "app/document_tabs.hpp"
 #include "app/editor.hpp"
 #include "app/ui.hpp"
 #include "app/window.hpp"
+#include "model/scaffold.hpp"
 #include "view/gl.hpp"
 #include "view/viewport.hpp"
 
 #include <imgui_impl_glfw.h>
 #include <imgui_internal.h>
 
+#include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <stdexcept>
+#include <thread>
 
 using namespace mason::editor;
 
@@ -39,7 +44,7 @@ struct TempFolder {
 class Session {
 public:
     Session(const AppPaths& paths, Window& window)
-        : ui_(window.handle(), paths.config / "layout.ini"), editor(paths, {fs::path(MASON_EDITOR_FIXTURES) / "plugins"}, &window) {
+        : window_(window.handle()), ui_(window.handle(), paths.config / "layout.ini"), editor(paths, {fs::path(MASON_EDITOR_FIXTURES) / "plugins"}, &window) {
         ImGui::GetIO().ConfigInputTrickleEventQueue = false;
         editor.start();
         frames(3);
@@ -91,6 +96,28 @@ public:
         if (ctrl) io.AddKeyEvent(ImGuiMod_Ctrl, false);
         frames(2);
     }
+    // Through the backend, which else reports where the real mouse is.
+    void move(ImVec2 to) {
+        ImGui_ImplGlfw_CursorEnterCallback(window_, 1);
+        ImGui_ImplGlfw_CursorPosCallback(window_, static_cast<double>(to.x), static_cast<double>(to.y));
+        frames(1);
+    }
+    void button(int which, bool down) {
+        ImGui::GetIO().AddMouseButtonEvent(which, down);
+        frames(1);
+    }
+    void click(ImVec2 at, int which = 0) {
+        move(at);
+        frames(1);
+        button(which, true);
+        button(which, false);
+        frames(2);
+    }
+    // Presses a button of a dialog and waits for what comes after it.
+    void answer(const char* dialog, const char* choice) {
+        CHECK(popup(dialog));
+        press(dialog, {choice});
+    }
     void run(const char* command) {
         const Command* c = editor.known().commands.find(command);
         CHECK(c && c->run);
@@ -100,6 +127,7 @@ public:
     static bool popup(const char* title) { return ImGui::FindWindowByName(title) && ImGui::FindWindowByName(title)->Active; }
 
 private:
+    GLFWwindow* window_;
     Ui ui_;
 
 public:
@@ -175,7 +203,7 @@ void models_and_layout(const AppPaths& paths, Window& window) {
     v.frame_model();
     s.frames(60);
     CHECK(v.camera().distance() < before && v.camera().distance() > 1);
-    CHECK(!s.editor.open_path(fs::path(MASON_EDITOR_FIXTURES) / "plugins/hello/hello.lua") && v.message().contains("no plugin"));
+    CHECK(!s.editor.open_path(fs::path(MASON_EDITOR_FIXTURES) / "plugins/hello/hello.lua") && s.editor.status().contains("no plugin"));
     CHECK(v.file());  // what was open stays
 
     // The layout: reset, a window of its own, and back.
@@ -219,6 +247,372 @@ void models_and_layout(const AppPaths& paths, Window& window) {
         const ImGuiWindow* own = ImGui::FindWindowByName("Second - Open Mason###own-second");
         CHECK(own && own->Active && s.editor.workspaces().active() == Viewer::kId);
         CHECK(ImGui::FindWindowByName("Second") && ImGui::FindWindowByName("Second")->DockNode);
+    }
+}
+
+// A small editing workspace on everything the shell has for one: several documents, a model in a 3D view with a gizmo, undo.
+struct Spot final : Document {
+    Transform at;
+    explicit Spot(const fs::path& file) : Document("") {
+        const auto json = parse_json(read(file));
+        if (!json || !json->array() || json->array()->size() != 3) throw std::runtime_error("no spot");
+        for (std::size_t i = 0; i < 3; ++i) at.position[i] = static_cast<float>(json->array()->at(i).as_number(0));
+    }
+    std::string_view type() const override { return "spot"; }
+    std::string bytes() const override { return write_json(Array{at.position[0], at.position[1], at.position[2]}); }
+    void moved_from(const Transform& before) {
+        static_cast<StepHistory&>(history()).push({"Move", [this, before] { at = before; }, [this, now = at] { at = now; }, {}});
+    }
+};
+
+class Placer final : public Workspace {
+public:
+    explicit Placer(Editor& editor) : editor_(editor) { camera.set(6, 20, 30, 50); }
+    bool open_file(const fs::path& file, std::string* error) override {
+        if (Document* d = set.find(file)) return set.activate(d), true;
+        try {
+            set.add(std::make_shared<Spot>(file));
+            return true;
+        } catch (const std::exception& e) {
+            *error = e.what();
+            return false;
+        }
+    }
+    DocumentSet* documents() override { return &set; }
+    void build_layout(ImGuiID dock, ImVec2) override { ImGui::DockBuilderDockWindow("Place###placer.view", dock); }
+    std::vector<std::string> panels() const override { return {"Place###placer.view"}; }
+    void draw_toolbar() override { draw_document_tabs(set, editor_.saving()); }
+    void draw_panels(float, bool shown) override {
+        if (!shown) return;
+        ImGui::Begin("Place###placer.view");
+        Spot* spot = static_cast<Spot*>(set.active());
+        if (spot) {
+            const ViewportPanel::Hold hold{gizmo, [spot] { return spot->at; }, [spot](const Transform& t) { spot->at = t; },
+                                           [spot](const Transform& before) { spot->moved_from(before); }};
+            gizmo.place(spot->at.position, 1);
+            last = panel.draw(camera, [&](int w, int h) {
+                gizmo.place(spot->at.position, 1);
+                draw_gizmo(gizmo, panel.viewport().shapes());
+                panel.viewport().render(w, h, camera, {}, {});
+            }, &hold);
+        }
+        ImGui::End();
+    }
+    Vec3 where() const { return static_cast<const Spot*>(set.active())->at.position; }
+    // Where a point of the world is on screen.
+    ImVec2 on_screen(const Vec3& p) const {
+        const Mat4 v = camera.view(), m = camera.projection(last.size.x / last.size.y);
+        Vec3 e{};
+        for (std::size_t r = 0; r < 3; ++r) e[r] = v[r] * p[0] + v[r + 4] * p[1] + v[r + 8] * p[2] + v[r + 12];
+        return {last.at.x + last.size.x * (m[0] * e[0] / -e[2] + 1) / 2, last.at.y + last.size.y * (1 - m[5] * e[1] / -e[2]) / 2};
+    }
+
+    DocumentSet set;
+    Camera camera;
+    Gizmo gizmo;
+    ViewportPanel panel;
+    ViewportPanel::Result last;
+
+private:
+    Editor& editor_;
+};
+
+std::shared_ptr<Placer> add_placer(Session& s) {
+    s.editor.contributions().file_types.add("test", {"spot", "Spot", ".spot"});
+    const auto placer = std::make_shared<Placer>(s.editor);
+    s.editor.workspaces().registry().add("test", {"placer", "Placer", true, 1, placer, "PLACER"});
+    s.editor.workspaces().openers().add("test", {"spot", "placer"});
+    return placer;
+}
+
+void documents(const AppPaths& paths, Window& window) {
+    Session s(paths, window);
+    const auto placer = add_placer(s);
+    Placer& p = *placer;
+    const fs::path root = paths.projects() / "Spots", a = root / "a.spot", b = root / "b.spot";
+    std::string error;
+    ProjectSession fresh;
+    CHECK(fresh.save_as(root / "Spots.omp", "Spots", &error));
+    // What the Java editor had in front and in a window of its own, and this one does not have.
+    fresh.file().set_session({"UI", {"UI/a.omui"}, "UI/a.omui", {"TEXTURE"}, {}});
+    CHECK(fresh.save(false, &error) == SaveResult::saved);
+    CHECK(write_file(a, "[0, 0, 0]") && write_file(b, "[1, 2, 3]") && write_file(root / "broken.spot", "{}"));
+    CHECK(s.editor.open_project(root / "Spots.omp"));
+    s.frames(3);
+
+    // By type, to the workspace registered for it; a file that is open comes to the front.
+    CHECK(s.editor.workspaces().active() == Viewer::kId);
+    CHECK(s.editor.open_path(a) && s.editor.open_path(b) && p.set.all().size() == 2 && s.editor.workspaces().active() == "placer");
+    s.frames(4);
+    CHECK(s.editor.open_path(root / "x" / ".." / "a.spot") && p.set.all().size() == 2 && s.editor.document()->path() == a);
+    s.frames(4);
+    CHECK(s.editor.document()->path() == a);  // the tabs follow
+    CHECK(!s.editor.open_path(root / "broken.spot") && s.editor.status().contains("no spot") && p.set.all().size() == 2);
+    CHECK(!s.editor.open_path(root / "t.omt") && s.editor.status().contains("nothing opens .omt"));
+    check_docked(s, *s.editor.workspaces().registry().find("placer"));
+
+    // Another workspace in front belongs to the project; the others it names stay.
+    CHECK(s.editor.session().dirty());
+    s.run("project.save");
+    const SessionState now = *ProjectFile::parse(*read_file(root / "Spots.omp"))->session();
+    CHECK(now.workspace == "PLACER" && now.detached == std::vector<std::string>{"TEXTURE"} && now.documents.size() == 1);
+
+    // The gizmo: a drag moves along its axis, is one step to undo, and Escape takes it back.
+    const auto drag = [&](bool escape) {
+        s.move(p.on_screen({1.2f, 0, 0}));
+        s.frames(1);
+        CHECK(p.gizmo.hovered() == Gizmo::Handle::x);
+        s.button(0, true);
+        CHECK(p.gizmo.dragging());
+        for (const float x : {1.5f, 2.f, 2.5f}) s.move(p.on_screen({x, 0, 0}));
+        CHECK(p.where()[0] > 0.3f && p.where()[1] == 0 && p.where()[2] == 0);
+        if (escape) s.key(ImGuiKey_Escape);
+        s.button(0, false);
+        s.frames(1);
+        CHECK(!p.gizmo.dragging());
+    };
+    const Vec3 zero{};
+    drag(true);
+    CHECK(p.where() == zero && !p.set.active()->unsaved());
+    const float yaw = p.camera.yaw();
+    drag(false);
+    const Vec3 moved = p.where();
+    CHECK(moved[0] > 0.3f && p.set.active()->history().undo_label() == "Move" && p.camera.yaw() == yaw);
+    s.key(ImGuiKey_Z, true);
+    CHECK(p.where() == zero && !p.set.active()->unsaved());
+    s.key(ImGuiKey_Y, true);
+    CHECK(p.where() == moved && p.set.active()->unsaved());
+    // Beside it the mouse turns the camera.
+    s.move({p.last.at.x + 20, p.last.at.y + 20});
+    s.button(0, true);
+    s.move({p.last.at.x + 90, p.last.at.y + 20});
+    s.button(0, false);
+    CHECK(p.camera.yaw() != yaw && p.where() == moved);
+
+    // Save goes to the document in front, not to the project, and not over somebody else's work.
+    s.editor.workspaces().open("placer");
+    s.key(ImGuiKey_S, true);
+    CHECK(!p.set.active()->unsaved() && read_file(a) == p.set.active()->bytes());
+    s.key(ImGuiKey_Z, true);
+    CHECK(p.set.active()->unsaved() && write_file(a, "[7, 7, 7]"));
+    s.key(ImGuiKey_S, true);
+    CHECK(Session::popup("Not Saved") && read_file(a) == "[7, 7, 7]");
+    s.answer("Not Saved", "Cancel");
+    CHECK(p.set.active()->unsaved() && read_file(a) == "[7, 7, 7]");
+    s.key(ImGuiKey_S, true);
+    s.answer("Not Saved", "Save As...");
+    CHECK(Session::popup("Save a As###file-dialog"));
+    s.key(ImGuiKey_A, true);
+    s.type("c");
+    s.key(ImGuiKey_Enter);
+    CHECK(!Session::popup("Save a As###file-dialog") && p.set.active()->path() == root / "c.spot" && !p.set.active()->unsaved());
+    CHECK(read_file(a) == "[7, 7, 7]" && fs::exists(root / "c.spot"));
+
+    // Save As onto a file that is there: Enter is not enough.
+    s.run("file.save_as");
+    s.key(ImGuiKey_A, true);
+    s.type("b");
+    s.key(ImGuiKey_Enter);
+    CHECK(Session::popup("Save c As###file-dialog") && read_file(b) == "[1, 2, 3]");
+    s.key(ImGuiKey_Escape);
+    s.key(ImGuiKey_Escape);
+    CHECK(!Session::popup("Save c As###file-dialog"));
+
+    // Every way out asks about every document that is unsaved.
+    const auto change = [&](const fs::path& file) {
+        CHECK(s.editor.open_path(file));
+        Spot& spot = static_cast<Spot&>(*p.set.active());
+        const Transform before = spot.at;
+        spot.at.position[1] += 1;
+        spot.moved_from(before);
+        s.frames(3);
+    };
+    change(root / "c.spot");
+    change(b);
+    s.editor.ask_to_quit();
+    s.frames(3);
+    CHECK(Session::popup("Unsaved Changes"));
+    s.answer("Unsaved Changes", "Cancel");
+    CHECK(!s.editor.wants_to_quit() && p.set.unsaved().size() == 2);
+    s.editor.workspaces().ask_to_close("placer");
+    s.frames(3);
+    s.answer("Unsaved Changes", "Cancel");
+    CHECK(s.editor.workspaces().is_open("placer") && p.set.all().size() == 2);
+    // A tab: only its own document.
+    s.editor.saving().before_closing({p.set.all()[1]}, [&] { p.set.close(p.set.all()[1].get()); });
+    s.frames(3);
+    s.answer("Unsaved Changes", "Don't Save");
+    CHECK(p.set.all().size() == 1 && read_file(b) == "[1, 2, 3]");
+    // The project: Save, also what changed on disk, and only then does it close.
+    change(b);
+    CHECK(write_file(b, "[9]"));
+    s.run("project.close");
+    s.answer("Unsaved Changes", "###save");
+    CHECK(Session::popup("Not Saved") && s.editor.session().is_open());
+    s.answer("Not Saved", "Overwrite");
+    CHECK(s.editor.in_hub() && !s.editor.session().is_open() && p.set.all().empty());
+    CHECK((*parse_json(*read_file(b))).array()->at(1).as_number(0) == 3);
+}
+
+void browser(const AppPaths& paths, Window& window) {
+    Session s(paths, window);
+    const auto placer = add_placer(s);
+    const fs::path root = paths.projects() / "Browse";
+    std::string error;
+    ProjectSession fresh;
+    CHECK(fresh.save_as(root / "Browse.omp", "Browse", &error) && write_file(root / "deep/one.spot", "[1, 1, 1]"));
+    ProjectTemplate shapes;
+    shapes.models = {{"Block", "cube", ""}, {"Roof", "pyramid", ""}};
+    shapes.open = "Block";
+    CHECK(!scaffold(shapes, root, s.editor.targets(), s.editor.known()).empty() && write_file(root / "broken.omo", "x"));
+    CHECK(s.editor.open_project(root / "Browse.omp"));
+    s.frames(4);
+    ProjectBrowser& b = s.editor.browser();
+    CHECK(b.project().size() == 4);
+
+    // Pictures come by themselves; a file that cannot be read has none.
+    const auto asset = [&](const char* name) {
+        for (const Asset& a : b.project()) {
+            if (a.name == name) return a;
+        }
+        throw std::logic_error(name);
+    };
+    for (int i = 0; i < 400 && !(b.thumbnails().of(asset("Roof")) && b.thumbnails().of(asset("Block")) && b.thumbnails().of(asset("broken"))); ++i) {
+        s.frames(1);
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    const Thumbnails::Picture* roof = b.thumbnails().of(asset("Roof"));
+    CHECK(roof && roof->texture && roof->width > 100 && b.thumbnails().of(asset("Block")) && !b.thumbnails().of(asset("broken"))->texture);
+
+    // A click opens it, in every view.
+    const std::string roof_id = to_utf8(root / "Roof.omo"), one = to_utf8(root / "deep/one.spot");
+    for (const auto view : {ProjectBrowser::View::grid, ProjectBrowser::View::compact}) {
+        s.editor.workspaces().open(Viewer::kId);
+        s.editor.viewer().close();
+        b.set_view(view);
+        s.frames(3);
+        s.press("##project", {roof_id.c_str(), "##file"});
+        CHECK(s.editor.viewer().file() && s.editor.viewer().file()->title() == "Roof");
+    }
+    b.set_view(ProjectBrowser::View::list);
+    s.frames(3);
+    s.press("##project", {"##list", one.c_str(), "##file"});
+    CHECK(s.editor.workspaces().active() == "placer" && placer->set.all().size() == 1);
+    CHECK(s.editor.preferences().text("ui.shell.browser.view") == "1");
+
+    // Deleting a file that is open leaves its document, which then is the only copy.
+    s.editor.workspaces().open(Viewer::kId);
+    b.set_view(ProjectBrowser::View::grid);
+    s.frames(3);
+    const ImGuiWindow* files = Session::window("##project");
+    CHECK(files);
+    if (files) {
+        // "one" is the third of Block, broken, one, Roof.
+        const float tile = ImGui::GetFontSize() * 6.5f;
+        s.click({files->Pos.x + tile * 2.5f, files->Pos.y + tile * 0.5f}, 1);
+        s.press("##Popup", {"Delete..."});
+        CHECK(Session::popup("Delete File") && fs::exists(root / "deep/one.spot"));
+        s.press("Delete File", {"Delete"});
+        CHECK(!fs::exists(root / "deep/one.spot") && b.project().size() == 3);
+        CHECK(placer->set.active()->unsaved() && placer->set.active()->path().empty() && placer->set.active()->title() == "one");
+
+        // Dragged onto the view.
+        s.editor.viewer().close();
+        s.move({files->Pos.x + tile * 0.5f, files->Pos.y + tile * 0.5f});
+        s.button(0, true);
+        for (int i = 1; i <= 4; ++i) s.move({files->Pos.x + tile * 0.5f, files->Pos.y - static_cast<float>(i) * 40});
+        CHECK(ImGui::GetDragDropPayload());
+        s.button(0, false);
+        s.frames(3);
+        CHECK(s.editor.viewer().file() && s.editor.viewer().file()->title() == "Block");
+    }
+}
+
+// Of a cube seen from its corner: the faces in front, their edges and corners, nothing behind them.
+void picking(const AppPaths& paths, Window& window) {
+    Session s(paths, window);
+    ProjectTemplate shapes;
+    shapes.models = {{"Block", "cube", ""}};
+    shapes.open = "Block";
+    const fs::path cube = scaffold(shapes, paths.projects() / "Pick", s.editor.targets(), s.editor.known());
+    CHECK(s.editor.open_path(cube));
+    s.frames(3);
+    Viewer& v = s.editor.viewer();
+    v.camera().set(4, 35.264389f, 45, 45);  // along the diagonal
+
+    const ModelAsset asset = v.file()->model({}, {});
+    const PickTable numbers = pick_table(asset);
+    const GpuModel gpu(asset);
+    const GpuPickTable table(numbers);
+    Viewport view;
+    const Vec3 half{asset.high[0], asset.high[1], asset.high[2]};
+    const auto pixel = [&](const Vec3& p) {
+        const Mat4 m = v.camera().view(), q = v.camera().projection(1);
+        Vec3 e{};
+        for (std::size_t r = 0; r < 3; ++r) e[r] = m[r] * p[0] + m[r + 4] * p[1] + m[r + 8] * p[2] + m[r + 12];
+        return ImVec2{200 * (q[0] * e[0] / -e[2] + 1), 200 * (1 - q[5] * e[1] / -e[2])};
+    };
+    const auto ask = [&](const Vec3& at) {
+        const ImVec2 p = pixel(at);
+        return PickQuery{p.x, p.y, kPickFaces | kPickEdges | kPickVertices, 6, 7};
+    };
+    // So many pixels beside the edge between two corners, on its middle.
+    const auto beside = [&](const Vec3& a, const Vec3& b, float away) {
+        const ImVec2 p = pixel(a), q = pixel(b);
+        const float x = q.x - p.x, y = q.y - p.y, length = std::hypot(x, y);
+        return PickQuery{(p.x + q.x) / 2 - y / length * away, (p.y + q.y) / 2 + x / length * away, kPickEdges, 6, 7};
+    };
+    Scene block{&asset, &gpu, nullptr, nullptr, 0, identity(), &table};
+    view.render(400, 400, v.camera(), {&block, 1}, {});
+    const Picked top = view.pick(ask({0, half[1], 0}));
+    CHECK(top.face && top.point && std::abs((*top.point)[1] - half[1]) < 0.01f && std::abs((*top.point)[0]) < 0.02f && !top.edge && !top.vertex);
+    const Picked corner = view.pick(ask(half));
+    CHECK(corner.vertex && corner.edge && corner.face);
+    // The vertex is that corner.
+    if (corner.vertex) {
+        for (std::size_t i = 0; i < numbers.vertices.size(); ++i) {
+            if (numbers.vertices[i] != corner.vertex.id) continue;
+            for (std::size_t c = 0; c < 3; ++c) CHECK(std::abs(asset.positions[i * 3 + c] - half[c]) < 1e-5f);
+        }
+    }
+    const Vec3 back{half[0], half[1], -half[2]};
+    for (const float away : {-9.f, -4.f, 0.f, 4.f, 9.f}) CHECK(static_cast<bool>(view.pick(beside(half, back, away)).edge) == (std::abs(away) < 6));
+    CHECK(glGetError() == GL_NO_ERROR);
+    const Picked hidden = view.pick(ask({-half[0], -half[1], -half[2]}));  // the far corner lies behind the near one
+    CHECK(hidden.vertex == corner.vertex);
+    CHECK(!view.pick({3, 3}).face && !view.pick({-50, 9000}).face);
+
+    // Two models: the one in front, wherever it was moved.
+    Scene both[] = {block, block};
+    both[1].placed = matrix_of({{1.2f, 0, -1.2f}, {}, {1, 1, 1}});
+    view.render(400, 400, v.camera(), both, {});
+    CHECK(view.pick(ask({1.2f, half[1], -1.2f})).face.scene == 1 && view.pick(ask({0, half[1], 0})).face.scene == 0);
+    const std::vector<bool> none{false};
+    both[1].parts = &none;
+    view.render(400, 400, v.camera(), both, {});
+    CHECK(!view.pick(ask({1.2f, half[1], -1.2f})).face);
+    view.outline(block, {true}, {{1, 1, 1, 1}, 1, 0, 0, 0});
+    view.render(400, 400, v.camera(), both, {});
+    CHECK(glGetError() == GL_NO_ERROR);
+
+    // Hovering answers the same, a little later.
+    std::optional<Picked> seen;
+    for (int i = 0; i < 200 && !(seen && seen->vertex); ++i) {
+        seen = view.hover(ask(half));
+        glFlush();
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    CHECK(seen && seen->vertex == corner.vertex && seen->face == corner.face);
+    CHECK(glGetError() == GL_NO_ERROR);
+
+    // In the viewer a click chooses a part, and one beside the model none.
+    const ImGuiWindow* panel = Session::window("Model###viewer.view");
+    CHECK(panel && v.selected_part() == -1);
+    if (panel) {
+        s.click(panel->InnerRect.GetCenter());
+        CHECK(v.selected_part() == 0);
+        s.click({panel->InnerRect.Min.x + 5, panel->InnerRect.Min.y + 5});
+        CHECK(v.selected_part() == -1);
     }
 }
 
@@ -268,7 +662,11 @@ void backends() {
 
 }  // namespace
 
-int main() {
+// All of it, or the parts that are named, which may run side by side.
+int main(int argc, char** argv) {
+    const auto wanted = [&](std::string_view part) {
+        return argc < 2 || std::any_of(argv + 1, argv + argc, [&](const char* a) { return a == part; });
+    };
     backends();
     const TempFolder folder;
     const AppPaths paths{folder.path / "config", folder.path / "data"};
@@ -276,9 +674,14 @@ int main() {
         Window::Options o;
         o.headless = true;
         Window window(o);
-        hub_and_project(paths, window);
-        models_and_layout(paths, window);
-        preferences(paths, window);
+        if (wanted("shell")) {
+            hub_and_project(paths, window);
+            models_and_layout(paths, window);
+            preferences(paths, window);
+        }
+        if (wanted("documents")) documents(paths, window);
+        if (wanted("browser")) browser(paths, window);
+        if (wanted("picking")) picking(paths, window);
     } catch (const std::runtime_error& e) {
         const std::string_view why = e.what();
         if (!why.contains("OpenGL") && !why.contains("GLFW")) throw;

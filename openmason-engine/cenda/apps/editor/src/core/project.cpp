@@ -18,6 +18,20 @@ namespace {
 constexpr std::string_view kSections[] = {"version", "projectName", "createdAt", "lastSavedAt", "target", "camera", "viewport",
                                           "scene",   "uiEditor",    "transform", "model",       "ui",     "parts"};
 
+constexpr std::string_view kModelFields[] = {"renderingMode", "modelName", "textureVariant", "selectedItemType", "modelSource", "modelFilePath"};
+
+// These fields first, then those nobody here knows.
+Value ordered(const Value& v, std::span<const std::string_view> first) {
+    Value out{Object{}};
+    for (const std::string_view key : first) {
+        if (const Value* field = v.find(key)) out.set(key, *field);
+    }
+    for (const auto& [key, field] : *v.object()) {
+        if (std::ranges::find(first, key) == first.end()) out.set(key, field);
+    }
+    return out;
+}
+
 bool older(std::string_view version, std::string_view than) {
     const auto next = [](std::string_view& s) {
         int n = 0;
@@ -78,6 +92,12 @@ std::string random_id() {
     return id;
 }
 
+// Relative to the folder, or absolute on another drive.
+std::string stored_path(const fs::path& file, const fs::path& folder) {
+    const fs::path p = normalized(file), r = p.lexically_relative(folder);
+    return to_utf8(r.empty() ? p : r);
+}
+
 bool is_project(const fs::path& p) { return lower(to_utf8(p.extension())) == kProjectExtension; }
 
 }  // namespace
@@ -114,14 +134,7 @@ ProjectFile ProjectFile::create(std::string_view name, std::string_view target, 
 }
 
 std::string ProjectFile::text() const {
-    Value ordered{Object{}};
-    for (const std::string_view key : kSections) {
-        if (const Value* v = json_.find(key)) ordered.set(key, *v);
-    }
-    for (const auto& [key, v] : *json_.object()) {
-        if (std::ranges::find(kSections, key) == std::end(kSections)) ordered.set(key, v);
-    }
-    return write_json(ordered);
+    return write_json(ordered(json_, kSections));
 }
 
 std::string ProjectFile::target(std::string_view legacy) const {
@@ -153,7 +166,9 @@ void ProjectFile::set_camera(const CameraState& c) {
 
 ViewportState ProjectFile::viewport() const {
     const Value& v = json_["viewport"];
-    return {v["gridVisible"].as_bool(true), v["axesVisible"].as_bool(true), v["unrenderedMode"].as_bool(false)};
+    const ViewportState d;
+    return {v["gridVisible"].as_bool(d.grid), v["axesVisible"].as_bool(d.axes), v["unrenderedMode"].as_bool(d.unrendered),
+            v["showGizmo"].as_bool(d.gizmo), v["gridSnappingEnabled"].as_bool(d.snap), number(v["gridSnappingIncrement"], d.snap_increment)};
 }
 
 void ProjectFile::set_viewport(const ViewportState& s) {
@@ -162,13 +177,65 @@ void ProjectFile::set_viewport(const ViewportState& s) {
     v.set("gridVisible", s.grid);
     v.set("axesVisible", s.axes);
     v.set("unrenderedMode", s.unrendered);
-    if (!v.find("showVertices")) {
-        v.set("showVertices", false);
-        v.set("showGizmo", true);
-        v.set("gridSnappingEnabled", false);
-        v.set("gridSnappingIncrement", 0.5);
-    }
+    if (!v.find("showVertices")) v.set("showVertices", false);
+    v.set("showGizmo", s.gizmo);
+    v.set("gridSnappingEnabled", s.snap);
+    v.set("gridSnappingIncrement", decimal(s.snap_increment));
     json_.set("viewport", std::move(v));
+}
+
+std::optional<SceneState> ProjectFile::scene() const {
+    const Value& v = json_["scene"];
+    if (!v.object()) return std::nullopt;
+    return SceneState{v["sceneFilePath"].as_string(), v["activeCenterTab"].as_string(SceneState{}.center_tab)};
+}
+
+void ProjectFile::set_scene(const SceneState& s) {
+    Value v = json_["scene"].object() ? json_["scene"] : Object{};
+    if (s.file.empty()) v.erase("sceneFilePath");
+    else v.set("sceneFilePath", s.file);
+    v.set("activeCenterTab", s.center_tab);
+    json_.set("scene", std::move(v));
+}
+
+std::optional<SessionState> ProjectFile::session() const {
+    const Value& v = json_["uiEditor"];
+    if (!v.object()) return std::nullopt;
+    const auto names = [&](std::string_view key) {
+        std::vector<std::string> out;
+        if (const Array* list = v[key].array()) {
+            for (const Value& e : *list) {
+                if (e.string() && !e.string()->empty()) out.push_back(*e.string());
+            }
+        }
+        return out;
+    };
+    SessionState s{v["workspace"].as_string(SessionState{}.workspace), names("documents"), v["activeDocument"].as_string(), names("detached"), {}};
+    if (const Object* settings = v["settings"].object()) {
+        for (const auto& [key, value] : *settings) {
+            if (value.string()) s.settings[key] = *value.string();
+        }
+    }
+    return s;
+}
+
+void ProjectFile::set_session(const SessionState& s) {
+    if (session() == s) return;
+    Value v = json_["uiEditor"].object() ? json_["uiEditor"] : Object{};
+    // As the Java editor writes them: what is empty is left out.
+    const auto put = [&](std::string_view key, bool empty, Value value) {
+        if (empty) v.erase(key);
+        else v.set(key, std::move(value));
+    };
+    const auto list = [](const std::vector<std::string>& names) { return Array(names.begin(), names.end()); };
+    Object settings;
+    for (const auto& [key, value] : s.settings) settings.emplace_back(key, value);
+    v.set("workspace", s.workspace);
+    v.set("documents", list(s.documents));
+    put("activeDocument", s.active_document.empty(), s.active_document);
+    put("detached", s.detached.empty(), list(s.detached));
+    put("settings", settings.empty(), settings);
+    json_.set("uiEditor", std::move(v));
 }
 
 std::string ProjectFile::model() const { return json_["model"]["modelFilePath"].as_string(); }
@@ -181,45 +248,66 @@ void ProjectFile::set_model(std::string_view stored_path, std::string_view model
     m.set("modelSource", stored_path.empty() ? "NONE" : "OMO_FILE");
     if (stored_path.empty()) m.erase("modelFilePath");
     else m.set("modelFilePath", stored_path);
-    json_.set("model", std::move(m));
+    json_.set("model", ordered(m, kModelFields));
+}
+
+void ProjectFile::move_files(const std::function<std::string(const std::string&)>& moved) {
+    const auto move = [&](std::string& stored) {
+        if (!stored.empty()) stored = moved(stored);
+    };
+    if (const std::string file = model(); !file.empty()) set_model(moved(file), json_["model"]["modelName"].as_string());
+    if (auto s = scene()) {
+        move(s->file);
+        set_scene(*s);
+    }
+    if (auto s = session()) {
+        std::ranges::for_each(s->documents, move);
+        move(s->active_document);
+        set_session(*s);
+    }
 }
 
 std::string timestamp_now() { return format_time(std::chrono::system_clock::now()); }
 
 bool ProjectSession::open(const fs::path& file, std::string_view legacy_target, std::string* error) {
-    const auto text = read_file(file);
+    DiskFile disk;
+    const auto text = disk.open(file);
     if (!text) {
         if (error) *error = "cannot read " + to_utf8(file);
         return false;
     }
     auto parsed = ProjectFile::parse(*text, error);
     if (!parsed) return false;
-    path_ = normalized(file);
+    disk_ = std::move(disk);
     file_ = std::move(*parsed);
     target_ = file_.target(legacy_target);
     dirty_ = false;
     return true;
 }
 
-bool ProjectSession::save(std::string* error) {
+std::string ProjectSession::text() {
     file_.set_target(target_);
     file_.stamp(timestamp_now());
-    if (!write_file(path_, file_.text(), error)) return false;
-    dirty_ = false;
-    return true;
+    return file_.text();
+}
+
+SaveResult ProjectSession::save(bool over, std::string* error) {
+    const SaveResult r = disk_.write(text(), over, error);
+    if (r == SaveResult::saved) dirty_ = false;
+    return r;
 }
 
 bool ProjectSession::save_as(const fs::path& file, std::string_view name, std::string* error) {
     ProjectSession copy = *this;
-    copy.path_ = normalized(file);
-    if (!is_project(copy.path_)) copy.path_ += kProjectExtension;
+    fs::path to = normalized(file);
+    if (!is_project(to)) to += kProjectExtension;
     if (!is_open()) copy.file_ = ProjectFile::create(name, target_, timestamp_now());
     copy.file_.set_name(name);
-    // A model stored relative to the old folder.
-    if (const std::string model = file_.model(); is_open() && !model.empty()) {
-        copy.file_.set_model(copy.relative(resolve(model)), file_.json()["model"]["modelName"].as_string());
-    }
-    if (!copy.save(error)) return false;
+    if (is_open() && to.parent_path() != root()) copy.file_.move_files([&](const std::string& stored) {
+        return stored_path(resolve(stored), to.parent_path());
+    });
+    if (copy.disk_.write_to(to, copy.text(), error) != SaveResult::saved) return false;
+    copy.dirty_ = false;
     *this = std::move(copy);
     return true;
 }
@@ -231,8 +319,7 @@ void ProjectSession::set_target(std::string_view id) {
 }
 
 std::string ProjectSession::relative(const fs::path& file) const {
-    const fs::path r = normalized(file).lexically_relative(root());
-    return to_utf8(r.empty() ? normalized(file) : r);  // empty: another drive
+    return stored_path(file, root());
 }
 
 fs::path ProjectSession::resolve(std::string_view stored) const {

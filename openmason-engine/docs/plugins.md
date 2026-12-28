@@ -50,6 +50,9 @@ Each is a list. Ids are unique within a kind, over all plugins.
 | `preferencePages` | `id`*, `title`*, `schema`*, `order`, `file` (in the plugin settings folder) |
 | `assetSections` | `id`*, `title`*, `fileType`*, `pointer`*, `schema`*, `order` |
 
+**File types** are listed in the project browser. The ids and extensions of Open Mason's own are taken: `omp`, `omo`, `omt`,
+`omsc`, `omui`, `omanim`, `omanimgraph`, `omchar`, `omfx`. A type with a model container opens in the viewer.
+
 **Model containers** say how to find the models in a ZIP with a JSON manifest. A string that begins with `/` is a JSON
 pointer into that manifest, any other is the name of an entry. `variants` and `states` are
 `{list, name, model, clip}`: `list` points to an array, the others into one of its elements. `model` and `clip` may be

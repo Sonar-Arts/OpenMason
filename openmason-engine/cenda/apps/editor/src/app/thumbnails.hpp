@@ -1,0 +1,61 @@
+// Small pictures of files: a model as it looks, a texture's layers over a checker. Read and decoded on other threads, a few at
+// a time, and only for files that are on screen. A file that is written again gets a new one.
+#pragma once
+
+#include "plugin/assets.hpp"
+#include "view/viewport.hpp"
+
+#include <chrono>
+#include <future>
+#include <variant>
+
+namespace mason::editor {
+
+class Thumbnails {
+public:
+    struct Picture {
+        unsigned texture = 0;  // 0: the file has none to show
+        int width = 0, height = 0;
+        bool upwards = false;  // GL's rows
+    };
+    using Content = std::variant<std::monostate, cenda::omformat::RgbaImage, ModelAsset>;
+    // From the file's bytes, on any thread. May throw.
+    using Maker = std::function<Content(const fs::path& file, std::string bytes)>;
+
+    Thumbnails(const Contributions& known, const GameTargets& targets);
+    ~Thumbnails();
+    Thumbnails(const Thumbnails&) = delete;
+    Thumbnails& operator=(const Thumbnails&) = delete;
+
+    // For a file type that is neither a model nor a texture: the workspace that edits it brings one.
+    void set_maker(std::string type, Maker maker) { makers_[std::move(type)] = std::move(maker); }
+
+    // Null until it is made; then maybe one without a texture.
+    const Picture* of(const Asset& asset);
+    void forget(const fs::path& file);
+    void update();  // once a frame
+    bool busy() const { return !jobs_.empty(); }
+
+private:
+    using Clock = std::chrono::steady_clock;
+    struct Entry {
+        Picture picture;
+        fs::file_time_type written;
+        Clock::time_point looked;
+    };
+    struct Job {
+        fs::path file;
+        fs::file_time_type written;
+        std::future<Content> content;
+    };
+    Picture show(Content content);
+
+    const Contributions& known_;
+    const GameTargets& targets_;
+    std::map<std::string, Maker, std::less<>> makers_;
+    std::map<fs::path, Entry> entries_;
+    std::vector<Job> jobs_;
+    std::unique_ptr<Viewport> view_;
+};
+
+}  // namespace mason::editor

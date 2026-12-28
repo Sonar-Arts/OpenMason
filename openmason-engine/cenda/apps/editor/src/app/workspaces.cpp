@@ -20,6 +20,10 @@ ImGuiID Workspaces::dock_space_id(std::string_view workspace) {
     return ImHashStr(("mason.workspace." + std::string(workspace)).c_str());
 }
 
+void Workspaces::show_first(ImGuiID node, const char* panel) {
+    if (ImGuiDockNode* n = ImGui::DockBuilderGetNode(node)) n->SelectedTabId = ImHashStr("#TAB", 0, ImHashStr(panel));
+}
+
 void Workspaces::open(std::string_view id) {
     if (!registry_.find(id)) return;
     open_.insert(std::string(id));
@@ -31,6 +35,49 @@ void Workspaces::close(std::string_view id) {
     open_.erase(std::string(id));
     detached_.erase(std::string(id));
     if (active_ == id) active_.clear();
+}
+
+void Workspaces::ask_to_close(std::string_view id) {
+    const WorkspaceInfo* w = registry_.find(id);
+    if (!w || !is_open(id)) return;
+    if (before_close) before_close(*w, [this, id = std::string(id)] { close(id); });
+    else close(id);
+}
+
+WorkspaceInfo* Workspaces::opener_of(std::string_view file_type) {
+    const FileOpener* o = openers_.find(file_type);
+    return o ? registry_.find(o->workspace) : nullptr;
+}
+
+void Workspaces::save_session(ProjectFile& project) const {
+    const auto recorded = project.session();
+    SessionState s = recorded.value_or(SessionState{});
+    const WorkspaceInfo* front = registry_.find(active_);
+    if (front && !front->session.empty() && active_ != restored_front_) s.workspace = front->session;
+    for (const WorkspaceInfo* w : registry_.all()) {
+        if (w->session.empty()) continue;
+        const auto it = std::ranges::find(s.detached, w->session);
+        const bool own = detached_.contains(w->id);
+        if (own && it == s.detached.end()) s.detached.push_back(w->session);
+        if (!own && it != s.detached.end()) s.detached.erase(it);
+    }
+    if (recorded || s != SessionState{}) project.set_session(s);
+}
+
+void Workspaces::restore_session(const ProjectFile& project) {
+    const SessionState s = project.session().value_or(SessionState{});
+    for (const WorkspaceInfo* w : registry_.all()) {
+        if (w->session.empty()) continue;
+        if (is_open(w->id) && std::ranges::find(s.detached, w->session) != s.detached.end()) detached_.insert(w->id);
+        else detached_.erase(w->id);
+        if (w->session == s.workspace) open(w->id);
+    }
+    // One stays in the main window.
+    if (std::ranges::all_of(open_, [&](const std::string& id) { return detached_.contains(id); }) && !open_.empty()) {
+        detached_.erase(*open_.begin());
+        open(*open_.begin());
+    }
+    restored_front_ = active_;
 }
 
 void Workspaces::place(WorkspaceInfo& w, ImGuiID dock, ImVec2 size) {
@@ -73,6 +120,8 @@ void Workspaces::draw_dock(WorkspaceInfo& w, float seconds) {
 }
 
 void Workspaces::draw(float seconds) {
+    const std::string front_before = active_;
+    const std::set<std::string> detached_before = detached_;
     std::string wanted_close;
     WorkspaceInfo* front = nullptr;
     {
@@ -128,7 +177,8 @@ void Workspaces::draw(float seconds) {
             select_ = w->id;
         }
     }
-    if (!wanted_close.empty()) close(wanted_close);
+    if (!wanted_close.empty()) ask_to_close(wanted_close);
+    if (on_change && (active_ != front_before || detached_ != detached_before)) on_change();
 }
 
 }  // namespace mason::editor

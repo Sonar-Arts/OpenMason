@@ -4,7 +4,9 @@
 // version goes up when panels or their places change: a layout saved by an older version is then built again, once.
 #pragma once
 
+#include "core/document.hpp"
 #include "core/preferences.hpp"
+#include "core/project.hpp"
 #include "core/registry.hpp"
 
 #include <imgui.h>
@@ -23,6 +25,26 @@ public:
     virtual void draw_toolbar() {}
     // Begins and ends every panel's window. shown: the workspace is on screen; if not, only what goes on without it.
     virtual void draw_panels(float seconds, bool shown) = 0;
+
+    // Opens a file of a type registered for this workspace (FileOpener), or brings it to the front. False with the reason.
+    virtual bool open_file(const fs::path& file, std::string* error) {
+        (void)file;
+        if (error) *error = "it opens no files";
+        return false;
+    }
+    // What it has open to edit; null for one that only shows things. Undo, redo and save go to its active one.
+    virtual DocumentSet* documents() { return nullptr; }
+
+    // What it keeps in the project: written before that is saved, and taken back when one was opened, or closed (then
+    // project.is_open() is false).
+    virtual void save_session(ProjectSession& project) { (void)project; }
+    virtual void restore_session(const ProjectSession& project) { (void)project; }
+};
+
+// Which workspace opens the files of a type.
+struct FileOpener {
+    std::string id;  // the file type's
+    std::string workspace;
 };
 
 struct WorkspaceInfo {
@@ -30,6 +52,7 @@ struct WorkspaceInfo {
     bool closable = true;
     int layout_version = 1;
     std::shared_ptr<Workspace> workspace;
+    std::string session = {};  // its name in projects: that of the Java editor's workspace it stands for; "" = not recorded
 };
 
 class Workspaces {
@@ -37,8 +60,16 @@ public:
     explicit Workspaces(Preferences& preferences) : preferences_(preferences) {}
 
     Registry<WorkspaceInfo>& registry() { return registry_; }
+    Registry<FileOpener>& openers() { return openers_; }
+    // The workspace registered for this file type, or null.
+    WorkspaceInfo* opener_of(std::string_view file_type);
+
     void open(std::string_view id);  // and brings it to the front
     void close(std::string_view id);
+    // As somebody asks for it: before_close may hold it.
+    void ask_to_close(std::string_view id);
+    std::function<void(const WorkspaceInfo& w, std::function<void()> close)> before_close;
+    std::function<void()> on_change;  // another one in front, or in a window of its own
     bool is_open(std::string_view id) const { return open_.contains(std::string(id)); }
     const std::string& active() const { return active_; }  // "" = none
     void reset_layout(std::string_view id) { reset_.insert(std::string(id)); }
@@ -47,7 +78,14 @@ public:
     // of their own.
     void draw(float seconds);
 
+    // Which is in front and which have windows of their own, into the project and back. What the project says of workspaces
+    // this editor does not have stays.
+    void save_session(ProjectFile& project) const;
+    void restore_session(const ProjectFile& project);
+
     static ImGuiID dock_space_id(std::string_view workspace);
+    // For build_layout: of the panels docked in this node, the one that shows.
+    static void show_first(ImGuiID node, const char* panel);
 
 private:
     void draw_dock(WorkspaceInfo& w, float seconds);
@@ -55,8 +93,10 @@ private:
 
     Preferences& preferences_;
     Registry<WorkspaceInfo> registry_{"workspace"};
+    Registry<FileOpener> openers_{"file opener"};
     std::set<std::string> open_, detached_, reset_, checked_, unproven_;
     std::string active_, select_;
+    std::string restored_front_;  // what restore_session brought to the front
 };
 
 }  // namespace mason::editor

@@ -10,11 +10,8 @@ namespace {
 constexpr std::string_view kOmo = ".omo";
 
 const ModelContainer* container_of(const fs::path& name, const Contributions& known) {
-    const std::string extension = lower(to_utf8(name.extension()));
-    for (const FileType* t : known.file_types.all()) {
-        if (t->extension == extension) return known.containers.find(t->id);
-    }
-    return nullptr;
+    const FileType* t = known.type_of(name);
+    return t ? known.containers.find(t->id) : nullptr;
 }
 
 }  // namespace

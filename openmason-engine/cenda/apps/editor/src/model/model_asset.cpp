@@ -51,10 +51,8 @@ RgbaImage decode(const std::uint8_t* data, std::int64_t size) {
 
 RgbaImage white() { return {1, 1, {255, 255, 255, 255}}; }
 
-// The model's own texture (texture.omt), its layers flattened; empty when there is none.
-RgbaImage own_texture(const co_doc* doc) {
-    const std::uint8_t* bytes = nullptr;
-    const std::int64_t size = co_doc_texture(doc, &bytes);
+// An .omt, its layers flattened; empty when it shows nothing.
+RgbaImage flattened(const std::uint8_t* bytes, std::int64_t size) {
     if (size <= 0) return {};
     const Handle<co_omt, co_omt_destroy> omt(co_omt_read(bytes, size, nullptr));
     co_omt_info info{};
@@ -81,6 +79,13 @@ RgbaImage own_texture(const co_doc* doc) {
         return {};
     }
     return out;
+}
+
+// The model's own texture (texture.omt).
+RgbaImage own_texture(const co_doc* doc) {
+    const std::uint8_t* bytes = nullptr;
+    const std::int64_t size = co_doc_texture(doc, &bytes);
+    return flattened(bytes, size);
 }
 
 class Loader {
@@ -448,6 +453,10 @@ ModelAsset load_model(std::string_view omo, Bare bare) {
     const Doc doc(co_doc_read(reinterpret_cast<const std::uint8_t*>(omo.data()), static_cast<std::int64_t>(omo.size()), nullptr));
     if (!doc) throw std::runtime_error(co_last_error());
     return Loader(doc.get(), bare).load();
+}
+
+RgbaImage load_texture(std::string_view omt) {
+    return flattened(reinterpret_cast<const std::uint8_t*>(omt.data()), static_cast<std::int64_t>(omt.size()));
 }
 
 ModelClip load_clip(std::string_view omanim) {

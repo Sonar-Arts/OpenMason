@@ -4,6 +4,7 @@
 #include "app/file_dialog.hpp"
 #include "app/hub.hpp"
 #include "app/preferences_window.hpp"
+#include "app/save_flow.hpp"
 #include "app/viewer.hpp"
 #include "app/workspaces.hpp"
 #include "core/project.hpp"
@@ -27,12 +28,17 @@ public:
     void ask_to_quit();
 
     bool open_project(const fs::path& file);
-    // An .omp opens as a project, anything else in the viewer.
+    // An .omp opens as a project, anything else in the workspace registered for its type.
     bool open_path(const fs::path& file);
-    bool save_project();
+    // Of the workspace in front; null when it edits nothing.
+    Document* document();
+    const std::string& status() const { return status_; }  // the last thing it said there
 
     Viewer& viewer() { return *viewer_; }
     Workspaces& workspaces() { return workspaces_; }
+    ProjectBrowser& browser() { return browser_; }
+    SaveFlow& saving() { return saving_; }
+    Contributions& contributions() { return known_; }
     Preferences& preferences() { return preferences_; }
     const PluginHost& plugins() const { return plugins_; }
     const Contributions& known() const { return known_; }
@@ -44,15 +50,20 @@ private:
     void register_core();
     void create_project(const std::string& name, const fs::path& folder, const ProjectTemplate& t, const std::string& target);
     void close_project();
-    void capture();  // the viewer's state into the project
     void apply_look();
     void apply_general();
     void draw_menus();
     void draw_status();
     void draw_dialogs();
-    // Runs it at once, or after the unsaved project was dealt with.
+    void say(std::string text);
+    // Everything that is open: the project, and the documents of the workspaces.
+    std::vector<std::shared_ptr<Savable>> all_open() const;
+    std::shared_ptr<Savable> active();  // what Save saves; may be null
+    // Runs it at once, or after everything unsaved was dealt with.
     void after_saving(std::function<void()> then);
     void title();
+
+    class OpenProject;  // the project as something to save
 
     AppPaths paths_;
     Window* window_;
@@ -63,15 +74,17 @@ private:
     Keybinds keys_;
     ProjectSession session_;
     ProjectList projects_;
+    std::shared_ptr<Savable> project_;
     FileDialog dialog_;
+    SaveFlow saving_;
+    ProjectBrowser browser_;
     Workspaces workspaces_;
     std::shared_ptr<Viewer> viewer_;
     Hub hub_;
     PreferencesWindow preferences_window_;
 
-    bool in_hub_ = true, quit_ = false, about_ = false, ask_save_ = false;
-    std::function<void()> then_;
-    std::string status_, title_, save_error_;
+    bool in_hub_ = true, quit_ = false, about_ = false;
+    std::string status_, title_;
     double status_until_ = 0;
 };
 
