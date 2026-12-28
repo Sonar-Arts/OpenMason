@@ -4,8 +4,8 @@ A **character** turns a rigged model into something animation can address by ROL
 `upper_arm_l`, `head`... of a **profile** (built in: `humanoid`, `quadruped`, `bird`; custom `.omprofile` files
 beside the .omchar), a **reference pose** (T or A), joint limits, retarget **chains** and IK **goals**, **sockets**
 (grip_r, grip_l, head, eyes, back + custom) and **metrics** (height, eye height, width, hip height). The format and
-every rule are native (Cenda `cc_*`); `char_*` tools edit the character open in the **Character** tab (the user
-sees it; tab and tools share one undo history, every tool call is one step, all or nothing).
+every rule are native (Cenda `cc_*`). `char_*` tools edit one open character with its own undo history: every tool call
+is one step, all or nothing. No tab shows it (the user edits characters in the C++ editor), so `char_save` what is done.
 
 Profile frame: +Y up, the character faces -Z, its own left is -X. **Sides come from geometry, not names**: a model
 that names its sides from the viewer (`arm_left` on the character's right) maps correctly; never "fix" it by names.

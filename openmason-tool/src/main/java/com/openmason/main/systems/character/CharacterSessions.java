@@ -2,24 +2,16 @@ package com.openmason.main.systems.character;
 
 import java.nio.file.Path;
 import java.util.Optional;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * The character open in the editor (OpenMason #163): ONE document shared by the Character tab and the
- * {@code char_*} MCP tools, so an agent's edits show in the tab and both use one native undo history (user
- * decision 2026-11-25). GL- and ImGui-free (works headless for tests). Main thread only.
+ * The character the {@code char_*} MCP tools have open (OpenMason #163): one document with its native undo history.
+ * GL- and ImGui-free (works headless for tests). Main thread only.
  */
 public final class CharacterSessions {
 
     private CharacterDocument current;
-    private Consumer<CharacterDocument> onOpened = d -> { };
     private Supplier<Path> projectRoot = () -> null;
-
-    /** Called after a document becomes current (the workspace brings its tab forward). */
-    public void setOnOpened(Consumer<CharacterDocument> onOpened) {
-        this.onOpened = onOpened == null ? d -> { } : onOpened;
-    }
 
     public void setProjectRoot(Supplier<Path> projectRoot) {
         this.projectRoot = projectRoot == null ? () -> null : projectRoot;
@@ -47,9 +39,6 @@ public final class CharacterSessions {
             current.close();
         }
         current = doc;
-        if (doc != null) {
-            onOpened.accept(doc);
-        }
     }
 
     /** Closes the current document. */

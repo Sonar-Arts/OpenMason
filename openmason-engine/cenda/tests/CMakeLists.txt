@@ -281,7 +281,7 @@ if(TARGET mason_editor_core)
     target_compile_definitions(editor PRIVATE
             MASON_EDITOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/editor"
             MASON_GAME_FIXTURES="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources")
-    foreach(_part core plugins models)
+    foreach(_part core plugins models characters)
         add_test(NAME editor_${_part} COMMAND editor ${_part})
         set_tests_properties(editor_${_part} PROPERTIES TIMEOUT 120)
         if(WIN32)
@@ -298,7 +298,7 @@ if(TARGET mason_editor_app)
     target_compile_definitions(editor_ui PRIVATE
             MASON_EDITOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/editor"
             MASON_GAME_FIXTURES="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources")
-    foreach(_part shell documents browser picking)
+    foreach(_part shell documents browser picking characters)
         add_test(NAME editor_ui_${_part} COMMAND editor_ui ${_part})
         set_tests_properties(editor_ui_${_part} PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
         if(WIN32)

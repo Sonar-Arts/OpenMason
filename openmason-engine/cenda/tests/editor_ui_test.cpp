@@ -167,7 +167,13 @@ void hub_and_project(const AppPaths& paths, Window& window) {
     CHECK(!Session::popup("New Project"));
 
     CHECK(s.editor.open_project(file));
-    for (const WorkspaceInfo* w : s.editor.workspaces().registry().all()) check_docked(s, (s.frames(3), *w));
+    for (const WorkspaceInfo* w : s.editor.workspaces().registry().all()) {
+        s.editor.workspaces().open(w->id);
+        s.frames(3);
+        check_docked(s, *w);
+    }
+    s.editor.workspaces().open(Viewer::kId);
+    s.frames(3);
     s.press("##main", {"Grid"});
     CHECK(s.editor.session().dirty() && !s.editor.viewer().options().grid);
     s.key(ImGuiKey_S, true);
@@ -616,6 +622,183 @@ void picking(const AppPaths& paths, Window& window) {
     }
 }
 
+// A character from a model to a saved file, by hand: the buttons, the picture of the body, the view and the keys.
+void characters(const AppPaths& paths, Window& window) {
+    Session s(paths, window);
+    const fs::path root = paths.projects() / "Heroes";
+    std::string error;
+    ProjectSession fresh;
+    CHECK(fresh.save_as(root / "Heroes.omp", "Heroes", &error));
+    const auto player = open_archive(fs::path(MASON_GAME_FIXTURES) / "sbe/Mobs/SB_Player.sbe", &error);
+    CHECK(player && write_file(root / "Player.omo", *player->read("model.omo")));
+    CHECK(s.editor.open_project(root / "Heroes.omp"));
+    s.frames(3);
+
+    // The menu asks for a model, and makes a character of it.
+    CharacterWorkspace& w = s.editor.characters();
+    s.run("character.new");
+    CHECK(Session::popup("New Character from Model###file-dialog"));
+    s.key(ImGuiKey_Escape);
+    CHECK(!w.create(root / "none.omo", &error) && !w.active());
+    s.editor.workspaces().open(CharacterWorkspace::kId);
+    s.frames(3);  // without a character it draws too
+    CHECK(w.create(root / "Player.omo", &error) && w.create(root / "Player.omo", &error) && w.documents()->all().size() == 2);
+    s.frames(4);
+    OpenCharacter& c = *w.active();
+    check_docked(s, *s.editor.workspaces().registry().find(CharacterWorkspace::kId));
+    const auto selected = [](const char* panel) {
+        const ImGuiWindow* p = ImGui::FindWindowByName(panel);
+        return p && p->DockNode && p->DockNode->VisibleWindow == p;
+    };
+    CHECK(selected("Pose###character.pose"));
+
+    const auto in = [&](const char* panel, std::initializer_list<const char*> labels) {
+        ImGui::SetWindowFocus(panel);
+        s.frames(3);
+        const ImGuiWindow* p = Session::window(panel);
+        CHECK(p);
+        if (!p) return;
+        const void* const own = &c;
+        ImGuiID at = ImHashData(&own, sizeof own, p->ID);
+        for (const char* l : labels) at = ImHashStr(l, 0, at);
+        ImGui::ActivateItemByID(at);
+        s.frames(3);
+    };
+    const char *mapping = "Characterization###character.mapping", *pose = "Pose###character.pose", *chains = "Chains###character.chains",
+               *sockets = "Sockets###character.sockets", *metrics = "Metrics###character.metrics";
+    in(mapping, {"Auto-Map"});
+    CHECK(c.state()->roles.size() == 33 && c.unsaved() && c.history().undo_label() == "Auto-Map" && c.note.contains("33") && c.error.empty());
+    CHECK(!w.documents()->all()[0]->unsaved());  // the other one of the same model
+    s.key(ImGuiKey_Z, true);
+    CHECK(c.state()->roles.empty() && !c.unsaved());
+    s.key(ImGuiKey_Y, true);
+    CHECK(c.state()->roles.size() == 33);
+
+    // A joint in the view: its point shows, a click chooses it and its role.
+    const auto point = [&](const std::string& id) {
+        return w.on_screen(std::to_array(cc_overlay_joints(c.state()->overlay.get())[c.joint_index(id)].point));
+    };
+    const std::string head = *c.state()->joint_of("head"), hand = *c.state()->joint_of("hand_l"), foot = *c.state()->joint_of("foot_l");
+    s.click(point(foot));
+    CHECK(c.joint == c.joint_index(foot) && c.role >= 0 && c.state()->profile->roles[static_cast<std::size_t>(c.role)].name == "foot_l");
+    // The role is taken from it and given to another, then to itself again.
+    in(mapping, {"Clear"});
+    CHECK(!c.state()->joint_of("foot_l") && c.state()->count(CC_SEVERITY_ERROR) > 0);
+    in(mapping, {"###lock"});
+    CHECK(!c.state()->locked && !c.error.empty());
+    in(mapping, {"###assign"});
+    CHECK(c.assigning);
+    s.click(point(foot));
+    CHECK(!c.assigning && c.state()->joint_of("foot_l") && *c.state()->joint_of("foot_l") == foot && c.state()->count(CC_SEVERITY_ERROR) == 0);
+
+    // The picture of the body: a role there chooses its joint.
+    const ImGuiWindow* body = Session::window(mapping);
+    CHECK(body);
+    if (body) {
+        const ImGuiID item = ImHashStr("##body", 0, [&] {
+            const void* const own = &c;
+            return ImHashData(&own, sizeof own, body->ID);
+        }());
+        bool found = false;
+        for (float y = body->InnerRect.Max.y - 3; y > body->InnerRect.Min.y && !found; y -= 3) {
+            for (float x = body->InnerRect.Min.x + 4; x < body->InnerRect.Max.x && !found; x += 6) {
+                s.move({x, y});
+                const ImGuiWindow* tip = ImGui::FindWindowByName("##Tooltip_00");
+                if (GImGui->HoveredId != item || !tip || !tip->Active) continue;
+                c.role = -1;
+                s.click({x, y});
+                found = c.role >= 0;
+            }
+        }
+        CHECK(found && c.assigning);
+        c.assigning = false;
+    }
+
+    // Pose, sockets, chains, metrics, each by its panel.
+    in(pose, {"Fit T-Pose"});
+    CHECK(c.state()->pose.size() > 10);
+    s.click(point(head));
+    CHECK(c.joint == c.joint_index(head));
+    const std::size_t standard = c.state()->sockets.size();
+    ImGui::SetWindowFocus(sockets);
+    s.frames(3);
+    in(sockets, {"grip_l"});
+    in(sockets, {"Mirror L>R"});
+    CHECK(c.state()->sockets.size() == standard + 2);
+    c.joint = c.joint_index(hand);
+    in(sockets, {"##socket"});
+    s.type("strap");
+    s.key(ImGuiKey_Enter);
+    in(sockets, {"Add Socket"});
+    CHECK(c.state()->sockets.size() == standard + 3 && c.state()->sockets.back().name == "strap" && c.state()->sockets.back().joint == hand);
+    // It is drawn where a click finds it.
+    const auto o = c.state();
+    const cc_overlay_socket& grip = cc_overlay_sockets(o->overlay.get())[0];
+    s.click(w.on_screen({grip.matrix[12], grip.matrix[13], grip.matrix[14]}));
+    CHECK(c.socket == grip.index || c.joint >= 0);
+    c.joint = c.joint_index(head);
+    in(chains, {"##goal"});
+    s.type("look");
+    s.key(ImGuiKey_Enter);
+    in(chains, {"Add Goal"});
+    CHECK(c.state()->goals.back().name == "look" && c.state()->goals.back().joint == head);
+    in(metrics, {"Compute"});
+    CHECK(c.state()->metrics.height > 1.6f && c.state()->metrics.height < 2.2f && c.state()->metrics.overridden == 0);
+    in(metrics, {"Height", "##own"});
+    CHECK(c.state()->metrics.overridden == CC_METRIC_HEIGHT);
+
+    // Dragging a value is one step.
+    ImGui::SetWindowFocus(pose);
+    s.frames(3);
+    const std::string now = c.history().undo_label();
+    const auto turned = [&] {
+        for (const auto& t : c.state()->pose) {
+            if (t.joint == head) return t.rotation[0];
+        }
+        return 0.f;
+    };
+    const float at_first = turned();
+    const ImGuiWindow* p = Session::window(pose);
+    CHECK(p);
+    if (p) {
+        // Below the buttons and the title: found by what it does.
+        for (float y = p->InnerRect.Min.y + 5; y < p->InnerRect.Max.y && turned() == at_first; y += 8) {
+            const ImVec2 at{p->InnerRect.Min.x + 30, y};
+            s.move(at);
+            if (GImGui->HoveredId == 0 || c.joint != c.joint_index(head)) continue;
+            const void* const own = &c;
+            ImGuiID field = ImHashData(&own, sizeof own, p->ID);
+            const int zero = 0;
+            field = ImHashData(&zero, sizeof zero, ImHashStr("Rotation", 0, field));
+            if (GImGui->HoveredId != field) continue;
+            s.button(0, true);
+            for (int i = 1; i <= 5; ++i) s.move({at.x + static_cast<float>(i) * 12, at.y});
+            s.button(0, false);
+        }
+        CHECK(turned() != at_first && c.history().undo_label().starts_with("Turn"));
+        s.key(ImGuiKey_Z, true);
+        CHECK(turned() == at_first && c.history().undo_label() == now);
+    }
+
+    // Locked, it refuses; saved, it opens again from the browser's list, and the project knows the workspace.
+    in(mapping, {"###lock"});
+    CHECK(c.state()->locked && c.error.empty());
+    s.click(point(foot));
+    s.key(ImGuiKey_S, true);
+    CHECK(Session::popup("Save Player As###file-dialog"));
+    s.key(ImGuiKey_Enter);
+    CHECK(!c.unsaved() && c.path() == root / "Player.omchar" && fs::exists(root / "Player.omchar"));
+    s.run("project.save");
+    CHECK(ProjectFile::parse(*read_file(root / "Heroes.omp"))->session()->workspace == "CHARACTER");
+    const auto& listed = s.editor.browser().project();
+    CHECK(std::ranges::any_of(listed, [](const Asset& a) { return a.type == "omchar"; }));
+    CHECK(s.editor.open_path(root / "Player.omchar") && w.documents()->all().size() == 2 && w.active() == &c);
+    s.run("project.close");
+    CHECK(w.documents()->all().empty() && s.editor.in_hub());
+    CHECK(s.editor.open_path(root / "Player.omchar") && w.active() && w.active()->state()->locked);
+    s.frames(3);
+}
+
 void preferences(const AppPaths& paths, Window& window) {
     // A layout of an older version is built again.
     {
@@ -682,6 +865,7 @@ int main(int argc, char** argv) {
         if (wanted("documents")) documents(paths, window);
         if (wanted("browser")) browser(paths, window);
         if (wanted("picking")) picking(paths, window);
+        if (wanted("characters")) characters(paths, window);
     } catch (const std::runtime_error& e) {
         const std::string_view why = e.what();
         if (!why.contains("OpenGL") && !why.contains("GLFW")) throw;

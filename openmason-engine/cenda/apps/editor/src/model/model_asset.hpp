@@ -26,6 +26,11 @@ struct ModelPart {
     int triangles = 0;
 };
 
+struct ModelBone {
+    std::string id, name;
+    int parent = -1;  // joint
+};
+
 struct ModelMaterial {
     std::string name;
     cenda::omformat::RgbaImage image;
@@ -40,7 +45,7 @@ struct ModelAsset {
     std::vector<std::uint32_t> skin_ranges;
     std::vector<std::uint16_t> influences;
     std::vector<ModelPart> parts;    // joint i = part i
-    std::vector<std::string> bones;  // the joints after them
+    std::vector<ModelBone> bones;    // the joints after them
     std::vector<mmd_face> faces;
     std::map<std::int32_t, ModelMaterial> materials;  // those with a picture that a face uses
     std::vector<std::string> sockets;

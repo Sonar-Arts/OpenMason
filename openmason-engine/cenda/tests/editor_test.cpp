@@ -5,6 +5,7 @@
 #include "core/keybinds.hpp"
 #include "core/log.hpp"
 #include "core/project.hpp"
+#include "model/character_document.hpp"
 #include "model/model_file.hpp"
 #include "model/native_history.hpp"
 #include "model/pick_table.hpp"
@@ -668,6 +669,176 @@ void models(const fs::path& game) {
     CHECK(faces.size() == 6 && edges.size() == 12 && vertices.size() == 8 && cuts == 12);
 }
 
+// The same content, numbers to about four digits: elsewhere than where it was recorded, sines round otherwise.
+bool alike(const Value& a, const Value& b) {
+    if (a.is_number() && b.is_number()) {
+        const double x = a.as_number(0), y = b.as_number(0);
+        return std::abs(x - y) <= 2e-4 * std::max(1.0, std::abs(x));
+    }
+    if (const Array *x = a.array(), *y = b.array(); x && y) return std::ranges::equal(*x, *y, alike);
+    if (const Object *x = a.object(), *y = b.object(); x && y) {
+        return std::ranges::equal(*x, *y, [](const auto& l, const auto& r) { return l.first == r.first && alike(l.second, r.second); });
+    }
+    return a == b;
+}
+
+fs::path base_model(const char* container, const fs::path& into) {
+    std::string error;
+    const auto archive = open_archive(kGame / "sbe/Mobs" / container, &error);
+    if (!archive) throw std::runtime_error(error);
+    put(into, *archive->read("model.omo"));
+    return into;
+}
+
+// The steps of CharacterStepsFixtureTest (openmason-tool), which recorded the files from the Java editor.
+void character_steps(const Contributions& known) {
+    const TempFolder folder;
+    CharacterDocument c(base_model("SB_Player.sbe", folder / "Models/SB_Player.omo"), {}, known);
+    std::string error;
+    const auto same = [&](const char* step) {
+        const std::string name = std::string(step) + ".omchar";
+        CHECK(c.save_as(folder / ("Characters/" + name), &error) == SaveResult::saved && !c.unsaved());
+        const std::string is = *read_file(folder / ("Characters/" + name)), was = *read_file(kFixtures / "characters" / name);
+        const auto manifest = [&](const std::string& bytes) { return *parse_json(*open_archive(bytes, name, &error)->read("manifest.json")); };
+        if (!alike(manifest(is), manifest(was))) std::fprintf(stderr, "%s is another character\n", step), ++failures;
+#if defined(__linux__) && defined(__x86_64__)
+        if (is != was) std::fprintf(stderr, "%s has other bytes\n", step), ++failures;
+#endif
+    };
+    const auto joint = [&](const char* role) { return *c.state()->joint_of(role); };
+    const auto turn = [&](const std::string& id, std::array<float, 3> to) {
+        c.edit("Turn", "pose:" + id, [&](cc_char* d) { return cc_char_pose_set(d, id.c_str(), to.data()); });
+    };
+    CHECK(!c.unsaved() && c.title() == "SB_Player" && c.has_bones() && c.state()->roles.empty());
+    same("new");
+    CHECK(c.auto_map() == 33 && c.state()->count(CC_SEVERITY_ERROR) == 0);
+    CHECK(c.label(joint("upper_arm_r")) == "arm_left");  // sides come from places: it looks to -Z
+    same("mapped");
+    CHECK(c.mirror(CC_SIDE_LEFT, CC_MIRROR_ROLES).written == 0);
+    CHECK(c.fit_pose("A") > 10);
+    same("a-pose");
+    CHECK(c.fit_pose("T") > 10);
+    const std::string arm = joint("upper_arm_r"), head = joint("head"), hips = joint("hips"), leg = joint("lower_leg_l");
+    turn(arm, {10.5f, -20.25f, 80.125f});
+    turn(head, {0.1f, 12.3f, -4.7f});
+    c.edit("Reset", {}, [&](cc_char* d) { return cc_char_pose_set(d, leg.c_str(), nullptr); });
+    same("posed");
+    for (int i = 0; i < cc_char_standard_socket_count(); ++i) {
+        c.edit("Place", {}, [&](cc_char* d) { return cc_char_place_standard_socket(d, c.rig(), cc_char_standard_socket_name(i)); });
+    }
+    c.edit("Remove", {}, [](cc_char* d) { return cc_char_socket_set(d, "grip_r", nullptr, nullptr, nullptr, nullptr); });
+    CHECK(c.mirror(CC_SIDE_LEFT, CC_MIRROR_SOCKETS).written == 1);
+    c.add_socket("belt", c.joint_index(hips));
+    CharacterState::Socket belt = c.state()->sockets.back();
+    CHECK(belt.name == "belt" && belt.position == c.rest_point(c.joint_index(hips)) && belt.scale[0] == 1);
+    c.edit("Turn", "socket:belt", [&](cc_char* d) {
+        constexpr float rotation[] = {0, 33.3f, 0}, scale[] = {1.1f, 1, 0.9f};
+        return cc_char_socket_set(d, "belt", hips.c_str(), belt.position.data(), rotation, scale);
+    });
+    same("sockets");
+    c.compute_metrics();
+    c.edit("Height", "metric:height", [m = c.state()->metrics](cc_char* d) mutable {
+        m.height = 1.85f;
+        m.overridden = CC_METRIC_HEIGHT;
+        return cc_char_metrics_set(d, &m);
+    });
+    c.compute_metrics();
+    CHECK(c.state()->metrics.height == 1.85f);
+    c.edit("Goal", {}, [&](cc_char* d) { return cc_char_goal_set(d, "look", head.c_str()); });
+    c.edit("Chain", {}, [&](cc_char* d) { return cc_char_chain_set(d, "torso", hips.c_str(), hips.c_str(), ""); });
+    c.edit("Chain", {}, [&](cc_char* d) { return cc_char_chain_set(d, "torso", hips.c_str(), head.c_str(), "look"); });
+    c.edit("Remove", {}, [](cc_char* d) { return cc_char_chain_set(d, "jaw", nullptr, nullptr, nullptr); });
+    c.edit("Rename", "name", [](cc_char* d) { return cc_char_set_string(d, CC_FIELD_NAME, "Hero"); });
+    c.lock(true);
+    same("finished");
+
+    // Opened again it is the same, and saved again too.
+    CharacterDocument again(folder / "Characters/finished.omchar", {}, known);
+    CHECK(again.state()->locked && again.state()->roles.size() == 33 && again.state()->sockets.size() == 6 && again.title() == "finished");
+    CHECK(again.model_file() == c.model_file() && again.bytes() == *read_file(again.path()));
+    CHECK(refusal([&] { again.auto_map(); }).contains("locked") && !again.unsaved() && !again.history().can_undo());
+}
+
+void characters() {
+    const TempFolder folder;
+    Editor e(folder / "settings");
+    e.host.load({kFixtures / "plugins"});
+    character_steps(e.known);
+
+    // Each action is one step, and one that fails is none.
+    const fs::path project = folder / "Game", model = base_model("SB_Goblin.sbe", project / "Models/Goblin.omo");
+    CharacterDocument c(model, project, e.known);
+    const std::string untouched = c.bytes();
+    c.auto_map();
+    c.fit_pose("T");
+    const auto before = c.state();
+    CHECK(before->count(CC_SEVERITY_ERROR) == 0 && !before->pose.empty() && c.state() == before);
+    CHECK(refusal([&] {
+        c.edit("Both", {}, [&](cc_char* d) {
+            cc_char_goal_set(d, "look", c.joints()[0].id.c_str());
+            return cc_char_place_standard_socket(d, c.rig(), "no such socket");
+        });
+    }).contains("no such socket"));
+    CHECK(c.state()->goals.size() == before->goals.size() && c.history().undo_label() == "Fit T-Pose");
+    for (const float x : {1.f, 2.f, 3.f}) {
+        const float to[] = {x, 0, 0};
+        c.edit("Turn", "pose", [&](cc_char* d) { return cc_char_pose_set(d, c.joints().back().id.c_str(), to); });
+    }
+    CHECK(c.history().undo() && c.history().undo_label() == "Fit T-Pose" && c.state()->pose.size() == before->pose.size());
+    CHECK(c.history().undo() && c.state()->pose.empty() && c.history().undo() && c.bytes() == untouched && !c.unsaved() && !c.history().can_undo());
+    CHECK(c.history().redo() && c.state()->roles.size() == before->roles.size() && before->pose.size() > 1);
+
+    // A role without a joint is an error of its own; the joint given back, there is none.
+    const std::string hand = *c.state()->joint_of("hand_l");
+    c.edit("Clear", {}, [](cc_char* d) { return cc_char_role_set(d, "hand_l", nullptr); });
+    const auto open = c.state();
+    CHECK(open->count(CC_SEVERITY_ERROR) > 0 && std::ranges::contains(open->issues, "hand_l", &CharacterState::Issue::subject));
+    CHECK(!refusal([&] { c.lock(true); }).empty() && !c.state()->locked);
+    c.edit("Map", {}, [&](cc_char* d) { return cc_char_role_set(d, "hand_l", hand.c_str()); });
+    CHECK(c.state()->count(CC_SEVERITY_ERROR) == 0);
+
+    // A profile beside the file, once it has one. Without it the default stands in, and the character still names its own.
+    c.edit("Profile", {}, [](cc_char* d) { return cc_char_set_string(d, CC_FIELD_PROFILE, "imp"); });
+    CHECK(c.state()->profile->id == "humanoid" && c.state()->profile->problem.contains("imp"));
+    CHECK(std::ranges::contains(c.profiles(), "quadruped") && !std::ranges::contains(c.profiles(), "imp"));
+    const Handle<cc_profile, cc_profile_destroy> made(cc_profile_from_rig(c.rig(), c.definition(), "imp"));
+    const Handle<cc_bytes, cc_bytes_destroy> json(cc_profile_write(made.get()));
+    put(project / "imp.omprofile", {reinterpret_cast<const char*>(cc_bytes_data(json.get())), static_cast<std::size_t>(cc_bytes_size(json.get()))});
+    std::string error;
+    CHECK(c.save_as(project / "Goblin.omchar", &error) == SaveResult::saved);
+    CHECK(c.state()->profile->id == "imp" && c.state()->profile->problem.empty() && std::ranges::contains(c.profiles(), "imp"));
+    CHECK(c.state()->role_states.size() == c.state()->profile->roles.size());
+
+    // Its model: by a path from the file while that is short, else by the whole; inside the file; or from the project.
+    const auto reference = [&](const fs::path& file) {
+        const std::string bytes = *read_file(file);
+        const Handle<cc_char, cc_char_destroy> d(cc_char_read(reinterpret_cast<const std::uint8_t*>(bytes.data()), static_cast<std::int64_t>(bytes.size()), nullptr));
+        return std::string(cc_char_get_string(d.get(), CC_FIELD_MODEL_REF));
+    };
+    CHECK(reference(project / "Goblin.omchar") == "Models/Goblin.omo");
+    CHECK(c.save_as(project / "a/b/Goblin.omchar", &error) == SaveResult::saved && reference(c.path()) == "../../Models/Goblin.omo");
+    CHECK(c.save_as(project / "a/b/c/Goblin.omchar", &error) == SaveResult::saved && reference(c.path()) == to_utf8(model));
+    CHECK(!c.unsaved() && !c.history().redo_label().contains("model"));
+    const std::string omo = *read_file(model);
+    c.edit("Embed", {}, [&](cc_char* d) { return cc_char_model_set(d, reinterpret_cast<const std::uint8_t*>(omo.data()), static_cast<std::int64_t>(omo.size()), nullptr); });
+    CHECK(c.save(false, &error) == SaveResult::saved);
+    const CharacterDocument inside(c.path(), {}, e.known);
+    CHECK(inside.model_file().empty() && inside.joints().size() == c.joints().size());
+    CharacterDocument named(model, {}, e.known);
+    CHECK(named.save_as(project / "x.omchar", &error) == SaveResult::saved);
+    fs::create_directories(project / "deep");
+    fs::rename(project / "x.omchar", project / "deep/x.omchar");
+    CHECK(refusal([&] { CharacterDocument(project / "deep/x.omchar", {}, e.known); }).contains("Models/Goblin.omo"));
+    CHECK(CharacterDocument(project / "deep/x.omchar", project, e.known).model_file() == model);
+
+    // Any model a plugin reads; nothing else.
+    const CharacterDocument cow(kGame / "sbe/Mobs/SB_Cow.sbe", {}, e.known);
+    CHECK(!cow.has_bones() && cow.joints().size() > 3 && !cow.unsaved() && cow.path().empty());
+    CHECK(refusal([&] { CharacterDocument(folder / "none.omo", {}, e.known); }).contains("none.omo"));
+    put(folder / "broken.omchar", "x");
+    CHECK(!refusal([&] { CharacterDocument(folder / "broken.omchar", {}, e.known); }).empty());
+}
+
 void resources() {
     for (const char* id : {"mason-spectrum-dark", "mason-spectrum-light"}) {
         const Theme t = Theme::from_json(*parse_json(*embedded_file(std::string("/themes/") + id + ".json")));
@@ -692,7 +863,7 @@ void resources() {
 
 }  // namespace
 
-// One part a process, so that they run side by side: core, plugins, models [another game's resources].
+// One part a process, so that they run side by side: core, plugins, characters, models [another game's resources].
 int main(int argc, char** argv) {
     const std::string_view part = argc > 1 ? argv[1] : "";
     if (part == "core") {
@@ -713,6 +884,8 @@ int main(int argc, char** argv) {
         broken_plugins();
     } else if (part == "models") {
         models(argc > 2 ? fs::path(argv[2]) : kGame);
+    } else if (part == "characters") {
+        characters();
     } else if (part == "projects") {  // by hand: any folder of projects, only read
         int files = 0;
         for (fs::recursive_directory_iterator it(argc > 2 ? argv[2] : "."), end; it != end; ++it) {
@@ -724,7 +897,7 @@ int main(int argc, char** argv) {
         }
         std::printf("%d projects\n", files);
     } else {
-        std::fprintf(stderr, "core, plugins or models?\n");
+        std::fprintf(stderr, "core, plugins, models or characters?\n");
         return 2;
     }
     if (failures) std::fprintf(stderr, "%d checks failed\n", failures.load());

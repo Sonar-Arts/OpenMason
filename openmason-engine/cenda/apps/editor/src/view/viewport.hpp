@@ -32,6 +32,7 @@ struct ViewOptions {
     bool grid = true;
     bool unrendered = false;  // plain grey, to judge the shape
     bool wireframe = false;
+    float ground = 0;  // the height the grid lies at
 };
 
 struct Scene {
@@ -42,6 +43,7 @@ struct Scene {
     float time = 0;
     Mat4 placed = identity();
     const GpuPickTable* table = nullptr;  // for a model that can be picked
+    const float* skin = nullptr;          // a pose of the caller's, 16 a joint, instead of the clip's
 };
 
 class Viewport {
@@ -71,7 +73,7 @@ public:
 
 private:
     void resize(int width, int height);
-    void draw_grid(const Mat4& view, const Mat4& projection);
+    void draw_grid(const Mat4& view, const Mat4& projection, float height);
     void draw_model(const Mat4& view, const Mat4& projection, const Scene& scene, const ViewOptions& options, Pickable& drawn);
     Pickable posed(const Scene& scene, const std::vector<bool>* parts) const;
     static mmd_draw draw_of(const Scene& scene, const Pickable& p);  // borrows from both

@@ -70,6 +70,7 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
                     }
                 }}),
       workspaces_(preferences_), viewer_(std::make_shared<Viewer>(known_, targets_, session_, preferences_, browser_)),
+      characters_(std::make_shared<CharacterWorkspace>(known_, session_, preferences_, saving_)),
       hub_(projects_, known_, dialog_,
            {[this](const fs::path& p) { open_path(p); },
             [this](const std::string& n, const fs::path& f, const ProjectTemplate& t, const std::string& g) { create_project(n, f, t, g); },
@@ -94,6 +95,7 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
     };
     viewer_->on_drop = [this](const fs::path& p) { open_path(p); };
     viewer_->takes = [this](std::string_view type) { return workspaces_.opener_of(type) != nullptr; };
+    characters_->on_new = [this] { new_character(); };
     saving_.on_saved = [this](const Savable& s) {
         say("Saved " + s.title());
         browser_.refresh();
@@ -140,6 +142,8 @@ void Editor::register_core() {
     workspaces_.registry().add(kCoreId, {Viewer::kId, "Viewer", true, Viewer::kLayoutVersion, viewer_, "MODELING"});
     workspaces_.openers().add(kCoreId, {"omo", Viewer::kId});
     workspaces_.open(Viewer::kId);
+    workspaces_.registry().add(kCoreId, {CharacterWorkspace::kId, "Character", true, CharacterWorkspace::kLayoutVersion, characters_, "CHARACTER"});
+    workspaces_.openers().add(kCoreId, {"omchar", CharacterWorkspace::kId});
 
     int order = 0;
     const auto command = [&](const char* menu, const char* id, const char* title, const char* key, std::function<void()> run,
@@ -192,10 +196,28 @@ void Editor::register_core() {
     command("View", "viewer.reset", "Reset View", "Key 268", [this] { viewer_->camera().reset(); }, {}, false, Viewer::kId);
     command("View", "viewer.grid", "Toggle Grid", "Ctrl+G", [this] { viewer_->options().grid ^= true; }, {}, false, Viewer::kId);
     command("View", "viewer.play", "Play / Pause", "Space", [this] { viewer_->toggle_play(); }, model, false, Viewer::kId);
+    command("View", "character.frame", "Frame Character", "F", [this] { characters_->frame(); }, [this] { return characters_->active() != nullptr; }, false,
+            CharacterWorkspace::kId);
     command("View", "layout.reset", "Reset Layout", "", [this] { workspaces_.reset_layout(workspaces_.active()); },
             [this] { return !in_hub_ && !workspaces_.active().empty(); }, true);
+    command("Tools", "character.new", "New Character from Model...", "", [this] { new_character(); });
     command("Help", "editor.plugins", "Plugins...", "", [this] { preferences_window_.open("plugins"); });
     command("Help", "editor.about", "About Open Mason", "", [this] { about_ = true; });
+}
+
+void Editor::new_character() {
+    std::vector<std::string> extensions;
+    for (const FileType* t : std::as_const(known_.file_types).all()) {
+        if (ModelFile::can_open(from_utf8("model" + t->extension), known_)) extensions.push_back(t->extension);
+    }
+    dialog_.open_file("New Character from Model", session_.is_open() ? session_.root() : projects_.base(), extensions, [this](const fs::path& p) {
+        in_hub_ = false;
+        workspaces_.open(CharacterWorkspace::kId);
+        if (std::string error; !characters_->create(p, &error)) {
+            say(to_utf8(p.filename()) + ": " + error);
+            log_warning("No character for {}: {}", to_utf8(p), error);
+        }
+    });
 }
 
 void Editor::start() {

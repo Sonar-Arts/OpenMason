@@ -55,7 +55,7 @@ public final class BuiltinFileTypes {
 
     // ── openmason.character ─────────────────────────────────────────────────
 
-    /** Character definitions (OM #163, native .omchar), edited in the Character tab. */
+    /** Character definitions (OM #163, native .omchar), edited in the C++ editor and by the char_* MCP tools. */
     public static final FileType OMCHAR = FileType.of("omchar", "Character", ".omchar")
             .withSave("project", "Characters", "character");
 

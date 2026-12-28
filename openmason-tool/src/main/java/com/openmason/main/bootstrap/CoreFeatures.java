@@ -387,41 +387,22 @@ public final class CoreFeatures {
     }
 
     /**
-     * The Character workspace (OM #163): a closable tab building .omchar character definitions, the .omchar file
-     * type, and the char_* MCP tools, which edit the same open character (one shared native undo history).
+     * Characters (OM #163): the .omchar file type and the char_* MCP tools with the character they have open. Their
+     * workspace is the C++ editor's (OM #202).
      */
     private static void character(PluginContext context) {
         ServiceRegistry services = context.services();
-        WorkspaceState workspaces = services.require(WorkspaceState.class);
-        WorkspaceLayouts layouts = services.require(WorkspaceLayouts.class);
         com.openmason.main.systems.character.CharacterSessions sessions =
                 new com.openmason.main.systems.character.CharacterSessions();
         sessions.setProjectRoot(() -> services.find(ProjectDirectory.class).map(ProjectDirectory::get)
                 .filter(d -> d != null && !d.isBlank()).map(Path::of).orElse(null));
         services.publish(com.openmason.main.systems.character.CharacterSessions.class, sessions);
-        com.openmason.main.systems.character.CharacterWorkspace editor =
-                new com.openmason.main.systems.character.CharacterWorkspace(services.require(FileDialogService.class),
-                        services.require(StatusService.class), workspaces, sessions);
-        services.publish(com.openmason.main.systems.character.CharacterWorkspace.class, editor);
-        context.workspaces().register(WorkspaceDescriptor.builder(BuiltinWorkspaces.CHARACTER, "Character")
-                .description("Character: characterize a model into an .omchar (roles, reference pose, chains, sockets, metrics)")
-                .closable(true)
-                .minSize(900f, 560f)
-                .layoutVersion(com.openmason.main.systems.character.CharacterWorkspace.LAYOUT_VERSION)
-                .dockspaceName(MainDockLayout.CHARACTER_DOCKSPACE_ID)
-                .dock(editor)
-                .build());
-        editor.setResetLayoutAction(() -> layouts.requestReset(BuiltinWorkspaces.CHARACTER));
-        context.menuEntries().register(MenuItem.of("character.tools.open", TopMenu.TOOLS, 145, "Character Editor",
-                editor::show));
         context.fileTypes().register(BuiltinFileTypes.OMCHAR);
-        context.fileOpeners().register(new FileOpener(BuiltinFileTypes.OMCHAR.id(), editor::openFile));
         context.mcpTools().register(BuiltinMcpTools.CHARACTER);
         context.guideTopics().register(BuiltinKnowledge.topic("character"));
         context.lifecycle().register(new LifecycleListener() {
             @Override
             public void shuttingDown() {
-                editor.cleanup();
                 sessions.close();
             }
         });

@@ -121,16 +121,6 @@ class WorkspaceDefaultLayoutTest {
     }
 
     @Test
-    void theCharacterLayoutDocksEveryPanel() {
-        Contributions<WorkspaceDescriptor> workspaces = WorkspaceFixtures.builtins();
-        com.openmason.main.systems.character.CharacterWorkspace character =
-                new com.openmason.main.systems.character.CharacterWorkspace(null, new StatusService(),
-                        new WorkspaceState(workspaces), new com.openmason.main.systems.character.CharacterSessions());
-        assertEquals(8, character.panelWindows().size());
-        assertDocksEveryPanel("Character", character.panelWindows(), character);
-    }
-
-    @Test
     void theAnimationGraphLayoutDocksEveryPanel() {
         Contributions<WorkspaceDescriptor> workspaces = WorkspaceFixtures.builtins();
         com.openmason.main.systems.animgraph.AnimGraphWorkspace graph =

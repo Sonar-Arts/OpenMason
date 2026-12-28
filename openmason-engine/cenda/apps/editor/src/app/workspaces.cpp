@@ -24,6 +24,17 @@ void Workspaces::show_first(ImGuiID node, const char* panel) {
     if (ImGuiDockNode* n = ImGui::DockBuilderGetNode(node)) n->SelectedTabId = ImHashStr("#TAB", 0, ImHashStr(panel));
 }
 
+void Workspaces::dock_tabs(ImGuiID node, std::initializer_list<const char*> panels) {
+    short order = 0;
+    for (const char* panel : panels) {
+        ImGui::DockBuilderDockWindow(panel, node);
+        // A window that was never drawn only has settings yet.
+        if (ImGuiWindow* w = ImGui::FindWindowByName(panel)) w->DockOrder = order;
+        else if (ImGuiWindowSettings* s = ImGui::FindWindowSettingsByID(ImHashStr(panel))) s->DockOrder = order;
+        ++order;
+    }
+}
+
 void Workspaces::open(std::string_view id) {
     if (!registry_.find(id)) return;
     open_.insert(std::string(id));

@@ -86,6 +86,8 @@ public:
     static ImGuiID dock_space_id(std::string_view workspace);
     // For build_layout: of the panels docked in this node, the one that shows.
     static void show_first(ImGuiID node, const char* panel);
+    // For build_layout: docks these in one node, their tabs in this order, whatever order they are drawn in.
+    static void dock_tabs(ImGuiID node, std::initializer_list<const char*> panels);
 
 private:
     void draw_dock(WorkspaceInfo& w, float seconds);

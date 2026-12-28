@@ -333,7 +333,7 @@ private:
             joints.push_back(d);
             ids.push_back(bones[b].id);
             names.push_back(bones[b].name);
-            a_.bones.push_back(text(bones[b].name));
+            a_.bones.push_back({text(bones[b].id), text(bones[b].name), d.parent});
         }
         a_.rig.reset(cr_rig_create(joints.data(), static_cast<std::int32_t>(joints.size()), ids.data(), names.data()));
         if (!a_.rig) fail("skeleton", cr_last_error());

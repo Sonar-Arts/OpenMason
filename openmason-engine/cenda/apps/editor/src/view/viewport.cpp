@@ -135,7 +135,7 @@ void Viewport::render(int width, int height, const Camera& camera, std::span<con
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-    if (options.grid) draw_grid(view, projection);
+    if (options.grid) draw_grid(view, projection, options.ground);
     drawn_.resize(scenes.size());
     for (std::size_t i = 0; i < scenes.size(); ++i) {
         drawn_[i] = {};
@@ -186,7 +186,10 @@ std::optional<Picked> Viewport::hover(const PickQuery& query) {
     return pick_->soon(p, query);
 }
 
-void Viewport::draw_grid(const Mat4& view, const Mat4& projection) {
+void Viewport::draw_grid(const Mat4& camera, const Mat4& projection, float height) {
+    // The shader's ground is y = 0.
+    Mat4 view = camera;
+    for (std::size_t r = 0; r < 3; ++r) view[12 + r] += camera[4 + r] * height;
     const auto at = [this](const char* name) { return glGetUniformLocation(grid_, name); };
     glUseProgram(grid_);
     glUniformMatrix4fv(at("uViewMatrix"), 1, GL_FALSE, view.data());
@@ -213,10 +216,14 @@ Pickable Viewport::posed(const Scene& scene, const std::vector<bool>* parts) con
     p.plan = scene.model->plan_.get();
     p.table = scene.table;
     p.placed = scene.placed;
-    p.joints.resize(static_cast<std::size_t>(a.joint_count()) * 16);
-    const Mat4 base = identity();
-    check(cr_rig_pose(a.rig.get(), scene.clip, scene.time, nullptr, 0, nullptr, 0, base.data(), p.joints.data(), nullptr, nullptr), "pose",
-          cr_last_error());
+    if (scene.skin) {
+        p.joints.assign(scene.skin, scene.skin + a.joint_count() * 16);
+    } else {
+        p.joints.resize(static_cast<std::size_t>(a.joint_count()) * 16);
+        const Mat4 base = identity();
+        check(cr_rig_pose(a.rig.get(), scene.clip, scene.time, nullptr, 0, nullptr, 0, base.data(), p.joints.data(), nullptr, nullptr), "pose",
+              cr_last_error());
+    }
     p.parts.resize(a.parts.size() / 64 + 1);
     for (std::size_t i = 0; i < a.parts.size(); ++i) {
         const bool shows = parts && i < parts->size() ? (*parts)[i] : a.parts[i].visible;

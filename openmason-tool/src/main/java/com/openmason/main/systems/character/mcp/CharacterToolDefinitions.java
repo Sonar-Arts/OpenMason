@@ -13,8 +13,8 @@ import static com.openmason.main.systems.mcp.McpArgs.optBool;
 import static com.openmason.main.systems.mcp.McpArgs.optString;
 
 /**
- * The {@code character} MCP group (OpenMason #163): characterize a model into an {@code .omchar} through the
- * character open in the Character tab. Every editing tool is one undo step (char_undo). Guide: describe_api
+ * The {@code character} MCP group (OpenMason #163): characterize a model into an {@code .omchar}, one open character
+ * at a time. Every editing tool is one undo step (char_undo). Guide: describe_api
  * topic:"character".
  */
 public final class CharacterToolDefinitions {
@@ -29,8 +29,8 @@ public final class CharacterToolDefinitions {
 
     public void registerAll(McpToolRegistry registry) {
         registry.register(new McpTool("char_open",
-                "Open an .omchar ('path') or start a character for a model file ('model': .omo or a plugin's model container) in the "
-                        + "Character tab. Guide: describe_api topic:'character'.",
+                "Open an .omchar ('path') or start a character for a model file ('model': .omo or a plugin's model container). "
+                        + "Guide: describe_api topic:'character'.",
                 schema().str("path", "An .omchar").str("model", "A model to characterize")
                         .bool("discard", "Drop unsaved changes of the open character").build(),
                 args -> service.open(optString(args, "path"), optString(args, "model"), optBool(args, "discard", false))));
@@ -82,7 +82,7 @@ public final class CharacterToolDefinitions {
                 args -> service.lock(optBool(args, "unlock", false))));
 
         registry.register(new McpTool("char_undo",
-                "Undo (or redo:true) the last character edit (tab and tools share one history).",
+                "Undo (or redo:true) the last character edit.",
                 schema().bool("redo", "Redo instead").build(),
                 args -> service.undo(optBool(args, "redo", false))));
 

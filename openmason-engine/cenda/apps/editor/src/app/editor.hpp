@@ -1,6 +1,7 @@
 // The editor: everything put together, one frame at a time.
 #pragma once
 
+#include "app/character_workspace.hpp"
 #include "app/file_dialog.hpp"
 #include "app/hub.hpp"
 #include "app/preferences_window.hpp"
@@ -35,6 +36,7 @@ public:
     const std::string& status() const { return status_; }  // the last thing it said there
 
     Viewer& viewer() { return *viewer_; }
+    CharacterWorkspace& characters() { return *characters_; }
     Workspaces& workspaces() { return workspaces_; }
     ProjectBrowser& browser() { return browser_; }
     SaveFlow& saving() { return saving_; }
@@ -50,6 +52,7 @@ private:
     void register_core();
     void create_project(const std::string& name, const fs::path& folder, const ProjectTemplate& t, const std::string& target);
     void close_project();
+    void new_character();  // of a model somebody picks
     void apply_look();
     void apply_general();
     void draw_menus();
@@ -80,6 +83,7 @@ private:
     ProjectBrowser browser_;
     Workspaces workspaces_;
     std::shared_ptr<Viewer> viewer_;
+    std::shared_ptr<CharacterWorkspace> characters_;
     Hub hub_;
     PreferencesWindow preferences_window_;
 

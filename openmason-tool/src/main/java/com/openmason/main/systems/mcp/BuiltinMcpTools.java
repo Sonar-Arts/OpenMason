@@ -175,7 +175,7 @@ public final class BuiltinMcpTools {
 
     // ── openmason.character ─────────────────────────────────────────────────
 
-    /** Characters (OM #163): .omchar characterization through the character open in the Character tab. */
+    /** Characters (OM #163): .omchar characterization, one open character with its undo history. */
     public static final McpToolContribution CHARACTER = new McpToolContribution("character",
             "Characters (.omchar): bone mapping, sockets, validation", c ->
             new com.openmason.main.systems.character.mcp.CharacterToolDefinitions(

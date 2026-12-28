@@ -314,7 +314,7 @@ void Viewer::draw_inspector() {
         for (const auto& [id, m] : asset_->materials) ImGui::BulletText("%s  %d x %d", m.name.c_str(), m.image.width, m.image.height);
     }
     if (!asset_->bones.empty() && ImGui::CollapsingHeader(std::format("Bones ({})###bones", asset_->bones.size()).c_str())) {
-        for (const std::string& b : asset_->bones) ImGui::BulletText("%s", b.c_str());
+        for (const ModelBone& b : asset_->bones) ImGui::BulletText("%s", b.name.c_str());
     }
     if (!asset_->sockets.empty() && ImGui::CollapsingHeader(std::format("Attachment Points ({})###sockets", asset_->sockets.size()).c_str())) {
         for (const std::string& s : asset_->sockets) ImGui::BulletText("%s", s.c_str());

@@ -31,7 +31,7 @@ import java.util.function.Supplier;
 
 /**
  * The {@code char_*} MCP tools' backend (OpenMason #163): every call runs on the main thread against the ONE
- * character the Character tab shows ({@link CharacterSessions}), and every editing call is ONE undo step of its
+ * character that is open ({@link CharacterSessions}), and every editing call is ONE undo step of its
  * native history (all-or-nothing). Characterization, validation, mirroring, fitting and socket placement are
  * native calls; this class marshals arguments and shapes the replies.
  */
@@ -51,7 +51,7 @@ public final class CharacterEditingService {
     private CharacterSessions sessions() {
         CharacterSessions s = sessions.get();
         if (s == null) {
-            throw new IllegalStateException("the Character workspace is unavailable");
+            throw new IllegalStateException("characters are unavailable");
         }
         return s;
     }

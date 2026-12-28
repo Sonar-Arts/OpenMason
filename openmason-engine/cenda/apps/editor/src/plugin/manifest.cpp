@@ -275,7 +275,7 @@ void Contributions::add_core_file_types() {
              FileType{"omp", "Project", ".omp", 0, false},
              FileType{"omanim", "Animation", ".omanim", 0, false},
              FileType{"omanimgraph", "Animation Graph", ".omanimgraph", 0, false},
-             FileType{"omchar", "Character", ".omchar", 0, false},
+             FileType{"omchar", "Character", ".omchar", 4},
              FileType{"omfx", "Particle Library", ".omfx", 0, false},
          }) {
         file_types.add(kCoreId, t);

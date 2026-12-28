@@ -21,7 +21,8 @@ import java.util.Optional;
  * One open character (OpenMason #163): an {@code .omchar} definition, its native undo history
  * ({@link CharacterEditSession}), the model it characterizes (any format the engine model loader reads: .omo, or a
  * model container a game plugin reads) and the profile it maps onto. GL- and ImGui-free:
- * the Character tab and the {@code char_*} MCP tools both edit through this object, so they share one history.
+ * the {@code char_*} MCP tools edit through it, and the animation and graph workspaces load their models through it. The
+ * C++ editor has its own ({@code model/character_document}); {@code CharacterStepsFixtureTest} holds both to the same files.
  *
  * <p>Thin by design (Java feature freeze): every edit, check and measurement is a native call; this class only
  * loads files, finds the model and profile, and caches what the native side computed per revision.
@@ -307,28 +308,6 @@ public final class CharacterDocument implements AutoCloseable {
     public CharacterOverlay overlay() {
         refresh();
         return overlay;
-    }
-
-    /** A joint's point (bone head / part pivot) in the REST pose, model space (where sockets are authored). */
-    public float[] restPoint(int joint) {
-        List<com.openmason.engine.rig.RigJoint> joints = rig.joints();
-        float[] locals = new float[joints.size() * 9];
-        for (int i = 0; i < joints.size(); i++) {
-            var j = joints.get(i);
-            locals[i * 9] = j.pos().x();
-            locals[i * 9 + 1] = j.pos().y();
-            locals[i * 9 + 2] = j.pos().z();
-            locals[i * 9 + 3] = j.rotDeg().x();
-            locals[i * 9 + 4] = j.rotDeg().y();
-            locals[i * 9 + 5] = j.rotDeg().z();
-            locals[i * 9 + 6] = j.scale().x();
-            locals[i * 9 + 7] = j.scale().y();
-            locals[i * 9 + 8] = j.scale().z();
-        }
-        try (CharacterOverlay rest = CharacterOverlay.build(definition, rig, null, locals, null, null)) {
-            float[] p = rest.points();
-            return new float[] {p[joint * 3], p[joint * 3 + 1], p[joint * 3 + 2]};
-        }
     }
 
     /** Forces the caches to rebuild (profile replaced without an edit). */

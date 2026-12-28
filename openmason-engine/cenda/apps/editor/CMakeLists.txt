@@ -50,7 +50,8 @@ add_library(mason_editor_core STATIC
         src/plugin/source.cpp src/plugin/schema.cpp src/plugin/target.cpp src/plugin/manifest.cpp src/plugin/lua_logic.cpp
         src/plugin/host.cpp src/plugin/assets.cpp
         src/model/model_asset.cpp src/model/model_file.cpp src/model/scaffold.cpp src/model/pick_table.cpp
-        src/view/camera.cpp src/view/gizmo.cpp)
+        src/model/character_document.cpp
+        src/view/camera.cpp src/view/gizmo.cpp src/view/character_shapes.cpp)
 target_include_directories(mason_editor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_include_directories(mason_editor_core PRIVATE ${CMAKE_SOURCE_DIR}/libomformat/src)  # its JSON layout
 find_package(Threads REQUIRED)
