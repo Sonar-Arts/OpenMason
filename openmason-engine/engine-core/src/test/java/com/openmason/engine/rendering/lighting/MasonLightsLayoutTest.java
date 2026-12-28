@@ -111,6 +111,10 @@ class MasonLightsLayoutTest {
         m.put("MLT_ERR_ALLOC", (double) MasonLights.ERR_ALLOC);
         m.put("MLT_MAX_NEAR", (double) MasonLights.MAX_NEAR);
         m.put("MLT_MAX_FAR", (double) MasonLights.MAX_FAR);
+        m.put("MLT_FAR_GRID_X", (double) MasonLights.FAR_GRID_X);
+        m.put("MLT_FAR_GRID_Y", (double) MasonLights.FAR_GRID_Y);
+        m.put("MLT_FAR_GRID_Z", (double) MasonLights.FAR_GRID_Z);
+        m.put("MLT_FAR_GRID_CELLS", (double) MasonLights.FAR_GRID_CELLS);
         m.put("MLT_SHADOW_FACES", (double) MasonLights.SHADOW_FACES);
         m.put("MLT_INDIRECT_SIZE", (double) MasonLights.INDIRECT_SIZE);
         m.put("MLT_INDIRECT_GRID", (double) MasonLights.INDIRECT_GRID);
@@ -185,7 +189,7 @@ class MasonLightsLayoutTest {
     void theHandshakeAndTheDocumentedDefaults() {
         requireNative();
         assertEquals(MasonLights.EXPECTED_ABI, MasonLights.abiVersion());
-        assertEquals(new MasonLights.SelectSettings(16, 64, 64f), MasonLights.SelectSettings.defaults());
+        assertEquals(new MasonLights.SelectSettings(16, 1008, 64f), MasonLights.SelectSettings.defaults());
         MasonLights.SunSettings sun = MasonLights.SunSettings.defaults();
         assertEquals(3, sun.cascades());
         assertArrayEquals(new int[]{1, 2, 4}, java.util.Arrays.copyOf(sun.interval(), 3));

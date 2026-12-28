@@ -1384,6 +1384,19 @@ void test_fluids() {
         const uint32_t want = static_cast<uint32_t>(std::lround((0.546875 + 1.0) * 128.0));
         CHECK(q.ybyte(1) == want && q.ybyte(2) == want && q.ybyte(0) == 240 && q.ybyte(3) == 240);
     }
+    // the surface lies below the cell's top, so it is drawn under any block: a see-through shape (a torch, a
+    // flower), a cutout cube, a solid cube
+    const uint16_t covers[3] = {FLOWER, LEAVES, STONE};
+    for (int i = 0; i < 3; ++i) cv_set(w, 6 + i, 7, 7, covers[i]);
+    CHECK(build_gpu_mesh(w, 0, 0, 0, CV_MESH_SMOOTH_LIGHTING, b) == CV_OK);
+    int covered_tops = 0;
+    for (int i = 0; i < b.water_count; ++i) {
+        WQ q{};
+        std::memcpy(q.w, b.water.data() + i * 16, 16);
+        if (q.face() == 0 && q.x() >= 6 && q.x() <= 8 && q.y() == 6 && q.z() == 7) ++covered_tops;
+    }
+    CHECK(covered_tops == 3);
+    for (int i = 0; i < 3; ++i) cv_set(w, 6 + i, 7, 7, AIR);
     // side faces into UNKNOWN space are skipped: put water at the cube edge x = 31
     cv_set(w, 31, 10, 10, WATER);
     cv_layer_set(w, kWaterLayer, 31, 10, 10, 16);

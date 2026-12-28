@@ -1,4 +1,4 @@
-// Mason lights (mlt_lights): the MasonLights uniform block's buffers. One small buffer written at
+// Mason lights (mlt_lights): the MasonLights uniform block's buffers. One buffer written at
 // most once a frame (plus the 16-byte header when the shadow / bounce flags change) and an empty
 // one for draws outside the world; every program that includes /shaders/lighting/point_lights.glsl
 // reads whichever is bound to the binding point.
@@ -36,6 +36,7 @@ bool require_gl() {
 
 namespace {
 
+constexpr gl::GLenum kMaxUniformBlockSize = 0x8A30;  // GL_MAX_UNIFORM_BLOCK_SIZE
 constexpr int kMaxBinding = 35;  // GL 3.3 guarantees 36 uniform-buffer binding points
 
 // Writes `bytes` at `offset` of `buffer`, keeping the host's UNIFORM_BUFFER binding.
@@ -91,6 +92,13 @@ mlt_lights* mlt_lights_create(int32_t binding) {
         return nullptr;
     }
     if (!require_gl()) return nullptr;
+    gl::GLint block_limit = 0;
+    gl::api().glGetIntegerv(kMaxUniformBlockSize, &block_limit);
+    if (static_cast<size_t>(block_limit) < sizeof(float) * MLT_BLOCK_FLOATS) {
+        set_error("the light block needs " + std::to_string(sizeof(float) * MLT_BLOCK_FLOATS) +
+                  " bytes; this driver's GL_MAX_UNIFORM_BLOCK_SIZE is " + std::to_string(block_limit));
+        return nullptr;
+    }
     mlt_lights* lights = new (std::nothrow) mlt_lights();
     if (lights == nullptr) {
         set_error("out of memory");

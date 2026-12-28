@@ -83,6 +83,39 @@ void put_int_row(float* out, int row, int32_t x, int32_t y, int32_t z, int32_t w
     std::memcpy(out + row * 4, v, sizeof(v));
 }
 
+// Where the block's uint arrays hold entry `i`.
+void put_uint(float* out, int first_row, int i, uint32_t v) { std::memcpy(out + first_row * 4 + i, &v, sizeof(v)); }
+
+// The wrapped grid coordinate of a render coordinate along an axis of `size` cells (a power of two).
+int grid_axis(float render, float cells_per_block, int size) {
+    // Far past any drawable distance only the cast matters: it must stay defined.
+    float c = std::clamp(std::floor(render * cells_per_block), -1.0e9f, 1.0e9f);
+    return static_cast<int>(c) & (size - 1);
+}
+
+// Groups the packed far lights by grid cell (a counting sort, so a cell keeps their order).
+void put_far_grid(float* out, int count, float cells_per_block) {
+    int cell_of[MLT_MAX_FAR];
+    int runs[MLT_FAR_GRID_CELLS] = {};
+    for (int i = 0; i < count; i++) {
+        const float* p = out + (kRowFarPos + i) * 4;
+        int x = grid_axis(p[0], cells_per_block, MLT_FAR_GRID_X);
+        int y = grid_axis(p[1], cells_per_block, MLT_FAR_GRID_Y);
+        int z = grid_axis(p[2], cells_per_block, MLT_FAR_GRID_Z);
+        cell_of[i] = x + MLT_FAR_GRID_X * (z + MLT_FAR_GRID_Z * y);
+        runs[cell_of[i]]++;
+    }
+    int next[MLT_FAR_GRID_CELLS];
+    int first = 0;
+    for (int c = 0; c < MLT_FAR_GRID_CELLS; c++) {
+        next[c] = first;
+        if (runs[c] != 0)
+            put_uint(out, kRowFarCells, c, (static_cast<uint32_t>(first) << 16) | static_cast<uint32_t>(runs[c]));
+        first += runs[c];
+    }
+    for (int i = 0; i < count; i++) put_uint(out, kRowFarIndex, next[cell_of[i]]++, static_cast<uint32_t>(i));
+}
+
 }  // namespace
 
 extern "C" {
@@ -214,8 +247,10 @@ int32_t mlt_lights_pack(const mlt_lights_frame* frame, const mlt_light* lights, 
             published[i].pulse = pulse;
         }
     }
+    const float cells_per_block = 1.0f / (2.0f * frame->radius);
+    put_far_grid(out, far, cells_per_block);
     put_int_row(out, kRowHeader, near, far, shadows != 0 ? 1 : 0, indirect != 0 ? 1 : 0);
-    put_row(out, kRowLook, frame->soft_cap, frame->night_ambient, frame->day_ambient, 0.0f);
+    put_row(out, kRowLook, frame->soft_cap, frame->night_ambient, frame->day_ambient, cells_per_block);
     return MLT_OK;
 }
 

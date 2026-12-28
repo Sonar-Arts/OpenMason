@@ -15,6 +15,7 @@
 #include <random>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -135,7 +136,7 @@ std::vector<mlt_selection> reference_select(const mlt_select_settings& s, const 
 void test_select_rules() {
     mlt_select_settings s{};
     CHECK(mlt_select_settings_default(&s) == MLT_OK);
-    CHECK(s.near_capacity == 16 && s.far_capacity == 64 && s.local_reach == 64.0f);
+    CHECK(s.near_capacity == 16 && s.far_capacity == MLT_MAX_FAR && s.local_reach == 64.0f);
     s.near_capacity = 2;
     s.far_capacity = 2;
     s.local_reach = 10.0f;
@@ -265,7 +266,7 @@ void test_pack() {
     CHECK(int_bits(block[1]) == 1);
     CHECK(int_bits(block[2]) == 1);
     CHECK(int_bits(block[3]) == 0);
-    CHECK(block[4] == 0.95f && block[5] == 0.3f && block[6] == 1.0f && block[7] == 0.0f);
+    CHECK(block[4] == 0.95f && block[5] == 0.3f && block[6] == 1.0f && block[7] == 1.0f / 19.0f);
     // Near light 0: exact render position at 2^40.
     const float* p0 = block.data() + 2 * 4;
     CHECK(p0[0] == 3.25f && p0[1] == 3.5f && p0[2] == -1.75f && p0[3] == 9.5f);
@@ -277,7 +278,7 @@ void test_pack() {
     // Far light 0.
     const float* fp = block.data() + (2 + 32) * 4;
     CHECK(fp[0] == -100.0f && fp[1] == 74.0f && fp[2] == 0.0f && fp[3] == 9.5f);
-    const float* fc = block.data() + (2 + 32 + 64) * 4;
+    const float* fc = block.data() + (2 + 32 + MLT_MAX_FAR) * 4;
     CHECK(fc[3] == 0.0f && fc[0] == 1.0f * k);
     CHECK(pub[0].slot == 0 && pub[1].slot == -1 && pub[2].slot == 1);
     CHECK(pub[0].pulse == mlt_light_pulse(0.45f, 1.2f));
@@ -296,6 +297,63 @@ void test_pack() {
     CHECK(mlt_lights_pack(&bad_frame, lights.data(), 1, 0, 0, block.data(), nullptr) == MLT_ERR_ARG);
 }
 
+// far_lights.glsl's walk over the packed block: the far lights within reach of p, as it meets them.
+std::vector<int> lights_reaching(const std::vector<float>& block, const float p[3]) {
+    const int cells = 2 + 32 + 2 * MLT_MAX_FAR, index = cells + MLT_FAR_GRID_CELLS / 4;
+    const int size[3] = {MLT_FAR_GRID_X, MLT_FAR_GRID_Y, MLT_FAR_GRID_Z};
+    int corner[3];
+    for (int a = 0; a < 3; a++) corner[a] = static_cast<int>(std::floor(p[a] * block[7] - 0.5f));
+    std::vector<int> met;
+    for (int c = 0; c < 8; c++) {
+        const int step[3] = {c & 1, (c >> 1) & 1, c >> 2};
+        int g[3];
+        for (int a = 0; a < 3; a++) g[a] = (corner[a] + step[a]) & (size[a] - 1);
+        int cell = g[0] + MLT_FAR_GRID_X * (g[2] + MLT_FAR_GRID_Z * g[1]);
+        int run = int_bits(block[static_cast<size_t>(cells * 4 + cell)]);
+        for (int k = run >> 16; k < (run >> 16) + (run & 0xFFFF); k++) {
+            int i = int_bits(block[static_cast<size_t>(index * 4 + k)]);
+            const float* l = block.data() + (2 + 32 + i) * 4;
+            float dx = l[0] - p[0], dy = l[1] - p[1], dz = l[2] - p[2];
+            if (dx * dx + dy * dy + dz * dz < l[3] * l[3]) met.push_back(i);
+        }
+    }
+    std::sort(met.begin(), met.end());
+    return met;
+}
+
+// The grid finds exactly the far lights that reach a point, each once: dense and sparse layouts, across
+// the wrap and on both sides of the origin; a full far tier, and one light past it.
+void test_far_grid() {
+    std::mt19937 rng(1024);
+    std::vector<float> block(MLT_BLOCK_FLOATS);
+    const mlt_lights_frame f = frame_at(0, 0, 0);
+    size_t met = 0;
+    for (float extent : {15.0f, 80.0f, 400.0f, 3000.0f}) {
+        std::uniform_real_distribution<float> across(-extent, extent), up(-60.0f, 60.0f);
+        for (int count : {1, 40, MLT_MAX_FAR + 1}) {
+            std::vector<mlt_light> lights;
+            for (int i = 0; i < count; i++) lights.push_back(light_at(across(rng), up(rng), across(rng), 1));
+            CHECK(mlt_lights_pack(&f, lights.data(), count, 0, 0, block.data(), nullptr) == MLT_OK);
+            const int packed = std::min(count, MLT_MAX_FAR);
+            CHECK(int_bits(block[1]) == packed);
+            for (int s = 0; s < 500; s++) {
+                const float* near = block.data() + (2 + 32 + static_cast<int>(rng() % static_cast<unsigned>(packed))) * 4;
+                std::uniform_real_distribution<float> off(-12.0f, 12.0f);
+                const float p[3] = {near[0] + off(rng), near[1] + off(rng), near[2] + off(rng)};
+                std::vector<int> expected;
+                for (int i = 0; i < packed; i++) {
+                    const float* l = block.data() + (2 + 32 + i) * 4;
+                    float dx = l[0] - p[0], dy = l[1] - p[1], dz = l[2] - p[2];
+                    if (dx * dx + dy * dy + dz * dz < l[3] * l[3]) expected.push_back(i);
+                }
+                CHECK(lights_reaching(block, p) == expected);
+                met += expected.size();
+            }
+        }
+    }
+    CHECK(met > 5000);
+}
+
 std::string read_file(const std::string& path) {
     std::ifstream in(path);
     std::stringstream s;
@@ -308,11 +366,20 @@ void test_glsl_block() {
     CHECK(!block.empty());
     CHECK(block.find("#define MAX_POINT_LIGHTS " + std::to_string(MLT_MAX_NEAR) + "\n") != std::string::npos);
     CHECK(block.find("#define MAX_FAR_POINT_LIGHTS " + std::to_string(MLT_MAX_FAR) + "\n") != std::string::npos);
+    const std::pair<const char*, int> grid[] = {{"FAR_LIGHT_GRID_X", MLT_FAR_GRID_X},
+                                                {"FAR_LIGHT_GRID_Y", MLT_FAR_GRID_Y},
+                                                {"FAR_LIGHT_GRID_Z", MLT_FAR_GRID_Z},
+                                                {"FAR_LIGHT_CELL_ROWS", MLT_FAR_GRID_CELLS / 4},
+                                                {"FAR_LIGHT_INDEX_ROWS", MLT_MAX_FAR / 4}};
+    for (const auto& [name, value] : grid)
+        CHECK(block.find("#define " + std::string(name) + " " + std::to_string(value) + "\n") != std::string::npos);
     // The members in the packer's row order.
     const char* members[] = {"ivec4 u_pointLightHeader;", "vec4 u_pointLightLook;",
                              "vec4 u_pointLightPos[MAX_POINT_LIGHTS];", "vec4 u_pointLightColor[MAX_POINT_LIGHTS];",
                              "vec4 u_farLightPos[MAX_FAR_POINT_LIGHTS];",
-                             "vec4 u_farLightColor[MAX_FAR_POINT_LIGHTS];"};
+                             "vec4 u_farLightColor[MAX_FAR_POINT_LIGHTS];",
+                             "uvec4 u_farLightCells[FAR_LIGHT_CELL_ROWS];",
+                             "uvec4 u_farLightIndex[FAR_LIGHT_INDEX_ROWS];"};
     size_t at = block.find("uniform MasonLights {");
     CHECK(at != std::string::npos);
     for (const char* m : members) {
@@ -545,6 +612,7 @@ int main() {
     test_select_rules();
     test_select_matches_reference();
     test_pack();
+    test_far_grid();
     test_glsl_block();
     test_sun();
     test_indirect_volume();
