@@ -82,9 +82,25 @@ void MeshWorkspace::create() {
     if (!create("New Model", {reinterpret_cast<const char*>(co_bytes_data(bytes.get())), static_cast<std::size_t>(co_bytes_size(bytes.get()))}, false, &error) && say) say(error);
 }
 
+void MeshWorkspace::create_default() {
+    if (!documents_.all().empty()) return;
+    create();
+    if (!documents_.all().empty()) default_ = documents_.all().back();
+}
+
+void MeshWorkspace::drop_default() {
+    const auto untouched = std::static_pointer_cast<OpenMesh>(default_.lock());
+    default_.reset();
+    if (untouched && untouched->path().empty() && !untouched->unsaved() && !untouched->history().can_undo() && !untouched->history().can_redo()) {
+        documents_.close(untouched.get());
+    }
+}
+
 bool MeshWorkspace::create(const std::string& name, std::string_view omo, bool only_copy, std::string* error) {
     try {
-        documents_.add(std::make_shared<OpenMesh>(name, omo));
+        auto made = std::make_shared<OpenMesh>(name, omo);
+        drop_default();
+        documents_.add(std::move(made));
     } catch (const std::exception& e) {
         if (error) *error = e.what();
         return false;
@@ -98,7 +114,9 @@ bool MeshWorkspace::create(const std::string& name, std::string_view omo, bool o
 bool MeshWorkspace::open_file(const fs::path& file, std::string* error) {
     if (const Document* open = documents_.find(file)) return documents_.activate(open), true;
     try {
-        documents_.add(std::make_shared<OpenMesh>(file));
+        auto opened = std::make_shared<OpenMesh>(file);
+        drop_default();
+        documents_.add(std::move(opened));
     } catch (const std::exception& e) {
         if (error) *error = e.what();
         return false;
@@ -135,7 +153,7 @@ void MeshWorkspace::save_session(ProjectSession& project) {
 }
 
 void MeshWorkspace::restore_session(const ProjectSession& project) {
-    if (!project.is_open()) return;
+    if (!project.is_open()) return create_default();
     stored_ = project.file().viewport();
     options_.grid = stored_.grid;
     options_.unrendered = stored_.unrendered;
@@ -144,7 +162,7 @@ void MeshWorkspace::restore_session(const ProjectSession& project) {
     snaps_ = stored_.snap;
     snap_step_ = stored_.snap_increment;
     const fs::path model = project.resolve(project.file().model());
-    if (lower(to_utf8(model.extension())) != MeshDocument::kExtension || !open_file(model, nullptr)) return;
+    if (lower(to_utf8(model.extension())) != MeshDocument::kExtension || !open_file(model, nullptr)) return create_default();
     const CameraState c = project.file().camera();
     Camera& camera = active()->camera;
     camera.set_mode(c.mode == "FIRST_PERSON" ? Camera::Mode::walk : Camera::Mode::orbit);
@@ -396,6 +414,7 @@ void MeshWorkspace::follow_choice(const OpenMesh& m) {
 }
 
 void MeshWorkspace::draw_panels(float seconds, bool shown) {
+    const auto kept = documents_.all();  // the project panel may close the untouched model by opening another
     OpenMesh* const m = active();
     if (!shown) return;
     if (m) {

@@ -160,6 +160,9 @@ void hub_and_project(const AppPaths& paths, Window& window) {
     const fs::path file = paths.projects() / "My Fence" / "My Fence.omp";
     CHECK(fs::exists(file) && !s.editor.in_hub() && s.editor.session().is_open());
     CHECK(s.editor.session().target() == "stonebreak");  // the first game there is
+    // It begins with a blank model in the model editor.
+    CHECK(s.editor.workspaces().active() == MeshWorkspace::kId);
+    CHECK(s.editor.models().active() && s.editor.models().active()->state()->parts.size() == 1 && !s.editor.models().active()->unsaved());
 
     // A model beside it, opened, belongs to the project once that is saved.
     CHECK(!s.editor.session().dirty());

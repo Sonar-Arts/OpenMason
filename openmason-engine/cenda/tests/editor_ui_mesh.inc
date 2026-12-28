@@ -143,12 +143,16 @@ void models(const AppPaths& paths, Window& window) {
     // By the button of the project panel.
     s.editor.workspaces().open(MeshWorkspace::kId);
     s.frames(4);
-    CHECK(!w.active());
+    // The project records no model, so there is a block to begin with. It is no document yet, and gives way to one.
+    const Document* const blank = w.active();
+    CHECK(blank && blank->path().empty() && !blank->unsaved());
+    s.run("project.save");
+    CHECK(ProjectFile::parse(*read_file(project_file))->model().empty());
     ImGui::SetWindowFocus("Project###model.browser");
     s.frames(3);
     s.press("Project###model.browser", {"New Model"});
     OpenMesh* m = w.active();
-    CHECK(m != nullptr);
+    CHECK(m != nullptr && m != blank && w.documents()->all().size() == 1);
     if (!m) return;
 
     // 1. A new document is a block, in front, with every panel docked and no unsaved edit yet.

@@ -367,6 +367,7 @@ void Editor::new_animation() {
 
 void Editor::start() {
     apply_look();
+    models_->create_default();
     plugins_.event("started");
 }
 

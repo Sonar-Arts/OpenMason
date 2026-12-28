@@ -46,6 +46,8 @@ public:
         : session_(session), preferences_(preferences), saving_(saving), browser_(browser) {}
 
     void create();  // a block
+    // The block there is while nothing else is open: no document until somebody edits it, and gone once another model opens.
+    void create_default();
     // Something new from the bytes of an .omo. only_copy: closing it asks, though nobody has edited it. False with the reason.
     bool create(const std::string& name, std::string_view omo, bool only_copy, std::string* error);
     OpenMesh* active() const { return static_cast<OpenMesh*>(documents_.active()); }
@@ -144,6 +146,8 @@ private:
     SaveFlow& saving_;
     ProjectBrowser& browser_;
     DocumentSet documents_;
+    std::weak_ptr<Savable> default_;
+    void drop_default();
     ViewportPanel panel_;
     ViewportPanel::Result view_;
     ViewOptions options_;
