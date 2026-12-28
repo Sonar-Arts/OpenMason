@@ -45,6 +45,8 @@ those look odd. Before writing one, read its Java view code and take the numbers
 Agreed on (2026-12-28), for the whole editor:
 - Turning the mouse wheel up moves closer. In the Java editor it moves away, half as fast.
 - The project panel has "New Model" and "Refresh" in a row of their own, also without a project: it is docked where it is narrow.
+- "Open Model..." lists every file type the editor opens, and "Save Model" is named after what is in front ("Save Character").
+- The blank model is called "New Model", has no texture, and is unsaved only once it was edited. Java's is "Untitled Block", gray, and unsaved from the start.
 - The File menu is Java's (`Editor::draw_file_menu`). It gets the four entries for scenes with the scene viewer (#207).
 
 ## An editing workspace
