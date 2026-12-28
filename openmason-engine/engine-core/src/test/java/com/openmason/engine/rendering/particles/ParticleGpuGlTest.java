@@ -412,7 +412,7 @@ class ParticleGpuGlTest {
         assertTrue(g(px) > 200 && r(px) < 50, "then its child, born where it died: rgb(" + r(px) + "," + g(px) + ","
                 + b(px) + ")");
         assertEquals(0, s.liveCount(), "no CPU particles were involved");
-        assertTrue(s.compile(child).gpu, "the CPU-authored child was promoted to the GPU");
+        assertEquals(2, renderer.gpu().poolCount(), "the CPU-authored child was promoted to the GPU");
 
         // TRAIL: a moving parent leaves children behind it.
         ParticleEffect dot = square("dot", 0xFFFFFFFF).size(0.1f, 0.1f).lifetime(1f, 1f).build();
@@ -506,7 +506,7 @@ class ParticleGpuGlTest {
         }
         assertTrue(renderer.gpu().eventCapacity(pop) >= 3000, "grown to the burst: "
                 + renderer.gpu().eventCapacity(pop) + ", pools " + renderer.gpu().poolCount() + ", events "
-                + events[0] + ", dropped " + s.gpuQueue().eventsDroppedTotal);
+                + events[0]);
         assertEquals(3000, events[0], "after growing, a 3000-particle burst reports every death");
         fx.close();
     }

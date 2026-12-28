@@ -85,14 +85,14 @@ class FxWorldTest {
             assertEquals(plain.liveCount(), viaFx.liveCount(), n + " live");
             int live = plain.liveCount();
             for (int i = 0; i < live; i++) {
-                assertEquals(plain.px[i], viaFx.px[i], 0f, n + " px " + i);
-                assertEquals(plain.py[i], viaFx.py[i], 0f, n + " py " + i);
-                assertEquals(plain.pz[i], viaFx.pz[i], 0f, n + " pz " + i);
-                assertEquals(plain.vx[i], viaFx.vx[i], 0f, n + " vx " + i);
-                assertEquals(plain.age[i], viaFx.age[i], 0f, n + " age " + i);
-                assertEquals(plain.size0[i], viaFx.size0[i], 0f, n + " size " + i);
-                assertEquals(plain.tint[i], viaFx.tint[i], n + " tint " + i);
-                assertEquals(plain.effectId[i], viaFx.effectId[i], n + " effect " + i);
+                assertEquals(plain.px(i), viaFx.px(i), 0f, n + " px " + i);
+                assertEquals(plain.py(i), viaFx.py(i), 0f, n + " py " + i);
+                assertEquals(plain.pz(i), viaFx.pz(i), 0f, n + " pz " + i);
+                assertEquals(plain.vx(i), viaFx.vx(i), 0f, n + " vx " + i);
+                assertEquals(plain.age(i), viaFx.age(i), 0f, n + " age " + i);
+                assertEquals(plain.size0(i), viaFx.size0(i), 0f, n + " size " + i);
+                assertEquals(plain.tint(i), viaFx.tint(i), n + " tint " + i);
+                assertEquals(plain.effectId(i), viaFx.effectId(i), n + " effect " + i);
             }
             assertEquals(live, inst.liveParticles(), n + ": the instance counts every particle it caused");
         }
@@ -185,11 +185,11 @@ class FxWorldTest {
         run(world, 1f);
         assertEquals(50, inst.liveParticles(), 1, "intensity 0.5 halves the 100/s rate");
         for (int i = 0; i < s.liveCount(); i++) {
-            assertEquals(3f, s.size0[i], 1e-6f, "size × 3");
-            assertEquals(0xFF800080, s.tint[i], "tint multiplied in");
-            float speed = (float) Math.sqrt(s.vx[i] * s.vx[i] + s.vy[i] * s.vy[i] + s.vz[i] * s.vz[i]);
+            assertEquals(3f, s.size0(i), 1e-6f, "size × 3");
+            assertEquals(0xFF800080, s.tint(i), "tint multiplied in");
+            float speed = (float) Math.sqrt(s.vx(i) * s.vx(i) + s.vy(i) * s.vy(i) + s.vz(i) * s.vz(i));
             assertEquals(2f * (0.5f + 0.5f * 3f), speed, 1e-4f, "speed × (0.5 + 0.5 × scale)");
-            assertTrue(s.vx[i] > 0.99f * speed, "launched along the aim parameter");
+            assertTrue(s.vx(i) > 0.99f * speed, "launched along the aim parameter");
             assertEquals(2.0, s.worldZ(i), 1e-4, "offset = 2 × shift");
         }
 
@@ -295,7 +295,7 @@ class FxWorldTest {
         assertEquals(20, s.liveCount());
         for (int i = 0; i < s.liveCount(); i++) {
             assertSame(child, s.effectOf(i));
-            assertEquals(0x00FF00FF, s.tint[i], "spawned with the target emitter's tint");
+            assertEquals(0x00FF00FF, s.tint(i), "spawned with the target emitter's tint");
         }
         assertEquals(20, inst.liveParticles());
     }
@@ -490,7 +490,7 @@ class FxWorldTest {
         boolean dust = false, greyDebris = false;
         for (int i = 0; i < s.liveCount(); i++) {
             dust |= s.effectOf(i) == ParticleLibrary.Presets.DUST;
-            greyDebris |= s.effectOf(i) == ParticleLibrary.Presets.DEBRIS && (s.tint[i] >>> 24) <= 0x80;
+            greyDebris |= s.effectOf(i) == ParticleLibrary.Presets.DEBRIS && (s.tint(i) >>> 24) <= 0x80;
         }
         assertTrue(dust, "landings kicked up dust");
         assertTrue(greyDebris, "debris tinted by the parameter");

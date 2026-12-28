@@ -1,24 +1,17 @@
-package com.openmason.engine.rendering.particles;
+package com.openmason.engine.rendering.particles.frozen;
+
+// The Java simulation as it was when the native one replaced it (OpenMason #200). The reference of ParticleParityTest: never edit.
+
+import com.openmason.engine.rendering.particles.ParticleEffect;
 
 import java.util.List;
 
-/**
- * A {@link ParticleEffect} flattened into the plain fields the simulation and the batch builder read in
- * their inner loops: radians instead of degrees, spans instead of max, a normalized launch direction with a
- * precomputed orthonormal basis, colour and size keys as flat arrays (evaluated exactly at every key), the
- * sprite as its GPU frame code and the sub-emitters as parallel arrays. Built once per system per effect.
- * {@link #dragMul} (once per update) and {@link #live} (per spawn/death) are the only fields that change.
- */
-final class CompiledEffect {
+public final class FrozenCompiledEffect {
 
-    /** GPU frame code for the procedural soft disc. */
-    static final int FRAME_SOFT_DISC = 0xFFFF;
-    /** GPU frame code for the procedural square. */
-    static final int FRAME_SQUARE = 0xFFFE;
-    /** GPU frame code for a texture the sprite layers do not hold (a magenta checker, so it is noticed). */
-    static final int FRAME_MISSING = 0xFFFD;
-    /** Frame codes at or above this are procedural; below it a code is a texture-array layer. */
-    static final int FIRST_PROCEDURAL_FRAME = 0xFFF0;
+        static final int FRAME_SOFT_DISC = 0xFFFF;
+        static final int FRAME_SQUARE = 0xFFFE;
+        static final int FRAME_MISSING = 0xFFFD;
+        static final int FIRST_PROCEDURAL_FRAME = 0xFFF0;
     static final int TRIGGER_BIRTH = 0, TRIGGER_DEATH = 1, TRIGGER_COLLISION = 2, TRIGGER_TRAIL = 3;
 
     final ParticleEffect source;
@@ -30,44 +23,32 @@ final class CompiledEffect {
     final float radius, halfX, halfY, halfZ;
     final float speedMin, speedSpan;
     final float dirX, dirY, dirZ;
-    /** Orthonormal basis perpendicular to the direction (cone sampling). */
-    final float uX, uY, uZ, vX, vY, vZ;
+        final float uX, uY, uZ, vX, vY, vZ;
     final float cosSpread;
     final float gravityX, gravityY, gravityZ;
     final float drag, wind;
     final float startSizeMin, startSizeSpan, endSizeMin, endSizeSpan;
-    /** Colour keys: life fraction (ascending) and straight RGBA 0..1 ({@code 4 ×}). Start/end = two keys. */
-    final float[] colorT;
+        final float[] colorT;
     final float[] colorV;
-    /** Size multiplier keys; null = constant 1. */
-    final float[] sizeT;
+        final float[] sizeT;
     final float[] sizeV;
     final float colorJitter;
     final float fadeIn, fadeOut, invFadeIn, invFadeOut;
     final float additive;
     final boolean emissive;
     final float softness;
-    /** {@link ParticleEffect.Orientation#ordinal()}. */
-    final int orientation;
+        final int orientation;
     final float stretch;
     final float rotMin, rotSpan, spinMin, spinSpan;
-    /**
-     * GPU frame code per flipbook frame: {@link #FRAME_SOFT_DISC}/{@link #FRAME_SQUARE} (one entry) for the
-     * procedural sprites, else each texture's array layer or {@link #FRAME_MISSING}. Rewritten in place by
-     * {@link #resolve} when the sprite layers change.
-     */
-    final int[] frames;
-    /** {@link ParticleEffect#textures} in frame order (empty for the procedural sprites). */
-    final String[] textureNames;
-    /** Number of {@link #frames} (≥ 1). */
-    final int frameCount;
+        final int[] frames;
+        final String[] textureNames;
+        final int frameCount;
     final boolean textured, animate;
     final boolean collides;
     final float bounce, friction;
 
     // ---- sub-emitters (parallel arrays; resolved to compiled targets by the system) ----
-    /** Rewritten in place by {@link ParticleSystem#replace} when a target is hot-swapped. */
-    final CompiledEffect[] subTarget;
+        final FrozenCompiledEffect[] subTarget;
     final int[] subTrigger;
     final int[] subCount;
     final float[] subRate;
@@ -78,42 +59,20 @@ final class CompiledEffect {
     final int maxLive;
     final float budgetFraction;
     final float lodDistance;
-    /** Live particles of this effect in the owning system. */
-    int live;
+        int live;
 
     // ---- GPU simulation (OM #100) ----
-    /**
-     * Simulated by the GPU backend: the effect (or a GPU effect spawning it as a sub-emitter) asks for it and its
-     * system runs GPU effects on the GPU. Changes when the system switches backends.
-     */
-    boolean gpu;
-    /**
-     * Longest time (s) a particle of this effect and its sub-emitter descendants can live after its birth: what the
-     * liveness ledger waits for.
-     */
-    final float gpuChainLife;
-    /** Particles the effect's GPU pool holds (its {@code maxLive}, or {@link #DEFAULT_GPU_CAPACITY}); a power of 2. */
-    final int gpuCapacity;
-    /** GPU pool size of an effect without a {@code maxLive}. */
-    static final int DEFAULT_GPU_CAPACITY = 1 << 16;
-    /** Largest GPU pool. */
-    static final int MAX_GPU_CAPACITY = 1 << 22;
-
-    /** {@code exp(-drag·dt)} for the current update (reference integrator only). */
-    float dragMul = 1f;
+                    
+        float dragMul = 1f;
 
     // ---- FX graph programs (OM #99) ----
-    /** Runs over newly spawned particles after the built-in initialize; null = no custom spawn modules. */
-    final FxProgram spawnProgram;
-    /** The PARTICLE_UPDATE stage (built-in modules + custom ones), run by the CPU backend every step. */
-    final FxProgram updateProgram;
-    /** Computes an emitter's spawn rate; null = the effect's rate. */
-    final FxProgram emitterProgram;
-    /** System column of each custom attribute component the programs use (program column BUILTIN_COLUMNS + k). */
-    final int[] customColumns;
+        final FrozenFxProgram spawnProgram;
+        final FrozenFxProgram updateProgram;
+        final FrozenFxProgram emitterProgram;
+        final int[] customColumns;
     final float[] customDefaults;
 
-    CompiledEffect(ParticleEffect e, int id, CompiledEffect[] subTargets, ParticleSystem system) {
+    FrozenCompiledEffect(ParticleEffect e, int id, FrozenCompiledEffect[] subTargets, FrozenParticleSystem system) {
         this.source = e;
         this.id = id;
         lifeMin = e.lifetime().min();
@@ -232,7 +191,7 @@ final class CompiledEffect {
         hasCollision = collision;
         hasTrail = trail;
 
-        FxCompiler.Result programs = FxCompiler.compile(FxCompiler.Input.of(e));
+        FrozenFxCompiler.Result programs = FrozenFxCompiler.compile(FrozenFxCompiler.Input.of(e));
         spawnProgram = programs.spawn;
         updateProgram = programs.update;
         emitterProgram = programs.emitter;
@@ -240,33 +199,18 @@ final class CompiledEffect {
         customDefaults = programs.customDefaults;
 
         maxLive = e.maxLive() == 0 ? Integer.MAX_VALUE : e.maxLive();
-        gpu = system.gpuFor(e);
-        float children = 0f;
-        for (CompiledEffect t : subTargets) {
-            if (t != null) {
-                children = Math.max(children, t.gpuChainLife);
-            }
-        }
-        gpuChainLife = e.lifetime().max() + children;
-        int want = e.maxLive() == 0 ? DEFAULT_GPU_CAPACITY : Math.min(MAX_GPU_CAPACITY, e.maxLive());
-        gpuCapacity = want <= 64 ? 64 : Integer.highestOneBit(want - 1) << 1;
         budgetFraction = e.priority().budgetFraction;
         lodDistance = e.lodDistance();
     }
 
-    /** Maps the texture names to frame codes through {@code layers}; procedural sprites are left as they are. */
-    void resolve(ParticleSpriteLayers layers) {
+        void resolve(java.util.function.ToIntFunction<String> layers) {
         for (int i = 0; i < textureNames.length; i++) {
-            int layer = layers.layerOf(textureNames[i]);
+            int layer = layers.applyAsInt(textureNames[i]);
             frames[i] = layer >= 0 && layer < FIRST_PROCEDURAL_FRAME ? layer : FRAME_MISSING;
         }
     }
 
-    /**
-     * Index of the key segment containing {@code t}: the last key with {@code keyT <= t} (0 before the first).
-     * At most {@value ParticleEffect#MAX_KEYS} keys, so a forward scan beats anything cleverer.
-     */
-    static int segment(float[] keyT, float t) {
+        static int segment(float[] keyT, float t) {
         int k = 0;
         int last = keyT.length - 1;
         while (k < last && keyT[k + 1] <= t) {
@@ -275,8 +219,7 @@ final class CompiledEffect {
         return k;
     }
 
-    /** Interpolation weight of {@code t} inside segment {@code k} (0 = key k, 1 = key k+1; held at the ends). */
-    static float weight(float[] keyT, int k, float t) {
+        static float weight(float[] keyT, int k, float t) {
         if (k + 1 >= keyT.length) {
             return 0f;
         }
@@ -287,8 +230,7 @@ final class CompiledEffect {
         return Math.min(1f, (t - keyT[k]) / span);
     }
 
-    /** Size multiplier at life fraction {@code t} (exact at every key). */
-    float sizeScale(float t) {
+        float sizeScale(float t) {
         float[] keyT = sizeT;
         if (keyT == null) {
             return 1f;
@@ -298,8 +240,7 @@ final class CompiledEffect {
         return w == 0f ? sizeV[k] : sizeV[k] + (sizeV[k + 1] - sizeV[k]) * w;
     }
 
-    /** Alpha multiplier of the fade-in/out ramps at life fraction {@code t}. */
-    float fade(float t) {
+        float fade(float t) {
         float f = 1f;
         if (t < fadeIn) {
             f = t * invFadeIn;

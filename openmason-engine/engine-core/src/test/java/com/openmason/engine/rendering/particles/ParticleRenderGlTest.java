@@ -341,7 +341,7 @@ class ParticleRenderGlTest {
         float[] ages = {0.2f, 1.2f, 2.8f};
         int[][] expected = {{255, 0, 0}, {0, 255, 0}, {0, 0, 255}};
         for (int i = 0; i < ages.length; i++) {
-            s.age[0] = ages[i];
+            s.setAge(0, ages[i]);
             clear(0, 0, 0);
             draw(s);
             assertRgb(pixel(C, C), expected[i][0], expected[i][1], expected[i][2], 1, "frame at age " + ages[i]);
@@ -349,7 +349,7 @@ class ParticleRenderGlTest {
         // Flipbook frames are plain layers: listing them in another order plays them in that order.
         s.clearParticles();
         s.burst(still("back").lifetime(3, 3).textures(List.of("f2", "f0"), true).build(), 0, 0, -2, 1);
-        s.age[0] = 0.2f;
+        s.setAge(0, 0.2f);
         clear(0, 0, 0);
         draw(s);
         assertRgb(pixel(C, C), 0, 0, 255, 1, "first listed frame first");
@@ -428,7 +428,7 @@ class ParticleRenderGlTest {
         assertEquals(before, tracker.getBytes(GpuMemoryTracker.Category.PARTICLES), "released on close");
         array.close(); // idempotent
 
-        ParticleTextureArray empty = ParticleTextureArray.upload(ParticleSpriteLayout.EMPTY);
+        ParticleTextureArray empty = ParticleTextureArray.upload(ParticleSpriteLayout.empty());
         assertEquals(0, empty.texture(), "no layers, no texture");
         assertEquals(0, empty.gpuBytes());
         empty.close();

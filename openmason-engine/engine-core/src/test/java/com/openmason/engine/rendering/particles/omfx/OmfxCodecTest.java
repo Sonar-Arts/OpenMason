@@ -101,7 +101,7 @@ class OmfxCodecTest {
         assertEquals("graphs/swirl.json", findByName(system.get("effects"), "swirl").get("graph").asText());
         assertEquals("forever", findByName(system.get("emitters"), "swirl").get("duration").asText());
         assertTrue(findByName(system.get("emitters"), "swirl").get("direction").isNull());
-        assertEquals(OmfxCodec.sha256("WAVE".getBytes(StandardCharsets.UTF_8)),
+        assertEquals(sha256("WAVE".getBytes(StandardCharsets.UTF_8)),
                 system.get("sounds").get(0).get("checksum").asText());
     }
 
@@ -141,7 +141,7 @@ class OmfxCodecTest {
         OmfxDocument doc = new OmfxDocument("", system, List.of(), Map.of("sounds/puff.ogg", new byte[]{1, 2, 3}),
                 null, null);
         OmfxDocument back = OmfxCodec.read(OmfxCodec.write(doc));
-        assertEquals(OmfxCodec.sha256(new byte[]{1, 2, 3}), back.system().sounds().sounds().get(0).checksum());
+        assertEquals(sha256(new byte[]{1, 2, 3}), back.system().sounds().sounds().get(0).checksum());
         assertEquals(back, OmfxCodec.read(OmfxCodec.write(back)));
     }
 
@@ -346,6 +346,43 @@ class OmfxCodecTest {
     // Fixtures and helpers
     // ------------------------------------------------------------------------------------------------
 
+    private static String sha256(byte[] data) {
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(data));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Every entry, byte for byte, as the Java writer of before OM#200 wrote it (digests taken from that code). */
+    @Test
+    void filesAreWrittenAsTheJavaWriterWroteThem() throws Exception {
+        assertEquals(FROZEN_FILES, digests());
+    }
+
+    private static final Map<String, String> FROZEN_FILES = Map.of(
+            "campfire", "b9c592c5db498599cbed00a8b9a629bb4340790cb07e2eeb066120cd9b9ab989",
+            "explosion", "14274a9eb6d2c7b76025ff6b1acc4292340174a87a673a8d0855448a6d728937",
+            "firework", "c1993c6840a129162c0786a7f9ac614c04bccd6825790ac94303eec47f363aea",
+            "kitchen", "0091dc7d8c1c6a25f01b03290bb39ca073f47a40ae0979e511f9e73a2486b0c4");
+
+    static Map<String, String> digests() throws Exception {
+        List<OmfxDocument> docs = new ArrayList<>(List.of(kitchenSink()));
+        FxPresets.ALL.forEach(fx -> docs.add(OmfxDocument.of(fx)));
+        Map<String, String> out = new java.util.TreeMap<>();
+        for (OmfxDocument doc : docs) {
+            ByteArrayOutputStream all = new ByteArrayOutputStream();
+            for (Map.Entry<String, byte[]> e : entries(OmfxCodec.write(doc)).entrySet()) {
+                all.writeBytes((e.getKey() + "\n").getBytes(StandardCharsets.UTF_8));
+                // Images are kept as they are handed in (the round trips check it), and this one's hold the clock.
+                all.writeBytes(e.getKey().startsWith("textures/") ? new byte[0] : e.getValue());
+            }
+            all.writeBytes(new ObjectMapper().writeValueAsBytes(OmfxCodec.toSystemJson(doc)));
+            out.put(doc.id(), sha256(all.toByteArray()));
+        }
+        return out;
+    }
+
     /** A system exercising every member of the format. */
     static OmfxDocument kitchenSink() throws IOException {
         FxGraph graph = FxGraph.of(List.of(FxAttribute.scalar("heat", 0.5f)),
@@ -380,7 +417,7 @@ class OmfxCodecTest {
                         .withKeys(List.of(new FxLight.Key(0, 0), new FxLight.Key(0.2f, 1), new FxLight.Key(1, 0.5f)), true))
                 .sounds(new SoundData(List.of(
                         new SoundDef("whoosh", "sounds/whoosh.wav",
-                                OmfxCodec.sha256("WAVE".getBytes(StandardCharsets.UTF_8)), null, 0.8f, 0.9f, 1.2f, true),
+                                sha256("WAVE".getBytes(StandardCharsets.UTF_8)), null, 0.8f, 0.9f, 1.2f, true),
                         new SoundDef("ignite", null, null, "/sounds/Ignite.ogg", 1f, 1f, 1f, false))))
                 .cue(FxSoundCue.onPlay("ignite"))
                 .cue(FxSoundCue.onEmitterStart("aimed", "whoosh").withVolume(0.5f))

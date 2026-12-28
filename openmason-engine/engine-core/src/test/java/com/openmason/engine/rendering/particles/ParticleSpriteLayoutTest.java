@@ -117,7 +117,7 @@ class ParticleSpriteLayoutTest {
         assertThrows(IllegalArgumentException.class, () -> ParticleSpriteLayout.packNames(List.of(), n -> null, 0));
         assertThrows(IllegalArgumentException.class,
                 () -> ParticleSpriteLayout.packNames(List.of(), n -> null, ParticleSpriteLayout.MAX_CELL_SIZE + 1));
-        assertEquals(0, ParticleSpriteLayout.EMPTY.layerCount());
+        assertEquals(0, ParticleSpriteLayout.empty().layerCount());
     }
 
     @Test

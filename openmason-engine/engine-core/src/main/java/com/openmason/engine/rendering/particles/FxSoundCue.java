@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.rendering.particles.wire.FxWire;
 import java.util.Objects;
 
 /**
@@ -24,18 +25,12 @@ public record FxSoundCue(Trigger trigger, String emitter, String sound, float vo
         STOP
     }
 
-    public FxSoundCue {
-        Objects.requireNonNull(trigger, "trigger");
-        Objects.requireNonNull(sound, "sound");
-        if (sound.isBlank()) {
-            throw new IllegalArgumentException("sound cue names no sound");
-        }
-        if ((trigger == Trigger.EMITTER_START) != (emitter != null)) {
-            throw new IllegalArgumentException("only an EMITTER_START cue names an emitter");
-        }
-        if (!(volume > 0f) || !Float.isFinite(volume)) {
-            throw new IllegalArgumentException("sound cue volume must be finite and > 0");
-        }
+    public FxSoundCue(Trigger trigger, String emitter, String sound, float volume) {
+        this.trigger = Objects.requireNonNull(trigger, "trigger");
+        this.emitter = emitter;
+        this.sound = Objects.requireNonNull(sound, "sound");
+        this.volume = volume;
+        FxWire.check(FxWire.Kind.CUE, this, FxWire::put);
     }
 
     public static FxSoundCue onPlay(String sound) {

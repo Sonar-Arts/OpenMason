@@ -1,10 +1,9 @@
 package com.openmason.engine.rendering.particles.graph;
 
+import com.openmason.engine.rendering.particles.wire.FxWire;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * The FX graph IR — the source of truth for an effect's behaviour (OM #99): custom attributes plus a module stack
@@ -19,25 +18,11 @@ public record FxGraph(int version, List<FxAttribute> attributes, List<FxStage> s
     /** IR version this engine writes and reads. */
     public static final int VERSION = 1;
 
-    public FxGraph {
-        attributes = List.copyOf(attributes == null ? List.of() : attributes);
-        stages = List.copyOf(stages == null ? List.of() : stages);
-        if (version != VERSION) {
-            throw new IllegalArgumentException("unsupported FX graph version " + version + " (this engine reads "
-                    + VERSION + ")");
-        }
-        Set<FxStageKind> kinds = new HashSet<>();
-        for (FxStage s : stages) {
-            if (!kinds.add(s.kind())) {
-                throw new IllegalArgumentException("stage " + s.kind() + " listed twice");
-            }
-        }
-        Set<String> names = new HashSet<>();
-        for (FxAttribute a : attributes) {
-            if (!names.add(a.name())) {
-                throw new IllegalArgumentException("attribute '" + a.name() + "' declared twice");
-            }
-        }
+    public FxGraph(int version, List<FxAttribute> attributes, List<FxStage> stages) {
+        this.version = version;
+        this.attributes = List.copyOf(attributes == null ? List.of() : attributes);
+        this.stages = List.copyOf(stages == null ? List.of() : stages);
+        FxWire.check(FxWire.Kind.GRAPH, this, FxWire::put);
     }
 
     /** A graph of the given stages and attributes at the current version. */

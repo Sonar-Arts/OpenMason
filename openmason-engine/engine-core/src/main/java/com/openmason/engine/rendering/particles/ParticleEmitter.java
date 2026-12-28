@@ -1,48 +1,46 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.rendering.particles.wire.ParticleApi;
+
 /**
  * A continuous source of one effect's particles, owned by a {@link ParticleSystem} (create it with
  * {@link ParticleSystem#createEmitter}). It spawns {@code effect.rate × rateScale} particles per second with
- * a fractional accumulator, so low rates are exact over time and never round to zero. Mutators are cheap
- * field writes — move an emitter every frame freely. Not thread-safe; use it on the simulation thread.
+ * a fractional accumulator, so low rates are exact over time and never round to zero. Move an emitter every frame
+ * freely. Not thread-safe; use it on the simulation thread.
  */
 public final class ParticleEmitter {
 
-    final ParticleSystem system;
-    /** Rewritten by {@link ParticleSystem#replace} when the effect is hot-swapped. */
-    CompiledEffect effect;
+    private static final int GONE = 0, ACTIVE = 2;
 
-    double x, y, z;
-    /** Launch direction override; {@code NaN} in X = use the effect's direction. */
-    float dirX = Float.NaN, dirY, dirZ;
-    float rateScale = 1f;
-    int tint = 0xFFFFFFFF;
-    boolean active = true;
-    boolean removed;
-    /** Seconds left before the emitter stops on its own; ≤ 0 = forever. */
-    float remaining;
-    boolean removeWhenStopped;
-    float accumulator;
-    /** Seconds since the emitter was created (EMITTER_UPDATE programs read it as {@code emitterAge}). */
-    float age;
+    private final ParticleSystem system;
+    private final int effect;
+    private final int id;
+    private double x, y, z;
 
-    ParticleEmitter(ParticleSystem system, CompiledEffect effect, double x, double y, double z) {
+    ParticleEmitter(ParticleSystem system, int effect, int id, double x, double y, double z) {
         this.system = system;
         this.effect = effect;
+        this.id = id;
         this.x = x;
         this.y = y;
         this.z = z;
     }
 
+    /** What it spawns: after {@link ParticleSystem#replace} the new effect. */
     public ParticleEffect effect() {
-        return effect.source;
+        return system.effect(effect);
     }
 
     public ParticleEmitter setPosition(double x, double y, double z) {
         this.x = x;
         this.y = y;
         this.z = z;
-        return this;
+        try {
+            ParticleApi.check((int) ParticleApi.EMITTER_POSITION.invokeExact(system.handle, id, x, y, z));
+            return this;
+        } catch (Throwable t) {
+            throw ParticleApi.rethrow(t);
+        }
     }
 
     public double x() { return x; }
@@ -51,70 +49,91 @@ public final class ParticleEmitter {
 
     /** Overrides the effect's launch direction (need not be normalized). */
     public ParticleEmitter setDirection(float x, float y, float z) {
-        float len = (float) Math.sqrt(x * x + y * y + z * z);
-        if (len < 1e-6f) {
-            dirX = Float.NaN;
-        } else {
-            dirX = x / len;
-            dirY = y / len;
-            dirZ = z / len;
+        try {
+            ParticleApi.check((int) ParticleApi.EMITTER_DIRECTION.invokeExact(system.handle, id, x, y, z));
+            return this;
+        } catch (Throwable t) {
+            throw ParticleApi.rethrow(t);
         }
-        return this;
     }
 
     /** Back to the effect's own launch direction. */
     public ParticleEmitter clearDirection() {
-        dirX = Float.NaN;
-        return this;
+        return setDirection(0f, 0f, 0f);
     }
 
     /** Multiplies the effect's rate (0 pauses emission without stopping). */
     public ParticleEmitter setRateScale(float scale) {
-        if (!(scale >= 0f) || !Float.isFinite(scale)) {
-            throw new IllegalArgumentException("rate scale must be finite and >= 0: " + scale);
+        try {
+            ParticleApi.check((int) ParticleApi.EMITTER_RATE.invokeExact(system.handle, id, scale));
+            return this;
+        } catch (Throwable t) {
+            throw ParticleApi.rethrow(t);
         }
-        this.rateScale = scale;
-        return this;
     }
 
     /** Multiplies every spawned particle's colours by {@code 0xRRGGBBAA} (e.g. debris tinted by its block). */
     public ParticleEmitter setTint(int rgba) {
-        this.tint = rgba;
-        return this;
+        try {
+            ParticleApi.check((int) ParticleApi.EMITTER_TINT.invokeExact(system.handle, id, rgba));
+            return this;
+        } catch (Throwable t) {
+            throw ParticleApi.rethrow(t);
+        }
     }
 
     /** Stops emitting after {@code seconds}; {@code removeWhenDone} also detaches it from the system. */
     public ParticleEmitter setDuration(float seconds, boolean removeWhenDone) {
-        this.remaining = seconds;
-        this.removeWhenStopped = removeWhenDone;
-        return this;
+        try {
+            ParticleApi.check((int) ParticleApi.EMITTER_DURATION.invokeExact(system.handle, id, seconds,
+                    removeWhenDone ? 1 : 0));
+            return this;
+        } catch (Throwable t) {
+            throw ParticleApi.rethrow(t);
+        }
     }
 
     /** Pauses or resumes emission. A {@link #remove() removed} emitter stays removed. */
     public ParticleEmitter setActive(boolean active) {
-        this.active = active;
-        return this;
+        try {
+            ParticleApi.check((int) ParticleApi.EMITTER_ACTIVE.invokeExact(system.handle, id, active ? 1 : 0));
+            return this;
+        } catch (Throwable t) {
+            throw ParticleApi.rethrow(t);
+        }
     }
 
     public boolean isActive() {
-        return active && !removed;
+        return state() == ACTIVE;
     }
 
     /** Spawns {@code count} particles right now at the emitter (independent of the rate). */
     public int burst(int count) {
-        return system.emitBurst(this, count);
+        try {
+            return ParticleApi.check((int) ParticleApi.EMITTER_BURST.invokeExact(system.handle, id, count));
+        } catch (Throwable t) {
+            throw ParticleApi.rethrow(t);
+        }
     }
 
     /** Detaches the emitter; particles already alive keep living. */
     public void remove() {
-        system.removeEmitter(this);
+        try {
+            ParticleApi.check((int) ParticleApi.EMITTER_REMOVE.invokeExact(system.handle, id));
+        } catch (Throwable t) {
+            throw ParticleApi.rethrow(t);
+        }
     }
 
     public boolean isRemoved() {
-        return removed;
+        return state() == GONE;
     }
 
-    float launchX() { return Float.isNaN(dirX) ? effect.dirX : dirX; }
-    float launchY() { return Float.isNaN(dirX) ? effect.dirY : dirY; }
-    float launchZ() { return Float.isNaN(dirX) ? effect.dirZ : dirZ; }
+    private int state() {
+        try {
+            return (int) ParticleApi.EMITTER_STATE.invokeExact(system.handle, id);
+        } catch (Throwable t) {
+            throw ParticleApi.rethrow(t);
+        }
+    }
 }

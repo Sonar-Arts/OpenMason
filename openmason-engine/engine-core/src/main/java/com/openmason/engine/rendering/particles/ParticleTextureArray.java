@@ -1,13 +1,15 @@
 package com.openmason.engine.rendering.particles;
 
 import com.openmason.engine.diagnostics.GpuMemoryTracker;
-import org.lwjgl.system.MemoryUtil;
+import com.openmason.engine.rendering.CendaRender;
+import com.openmason.engine.rendering.particles.wire.ParticleApi;
 
-import java.nio.ByteBuffer;
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
 import java.util.Collection;
 import java.util.Objects;
 
-import static org.lwjgl.opengl.GL33C.*;
+import static org.lwjgl.opengl.GL11C.glDeleteTextures;
 
 /**
  * Every particle sprite texture on the GPU as one {@code GL_TEXTURE_2D_ARRAY}: one sprite or flipbook frame per
@@ -25,61 +27,26 @@ import static org.lwjgl.opengl.GL33C.*;
  * particles show the missing-texture checker until then. Charged to {@link GpuMemoryTracker.Category#PARTICLES}.
  * Render-thread only.
  */
-public final class ParticleTextureArray implements ParticleSpriteLayers, AutoCloseable {
+public final class ParticleTextureArray implements AutoCloseable {
 
     private final ParticleSpriteLayout layout;
     private int texture;
-    private final int mipLevels;
     private long trackedBytes;
 
     private ParticleTextureArray(ParticleSpriteLayout layout) {
         this.layout = layout;
-        int cell = layout.cellSize();
-        mipLevels = 32 - Integer.numberOfLeadingZeros(cell);
         if (layout.layerCount() == 0) {
             return; // nothing to sample: the renderer binds its own white layer
         }
-        int maxLayers = glGetInteger(GL_MAX_ARRAY_TEXTURE_LAYERS);
-        if (layout.layerCount() > maxLayers) {
-            throw new IllegalStateException("particle sprites need " + layout.layerCount()
-                    + " array layers; this GL allows " + maxLayers);
+        CendaRender.requireGl();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(ParticleApi.I32);
+            ParticleApi.check((int) ParticleApi.SPRITES_UPLOAD.invokeExact(layout.handle, out));
+            texture = out.get(ParticleApi.I32, 0);
+        } catch (Throwable t) {
+            throw ParticleApi.rethrow(t);
         }
-        int maxSize = glGetInteger(GL_MAX_TEXTURE_SIZE);
-        if (cell > maxSize) {
-            throw new IllegalStateException("particle sprite cell " + cell + " exceeds GL_MAX_TEXTURE_SIZE " + maxSize);
-        }
-        byte[] pixels = layout.pixels();
-        ByteBuffer upload = MemoryUtil.memAlloc(pixels.length);
-        int prevTexture = glGetInteger(GL_TEXTURE_BINDING_2D_ARRAY);
-        int prevUnpack = glGetInteger(GL_UNPACK_ALIGNMENT);
-        int prevRowLength = glGetInteger(GL_UNPACK_ROW_LENGTH);
-        int prevImageHeight = glGetInteger(GL_UNPACK_IMAGE_HEIGHT);
-        int prevUnpackBuffer = glGetInteger(GL_PIXEL_UNPACK_BUFFER_BINDING);
-        try {
-            upload.put(pixels).flip();
-            glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
-            glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-            glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-            glPixelStorei(GL_UNPACK_IMAGE_HEIGHT, 0);
-            texture = glGenTextures();
-            glBindTexture(GL_TEXTURE_2D_ARRAY, texture);
-            glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, GL_RGBA8, cell, cell, layout.layerCount(), 0,
-                    GL_RGBA, GL_UNSIGNED_BYTE, upload);
-            // Premultiplied texels, so the box-filtered mips never pull in a transparent texel's colour.
-            glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
-            glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        } finally {
-            glBindTexture(GL_TEXTURE_2D_ARRAY, prevTexture);
-            glPixelStorei(GL_UNPACK_ALIGNMENT, prevUnpack);
-            glPixelStorei(GL_UNPACK_ROW_LENGTH, prevRowLength);
-            glPixelStorei(GL_UNPACK_IMAGE_HEIGHT, prevImageHeight);
-            glBindBuffer(GL_PIXEL_UNPACK_BUFFER, prevUnpackBuffer);
-            MemoryUtil.memFree(upload);
-        }
-        trackedBytes = bytesFor(cell, layout.layerCount());
+        trackedBytes = bytesFor(layout.cellSize(), layout.layerCount());
         GpuMemoryTracker.getInstance().track(GpuMemoryTracker.Category.PARTICLES, trackedBytes);
     }
 
@@ -105,11 +72,6 @@ public final class ParticleTextureArray implements ParticleSpriteLayers, AutoClo
         }
     }
 
-    @Override
-    public int layerOf(String name) {
-        return layout.layerOf(name);
-    }
-
     public ParticleSpriteLayout layout() { return layout; }
 
     /** The GL texture name ({@code GL_TEXTURE_2D_ARRAY}), 0 when no sprite was packed or after {@link #close()}. */
@@ -118,7 +80,7 @@ public final class ParticleTextureArray implements ParticleSpriteLayers, AutoClo
     public int layerCount() { return layout.layerCount(); }
 
     /** Mip levels in the chain (level 0 included). */
-    public int mipLevels() { return mipLevels; }
+    public int mipLevels() { return 32 - Integer.numberOfLeadingZeros(layout.cellSize()); }
 
     /** GPU bytes held (all layers, all mips). */
     public long gpuBytes() { return trackedBytes; }

@@ -5,7 +5,12 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 
+import java.lang.foreign.MemorySegment;
 import java.util.function.Consumer;
+
+import static com.openmason.engine.rendering.particles.wire.ParticleApi.F32;
+import static com.openmason.engine.rendering.particles.wire.ParticleApi.F64;
+import static com.openmason.engine.rendering.particles.wire.ParticleApi.I32;
 
 /**
  * Per-frame camera and look inputs for building and drawing particles. Mutable and meant to be reused: the
@@ -89,6 +94,39 @@ public final class ParticleFrame {
         splitC = c;
         splitD = d;
         return this;
+    }
+
+    /** {@code mfx_frame}: what the native batch and renderer read. */
+    static final int BYTES = 224;
+
+    void write(MemorySegment to) {
+        to.set(F64, 0, originX);
+        to.set(F64, 8, originY);
+        to.set(F64, 16, originZ);
+        write(to, 24, view);
+        write(to, 88, projection);
+        for (int a = 0; a < 3; a++) {
+            to.set(F32, 152 + a * 4L, cameraPosition.get(a));
+            to.set(F32, 168 + a * 4L, fogColor.get(a));
+        }
+        to.set(F32, 164, ambient);
+        to.set(F32, 180, fogDensity);
+        to.set(F32, 184, maxDistance);
+        to.set(F32, 188, splitA);
+        to.set(F32, 192, splitB);
+        to.set(F32, 196, splitC);
+        to.set(F32, 200, splitD);
+        to.set(I32, 204, split ? 1 : 0);
+        to.set(I32, 208, depthTexture);
+        to.set(I32, 212, sprites == null ? 0 : sprites.texture());
+    }
+
+    private static void write(MemorySegment to, long at, Matrix4f m) {
+        for (int c = 0; c < 4; c++) {
+            for (int r = 0; r < 4; r++) {
+                to.set(F32, at + (c * 4 + r) * 4L, m.get(c, r));
+            }
+        }
     }
 
     public ParticleFrame noSplit() {

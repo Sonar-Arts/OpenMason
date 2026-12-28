@@ -1,10 +1,10 @@
 /* Mason GPU particles, code side (mpg_*): one particle effect in, the GLSL compute kernels that spawn,
- * simulate and cull it out. Consumed by Java via FFM
- * (com.openmason.engine.rendering.particles.ParticleGpuCodegen).
+ * simulate and cull it out. The particle runtime
+ * (mfx_*, mason/particles.h) feeds it.
  *
  * The effect's constants are written into the source (shape, ranges, colour and size keys, fade,
- * collision response, sub-emitters) and its compiled stage programs - the very instructions the CPU's
- * FxVm interprets - are translated one by one: a register is a local, LOAD / STORE a particle's
+ * collision response, sub-emitters) and its compiled stage programs - the very instructions the
+ * CPU simulation interprets - are translated one by one: a register is a local, LOAD / STORE a particle's
  * field, RANDOM the particle's own PCG stream. Only per-frame values and spawn records travel at run time.
  *
  * A pool's frame: prep_sim, simulate (indirect), spawn, prep_sub, subspawn (indirect), prep_pack, pack

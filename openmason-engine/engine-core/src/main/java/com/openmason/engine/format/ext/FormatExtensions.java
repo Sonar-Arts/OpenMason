@@ -246,6 +246,22 @@ public final class FormatExtensions {
         return out;
     }
 
+    /** Each extension's JSON text: exactly as read, or compact when it was set as a tree. */
+    public Map<String, String> rawExtensions() {
+        return texts(extensions);
+    }
+
+    /** Each foreign field's JSON text, as {@link #rawExtensions}. */
+    public Map<String, String> rawLegacyFields() {
+        return texts(legacy);
+    }
+
+    private static Map<String, String> texts(Map<String, Value> values) {
+        Map<String, String> out = new LinkedHashMap<>();
+        values.forEach((k, v) -> out.put(k, v.raw != null ? v.raw : v.canonical()));
+        return out;
+    }
+
     private static void requireKey(String key) {
         if (key == null || !KEY.matcher(key).matches()) {
             throw new IllegalArgumentException("extension key must be <namespace>:<name> in lower case, got " + key);

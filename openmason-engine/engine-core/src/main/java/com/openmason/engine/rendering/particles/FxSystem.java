@@ -1,14 +1,11 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.rendering.particles.wire.FxWire;
 import com.openmason.engine.format.sound.SoundData;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * A composite effect ("campfire", "explosion"): several {@link FxEmitter}s that start, stop, move and are tuned
@@ -43,82 +40,17 @@ public record FxSystem(String name, List<FxEmitter> emitters, List<FxParameter> 
     /** Most exposed parameters one system may have. */
     public static final int MAX_PARAMETERS = 64;
 
-    public FxSystem {
-        Objects.requireNonNull(name, "name");
-        if (name.isBlank()) {
-            throw new IllegalArgumentException("FX system name is blank");
-        }
-        emitters = List.copyOf(emitters == null ? List.of() : emitters);
-        parameters = List.copyOf(parameters == null ? List.of() : parameters);
-        bindings = List.copyOf(bindings == null ? List.of() : bindings);
-        handlers = List.copyOf(handlers == null ? List.of() : handlers);
-        cues = List.copyOf(cues == null ? List.of() : cues);
-        sounds = sounds == null ? new SoundData(List.of()) : sounds;
-        if (emitters.isEmpty() || emitters.size() > MAX_EMITTERS) {
-            throw new IllegalArgumentException(name + ": needs 1.." + MAX_EMITTERS + " emitters");
-        }
-        Set<String> emitterNames = new HashSet<>();
-        for (FxEmitter e : emitters) {
-            if (!emitterNames.add(e.name())) {
-                throw new IllegalArgumentException(name + ": duplicate emitter '" + e.name() + "'");
-            }
-        }
-        if (parameters.size() > MAX_PARAMETERS) {
-            throw new IllegalArgumentException(name + ": at most " + MAX_PARAMETERS + " parameters");
-        }
-        Map<String, FxParameter> params = new HashMap<>();
-        for (FxParameter p : parameters) {
-            if (params.put(p.name(), p) != null) {
-                throw new IllegalArgumentException(name + ": duplicate parameter '" + p.name() + "'");
-            }
-        }
-        for (FxBinding b : bindings) {
-            FxParameter p = params.get(b.parameter());
-            if (p == null) {
-                throw new IllegalArgumentException(name + ": binding names unknown parameter '" + b.parameter() + "'");
-            }
-            if (p.type() != b.target().type) {
-                throw new IllegalArgumentException(name + ": " + b.target() + " takes a " + b.target().type
-                        + " parameter, '" + p.name() + "' is " + p.type());
-            }
-            if (b.emitter() != null && !emitterNames.contains(b.emitter())) {
-                throw new IllegalArgumentException(name + ": binding names unknown emitter '" + b.emitter() + "'");
-            }
-            boolean lightTarget = b.target() == FxBinding.Target.LIGHT_INTENSITY
-                    || b.target() == FxBinding.Target.LIGHT_COLOR;
-            if (lightTarget && light == null) {
-                throw new IllegalArgumentException(name + ": " + b.target() + " binding but the system has no light");
-            }
-        }
-        for (FxEventHandler h : handlers) {
-            if (h.trigger() != FxEventHandler.Trigger.CUSTOM && !emitterNames.contains(h.source())) {
-                throw new IllegalArgumentException(name + ": event handler listens to unknown emitter '"
-                        + h.source() + "'");
-            }
-            if (h.spawnInto() != null && !emitterNames.contains(h.spawnInto())) {
-                throw new IllegalArgumentException(name + ": event handler spawns into unknown emitter '"
-                        + h.spawnInto() + "'");
-            }
-        }
-        Set<String> soundEvents = sounds.events();
-        for (FxSoundCue c : cues) {
-            if (c.emitter() != null && !emitterNames.contains(c.emitter())) {
-                throw new IllegalArgumentException(name + ": sound cue names unknown emitter '" + c.emitter() + "'");
-            }
-            checkSound(name, soundEvents, c.sound());
-        }
-        for (FxEventHandler h : handlers) {
-            if (h.sound() != null) {
-                checkSound(name, soundEvents, h.sound());
-            }
-        }
-    }
-
-    /** With sound definitions present, every sound named must be one of them (typos fail at load, not in game). */
-    private static void checkSound(String name, Set<String> defined, String sound) {
-        if (!defined.isEmpty() && !defined.contains(sound)) {
-            throw new IllegalArgumentException(name + ": sound '" + sound + "' is not in the system's sounds");
-        }
+    public FxSystem(String name, List<FxEmitter> emitters, List<FxParameter> parameters, List<FxBinding> bindings,
+                    List<FxEventHandler> handlers, FxLight light, SoundData sounds, List<FxSoundCue> cues) {
+        this.name = Objects.requireNonNull(name, "name");
+        this.emitters = List.copyOf(emitters == null ? List.of() : emitters);
+        this.parameters = List.copyOf(parameters == null ? List.of() : parameters);
+        this.bindings = List.copyOf(bindings == null ? List.of() : bindings);
+        this.handlers = List.copyOf(handlers == null ? List.of() : handlers);
+        this.light = light;
+        this.sounds = sounds == null ? new SoundData(List.of()) : sounds;
+        this.cues = List.copyOf(cues == null ? List.of() : cues);
+        FxWire.check(FxWire.Kind.SYSTEM, this, FxWire::put);
     }
 
     /**

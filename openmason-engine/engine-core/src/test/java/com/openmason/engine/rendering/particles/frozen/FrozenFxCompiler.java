@@ -1,4 +1,8 @@
-package com.openmason.engine.rendering.particles;
+package com.openmason.engine.rendering.particles.frozen;
+
+// The Java simulation as it was when the native one replaced it (OpenMason #200). The reference of ParticleParityTest: never edit.
+
+import com.openmason.engine.rendering.particles.ParticleEffect;
 
 import com.openmason.engine.rendering.particles.graph.FxAttribute;
 import com.openmason.engine.rendering.particles.graph.FxGraph;
@@ -18,27 +22,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
-/**
- * Compiles an effect's {@link FxGraph} (or its default stacks) into {@link FxProgram}s for the CPU backend.
- *
- * <ol>
- *   <li><b>Lower</b> built-in modules from the effect's fields ({@code forces} = gravity + wind + drag, {@code move},
- *       {@code spin}, {@code trail}, {@code rate}) into ordinary operator nodes.</li>
- *   <li><b>Fuse</b> each stage's modules into one SSA list (one pass over the particles per stage).</li>
- *   <li><b>Check</b> types and attributes.</li>
- *   <li><b>Eliminate</b> dead nodes and dead custom attributes (written but never read anywhere).</li>
- *   <li><b>Fold</b> constant subgraphs at compile time and hoist per-frame uniform math (dt, wind and what depends
- *       only on them) out of the particle loop.</li>
- *   <li><b>Generate</b> code: vec3 ops split into float lanes, attribute reads/writes forwarded through registers
- *       (each column loaded and stored at most once per stage), registers reused after their last use.</li>
- * </ol>
- * Float expressions keep exactly the evaluation order the graph spells out (no algebraic rewrites), which is why the
- * built-in modules reproduce the old hand-written loop bit for bit.
- */
-final class FxCompiler {
+public final class FrozenFxCompiler {
 
-    /** What the compiler needs from an effect (its fields that built-in modules lower from). */
-    record Input(String name, FxGraph graph, float gravityX, float gravityY, float gravityZ, float wind, float drag,
+        record Input(String name, FxGraph graph, float gravityX, float gravityY, float gravityZ, float wind, float drag,
                  boolean collides, boolean trail, float rate) {
 
         static Input of(ParticleEffect e) {
@@ -51,18 +37,14 @@ final class FxCompiler {
         }
     }
 
-    /** The compiled stages plus the custom attribute layout they use. */
-    static final class Result {
-        /** Null when PARTICLE_SPAWN is only the built-in {@code initialize}. */
-        final FxProgram spawn;
-        final FxProgram update;
-        /** Null when EMITTER_UPDATE is only the built-in {@code rate}. */
-        final FxProgram emitter;
-        /** Live custom attribute components ("heat", "swirl.x", …): program column {@code BUILTIN_COLUMNS + i}. */
-        final String[] customNames;
+        static final class Result {
+                final FrozenFxProgram spawn;
+        final FrozenFxProgram update;
+                final FrozenFxProgram emitter;
+                final String[] customNames;
         final float[] customDefaults;
 
-        Result(FxProgram spawn, FxProgram update, FxProgram emitter, String[] customNames, float[] customDefaults) {
+        Result(FrozenFxProgram spawn, FrozenFxProgram update, FrozenFxProgram emitter, String[] customNames, float[] customDefaults) {
             this.spawn = spawn;
             this.update = update;
             this.emitter = emitter;
@@ -73,7 +55,7 @@ final class FxCompiler {
 
     private static final FxGraph DEFAULT = FxGraph.of(List.of());
 
-    private FxCompiler() {
+    private FrozenFxCompiler() {
     }
 
     static Result compile(Input in) {
@@ -115,7 +97,7 @@ final class FxCompiler {
             }
             int[] cols = new int[a.type().width];
             for (int c = 0; c < cols.length; c++) {
-                cols[c] = FxVm.BUILTIN_COLUMNS + customNames.size() + c;
+                cols[c] = FrozenFxVm.BUILTIN_COLUMNS + customNames.size() + c;
             }
             customColumn.put(a.name(), cols);
             for (int c = 0; c < a.type().width; c++) {
@@ -127,9 +109,9 @@ final class FxCompiler {
         for (int i = 0; i < defaults.length; i++) {
             defaults[i] = customDefaults.get(i);
         }
-        FxProgram spawnProgram = spawn.hasCustom ? new Gen(spawn, customColumn, in.rate).run() : null;
-        FxProgram updateProgram = new Gen(update, customColumn, in.rate).run();
-        FxProgram emitterProgram = emitter.hasCustom ? new Gen(emitter, customColumn, in.rate).run() : null;
+        FrozenFxProgram spawnProgram = spawn.hasCustom ? new Gen(spawn, customColumn, in.rate).run() : null;
+        FrozenFxProgram updateProgram = new Gen(update, customColumn, in.rate).run();
+        FrozenFxProgram emitterProgram = emitter.hasCustom ? new Gen(emitter, customColumn, in.rate).run() : null;
         return new Result(spawnProgram, updateProgram, emitterProgram, customNames.toArray(new String[0]), defaults);
     }
 
@@ -177,8 +159,7 @@ final class FxCompiler {
         return stage;
     }
 
-    /** A built-in module as operator nodes (lifetime/initialize are markers: the system runs them natively). */
-    private static List<FxNode> lower(Input in, FxStageKind kind, String builtin, int position) {
+        private static List<FxNode> lower(Input in, FxStageKind kind, String builtin, int position) {
         boolean update = kind == FxStageKind.PARTICLE_UPDATE;
         switch (builtin) {
             case "lifetime", "initialize" -> {
@@ -253,8 +234,7 @@ final class FxCompiler {
     // Nodes and stages
     // ------------------------------------------------------------------------------------------------
 
-    /** A node of a fused stage. */
-    private static final class N {
+        private static final class N {
         final String id;
         final FxOp op;
         final int[] in;
@@ -276,20 +256,19 @@ final class FxCompiler {
         }
     }
 
-    /** Built-in attribute: type, columns, writable. */
-    private record Attr(FxType type, int[] columns, boolean writable) {
+        private record Attr(FxType type, int[] columns, boolean writable) {
     }
 
     private static final Map<String, Attr> PARTICLE_ATTRS = Map.of(
-            "position", new Attr(FxType.VEC3, new int[]{FxVm.COL_PX, FxVm.COL_PY, FxVm.COL_PZ}, true),
-            "velocity", new Attr(FxType.VEC3, new int[]{FxVm.COL_VX, FxVm.COL_VY, FxVm.COL_VZ}, true),
-            "age", new Attr(FxType.FLOAT, new int[]{FxVm.COL_AGE}, true),
+            "position", new Attr(FxType.VEC3, new int[]{FrozenFxVm.COL_PX, FrozenFxVm.COL_PY, FrozenFxVm.COL_PZ}, true),
+            "velocity", new Attr(FxType.VEC3, new int[]{FrozenFxVm.COL_VX, FrozenFxVm.COL_VY, FrozenFxVm.COL_VZ}, true),
+            "age", new Attr(FxType.FLOAT, new int[]{FrozenFxVm.COL_AGE}, true),
             "lifetime", new Attr(FxType.FLOAT, new int[0], false),
             "normalizedAge", new Attr(FxType.FLOAT, new int[0], false),
-            "rotation", new Attr(FxType.FLOAT, new int[]{FxVm.COL_ROT}, true),
-            "spin", new Attr(FxType.FLOAT, new int[]{FxVm.COL_SPIN}, true),
-            "startSize", new Attr(FxType.FLOAT, new int[]{FxVm.COL_SIZE0}, true),
-            "endSize", new Attr(FxType.FLOAT, new int[]{FxVm.COL_SIZE1}, true));
+            "rotation", new Attr(FxType.FLOAT, new int[]{FrozenFxVm.COL_ROT}, true),
+            "spin", new Attr(FxType.FLOAT, new int[]{FrozenFxVm.COL_SPIN}, true),
+            "startSize", new Attr(FxType.FLOAT, new int[]{FrozenFxVm.COL_SIZE0}, true),
+            "endSize", new Attr(FxType.FLOAT, new int[]{FrozenFxVm.COL_SIZE1}, true));
 
     private static final class Stage {
         final FxStageKind kind;
@@ -310,8 +289,7 @@ final class FxCompiler {
             return new IllegalArgumentException(effect + ": " + kind + " node '" + n.id + "': " + message);
         }
 
-        /** Types, attribute checks and uniformity. */
-        void infer(FxGraph graph) {
+                void infer(FxGraph graph) {
             for (N n : nodes) {
                 FxType[] t = new FxType[n.in.length];
                 boolean allUniform = true;
@@ -424,8 +402,7 @@ final class FxCompiler {
             }
         }
 
-        /** Marks nodes reaching a sink live; writes to custom attributes count only when the attribute is live. */
-        void markLive(Set<String> liveCustom) {
+                void markLive(Set<String> liveCustom) {
             for (N n : nodes) {
                 n.live = false;
                 n.lastUse = -1;
@@ -495,7 +472,7 @@ final class FxCompiler {
             this.effectRate = effectRate;
         }
 
-        FxProgram run() {
+        FrozenFxProgram run() {
             List<N> nodes = stage.nodes;
             for (int i = 0; i < nodes.size(); i++) {
                 N n = nodes.get(i);
@@ -518,16 +495,16 @@ final class FxCompiler {
                 }
             }
             for (int col : dirty) {
-                lcode.add(FxVm.STORE, col, cache.get(col));
+                lcode.add(FrozenFxVm.STORE, col, cache.get(col));
             }
             if (stage.emitterStage() && rateWritten) {
-                ucode.add(FxVm.OUTRATE, rateReg);
+                ucode.add(FrozenFxVm.OUTRATE, rateReg);
             }
             float[] c = new float[constants.size()];
             for (int k = 0; k < c.length; k++) {
                 c[k] = constants.get(k);
             }
-            return new FxProgram(stage.kind, ucode.toArray(), lcode.toArray(), c, curves.toArray(new float[0][]),
+            return new FrozenFxProgram(stage.kind, ucode.toArray(), lcode.toArray(), c, curves.toArray(new float[0][]),
                     Math.max(1, uregs), lregs);
         }
 
@@ -552,18 +529,17 @@ final class FxCompiler {
             }
         }
 
-        /** Evaluates a pure op on constants with exactly the instruction sequence {@link #emitMath} generates. */
-        private float[] evaluate(N n, float[][] a) {
+                private float[] evaluate(N n, float[][] a) {
             int w = n.type.width;
             float[] out = new float[w];
             switch (n.op) {
                 case ADD, SUB, MUL, DIV, MIN, MAX -> {
                     int op = binaryOp(n.op);
-                    for (int c = 0; c < w; c++) out[c] = FxVm.binary(op, comp(a[0], c), comp(a[1], c));
+                    for (int c = 0; c < w; c++) out[c] = FrozenFxVm.binary(op, comp(a[0], c), comp(a[1], c));
                 }
                 case NEG, ABS, SQRT, SIN, COS, EXP, FLOOR -> {
                     int op = unaryOp(n.op);
-                    for (int c = 0; c < w; c++) out[c] = FxVm.unary(op, a[0][c]);
+                    for (int c = 0; c < w; c++) out[c] = FrozenFxVm.unary(op, a[0][c]);
                 }
                 case LERP -> {
                     for (int c = 0; c < w; c++) {
@@ -585,7 +561,7 @@ final class FxCompiler {
                 case DOT -> out[0] = dot(a[0], a[1]);
                 case LENGTH -> out[0] = (float) Math.sqrt(dot(a[0], a[0]));
                 case NORMALIZE -> {
-                    float inv = FxVm.unary(FxVm.SAFEINV, (float) Math.sqrt(dot(a[0], a[0])));
+                    float inv = FrozenFxVm.unary(FrozenFxVm.SAFEINV, (float) Math.sqrt(dot(a[0], a[0])));
                     for (int c = 0; c < 3; c++) out[c] = a[0][c] * inv;
                 }
                 case CROSS -> {
@@ -593,9 +569,9 @@ final class FxCompiler {
                     out[1] = a[0][2] * a[1][0] - a[0][0] * a[1][2];
                     out[2] = a[0][0] * a[1][1] - a[0][1] * a[1][0];
                 }
-                case CURVE -> out[0] = FxVm.curve(n.values, a[0][0]);
-                case NOISE -> out[0] = FxNoise.noise(a[0][0], a[0][1], a[0][2]);
-                case CURL -> FxNoise.curl(a[0][0], a[0][1], a[0][2], out, new float[9]);
+                case CURVE -> out[0] = FrozenFxVm.curve(n.values, a[0][0]);
+                case NOISE -> out[0] = FrozenFxNoise.noise(a[0][0], a[0][1], a[0][2]);
+                case CURL -> FrozenFxNoise.curl(a[0][0], a[0][1], a[0][2], out, new float[9]);
                 default -> throw new IllegalStateException("cannot fold " + n.op);
             }
             return out;
@@ -622,7 +598,7 @@ final class FxCompiler {
                     constIndex.put(bits, k);
                 }
                 r = uregs++;
-                ucode.add(FxVm.CONST, r, k);
+                ucode.add(FrozenFxVm.CONST, r, k);
                 constUreg.put(bits, r);
             }
             return r;
@@ -640,21 +616,21 @@ final class FxCompiler {
             switch (n.op) {
                 case DT -> {
                     if (dtReg < 0) {
-                        dtReg = single(FxVm.DT);
+                        dtReg = single(FrozenFxVm.DT);
                     }
                     n.regs = new int[]{dtReg};
                 }
                 case WIND -> {
                     if (windRegs == null) {
-                        windRegs = new int[]{single(FxVm.WINDX), single(FxVm.WINDY), single(FxVm.WINDZ)};
+                        windRegs = new int[]{single(FrozenFxVm.WINDX), single(FrozenFxVm.WINDY), single(FrozenFxVm.WINDZ)};
                     }
                     n.regs = windRegs;
                 }
-                case RANDOM -> n.regs = new int[]{single(FxVm.RANDOM)};
+                case RANDOM -> n.regs = new int[]{single(FrozenFxVm.RANDOM)};
                 case READ -> {
                     if (n.attr.equals("emitterAge")) {
                         if (ageReg < 0) {
-                            ageReg = single(FxVm.EAGE);
+                            ageReg = single(FrozenFxVm.EAGE);
                         }
                         n.regs = new int[]{ageReg};
                     } else {
@@ -689,7 +665,7 @@ final class FxCompiler {
             switch (n.op) {
                 case RANDOM -> {
                     int r = alloc();
-                    lcode.add(FxVm.RANDOM, r);
+                    lcode.add(FrozenFxVm.RANDOM, r);
                     n.regs = new int[]{r};
                 }
                 case READ -> n.regs = read(n.attr);
@@ -697,14 +673,14 @@ final class FxCompiler {
                 case COLLIDE -> {
                     N v = nodes.get(n.in[0]);
                     int vx = lane(v, 0), vy = lane(v, 1), vz = lane(v, 2);
-                    flush(FxVm.COL_PX, FxVm.COL_PY, FxVm.COL_PZ, FxVm.COL_AGE, FxVm.COL_SIZE0, FxVm.COL_SIZE1);
-                    lcode.add(FxVm.COLLIDE, vx, vy, vz);
+                    flush(FrozenFxVm.COL_PX, FrozenFxVm.COL_PY, FrozenFxVm.COL_PZ, FrozenFxVm.COL_AGE, FrozenFxVm.COL_SIZE0, FrozenFxVm.COL_SIZE1);
+                    lcode.add(FrozenFxVm.COLLIDE, vx, vy, vz);
                     // The collider wrote position and velocity: forget cached (and pending) values of both.
-                    invalidate(FxVm.COL_PX, FxVm.COL_PY, FxVm.COL_PZ, FxVm.COL_VX, FxVm.COL_VY, FxVm.COL_VZ);
+                    invalidate(FrozenFxVm.COL_PX, FrozenFxVm.COL_PY, FrozenFxVm.COL_PZ, FrozenFxVm.COL_VX, FrozenFxVm.COL_VY, FrozenFxVm.COL_VZ);
                 }
                 case TRAIL -> {
-                    flush(FxVm.COL_PX, FxVm.COL_PY, FxVm.COL_PZ, FxVm.COL_VX, FxVm.COL_VY, FxVm.COL_VZ);
-                    lcode.add(FxVm.TRAIL);
+                    flush(FrozenFxVm.COL_PX, FrozenFxVm.COL_PY, FrozenFxVm.COL_PZ, FrozenFxVm.COL_VX, FrozenFxVm.COL_VY, FrozenFxVm.COL_VZ);
+                    lcode.add(FrozenFxVm.TRAIL);
                 }
                 default -> n.regs = emitMath(n, lcode, false, nodes);
             }
@@ -721,15 +697,15 @@ final class FxCompiler {
         private int[] read(String attr) {
             switch (attr) {
                 case "normalizedAge" -> {
-                    int a = column(FxVm.COL_AGE), il = column(FxVm.COL_INVLIFE);
+                    int a = column(FrozenFxVm.COL_AGE), il = column(FrozenFxVm.COL_INVLIFE);
                     int r = alloc();
-                    lcode.add(FxVm.MUL, r, a, il);
+                    lcode.add(FrozenFxVm.MUL, r, a, il);
                     return new int[]{r};
                 }
                 case "lifetime" -> {
-                    int one = bcast(constReg(1f)), il = column(FxVm.COL_INVLIFE);
+                    int one = bcast(constReg(1f)), il = column(FrozenFxVm.COL_INVLIFE);
                     int r = alloc();
-                    lcode.add(FxVm.DIV, r, one, il);
+                    lcode.add(FrozenFxVm.DIV, r, one, il);
                     return new int[]{r};
                 }
                 default -> {
@@ -744,12 +720,11 @@ final class FxCompiler {
             }
         }
 
-        /** The register holding {@code col} for this chunk (loaded once, then forwarded). */
-        private int column(int col) {
+                private int column(int col) {
             Integer r = cache.get(col);
             if (r == null) {
                 r = alloc();
-                lcode.add(FxVm.LOAD, r, col);
+                lcode.add(FrozenFxVm.LOAD, r, col);
                 cache.put(col, r);
             }
             return r;
@@ -771,7 +746,7 @@ final class FxCompiler {
         private void flush(int... cols) {
             for (int col : cols) {
                 if (dirty.remove(col)) {
-                    lcode.add(FxVm.STORE, col, cache.get(col));
+                    lcode.add(FrozenFxVm.STORE, col, cache.get(col));
                 }
             }
         }
@@ -786,8 +761,7 @@ final class FxCompiler {
             }
         }
 
-        /** Lane register for component {@code c} of {@code n} (uniform values are broadcast once). */
-        private int lane(N n, int c) {
+                private int lane(N n, int c) {
             int idx = n.type.width == 1 ? 0 : c;
             return n.uniform ? bcast(n.regs[idx]) : n.regs[idx];
         }
@@ -796,14 +770,13 @@ final class FxCompiler {
             Integer r = bcast.get(ureg);
             if (r == null) {
                 r = alloc(); // held forever: broadcast registers are never rewritten
-                lcode.add(FxVm.BCAST, r, ureg);
+                lcode.add(FrozenFxVm.BCAST, r, ureg);
                 bcast.put(ureg, r);
             }
             return r;
         }
 
-        /** Arithmetic, split into float lanes; returns the result registers. */
-        private int[] emitMath(N n, IntList code, boolean uniform, List<N> nodes) {
+                private int[] emitMath(N n, IntList code, boolean uniform, List<N> nodes) {
             N a = n.in.length > 0 ? nodes.get(n.in[0]) : null;
             N b = n.in.length > 1 ? nodes.get(n.in[1]) : null;
             N t = n.in.length > 2 ? nodes.get(n.in[2]) : null;
@@ -828,7 +801,7 @@ final class FxCompiler {
                     return out;
                 }
                 case LERP, CLAMP -> {
-                    int op = n.op == FxOp.LERP ? FxVm.LERP : FxVm.CLAMP;
+                    int op = n.op == FxOp.LERP ? FrozenFxVm.LERP : FrozenFxVm.CLAMP;
                     int[] out = new int[w];
                     for (int c = 0; c < w; c++) {
                         out[c] = newReg(uniform);
@@ -852,20 +825,20 @@ final class FxCompiler {
                 case LENGTH -> {
                     int d = dot(code, uniform, a, a);
                     int r = newReg(uniform);
-                    code.add(FxVm.SQRT, r, d);
+                    code.add(FrozenFxVm.SQRT, r, d);
                     drop(d, uniform);
                     return new int[]{r};
                 }
                 case NORMALIZE -> {
                     int d = dot(code, uniform, a, a);
                     int len = newReg(uniform);
-                    code.add(FxVm.SQRT, len, d);
+                    code.add(FrozenFxVm.SQRT, len, d);
                     int inv = newReg(uniform);
-                    code.add(FxVm.SAFEINV, inv, len);
+                    code.add(FrozenFxVm.SAFEINV, inv, len);
                     int[] out = new int[3];
                     for (int c = 0; c < 3; c++) {
                         out[c] = newReg(uniform);
-                        code.add(FxVm.MUL, out[c], src(a, c, uniform), inv);
+                        code.add(FrozenFxVm.MUL, out[c], src(a, c, uniform), inv);
                     }
                     drop(d, uniform);
                     drop(len, uniform);
@@ -878,10 +851,10 @@ final class FxCompiler {
                     for (int c = 0; c < 3; c++) {
                         int[] k = terms[c];
                         int p = newReg(uniform), q = newReg(uniform);
-                        code.add(FxVm.MUL, p, src(a, k[0], uniform), src(b, k[1], uniform));
-                        code.add(FxVm.MUL, q, src(a, k[2], uniform), src(b, k[3], uniform));
+                        code.add(FrozenFxVm.MUL, p, src(a, k[0], uniform), src(b, k[1], uniform));
+                        code.add(FrozenFxVm.MUL, q, src(a, k[2], uniform), src(b, k[3], uniform));
                         out[c] = newReg(uniform);
-                        code.add(FxVm.SUB, out[c], p, q);
+                        code.add(FrozenFxVm.SUB, out[c], p, q);
                         drop(p, uniform);
                         drop(q, uniform);
                     }
@@ -891,35 +864,34 @@ final class FxCompiler {
                     int k = curves.size();
                     curves.add(n.values.clone());
                     int r = newReg(uniform);
-                    code.add(FxVm.CURVE, r, src(a, 0, uniform), k);
+                    code.add(FrozenFxVm.CURVE, r, src(a, 0, uniform), k);
                     return new int[]{r};
                 }
                 case NOISE -> {
                     int r = newReg(uniform);
-                    code.add(FxVm.NOISE, r, src(a, 0, uniform), src(a, 1, uniform), src(a, 2, uniform));
+                    code.add(FrozenFxVm.NOISE, r, src(a, 0, uniform), src(a, 1, uniform), src(a, 2, uniform));
                     return new int[]{r};
                 }
                 case CURL -> {
                     int x = src(a, 0, uniform), y = src(a, 1, uniform), z = src(a, 2, uniform);
                     int[] out = {newReg(uniform), newReg(uniform), newReg(uniform)};
-                    code.add(FxVm.CURL, out[0], out[1], out[2], x, y, z);
+                    code.add(FrozenFxVm.CURL, out[0], out[1], out[2], x, y, z);
                     return out;
                 }
                 default -> throw new IllegalStateException("no math lowering for " + n.op);
             }
         }
 
-        /** (a·b) as ((ax·bx + ay·by) + az·bz), the order the folder uses. */
-        private int dot(IntList code, boolean uniform, N a, N b) {
+                private int dot(IntList code, boolean uniform, N a, N b) {
             int x = newReg(uniform), y = newReg(uniform), s = newReg(uniform);
-            code.add(FxVm.MUL, x, src(a, 0, uniform), src(b, 0, uniform));
-            code.add(FxVm.MUL, y, src(a, 1, uniform), src(b, 1, uniform));
-            code.add(FxVm.ADD, s, x, y);
+            code.add(FrozenFxVm.MUL, x, src(a, 0, uniform), src(b, 0, uniform));
+            code.add(FrozenFxVm.MUL, y, src(a, 1, uniform), src(b, 1, uniform));
+            code.add(FrozenFxVm.ADD, s, x, y);
             drop(x, uniform);
             drop(y, uniform);
             int z = newReg(uniform), d = newReg(uniform);
-            code.add(FxVm.MUL, z, src(a, 2, uniform), src(b, 2, uniform));
-            code.add(FxVm.ADD, d, s, z);
+            code.add(FrozenFxVm.MUL, z, src(a, 2, uniform), src(b, 2, uniform));
+            code.add(FrozenFxVm.ADD, d, s, z);
             drop(s, uniform);
             drop(z, uniform);
             return d;
@@ -982,31 +954,30 @@ final class FxCompiler {
 
     private static int binaryOp(FxOp op) {
         return switch (op) {
-            case ADD -> FxVm.ADD;
-            case SUB -> FxVm.SUB;
-            case MUL -> FxVm.MUL;
-            case DIV -> FxVm.DIV;
-            case MIN -> FxVm.MIN;
-            case MAX -> FxVm.MAX;
+            case ADD -> FrozenFxVm.ADD;
+            case SUB -> FrozenFxVm.SUB;
+            case MUL -> FrozenFxVm.MUL;
+            case DIV -> FrozenFxVm.DIV;
+            case MIN -> FrozenFxVm.MIN;
+            case MAX -> FrozenFxVm.MAX;
             default -> throw new IllegalArgumentException(op.id());
         };
     }
 
     private static int unaryOp(FxOp op) {
         return switch (op) {
-            case NEG -> FxVm.NEG;
-            case ABS -> FxVm.ABS;
-            case SQRT -> FxVm.SQRT;
-            case SIN -> FxVm.SIN;
-            case COS -> FxVm.COS;
-            case EXP -> FxVm.EXP;
-            case FLOOR -> FxVm.FLOOR;
+            case NEG -> FrozenFxVm.NEG;
+            case ABS -> FrozenFxVm.ABS;
+            case SQRT -> FrozenFxVm.SQRT;
+            case SIN -> FrozenFxVm.SIN;
+            case COS -> FrozenFxVm.COS;
+            case EXP -> FrozenFxVm.EXP;
+            case FLOOR -> FrozenFxVm.FLOOR;
             default -> throw new IllegalArgumentException(op.id());
         };
     }
 
-    /** Growable int list for code emission. */
-    private static final class IntList {
+        private static final class IntList {
         int[] a = new int[64];
         int size;
 

@@ -193,6 +193,17 @@ add_library(cenda_kernels SHARED
         src/debug_draw/buffer.cpp
         src/debug_draw/pass.cpp
         src/particles/particle_gpu.cpp
+        src/particles/fx_compiler.cpp
+        src/particles/particle_system.cpp
+        src/particles/fx_world.cpp
+        src/particles/gpu_queue.cpp
+        src/particles/sprites.cpp
+        src/particles/presets.cpp
+        src/particles/batch.cpp
+        src/particles/gpu_source.cpp
+        src/particles/gpu_backend.cpp
+        src/particles/renderer.cpp
+        src/particles/abi.cpp
         src/assets/asset_registry.cpp
         src/assets/file_watcher.cpp
         src/replication/schema.cpp
@@ -221,6 +232,9 @@ if(MSVC)
     set_target_properties(cenda_kernels PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
 else()
     target_compile_options(cenda_kernels PRIVATE -ffp-contract=off)
+    # Lets loops with float comparisons run on several particles at once. It is about the exception flags nobody
+    # reads; results stay the same bits.
+    set_source_files_properties(src/particles/particle_system.cpp PROPERTIES COMPILE_OPTIONS -fno-trapping-math)
 endif()
 
 # Region store (cv_store_*, OpenMason #120): an object library so its ctest links just the store.

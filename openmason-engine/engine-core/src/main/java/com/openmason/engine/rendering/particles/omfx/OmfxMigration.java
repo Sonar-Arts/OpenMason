@@ -1,27 +1,17 @@
 package com.openmason.engine.rendering.particles.omfx;
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.openmason.engine.format.ext.FormatExtensions;
 import com.openmason.engine.rendering.particles.FxSystem;
 import com.openmason.engine.rendering.particles.ParticleEffect;
-import com.openmason.engine.rendering.particles.ParticleLibrary;
+import com.openmason.engine.rendering.particles.wire.FxWire;
+import com.openmason.engine.rendering.particles.wire.ParticleApi;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.lang.foreign.MemorySegment;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.ToIntFunction;
@@ -164,151 +154,39 @@ public final class OmfxMigration {
     /** Migrates a v1 {@code openmason.particles} document. Malformed input fails with a reason. */
     public static Result fromV1(byte[] json, Options options) throws IOException {
         Objects.requireNonNull(options, "options");
-        JsonNode root;
-        try {
-            root = OmfxCodec.MAPPER.readTree(json);
-        } catch (IOException e) {
-            throw new IOException("not a particle library: " + e.getMessage(), e);
-        }
-        if (root == null || !root.isObject()) {
-            throw new IOException("particle library must be a JSON object");
-        }
-        List<String> warnings = new ArrayList<>();
-        Map<String, byte[]> atlasSprites = new HashMap<>();
-        ObjectNode doc = ((ObjectNode) root).deepCopy();
-        JsonNode effects = doc.get("effects");
-        if (effects != null && effects.isArray()) {
-            AtlasCutter cutter = options.atlas() == null ? null : new AtlasCutter(options.atlas());
-            for (JsonNode n : effects) {
-                if (n.isObject()) {
-                    migrateAtlas((ObjectNode) n, cutter, atlasSprites, warnings);
-                }
-            }
-        }
-
-        ParticleLibrary library = new ParticleLibrary();
-        library.load(doc);
-
-        Map<String, OmfxSprite> spriteCache = new HashMap<>();
-        Set<String> missing = new LinkedHashSet<>();
-        List<OmfxDocument> out = new ArrayList<>();
-        for (ParticleEffect effect : library.effects()) {
-            FxSystem system;
-            try {
-                system = FxSystem.of(effect, Math.max(0, options.burstCount().applyAsInt(effect)));
-            } catch (IllegalArgumentException e) {
-                throw new IOException("cannot migrate effect '" + effect.name() + "': " + e.getMessage(), e);
-            }
-            OmfxDocument d = new OmfxDocument(options.author(), system, List.of(), Map.of(), FormatExtensions.EMPTY,
-                    Map.of());
-            for (String name : d.referencedTextures()) {
-                OmfxSprite sprite = sprite(name, atlasSprites, options.sprites(), spriteCache, missing, warnings);
-                if (sprite != null) {
-                    d = d.withSprite(sprite);
-                }
-            }
-            out.add(d);
-        }
-        for (String name : missing) {
-            warnings.add("texture '" + name + "' was not found; it stays a name for the host to resolve");
-        }
-        return new Result(out, warnings);
+        // First what the library needs, then the documents from what the host has of it.
+        Collection<ParticleEffect> effects = FxWire.effects(new FxWire.Reader(migrate(json, options, null, null)),
+                name -> null).values();
+        Set<String> names = new LinkedHashSet<>();
+        effects.forEach(e -> names.addAll(e.textures()));
+        byte[] images = FxWire.encode(names, (w, all) -> w.list(all, (x, name) -> image(x.put(name), name, options.sprites())));
+        int[] bursts = effects.stream().mapToInt(options.burstCount()).toArray();
+        FxWire.Reader made = new FxWire.Reader(migrate(json, options, images, bursts));
+        return new Result(made.list(r -> FxWire.document(r, e -> e)), made.list(FxWire.Reader::text));
     }
 
-    private static OmfxSprite sprite(String name, Map<String, byte[]> atlasSprites, SpriteSource source,
-                                     Map<String, OmfxSprite> cache, Set<String> missing, List<String> warnings) {
-        if (cache.containsKey(name)) {
-            return cache.get(name);
-        }
-        OmfxSprite sprite = null;
-        byte[] bytes = atlasSprites.get(name);
+    private static byte[] migrate(byte[] json, Options options, byte[] images, int[] bursts) throws IOException {
+        byte[] atlas = options.atlas() == null ? null : FxWire.encode(options.atlas(),
+                (w, a) -> w.put(a.image()).put(a.columns()).put(a.rows()));
+        return ParticleApi.read(arena -> {
+            MemorySegment text = ParticleApi.segment(arena, json), author = arena.allocateFrom(options.author());
+            MemorySegment sheet = atlas == null ? MemorySegment.NULL : ParticleApi.segment(arena, atlas);
+            MemorySegment found = images == null ? MemorySegment.NULL : ParticleApi.segment(arena, images);
+            MemorySegment counts = bursts == null ? MemorySegment.NULL : arena.allocateFrom(ParticleApi.I32, bursts);
+            return (MemorySegment) ParticleApi.MIGRATE.invokeExact(text, (long) json.length, author, sheet,
+                    atlas == null ? 0L : (long) atlas.length, found, images == null ? 0L : (long) images.length, counts,
+                    bursts == null ? 0 : bursts.length);
+        });
+    }
+
+    /** What the host has of a texture: its bytes, nothing, or why they cannot be read. */
+    private static void image(FxWire.Writer w, String name, SpriteSource source) {
+        final int found = 0, missing = 1, failed = 2;
         try {
-            if (bytes == null) {
-                bytes = source.load(name);
-            }
-            if (bytes == null) {
-                missing.add(name);
-            } else {
-                sprite = new OmfxSprite(name, bytes);
-                sprite.check();
-            }
+            byte[] bytes = source.load(name);
+            w.put(bytes == null ? missing : found).put(bytes == null ? new byte[0] : bytes).put("");
         } catch (IOException | RuntimeException e) {
-            warnings.add("texture '" + name + "' could not be embedded (" + e.getMessage()
-                    + "); it stays a name for the host to resolve");
-            sprite = null;
-        }
-        cache.put(name, sprite);
-        return sprite;
-    }
-
-    /** Rewrites a pre-#97 atlas effect to texture sprites (or the soft disc without the atlas image). */
-    private static void migrateAtlas(ObjectNode n, AtlasCutter cutter, Map<String, byte[]> sprites,
-                                     List<String> warnings) throws IOException {
-        JsonNode sprite = n.get("sprite");
-        if (sprite == null || !sprite.isTextual() || !sprite.asText().trim().equalsIgnoreCase("atlas")) {
-            return;
-        }
-        String name = n.path("name").asText("?");
-        JsonNode frames = n.path("frames");
-        int start = frames.path("start").asInt(0);
-        int count = Math.max(1, frames.path("count").asInt(1));
-        boolean animate = frames.path("animate").asBoolean(false);
-        n.remove("frames");
-        if (count > ParticleEffect.MAX_TEXTURES) {
-            throw new IOException("effect '" + name + "': " + count + " atlas frames, at most "
-                    + ParticleEffect.MAX_TEXTURES + " sprites per effect");
-        }
-        if (cutter == null) {
-            n.put("sprite", "soft_disc");
-            n.remove("textures");
-            warnings.add("effect '" + name + "': atlas frames " + start + ".." + (start + count - 1)
-                    + " dropped (no atlas image given); it now uses the soft disc");
-            return;
-        }
-        ArrayNode textures = n.putArray("textures");
-        for (int f = start; f < start + count; f++) {
-            String spriteName = ATLAS_SPRITE_PREFIX + f;
-            if (!sprites.containsKey(spriteName)) {
-                sprites.put(spriteName, cutter.cell(name, f));
-            }
-            textures.add(spriteName);
-        }
-        n.put("sprite", "texture");
-        n.put("animate", animate);
-    }
-
-    /** Cuts PNG cells out of a legacy atlas image. */
-    private static final class AtlasCutter {
-        private final Atlas atlas;
-        private BufferedImage image;
-
-        AtlasCutter(Atlas atlas) {
-            this.atlas = atlas;
-        }
-
-        byte[] cell(String effect, int frame) throws IOException {
-            if (image == null) {
-                image = ImageIO.read(new ByteArrayInputStream(atlas.image()));
-                if (image == null) {
-                    throw new IOException("the atlas image is not a readable image");
-                }
-            }
-            int cw = image.getWidth() / atlas.columns();
-            int ch = image.getHeight() / atlas.rows();
-            if (cw < 1 || ch < 1) {
-                throw new IOException(String.format(Locale.ROOT, "the %dx%d atlas image is smaller than its %dx%d grid",
-                        image.getWidth(), image.getHeight(), atlas.columns(), atlas.rows()));
-            }
-            if (frame < 0 || frame >= atlas.columns() * atlas.rows()) {
-                throw new IOException("effect '" + effect + "': atlas frame " + frame + " is outside the "
-                        + atlas.columns() + "x" + atlas.rows() + " grid");
-            }
-            BufferedImage cell = new BufferedImage(cw, ch, BufferedImage.TYPE_INT_ARGB);
-            int[] argb = image.getRGB((frame % atlas.columns()) * cw, (frame / atlas.columns()) * ch, cw, ch, null, 0, cw);
-            cell.setRGB(0, 0, cw, ch, argb, 0, cw);
-            ByteArrayOutputStream png = new ByteArrayOutputStream();
-            ImageIO.write(cell, "png", png);
-            return png.toByteArray();
+            w.put(failed).put(new byte[0]).put(String.valueOf(e.getMessage()));
         }
     }
 }

@@ -1,5 +1,9 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.rendering.particles.wire.ParticleApi;
+
+import java.lang.foreign.MemorySegment;
+
 /**
  * Host-supplied GLSL for the particle shader — how a game adds what the engine doesn't manage (sky light,
  * torch point lights, regional weather fog…) without forking the shader. Mirrors {@code ModelShaderExtension}
@@ -31,23 +35,13 @@ public record ParticleShaderExtension(String glsl, boolean definesLight, boolean
     /** No extension: ambient lighting, the engine fog only. */
     public static final ParticleShaderExtension NONE = new ParticleShaderExtension("", false, false);
 
-    static final String DEFAULT_LIGHT = "vec3 particleLight(vec3 renderPos) { return vec3(u_ambient); }\n";
-    static final String DEFAULT_COLOR = "vec4 particleColor(vec4 color, vec3 renderPos) { return color; }\n";
+    private static final int LIGHT = 1, COLOR = 2;
 
-    public ParticleShaderExtension {
-        glsl = glsl == null ? "" : glsl;
-        boolean hasSource = !glsl.isBlank();
-        if (hasSource != (definesLight || definesColor)) {
-            throw new IllegalArgumentException(hasSource
-                    ? "particle shader extension GLSL declares no hook (particleLight / particleColor)"
-                    : "particle shader extension declares a hook but has no GLSL");
-        }
-        if (definesLight && !glsl.contains("particleLight")) {
-            throw new IllegalArgumentException("particle shader extension declares particleLight but does not define it");
-        }
-        if (definesColor && !glsl.contains("particleColor")) {
-            throw new IllegalArgumentException("particle shader extension declares particleColor but does not define it");
-        }
+    public ParticleShaderExtension(String glsl, boolean definesLight, boolean definesColor) {
+        this.glsl = glsl == null ? "" : glsl;
+        this.definesLight = definesLight;
+        this.definesColor = definesColor;
+        source(null); // refuses GLSL and declarations that do not match
     }
 
     /** Lighting only ({@code glsl} defines {@code particleLight}); "" = {@link #NONE}. Kept for existing hosts. */
@@ -74,18 +68,16 @@ public record ParticleShaderExtension(String glsl, boolean definesLight, boolean
         return !glsl.isBlank();
     }
 
-    /** What replaces the vertex shader's hook marker: the host GLSL plus defaults for undeclared hooks. */
-    String source() {
-        StringBuilder s = new StringBuilder();
-        if (hasGlsl()) {
-            s.append(glsl).append('\n');
-        }
-        if (!definesLight) {
-            s.append(DEFAULT_LIGHT);
-        }
-        if (!definesColor) {
-            s.append(DEFAULT_COLOR);
-        }
-        return s.toString();
+    /**
+     * {@code vertexShader} with the host GLSL and the engine's defaults for undeclared hooks at its hook marker; null =
+     * only those.
+     */
+    String source(String vertexShader) {
+        return ParticleApi.text(ParticleApi.take(arena -> {
+            MemorySegment vertex = vertexShader == null ? MemorySegment.NULL : arena.allocateFrom(vertexShader);
+            MemorySegment hooks = arena.allocateFrom(glsl);
+            int flags = (definesLight ? LIGHT : 0) | (definesColor ? COLOR : 0);
+            return (MemorySegment) ParticleApi.VERTEX_SOURCE.invokeExact(vertex, hooks, flags);
+        }));
     }
 }

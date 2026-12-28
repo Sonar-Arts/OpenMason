@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.rendering.particles.wire.FxWire;
 import java.util.List;
 
 /**
@@ -27,29 +28,21 @@ public record FxLight(int color, float intensity, float radius, List<Key> keys, 
 
     /** Intensity multiplier {@code value} at {@code time} seconds. */
     public record Key(float time, float value) {
-        public Key {
-            if (!(time >= 0f) || !Float.isFinite(time) || !Float.isFinite(value)) {
-                throw new IllegalArgumentException("light key must have a finite time >= 0 and a finite value");
-            }
+        public Key(float time, float value) {
+            this.time = time;
+            this.value = value;
+            FxWire.check(FxWire.Kind.LIGHT_KEY, this, FxWire::put);
         }
     }
 
-    public FxLight {
-        keys = List.copyOf(keys == null ? List.of() : keys);
-        if (!(intensity >= 0f) || !Float.isFinite(intensity) || !(radius >= 0f) || !Float.isFinite(radius)) {
-            throw new IllegalArgumentException("light intensity and radius must be finite and >= 0");
-        }
-        if (!(flicker >= 0f && flicker <= 1f) || !(flickerHz >= 0f) || !Float.isFinite(flickerHz)) {
-            throw new IllegalArgumentException("light flicker must be in [0, 1] and flickerHz >= 0");
-        }
-        for (int i = 1; i < keys.size(); i++) {
-            if (keys.get(i).time() < keys.get(i - 1).time()) {
-                throw new IllegalArgumentException("light keys must be in ascending time order");
-            }
-        }
-        if (loopKeys && (keys.isEmpty() || keys.get(keys.size() - 1).time() <= 0f)) {
-            throw new IllegalArgumentException("looping light keys need a last key after 0 s");
-        }
+    public FxLight(int color, float intensity, float radius, List<Key> keys, boolean loopKeys, float flicker,
+                   float flickerHz, float offsetX, float offsetY, float offsetZ) {
+        this.color = color; this.intensity = intensity; this.radius = radius;
+        this.keys = List.copyOf(keys == null ? List.of() : keys);
+        this.loopKeys = loopKeys;
+        this.flicker = flicker; this.flickerHz = flickerHz;
+        this.offsetX = offsetX; this.offsetY = offsetY; this.offsetZ = offsetZ;
+        FxWire.check(FxWire.Kind.LIGHT, this, FxWire::put);
     }
 
     /** A steady light. */
@@ -67,30 +60,5 @@ public record FxLight(int color, float intensity, float radius, List<Key> keys, 
 
     public FxLight offset(float x, float y, float z) {
         return new FxLight(color, intensity, radius, keys, loopKeys, flicker, flickerHz, x, y, z);
-    }
-
-    /** The key curve at {@code age} seconds (1 without keys). */
-    public float curve(double age) {
-        int n = keys.size();
-        if (n == 0) {
-            return 1f;
-        }
-        double t = age;
-        if (loopKeys) {
-            double period = keys.get(n - 1).time();
-            t = age - period * Math.floor(age / period);
-        }
-        if (t <= keys.get(0).time()) {
-            return keys.get(0).value();
-        }
-        for (int i = 1; i < n; i++) {
-            Key b = keys.get(i);
-            if (t <= b.time()) {
-                Key a = keys.get(i - 1);
-                float span = b.time() - a.time();
-                return span <= 0f ? b.value() : a.value() + (b.value() - a.value()) * (float) ((t - a.time()) / span);
-            }
-        }
-        return keys.get(n - 1).value();
     }
 }

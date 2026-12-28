@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.particles.graph;
 
+import com.openmason.engine.rendering.particles.wire.FxWire;
 import java.util.List;
 import java.util.Objects;
 
@@ -15,40 +16,13 @@ import java.util.Objects;
  */
 public record FxNode(String id, FxOp op, List<String> inputs, List<Float> values, String attribute) {
 
-    public FxNode {
-        Objects.requireNonNull(id, "id");
-        Objects.requireNonNull(op, "op");
-        inputs = List.copyOf(inputs == null ? List.of() : inputs);
-        values = List.copyOf(values == null ? List.of() : values);
-        if (id.isBlank()) {
-            throw new IllegalArgumentException("node id is blank");
-        }
-        if (inputs.size() != op.arity) {
-            throw new IllegalArgumentException("node '" + id + "': " + op.id() + " takes " + op.arity + " inputs, got "
-                    + inputs.size());
-        }
-        boolean needsAttribute = op == FxOp.READ || op == FxOp.WRITE;
-        if (needsAttribute != (attribute != null && !attribute.isBlank())) {
-            throw new IllegalArgumentException("node '" + id + "': only read/write name an attribute");
-        }
-        if (op == FxOp.CONST && values.size() != 1 && values.size() != 3) {
-            throw new IllegalArgumentException("node '" + id + "': const takes 1 or 3 values");
-        }
-        if (op == FxOp.CURVE) {
-            if (values.size() < 2 || values.size() % 2 != 0) {
-                throw new IllegalArgumentException("node '" + id + "': curve takes t, v pairs");
-            }
-            for (int k = 2; k < values.size(); k += 2) {
-                if (values.get(k) < values.get(k - 2)) {
-                    throw new IllegalArgumentException("node '" + id + "': curve keys must ascend in t");
-                }
-            }
-        }
-        for (Float v : values) {
-            if (v == null || !Float.isFinite(v)) {
-                throw new IllegalArgumentException("node '" + id + "': values must be finite");
-            }
-        }
+    public FxNode(String id, FxOp op, List<String> inputs, List<Float> values, String attribute) {
+        this.id = Objects.requireNonNull(id, "id");
+        this.op = Objects.requireNonNull(op, "op");
+        this.inputs = List.copyOf(inputs == null ? List.of() : inputs);
+        this.values = List.copyOf(values == null ? List.of() : values);
+        this.attribute = attribute;
+        FxWire.check(FxWire.Kind.NODE, this, FxWire::put);
     }
 
     // ---- terse factories for building graphs in code ----

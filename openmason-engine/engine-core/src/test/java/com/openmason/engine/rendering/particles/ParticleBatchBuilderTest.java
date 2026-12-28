@@ -28,6 +28,11 @@ class ParticleBatchBuilderTest {
         return f;
     }
 
+    /** A layout with these names in this order. */
+    private static ParticleSpriteLayout layers(String... names) {
+        return ParticleSpriteLayout.packNames(java.util.List.of(names), n -> new ParticleImage(1, 1, new int[]{-1}), 1);
+    }
+
     private static ParticleEffect.Builder still(String name) {
         return ParticleEffect.builder(name).lifetime(10, 10).speed(0, 0).spread(0).rate(0).fade(0, 0);
     }
@@ -141,7 +146,7 @@ class ParticleBatchBuilderTest {
         assertEquals(ParticleVertexFormat.FLAG_EMISSIVE, flags(0));
 
         // Half-way through life: size and colour interpolate.
-        s.age[0] = 5f;
+        s.setAge(0, 5f);
         b.prepare(s, frame());
         b.pack(out);
         assertEquals(3f, size(0));
@@ -157,7 +162,7 @@ class ParticleBatchBuilderTest {
         ParticleBatchBuilder b = new ParticleBatchBuilder();
         float[][] cases = {{0.1f, 0.5f}, {0.3f, 1f}, {0.5f, 1f}, {0.75f, 0.5f}, {0.95f, 0.1f}};
         for (float[] c : cases) {
-            s.age[0] = c[0];
+            s.setAge(0, c[0]);
             b.prepare(s, frame());
             b.pack(out);
             assertEquals(c[1] * 255, colorByte(0, 3), 1.5, "alpha at t=" + c[0]);
@@ -167,9 +172,7 @@ class ParticleBatchBuilderTest {
     @Test
     void textureFramesAnimateOverLifeOrStayRandomlyPicked() {
         ParticleSystem s = new ParticleSystem(400, 3);
-        java.util.Map<String, Integer> layers = java.util.Map.of("a", 8, "b", 9, "c", 10, "d", 11,
-                "x", 4, "y", 5, "z", 6);
-        s.setSprites(name -> layers.getOrDefault(name, -1));
+        s.setSprites(layers("0", "1", "2", "3", "x", "y", "z", "7", "a", "b", "c", "d"));
         ParticleEffect anim = still("anim").lifetime(1, 1)
                 .textures(java.util.List.of("a", "b", "c", "d"), true).build();
         s.burst(anim, 0, 0, -2, 1);
@@ -177,7 +180,7 @@ class ParticleBatchBuilderTest {
         float[] ages = {0f, 0.24f, 0.26f, 0.6f, 0.99f};
         int[] frames = {8, 8, 9, 10, 11};
         for (int i = 0; i < ages.length; i++) {
-            s.age[0] = ages[i];
+            s.setAge(0, ages[i]);
             b.prepare(s, frame());
             b.pack(out);
             assertEquals(frames[i], frameCode(0), "frame at t=" + ages[i]);
@@ -202,20 +205,20 @@ class ParticleBatchBuilderTest {
                 .textures(java.util.List.of("one", "two", "gone"), true).build();
         s.burst(flip, 0, 0, -2, 1);
         ParticleBatchBuilder b = new ParticleBatchBuilder();
-        s.age[0] = 0.1f;
+        s.setAge(0, 0.1f);
         b.prepare(s, frame());
         b.pack(out);
         assertEquals(ParticleVertexFormat.FRAME_MISSING, frameCode(0), "no sprites yet: the missing checker");
 
-        s.setSprites(name -> switch (name) { case "one" -> 3; case "two" -> 7; default -> -1; });
+        s.setSprites(layers("0", "1", "2", "one", "4", "5", "6", "two"));
         b.prepare(s, frame());
         b.pack(out);
         assertEquals(3, frameCode(0));
-        s.age[0] = 0.5f;
+        s.setAge(0, 0.5f);
         b.prepare(s, frame());
         b.pack(out);
         assertEquals(7, frameCode(0));
-        s.age[0] = 0.9f;
+        s.setAge(0, 0.9f);
         b.prepare(s, frame());
         b.pack(out);
         assertEquals(ParticleVertexFormat.FRAME_MISSING, frameCode(0), "an unpacked frame shows the checker");
@@ -231,7 +234,7 @@ class ParticleBatchBuilderTest {
     @Test
     void proceduralSpritesKeepTheirCodesWhateverTheLayers() {
         ParticleSystem s = new ParticleSystem(16);
-        s.setSprites(name -> 0);
+        s.setSprites(layers("kept"));
         s.burst(still("disc").build(), 0, 0, -2, 1);
         s.burst(still("sq").sprite(ParticleEffect.Sprite.SQUARE)
                 .textureNames(java.util.List.of("kept")).build(), 0, 0, -2, 1);
@@ -249,7 +252,7 @@ class ParticleBatchBuilderTest {
     void rotationIsWrappedIntoHalfFloatFriendlyRange() {
         ParticleSystem s = new ParticleSystem(4);
         s.burst(still("spin").sprite(ParticleEffect.Sprite.SQUARE).build(), 0, 0, -2, 1);
-        s.rot[0] = (float) (Math.PI * 2 * 1000 + 0.5);
+        s.setRot(0, (float) (Math.PI * 2 * 1000 + 0.5));
         ParticleBatchBuilder b = new ParticleBatchBuilder();
         b.prepare(s, frame());
         b.pack(out);
@@ -284,7 +287,7 @@ class ParticleBatchBuilderTest {
         ParticleBatchBuilder b = new ParticleBatchBuilder();
         float[][] cases = {{0f, 255, 0, 0}, {0.25f, 128, 128, 0}, {0.5f, 0, 255, 0}, {0.75f, 0, 128, 128}, {0.999f, 0, 0, 255}};
         for (float[] c : cases) {
-            s.age[0] = c[0];
+            s.setAge(0, c[0]);
             b.prepare(s, frame());
             b.pack(out);
             assertEquals(c[1], colorByte(0, 0), 3, "red at t=" + c[0]);
@@ -302,12 +305,12 @@ class ParticleBatchBuilderTest {
         ParticleBatchBuilder b = new ParticleBatchBuilder();
         float[][] cases = {{0.1f, 1.5f}, {0.2f, 3f}, {0.6f, 2f}, {1f - 1e-4f, 1f}};
         for (float[] c : cases) {
-            s.age[0] = c[0];
+            s.setAge(0, c[0]);
             assertEquals(1, b.prepare(s, frame()));
             b.pack(out);
             assertEquals(c[1], size(0), 0.03f, "size at t=" + c[0]);
         }
-        s.age[0] = 0f;
+        s.setAge(0, 0f);
         assertEquals(0, b.prepare(s, frame()), "a zero-size moment is culled");
     }
 

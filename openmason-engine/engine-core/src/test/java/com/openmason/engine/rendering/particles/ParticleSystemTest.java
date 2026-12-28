@@ -24,7 +24,7 @@ class ParticleSystemTest {
         assertEquals(100, s.liveCount());
         assertEquals(100, s.spawnedTotal());
         assertEquals(25, s.droppedTotal());
-        assertEquals(100, s.px.length, "storage never grows past the budget");
+        assertEquals(100, s.allocatedSlots(), "storage never grows past the budget");
     }
 
     @Test
@@ -60,7 +60,7 @@ class ParticleSystemTest {
         // Semi-implicit Euler: y = y0 - g·dt²·n(n+1)/2.
         double expected = 100 - 10 * dt * dt * 240 * 241 / 2.0;
         assertEquals(expected, s.worldY(0), 1e-3);
-        assertEquals(-10f, s.vy[0], 1e-3f);
+        assertEquals(-10f, s.vy(0), 1e-3f);
 
         ParticleSystem d = new ParticleSystem(4);
         ParticleEffect dragged = still("drag").speed(4, 4).direction(1, 0, 0).drag(2).build();
@@ -68,7 +68,7 @@ class ParticleSystemTest {
         for (int i = 0; i < 60; i++) {
             d.update(1f / 60f);
         }
-        assertEquals(4 * Math.exp(-2), d.vx[0], 1e-4, "v(1s) = v0·e^(-drag)");
+        assertEquals(4 * Math.exp(-2), d.vx(0), 1e-4, "v(1s) = v0·e^(-drag)");
     }
 
     @Test
@@ -147,7 +147,7 @@ class ParticleSystemTest {
         for (int i = 0; i < a.liveCount(); i++) {
             assertEquals(a.worldX(i), b.worldX(i));
             assertEquals(a.worldY(i), b.worldY(i));
-            assertEquals(a.tint[i], b.tint[i]);
+            assertEquals(a.tint(i), b.tint(i));
         }
     }
 
@@ -189,7 +189,7 @@ class ParticleSystemTest {
         double cosLimit = Math.cos(Math.toRadians(20)) - 1e-4;
         float inv = (float) (1 / Math.sqrt(2));
         for (int i = 0; i < 2000; i++) {
-            float vx = s.vx[i], vy = s.vy[i], vz = s.vz[i];
+            float vx = s.vx(i), vy = s.vy(i), vz = s.vz(i);
             float speed = (float) Math.sqrt(vx * vx + vy * vy + vz * vz);
             assertEquals(3f, speed, 1e-4f);
             double cos = i < 1000 ? (vx * inv + vy * inv) / speed : -vz / speed;
@@ -204,10 +204,10 @@ class ParticleSystemTest {
         double sx = 0, sy = 0, sz = 0;
         int down = 0;
         for (int i = 0; i < 4000; i++) {
-            sx += s.vx[i];
-            sy += s.vy[i];
-            sz += s.vz[i];
-            if (s.vy[i] < -0.5f) down++;
+            sx += s.vx(i);
+            sy += s.vy(i);
+            sz += s.vz(i);
+            if (s.vy(i) < -0.5f) down++;
         }
         assertEquals(0, sx / 4000, 0.05);
         assertEquals(0, sy / 4000, 0.05);
@@ -235,7 +235,7 @@ class ParticleSystemTest {
         for (int p = 0; p < s.liveCount(); p++) {
             if (s.effectOf(p) == debris) {
                 assertEquals(0.125, s.worldY(p), 0.02, "settled on the floor, a radius (half of 0.25) above it");
-                if (s.vy[p] == 0f) resting++;
+                if (s.vy(p) == 0f) resting++;
             } else {
                 assertTrue(s.worldY(p) < -10, "non-colliding effects fall through");
             }
@@ -252,7 +252,7 @@ class ParticleSystemTest {
             assertEquals(1_000_000.25, s.worldX(i), 1e-6);
             assertEquals(64.5, s.worldY(i), 1e-6);
             assertEquals(-2_000_000.75, s.worldZ(i), 1e-6);
-            assertEquals(0.25f, s.px[i], 1e-6f, "stored relative to the anchor at full precision");
+            assertEquals(0.25f, s.px(i), 1e-6f, "stored relative to the anchor at full precision");
         }
     }
 
@@ -262,7 +262,7 @@ class ParticleSystemTest {
         ParticleEffect e = still("t").colors(0xFFFFFFFF, 0x80808080).colorJitter(0.5f).build();
         s.burst(e, 0, 0, 0, 0, 1, 0, 400, 0xFF000080);
         for (int i = 0; i < 400; i++) {
-            int c = s.tint[i];
+            int c = s.tint(i);
             int r = c >>> 24;
             assertEquals(0, (c >>> 16) & 0xFF);
             assertEquals(0, (c >>> 8) & 0xFF);

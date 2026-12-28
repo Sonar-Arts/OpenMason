@@ -1,16 +1,22 @@
-package com.openmason.engine.rendering.particles;
+package com.openmason.engine.rendering.particles.frozen;
+
+// The Java simulation as it was when the native one replaced it (OpenMason #200). The reference of ParticleParityTest: never edit.
+
+import com.openmason.engine.rendering.particles.ParticleEffect;
+import com.openmason.engine.rendering.particles.FxSystem;
+import com.openmason.engine.rendering.particles.FxEmitter;
+import com.openmason.engine.rendering.particles.FxParameter;
+import com.openmason.engine.rendering.particles.FxBinding;
+import com.openmason.engine.rendering.particles.FxEventHandler;
+import com.openmason.engine.rendering.particles.FxLight;
+import com.openmason.engine.rendering.particles.FxSoundCue;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * An {@link FxSystem} flattened into index tables the {@link FxWorld} reads per frame: emitter timelines as parallel
- * arrays, bindings as (parameter, target, emitter) rows, handlers grouped by emitter and trigger, cues by trigger.
- * Built once per system per world; immutable.
- */
-final class CompiledFx {
+public final class FrozenCompiledFx {
 
     static final int CH_RATE = 0, CH_BURST = 1, CH_SIZE = 2, CH_SPEED = 3, CHANNELS = 4;
     private static final int[] NONE = new int[0];
@@ -23,8 +29,7 @@ final class CompiledFx {
 
     final String[] paramNames;
     final FxParameter.Type[] paramTypes;
-    /** Four floats per parameter. */
-    final float[] paramDefaults;
+        final float[] paramDefaults;
 
     final int[] bParam, bTarget, bEmitter;
     final float[] bScale, bBias;
@@ -43,7 +48,7 @@ final class CompiledFx {
     final String[] cueSound;
     final float[] cueVolume;
 
-    CompiledFx(FxSystem fx) {
+    FrozenCompiledFx(FxSystem fx) {
         source = fx;
         List<FxEmitter> list = fx.emitters();
         int n = emitters = list.size();
@@ -158,9 +163,7 @@ final class CompiledFx {
         startCues = toArrays(start);
     }
 
-    /** Index of the custom event {@code name}'s handler group, or -1. */
-    /** Index of the emitter called {@code name}, or -1. */
-    int emitterIndex(String name) {
+            int emitterIndex(String name) {
         List<FxEmitter> list = source.emitters();
         for (int e = 0; e < list.size(); e++) {
             if (list.get(e).name().equals(name)) {
@@ -179,8 +182,7 @@ final class CompiledFx {
         return -1;
     }
 
-    /** Index of parameter {@code name}, or -1. */
-    int paramIndex(String name) {
+        int paramIndex(String name) {
         for (int p = 0; p < paramNames.length; p++) {
             if (paramNames[p].equals(name)) {
                 return p;

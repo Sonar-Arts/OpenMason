@@ -33,9 +33,9 @@ public final class ParticleVertexFormat {
     public static final int ATTRIB_FRAME_FLAGS = 3;
     public static final int ATTRIB_AXIS_SOFTNESS = 4;
 
-    public static final int FRAME_SOFT_DISC = CompiledEffect.FRAME_SOFT_DISC;
-    public static final int FRAME_SQUARE = CompiledEffect.FRAME_SQUARE;
-    public static final int FRAME_MISSING = CompiledEffect.FRAME_MISSING;
+    public static final int FRAME_SOFT_DISC = 0xFFFF;
+    public static final int FRAME_SQUARE = 0xFFFE;
+    public static final int FRAME_MISSING = 0xFFFD;
     public static final int FLAG_EMISSIVE = 1;
     public static final int ORIENTATION_SHIFT = 1;
 

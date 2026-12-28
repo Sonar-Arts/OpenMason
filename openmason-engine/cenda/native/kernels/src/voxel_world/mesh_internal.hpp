@@ -5,6 +5,7 @@
 // (the only mesher file that touches core-private structs).
 #pragma once
 
+#include "../half.hpp"
 #include "cenda/voxel_world.h"
 #include "cv_internal.hpp"
 #include "mesh_gpu.hpp"
@@ -300,7 +301,7 @@ uint32_t water_word0(uint32_t x, uint32_t y, uint32_t z, uint32_t face, bool fal
 uint32_t water_word1(int32_t cell_y, const float vy[4]);
 uint32_t water_word2(const float f[4]);
 uint32_t water_word3(uint32_t w, uint32_t h, int32_t flow, uint32_t depth, bool inset);
-uint16_t float_to_half(float f);   // Java Float.floatToFloat16 (round to nearest even)
+using mason::float_to_half;
 // One COMPACT20 vertex (20 bytes) appended to dst; positions region-local blocks.
 void compact20_vertex(std::vector<uint8_t>& dst, float x, float y, float z, float u, float v, const float n[3],
                       float alpha, float translucent, float light, uint16_t layer);

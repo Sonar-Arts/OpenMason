@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.rendering.particles.wire.FxWire;
 import java.util.Objects;
 
 /**
@@ -32,24 +33,17 @@ public record FxEventHandler(Trigger trigger, String source, String spawnInto, i
         CUSTOM
     }
 
-    public FxEventHandler {
-        Objects.requireNonNull(trigger, "trigger");
-        Objects.requireNonNull(source, "source");
-        if (source.isBlank()) {
-            throw new IllegalArgumentException("event handler source is blank");
-        }
-        if (count < 0) {
-            throw new IllegalArgumentException("event handler count must be >= 0");
-        }
-        if (!(chance >= 0f && chance <= 1f) || !Float.isFinite(inheritVelocity)) {
-            throw new IllegalArgumentException("event handler chance must be in [0, 1] and inherit finite");
-        }
-        forward = blankToNull(forward);
-        sound = blankToNull(sound);
-        spawnInto = blankToNull(spawnInto);
-        if (spawnInto == null && forward == null && sound == null) {
-            throw new IllegalArgumentException("event handler on '" + source + "' does nothing");
-        }
+    public FxEventHandler(Trigger trigger, String source, String spawnInto, int count, float inheritVelocity,
+                          float chance, String forward, String sound) {
+        this.trigger = Objects.requireNonNull(trigger, "trigger");
+        this.source = Objects.requireNonNull(source, "source");
+        this.spawnInto = blankToNull(spawnInto);
+        this.count = count;
+        this.inheritVelocity = inheritVelocity;
+        this.chance = chance;
+        this.forward = blankToNull(forward);
+        this.sound = blankToNull(sound);
+        FxWire.check(FxWire.Kind.HANDLER, this, FxWire::put);
     }
 
     private static String blankToNull(String s) {

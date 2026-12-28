@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.rendering.particles.wire.FxWire;
 import java.util.Objects;
 
 /**
@@ -50,35 +51,18 @@ public record FxEmitter(
     /** {@link #duration} of an emitter that runs until its instance is stopped. */
     public static final float FOREVER = Float.POSITIVE_INFINITY;
 
-    public FxEmitter {
-        Objects.requireNonNull(name, "name");
-        Objects.requireNonNull(effect, "effect");
-        if (name.isBlank()) {
-            throw new IllegalArgumentException("emitter name is blank");
-        }
-        if (!Float.isFinite(offsetX) || !Float.isFinite(offsetY) || !Float.isFinite(offsetZ)) {
-            throw new IllegalArgumentException(name + ": offset must be finite");
-        }
-        if (!(delay >= 0f) || !Float.isFinite(delay) || !(interval >= 0f) || !Float.isFinite(interval)) {
-            throw new IllegalArgumentException(name + ": delay and interval must be finite and >= 0");
-        }
-        if (!(duration >= 0f)) {
-            throw new IllegalArgumentException(name + ": duration must be >= 0 (or FOREVER)");
-        }
-        if (loops < 0 || burst < 0) {
-            throw new IllegalArgumentException(name + ": loops and burst must be >= 0");
-        }
-        if (loops == 0 && duration + interval <= 0f) {
-            throw new IllegalArgumentException(name + ": an endlessly looping emitter needs duration + interval > 0");
-        }
-        for (float v : new float[]{rateScale, sizeScale, speedScale}) {
-            if (!(v >= 0f) || !Float.isFinite(v)) {
-                throw new IllegalArgumentException(name + ": scales must be finite and >= 0");
-            }
-        }
-        if (!Float.isNaN(dirX) && (!Float.isFinite(dirX) || !Float.isFinite(dirY) || !Float.isFinite(dirZ))) {
-            throw new IllegalArgumentException(name + ": direction must be finite (or NaN = the effect's)");
-        }
+    public FxEmitter(String name, ParticleEffect effect, float offsetX, float offsetY, float offsetZ, float delay,
+                     float duration, int loops, float interval, int burst, float rateScale, float sizeScale,
+                     float speedScale, int tint, float dirX, float dirY, float dirZ) {
+        this.name = Objects.requireNonNull(name, "name");
+        this.effect = Objects.requireNonNull(effect, "effect");
+        this.offsetX = offsetX; this.offsetY = offsetY; this.offsetZ = offsetZ;
+        this.delay = delay; this.duration = duration; this.loops = loops; this.interval = interval;
+        this.burst = burst;
+        this.rateScale = rateScale; this.sizeScale = sizeScale; this.speedScale = speedScale;
+        this.tint = tint;
+        this.dirX = dirX; this.dirY = dirY; this.dirZ = dirZ;
+        FxWire.check(FxWire.Kind.EMITTER, this, FxWire::put);
     }
 
     /** True when this emitter emits until stopped. */

@@ -263,7 +263,7 @@ check_abi "volume inputs" "$HERE/native/kernels/include/mason/volume_inputs.h" M
 # Tile arrays (mta_*, #189: block face images -> texture-array layers and the table that says which face has which).
 check_abi "tile array" "$HERE/native/kernels/include/mason/tile_array.h" MTA_ABI_VERSION \
   "$HERE/../engine-voxel/src/main/java/com/openmason/engine/voxel/tiles/BlockTiles.java"
-check_abi "particle kernels" "$HERE/native/kernels/include/mason/particle_gpu.h" MPG_ABI_VERSION \
-  "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/particles/ParticleGpuCodegen.java"
+check_abi "particles" "$HERE/native/kernels/include/mason/particles.h" MFX_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/particles/wire/ParticleApi.java"
 
 echo "[cenda] kernels ready: $LIB"

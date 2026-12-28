@@ -7,12 +7,12 @@ import com.openmason.engine.rendering.particles.FxSystem;
 import com.openmason.engine.rendering.particles.ParticleEffect;
 import com.openmason.engine.rendering.particles.ParticleImage;
 import com.openmason.engine.rendering.particles.ParticleSpriteLoader;
+import com.openmason.engine.rendering.particles.wire.FxWire;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -42,46 +42,15 @@ import java.util.TreeMap;
 public record OmfxDocument(String author, FxSystem system, List<OmfxSprite> sprites, Map<String, byte[]> soundFiles,
                            FormatExtensions extensions, Map<String, byte[]> extraFiles) {
 
-    public OmfxDocument {
-        author = author == null ? "" : author;
-        Objects.requireNonNull(system, "system");
-        sprites = List.copyOf(sprites == null ? List.of() : sprites);
-        soundFiles = copy(soundFiles);
-        extensions = extensions == null ? FormatExtensions.EMPTY : extensions;
-        extraFiles = copy(extraFiles);
-        Set<String> spriteNames = new HashSet<>();
-        for (OmfxSprite s : sprites) {
-            if (!spriteNames.add(s.name())) {
-                throw new IllegalArgumentException(system.name() + ": sprite '" + s.name() + "' embedded twice");
-            }
-        }
-        Set<String> embeddedSounds = new HashSet<>();
-        for (SoundDef d : system.sounds().sounds()) {
-            if (d.isEmbedded()) {
-                if (!OmfxCodec.isSoundPath(d.filename())) {
-                    throw new IllegalArgumentException(system.name() + ": embedded sound '" + d.filename()
-                            + "' must live under " + OmfxCodec.SOUNDS_DIR);
-                }
-                if (!soundFiles.containsKey(d.filename())) {
-                    throw new IllegalArgumentException(system.name() + ": sound '" + d.event() + "' embeds '"
-                            + d.filename() + "' but the document has no such file");
-                }
-                embeddedSounds.add(d.filename());
-            }
-        }
-        for (String path : soundFiles.keySet()) {
-            if (!embeddedSounds.contains(path)) {
-                throw new IllegalArgumentException(system.name() + ": sound file '" + path
-                        + "' is not used by any sound definition");
-            }
-        }
-        for (String path : extraFiles.keySet()) {
-            OmfxCodec.checkEntryName(path);
-            if (OmfxCodec.isReserved(path)) {
-                throw new IllegalArgumentException(system.name() + ": extra file '" + path
-                        + "' is in the format's own space (manifest, system, graphs/, textures/, sounds/)");
-            }
-        }
+    public OmfxDocument(String author, FxSystem system, List<OmfxSprite> sprites, Map<String, byte[]> soundFiles,
+                        FormatExtensions extensions, Map<String, byte[]> extraFiles) {
+        this.author = author == null ? "" : author;
+        this.system = Objects.requireNonNull(system, "system");
+        this.sprites = List.copyOf(sprites == null ? List.of() : sprites);
+        this.soundFiles = copy(soundFiles);
+        this.extensions = extensions == null ? FormatExtensions.EMPTY : extensions;
+        this.extraFiles = copy(extraFiles);
+        FxWire.check(FxWire.Kind.DOCUMENT, this, FxWire::putNames);
     }
 
     /** A document holding just {@code system}: no author, sprites, embedded sounds or game data. */

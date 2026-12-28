@@ -73,6 +73,14 @@ class ParticleAllocationTest {
         ParticleFrame frame = ParticleBatchBuilderTest.frame();
         ByteBuffer out = MemoryUtil.memAlloc(40_000 * ParticleVertexFormat.STRIDE);
         try {
+            // Playing is rare in these frames: on their own they would not get it past the interpreter.
+            FxSystem blip = FxSystem.of(ParticleEffect.builder("blip").rate(0).lifetime(0.01f, 0.01f).build(), 1).toBuilder()
+                    .parameter(FxParameter.color("tint", -1)).build();
+            for (int i = 0; i < 30_000; i++) {
+                fx.play(blip, 0, 0, -5).setParamColor("tint", i).release();
+                fx.fire(blip, 0, 0, -5);
+                if (i % 50 == 0) fx.update(1f / 60f);
+            }
             for (int i = 0; i < 1200; i++) {
                 fxFrame(fx, campfire, builder, frame, out, sink, i);
             }

@@ -22,87 +22,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class FxGraphTest {
 
     private static final float DT = 1f / 60f;
-    /** Floor plus a wall at x ≥ 6 and a half slab at z ≤ −6: every collision path. */
-    private static final ParticleCollider WORLD = new ParticleCollider() {
-        @Override
-        public boolean isSolid(int x, int y, int z) {
-            return y < 0 || x >= 6;
-        }
-
-        @Override
-        public float solidHeight(int x, int y, int z) {
-            if (z <= -6 && y == 0) {
-                return 0.5f;
-            }
-            return isSolid(x, y, z) ? 1f : 0f;
-        }
-    };
-
-    // ------------------------------------------------------------------------------------------------
-    // Built-in modules = today's simulation, bit for bit
-    // ------------------------------------------------------------------------------------------------
-
-    @Test
-    void builtInModulesReproduceTheHandWrittenLoopBitForBit() {
-        ParticleSystem ref = scene(true), vm = scene(false);
-        for (int f = 0; f < 420; f++) {
-            if (f % 25 == 0) {
-                for (ParticleSystem s : List.of(ref, vm)) {
-                    s.burst(ParticleLibrary.Presets.SPARKS, 1, 2, 0, 0.3f, 1, 0, 80, 0xFFFFFFFF);
-                    s.burst(ParticleLibrary.Presets.DEBRIS, -1, 1, -6.5, 30);
-                    s.burst(ParticleLibrary.Presets.EXPLOSION, 3, 2, 2, 12);
-                    s.burst(ParticleLibrary.Presets.FIREWORK, 0, 0.5, 1, 1);
-                    s.burst(ParticleLibrary.Presets.SPLASH, 5, 0.5, 0, 25);
-                }
-            }
-            ref.update(DT);
-            vm.update(DT);
-            assertEquals(ref.liveCount(), vm.liveCount(), "live at frame " + f);
-            assertEquals(ref.spawnedTotal(), vm.spawnedTotal(), "spawned at frame " + f);
-            assertEquals(ref.droppedTotal(), vm.droppedTotal(), "dropped at frame " + f);
-            if (f % 30 == 29) {
-                assertSameState(ref, vm, "frame " + f);
-            }
-        }
-        assertTrue(ref.liveCount() > 2_000, "a busy scene: " + ref.liveCount());
-        assertSameState(ref, vm, "end");
-    }
-
-    private static ParticleSystem scene(boolean reference) {
-        ParticleSystem s = new ParticleSystem(60_000, 4242);
-        s.referenceIntegrator = reference;
-        s.setCollider(WORLD);
-        s.setWind(1.2f, 0, -0.4f);
-        s.setViewer(0, 3, 10);
-        double x = -4;
-        for (ParticleEffect e : ParticleLibrary.Presets.ALL) {
-            if (e.rate() > 0f) {
-                s.createEmitter(e, x, e == ParticleLibrary.Presets.RAIN || e == ParticleLibrary.Presets.SNOW ? 6 : 0.5, 0)
-                        .setTint(0xFFE0C0FF);
-                x += 0.7;
-            }
-        }
-        return s;
-    }
-
-    private static void assertSameState(ParticleSystem a, ParticleSystem b, String when) {
-        int n = a.liveCount();
-        assertEquals(n, b.liveCount(), when);
-        for (int i = 0; i < n; i++) {
-            String w = when + " particle " + i;
-            assertEquals(Float.floatToRawIntBits(a.px[i]), Float.floatToRawIntBits(b.px[i]), w + " px");
-            assertEquals(Float.floatToRawIntBits(a.py[i]), Float.floatToRawIntBits(b.py[i]), w + " py");
-            assertEquals(Float.floatToRawIntBits(a.pz[i]), Float.floatToRawIntBits(b.pz[i]), w + " pz");
-            assertEquals(Float.floatToRawIntBits(a.vx[i]), Float.floatToRawIntBits(b.vx[i]), w + " vx");
-            assertEquals(Float.floatToRawIntBits(a.vy[i]), Float.floatToRawIntBits(b.vy[i]), w + " vy");
-            assertEquals(Float.floatToRawIntBits(a.vz[i]), Float.floatToRawIntBits(b.vz[i]), w + " vz");
-            assertEquals(Float.floatToRawIntBits(a.age[i]), Float.floatToRawIntBits(b.age[i]), w + " age");
-            assertEquals(Float.floatToRawIntBits(a.rot[i]), Float.floatToRawIntBits(b.rot[i]), w + " rot");
-            assertEquals(a.effectId[i], b.effectId[i], w + " effect");
-            assertEquals(a.tint[i], b.tint[i], w + " tint");
-        }
-    }
-
     // ------------------------------------------------------------------------------------------------
     // Custom modules
     // ------------------------------------------------------------------------------------------------
@@ -133,37 +52,8 @@ class FxGraphTest {
             }
         }
         assertTrue(maxSide > 0.3f, "curl noise pushed particles sideways: " + maxSide);
-        String asm = s.updateProgram(swirl).disassemble();
+        String asm = s.program(swirl, 1).text();
         assertTrue(asm.contains("curl"), asm);
-    }
-
-    @Test
-    void curlNoiseIsDivergenceFree() {
-        float[] out = new float[3], scratch = new float[9];
-        float h = 1e-2f;
-        double worst = 0, typical = 0;
-        for (int k = 0; k < 50; k++) {
-            float x = k * 0.37f, y = k * 0.11f - 2f, z = 1.3f - k * 0.23f;
-            FxNoise.curl(x + h, y, z, out, scratch);
-            float dxp = out[0];
-            FxNoise.curl(x - h, y, z, out, scratch);
-            float dxm = out[0];
-            FxNoise.curl(x, y + h, z, out, scratch);
-            float dyp = out[1];
-            FxNoise.curl(x, y - h, z, out, scratch);
-            float dym = out[1];
-            FxNoise.curl(x, y, z + h, out, scratch);
-            float dzp = out[2];
-            FxNoise.curl(x, y, z - h, out, scratch);
-            float dzm = out[2];
-            double div = ((dxp - dxm) + (dyp - dym) + (dzp - dzm)) / (2 * h);
-            worst = Math.max(worst, Math.abs(div));
-            FxNoise.curl(x, y, z, out, scratch);
-            typical += Math.sqrt(out[0] * out[0] + out[1] * out[1] + out[2] * out[2]);
-        }
-        typical /= 50;
-        assertTrue(typical > 0.3, "a real field: " + typical);
-        assertTrue(worst < 0.05 * typical, "divergence " + worst + " vs magnitude " + typical);
     }
 
     @Test
@@ -207,7 +97,7 @@ class FxGraphTest {
         }
         // Same particle (no deaths, so no swaps): one second of cooling.
         assertEquals(first - 0.5f, s.customAttribute(0, "heat"), 1e-4f);
-        assertEquals(s.customAttribute(0, "heat"), s.size0[0], 0f, "attributes drive built-ins");
+        assertEquals(s.customAttribute(0, "heat"), s.size0(0), 0f, "attributes drive built-ins");
         assertThrows(IllegalArgumentException.class, () -> s.customAttribute(0, "debug"),
                 "written but never read: eliminated, never allocated");
     }
@@ -241,8 +131,8 @@ class FxGraphTest {
     @Test
     void perFrameMathIsHoistedOutOfTheParticleLoop() {
         ParticleSystem s = new ParticleSystem(10);
-        FxProgram p = s.updateProgram(ParticleLibrary.Presets.SMOKE);
-        String asm = p.disassemble();
+        ParticleSystem.Program p = s.program(ParticleLibrary.Presets.SMOKE, 1);
+        String asm = p.text();
         String lanes = asm.substring(asm.indexOf("; lanes"));
         assertFalse(lanes.contains("exp"), "drag factor computed once per frame, not per particle:\n" + asm);
         assertFalse(lanes.contains("wind"), asm);
@@ -252,7 +142,7 @@ class FxGraphTest {
         long bcasts = lanes.lines().filter(l -> l.trim().startsWith("bcast")).count();
         assertEquals(5, bcasts, "accel xyz, drag factor and dt, each broadcast once (dt shared by modules):\n" + asm);
         assertEquals(34, p.laneInstructions(), "lane instructions:\n" + asm);
-        // Registers × FxVm.CHUNK floats must stay L1-sized (20 × 256 × 4 B = 20 KiB).
+        // Registers × a chunk of 256 floats must stay L1-sized (20 × 256 × 4 B = 20 KiB).
         assertTrue(p.laneRegisters() <= 20, p.laneRegisters() + " registers");
     }
 
@@ -268,7 +158,7 @@ class FxGraphTest {
                 FxNode.write("w", "rotation", "r2"));
         ParticleEffect e = drifting("fold").graph(FxGraph.of(List.of(),
                 FxGraph.withModule(FxStageKind.PARTICLE_UPDATE, folded, null))).build();
-        String asm = new ParticleSystem(10).updateProgram(e).disassemble();
+        String asm = new ParticleSystem(10).program(e, 1).text();
         assertFalse(asm.contains("sin"), "sin(2 × 3) folded:\n" + asm);
         assertTrue(asm.contains(Float.toString((float) Math.sin(6f))), asm);
     }
@@ -292,12 +182,13 @@ class FxGraphTest {
 
         ParticleEffect a = drifting("a").collides(0.3f, 0.5f).graph(graph).build();
         ParticleEffect b = drifting("a").collides(0.3f, 0.5f).graph(back).build();
-        FxCompiler.Result ra = FxCompiler.compile(FxCompiler.Input.of(a)), rb = FxCompiler.compile(FxCompiler.Input.of(b));
-        assertEquals(ra.update, rb.update, "same update program");
-        assertEquals(ra.spawn, rb.spawn, "same spawn program");
-        assertEquals(ra.emitter, rb.emitter, "same emitter program");
-        assertArrayEquals(ra.customNames, rb.customNames);
-        assertArrayEquals(new String[]{"heat"}, ra.customNames, "'swirl' is never read: no column");
+        ParticleSystem s = new ParticleSystem(100);
+        for (int stage = 0; stage < 3; stage++) {
+            assertEquals(s.program(a, stage), s.program(b, stage), "same program " + stage);
+        }
+        s.burst(a, 0, 0, 0, 1);
+        s.customAttribute(0, "heat");
+        assertThrows(IllegalArgumentException.class, () -> s.customAttribute(0, "swirl.x"), "'swirl' is never read: no column");
 
         // Effects carry their graph through the particle library format too.
         ParticleLibrary lib = new ParticleLibrary();
@@ -337,6 +228,31 @@ class FxGraphTest {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> drifting("x").graph(
                 FxGraph.of(List.of(), FxGraph.withModule(FxStageKind.PARTICLE_UPDATE, module, null))).build());
         assertTrue(e.getMessage().contains(message), e.getMessage());
+    }
+
+    /** The editors read an operator's inputs from {@link FxOp}; the rule is the library's. */
+    @Test
+    void everyOperatorTakesTheInputsItSays() {
+        for (FxOp op : FxOp.values()) {
+            List<String> inputs = java.util.Collections.nCopies(op.arity, "in");
+            List<Float> values = op == FxOp.CONST ? List.of(1f) : op == FxOp.CURVE ? List.of(0f, 1f) : List.of();
+            String attribute = op == FxOp.READ || op == FxOp.WRITE ? "age" : null;
+            new FxNode("n", op, inputs, values, attribute);
+            List<String> more = java.util.Collections.nCopies(op.arity + 1, "in");
+            assertThrows(IllegalArgumentException.class, () -> new FxNode("n", op, more, values, attribute), op.id());
+        }
+    }
+
+    /** {@link FxGraph#defaultStack} is what a stage the graph leaves out runs. */
+    @Test
+    void defaultStacksAreWhatALeftOutStageRuns() {
+        ParticleSystem s = new ParticleSystem(10);
+        ParticleEffect plain = ParticleLibrary.Presets.RAIN;
+        ParticleEffect spelled = plain.toBuilder().graph(FxGraph.of(List.of(),
+                new FxStage(FxStageKind.PARTICLE_SPAWN, FxGraph.defaultStack(FxStageKind.PARTICLE_SPAWN)),
+                new FxStage(FxStageKind.PARTICLE_UPDATE, FxGraph.defaultStack(FxStageKind.PARTICLE_UPDATE)),
+                new FxStage(FxStageKind.EMITTER_UPDATE, FxGraph.defaultStack(FxStageKind.EMITTER_UPDATE)))).build();
+        assertEquals(s.program(plain, 1), s.program(spelled, 1));
     }
 
     @Test

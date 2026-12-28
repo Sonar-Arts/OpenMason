@@ -26,7 +26,7 @@ foreach(_file IN LISTS _ui_tests)
 endforeach()
 
 if(CENDA_BUILD_KERNELS)
-    set(_kernel_tests kernels_smoke kernels_chunk audio_engine video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication settings compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array model_edit)
+    set(_kernel_tests kernels_smoke kernels_chunk audio_engine video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication settings compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array model_edit particles)
     foreach(_test IN LISTS _kernel_tests)
         add_executable(${_test} ${_test}_test.cpp)
         target_link_libraries(${_test} PRIVATE cenda_kernels cenda_warnings)
@@ -73,6 +73,9 @@ if(CENDA_BUILD_KERNELS)
     target_link_libraries(mesh_pipeline PRIVATE cenda::omformat)
     # model_edit (OpenMason #6): the model editing core, against edits recorded from the Java it replaced.
     target_compile_definitions(model_edit PRIVATE MASON_MODEL_EDITS="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/model_edit/")
+    # particles (mfx_*, OpenMason #200): the runtime's insides too (GPU queue, compiler, presets).
+    target_link_libraries(particles PRIVATE cenda::omformat)
+    target_include_directories(particles PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src)
     # morph (OpenMason #171): shape keys - rig morph targets, pose morph weights, OMANIM morph tracks.
     target_link_libraries(morph PRIVATE cenda::omformat)
     # normals (OpenMason #169): native corner normals + the editor shading store (co_mesh_normals, co_shading_*).

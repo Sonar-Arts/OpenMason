@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.rendering.particles.wire.FxWire;
 import com.openmason.engine.rendering.particles.graph.FxGraph;
 
 import java.util.ArrayList;
@@ -155,7 +156,7 @@ public record ParticleEffect(
         FLAT
     }
 
-    /** How much of a system's budget an effect may fill — ambient effects never starve gameplay ones. */
+    /** How much of a system's budget an effect may fill: ambient effects never starve gameplay ones. */
     public enum Priority {
         /** Weather, ambience: at most 60% of the budget. */
         AMBIENT(0.6f),
@@ -192,13 +193,10 @@ public record ParticleEffect(
 
     /** An inclusive float range sampled uniformly. */
     public record Range(float min, float max) {
-        public Range {
-            if (!Float.isFinite(min) || !Float.isFinite(max)) {
-                throw new IllegalArgumentException("range must be finite: " + min + ".." + max);
-            }
-            if (max < min) {
-                throw new IllegalArgumentException("range max < min: " + min + ".." + max);
-            }
+        public Range(float min, float max) {
+            this.min = min;
+            this.max = max;
+            FxWire.check(FxWire.Kind.RANGE, this, FxWire::put);
         }
 
         public static Range of(float value) {
@@ -216,22 +214,19 @@ public record ParticleEffect(
 
     /** A colour gradient key: life fraction {@code t} (0..1) → {@code 0xRRGGBBAA}. */
     public record ColorKey(float t, int rgba) {
-        public ColorKey {
-            if (!(t >= 0f && t <= 1f)) {
-                throw new IllegalArgumentException("colour key t must be in [0, 1]: " + t);
-            }
+        public ColorKey(float t, int rgba) {
+            this.t = t;
+            this.rgba = rgba;
+            FxWire.check(FxWire.Kind.COLOR_KEY, this, FxWire::put);
         }
     }
 
     /** A size curve key: life fraction {@code t} (0..1) → size multiplier (≥ 0). */
     public record SizeKey(float t, float scale) {
-        public SizeKey {
-            if (!(t >= 0f && t <= 1f)) {
-                throw new IllegalArgumentException("size key t must be in [0, 1]: " + t);
-            }
-            if (!(scale >= 0f) || !Float.isFinite(scale)) {
-                throw new IllegalArgumentException("size key scale must be finite and >= 0: " + scale);
-            }
+        public SizeKey(float t, float scale) {
+            this.t = t;
+            this.scale = scale;
+            FxWire.check(FxWire.Kind.SIZE_KEY, this, FxWire::put);
         }
     }
 
@@ -241,16 +236,13 @@ public record ParticleEffect(
      * {@code inheritVelocity ×} the parent's velocity.
      */
     public record SubEmitter(ParticleEffect effect, Trigger trigger, int count, float rate, float inheritVelocity) {
-        public SubEmitter {
-            Objects.requireNonNull(effect, "sub-emitter effect");
-            Objects.requireNonNull(trigger, "sub-emitter trigger");
-            if (trigger == Trigger.TRAIL ? !(rate > 0f && Float.isFinite(rate)) : count < 1) {
-                throw new IllegalArgumentException("sub-emitter needs " + (trigger == Trigger.TRAIL
-                        ? "a positive rate" : "count >= 1"));
-            }
-            if (!Float.isFinite(inheritVelocity)) {
-                throw new IllegalArgumentException("inheritVelocity must be finite");
-            }
+        public SubEmitter(ParticleEffect effect, Trigger trigger, int count, float rate, float inheritVelocity) {
+            this.effect = Objects.requireNonNull(effect, "sub-emitter effect");
+            this.trigger = Objects.requireNonNull(trigger, "sub-emitter trigger");
+            this.count = count;
+            this.rate = rate;
+            this.inheritVelocity = inheritVelocity;
+            FxWire.check(FxWire.Kind.SUB_EMITTER, this, FxWire::put);
         }
 
         public static SubEmitter on(Trigger trigger, ParticleEffect effect, int count) {
@@ -266,99 +258,45 @@ public record ParticleEffect(
         }
     }
 
-    public ParticleEffect {
-        Objects.requireNonNull(name, "name");
-        Objects.requireNonNull(lifetime, "lifetime");
-        Objects.requireNonNull(shape, "shape");
-        Objects.requireNonNull(speed, "speed");
-        Objects.requireNonNull(startSize, "startSize");
-        Objects.requireNonNull(endSize, "endSize");
-        Objects.requireNonNull(rotation, "rotation");
-        Objects.requireNonNull(spin, "spin");
-        Objects.requireNonNull(sprite, "sprite");
-        Objects.requireNonNull(orientation, "orientation");
-        Objects.requireNonNull(priority, "priority");
-        simulation = simulation == null ? Simulation.CPU : simulation;
-        sizeKeys = List.copyOf(sizeKeys == null ? List.of() : sizeKeys);
-        colorKeys = List.copyOf(colorKeys == null ? List.of() : colorKeys);
-        subEmitters = List.copyOf(subEmitters == null ? List.of() : subEmitters);
-        textures = List.copyOf(textures == null ? List.of() : textures);
-        if (name.isBlank()) {
-            throw new IllegalArgumentException("effect name is blank");
-        }
-        if (lifetime.min() <= 0f) {
-            throw new IllegalArgumentException(name + ": lifetime must be > 0");
-        }
-        if (rate < 0f || !Float.isFinite(rate)) {
-            throw new IllegalArgumentException(name + ": rate must be finite and >= 0");
-        }
-        if (radius < 0f || halfX < 0f || halfY < 0f || halfZ < 0f) {
-            throw new IllegalArgumentException(name + ": shape extents must be >= 0");
-        }
-        if (startSize.min() < 0f || endSize.min() < 0f) {
-            throw new IllegalArgumentException(name + ": sizes must be >= 0");
-        }
-        if (spread < 0f || spread > 180f) {
-            throw new IllegalArgumentException(name + ": spread must be in [0, 180] degrees");
-        }
-        if (drag < 0f) {
-            throw new IllegalArgumentException(name + ": drag must be >= 0");
-        }
-        if (!(softness >= 0f) || !(stretch >= 0f) || !(lodDistance >= 0f)) {
-            throw new IllegalArgumentException(name + ": softness, stretch and lodDistance must be >= 0");
-        }
-        if (maxLive < 0) {
-            throw new IllegalArgumentException(name + ": maxLive must be >= 0");
-        }
-        checkUnit(name, "colorJitter", colorJitter);
-        checkUnit(name, "fadeIn", fadeIn);
-        checkUnit(name, "fadeOut", fadeOut);
-        checkUnit(name, "additive", additive);
-        checkUnit(name, "bounce", bounce);
-        checkUnit(name, "friction", friction);
-        if (textures.size() > MAX_TEXTURES) {
-            throw new IllegalArgumentException(name + ": at most " + MAX_TEXTURES + " textures");
-        }
-        for (String t : textures) {
-            if (t.isBlank()) {
-                throw new IllegalArgumentException(name + ": blank texture name");
-            }
-        }
-        if (sprite == Sprite.TEXTURE && textures.isEmpty()) {
-            throw new IllegalArgumentException(name + ": a texture sprite needs at least one texture");
-        }
-        List<ColorKey> ck = colorKeys;
-        List<SizeKey> sk = sizeKeys;
-        checkKeys(name, "colorKeys", ck.size(), i -> ck.get(i).t());
-        checkKeys(name, "sizeKeys", sk.size(), i -> sk.get(i).t());
-        if (subEmitters.size() > MAX_SUB_EMITTERS) {
-            throw new IllegalArgumentException(name + ": at most " + MAX_SUB_EMITTERS + " sub-emitters");
-        }
-        if (graph != null) {
-            boolean trail = false;
-            for (SubEmitter s : subEmitters) {
-                trail |= s.trigger() == Trigger.TRAIL;
-            }
-            FxCompiler.compile(new FxCompiler.Input(name, graph, gravityX, gravityY, gravityZ, windInfluence, drag,
-                    collides, trail, rate));
-        }
-    }
-
-    private static void checkKeys(String name, String field, int size, java.util.function.IntToDoubleFunction t) {
-        if (size > MAX_KEYS) {
-            throw new IllegalArgumentException(name + ": at most " + MAX_KEYS + " " + field);
-        }
-        for (int i = 1; i < size; i++) {
-            if (t.applyAsDouble(i) < t.applyAsDouble(i - 1)) {
-                throw new IllegalArgumentException(name + ": " + field + " must be in ascending t order");
-            }
-        }
-    }
-
-    private static void checkUnit(String name, String field, float value) {
-        if (!(value >= 0f && value <= 1f)) {
-            throw new IllegalArgumentException(name + ": " + field + " must be in [0, 1], was " + value);
-        }
+    public ParticleEffect(String name, Range lifetime, float rate, EmitterShape shape, float radius, float halfX, float halfY,
+                          float halfZ, Range speed, float dirX, float dirY, float dirZ, float spread, float gravityX, float
+                          gravityY, float gravityZ, float drag, float windInfluence, Range startSize, Range endSize,
+                          List<SizeKey> sizeKeys, int colorStart, int colorEnd, List<ColorKey> colorKeys, float colorJitter,
+                          float fadeIn, float fadeOut, float additive, boolean emissive, float softness, Orientation
+                          orientation, float stretch, Range rotation, Range spin, Sprite sprite, List<String> textures,
+                          boolean animateFrames, boolean collides, float bounce, float friction, List<SubEmitter> subEmitters,
+                          int maxLive, Priority priority, float lodDistance, FxGraph graph, Simulation simulation) {
+        this.name = Objects.requireNonNull(name, "name");
+        this.lifetime = Objects.requireNonNull(lifetime, "lifetime");
+        this.rate = rate;
+        this.shape = Objects.requireNonNull(shape, "shape");
+        this.radius = radius; this.halfX = halfX; this.halfY = halfY;
+        this.halfZ = halfZ;
+        this.speed = Objects.requireNonNull(speed, "speed");
+        this.dirX = dirX; this.dirY = dirY; this.dirZ = dirZ;
+        this.spread = spread; this.gravityX = gravityX; this.gravityY = gravityY;
+        this.gravityZ = gravityZ; this.drag = drag; this.windInfluence = windInfluence;
+        this.startSize = Objects.requireNonNull(startSize, "startSize");
+        this.endSize = Objects.requireNonNull(endSize, "endSize");
+        this.sizeKeys = List.copyOf(sizeKeys == null ? List.of() : sizeKeys);
+        this.colorStart = colorStart; this.colorEnd = colorEnd;
+        this.colorKeys = List.copyOf(colorKeys == null ? List.of() : colorKeys);
+        this.colorJitter = colorJitter; this.fadeIn = fadeIn; this.fadeOut = fadeOut;
+        this.additive = additive; this.emissive = emissive; this.softness = softness;
+        this.orientation = Objects.requireNonNull(orientation, "orientation");
+        this.stretch = stretch;
+        this.rotation = Objects.requireNonNull(rotation, "rotation");
+        this.spin = Objects.requireNonNull(spin, "spin");
+        this.sprite = Objects.requireNonNull(sprite, "sprite");
+        this.textures = List.copyOf(textures == null ? List.of() : textures);
+        this.animateFrames = animateFrames; this.collides = collides; this.bounce = bounce;
+        this.friction = friction;
+        this.subEmitters = List.copyOf(subEmitters == null ? List.of() : subEmitters);
+        this.maxLive = maxLive;
+        this.priority = Objects.requireNonNull(priority, "priority");
+        this.lodDistance = lodDistance; this.graph = graph;
+        this.simulation = simulation == null ? Simulation.CPU : simulation;
+        FxWire.check(FxWire.Kind.EFFECT, this, FxWire::put);
     }
 
     public static Builder builder(String name) {

@@ -191,6 +191,10 @@ inline constexpr GLenum UNPACK_SKIP_ROWS = 0x0CF3;
 inline constexpr GLenum UNPACK_SKIP_PIXELS = 0x0CF4;
 inline constexpr GLenum UNPACK_SKIP_IMAGES = 0x806D;
 inline constexpr GLenum UNPACK_IMAGE_HEIGHT = 0x806E;
+// Mason particles (mfx_*).
+inline constexpr GLbitfield VERTEX_ATTRIB_ARRAY_BARRIER_BIT = 0x0001;
+inline constexpr GLenum MAX_TEXTURE_SIZE = 0x0D33;
+inline constexpr GLenum DRAW_INDIRECT_BUFFER_BINDING = 0x8F43;
 // Mason tile array (mta_*).
 inline constexpr GLenum NEAREST_MIPMAP_LINEAR = 0x2702;
 inline constexpr GLenum MAX_ARRAY_TEXTURE_LAYERS = 0x88FF;
@@ -397,6 +401,7 @@ inline constexpr GLbitfield CLIENT_STORAGE_BIT = 0x0200;
     X(glTexStorage2D, void, (GLenum target, GLsizei levels, GLenum internalformat, GLsizei width,    \
                              GLsizei height))                                                        \
     X(glGetTexParameteriv, void, (GLenum target, GLenum pname, GLint* params))                       \
+    X(glDrawArraysIndirect, void, (GLenum mode, const void* indirect))                               \
     X(glGenSamplers, void, (GLsizei count, GLuint* samplers))                                        \
     X(glDeleteSamplers, void, (GLsizei count, const GLuint* samplers))                               \
     X(glSamplerParameteri, void, (GLuint sampler, GLenum pname, GLint param))

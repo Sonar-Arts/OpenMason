@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.rendering.particles.wire.FxWire;
 import java.util.Objects;
 
 /**
@@ -50,15 +51,13 @@ public record FxBinding(String parameter, Target target, String emitter, float s
         }
     }
 
-    public FxBinding {
-        Objects.requireNonNull(parameter, "parameter");
-        Objects.requireNonNull(target, "target");
-        if (!target.perEmitter && emitter != null) {
-            throw new IllegalArgumentException(target + " is system-wide: a binding to it names no emitter");
-        }
-        if (!Float.isFinite(scale) || !Float.isFinite(bias)) {
-            throw new IllegalArgumentException("binding scale and bias must be finite");
-        }
+    public FxBinding(String parameter, Target target, String emitter, float scale, float bias) {
+        this.parameter = Objects.requireNonNull(parameter, "parameter");
+        this.target = Objects.requireNonNull(target, "target");
+        this.emitter = emitter;
+        this.scale = scale;
+        this.bias = bias;
+        FxWire.check(FxWire.Kind.BINDING, this, FxWire::put);
     }
 
     /** {@code parameter} drives {@code target} on every emitter (or the system), as a plain multiplier. */

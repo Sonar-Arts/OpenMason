@@ -66,6 +66,10 @@ add_library(omformat STATIC
         src/omlook.cpp
         src/omappearance.cpp
         src/omo.cpp
+        src/image.cpp
+        src/omfx/rules.cpp
+        src/omfx/json.cpp
+        src/omfx/archive.cpp
         ${CMAKE_CURRENT_BINARY_DIR}/builtin_profiles.cpp)
 target_include_directories(omformat PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 add_library(cenda::omformat ALIAS omformat)

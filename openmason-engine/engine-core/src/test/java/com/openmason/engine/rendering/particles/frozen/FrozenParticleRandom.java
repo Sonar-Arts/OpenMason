@@ -1,14 +1,12 @@
-package com.openmason.engine.rendering.particles;
+package com.openmason.engine.rendering.particles.frozen;
 
-/**
- * Tiny unsynchronized SplitMix64-seeded xorshift generator: deterministic for a seed, allocation-free and
- * several times cheaper than {@link java.util.Random} (no CAS). Not for concurrent use.
- */
-final class ParticleRandom {
+// The Java simulation as it was when the native one replaced it (OpenMason #200). The reference of ParticleParityTest: never edit.
+
+public final class FrozenParticleRandom {
 
     private long state;
 
-    ParticleRandom(long seed) {
+    FrozenParticleRandom(long seed) {
         setSeed(seed);
     }
 
@@ -30,13 +28,11 @@ final class ParticleRandom {
         return x;
     }
 
-    /** Uniform in [0, 1). */
-    float nextFloat() {
+        float nextFloat() {
         return (nextLong() >>> 40) * 0x1.0p-24f;
     }
 
-    /** Uniform in [min, min + span]. */
-    float range(float min, float span) {
+        float range(float min, float span) {
         return span == 0f ? min : min + nextFloat() * span;
     }
 

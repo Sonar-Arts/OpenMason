@@ -10,11 +10,14 @@ class ParticleShaderExtensionTest {
     private static final String LIGHT = "vec3 particleLight(vec3 renderPos) { return vec3(1.0); }";
     private static final String COLOR = "vec4 particleColor(vec4 color, vec3 renderPos) { return color.bgra; }";
 
+    private static final String DEFAULT_LIGHT = "vec3 particleLight(vec3 renderPos) { return vec3(u_ambient); }\n";
+    private static final String DEFAULT_COLOR = "vec4 particleColor(vec4 color, vec3 renderPos) { return color; }\n";
+
     @Test
     void noExtensionGetsBothEngineDefaults() {
-        String src = ParticleShaderExtension.NONE.source();
-        assertTrue(src.contains(ParticleShaderExtension.DEFAULT_LIGHT));
-        assertTrue(src.contains(ParticleShaderExtension.DEFAULT_COLOR));
+        String src = ParticleShaderExtension.NONE.source(null);
+        assertTrue(src.contains(DEFAULT_LIGHT));
+        assertTrue(src.contains(DEFAULT_COLOR));
         assertEquals(ParticleShaderExtension.NONE, new ParticleShaderExtension(""), "\"\" is NONE");
     }
 
@@ -23,23 +26,23 @@ class ParticleShaderExtensionTest {
         ParticleShaderExtension e = new ParticleShaderExtension(LIGHT);
         assertTrue(e.definesLight());
         assertFalse(e.definesColor());
-        assertFalse(e.source().contains(ParticleShaderExtension.DEFAULT_LIGHT), "the host's light replaces the default");
-        assertTrue(e.source().contains(ParticleShaderExtension.DEFAULT_COLOR), "colour falls back to the default");
+        assertFalse(e.source(null).contains(DEFAULT_LIGHT), "the host's light replaces the default");
+        assertTrue(e.source(null).contains(DEFAULT_COLOR), "colour falls back to the default");
     }
 
     @Test
     void aColourHookKeepsTheDefaultLight() {
-        String src = ParticleShaderExtension.coloring(COLOR).source();
+        String src = ParticleShaderExtension.coloring(COLOR).source(null);
         assertTrue(src.contains(COLOR));
-        assertTrue(src.contains(ParticleShaderExtension.DEFAULT_LIGHT));
-        assertFalse(src.contains(ParticleShaderExtension.DEFAULT_COLOR));
+        assertTrue(src.contains(DEFAULT_LIGHT));
+        assertFalse(src.contains(DEFAULT_COLOR));
     }
 
     @Test
     void bothHooksReplaceBothDefaults() {
-        String src = ParticleShaderExtension.of(LIGHT + "\n" + COLOR, true, true).source();
-        assertFalse(src.contains(ParticleShaderExtension.DEFAULT_LIGHT));
-        assertFalse(src.contains(ParticleShaderExtension.DEFAULT_COLOR));
+        String src = ParticleShaderExtension.of(LIGHT + "\n" + COLOR, true, true).source(null);
+        assertFalse(src.contains(DEFAULT_LIGHT));
+        assertFalse(src.contains(DEFAULT_COLOR));
     }
 
     @Test

@@ -1,21 +1,16 @@
-package com.openmason.engine.rendering.particles;
+package com.openmason.engine.rendering.particles.frozen;
 
-/**
- * Deterministic 3D value noise with quintic interpolation and an analytic gradient (Íñigo Quílez's formulation), and
- * curl noise built from three of those fields. Pure static float math: the compiler folds and the VM evaluates with
- * the same functions, so results are identical wherever they are computed.
- */
-final class FxNoise {
+// The Java simulation as it was when the native one replaced it (OpenMason #200). The reference of ParticleParityTest: never edit.
 
-    /** Offsets of the second and third potential fields for curl (decorrelate them from the first). */
-    private static final float O2X = 31.416f, O2Y = 17.123f, O2Z = 5.927f;
+public final class FrozenFxNoise {
+
+        private static final float O2X = 31.416f, O2Y = 17.123f, O2Z = 5.927f;
     private static final float O3X = -11.31f, O3Y = 47.21f, O3Z = 23.71f;
 
-    private FxNoise() {
+    private FrozenFxNoise() {
     }
 
-    /** Lattice value in [−1, 1]. */
-    private static float lattice(int x, int y, int z) {
+        private static float lattice(int x, int y, int z) {
         int h = x * 0x27D4EB2D ^ y * 0x165667B1 ^ z * 0x5BD1E995;
         h ^= h >>> 15;
         h *= 0x2C1B3C6D;
@@ -25,15 +20,11 @@ final class FxNoise {
         return (h & 0xFFFFFF) * (2f / 0xFFFFFF) - 1f;
     }
 
-    /** Noise at {@code (x, y, z)} in about [−1, 1]. */
-    static float noise(float x, float y, float z) {
+        static float noise(float x, float y, float z) {
         return noise(x, y, z, null, 0);
     }
 
-    /**
-     * Noise at {@code (x, y, z)}; when {@code grad} is non-null its {@code [o, o+3)} receive the gradient.
-     */
-    static float noise(float x, float y, float z, float[] grad, int o) {
+        static float noise(float x, float y, float z, float[] grad, int o) {
         float fx = (float) Math.floor(x), fy = (float) Math.floor(y), fz = (float) Math.floor(z);
         int ix = (int) fx, iy = (int) fy, iz = (int) fz;
         float wx = x - fx, wy = y - fy, wz = z - fz;
@@ -58,11 +49,7 @@ final class FxNoise {
         return a + k1 * ux + k2 * uy + k3 * uz + k4 * ux * uy + k5 * uy * uz + k6 * uz * ux + k7 * ux * uy * uz;
     }
 
-    /**
-     * Curl of the potential (n(p), n(p + o2), n(p + o3)) at {@code (x, y, z)} into {@code out[0..3)}, using
-     * {@code scratch[0..9)}. Divergence-free: particles swirl without bunching up or thinning out.
-     */
-    static void curl(float x, float y, float z, float[] out, float[] scratch) {
+        static void curl(float x, float y, float z, float[] out, float[] scratch) {
         noise(x, y, z, scratch, 0);
         noise(x + O2X, y + O2Y, z + O2Z, scratch, 3);
         noise(x + O3X, y + O3Y, z + O3Z, scratch, 6);

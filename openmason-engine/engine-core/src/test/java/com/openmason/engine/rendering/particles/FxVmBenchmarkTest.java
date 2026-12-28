@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.rendering.particles.frozen.FrozenParticleSystem;
 import com.openmason.engine.rendering.particles.graph.FxGraph;
 import com.openmason.engine.rendering.particles.graph.FxModules;
 import com.openmason.engine.rendering.particles.graph.FxStageKind;
@@ -7,22 +8,23 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.function.ObjIntConsumer;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * CPU cost per particle of the compiled programs vs the old hand-written loop at 50k particles (OM #99 acceptance).
- * Opt in with {@code -Dopenmason.particles.bench=true}; prints a table and checks the batch backend stays within a
- * small factor of the hand-written loop.
+ * CPU cost per particle and step at 50k particles: the native simulation against the Java one it replaced
+ * ({@code frozen/}). Opt in with {@code -Dopenmason.particles.bench=true}.
  */
 class FxVmBenchmarkTest {
 
     private static final int PARTICLES = 50_000;
     private static final int FRAMES = 300;
+    private static final float DT = 1f / 240f;
 
     @Test
-    void batchProgramsCostWithinASmallFactorOfTheHandWrittenLoop() {
+    void theNativeSimulationIsNotSlowerThanTheJavaOne() {
         assumeTrue(Boolean.getBoolean("openmason.particles.bench"), "opt in with -Dopenmason.particles.bench=true");
         ParticleEffect smoke = ParticleLibrary.Presets.SMOKE.toBuilder().name("bench-smoke").lifetime(1000, 1000)
                 .lodDistance(0).build();
@@ -31,72 +33,38 @@ class FxVmBenchmarkTest {
         ParticleEffect curl = smoke.toBuilder().name("bench-curl").graph(FxGraph.of(List.of(),
                 FxGraph.withModule(FxStageKind.PARTICLE_UPDATE, FxModules.curlNoiseVelocity(2f, 0.4f, 0.2f), "forces")))
                 .build();
-
-        double smokeRef = nsPerParticle(smoke, true), smokeVm = nsPerParticle(smoke, false);
-        double debrisRef = nsPerParticle(debris, true), debrisVm = nsPerParticle(debris, false);
-        double curlVm = nsPerParticle(curl, false);
-        double curlHand = handWrittenCurl(smoke);
-        System.out.printf(Locale.ROOT, "%n%-34s %10s %10s %8s%n", "per particle per step @ 50k", "hand loop", "batch VM", "factor");
-        System.out.printf(Locale.ROOT, "%-34s %8.2fns %8.2fns %7.2fx%n", "smoke (forces, move, spin)", smokeRef, smokeVm, smokeVm / smokeRef);
-        System.out.printf(Locale.ROOT, "%-34s %8.2fns %8.2fns %7.2fx%n", "debris (+ collision)", debrisRef, debrisVm, debrisVm / debrisRef);
-        System.out.printf(Locale.ROOT, "%-34s %8.2fns %8.2fns %7.2fx%n", "smoke + curl-noise (custom module)", curlHand, curlVm, curlVm / curlHand);
-        assertTrue(smokeVm < 4 * smokeRef, "built-in modules within 4x of the hand-written loop");
-        assertTrue(debrisVm < 4 * debrisRef, "with collision within 4x");
-        assertTrue(curlVm < 4 * curlHand, "a custom module within 4x of the same math hand-written");
+        StringBuilder table = new StringBuilder(String.format(Locale.ROOT, "%n%-36s %9s %9s %7s%n",
+                "per particle per step @ 50k", "Java", "native", "ratio"));
+        boolean ok = row(table, "smoke (forces, move, spin)", smoke);
+        ok &= row(table, "debris (+ collision)", debris);
+        ok &= row(table, "smoke + curl noise (custom module)", curl);
+        System.out.println(table);
+        assertTrue(ok, "slower than Java:" + table);
     }
 
-    /** The curl module's math written by hand over the columns, plus the hand-written built-in loop. */
-    private static double handWrittenCurl(ParticleEffect effect) {
-        ParticleSystem s = new ParticleSystem(PARTICLES, 1);
-        s.referenceIntegrator = true;
-        s.setCollider((x, y, z) -> y < -50);
-        s.setWind(0.5f, 0, 0);
-        s.burst(effect, 0, 0, 0, PARTICLES);
-        float dt = 1f / 240f;
-        float[] c = new float[3], scratch = new float[9];
-        Runnable frame = () -> {
-            for (int i = 0; i < s.liveCount(); i++) {
-                float a = s.age[i];
-                FxNoise.curl(s.px[i] * 0.4f, s.py[i] * 0.4f + 0.2f * a, s.pz[i] * 0.4f, c, scratch);
-                float k = 2f * dt;
-                s.vx[i] += c[0] * k;
-                s.vy[i] += c[1] * k;
-                s.vz[i] += c[2] * k;
-            }
-            s.update(dt);
-        };
-        for (int f = 0; f < 200; f++) {
-            frame.run();
-        }
+    private static boolean row(StringBuilder table, String what, ParticleEffect effect) {
+        FrozenParticleSystem then = new FrozenParticleSystem(PARTICLES, 1);
+        then.setCollider((x, y, z) -> y < -50);
+        then.setWind(0.5f, 0, 0);
+        then.burst(effect, 0, 0, 0, PARTICLES);
+        ParticleSystem now = new ParticleSystem(PARTICLES, 1);
+        now.setCollider((x, y, z) -> y < -50);
+        now.setWind(0.5f, 0, 0);
+        now.burst(effect, 0, 0, 0, PARTICLES);
+        double java = nanos(then, (s, n) -> { for (int f = 0; f < n; f++) s.update(DT); }) / then.liveCount();
+        double lib = nanos(now, (s, n) -> { for (int f = 0; f < n; f++) s.update(DT); }) / now.liveCount();
+        table.append(String.format(Locale.ROOT, "%-36s %7.2fns %7.2fns %6.2fx%n", what, java, lib, lib / java));
+        return lib <= java * 1.05;
+    }
+
+    private static <T> double nanos(T system, ObjIntConsumer<T> steps) {
+        steps.accept(system, 200); // warm up
         long best = Long.MAX_VALUE;
         for (int round = 0; round < 3; round++) {
             long t0 = System.nanoTime();
-            for (int f = 0; f < FRAMES; f++) {
-                frame.run();
-            }
+            steps.accept(system, FRAMES);
             best = Math.min(best, System.nanoTime() - t0);
         }
-        return best / (double) FRAMES / s.liveCount();
-    }
-
-    private static double nsPerParticle(ParticleEffect effect, boolean reference) {
-        ParticleSystem s = new ParticleSystem(PARTICLES, 1);
-        s.referenceIntegrator = reference;
-        s.setCollider((x, y, z) -> y < -50);
-        s.setWind(0.5f, 0, 0);
-        s.burst(effect, 0, 0, 0, PARTICLES);
-        float dt = 1f / 240f;
-        for (int f = 0; f < 200; f++) {
-            s.update(dt); // warm up the JIT on this path
-        }
-        long best = Long.MAX_VALUE;
-        for (int round = 0; round < 3; round++) {
-            long t0 = System.nanoTime();
-            for (int f = 0; f < FRAMES; f++) {
-                s.update(dt);
-            }
-            best = Math.min(best, System.nanoTime() - t0);
-        }
-        return best / (double) FRAMES / s.liveCount();
+        return best / (double) FRAMES;
     }
 }

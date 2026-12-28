@@ -41,18 +41,12 @@ class ParticleGpuCodegenTest {
     void everyPresetRunsOnTheGpuSubEmittersIncluded() {
         ParticleSystem s = gpuSystem();
         for (ParticleEffect p : ParticleLibrary.Presets.ALL) {
-            CompiledEffect c = s.compile(gpu(p));
-            assertTrue(c.gpu, p.name());
-            for (CompiledEffect t : c.subTarget) {
-                assertTrue(t.gpu, p.name() + ": its sub-emitter target runs on the GPU too");
-            }
+            ParticleEffect e = gpu(p);
             for (String kernel : POOL) {
-                assertTrue(ComputeKernel.signature(ParticleGpuCodegen.source(c, kernel)).startsWith("local "),
-                        p.name() + "." + kernel);
+                assertTrue(ComputeKernel.signature(s.kernel(e, kernel)).startsWith("local "), p.name() + "." + kernel);
             }
-            if (!c.source.subEmitters().isEmpty()) {
-                assertTrue((ParticleGpuCodegen.source(c, "simulate") + ParticleGpuCodegen.source(c, "spawn"))
-                        .contains("sub0[si"), p.name() + " appends GPU children");
+            if (!e.subEmitters().isEmpty()) {
+                assertTrue((s.kernel(e, "simulate") + s.kernel(e, "spawn")).contains("sub0[si"), p.name() + " appends GPU children");
             }
         }
     }
@@ -69,10 +63,10 @@ class ParticleGpuCodegenTest {
         effects.add(hot());
         effects.add(curl());
         for (ParticleEffect p : effects) {
-            CompiledEffect c = s.compile(gpu(p));
-            for (String kernel : POOL) hash(now, p.name() + "." + kernel, ParticleGpuCodegen.source(c, kernel));
+            ParticleEffect e = gpu(p);
+            for (String kernel : POOL) hash(now, p.name() + "." + kernel, s.kernel(e, kernel));
         }
-        for (String kernel : MERGED) hash(now, "merged." + kernel, ParticleGpuCodegen.mergedSource(kernel));
+        for (String kernel : MERGED) hash(now, "merged." + kernel, s.kernel(null, kernel));
         String file = "particle-kernels.sha256";
         if (Boolean.getBoolean("openmason.particles.refreeze")) {
             java.nio.file.Files.writeString(java.nio.file.Path.of(
@@ -90,29 +84,13 @@ class ParticleGpuCodegenTest {
         out.append(java.util.HexFormat.of().formatHex(digest)).append("  ").append(name).append('\n');
     }
 
-    /** The generator reads the very instructions {@link FxVm} interprets. */
-    @Test
-    void theGeneratorKnowsEveryInstruction() {
-        for (int op = 0; op < FxVm.LENGTH.length; op++) {
-            assertEquals(FxVm.LENGTH[op], ParticleGpuCodegen.nativeOpLength(op), "opcode " + op);
-        }
-        assertEquals(0, ParticleGpuCodegen.nativeOpLength(FxVm.LENGTH.length));
-    }
-
     @Test
     void whatTheGpuCannotRunIsRefusedByName() {
-        CompiledEffect c = gpuSystem().compile(gpu(ParticleEffect.builder("odd").build()));
-        assertTrue(assertThrows(IllegalArgumentException.class, () -> ParticleGpuCodegen.source(c, "nope"))
-                .getMessage().contains("odd: no kernel 'nope'"));
-        assertThrows(IllegalArgumentException.class, () -> ParticleGpuCodegen.mergedSource("nope"));
-    }
-
-    @Test
-    void theLivenessLedgerWaitsForTheWholeSubEmitterChain() {
         ParticleSystem s = gpuSystem();
-        CompiledEffect firework = s.compile(gpu(ParticleLibrary.Presets.FIREWORK));
-        float own = ParticleLibrary.Presets.FIREWORK.lifetime().max();
-        assertTrue(firework.gpuChainLife > own, "rocket + the longest child: " + firework.gpuChainLife);
+        ParticleEffect odd = gpu(ParticleEffect.builder("odd").build());
+        assertTrue(assertThrows(IllegalArgumentException.class, () -> s.kernel(odd, "nope"))
+                .getMessage().contains("odd: no kernel 'nope'"));
+        assertThrows(IllegalArgumentException.class, () -> s.kernel(null, "nope"));
     }
 
     private static ParticleEffect hot() {
@@ -146,24 +124,16 @@ class ParticleGpuCodegenTest {
     @Test
     void customGraphModulesTranslate() {
         ParticleSystem s = gpuSystem();
-        CompiledEffect hot = s.compile(hot()), curl = s.compile(curl());
-        assertTrue(ParticleGpuCodegen.source(hot, "simulate").contains("float c0;"),
+        ParticleEffect hot = hot(), curl = curl();
+        assertTrue(s.kernel(hot, "simulate").contains("float c0;"),
                 "the custom attribute is a particle field");
-        assertTrue(ParticleGpuCodegen.source(hot, "spawn").contains("u01(prng)"),
+        assertTrue(s.kernel(hot, "spawn").contains("u01(prng)"),
                 "the spawn program runs on the GPU and RANDOM draws from the particle's stream");
-        String update = ParticleGpuCodegen.source(curl, "simulate");
+        String update = s.kernel(curl, "simulate");
         assertTrue(update.contains("curl3(vec3("), "curl noise is ported");
         assertTrue(update.contains("volume["), "a colliding effect collides with the voxel volume");
         assertTrue(update.contains("heights["), "or lands on the height field");
-        assertNotNull(curl.emitterProgram, "the emitter stage stays on the CPU (spawn rate)");
-    }
-
-    @Test
-    void gpuPoolsAreSizedFromMaxLive() {
-        ParticleSystem s = gpuSystem();
-        assertEquals(CompiledEffect.DEFAULT_GPU_CAPACITY, s.compile(gpu(ParticleEffect.builder("a").build())).gpuCapacity);
-        assertEquals(1 << 20, s.compile(gpu(ParticleEffect.builder("b").maxLive(1_000_000).build())).gpuCapacity);
-        assertEquals(64, s.compile(gpu(ParticleEffect.builder("c").maxLive(3).build())).gpuCapacity);
+        assertNotNull(s.program(curl, 2), "the emitter stage stays on the CPU (spawn rate)");
     }
 
     @Test

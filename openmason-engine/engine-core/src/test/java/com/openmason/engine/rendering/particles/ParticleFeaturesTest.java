@@ -93,7 +93,7 @@ class ParticleFeaturesTest {
         assertEquals(3, s.liveCount(child));
         for (int i = 0; i < s.liveCount(); i++) {
             assertEquals(1.6, s.worldX(i), 1e-4, "spawned where the parent last was (4 b/s × 0.4 s)");
-            assertEquals(2f, s.vx[i], 1e-5f, "half the parent's velocity");
+            assertEquals(2f, s.vx(i), 1e-5f, "half the parent's velocity");
         }
     }
 
@@ -222,7 +222,7 @@ class ParticleFeaturesTest {
                 0.5, 0.5, 0.5, 1);
         s.update(0.25f); // 10 blocks in one step
         assertTrue(s.worldX(0) < 5, "stopped at the wall, not through it: " + s.worldX(0));
-        assertEquals(0f, s.vx[0], 1e-6f, "no bounce");
+        assertEquals(0f, s.vx(0), 1e-6f, "no bounce");
     }
 
     @Test
@@ -260,8 +260,8 @@ class ParticleFeaturesTest {
         s.update(0.25f);
         for (int i = 0; i < s.liveCount(); i++) {
             assertSame(v2, s.effectOf(i));
-            if (s.age[i] > 0.25f) { // alive before the swap (newborns of this step have not fallen yet)
-                assertTrue(s.vy[i] < 0f, "old particles obey the new gravity");
+            if (s.age(i) > 0.25f) { // alive before the swap (newborns of this step have not fallen yet)
+                assertTrue(s.vy(i) < 0f, "old particles obey the new gravity");
             }
         }
 

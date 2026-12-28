@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.particles.graph;
 
+import com.openmason.engine.rendering.particles.wire.FxWire;
 import java.util.List;
 import java.util.Objects;
 
@@ -10,17 +11,11 @@ import java.util.Objects;
  */
 public record FxAttribute(String name, FxType type, List<Float> defaults) {
 
-    public FxAttribute {
-        Objects.requireNonNull(name, "name");
-        Objects.requireNonNull(type, "type");
-        defaults = List.copyOf(defaults == null || defaults.isEmpty() ? zeros(type.width) : defaults);
-        if (name.isBlank() || name.contains(".")) {
-            throw new IllegalArgumentException("attribute name must be non-blank and dot-free: '" + name + "'");
-        }
-        if (defaults.size() != type.width) {
-            throw new IllegalArgumentException("attribute '" + name + "': " + type + " needs " + type.width
-                    + " default values");
-        }
+    public FxAttribute(String name, FxType type, List<Float> defaults) {
+        this.name = Objects.requireNonNull(name, "name");
+        this.type = Objects.requireNonNull(type, "type");
+        this.defaults = List.copyOf(defaults == null || defaults.isEmpty() ? zeros(type.width) : defaults);
+        FxWire.check(FxWire.Kind.ATTRIBUTE, this, FxWire::put);
     }
 
     private static List<Float> zeros(int n) {

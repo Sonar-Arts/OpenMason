@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.rendering.particles.wire.FxWire;
 import java.util.Objects;
 
 /**
@@ -25,15 +26,11 @@ public record FxParameter(String name, Type type, float x, float y, float z, flo
         COLOR
     }
 
-    public FxParameter {
-        Objects.requireNonNull(name, "name");
-        Objects.requireNonNull(type, "type");
-        if (name.isBlank()) {
-            throw new IllegalArgumentException("parameter name is blank");
-        }
-        if (!Float.isFinite(x) || !Float.isFinite(y) || !Float.isFinite(z) || !Float.isFinite(w)) {
-            throw new IllegalArgumentException(name + ": default must be finite");
-        }
+    public FxParameter(String name, Type type, float x, float y, float z, float w) {
+        this.name = Objects.requireNonNull(name, "name");
+        this.type = Objects.requireNonNull(type, "type");
+        this.x = x; this.y = y; this.z = z; this.w = w;
+        FxWire.check(FxWire.Kind.PARAMETER, this, FxWire::put);
     }
 
     public static FxParameter scalar(String name, float value) {

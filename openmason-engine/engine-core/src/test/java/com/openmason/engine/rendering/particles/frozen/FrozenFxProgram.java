@@ -1,19 +1,12 @@
-package com.openmason.engine.rendering.particles;
+package com.openmason.engine.rendering.particles.frozen;
+
+// The Java simulation as it was when the native one replaced it (OpenMason #200). The reference of ParticleParityTest: never edit.
 
 import com.openmason.engine.rendering.particles.graph.FxStageKind;
 
 import java.util.Arrays;
 
-/**
- * One stage of an effect compiled for the CPU backend: a <em>uniform</em> part evaluated once per run (values that
- * are the same for every particle — constants, dt, wind and everything computed only from them) and a <em>lane</em>
- * part executed one instruction at a time across a chunk of particles held in float registers (Niagara VectorVM
- * style). Immutable; equal programs have equal code ({@link #equals}), which is how IR round trips are checked.
- *
- * <p>Instruction format: an opcode followed by its operands ({@link FxVm#LENGTH}); operands are register numbers,
- * column ids, constant or curve indices.
- */
-public final class FxProgram {
+public final class FrozenFxProgram {
 
     final FxStageKind stage;
     final int[] uniformCode;
@@ -23,7 +16,7 @@ public final class FxProgram {
     final int uniformRegisters;
     final int laneRegisters;
 
-    FxProgram(FxStageKind stage, int[] uniformCode, int[] laneCode, float[] constants, float[][] curves,
+    FrozenFxProgram(FxStageKind stage, int[] uniformCode, int[] laneCode, float[] constants, float[][] curves,
               int uniformRegisters, int laneRegisters) {
         this.stage = stage;
         this.uniformCode = uniformCode;
@@ -36,24 +29,21 @@ public final class FxProgram {
 
     public FxStageKind stage() { return stage; }
 
-    /** Instructions run per chunk of particles. */
-    public int laneInstructions() { return count(laneCode); }
+        public int laneInstructions() { return count(laneCode); }
 
-    /** Instructions run once per run. */
-    public int uniformInstructions() { return count(uniformCode); }
+        public int uniformInstructions() { return count(uniformCode); }
 
     public int laneRegisters() { return laneRegisters; }
 
     private static int count(int[] code) {
         int n = 0;
-        for (int pc = 0; pc < code.length; pc += FxVm.LENGTH[code[pc]]) {
+        for (int pc = 0; pc < code.length; pc += FrozenFxVm.LENGTH[code[pc]]) {
             n++;
         }
         return n;
     }
 
-    /** Human-readable listing (debug views, tests). */
-    public String disassemble() {
+        public String disassemble() {
         StringBuilder sb = new StringBuilder();
         sb.append("; ").append(stage).append(" uniform\n");
         listing(sb, uniformCode, "u");
@@ -63,13 +53,13 @@ public final class FxProgram {
     }
 
     private void listing(StringBuilder sb, int[] code, String reg) {
-        for (int pc = 0; pc < code.length; pc += FxVm.LENGTH[code[pc]]) {
+        for (int pc = 0; pc < code.length; pc += FrozenFxVm.LENGTH[code[pc]]) {
             int op = code[pc];
-            sb.append("  ").append(FxVm.NAMES[op]);
-            for (int k = 1; k < FxVm.LENGTH[op]; k++) {
+            sb.append("  ").append(FrozenFxVm.NAMES[op]);
+            for (int k = 1; k < FrozenFxVm.LENGTH[op]; k++) {
                 sb.append(k == 1 ? " " : ", ").append(code[pc + k]);
             }
-            if (op == FxVm.CONST) {
+            if (op == FrozenFxVm.CONST) {
                 sb.append("  ; ").append(constants[code[pc + 2]]);
             }
             sb.append('\n');
@@ -78,7 +68,7 @@ public final class FxProgram {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof FxProgram p && stage == p.stage && Arrays.equals(uniformCode, p.uniformCode)
+        return o instanceof FrozenFxProgram p && stage == p.stage && Arrays.equals(uniformCode, p.uniformCode)
                 && Arrays.equals(laneCode, p.laneCode) && Arrays.equals(constants, p.constants)
                 && Arrays.deepEquals(curves, p.curves) && uniformRegisters == p.uniformRegisters
                 && laneRegisters == p.laneRegisters;
@@ -91,7 +81,7 @@ public final class FxProgram {
 
     @Override
     public String toString() {
-        return "FxProgram[" + stage + ", " + uniformInstructions() + " uniform + " + laneInstructions()
+        return "FrozenFxProgram[" + stage + ", " + uniformInstructions() + " uniform + " + laneInstructions()
                 + " lane instructions, " + laneRegisters + " registers]";
     }
 }

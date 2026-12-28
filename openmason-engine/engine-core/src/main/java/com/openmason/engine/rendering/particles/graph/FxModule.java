@@ -1,9 +1,8 @@
 package com.openmason.engine.rendering.particles.graph;
 
-import java.util.HashSet;
+import com.openmason.engine.rendering.particles.wire.FxWire;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * One entry of a stage's stack: either a <b>built-in</b> module ({@link #builtin} names it, no nodes — the compiler
@@ -16,30 +15,11 @@ import java.util.Set;
  */
 public record FxModule(String name, String builtin, List<FxNode> nodes) {
 
-    public FxModule {
-        Objects.requireNonNull(name, "name");
-        nodes = List.copyOf(nodes == null ? List.of() : nodes);
-        if (builtin != null && !nodes.isEmpty()) {
-            throw new IllegalArgumentException("module '" + name + "': a built-in module has no nodes");
-        }
-        if (builtin == null && nodes.isEmpty()) {
-            throw new IllegalArgumentException("module '" + name + "': a custom module needs nodes");
-        }
-        Set<String> seen = new HashSet<>();
-        for (FxNode n : nodes) {
-            for (String in : n.inputs()) {
-                if (!seen.contains(in)) {
-                    throw new IllegalArgumentException("module '" + name + "': node '" + n.id() + "' reads '" + in
-                            + "', which is not an earlier node");
-                }
-            }
-            if (!seen.add(n.id())) {
-                throw new IllegalArgumentException("module '" + name + "': duplicate node id '" + n.id() + "'");
-            }
-            if (n.op().intrinsic()) {
-                throw new IllegalArgumentException("module '" + name + "': " + n.op().id() + " is built-in only");
-            }
-        }
+    public FxModule(String name, String builtin, List<FxNode> nodes) {
+        this.name = Objects.requireNonNull(name, "name");
+        this.builtin = builtin;
+        this.nodes = List.copyOf(nodes == null ? List.of() : nodes);
+        FxWire.check(FxWire.Kind.MODULE, this, FxWire::put);
     }
 
     public static FxModule builtin(String id) {
