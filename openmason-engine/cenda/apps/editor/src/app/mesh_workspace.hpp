@@ -73,7 +73,8 @@ public:
     bool& shows_gizmo() { return shows_gizmo_; }
     bool& shows_edges() { return shows_edges_; }
 
-    std::function<void()> on_new, on_import;  // somebody asks for one
+    std::function<void()> on_new, on_import, on_open;  // somebody asks for one
+    std::function<std::string(const char* command)> key_of;  // its key, "" for none
     std::function<void(const std::vector<std::string>& extensions, std::function<void(const fs::path&)>)> pick_picture;
     std::function<void(const std::string&)> say;
     std::function<void(const fs::path&)> on_drop;             // a file of the project onto the view
@@ -99,7 +100,10 @@ private:
 
     // mesh_workspace.cpp
     void draw_view(OpenMesh& m);
-    void draw_view_bar(OpenMesh& m);
+    void draw_header(OpenMesh& m);
+    void draw_marks(OpenMesh& m);  // what is going on, over the picture
+    void draw_pane(OpenMesh& m);
+    std::string tip(const std::string& text, const char* command) const;
     void work_tool(OpenMesh& m);
     void finish_tool(OpenMesh& m);
     void work_box(OpenMesh& m);
@@ -134,6 +138,10 @@ private:
     ViewportPanel panel_;
     ViewportPanel::Result view_;
     ViewOptions options_;
+    enum class Pane { none, camera, rendering, transform };
+    Pane pane_ = Pane::none;  // over the left edge of the view
+    static constexpr float kPaneWidth = 220;
+    bool over_pane_ = false;
     ViewportState stored_;  // as the project has them
     MeshMarks marks_;
     Picked under_;            // what the mouse is over

@@ -322,7 +322,7 @@ void models(const AppPaths& paths, Window& window) {
     CHECK(!m->tool && mesh_position(*m, chosen) == stayed && mesh_steps(*m) == cancel_steps);
     s.frames(2);
 
-    s.press("##main", {"Snap"});
+    mesh_in(s, *m, "Model###model.view", {"Snap"});
     const Vec3 snap_before = mesh_position(*m, chosen);
     s.move(w.on_screen(snap_before));
     s.key(ImGuiKey_G);
@@ -340,14 +340,30 @@ void models(const AppPaths& paths, Window& window) {
         CHECK(std::abs(amount - std::round(static_cast<double>(amount))) < 1e-3);
     }
     CHECK(snapped != snap_before && m->history().undo_label() == "Move Vertices");
-    s.press("##main", {"Snap"});
+    mesh_in(s, *m, "Model###model.view", {"Snap"});
+
+    // The panels over the view come and go with their buttons, and a click on one is none on the model.
+    mesh_in(s, *m, "Model###model.view", {"Transform"});
+    CHECK(Session::window("##pane"));
+    if (const ImGuiWindow* pane = Session::window("##pane")) {
+        const auto was = m->selection.chosen();
+        s.click({pane->Pos.x + pane->Size.x / 2, pane->Pos.y + pane->Size.y - 20});
+        CHECK(m->selection.chosen() == was);
+    }
+    mesh_in(s, *m, "Model###model.view", {"Transform"});
+    s.frames(3);
+    CHECK(!Session::window("##pane"));
+    mesh_in(s, *m, "Model###model.view", {"Rotate"});
+    CHECK(w.gizmo().mode == Gizmo::Mode::turn);
+    mesh_in(s, *m, "Model###model.view", {"Move"});
+    CHECK(w.gizmo().mode == Gizmo::Mode::move);
 
     m->camera.set(9, 30, 30, 45);
     s.frames(3);
     const ImGuiWindow* view_panel = Session::window("Model###model.view");
     CHECK(view_panel != nullptr);
     if (view_panel) {
-        const float bar = ImGui::GetTextLineHeightWithSpacing() * (m->note.empty() ? 1.0f : 2.0f);
+        const float bar = ImGui::GetFontSize() * 7;  // the toolbar's rows
         const ImVec2 from{view_panel->InnerRect.Min.x + 16, view_panel->InnerRect.Min.y + bar + 16};
         const ImVec2 to{view_panel->InnerRect.Max.x - 16, view_panel->InnerRect.Max.y - 16};
         s.key(ImGuiKey_B);
@@ -521,7 +537,7 @@ void models(const AppPaths& paths, Window& window) {
     mesh_clean(m);
 
     // 11. The Model grid is independent of the Viewer grid and survives later project saves.
-    s.press("##main", {"Grid"});
+    mesh_in(s, *m, "Model###model.view", {"Grid"});
     CHECK(!w.options().grid && s.editor.viewer().options().grid);
     s.run("project.save");
     const auto grid_bytes = read_file(project_file);

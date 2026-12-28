@@ -88,6 +88,8 @@ workspace (`app/mesh_workspace`, with `mesh_parts_panel` and `mesh_properties`) 
 - **Import** (`model/model_import.hpp`, `app/import_dialog.hpp`): glTF and OBJ, on a thread. The model is new and unsaved; its clips go to `Animations/`.
 - **Different from the Java editor on purpose**: parts, materials and transforms can be undone; a cut of the knife happens whole or not at all; a hidden part
   keeps its geometry in the file; loops, rings and merging have keys; an `.omo` has no texture variants (the section did nothing).
+- **Toolbars** (`app/toolbar.hpp`) are the Java editor's: files and zoom above the panels, modes, camera and display above the picture, "Camera", "Rendering" and
+  "Transform" as panels over its left edge, and labels in the picture for what is going on. "Front" shows the front here (-Z); the Java editor showed the back.
 - "Edit Texture" comes with #208, bones and weights with #206.
 
 ## Characters

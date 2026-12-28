@@ -109,6 +109,8 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
     models_->takes = viewer_->takes;
     models_->on_new = [this] { keys_.run("model.new"); };
     models_->on_import = [this] { import_.start(folder()); };
+    models_->on_open = [this] { keys_.run("file.open"); };
+    models_->key_of = [this](const char* command) { return keys_.label_of(command); };
     models_->pick_picture = [this](const std::vector<std::string>& extensions, FileDialog::Chosen chosen) {
         dialog_.open_file("Texture", folder(), extensions, std::move(chosen));
     };
