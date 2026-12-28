@@ -28,12 +28,6 @@ bool same_triangles(const co_mesh* a, const co_mesh* b) {
 
 }  // namespace
 
-std::span<const int32_t> Sources::of(int32_t vertex) const {
-    if (vertex < 0 || static_cast<size_t>(vertex) + 1 >= offsets.size()) return {};
-    const auto from = static_cast<size_t>(offsets[static_cast<size_t>(vertex)]);
-    return {vertices.data() + from, static_cast<size_t>(offsets[static_cast<size_t>(vertex) + 1]) - from};
-}
-
 std::span<const int32_t> Model::sources_at(int32_t corner) const {
     const auto loops = view<int32_t>(derived(), CO_MESH_A_LOOP_VERTICES);
     if (corner < 0 || corner >= size32(loops.size())) return {};
@@ -45,6 +39,7 @@ std::span<const int32_t> Model::sources_at(int32_t corner) const {
 void Model::copy_mesh(const Model& from) {
     mesh = EditMesh(from.mesh);
     sources_ = {};
+    of_parts_ = false;
     forget_derived();
 }
 
@@ -55,6 +50,7 @@ void Model::import(const med_geometry& soup) {
                          soup.indices, soup.index_count, soup.triangle_faces,
                          soup.triangle_faces != nullptr ? soup.triangle_count : 0, cenda::model::kPositionEpsilon, 0));
     mesh.take(fresh.get());
+    of_parts_ = false;
     forget_derived();
     const auto offsets = view<int32_t>(fresh.get(), CO_MESH_A_VERTEX_SOUP_OFFSETS);
     const auto vertices = view<int32_t>(fresh.get(), CO_MESH_A_VERTEX_SOUP);
@@ -110,10 +106,12 @@ void Model::derive(bool structural, med_change& change) {
     change.flags |= MED_DERIVED | (structural ? MED_STRUCTURE : 0);
     if (structural || !same_triangles(derived_.get(), next.get())) change.flags |= MED_TRIANGLES;
     ++change.derivations;
+    if (derived_ != nullptr) shading.sync_outgoing(derived_.get());
     derived_ = std::move(next);
     derived_structure_ = mesh.structure();
     imported_.reset();
     dragging_ = behind_ = false;
+    reshade(change);
 }
 
 void Model::undefer(med_change& change) {
@@ -151,6 +149,10 @@ void Model::move(std::span<const int32_t> vertices, const float* xyz, med_change
     }
     if (refresh(moved, change) == 0) return;
     dragging_ = true;
+    if (!shading.empty()) {  // the stores catch up when somebody asks for the normals
+        normals_current_ = false;
+        change.flags |= MED_NORMALS;
+    }
 
     // The corners of the faces it touched, in few enough pieces to upload one by one.
     constexpr int32_t kJoin = 256;
@@ -177,9 +179,11 @@ void Model::follow(std::span<const int32_t> vertices, med_change& change) {
         derive(false, change);
         return;
     }
+    shading.sync_outgoing(derived_.get());
     refresh(vertices, change);
     change.flags |= MED_MOVED | MED_WHOLE;
     dragging_ = false;
+    reshade(change);
 }
 
 void Model::move_corners(const float* xyz, int32_t count, med_change& change) {
@@ -198,7 +202,81 @@ void Model::commit(med_change& change) {
         derive(false, change);
     } else if (std::exchange(dragging_, false)) {
         change.flags |= MED_SETTLED;
+        reshade(change);
     }
+}
+
+// ---- Shading ------------------------------------------------------------------------------------------------------------------
+
+Shading::View Model::shaded() const {
+    Shading::View v{derived_.get(), {}};
+    for (const Part& p : parts.all()) {
+        if (p.range) v.spans.push_back({p.id, p.range->face_start, p.range->face_count});
+    }
+    return v;
+}
+
+void Model::reshade(med_change& change) {
+    if (shading.empty() && normals_.empty()) return;
+    shading.sync(shaded());
+    shading_changed(change);
+}
+
+void Model::shading_changed(med_change& change) {
+    normals_current_ = false;
+    change.flags |= MED_NORMALS;
+}
+
+const std::vector<int16_t>* Model::corner_normals(int32_t changed[2]) {
+    changed[0] = changed[1] = 0;
+    if (!normals_current_ || normals_revision_ != shading.revision()) {
+        const std::vector<int16_t>* now = shading.corner_normals(shaded());
+        normals_current_ = true;
+        normals_revision_ = shading.revision();
+        if (now == nullptr) {
+            normals_.clear();
+        } else if (now->size() != normals_.size()) {
+            normals_ = *now;
+            changed[1] = size32(normals_.size() / 2);
+        } else if (const auto first = std::ranges::mismatch(*now, normals_).in1; first != now->end()) {
+            size_t end = now->size();
+            while ((*now)[end - 1] == normals_[end - 1]) --end;
+            const auto from = static_cast<size_t>(first - now->begin()) / 2;
+            changed[0] = size32(from);
+            changed[1] = size32((end + 1) / 2 - from);
+            normals_ = *now;
+        }
+    }
+    return normals_.empty() ? nullptr : &normals_;
+}
+
+Renumbering Model::finish(const Edited& edited, med_change& change) {
+    Renumbering to;
+    if (of_parts_ && !edits_stay_) {
+        to = write_back(mesh, textures, sources_, parts, edited);
+        change.flags |= MED_BAKED;
+        if (!to.empty()) change.flags |= MED_TEXTURES;
+    }
+    derive(true, change);
+    return to;
+}
+
+void Model::take_back(std::span<const int32_t> vertices) {
+    if (!of_parts_ || edits_stay_) return;
+    std::vector<Parts::Moved> moved;
+    for (int32_t v : vertices) {
+        if (!mesh.has_vertex(v)) continue;
+        const V3 at = mesh.position(v);
+        // One that is where it was baked keeps its number in the part: there and back again would not give the same.
+        const bool there = std::ranges::all_of(sources_.of(v), [&](int32_t s) {
+            const auto part = std::ranges::find_if(parts.all(), [&](const Part& p) { return p.range && p.range->has_vertex(s); });
+            if (part == parts.all().end() || !part->baked) return true;
+            const V3 p = part->baked->point(edit::at(part->geometry->positions.data(), s - part->range->vertex_start));
+            return p.x == at.x && p.y == at.y && p.z == at.z;
+        });
+        if (!there) moved.push_back({sources_.of(v), at});
+    }
+    parts.take(moved);
 }
 
 // ---- Edits of several kinds -----------------------------------------------------------------------------------------------------
@@ -230,15 +308,18 @@ int32_t Model::merge_coincident(std::span<const int32_t> dropped, med_change* ch
         onto[best].push_back(v);
     }
     int32_t merged = 0;
+    Edited edited;
     for (int32_t target : order) {
         const Merged m = merge_vertices(mesh, target, onto[target]);
         merged += m.count;
+        for (int32_t face : m.rewritten) edited.faces.push_back({face, face});
+        for (int32_t face : m.dropped) edited.faces.push_back({face, face});
         if (change == nullptr) continue;
         for (int32_t face : m.dropped) textures.unmap(face);
     }
     if (merged > 0 && change != nullptr) {
         change->flags |= MED_TEXTURES;
-        derive(true, *change);
+        finish(edited, *change);
     }
     return merged;
 }
@@ -262,22 +343,34 @@ void Model::bake(med_change& change) {
         }
         const Timed timed(change.import_ns);
         import(baked.mesh.view());
+        of_parts_ = true;
+        // A part keeps ids of faces it lost, and one that is hidden all of its own.
+        if (!edits_stay_) mesh.reserve_ids(baked.mesh.face_count);
     }
     derive(true, change);
 }
 
 Snapshot Model::capture() {
     mesh.arrays();  // packs it: a snapshot is kept, and copied back as often as an edit is undone
-    return {mesh, textures, sources_};
+    return {mesh, textures, sources_, parts.capture(), shading.capture(shaded()), of_parts_};
 }
 
-void Model::restore(const Snapshot& s, med_change& change) {
+void Model::restore(const Snapshot& s, const Snapshot* since, med_change& change) {
     textures.restore(s.textures);
     mesh = s.mesh;
     sources_ = s.sources;
+    of_parts_ = s.of_parts;
     forget_derived();
     change.flags |= MED_TEXTURES;
+    bool elsewhere = false;
+    if (!edits_stay_) {
+        elsewhere = parts.restore(s.parts, since != nullptr ? &since->parts : nullptr);
+        change.flags |= MED_BAKED;
+    }
     derive(true, change);
+    shading.restore(s.shading, shaded());
+    shading_changed(change);
+    if (elsewhere && of_parts_) bake(change);
 }
 
 int32_t Model::adopt_authored_uvs(float tolerance) {

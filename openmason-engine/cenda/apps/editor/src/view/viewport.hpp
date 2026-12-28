@@ -4,6 +4,7 @@
 
 #include "model/model_asset.hpp"
 #include "view/camera.hpp"
+#include "view/mesh_overlay.hpp"
 #include "view/pick.hpp"
 
 #include "mason/debug_draw.h"
@@ -30,11 +31,14 @@ private:
 
 struct ViewOptions {
     bool grid = true;
+    bool axes = true;  // X and Z of the grid in colours
     bool unrendered = false;  // plain grey, to judge the shape
     bool wireframe = false;
     float ground = 0;  // the height the grid lies at
     const Lens* lens = nullptr;  // instead of the camera
 };
+
+class EditModel;
 
 struct Scene {
     const ModelAsset* asset = nullptr;
@@ -46,6 +50,10 @@ struct Scene {
     const GpuPickTable* table = nullptr;  // for a model that can be picked
     const float* skin = nullptr;          // a pose of the caller's, 16 a joint, instead of the clip's
     std::span<const float> shapes{};      // the weights of its shape keys; empty = as the model says
+    // A model that is edited, instead of all this but `placed`, and what is marked on it.
+    const EditModel* edited = nullptr;
+    MeshOverlay* overlay = nullptr;
+    const MeshMarks* marks = nullptr;
 };
 
 class Viewport {
@@ -75,7 +83,7 @@ public:
 
 private:
     void resize(int width, int height);
-    void draw_grid(const Mat4& view, const Mat4& projection, float height);
+    void draw_grid(const Mat4& view, const Mat4& projection, float height, bool axes);
     void draw_model(const Mat4& view, const Mat4& projection, const Scene& scene, const ViewOptions& options, Pickable& drawn);
     Pickable posed(const Scene& scene, const std::vector<bool>* parts) const;
     static mmd_draw draw_of(const Scene& scene, const Pickable& p);  // borrows from both

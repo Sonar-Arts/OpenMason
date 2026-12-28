@@ -1,6 +1,7 @@
 // A 3D view in a panel, with the mouse: it turns, pans and zooms the camera, works a gizmo, and says where it was clicked.
 #pragma once
 
+#include "core/keybinds.hpp"
 #include "view/eyes.hpp"
 #include "view/point_drag.hpp"
 #include "view/viewport.hpp"
@@ -34,17 +35,23 @@ public:
         bool clicked = false;            // there; not at the end of a drag
     };
     // Fills the current window. `render` draws width x height pixels with viewport().render, after what the mouse did.
-    // With `eyes` the mouse turns those, not the camera, and takes hold of nothing.
+    // With `eyes` the mouse turns those, not the camera, and takes hold of nothing. tool: the left button is somebody's who asks ImGui himself.
     Result draw(Camera& camera, const std::function<void(int width, int height)>& render, const Hold* hold = nullptr, EyesView* eyes = nullptr,
-                const Points* points = nullptr);
+                const Points* points = nullptr, bool tool = false);
 
     Viewport& viewport();  // made when first asked for; throws std::runtime_error
+    bool walking() const { return walking_; }  // W A S D and Space move the camera now
+    // Such a key; with Ctrl it is still a command.
+    bool keeps(const KeyChord& key) const {
+        return walking_ && !key.ctrl && (key.key == 'W' || key.key == 'A' || key.key == 'S' || key.key == 'D' || key.key == ' ');
+    }
 
 private:
     void work(const Hold& hold, const Eye& eye, ImVec2 mouse, bool hovered, bool active);
     static void work(const Points& points, const Eye& eye, ImVec2 mouse, bool hovered);
 
     std::unique_ptr<Viewport> viewport_;
+    bool walking_ = false;
 };
 
 }  // namespace mason::editor

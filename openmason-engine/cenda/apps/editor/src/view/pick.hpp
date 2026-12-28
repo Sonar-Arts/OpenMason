@@ -55,6 +55,7 @@ struct Pickable {
     std::vector<float> joints;            // 16 each
     std::vector<std::uint64_t> parts;     // a bit for each that shows
     Mat4 placed = identity();
+    std::uint64_t version = 0;  // of a mesh that is edited: another one when it is
 };
 
 class PickPass {

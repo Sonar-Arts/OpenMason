@@ -3,6 +3,7 @@
 
 #include "app/document_tabs.hpp"
 #include "app/editor.hpp"
+#include "app/mesh_workspace.hpp"
 #include "app/ui.hpp"
 #include "app/window.hpp"
 #include "model/scaffold.hpp"
@@ -50,10 +51,11 @@ public:
         frames(3);
     }
 
-    void frames(int n = 2) {
+    void frames(int n = 2, float delta = 0) {
         for (int i = 0; i < n; ++i) {
             ui_.begin_frame();
-            editor.draw(0.016f);
+            if (delta > 0) ImGui::GetIO().DeltaTime = delta;
+            editor.draw(delta > 0 ? delta : 0.016f);
             ui_.end_frame();
         }
         CHECK(glGetError() == GL_NO_ERROR);
@@ -234,9 +236,9 @@ void models_and_layout(const AppPaths& paths, Window& window) {
     s.frames(3);
     CHECK(s.editor.workspaces().active() == Viewer::kId);
     ImGuiTabBar* bar = ImGui::TabBarFindByID(Session::id("##main", {"##workspaces"}));
-    CHECK(bar && bar->Tabs.Size == 2);
-    if (bar && bar->Tabs.Size == 2) {
-        const ImGuiTabItem& tab = bar->Tabs[0].ID == bar->SelectedTabId ? bar->Tabs[1] : bar->Tabs[0];
+    CHECK(bar && bar->Tabs.Size == 3);  // Viewer, Model, Second
+    if (bar && bar->Tabs.Size == 3) {
+        const ImGuiTabItem& tab = bar->Tabs[2];
         ImGuiIO& io = ImGui::GetIO();
         // Through the backend, which else reports where the real mouse is.
         ImGui_ImplGlfw_CursorEnterCallback(window.handle(), 1);
@@ -347,7 +349,7 @@ void documents(const AppPaths& paths, Window& window) {
     s.frames(3);
 
     // By type, to the workspace registered for it; a file that is open comes to the front.
-    CHECK(s.editor.workspaces().active() == Viewer::kId);
+    CHECK(s.editor.workspaces().active() == MeshWorkspace::kId);
     CHECK(s.editor.open_path(a) && s.editor.open_path(b) && p.set.all().size() == 2 && s.editor.workspaces().active() == "placer");
     s.frames(4);
     CHECK(s.editor.open_path(root / "x" / ".." / "a.spot") && p.set.all().size() == 2 && s.editor.document()->path() == a);
@@ -494,11 +496,10 @@ void browser(const AppPaths& paths, Window& window) {
     const std::string roof_id = to_utf8(root / "Roof.omo"), one = to_utf8(root / "deep/one.spot");
     for (const auto view : {ProjectBrowser::View::grid, ProjectBrowser::View::compact}) {
         s.editor.workspaces().open(Viewer::kId);
-        s.editor.viewer().close();
         b.set_view(view);
         s.frames(3);
         s.press("##project", {roof_id.c_str(), "##file"});
-        CHECK(s.editor.viewer().file() && s.editor.viewer().file()->title() == "Roof");
+        CHECK(s.editor.workspaces().active() == MeshWorkspace::kId && s.editor.models().active()->title() == "Roof");
     }
     b.set_view(ProjectBrowser::View::list);
     s.frames(3);
@@ -523,14 +524,13 @@ void browser(const AppPaths& paths, Window& window) {
         CHECK(placer->set.active()->unsaved() && placer->set.active()->path().empty() && placer->set.active()->title() == "one");
 
         // Dragged onto the view.
-        s.editor.viewer().close();
         s.move({files->Pos.x + tile * 0.5f, files->Pos.y + tile * 0.5f});
         s.button(0, true);
         for (int i = 1; i <= 4; ++i) s.move({files->Pos.x + tile * 0.5f, files->Pos.y - static_cast<float>(i) * 40});
         CHECK(ImGui::GetDragDropPayload());
         s.button(0, false);
         s.frames(3);
-        CHECK(s.editor.viewer().file() && s.editor.viewer().file()->title() == "Block");
+        CHECK(s.editor.workspaces().active() == MeshWorkspace::kId && s.editor.models().active()->title() == "Block");
     }
 }
 
@@ -541,9 +541,11 @@ void picking(const AppPaths& paths, Window& window) {
     shapes.models = {{"Block", "cube", ""}};
     shapes.open = "Block";
     const fs::path cube = scaffold(shapes, paths.projects() / "Pick", s.editor.targets(), s.editor.known());
-    CHECK(s.editor.open_path(cube));
-    s.frames(3);
     Viewer& v = s.editor.viewer();
+    CHECK(s.editor.open_path(cube));  // out of the hub, into the Model workspace
+    s.editor.workspaces().open(Viewer::kId);
+    CHECK(v.open_file(cube, nullptr));
+    s.frames(3);
     v.camera().set(4, 35.264389f, 45, 45);  // along the diagonal
 
     const ModelAsset asset = v.file()->model({}, {});
@@ -620,6 +622,63 @@ void picking(const AppPaths& paths, Window& window) {
         s.click({panel->InnerRect.Min.x + 5, panel->InnerRect.Min.y + 5});
         CHECK(v.selected_part() == -1);
     }
+}
+
+void first_person_camera(const AppPaths& paths, Window& window) {
+    Session s(paths, window);
+    const fs::path root = paths.projects() / "FirstPerson";
+    ProjectSession fresh;
+    std::string error;
+    CHECK(fresh.save_as(root / "FirstPerson.omp", "FirstPerson", &error));
+    ProjectTemplate shapes;
+    shapes.models = {{"Block", "cube", ""}};
+    shapes.open = "Block";
+    const fs::path cube = scaffold(shapes, root, s.editor.targets(), s.editor.known());
+    CHECK(s.editor.open_project(root / "FirstPerson.omp"));
+    Viewer& v = s.editor.viewer();
+    s.editor.workspaces().open(Viewer::kId);
+    CHECK(v.open_file(cube, nullptr));
+    s.frames(3);
+
+    s.run("viewer.walk");
+    CHECK(v.camera().mode() == Camera::Mode::walk && s.editor.session().dirty());
+
+    const ImGuiWindow* panel = Session::window("Model###viewer.view");
+    CHECK(panel);
+    if (panel) s.move(panel->InnerRect.GetCenter());
+    s.frames(2);
+    const Vec3 before_w = v.camera().position();
+    ImGui::GetIO().AddKeyEvent(ImGuiKey_W, true);
+    s.frames(6, 0.016f);
+    CHECK(v.camera().position()[2] < before_w[2] - 0.01f);
+    ImGui::GetIO().AddKeyEvent(ImGuiKey_W, false);
+    s.frames(2);
+
+    Command* play = s.editor.contributions().commands.find("viewer.play");
+    CHECK(play && play->run);
+    int plays = 0;
+    if (play) {
+        const auto original = play->run;
+        play->run = [&plays, original] {
+            ++plays;
+            original();
+        };
+    }
+    const float before_space = v.camera().position()[1];
+    ImGui::GetIO().AddKeyEvent(ImGuiKey_Space, true);
+    s.frames(4, 0.016f);
+    CHECK(v.camera().position()[1] > before_space + 0.01f && plays == 0);
+    ImGui::GetIO().AddKeyEvent(ImGuiKey_Space, false);
+    s.frames(2);
+
+    s.run("project.save");
+    const auto saved = ProjectFile::parse(*read_file(root / "FirstPerson.omp"));
+    CHECK(saved && saved->camera().mode == "FIRST_PERSON");
+    s.run("project.close");
+    CHECK(s.editor.in_hub());
+    CHECK(s.editor.open_project(root / "FirstPerson.omp"));
+    s.frames(3);
+    CHECK(v.camera().mode() == Camera::Mode::walk);
 }
 
 // A character from a model to a saved file, by hand: the buttons, the picture of the body, the view and the keys.
@@ -1268,6 +1327,8 @@ void animations(const AppPaths& paths, Window& window) {
     s.frames(3);
 }
 
+#include "editor_ui_mesh.inc"
+
 void preferences(const AppPaths& paths, Window& window) {
     // A layout of an older version is built again.
     {
@@ -1333,10 +1394,14 @@ int main(int argc, char** argv) {
         }
         if (wanted("documents")) documents(paths, window);
         if (wanted("browser")) browser(paths, window);
-        if (wanted("picking")) picking(paths, window);
+        if (wanted("picking")) {
+            picking(paths, window);
+            first_person_camera(paths, window);
+        }
         if (wanted("characters")) characters(paths, window);
         if (wanted("graphs")) graphs(paths, window);
         if (wanted("animations")) animations(paths, window);
+        if (wanted("models")) models(paths, window);
     } catch (const std::runtime_error& e) {
         const std::string_view why = e.what();
         if (!why.contains("OpenGL") && !why.contains("GLFW")) throw;

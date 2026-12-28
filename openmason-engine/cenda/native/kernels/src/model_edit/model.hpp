@@ -4,7 +4,9 @@
 #include "mesh_ops.hpp"
 #include "palette.hpp"
 #include "parts.hpp"
+#include "shading.hpp"
 #include "textures.hpp"
+#include "write_back.hpp"
 
 #include <memory>
 
@@ -15,26 +17,23 @@ struct Release {
 };
 using Derived = std::unique_ptr<co_mesh, Release>;
 
-// The triangle soup vertices behind each vertex of an imported mesh. Vertices made later have none.
-struct Sources {
-    std::vector<int32_t> offsets, vertices;  // offsets empty = not imported
-    std::span<const int32_t> of(int32_t vertex) const;
-    bool operator==(const Sources&) const = default;
-};
-
 struct Snapshot {
     EditMesh mesh;
     Textures textures;
     Sources sources;
+    Parts::State parts;
+    Shading::State shading;
+    bool of_parts = false;  // the mesh is what they were baked into
 };
 
 class Model {
 public:
-    explicit Model(bool parts_only) : parts_only_(parts_only) {}
+    explicit Model(int32_t flags) : parts_only_((flags & MED_PARTS_ONLY) != 0), edits_stay_((flags & MED_EDITS_STAY) != 0) {}
 
     EditMesh mesh;
     Textures textures;
     Parts parts;
+    Shading shading;
     Palette palette;
     std::vector<int32_t> results;
     std::vector<float> floats;
@@ -60,24 +59,41 @@ public:
     // After positions changed without the derived mesh being told.
     void follow(std::span<const int32_t> vertices, med_change& change);
 
+    // The end of an operation that changed faces: the parts take it on, and the mesh is derived.
+    Renumbering finish(const Edited& edited, med_change& change);
+    // Moved vertices back into the parts they come from, where they are now. Bakes nothing.
+    void take_back(std::span<const int32_t> vertices);
+
     int32_t merge_coincident(std::span<const int32_t> dropped, med_change* change);
     void bake(med_change& change);
-    void restore(const Snapshot& s, med_change& change);
+    // With `since`: only what differs between the two of the parts (Parts::restore).
+    void restore(const Snapshot& s, const Snapshot* since, med_change& change);
     Snapshot capture();
     int32_t adopt_authored_uvs(float tolerance);
+
+    // The mesh for the shading.
+    Shading::View shaded() const;
+    // Every edit of the shading ends with this.
+    void shading_changed(med_change& change);
+    // Shading::corner_normals, and which of them differ from the last call: the first corner, how many.
+    const std::vector<int16_t>* corner_normals(int32_t changed[2]);
 
     // Baked vertices at a render corner.
     std::span<const int32_t> sources_at(int32_t corner) const;
 
 private:
     void forget_derived() {
+        if (derived_ != nullptr) shading.sync_outgoing(derived_.get());
         derived_.reset();
         imported_.reset();
     }
+    // The stores follow the mesh, and its corners have other normals.
+    void reshade(med_change& change);
     int32_t refresh(std::span<const int32_t> vertices, med_change& change);
 
-    bool parts_only_;
+    bool parts_only_, edits_stay_;
     Sources sources_;
+    bool of_parts_ = false;  // the mesh is what the parts were baked into
     Derived derived_;
     int64_t derived_structure_ = -1;
     Derived imported_;  // an import's own mesh, for the derivation that follows it
@@ -85,6 +101,9 @@ private:
     bool dragging_ = false;  // moved since the last commit
     bool behind_ = false;    // moves the derived mesh missed
     int32_t deferred_ = 0;
+    std::vector<int16_t> normals_;  // as last handed out; empty = everything flat
+    bool normals_current_ = false;
+    uint64_t normals_revision_ = 0;  // of the shading they are from
     bool waiting_ = false, waiting_structural_ = false;  // derivations asked for meanwhile
 };
 

@@ -41,9 +41,6 @@ public final class MeshRebuildPipeline {
     private int[][] soupMapping;
     private long soupMappingEpoch = -1;
 
-    // Shading stores follow every derivation: before = catch up with the outgoing mesh, after = follow the new one.
-    private Runnable beforeDerive = NOTHING;
-    private Runnable afterDerive = NOTHING;
     private Runnable partsBaked = NOTHING;
 
     public MeshRebuildPipeline(NativeModel model, MeshChangeNotifier listeners, MeshGpuState gpu) {
@@ -52,12 +49,6 @@ public final class MeshRebuildPipeline {
         this.listeners = listeners;
         this.gpu = gpu;
         model.onChange(this::publish);
-    }
-
-    /** Hooks run around every derivation (the shading stores keep their keys in step with the mesh). */
-    public void setDeriveHooks(Runnable before, Runnable after) {
-        this.beforeDerive = before != null ? before : NOTHING;
-        this.afterDerive = after != null ? after : NOTHING;
     }
 
     /** Run when the parts were baked, before anything else hears of it. */
@@ -70,18 +61,16 @@ public final class MeshRebuildPipeline {
     private void publish(Change change) {
         long start = EditCostStats.begin();
         if (change.has(NativeModel.BAKED)) partsBaked.run();
+        if (change.has(NativeModel.NORMALS)) gpu.normalsChanged();
         if (change.has(NativeModel.DERIVED)) {
             derived(change);
         } else if (change.has(NativeModel.MOVED)) {
             EditCostStats.add(Span.MOVE_REFRESH, change.moveNanos());
-            beforeDerive.run();
             copyWhole(change);
             gpu.verticesChanged();
             if (change.has(NativeModel.TRIANGLES)) drawBatchesDirty = true;
-            afterDerive.run();
             tellRebuilt();
         } else if (change.has(NativeModel.SETTLED)) {
-            afterDerive.run();
             EditCostStats.end(Span.DRAG_COMMIT, start);
         }
         if (EditCostStats.isEnabled() && change.has(NativeModel.BAKED)) {
@@ -93,7 +82,6 @@ public final class MeshRebuildPipeline {
 
     private void derived(Change change) {
         long start = EditCostStats.begin();
-        beforeDerive.run();
         derived = model.derived();
         RenderMeshBuilder.logTriangulationFallbacks(derived);
         RenderMeshBuilder.Derivation copies = RenderMeshBuilder.derivationOf(derived);
@@ -105,7 +93,6 @@ public final class MeshRebuildPipeline {
             gpu.verticesChanged();
         }
         if (change.has(NativeModel.TRIANGLES)) drawBatchesDirty = true;
-        afterDerive.run();
         tellRebuilt();
         if (EditCostStats.isEnabled()) {
             EditCostStats.add(Span.RENDER_MESH, change.renderNanos());
@@ -175,6 +162,7 @@ public final class MeshRebuildPipeline {
     private void apply(Change change, int[] vertexIds, float[] xyz, int n) {
         EditCostStats.add(Span.MOVE_REFRESH, change.moveNanos());
         retriangulated = change.has(NativeModel.TRIANGLES);
+        if (change.has(NativeModel.NORMALS)) gpu.normalsChanged();
         if (change.has(NativeModel.STALE)) {
             // Nothing derived follows (a load is under way): only the corners, until the commit.
             for (int i = 0; i < n; i++) {

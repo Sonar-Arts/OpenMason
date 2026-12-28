@@ -42,7 +42,7 @@ void Palette::bind(const co_mesh* derived, std::span<const int32_t> soup_offsets
         const int32_t part = part_of[static_cast<size_t>(face_ids[static_cast<size_t>(corner_faces[c])])];
         const auto own = static_cast<uint16_t>(part + 1);
         const med_part_skin* skin = part >= 0 && part < size32(skins.size()) ? &skins[static_cast<size_t>(part)] : nullptr;
-        if (skin != nullptr && (skin->ranges == nullptr || skin->vertex_count != parts.at(part).geometry.vertex_count() ||
+        if (skin != nullptr && (skin->ranges == nullptr || skin->vertex_count != parts.at(part).geometry->vertex_count() ||
                                 skin->vertex_count != parts.at(part).range->vertex_count)) {
             skin = nullptr;
         }

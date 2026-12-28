@@ -2,7 +2,6 @@ package com.openmason.main.systems.services.commands;
 
 import com.openmason.engine.modeling.EditableModel;
 import com.openmason.main.systems.rendering.model.editing.subrenders.face.FaceRenderer;
-import com.openmason.main.systems.viewport.state.EdgeSelectionState;
 import com.openmason.main.systems.viewport.state.FaceSelectionState;
 import com.openmason.main.systems.viewport.state.VertexSelectionState;
 import org.slf4j.Logger;
@@ -26,18 +25,15 @@ public final class RendererSynchronizer {
     private final EditableModel gmr;
     private final FaceRenderer faceRenderer;
     private final VertexSelectionState vertexSelectionState;
-    private final EdgeSelectionState edgeSelectionState;
     private final FaceSelectionState faceSelectionState;
 
     public RendererSynchronizer(EditableModel gmr,
                                 FaceRenderer faceRenderer,
                                 VertexSelectionState vertexSelectionState,
-                                EdgeSelectionState edgeSelectionState,
                                 FaceSelectionState faceSelectionState) {
         this.gmr = gmr;
         this.faceRenderer = faceRenderer;
         this.vertexSelectionState = vertexSelectionState;
-        this.edgeSelectionState = edgeSelectionState;
         this.faceSelectionState = faceSelectionState;
     }
 
@@ -53,7 +49,6 @@ public final class RendererSynchronizer {
 
         // Clear all selections — indices may be invalid after topology undo/redo
         vertexSelectionState.clearSelection();
-        edgeSelectionState.clearSelection();
         faceSelectionState.clearSelection();
 
         logger.debug("Renderers synchronized after undo/redo");

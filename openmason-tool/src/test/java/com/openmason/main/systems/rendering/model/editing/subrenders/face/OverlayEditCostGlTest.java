@@ -33,8 +33,7 @@ import static org.lwjgl.opengl.GL11.glLineWidth;
 
 /**
  * #175 F1 overlays with real GL: the face overlay's listener path (corner and outline lookups, batched moves)
- * leaves its CPU mirrors exactly as a fresh rebuild would; the edge selection survives a rebuild that keeps the
- * edges (a drag commit) and drops only edges that changed; select-all draws with a constant number of calls.
+ * leaves its CPU mirrors exactly as a fresh rebuild would; select-all draws with a constant number of calls.
  * Needs a display: opt in with {@code -Dopenmason.model.gl=true}.
  */
 class OverlayEditCostGlTest {
@@ -192,36 +191,14 @@ class OverlayEditCostGlTest {
     }
 
     @Test
-    void theEdgeSelectionSurvivesARebuildThatKeepsTheEdges() {
-        EditModeManager.getInstance().setMode(EditMode.EDGE);
-        Set<Integer> selected = new LinkedHashSet<>(Set.of(2, 5, 9));
-        edges.updateSelectionSet(selected);
-        draw();
-
-        // A drag and its commit: positions-only, then one position refresh (geometry rebuilt, same edges)
-        model.moveVertices(new int[] {3}, new float[] {0.0f, 0.1f, -2.7f});
-        model.commitVertexPositions();
-        assertEquals(selected, edges.getSelectedEdgeIndices(), "same edges: the selection stays");
-        draw();
-
-        // A structural change: only edges that still join the same two vertices stay selected
-        assertTrue(model.deleteFace(19));
-        for (int e : edges.getSelectedEdgeIndices()) {
-            int[] ends = edges.getEdgeVertexIndices(e);
-            assertTrue(ends != null, "kept edge exists");
-        }
-    }
-
-    @Test
     void selectAllDrawsWithAConstantNumberOfCalls() {
         EditCostStats.reset();
         EditCostStats.setEnabled(true);
-        for (EditMode mode : new EditMode[] {EditMode.VERTEX, EditMode.EDGE, EditMode.FACE}) {
+        for (EditMode mode : new EditMode[] {EditMode.VERTEX, EditMode.FACE}) {
             EditModeManager.getInstance().setMode(mode);
             Set<Integer> all = new LinkedHashSet<>();
             for (int i = 0; i < 500; i++) all.add(i);
             vertices.updateSelectionSet(all);
-            edges.updateSelectionSet(all);
             faces.updateSelectionSet(all);
             draw(); // the change frame bakes
             EditCostStats.reset();

@@ -6,7 +6,6 @@ import com.openmason.engine.modeling.EditableModel;
 import com.openmason.main.systems.services.commands.ModelCommandHistory;
 import com.openmason.main.systems.services.commands.RendererSynchronizer;
 import com.openmason.main.systems.threading.MainThreadExecutor;
-import com.openmason.main.systems.viewport.state.EdgeSelectionState;
 import com.openmason.main.systems.viewport.state.FaceSelectionState;
 import com.openmason.main.systems.viewport.state.VertexSelectionState;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +43,7 @@ class ShadingEditingServiceTest {
         part = model.getPartManager().getAllParts().get(0).id();
         history = new ModelCommandHistory();
         RendererSynchronizer sync = new RendererSynchronizer(model, null, new VertexSelectionState(),
-                new EdgeSelectionState(), new FaceSelectionState());
+                new FaceSelectionState());
         service = new ShadingEditingService(() -> new ShadingEditingService.Context(model, model.getPartManager(),
                 history, sync));
     }

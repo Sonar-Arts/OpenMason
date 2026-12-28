@@ -2,23 +2,14 @@ package com.openmason.main.systems.viewport;
 
 import com.openmason.engine.rendering.viewer.camera.ViewerCamera;
 import com.openmason.engine.modeling.EditableModel;
-import com.openmason.main.systems.rendering.model.editing.subrenders.edge.KnifePreviewRenderer;
-import com.openmason.main.systems.rendering.model.editing.subrenders.edge.ToolPreviewRenderer;
-import com.openmason.main.systems.services.commands.ModelCommandHistory;
-import com.openmason.main.systems.services.commands.RendererSynchronizer;
 import com.openmason.engine.rendering.viewer.gizmo.rendering.GizmoRenderer;
 import com.openmason.main.systems.viewport.input.*;
-import com.openmason.main.systems.viewport.state.EdgeSelectionState;
-import com.openmason.main.systems.viewport.state.EditModeManager;
 import com.openmason.main.systems.viewport.state.FaceSelectionState;
 import com.openmason.engine.rendering.viewer.transform.TransformState;
 import com.openmason.main.systems.viewport.state.VertexSelectionState;
-import com.openmason.main.systems.rendering.model.editing.subrenders.edge.EdgeRenderer;
-import com.openmason.main.systems.rendering.model.editing.subrenders.edge.operations.EdgeInputController;
 import com.openmason.main.systems.rendering.model.editing.subrenders.face.FaceRenderer;
 import com.openmason.main.systems.rendering.model.editing.subrenders.face.operations.FaceInputController;
 import com.openmason.main.systems.rendering.model.editing.subrenders.vertex.VertexRenderer;
-import com.openmason.main.systems.viewport.viewportRendering.TranslationCoordinator;
 import imgui.ImGui;
 import imgui.ImVec2;
 import org.slf4j.Logger;
@@ -40,20 +31,9 @@ public class ViewportInputHandler {
     private final CameraInputController cameraController;
     private final GizmoInputController gizmoController;
     private final VertexInputController vertexController;
-    private final EdgeInputController edgeController;
     private final FaceInputController faceController;
-    private final KnifeToolController knifeController;
-    private final ScaleToolController scaleController;
     private final BoxSelectController boxSelectController;
-    private final FaceModalToolController faceModalController;
     private final WeightPaintController weightPaintController = new WeightPaintController();
-
-    // Translation coordinator for mutual exclusion
-    private TranslationCoordinator translationCoordinator;
-
-    // Last known viewport-relative mouse position (for G key grab)
-    private float lastViewportMouseX = 0;
-    private float lastViewportMouseY = 0;
 
     // Last known viewport hover state, captured during handleInput (inside the viewport window's
     // Begin/End). Consulted by handleKeyboardInput, which runs outside the window where per-window
@@ -68,12 +48,8 @@ public class ViewportInputHandler {
         this.cameraController = new CameraInputController(viewportCamera, mouseCaptureManager);
         this.gizmoController = new GizmoInputController();
         this.vertexController = new VertexInputController();
-        this.edgeController = new EdgeInputController();
         this.faceController = new FaceInputController();
-        this.knifeController = new KnifeToolController();
-        this.scaleController = new ScaleToolController();
         this.boxSelectController = new BoxSelectController();
-        this.faceModalController = new FaceModalToolController();
     }
 
     /**
@@ -95,10 +71,8 @@ public class ViewportInputHandler {
      */
     public void setVertexRenderer(VertexRenderer vertexRenderer) {
         vertexController.setVertexRenderer(vertexRenderer);
-        edgeController.setVertexRenderer(vertexRenderer); // Edge controller needs vertex renderer for priority
         faceController.setVertexRenderer(vertexRenderer); // Face controller needs vertex renderer for priority
         gizmoController.setVertexRenderer(vertexRenderer); // Gizmo controller needs vertex renderer for priority
-        scaleController.setVertexRenderer(vertexRenderer); // Scale tool needs it for wireframe sync
         boxSelectController.setVertexRenderer(vertexRenderer); // Box select needs it for vertex positions
     }
 
@@ -107,48 +81,7 @@ public class ViewportInputHandler {
      */
     public void setVertexSelectionState(VertexSelectionState vertexSelectionState) {
         vertexController.setVertexSelectionState(vertexSelectionState);
-        scaleController.setVertexSelectionState(vertexSelectionState);
         boxSelectController.setVertexSelectionState(vertexSelectionState);
-    }
-
-    /**
-     * Set the translation coordinator to manage all translation handlers.
-     * The coordinator is passed to each input controller to ensure mutual exclusion.
-     * Also registers with EditModeManager to cancel drags on mode switch.
-     */
-    public void setTranslationCoordinator(TranslationCoordinator translationCoordinator) {
-        this.translationCoordinator = translationCoordinator;
-
-        // Pass coordinator to individual controllers (they will use it for mutual exclusion)
-        vertexController.setTranslationCoordinator(translationCoordinator);
-        edgeController.setTranslationCoordinator(translationCoordinator);
-        faceController.setTranslationCoordinator(translationCoordinator);
-
-        // Register with EditModeManager to cancel drags on mode switch
-        EditModeManager.getInstance().setTranslationCoordinator(translationCoordinator);
-
-        logger.debug("Translation coordinator set and distributed to input controllers");
-    }
-
-    /**
-     * Set the edge renderer for edge hover detection.
-     */
-    public void setEdgeRenderer(EdgeRenderer edgeRenderer) {
-        edgeController.setEdgeRenderer(edgeRenderer);
-        faceController.setEdgeRenderer(edgeRenderer); // Face controller needs edge renderer for priority
-        gizmoController.setEdgeRenderer(edgeRenderer); // Gizmo controller needs edge renderer for priority
-        knifeController.setEdgeRenderer(edgeRenderer); // Knife tool needs edge renderer for hover detection
-        scaleController.setEdgeRenderer(edgeRenderer); // Scale tool needs it for wireframe sync
-        boxSelectController.setEdgeRenderer(edgeRenderer); // Box select needs it for edge positions
-    }
-
-    /**
-     * Set the edge selection state for edge manipulation.
-     */
-    public void setEdgeSelectionState(EdgeSelectionState edgeSelectionState) {
-        edgeController.setEdgeSelectionState(edgeSelectionState);
-        scaleController.setEdgeSelectionState(edgeSelectionState);
-        boxSelectController.setEdgeSelectionState(edgeSelectionState);
     }
 
     /**
@@ -157,9 +90,7 @@ public class ViewportInputHandler {
     public void setFaceRenderer(FaceRenderer faceRenderer) {
         faceController.setFaceRenderer(faceRenderer);
         gizmoController.setFaceRenderer(faceRenderer); // Gizmo controller needs face renderer for priority
-        scaleController.setFaceRenderer(faceRenderer); // Scale tool needs it for face selection + overlay rebuild
         boxSelectController.setFaceRenderer(faceRenderer); // Box select needs it for face positions
-        faceModalController.setFaceRenderer(faceRenderer); // Inset/extrude need it for loop fallback + selection clearing
     }
 
     /**
@@ -167,9 +98,7 @@ public class ViewportInputHandler {
      */
     public void setFaceSelectionState(FaceSelectionState faceSelectionState) {
         faceController.setFaceSelectionState(faceSelectionState);
-        scaleController.setFaceSelectionState(faceSelectionState);
         boxSelectController.setFaceSelectionState(faceSelectionState);
-        faceModalController.setFaceSelectionState(faceSelectionState);
     }
 
     /**
@@ -177,61 +106,15 @@ public class ViewportInputHandler {
      */
     public void setTransformState(TransformState transformState) {
         vertexController.setTransformState(transformState);
-        edgeController.setTransformState(transformState);
         faceController.setTransformState(transformState);
-        knifeController.setTransformState(transformState);
-        scaleController.setTransformState(transformState);
         boxSelectController.setTransformState(transformState);
-        faceModalController.setTransformState(transformState);
     }
 
     /**
-     * Set the editable model for mesh operations (J key edge insert, F key face create, X key face delete, K knife tool, Ctrl+Click vertex insert, S scale, B box select, I inset, E extrude).
+     * Set the editable model for box-select face identities.
      */
     public void setModelRenderer(EditableModel modelRenderer) {
-        vertexController.setModelRenderer(modelRenderer);
-        edgeController.setModelRenderer(modelRenderer);
-        faceController.setModelRenderer(modelRenderer);
-        knifeController.setModelRenderer(modelRenderer);
-        scaleController.setModelRenderer(modelRenderer);
         boxSelectController.setModelRenderer(modelRenderer);
-        faceModalController.setModelRenderer(modelRenderer);
-    }
-
-    /**
-     * Set the knife tool preview renderer for visual feedback.
-     */
-    public void setKnifePreviewRenderer(KnifePreviewRenderer previewRenderer) {
-        knifeController.setPreviewRenderer(previewRenderer);
-    }
-
-    /**
-     * Set the shared modal tool preview renderer (inset/extrude overlay lines).
-     */
-    public void setToolPreviewRenderer(ToolPreviewRenderer previewRenderer) {
-        faceModalController.setPreviewRenderer(previewRenderer);
-    }
-
-    /**
-     * Set the viewport UI state so the knife tool and Ctrl+Click vertex insertion
-     * use the global grid snapping settings.
-     */
-    public void setKnifeViewportState(com.openmason.main.systems.viewport.ViewportUIState viewportState) {
-        knifeController.setViewportState(viewportState);
-        edgeController.setViewportState(viewportState);
-    }
-
-    /**
-     * Distribute the command history to sub-controllers that record undo/redo commands.
-     */
-    public void setCommandHistory(ModelCommandHistory commandHistory, RendererSynchronizer synchronizer) {
-        vertexController.setCommandHistory(commandHistory, synchronizer);
-        edgeController.setCommandHistory(commandHistory, synchronizer);
-        faceController.setCommandHistory(commandHistory, synchronizer);
-        knifeController.setCommandHistory(commandHistory, synchronizer);
-        scaleController.setCommandHistory(commandHistory, synchronizer);
-        faceModalController.setCommandHistory(commandHistory, synchronizer);
-        logger.debug("Command history distributed to vertex, edge, face, knife, scale, and inset/extrude controllers");
     }
 
     /**
@@ -248,36 +131,6 @@ public class ViewportInputHandler {
     /** True while weight paint mode is on. */
     public boolean isWeightPaintActive() {
         return weightPaintController.isActive();
-    }
-
-    /**
-     * Toggle the knife tool on/off.
-     * Delegates to KnifeToolController.
-     */
-    public void toggleKnifeTool() {
-        knifeController.toggle();
-    }
-
-    /**
-     * @return true if the knife tool is currently active
-     */
-    public boolean isKnifeToolActive() {
-        return knifeController.isActive();
-    }
-
-    /**
-     * Start scale mode, or confirm an in-progress scale (S key).
-     * Delegates to ScaleToolController.
-     */
-    public void startScaleMode() {
-        scaleController.startOrConfirm();
-    }
-
-    /**
-     * @return true if the scale tool is currently active
-     */
-    public boolean isScaleToolActive() {
-        return scaleController.isActive();
     }
 
     /**
@@ -303,42 +156,11 @@ public class ViewportInputHandler {
     }
 
     /**
-     * Start inset mode, or confirm an in-progress inset (I key).
-     * Delegates to FaceModalToolController.
-     */
-    public void startInsetMode() {
-        faceModalController.startOrConfirm(FaceModalToolController.Kind.INSET);
-    }
-
-    /**
-     * Start extrude mode, or confirm an in-progress extrude (E key).
-     * Delegates to FaceModalToolController.
-     */
-    public void startExtrudeMode() {
-        faceModalController.startOrConfirm(FaceModalToolController.Kind.EXTRUDE);
-    }
-
-    /**
-     * @return true if the inset tool is currently active
-     */
-    public boolean isInsetToolActive() {
-        return faceModalController.isActive(FaceModalToolController.Kind.INSET);
-    }
-
-    /**
-     * @return true if the extrude tool is currently active
-     */
-    public boolean isExtrudeToolActive() {
-        return faceModalController.isActive(FaceModalToolController.Kind.EXTRUDE);
-    }
-
-    /**
      * Handle input for camera controls with priority-based routing.
      *
-     * Priority System: vertex > edge > face > gizmo > camera
-     * - Vertex editing (highest): Most precise manipulation
-     * - Edge editing: Precise edge manipulation
-     * - Face editing: Surface manipulation
+     * Priority System: camera drag > weight paint > box select > vertex > face > gizmo > camera
+     * - Vertex selection: Most precise selection
+     * - Face selection: Surface selection
      * - Gizmo: General transformation tool
      * - Camera (lowest): Fallback for navigation
      */
@@ -361,10 +183,6 @@ public class ViewportInputHandler {
         float viewportMouseX = mousePos.x - imagePos.x;
         float viewportMouseY = mousePos.y - imagePos.y;
 
-        // Track last viewport mouse position for G key grab
-        this.lastViewportMouseX = viewportMouseX;
-        this.lastViewportMouseY = viewportMouseY;
-
         // Check if mouse is within viewport bounds.
         // viewportHovered (ImGui.isWindowHovered) is ANDed in so that an overlapping window
         // (e.g. the Texture Editor) occluding the viewport's screen rectangle does NOT count as
@@ -383,16 +201,6 @@ public class ViewportInputHandler {
                 cameraController.stopDragging();
             }
             return;
-        }
-
-        // Update translation coordinator camera matrices if available
-        if (translationCoordinator != null) {
-            translationCoordinator.updateCamera(
-                    viewportCamera.getViewMatrix(),
-                    viewportCamera.getProjectionMatrix(),
-                    (int) imageWidth,
-                    (int) imageHeight
-            );
         }
 
         // Build input context for sub-controllers
@@ -436,40 +244,19 @@ public class ViewportInputHandler {
             return;
         }
 
-        // Priority 0a: Knife tool (highest when active — modal tool consumes all input)
-        if (knifeController.handleInput(context)) {
-            return; // Knife tool handled input, block all lower-priority controllers
-        }
-
-        // Priority 0b: Scale tool (modal, consumes all input while active)
-        if (scaleController.handleInput(context)) {
-            return; // Scale tool handled input, block all lower-priority controllers
-        }
-
-        // Priority 0c: Box select (modal, consumes all input while armed/dragging)
+        // Priority 1: Box select (modal, consumes all input while armed/dragging)
         if (boxSelectController.handleInput(context)) {
             return; // Box select handled input, block all lower-priority controllers
         }
 
-        // Priority 0d: Inset/extrude (modal, consumes all input while active)
-        if (faceModalController.handleInput(context)) {
-            return; // Inset/extrude handled input, block all lower-priority controllers
-        }
-
-        // Priority 1: Vertex
-        // Vertex selection and manipulation gets highest priority (most precise editing)
+        // Priority 2: Vertex
+        // Vertex selection gets highest priority (most precise selection)
         if (vertexController.handleInput(context)) {
             return; // Vertex handled input, block all lower-priority controllers
         }
 
-        // Priority 2: Edge
-        // Edge selection and manipulation (precise editing, but lower than vertex)
-        if (edgeController.handleInput(context)) {
-            return; // Edge handled input, block face, gizmo and camera
-        }
-
         // Priority 3: Face
-        // Face selection and manipulation (surface editing, lower than edge)
+        // Face selection (surface selection, lower than vertex)
         if (faceController.handleInput(context)) {
             return; // Face handled input, block gizmo and camera
         }
@@ -497,11 +284,8 @@ public class ViewportInputHandler {
             return;
         }
 
-        // Modal-tool guard: while a modal tool (knife/scale/box select/inset/extrude) is
-        // active, keyboard input belongs to the tool — e.g. S must not fly the first-person
-        // camera backward while confirming a scale, and E must not move it while extruding.
-        if (knifeController.isActive() || scaleController.isActive()
-                || boxSelectController.isActive() || faceModalController.isActive()) {
+        // Box select owns the keyboard while armed or dragging.
+        if (boxSelectController.isActive()) {
             return;
         }
 
@@ -526,49 +310,6 @@ public class ViewportInputHandler {
 
     public boolean isDragging() {
         return cameraController.isDragging();
-    }
-
-    /**
-     * Get the translation coordinator for direct access to grab operations.
-     * Used by keybind actions for G key grab mode.
-     *
-     * @return The translation coordinator, or null if not set
-     */
-    public TranslationCoordinator getTranslationCoordinator() {
-        return translationCoordinator;
-    }
-
-    /**
-     * Start or confirm grab mode from keybind (G key).
-     * Uses the last known viewport mouse position as the drag reference point.
-     * Blender-style: Press G to grab, press G again to confirm.
-     *
-     * @return true if grab started or confirmed, false otherwise
-     */
-    public boolean startGrabMode() {
-        if (translationCoordinator == null) {
-            logger.debug("Cannot start grab: translation coordinator not set");
-            return false;
-        }
-
-        // If already dragging, G confirms the drag
-        if (translationCoordinator.isDragging()) {
-            // Final position update before committing
-            translationCoordinator.handleMouseMove(lastViewportMouseX, lastViewportMouseY);
-            // Commit the final position
-            translationCoordinator.handleMouseRelease(lastViewportMouseX, lastViewportMouseY);
-            logger.info("Confirmed grab mode from keybind (G pressed again)");
-            return true;
-        }
-
-        boolean started = translationCoordinator.handleMousePress(lastViewportMouseX, lastViewportMouseY);
-        if (started) {
-            logger.info("Started grab mode from keybind at ({}, {})", lastViewportMouseX, lastViewportMouseY);
-        } else {
-            logger.debug("Grab mode not started: no selection or wrong edit mode");
-        }
-
-        return started;
     }
 
 }

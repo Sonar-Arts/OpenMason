@@ -1,5 +1,6 @@
 package com.openmason.engine.modeling;
 
+import com.openmason.engine.modeling.core.NativeModel;
 import com.openmason.engine.modeling.editable.EditableMeshSnapshot;
 import com.openmason.engine.modeling.parts.ModelPartDescriptor;
 import com.openmason.engine.modeling.parts.ModelPartManager;
@@ -53,7 +54,12 @@ class RecordedEditsTest {
             number++;
             if (line.isEmpty() || line.startsWith("#")) continue;
             if (line.equals("model")) {
-                model = new EditableModel();
+                model = new EditableModel() {
+                    @Override
+                    NativeModel newDocument() {
+                        return NativeModel.whoseEditsStay(); // as it was when they were recorded
+                    }
+                };
                 snapshot = null;
                 continue;
             }

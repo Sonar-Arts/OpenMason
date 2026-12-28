@@ -40,6 +40,7 @@ public:
     void seal() { sealed_ = true; }
     void clear();  // and what is there counts as saved
 
+    std::size_t done() const { return at_; }  // how many steps undo would take back
     bool can_undo() const override { return at_ > 0; }
     bool can_redo() const override { return at_ < steps_.size(); }
     bool undo() override;

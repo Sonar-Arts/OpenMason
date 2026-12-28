@@ -183,6 +183,8 @@ add_library(cenda_kernels SHARED
         src/model_edit/textures.cpp
         src/model_edit/parts.cpp
         src/model_edit/palette.cpp
+        src/model_edit/shading.cpp
+        src/model_edit/write_back.cpp
         src/model_edit/model.cpp
         src/model_edit/shapes.cpp
         src/model_edit/winding.cpp

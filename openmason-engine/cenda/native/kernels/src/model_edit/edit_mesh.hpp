@@ -3,6 +3,8 @@
 
 #include "common.hpp"
 
+#include <algorithm>
+
 namespace mason::edit {
 
 class EditMesh {
@@ -49,6 +51,21 @@ public:
     int32_t add_face(int32_t id, std::span<const int32_t> loop, const float* uvs);
     void set_loop(int32_t id, std::span<const int32_t> loop, const float* uvs);
     bool remove_face(int32_t id);
+
+    // Ids below this are not given to new faces.
+    void reserve_ids(int32_t bound) { next_id_ = std::max(next_id_, bound); }
+    // Every face gets the id to(id), all different and below `bound`; then faces are sorted by group(new id), and stay in order
+    // inside a group.
+    template <typename To, typename Group>
+    void renumber(To&& to, Group&& group, int32_t bound) {
+        compact();
+        for (Face& f : faces_) f.id = to(f.id);
+        std::ranges::stable_sort(faces_, {}, [&](const Face& f) { return group(f.id); });
+        slots_.assign(static_cast<size_t>(bound), -1);
+        for (size_t i = 0; i < faces_.size(); ++i) slots_[static_cast<size_t>(faces_[i].id)] = size32(i);
+        next_id_ = bound;
+        changed();
+    }
 
     // Takes over the vertices and faces of an import.
     void take(const co_mesh* imported);

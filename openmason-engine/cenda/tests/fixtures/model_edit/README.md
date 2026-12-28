@@ -5,6 +5,9 @@ What the Java editing core did, recorded from its last version (OpenMason #6). T
 it would then only prove that the core agrees with itself. An intended change of behaviour needs its lines worked out by hand,
 or a test of its own.
 
+The recording is from before edits reached their part (OpenMason #194): then a mesh edit was lost at the next bake. Both replays
+create their model with `MED_EDITS_STAY`, which keeps that, and nothing else may. What happens now: ctest `model_edit_parts`.
+
 `model` starts an empty model. Every other line is an edit, `=`, and the digest of the model after it. Floats are their bits in
 hex; parts go by their place in the list.
 

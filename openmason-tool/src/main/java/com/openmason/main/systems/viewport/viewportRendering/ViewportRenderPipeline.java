@@ -20,8 +20,6 @@ import com.openmason.main.systems.viewport.state.RenderingState;
 import com.openmason.engine.rendering.viewer.transform.TransformState;
 import com.openmason.main.systems.viewport.ViewportUIState;
 import com.openmason.main.systems.rendering.model.editing.subrenders.edge.EdgeRenderer;
-import com.openmason.main.systems.rendering.model.editing.subrenders.edge.KnifePreviewRenderer;
-import com.openmason.main.systems.rendering.model.editing.subrenders.edge.ToolPreviewRenderer;
 import com.openmason.main.systems.rendering.model.editing.subrenders.vertex.VertexRenderer;
 import com.openmason.main.systems.rendering.model.editing.subrenders.face.FaceRenderer;
 import org.joml.Matrix4f;
@@ -84,12 +82,6 @@ public class ViewportRenderPipeline implements ViewerPass {
     // Gizmo renderer
     private final GizmoRenderer gizmoRenderer;
 
-    // Knife tool preview renderer
-    private final KnifePreviewRenderer knifePreviewRenderer;
-
-    // Modal tool preview renderer (inset/extrude overlay lines)
-    private final ToolPreviewRenderer toolPreviewRenderer;
-
     // Bone gizmo overlay (Maya-style joints + shafts, x-ray)
     private final BoneGizmoRenderer boneGizmoRenderer = new BoneGizmoRenderer();
     private BoneStore boneStore;
@@ -144,8 +136,6 @@ public class ViewportRenderPipeline implements ViewerPass {
         this.faceRenderer = new FaceRenderer();
         this.modelRenderer = modelRenderer;
         this.gizmoRenderer = gizmoRenderer;
-        this.knifePreviewRenderer = new KnifePreviewRenderer();
-        this.toolPreviewRenderer = new ToolPreviewRenderer();
         this.builtinContent = List.of();
     }
 
@@ -244,18 +234,14 @@ public class ViewportRenderPipeline implements ViewerPass {
             renderAttachmentPreviews(transformState);
         }
 
-        // PASS 3: Render mesh (vertices + edges + faces, debug overlay, Blender-style)
-        // Element visibility follows Blender's edit modes: vertex mode shows dots +
-        // wire, edge mode shows wire only, face mode shows wire + fills + face dots.
+        // PASS 3: Render mesh (vertices + edges + faces, debug overlay)
+        // Vertex mode shows dots + wire; face mode shows wire + fills + face dots.
         if (viewportState.getShowVertices().get() && !modelDeformed) {
             EditMode editMode = EditModeManager.getInstance().getCurrentMode();
-            // Always runs the mesh-data sync/wiring; skips the dots in EDGE/FACE modes
+            // Always runs the mesh-data sync/wiring; skips the dots in FACE mode
             renderVertices(renderingState, transformState,
                     editMode == EditMode.NONE || editMode == EditMode.VERTEX);
             renderEdges(renderingState, transformState);
-            // Modal tool previews go to the viewer's debug shapes, over all of this
-            knifePreviewRenderer.draw(frame.debug(), transformState.getTransformMatrix());
-            toolPreviewRenderer.draw(frame.debug(), transformState.getTransformMatrix());
             if (editMode == EditMode.NONE || editMode == EditMode.FACE) {
                 renderFaces(renderingState, transformState);  // Render face overlays LAST for proper blending
             }
@@ -753,20 +739,6 @@ public class ViewportRenderPipeline implements ViewerPass {
      */
     public EditableModel getBlockModelRenderer() {
         return modelRenderer;
-    }
-
-    /**
-     * Gets the knife preview renderer for external access (knife tool wiring).
-     */
-    public KnifePreviewRenderer getKnifePreviewRenderer() {
-        return knifePreviewRenderer;
-    }
-
-    /**
-     * Gets the modal tool preview renderer for external access (inset/extrude wiring).
-     */
-    public ToolPreviewRenderer getToolPreviewRenderer() {
-        return toolPreviewRenderer;
     }
 
     /**

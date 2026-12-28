@@ -1,6 +1,5 @@
 package com.openmason.main.systems.viewport.input;
 
-import com.openmason.main.systems.rendering.model.editing.subrenders.edge.EdgeRenderer;
 import com.openmason.main.systems.rendering.model.editing.subrenders.face.FaceRenderer;
 import com.openmason.engine.rendering.viewer.gizmo.rendering.GizmoRenderer;
 import com.openmason.main.systems.rendering.model.editing.subrenders.vertex.VertexRenderer;
@@ -19,7 +18,7 @@ import org.slf4j.LoggerFactory;
  * Design:
  * - Single Responsibility: Gizmo interaction only
  * - Delegation: GizmoRenderer handles rendering and interaction logic
- * - Priority: Medium (blocks camera, but lower than vertex/edge for precise editing)
+ * - Priority: Medium (blocks camera, but lower than vertex/face for precise editing)
  * - Active state: Hovered OR dragging (prevents camera from capturing mouse)
  */
 public class GizmoInputController {
@@ -28,7 +27,6 @@ public class GizmoInputController {
 
     private GizmoRenderer gizmoRenderer = null;
     private VertexRenderer vertexRenderer = null;  // For priority check
-    private EdgeRenderer edgeRenderer = null;      // For priority check
     private FaceRenderer faceRenderer = null;      // For priority check
 
     /**
@@ -50,15 +48,6 @@ public class GizmoInputController {
     }
 
     /**
-     * Set the edge renderer for priority checking.
-     * CRITICAL: Gizmo controller needs to check if an edge is hovered before updating gizmo hover.
-     */
-    public void setEdgeRenderer(EdgeRenderer edgeRenderer) {
-        this.edgeRenderer = edgeRenderer;
-        logger.debug("Edge renderer set in GizmoInputController for priority checking");
-    }
-
-    /**
      * Set the face renderer for priority checking.
      * CRITICAL: Gizmo controller needs to check if a face is hovered before updating gizmo hover.
      */
@@ -70,12 +59,12 @@ public class GizmoInputController {
     /**
      * Handle gizmo input.
      *
-     * Priority: Medium (lower than vertex/edge/face, higher than camera)
+     * Priority: Medium (lower than vertex/face, higher than camera)
      * - If gizmo is dragging: Return true (blocks camera)
      * - If gizmo is hovered: Return true (prevents camera from starting drag)
      * - Otherwise: Return false (allows camera to process input)
      *
-     * Note: Vertex, edge, and face controllers have higher priority and process first
+     * Note: Vertex and face controllers have higher priority and process first
      *
      * @param context Input context with mouse state
      * @return True if gizmo handled input (blocks camera)
@@ -86,12 +75,11 @@ public class GizmoInputController {
             return false; // Gizmo not available
         }
 
-        // PRIORITY CHECK: Only update gizmo hover if no vertex/edge/face is hovered
+        // PRIORITY CHECK: Only update gizmo hover if no vertex/face is hovered
         int hoveredVertex = (vertexRenderer != null) ? vertexRenderer.getHoveredVertexIndex() : -1;
-        int hoveredEdge = (edgeRenderer != null) ? edgeRenderer.getHoveredEdgeIndex() : -1;
         int hoveredFace = (faceRenderer != null) ? faceRenderer.getHoveredFaceIndex() : -1;
 
-        if (hoveredVertex >= 0 || hoveredEdge >= 0 || hoveredFace >= 0) {
+        if (hoveredVertex >= 0 || hoveredFace >= 0) {
             // Higher-priority element is hovered - clear gizmo hover and don't process
             gizmoRenderer.getGizmoState().setHoveredPart(null);
             return false;

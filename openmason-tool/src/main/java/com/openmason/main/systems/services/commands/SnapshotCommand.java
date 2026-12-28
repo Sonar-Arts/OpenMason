@@ -6,9 +6,7 @@ import com.openmason.engine.modeling.EditableModel;
  * Snapshot-based command for topology-changing operations.
  *
  * <p>Captures the full mesh state before and after an operation.
- * Used for subdivision, knife cuts, edge insertion, face deletion,
- * and face creation — any operation that changes the index array
- * or face mapping.
+ * Used for topology-changing operations and the MCP snapshot undo path.
  *
  * <p>Not mergeable — each topology change is a discrete step.
  */
@@ -34,13 +32,13 @@ public final class SnapshotCommand implements ModelCommand {
 
     @Override
     public void execute() {
-        after.restore(gmr);
+        after.restore(gmr, before);
         synchronizer.synchronize();
     }
 
     @Override
     public void undo() {
-        before.restore(gmr);
+        before.restore(gmr, after);
         synchronizer.synchronize();
     }
 
@@ -60,36 +58,6 @@ public final class SnapshotCommand implements ModelCommand {
     }
 
     // ── Factory methods ─────────────────────────────────────────────────
-
-    public static SnapshotCommand subdivision(MeshSnapshot before, MeshSnapshot after,
-                                              EditableModel gmr, RendererSynchronizer sync) {
-        return new SnapshotCommand(before, after, "Subdivide Edge", gmr, sync);
-    }
-
-    public static SnapshotCommand knifeCut(MeshSnapshot before, MeshSnapshot after,
-                                           EditableModel gmr, RendererSynchronizer sync) {
-        return new SnapshotCommand(before, after, "Knife Cut", gmr, sync);
-    }
-
-    public static SnapshotCommand edgeInsertion(MeshSnapshot before, MeshSnapshot after,
-                                                EditableModel gmr, RendererSynchronizer sync) {
-        return new SnapshotCommand(before, after, "Insert Edge", gmr, sync);
-    }
-
-    public static SnapshotCommand faceDeletion(MeshSnapshot before, MeshSnapshot after,
-                                               EditableModel gmr, RendererSynchronizer sync) {
-        return new SnapshotCommand(before, after, "Delete Face", gmr, sync);
-    }
-
-    public static SnapshotCommand faceCreation(MeshSnapshot before, MeshSnapshot after,
-                                               EditableModel gmr, RendererSynchronizer sync) {
-        return new SnapshotCommand(before, after, "Create Face", gmr, sync);
-    }
-
-    public static SnapshotCommand vertexMerge(MeshSnapshot before, MeshSnapshot after,
-                                              EditableModel gmr, RendererSynchronizer sync) {
-        return new SnapshotCommand(before, after, "Move + Merge Vertices", gmr, sync);
-    }
 
     /**
      * Generic factory for arbitrary mesh mutations — used by the MCP services

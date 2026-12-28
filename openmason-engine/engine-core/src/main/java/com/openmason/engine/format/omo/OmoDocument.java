@@ -150,7 +150,11 @@ public final class OmoDocument implements AutoCloseable {
         cleanable.clean();
     }
 
-    /** The native handle (package: the {@code co_shading} binding hands documents to native calls). */
+    /** The native {@code co_doc}, for other bindings' calls. It lives as long as this document is open: never keep it. */
+    public MemorySegment handle() {
+        return h();
+    }
+
     MemorySegment h() {
         MemorySegment h = state.handle;
         if (h == null) throw new IllegalStateException("OmoDocument is closed");

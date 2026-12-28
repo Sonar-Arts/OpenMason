@@ -9,7 +9,7 @@ import java.util.*;
 /**
  * Manages face selection state for the viewport system.
  * Supports multi-selection: tracks multiple selected faces with their vertex positions.
- * Follows the same pattern as EdgeSelectionState (SOLID, DRY).
+ * Follows the same pattern as VertexSelectionState (SOLID, DRY).
  * Thread-safe state management with dirty tracking.
  *
  * <p>Supports both quad mode (4 vertices) and triangle mode (variable vertices after subdivision).

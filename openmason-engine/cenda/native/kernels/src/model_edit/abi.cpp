@@ -21,11 +21,14 @@ static_assert(sizeof(med_change) == 120 && offsetof(med_change, bake_ns) == 72);
 static_assert(sizeof(med_material) == 48 && offsetof(med_material, name) == 40);
 static_assert(sizeof(med_geometry) == 48 && sizeof(med_part) == 128 && offsetof(med_part, visible) == 80);
 static_assert(offsetof(med_part, geometry_revision) == 120 && sizeof(med_part_skin) == 24 && sizeof(med_binding) == 32);
+static_assert(sizeof(med_grown) == sizeof(Geometry::Grown) && offsetof(med_grown, t) == offsetof(Geometry::Grown, t));
+static_assert(sizeof(med_shading_info) == 32 && offsetof(med_shading_info, key) == 24);
 static_assert(sizeof(med_pose) == 40 && sizeof(med_winding) == 24 && sizeof(med_face_winding) == 36);
 
 struct med_model : Model {
     using Model::Model;
     std::vector<med_face_winding> winding;
+    std::vector<Shading::Summary> shadings;  // the strings of the last summary
 };
 struct med_snapshot : Snapshot {};
 
@@ -80,10 +83,16 @@ int32_t edit_model(med_model* m, med_change* change, F&& body) {
 }
 
 // The end of an operation: the mesh changed shape, or `textures` with it. Without a change it was only the mesh's.
-void finish(Model& m, med_change* change, bool textures) {
-    if (change == nullptr) return;
+Renumbering finish(Model& m, med_change* change, bool textures, const Edited& edited) {
+    if (change == nullptr) return {};
     if (textures) change->flags |= MED_TEXTURES;
-    m.derive(true, *change);
+    return m.finish(edited, *change);
+}
+
+Edited edited_faces(std::span<const int32_t> faces) {
+    Edited e;
+    for (int32_t face : faces) e.faces.push_back({face, face});
+    return e;
 }
 
 int32_t copy_out(const std::vector<int32_t>& ids, int32_t* out, int32_t capacity) {
@@ -99,16 +108,56 @@ int32_t write_matrix(const Matrix& m, float* out) {
 
 // Insets and extrusions: their quads show what the face shows.
 int32_t ringed(med_model& m, const std::vector<Ringed>& rings, med_change* change) {
+    Edited edited;
+    for (const Ringed& r : rings) {
+        if (change == nullptr) break;
+        edited.faces.push_back({r.face, r.face});
+        for (size_t i = 0; i < r.quads.size(); ++i) {
+            m.textures.map_whole(r.quads[i], m.textures.material_of(r.face));
+            edited.faces.push_back({r.quads[i], r.face});
+            const int32_t outer = m.mesh.loop(*m.mesh.face(r.quads[i]))[0];  // the corner the new vertex came from
+            edited.vertices.push_back({r.vertices[i], outer, outer, 0.0f});
+        }
+    }
+    Renumbering to;
+    if (!rings.empty()) to = finish(m, change, true, edited);
     m.results.clear();
     for (const Ringed& r : rings) {
-        m.results.insert(m.results.end(), {r.face, size32(r.quads.size())});
-        m.results.insert(m.results.end(), r.quads.begin(), r.quads.end());
+        m.results.insert(m.results.end(), {to(r.face), size32(r.quads.size())});
+        for (int32_t quad : r.quads) m.results.push_back(to(quad));
         m.results.insert(m.results.end(), r.vertices.begin(), r.vertices.end());
-        if (change == nullptr) continue;
-        for (int32_t quad : r.quads) m.textures.map_whole(quad, m.textures.material_of(r.face));
     }
-    if (!rings.empty()) finish(m, change, true);
     return size32(rings.size());
+}
+
+std::string shading_key(const med_model& m, int32_t part) { return part == -1 ? std::string(Shading::kUnowned) : m.parts.at(part).id; }
+
+// The parts a function was given; none = every one.
+std::optional<Shading::Keys> shading_keys(const med_model& m, const int32_t* parts, int32_t count) {
+    if (parts == nullptr) return std::nullopt;
+    Shading::Keys keys;
+    for (int32_t part : given(parts, count)) keys.push_back(shading_key(m, part));
+    return keys;
+}
+
+std::optional<std::vector<int32_t>> shading_faces(const int32_t* faces, int32_t count) {
+    if (faces == nullptr) return std::nullopt;
+    const auto ids = given(faces, count);
+    return std::vector<int32_t>(ids.begin(), ids.end());
+}
+
+template <typename T>
+const T* or_null(const std::optional<T>& v) {
+    return v ? &*v : nullptr;
+}
+
+template <typename F>
+int32_t edit_shading(med_model* m, med_change* change, F&& body) {
+    return edit_model(m, change, [&](med_change& c) {
+        body(m->shaded());
+        m->shading_changed(c);
+        return MED_OK;
+    });
 }
 
 // f(loop) for every face id, an empty one where there is no face. Returns the id bound, or MED_NONE without a mesh.
@@ -184,7 +233,7 @@ int32_t med_abi_version(void) { return MED_ABI_VERSION; }
 const char* med_last_error(void) { return t_error.c_str(); }
 
 med_model* med_create(int32_t flags) {
-    return guarded([&] { return new med_model((flags & MED_PARTS_ONLY) != 0); });
+    return guarded([&] { return new med_model(flags); });
 }
 void med_destroy(med_model* m) { delete m; }
 
@@ -321,8 +370,13 @@ int32_t med_same_mesh(med_model* a, med_model* b) {
 int32_t med_subdivide_edge(med_model* m, int32_t a, int32_t b, float t, med_change* change) {
     return edit_model(m, change, [&](med_change&) {
         Subdivided made = subdivide_edge(m->mesh, a, b, t);
+        if (made.vertex >= 0) {
+            Edited edited = edited_faces(made.faces);
+            edited.vertices.push_back({made.vertex, a, b, cenda::model::jclamp(t, 0.001f, 0.999f)});
+            const Renumbering to = finish(*m, change, false, edited);
+            for (int32_t& face : made.faces) face = to(face);
+        }
         m->results = std::move(made.faces);
-        if (made.vertex >= 0) finish(*m, change, false);
         return made.vertex;
     });
 }
@@ -349,12 +403,18 @@ int32_t med_subdivide_edge_at(med_model* m, const float point[3], const float e1
 int32_t med_split_faces(med_model* m, int32_t a, int32_t b, med_change* change) {
     return edit_model(m, change, [&](med_change&) {
         const std::vector<Split> splits = split_faces(m->mesh, a, b);
+        Edited edited;
+        for (const Split& s : splits) {
+            if (change != nullptr) m->textures.split(s.face, s.face, s.made, s.t, s.along_u);
+            edited.faces.push_back({s.face, s.face});
+            edited.faces.push_back({s.made, s.face});
+        }
+        Renumbering to;
+        if (!splits.empty()) to = finish(*m, change, true, edited);
         m->results.clear();
         for (const Split& s : splits) {
-            m->results.insert(m->results.end(), {s.face, s.made, std::bit_cast<int32_t>(s.t), s.along_u ? 1 : 0});
-            if (change != nullptr) m->textures.split(s.face, s.face, s.made, s.t, s.along_u);
+            m->results.insert(m->results.end(), {to(s.face), to(s.made), std::bit_cast<int32_t>(s.t), s.along_u ? 1 : 0});
         }
-        if (!splits.empty()) finish(*m, change, true);
         return size32(splits.size());
     });
 }
@@ -362,7 +422,7 @@ int32_t med_split_faces(med_model* m, int32_t a, int32_t b, med_change* change) 
 int32_t med_delete_face(med_model* m, int32_t face, med_change* change) {
     return edit_model(m, change, [&](med_change&) -> int32_t {
         if (!m->mesh.remove_face(face)) return MED_NONE;
-        finish(*m, change, change != nullptr && m->textures.unmap(face));
+        finish(*m, change, change != nullptr && m->textures.unmap(face), edited_faces({&face, 1}));
         return MED_OK;
     });
 }
@@ -373,21 +433,22 @@ int32_t med_create_face(med_model* m, const int32_t* vertices, int32_t count, in
         if (!m->mesh.objection(loop).empty()) return MED_NONE;
         const int32_t face = m->mesh.add_face(-1, loop, nullptr);
         if (change != nullptr) m->textures.map_whole(face, material);
-        finish(*m, change, true);
-        return face;
+        return finish(*m, change, true, {{{face, -1}}, {}})(face);
     });
 }
 
 int32_t med_merge_vertices(med_model* m, int32_t keep, const int32_t* vertices, int32_t count, med_change* change) {
     return edit_model(m, change, [&](med_change&) {
         const Merged merged = merge_vertices(m->mesh, keep, given(vertices, count));
-        m->results.assign(1, size32(merged.rewritten.size()));
-        m->results.insert(m->results.end(), merged.rewritten.begin(), merged.rewritten.end());
-        m->results.insert(m->results.end(), merged.dropped.begin(), merged.dropped.end());
         if (change != nullptr) {
             for (int32_t face : merged.dropped) m->textures.unmap(face);
         }
-        if (merged.count > 0) finish(*m, change, !merged.dropped.empty());
+        // Nobody else's id changes: no face is made.
+        std::vector<int32_t> touched = merged.rewritten;
+        touched.insert(touched.end(), merged.dropped.begin(), merged.dropped.end());
+        if (merged.count > 0) finish(*m, change, !merged.dropped.empty(), edited_faces(touched));
+        m->results.assign(1, size32(merged.rewritten.size()));
+        m->results.insert(m->results.end(), touched.begin(), touched.end());
         return merged.count;
     });
 }
@@ -399,7 +460,10 @@ int32_t med_merge_coincident(med_model* m, const int32_t* vertices, int32_t coun
 int32_t med_scale_faces(med_model* m, const int32_t* faces, int32_t count, float factor, const float* pivot, med_change* change) {
     return edit_model(m, change, [&](med_change&) {
         m->results = scale_faces(m->mesh, given(faces, count), factor, pivot);
-        if (!m->results.empty() && change != nullptr) m->follow(m->results, *change);
+        if (!m->results.empty() && change != nullptr) {
+            m->take_back(m->results);
+            m->follow(m->results, *change);
+        }
         return size32(m->results.size());
     });
 }
@@ -763,7 +827,7 @@ int32_t med_part_at(const med_model* m, int32_t part, med_part* out) {
 int32_t med_part_geometry(const med_model* m, int32_t part, med_geometry* out) {
     return guarded([&]() -> int32_t {
         need(m != nullptr && out != nullptr, "no model");
-        *out = m->parts.at(part).geometry.view();
+        *out = m->parts.at(part).geometry->view();
         return MED_OK;
     });
 }
@@ -912,6 +976,22 @@ int32_t med_parts_take_corners(med_model* m, const int32_t* corners, const float
     });
 }
 
+int32_t med_parts_take_vertices(med_model* m, const int32_t* vertices, int32_t count) {
+    return edit_model(m, nullptr, [&](med_change&) {
+        m->take_back(given(vertices, count));
+        return MED_OK;
+    });
+}
+
+int32_t med_part_grown(const med_model* m, int32_t part, const med_grown** out) {
+    return guarded([&]() -> int32_t {
+        need(m != nullptr && out != nullptr, "no model");
+        const auto& grown = m->parts.at(part).geometry->grown;
+        *out = reinterpret_cast<const med_grown*>(grown.data());
+        return size32(grown.size());
+    });
+}
+
 int32_t med_part_world(med_model* m, int32_t part, float out[16]) {
     // Not guarded(): the host's parents function calls back into here, and the outer call keeps its error.
     try {
@@ -983,6 +1063,103 @@ int32_t med_baked(med_model* m, med_geometry* out) {
     });
 }
 
+// ---- Shading ----------------------------------------------------------------------------------------------------------------------------
+
+int32_t med_shade_faces(med_model* m, const int32_t* faces, int32_t count, int32_t smooth, med_change* change) {
+    return edit_shading(m, change, [&](const Shading::View& v) { m->shading.set_smooth(v, given(faces, count), smooth != 0); });
+}
+
+int32_t med_shade_parts(med_model* m, const int32_t* parts, int32_t count, int32_t smooth, med_change* change) {
+    return edit_shading(m, change, [&](const Shading::View& v) {
+        const auto keys = shading_keys(*m, parts, count);
+        m->shading.set_smooth(v, Shading::faces_of(v, or_null(keys)), smooth != 0);
+    });
+}
+
+int32_t med_shade_auto(med_model* m, const int32_t* parts, int32_t part_count, const int32_t* faces, int32_t face_count, float degrees,
+                       med_change* change) {
+    return edit_shading(m, change, [&](const Shading::View& v) {
+        const auto keys = shading_keys(*m, parts, part_count);
+        const auto ids = shading_faces(faces, face_count);
+        m->shading.set_auto_smooth(v, or_null(keys), or_null(ids), degrees);
+    });
+}
+
+int32_t med_mark_sharp(med_model* m, const int32_t* parts, int32_t part_count, const float* edges, int32_t edge_count, int32_t sharp,
+                       med_change* change) {
+    return edit_shading(m, change, [&](const Shading::View& v) {
+        const auto keys = shading_keys(*m, parts, part_count);
+        m->shading.mark_sharp(v, or_null(keys), given(edges, int64_t{edge_count} * 6), sharp != 0);
+    });
+}
+
+int32_t med_clear_sharp(med_model* m, const int32_t* parts, int32_t part_count, med_change* change) {
+    return edit_shading(m, change, [&](const Shading::View&) {
+        const auto keys = shading_keys(*m, parts, part_count);
+        m->shading.clear_sharp(or_null(keys));
+    });
+}
+
+int32_t med_clear_custom_normals(med_model* m, const int32_t* parts, int32_t part_count, const int32_t* faces, int32_t face_count,
+                                 med_change* change) {
+    return edit_shading(m, change, [&](const Shading::View& v) {
+        const auto keys = shading_keys(*m, parts, part_count);
+        const auto ids = shading_faces(faces, face_count);
+        m->shading.clear_custom_normals(v, or_null(keys), or_null(ids));
+    });
+}
+
+int32_t med_clear_shading(med_model* m, med_change* change) {
+    return edit_shading(m, change, [&](const Shading::View&) { m->shading.clear(); });
+}
+
+int32_t med_corner_normals(med_model* m, const int16_t** out, int32_t changed[2]) {
+    return edit_model(m, nullptr, [&](med_change&) -> int32_t {
+        need(out != nullptr, "no result");
+        int32_t span[2];
+        const std::vector<int16_t>* normals = m->corner_normals(span);
+        if (changed != nullptr) std::copy_n(span, 2, changed);
+        if (normals == nullptr) return MED_NONE;
+        *out = normals->data();
+        return size32(normals->size() / 2);
+    });
+}
+
+int32_t med_shading_summary(med_model* m, med_shading_info* out, int32_t capacity) {
+    return edit_model(m, nullptr, [&](med_change&) {
+        m->shadings = m->shading.summary(m->shaded());
+        for (size_t i = 0; out != nullptr && i < m->shadings.size() && size32(i) < capacity; ++i) {
+            const Shading::Summary& s = m->shadings[i];
+            const auto part = std::ranges::find(m->parts.all(), s.key, &Part::id);
+            const int32_t place = s.key.empty() ? -1 : part == m->parts.all().end() ? -2 : size32(static_cast<size_t>(part - m->parts.all().begin()));
+            out[i] = {place, s.faces, s.smooth, s.sharp_edges, s.custom_normals, s.auto_smooth, s.key.c_str()};
+        }
+        return size32(m->shadings.size());
+    });
+}
+
+const co_shading* med_part_shading(const med_model* m, int32_t part) {
+    return guarded([&] {
+        need(m != nullptr, "no model");
+        return m->shading.store(shading_key(*m, part));
+    });
+}
+
+int32_t med_shading_load(med_model* m, const co_doc* doc, int32_t fallback, med_change* change) {
+    return edit_shading(m, change, [&](const Shading::View& v) {
+        need(doc != nullptr, "no document");
+        m->shading.load(doc, shading_key(*m, fallback), v);
+    });
+}
+
+int32_t med_shading_save(med_model* m, co_doc* doc) {
+    return edit_model(m, nullptr, [&](med_change&) {
+        need(doc != nullptr, "no document");
+        m->shading.save(doc, m->shaded());
+        return MED_OK;
+    });
+}
+
 // ---- Palette -----------------------------------------------------------------------------------------------------------------------------
 
 int32_t med_palette_bind(med_model* m, const med_part_skin* skins, int32_t count, med_binding* out) {
@@ -1012,10 +1189,10 @@ med_snapshot* med_capture(med_model* m) {
 }
 void med_snapshot_destroy(med_snapshot* s) { delete s; }
 
-int32_t med_restore(med_model* m, const med_snapshot* s, med_change* change) {
+int32_t med_restore(med_model* m, const med_snapshot* s, const med_snapshot* since, med_change* change) {
     return edit_model(m, change, [&](med_change& c) {
         need(s != nullptr, "no snapshot");
-        m->restore(*s, c);
+        m->restore(*s, since, c);
         return MED_OK;
     });
 }
@@ -1023,7 +1200,10 @@ int32_t med_restore(med_model* m, const med_snapshot* s, med_change* change) {
 int32_t med_same_snapshot(const med_snapshot* a, const med_snapshot* b) {
     return guarded([&]() -> int32_t {
         need(a != nullptr && b != nullptr, "no snapshot");
-        return a->mesh.same_as(b->mesh) && a->textures.same_as(b->textures) && a->sources == b->sources ? 1 : 0;
+        return a->mesh.same_as(b->mesh) && a->textures.same_as(b->textures) && a->sources == b->sources &&
+                       a->parts.same_as(b->parts) && a->shading.same_as(b->shading)
+                   ? 1
+                   : 0;
     });
 }
 

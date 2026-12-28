@@ -3,6 +3,7 @@
 
 #include "common.hpp"
 #include "matrix.hpp"
+#include "shared.hpp"
 #include "textures.hpp"
 
 #include <optional>
@@ -16,7 +17,15 @@ struct Geometry {
     std::vector<int32_t> indices, triangle_faces;
     bool has_uvs = false, has_faces = false;
     int32_t face_count = 0;
+    // The last of its vertices, which edits of the mesh added: each lies on the way from a to b, two before it.
+    struct Grown {
+        int32_t a, b;
+        float t;
+        bool operator==(const Grown&) const = default;
+    };
+    std::vector<Grown> grown;
 
+    bool operator==(const Geometry& o) const;
     int32_t vertex_count() const { return size32(positions.size() / 3); }
     // Copies and checks. `part` names it in the complaint.
     static Geometry of(const med_geometry& g, const std::string& part);
@@ -41,13 +50,16 @@ struct Part {
     Placement placement;
     bool visible = true, locked = false;
     std::optional<Range> range;
-    Geometry geometry;
+    Shared<Geometry> geometry;
     int64_t revision = 0;  // of the geometry
     std::optional<Matrix> baked, unbaked;  // what its vertices were moved by, and back
 
     // World matrix, worked out on demand.
     std::optional<Matrix> world;
     bool working_out = false;
+
+    // The same to somebody who edits it, whatever its revision.
+    bool same_as(const Part& o) const;
 };
 
 class Parts {
@@ -89,6 +101,26 @@ public:
     // moves. The last one wins.
     void take(std::span<const Moved> moved);
 
+    // ---- Undo
+    struct State {
+        std::vector<Part> parts;
+        std::vector<Range> removed;
+        int32_t named = 0;
+        bool same_as(const State& o) const;
+    };
+    State capture() const { return {parts_, removed_, named_}; }
+    // Back to `to`. With `since`, the state somebody went to from there, only what differs between the two: what else was done to
+    // the parts afterwards stays. True when they are not as they were baked then.
+    bool restore(const State& to, const State* since);
+
+    // For write_back.
+    struct Growth {
+        int32_t part;
+        Geometry geometry;
+    };
+    // Takes these on, and gives every part its new range.
+    void grow(std::vector<Growth> parts);
+
     // ---- Baking
     struct Bake {
         Geometry mesh;
@@ -105,6 +137,7 @@ public:
 private:
     Part& mine(int32_t part) { return const_cast<Part&>(at(part)); }
     void index();
+    void lay_out();
     void combine(std::span<const int32_t> parts, bool own_placement, Geometry& out);
 
     std::vector<Part> parts_;

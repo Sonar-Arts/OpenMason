@@ -6,6 +6,8 @@
 #include "app/file_dialog.hpp"
 #include "app/graph_workspace.hpp"
 #include "app/hub.hpp"
+#include "app/import_dialog.hpp"
+#include "app/mesh_workspace.hpp"
 #include "app/preferences_window.hpp"
 #include "app/save_flow.hpp"
 #include "app/viewer.hpp"
@@ -38,6 +40,7 @@ public:
     const std::string& status() const { return status_; }  // the last thing it said there
 
     Viewer& viewer() { return *viewer_; }
+    MeshWorkspace& models() { return *models_; }
     CharacterWorkspace& characters() { return *characters_; }
     GraphWorkspace& graphs() { return *graphs_; }
     AnimationWorkspace& animations() { return *animations_; }
@@ -54,6 +57,7 @@ public:
 
 private:
     void register_core();
+    void register_model_commands();
     void create_project(const std::string& name, const fs::path& folder, const ProjectTemplate& t, const std::string& target);
     void close_project();
     void new_character();  // of a model somebody picks
@@ -90,6 +94,8 @@ private:
     ProjectBrowser browser_;
     Workspaces workspaces_;
     std::shared_ptr<Viewer> viewer_;
+    std::shared_ptr<MeshWorkspace> models_;
+    ImportDialog import_;
     std::shared_ptr<CharacterWorkspace> characters_;
     std::shared_ptr<GraphWorkspace> graphs_;
     std::shared_ptr<AnimationWorkspace> animations_;

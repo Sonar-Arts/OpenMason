@@ -7,7 +7,6 @@ package com.openmason.main.systems.viewport.state;
 public enum EditMode {
     NONE("None"),
     VERTEX("Vertex"),
-    EDGE("Edge"),
     FACE("Face");
 
     private final String displayName;
@@ -26,7 +25,7 @@ public enum EditMode {
     }
 
     /**
-     * Gets the next mode in the cycle: NONE -> VERTEX -> EDGE -> FACE -> NONE
+     * Gets the next mode in the cycle: NONE -> VERTEX -> FACE -> NONE
      *
      * @return The next EditMode in sequence
      */

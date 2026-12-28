@@ -1,6 +1,7 @@
 #include "view/viewport.hpp"
 
 #include "core/embedded.hpp"
+#include "view/edit_model.hpp"
 #include "view/gl.hpp"
 #include "view/program.hpp"
 
@@ -135,11 +136,16 @@ void Viewport::render(int width, int height, const Camera& camera, std::span<con
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-    if (options.grid) draw_grid(view, projection, options.ground);
+    if (options.grid) draw_grid(view, projection, options.ground, options.axes);
     drawn_.resize(scenes.size());
     for (std::size_t i = 0; i < scenes.size(); ++i) {
         drawn_[i] = {};
-        if (scenes[i].asset && scenes[i].model) draw_model(view, options.lens ? options.lens->models : projection, scenes[i], options, drawn_[i]);
+        const bool there = scenes[i].edited ? !scenes[i].edited->empty() : scenes[i].asset && scenes[i].model;
+        if (there) draw_model(view, options.lens ? options.lens->models : projection, scenes[i], options, drawn_[i]);
+    }
+    for (const Scene& s : scenes) {
+        // While a part is dragged its vertices are not where it shows.
+        if (s.edited && s.overlay && s.marks && !s.edited->parts_moved()) s.overlay->draw(view, projection, s.placed, width_, height_, *s.marks);
     }
     if (int lines = 0, models = 0; mdd_count(shapes_.get(), &lines, &models) == MDD_OK && lines + models > 0) {
         mdd_view v{};
@@ -172,6 +178,7 @@ PickPass::Picture Viewport::picture() {
         mix(p.joints.data(), p.joints.size() * sizeof(float));
         mix(p.parts.data(), p.parts.size() * sizeof(std::uint64_t));
         mix(p.placed.data(), sizeof p.placed);
+        mix(&p.version, sizeof p.version);
     }
     return {view_, projection_, width_, height_, drawn_, h};
 }
@@ -186,7 +193,7 @@ std::optional<Picked> Viewport::hover(const PickQuery& query) {
     return pick_->soon(p, query);
 }
 
-void Viewport::draw_grid(const Mat4& camera, const Mat4& projection, float height) {
+void Viewport::draw_grid(const Mat4& camera, const Mat4& projection, float height, bool axes) {
     // The shader's ground is y = 0.
     Mat4 view = camera;
     for (std::size_t r = 0; r < 3; ++r) view[12 + r] += camera[4 + r] * height;
@@ -200,8 +207,9 @@ void Viewport::draw_grid(const Mat4& camera, const Mat4& projection, float heigh
     glUniform1f(at("uMaxDistance"), 500);
     glUniform3f(at("uMinorColor"), 0.34f, 0.34f, 0.38f);
     glUniform3f(at("uMajorColor"), 0.48f, 0.48f, 0.53f);
-    glUniform3f(at("uAxisXColor"), 0.86f, 0.34f, 0.36f);
-    glUniform3f(at("uAxisZColor"), 0.31f, 0.45f, 0.88f);
+    const Vec3 x = axes ? Vec3{0.86f, 0.34f, 0.36f} : Vec3{0.48f, 0.48f, 0.53f}, z = axes ? Vec3{0.31f, 0.45f, 0.88f} : x;
+    glUniform3f(at("uAxisXColor"), x[0], x[1], x[2]);
+    glUniform3f(at("uAxisZColor"), z[0], z[1], z[2]);
     glUniform3f(at("uFogColor"), kBackground[0], kBackground[1], kBackground[2]);
     glBindVertexArray(quad_);
     glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
@@ -210,6 +218,7 @@ void Viewport::draw_grid(const Mat4& camera, const Mat4& projection, float heigh
 }
 
 Pickable Viewport::posed(const Scene& scene, const std::vector<bool>* parts) const {
+    if (scene.edited) return scene.edited->pickable(scene.placed);
     const ModelAsset& a = *scene.asset;
     Pickable p;
     p.mesh = scene.model->mesh_.get();
@@ -233,6 +242,7 @@ Pickable Viewport::posed(const Scene& scene, const std::vector<bool>* parts) con
 }
 
 mmd_draw Viewport::draw_of(const Scene& scene, const Pickable& p) {
+    if (scene.edited) return scene.edited->draw(p);
     mmd_draw d{};
     d.mesh = p.mesh;
     d.plan = p.plan;
@@ -251,7 +261,7 @@ mmd_draw Viewport::draw_of(const Scene& scene, const Pickable& p) {
 
 void Viewport::draw_model(const Mat4& view, const Mat4& projection, const Scene& scene, const ViewOptions& options, Pickable& drawn) {
     drawn = posed(scene, scene.parts);
-    std::vector<mmd_material> materials = scene.model->materials_;
+    std::vector<mmd_material> materials = scene.edited ? scene.edited->materials() : scene.model->materials_;
     if (options.unrendered) {
         for (mmd_material& m : materials) {
             m.texture = 0;

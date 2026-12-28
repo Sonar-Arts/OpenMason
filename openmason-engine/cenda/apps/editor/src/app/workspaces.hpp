@@ -5,6 +5,7 @@
 #pragma once
 
 #include "core/document.hpp"
+#include "core/keybinds.hpp"
 #include "core/preferences.hpp"
 #include "core/project.hpp"
 #include "core/registry.hpp"
@@ -25,6 +26,8 @@ public:
     virtual void draw_toolbar() {}
     // Begins and ends every panel's window. shown: the workspace is on screen; if not, only what goes on without it.
     virtual void draw_panels(float seconds, bool shown) = 0;
+    // Keys this workspace uses itself now, so no command gets them.
+    virtual bool keeps(const KeyChord& key) const { (void)key; return false; }
 
     // Opens a file of a type registered for this workspace (FileOpener), or brings it to the front. False with the reason.
     virtual bool open_file(const fs::path& file, std::string* error) {

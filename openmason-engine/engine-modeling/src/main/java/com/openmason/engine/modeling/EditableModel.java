@@ -56,7 +56,7 @@ public class EditableModel {
 
     private static final Logger logger = LoggerFactory.getLogger(EditableModel.class);
 
-    private final NativeModel model = new NativeModel(false);
+    private final NativeModel model = newDocument();
     private final MeshChangeNotifier changeNotifier = new MeshChangeNotifier();
     private final FaceTextureManager faceTextureManager = new FaceTextureManager(model);
     private final ModelPartManager partManager = new ModelPartManager(model);
@@ -113,11 +113,13 @@ public class EditableModel {
 
     public EditableModel() {
         partManager.setCombinedVertexResolver(rebuildPipeline::cornerToSoupIndices);
-        // Shading stores follow every derivation and report edits as "normals dirty"
-        shading = new ModelShading(rebuildPipeline::getLastRenderMesh, this::partSpans);
-        shading.setChangeListener(gpuState::normalsChanged);
-        rebuildPipeline.setDeriveHooks(shading::beforeDerive, shading::afterDerive);
+        shading = new ModelShading(model, this::partSpans);
         rebuildPipeline.setBakeHook(partManager::baked);
+    }
+
+    /** Another kind of document for the replay of recorded edits. Runs before anything else of this is made. */
+    NativeModel newDocument() {
+        return new NativeModel(false);
     }
 
     private float[] positions() {
@@ -339,25 +341,25 @@ public class EditableModel {
 
     /** Corner normals (smooth shading): only the changed range is re-sent; null = every corner flat. */
     private void syncNormals() {
-        short[] normals = shading.cornerNormals();
-        if (normals != null && normalsUploaded && uploadedNormals != null
-                && uploadedNormals.length == normals.length) {
-            int lo = 0;
-            int hi = normals.length;
-            while (lo < hi && normals[lo] == uploadedNormals[lo]) lo++;
-            if (lo == hi) return;
-            while (hi > lo && normals[hi - 1] == uploadedNormals[hi - 1]) hi--;
-            int first = lo / 2;
-            int end = (hi + 1) / 2;
-            gpuMesh.updateNormalsRange(normals, first, end - first);
-            System.arraycopy(normals, first * 2, uploadedNormals, first * 2, (end - first) * 2);
+        NativeModel.NormalUpdate update = model.cornerNormalsForUpload();
+        short[] normals = update.values();
+        if (normals == null) {
+            if (normalsUploaded) gpuMesh.updateNormals(null);
+            normalsUploaded = false;
+            uploadedNormals = null;
             return;
         }
-        if (normals != null || normalsUploaded) {
+        if (!normalsUploaded || uploadedNormals == null || uploadedNormals.length != normals.length) {
             gpuMesh.updateNormals(normals);
-            normalsUploaded = normals != null;
-            uploadedNormals = normals != null ? normals.clone() : null;
+            normalsUploaded = true;
+            uploadedNormals = normals.clone();
+            return;
         }
+        if (update.count() == 0) return;
+        int first = update.first();
+        int count = update.count();
+        gpuMesh.updateNormalsRange(normals, first, count);
+        System.arraycopy(normals, first * 2, uploadedNormals, first * 2, count * 2);
     }
 
     /**
@@ -1138,16 +1140,20 @@ public class EditableModel {
 
     /** The mesh, its textures and its shading, exactly: what an undo step goes back to. */
     public EditableMeshSnapshot captureSnapshot() {
-        return new EditableMeshSnapshot(model.capture(), ModelShading.isAvailable() ? shading.capture() : null);
+        return new EditableMeshSnapshot(model.capture());
+    }
+
+    /** Back to a {@link #captureSnapshot()}, exactly. */
+    public void restoreSnapshot(EditableMeshSnapshot snapshot) {
+        restoreSnapshot(snapshot, null);
     }
 
     /**
-     * Back to a {@link #captureSnapshot()}, exactly. The parts' geometry is not in one, so undoing a change of the parts goes
-     * another way.
+     * Undoes or redoes a step between two snapshots: back to {@code snapshot} from {@code since}. A part that was moved, added or
+     * hidden after the step, without a step of its own, stays so.
      */
-    public void restoreSnapshot(EditableMeshSnapshot snapshot) {
-        model.restore(snapshot.model());
-        shading.restore(snapshot.shading());
+    public void restoreSnapshot(EditableMeshSnapshot snapshot, EditableMeshSnapshot since) {
+        partManager.restore(() -> model.restore(snapshot.model(), since != null ? since.model() : null));
     }
 
     // =========================================================================

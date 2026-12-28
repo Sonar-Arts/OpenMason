@@ -159,47 +159,6 @@ public class ViewportActions {
         viewport.setShowVertices(show);
     }
 
-    // ========== Edge Operations ==========
-
-    /**
-     * Subdivide the currently hovered edge at its midpoint.
-     * Only works in Edge edit mode.
-     */
-    public void subdivideHoveredEdge() {
-        // Check if in Edge mode
-        if (!EditModeManager.getInstance().isEdgeEditingAllowed()) {
-            logger.debug("Edge subdivision requires Edge edit mode");
-            return;
-        }
-
-        // Delegate to viewport controller
-        int newVertexIndex = viewport.subdivideHoveredEdge();
-
-        if (newVertexIndex >= 0) {
-            logger.info("Edge subdivided, created vertex at index {}", newVertexIndex);
-        }
-    }
-
-    /**
-     * Subdivide all currently selected edges at their midpoints.
-     * If no edges are selected, falls back to subdividing the hovered edge.
-     * Only works in Edge edit mode.
-     */
-    public void subdivideSelectedEdges() {
-        // Check if in Edge mode
-        if (!EditModeManager.getInstance().isEdgeEditingAllowed()) {
-            logger.debug("Edge subdivision requires Edge edit mode");
-            return;
-        }
-
-        // Delegate to viewport controller
-        int count = viewport.subdivideSelectedEdges();
-
-        if (count > 0) {
-            logger.info("Subdivided {} edges", count);
-        }
-    }
-
     // ========== Camera Operations ==========
 
     public void updateCameraMode() {
@@ -288,20 +247,6 @@ public class ViewportActions {
         // Future implementation for applying rendering quality settings
     }
 
-    // ========== Knife Tool (K Key) ==========
-
-    /**
-     * Toggle the knife tool from keybind (K key).
-     * Only works in Edge edit mode. Two-click workflow for face splitting.
-     */
-    public void toggleKnifeTool() {
-        if (!EditModeManager.getInstance().isEdgeEditingAllowed()) {
-            logger.debug("Knife tool requires Edge edit mode");
-            return;
-        }
-        viewport.toggleKnifeTool();
-    }
-
     // ========== Weight Paint (Ctrl+Shift+P) ==========
 
     /** Toggle weight paint mode (the rigging pane's Skin section shows the brush controls). */
@@ -311,41 +256,12 @@ public class ViewportActions {
         logger.debug("Weight paint {}", viewport.getWeightPaintState().isActive() ? "on" : "off");
     }
 
-    // ========== Grab Mode (G Key) ==========
-
-    /**
-     * Start grab mode from keybind (G key).
-     * Blender-style: Press G to grab and move all selected items.
-     * Works in Vertex, Edge, or Face edit mode with active selection.
-     */
-    public void startGrabMode() {
-        boolean started = viewport.startGrabMode();
-        if (started) {
-            logger.info("Grab mode started (G key)");
-        }
-    }
-
-    // ========== Scale Mode (S Key) ==========
-
-    /**
-     * Start scale mode from keybind (S key), or confirm an in-progress scale.
-     * Blender-style: Press S to scale the selection, press S again to confirm.
-     * Works in Vertex, Edge, or Face edit mode with active selection.
-     */
-    public void startScaleMode() {
-        if (!EditModeManager.getInstance().isEditingAllowed()) {
-            logger.debug("Scale mode requires an active edit mode");
-            return;
-        }
-        viewport.startScaleMode();
-    }
-
     // ========== Box Select (B Key) ==========
 
     /**
      * Toggle box select from keybind (B key).
      * Blender-style: Press B, then drag a rectangle to select; Esc or B cancels.
-     * Works in Vertex, Edge, or Face edit mode.
+     * Works in Vertex or Face edit mode.
      */
     public void toggleBoxSelect() {
         if (!EditModeManager.getInstance().isEditingAllowed()) {
@@ -355,33 +271,4 @@ public class ViewportActions {
         viewport.toggleBoxSelect();
     }
 
-    // ========== Inset Faces (I Key) ==========
-
-    /**
-     * Start inset mode from keybind (I key), or confirm an in-progress inset.
-     * Blender-style: Press I to inset the selected faces, press I again to confirm.
-     * Requires Face edit mode with a non-empty face selection.
-     */
-    public void startInsetMode() {
-        if (!EditModeManager.getInstance().isFaceEditingAllowed()) {
-            logger.debug("Inset requires Face edit mode");
-            return;
-        }
-        viewport.startInsetMode();
-    }
-
-    // ========== Extrude Faces (E Key) ==========
-
-    /**
-     * Start extrude mode from keybind (E key), or confirm an in-progress extrude.
-     * Blender-style: Press E to extrude the selected faces, press E again to confirm.
-     * Requires Face edit mode with a non-empty face selection.
-     */
-    public void startExtrudeMode() {
-        if (!EditModeManager.getInstance().isFaceEditingAllowed()) {
-            logger.debug("Extrude requires Face edit mode");
-            return;
-        }
-        viewport.startExtrudeMode();
-    }
 }

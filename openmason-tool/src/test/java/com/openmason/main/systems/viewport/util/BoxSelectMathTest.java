@@ -79,34 +79,6 @@ class BoxSelectMathTest {
         assertArrayEquals(new int[]{0}, hits);
     }
 
-    // ── Edges ─────────────────────────────────────────────────────────────
-
-    @Test
-    void edgesRequireBothEndpointsInside() {
-        // Edge 0: (50,50)→(60,50) fully inside; edge 1: (50,50)→(95,50) one endpoint outside
-        float[] edgePositions = {
-            0.0f, 0.0f, 0.0f,   0.2f, 0.0f, 0.0f,
-            0.0f, 0.0f, 0.0f,   0.9f, 0.0f, 0.0f
-        };
-
-        float[] rect = BoxSelectMath.normalizeRect(40, 40, 70, 60);
-        int[] hits = BoxSelectMath.edgesInRect(edgePositions, 2, IDENTITY, VIEWPORT, VIEWPORT, rect);
-        assertArrayEquals(new int[]{0}, hits);
-    }
-
-    @Test
-    void edgeWithEndpointBehindCameraIsExcluded() {
-        Matrix4f perspective = new Matrix4f().perspective((float) Math.toRadians(60), 1f, 0.1f, 100f);
-
-        // One endpoint in front, one behind the camera
-        float[] edgePositions = {
-            0.0f, 0.0f, -5.0f,   0.0f, 0.0f, 5.0f
-        };
-
-        float[] hugeRect = BoxSelectMath.normalizeRect(-1000, -1000, 1000, 1000);
-        assertEquals(0, BoxSelectMath.edgesInRect(edgePositions, 1, perspective, VIEWPORT, VIEWPORT, hugeRect).length);
-    }
-
     // ── Faces ─────────────────────────────────────────────────────────────
 
     @Test
@@ -157,7 +129,6 @@ class BoxSelectMathTest {
     void nullInputsYieldEmptyResults() {
         float[] rect = {0f, 0f, 100f, 100f};
         assertEquals(0, BoxSelectMath.verticesInRect(null, 3, IDENTITY, VIEWPORT, VIEWPORT, rect).length);
-        assertEquals(0, BoxSelectMath.edgesInRect(null, 3, IDENTITY, VIEWPORT, VIEWPORT, rect).length);
         assertEquals(0, BoxSelectMath.facesInRect(null, id -> null, IDENTITY, VIEWPORT, VIEWPORT, rect).length);
         assertEquals(0, BoxSelectMath.verticesInRect(new float[]{0, 0, 0}, 1, null, VIEWPORT, VIEWPORT, rect).length);
     }

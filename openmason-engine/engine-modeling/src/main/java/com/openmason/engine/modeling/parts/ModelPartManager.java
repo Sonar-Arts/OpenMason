@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -150,6 +151,20 @@ public final class ModelPartManager {
      */
     public int[] resolveCombinedVertex(int liveVertexIndex) {
         return combinedVertexResolver.apply(liveVertexIndex);
+    }
+
+    /** Runs an undo or a redo of the document, and tells the listeners when it changed parts. */
+    public void restore(Runnable undo) {
+        List<ModelPartDescriptor> before = getAllParts();
+        undo.run();
+        if (selectedPartIds.retainAll(parts().keySet())) tellSelection();
+        if (!places(before).equals(places(getAllParts()))) tell(IPartChangeListener::onPartsRebuilt);
+    }
+
+    /** Which parts there are, and where: without their ranges, which every edit changes. */
+    private static List<List<Object>> places(List<ModelPartDescriptor> parts) {
+        return parts.stream().map(p -> Arrays.<Object>asList(p.id(), p.name(), p.transform(), p.parentId(), p.visible(), p.locked()))
+            .toList();
     }
 
     // ========== Query ==========

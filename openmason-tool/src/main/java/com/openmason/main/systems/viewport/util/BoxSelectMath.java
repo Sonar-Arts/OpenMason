@@ -14,7 +14,6 @@ import java.util.function.IntFunction;
  * <p>Selection rules per element type:
  * <ul>
  *   <li>Vertices: screen projection inside the rect</li>
- *   <li>Edges: BOTH endpoints inside the rect (v1 simplification vs Blender's segment crossing)</li>
  *   <li>Faces: centroid inside the rect</li>
  * </ul>
  *
@@ -81,44 +80,6 @@ public final class BoxSelectMath {
                 positions[base], positions[base + 1], positions[base + 2],
                 mvp, viewportWidth, viewportHeight);
             if (screen != null && contains(rect, screen.x, screen.y)) {
-                hits.add(i);
-            }
-        }
-        return toIntArray(hits);
-    }
-
-    /**
-     * Find all edges with BOTH endpoints inside the rect.
-     *
-     * @param edgePositions  Edge positions in model space (6 floats per edge: x1,y1,z1, x2,y2,z2)
-     * @param edgeCount      Number of edges
-     * @param mvp            Combined projection * view * model matrix
-     * @param viewportWidth  Viewport width in pixels
-     * @param viewportHeight Viewport height in pixels
-     * @param rect           Rect as {minX, minY, maxX, maxY}
-     * @return Indices of edges fully inside the rect (empty array if none)
-     */
-    public static int[] edgesInRect(float[] edgePositions, int edgeCount, Matrix4f mvp,
-                                    int viewportWidth, int viewportHeight, float[] rect) {
-        if (edgePositions == null || edgeCount <= 0 || mvp == null || rect == null) {
-            return new int[0];
-        }
-
-        List<Integer> hits = new ArrayList<>();
-        for (int i = 0; i < edgeCount; i++) {
-            int base = i * 6;
-            if (base + 5 >= edgePositions.length) {
-                break;
-            }
-            Vector3f screen1 = ScreenProjectionUtil.projectToScreenWithDepth(
-                edgePositions[base], edgePositions[base + 1], edgePositions[base + 2],
-                mvp, viewportWidth, viewportHeight);
-            Vector3f screen2 = ScreenProjectionUtil.projectToScreenWithDepth(
-                edgePositions[base + 3], edgePositions[base + 4], edgePositions[base + 5],
-                mvp, viewportWidth, viewportHeight);
-            if (screen1 != null && screen2 != null
-                    && contains(rect, screen1.x, screen1.y)
-                    && contains(rect, screen2.x, screen2.y)) {
                 hits.add(i);
             }
         }

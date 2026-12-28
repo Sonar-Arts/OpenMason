@@ -162,16 +162,18 @@ public final class CendaShadingStore implements AutoCloseable {
 
     private static final class State implements Runnable {
         private MemorySegment handle;
+        private final boolean owned;
 
-        State(MemorySegment handle) {
+        State(MemorySegment handle, boolean owned) {
             this.handle = handle;
+            this.owned = owned;
         }
 
         @Override
         public void run() {
             MemorySegment h = handle;
             handle = null;
-            if (h != null && !h.equals(MemorySegment.NULL)) {
+            if (owned && h != null && !h.equals(MemorySegment.NULL)) {
                 try {
                     DESTROY.invokeExact(h);
                 } catch (Throwable ignored) {
@@ -185,10 +187,14 @@ public final class CendaShadingStore implements AutoCloseable {
     private final Cleaner.Cleanable cleanable;
 
     private CendaShadingStore(MemorySegment handle) {
+        this(handle, true);
+    }
+
+    private CendaShadingStore(MemorySegment handle, boolean owned) {
         if (handle == null || handle.equals(MemorySegment.NULL)) {
             throw new IllegalStateException("co_shading: " + CendaOmo.lastError());
         }
-        this.state = new State(handle);
+        this.state = new State(handle, owned);
         this.cleanable = CLEANER.register(this, state);
     }
 
@@ -205,6 +211,18 @@ public final class CendaShadingStore implements AutoCloseable {
         } catch (Throwable t) {
             throw CendaOmo.rethrow(t);
         }
+    }
+
+    /**
+     * A view of a native store owned by somebody else. It never frees the handle; it is valid only until the next change
+     * of the owning model.
+     */
+    public static CendaShadingStore borrowed(MemorySegment handle) {
+        requireAvailable();
+        if (handle == null || handle.equals(MemorySegment.NULL)) {
+            throw new IllegalArgumentException("co_shading: " + CendaOmo.lastError());
+        }
+        return new CendaShadingStore(handle, false);
     }
 
     /**

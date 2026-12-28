@@ -68,6 +68,14 @@ med_geometry Geometry::view() const {
             face_count};
 }
 
+bool Geometry::operator==(const Geometry& o) const {
+    auto same_floats = [](const std::vector<float>& a, const std::vector<float>& b) {
+        return std::ranges::equal(a, b, jfloat_equals);
+    };
+    return same_floats(positions, o.positions) && same_floats(uvs, o.uvs) && indices == o.indices && triangle_faces == o.triangle_faces &&
+           has_uvs == o.has_uvs && has_faces == o.has_faces && face_count == o.face_count;
+}
+
 Placement Placement::of(const float* v) {
     return {edit::at(v, 0), edit::at(v, 1), edit::at(v, 2), edit::at(v, 3)};
 }
@@ -111,7 +119,7 @@ int32_t Parts::add(const med_part& part, Geometry geometry) {
     p.placement = {edit::at(part.origin, 0), edit::at(part.position, 0), edit::at(part.rotation, 0), edit::at(part.scale, 0)};
     p.visible = part.visible != 0;
     p.locked = part.locked != 0;
-    p.geometry = std::move(geometry);
+    p.geometry = Shared(std::move(geometry));
     p.revision = ++revisions_;
     parts_.push_back(std::move(p));
     index();
@@ -136,10 +144,9 @@ int32_t Parts::duplicate(int32_t part, const std::string& id) {
 
 int32_t Parts::merge(std::span<const int32_t> parts, const std::string& id, const std::string& name) {
     Part merged;
-    combine(parts, true, merged.geometry);
-    for (int32_t face : merged.geometry.triangle_faces) {
-        merged.geometry.face_count = std::max(merged.geometry.face_count, face + 1);
-    }
+    Geometry& all = merged.geometry.edit();
+    combine(parts, true, all);
+    for (int32_t face : all.triangle_faces) all.face_count = std::max(all.face_count, face + 1);
     std::vector<bool> gone(parts_.size(), false);
     for (int32_t part : parts) gone[static_cast<size_t>(part)] = true;
     size_t kept = 0;
@@ -219,18 +226,19 @@ bool Parts::place(int32_t part, const Placement& placement) {
 bool Parts::set_geometry(int32_t part, Geometry geometry) {
     Part& p = mine(part);
     if (p.locked) return false;
-    p.geometry = std::move(geometry);
+    p.geometry = Shared(std::move(geometry));
     p.revision = ++revisions_;
     return true;
 }
 
 int32_t Parts::move_vertex(int32_t part, int32_t vertex, V3 to) {
     Part& p = mine(part);
-    if (p.locked || vertex < 0 || vertex >= p.geometry.vertex_count()) return 0;
-    float* xyz = p.geometry.positions.data();
+    if (p.locked || vertex < 0 || vertex >= p.geometry->vertex_count()) return 0;
+    Geometry& g = p.geometry.edit();
+    float* xyz = g.positions.data();
     const V3 from = edit::at(xyz, vertex);
     int32_t moved = 0;
-    for (int32_t v = 0; v < p.geometry.vertex_count(); ++v) {
+    for (int32_t v = 0; v < g.vertex_count(); ++v) {
         const V3 d = edit::at(xyz, v) - from;
         if (d.x * d.x + d.y * d.y + d.z * d.z < kPositionEpsilon * kPositionEpsilon) {
             put(xyz, v, to);
@@ -254,10 +262,10 @@ void Parts::take(std::span<const Moved> moved) {
             if (owner == parts_.end()) continue;
             const auto part = static_cast<int32_t>(owner - parts_.begin());
             const int32_t v = vertex - owner->range->vertex_start;
-            if (std::ranges::find(done, part) != done.end() || v >= owner->geometry.vertex_count()) continue;
+            if (std::ranges::find(done, part) != done.end() || v >= owner->geometry->vertex_count()) continue;
             done.push_back(part);
             Updates& u = by_part[part];
-            const V3 from = edit::at(owner->geometry.positions.data(), v);
+            const V3 from = edit::at(owner->geometry->positions.data(), v);
             u.from.insert(u.from.end(), {from.x, from.y, from.z});
             // The mesh holds the vertex where the part was baked, which is not always where it is shown.
             u.to.push_back((owner->unbaked ? *owner->unbaked : world(part).inverse()).point(m.to));
@@ -266,8 +274,9 @@ void Parts::take(std::span<const Moved> moved) {
     for (auto& [part, u] : by_part) {
         Part& p = parts_[static_cast<size_t>(part)];
         const PointGrid old(u.from, kPositionEpsilon);
-        float* xyz = p.geometry.positions.data();
-        for (int32_t v = 0; v < p.geometry.vertex_count(); ++v) {
+        Geometry& g = p.geometry.edit();
+        float* xyz = g.positions.data();
+        for (int32_t v = 0; v < g.vertex_count(); ++v) {
             int32_t last = -1;
             old.each_near(edit::at(xyz, v), [&](int32_t point, float distance_sq) {
                 if (distance_sq < kPositionEpsilon * kPositionEpsilon) last = std::max(last, point);
@@ -276,6 +285,87 @@ void Parts::take(std::span<const Moved> moved) {
         }
         p.revision = ++revisions_;
     }
+}
+
+// ---- Undo ----------------------------------------------------------------------------------------------------------------
+
+bool Part::same_as(const Part& o) const {
+    return id == o.id && name == o.name && parent == o.parent && bone == o.bone && placement == o.placement && visible == o.visible &&
+           locked == o.locked && (geometry.is(o.geometry) || *geometry == *o.geometry);
+}
+
+bool Parts::State::same_as(const State& o) const {
+    return std::ranges::equal(parts, o.parts, [](const Part& a, const Part& b) { return a.same_as(b); });
+}
+
+bool Parts::restore(const State& to, const State* since) {
+    auto in = [](const std::vector<Part>& list, const Part& p) -> const Part* {
+        const auto found = std::ranges::find(list, p.id, &Part::id);
+        return found != list.end() ? &*found : nullptr;
+    };
+    State next = to;
+    if (since != nullptr) {
+        std::vector<Part> kept;
+        for (Part& p : next.parts) {
+            const Part* now = in(parts_, p);
+            const Part* then = in(since->parts, p);
+            if (now == nullptr && then != nullptr) {  // removed afterwards
+                if (p.range) next.removed.push_back(*p.range);
+                continue;
+            }
+            if (now != nullptr && then != nullptr) {
+                if (now->name != then->name) p.name = now->name;
+                if (now->parent != then->parent) p.parent = now->parent;
+                if (now->bone != then->bone) p.bone = now->bone;
+                if (!(now->placement == then->placement)) p.placement = now->placement;
+                if (now->visible != then->visible) p.visible = now->visible;
+                if (now->locked != then->locked) p.locked = now->locked;
+            }
+            kept.push_back(std::move(p));
+        }
+        for (const Part& now : parts_) {
+            if (in(to.parts, now) != nullptr || in(since->parts, now) != nullptr) continue;
+            kept.push_back(now);  // added afterwards
+            kept.back().range.reset();
+        }
+        next.parts = std::move(kept);
+        next.named = std::max(next.named, named_);
+    }
+    const bool other = !std::ranges::equal(next.parts, to.parts, [](const Part& a, const Part& b) {
+        return a.id == b.id && a.visible == b.visible;
+    });
+    parts_ = std::move(next.parts);
+    removed_ = std::move(next.removed);
+    named_ = next.named;
+    index();
+    return other || moved_since_bake();
+}
+
+// ---- What write_back made ------------------------------------------------------------------------------------------------
+
+// The ranges of the parts in the mesh, as bake() gives them.
+void Parts::lay_out() {
+    Range next;
+    for (Part& p : parts_) {
+        const Geometry& g = *p.geometry;
+        const bool there = p.baked.has_value();
+        p.range = Range{there ? next.vertex_start : 0,         there ? g.vertex_count() : 0, there ? next.index_start : 0,
+                        there ? size32(g.indices.size()) : 0, next.face_start,              g.face_count};
+        if (there) {
+            next.vertex_start += p.range->vertex_count;
+            next.index_start += p.range->index_count;
+        }
+        next.face_start += g.face_count;
+    }
+}
+
+void Parts::grow(std::vector<Growth> parts) {
+    for (Growth& g : parts) {
+        Part& p = parts_[static_cast<size_t>(g.part)];
+        p.geometry = Shared(std::move(g.geometry));
+        p.revision = ++revisions_;
+    }
+    lay_out();
 }
 
 // ---- Matrices ------------------------------------------------------------------------------------------------------------
@@ -323,7 +413,7 @@ void Parts::combine(std::span<const int32_t> parts, bool own_placement, Geometry
                                              w.rotation.y == 0 && w.rotation.z == 0 && w.scale.x == 1 && w.scale.y == 1 &&
                                              w.scale.z == 1)
                                          : !matrix.is_identity();
-        const Geometry& g = p.geometry;
+        const Geometry& g = *p.geometry;
         const int32_t first = out.vertex_count();
         const size_t first_index = out.indices.size();
         const int32_t first_face = own_placement ? faces : p.range->face_start;
@@ -361,7 +451,7 @@ const Parts::Bake& Parts::bake() {
     std::vector<int32_t> visible;
     for (int32_t i = 0; i < count(); ++i) {
         Part& p = parts_[static_cast<size_t>(i)];
-        const int32_t count = p.geometry.face_count;
+        const int32_t count = p.geometry->face_count;
         if (p.range && p.range->face_start != faces) {
             for (int32_t f = 0; f < std::min(p.range->face_count, count); ++f) renumbered[p.range->face_start + f] = faces + f;
         }

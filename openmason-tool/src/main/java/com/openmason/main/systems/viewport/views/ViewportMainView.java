@@ -155,17 +155,9 @@ public class ViewportMainView {
                 imagePos.y + INDICATOR_INSET, "Edit Mode: " + modeName, ThemeColors.Tone.WARNING, 0.06f);
 
         // Render stacked indicators below the edit mode overlay
-        indicatorBottom = renderGridSnappingIndicator(drawList, imagePos, indicatorBottom);
-        indicatorBottom = renderModalToolIndicator(drawList, imagePos, indicatorBottom,
-            viewport.isKnifeToolActive(), "Knife Tool  |  Esc to cancel");
-        indicatorBottom = renderModalToolIndicator(drawList, imagePos, indicatorBottom,
-            viewport.isScaleToolActive(), "Scale  |  Click/Enter/S to confirm, Esc to cancel");
-        indicatorBottom = renderModalToolIndicator(drawList, imagePos, indicatorBottom,
-            viewport.isBoxSelectActive(), "Box Select  |  Drag to select, Esc to cancel");
-        indicatorBottom = renderModalToolIndicator(drawList, imagePos, indicatorBottom,
-            viewport.isInsetToolActive(), "Inset Faces  |  Move toward face; Click/Enter/I to confirm, Esc to cancel");
+        renderGridSnappingIndicator(drawList, imagePos, indicatorBottom);
         renderModalToolIndicator(drawList, imagePos, indicatorBottom,
-            viewport.isExtrudeToolActive(), "Extrude Faces  |  Drag along normal; Click/Enter/E to confirm, Esc to cancel");
+            viewport.isBoxSelectActive(), "Box Select  |  Drag to select, Esc to cancel");
     }
 
     /**
@@ -207,7 +199,7 @@ public class ViewportMainView {
     }
 
     /**
-     * Render a modal tool indicator below the previous indicator (knife, scale, box select).
+     * Render a modal tool indicator below the previous indicator (box select).
      * Only visible when the tool is active.
      *
      * @return Bottom Y of the rendered indicator, or {@code aboveBottom} if not rendered

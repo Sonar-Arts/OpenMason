@@ -6,14 +6,10 @@ import com.openmason.main.systems.menus.panes.propertyPane.adapters.ViewportAdap
 import com.openmason.main.systems.menus.panes.propertyPane.inspector.InspectorFoldout;
 import com.openmason.main.systems.menus.panes.propertyPane.interfaces.IPanelSection;
 import com.openmason.main.systems.menus.panes.propertyPane.interfaces.IThemeContext;
-import com.openmason.main.systems.menus.panes.propertyPane.interfaces.ITransformState;
 import com.openmason.main.systems.menus.panes.propertyPane.interfaces.IViewportConnector;
 import com.openmason.main.systems.menus.panes.propertyPane.sections.FaceMaterialSection;
 import com.openmason.main.systems.menus.panes.propertyPane.sections.TextureChooserSection;
 import com.openmason.main.systems.menus.textureCreator.FaceEditorBridge;
-import com.openmason.main.systems.menus.panes.propertyPane.sections.TextureVariantSection;
-import com.openmason.main.systems.menus.panes.propertyPane.sections.TransformSection;
-import com.openmason.main.systems.menus.panes.propertyPane.state.TransformState;
 import com.openmason.main.systems.menus.panes.propertyPane.theming.PanelThemeContext;
 import com.openmason.main.systems.stateHandling.ModelState;
 import com.openmason.main.systems.themes.core.ThemeManager;
@@ -43,18 +39,12 @@ public class PropertyPanelImGui {
     private IViewportConnector viewportConnector;
 
     // Section components (composition)
-    private final TextureVariantSection textureVariantSection;  // For BROWSER models
     private final TextureChooserSection textureChooserSection;  // For NEW and OMO_FILE models
     private final FaceMaterialSection faceMaterialSection;      // For per-face material assignment
-    private final TransformSection transformSection;
-    private final com.openmason.main.systems.menus.panes.propertyPane.sections.ShadingSection shadingSection =
-            new com.openmason.main.systems.menus.panes.propertyPane.sections.ShadingSection();
 
     // Collapsible section headers (Mortar-painted with ImGui fallback)
-    private final InspectorFoldout transformFoldout = new InspectorFoldout("Transform", true);
     private final InspectorFoldout textureFoldout = new InspectorFoldout("Texture", true);
     private final InspectorFoldout materialFoldout = new InspectorFoldout("Face Material", true);
-    private final InspectorFoldout shadingFoldout = new InspectorFoldout("Shading", false);
 
     // State
     private boolean initialized = false;
@@ -68,14 +58,11 @@ public class PropertyPanelImGui {
         this.modelState = modelState;
         this.themeManager = themeManager; // Store for getThemeManager() compatibility
         this.themeContext = new PanelThemeContext(themeManager);
-        ITransformState transformState = new TransformState();
         this.viewportConnector = null; // Set later via setViewport3D()
 
         // Initialize sections (composition)
-        this.textureVariantSection = new TextureVariantSection();  // For BROWSER models
         this.textureChooserSection = new TextureChooserSection(fileDialogService, modelState);  // For editable models
         this.faceMaterialSection = new FaceMaterialSection(fileDialogService);  // Per-face material assignment
-        this.transformSection = new TransformSection(transformState);
 
         // Configure section callbacks
         setupSectionCallbacks();
@@ -105,9 +92,6 @@ public class PropertyPanelImGui {
      * Setup callbacks for section components.
      */
     private void setupSectionCallbacks() {
-        // Texture variant section callback (for BROWSER models)
-        textureVariantSection.setOnVariantChanged(this::switchTextureVariant);
-
         // Texture chooser section callback (for NEW and OMO_FILE models)
         textureChooserSection.setOnTextureChanged(texturePath -> {
             logger.debug("Texture changed: {}", texturePath);
@@ -119,10 +103,6 @@ public class PropertyPanelImGui {
             }
         });
 
-        // Transform section callback
-        transformSection.setOnTransformChanged(unused -> {
-            // Transform changes are handled automatically by TransformSection
-        });
     }
 
     /**
@@ -146,20 +126,9 @@ public class PropertyPanelImGui {
             // Matches the pattern used in ColorPanel (texture editor)
             ImGui.beginChild("##properties_content", 0, 0, false);
 
-            // Unity-style section order: Transform first, then texture/material.
-            renderSection(transformFoldout, transformSection);
-
-            ModelState.ModelSource source = modelState.getModelSource();
-            IPanelSection textureSection = source == ModelState.ModelSource.BROWSER
-                    ? textureVariantSection
-                    : textureChooserSection;
-            renderSection(textureFoldout, textureSection);
-
+            // Unity-style section order: texture/material.
+            renderSection(textureFoldout, textureChooserSection);
             renderSection(materialFoldout, faceMaterialSection);
-
-            if (source != ModelState.ModelSource.BROWSER) {
-                renderSection(shadingFoldout, shadingSection);
-            }
 
             // End bounded child region
             ImGui.endChild();
@@ -193,9 +162,7 @@ public class PropertyPanelImGui {
         this.viewportConnector = new ViewportAdapter(viewport);
 
         // Update sections with viewport connector
-        transformSection.setViewportConnector(viewportConnector);
         faceMaterialSection.setViewportConnector(viewportConnector);
-        shadingSection.setViewport(viewport);
     }
 
     /**
@@ -213,29 +180,6 @@ public class PropertyPanelImGui {
         } else {
             logger.debug("Cleared editable model from properties panel");
         }
-    }
-
-    /**
-     * Load texture variants for a model (legacy cow functionality removed).
-     * This method is deprecated and does nothing.
-     *
-     * @deprecated Legacy cow model support has been removed
-     */
-    @Deprecated
-    public void loadTextureVariants() {
-        logger.debug("loadTextureVariants called but legacy model loading is no longer supported");
-    }
-
-    /**
-     * Switch to a different texture variant (legacy cow functionality removed).
-     * This method is deprecated and does nothing.
-     *
-     * @param variantName The variant name (unused)
-     * @deprecated Legacy cow model support has been removed
-     */
-    @Deprecated
-    private void switchTextureVariant(String variantName) {
-        logger.debug("switchTextureVariant called but legacy model variants are no longer supported");
     }
 
     /**
@@ -315,7 +259,6 @@ public class PropertyPanelImGui {
      * context, before the SkijaContext is closed.
      */
     public void dispose() {
-        transformFoldout.close();
         textureFoldout.close();
         materialFoldout.close();
     }

@@ -70,6 +70,8 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
                     }
                 }}),
       workspaces_(preferences_), viewer_(std::make_shared<Viewer>(known_, targets_, session_, preferences_, browser_)),
+      models_(std::make_shared<MeshWorkspace>(session_, preferences_, saving_, browser_)),
+      import_(dialog_, [this] { return session_.is_open() ? session_.root() : fs::path(); }),
       characters_(std::make_shared<CharacterWorkspace>(known_, session_, preferences_, saving_)),
       graphs_(std::make_shared<GraphWorkspace>(known_, targets_, session_, preferences_, saving_)),
       animations_(std::make_shared<AnimationWorkspace>(known_, targets_, session_, preferences_, saving_)),
@@ -97,6 +99,21 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
     };
     viewer_->on_drop = [this](const fs::path& p) { open_path(p); };
     viewer_->takes = [this](std::string_view type) { return workspaces_.opener_of(type) != nullptr; };
+    models_->on_drop = viewer_->on_drop;
+    models_->takes = viewer_->takes;
+    models_->on_new = [this] { keys_.run("model.new"); };
+    models_->on_import = [this] { import_.start(folder()); };
+    models_->pick_picture = [this](const std::vector<std::string>& extensions, FileDialog::Chosen chosen) {
+        dialog_.open_file("Texture", folder(), extensions, std::move(chosen));
+    };
+    models_->say = [this](const std::string& text) { say(text); };
+    import_.on_done = [this](const Imported& made, const fs::path& source) {
+        in_hub_ = false;
+        workspaces_.open(MeshWorkspace::kId);
+        std::string error;
+        if (!models_->create(made.name, made.omo, true, &error)) say(to_utf8(source.filename()) + ": " + error);
+        browser_.refresh();  // the clips it wrote
+    };
     characters_->on_new = [this] { new_character(); };
     const auto pick_model = [this](std::string title, std::function<void(const fs::path&)> chosen) {
         auto extensions = model_extensions();
@@ -158,15 +175,19 @@ void Editor::register_core() {
     known_.templates.add(kCoreId, std::move(blank));
     known_.add_core_file_types();
 
-    workspaces_.registry().add(kCoreId, {Viewer::kId, "Viewer", true, Viewer::kLayoutVersion, viewer_, "MODELING"});
-    workspaces_.openers().add(kCoreId, {"omo", Viewer::kId});
+    workspaces_.registry().add(kCoreId, {Viewer::kId, "Viewer", true, Viewer::kLayoutVersion, viewer_});
+    workspaces_.registry().add(kCoreId, {MeshWorkspace::kId, "Model", true, MeshWorkspace::kLayoutVersion, models_, "MODELING"});
+    workspaces_.openers().add(kCoreId, {"omo", MeshWorkspace::kId});
     workspaces_.open(Viewer::kId);
+    workspaces_.open(MeshWorkspace::kId);
     workspaces_.registry().add(kCoreId, {CharacterWorkspace::kId, "Character", true, CharacterWorkspace::kLayoutVersion, characters_, "CHARACTER"});
     workspaces_.openers().add(kCoreId, {"omchar", CharacterWorkspace::kId});
     workspaces_.registry().add(kCoreId, {GraphWorkspace::kId, "Animation Graph", true, GraphWorkspace::kLayoutVersion, graphs_, "ANIMGRAPH"});
     workspaces_.openers().add(kCoreId, {"omanimgraph", GraphWorkspace::kId});
     workspaces_.registry().add(kCoreId, {AnimationWorkspace::kId, "Animation", true, AnimationWorkspace::kLayoutVersion, animations_, "ANIMATION"});
     workspaces_.openers().add(kCoreId, {"omanim", AnimationWorkspace::kId});
+
+    register_model_commands();
 
     int order = 0;
     const auto command = [&](const char* menu, const char* id, const char* title, const char* key, std::function<void()> run,
@@ -207,7 +228,7 @@ void Editor::register_core() {
     const auto can = [this](bool (History::*question)() const) {
         return [this, question] {
             const Document* d = document();
-            return d && !ImGui::IsAnyMouseDown() && (d->history().*question)();  // not in the middle of a drag
+            return d && !ImGui::IsAnyMouseDown() && !(d == models_->active() && models_->working()) && (d->history().*question)();  // not in the middle of a drag
         };
     };
     command("Edit", "edit.undo", "Undo", "Ctrl+Z", [this] { document()->history().undo(); }, can(&History::can_undo));
@@ -217,6 +238,11 @@ void Editor::register_core() {
     const auto model = [this] { return viewer_->file().has_value(); };
     command("View", "viewer.frame", "Frame Model", "F", [this] { viewer_->frame_model(); }, model, false, Viewer::kId);
     command("View", "viewer.reset", "Reset View", "Key 268", [this] { viewer_->camera().reset(); }, {}, false, Viewer::kId);
+    command("View", "viewer.walk", "Orbit / First-Person Camera", "Numpad 5", [this] {
+        Camera& camera = viewer_->camera();
+        camera.set_mode(camera.mode() == Camera::Mode::walk ? Camera::Mode::orbit : Camera::Mode::walk);
+        session_.mark_dirty();
+    }, {}, false, Viewer::kId);
     command("View", "viewer.grid", "Toggle Grid", "Ctrl+G", [this] { viewer_->options().grid ^= true; }, {}, false, Viewer::kId);
     command("View", "viewer.play", "Play / Pause", "Space", [this] { viewer_->toggle_play(); }, model, false, Viewer::kId);
     command("View", "character.frame", "Frame Character", "F", [this] { characters_->frame(); }, [this] { return characters_->active() != nullptr; }, false,
@@ -236,6 +262,12 @@ void Editor::register_core() {
     in_animation("animation.delete", "Delete Chosen Keys", "Del", [this] { animations_->remove_chosen(); });
     command("View", "layout.reset", "Reset Layout", "", [this] { workspaces_.reset_layout(workspaces_.active()); },
             [this] { return !in_hub_ && !workspaces_.active().empty(); }, true);
+    command("Tools", "model.new", "New Model", "", [this] {
+        in_hub_ = false;
+        workspaces_.open(MeshWorkspace::kId);
+        models_->create();
+    });
+    command("Tools", "model.import", "Import glTF / OBJ Model...", "", [this] { import_.start(folder()); });
     command("Tools", "character.new", "New Character from Model...", "", [this] { new_character(); });
     command("Tools", "animation.new", "New Animation...", "", [this] { new_animation(); });
     command("Tools", "graph.new", "New Animation Graph", "", [this] {
@@ -255,6 +287,45 @@ std::vector<std::string> Editor::model_extensions() const {
         if (ModelFile::can_open(from_utf8("model" + t->extension), known_)) out.push_back(t->extension);
     }
     return out;
+}
+
+// The keys are the Java editor's (ViewportKeybindActions), but for snapping: Ctrl+Shift+S saves under another name here.
+void Editor::register_model_commands() {
+    const auto open = [this] { return !in_hub_ && workspaces_.active() == MeshWorkspace::kId && models_->active() != nullptr; };
+    int order = 0;
+    const auto add = [&](const char* id, const char* title, const char* key, std::function<void()> run) {
+        known_.menu_entries.add(kCoreId, {id, "Model", id, order += 10, false});
+        known_.commands.add(kCoreId, {id, title, "Model", MeshWorkspace::kId, *key ? *KeyChord::parse(key) : KeyChord{}, std::move(run), open});
+    };
+    MeshWorkspace* const m = models_.get();
+    using Tool = MeshWorkspace::Tool;
+    add("model.mode", "Next Mode: Parts, Vertices, Edges, Faces", "Tab", [m] { m->next_mode(); });
+    add("model.grab", "Grab", "G", [m] { m->start(Tool::grab); });
+    add("model.scale", "Scale", "S", [m] { m->start(Tool::scale); });
+    add("model.inset", "Inset Faces", "I", [m] { m->start(Tool::inset); });
+    add("model.extrude", "Extrude Faces", "E", [m] { m->start(Tool::extrude); });
+    add("model.knife", "Knife", "K", [m] { m->start(Tool::knife); });
+    add("model.box", "Choose with a Rectangle", "B", [m] { m->start_box(); });
+    add("model.all", "Choose All", "Ctrl+A", [m] { m->choose_all(); });
+    add("model.loop", "Choose Loop", "L", [m] { m->choose_loop(false); });
+    add("model.ring", "Choose Ring", "Shift+L", [m] { m->choose_loop(true); });
+    add("model.split", "Subdivide Edges", "Ctrl+E", [m] { m->split_chosen_edges(); });
+    add("model.join", "Join Two Vertices by an Edge", "J", [m] { m->join_chosen(); });
+    add("model.face", "Make a Face of the Vertices", "F", [m] { m->make_face_of_chosen(); });
+    add("model.merge", "Merge Vertices in the Middle", "M", [m] { m->merge_chosen(MergeAt::middle); });
+    add("model.merge_last", "Merge Vertices at the Last One", "Shift+M", [m] { m->merge_chosen(MergeAt::last); });
+    add("model.delete", "Delete", "X", [m] { m->delete_chosen(); });
+    add("model.frame", "Frame", "Ctrl+F", [m] { m->frame(); });
+    add("model.reset", "Reset View", "Ctrl+R", [m] { m->active()->camera.reset(); });
+    add("model.walk", "Orbit / First-Person Camera", "Numpad 5", [m] { m->toggle_walk(); });
+    add("model.snap", "Toggle Snapping", "Shift+S", [m] { m->toggle_snap(); });
+    add("model.gizmo", "Toggle Gizmo", "Ctrl+T", [m] { m->shows_gizmo() ^= true; });
+    add("model.gizmo_move", "Gizmo: Move", "", [m] { m->gizmo().mode = Gizmo::Mode::move; });
+    add("model.gizmo_turn", "Gizmo: Turn", "", [m] { m->gizmo().mode = Gizmo::Mode::turn; });
+    add("model.gizmo_scale", "Gizmo: Resize", "", [m] { m->gizmo().mode = Gizmo::Mode::scale; });
+    add("model.grid", "Toggle Grid", "Ctrl+G", [m] { m->options().grid ^= true; });
+    add("model.axes", "Toggle Axes", "Ctrl+Shift+A", [m] { m->options().axes ^= true; });
+    add("model.unrendered", "Toggle Textures", "Ctrl+W", [m] { m->options().unrendered ^= true; });
 }
 
 void Editor::new_character() {
@@ -420,7 +491,12 @@ void Editor::title() {
 void Editor::draw(float seconds) {
     title();
     const std::string context = in_hub_ ? "" : workspaces_.active();
-    if (!ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel)) keys_.dispatch(pressed_key(), context);
+    const KeyChord key = pressed_key();
+    const WorkspaceInfo* active_workspace = in_hub_ ? nullptr : workspaces_.registry().find(context);
+    if (!ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel) &&
+        !(active_workspace && active_workspace->workspace->keeps(key))) {
+        keys_.dispatch(key, context);
+    }
 
     const ImGuiViewport* v = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(v->WorkPos);
@@ -506,6 +582,7 @@ void Editor::draw_dialogs() {
     const float em = ImGui::GetFontSize();
     saving_.draw();
     browser_.draw_dialogs();
+    import_.draw();
     if (std::exchange(about_, false)) ImGui::OpenPopup("About Open Mason");
     if (begin_dialog("About Open Mason", 380)) {
         ImGui::TextUnformatted("Open Mason");

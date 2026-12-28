@@ -25,7 +25,6 @@ public class ViewportKeybindActions {
     private static final String DISPLAY = "Display";
     private static final String NAVIGATION = "Navigation";
     private static final String EDITING = "Editing";
-    private static final String MESH_TOOLS = "Mesh Tools";
     private static final String FILE = "File";
 
     // Action ids other surfaces (menus, toolbar tooltips) read their shortcut
@@ -122,7 +121,7 @@ public class ViewportKeybindActions {
                 actions::fitToView
         ));
 
-        // Tab: Cycle Edit Mode (None -> Vertex -> Edge -> Face -> None)
+        // Tab: Cycle Edit Mode (None -> Vertex -> Face -> None)
         // Automatically enables mesh rendering for non-None modes
         registry.registerAction(new KeybindAction(
                 "viewport.cycle_edit_mode",
@@ -172,24 +171,6 @@ public class ViewportKeybindActions {
                 actions::redo
         ));
 
-        // G: Grab Selection (Blender-style) - start dragging all selected items
-        registry.registerAction(new KeybindAction(
-                "viewport.grab_selection",
-                "Grab Selection",
-                EDITING,
-                ShortcutKey.simple(GLFW.GLFW_KEY_G),
-                actions::startGrabMode
-        ));
-
-        // S: Scale Selection (Blender-style) - modal uniform scale, S again confirms
-        registry.registerAction(new KeybindAction(
-                "viewport.scale_selection",
-                "Scale Selection",
-                EDITING,
-                ShortcutKey.simple(GLFW.GLFW_KEY_S),
-                actions::startScaleMode
-        ));
-
         // B: Box Select (Blender-style) - drag a rectangle to select, B/Esc cancels
         registry.registerAction(new KeybindAction(
                 "viewport.box_select",
@@ -211,44 +192,6 @@ public class ViewportKeybindActions {
                 }
         ));
 
-        // ========== Mesh Tools ==========
-
-        // Ctrl+E: Subdivide Edge (Edge mode only) - subdivides all selected edges, or hovered if none selected
-        registry.registerAction(new KeybindAction(
-                "viewport.subdivide_edge",
-                "Subdivide Edge",
-                MESH_TOOLS,
-                ShortcutKey.ctrl(GLFW.GLFW_KEY_E),
-                actions::subdivideSelectedEdges
-        ));
-
-        // K: Knife Tool (Edge mode only) - two-click face splitting
-        registry.registerAction(new KeybindAction(
-                "viewport.knife_tool",
-                "Knife Tool",
-                MESH_TOOLS,
-                ShortcutKey.simple(GLFW.GLFW_KEY_K),
-                actions::toggleKnifeTool
-        ));
-
-        // I: Inset Faces (Face mode only) - modal per-face inset, I again confirms
-        registry.registerAction(new KeybindAction(
-                "viewport.inset_faces",
-                "Inset Faces",
-                MESH_TOOLS,
-                ShortcutKey.simple(GLFW.GLFW_KEY_I),
-                actions::startInsetMode
-        ));
-
-        // E: Extrude Faces (Face mode only) - modal per-face extrude along normals, E again confirms
-        registry.registerAction(new KeybindAction(
-                "viewport.extrude_faces",
-                "Extrude Faces",
-                MESH_TOOLS,
-                ShortcutKey.simple(GLFW.GLFW_KEY_E),
-                actions::startExtrudeMode
-        ));
-
         // Ctrl+Shift+P: Weight Paint mode (rigging pane Skin section brush)
         registry.registerAction(new KeybindAction(
                 TOGGLE_WEIGHT_PAINT,
@@ -258,7 +201,7 @@ public class ViewportKeybindActions {
                 actions::toggleWeightPaint
         ));
 
-        logger.info("Registered {} viewport keybind actions", 19);
+        logger.info("Registered {} viewport keybind actions", 13);
     }
 
     /**

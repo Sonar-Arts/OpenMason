@@ -47,7 +47,8 @@ void ViewportPanel::work(const Points& points, const Eye& eye, ImVec2 mouse, boo
 }
 
 ViewportPanel::Result ViewportPanel::draw(Camera& camera, const std::function<void(int, int)>& render, const Hold* hold, EyesView* eyes,
-                                          const Points* points) {
+                                          const Points* points, bool tool) {
+    walking_ = false;
     Result r;
     r.at = ImGui::GetCursorScreenPos();
     r.size = ImGui::GetContentRegionAvail();
@@ -73,16 +74,26 @@ ViewportPanel::Result ViewportPanel::draw(Camera& camera, const std::function<vo
         if (hovered) eyes->zoom(io.MouseWheel);
     } else if (active && !held) {
         constexpr float turn = 0.1f;  // degrees a pixel, before the sensitivity
-        const bool pan = ImGui::IsMouseDown(ImGuiMouseButton_Middle) || io.KeyShift;
+        const bool pan = ImGui::IsMouseDown(ImGuiMouseButton_Middle) || (io.KeyShift && !tool);
         if (pan) camera.pan(io.MouseDelta.x, io.MouseDelta.y);
-        else camera.rotate(io.MouseDelta.x * turn, -io.MouseDelta.y * turn);
+        else if (!tool) camera.rotate(io.MouseDelta.x * turn, -io.MouseDelta.y * turn);
     }
     if (hovered && !held && !eyes && io.MouseWheel != 0) camera.zoom(-io.MouseWheel);
+
+    if (camera.mode() == Camera::Mode::walk && !eyes && !held && !io.WantTextInput &&
+        (ImGui::IsWindowFocused() || ImGui::IsWindowHovered() || active)) {
+        const auto way = [&](ImGuiKey to, ImGuiKey back) {
+            return io.DeltaTime * static_cast<float>(int{ImGui::IsKeyDown(to)} - int{ImGui::IsKeyDown(back)});
+        };
+        const float down = ImGui::IsKeyDown(ImGuiKey_LeftCtrl) || ImGui::IsKeyDown(ImGuiKey_RightCtrl) ? io.DeltaTime : 0;
+        camera.walk(way(ImGuiKey_W, ImGuiKey_S), way(ImGuiKey_D, ImGuiKey_A), (ImGui::IsKeyDown(ImGuiKey_Space) ? io.DeltaTime : 0) - down);
+        walking_ = true;  // also before one of the keys is down: the first press is no command either
+    }
 
     render(width, height);
     // GL's rows go upwards.
     ImGui::GetWindowDrawList()->AddImage(static_cast<ImTextureID>(viewport().texture()), r.at, {r.at.x + r.size.x, r.at.y + r.size.y}, {0, 1}, {1, 0});
-    const bool free = hovered && !held && (!hold || hold->gizmo.hovered() == Gizmo::Handle::none);
+    const bool free = hovered && !held && !tool && (!hold || hold->gizmo.hovered() == Gizmo::Handle::none);
     if (free) {
         r.mouse = PickQuery{};
         r.mouse->x = mouse.x * r.scale;

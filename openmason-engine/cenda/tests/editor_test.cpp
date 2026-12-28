@@ -1234,6 +1234,80 @@ void resources() {
     c.frame({-1, 0, -1}, {1, 2, 1});
     for (int i = 0; i < 100; ++i) c.update(0.05f);
     CHECK(c.target()[1] == 1 && c.distance() > 1.7f && c.distance() < 5);
+
+    Camera walk;
+    walk.set(10, 0, 0, 60);
+    const float orbit_distance = walk.distance(), orbit_pitch = walk.pitch(), orbit_yaw = walk.yaw(), orbit_fov = walk.fov();
+    const Vec3 orbit_target = walk.target(), orbit_position = walk.position();
+    const Mat4 orbit_view = walk.view();
+    walk.walk(1, 1, 1);  // the movement methods belong to walk mode
+    CHECK(walk.position() == orbit_position && walk.target() == orbit_target);
+    walk.set_mode(Camera::Mode::walk);
+    CHECK(walk.mode() == Camera::Mode::walk && walk.position() == (Vec3{0, 5, 15}));
+    CHECK(std::abs(walk.view()[10] - 1) < 1e-5f && std::abs(walk.view()[14] + 15) < 1e-5f);
+    const auto direction = [&walk] {
+        const Vec3 p = walk.position(), t = walk.target();
+        return Vec3{t[0] - p[0], t[1] - p[1], t[2] - p[2]};
+    };
+    Vec3 d = direction();
+    CHECK(std::abs(d[0]) < 1e-5f && std::abs(d[1]) < 1e-5f && std::abs(d[2] + 1) < 1e-5f);
+    walk.mouse_sensitivity = 3;
+    walk.rotate(10, 0);
+    d = direction();
+    float yaw = std::atan2(d[2], d[0]) * 57.29577951308232f;
+    if (yaw < 0) yaw += 360.f;
+    CHECK(std::abs(yaw - 300) < 0.01f);
+    walk.rotate(0, 100);
+    d = direction();
+    CHECK(std::abs(std::asin(d[1]) * 57.29577951308232f - 89) < 0.01f);
+    walk.rotate(0, -200);
+    d = direction();
+    CHECK(std::abs(std::asin(d[1]) * 57.29577951308232f + 89) < 0.01f);
+    const Vec3 before_pan = walk.position(), before_target = walk.target();
+    walk.pan(10, 20);
+    CHECK(walk.position() == before_pan && walk.target() == before_target);
+    walk.zoom(-1);
+
+    const auto moved = [](float forward, float right, float up) {
+        Camera camera;
+        camera.set_mode(Camera::Mode::walk);
+        camera.walk(forward, right, up);
+        for (int i = 0; i < 100; ++i) camera.update(0.05f);
+        return camera.position();
+    };
+    const Vec3 forward = moved(0.1f, 0.f, 0.f);
+    CHECK(std::abs(forward[2] - 14) < 0.011f);
+    const Vec3 right = moved(0.f, 0.1f, 0.f);
+    CHECK(std::abs(right[0] - 1) < 0.011f);
+    const Vec3 up = moved(0.f, 0.f, 0.1f);
+    CHECK(std::abs(up[1] - 6) < 0.011f);
+
+    const auto zoomed_z = [](float wheel) {
+        Camera camera;
+        camera.set_mode(Camera::Mode::walk);
+        camera.zoom(wheel);
+        camera.walk(0.1f, 0.f, 0.f);
+        for (int i = 0; i < 100; ++i) camera.update(0.05f);
+        return camera.position()[2];
+    };
+    CHECK(std::abs(zoomed_z(-1.f) - 13.975f) < 0.011f);
+    CHECK(std::abs(zoomed_z(1.f) - 14.025f) < 0.011f);
+    CHECK(std::abs(zoomed_z(-1000.f) - 10) < 0.011f);
+    CHECK(std::abs(zoomed_z(1000.f) - 14.9f) < 0.011f);
+
+    Camera reset;
+    reset.set_mode(Camera::Mode::walk);
+    reset.rotate(10, 20);
+    reset.walk(0.1f, 0.1f, 0.1f);
+    reset.reset();
+    for (int i = 0; i < 100; ++i) reset.update(0.05f);
+    const Vec3 rp = reset.position(), rt = reset.target();
+    CHECK(std::abs(rp[0]) < 0.011f && std::abs(rp[1] - 5) < 0.011f && std::abs(rp[2] - 15) < 0.011f);
+    CHECK(std::abs(rt[1] - rp[1]) < 0.011f && std::abs(rt[2] - rp[2] + 1) < 0.011f);
+
+    walk.set_mode(Camera::Mode::orbit);
+    CHECK(walk.distance() == orbit_distance && walk.pitch() == orbit_pitch && walk.yaw() == orbit_yaw && walk.fov() == orbit_fov);
+    CHECK(walk.target() == orbit_target && walk.position() == orbit_position && walk.view() == orbit_view);
 }
 
 // --- Animations ---
@@ -1423,7 +1497,7 @@ void animation_document(const fs::path& project, const Contributions& known) {
         d->edit("Rename", {}, {operation("header", {{"name", "Other"}})});
         CHECK(d->unsaved() && d->history().undo() && !d->unsaved() && d->bytes() == was);
         // Elsewhere its model is named anew, and stays so.
-        CHECK(d->save_as(project / "Deep/er/Named.omanim", &error) == SaveResult::saved && reference(*read_file(d->path())) == "../../" + to_utf8(d->model_path().lexically_relative(project)));
+        CHECK(d->save_as(project / "Deep/er/Named.omanim", &error) == SaveResult::saved && reference(*read_file(d->path())) == "../../" + with_slashes(d->model_path().lexically_relative(project)));
         CHECK(d->save(true, &error) == SaveResult::saved && reference(*read_file(d->path())).starts_with("../../") && !d->history().can_undo());
         CHECK(!open(d->path())->unsaved());
     }

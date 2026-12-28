@@ -267,7 +267,7 @@ void replay(med_model* m, Snapshot& snapshot, const std::string& edit, Line& a) 
     } else if (edit == "capture") {
         snapshot.reset(med_capture(m));
     } else if (edit == "restore") {
-        CHECK(med_restore(m, snapshot.get(), &change) == MED_OK);
+        CHECK(med_restore(m, snapshot.get(), nullptr, &change) == MED_OK);
         CHECK(med_same_snapshot(snapshot.get(), Snapshot(med_capture(m)).get()) == 1);
     } else if (edit == "take") {
         const auto c = a.is(2);
@@ -288,7 +288,7 @@ void recorded_edits() {
         ++number;
         if (line.empty() || line[0] == '#') continue;
         if (line == "model") {
-            m = model();
+            m = model(MED_EDITS_STAY);  // as it was when they were recorded
             snapshot.reset();
             continue;
         }

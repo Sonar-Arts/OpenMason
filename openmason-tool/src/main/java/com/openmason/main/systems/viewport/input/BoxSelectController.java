@@ -2,10 +2,8 @@ package com.openmason.main.systems.viewport.input;
 
 import com.openmason.engine.modeling.EditableModel;
 import com.openmason.main.systems.menus.textureCreator.keyboard.KeyCodeTranslator;
-import com.openmason.main.systems.rendering.model.editing.subrenders.edge.EdgeRenderer;
 import com.openmason.main.systems.rendering.model.editing.subrenders.face.FaceRenderer;
 import com.openmason.main.systems.rendering.model.editing.subrenders.vertex.VertexRenderer;
-import com.openmason.main.systems.viewport.state.EdgeSelectionState;
 import com.openmason.main.systems.viewport.state.EditMode;
 import com.openmason.main.systems.viewport.state.EditModeManager;
 import com.openmason.main.systems.viewport.state.FaceSelectionState;
@@ -25,8 +23,8 @@ import java.util.Set;
  * Modal input controller for box selection (B key, Blender-style).
  *
  * <p>Selects the current edit mode's elements inside a screen-space rectangle:
- * vertices by projected position, edges when BOTH endpoints are inside, faces
- * by centroid. Shift held at release adds to the selection; otherwise the
+ * vertices by projected position and faces by centroid. Shift held at release
+ * adds to the selection; otherwise the
  * selection is replaced. No occlusion test — the box selects through the model
  * (documented v1 simplification).
  *
@@ -51,10 +49,8 @@ public class BoxSelectController {
     // Dependencies (set via setters, same pattern as other input controllers)
     private EditableModel modelRenderer;
     private VertexRenderer vertexRenderer;
-    private EdgeRenderer edgeRenderer;
     private FaceRenderer faceRenderer;
     private VertexSelectionState vertexSelectionState;
-    private EdgeSelectionState edgeSelectionState;
     private FaceSelectionState faceSelectionState;
     private TransformState transformState;
 
@@ -116,20 +112,12 @@ public class BoxSelectController {
         this.vertexRenderer = vertexRenderer;
     }
 
-    public void setEdgeRenderer(EdgeRenderer edgeRenderer) {
-        this.edgeRenderer = edgeRenderer;
-    }
-
     public void setFaceRenderer(FaceRenderer faceRenderer) {
         this.faceRenderer = faceRenderer;
     }
 
     public void setVertexSelectionState(VertexSelectionState vertexSelectionState) {
         this.vertexSelectionState = vertexSelectionState;
-    }
-
-    public void setEdgeSelectionState(EdgeSelectionState edgeSelectionState) {
-        this.edgeSelectionState = edgeSelectionState;
     }
 
     public void setFaceSelectionState(FaceSelectionState faceSelectionState) {
@@ -211,7 +199,6 @@ public class BoxSelectController {
 
         switch (EditModeManager.getInstance().getCurrentMode()) {
             case VERTEX -> selectVertices(rect, mvp, context, additive);
-            case EDGE -> selectEdges(rect, mvp, context, additive);
             case FACE -> selectFaces(rect, mvp, context, additive);
             default -> { /* NONE: nothing to select */ }
         }
@@ -243,37 +230,6 @@ public class BoxSelectController {
         vertexRenderer.updateSelectionSet(vertexSelectionState.getSelectedVertexIndices());
         logger.info("Box select: {} vertices in rect ({} total selected)",
             hits.length, vertexSelectionState.getSelectionCount());
-    }
-
-    private void selectEdges(float[] rect, Matrix4f mvp, InputContext context, boolean additive) {
-        if (edgeRenderer == null || edgeSelectionState == null) {
-            return;
-        }
-
-        int[] hits = BoxSelectMath.edgesInRect(
-            edgeRenderer.getEdgePositions(), edgeRenderer.getEdgeCount(),
-            mvp, context.viewportWidth, context.viewportHeight, rect);
-
-        if (!additive) {
-            edgeSelectionState.clearSelection();
-            edgeRenderer.clearSelection();
-        }
-
-        for (int edgeIndex : hits) {
-            if (!edgeSelectionState.isSelected(edgeIndex)) {
-                Vector3f[] endpoints = edgeRenderer.getEdgeEndpoints(edgeIndex);
-                int[] vertexIndices = edgeRenderer.getEdgeVertexIndices(edgeIndex);
-                if (endpoints != null && endpoints.length == 2
-                        && vertexIndices != null && vertexIndices.length == 2) {
-                    edgeSelectionState.toggleEdge(edgeIndex,
-                        endpoints[0], endpoints[1], vertexIndices[0], vertexIndices[1]);
-                }
-            }
-        }
-
-        edgeRenderer.updateSelectionSet(edgeSelectionState.getSelectedEdgeIndices());
-        logger.info("Box select: {} edges in rect ({} total selected)",
-            hits.length, edgeSelectionState.getSelectionCount());
     }
 
     private void selectFaces(float[] rect, Matrix4f mvp, InputContext context, boolean additive) {

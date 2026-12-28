@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * Which old vertex each vertex of an edited part stands for, so per-vertex data (shape-key deltas, vertex-group
  * weights) survives a topology edit the way skin weights do ({@code SkinStore.reconcile}): every new vertex takes
- * the data of its NEAREST old vertex. The nearest search is native: the old vertices are written into a throwaway
+ * the data of its NEAREST old vertex, except that the vertices an edit left alone ({@link #unchanged}) keep their own. The nearest search is native: the old vertices are written into a throwaway
  * {@link Skin} with vertex i weighted 1 to "joint" i, and {@link Skin#transfer} (cenda/rig.h
  * {@code cr_skin_transfer}, a spatial grid) hands every new vertex its nearest old vertex's single influence - its
  * joint IS the source index. Java only reads the indices back.
@@ -43,6 +43,20 @@ public final class VertexRemap {
                 }
             }
         }
+        int same = unchanged(oldPositions, newPositions);
+        for (int i = 0; i < same; i++) source[i] = i;
         return source;
+    }
+
+    /**
+     * How many vertices from the first on are the same ones. Edits of the mesh add a part's new vertices behind the old ones, and
+     * undoing them takes those away; among several in one place the nearest could be another one.
+     *
+     * @return 0 when the shorter list is not the beginning of the longer one
+     */
+    public static int unchanged(float[] oldPositions, float[] newPositions) {
+        if (oldPositions == null || newPositions == null) return 0;
+        int n = Math.min(oldPositions.length, newPositions.length);
+        return Arrays.equals(oldPositions, 0, n, newPositions, 0, n) ? n / 3 : 0;
     }
 }

@@ -2,6 +2,7 @@ package com.openmason.main.systems.skeleton;
 
 import com.openmason.engine.format.omo.OMOFormat;
 import com.openmason.engine.rig.Skin;
+import com.openmason.main.systems.skeleton.vertexdata.VertexRemap;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -109,7 +110,7 @@ public final class SkinStore {
         if (s.vertexCount() != count) {
             float[] previous = previousLocalPositions != null ? previousLocalPositions : knownPositions.get(partId);
             Skin moved = previous != null && previous.length / 3 == s.vertexCount()
-                    ? s.transfer(previous, localPositions)
+                    ? carried(s, previous, localPositions)
                     : Skin.create(count);
             s.close();
             skins.put(partId, moved);
@@ -141,7 +142,7 @@ public final class SkinStore {
             if (s.vertexCount() != now.length / 3) {
                 float[] previous = knownPositions.get(partId);
                 Skin moved = previous != null && previous.length / 3 == s.vertexCount()
-                        ? s.transfer(previous, now)
+                        ? carried(s, previous, now)
                         : Skin.create(now.length / 3);
                 s.close();
                 skins.put(partId, moved);
@@ -150,6 +151,18 @@ public final class SkinStore {
             remember(partId, now);
         }
         return changed;
+    }
+
+    /** Each vertex takes the weights of its nearest old one; the ones an edit left alone keep their own. */
+    private static Skin carried(Skin skin, float[] from, float[] to) {
+        Skin moved = skin.transfer(from, to);
+        int same = VertexRemap.unchanged(from, to);
+        for (int v = 0; v < same; v++) {
+            Skin.Influence own = skin.get(v), got = moved.get(v);
+            if (java.util.Arrays.equals(own.joints(), got.joints()) && java.util.Arrays.equals(own.weights(), got.weights())) continue;
+            moved.set(v, own.joints(), own.weights());
+        }
+        return moved;
     }
 
     private void remember(String partId, float[] positions) {
@@ -167,7 +180,7 @@ public final class SkinStore {
     public void onPartGeometryChanged(String partId, float[] oldLocalPositions, float[] newLocalPositions) {
         Skin s = skins.get(partId);
         if (s == null) return;
-        Skin moved = s.transfer(oldLocalPositions, newLocalPositions);
+        Skin moved = carried(s, oldLocalPositions, newLocalPositions);
         s.close();
         skins.put(partId, moved);
         remember(partId, newLocalPositions);

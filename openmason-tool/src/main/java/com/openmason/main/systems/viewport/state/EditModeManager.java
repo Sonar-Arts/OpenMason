@@ -1,16 +1,14 @@
 package com.openmason.main.systems.viewport.state;
 
-import com.openmason.main.systems.viewport.viewportRendering.TranslationCoordinator;
 import com.openmason.main.systems.rendering.model.editing.subrenders.vertex.VertexRenderer;
-import com.openmason.main.systems.rendering.model.editing.subrenders.edge.EdgeRenderer;
 import com.openmason.main.systems.rendering.model.editing.subrenders.face.FaceRenderer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * Singleton manager for the current editing mode.
- * Controls which geometry type (vertex, edge, face) can be selected and edited.
- * Cancels active drag operations and clears selections when switching modes.
+ * Controls which geometry type (vertex, face) can be selected and edited.
+ * Clears selections when switching modes.
  * Follows Single Responsibility Principle - only manages edit mode state.
  */
 public final class EditModeManager {
@@ -21,17 +19,12 @@ public final class EditModeManager {
 
     private EditMode currentMode = EditMode.NONE;
 
-    // Optional reference to cancel active drags when switching modes
-    private TranslationCoordinator translationCoordinator;
-
     // Selection states for clearing on mode switch
     private VertexSelectionState vertexSelectionState;
-    private EdgeSelectionState edgeSelectionState;
     private FaceSelectionState faceSelectionState;
 
     // Renderers for visual updates on mode switch
     private VertexRenderer vertexRenderer;
-    private EdgeRenderer edgeRenderer;
     private FaceRenderer faceRenderer;
 
     private EditModeManager() {
@@ -56,42 +49,25 @@ public final class EditModeManager {
     }
 
     /**
-     * Sets the translation coordinator for cancelling active drags on mode switch.
-     * Should be called during viewport initialization.
-     *
-     * @param coordinator The translation coordinator
-     */
-    public void setTranslationCoordinator(TranslationCoordinator coordinator) {
-        this.translationCoordinator = coordinator;
-        logger.debug("TranslationCoordinator set in EditModeManager");
-    }
-
-    /**
      * Sets selection states and renderers for clearing on mode switch.
      * Should be called during viewport initialization.
      */
-    public void setSelectionComponents(VertexSelectionState vertexState, EdgeSelectionState edgeState,
-                                        FaceSelectionState faceState, VertexRenderer vRenderer,
-                                        EdgeRenderer eRenderer, FaceRenderer fRenderer) {
+    public void setSelectionComponents(VertexSelectionState vertexState, FaceSelectionState faceState,
+                                        VertexRenderer vRenderer, FaceRenderer fRenderer) {
         this.vertexSelectionState = vertexState;
-        this.edgeSelectionState = edgeState;
         this.faceSelectionState = faceState;
         this.vertexRenderer = vRenderer;
-        this.edgeRenderer = eRenderer;
         this.faceRenderer = fRenderer;
         logger.debug("Selection components set in EditModeManager");
     }
 
     /**
-     * Clears all selections (vertex, edge, face).
+     * Clears all selections (vertex, face).
      * Called when switching edit modes to start fresh.
      */
     private void clearAllSelections() {
         if (vertexSelectionState != null) {
             vertexSelectionState.clearSelection();
-        }
-        if (edgeSelectionState != null) {
-            edgeSelectionState.clearSelection();
         }
         if (faceSelectionState != null) {
             faceSelectionState.clearSelection();
@@ -101,9 +77,6 @@ public final class EditModeManager {
         if (vertexRenderer != null) {
             vertexRenderer.clearSelection();
         }
-        if (edgeRenderer != null) {
-            edgeRenderer.clearSelection();
-        }
         if (faceRenderer != null) {
             faceRenderer.clearSelection();
         }
@@ -112,16 +85,10 @@ public final class EditModeManager {
     }
 
     /**
-     * Cycles to the next editing mode: NONE -> VERTEX -> EDGE -> FACE -> NONE
-     * Cancels any active drag operation and clears all selections before switching.
-     */
+    * Cycles to the next editing mode: NONE -> VERTEX -> FACE -> NONE
+    * Clears all selections before switching.
+    */
     public void cycleMode() {
-        // Cancel any active drag before switching modes (treats it as dropping the drag)
-        if (translationCoordinator != null && translationCoordinator.isDragging()) {
-            translationCoordinator.cancelDrag();
-            logger.debug("Cancelled active drag before mode switch");
-        }
-
         // Clear all selections when switching modes
         clearAllSelections();
 
@@ -132,7 +99,7 @@ public final class EditModeManager {
 
     /**
      * Sets the editing mode directly.
-     * Cancels any active drag operation and clears all selections before switching.
+     * Clears all selections before switching.
      *
      * @param mode The mode to set
      */
@@ -141,12 +108,6 @@ public final class EditModeManager {
             throw new IllegalArgumentException("EditMode cannot be null");
         }
         if (currentMode != mode) {
-            // Cancel any active drag before switching modes
-            if (translationCoordinator != null && translationCoordinator.isDragging()) {
-                translationCoordinator.cancelDrag();
-                logger.debug("Cancelled active drag before mode switch");
-            }
-
             // Clear all selections when switching modes
             clearAllSelections();
 
@@ -163,15 +124,6 @@ public final class EditModeManager {
      */
     public boolean isVertexEditingAllowed() {
         return currentMode == EditMode.VERTEX;
-    }
-
-    /**
-     * Checks if editing is allowed for edges.
-     *
-     * @return true if current mode is EDGE
-     */
-    public boolean isEdgeEditingAllowed() {
-        return currentMode == EditMode.EDGE;
     }
 
     /**

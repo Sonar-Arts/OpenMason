@@ -173,10 +173,8 @@ void AnimationWorkspace::draw_clip(OpenAnimation& a) {
         ImGui::BeginDisabled(!chosen_joint(a));
         if (ImGui::Button("Add Chosen Joint")) {
             if (const CharacterDocument::Joint* joint = chosen_joint(a)) {
-                Array ids;
-                ids.reserve(s->mask.size() + 1);
-                for (const std::string& id : s->mask) ids.push_back(id);
-                ids.push_back(joint->id);
+                Array ids(s->mask.begin(), s->mask.end());
+                ids.emplace_back(joint->id);
                 edit(a, "Mask", {}, {operation("clip_layer", {{"mask", std::move(ids)}})});
             }
         }

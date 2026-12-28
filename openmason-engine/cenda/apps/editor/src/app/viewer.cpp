@@ -77,13 +77,21 @@ bool Viewer::open_file(const fs::path& file, std::string* error) {
     return true;
 }
 
+bool Viewer::keeps(const KeyChord& key) const {
+    return panel_.keeps(key);
+}
+
 void Viewer::save_session(ProjectSession& project) {
     ProjectFile& f = project.file();
-    f.set_camera({f.camera().mode, camera_.distance(), camera_.pitch(), camera_.yaw(), camera_.fov()});
+    f.set_camera({camera_.mode() == Camera::Mode::walk ? "FIRST_PERSON" : "ARCBALL", camera_.distance(), camera_.pitch(), camera_.yaw(),
+                  camera_.fov()});
+    // The Model workspace has a grid and textures of its own: only what was changed here is ours to write.
     ViewportState view = f.viewport();
-    view.grid = options_.grid;
-    view.unrendered = options_.unrendered;
+    if (options_.grid != stored_.grid) view.grid = options_.grid;
+    if (options_.unrendered != stored_.unrendered) view.unrendered = options_.unrendered;
     f.set_viewport(view);
+    stored_.grid = options_.grid;
+    stored_.unrendered = options_.unrendered;
     if (file_ && file_->type() == "omo") f.set_model(project.relative(file_->path()), to_utf8(file_->path().stem()));
 }
 
@@ -91,12 +99,14 @@ void Viewer::restore_session(const ProjectSession& project) {
     close();
     if (!project.is_open()) return;
     const CameraState c = project.file().camera();
+    camera_.set_mode(c.mode == "FIRST_PERSON" ? Camera::Mode::walk : Camera::Mode::orbit);
     camera_.set(c.distance, c.pitch, c.yaw, c.fov);
     camera_.set_target({});
-    const ViewportState view = project.file().viewport();
-    options_.grid = view.grid;
-    options_.unrendered = view.unrendered;
-    if (const fs::path model = project.resolve(project.file().model()); !model.empty()) open(model);
+    stored_ = project.file().viewport();
+    options_.grid = stored_.grid;
+    options_.unrendered = stored_.unrendered;
+    // A project's model is the Model workspace's to open; only one kept in a game's container is looked at here.
+    if (const fs::path model = project.resolve(project.file().model()); !model.empty() && lower(to_utf8(model.extension())) != ".omo") open(model);
 }
 
 // The model of the variant and state in use.
@@ -186,6 +196,12 @@ void Viewer::draw_toolbar() {
     ImGui::SameLine();
     if (ImGui::Button("Reset View")) camera_.reset();
     ImGui::SameLine();
+    bool walk = camera_.mode() == Camera::Mode::walk;
+    toggle("First Person", walk, "Look around from one place; W A S D, Space and Ctrl move");
+    if (walk != (camera_.mode() == Camera::Mode::walk)) {
+        camera_.set_mode(walk ? Camera::Mode::walk : Camera::Mode::orbit);
+        session_.mark_dirty();
+    }
     bool grid = options_.grid, unrendered = options_.unrendered;
     toggle("Grid", grid, "The ground, one line a block");
     toggle("Unrendered", unrendered, "The shape alone, without textures");

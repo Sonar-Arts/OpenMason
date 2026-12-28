@@ -1,0 +1,154 @@
+// The Model workspace: makes .omo models. Parts are put together from shapes, their vertices, edges and faces are edited with the mouse,
+// and faces get textures and shading.
+#pragma once
+
+#include "app/project_browser.hpp"
+#include "app/save_flow.hpp"
+#include "app/viewport_panel.hpp"
+#include "app/workspaces.hpp"
+#include "model/mesh_selection.hpp"
+#include "model/mesh_tools.hpp"
+#include "view/edit_model.hpp"
+
+#include <algorithm>
+
+namespace mason::editor {
+
+// An open model, what is chosen in it, and how it is looked at.
+struct OpenMesh final : MeshDocument {
+    using MeshDocument::MeshDocument;
+
+    MeshSelection selection;           // vertices, edges, faces
+    std::vector<std::string> parts;    // chosen ones, by id; the last is the active one
+    std::int32_t material = 0;         // for faces that are made or given one
+    std::unique_ptr<MeshTool> tool;    // at work
+    bool boxing = false;               // the next drag chooses what is in its rectangle
+    std::optional<ImVec2> box_from;    // where it began, in the view
+    std::string error, note;           // of the last thing that was done
+
+    Camera camera;
+    std::unique_ptr<EditModel> gpu;    // made when it is first drawn
+    std::unique_ptr<MeshOverlay> overlay;
+
+    bool chosen(std::string_view part) const { return std::ranges::contains(parts, part); }
+    void choose_part(const std::string& id, bool more);  // more: beside the others, or no longer
+    // Those of the chosen parts that are there, as places in the list.
+    std::vector<std::int32_t> part_places() const;
+    Mat4 placed() const;  // the whole model's transform
+};
+
+class MeshWorkspace final : public Workspace {
+public:
+    static constexpr const char* kId = "model";
+    static constexpr int kLayoutVersion = 1;
+
+    MeshWorkspace(ProjectSession& session, Preferences& preferences, SaveFlow& saving, ProjectBrowser& browser)
+        : session_(session), preferences_(preferences), saving_(saving), browser_(browser) {}
+
+    void create();  // a block
+    // Something new from the bytes of an .omo. only_copy: closing it asks, though nobody has edited it. False with the reason.
+    bool create(const std::string& name, std::string_view omo, bool only_copy, std::string* error);
+    OpenMesh* active() const { return static_cast<OpenMesh*>(documents_.active()); }
+
+    // ---- Commands. Each does nothing when there is nothing for it to do.
+    void frame();
+    void set_mode(MeshMode mode);
+    void next_mode();
+    enum class Tool { grab, scale, inset, extrude, knife };
+    void start(Tool tool);  // the same one again confirms it
+    void start_box();
+    void split_chosen_edges();
+    void join_chosen();
+    void make_face_of_chosen();
+    void delete_chosen();  // faces, or parts when no mode is on
+    void delete_parts();
+    void merge_chosen(MergeAt at);
+    void choose_all();
+    void choose_loop(bool ring);  // from what is under the mouse
+    void toggle_snap();
+    void toggle_walk();
+    bool working() const { return active() && (active()->busy() || active()->tool || active()->boxing); }  // then nothing else may edit
+    ViewOptions& options() { return options_; }
+    Gizmo& gizmo() { return gizmo_; }
+    bool& shows_gizmo() { return shows_gizmo_; }
+    bool& shows_edges() { return shows_edges_; }
+
+    std::function<void()> on_new, on_import;  // somebody asks for one
+    std::function<void(const std::vector<std::string>& extensions, std::function<void(const fs::path&)>)> pick_picture;
+    std::function<void(const std::string&)> say;
+    std::function<void(const fs::path&)> on_drop;             // a file of the project onto the view
+    std::function<bool(std::string_view type)> takes;         // whether that opens something
+
+    // Where a point of the model is on screen, after a frame.
+    ImVec2 on_screen(const Vec3& p) const;
+
+    void build_layout(ImGuiID dock_space, ImVec2 size) override;
+    std::vector<std::string> panels() const override;
+    void draw_toolbar() override;
+    void draw_panels(float seconds, bool shown) override;
+    bool open_file(const fs::path& file, std::string* error) override;
+    DocumentSet* documents() override { return &documents_; }
+    void save_session(ProjectSession& project) override;
+    void restore_session(const ProjectSession& project) override;
+    bool keeps(const KeyChord& key) const override;
+
+private:
+    // Does it; what the engine refuses becomes the model's message.
+    static bool attempt(OpenMesh& m, const std::function<void()>& what);
+    static bool edit(OpenMesh& m, const std::string& label, const MeshDocument::What& what, const std::string& merge_key = {});
+
+    // mesh_workspace.cpp
+    void draw_view(OpenMesh& m);
+    void draw_view_bar(OpenMesh& m);
+    void work_tool(OpenMesh& m);
+    void finish_tool(OpenMesh& m);
+    void work_box(OpenMesh& m);
+    void work_mouse(OpenMesh& m);
+    void place_gizmo(OpenMesh& m);
+    void take_drop();
+    ViewportPanel::Hold hold(OpenMesh& m);
+    void finish_gizmo(OpenMesh& m);
+    MeshTool::Input input(const OpenMesh& m) const;
+    float snap() const;  // the grid's step, 0 when it is off
+    unsigned kinds(const OpenMesh& m) const;
+
+    // mesh_parts_panel.cpp
+    void draw_parts(OpenMesh& m);
+    void start_rename(const std::string& id, const std::string& name) { renaming_ = id, name_ = name, rename_starts_ = true; }
+    void draw_part(OpenMesh& m, const MeshState& s, std::size_t part);
+    void draw_new_part(OpenMesh& m);
+    void draw_transform(OpenMesh& m, const MeshState& s);
+
+    // mesh_properties.cpp
+    void draw_properties(OpenMesh& m);
+    void draw_faces(OpenMesh& m, const MeshState& s);
+    void draw_material(OpenMesh& m, const MeshState& s);
+    void draw_shading(OpenMesh& m, const MeshState& s);
+    void draw_statistics(OpenMesh& m, const MeshState& s);
+
+    ProjectSession& session_;
+    Preferences& preferences_;
+    SaveFlow& saving_;
+    ProjectBrowser& browser_;
+    DocumentSet documents_;
+    ViewportPanel panel_;
+    ViewportPanel::Result view_;
+    ViewOptions options_;
+    ViewportState stored_;  // as the project has them
+    MeshMarks marks_;
+    Picked under_;            // what the mouse is over
+    bool tools_press_ = false;  // the left button went down for a tool: letting it go is no click
+    Gizmo gizmo_;
+    std::vector<std::pair<std::int32_t, std::array<float, 12>>> grabbed_;  // the parts the gizmo moves, as they were
+    Transform before_;        // what it started from
+    bool shows_gizmo_ = true, shows_edges_ = false, snaps_ = false;
+    float snap_step_ = 0.5f;
+    // What somebody is typing or choosing in the panels.
+    std::string renaming_, name_;
+    bool rename_starts_ = false;
+    int shape_ = 0;
+    std::array<float, 3> size_{1, 1, 1};
+    float smooth_angle_ = 30;
+};
+
+}  // namespace mason::editor

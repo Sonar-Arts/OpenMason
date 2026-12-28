@@ -3,6 +3,7 @@
  *   THE MESH      polygons over shared vertices. A face is an ordered loop of vertex ids, and that order is its winding.
  *   THE PARTS     named pieces with a transform, a parent and geometry of their own. Baked together they are the mesh.
  *   THE TEXTURES  which material and which rectangle of its texture each face shows, and the materials.
+ *   THE SHADING   which faces are smooth, which edges sharp, and normals of its own (cenda/model_shading.h), part by part.
  *   THE DERIVED   the render mesh and the topology of the mesh (cenda/model_mesh.h), kept up to date by every edit.
  *
  * and every operation an editor makes on them. Drawing is the host's (mason/model_draw.h): it uploads the derived mesh
@@ -15,7 +16,9 @@
  *
  * EDITS. An operation with a `change` argument edits the mesh, gives new faces their textures, derives and reports. With
  * change == NULL it is the bare operation on the mesh: textures and derived data are left alone. What it made is in
- * med_results. An operation that does not apply returns MED_NONE (or 0 where it counts) and has changed nothing.
+ * med_results. In a mesh that was baked from parts the edit goes back into them, so that the next bake keeps it: a face
+ * belongs to the part of the face it was made of. A part that got more faces moves the ids of the parts behind it, and
+ * med_results already has the new ones (MED_BAKED says that ranges moved). An operation that does not apply returns MED_NONE (or 0 where it counts) and has changed nothing.
  *
  * DRAGS. med_move_vertices refreshes the derived mesh in place, at a cost that follows the faces it touches; med_commit
  * ends the drag. Between med_defer_begin and med_defer_end nothing is derived, and the end derives once.
@@ -35,12 +38,13 @@
 #include <stdint.h>
 
 #include "cenda/model_mesh.h"
+#include "cenda/model_shading.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define MED_ABI_VERSION 1
+#define MED_ABI_VERSION 2
 
 enum {
     MED_OK = 0,
@@ -64,7 +68,8 @@ enum {
     MED_SETTLED = 64,      /* med_commit: a drag ended, and the derived mesh already held it */
     MED_STALE = 128,       /* vertices moved but the derived mesh could not follow; med_commit derives */
     MED_TEXTURES = 256,    /* face mappings changed */
-    MED_BAKED = 512        /* the parts were baked, and their ranges may have moved */
+    MED_BAKED = 512,       /* the parts were baked, or took on an edit: their ranges and geometry may be new */
+    MED_NORMALS = 1024     /* corner normals may be other ones: med_corner_normals */
 };
 
 #define MED_MAX_SPANS 8
@@ -80,8 +85,10 @@ typedef struct med_change {
 int32_t med_abi_version(void);
 const char* med_last_error(void); /* of this thread; "" if none */
 
-/* PARTS_ONLY: baking the parts leaves the mesh alone; the host takes the result from med_baked. */
-enum { MED_PARTS_ONLY = 1 };
+/* PARTS_ONLY: baking the parts leaves the mesh alone; the host takes the result from med_baked.
+ * EDITS_STAY: edits of the mesh do not reach the parts, and snapshots leave those alone. Only to replay what was recorded when that
+ * was so (tests/fixtures/model_edit). */
+enum { MED_PARTS_ONLY = 1, MED_EDITS_STAY = 2 };
 med_model* med_create(int32_t flags);
 void med_destroy(med_model* m);
 
@@ -251,6 +258,45 @@ int32_t med_flatten_polygon(const float* xyz, int32_t count, float* out);
 /* Its width and height in the same frame. MED_NONE when it has no normal. */
 int32_t med_polygon_size(const float* xyz, int32_t count, float out[2]);
 
+/* ---- Shading ---------------------------------------------------------------------------------------------------------- */
+
+/* A mesh is flat until somebody shades it. Shading follows every edit: moved edges stay sharp, and what an edit took away goes.
+ * `parts`: places in the list, -1 = the faces of no part; NULL = every one. A part keeps its shading while it is hidden. */
+int32_t med_shade_faces(med_model* m, const int32_t* faces, int32_t count, int32_t smooth, med_change* change);
+int32_t med_shade_parts(med_model* m, const int32_t* parts, int32_t count, int32_t smooth, med_change* change);
+/* Smooth, but not across edges sharper than `degrees` (<= 0: across all). faces NULL = those of the parts. The angle is the parts'. */
+int32_t med_shade_auto(med_model* m, const int32_t* parts, int32_t part_count, const int32_t* faces, int32_t face_count, float degrees,
+                       med_change* change);
+/* Edges by their ends, 6 floats each, as they are in the mesh. */
+int32_t med_mark_sharp(med_model* m, const int32_t* parts, int32_t part_count, const float* edges, int32_t edge_count, int32_t sharp,
+                       med_change* change);
+int32_t med_clear_sharp(med_model* m, const int32_t* parts, int32_t part_count, med_change* change);
+/* faces NULL = all of the parts. */
+int32_t med_clear_custom_normals(med_model* m, const int32_t* parts, int32_t part_count, const int32_t* faces, int32_t face_count,
+                                 med_change* change);
+int32_t med_clear_shading(med_model* m, med_change* change);
+
+/* A normal for each render corner: 2 snorm16 (octahedral, as mmd_mesh_normals takes them), -32768 twice at a corner of a flat face.
+ * Returns the corners, or MED_NONE when everything is flat. changed (may be NULL): the first corner and how many differ from the last
+ * call; everything after a new number of corners. Costs nothing while neither mesh nor shading changed. */
+int32_t med_corner_normals(med_model* m, const int16_t** out, int32_t changed[2]);
+
+typedef struct med_shading_info {
+    int32_t part; /* -1: the faces of no part; -2: of a part that is gone */
+    int32_t faces, smooth_faces, sharp_edges, custom_normals;
+    float auto_smooth; /* degrees, 0 = off */
+    const char* key;   /* the part's id, "" for no part */
+} med_shading_info;
+/* Of every part that has faces or shading. Writes up to `capacity`, returns how many. */
+int32_t med_shading_summary(med_model* m, med_shading_info* out, int32_t capacity);
+/* What a part keeps (-1: the faces of no part), to look at with co_shading_*; NULL when all of it is flat. */
+const co_shading* med_part_shading(const med_model* m, int32_t part);
+
+/* From a document with mesh, parts and shading, whose parts the model has already (by id). One without parts: all is `fallback`'s. */
+int32_t med_shading_load(med_model* m, const co_doc* doc, int32_t fallback, med_change* change);
+/* Into a document that has the mesh and the parts as they are written. */
+int32_t med_shading_save(med_model* m, co_doc* doc);
+
 /* ---- Parts ----------------------------------------------------------------------------------------------------------- */
 
 typedef struct med_geometry {
@@ -309,6 +355,16 @@ int32_t med_part_set_geometry(med_model* m, int32_t part, const med_geometry* ge
 int32_t med_part_move_vertex(med_model* m, int32_t part, int32_t vertex, const float xyz[3], med_change* change);
 /* Takes moved render corners back into the geometry of the parts they come from. Bakes nothing. */
 int32_t med_parts_take_corners(med_model* m, const int32_t* corners, const float* xyz, int32_t count);
+/* The same for vertices of the mesh, where they are now: the end of a drag. One that has not moved stays exact. */
+int32_t med_parts_take_vertices(med_model* m, const int32_t* vertices, int32_t count);
+
+/* The last vertices of a part's geometry, which edits of the mesh added since it was given: each lies on the way from a to b (t: how
+ * far), two vertices before it. For what a host keeps by vertex, such as weights. Returns how many. */
+typedef struct med_grown {
+    int32_t a, b;
+    float t;
+} med_grown;
+int32_t med_part_grown(const med_model* m, int32_t part, const med_grown** out);
 
 /* World matrix of a part, and the one its vertices are baked with (MED_NONE while hidden). Return property bits. */
 int32_t med_part_world(med_model* m, int32_t part, float out[16]);
@@ -361,10 +417,12 @@ int32_t med_palette_fill(med_model* m, const float base[16], int32_t base_proper
 
 /* ---- Snapshots -------------------------------------------------------------------------------------------------------- */
 
-/* The mesh, its textures and where its vertices came from; not the parts' geometry. */
+/* The mesh, its textures, its shading and the parts. A snapshot shares what did not change with the model and with other snapshots. */
 med_snapshot* med_capture(med_model* m);
 void med_snapshot_destroy(med_snapshot* s);
-int32_t med_restore(med_model* m, const med_snapshot* s, med_change* change);
+/* since NULL: back to `s`. Else `since` is what somebody went to from `s` (the other end of an undo step), and of the parts only what
+ * differs between the two goes back: a part that was moved or added afterwards, without an undo step, stays so. */
+int32_t med_restore(med_model* m, const med_snapshot* s, const med_snapshot* since, med_change* change);
 int32_t med_same_snapshot(const med_snapshot* a, const med_snapshot* b);
 
 /* ---- Shapes ------------------------------------------------------------------------------------------------------------ */

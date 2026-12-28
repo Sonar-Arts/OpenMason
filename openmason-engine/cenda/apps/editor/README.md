@@ -2,8 +2,8 @@
 
 The shell of OpenMason #7: window, docking, project hub, preferences, plugin host, and the first workspace, a model viewer; and
 what every editing workspace needs (#199): documents, undo, saving, picking, gizmos, the project browser. Workspaces
-are ported one by one (#8), and the Java editor (`openmason-tool`) loses each that is here: so far Character (#202), Animation Graph (#203) and
-Animation (#204). It stays the one to work with for the others. Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
+are ported one by one (#8), and the Java editor (`openmason-tool`) loses each that is here: so far Character (#202), Animation Graph (#203),
+Animation (#204) and the mesh tools (#205). It stays the one to work with for the others. Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
 
 ```
 cmake --preset editor && cmake --build --preset editor --parallel
@@ -17,9 +17,9 @@ only the core is built.
 |---|---|---|
 | `src/core` | values and JSON, files, settings, commands and keys, themes, projects, documents and histories | nothing else |
 | `src/plugin` | manifest, schemas, file types, game targets, their files, script logic, the host ([contract](../../../docs/plugins.md)) | core |
-| `src/model` | `.omo` and containers to something drawable, characters, animations, animation graphs and how they play, what a game has to hold, a template's models, the engine's own histories | core, plugin, the engine |
-| `src/view` | camera, viewport (the engine's own passes and shaders), picking, gizmo, points to drag, a character's joints and sockets, its own eyes, the geometry of a canvas | model, OpenGL |
-| `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, node canvas, characters, graphs, animations, preferences | everything |
+| `src/model` | `.omo` and containers to something drawable, models being edited and the tools for them, characters, animations, animation graphs and how they play, what a game has to hold, a template's models, the engine's own histories | core, plugin, the engine |
+| `src/view` | camera, viewport (the engine's own passes and shaders), a model being edited and its marks, picking, gizmo, points to drag, a character's joints and sockets, its own eyes, the geometry of a canvas | model, OpenGL |
+| `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, models, import, node canvas, characters, graphs, animations, preferences | everything |
 
 - **The picture is the engine's.** The viewer draws through `mmd_*` with the shaders in `engine-core`, and loads models by
   `EntityModelLoader`'s rules. `EditorShellParityGlTest` (openmason-tool, `-Dopenmason.editor.parity=true`) holds it to the
@@ -43,7 +43,7 @@ only the core is built.
 - **Saving.** A file is written beside itself and renamed. It is refused when its content is not what was read, and `SaveFlow`
   asks. Never write a document's file any other way.
 - **Files.** Register `{file type, workspace}` in `Workspaces::openers()` and implement `open_file`. The browser, dropped files,
-  the open dialog and the command line all go through `Editor::open_path`. The viewer has every model container nobody else took.
+  the open dialog and the command line all go through `Editor::open_path`. The viewer has every model container nobody else took; an `.omo` opens in the Model workspace.
 - **3D view.** `ViewportPanel::draw` does camera, gizmo (`Hold`) and clicks. `Viewport::shapes()` takes lines and shapes for the next
   picture (`mdd_*`), `pick` answers a click, `hover` the mouse without waiting. A mesh that is edited brings its own `PickTable`.
 - **Gizmo.** The Java editor's to the last bit, with two differences: its middle scale box works (there it moves nothing), and turns and
@@ -56,6 +56,25 @@ only the core is built.
   `WorkspaceInfo::session` the Java workspace's name. What a project says of workspaces that are not here yet stays.
 - **Thumbnails.** `ProjectBrowser::thumbnails().set_maker(type, ...)` for a file type with a picture of its own. UI documents have
   none until their formats are native (#201).
+
+## Models
+
+`MeshDocument` (`model/mesh_document.hpp`) is an `.omo` as the engine edits it (`mason/model_edit.h`) with its undo history, without a window. The Model
+workspace (`app/mesh_workspace`, with `mesh_parts_panel` and `mesh_properties`) shows it; every tool is a command with a key to rebind (`model.*`).
+
+- **Edits** are `med_*` calls inside `edit()`: one step, all of it or nothing. A drag is `begin`, `go_on` each frame, then `end` or `cancel`. While a drag or a
+  tool is open nothing else may edit (`busy()`, `MeshWorkspace::working()`).
+- **Vertices, edges and faces go by numbers that edits change.** `MeshSelection::follow` keeps what is chosen across an edit; keep no number anywhere else,
+  or let go of it when `numbering()` is another one.
+- **The tools** (`model/mesh_tools.hpp`) know no window: `MeshTool::Input` in, an open drag and lines to show out.
+- **The picture**: `EditModel` sends only what `take_changes()` names, so a drag costs what it moves. `MeshOverlay` draws lines, points and faces over it.
+  On dense meshes short lines fade, and the dots of faces are left out.
+- **The file** (`model/mesh_file.hpp`) is written into a copy of the one that was read: bones, sockets and what this version does not know stay in it. Skin
+  weights, vertex groups and shape keys follow their vertices through edits. Saved unchanged, it keeps its bytes.
+- **Import** (`model/model_import.hpp`, `app/import_dialog.hpp`): glTF and OBJ, on a thread. The model is new and unsaved; its clips go to `Animations/`.
+- **Different from the Java editor on purpose**: parts, materials and transforms can be undone; a cut of the knife happens whole or not at all; a hidden part
+  keeps its geometry in the file; loops, rings and merging have keys; an `.omo` has no texture variants (the section did nothing).
+- "Edit Texture" comes with #208, bones and weights with #206.
 
 ## Characters
 

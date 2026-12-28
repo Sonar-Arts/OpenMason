@@ -23,7 +23,7 @@ public interface ModelCommand {
     void undo();
 
     /**
-     * Human-readable description for UI display (e.g. "Move Vertex", "Knife Cut").
+     * Human-readable description for UI display (e.g. "Move Vertex", "Transform Part").
      */
     String getDescription();
 

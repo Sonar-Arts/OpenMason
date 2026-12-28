@@ -7,11 +7,9 @@ import com.openmason.engine.modeling.editable.EditableMeshSnapshot;
  * Tool-side handle on the engine's exact mesh snapshot
  * ({@link EditableMeshSnapshot}) for snapshot-based undo/redo.
  *
- * <p>Capture and restore are exact: the authoritative editable mesh plus
- * per-face texture mappings and materials are deep-copied, and restoring
- * never re-welds — coincident vertices stay distinct across an undo.
- * Part GEOMETRY is not captured (same as the legacy array snapshot), so
- * commands spanning part-structure changes keep using part-driven paths.
+ * <p>Capture and restore are exact: the authoritative editable mesh, its parts
+ * and the per-face texture mappings and materials, and restoring never
+ * re-welds — coincident vertices stay distinct across an undo.
  *
  * @param snapshot The captured engine snapshot
  */
@@ -27,12 +25,18 @@ public record MeshSnapshot(EditableMeshSnapshot snapshot) {
         return new MeshSnapshot(gmr.captureSnapshot());
     }
 
-    /**
-     * Restore this snapshot's state into the given renderer (exact restore).
-     *
-     * @param gmr The renderer to restore into
-     */
+    /** Restores everything this snapshot holds, exactly. */
     public void restore(EditableModel gmr) {
         gmr.restoreSnapshot(snapshot);
+    }
+
+    /**
+     * One end of an undo step: back to this snapshot from the other one. Parts moved after the step stay where they are.
+     *
+     * @param gmr   The model to restore into
+     * @param since The other end of the step
+     */
+    public void restore(EditableModel gmr, MeshSnapshot since) {
+        gmr.restoreSnapshot(snapshot, since.snapshot);
     }
 }

@@ -41,6 +41,7 @@ public:
     void build_layout(ImGuiID dock_space, ImVec2 size) override;
     std::vector<std::string> panels() const override;
     void draw_toolbar() override;
+    bool keeps(const KeyChord& key) const override;
     void draw_panels(float seconds, bool shown) override;
     bool open_file(const fs::path& file, std::string* error) override;
     void save_session(ProjectSession& project) override;
@@ -71,6 +72,7 @@ private:
     std::unique_ptr<GpuPickTable> table_;
     ViewportPanel panel_;
     ViewOptions options_;
+    ViewportState stored_;  // as the project has them
     std::vector<bool> parts_;
     Camera camera_;
     float time_ = 0;

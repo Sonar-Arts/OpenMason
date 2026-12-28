@@ -1,6 +1,8 @@
 package com.openmason.engine.modeling.core;
 
 import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.format.omo.OMOFormat;
+import com.openmason.engine.format.omo.OmoDocument;
 import com.openmason.engine.modeling.editable.CendaMesh;
 import com.openmason.engine.modeling.parts.MeshRange;
 import com.openmason.engine.modeling.parts.ModelPartDescriptor;
@@ -53,23 +55,23 @@ public final class NativeModel {
     private static final Logger logger = LoggerFactory.getLogger(NativeModel.class);
 
     /** Must equal {@code MED_ABI_VERSION} in model_edit.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
+    static final int EXPECTED_ABI = 2;
 
     /** What an operation that does not apply returns. */
     public static final int NONE = -1;
 
     /** {@link Change#flags}. */
     public static final int DERIVED = 1, STRUCTURE = 2, MOVED = 4, WHOLE = 8, UVS = 16, TRIANGLES = 32, SETTLED = 64,
-        STALE = 128, TEXTURES = 256, BAKED = 512;
+        STALE = 128, TEXTURES = 256, BAKED = 512, NORMALS = 1024;
 
     /** {@link #ints} / {@link #floats}. */
     public static final int POSITIONS = 0, FACE_IDS = 1, LOOP_OFFSETS = 2, LOOP_VERTICES = 3, LOOP_UVS = 4, FACE_AUTHORED = 5,
         SOUP_OFFSETS = 6, SOUP_VERTICES = 7;
 
     private static final int ERR_MEMORY = -4;
-    private static final int PARTS_ONLY = 1, POSED = 1;
+    private static final int PARTS_ONLY = 1, EDITS_STAY = 2, POSED = 1;
     private static final long CHANGE_BYTES = 120, MAPPING_BYTES = 32, MATERIAL_BYTES = 48, GEOMETRY_BYTES = 48,
-        PART_BYTES = 128, PLACEMENT_FLOATS = 12;
+        PART_BYTES = 128, PLACEMENT_FLOATS = 12, SHADING_INFO_BYTES = 32;
 
     private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
@@ -179,10 +181,22 @@ public final class NativeModel {
     private static final MethodHandle PALETTE_FILL = on("med_palette_fill", ADDR, I32, ADDR, ADDR, I32);
     private static final MethodHandle CAPTURE = returning(ADDR, "med_capture", ADDR);
     private static final MethodHandle SNAPSHOT_DESTROY = API.function("med_snapshot_destroy", FunctionDescriptor.ofVoid(ADDR));
-    private static final MethodHandle RESTORE = on("med_restore", ADDR, ADDR);
+    private static final MethodHandle RESTORE = on("med_restore", ADDR, ADDR, ADDR);
     private static final MethodHandle SAME_SNAPSHOT = returning(I32, "med_same_snapshot", ADDR, ADDR);
     private static final MethodHandle SHAPE = returning(I32, "med_shape", I32, ADDR, ADDR);
     private static final MethodHandle WINDING = on("med_analyze_winding", ADDR);
+    private static final MethodHandle SHADE_FACES = on("med_shade_faces", ADDR, I32, I32, ADDR);
+    private static final MethodHandle SHADE_PARTS = on("med_shade_parts", ADDR, I32, I32, ADDR);
+    private static final MethodHandle SHADE_AUTO = on("med_shade_auto", ADDR, I32, ADDR, I32, F32, ADDR);
+    private static final MethodHandle MARK_SHARP = on("med_mark_sharp", ADDR, I32, ADDR, I32, I32, ADDR);
+    private static final MethodHandle CLEAR_SHARP = on("med_clear_sharp", ADDR, I32, ADDR);
+    private static final MethodHandle CLEAR_CUSTOM_NORMALS = on("med_clear_custom_normals", ADDR, I32, ADDR, I32, ADDR);
+    private static final MethodHandle CLEAR_SHADING = on("med_clear_shading", ADDR);
+    private static final MethodHandle CORNER_NORMALS = returning(I32, "med_corner_normals", ADDR, ADDR, ADDR);
+    private static final MethodHandle SHADING_SUMMARY = returning(I32, "med_shading_summary", ADDR, ADDR, I32);
+    private static final MethodHandle PART_SHADING = returning(ADDR, "med_part_shading", ADDR, I32);
+    private static final MethodHandle SHADING_LOAD = on("med_shading_load", ADDR, I32, ADDR);
+    private static final MethodHandle SHADING_SAVE = on("med_shading_save", ADDR);
 
     private static final Cleaner CLEANER = Cleaner.create();
 
@@ -226,13 +240,25 @@ public final class NativeModel {
     private final MemorySegment model;
     private Consumer<Change> listener = NOBODY;
     private int[] results = {};
+    private short[] normals;
+    private boolean normalsPendingFull;
+    private int pendingNormalFirst, pendingNormalCount;
     private long positionsEpoch, facesEpoch, texturesEpoch, partsEpoch;
 
     /** @param partsOnly baking the parts leaves the mesh alone, and the host takes {@link #lastBake()} */
     public NativeModel(boolean partsOnly) {
+        this(partsOnly ? PARTS_ONLY : 0);
+    }
+
+    /** A model whose parts never learn of edits of the mesh, as it was before OpenMason #194: only to replay recorded edits. */
+    public static NativeModel whoseEditsStay() {
+        return new NativeModel(EDITS_STAY);
+    }
+
+    private NativeModel(int flags) {
         API.require();
         try {
-            model = (MemorySegment) CREATE.invokeExact(partsOnly ? PARTS_ONLY : 0);
+            model = (MemorySegment) CREATE.invokeExact(flags);
         } catch (Throwable t) {
             throw NativeApi.rethrow(t);
         }
@@ -612,6 +638,179 @@ public final class NativeModel {
     public int[] cornerSources() {
         ask((arena, none) -> (int) CORNER_SOURCES.invokeExact(model));
         return results;
+    }
+
+    // ── Shading ────────────────────────────────────────────────────────────────
+
+    /** The changed corner-normal range: values is the full array, first/count are corner numbers. */
+    public record NormalUpdate(short[] values, int first, int count) {
+    }
+
+    /** One row of {@code med_shading_info}. */
+    public record ShadingSummary(int part, int faces, int smoothFaces, int sharpEdges, int customNormals,
+                                 float autoSmoothDegrees, String key) {
+    }
+
+    public void shadeFaces(int[] faces, boolean smooth) {
+        edit((arena, change) -> (int) SHADE_FACES.invokeExact(model, of(arena, faces), count(faces), smooth ? 1 : 0,
+            change));
+    }
+
+    public void shadeParts(int[] parts, boolean smooth) {
+        edit((arena, change) -> (int) SHADE_PARTS.invokeExact(model, of(arena, parts), count(parts), smooth ? 1 : 0,
+            change));
+    }
+
+    public void shadeAuto(int[] parts, int[] faces, float degrees) {
+        edit((arena, change) -> (int) SHADE_AUTO.invokeExact(model, of(arena, parts), count(parts), of(arena, faces),
+            count(faces), degrees, change));
+    }
+
+    public void markSharp(int[] parts, float[] edges, boolean sharp) {
+        edit((arena, change) -> (int) MARK_SHARP.invokeExact(model, of(arena, parts), count(parts), of(arena, edges),
+            count(edges, 6), sharp ? 1 : 0, change));
+    }
+
+    public void clearSharp(int[] parts) {
+        edit((arena, change) -> (int) CLEAR_SHARP.invokeExact(model, of(arena, parts), count(parts), change));
+    }
+
+    public void clearCustomNormals(int[] parts, int[] faces) {
+        edit((arena, change) -> (int) CLEAR_CUSTOM_NORMALS.invokeExact(model, of(arena, parts), count(parts),
+            of(arena, faces), count(faces), change));
+    }
+
+    public void clearShading() {
+        edit((arena, change) -> (int) CLEAR_SHADING.invokeExact(model, change));
+    }
+
+    /**
+     * The full corner-normal array and the range native code says changed. The array is copied only when native code
+     * reports a change; an unchanged read returns the previous array without copying it.
+     */
+    public NormalUpdate cornerNormals() {
+        return readCornerNormals(false);
+    }
+
+    /** The normals for a GPU upload, including changes somebody read through {@link #cornerNormals()} first. */
+    public NormalUpdate cornerNormalsForUpload() {
+        return readCornerNormals(true);
+    }
+
+    private NormalUpdate readCornerNormals(boolean forUpload) {
+        NormalUpdate[] out = new NormalUpdate[1];
+        plain((arena, none) -> {
+            MemorySegment pointer = arena.allocate(ADDR);
+            MemorySegment changed = arena.allocate(I32, 2);
+            int n = (int) CORNER_NORMALS.invokeExact(model, pointer, changed);
+            int first = changed.get(I32, 0);
+            int count = changed.get(I32, 4);
+            int oldCount = normals == null ? 0 : normals.length / 2;
+            if (n <= 0) {
+                normals = null;
+                if (oldCount > 0 || normalsPendingFull || pendingNormalCount > 0) noteNormalChange(true, 0, 0, oldCount);
+                out[0] = new NormalUpdate(null, 0, oldCount);
+            } else {
+                boolean resized = normals == null || normals.length != n * 2;
+                if (resized || count > 0) {
+                    normals = pointer.get(ADDR, 0).reinterpret(4L * n).toArray(I16);
+                    if (resized) {
+                        first = 0;
+                        count = n;
+                    }
+                    noteNormalChange(resized, first, count, oldCount);
+                }
+                out[0] = new NormalUpdate(normals, first, count);
+            }
+            if (forUpload) out[0] = takePendingNormals();
+            return n;
+        });
+        return out[0];
+    }
+
+    private void noteNormalChange(boolean full, int first, int count, int oldCount) {
+        if (full) {
+            normalsPendingFull = true;
+            pendingNormalCount = Math.max(pendingNormalCount, oldCount);
+            return;
+        }
+        if (normalsPendingFull || count <= 0) return;
+        if (pendingNormalCount == 0) {
+            pendingNormalFirst = first;
+            pendingNormalCount = count;
+            return;
+        }
+        int pendingEnd = pendingNormalFirst + pendingNormalCount;
+        int end = first + count;
+        if (first <= pendingEnd && pendingNormalFirst <= end) {
+            pendingNormalFirst = Math.min(pendingNormalFirst, first);
+            pendingNormalCount = Math.max(pendingEnd, end) - pendingNormalFirst;
+        } else {
+            normalsPendingFull = true;
+        }
+    }
+
+    private NormalUpdate takePendingNormals() {
+        NormalUpdate out;
+        if (normalsPendingFull) {
+            int count = normals != null ? normals.length / 2 : pendingNormalCount;
+            out = new NormalUpdate(normals, 0, count);
+        } else {
+            out = new NormalUpdate(normals, pendingNormalFirst, pendingNormalCount);
+        }
+        normalsPendingFull = false;
+        pendingNormalFirst = 0;
+        pendingNormalCount = 0;
+        return out;
+    }
+
+    /** Every part (or the unowned faces) that has faces or shading. */
+    @SuppressWarnings("unchecked")
+    public List<ShadingSummary> shadingSummary() {
+        List<ShadingSummary>[] out = new List[1];
+        plain((arena, none) -> {
+            int n = check((int) SHADING_SUMMARY.invokeExact(model, NULL, 0));
+            if (n == 0) {
+                out[0] = List.of();
+                return 0;
+            }
+            MemorySegment table = arena.allocate(SHADING_INFO_BYTES * n, 8);
+            check((int) SHADING_SUMMARY.invokeExact(model, table, n));
+            List<ShadingSummary> rows = new ArrayList<>(n);
+            for (int i = 0; i < n; i++) {
+                MemorySegment s = table.asSlice(SHADING_INFO_BYTES * i, SHADING_INFO_BYTES);
+                rows.add(new ShadingSummary(s.get(I32, 0), s.get(I32, 4), s.get(I32, 8), s.get(I32, 12),
+                    s.get(I32, 16), s.get(F32, 20), NativeApi.text(s.get(ADDR, 24))));
+            }
+            out[0] = rows;
+            return n;
+        });
+        return out[0];
+    }
+
+    /** The native store of a part place, or NULL when it has none. */
+    public MemorySegment partShading(int part) {
+        try {
+            MemorySegment h = (MemorySegment) PART_SHADING.invokeExact(model, part);
+            if (h.equals(NULL)) {
+                String error = lastError();
+                if (error != null && !error.isEmpty()) throw new IllegalArgumentException(error);
+            }
+            return h;
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
+    }
+
+    /** Loads shading from a document whose mesh and parts match this model. */
+    public void shadingLoad(OmoDocument doc, int fallback) {
+        edit((arena, change) -> (int) SHADING_LOAD.invokeExact(model, doc.handle(), fallback, change));
+    }
+
+    /** Writes this model's shading into a document that already has the mesh and parts being saved. */
+    public OMOFormat.ShadingData shadingSave(OmoDocument doc) {
+        plain((arena, none) -> (int) SHADING_SAVE.invokeExact(model, doc.handle()));
+        return doc.shading();
     }
 
     // ── Textures ───────────────────────────────────────────────────────────────
@@ -1136,7 +1335,7 @@ public final class NativeModel {
 
     // ── Snapshots ──────────────────────────────────────────────────────────────
 
-    /** The mesh, its textures and where its vertices came from. Never changes. */
+    /** The mesh, its textures, its parts and its shading. Never changes. */
     public static final class Snapshot {
         private final MemorySegment snapshot;
 
@@ -1164,8 +1363,13 @@ public final class NativeModel {
         }
     }
 
-    public void restore(Snapshot s) {
-        edit((arena, change) -> (int) RESTORE.invokeExact(model, s.snapshot, change));
+    /**
+     * @param since null = everything as it was. Else what somebody went to from {@code s}, the other end of an undo step: of the
+     *              parts only what differs between the two goes back
+     */
+    public void restore(Snapshot s, Snapshot since) {
+        MemorySegment other = since != null ? since.snapshot : NULL;
+        edit((arena, change) -> (int) RESTORE.invokeExact(model, s.snapshot, other, change));
     }
 
     // ── Shapes, winding ────────────────────────────────────────────────────────

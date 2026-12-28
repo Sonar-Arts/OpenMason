@@ -22,10 +22,6 @@ import com.openmason.main.systems.viewport.state.FaceSelectionState;
 import com.openmason.main.systems.viewport.state.EditMode;
 import com.openmason.main.systems.viewport.state.EditModeManager;
 import com.openmason.main.systems.viewport.ViewportUIState;
-import com.openmason.main.systems.rendering.model.editing.subrenders.vertex.VertexTranslationHandler;
-import com.openmason.main.systems.rendering.model.editing.subrenders.edge.EdgeTranslationHandler;
-import com.openmason.main.systems.rendering.model.editing.subrenders.face.FaceTranslationHandler;
-import com.openmason.main.systems.viewport.viewportRendering.TranslationCoordinator;
 import com.openmason.main.systems.rendering.model.editing.subrenders.edge.EdgeRenderer;
 import com.openmason.main.systems.rendering.model.editing.subrenders.face.FaceRenderer;
 import com.openmason.main.systems.rendering.model.editing.subrenders.vertex.VertexRenderer;
@@ -58,7 +54,6 @@ public class ViewportController {
     private final RenderingState renderingState;
     private final TransformState transformState;
     private final VertexSelectionState vertexSelectionState;
-    private final com.openmason.main.systems.viewport.state.EdgeSelectionState edgeSelectionState;
     private final FaceSelectionState faceSelectionState;
 
     // ========== Renderers ==========
@@ -99,9 +94,6 @@ public class ViewportController {
     // ========== Undo/Redo ==========
     private final ModelCommandHistory commandHistory;
     private RendererSynchronizer rendererSynchronizer;
-
-    // ========== Services ==========
-    private com.openmason.main.systems.services.EdgeOperationService edgeOperationService;
 
     /**
      * Whether this viewport's OpenGL resources (shaders, framebuffer, renderers, render
@@ -150,7 +142,6 @@ public class ViewportController {
         this.renderingState = new RenderingState();
         this.transformState = new TransformState();
         this.vertexSelectionState = new VertexSelectionState();
-        this.edgeSelectionState = new com.openmason.main.systems.viewport.state.EdgeSelectionState();
         this.faceSelectionState = new FaceSelectionState();
 
         this.gizmoState = new GizmoState();
@@ -288,12 +279,6 @@ public class ViewportController {
             this.viewportRenderPipeline.setWeightPaint(weightPaintState, this::getSkinAuthoring);
             inputHandler.setWeightPaint(weightPaintState, this::getSkinAuthoring, skinHistory, transformState);
 
-            // Initialize EdgeOperationService after ViewportRenderPipeline is ready
-            this.edgeOperationService = new com.openmason.main.systems.services.EdgeOperationService(
-                    viewportRenderPipeline, edgeSelectionState
-            );
-            logger.debug("EdgeOperationService initialized");
-
             // Load vertex point size from config
             try {
                 omConfig omConfig = new omConfig();
@@ -310,9 +295,6 @@ public class ViewportController {
             if (viewportRenderPipeline.getVertexRenderer() != null) {
                 inputHandler.setVertexRenderer(viewportRenderPipeline.getVertexRenderer());
             }
-            if (viewportRenderPipeline.getEdgeRenderer() != null) {
-                inputHandler.setEdgeRenderer(viewportRenderPipeline.getEdgeRenderer());
-            }
             if (viewportRenderPipeline.getFaceRenderer() != null) {
                 inputHandler.setFaceRenderer(viewportRenderPipeline.getFaceRenderer());
             }
@@ -320,10 +302,6 @@ public class ViewportController {
             // Connect vertex selection state for vertex manipulation
             inputHandler.setVertexSelectionState(vertexSelectionState);
             logger.debug("Vertex selection state connected to input handler");
-
-            // Connect edge selection state for edge manipulation
-            inputHandler.setEdgeSelectionState(edgeSelectionState);
-            logger.debug("Edge selection state connected to input handler");
 
             // Connect face selection state for face manipulation
             inputHandler.setFaceSelectionState(faceSelectionState);
@@ -333,109 +311,32 @@ public class ViewportController {
             inputHandler.setTransformState(transformState);
             logger.debug("Transform state connected to input handler");
 
-            // Connect model renderer for edge insertion (J key) and knife tool (K key)
+            // Connect model renderer for box-select face identities
             inputHandler.setModelRenderer(modelRenderer);
-            logger.debug("Model renderer connected to input handler for edge insertion");
+            logger.debug("Model renderer connected to input handler for box select");
 
-            // Connect knife preview renderer for visual feedback
-            if (viewportRenderPipeline.getKnifePreviewRenderer() != null) {
-                inputHandler.setKnifePreviewRenderer(viewportRenderPipeline.getKnifePreviewRenderer());
-                logger.debug("Knife preview renderer connected to input handler");
-            }
-
-            // Connect modal tool preview renderer (inset/extrude overlay lines)
-            if (viewportRenderPipeline.getToolPreviewRenderer() != null) {
-                inputHandler.setToolPreviewRenderer(viewportRenderPipeline.getToolPreviewRenderer());
-                logger.debug("Tool preview renderer connected to input handler");
-            }
-
-            // Connect viewport state so knife tool uses global grid snapping
-            inputHandler.setKnifeViewportState(viewportState);
-
-            // Create translation handlers and coordinator
-            if (viewportRenderPipeline.getVertexRenderer() != null && viewportRenderPipeline.getEdgeRenderer() != null &&
-                viewportRenderPipeline.getFaceRenderer() != null && viewportRenderPipeline.getBlockModelRenderer() != null) {
-
-                // Create vertex translation handler
-                VertexTranslationHandler vertexTranslationHandler = new VertexTranslationHandler(
-                    vertexSelectionState,
-                    viewportRenderPipeline.getVertexRenderer(),
-                    viewportRenderPipeline.getEdgeRenderer(),
-                    viewportRenderPipeline.getFaceRenderer(),
-                    viewportRenderPipeline.getBlockModelRenderer(),
-                    viewportState,
-                        viewportRenderPipeline,
-                    transformState
-                );
-                logger.debug("Vertex translation handler created");
-
-                // Create edge translation handler
-                EdgeTranslationHandler edgeTranslationHandler = new EdgeTranslationHandler(
-                    edgeSelectionState,
-                    viewportRenderPipeline.getEdgeRenderer(),
-                    viewportRenderPipeline.getVertexRenderer(),
-                    viewportRenderPipeline.getFaceRenderer(),
-                    viewportRenderPipeline.getBlockModelRenderer(),
-                    viewportState,
-                        viewportRenderPipeline,
-                    transformState
-                );
-                logger.debug("Edge translation handler created");
-
-                // Create face translation handler
-                FaceTranslationHandler faceTranslationHandler = new FaceTranslationHandler(
-                    faceSelectionState,
-                    viewportRenderPipeline.getFaceRenderer(),
-                    viewportRenderPipeline.getVertexRenderer(),
-                    viewportRenderPipeline.getEdgeRenderer(),
-                    viewportRenderPipeline.getBlockModelRenderer(),
-                    viewportState,
-                        viewportRenderPipeline,
-                    transformState
-                );
-                logger.debug("Face translation handler created");
-
-                // Create coordinator to manage mutual exclusion between handlers
-                TranslationCoordinator translationCoordinator = new TranslationCoordinator(
-                    vertexTranslationHandler,
-                    edgeTranslationHandler,
-                    faceTranslationHandler
-                );
-                logger.debug("Translation coordinator created");
-
-                // Connect coordinator to input handler
-                inputHandler.setTranslationCoordinator(translationCoordinator);
-                logger.debug("Translation coordinator connected to input handler");
-
-                // Wire undo/redo command history to all handlers and services
+            // Wire undo/redo command history for gizmo drags and MCP snapshot commands.
+            if (viewportRenderPipeline.getVertexRenderer() != null
+                    && viewportRenderPipeline.getFaceRenderer() != null
+                    && viewportRenderPipeline.getBlockModelRenderer() != null) {
                 RendererSynchronizer synchronizer = new RendererSynchronizer(
                     modelRenderer,
                     viewportRenderPipeline.getFaceRenderer(),
                     vertexSelectionState,
-                    edgeSelectionState,
                     faceSelectionState
                 );
                 this.rendererSynchronizer = synchronizer;
-                vertexTranslationHandler.setCommandHistory(commandHistory, synchronizer);
-                edgeTranslationHandler.setCommandHistory(commandHistory, synchronizer);
-                faceTranslationHandler.setCommandHistory(commandHistory, synchronizer);
-                if (edgeOperationService != null) {
-                    edgeOperationService.setCommandHistory(commandHistory, synchronizer);
-                }
-                inputHandler.setCommandHistory(commandHistory, synchronizer);
                 // The gizmo reports finished drags; the bridge turns them into this
                 // editor's undo entries. Keeps ModelCommandHistory out of the widget.
                 gizmoUndoBridge.setCommandHistory(commandHistory);
                 gizmoRenderer.setUndoSink(gizmoUndoBridge);
-                logger.debug("Undo/redo command history wired to all handlers");
+                logger.debug("Undo/redo command history wired for gizmo drags");
 
                 // Connect selection components to EditModeManager for clearing on mode switch
                 EditModeManager.getInstance().setSelectionComponents(
                     vertexSelectionState,
-                    edgeSelectionState,
                     faceSelectionState,
                     viewportRenderPipeline.getVertexRenderer(),
-                    viewportRenderPipeline.getEdgeRenderer(),
                     viewportRenderPipeline.getFaceRenderer()
                 );
                 logger.debug("Selection components connected to EditModeManager");
@@ -534,8 +435,8 @@ public class ViewportController {
      * <p><b>SOLID Refactored:</b> Delegates to ContentTypeManager → ModelContentLoader.
      */
     public void loadModel(BlockModel blockModel) {
-        // Reset edit mode to NONE — this also cancels active drags and
-        // clears all vertex/edge/face selections + renderer highlights
+        // Reset edit mode to NONE — this also clears vertex/face selections
+        // and renderer highlights
         EditModeManager.getInstance().setMode(EditMode.NONE);
         setShowVertices(false);
         setEditingFaceIndex(-1);
@@ -665,15 +566,6 @@ public class ViewportController {
 
     // ========== Transform ==========
 
-    /** Set position, rotation, and non-uniform scale */
-    public void setModelTransform(float posX, float posY, float posZ,
-                                  float rotX, float rotY, float rotZ,
-                                  float scaleX, float scaleY, float scaleZ) {
-        transformState.setPosition(posX, posY, posZ);
-        transformState.setRotation(rotX, rotY, rotZ);
-        transformState.setScale(scaleX, scaleY, scaleZ);
-    }
-
     /** Reset transform to defaults */
     public void resetModelTransform() {
         transformState.reset();
@@ -727,45 +619,11 @@ public class ViewportController {
         }
     }
 
-    // ========== Edge Operations (Delegated to EdgeOperationService) ==========
-
-    /**
-     * Subdivide the currently hovered edge at its midpoint.
-     * Delegates to EdgeOperationService for proper separation of concerns.
-     *
-     * @return Index of newly created vertex, or -1 if failed
-     */
-    public int subdivideHoveredEdge() {
-        if (edgeOperationService == null) {
-            logger.warn("Cannot subdivide edge: EdgeOperationService not initialized");
-            return -1;
-        }
-        return edgeOperationService.subdivideHoveredEdge();
-    }
-
-    /**
-     * Subdivide all currently selected edges at their midpoints.
-     * If no edges are selected, falls back to subdividing the hovered edge.
-     * Delegates to EdgeOperationService for proper separation of concerns.
-     *
-     * @return Number of edges successfully subdivided
-     */
-    public int subdivideSelectedEdges() {
-        if (edgeOperationService == null) {
-            logger.warn("Cannot subdivide edges: EdgeOperationService not initialized");
-            return 0;
-        }
-        return edgeOperationService.subdivideSelectedEdges();
-    }
-
     // ========== Component Accessors ==========
 
     public ViewerCamera getCamera() { return viewportCamera; }
     public ViewportInputHandler getInputHandler() { return inputHandler; }
     public FaceSelectionState getFaceSelectionState() { return faceSelectionState; }
-    public com.openmason.main.systems.viewport.state.EdgeSelectionState getEdgeSelectionState() {
-        return edgeSelectionState;
-    }
     public EditableModel getModelRenderer() { return modelRenderer; }
     public com.openmason.engine.modeling.parts.ModelPartManager getPartManager() {
         return modelRenderer.getPartManager();
@@ -925,40 +783,6 @@ public class ViewportController {
     public RendererSynchronizer getRendererSynchronizer() { return rendererSynchronizer; }
 
     /**
-     * Toggle the knife tool from keybind (K key).
-     * Delegates to ViewportInputHandler → KnifeToolController.
-     */
-    public void toggleKnifeTool() {
-        if (inputHandler != null) {
-            inputHandler.toggleKnifeTool();
-        }
-    }
-
-    /**
-     * @return true if the knife tool is currently active
-     */
-    public boolean isKnifeToolActive() {
-        return inputHandler != null && inputHandler.isKnifeToolActive();
-    }
-
-    /**
-     * Start scale mode from keybind (S key), or confirm an in-progress scale.
-     * Delegates to ViewportInputHandler → ScaleToolController.
-     */
-    public void startScaleMode() {
-        if (inputHandler != null) {
-            inputHandler.startScaleMode();
-        }
-    }
-
-    /**
-     * @return true if the scale tool is currently active
-     */
-    public boolean isScaleToolActive() {
-        return inputHandler != null && inputHandler.isScaleToolActive();
-    }
-
-    /**
      * Toggle box select from keybind (B key).
      * Delegates to ViewportInputHandler → BoxSelectController.
      */
@@ -982,54 +806,6 @@ public class ViewportController {
         return inputHandler != null ? inputHandler.getBoxSelectRect() : null;
     }
 
-    /**
-     * Start inset mode from keybind (I key), or confirm an in-progress inset.
-     * Delegates to ViewportInputHandler → FaceModalToolController.
-     */
-    public void startInsetMode() {
-        if (inputHandler != null) {
-            inputHandler.startInsetMode();
-        }
-    }
-
-    /**
-     * Start extrude mode from keybind (E key), or confirm an in-progress extrude.
-     * Delegates to ViewportInputHandler → FaceModalToolController.
-     */
-    public void startExtrudeMode() {
-        if (inputHandler != null) {
-            inputHandler.startExtrudeMode();
-        }
-    }
-
-    /**
-     * @return true if the inset tool is currently active
-     */
-    public boolean isInsetToolActive() {
-        return inputHandler != null && inputHandler.isInsetToolActive();
-    }
-
-    /**
-     * @return true if the extrude tool is currently active
-     */
-    public boolean isExtrudeToolActive() {
-        return inputHandler != null && inputHandler.isExtrudeToolActive();
-    }
-
-    /**
-     * Start grab mode from keybind (G key).
-     * Blender-style: Press G to grab and move all selected items.
-     *
-     * @return true if grab started successfully, false otherwise
-     */
-    public boolean startGrabMode() {
-        if (inputHandler == null) {
-            logger.warn("Cannot start grab: input handler not initialized");
-            return false;
-        }
-        return inputHandler.startGrabMode();
-    }
-
     public void resetCamera() {
         if (viewportCamera != null) viewportCamera.reset();
     }
@@ -1043,18 +819,6 @@ public class ViewportController {
     public int getFramebufferWidth() { return modelViewer.framebufferWidth(); }
     public int getFramebufferHeight() { return modelViewer.framebufferHeight(); }
     public boolean isInitialized() { return glInitialized; }
-
-    public float getModelPositionX() { return transformState.getPositionX(); }
-    public float getModelPositionY() { return transformState.getPositionY(); }
-    public float getModelPositionZ() { return transformState.getPositionZ(); }
-    public float getModelRotationX() { return transformState.getRotationX(); }
-    public float getModelRotationY() { return transformState.getRotationY(); }
-    public float getModelRotationZ() { return transformState.getRotationZ(); }
-    public float getModelScaleX() { return transformState.getScaleX(); }
-    public float getModelScaleY() { return transformState.getScaleY(); }
-    public float getModelScaleZ() { return transformState.getScaleZ(); }
-    public float getMinScale() { return TransformState.getMinScale(); }
-    public float getMaxScale() { return TransformState.getMaxScale(); }
 
     // ========== Gizmo API ==========
 
