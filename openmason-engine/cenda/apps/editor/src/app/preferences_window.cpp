@@ -5,6 +5,7 @@
 #include <imgui_stdlib.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <format>
 
@@ -79,6 +80,27 @@ void PreferencesWindow::general() {
     };
     slider("Turning", pref::kMouseSensitivity, 3);
     slider("Panning", pref::kPanSensitivity, 1);
+    section("Model Editor");
+    constexpr std::array<std::pair<const char*, const char*>, 5> steps{{{"1 Block (1.0)", "1.0"}, {"1/2 Block (0.5)", "0.5"}, {"1/4 Block (0.25)", "0.25"},
+                                                                        {"1/8 Block (0.125)", "0.125"}, {"1/16 Block (0.0625)", "0.0625"}}};
+    const double step = p.number(pref::kSnapStep, 0.5);
+    const auto now = std::ranges::find_if(steps, [&](const auto& s) { return std::abs(std::stod(s.second) - step) < 1e-6; });
+    ImGui::SetNextItemWidth(em * 16);
+    if (ImGui::BeginCombo("Grid Snapping Increment", now == steps.end() ? "" : now->first)) {
+        for (const auto& [name, value] : steps) {
+            if (ImGui::Selectable(name, now != steps.end() && now->first == name)) p.set(pref::kSnapStep, value);
+        }
+        ImGui::EndCombo();
+    }
+    constexpr std::array<std::pair<const char*, const char*>, 2> displays{{{"Manual Toggle", "MANUAL_TOGGLE"}, {"Auto-Show on Selection", "AUTO_SHOW_ON_SELECT"}}};
+    const bool manual = p.text(pref::kGizmoDisplay) == "MANUAL_TOGGLE";
+    ImGui::SetNextItemWidth(em * 16);
+    if (ImGui::BeginCombo("Gizmo Display Mode", displays[manual ? 0 : 1].first)) {
+        for (const auto& [name, value] : displays) {
+            if (ImGui::Selectable(name, manual == (std::string_view(value) == "MANUAL_TOGGLE"))) p.set(pref::kGizmoDisplay, value);
+        }
+        ImGui::EndCombo();
+    }
     section("Performance");
     bool vsync = p.flag(pref::kVsync, true);
     if (ImGui::Checkbox("Wait for the screen (VSync)", &vsync)) p.set(pref::kVsync, vsync), e_.general_changed();

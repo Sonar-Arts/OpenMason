@@ -52,6 +52,8 @@ public:
 
     // ---- Commands. Each does nothing when there is nothing for it to do.
     void frame();
+    void fit();         // the Java editor's: one direction, the distance stays
+    void reset_view();
     void set_mode(MeshMode mode);
     void next_mode();
     enum class Tool { grab, scale, inset, extrude, knife };
@@ -67,13 +69,14 @@ public:
     void choose_loop(bool ring);  // from what is under the mouse
     void toggle_snap();
     void toggle_walk();
+    void toggle_gizmo();
     bool working() const { return active() && (active()->busy() || active()->tool || active()->boxing); }  // then nothing else may edit
     ViewOptions& options() { return options_; }
     Gizmo& gizmo() { return gizmo_; }
-    bool& shows_gizmo() { return shows_gizmo_; }
+    bool shows_gizmo() const { return shows_gizmo_; }
     bool& shows_edges() { return shows_edges_; }
 
-    std::function<void()> on_new, on_import, on_open;  // somebody asks for one
+    std::function<void()> on_open;  // somebody asks for a file
     std::function<std::string(const char* command)> key_of;  // its key, "" for none
     std::function<void(const std::vector<std::string>& extensions, std::function<void(const fs::path&)>)> pick_picture;
     std::function<void(const std::string&)> say;
@@ -103,6 +106,12 @@ private:
     void draw_header(OpenMesh& m);
     void draw_marks(OpenMesh& m);  // what is going on, over the picture
     void draw_pane(OpenMesh& m);
+    void draw_pane_close();
+    void draw_camera_pane(Camera& c);
+    void draw_rendering_pane();
+    void draw_transform_pane();
+    void follow_choice(const OpenMesh& m);  // the gizmo shows while parts are chosen
+    bool gizmo_is_automatic() const;
     std::string tip(const std::string& text, const char* command) const;
     void work_tool(OpenMesh& m);
     void finish_tool(OpenMesh& m);
@@ -149,7 +158,12 @@ private:
     Gizmo gizmo_;
     std::vector<std::pair<std::int32_t, std::array<float, 12>>> grabbed_;  // the parts the gizmo moves, as they were
     Transform before_;        // what it started from
-    bool shows_gizmo_ = true, shows_edges_ = false, snaps_ = false;
+    int look_ = 0;  // the direction that was picked last
+    const OpenMesh* seen_ = nullptr;
+    std::vector<std::string> seen_parts_;
+    bool overridden_ = false;  // by the key, until something else is chosen
+    std::string snap_setting_;
+    bool shows_gizmo_ = false, shows_edges_ = false, snaps_ = false;
     float snap_step_ = 0.5f;
     // What somebody is typing or choosing in the panels.
     std::string renaming_, name_;

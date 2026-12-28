@@ -25,7 +25,7 @@ struct CardUse {
     bool opened = false;   // clicked twice
     bool menu = false;     // clicked with the right button
 };
-// Two lines of title and two of text at most; what does not fit ends in "...".
+// Two lines of title and two of text at most.
 CardUse card(const char* id, ImVec2 size, const CardText& text, bool selected);
 // One line each.
 CardUse list_row(const char* id, ImVec2 size, const CardText& text, bool selected);

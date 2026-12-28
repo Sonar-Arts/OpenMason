@@ -33,6 +33,15 @@ only the core is built.
   `OPENMASON_WINDOW_SYSTEM` overrides. NVIDIA's threaded dispatch is off (`app/window.cpp` says why).
 - **Text ImGui draws is ASCII**, but for the dot of the hub, which the font has. Tab bars with menus go inside a `RightClickGuard`.
 
+## Ported screens match the Java editor
+
+**Parity is expected. An improvement needs explicit permission, or has to be asked for.** A screen or workspace that is ported has the Java editor's controls, texts, measures, defaults and behaviour, also where
+those look odd. Before writing one, read its Java view code and take the numbers from there; afterwards compare the two side by side.
+
+- Adding what Java does not have, leaving something out, or fixing what seems wrong there: ask the owner first and wait for a yes, unless they asked for it themselves.
+  Telling them afterwards is not asking.
+- A difference that cannot be avoided, or was agreed on, is written down in the section of that screen, with the reason.
+
 ## An editing workspace
 
 `Placer` in `tests/editor_ui_test.cpp` is a small one that uses all of this.
@@ -68,8 +77,7 @@ Its measures are the Java hub's, checked against a picture of it.
 
 The editor is drawn at the same size on every display, as the Java one is, unless Preferences > Appearance > "Follow the display's scaling" is on.
 
-Different from the Java editor on purpose: a project can be renamed before it was ever opened; "Remove from List" is offered only where it helps (a project in the
-projects folder is found again at once), and deleting the file is a choice of its own. The Java hub stays as long as the Java editor starts with it (#10).
+Different from the Java editor: a new project does not write over one that is there. The Java hub stays as long as the Java editor starts with it (#10).
 
 ## Models
 
@@ -88,9 +96,9 @@ workspace (`app/mesh_workspace`, with `mesh_parts_panel` and `mesh_properties`) 
 - **Import** (`model/model_import.hpp`, `app/import_dialog.hpp`): glTF and OBJ, on a thread. The model is new and unsaved; its clips go to `Animations/`.
 - **Different from the Java editor on purpose**: parts, materials and transforms can be undone; a cut of the knife happens whole or not at all; a hidden part
   keeps its geometry in the file; loops, rings and merging have keys; an `.omo` has no texture variants (the section did nothing).
-- **Toolbars** (`app/toolbar.hpp`) are the Java editor's: files and zoom above the panels, gizmo, camera and display above the picture, "Camera", "Rendering" and
-  "Transform" as panels over its left edge, and labels in the picture for what is going on. "Front" shows the front here (-Z); the Java editor showed the back.
-  Only Tab changes what is edited (parts, vertices, edges, faces): no buttons for it. The grid lies at height 0, wherever the model is.
+- **Toolbars** (`app/toolbar.hpp`) are the Java editor's, to the texts: files and camera above the panels, gizmo, camera and display above the picture, "Camera", "Rendering"
+  and "Transform" as panels over its left edge, and labels in the picture. Only Tab changes what is edited: no buttons for it. The grid lies at height 0, wherever the
+  model is. The gizmo shows while a part is chosen (Preferences > General > "Gizmo Display Mode").
 - "Edit Texture" comes with #208, bones and weights with #206.
 
 ## Characters

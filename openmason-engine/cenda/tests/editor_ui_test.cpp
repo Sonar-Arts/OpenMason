@@ -154,8 +154,9 @@ void hub_and_project(const AppPaths& paths, Window& window) {
     // New project, by the button and the keyboard.
     s.press("##hub-nav", {"+  New Project"});
     CHECK(Session::window("##hub-panel"));
+    s.press("##hub-panel", {"##name"});
     s.type("My Fence");
-    s.key(ImGuiKey_Enter);
+    s.press("##hub-panel", {"Create Project"});
     const fs::path file = paths.projects() / "My Fence" / "My Fence.omp";
     CHECK(fs::exists(file) && !s.editor.in_hub() && s.editor.session().is_open());
     CHECK(s.editor.session().target() == "stonebreak");  // the first game there is
@@ -165,8 +166,7 @@ void hub_and_project(const AppPaths& paths, Window& window) {
     const fs::path shapes = paths.projects() / "Biome";
     s.run("project.new");  // nothing to save: straight to the hub with the panel
     CHECK(s.editor.in_hub() && Session::window("##hub-panel"));
-    s.key(ImGuiKey_Escape);
-    s.key(ImGuiKey_Escape);
+    s.press("##hub-nav", {"Home"});
     s.frames(40, 0.05f);
     CHECK(!Session::window("##hub-panel"));
 
@@ -208,7 +208,7 @@ void hub(const AppPaths& paths, Window& window) {
     const fs::path beta = projects / "Beta" / "Beta.omp";
     const fs::path external = local.data / "External" / "External.omp";
     const fs::path missing = local.data / "Missing" / "Missing.omp";
-    const fs::path keep = external.parent_path() / "keep.txt";
+    const fs::path keep = alpha.parent_path() / "keep.txt";
     std::string error;
     ProjectSession alpha_project, beta_project, external_project;
     CHECK(alpha_project.save_as(alpha, "Alpha", &error));
@@ -235,10 +235,7 @@ void hub(const AppPaths& paths, Window& window) {
         return name;
     };
     const auto close_panel = [&] {
-        if (Session::window("##hub-panel")) {
-            s.key(ImGuiKey_Escape);
-            s.key(ImGuiKey_Escape);
-        }
+        s.press("##hub-nav", {"Home"});
         s.frames(40, 0.05f);
     };
 
@@ -283,10 +280,13 @@ void hub(const AppPaths& paths, Window& window) {
     s.key(ImGuiKey_A, true);
     s.key(ImGuiKey_Backspace);
 
-    // Renaming changes both the file and the id used by the project list.
+    // Only what was opened once can be renamed: Alpha was, just now, Beta never.
+    s.press("##hub-body", {beta_id.c_str()});
+    s.press("##hub-panel", {"Rename"});
+    CHECK(!Session::popup("Rename Project"));
     s.press("##hub-body", {alpha_id.c_str()});
-    s.press("##hub-panel", {"Rename..."});
-    CHECK(Session::window("Rename Project"));
+    s.press("##hub-panel", {"Rename"});
+    CHECK(Session::popup("Rename Project"));
     s.key(ImGuiKey_A, true);
     s.type("Renamed");
     s.key(ImGuiKey_Enter);
@@ -298,19 +298,26 @@ void hub(const AppPaths& paths, Window& window) {
     CHECK(Session::window("##hub-panel"));
     close_panel();
 
-    // Deleting a project leaves the other files beside it alone.
-    s.press("##hub-body", {external_id.c_str()});
-    s.press("##hub-panel", {"Delete..."});
-    CHECK(Session::window("Delete Project"));
-    s.press("Delete Project", {"Delete"});
-    CHECK(!fs::exists(external) && fs::exists(keep));
-    close_panel();
-
-    // Removing a missing recent project forgets only its list entry.
+    // Removing one takes it off the list; its file goes only when that is asked for, and what lies beside it never.
+    const auto listed = [&](const fs::path& file) {
+        ProjectList now(local.config / "recent-projects.json", projects);
+        return std::ranges::any_of(now.entries(), [&](const ProjectEntry& e) { return normalized(e.path) == normalized(file); });
+    };
     s.press("##hub-body", {missing_id.c_str()});
-    s.press("##hub-panel", {"Remove from List"});
-    ProjectList remaining(local.config / "recent-projects.json", projects);
-    CHECK(!std::ranges::any_of(remaining.entries(), [&](const ProjectEntry& e) { return normalized(e.path) == normalized(missing); }));
+    s.press("##hub-panel", {"Remove Project"});
+    s.press("Delete Project", {"Delete"});
+    CHECK(!listed(missing) && !Session::popup("Delete Project"));
+    close_panel();
+    s.press("##hub-body", {external_id.c_str()});
+    s.press("##hub-panel", {"Remove Project"});
+    s.press("Delete Project", {"Delete"});
+    CHECK(!listed(external) && fs::exists(external));
+    close_panel();
+    s.press("##hub-body", {renamed_id.c_str()});
+    s.press("##hub-panel", {"Remove Project"});
+    s.press("Delete Project", {"Also delete .OMP file from disk"});
+    s.press("Delete Project", {"Delete"});
+    CHECK(!fs::exists(renamed) && fs::exists(keep));
     close_panel();
 
     // A new project starts empty; an existing name is refused, and the folder choice is honored.
@@ -1495,7 +1502,8 @@ void preferences(const AppPaths& paths, Window& window) {
     }
     // One that holds none of the panels, too: a stale file.
     Session s(paths, window);
-    s.press("##hub-nav", {"Without Project"});
+    s.run("model.new");  // out of the hub
+    s.editor.workspaces().open(Viewer::kId);
     s.frames(4);
     check_docked(s, *s.editor.workspaces().registry().find(Viewer::kId));
     CHECK(s.editor.preferences().integer(std::string(pref::kLayoutPrefix) + Viewer::kId, 0) == Viewer::kLayoutVersion);

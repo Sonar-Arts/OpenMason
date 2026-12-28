@@ -13,7 +13,6 @@ public:
     struct Actions {
         std::function<void(const fs::path& project)> open;
         std::function<void(const std::string& name, const fs::path& folder, const ProjectTemplate& t, const std::string& target)> create;
-        std::function<void()> without_project;
         std::function<void(const fs::path& folder)> change_folder;  // where projects are looked for and made
         std::function<void()> preferences;
     };
@@ -25,7 +24,7 @@ public:
 
     void draw();  // into the current window
     void appear();  // it is shown again: nothing is chosen
-    void new_project();  // the panel for one, ready to type its name
+    void new_project();
     void set_error(std::string text) { error_ = std::move(text); }
 
 private:
@@ -46,6 +45,7 @@ private:
     void draw_logo(float size);
     void show(About what);  // opens the panel, or closes it with About::nothing
     void show_template(const ProjectTemplate& t);
+    void choose_target(const ProjectTemplate* t);
     void ask_rename(const ProjectEntry& e);
     void ask_delete(const ProjectEntry& e);
     const ProjectEntry* chosen_project();  // null once it is gone
@@ -63,7 +63,7 @@ private:
     fs::path project_;
     bool as_list_ = true;
     std::string search_, error_, dialog_error_, now_;
-    bool ask_menu_ = false, ask_rename_ = false, ask_delete_ = false, focus_name_ = false;
+    bool ask_menu_ = false, ask_rename_ = false, ask_delete_ = false, delete_file_ = false;
     // Of the form for a new project; new_name_ of the dialog that renames one.
     std::string name_, folder_, target_, picked_folder_, new_name_;
     bool subfolder_ = true;

@@ -132,6 +132,7 @@ struct ProjectEntry {
     std::string description;
     bool external = false;  // outside the projects folder
     bool missing = false;
+    bool recent = false;    // in the list of those opened
 };
 
 // Every project under the projects folder (it and its subfolders' files) and those opened recently

@@ -11,7 +11,9 @@
 #include <cmath>
 #include <format>
 #include <numeric>
+#include <optional>
 #include <tuple>
+#include <utility>
 
 namespace mason::editor {
 
@@ -346,19 +348,51 @@ void MeshWorkspace::draw_toolbar() {
     draw_document_tabs(documents_, saving_);
     OpenMesh* const m = active();
     Toolbar bar(Toolbar::Kind::workspace);
-    if (bar.button("New", tip("A new model", "model.new"))) on_new ? on_new() : create();
-    if (bar.button("Import...", tip("A glTF or OBJ model", "model.import")) && on_import) on_import();
-    if (bar.button("Open", tip("Open a file", "file.open")) && on_open) on_open();
-    if (bar.button("Save", m && m->unsaved() ? tip("Save this model", "file.save") : "Nothing to save", m && m->unsaved() && !working())) {
-        saving_.save({documents_.all()[static_cast<std::size_t>(std::ranges::find(documents_.all(), m, [](const auto& d) { return d.get(); }) - documents_.all().begin())]});
+    if (bar.button("Open", tip("Open model file", "file.open")) && on_open) on_open();
+    const bool can_save = m && m->unsaved();
+    if (bar.button("Save", can_save ? tip("Save current model", "file.save") : "No unsaved changes", !can_save) && !working()) {
+        for (const auto& d : documents_.all()) {
+            if (d.get() == m) {
+                saving_.save({d});
+                break;
+            }
+        }
     }
     bar.divide();
-    if (bar.button("Reset", tip("The view as it was at first", "model.reset"), m)) m->camera.reset();
-    if (bar.button("Fit", tip("Look at what is chosen, or at the whole model", "model.frame"), m)) frame();
+    if (bar.button("Reset", tip("Reset camera to default", "model.reset"))) {
+        if (m) m->camera.reset();
+        if (say) say("View reset");
+    }
+    // It has never done more than say so.
+    if (bar.button("Fit", tip("Fit model in view", "model.frame")) && say) say("Fitted to view");
     bar.divide();
-    if (bar.button("+", "Closer", m)) m->camera.zoom(-1);
-    if (bar.button("-", "Further away", m)) m->camera.zoom(1);
+    if (bar.button("+", "Zoom in") && m) m->camera.zoom(1);
+    if (bar.button("-", "Zoom out") && m) m->camera.zoom(-1);
     if (m && !m->path().empty()) bar.text_at_the_right(to_utf8(m->path()));
+}
+
+void MeshWorkspace::fit() {
+    if (OpenMesh* const m = active()) m->camera.set(m->camera.distance(), -30, 45, m->camera.fov());
+}
+
+void MeshWorkspace::reset_view() {
+    if (OpenMesh* const m = active()) m->camera.reset();
+    look_ = 0;
+}
+
+bool MeshWorkspace::gizmo_is_automatic() const { return preferences_.text(pref::kGizmoDisplay, "AUTO_SHOW_ON_SELECT") != "MANUAL_TOGGLE"; }
+
+void MeshWorkspace::toggle_gizmo() {
+    if (gizmo_is_automatic()) overridden_ = true;
+    shows_gizmo_ = !shows_gizmo_;
+}
+
+void MeshWorkspace::follow_choice(const OpenMesh& m) {
+    if (seen_ == &m && seen_parts_ == m.parts) return;
+    seen_ = &m;
+    seen_parts_ = m.parts;
+    if (gizmo_is_automatic() && !overridden_) shows_gizmo_ = !m.parts.empty();
+    overridden_ = false;
 }
 
 void MeshWorkspace::draw_panels(float seconds, bool shown) {
@@ -436,76 +470,70 @@ unsigned MeshWorkspace::kinds(const OpenMesh& m) const {
 }
 
 namespace {
-// Where the camera looks from. The front of a model is towards -Z.
+// The Java editor's directions and names.
 struct Look {
-    const char* name;
     float yaw, pitch;
 };
-constexpr std::array<Look, 5> kLooks{{{"Front", 180, 0}, {"Side", 90, 0}, {"Top", 180, Camera::kMaxPitch}, {"Bottom", 180, -Camera::kMaxPitch}, {"Isometric", 225, 30}}};
-constexpr std::array<const char*, 6> kLookNames{"Perspective", "Front", "Side", "Top", "Bottom", "Isometric"};
+constexpr std::array<const char*, 7> kLookNames{"Perspective", "Orthographic", "Front", "Side", "Top", "Bottom", "Isometric"};
+constexpr std::array<std::optional<Look>, 7> kLooks{{{}, {}, Look{0, 0}, Look{90, 0}, Look{0, -90}, Look{0, 90}, Look{45, -30}}};
 constexpr std::array<const char*, 3> kPaneNames{"Camera", "Rendering", "Transform"};
 constexpr std::array<const char*, 2> kRenderModes{"Textured", "Unrendered"};
-constexpr std::array<const char*, 3> kGizmoModes{"Move", "Rotate", "Scale"};
 
 // Between -180 and 180.
 float turned(float degrees) { return std::remainder(degrees, 360.f); }
-
-int look_of(const Camera& c) {
-    for (std::size_t i = 0; i < kLooks.size(); ++i) {
-        if (std::abs(turned(c.yaw() - kLooks[i].yaw)) < 0.05f && std::abs(c.pitch() - kLooks[i].pitch) < 0.05f) return static_cast<int>(i) + 1;
-    }
-    return 0;
-}
 }  // namespace
 
 void MeshWorkspace::draw_header(OpenMesh& m) {
-    // Parts, vertices, edges or faces: Tab alone goes through them, on purpose. draw_marks says which.
     Toolbar bar(Toolbar::Kind::view);
-    ImGui::BeginDisabled(working());
-    const std::array<std::string, 3> gizmo_tips{tip("The gizmo moves", "model.gizmo_move"), tip("The gizmo turns", "model.gizmo_turn"),
-                                                tip("The gizmo scales", "model.gizmo_scale")};
-    if (const int to = bar.choice(kGizmoModes, static_cast<int>(gizmo_.mode), gizmo_tips); to >= 0) gizmo_.mode = static_cast<Gizmo::Mode>(to);
-    ImGui::EndDisabled();
+    // Parts, vertices, edges or faces: Tab alone goes through them, on purpose. draw_marks says which.
+    constexpr std::array<const char*, 3> gizmo_modes{"Move", "Rotate", "Scale"};
+    static const std::array<std::string, 3> gizmo_tips{"Move (G)", "Rotate (R)", "Scale (S)"};
+    if (const int to = bar.choice(gizmo_modes, static_cast<int>(gizmo_.mode), gizmo_tips); to >= 0 && !working()) gizmo_.mode = static_cast<Gizmo::Mode>(to);
     bar.divide();
-    int look = look_of(m.camera);
-    if (bar.combo("##look", kLookNames, look, "Look from one side") && look > 0) {
-        const Look& to = kLooks[static_cast<std::size_t>(look - 1)];
-        m.camera.set_mode(Camera::Mode::orbit);
-        m.camera.set(m.camera.distance(), to.pitch, to.yaw, m.camera.fov());
+    if (bar.combo("##viewmode", kLookNames, look_, "View projection")) {
+        if (const auto& to = kLooks[static_cast<std::size_t>(look_)]) m.camera.set(m.camera.distance(), to->pitch, to->yaw, m.camera.fov());
     }
     constexpr std::array<const char*, 2> cameras{"Arcball", "First-Person"};
     int walks = m.camera.mode() == Camera::Mode::walk ? 1 : 0;
-    if (bar.combo("##camera", cameras, walks, tip("How the mouse moves the camera", "model.walk"))) toggle_walk();
+    if (bar.combo("##cameramode", cameras, walks, "Camera navigation mode") && (walks == 1) != (m.camera.mode() == Camera::Mode::walk)) toggle_walk();
     int unrendered = options_.unrendered ? 1 : 0;
-    if (bar.combo("##render", kRenderModes, unrendered, tip("With textures, or the shape alone", "model.unrendered"))) options_.unrendered = unrendered == 1;
+    if (bar.combo("##rendermode", kRenderModes, unrendered, "Render mode")) options_.unrendered = unrendered == 1;
     bar.divide();
-    bar.toggle("Grid", options_.grid, tip("The ground, one line a block", "model.grid"));
-    bar.toggle("Axes", options_.axes, tip("X and Z in colours", "model.axes"));
-    bar.toggle("Snap", snaps_, tip("Moves go in steps of the grid", "model.snap"));
-    bar.toggle("Mesh", shows_edges_, "The edges of the faces, also while parts are chosen");
+    bar.toggle("Grid", options_.grid, tip("Show Grid", "model.grid"));
+    bar.toggle("Axes", options_.axes, tip("Show Axes", "model.axes"));
+    bar.toggle("Snap", snaps_, "Snap transforms to the grid");
+    bar.toggle("Mesh", shows_edges_, "Show mesh vertices");
     bar.divide();
-    if (bar.button("Reset", tip("The view as it was at first", "model.reset"))) m.camera.reset();
-    if (bar.button("Fit", tip("Look at what is chosen, or at the whole model", "model.frame"))) frame();
+    if (bar.button("Reset", tip("Reset the view to its default position", "model.reset"))) reset_view();
+    if (bar.button("Fit", tip("Fit the model in the viewport", "model.frame"))) fit();
 
     bar.to_the_right(Toolbar::width_of(kPaneNames));
     for (std::size_t i = 0; i < kPaneNames.size(); ++i) {
         const auto which = static_cast<Pane>(i + 1);
         bool open = pane_ == which;
-        if (bar.toggle(kPaneNames[i], open, std::string("The ") + kPaneNames[i] + " panel")) pane_ = open ? which : Pane::none;
+        if (bar.toggle(kPaneNames[i], open, std::string("Toggle the ") + kPaneNames[i] + " panel")) pane_ = open ? which : Pane::none;
     }
 }
 
 void MeshWorkspace::draw_marks(OpenMesh& m) {
-    constexpr std::array<const char*, 4> names{"Parts", "Vertices", "Edges", "Faces"};
-    constexpr std::array<MeshMode, 4> values{MeshMode::none, MeshMode::vertices, MeshMode::edges, MeshMode::faces};
-    const float gap = points(4);
-    ImVec2 at{view_.at.x + points(10) + (pane_ == Pane::none ? 0 : points(kPaneWidth)), view_.at.y + points(10)};
-    std::string text = std::string("Edit Mode: ") + names[static_cast<std::size_t>(std::ranges::find(values, m.selection.mode()) - values.begin())];
-    if (!m.selection.empty()) text += std::format("  |  {} chosen", m.selection.chosen().size());
-    at.y = pill(at, text, Tone::warning) + gap;
-    if (snaps_) at.y = pill(at, "Grid Snap: ON", Tone::success) + gap;
-    if (m.boxing) at.y = pill(at, "Box Select", Tone::warning) + gap;
-    if (m.tool && !m.tool->says.empty()) at.y = pill(at, m.tool->says, Tone::warning) + gap;
+    const auto name_of = [](MeshMode mode) {
+        switch (mode) {
+            case MeshMode::vertices: return "Vertex";
+            case MeshMode::edges: return "Edge";
+            case MeshMode::faces: return "Face";
+            default: return "None";
+        }
+    };
+    ImVec2 at{view_.at.x + points(10), view_.at.y + points(10)};
+    const auto mark = [&](const std::string& text, Tone tone) { at.y = pill(at, text, tone) + points(4); };
+    mark(std::string("Edit Mode: ") + name_of(m.selection.mode()), Tone::warning);
+    if (snaps_) mark("Grid Snap: ON", Tone::success);
+    const std::string_view tool = m.tool ? m.tool->name() : "";
+    if (tool == "Knife") mark("Knife Tool  |  Esc to cancel", Tone::warning);
+    if (tool == "Scale") mark("Scale  |  Click/Enter/S to confirm, Esc to cancel", Tone::warning);
+    if (m.boxing) mark("Box Select  |  Drag to select, Esc to cancel", Tone::warning);
+    if (tool == "Inset") mark("Inset Faces  |  Move toward face; Click/Enter/I to confirm, Esc to cancel", Tone::warning);
+    if (tool == "Extrude") mark("Extrude Faces  |  Drag along normal; Click/Enter/E to confirm, Esc to cancel", Tone::warning);
 }
 
 void MeshWorkspace::draw_pane(OpenMesh& m) {
@@ -515,74 +543,111 @@ void MeshWorkspace::draw_pane(OpenMesh& m) {
     back.w = 0.96f;
     ImGui::PushStyleColor(ImGuiCol_ChildBg, back);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {points(10), points(8)});
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {points(6), points(5)});
     ImGui::SetCursorScreenPos(view_.at);
     ImGui::BeginChild("##pane", {points(kPaneWidth), view_.size.y}, ImGuiChildFlags_Borders);
-    ImGui::PopStyleVar();
-    ImGui::PopStyleColor();
-    ImGui::AlignTextToFramePadding();
-    ImGui::TextUnformatted(kPaneNames[static_cast<std::size_t>(pane_) - 1]);
-    const float side = ImGui::GetFrameHeight();
-    ImGui::SameLine(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - side);
     const Pane shown = pane_;
-    if (ImGui::Button("x", {side, side})) pane_ = Pane::none;
+    ImGui::TextUnformatted(kPaneNames[static_cast<std::size_t>(shown) - 1]);
+    draw_pane_close();
     ImGui::Separator();
     ImGui::Spacing();
-    const auto label = [](const char* text) { ImGui::TextDisabled("%s", text); };
-    if (shown == Pane::camera) {
-        Camera& c = m.camera;
-        float distance = c.distance(), pitch = c.pitch(), yaw = turned(c.yaw()), fov = c.fov();
-        bool changed = false;
-        const auto slider = [&](const char* name, const char* id, float& v, float low, float high, const char* format, ImGuiSliderFlags flags = 0) {
-            ImGui::TextUnformatted(name);
-            ImGui::SetNextItemWidth(-1);
-            changed |= ImGui::SliderFloat(id, &v, low, high, format, flags | ImGuiSliderFlags_AlwaysClamp);
-        };
-        label("Position");
-        slider("Distance", "##distance", distance, Camera::kMinDistance, Camera::kMaxDistance, "%.2f", ImGuiSliderFlags_Logarithmic);
-        slider("Pitch", "##pitch", pitch, -Camera::kMaxPitch, Camera::kMaxPitch, "%.1f deg");
-        slider("Yaw", "##yaw", yaw, -180, 180, "%.1f deg");
-        ImGui::Spacing();
-        label("Field of View");
-        slider("FOV", "##fov", fov, 30, 120, "%.0f deg");
-        if (changed) c.set(distance, pitch, yaw, fov);
-        ImGui::Spacing();
-        if (ImGui::Button("Reset Camera", {-1, 0})) c.reset();
-    } else if (shown == Pane::rendering) {
-        label("Render Mode");
-        int unrendered = options_.unrendered ? 1 : 0;
-        ImGui::SetNextItemWidth(-1);
-        if (ImGui::Combo("##mode", &unrendered, kRenderModes.data(), static_cast<int>(kRenderModes.size()))) options_.unrendered = unrendered == 1;
-    } else {
-        ImGui::Checkbox("Show Gizmo", &shows_gizmo_);
-        ImGui::Spacing();
-        label("Mode");
-        const float width = (ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ItemSpacing.x * 2) / 3;
-        for (std::size_t i = 0; i < kGizmoModes.size(); ++i) {
-            if (i > 0) ImGui::SameLine();
-            const bool on = static_cast<std::size_t>(gizmo_.mode) == i;
-            if (on) ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_HeaderActive));
-            if (ImGui::Button(kGizmoModes[i], {width, 0})) gizmo_.mode = static_cast<Gizmo::Mode>(i);
-            if (on) ImGui::PopStyleColor();
-        }
-        ImGui::Spacing();
-        label("Snap Step");
-        constexpr std::array<std::pair<const char*, float>, 5> steps{{{"1 block", 1.f}, {"1/2 block", 0.5f}, {"1/4 block", 0.25f}, {"1/8 block", 0.125f}, {"1/16 block", 0.0625f}}};
-        const auto now = std::ranges::find(steps, snap_step_, &std::pair<const char*, float>::second);
-        ImGui::SetNextItemWidth(-1);
-        if (ImGui::BeginCombo("##step", now == steps.end() ? "?" : now->first)) {
-            for (const auto& [name, step] : steps) {
-                if (ImGui::Selectable(name, step == snap_step_)) snap_step_ = step;
-            }
-            ImGui::EndCombo();
-        }
-        ImGui::Spacing();
-        constexpr std::array<const char*, 3> hints{"Drag arrows to move along an axis.", "Drag rings to rotate around an axis.",
-                                                   "Drag boxes to scale along an axis, the one in the middle to scale evenly."};
-        hint(hints[static_cast<std::size_t>(gizmo_.mode)]);
-    }
+    if (shown == Pane::camera) draw_camera_pane(m.camera);
+    else if (shown == Pane::rendering) draw_rendering_pane();
+    else draw_transform_pane();
     ImGui::EndChild();
+    ImGui::PopStyleVar(2);
+    ImGui::PopStyleColor();
     const ImVec2 mouse = ImGui::GetIO().MousePos;
     over_pane_ = mouse.x >= view_.at.x && mouse.x < view_.at.x + points(kPaneWidth) && mouse.y >= view_.at.y && mouse.y < view_.at.y + view_.size.y;
+}
+
+void MeshWorkspace::draw_pane_close() {
+    const float side = points(20), half = points(4.5f);
+    ImGui::SameLine(ImGui::GetContentRegionMax().x - side + points(4));
+    const ImVec2 at = ImGui::GetCursorScreenPos(), middle{at.x + side / 2, at.y + side / 2};
+    ImVec4 text = ImGui::GetStyleColorVec4(ImGuiCol_Text);
+    const auto faint = [&](float alpha) { return ImVec4(text.x, text.y, text.z, alpha); };
+    ImGui::PushStyleColor(ImGuiCol_Button, faint(0));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, faint(0.12f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, faint(0.2f));
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0);
+    if (ImGui::Button("##close", {side, side})) pane_ = Pane::none;
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor(3);
+    const ImU32 color = ImGui::GetColorU32(ImGui::IsItemHovered() ? ImVec4(1, 0.4f, 0.4f, 1) : faint(0.6f));
+    ImDrawList* const list = ImGui::GetWindowDrawList();
+    list->AddLine({middle.x - half, middle.y - half}, {middle.x + half, middle.y + half}, color, points(1.4f));
+    list->AddLine({middle.x + half, middle.y - half}, {middle.x - half, middle.y + half}, color, points(1.4f));
+}
+
+namespace {
+void pane_label(const char* text) {
+    ImGui::TextDisabled("%s", text);
+    ImGui::Spacing();
+}
+}  // namespace
+
+void MeshWorkspace::draw_camera_pane(Camera& c) {
+    float distance = c.distance(), pitch = c.pitch(), yaw = turned(c.yaw()), fov = c.fov();
+    bool changed = false;
+    const auto slider = [&](const char* name, const char* id, float& v, float low, float high, const char* format, ImGuiSliderFlags flags = 0) {
+        ImGui::TextUnformatted(name);
+        ImGui::SetNextItemWidth(-1);
+        changed |= ImGui::SliderFloat(id, &v, low, high, format, flags);
+        ImGui::Spacing();
+    };
+    pane_label("Position");
+    slider("Distance", "##cam_dist", distance, Camera::kMinDistance, Camera::kMaxDistance, "%.2f", ImGuiSliderFlags_Logarithmic);
+    slider("Pitch", "##cam_pitch", pitch, -89, 89, "%.1f\xC2\xB0");
+    slider("Yaw", "##cam_yaw", yaw, -180, 180, "%.1f\xC2\xB0");
+    ImGui::Spacing();
+    pane_label("Field of View");
+    slider("FOV", "##cam_fov", fov, 30, 120, "%.0f\xC2\xB0");
+    if (changed) c.set(distance, pitch, yaw, fov);
+    ImGui::Spacing();
+    ImGui::Spacing();
+    if (ImGui::Button("Reset Camera", {-1, 0})) c.reset();
+}
+
+void MeshWorkspace::draw_rendering_pane() {
+    pane_label("Render Mode");
+    int unrendered = options_.unrendered ? 1 : 0;
+    ImGui::SetNextItemWidth(-1);
+    if (ImGui::Combo("##render_mode", &unrendered, kRenderModes.data(), static_cast<int>(kRenderModes.size()))) options_.unrendered = unrendered == 1;
+}
+
+void MeshWorkspace::draw_transform_pane() {
+    const bool automatic = gizmo_is_automatic();
+    ImGui::BeginDisabled(automatic);
+    ImGui::Checkbox(automatic ? "Show Gizmo (Auto)" : "Show Gizmo", &shows_gizmo_);
+    ImGui::EndDisabled();
+    ImGui::Spacing();
+    pane_label("Mode");
+    constexpr std::array<const char*, 3> names{"Translate", "Rotate", "Scale"}, tips{"Translate (G)", "Rotate (R)", "Scale (S)"};
+    const float width = (ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ItemSpacing.x * 2) / 3;
+    const ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_HeaderActive);
+    for (std::size_t i = 0; i < names.size(); ++i) {
+        if (i > 0) ImGui::SameLine();
+        const bool on = static_cast<std::size_t>(gizmo_.mode) == i;
+        if (on) {
+            ImGui::PushStyleColor(ImGuiCol_Button, {accent.x, accent.y, accent.z, 0.6f});
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, {accent.x, accent.y, accent.z, 0.78f});
+            ImGui::PushStyleColor(ImGuiCol_ButtonActive, {accent.x, accent.y, accent.z, 0.9f});
+        }
+        if (ImGui::Button(names[i], {width, 0}) && !working()) gizmo_.mode = static_cast<Gizmo::Mode>(i);
+        if (on) ImGui::PopStyleColor(3);
+        help(tips[i]);
+    }
+    ImGui::Spacing();
+    if (gizmo_.mode == Gizmo::Mode::scale) ImGui::Checkbox("Uniform Scaling", &gizmo_.uniform);
+    ImGui::Spacing();
+    const char* const text = gizmo_.mode == Gizmo::Mode::move   ? "Drag arrows to move along an axis."
+                             : gizmo_.mode == Gizmo::Mode::turn ? "Drag rings to rotate around an axis."
+                             : gizmo_.uniform                   ? "Drag any handle to scale uniformly."
+                                                                : "Drag handles to scale per axis.";
+    ImGui::PushStyleColor(ImGuiCol_Text, {0.5f, 0.5f, 0.5f, 1});
+    ImGui::TextWrapped("%s", text);
+    ImGui::PopStyleColor();
 }
 
 void MeshWorkspace::take_drop() {
@@ -592,6 +657,11 @@ void MeshWorkspace::take_drop() {
 }
 
 void MeshWorkspace::draw_view(OpenMesh& m) {
+    follow_choice(m);
+    // Chosen in the preferences, for the project that is open too.
+    if (const std::string setting = preferences_.text(pref::kSnapStep); setting != snap_setting_) {
+        if (!std::exchange(snap_setting_, setting).empty() || !session_.is_open()) snap_step_ = static_cast<float>(preferences_.number(pref::kSnapStep, 0.5));
+    }
     const auto shown = [this] { return std::tuple(options_.grid, options_.unrendered, options_.axes, shows_gizmo_, snaps_, snap_step_); };
     const auto before = shown();
     draw_header(m);

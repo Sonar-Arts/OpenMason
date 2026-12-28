@@ -450,13 +450,13 @@ const std::vector<ProjectEntry>& ProjectList::entries() {
     const auto entry = [&](const Value& r, const fs::path& p) {
         std::error_code ec;
         out.push_back({r["name"].as_string("Untitled"), p, r["lastOpened"].as_string(), r["description"].as_string(),
-                       !is_inside(p, base_), !fs::exists(p, ec)});
+                       !is_inside(p, base_), !fs::exists(p, ec), true});
     };
     const auto found = [&](const fs::path& file) {
         const fs::path p = normalized(file);
         if (!is_project(p) || !seen.insert(p).second) return;
         if (const Value* r = recent_of(p)) entry(*r, p);
-        else out.push_back({to_utf8(p.stem()), p, modified(p), {}, false, false});
+        else out.push_back({to_utf8(p.stem()), p, modified(p), {}, false, false, false});
     };
     const auto files_in = [&](const fs::path& folder, const auto& each) {
         std::error_code ec;

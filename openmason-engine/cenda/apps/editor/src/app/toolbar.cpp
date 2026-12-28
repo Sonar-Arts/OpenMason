@@ -3,7 +3,6 @@
 #include "app/cards.hpp"
 
 #include <algorithm>
-#include <string>
 #include <utility>
 
 namespace mason::editor {
@@ -36,11 +35,9 @@ Toolbar::Toolbar(Kind kind) : kind_(kind), gap_(points(kind == Kind::view ? 4.f 
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, points(kind == Kind::view ? 4.f : 3.f));
     ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0);
     ImGui::BeginGroup();
-    group_from_ = ImGui::GetCursorScreenPos().x;
 }
 
 Toolbar::~Toolbar() {
-    end_group();
     ImGui::EndGroup();
     ImGui::PopStyleVar(4);
 }
@@ -49,13 +46,13 @@ void Toolbar::next() {
     if (!std::exchange(first_, false)) ImGui::SameLine(0, gap_);
 }
 
-bool Toolbar::button(const char* label, const std::string& tip, bool enabled) {
+bool Toolbar::button(const char* label, const std::string& tip, bool dim) {
     next();
-    ImGui::BeginDisabled(!enabled);
+    if (dim) ImGui::PushStyleColor(ImGuiCol_Text, {0.5f, 0.5f, 0.5f, 0.6f});
     const bool pressed = flat_button(label, {}, false, {});
-    ImGui::EndDisabled();
+    if (dim) ImGui::PopStyleColor();
     help(tip);
-    return pressed;
+    return pressed && !dim;
 }
 
 bool Toolbar::toggle(const char* label, bool& on, const std::string& tip) {
@@ -84,38 +81,20 @@ bool Toolbar::combo(const char* id, std::span<const char* const> items, int& now
     float width = 0;
     for (const char* item : items) width = std::max(width, ImGui::CalcTextSize(item).x);
     ImGui::SetNextItemWidth(width + ImGui::GetStyle().FramePadding.x * 2 + ImGui::GetFrameHeight());
-    const int before = now;
+    bool picked = false;
     if (ImGui::BeginCombo(id, items[static_cast<std::size_t>(now)])) {
         for (std::size_t i = 0; i < items.size(); ++i) {
-            if (ImGui::Selectable(items[i], static_cast<int>(i) == now)) now = static_cast<int>(i);
+            if (ImGui::Selectable(items[i], static_cast<int>(i) == now)) now = static_cast<int>(i), picked = true;
         }
         ImGui::EndCombo();
     }
     help(tip);
-    return now != before;
-}
-
-ImGuiID Toolbar::group_id() const { return ImGui::GetID(("##group" + std::to_string(group_)).c_str()); }
-
-// Its width is only known once it was drawn: remembered for the next frame.
-void Toolbar::end_group() {
-    if (!first_) ImGui::GetStateStorage()->SetFloat(group_id(), ImGui::GetItemRectMax().x - group_from_);
-    ++group_;
-}
-
-bool Toolbar::fits(float width) const {
-    const float right = ImGui::GetWindowPos().x + ImGui::GetContentRegionMax().x;
-    return ImGui::GetItemRectMax().x + points(1 + kDividerGap * 2) + width <= right;
+    return picked;
 }
 
 void Toolbar::divide() {
-    end_group();
-    if (fits(ImGui::GetStateStorage()->GetFloat(group_id()))) {
-        ImGui::SameLine(0, points(kDividerGap));
-        line();
-    }
-    first_ = true;
-    group_from_ = ImGui::GetCursorScreenPos().x;
+    ImGui::SameLine(0, points(kDividerGap));
+    line();
 }
 
 void Toolbar::line() {
@@ -134,14 +113,10 @@ float Toolbar::width_of(std::span<const char* const> buttons) {
 }
 
 void Toolbar::to_the_right(float width) {
-    end_group();
-    if (fits(width)) {
-        ImGui::SameLine(0, points(kDividerGap));
-        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - width - points(1 + kDividerGap));
-        line();
-    }
-    first_ = true;
-    group_from_ = ImGui::GetCursorScreenPos().x;
+    ImGui::SameLine(0, points(kDividerGap));
+    const float room = ImGui::GetContentRegionAvail().x - width - points(1 + kDividerGap);
+    if (room > 0) ImGui::SetCursorPosX(ImGui::GetCursorPosX() + room);
+    line();
 }
 
 void Toolbar::text_at_the_right(const std::string& text) {

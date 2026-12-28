@@ -380,6 +380,24 @@ void models(const AppPaths& paths, Window& window) {
     mesh_in(s, *m, "Model###model.view", {"Move"});
     CHECK(w.gizmo().mode == Gizmo::Mode::move);
 
+    // The Java editor's "Fit": one direction, at the distance there was.
+    m->camera.set(9, 30, 30, 45);
+    mesh_in(s, *m, "Model###model.view", {"Fit"});
+    CHECK(m->camera.yaw() == 45 && m->camera.pitch() == -30 && m->camera.distance() == 9);
+    // The gizmo shows while a part is chosen; its key overrides that until something else is.
+    const auto parts = m->parts;
+    m->parts.clear();
+    s.frames(2);
+    CHECK(!w.shows_gizmo());
+    m->parts = {m->state()->parts[0].id};
+    s.frames(2);
+    CHECK(w.shows_gizmo());
+    s.run("model.gizmo");
+    CHECK(!w.shows_gizmo());
+    s.run("model.gizmo");
+    m->parts = parts;
+    s.frames(2);
+
     m->camera.set(9, 30, 30, 45);
     s.frames(3);
     const ImGuiWindow* view_panel = Session::window("Model###model.view");

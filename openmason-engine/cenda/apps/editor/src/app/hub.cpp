@@ -19,7 +19,7 @@
 namespace mason::editor {
 
 namespace {
-constexpr float kUpperPart = 310, kLowerPart = 110;  // of the sidebar under the logo, in points
+constexpr float kUpperPart = 226, kLowerPart = 110;  // of the sidebar under the logo, in points
 // A dot with room around it. Not ASCII, but the font has it.
 constexpr const char* kDot = "   \xC2\xB7   ";
 
@@ -35,32 +35,47 @@ std::string folder_name(const fs::path& project) {
     return to_utf8(folder.filename().empty() ? folder : folder.filename());
 }
 
-void centered(const char* text, bool dim = false) {
+void centered(const char* text, float strength = 1) {
     const float left = ImGui::GetCursorStartPos().x;
     const float width = std::max(0.f, ImGui::GetContentRegionAvail().x + ImGui::GetCursorPosX() - left);
-    const float text_width = ImGui::CalcTextSize(text).x;
-    ImGui::SetCursorPosX(left + std::max(0.f, (width - text_width) * 0.5f));
-    if (dim) ImGui::TextDisabled("%s", text);
-    else ImGui::TextUnformatted(text);
+    ImGui::SetCursorPosX(left + std::max(0.f, (width - ImGui::CalcTextSize(text).x) * 0.5f));
+    ImVec4 color = ImGui::GetStyleColorVec4(ImGuiCol_Text);
+    color.w = strength;
+    ImGui::TextColored(color, "%s", text);
+}
+
+// Weaker than the theme's text, wrapped.
+void paragraph(const std::string& text, float strength) {
+    ImVec4 color = ImGui::GetStyleColorVec4(ImGuiCol_Text);
+    color.w = strength;
+    ImGui::PushStyleColor(ImGuiCol_Text, color);
+    ImGui::TextWrapped("%s", text.c_str());
+    ImGui::PopStyleColor();
 }
 
 void space(float height) { ImGui::Dummy({0, points(height)}); }
 
-void divide() {
-    space(4);
+void divide(float height = 6) {
+    space(height);
     ImGui::Separator();
-    space(4);
+    space(height);
 }
 
-void field_label(const char* text) {
-    space(2);
-    ImGui::TextDisabled("%s", text);
-}
+void field_label(const char* text) { paragraph(text, 0.6f); }
 
 void label_value(const std::string& label, const std::string& value) {
-    ImGui::TextDisabled("%s:", label.c_str());
+    ImVec4 color = ImGui::GetStyleColorVec4(ImGuiCol_Text);
+    color.w = 0.6f;
+    ImGui::TextColored(color, "%s:", label.c_str());
     ImGui::SameLine();
     ImGui::TextUnformatted(value.c_str());
+}
+
+bool wide_primary(const char* label) {
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, points(5));
+    const bool pressed = primary_button(label, {-1, points(36)});
+    ImGui::PopStyleVar();
+    return pressed;
 }
 
 const ProjectTemplate* default_template(const Contributions& known) {
@@ -84,9 +99,6 @@ float grid_card_width(float available, int columns, float minimum, float gap) {
     return std::max(minimum, width);
 }
 
-void show_folder_of(const fs::path& project, std::string& error) {
-    if (!show_folder(project.parent_path())) error = "The folder could not be opened.";
-}
 }  // namespace
 
 Hub::~Hub() {
@@ -95,11 +107,6 @@ Hub::~Hub() {
 
 void Hub::draw() {
     now_ = timestamp_now();
-    const bool escape = ImGui::IsKeyPressed(ImGuiKey_Escape, false) &&
-                        !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel) &&
-                        !ImGui::IsAnyItemActive();
-    if (escape && about_ != About::nothing) show(About::nothing);
-
     ImGui::PushStyleColor(ImGuiCol_ChildBg, {0, 0, 0, 0});  // the window's own, around the parts
     begin_part("##hub", {0, 0}, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse, false);
     ImGui::PopStyleColor();
@@ -148,7 +155,9 @@ void Hub::draw_sidebar() {
     ImGui::PopFont();
     at(28);
     push_letters(11, false);
-    centered("Open Mason", true);
+    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+    centered("Open Mason", ImGui::GetStyleColorVec4(ImGuiCol_Text).w);
+    ImGui::PopStyleColor();
     ImGui::PopFont();
     at(52);
     rule();
@@ -175,14 +184,6 @@ void Hub::draw_sidebar() {
     page("Home", Page::home);
     at(176);
     page("Learn", Page::learn);
-    at(218);
-    if (nav_row("Open Project...", false)) {
-        dialog_.open_file("Open Project", projects_.base(), {std::string(kProjectExtension)}, [this](const fs::path& p) { actions_.open(p); });
-    }
-    at(260);
-    if (nav_row("Without Project", false)) actions_.without_project();
-    help("Look at files that belong to no project");
-
     ImGui::SetCursorPosY(height - points(kLowerPart));
     heading("Projects Folder");
     ImGui::SetCursorPosY(height - points(88));
@@ -211,17 +212,18 @@ void Hub::draw_home() {
 }
 
 void Hub::draw_templates() {
-    small_heading("Templates");
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + points(10) - ImGui::GetStyle().ItemSpacing.y);
     const std::string wanted = lower(search_);
     std::vector<const ProjectTemplate*> templates = known_.templates.all();
     std::erase_if(templates, [&](const ProjectTemplate* t) {
         return !lower(t->name).contains(wanted) && !lower(t->description).contains(wanted);
     });
     if (templates.empty()) {
-        hint("No templates match your search");
-        return;
+        space(6);
+        return centered(search_.empty() ? "No templates available" : "No templates match your search", 0.6f);
     }
+
+    small_heading("Templates");
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + points(10) - ImGui::GetStyle().ItemSpacing.y);
 
     const float gap = points(12), minimum = points(200), height = points(122);
     const float available = ImGui::GetContentRegionAvail().x;
@@ -250,13 +252,9 @@ void Hub::draw_projects() {
     const std::vector<ProjectEntry> entries = projects_.search(search_);
     if (entries.empty()) {
         space(8);
-        if (search_.empty()) {
-            centered("No projects yet", true);
-            space(4);
-            centered("Create a project to get started", true);
-        } else {
-            centered("No projects match your search", true);
-        }
+        centered(search_.empty() ? "No projects yet" : "No projects match your search", 0.7f);
+        space(4);
+        centered("Create a project to get started", 0.45f);
         return;
     }
 
@@ -270,8 +268,10 @@ void Hub::draw_projects() {
     ImGui::SameLine();
     ImGui::SetCursorPosX(start + std::max(0.f, available - toggle_width * 2 - ImGui::GetStyle().ItemSpacing.x));
     const auto toggle = [&](const char* label, bool list) {
-        const ImVec2 size{toggle_width, 0};
-        if (as_list_ == list ? filled_button(label, size, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive)) : ImGui::Button(label, size)) as_list_ = list;
+        const bool on = as_list_ == list;
+        if (on) ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
+        if (ImGui::Button(label, {toggle_width, 0})) as_list_ = list;
+        if (on) ImGui::PopStyleColor();
     };
     toggle("Grid", false);
     ImGui::SameLine();
@@ -287,11 +287,10 @@ void Hub::draw_projects() {
         if (grid) {
             text.text = age(e, AgeStyle::brief) + kDot + folder;
             text.note = file;
-            text.badge = e.missing ? "Missing" : e.external ? "External" : "";
+            text.badge = e.external ? "External" : "";
         } else {
             text.text = folder + kDot + file;
             if (e.external) text.text += std::string(kDot) + "External";
-            if (e.missing) text.text += std::string(kDot) + "Missing";
             text.note = age(e, AgeStyle::brief);
         }
         text.faded = e.missing;
@@ -334,7 +333,6 @@ void Hub::draw_projects() {
                 const std::string id = "project:" + to_utf8(e.path);
                 const bool selected = panel_open_ && about_ == About::a_project && project_ == e.path;
                 const CardUse use = list_row(id.c_str(), {row_width, row_height}, text_for(e, false), selected);
-                help(to_utf8(e.path));
                 handle(e, use);
             }
         }
@@ -359,7 +357,6 @@ void Hub::draw_projects() {
                 const std::string id = "project:" + to_utf8(e.path);
                 const bool selected = panel_open_ && about_ == About::a_project && project_ == e.path;
                 const CardUse use = card(id.c_str(), {width, height}, text_for(e, true), selected);
-                help(to_utf8(e.path));
                 handle(e, use);
             }
         }
@@ -371,7 +368,7 @@ void Hub::draw_learn() {
     space(40);
     centered("Learning Resources");
     space(8);
-    centered("Documentation and tutorials are coming soon.", true);
+    centered("Documentation and tutorials are coming soon.", 0.55f);
 }
 
 void Hub::draw_panel() {
@@ -439,18 +436,19 @@ void Hub::draw_panel() {
     ImGui::SetCursorScreenPos({x, origin.y});
     const bool content = begin_part("##hub-panel", {width, height});
     if (content) {
-        ImGui::BeginDisabled(!panel_open_);
-        if (about_ == About::new_project) {
+        if (!panel_open_) {
+            // What it was about is no longer chosen.
+        } else if (about_ == About::new_project) {
             hero("New Project", "Blank");
+            space(8);
             if (template_copy) draw_new_form(*template_copy);
             divide();
-            hint("The project file is saved in that folder right away.");
+            paragraph("Choose a name and folder, then create. The project file is saved to that folder right away so your work has a home from the start.", 0.85f);
         } else if (about_ == About::a_template && template_copy) {
             draw_template(*template_copy);
         } else if (about_ == About::a_project && project_copy) {
             draw_project(*project_copy);
         }
-        ImGui::EndDisabled();
     }
     ImGui::EndChild();
     ImGui::PopStyleColor();
@@ -461,21 +459,22 @@ void Hub::draw_panel() {
 
 void Hub::draw_new_form(const ProjectTemplate& t) {
     if (!picked_folder_.empty()) folder_ = std::exchange(picked_folder_, {});
+    if (folder_.find_first_not_of(' ') == std::string::npos) folder_ = to_utf8(projects_.base());
     field_label("Project Name");
-    if (std::exchange(focus_name_, false)) ImGui::SetKeyboardFocusHere();
     ImGui::SetNextItemWidth(-1);
-    const bool entered = ImGui::InputTextWithHint("##name", "My Project", &name_, ImGuiInputTextFlags_EnterReturnsTrue);
-
+    ImGui::InputTextWithHint("##name", "My Project", &name_);
+    space(6);
     field_label("Directory");
     const float browse_width = points(80);
-    ImGui::SetNextItemWidth(std::max(0.f, ImGui::GetContentRegionAvail().x - browse_width - ImGui::GetStyle().ItemSpacing.x));
+    ImGui::SetNextItemWidth(std::max(1.f, ImGui::GetContentRegionAvail().x - browse_width - points(8)));
     ImGui::InputTextWithHint("##dir", "Choose a folder...", &folder_);
-    ImGui::SameLine();
+    ImGui::SameLine(0, points(8));
     if (ImGui::Button("Browse", {browse_width, 0})) {
         dialog_.choose_folder("Project Folder", from_utf8(folder_), [this](const fs::path& p) { picked_folder_ = to_utf8(p); });
     }
+    space(4);
     ImGui::Checkbox("Create project subfolder", &subfolder_);
-
+    space(6);
     field_label("Game Target");
     const bool fixed = !t.target.empty();
     const std::string target_name = target_label(known_, target_);
@@ -491,148 +490,135 @@ void Hub::draw_new_form(const ProjectTemplate& t) {
     }
     ImGui::EndDisabled();
     if (fixed && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
-        ImGui::SetTooltip("This template builds on the game's assets, so it is for that game.");
+        ImGui::SetTooltip("This template builds on the game's assets, so it targets that game.");
     }
 
     const std::string safe = name_.find_first_not_of(' ') == std::string::npos ? "" : safe_file_name(name_);
     fs::path place = from_utf8(folder_);
     if (subfolder_ && !safe.empty()) place /= from_utf8(safe);
-    const fs::path file = place / from_utf8(safe + std::string(kProjectExtension));
+    // The Java editor writes over a project that is there.
     std::error_code ec;
-    const bool taken = !safe.empty() && fs::exists(file, ec);
+    const bool taken = !safe.empty() && fs::exists(place / from_utf8(safe + std::string(kProjectExtension)), ec);
     if (taken) toned_text(Tone::error, "There is a project of that name.");
-    else hint(safe.empty() ? "Give it a name." : to_utf8(place));
-
-    space(4);
+    space(8);
     const bool ready = !safe.empty() && !taken && !folder_.empty();
-    const float width = std::max(0.f, ImGui::GetContentRegionAvail().x);
     ImGui::BeginDisabled(!ready);
-    const bool create = primary_button("Create Project", {width, points(36)});
+    const bool create = wide_primary("Create Project");
     ImGui::EndDisabled();
-    if (ready && (create || entered)) {
-        const std::string create_name = name_;
-        const fs::path create_folder = place;
-        const ProjectTemplate create_template = t;
-        const std::string create_target = target_;
-        actions_.create(create_name, create_folder, create_template, create_target);
+    if (create && ready) {
+        const std::string name = name_, target = target_;
+        actions_.create(name, place, t, target);
     }
 }
 
 void Hub::draw_template(const ProjectTemplate& t) {
     hero(t.name, t.category);
+    space(8);
     draw_new_form(t);
-    if (!t.facts.empty() || !t.description.empty()) divide();
+    divide();
     for (const auto& [what, value] : t.facts) label_value(what, value);
-    if (!t.facts.empty() && !t.description.empty()) divide();
-    if (!t.description.empty()) hint(t.description);
+    if (t.description.empty()) return;
+    divide();
+    paragraph(t.description, 0.85f);
 }
 
 void Hub::draw_project(const ProjectEntry& e) {
-    hero(e.name, e.missing ? "Missing" : e.external ? "External" : "");
-    const float full_width = std::max(0.f, ImGui::GetContentRegionAvail().x);
-    space(4);
-    ImGui::BeginDisabled(e.missing);
-    if (primary_button("Open Project", {full_width, points(36)})) {
-        const fs::path path = e.path;
-        actions_.open(path);
-    }
-    ImGui::EndDisabled();
+    hero(e.name, "Default");  // the template it is said to come from; the list knows no other
+    space(8);
+    if (wide_primary("Open Project")) return actions_.open(e.path);
     divide();
     label_value("Last Opened", age(e, AgeStyle::words));
-    ImGui::TextDisabled("Location:");
-    const std::string location = to_utf8(e.path);
-    ImGui::TextWrapped("%s", location.c_str());
+    space(4);
+    field_label("Location:");
+    paragraph(to_utf8(e.path), 0.8f);
     if (!e.description.empty()) {
         divide();
-        hint(e.description);
+        paragraph(e.description, 0.7f);
     }
-    divide();
-
-    const float half_width = std::max(0.f, (ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ItemSpacing.x) * 0.5f);
-    ImGui::BeginDisabled(e.missing);
-    if (ImGui::Button("Open Folder", {half_width, points(34)})) show_folder_of(e.path, error_);
-    ImGui::SameLine();
-    if (ImGui::Button("Rename...", {half_width, points(34)})) ask_rename(e);
+    divide(8);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, points(5));
+    const float half = (ImGui::GetContentRegionAvail().x - points(8)) * 0.5f, height = points(32);
+    if (ImGui::Button("Open Folder", {half, height})) show_folder(e.path.parent_path());
+    ImGui::SameLine(0, points(8));
+    ImGui::BeginDisabled(!e.recent);
+    if (ImGui::Button("Rename", {half, height})) ask_rename(e);
     ImGui::EndDisabled();
-
-    const float button_width = std::max(0.f, ImGui::GetContentRegionAvail().x);
-    if ((e.external || e.missing) && ImGui::Button("Remove from List", {button_width, points(34)})) {
-        const fs::path path = e.path;
-        projects_.forget(path);
-        show(About::nothing);
-        return;
+    space(6);
+    ImVec4 red = tone(Tone::danger);
+    for (const auto& [color, strength] : {std::pair{ImGuiCol_Button, 0.45f}, {ImGuiCol_ButtonHovered, 0.65f}, {ImGuiCol_ButtonActive, 0.8f}}) {
+        red.w = strength;
+        ImGui::PushStyleColor(color, red);
     }
-    if (!e.missing && ImGui::Button("Delete...", {button_width, points(34)})) ask_delete(e);
+    if (ImGui::Button("Remove Project", {-1, height})) ask_delete(e);
+    ImGui::PopStyleColor(3);
+    ImGui::PopStyleVar();
 }
 
 void Hub::draw_project_menu() {
     if (!ImGui::BeginPopup("##project-menu")) return;
-    const ProjectEntry* chosen = chosen_project();
-    if (!chosen) {
+    if (const ProjectEntry* chosen = chosen_project()) {
+        const ProjectEntry e = *chosen;
+        if (ImGui::MenuItem("Open", nullptr, false, !e.missing)) actions_.open(e.path);
+        ImGui::Separator();
+        if (e.recent && ImGui::MenuItem("Rename...")) ask_rename(e);
+        if (ImGui::MenuItem(e.recent ? "Remove from Recent" : "Delete...")) ask_delete(e);
+    } else {
         ImGui::CloseCurrentPopup();
-        ImGui::EndPopup();
-        return;
     }
-    const ProjectEntry e = *chosen;
-    if (ImGui::MenuItem("Open", nullptr, false, !e.missing)) {
-        const fs::path path = e.path;
-        actions_.open(path);
-    }
-    if (ImGui::MenuItem("Open Folder", nullptr, false, !e.missing)) show_folder_of(e.path, error_);
-    ImGui::Separator();
-    if (ImGui::MenuItem("Rename...", nullptr, false, !e.missing)) ask_rename(e);
-    if ((e.external || e.missing) && ImGui::MenuItem("Remove from List")) {
-        const fs::path path = e.path;
-        projects_.forget(path);
-        show(About::nothing);
-    }
-    if (!e.missing && ImGui::MenuItem("Delete...")) ask_delete(e);
     ImGui::EndPopup();
 }
 
 void Hub::draw_name_dialogs() {
-    const float em = ImGui::GetFontSize();
     if (std::exchange(ask_rename_, false)) ImGui::OpenPopup("Rename Project");
     if (std::exchange(ask_delete_, false)) ImGui::OpenPopup("Delete Project");
-
-    if (begin_dialog("Rename Project", 420)) {
+    const ImVec2 button{points(110), points(26)};
+    const auto buttons = [] {
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Spacing();
+    };
+    const auto close = [this] {
+        show(About::nothing);
+        ImGui::CloseCurrentPopup();
+    };
+    if (begin_dialog("Rename Project", 400)) {
+        ImGui::TextUnformatted("Enter a new name for this project:");
+        ImGui::Spacing();
         if (ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();
-        ImGui::SetNextItemWidth(em * 22);
-        ImGui::InputText("Name", &new_name_);
-        if (!dialog_error_.empty()) toned_text(Tone::error, dialog_error_);
+        ImGui::SetNextItemWidth(points(384));
+        ImGui::InputText("##rename_input", &new_name_);
         const bool ready = new_name_.find_first_not_of(' ') != std::string::npos;
+        if (!ready) toned_text(Tone::error, "  Name cannot be empty.");
+        if (!dialog_error_.empty()) toned_text(Tone::error, dialog_error_);
+        buttons();
         ImGui::BeginDisabled(!ready);
-        const bool rename = primary_button("Rename", {em * 8, 0});
+        const bool rename = primary_button("Rename", button);
         ImGui::EndDisabled();
-        if (ready && (rename || dialog_confirmed())) {
-            const fs::path old = project_;
-            if (const auto now = projects_.rename(old, new_name_, &dialog_error_)) {
-                project_ = *now;
-                ImGui::CloseCurrentPopup();
-            }
-        }
+        if (ready && (rename || dialog_confirmed()) && projects_.rename(project_, new_name_, &dialog_error_)) close();
         ImGui::SameLine();
-        if (ImGui::Button("Cancel") || dialog_cancelled()) ImGui::CloseCurrentPopup();
+        if (ImGui::Button("Cancel", button) || dialog_cancelled()) ImGui::CloseCurrentPopup();
         end_dialog();
     }
-
-    if (begin_dialog("Delete Project", 460)) {
-        const std::string path = to_utf8(project_);
-        ImGui::TextWrapped("%s", path.c_str());
-        hint("Deletes the project file. Models and textures beside it stay.");
+    if (begin_dialog("Delete Project", 420)) {
+        ImGui::PushTextWrapPos(points(412));
+        ImGui::TextUnformatted(("Are you sure you want to remove '" + new_name_ + "' from recent projects?").c_str());
+        ImGui::Spacing();
+        ImGui::Checkbox("Also delete .OMP file from disk", &delete_file_);
+        if (delete_file_) {
+            ImGui::Spacing();
+            ImGui::PushStyleColor(ImGuiCol_Text, tone(Tone::error));
+            ImGui::TextUnformatted("This will permanently delete the project file. This cannot be undone.");
+            ImGui::PopStyleColor();
+        }
+        ImGui::PopTextWrapPos();
         if (!dialog_error_.empty()) toned_text(Tone::error, dialog_error_);
-        if (danger_button("Delete", {em * 8, 0})) {
-            const fs::path old = project_;
-            if (projects_.remove(old, &dialog_error_)) {
-                project_.clear();
-                template_.clear();
-                about_ = About::nothing;
-                panel_open_ = false;
-                ImGui::CloseCurrentPopup();
-            }
+        buttons();
+        if (danger_button("Delete", button) || dialog_confirmed()) {
+            if (!delete_file_) projects_.forget(project_), close();
+            else if (projects_.remove(project_, &dialog_error_)) close();
         }
         ImGui::SameLine();
-        if (ImGui::Button("Cancel") || dialog_cancelled()) ImGui::CloseCurrentPopup();
+        if (ImGui::Button("Cancel", button) || dialog_cancelled()) ImGui::CloseCurrentPopup();
         end_dialog();
     }
 }
@@ -668,21 +654,17 @@ void Hub::show(About what) {
     panel_open_ = true;
 }
 
-void Hub::show_template(const ProjectTemplate& t) {
-    const bool form_open = about_ == About::new_project || about_ == About::a_template;
-    page_ = Page::home;
-    if (!form_open) {
-        name_.clear();
-        folder_ = to_utf8(projects_.base());
-    }
-    template_ = t.id;
+void Hub::choose_target(const ProjectTemplate* t) {
+    template_ = t ? t->id : "";
     project_.clear();
-    target_ = t.target;
-    if (target_.empty()) {
-        const auto targets = known_.targets.all();
-        target_ = targets.empty() ? "" : targets.front()->id;
-    }
-    focus_name_ = false;
+    target_ = t ? t->target : "";
+    if (!target_.empty()) return;
+    const auto targets = known_.targets.all();
+    target_ = targets.empty() ? "" : targets.front()->id;
+}
+
+void Hub::show_template(const ProjectTemplate& t) {
+    choose_target(&t);
     show(About::a_template);
 }
 
@@ -697,6 +679,7 @@ void Hub::ask_delete(const ProjectEntry& e) {
     project_ = e.path;
     new_name_ = e.name;
     dialog_error_.clear();
+    delete_file_ = false;
     ask_delete_ = true;
 }
 
@@ -713,29 +696,16 @@ void Hub::appear() {
     about_ = About::nothing;
     panel_open_ = false;
     page_ = Page::home;
-    name_.clear();
     new_name_.clear();
     template_.clear();
     project_.clear();
-    focus_name_ = false;
     ask_menu_ = ask_rename_ = ask_delete_ = false;
     dialog_error_.clear();
     picked_folder_.clear();
 }
 
 void Hub::new_project() {
-    page_ = Page::home;
-    name_.clear();
-    folder_ = to_utf8(projects_.base());
-    project_.clear();
-    const ProjectTemplate* t = default_template(known_);
-    template_ = t ? t->id : "";
-    target_ = t && !t->target.empty() ? t->target : "";
-    if (target_.empty()) {
-        const auto targets = known_.targets.all();
-        target_ = targets.empty() ? "" : targets.front()->id;
-    }
-    focus_name_ = true;
+    choose_target(default_template(known_));
     show(About::new_project);
 }
 

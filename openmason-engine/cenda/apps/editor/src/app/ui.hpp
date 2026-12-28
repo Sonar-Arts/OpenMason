@@ -42,8 +42,6 @@ void section(const char* title);
 void toned_text(Tone t, const std::string& text);
 void hint(const std::string& text);         // dim, wrapped
 void help(const std::string& text);         // a tooltip on the last item
-// White or near black text, whichever reads better on the colour.
-bool filled_button(const char* label, ImVec2 size, ImVec4 fill);
 bool primary_button(const char* label, ImVec2 size = {});
 bool danger_button(const char* label, ImVec2 size = {});
 // A modal in the middle of the window it belongs to. Between begin (true) and end the content.

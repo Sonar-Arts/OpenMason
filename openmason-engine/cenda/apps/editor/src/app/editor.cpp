@@ -78,7 +78,6 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
       hub_(projects_, known_, dialog_,
            {[this](const fs::path& p) { open_path(p); },
             [this](const std::string& n, const fs::path& f, const ProjectTemplate& t, const std::string& g) { create_project(n, f, t, g); },
-            [this] { in_hub_ = false; },
             [this](const fs::path& f) {
                 preferences_.set(pref::kProjectsFolder, to_utf8(f));
                 preferences_.save();
@@ -107,8 +106,6 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
     viewer_->takes = [this](std::string_view type) { return workspaces_.opener_of(type) != nullptr; };
     models_->on_drop = viewer_->on_drop;
     models_->takes = viewer_->takes;
-    models_->on_new = [this] { keys_.run("model.new"); };
-    models_->on_import = [this] { import_.start(folder()); };
     models_->on_open = [this] { keys_.run("file.open"); };
     models_->key_of = [this](const char* command) { return keys_.label_of(command); };
     models_->pick_picture = [this](const std::vector<std::string>& extensions, FileDialog::Chosen chosen) {
@@ -324,11 +321,11 @@ void Editor::register_model_commands() {
     add("model.merge", "Merge Vertices in the Middle", "M", [m] { m->merge_chosen(MergeAt::middle); });
     add("model.merge_last", "Merge Vertices at the Last One", "Shift+M", [m] { m->merge_chosen(MergeAt::last); });
     add("model.delete", "Delete", "X", [m] { m->delete_chosen(); });
-    add("model.frame", "Frame", "Ctrl+F", [m] { m->frame(); });
-    add("model.reset", "Reset View", "Ctrl+R", [m] { m->active()->camera.reset(); });
+    add("model.frame", "Fit to View", "Ctrl+F", [m] { m->fit(); });
+    add("model.reset", "Reset View", "Ctrl+R", [m] { m->reset_view(); });
     add("model.walk", "Orbit / First-Person Camera", "Numpad 5", [m] { m->toggle_walk(); });
     add("model.snap", "Toggle Snapping", "Shift+S", [m] { m->toggle_snap(); });
-    add("model.gizmo", "Toggle Gizmo", "Ctrl+T", [m] { m->shows_gizmo() ^= true; });
+    add("model.gizmo", "Toggle Gizmo", "Ctrl+T", [m] { m->toggle_gizmo(); });
     add("model.gizmo_move", "Gizmo: Move", "", [m] { m->gizmo().mode = Gizmo::Mode::move; });
     add("model.gizmo_turn", "Gizmo: Turn", "", [m] { m->gizmo().mode = Gizmo::Mode::turn; });
     add("model.gizmo_scale", "Gizmo: Resize", "", [m] { m->gizmo().mode = Gizmo::Mode::scale; });

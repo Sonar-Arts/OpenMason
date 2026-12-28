@@ -196,6 +196,8 @@ void help(const std::string& text) {
     ImGui::EndTooltip();
 }
 
+namespace {
+// White or near black, whichever reads better on it.
 bool filled_button(const char* label, ImVec2 size, ImVec4 fill) {
     const auto linear = [](float c) { return c <= 0.03928f ? c / 12.92f : std::pow((c + 0.055f) / 1.055f, 2.4f); };
     const float luminance = 0.2126f * linear(fill.x) + 0.7152f * linear(fill.y) + 0.0722f * linear(fill.z);
@@ -209,6 +211,7 @@ bool filled_button(const char* label, ImVec2 size, ImVec4 fill) {
     ImGui::PopStyleColor(4);
     return pressed;
 }
+}  // namespace
 
 bool primary_button(const char* label, ImVec2 size) {
     ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);

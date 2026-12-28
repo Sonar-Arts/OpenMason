@@ -76,11 +76,8 @@ ImVec4 shade(ImVec4 c, float amount) {
 
 ImU32 u32(ImVec4 c) { return ImGui::GetColorU32(c); }
 
-// What lies directly on a dark page and is not opaque came out darker in the Java editor, and quieter for it.
-ImU32 quiet(ImVec4 c) {
-    const bool dark = ImGui::GetStyle().Colors[ImGuiCol_WindowBg].y < 0.5f;
-    return dark ? u32({c.x * c.w, c.y * c.w, c.z * c.w, c.w}) : u32(c);
-}
+// What lies directly on the page and is not opaque comes out darker in the Java editor.
+ImU32 quiet(ImVec4 c) { return u32({c.x * c.w, c.y * c.w, c.z * c.w, c.w}); }
 
 // Between two rows of pixels, as there: half of it on each.
 void hairline(ImDrawList* draw, float left, float right, float cy, ImVec4 color) {
@@ -135,13 +132,6 @@ std::size_t utf8_next(std::string_view text, std::size_t at) {
         if ((static_cast<unsigned char>(text[at + i]) & 0xc0) != 0x80) return 1;
     }
     return n;
-}
-
-std::size_t previous_utf8(std::string_view text, std::size_t at) {
-    if (at == 0) return 0;
-    std::size_t previous = at - 1;
-    while (previous > 0 && (static_cast<unsigned char>(text[previous]) & 0xc0) == 0x80) --previous;
-    return previous;
 }
 
 bool ascii_space(char c) { return c == ' ' || (c >= '\t' && c <= '\r'); }
@@ -224,8 +214,6 @@ std::vector<Line> wrap_lines(std::string_view text, ImFont* font, float size, fl
         }
         lines.push_back({text.substr(line_begin, line_end - line_begin), false});
     }
-    // The last visible line says that more text follows instead of losing it silently.
-    if (!lines.empty() && has_text(text, pos)) lines.back() = with_ellipsis(lines.back(), font, size, max_width);
     return lines;
 }
 
@@ -256,34 +244,6 @@ void draw_lines(ImDrawList* draw, ImFont* font, float size, float x, float top, 
         const float cy = top + (static_cast<float>(i) + 0.5f) * height;
         draw_line_parts(draw, font, size, x, cy, false, color, lines[i]);
     }
-}
-
-std::size_t fitting_suffix(ImFont* font, float size, std::string_view text, float max_width) {
-    std::size_t start = text.size();
-    while (start > 0) {
-        const std::size_t previous = previous_utf8(text, start);
-        if (text_width(font, size, text.substr(previous)) > max_width) break;
-        start = previous;
-    }
-    return start;
-}
-
-bool draw_beginning_ellipsized(ImDrawList* draw, ImFont* font, float size, float x, float cy, float max_width,
-                               ImU32 color, std::string_view text) {
-    if (text_width(font, size, text) <= max_width) {
-        draw_line_parts(draw, font, size, x, cy, false, color, {text, false});
-        return false;
-    }
-    const float dots_width = text_width(font, size, kEllipsis);
-    if (max_width <= 0.f || dots_width > max_width) return true;
-    const std::size_t start = fitting_suffix(font, size, text, max_width - dots_width);
-    const std::string_view suffix = text.substr(start);
-    const float y = cy - font_height(font, size) * 0.5f;
-    draw->AddText(font, size, {x, y}, color, kEllipsis);
-    if (!suffix.empty()) {
-        draw->AddText(font, size, {x + dots_width, y}, color, suffix.data(), suffix.data() + suffix.size());
-    }
-    return true;
 }
 
 std::string ascii_upper(std::string_view text) {
@@ -534,15 +494,13 @@ bool value_row(const char* id, const std::string& value, const char* action) {
     std::string_view shown = view(value);
     if (blank(value)) shown = "(not set)";
     draw->PushClipRect(item.min, item.max, true);
-    const bool cut = draw_beginning_ellipsized(draw, ImGui::GetFont(), letters(12.f), item.min.x + inset,
-                                                item.min.y + height * 0.5f, value_width, u32(palette.dim), shown);
+    draw_ellipsized(draw, ImGui::GetFont(), letters(12.f), item.min.x + inset, item.min.y + height * 0.5f, value_width, false, u32(palette.dim), shown);
     if (!action_text.empty()) {
         draw_line_parts(draw, medium_font(), action_size, action_x, item.min.y + height * 0.5f, false,
-                        u32(mix(palette.faint, palette.accent, motion.hover)), {action_text, false});
+                        quiet(mix(palette.faint, palette.accent, motion.hover)), {action_text, false});
     }
     draw->PopClipRect();
     focus_of(item, points(6.f));
-    if (cut && !value.empty()) help(value);
     return use.clicked;
 }
 
