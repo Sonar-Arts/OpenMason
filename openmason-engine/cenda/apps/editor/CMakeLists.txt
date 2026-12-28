@@ -26,6 +26,7 @@ endforeach()
 foreach(_theme mason-spectrum-dark mason-spectrum-light)
     list(APPEND _embedded "/themes/${_theme}.json|${CMAKE_CURRENT_SOURCE_DIR}/themes/${_theme}.json")
 endforeach()
+list(APPEND _embedded "/icons/logo.png|${CMAKE_CURRENT_SOURCE_DIR}/icons/logo.png")
 string(REPLACE ";" "\n" _lines "${_embedded}")
 file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/embedded.txt CONTENT "${_lines}\n" @ONLY)
 list(TRANSFORM _embedded REPLACE "^.*\\|" "" OUTPUT_VARIABLE _embedded_paths)
@@ -46,7 +47,7 @@ set_target_properties(mason_editor_lua PROPERTIES C_STANDARD 99)
 
 add_library(mason_editor_core STATIC
         src/core/value.cpp src/core/files.cpp src/core/log.cpp src/core/preferences.cpp src/core/keybinds.cpp
-        src/core/theme.cpp src/core/disk_file.cpp src/core/history.cpp src/core/document.cpp src/core/project.cpp src/core/embedded.cpp ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp
+        src/core/theme.cpp src/core/disk_file.cpp src/core/history.cpp src/core/document.cpp src/core/project.cpp src/core/desktop.cpp src/core/embedded.cpp ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp
         src/plugin/source.cpp src/plugin/schema.cpp src/plugin/target.cpp src/plugin/manifest.cpp src/plugin/lua_logic.cpp
         src/plugin/host.cpp src/plugin/assets.cpp
         src/model/model_asset.cpp src/model/model_file.cpp src/model/scaffold.cpp src/model/pick_table.cpp

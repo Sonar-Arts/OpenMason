@@ -87,6 +87,11 @@ private:
 // "2026-12-27T18:38:15.123456789", local time.
 std::string timestamp_now();
 
+// How long before `now` it was, both as timestamp_now. brief: "now", "5m", "3h", "2d", "3w", from four weeks on "Nov 3".
+// words: "Just now", "5 min ago", "3h ago", "2d ago", "3w ago", "Nov 3, 2026". "" when it is no time.
+enum class AgeStyle { brief, words };
+std::string age_text(std::string_view then, std::string_view now, AgeStyle style);
+
 // The project that is open.
 class ProjectSession {
 public:

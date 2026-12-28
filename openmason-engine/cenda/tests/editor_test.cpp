@@ -1,5 +1,6 @@
 // The C++ editor without a window (apps/editor, OpenMason #7): values, settings, keys, projects, plugins, models.
 
+#include "core/desktop.hpp"
 #include "core/document.hpp"
 #include "core/embedded.hpp"
 #include "core/keybinds.hpp"
@@ -154,6 +155,35 @@ void keys() {
     CHECK(!refusal([&] { add("save", "global", "Ctrl+X"); }).empty());
 }
 
+void ages() {
+    const auto both = [](std::string_view then, std::string_view now, const char* brief, const char* words) {
+        CHECK(age_text(then, now, AgeStyle::brief) == brief);
+        CHECK(age_text(then, now, AgeStyle::words) == words);
+    };
+    const std::string_view now = "2026-06-15T12:00:00";
+    both("2026-06-15T11:59:01", now, "now", "Just now");
+    both("2026-06-15T11:59:00", now, "1m", "1 min ago");
+    both("2026-06-15T11:01:00", now, "59m", "59 min ago");
+    both("2026-06-15T11:00:00", now, "1h", "1h ago");
+    both("2026-06-14T13:00:00", now, "23h", "23h ago");
+    both("2026-06-14T12:00:00", now, "1d", "1d ago");
+    both("2026-06-09T12:00:00", now, "6d", "6d ago");
+    both("2026-06-08T12:00:00", now, "1w", "1w ago");
+    both("2026-05-19T12:00:00", now, "3w", "3w ago");
+    both("2026-05-18T12:00:00", now, "May 18", "May 18, 2026");
+    both("2026-06-15T11:00", "2026-06-15T12:00", "1h", "1h ago");
+    both("2026-06-15T11:00:00.500", "2026-06-15T12:00:00.000", "59m", "59 min ago");
+    both("2026-06-15T12:00:01", now, "now", "Just now");
+    both("2026-05-18T12:00:00", "yesterday", "May 18", "May 18, 2026");
+    both("2026-02-01T00:00:00", "2026-03-01T00:00:00", "Feb 1", "Feb 1, 2026");
+    both("2025-12-31T00:00:00", "2026-01-28T00:00:00", "Dec 31", "Dec 31, 2025");
+    both("2028-02-29T00:00:00", "2028-03-28T00:00:00", "Feb 29", "Feb 29, 2028");
+    for (const char* bad : {"", "yesterday", "2026-13-01T00:00:00", "2026-02-30T00:00:00"}) {
+        CHECK(age_text(bad, now, AgeStyle::brief).empty());
+        CHECK(age_text(bad, now, AgeStyle::words).empty());
+    }
+}
+
 void projects() {
     // A file of the Java editor, read and written unchanged, keeps its bytes.
     const std::string old = *read_file(kFixtures / "session.omp");
@@ -195,6 +225,9 @@ void projects() {
     CHECK(renamed && renamed->filename() == "New_ Name.omp" && ProjectFile::parse(*read_file(*renamed))->name() == "New: Name");
     put(base / "Old" / "model.omo", "x");
     CHECK(!list.remove(base / "Old" / "model.omo", &error) && list.remove(*renamed, &error) && fs::exists(base / "Old" / "model.omo"));
+    CHECK(!show_folder(folder / "missing"));
+    put(folder / "plain.txt", "x");
+    CHECK(!show_folder(folder / "plain.txt"));
     CHECK(timestamp_now().size() == 29);
 }
 
@@ -1691,6 +1724,7 @@ int main(int argc, char** argv) {
         values();
         settings();
         keys();
+        ages();
         projects();
         shared_project();
         sessions();

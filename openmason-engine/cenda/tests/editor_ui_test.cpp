@@ -152,8 +152,8 @@ void hub_and_project(const AppPaths& paths, Window& window) {
     Session s(paths, window);
     CHECK(s.editor.in_hub());
     // New project, by the button and the keyboard.
-    s.press("##hub", {"New Project..."});
-    CHECK(Session::popup("New Project"));
+    s.press("##hub-side", {"New Project..."});
+    CHECK(Session::window("##hub-panel"));
     s.type("My Fence");
     s.key(ImGuiKey_Enter);
     const fs::path file = paths.projects() / "My Fence" / "My Fence.omp";
@@ -163,10 +163,12 @@ void hub_and_project(const AppPaths& paths, Window& window) {
     // A model beside it, opened, belongs to the project once that is saved.
     CHECK(!s.editor.session().dirty());
     const fs::path shapes = paths.projects() / "Biome";
-    s.run("project.new");  // nothing to save: straight to the hub with the dialog
-    CHECK(s.editor.in_hub() && Session::popup("New Project"));
+    s.run("project.new");  // nothing to save: straight to the hub with the panel
+    CHECK(s.editor.in_hub() && Session::window("##hub-panel"));
     s.key(ImGuiKey_Escape);
-    CHECK(!Session::popup("New Project"));
+    s.key(ImGuiKey_Escape);
+    s.frames(40, 0.05f);
+    CHECK(!Session::window("##hub-panel"));
 
     CHECK(s.editor.open_project(file));
     for (const WorkspaceInfo* w : s.editor.workspaces().registry().all()) {
@@ -197,6 +199,160 @@ void hub_and_project(const AppPaths& paths, Window& window) {
     s.press("Unsaved Changes", {"Don't Save"});
     CHECK(s.editor.wants_to_quit());
     CHECK(!ProjectFile::parse(*read_file(file))->viewport().unrendered);
+}
+
+void hub(const AppPaths& paths, Window& window) {
+    const AppPaths local{paths.config / "hub", paths.data / "hub"};
+    const fs::path projects = local.projects();
+    const fs::path alpha = projects / "Alpha" / "Alpha.omp";
+    const fs::path beta = projects / "Beta" / "Beta.omp";
+    const fs::path external = local.data / "External" / "External.omp";
+    const fs::path missing = local.data / "Missing" / "Missing.omp";
+    const fs::path keep = external.parent_path() / "keep.txt";
+    std::string error;
+    ProjectSession alpha_project, beta_project, external_project;
+    CHECK(alpha_project.save_as(alpha, "Alpha", &error));
+    CHECK(beta_project.save_as(beta, "Beta", &error));
+    CHECK(external_project.save_as(external, "External", &error));
+    CHECK(write_file(keep, "keep"));
+    ProjectList recents(local.config / "recent-projects.json", projects);
+    recents.opened(external, "External");
+    recents.opened(missing, "Missing");
+    CHECK(!fs::exists(missing));
+
+    Session s(local, window);
+    CHECK(s.editor.in_hub());
+    const auto project_id = [](const fs::path& file) { return "project:" + to_utf8(file); };
+    const std::string alpha_id = project_id(alpha);
+    const std::string beta_id = project_id(beta);
+    const std::string external_id = project_id(external);
+    const std::string missing_id = project_id(missing);
+    const auto project_name = [](const fs::path& file) {
+        std::string name;
+        if (const auto text = read_file(file)) {
+            if (const auto project = ProjectFile::parse(*text)) name = project->name();
+        }
+        return name;
+    };
+    const auto close_panel = [&] {
+        if (Session::window("##hub-panel")) {
+            s.key(ImGuiKey_Escape);
+            s.key(ImGuiKey_Escape);
+        }
+        s.frames(40, 0.05f);
+    };
+
+    // A project chooses its panel, and choosing it again closes it.
+    s.press("##hub-body", {alpha_id.c_str()});
+    CHECK(Session::window("##hub-panel"));
+    s.press("##hub-body", {alpha_id.c_str()});
+    s.frames(40, 0.05f);
+    CHECK(!Session::window("##hub-panel"));
+
+    // A right click chooses it, too, and offers what can be done. The first row is the missing one: opened last.
+    const auto any_popup = [] { return ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel); };
+    const ImGuiWindow* body = Session::window("##hub-body");
+    const float em = ImGui::GetFontSize();
+    const auto row = [&](float y) { return ImVec2(body->Pos.x + em * 5, y); };
+    float y = body->Pos.y + em * 8;  // below the heading of the templates, among their cards: nothing to open there
+    s.click(row(y), 1);
+    CHECK(!any_popup());
+    for (; y < body->Pos.y + body->Size.y && !any_popup(); y += em * 2) s.click(row(y), 1);
+    CHECK(any_popup() && Session::window("##hub-panel"));
+    s.key(ImGuiKey_Escape);
+    CHECK(!any_popup() && Session::window("##hub-panel"));  // of the two the menu closes first
+    close_panel();
+    CHECK(!Session::window("##hub-panel"));
+
+    // The panel opens the project; closing it returns to an empty home screen.
+    s.press("##hub-body", {alpha_id.c_str()});
+    s.press("##hub-panel", {"Open Project"});
+    CHECK(!s.editor.in_hub() && s.editor.session().path() == alpha);
+    s.run("project.close");
+    CHECK(s.editor.in_hub() && !s.editor.session().is_open());
+    s.frames(40, 0.05f);
+    CHECK(!Session::window("##hub-panel"));
+
+    // A search hides the other projects, so their old ids cannot be pressed.
+    s.press("##hub-page", {"##search"});
+    s.type("lph");
+    s.press("##hub-body", {beta_id.c_str()});
+    s.frames(40, 0.05f);
+    CHECK(!Session::window("##hub-panel"));
+    s.press("##hub-page", {"##search"});
+    s.key(ImGuiKey_A, true);
+    s.key(ImGuiKey_Backspace);
+
+    // Renaming changes both the file and the id used by the project list.
+    s.press("##hub-body", {alpha_id.c_str()});
+    s.press("##hub-panel", {"Rename..."});
+    CHECK(Session::window("Rename Project"));
+    s.key(ImGuiKey_A, true);
+    s.type("Renamed");
+    s.key(ImGuiKey_Enter);
+    const fs::path renamed = alpha.parent_path() / "Renamed.omp";
+    CHECK(!fs::exists(alpha) && fs::exists(renamed) && project_name(renamed) == "Renamed");
+    close_panel();
+    const std::string renamed_id = project_id(renamed);
+    s.press("##hub-body", {renamed_id.c_str()});
+    CHECK(Session::window("##hub-panel"));
+    close_panel();
+
+    // Deleting a project leaves the other files beside it alone.
+    s.press("##hub-body", {external_id.c_str()});
+    s.press("##hub-panel", {"Delete..."});
+    CHECK(Session::window("Delete Project"));
+    s.press("Delete Project", {"Delete"});
+    CHECK(!fs::exists(external) && fs::exists(keep));
+    close_panel();
+
+    // Removing a missing recent project forgets only its list entry.
+    s.press("##hub-body", {missing_id.c_str()});
+    s.press("##hub-panel", {"Remove from List"});
+    ProjectList remaining(local.config / "recent-projects.json", projects);
+    CHECK(!std::ranges::any_of(remaining.entries(), [&](const ProjectEntry& e) { return normalized(e.path) == normalized(missing); }));
+    close_panel();
+
+    // A new project starts empty; an existing name is refused, and the folder choice is honored.
+    const auto project_count = [&] {
+        ProjectList list(local.config / "recent-projects.json", projects);
+        return list.entries().size();
+    };
+    const std::size_t before_empty = project_count();
+    s.press("##hub-body", {"template:blank"});
+    s.frames(40, 0.05f);
+    CHECK(Session::window("##hub-panel"));
+    s.press("##hub-panel", {"##name"});
+    s.key(ImGuiKey_A, true);
+    s.key(ImGuiKey_Backspace);
+    s.press("##hub-panel", {"Create Project"});
+    CHECK(s.editor.in_hub() && Session::window("##hub-panel") && project_count() == before_empty);
+
+    const auto beta_bytes = read_file(beta);
+    s.press("##hub-panel", {"##name"});
+    s.key(ImGuiKey_A, true);
+    s.type("Beta");
+    s.press("##hub-panel", {"Create Project"});
+    CHECK(s.editor.in_hub() && Session::window("##hub-panel"));
+    CHECK(read_file(beta) == beta_bytes && fs::exists(beta) && !fs::exists(projects / "Beta.omp"));
+
+    s.press("##hub-panel", {"Create a folder for the project"});
+    s.press("##hub-panel", {"##name"});
+    s.key(ImGuiKey_A, true);
+    s.type("Fresh");
+    s.press("##hub-panel", {"Create Project"});
+    const fs::path fresh = projects / "Fresh.omp";
+    CHECK(fs::exists(fresh) && !fs::exists(projects / "Fresh" / "Fresh.omp"));
+    CHECK(!s.editor.in_hub() && s.editor.session().path() == fresh && project_name(fresh) == "Fresh");
+    s.run("project.close");
+    s.frames(40, 0.05f);
+    CHECK(s.editor.in_hub() && !Session::window("##hub-panel"));
+
+    s.press("##hub-side", {"Learn"});
+    s.press("##hub-side", {"Home"});
+    s.press("##hub-body", {"Grid"});
+    s.press("##hub-body", {"List"});
+    CHECK(s.editor.in_hub());
 }
 
 void models_and_layout(const AppPaths& paths, Window& window) {
@@ -1339,7 +1495,7 @@ void preferences(const AppPaths& paths, Window& window) {
     }
     // One that holds none of the panels, too: a stale file.
     Session s(paths, window);
-    s.press("##hub", {"Continue Without Project"});
+    s.press("##hub-side", {"Continue Without Project"});
     s.frames(4);
     check_docked(s, *s.editor.workspaces().registry().find(Viewer::kId));
     CHECK(s.editor.preferences().integer(std::string(pref::kLayoutPrefix) + Viewer::kId, 0) == Viewer::kLayoutVersion);
@@ -1392,6 +1548,7 @@ int main(int argc, char** argv) {
             models_and_layout(paths, window);
             preferences(paths, window);
         }
+        if (wanted("hub")) hub(paths, window);
         if (wanted("documents")) documents(paths, window);
         if (wanted("browser")) browser(paths, window);
         if (wanted("picking")) {

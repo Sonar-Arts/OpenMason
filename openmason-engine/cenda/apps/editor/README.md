@@ -59,6 +59,15 @@ only the core is built.
 - **Thumbnails.** `ProjectBrowser::thumbnails().set_maker(type, ...)` for a file type with a picture of its own. UI documents have
   none until their formats are native (#201).
 
+## The project hub
+
+`Hub` (`app/hub.hpp`) is what shows without a project: the Java editor's home screen. Templates and projects are cards or rows of `app/cards.hpp`, which any
+page that offers things can use; they are ordinary ImGui items, sized with `points()`. The panel about what is chosen slides over the page, so that nothing
+under it moves. "Home" in the menu bar comes back here (`project.close`).
+
+Different from the Java editor on purpose: a project can be renamed before it was ever opened; "Remove from List" is offered only where it helps (a project in the
+projects folder is found again at once), and deleting the file is a choice of its own. The Java hub stays as long as the Java editor starts with it (#10).
+
 ## Models
 
 `MeshDocument` (`model/mesh_document.hpp`) is an `.omo` as the engine edits it (`mason/model_edit.h`) with its undo history, without a window. The Model
@@ -132,5 +141,5 @@ states. Links have ids of the caller's: when removing one renumbers the others, 
 `view/canvas_view.hpp`, without a window. Comment frames of the UI graphs are not in it yet (#210).
 
 Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs` and `editor_animations` need no window and
-run everywhere; `editor_ui_*` (shell, documents, browser, picking, characters, graphs, animations) work the real windows without a desktop and are skipped where there
+run everywhere; `editor_ui_*` (shell, hub, documents, browser, picking, characters, graphs, animations) work the real windows without a desktop and are skipped where there
 is no OpenGL.

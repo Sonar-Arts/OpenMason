@@ -74,6 +74,81 @@ std::string format_time(std::chrono::system_clock::time_point t) {
     return std::format("{}.{:09}", buf, nanos % 1'000'000'000);
 }
 
+struct WallTime {
+    std::chrono::year_month_day date;
+    std::chrono::sys_time<std::chrono::seconds> time;
+    int nanos;
+};
+
+bool parse_decimal(std::string_view text, int& value) {
+    if (text.empty() || text.front() < '0' || text.front() > '9') return false;
+    const char* const end = text.data() + text.size();
+    const auto result = std::from_chars(text.data(), end, value);
+    return result.ec == std::errc{} && result.ptr == end;
+}
+
+bool take(std::string_view& text, std::size_t width, int& value) {
+    if (text.size() < width) return false;
+    const auto part = text.substr(0, width);
+    if (!parse_decimal(part, value)) return false;
+    text.remove_prefix(width);
+    return true;
+}
+
+bool take(std::string_view& text, char expected) {
+    if (text.empty() || text.front() != expected) return false;
+    text.remove_prefix(1);
+    return true;
+}
+
+bool fraction(std::string_view text, int& nanos) {
+    if (text.empty()) return false;
+    for (const char c : text) {
+        if (c < '0' || c > '9') return false;
+    }
+    // The wall clock has nanosecond precision, so longer fractions are truncated.
+    constexpr std::size_t precision = 9;
+    const std::size_t used = std::min(text.size(), precision);
+    int value = 0;
+    if (!parse_decimal(text.substr(0, used), value)) return false;
+    for (std::size_t i = used; i < precision; ++i) value *= 10;
+    nanos = value;
+    return true;
+}
+
+std::optional<WallTime> parse_wall_time(std::string_view text) {
+    int year = 0, month = 0, day = 0, hour = 0, minute = 0, second = 0, nanos = 0;
+    if (!take(text, 4, year) || !take(text, '-') || !take(text, 2, month) || !take(text, '-') || !take(text, 2, day) ||
+        !take(text, 'T') || !take(text, 2, hour) || !take(text, ':') || !take(text, 2, minute)) {
+        return std::nullopt;
+    }
+    if (!text.empty() && (!take(text, ':') || !take(text, 2, second))) return std::nullopt;
+    if (!text.empty()) {
+        if (!take(text, '.') || !fraction(text, nanos)) return std::nullopt;
+        text = {};
+    }
+    if (!text.empty()) return std::nullopt;
+    const std::chrono::year_month_day date{std::chrono::year{year}, std::chrono::month{static_cast<unsigned>(month)},
+                                           std::chrono::day{static_cast<unsigned>(day)}};
+    if (!date.ok() || hour >= 24 || minute >= 60 || second >= 60) return std::nullopt;
+    const auto midnight = std::chrono::time_point_cast<std::chrono::seconds>(std::chrono::sys_days{date});
+    const auto time = midnight + std::chrono::hours{hour} + std::chrono::minutes{minute} + std::chrono::seconds{second};
+    return WallTime{date, time, nanos};
+}
+
+std::string date_text(const WallTime& time, AgeStyle style) {
+    constexpr std::string_view months[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+    const auto month = static_cast<unsigned>(time.date.month()) - 1;
+    std::string out(months[month]);
+    out += ' ';
+    out += std::to_string(static_cast<unsigned>(time.date.day()));
+    if (style == AgeStyle::words) {
+        out += ", ";
+        out += std::format("{:04}", static_cast<int>(time.date.year()));
+    }
+    return out;
+}
+
 std::string modified(const fs::path& file) {
     std::error_code ec;
     const auto t = fs::last_write_time(file, ec);
@@ -268,6 +343,41 @@ void ProjectFile::move_files(const std::function<std::string(const std::string&)
 }
 
 std::string timestamp_now() { return format_time(std::chrono::system_clock::now()); }
+
+std::string age_text(std::string_view then, std::string_view now, AgeStyle style) {
+    const auto start = parse_wall_time(then);
+    if (!start) return {};
+    const auto end = parse_wall_time(now);
+    if (!end) return date_text(*start, style);
+    if (end->time < start->time || (end->time == start->time && end->nanos < start->nanos)) {
+        return style == AgeStyle::brief ? "now" : "Just now";
+    }
+    std::chrono::seconds elapsed = end->time - start->time;
+    // The fractional part can make the whole-second difference one too high.
+    if (end->nanos < start->nanos) elapsed -= std::chrono::seconds{1};
+    const auto minutes = std::chrono::duration_cast<std::chrono::minutes>(elapsed).count();
+    if (minutes < 1) return style == AgeStyle::brief ? "now" : "Just now";
+    if (minutes < 60) {
+        if (style == AgeStyle::brief) return std::format("{}m", minutes);
+        return std::format("{} min ago", minutes);
+    }
+    const auto hours = std::chrono::duration_cast<std::chrono::hours>(elapsed).count();
+    if (hours < 24) {
+        if (style == AgeStyle::brief) return std::format("{}h", hours);
+        return std::format("{}h ago", hours);
+    }
+    const auto days = std::chrono::duration_cast<std::chrono::days>(elapsed).count();
+    if (days < 7) {
+        if (style == AgeStyle::brief) return std::format("{}d", days);
+        return std::format("{}d ago", days);
+    }
+    if (days < 28) {
+        const auto weeks = days / 7;
+        if (style == AgeStyle::brief) return std::format("{}w", weeks);
+        return std::format("{}w ago", weeks);
+    }
+    return date_text(*start, style);
+}
 
 bool ProjectSession::open(const fs::path& file, std::string_view legacy_target, std::string* error) {
     DiskFile disk;

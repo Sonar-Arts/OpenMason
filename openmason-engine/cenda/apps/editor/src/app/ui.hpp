@@ -30,6 +30,8 @@ private:
 
 void apply_theme(const Theme& theme, Density density);
 
+ImFont* medium_font();  // a little heavier than the standard one, for titles
+
 enum class Tone { error, warning, success, danger };
 ImVec4 tone(Tone t);  // of the theme in use
 

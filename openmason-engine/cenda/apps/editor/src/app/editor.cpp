@@ -78,7 +78,13 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
       hub_(projects_, known_, dialog_,
            {[this](const fs::path& p) { open_path(p); },
             [this](const std::string& n, const fs::path& f, const ProjectTemplate& t, const std::string& g) { create_project(n, f, t, g); },
-            [this] { in_hub_ = false; }}),
+            [this] { in_hub_ = false; },
+            [this](const fs::path& f) {
+                preferences_.set(pref::kProjectsFolder, to_utf8(f));
+                preferences_.save();
+                apply_general();
+            },
+            [this] { preferences_window_.open(); }}),
       preferences_window_({preferences_, known_, plugins_, keys_, dialog_, [this] { apply_look(); }, [this] { apply_general(); }}) {
     register_core();
     plugins_.set_services({[this](std::string_view text) { say(std::string(text)); },
@@ -470,6 +476,7 @@ void Editor::close_project() {
     browser_.refresh();
     targets_.project_closed();
     projects_.refresh();
+    hub_.appear();
     in_hub_ = true;
 }
 
@@ -527,6 +534,10 @@ void Editor::draw(float seconds) {
 
 void Editor::draw_menus() {
     if (!ImGui::BeginMenuBar()) return;
+    if (!in_hub_) {
+        if (ImGui::MenuItem("Home")) keys_.run("project.close");
+        help("Close the project and go to the project hub");
+    }
     // The editor's own menus in their order, then those only plugins fill.
     std::vector<std::string> menus{"File", "Edit", "View", "Tools", "Help"};
     std::map<std::string, std::vector<const MenuEntry*>> of;

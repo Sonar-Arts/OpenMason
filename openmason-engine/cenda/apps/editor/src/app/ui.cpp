@@ -19,6 +19,7 @@ namespace mason::editor {
 namespace {
 constexpr float kFontSize = 16;
 std::map<std::string, std::array<float, 3>, std::less<>> g_status;
+ImFont* g_medium = nullptr;
 
 struct SizeSlot {
     std::string_view name;
@@ -61,8 +62,12 @@ Ui::Ui(GLFWwindow* window, const fs::path& ini) : window_(window), ini_(to_utf8(
     io.ConfigWindowsMoveFromTitleBarOnly = true;
     ImFontConfig font;
     font.FontDataOwnedByAtlas = false;
-    const auto ttf = *embedded_file("/fonts/JetBrainsMono-Regular.ttf");
-    io.Fonts->AddFontFromMemoryTTF(const_cast<char*>(ttf.data()), static_cast<int>(ttf.size()), kFontSize, &font);
+    const auto add = [&](std::string_view name) {
+        const auto ttf = *embedded_file(name);
+        return io.Fonts->AddFontFromMemoryTTF(const_cast<char*>(ttf.data()), static_cast<int>(ttf.size()), kFontSize, &font);
+    };
+    io.FontDefault = add("/fonts/JetBrainsMono-Regular.ttf");
+    g_medium = add("/fonts/JetBrainsMono-Medium.ttf");
     if (!window_) {
         io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
         return;
@@ -150,6 +155,8 @@ void apply_theme(const Theme& theme, Density density) {
     g_status = {theme.status.begin(), theme.status.end()};
     ImGui::GetStyle() = style;
 }
+
+ImFont* medium_font() { return g_medium; }
 
 ImVec4 tone(Tone t) {
     constexpr std::string_view names[] = {"error", "warning", "success", "danger"};
