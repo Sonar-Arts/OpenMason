@@ -459,15 +459,9 @@ int look_of(const Camera& c) {
 }  // namespace
 
 void MeshWorkspace::draw_header(OpenMesh& m) {
+    // Parts, vertices, edges or faces: Tab alone goes through them, on purpose. draw_marks says which.
     Toolbar bar(Toolbar::Kind::view);
     ImGui::BeginDisabled(working());
-    constexpr std::array<const char*, 4> modes{"Parts", "Vertices", "Edges", "Faces"};
-    constexpr std::array<MeshMode, 4> values{MeshMode::none, MeshMode::vertices, MeshMode::edges, MeshMode::faces};
-    const std::array<std::string, 4> mode_tips{tip("Whole parts, with the gizmo", "model.mode"), tip("Choose and move vertices", "model.mode"),
-                                               tip("Choose, split and cut edges", "model.mode"), tip("Choose, extrude and texture faces", "model.mode")};
-    const auto mode = std::ranges::find(values, m.selection.mode()) - values.begin();
-    if (const int to = bar.choice(modes, static_cast<int>(mode), mode_tips); to >= 0) set_mode(values[static_cast<std::size_t>(to)]);
-    bar.divide();
     const std::array<std::string, 3> gizmo_tips{tip("The gizmo moves", "model.gizmo_move"), tip("The gizmo turns", "model.gizmo_turn"),
                                                 tip("The gizmo scales", "model.gizmo_scale")};
     if (const int to = bar.choice(kGizmoModes, static_cast<int>(gizmo_.mode), gizmo_tips); to >= 0) gizmo_.mode = static_cast<Gizmo::Mode>(to);
@@ -624,8 +618,6 @@ void MeshWorkspace::draw_view(OpenMesh& m) {
         marks_.points = m.tool ? m.tool->points : std::vector<Vec3>{};
         if (gizmo) draw_gizmo(gizmo_, panel_.viewport().shapes());
         const Mat4 placed = m.placed();
-        Vec3 low{}, high{};
-        options_.ground = box_of(m, [](int) { return true; }, low, high) ? std::min(0.f, at(placed, low)[1]) : 0;
         Scene scene;
         scene.placed = placed;
         scene.edited = m.gpu.get();

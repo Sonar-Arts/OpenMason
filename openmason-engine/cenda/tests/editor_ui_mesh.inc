@@ -227,6 +227,28 @@ void models(const AppPaths& paths, Window& window) {
     s.frames(2);
     drag(true);
     CHECK(transform() == escape_before && !m->busy() && !w.gizmo().dragging() && mesh_steps(*m) == escape_steps);
+
+    // The green arrow pulls the part through the ground, which stays where it is.
+    {
+        const Vec3 center = w.gizmo().center();
+        Vec3 tip = center, below = center;
+        tip[1] += 1.5f * w.gizmo().size() * 0.75f;
+        below[1] = tip[1] - 2;
+        s.move(w.on_screen(tip));
+        s.frames(2);
+        CHECK(w.gizmo().hovered() == Gizmo::Handle::y);
+        const ImVec2 at = w.on_screen(center);
+        s.button(0, true);
+        s.move(w.on_screen(below));
+        s.frames(2);
+        CHECK(w.gizmo().dragging() && w.gizmo().center()[1] < center[1] - 1);
+        const ImVec2 still = w.on_screen(center);
+        CHECK(w.options().ground == 0 && still.x == at.x && still.y == at.y);
+        s.key(ImGuiKey_Escape);
+        s.button(0, false);
+        s.frames(2);
+        CHECK(mesh_steps(*m) == escape_steps);
+    }
     mesh_clear_parts(s, w);
     w.frame();
     m->camera.set(4, 30, 30, 45);
