@@ -373,7 +373,7 @@ enum {
     MED_CUBE, MED_PYRAMID, MED_PANE, MED_SPRITE, MED_CYLINDER, MED_CONE, MED_SPHERE, MED_HEMISPHERE, MED_WEDGE, MED_TORUS,
     MED_CROSS, MED_SHAPE_COUNT
 };
-/* A primitive of this size, its front towards -Z. Valid until the next call on this thread. */
+/* A primitive of this size, its front towards -Z, every face wound outward. Valid until the next call on this thread. */
 int32_t med_shape(int32_t shape, const float size[3], med_geometry* out);
 
 /* ---- Winding ---------------------------------------------------------------------------------------------------------- */

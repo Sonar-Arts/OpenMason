@@ -72,7 +72,7 @@ if(CENDA_BUILD_KERNELS)
     # mesh_pipeline (OpenMason #175 F3): the editor's weld / loops / triangulation / render mesh / topology, native.
     target_link_libraries(mesh_pipeline PRIVATE cenda::omformat)
     # model_edit (OpenMason #6): the model editing core, against edits recorded from the Java it replaced.
-    target_compile_definitions(model_edit PRIVATE MASON_MODEL_EDITS="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/model_edit/java_edits.txt")
+    target_compile_definitions(model_edit PRIVATE MASON_MODEL_EDITS="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/model_edit/")
     # morph (OpenMason #171): shape keys - rig morph targets, pose morph weights, OMANIM morph tracks.
     target_link_libraries(morph PRIVATE cenda::omformat)
     # normals (OpenMason #169): native corner normals + the editor shading store (co_mesh_normals, co_shading_*).

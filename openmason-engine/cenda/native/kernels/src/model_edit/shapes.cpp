@@ -1,5 +1,4 @@
-// The primitives, corner for corner what files made with them hold. Fronts face -Z. Not all of them wind outward: the round
-// ones, the wedge and the pyramid's base do not.
+// The primitives. Fronts face -Z, faces wind counter-clockwise seen from outside, and textures read the right way round there.
 #include "common.hpp"
 
 #include <array>
@@ -25,7 +24,7 @@ struct Shape {
         indices.insert(indices.end(), {a, b, c});
         faces.push_back(face);
     }
-    // Lower left, lower right, upper right, upper left of its texture.
+    // Lower left, lower right, upper right, upper left, seen from outside.
     void quad(V3 a, V3 b, V3 c, V3 d) {
         const int32_t v = vertex(a, 0, 1);
         vertex(b, 1, 1);
@@ -55,7 +54,7 @@ struct Shape {
         const int32_t middle = vertex({0, y, 0}, 0.5f, 0.5f);
         for (int32_t i = 0; i < n; ++i) {
             const float c = circle.cos[static_cast<size_t>(i)], s = circle.sin[static_cast<size_t>(i)];
-            vertex({rx * c, y, rz * s}, 0.5f + 0.5f * c, up ? 0.5f - 0.5f * s : 0.5f + 0.5f * s);
+            vertex({rx * c, y, rz * s}, 0.5f + 0.5f * c, up ? 0.5f + 0.5f * s : 0.5f - 0.5f * s);
         }
         disc_faces(middle, middle + 1, n, up);
     }
@@ -66,12 +65,13 @@ struct Shape {
         }
         ++face;
     }
-    // Quads between the rows of a grid of vertices that has one more each way.
+    // Quads between the rows of a grid of vertices that has one more each way. From outside, a row runs to the left when the next
+    // one is below it.
     void grid(int32_t rows, int32_t columns) {
         for (int32_t i = 0; i < rows; ++i) {
             for (int32_t j = 0; j < columns; ++j) {
                 const int32_t here = i * (columns + 1) + j, below = (i + 1) * (columns + 1) + j;
-                square(here, below, below + 1, here + 1);
+                square(here + 1, below + 1, below, here);
             }
         }
     }
@@ -86,7 +86,7 @@ void dome(Shape& s, int32_t stacks, int32_t slices, double arc, float rx, float 
         for (int32_t j = 0; j <= slices; ++j) {
             const auto k = static_cast<size_t>(j);
             s.vertex({rx * sin_phi * circle.cos[k], ry * cos_phi, rz * sin_phi * circle.sin[k]},
-                     static_cast<float>(j) / static_cast<float>(slices), static_cast<float>(i) / static_cast<float>(stacks));
+                     static_cast<float>(slices - j) / static_cast<float>(slices), static_cast<float>(i) / static_cast<float>(stacks));
         }
     }
     s.grid(stacks, slices);
@@ -113,11 +113,7 @@ Shape make(int32_t kind, V3 size) {
                 s.triangle(top, top + 1, top + 2);
                 ++s.face;
             }
-            const int32_t v = s.vertex(bl, 0, 0);
-            s.vertex(br, 1, 0);
-            s.vertex(fl, 1, 1);
-            s.vertex(fr, 0, 1);
-            s.square(v, v + 1, v + 2, v + 3);
+            s.quad(fr, fl, br, bl);
             break;
         }
         case MED_PANE: {
@@ -136,9 +132,9 @@ Shape make(int32_t kind, V3 size) {
             s.quad({-w, -h, d}, {w, -h, -d}, {w, h, -d}, {-w, h, d});
             break;
         case MED_WEDGE: {  // bottom, back, slope, left, right
-            s.quad({-w, -h, d}, {w, -h, d}, {w, -h, -d}, {-w, -h, -d});
-            s.quad({w, -h, d}, {-w, -h, d}, {-w, h, d}, {w, h, d});
-            s.quad({-w, -h, -d}, {w, -h, -d}, {w, h, d}, {-w, h, d});
+            s.quad({-w, -h, -d}, {w, -h, -d}, {w, -h, d}, {-w, -h, d});
+            s.quad({-w, -h, d}, {w, -h, d}, {w, h, d}, {-w, h, d});
+            s.quad({w, -h, -d}, {-w, -h, -d}, {-w, h, d}, {w, h, d});
             const std::array<V3, 3> sides[2] = {{{{-w, -h, -d}, {-w, -h, d}, {-w, h, d}}}, {{{w, -h, d}, {w, -h, -d}, {w, h, d}}}};
             for (const auto& side : sides) {
                 const int32_t v = s.vertex(side[0], 0, 1);
@@ -155,7 +151,7 @@ Shape make(int32_t kind, V3 size) {
             for (size_t i = 0; i < n; ++i) {
                 const float x0 = w * circle.cos[i], z0 = d * circle.sin[i];
                 const float x1 = w * circle.cos[i + 1], z1 = d * circle.sin[i + 1];
-                s.quad({x0, -h, z0}, {x1, -h, z1}, {x1, h, z1}, {x0, h, z0});
+                s.quad({x1, -h, z1}, {x0, -h, z0}, {x0, h, z0}, {x1, h, z1});
             }
             s.disc(circle, w, h, d, true);
             s.disc(circle, w, -h, d, false);
@@ -166,8 +162,8 @@ Shape make(int32_t kind, V3 size) {
             const Shape::Circle circle(n);
             for (size_t i = 0; i < n; ++i) {
                 const int32_t top = s.vertex({0, h, 0}, 0.5f, 0);
-                s.vertex({w * circle.cos[i], -h, d * circle.sin[i]}, 0, 1);
-                s.vertex({w * circle.cos[i + 1], -h, d * circle.sin[i + 1]}, 1, 1);
+                s.vertex({w * circle.cos[i + 1], -h, d * circle.sin[i + 1]}, 0, 1);
+                s.vertex({w * circle.cos[i], -h, d * circle.sin[i]}, 1, 1);
                 s.triangle(top, top + 1, top + 2);
                 ++s.face;
             }
@@ -183,7 +179,7 @@ Shape make(int32_t kind, V3 size) {
             const Shape::Circle circle(n);
             const int32_t ring = size32(s.positions.size() / 3);
             for (size_t i = 0; i < n; ++i) {
-                s.vertex({w * circle.cos[i], 0, d * circle.sin[i]}, 0.5f + 0.5f * circle.cos[i], 0.5f + 0.5f * circle.sin[i]);
+                s.vertex({w * circle.cos[i], 0, d * circle.sin[i]}, 0.5f + 0.5f * circle.cos[i], 0.5f - 0.5f * circle.sin[i]);
             }
             s.disc_faces(s.vertex({0, 0, 0}, 0.5f, 0.5f), ring, n, false);
             break;

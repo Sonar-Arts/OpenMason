@@ -10,7 +10,7 @@ hex; parts go by their place in the list.
 
 | edit | arguments |
 |---|---|
-| `part` | id, shape (`MED_CUBE` ..), size x3, origin x3; its name is `P` and the id's number |
+| `part` | id, shape and size x3 (a line of `java_shapes.txt`), origin x3; its name is `P` and the id's number |
 | `place` | part, origin, position, rotation, scale |
 | `attach` / `show` / `remove` | part and parent part / part and 0 or 1 / part |
 | `vertex` | part, its vertex, position |
@@ -22,6 +22,9 @@ hex; parts go by their place in the list.
 | `scale`, `inset`, `extrude` | 2 faces, factor / amount / offset |
 | `map` | face, material, rotation, 1 = draws its own UVs, u0 v0 u1 v1 |
 | `take` | 2 render corners, 2 positions |
+
+`java_shapes.txt` holds the parts as the recording had them, because the primitives have changed since (they wind outward now):
+shape, size x3, `=`, vertex count, positions, UVs, triangle count, indices, the face of each triangle.
 
 An edit may be one that does not apply; it then changes nothing. Digest: 64-bit FNV-1a over little-endian 32-bit words. Arrays
 start with their length; there is none for a missing array, whose length is 0. In order: vertex positions, corner positions,

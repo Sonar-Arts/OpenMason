@@ -1,9 +1,12 @@
 package com.openmason.engine.modeling.parts;
 
+import com.openmason.engine.modeling.analysis.WindingAnalyzer;
 import com.openmason.engine.modeling.parts.PartMeshRebuilder.PartGeometry;
 import com.openmason.engine.modeling.parts.PartShapeFactory.Shape;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
+
+import java.util.EnumSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -118,7 +121,16 @@ class ShapeFrontFaceTest {
         assertTrue(n[1].z > 0 && Math.abs(n[1].x) < 1e-6f, "face 1 leans toward +Z");
         assertTrue(n[2].x < 0 && Math.abs(n[2].z) < 1e-6f, "face 2 leans toward -X");
         assertTrue(n[3].x > 0 && Math.abs(n[3].z) < 1e-6f, "face 3 leans toward +X");
-        // The base lies in the y = -h plane (its winding is outside this test's scope).
-        assertEquals(1f, Math.abs(n[4].y), 1e-5f, "base");
+        assertNormal(0, -1, 0, n[4], "base");
+    }
+
+    @Test
+    void everyFaceOfASolidLooksOutward() {
+        for (Shape shape : EnumSet.complementOf(EnumSet.of(Shape.PANE, Shape.SPRITE, Shape.CROSS))) {
+            PartGeometry g = PartShapeFactory.createGeometry(shape, "p", new Vector3f(2, 0.5f, 3));
+            WindingAnalyzer.PartReport report = WindingAnalyzer.analyzeSoup("p", g.vertices(), g.indices(), g.triangleToFaceId());
+            assertTrue(report.closed(), shape.name());
+            assertEquals(report.faceCount(), report.outward(), shape.name());
+        }
     }
 }

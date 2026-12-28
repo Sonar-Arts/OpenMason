@@ -3,7 +3,7 @@ package com.openmason.engine.modeling;
 import com.openmason.engine.modeling.editable.EditableMeshSnapshot;
 import com.openmason.engine.modeling.parts.ModelPartDescriptor;
 import com.openmason.engine.modeling.parts.ModelPartManager;
-import com.openmason.engine.modeling.parts.PartShapeFactory;
+import com.openmason.engine.modeling.parts.PartMeshRebuilder.PartGeometry;
 import com.openmason.engine.modeling.parts.PartTransform;
 import com.openmason.engine.modeling.uv.FaceTextureMapping;
 import com.openmason.engine.modeling.uv.MaterialDefinition;
@@ -13,7 +13,9 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Scanner;
 import java.util.Set;
 
@@ -27,14 +29,27 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class RecordedEditsTest {
 
+    private static final Path RECORDING = Path.of("../cenda/tests/fixtures/model_edit");
+
+    /** The primitives as they were when the edits were recorded, by number and size. */
+    private final Map<String, PartGeometry> shapes = new HashMap<>();
     private EditableModel model;
     private EditableMeshSnapshot snapshot;
 
     @Test
     void everyEditEndsWhereTheJavaCoreEnded() throws IOException {
+        for (String line : Files.readAllLines(RECORDING.resolve("java_shapes.txt"))) {
+            String[] sides = line.split(" = ");
+            Scanner a = new Scanner(sides[1]);
+            int vertices = a.nextInt();
+            float[] positions = floats(a, vertices * 3);
+            float[] uvs = floats(a, vertices * 2);
+            int triangles = a.nextInt();
+            shapes.put(sides[0], PartGeometry.of(positions, uvs, ints(a, triangles * 3), ints(a, triangles)));
+        }
         int number = 0;
         int edits = 0;
-        for (String line : Files.readAllLines(Path.of("../cenda/tests/fixtures/model_edit/java_edits.txt"))) {
+        for (String line : Files.readAllLines(RECORDING.resolve("java_edits.txt"))) {
             number++;
             if (line.isEmpty() || line.startsWith("#")) continue;
             if (line.equals("model")) {
@@ -56,8 +71,8 @@ class RecordedEditsTest {
         switch (a.next()) {
             case "part" -> {
                 String id = a.next();
-                PartShapeFactory.Shape shape = PartShapeFactory.Shape.values()[a.nextInt()];
-                parts.addPartFromGeometry(id, "P" + id.substring(1), PartShapeFactory.createGeometry(shape, id, vector(a)), vector(a));
+                PartGeometry shape = shapes.get(String.join(" ", a.next(), a.next(), a.next(), a.next()));
+                parts.addPartFromGeometry(id, "P" + id.substring(1), shape, vector(a));
             }
             case "remove" -> parts.removePart(part(a.nextInt()).id());
             case "place" -> parts.setPartTransform(part(a.nextInt()).id(), new PartTransform(vector(a), vector(a), vector(a), vector(a)));

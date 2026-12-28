@@ -178,14 +178,36 @@ struct Line {
     }
 };
 
+// The primitives as they were when the edits were recorded. `shape`: its number and size, as in the files.
+med_geometry recorded_shape(const std::string& shape) {
+    static std::vector<float> positions, uvs;
+    static std::vector<int32_t> indices, faces;
+    std::ifstream file(MASON_MODEL_EDITS "java_shapes.txt");
+    std::string line;
+    while (std::getline(file, line) && !line.starts_with(shape)) {}
+    CHECK(file.good());
+    Line a(line.substr(line.find('=') + 1));
+    const int32_t vertices = a.i();
+    positions = a.fs(vertices * 3);
+    uvs = a.fs(vertices * 2);
+    const int32_t triangles = a.i();
+    indices = a.is(triangles * 3);
+    faces = a.is(triangles);
+    return {positions.data(), uvs.data(),    indices.data(), faces.data(),
+            vertices,         triangles * 3, triangles,      *std::max_element(faces.begin(), faces.end()) + 1};
+}
+
 void replay(med_model* m, Snapshot& snapshot, const std::string& edit, Line& a) {
     med_change change{};
     if (edit == "part") {
         std::string id;
         a.in >> id;
-        const int32_t shape = a.i();
-        const auto size = a.fs(3), origin = a.fs(3);
-        CHECK(add_shape(m, id.c_str(), shape, {size[0], size[1], size[2]}, {origin[0], origin[1], origin[2]}) >= 0);
+        std::string shape, word;
+        for (int n = 0; n < 4 && a.in >> word; ++n) shape += word + ' ';
+        const auto origin = a.fs(3);
+        const med_part p = part(id.c_str(), "part", {origin[0], origin[1], origin[2]});
+        const med_geometry g = recorded_shape(shape);
+        CHECK(med_part_add(m, &p, &g, nullptr) >= 0);
     } else if (edit == "remove") {
         CHECK(med_part_remove(m, a.i(), &change) == MED_OK);
     } else if (edit == "place") {
@@ -257,7 +279,7 @@ void replay(med_model* m, Snapshot& snapshot, const std::string& edit, Line& a) 
 }
 
 void recorded_edits() {
-    std::ifstream file(MASON_MODEL_EDITS);
+    std::ifstream file(MASON_MODEL_EDITS "java_edits.txt");
     CHECK(file.good());
     Model m;
     Snapshot snapshot;
@@ -446,17 +468,38 @@ void winding() {
     CHECK(med_analyze_winding(model().get(), &w) == MED_OK && w.reason == MED_NO_FACES);
 }
 
-// Each shape is made of whole faces. (Which way they wind is as the Java ones did: the round ones, the wedge and the pyramid's base
-// face inward, and drawing does not mind.)
+// Is the texture of every triangle the right way round for who sees it wound counter-clockwise? Its u runs right and its v down.
+bool reads_from_outside(const med_geometry& g) {
+    for (int32_t t = 0; t < g.triangle_count; ++t) {
+        double e[2][3], uv[2][2];
+        for (int k = 0; k < 2; ++k) {
+            const int32_t from = g.indices[t * 3], to = g.indices[t * 3 + k + 1];
+            for (int c = 0; c < 3; ++c) e[k][c] = double{g.positions[to * 3 + c]} - double{g.positions[from * 3 + c]};
+            for (int c = 0; c < 2; ++c) uv[k][c] = double{g.uvs[to * 2 + c]} - double{g.uvs[from * 2 + c]};
+        }
+        const double area = std::hypot(e[0][1] * e[1][2] - e[0][2] * e[1][1], e[0][2] * e[1][0] - e[0][0] * e[1][2],
+                                       e[0][0] * e[1][1] - e[0][1] * e[1][0]);
+        if (area > 1e-6 && uv[0][0] * uv[1][1] - uv[0][1] * uv[1][0] >= 0) return false;  // (a pole's quad has an empty half)
+    }
+    return true;
+}
+
+// Each shape is made of whole faces that look outward.
 void shapes() {
-    const float size[3] = {2, 1, 3};
+    const float size[3] = {2, 0.5f, 3};
+    const std::set<int32_t> flat{MED_PANE, MED_SPRITE, MED_CROSS};  // no inside (ShapeFrontFaceTest has their fronts)
     for (int32_t s = 0; s < MED_SHAPE_COUNT; ++s) {
         med_geometry g{};
         CHECK(med_shape(s, size, &g) == MED_OK && g.triangle_count * 3 == g.index_count);
         CHECK(*std::max_element(g.triangle_faces, g.triangle_faces + g.triangle_count) + 1 == g.face_count);
         Model m = model();
-        CHECK(add_shape(m.get(), "s", s, {2, 1, 3}) == 0);
+        CHECK(reads_from_outside(g));
+        CHECK(add_shape(m.get(), "s", s, {size[0], size[1], size[2]}) == 0);
         check_contract(m.get());
+        if (flat.contains(s)) continue;
+        med_winding w{};
+        CHECK(med_analyze_winding(m.get(), &w) == MED_OK && w.closed == 1 && w.reason == MED_SOLID && w.volume > 0);
+        CHECK(std::all_of(w.faces, w.faces + w.face_count, [](const auto& f) { return f.orientation == MED_OUTWARD; }));
     }
     med_geometry g{};
     CHECK(med_shape(MED_SHAPE_COUNT, size, &g) == MED_ERR_RANGE);
