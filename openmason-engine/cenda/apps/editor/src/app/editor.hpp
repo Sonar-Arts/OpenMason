@@ -67,6 +67,8 @@ private:
     void apply_look();
     void apply_general();
     void draw_menus();
+    void draw_file_menu();
+    void draw_target_menu();
     void draw_status();
     void draw_dialogs();
     void say(std::string text);

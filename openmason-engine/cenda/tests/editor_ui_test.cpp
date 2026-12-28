@@ -362,6 +362,42 @@ void hub(const AppPaths& paths, Window& window) {
     CHECK(s.editor.in_hub());
 }
 
+// The File menu, as somebody uses it: opened with the mouse, and what is chosen in it.
+void file_menu(const AppPaths& paths, Window& window) {
+    const AppPaths local{paths.config / "menu", paths.data / "menu"};
+    std::error_code ec;
+    fs::create_directories(local.projects(), ec);
+    Session s(local, window);
+    const auto choose = [&](std::initializer_list<const char*> labels) {
+        s.click({ImGui::GetFontSize() * 4.5f, ImGui::GetFontSize() * 0.8f});  // beside "Home"
+        for (const char* label : labels) {
+            s.frames(3);
+            const ImGuiWindow* const menu = GImGui->OpenPopupStack.empty() ? nullptr : GImGui->OpenPopupStack.back().Window;
+            CHECK(menu != nullptr);
+            if (!menu) return;
+            ImGui::ActivateItemByID(ImHashStr(label, 0, menu->ID));
+        }
+        s.frames(4);
+    };
+    s.run("model.new");
+    const auto& models = s.editor.models().documents()->all();
+    CHECK(models.size() == 1);
+    choose({"New Model"});
+    CHECK(models.size() == 2 && s.editor.document() == models.back().get());
+
+    // Saved without having been open, it is the project that is open now.
+    choose({"Save Project As..."});
+    s.key(ImGuiKey_A, true);
+    s.type("Late");
+    s.key(ImGuiKey_Enter);
+    const fs::path file = local.projects() / "Late.omp";
+    CHECK(fs::exists(file) && s.editor.session().path() == file && s.editor.session().target().empty() && !s.editor.targets().active());
+    choose({"Game Target", "Stonebreak##target_stonebreak"});
+    CHECK(s.editor.session().target() == "stonebreak" && s.editor.session().dirty() && s.editor.targets().active());
+    choose({"Save Project"});
+    CHECK(!s.editor.session().dirty() && ProjectFile::parse(*read_file(file))->target({}) == "stonebreak");
+}
+
 void models_and_layout(const AppPaths& paths, Window& window) {
     Session s(paths, window);
     const fs::path cow = fs::path(MASON_GAME_FIXTURES) / "sbe/Mobs/SB_Cow.sbe";
@@ -1553,6 +1589,7 @@ int main(int argc, char** argv) {
         Window window(o);
         if (wanted("shell")) {
             hub_and_project(paths, window);
+            file_menu(paths, window);
             models_and_layout(paths, window);
             preferences(paths, window);
         }

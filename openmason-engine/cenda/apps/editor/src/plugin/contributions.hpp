@@ -88,6 +88,7 @@ struct MenuEntry {
     std::string command;
     int order = 0;
     bool separator = false;  // above it
+    std::function<void()> draw = {};  // instead of a command: items of its own
 };
 
 struct Contributions {

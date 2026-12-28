@@ -42,6 +42,11 @@ those look odd. Before writing one, read its Java view code and take the numbers
   Telling them afterwards is not asking.
 - A difference that cannot be avoided, or was agreed on, is written down in the section of that screen, with the reason.
 
+Agreed on (2026-12-28), for the whole editor:
+- Turning the mouse wheel up moves closer. In the Java editor it moves away, half as fast.
+- The project panel has "New Model" and "Refresh" in a row of their own, also without a project: it is docked where it is narrow.
+- The File menu is Java's (`Editor::draw_file_menu`). It gets the four entries for scenes with the scene viewer (#207).
+
 ## An editing workspace
 
 `Placer` in `tests/editor_ui_test.cpp` is a small one that uses all of this.
@@ -77,7 +82,7 @@ Its measures are the Java hub's, checked against a picture of it.
 
 The editor is drawn at the same size on every display, as the Java one is, unless Preferences > Appearance > "Follow the display's scaling" is on.
 
-Different from the Java editor: a new project does not write over one that is there. The Java hub stays as long as the Java editor starts with it (#10).
+Different from the Java editor, agreed on: a new project does not write over one that is there. The Java hub stays as long as the Java editor starts with it (#10).
 
 ## Models
 

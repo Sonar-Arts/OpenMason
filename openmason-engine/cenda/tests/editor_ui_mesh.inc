@@ -140,15 +140,13 @@ void models(const AppPaths& paths, Window& window) {
     s.frames(3);
 
     MeshWorkspace& w = s.editor.models();
-    // By the button of the project panel. The menu has it, too: first under File, as in Java.
+    // By the button of the project panel.
     s.editor.workspaces().open(MeshWorkspace::kId);
     s.frames(4);
     CHECK(!w.active());
     ImGui::SetWindowFocus("Project###model.browser");
     s.frames(3);
     s.press("Project###model.browser", {"New Model"});
-    const MenuEntry* const in_menu = s.editor.known().menu_entries.find("model.new");
-    CHECK(in_menu && in_menu->menu == "File");
     OpenMesh* m = w.active();
     CHECK(m != nullptr);
     if (!m) return;

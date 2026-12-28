@@ -35,7 +35,9 @@ public:
     }
     SaveResult save_as(const fs::path& file, std::string* error) override {
         capture();
+        const bool fresh = !e_.session_.is_open();
         if (!e_.session_.save_as(file, to_utf8(file.stem()), error)) return SaveResult::failed;
+        if (fresh) e_.targets_.project_opened(e_.session_.target());
         e_.projects_.opened(e_.session_.path(), title());
         e_.browser_.refresh();
         return SaveResult::saved;
@@ -203,41 +205,44 @@ void Editor::register_core() {
         known_.commands.add(kCoreId, {id, title, menu, std::string(context), chord, std::move(run), std::move(enabled)});
         known_.menu_entries.add(kCoreId, {id, menu, id, order += 10, separator});
     };
-    const auto project = [this] { return session_.is_open(); };
-    command("File", "model.new", "New Model", "", [this] {
+    // The File menu is one piece (draw_file_menu); its commands have keys, and names in the preferences.
+    known_.menu_entries.add(kCoreId, {"core.file", "File", "", order += 10, false, [this] { draw_file_menu(); }});
+    const auto file = [&](const char* id, const char* title, const char* key, std::function<void()> run, std::function<bool()> enabled = {}) {
+        known_.commands.add(kCoreId, {id, title, "File", std::string(kGlobalContext), *key ? *KeyChord::parse(key) : KeyChord{}, std::move(run), std::move(enabled)});
+    };
+    file("model.new", "New Model", "", [this] {
         in_hub_ = false;
         workspaces_.open(MeshWorkspace::kId);
         models_->create();
     });
-    command("File", "project.new", "New Project...", "Ctrl+N", [this] {
+    file("project.new", "New Project...", "Ctrl+N", [this] {
         after_saving([this] {
             close_project();
             hub_.new_project();
         });
     });
-    command("File", "project.open", "Open Project...", "Ctrl+Shift+O", [this] {
+    file("project.open", "Open Project...", "Ctrl+Shift+O", [this] {
         dialog_.open_file("Open Project", projects_.base(), {std::string(kProjectExtension)}, [this](const fs::path& p) { open_path(p); });
     });
-    command("File", "file.open", "Open File...", "Ctrl+O", [this] {
+    file("file.open", "Open File...", "Ctrl+O", [this] {
         std::vector<std::string> extensions{std::string(kProjectExtension)};
         for (const FileType* t : std::as_const(known_.file_types).all()) {
             if (workspaces_.opener_of(t->id)) extensions.push_back(t->extension);
         }
         dialog_.open_file("Open File", folder(), extensions, [this](const fs::path& p) { open_path(p); });
     });
-    command("File", "model.import", "Import Model...", "", [this] { import_.start(folder()); });
-    command("File", "file.save", "Save", "Ctrl+S", [this] { saving_.save({active()}); }, [this] { return active() != nullptr; }, true);
-    command("File", "file.save_as", "Save As...", "Ctrl+Shift+S", [this] { saving_.save_as(active()); }, [this] { return active() != nullptr; });
-    command("File", "file.save_all", "Save All", "Ctrl+Alt+S", [this] {
+    file("model.import", "Import Model...", "", [this] { import_.start(folder()); });
+    file("file.save", "Save", "Ctrl+S", [this] { saving_.save({active()}); }, [this] { return active() != nullptr; });
+    file("file.save_as", "Save As...", "Ctrl+Shift+S", [this] { saving_.save_as(active()); }, [this] { return active() != nullptr; });
+    file("file.save_all", "Save All", "Ctrl+Alt+S", [this] {
         auto all = all_open();
         std::erase_if(all, [](const auto& s) { return !s->unsaved(); });
         saving_.save(std::move(all));
     }, [this] { return std::ranges::any_of(all_open(), &Savable::unsaved); });
-    command("File", "project.save", "Save Project", "", [this] { saving_.save({project_}); }, project, true);
-    command("File", "project.save_as", "Save Project As...", "", [this] { saving_.save_as(project_); }, project);
-    command("File", "project.close", "Close Project", "", [this] { after_saving([this] { close_project(); }); }, {}, false);
-    command("File", "editor.preferences", "Preferences...", "Ctrl+,", [this] { preferences_window_.open(); }, {}, true);
-    command("File", "editor.quit", "Quit", "Ctrl+Q", [this] { ask_to_quit(); }, {}, true);
+    file("project.save", "Save Project", "", [this] { saving_.save({project_}); }, [this] { return session_.is_open(); });
+    file("project.save_as", "Save Project As...", "", [this] { saving_.save_as(project_); });
+    file("project.close", "Close Project", "", [this] { after_saving([this] { close_project(); }); });
+    file("editor.quit", "Exit", "Ctrl+Q", [this] { ask_to_quit(); });
     const auto can = [this](bool (History::*question)() const) {
         return [this, question] {
             const Document* d = document();
@@ -246,6 +251,7 @@ void Editor::register_core() {
     };
     command("Edit", "edit.undo", "Undo", "Ctrl+Z", [this] { document()->history().undo(); }, can(&History::can_undo));
     command("Edit", "edit.redo", "Redo", "Ctrl+Y", [this] { document()->history().redo(); }, can(&History::can_redo));
+    command("Edit", "editor.preferences", "Preferences...", "Ctrl+,", [this] { preferences_window_.open(); }, {}, true);
     known_.commands.find("edit.undo")->detail = [this] { return document() ? document()->history().undo_label() : ""; };
     known_.commands.find("edit.redo")->detail = [this] { return document() ? document()->history().redo_label() : ""; };
     const auto model = [this] { return viewer_->file().has_value(); };
@@ -553,6 +559,10 @@ void Editor::draw_menus() {
         if (entries.empty() || !ImGui::BeginMenu(menu.c_str())) continue;
         std::ranges::stable_sort(entries, {}, &MenuEntry::order);
         for (const MenuEntry* e : entries) {
+            if (e->draw) {
+                e->draw();
+                continue;
+            }
             const Command* c = known_.commands.find(e->command);
             if (!c) continue;
             if (e->separator) ImGui::Separator();
@@ -573,6 +583,46 @@ void Editor::draw_menus() {
         ImGui::EndMenu();
     }
     ImGui::EndMenuBar();
+}
+
+// The Java editor's. "Model" is what is in front there; here that may be a character or an animation.
+void Editor::draw_file_menu() {
+    const auto item = [this](const std::string& title, const char* command, bool enabled = true) {
+        if (ImGui::MenuItem(title.c_str(), keys_.label_of(command).c_str(), false, enabled)) keys_.run(command);
+    };
+    item("New Model", "model.new");
+    item("Open Model...", "file.open");
+    item("Import Model...", "model.import");
+    item("Open Project...", "project.open");
+    ImGui::Separator();
+    const Document* const front = document();
+    const FileType* const type = front ? known_.file_types.find(front->type()) : nullptr;
+    const std::string what = type ? type->name : "Model";
+    item("Save " + what, "file.save", front && front->unsaved());
+    item("Save " + what + " As...", "file.save_as", front != nullptr);
+    ImGui::Separator();
+    item("Save Project", "project.save", session_.is_open());
+    item("Save Project As...", "project.save_as");
+    draw_target_menu();
+    ImGui::Separator();
+    if (ImGui::MenuItem("Exit", "Alt+F4")) ask_to_quit();
+}
+
+void Editor::draw_target_menu() {
+    if (!ImGui::BeginMenu("Game Target", session_.is_open())) return;
+    const std::string now = session_.target();
+    const auto change = [this](const std::string& id) {
+        if (id == session_.target()) return;
+        session_.set_target(id);
+        targets_.project_opened(id);
+        say(id.empty() ? "Project has no game target (project only)" : "Project game target: " + id + " (save the project to keep it)");
+    };
+    if (ImGui::MenuItem("None (project only)", "", now.empty())) change("");
+    for (const GameTarget* t : std::as_const(known_.targets).all()) {
+        if (ImGui::MenuItem((t->name + "##target_" + t->id).c_str(), "", t->id == now)) change(t->id);
+    }
+    if (targets_.missing()) ImGui::MenuItem((now + " (not installed)").c_str(), "", true, false);
+    ImGui::EndMenu();
 }
 
 void Editor::draw_status() {
