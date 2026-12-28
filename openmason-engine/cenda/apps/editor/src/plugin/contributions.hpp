@@ -1,0 +1,82 @@
+// What a plugin adds to the editor, as its manifest describes it (openmason-engine/docs/plugins.md is the reference). The editor's own
+// features are in the same registries, owned by kCoreId.
+#pragma once
+
+#include "core/keybinds.hpp"
+#include "core/theme.hpp"
+#include "plugin/schema.hpp"
+#include "plugin/target.hpp"
+
+namespace mason::editor {
+
+struct FileType {
+    std::string id;         // "sbe"
+    std::string name;       // "Stonebreak Entity"
+    std::string extension;  // ".sbe"
+};
+
+// How to find the models in a game's own container: a ZIP with a JSON manifest that names .omo models and .omanim clips.
+// Strings that begin with '/' are JSON pointers into the manifest, others are names of entries.
+struct ModelContainer {
+    std::string id;  // the file type's
+    std::string manifest = "manifest.json";
+    std::string object_id, title;    // pointers
+    std::vector<std::string> model;  // the first one that names an entry there is
+    struct List {
+        std::string list;              // pointer to an array; "" = none
+        std::string name;               // a pointer into one of its elements, as these are:
+        std::vector<std::string> model, clip;  // the first that names an entry there is
+    };
+    List variants, states;
+};
+
+struct TemplateModel {
+    std::string name;
+    std::string shape;                // "cube" .. ; or
+    std::string asset;                // a container in the target's resources whose model is copied
+};
+struct ProjectTemplate {
+    std::string id, name, description, category = "General", target;
+    std::vector<std::pair<std::string, std::string>> facts;  // shown beside it
+    std::vector<TemplateModel> models;
+    std::string open;  // the model shown first
+};
+
+struct PreferencePage {
+    std::string id, title;
+    int order = 1000;
+    std::string file;  // in the plugin settings folder
+    Schema schema;
+};
+
+// A part of an asset container's manifest that a game understands.
+struct AssetSection {
+    std::string id, title, file_type;
+    int order = 0;
+    std::vector<std::string> pointers;  // where in the manifest: the first that is there
+    Schema schema;
+};
+
+struct MenuEntry {
+    std::string id;
+    std::string menu;  // "Tools"
+    std::string command;
+    int order = 0;
+    bool separator = false;  // above it
+};
+
+struct Contributions {
+    Registry<Command> commands{"command"};
+    Registry<MenuEntry> menu_entries{"menu entry"};
+    Registry<FileType> file_types{"file type"};
+    Registry<ModelContainer> containers{"model container"};
+    Registry<GameTarget> targets{"game target"};
+    Registry<ProjectTemplate> templates{"project template"};
+    Registry<Theme> themes{"theme"};
+    Registry<PreferencePage> preference_pages{"preference page"};
+    Registry<AssetSection> asset_sections{"asset section"};
+
+    void remove_owner(std::string_view owner);
+};
+
+}  // namespace mason::editor

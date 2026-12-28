@@ -1,0 +1,114 @@
+# Plugins for the C++ editor
+
+A plugin is data first: a manifest, JSON schemas, and only where that is not enough a script. This is the contract of
+OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.0**.
+
+## Where a plugin lies
+
+In the plugins folder (`~/.local/share/OpenMason/plugins`, `%APPDATA%\OpenMason\plugins`, or the folders in
+`OPENMASON_PLUGINS_DIR`), as one of
+
+- a folder with a `plugin.json`,
+- a `.zip` or `.jar` with a `plugin.json` at its top or at `META-INF/openmason/plugin.json`.
+
+The second place lets one jar serve both editors: the Java editor finds its classes, the C++ editor its manifest.
+Stonebreak's drop-in does that. Files the manifest names are looked for beside it.
+
+## plugin.json
+
+```json
+{
+  "id": "mygame",
+  "name": "My Game",
+  "version": "1.2",
+  "api": "1.0",
+  "requires": ["other-plugin"],
+  "logic": "logic.lua",
+  "contributes": { }
+}
+```
+
+`id`, `version` and `api` are required. `api` is the contract the plugin was made for: it loads in an editor with the same
+major number and no lower minor number. An unknown field is an error, so that a typing mistake shows.
+
+A plugin registers after those it requires. If anything of it is wrong, all of it is taken back, the reason stands in
+Preferences > Plugins and in the log, and the editor starts without it.
+
+### contributes
+
+Each is a list. Ids are unique within a kind, over all plugins.
+
+| Kind | Fields (* = required) |
+|---|---|
+| `fileTypes` | `id`*, `name`*, `extension`* |
+| `modelContainers` | `fileType`*, `manifest` ("manifest.json"), `objectId`, `title`, `model`, `variants`, `states` |
+| `gameTargets` | `id`*, `name`, `namespace`, `filePrefix`, `folders`, `writable`, `confirmWrites`, `legacyDefault`, `uiContent`, `resources` |
+| `projectTemplates` | `id`*, `name`*, `description`, `category`, `target`, `facts`, `models`, `open` |
+| `themes` | `file`*: a theme as in `cenda/apps/editor/themes` |
+| `commands` | `id`*, `title`*, `category`, `context` ("global" or a workspace's id), `key` ("Ctrl+Shift+H"); needs `logic` |
+| `menuEntries` | `command`*, `id`, `menu` ("Tools"), `order`, `separator` |
+| `preferencePages` | `id`*, `title`*, `schema`*, `order`, `file` (in the plugin settings folder) |
+| `assetSections` | `id`*, `title`*, `fileType`*, `pointer`*, `schema`*, `order` |
+
+**Model containers** say how to find the models in a ZIP with a JSON manifest. A string that begins with `/` is a JSON
+pointer into that manifest, any other is the name of an entry. `variants` and `states` are
+`{list, name, model, clip}`: `list` points to an array, the others into one of its elements. `model` and `clip` may be
+lists; the first that names an entry that exists is taken. A state without a model of its own shows the file's.
+
+**Game targets**: `folders` maps a file type, or `type.subtype`, to a folder in the game's resources. `resources` says where
+those are; the first that is found counts:
+
+1. `environment`: a variable that names the folder
+2. `setting` `{page, key}`: a preference page's field
+3. `search`: folders looked for from the working folder upwards
+4. `packaged`: true when the plugin itself carries a copy (read only)
+
+`within` lists where the tree may lie inside a folder somebody picked, `marker` a folder every such tree has.
+
+**Schemas** are given in place or as a file name. Understood of JSON Schema 2020-12: `type` (one, or one with `"null"`),
+`title`, `description`, `default`, `enum`, `minimum`, `maximum`, `properties`, `required`, `items`, and `format`:
+`folder`, `file`, `multiline`, `color`. Anything else is an error rather than a check that is silently not made; `$...` and
+`x-...` are ignored. The editor draws the page or section from the schema.
+
+## Logic
+
+One script, in Lua for now; C# is to follow, so the contract has nothing of a language in it. Host functions take one object
+and return one value; events carry one object. Values are null, booleans, integers, numbers, strings, lists and objects.
+
+```lua
+mason.on("projectOpened", function(project) ... end)
+mason.command("mygame.check", function() ... end)
+local target = mason.target.active()
+```
+
+`mason.command` handles a command the manifest declares; one that nothing handles fails the plugin.
+
+| Function | Arguments | Result |
+|---|---|---|
+| `editor.info` | | `{api, plugin, version}` |
+| `editor.status` | `text` | shows it in the status bar |
+| `editor.open` | `path` | true when it opened |
+| `log.write` | `text`, `level` ("info", "warning", "error") | |
+| `project.current` | | `{name, path, target}` or null |
+| `target.active` | | `{id, name, namespace, resources, writable}` or null |
+| `target.folder` | `type`, `subtype` | the folder, "" for none |
+| `target.list` | `folder` | every file below it |
+| `target.manifest` | `path`, `entry` ("manifest.json") | the JSON manifest inside a container of the game |
+| `plugin.read` | `path` | a file of the plugin as text, or null |
+| `settings.get` | `page` | the page's values |
+
+| Event | Payload |
+|---|---|
+| `started`, `stopping` | |
+| `projectOpened` | `{name, path, target}` |
+| `projectClosed` | `{path}` |
+| `targetChanged` | `{id}` |
+| `fileOpened` | `{path, type}` |
+
+A script has 64 MB and no files, processes or modules. A call that takes longer than two seconds is stopped. An error in a
+command or an event is logged; an error while the script loads fails the plugin.
+
+## Changing the contract
+
+A new field, kind, function or event raises the minor number (`kPluginApi` in `src/plugin/manifest.hpp`). Anything a plugin
+could notice otherwise raises the major number.

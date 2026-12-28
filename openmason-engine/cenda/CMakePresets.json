@@ -27,6 +27,13 @@
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
     },
     {
+      "name": "editor",
+      "displayName": "Release + the C++ editor (in the release folder)",
+      "inherits": "release",
+      "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": { "MASON_BUILD_EDITOR": "ON" }
+    },
+    {
       "name": "asan",
       "displayName": "Debug + ASan/UBSan",
       "inherits": "debug",
@@ -40,6 +47,7 @@
   "buildPresets": [
     { "name": "debug", "configurePreset": "debug", "configuration": "Debug" },
     { "name": "release", "configurePreset": "release", "configuration": "Release" },
+    { "name": "editor", "configurePreset": "editor", "configuration": "Release" },
     { "name": "asan", "configurePreset": "asan", "configuration": "Debug" }
   ],
   "testPresets": [

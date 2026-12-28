@@ -60,10 +60,11 @@ if(MASON_BUILD_PAINT)
     endif()
 endif()
 
+# The C++ editor (OpenMason #7): its core always, the program with MASON_BUILD_EDITOR.
+if(CENDA_BUILD_KERNELS)
+    add_subdirectory(apps/editor)
+endif()
+
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
-
-# Future subdirectories, added as the conversion progresses:
-#   apps/viewer      — GLFW + OpenGL + ImGui viewport shell (tool track)
-#   native/kernels/  — grows more kernels over time (binary greedy mesher, io_uring streaming)

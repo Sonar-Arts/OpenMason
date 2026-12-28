@@ -1,0 +1,322 @@
+#include "plugin/manifest.hpp"
+
+#include <algorithm>
+#include <array>
+#include <charconv>
+#include <format>
+#include <stdexcept>
+
+namespace mason::editor {
+
+namespace {
+
+// One object of the manifest, read field by field; fields nobody asked for are refused, so a typing error shows.
+class Fields {
+public:
+    Fields(const Value& json, std::string where) : json_(json), where_(std::move(where)) {
+        if (!json.object()) throw std::invalid_argument(where_ + " must be an object");
+    }
+
+    std::string required(std::string_view key) {
+        std::string s = text(key);
+        if (s.empty()) throw std::invalid_argument(std::format("{} needs {}", where_, key));
+        return s;
+    }
+    std::string text(std::string_view key, std::string_view fallback = {}) {
+        const Value* v = field(key);
+        if (v && !v->string()) bad(key, "a string");
+        return v ? *v->string() : std::string(fallback);
+    }
+    bool flag(std::string_view key, bool fallback) {
+        const Value* v = field(key);
+        if (v && !v->boolean()) bad(key, "true or false");
+        return v ? *v->boolean() : fallback;
+    }
+    int integer(std::string_view key, int fallback) {
+        const Value* v = field(key);
+        if (v && !v->is_integer()) bad(key, "a whole number");
+        return v ? static_cast<int>(v->as_integer(0)) : fallback;
+    }
+    std::vector<std::string> texts(std::string_view key) {  // a string, or a list of them
+        const Value* v = field(key);
+        if (!v) return {};
+        if (v->string()) return {*v->string()};
+        if (!v->array()) bad(key, "a list of strings");
+        std::vector<std::string> out;
+        for (const Value& e : *v->array()) {
+            if (!e.string()) bad(key, "a list of strings");
+            out.push_back(*e.string());
+        }
+        return out;
+    }
+    std::vector<std::pair<std::string, std::string>> pairs(std::string_view key) {
+        const Value* v = field(key);
+        if (v && !v->object()) bad(key, "an object of strings");
+        std::vector<std::pair<std::string, std::string>> out;
+        for (const auto& [name, e] : v ? *v->object() : Object{}) {
+            if (!e.string()) bad(key, "an object of strings");
+            out.emplace_back(name, *e.string());
+        }
+        return out;
+    }
+    const Value* field(std::string_view key) {
+        known_.emplace_back(key);
+        const Value* v = json_.find(key);
+        return v && !v->is_null() ? v : nullptr;
+    }
+    std::string at(std::string_view key) const { return where_ + "/" + std::string(key); }
+
+    void finish() const {
+        for (const auto& [key, v] : *json_.object()) {
+            if (std::ranges::find(known_, key) == known_.end()) throw std::invalid_argument(where_ + " has an unknown field " + key);
+        }
+    }
+
+private:
+    [[noreturn]] void bad(std::string_view key, std::string_view what) const {
+        throw std::invalid_argument(std::format("{} must be {}", at(key), what));
+    }
+    const Value& json_;
+    std::string where_;
+    std::vector<std::string> known_;
+};
+
+// A schema in place, or the name of a file in the plugin.
+Schema schema(Fields& f, const PluginSource& files) {
+    const Value* v = f.field("schema");
+    if (!v) throw std::invalid_argument(f.at("schema") + " is missing");
+    if (!v->string()) return Schema::parse(*v, f.at("schema"));
+    const auto text = files.read(*v->string());
+    if (!text) throw std::invalid_argument("the plugin has no " + *v->string());
+    std::string error;
+    const auto json = parse_json(*text, &error);
+    if (!json) throw std::invalid_argument(*v->string() + ": " + error);
+    return Schema::parse(*json, *v->string());
+}
+
+ModelContainer::List container_list(Fields& f, std::string_view key) {
+    const Value* v = f.field(key);
+    if (!v) return {};
+    Fields l(*v, f.at(key));
+    ModelContainer::List out{l.required("list"), l.required("name"), l.texts("model"), l.texts("clip")};
+    l.finish();
+    return out;
+}
+
+ResourceRoot resources(Fields& f, const std::shared_ptr<const PluginSource>& whole) {
+    ResourceRoot root;
+    const Value* v = f.field("resources");
+    if (!v) return root;
+    Fields r(*v, f.at("resources"));
+    root.environment = r.text("environment");
+    root.search = r.texts("search");
+    root.within = r.texts("within");
+    root.marker = r.text("marker");
+    if (r.flag("packaged", false)) root.packaged = whole;
+    if (const Value* setting = r.field("setting")) {
+        Fields s(*setting, r.at("setting"));
+        root.settings_page = s.required("page");
+        root.settings_key = s.required("key");
+        s.finish();
+    }
+    r.finish();
+    return root;
+}
+
+// A plugin's files: beside its manifest, and all of them.
+struct Files {
+    std::shared_ptr<const PluginSource> own, whole;
+};
+using Handler = void (*)(Fields&, const std::string& owner, const Files&, Contributions&);
+
+const std::pair<std::string_view, Handler> kKinds[] = {
+    {"fileTypes",
+     [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
+         FileType t{f.required("id"), f.required("name"), lower(f.required("extension"))};
+         if (!t.extension.starts_with('.')) throw std::invalid_argument(f.at("extension") + " must begin with a dot");
+         into.file_types.add(owner, std::move(t));
+     }},
+    {"modelContainers",
+     [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
+         ModelContainer c;
+         c.id = f.required("fileType");
+         c.manifest = f.text("manifest", c.manifest);
+         c.object_id = f.text("objectId");
+         c.title = f.text("title");
+         c.model = f.texts("model");
+         c.variants = container_list(f, "variants");
+         c.states = container_list(f, "states");
+         if (!into.file_types.find(c.id)) throw std::invalid_argument("no file type " + c.id);
+         into.containers.add(owner, std::move(c));
+     }},
+    {"gameTargets",
+     [](Fields& f, const std::string& owner, const Files& files, Contributions& into) {
+         GameTarget t;
+         t.id = f.required("id");
+         if (t.id != lower(t.id) || t.id.contains(':')) throw std::invalid_argument(f.at("id") + " must be lowercase, without ':'");
+         t.name = f.text("name", t.id);
+         t.name_space = f.text("namespace", t.id);
+         t.file_prefix = f.text("filePrefix");
+         for (auto& [key, folder] : f.pairs("folders")) t.folders[lower(key)] = folder;
+         t.writable = f.flag("writable", true);
+         t.confirm_writes = f.flag("confirmWrites", true);
+         t.legacy_default = f.flag("legacyDefault", false);
+         t.ui_content = f.text("uiContent");
+         t.resources = resources(f, files.whole);
+         into.targets.add(owner, std::move(t));
+     }},
+    {"projectTemplates",
+     [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
+         ProjectTemplate t;
+         t.id = f.required("id");
+         t.name = f.required("name");
+         t.description = f.text("description");
+         t.category = f.text("category", t.category);
+         t.target = f.text("target");
+         t.facts = f.pairs("facts");
+         t.open = f.text("open");
+         if (const Value* models = f.field("models")) {
+             if (!models->array()) throw std::invalid_argument(f.at("models") + " must be a list");
+             for (const Value& m : *models->array()) {
+                 Fields g(m, f.at("models"));
+                 TemplateModel model{g.required("name"), g.text("shape"), g.text("asset")};
+                 g.finish();
+                 if (model.shape.empty() == model.asset.empty()) {
+                     throw std::invalid_argument(f.at("models") + ": " + model.name + " needs a shape or an asset");
+                 }
+                 if (!model.asset.empty() && t.target.empty()) {
+                     throw std::invalid_argument(f.at("models") + ": an asset needs the template's target");
+                 }
+                 t.models.push_back(std::move(model));
+             }
+         }
+         into.templates.add(owner, std::move(t));
+     }},
+    {"themes",
+     [](Fields& f, const std::string& owner, const Files& files, Contributions& into) {
+         const std::string file = f.required("file");
+         const auto text = files.own->read(file);
+         std::string error;
+         const auto json = text ? parse_json(*text, &error) : std::nullopt;
+         if (!json) throw std::invalid_argument(file + ": " + (text ? error : "not in the plugin"));
+         into.themes.add(owner, Theme::from_json(*json));
+     }},
+    {"commands",
+     [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
+         Command c;
+         c.id = f.required("id");
+         c.title = f.required("title");
+         c.category = f.text("category", owner);
+         c.context = f.text("context", kGlobalContext);
+         if (const std::string key = f.text("key"); !key.empty()) {
+             const auto chord = KeyChord::parse(key);
+             if (!chord || !chord->bindable()) throw std::invalid_argument(f.at("key") + ": no such key " + key);
+             c.default_key = *chord;
+         }
+         into.commands.add(owner, std::move(c));
+     }},
+    {"menuEntries",
+     [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
+         MenuEntry e;
+         e.command = f.required("command");
+         e.id = f.text("id", e.command);
+         e.menu = f.text("menu", "Tools");
+         e.order = f.integer("order", 1000);
+         e.separator = f.flag("separator", false);
+         if (!into.commands.find(e.command)) throw std::invalid_argument("no command " + e.command);
+         into.menu_entries.add(owner, std::move(e));
+     }},
+    {"preferencePages",
+     [](Fields& f, const std::string& owner, const Files& files, Contributions& into) {
+         PreferencePage p;
+         p.id = f.required("id");
+         p.title = f.required("title");
+         p.order = f.integer("order", p.order);
+         p.file = f.text("file", owner + ".properties");
+         if (from_utf8(p.file).filename() != from_utf8(p.file)) throw std::invalid_argument(f.at("file") + " must be a file name");
+         p.schema = schema(f, *files.own);
+         if (p.schema.type != Schema::Type::object) throw std::invalid_argument(f.at("schema") + " must describe an object");
+         into.preference_pages.add(owner, std::move(p));
+     }},
+    {"assetSections",
+     [](Fields& f, const std::string& owner, const Files& files, Contributions& into) {
+         AssetSection s;
+         s.id = f.required("id");
+         s.title = f.required("title");
+         s.file_type = f.required("fileType");
+         s.order = f.integer("order", 0);
+         s.pointers = f.texts("pointer");
+         if (s.pointers.empty()) throw std::invalid_argument(f.at("pointer") + " is missing");
+         s.schema = schema(f, *files.own);
+         if (!into.file_types.find(s.file_type)) throw std::invalid_argument("no file type " + s.file_type);
+         into.asset_sections.add(owner, std::move(s));
+     }},
+};
+
+}  // namespace
+
+void Contributions::remove_owner(std::string_view owner) {
+    commands.remove_owner(owner);
+    menu_entries.remove_owner(owner);
+    file_types.remove_owner(owner);
+    containers.remove_owner(owner);
+    targets.remove_owner(owner);
+    templates.remove_owner(owner);
+    themes.remove_owner(owner);
+    preference_pages.remove_owner(owner);
+    asset_sections.remove_owner(owner);
+}
+
+std::optional<ApiVersion> ApiVersion::parse(std::string_view text) {
+    ApiVersion v{};
+    const char* const end = text.data() + text.size();
+    auto r = std::from_chars(text.data(), end, v.major);
+    if (r.ec != std::errc{} || r.ptr == end || *r.ptr != '.') return std::nullopt;
+    r = std::from_chars(r.ptr + 1, end, v.minor);
+    return r.ec == std::errc{} && r.ptr == end && v.major >= 0 && v.minor >= 0 ? std::optional(v) : std::nullopt;
+}
+
+Manifest Manifest::parse(const Value& json) {
+    Fields f(json, "plugin.json");
+    f.field("$schema");
+    Manifest m;
+    m.id = f.required("id");
+    m.name = f.text("name", m.id);
+    m.version = f.required("version");
+    const std::string api = f.required("api");
+    const auto version = ApiVersion::parse(api);
+    if (!version) throw std::invalid_argument("plugin.json/api must look like \"1.0\"");
+    m.api = *version;
+    m.requires_ids = f.texts("requires");
+    m.logic = f.text("logic");
+    if (const Value* c = f.field("contributes")) m.contributes = *c;
+    // Contributions of a newer contract are not looked at: the version already says that it does not load.
+    if (kPluginApi.serves(m.api)) f.finish();
+    return m;
+}
+
+void register_contributions(const Manifest& manifest, std::shared_ptr<const PluginSource> beside,
+                            std::shared_ptr<const PluginSource> whole, Contributions& into) {
+    const Files files{std::move(beside), std::move(whole)};
+    if (manifest.contributes.is_null()) return;
+    const Object* kinds = manifest.contributes.object();
+    if (!kinds) throw std::invalid_argument("plugin.json/contributes must be an object");
+    for (const auto& [kind, items] : *kinds) {
+        if (std::ranges::find(kKinds, kind, [](const auto& k) { return k.first; }) == std::end(kKinds)) {
+            throw std::invalid_argument("plugin.json/contributes has an unknown kind " + kind);
+        }
+    }
+    // In the order of the table: what others refer to comes first, however the manifest is written.
+    for (const auto& [kind, handle] : kKinds) {
+        const Value* items = manifest.contributes.find(kind);
+        if (!items) continue;
+        if (!items->array()) throw std::invalid_argument(std::format("plugin.json/contributes/{} must be a list", kind));
+        for (std::size_t i = 0; i < items->array()->size(); ++i) {
+            Fields f((*items->array())[i], std::format("plugin.json/contributes/{}/{}", kind, i));
+            handle(f, manifest.id, files, into);
+            f.finish();
+        }
+    }
+}
+
+}  // namespace mason::editor

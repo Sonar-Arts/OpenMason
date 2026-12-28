@@ -1,0 +1,258 @@
+#include "app/ui.hpp"
+
+#include "core/embedded.hpp"
+#include "core/log.hpp"
+#include "view/gl.hpp"
+
+#include <imgui_impl_glfw.h>
+#include <imgui_impl_opengl3.h>
+#include <imgui_internal.h>
+
+#include <algorithm>
+#include <cmath>
+
+// The backend's own table (imgui_impl_glfw.cpp); it is not in its header.
+ImGuiKey ImGui_ImplGlfw_KeyToImGuiKey(int keycode, int scancode);
+
+namespace mason::editor {
+
+namespace {
+constexpr float kFontSize = 16;
+std::map<std::string, std::array<float, 3>, std::less<>> g_status;
+
+struct SizeSlot {
+    std::string_view name;
+    float ImGuiStyle::* one;
+    ImVec2 ImGuiStyle::* two;
+    float smallest;  // a border stays visible
+    bool scales = true;
+};
+constexpr SizeSlot kSizes[] = {
+    {"WindowRounding", &ImGuiStyle::WindowRounding, nullptr, 0},
+    {"ChildRounding", &ImGuiStyle::ChildRounding, nullptr, 0},
+    {"FrameRounding", &ImGuiStyle::FrameRounding, nullptr, 0},
+    {"PopupRounding", &ImGuiStyle::PopupRounding, nullptr, 0},
+    {"ScrollbarRounding", &ImGuiStyle::ScrollbarRounding, nullptr, 0},
+    {"GrabRounding", &ImGuiStyle::GrabRounding, nullptr, 0},
+    {"TabRounding", &ImGuiStyle::TabRounding, nullptr, 0},
+    {"WindowBorderSize", &ImGuiStyle::WindowBorderSize, nullptr, 0.5f},
+    {"ChildBorderSize", &ImGuiStyle::ChildBorderSize, nullptr, 0.5f},
+    {"PopupBorderSize", &ImGuiStyle::PopupBorderSize, nullptr, 0.5f},
+    {"FrameBorderSize", &ImGuiStyle::FrameBorderSize, nullptr, 0},
+    {"ScrollbarSize", &ImGuiStyle::ScrollbarSize, nullptr, 1},
+    {"GrabMinSize", &ImGuiStyle::GrabMinSize, nullptr, 1},
+    {"IndentSpacing", &ImGuiStyle::IndentSpacing, nullptr, 0},
+    {"WindowPadding", nullptr, &ImGuiStyle::WindowPadding, 0},
+    {"FramePadding", nullptr, &ImGuiStyle::FramePadding, 0},
+    {"ItemSpacing", nullptr, &ImGuiStyle::ItemSpacing, 0},
+    {"ItemInnerSpacing", nullptr, &ImGuiStyle::ItemInnerSpacing, 0},
+    {"CellPadding", nullptr, &ImGuiStyle::CellPadding, 0},
+    {"ButtonTextAlign", nullptr, &ImGuiStyle::ButtonTextAlign, 0, false},
+    {"WindowTitleAlign", nullptr, &ImGuiStyle::WindowTitleAlign, 0, false},
+};
+}  // namespace
+
+Ui::Ui(GLFWwindow* window, const fs::path& ini) : window_(window), ini_(to_utf8(ini)) {
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO();
+    io.IniFilename = ini_.empty() ? nullptr : ini_.c_str();
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_DockingEnable;
+    io.ConfigWindowsMoveFromTitleBarOnly = true;
+    ImFontConfig font;
+    font.FontDataOwnedByAtlas = false;
+    const auto ttf = *embedded_file("/fonts/JetBrainsMono-Regular.ttf");
+    io.Fonts->AddFontFromMemoryTTF(const_cast<char*>(ttf.data()), static_cast<int>(ttf.size()), kFontSize, &font);
+    if (!window_) {
+        io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
+        return;
+    }
+    if (glfwGetPlatform() != GLFW_PLATFORM_NULL) io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
+    io.ConfigDpiScaleFonts = true;
+    io.ConfigDpiScaleViewports = true;
+#ifdef __linux__
+    // A panel outside the main window is moved and sized by the window manager. When ImGui does it, every step is a request
+    // to the compositor and the window shakes.
+    io.ConfigViewportsNoDecoration = false;
+#endif
+    ImGui_ImplGlfw_InitForOpenGL(window_, true);
+    ImGui_ImplOpenGL3_Init("#version 330 core");
+}
+
+Ui::~Ui() {
+    if (window_) {
+        ImGui_ImplOpenGL3_Shutdown();
+        ImGui_ImplGlfw_Shutdown();
+    }
+    ImGui::DestroyContext();
+}
+
+void Ui::begin_frame() {
+    if (window_) {
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+    }
+    ImGui::NewFrame();
+}
+
+void Ui::end_frame() {
+    ImGui::Render();
+    if (!window_) return;
+    int width = 0, height = 0;
+    glfwGetFramebufferSize(window_, &width, &height);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(0, 0, width, height);
+    const ImVec4 back = ImGui::GetStyle().Colors[ImGuiCol_DockingEmptyBg];
+    glClearColor(back.x, back.y, back.z, 1);
+    glClear(GL_COLOR_BUFFER_BIT);
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+    if (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable) {
+        ImGui::UpdatePlatformWindows();
+        ImGui::RenderPlatformWindowsDefault();
+        glfwMakeContextCurrent(window_);
+    }
+}
+
+void apply_theme(const Theme& theme, Density density) {
+    ImGuiStyle style;
+    ImGui::StyleColorsDark(&style);
+    style.FontScaleDpi = ImGui::GetStyle().FontScaleDpi;
+    style.FontSizeBase = ImGui::GetStyle().FontSizeBase;
+    const auto set = [&](std::string_view name) {
+        for (int c = 0; c < ImGuiCol_COUNT; ++c) {
+            if (name == ImGui::GetStyleColorName(c)) return &style.Colors[c];
+        }
+        return static_cast<ImVec4*>(nullptr);
+    };
+    for (const auto& [name, c] : theme.colors) {
+        if (ImVec4* slot = set(name)) *slot = {c[0], c[1], c[2], c[3]};
+        else log_warning("Theme {}: there is no colour {}", theme.id, name);
+    }
+    if (!theme.colors.contains("DockingPreview")) {
+        style.Colors[ImGuiCol_DockingPreview] = style.Colors[ImGuiCol_HeaderActive];
+        style.Colors[ImGuiCol_DockingPreview].w = 0.3f;
+    }
+    if (!theme.colors.contains("DockingEmptyBg")) {
+        const ImVec4 b = style.Colors[ImGuiCol_WindowBg];
+        style.Colors[ImGuiCol_DockingEmptyBg] = {b.x * 0.88f, b.y * 0.88f, b.z * 0.88f, 1};
+    }
+    const float scale = kDensities[static_cast<int>(density)].scale;
+    for (const auto& [name, v] : theme.sizes) {
+        const auto slot = std::ranges::find(kSizes, name, &SizeSlot::name);
+        if (slot == std::end(kSizes) || (slot->two && v.size() != 2)) {
+            log_warning("Theme {}: size {} is not known or has not {} numbers", theme.id, name, slot != std::end(kSizes) ? 2 : 1);
+            continue;
+        }
+        const float s = slot->scales ? scale : 1.f;
+        if (slot->two) style.*slot->two = {v[0] * s, v[1] * s};
+        else style.*slot->one = v[0] == 0 ? 0 : std::max(v[0] * s, slot->smallest);
+    }
+    g_status = {theme.status.begin(), theme.status.end()};
+    ImGui::GetStyle() = style;
+}
+
+ImVec4 tone(Tone t) {
+    constexpr std::string_view names[] = {"error", "warning", "success", "danger"};
+    const auto it = g_status.find(names[static_cast<int>(t)]);
+    if (it == g_status.end()) return ImGui::GetStyleColorVec4(ImGuiCol_Text);
+    return {it->second[0], it->second[1], it->second[2], 1};
+}
+
+void section(const char* title) {
+    ImGui::Spacing();
+    ImGui::SeparatorText(title);
+}
+
+void toned_text(Tone t, const std::string& text) {
+    ImGui::PushStyleColor(ImGuiCol_Text, tone(t));
+    ImGui::TextWrapped("%s", text.c_str());
+    ImGui::PopStyleColor();
+}
+
+void hint(const std::string& text) {
+    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+    ImGui::TextWrapped("%s", text.c_str());
+    ImGui::PopStyleColor();
+}
+
+void help(const std::string& text) {
+    if (text.empty() || !ImGui::BeginItemTooltip()) return;
+    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26);
+    ImGui::TextUnformatted(text.c_str());
+    ImGui::PopTextWrapPos();
+    ImGui::EndTooltip();
+}
+
+namespace {
+// White or near black, whichever reads better on it.
+bool filled_button(const char* label, ImVec2 size, ImVec4 fill) {
+    const auto linear = [](float c) { return c <= 0.03928f ? c / 12.92f : std::pow((c + 0.055f) / 1.055f, 2.4f); };
+    const float luminance = 0.2126f * linear(fill.x) + 0.7152f * linear(fill.y) + 0.0722f * linear(fill.z);
+    const bool dark_text = (luminance + 0.05f) / 0.058f > 1.05f / (luminance + 0.05f);
+    const auto shade = [&](float f) { return ImVec4(std::min(1.f, fill.x * f), std::min(1.f, fill.y * f), std::min(1.f, fill.z * f), 1); };
+    ImGui::PushStyleColor(ImGuiCol_Button, fill);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, shade(1.12f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, shade(0.88f));
+    ImGui::PushStyleColor(ImGuiCol_Text, dark_text ? ImVec4(0.08f, 0.09f, 0.11f, 1) : ImVec4(1, 1, 1, 1));
+    const bool pressed = ImGui::Button(label, size);
+    ImGui::PopStyleColor(4);
+    return pressed;
+}
+}  // namespace
+
+bool primary_button(const char* label, ImVec2 size) {
+    ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
+    accent.w = 1;
+    return filled_button(label, size, accent);
+}
+bool danger_button(const char* label, ImVec2 size) { return filled_button(label, size, tone(Tone::danger)); }
+
+bool begin_dialog(const char* title, float width) {
+    const ImGuiViewport* v = ImGui::GetWindowViewport();
+    ImGui::SetNextWindowPos({v->GetCenter().x, v->GetCenter().y}, ImGuiCond_Appearing, {0.5f, 0.5f});
+    ImGui::SetNextWindowSize({width * ImGui::GetStyle().FontScaleDpi, 0}, ImGuiCond_Appearing);
+    return ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings);
+}
+void end_dialog() { ImGui::EndPopup(); }
+
+bool dialog_confirmed() {
+    return ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows | ImGuiFocusedFlags_NoPopupHierarchy) &&
+           (ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false));
+}
+bool dialog_cancelled() {
+    return ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows | ImGuiFocusedFlags_NoPopupHierarchy) &&
+           ImGui::IsKeyPressed(ImGuiKey_Escape, false);
+}
+
+RightClickGuard::RightClickGuard() {
+    ImGuiIO& io = ImGui::GetIO();
+    clicked_ = io.MouseClicked[1];
+    released_ = io.MouseReleased[1];
+    hidden_ = io.MouseDownDuration[1] == 0;  // what "just pressed" is read from
+    io.MouseClicked[1] = io.MouseReleased[1] = false;
+    if (hidden_) io.MouseDownDuration[1] = 1;
+}
+
+RightClickGuard::~RightClickGuard() {
+    ImGuiIO& io = ImGui::GetIO();
+    io.MouseClicked[1] = clicked_;
+    io.MouseReleased[1] = released_;
+    if (hidden_) io.MouseDownDuration[1] = 0;
+}
+
+void RightClickGuard::menu(const char* popup) const {
+    if (released_ && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenBlockedByPopup)) ImGui::OpenPopup(popup);
+}
+
+KeyChord pressed_key() {
+    const ImGuiIO& io = ImGui::GetIO();
+    if (io.WantTextInput) return {};
+    for (int code = GLFW_KEY_SPACE; code <= GLFW_KEY_LAST; ++code) {
+        const ImGuiKey key = ImGui_ImplGlfw_KeyToImGuiKey(code, 0);
+        const KeyChord chord{code, io.KeyCtrl, io.KeyShift, io.KeyAlt};
+        if (key != ImGuiKey_None && chord.bindable() && ImGui::IsKeyPressed(key, false)) return chord;
+    }
+    return {};
+}
+
+}  // namespace mason::editor

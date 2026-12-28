@@ -125,13 +125,19 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libfontconfig1 libfreetype6
 
+      - name: Window system headers (Linux)
+        # What GLFW needs to build the C++ editor (cenda/apps/editor).
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y -q --no-install-recommends xorg-dev libwayland-dev libxkbcommon-dev
+
       - name: Configure Cenda (release)
         working-directory: openmason-engine/cenda
         # FETCHCONTENT_BASE_DIR overrides the preset's $HOME cache, which Windows runners lack
-        # (restored by cenda-deps-cache).
+        # (restored by cenda-deps-cache). The editor program is built on Linux; its core and that core's tests everywhere.
         run: >
           cmake --preset release -DFETCHCONTENT_BASE_DIR="${{ runner.temp }}/cenda-deps"
           -DFETCHCONTENT_UPDATES_DISCONNECTED=ON
+          -DMASON_BUILD_EDITOR=${{ runner.os == 'Linux' && 'ON' || 'OFF' }}
 
       - name: Build Cenda
         working-directory: openmason-engine/cenda

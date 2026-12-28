@@ -262,3 +262,36 @@ if(TARGET mason_paint)
     add_test(NAME ui_paint COMMAND ui_paint)
     set_tests_properties(ui_paint PROPERTIES TIMEOUT 120)
 endif()
+
+# The C++ editor without its window (apps/editor, OpenMason #7). Its plugins: fixtures/editor/plugins; the game files it
+# opens: the Stonebreak fixtures.
+if(TARGET mason_editor_core)
+    add_executable(editor editor_test.cpp)
+    target_link_libraries(editor PRIVATE mason_editor_core cenda_warnings)
+    target_compile_definitions(editor PRIVATE
+            MASON_EDITOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/editor"
+            MASON_GAME_FIXTURES="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources")
+    foreach(_part core plugins models)
+        add_test(NAME editor_${_part} COMMAND editor ${_part})
+        set_tests_properties(editor_${_part} PROPERTIES TIMEOUT 120)
+        if(WIN32)
+            set_tests_properties(editor_${_part} PROPERTIES
+                    ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
+        endif()
+    endforeach()
+endif()
+
+# The same with its windows, worked without a desktop. Skipped where there is no OpenGL.
+if(TARGET mason_editor_app)
+    add_executable(editor_ui editor_ui_test.cpp)
+    target_link_libraries(editor_ui PRIVATE mason_editor_app cenda_warnings)
+    target_compile_definitions(editor_ui PRIVATE
+            MASON_EDITOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/editor"
+            MASON_GAME_FIXTURES="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources")
+    add_test(NAME editor_ui COMMAND editor_ui)
+    set_tests_properties(editor_ui PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
+    if(WIN32)
+        set_tests_properties(editor_ui PROPERTIES
+                ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
+    endif()
+endif()

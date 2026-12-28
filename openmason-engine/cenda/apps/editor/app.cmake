@@ -1,0 +1,30 @@
+# The editor program.
+include(MasonEditorDeps)
+
+add_library(mason_imgui STATIC
+        ${imgui_SOURCE_DIR}/imgui.cpp ${imgui_SOURCE_DIR}/imgui_draw.cpp ${imgui_SOURCE_DIR}/imgui_tables.cpp
+        ${imgui_SOURCE_DIR}/imgui_widgets.cpp ${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp
+        ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp)
+target_include_directories(mason_imgui SYSTEM PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends ${imgui_SOURCE_DIR}/misc/cpp)
+target_link_libraries(mason_imgui PUBLIC glfw ${CMAKE_DL_LIBS})
+
+# Everything but main, so that the layout test can drive it.
+add_library(mason_editor_app STATIC
+        src/view/gl.cpp src/view/viewport.cpp
+        src/app/window.cpp src/app/ui.cpp src/app/schema_editor.cpp src/app/file_dialog.cpp src/app/workspaces.cpp
+        src/app/viewer.cpp src/app/hub.cpp src/app/preferences_window.cpp src/app/editor.cpp)
+target_include_directories(mason_editor_app SYSTEM PUBLIC ${glfw_SOURCE_DIR}/deps)  # glad
+target_link_libraries(mason_editor_app PUBLIC mason_editor_core mason_imgui PRIVATE cenda_miniz cenda_warnings)
+if(MSVC)
+    target_compile_options(mason_editor_app PRIVATE /fp:precise)
+else()
+    target_compile_options(mason_editor_app PRIVATE -ffp-contract=off)
+endif()
+
+add_executable(openmason src/main.cpp)
+target_link_libraries(openmason PRIVATE mason_editor_app cenda_warnings)
+if(WIN32)
+    # No rpath there: the engine's library lies beside the program.
+    add_custom_command(TARGET openmason POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:cenda_kernels> $<TARGET_FILE_DIR:openmason>)
+endif()

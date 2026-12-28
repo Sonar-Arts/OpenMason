@@ -1,0 +1,67 @@
+# The Open Mason editor in C++ (OpenMason #7): apps/editor/README.md.
+#
+# mason_editor_core  everything without a window: projects, settings, themes, plugins, models. Always built, so that every
+#                    platform's CI compiles and tests it.
+# openmason          the editor (GLFW, Dear ImGui). Only with MASON_BUILD_EDITOR: GLFW needs the X11 and Wayland development
+#                    files on Linux, and nothing that only wants the engine's libraries should need those.
+option(MASON_BUILD_EDITOR "Build the C++ editor (needs GLFW's platform headers)" OFF)
+
+# --- Files compiled in: name|path ---
+set(_engine ${CMAKE_SOURCE_DIR}/../engine-core/src/main/resources)
+set(_tool ${CMAKE_SOURCE_DIR}/../../openmason-tool/src/main/resources)
+set(_embedded "")
+foreach(_shader
+        model/lit.vert model/lit.frag model/flat.vert model/flat.frag model/skin.glsl model/normal.glsl model/morph.glsl
+        model/shading_normal.glsl shadow/csm_uniforms.glsl shadow/csm_functions.glsl shadow/point_shadow.glsl
+        shadow/indirect_light.glsl lighting/point_lights.glsl lighting/light_block.glsl lighting/far_lights.glsl
+        atmosphere/fog.glsl postfx/tone_curve.glsl sky/painted_horizon.glsl debug/lines.vert debug/lines.frag viewer/grid.vert viewer/grid.frag)
+    list(APPEND _embedded "/shaders/${_shader}|${_engine}/shaders/${_shader}")
+endforeach()
+foreach(_font JetBrainsMono-Regular.ttf JetBrainsMono-Medium.ttf)
+    list(APPEND _embedded "/fonts/${_font}|${_tool}/masonFonts/${_font}")
+endforeach()
+foreach(_theme mason-spectrum-dark mason-spectrum-light)
+    list(APPEND _embedded "/themes/${_theme}.json|${CMAKE_CURRENT_SOURCE_DIR}/themes/${_theme}.json")
+endforeach()
+string(REPLACE ";" "\n" _lines "${_embedded}")
+file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/embedded.txt CONTENT "${_lines}\n" @ONLY)
+list(TRANSFORM _embedded REPLACE "^.*\\|" "" OUTPUT_VARIABLE _embedded_paths)
+add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp
+        COMMAND ${CMAKE_COMMAND} -DOUT=${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp
+                -DLIST=${CMAKE_CURRENT_BINARY_DIR}/embedded.txt -P ${CMAKE_CURRENT_SOURCE_DIR}/embed.cmake
+        DEPENDS embed.cmake ${CMAKE_CURRENT_BINARY_DIR}/embedded.txt ${_embedded_paths}
+        VERBATIM)
+
+# --- Lua for plugins: the UI runtime's host (native/ui), compiled again because libmason_paint does not export it, and on
+# Windows is built for another C runtime ---
+get_target_property(_lua_sources cenda_lua SOURCES)
+get_target_property(_lua_includes cenda_lua INTERFACE_INCLUDE_DIRECTORIES)
+add_library(mason_editor_lua STATIC ${_lua_sources} ${CMAKE_SOURCE_DIR}/native/ui/src/lua_host.cpp)
+target_include_directories(mason_editor_lua SYSTEM PRIVATE ${_lua_includes})
+target_include_directories(mason_editor_lua PUBLIC ${CMAKE_SOURCE_DIR}/native/ui/include)
+set_target_properties(mason_editor_lua PROPERTIES C_STANDARD 99)
+
+add_library(mason_editor_core STATIC
+        src/core/value.cpp src/core/files.cpp src/core/log.cpp src/core/preferences.cpp src/core/keybinds.cpp
+        src/core/theme.cpp src/core/project.cpp src/core/embedded.cpp ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp
+        src/plugin/source.cpp src/plugin/schema.cpp src/plugin/target.cpp src/plugin/manifest.cpp src/plugin/lua_logic.cpp
+        src/plugin/host.cpp
+        src/model/model_asset.cpp src/model/model_file.cpp src/model/scaffold.cpp
+        src/view/camera.cpp)
+target_include_directories(mason_editor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(mason_editor_core PRIVATE ${CMAKE_SOURCE_DIR}/libomformat/src)  # its JSON layout
+find_package(Threads REQUIRED)
+target_link_libraries(mason_editor_core
+        PUBLIC cenda_kernels cenda::omformat mason_editor_lua Threads::Threads
+        PRIVATE cenda_yyjson cenda_miniz cenda_warnings)
+
+# Positions, normals and the camera round as in the Java viewer.
+if(MSVC)
+    target_compile_options(mason_editor_core PRIVATE /fp:precise)
+else()
+    target_compile_options(mason_editor_core PRIVATE -ffp-contract=off)
+endif()
+
+if(MASON_BUILD_EDITOR)
+    include(app.cmake)
+endif()

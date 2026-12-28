@@ -1,0 +1,25 @@
+{
+  "id": "hello",
+  "name": "Hello",
+  "version": "0.1",
+  "api": "1.0",
+  "requires": ["openmason", "stonebreak"],
+  "logic": "hello.lua",
+  "contributes": {
+    "menuEntries": [{ "command": "hello.greet", "menu": "Tools" }],
+    "commands": [{ "id": "hello.greet", "title": "Say Hello", "key": "Ctrl+Shift+H" }],
+    "preferencePages": [
+      {
+        "id": "hello",
+        "title": "Hello",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "default": "world" },
+            "times": { "type": "integer", "minimum": 1, "maximum": 5, "default": 2 }
+          }
+        }
+      }
+    ]
+  }
+}

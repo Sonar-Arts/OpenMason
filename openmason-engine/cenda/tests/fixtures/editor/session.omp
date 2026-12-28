@@ -1,0 +1,60 @@
+{
+  "version" : "1.4",
+  "projectName" : "Old Session",
+  "createdAt" : "2026-10-04T12:00:00.123456789",
+  "lastSavedAt" : "2026-10-05T12:00:00.5",
+  "camera" : {
+    "mode" : "ARCBALL",
+    "distance" : 3.1415927,
+    "pitch" : 25.0,
+    "yaw" : 315.0,
+    "fov" : 45.0
+  },
+  "viewport" : {
+    "viewModeIndex" : 0,
+    "renderModeIndex" : 0,
+    "gridVisible" : true,
+    "axesVisible" : true,
+    "unrenderedMode" : false,
+    "showVertices" : false,
+    "showGizmo" : true,
+    "gridSnappingEnabled" : false,
+    "gridSnappingIncrement" : 0.5
+  },
+  "scene" : {
+    "sceneFilePath" : "Scenes/yard.omsc",
+    "activeCenterTab" : "SCENE_VIEWER"
+  },
+  "uiEditor" : {
+    "workspace" : "UI",
+    "documents" : [ "UI/a.omui", "UI/b.omui" ],
+    "activeDocument" : "UI/b.omui",
+    "settings" : {
+      "zoom" : "1.0E-4"
+    }
+  },
+  "transform" : {
+    "positionX" : 0.0,
+    "positionY" : 0.0,
+    "positionZ" : 0.0,
+    "rotationX" : 0.0,
+    "rotationY" : 0.0,
+    "rotationZ" : 0.0,
+    "scaleX" : 1.0,
+    "scaleY" : 1.0,
+    "scaleZ" : 1.0,
+    "gizmoEnabled" : false
+  },
+  "model" : {
+    "renderingMode" : "BLOCK_MODEL",
+    "modelName" : "Fence",
+    "textureVariant" : "default",
+    "modelSource" : "OMO_FILE",
+    "modelFilePath" : "../shared/Fence.omo"
+  },
+  "ui" : {
+    "showModelBrowser" : true,
+    "showPropertyPanel" : false,
+    "showToolbar" : true
+  }
+}
