@@ -68,6 +68,7 @@ Window::Window(const Options& o) {
     glfwWindowHintString(GLFW_WAYLAND_APP_ID, "openmason");
     if (glfwGetPlatform() == GLFW_PLATFORM_NULL) glfwWindowHint(GLFW_CONTEXT_CREATION_API, GLFW_EGL_CONTEXT_API);
     window_ = glfwCreateWindow(o.width, o.height, o.title.c_str(), nullptr, nullptr);
+    glfwWindowHint(GLFW_MAXIMIZED, GLFW_FALSE);  // hints stay: every panel dragged out would open maximized, black around the panel
     if (!window_) {
         glfwTerminate();
         throw std::runtime_error("no window with OpenGL 3.3");

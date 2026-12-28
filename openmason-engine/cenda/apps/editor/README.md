@@ -31,6 +31,8 @@ only the core is built.
   Several in one place: `Workspaces::dock_tabs` keeps their order. Panels or places changed: raise its `layout_version`.
 - **On Linux it runs on X11** (XWayland), because a Wayland program may not place the windows panels are dragged into;
   `OPENMASON_WINDOW_SYSTEM` overrides. NVIDIA's threaded dispatch is off (`app/window.cpp` says why).
+- **A panel dragged out** gets a window without the desktop's title bar, as in Java: one the window manager moves cannot be docked
+  again. GLFW's window hints stay set, so one meant for the main window alone is cleared after it was made.
 - **Text ImGui draws is ASCII**, but for the dot of the hub, which the font has. Tab bars with menus go inside a `RightClickGuard`.
 
 ## Ported screens match the Java editor

@@ -1576,6 +1576,18 @@ void backends() {
     CHECK(!choose_backend("beos", true, true, true).note.empty() && !choose_backend("", true, false, true).note.empty());
 }
 
+// A panel dragged out of a maximized editor gets a window of its own size, not a maximized one that is black around it.
+void maximized_window() {
+    Window::Options o;
+    o.headless = o.maximized = true;
+    const Window window(o);
+    CHECK(glfwGetWindowAttrib(window.handle(), GLFW_MAXIMIZED));
+    glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+    GLFWwindow* panel = glfwCreateWindow(320, 200, "panel", nullptr, window.handle());
+    CHECK(panel && !glfwGetWindowAttrib(panel, GLFW_MAXIMIZED));
+    if (panel) glfwDestroyWindow(panel);
+}
+
 }  // namespace
 
 // All of it, or the parts that are named, which may run side by side.
@@ -1587,6 +1599,7 @@ int main(int argc, char** argv) {
     const TempFolder folder;
     const AppPaths paths{folder.path / "config", folder.path / "data"};
     try {
+        if (wanted("shell")) maximized_window();
         Window::Options o;
         o.headless = true;
         Window window(o);

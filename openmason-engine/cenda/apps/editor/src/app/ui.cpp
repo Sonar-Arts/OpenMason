@@ -51,6 +51,22 @@ constexpr SizeSlot kSizes[] = {
     {"ButtonTextAlign", nullptr, &ImGuiStyle::ButtonTextAlign, 0, false},
     {"WindowTitleAlign", nullptr, &ImGuiStyle::WindowTitleAlign, 0, false},
 };
+
+// The window manager keeps a tall panel on the screen instead of where it was dropped. ImGui's backend ignores what it says of
+// that during the drag, and would look for the panel's clicks where the panel is not. So once the drag is over, the window's own
+// place counts.
+void take_places_from_desktop() {
+    ImGuiContext& g = *GImGui;
+    if (glfwGetPlatform() != GLFW_PLATFORM_X11 || g.MovingWindow || ImGui::IsAnyMouseDown()) return;
+    for (int i = 1; i < g.Viewports.Size; ++i) {
+        ImGuiViewportP* v = g.Viewports[i];
+        if (!v->PlatformWindowCreated || !v->Window || (v->Flags & ImGuiViewportFlags_IsMinimized)) continue;
+        if (v->Window->Flags & (ImGuiWindowFlags_Tooltip | ImGuiWindowFlags_Popup)) continue;  // ImGui places these each frame
+        int x = 0, y = 0;
+        glfwGetWindowPos(static_cast<GLFWwindow*>(v->PlatformHandle), &x, &y);
+        if (x != static_cast<int>(v->Pos.x) || y != static_cast<int>(v->Pos.y)) v->PlatformRequestMove = true;
+    }
+}
 }  // namespace
 
 Ui::Ui(GLFWwindow* window, const fs::path& ini) : window_(window), ini_(to_utf8(ini)) {
@@ -74,11 +90,8 @@ Ui::Ui(GLFWwindow* window, const fs::path& ini) : window_(window), ini_(to_utf8(
         return;
     }
     if (glfwGetPlatform() != GLFW_PLATFORM_NULL) io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
-#ifdef __linux__
-    // A panel outside the main window is moved and sized by the window manager. When ImGui does it, every step is a request
-    // to the compositor and the window shakes.
-    io.ConfigViewportsNoDecoration = false;
-#endif
+    // A panel outside the main window keeps ImGui's own title bar and no other (ConfigViewportsNoDecoration stays on, as in the
+    // Java editor): a window the window manager moves cannot be docked again.
     ImGui_ImplGlfw_InitForOpenGL(window_, true);
     ImGui_ImplOpenGL3_Init("#version 330 core");
 }
@@ -114,6 +127,7 @@ void Ui::end_frame() {
         ImGui::UpdatePlatformWindows();
         ImGui::RenderPlatformWindowsDefault();
         glfwMakeContextCurrent(window_);
+        take_places_from_desktop();
     }
 }
 
