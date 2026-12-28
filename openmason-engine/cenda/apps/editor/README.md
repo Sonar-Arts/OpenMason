@@ -10,6 +10,8 @@ cmake --preset editor && cmake --build --preset editor --parallel
 build/release/apps/editor/openmason [project.omp | model]        # --help lists the rest
 ```
 
+`apps/editor/run.sh` does all of it, and so does the IntelliJ run configuration **Open Mason**. **Open Mason (Java)** starts the old editor.
+
 GLFW needs the X11 and Wayland development files on Linux (`xorg-dev libwayland-dev libxkbcommon-dev`). Without the preset
 only the core is built.
 
