@@ -1014,6 +1014,11 @@ void graphs(const AppPaths& paths, Window& window) {
     in("Preview###graph.preview", {"Eyes"});
     s.frames(3);
     CHECK(g.first_person && !g.eyes.problem().empty());  // this model has no roles
+    // Something that cannot be held: the view says why.
+    w.held().hold("stonebreak.held:SB_Sword");
+    s.frames(2);
+    CHECK(!w.held().problem().empty());
+    w.held().hold({});
     in("Preview###graph.preview", {"Character..."});
     CHECK(Session::popup("Character or Model###file-dialog"));
     s.key(ImGuiKey_Escape);
@@ -1032,6 +1037,234 @@ void graphs(const AppPaths& paths, Window& window) {
     CHECK(s.editor.open_path(file) && w.active() == &g && w.documents()->all().size() == 2);
     s.run("project.close");
     CHECK(w.documents()->all().empty());
+    s.frames(3);
+}
+
+// The Animation workspace, worked with the mouse: a clip that asks for its model, a new one keyed joint by joint and by a limb's
+// end, its timeline, its layers, what a game hears of it, and a clip of another character.
+void animations(const AppPaths& paths, Window& window) {
+    // A game with things to hold.
+    CHECK(write_file(paths.plugin_settings() / "stonebreak.properties", write_properties({{"resources", to_utf8(fs::path(MASON_EDITOR_FIXTURES) / "held_items")}}, "")));
+    Session s(paths, window);
+    const fs::path root = paths.projects() / "Walks", game = fs::path(MASON_GAME_FIXTURES) / "sbe/Mobs";
+    ProjectSession made;
+    std::string error;
+    made.set_target("stonebreak");
+    CHECK(made.save_as(root / "Walks.omp", "Walks", &error) && s.editor.open_project(root / "Walks.omp"));
+    const auto archive = open_archive(game / "SB_Goblin.sbe", &error);
+    CHECK(write_file(root / "Models/goblin.omo", *archive->read("model.omo")) && write_file(root / "Clips/Walking.omanim", *archive->read("states/Walking/clip.omanim")));
+    CharacterDocument c(root / "Models/goblin.omo", root, s.editor.known());
+    c.auto_map();
+    for (const char* socket : {"grip_r", "eyes"}) {
+        c.edit("Place", {}, [&](cc_char* d) { return cc_char_place_standard_socket(d, c.rig(), socket); });
+    }
+    CHECK(c.save_as(root / "Characters/goblin.omchar", &error) == SaveResult::saved);
+    AnimationWorkspace& w = s.editor.animations();
+    s.editor.workspaces().open(AnimationWorkspace::kId);
+    s.frames(3);  // without an animation it draws too
+
+    // A clip whose model is not there: somebody says which it is.
+    CHECK(!s.editor.open_path(root / "Clips/Walking.omanim") && !w.active());
+    s.frames(3);
+    CHECK(GImGui->OpenPopupStack.Size == 1);
+    s.key(ImGuiKey_Escape);
+    CHECK(GImGui->OpenPopupStack.Size == 0 && !w.active());
+    s.run("animation.new");
+    CHECK(Session::popup("New Animation for a Model or Character###file-dialog"));
+    s.key(ImGuiKey_Escape);
+
+    CHECK(w.create(root / "Characters/goblin.omchar", &error));
+    s.frames(3);
+    OpenAnimation& a = *w.active();
+    check_docked(s, *s.editor.workspaces().registry().find(AnimationWorkspace::kId));
+    const char *timeline = "Timeline###animation.timeline", *layers = "Layers###animation.layers", *inspector = "Inspector###animation.inspector",
+               *rig = "Control Rig###animation.rig", *clip = "Clip###animation.clip", *events = "Events###animation.events",
+               *retarget = "Retarget###animation.retarget", *view = "Animation###animation.view";
+    const ImGuiWindow* const shown = ImGui::FindWindowByName(inspector);
+    CHECK(shown && shown->DockNode && shown->DockNode->VisibleWindow == shown);
+    const auto in = [&](const char* panel, std::initializer_list<const char*> labels) {
+        ImGui::SetWindowFocus(panel);
+        s.frames(3);
+        const ImGuiWindow* p = Session::window(panel);
+        CHECK(p);
+        const void* const own = &a;
+        ImGuiID at = p ? ImHashData(&own, sizeof own, p->ID) : 0;
+        for (const char* l : labels) at = ImHashStr(l, 0, at);
+        ImGui::ActivateItemByID(at);
+        s.frames(3);
+    };
+    const auto drag = [&](ImVec2 from, ImVec2 to) {
+        s.move(from);
+        s.frames(1);
+        s.button(0, true);
+        for (int i = 1; i <= 4; ++i) s.move({from.x + (to.x - from.x) * static_cast<float>(i) / 4, from.y + (to.y - from.y) * static_cast<float>(i) / 4});
+        s.button(0, false);
+        s.frames(2);
+    };
+    const auto steps = [&] {
+        int n = 0;
+        while (a.history().undo()) ++n;
+        for (int i = 0; i < n; ++i) a.history().redo();
+        return n;
+    };
+    const auto point = [&](int joint) {
+        const float* const p = cc_overlay_joints(a.player.overlay())[joint].point;
+        return w.on_screen({p[0], p[1], p[2]});
+    };
+
+    // A joint that is clicked is chosen, also in the pose. K keys it where the playhead is.
+    const int wrist = a.model().joint_index("wrist_l");
+    s.click(point(wrist));
+    CHECK(a.joint >= 0);
+    a.choose_joint(wrist);
+    s.frames(2);
+    s.key(ImGuiKey_K);
+    CHECK(a.error.empty() && a.state()->layers[0].tracks.size() == 1 && a.state()->layers[0].tracks[0].joint == wrist && a.unsaved());
+    s.key(ImGuiKey_RightArrow);
+    CHECK(std::abs(a.player.time() - 1.f / 30) < 1e-5f);
+    s.key(ImGuiKey_LeftArrow);
+    s.key(ImGuiKey_Space);
+    s.frames(5);
+    CHECK(a.player.playing && a.player.time() > 0.05f);
+    s.key(ImGuiKey_Space);
+
+    // The timeline: a drag on empty ground moves the playhead, one on a key the key, in one step and by whole frames.
+    const auto row = [&](KeyRow::Kind kind) {
+        const auto rows = key_rows(*a.state(), a.layer);
+        return static_cast<std::size_t>(std::ranges::find(rows, kind, &KeyRow::kind) - rows.begin());
+    };
+    drag(w.place_of(row(KeyRow::Kind::joint), 0.3f), w.place_of(row(KeyRow::Kind::joint), 0.504f));
+    CHECK(!a.player.playing && std::abs(a.player.time() - 0.5f) < 1e-5f && a.keys.times.empty());
+    in(inspector, {"Key"});
+    CHECK(a.state()->layers[0].tracks[0].keys.size() == 2);
+    const int before = steps();
+    drag(w.place_of(row(KeyRow::Kind::joint), 0.5f), w.place_of(row(KeyRow::Kind::joint), 0.8f));
+    CHECK(std::abs(a.state()->layers[0].tracks[0].keys[1] - 0.8f) < 1e-4f && steps() == before + 1 && a.history().undo_label() == "Move Keys");
+    CHECK(a.keys.times.size() == 1 && std::abs(*a.keys.times.begin() - 0.8f) < 1e-4f);
+    s.key(ImGuiKey_Z, true);
+    CHECK(std::abs(a.state()->layers[0].tracks[0].keys[1] - 0.5f) < 1e-5f);
+    // Its menu.
+    s.click(w.place_of(row(KeyRow::Kind::joint), 0.5f), 1);
+    CHECK(GImGui->OpenPopupStack.Size == 1 && a.keys.times.size() == 1);
+    if (GImGui->OpenPopupStack.Size == 1) {
+        ImGui::ActivateItemByID(ImHashStr("Ease In Out", 0, GImGui->OpenPopupStack.back().Window->ID));
+        s.frames(3);
+        CHECK(a.history().undo_label() == "Easing" && a.error.empty());
+    }
+    s.click(w.place_of(row(KeyRow::Kind::joint), 0));
+    CHECK(a.keys.times == std::set<float>{0});
+    s.key(ImGuiKey_Delete);
+    CHECK(a.state()->layers[0].tracks[0].keys.size() == 1 && a.keys.times.empty());
+
+    // Layers.
+    in(layers, {"Add Additive"});
+    CHECK(a.state()->layers.size() == 2 && a.state()->layers[1].additive && a.layer == 1);
+    in(layers, {"Add Chosen Joint"});
+    CHECK(a.state()->layers[1].mask.size() == 1 && a.state()->layers[1].mask[0].joint == a.model().joints()[static_cast<std::size_t>(wrist)].id);
+    in(layers, {"Mesh Space"});
+    CHECK(a.state()->layers[1].mesh_space);
+    in(layers, {"Add Override"});
+    in(layers, {"Down"});
+    CHECK(a.layer == 1 && !a.state()->layers[1].additive && a.state()->layers[2].additive);
+    in(layers, {"Delete Layer"});
+    CHECK(a.layer == 0 && a.state()->layers.size() == 2 && a.error.empty());
+
+    // The control rig: a limb's target is dragged in the view, its end goes there, in one step.
+    in(rig, {"Add IK###add-ik"});
+    CHECK(a.state()->effectors.size() == 1 && a.effector == a.state()->effectors[0].name && a.error.empty());
+    in(rig, {"Match to IK"});
+    CHECK(a.player.handle(a.effector) && a.player.handle(a.effector)->weight == 1);
+    const auto target = [&] { return a.player.handle(a.effector)->target; };
+    const auto was = target();
+    const int until = steps();
+    s.frames(2);
+    const ImVec2 held = w.on_screen(was);
+    drag(held, {held.x + 14, held.y - 18});
+    const ImVec2 there = w.on_screen(target());
+    CHECK(target() != was && std::abs(there.x - held.x - 14) < 1.5f && std::abs(there.y - held.y + 18) < 1.5f);
+    CHECK(steps() == until + 1 && a.history().undo_label().starts_with("Move"));
+    const auto end = point(wrist);
+    CHECK(std::hypot(end.x - there.x, end.y - there.y) < 3);
+    // The pole, too.
+    a.edit("Pole", {}, {operation("effector_key", {{"effector", a.effector}, {"time", a.player.time()}, {"pole", Array{0.5, 0.9, 0.5}}})});
+    s.frames(3);
+    const ImVec2 pole = w.on_screen(*a.player.handle(a.effector)->pole);
+    drag(pole, {pole.x - 12, pole.y - 10});
+    CHECK((*a.player.handle(a.effector)->pole)[1] > 0.9f && target() != was);
+    in(timeline, {"FK Only"});
+    CHECK(a.player.joints_only);
+    in(timeline, {"FK Only"});
+
+    // What a game hears and reads, and how it plays the clip.
+    in(events, {"##event"});
+    s.type("step");
+    in(events, {"##payload"});
+    s.type("{\"foot\":");
+    in(events, {"Add Notify"});
+    CHECK(a.state()->notifies.empty() && a.error.contains("JSON"));
+    in(events, {"##payload"});
+    s.key(ImGuiKey_A, true);
+    s.type("{\"foot\": 1}");
+    in(events, {"Add Notify"});
+    CHECK(a.state()->notifies.size() == 1 && a.state()->notifies[0].name == "step" && a.state()->notifies[0].payload.contains("foot") && a.error.empty());
+    in(events, {"Add Marker"});
+    in(events, {"Add Curve"});
+    CHECK(a.state()->markers.size() == 1 && a.state()->curves.size() == 1);
+    in(events, {"step", "Key"});
+    if (GImGui->OpenPopupStack.Size == 1) {
+        ImGui::ActivateItemByID(ImHashStr("Set", 0, GImGui->OpenPopupStack.back().Window->ID));
+        s.frames(3);
+    }
+    CHECK(a.state()->curves[0].keys.size() == 2);
+    in(clip, {"Overlay"});
+    in(clip, {"Take from Chosen Joint"});
+    CHECK(a.state()->overlay && a.state()->root_axes.size() == 3 && a.error.empty());
+    in(timeline, {"In Place"});
+    CHECK(a.player.in_place);
+    in(timeline, {"In Place"});
+    in(clip, {"Loop"});
+    CHECK(a.state()->loop);
+
+    // From its eyes, and with something in its hand.
+    in(view, {"Held"});
+    CHECK(GImGui->OpenPopupStack.Size == 1);
+    if (GImGui->OpenPopupStack.Size == 1) {
+        ImGui::ActivateItemByID(ImHashStr("###stonebreak.held:SB_Sword", 0, GImGui->OpenPopupStack.back().Window->ID));
+        s.frames(3);
+    }
+    CHECK(w.held().holding() == "stonebreak.held:SB_Sword" && w.held().problem().empty());
+    in(view, {"Eyes"});
+    s.frames(2);
+    CHECK(a.first_person && a.eyes.problem().empty() && w.held().problem().empty());
+    in(view, {"Eyes"});
+    w.held().hold({});
+
+    // Another character's clip.
+    in(retarget, {"Source Character..."});
+    CHECK(Session::popup("Source Character###file-dialog"));
+    s.key(ImGuiKey_Escape);
+    a.source_character = root / "Characters/goblin.omchar";
+    a.source = std::make_unique<RetargetSource>(a.source_character, root / "Clips/Walking.omanim", root, s.editor.known());
+    s.frames(3);
+    CHECK(a.source_gpu);
+    in(retarget, {"Bake"});
+    CHECK(a.state()->layers.back().name == "Retarget" && a.state()->layers.back().tracks.size() > 5 && a.error.empty());
+
+    // Saved, and found again; the project knows the workspace.
+    s.key(ImGuiKey_S, true);
+    CHECK(Session::popup("Save New Clip As###file-dialog"));
+    s.key(ImGuiKey_Enter);
+    const fs::path file = root / "New Clip.omanim";
+    CHECK(!a.unsaved() && read_file(file) == a.bytes());
+    s.run("project.save");
+    CHECK(ProjectFile::parse(*read_file(root / "Walks.omp"))->session()->workspace == "ANIMATION");
+    // A clip of an asset (#211) goes in, is edited, and comes out.
+    CHECK(w.open_clip(*archive->read("states/Idle/clip.omanim"), "Idle", root / "Models/goblin.omo", &error) && w.active() != &a && w.active()->clip() == *archive->read("states/Idle/clip.omanim"));
+    s.frames(3);
+    CHECK(s.editor.open_path(file) && w.active() == &a && w.documents()->all().size() == 2);
+    s.run("project.close");
+    CHECK(w.documents()->all().empty());
+    CHECK(s.editor.open_path(file) && w.active()->state()->layers.size() == 3 && w.active()->model().joints().size() == c.joints().size());
     s.frames(3);
 }
 
@@ -1103,6 +1336,7 @@ int main(int argc, char** argv) {
         if (wanted("picking")) picking(paths, window);
         if (wanted("characters")) characters(paths, window);
         if (wanted("graphs")) graphs(paths, window);
+        if (wanted("animations")) animations(paths, window);
     } catch (const std::runtime_error& e) {
         const std::string_view why = e.what();
         if (!why.contains("OpenGL") && !why.contains("GLFW")) throw;

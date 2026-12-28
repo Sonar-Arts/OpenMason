@@ -1,6 +1,7 @@
 // The editor: everything put together, one frame at a time.
 #pragma once
 
+#include "app/animation_workspace.hpp"
 #include "app/character_workspace.hpp"
 #include "app/file_dialog.hpp"
 #include "app/graph_workspace.hpp"
@@ -39,6 +40,7 @@ public:
     Viewer& viewer() { return *viewer_; }
     CharacterWorkspace& characters() { return *characters_; }
     GraphWorkspace& graphs() { return *graphs_; }
+    AnimationWorkspace& animations() { return *animations_; }
     Workspaces& workspaces() { return workspaces_; }
     ProjectBrowser& browser() { return browser_; }
     SaveFlow& saving() { return saving_; }
@@ -55,6 +57,7 @@ private:
     void create_project(const std::string& name, const fs::path& folder, const ProjectTemplate& t, const std::string& target);
     void close_project();
     void new_character();  // of a model somebody picks
+    void new_animation();  // the same
     std::vector<std::string> model_extensions() const;
     fs::path folder() const;  // where dialogs begin
     void apply_look();
@@ -89,6 +92,7 @@ private:
     std::shared_ptr<Viewer> viewer_;
     std::shared_ptr<CharacterWorkspace> characters_;
     std::shared_ptr<GraphWorkspace> graphs_;
+    std::shared_ptr<AnimationWorkspace> animations_;
     Hub hub_;
     PreferencesWindow preferences_window_;
 

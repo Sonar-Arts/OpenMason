@@ -2,6 +2,7 @@
 // each other on a canvas, and the whole plays on a character meanwhile, with what each node does shown on it.
 #pragma once
 
+#include "app/held_view.hpp"
 #include "app/node_canvas.hpp"
 #include "app/save_flow.hpp"
 #include "app/viewport_panel.hpp"
@@ -40,14 +41,15 @@ public:
     static constexpr const char* kId = "graph";
     static constexpr int kLayoutVersion = 1;
 
-    GraphWorkspace(const Contributions& known, const ProjectSession& session, const Preferences& preferences, SaveFlow& saving)
-        : known_(known), session_(session), preferences_(preferences), saving_(saving) {}
+    GraphWorkspace(const Contributions& known, const GameTargets& targets, const ProjectSession& session, const Preferences& preferences, SaveFlow& saving)
+        : known_(known), session_(session), preferences_(preferences), saving_(saving), held_(known, targets) {}
 
     void create();
     OpenGraph* active() const { return static_cast<OpenGraph*>(documents_.active()); }
     void frame();  // everything on the canvases into view
     void arrange();
     void toggle_play();
+    HeldView& held() { return held_; }
 
     // Somebody wants to pick a file with a character or a model, or a clip.
     using Chosen = std::function<void(const fs::path&)>;
@@ -93,6 +95,7 @@ private:
     SaveFlow& saving_;
     DocumentSet documents_;
     ViewportPanel panel_;
+    HeldView held_;
     bool grid_ = true;
     std::string new_parameter_, new_slot_, new_mask_;
     int new_type_ = 0;

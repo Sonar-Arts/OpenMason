@@ -524,11 +524,13 @@ void GraphWorkspace::draw_preview(OpenGraph& g) {
     }
     if (ImGui::SameLine(); ImGui::Checkbox("Eyes", &g.first_person)) g.preview.set_first_person(g.first_person);
     help("As the character sees itself: its arms alone, with the layers that are for first person. A drag looks around, the wheel zooms");
+    held_.draw_choice();
     ImGui::SameLine();
     ImGui::TextDisabled("%s", s->character.empty() ? "" : to_utf8(from_utf8(s->character).filename()).c_str());
     if (!s->character.empty()) help(s->character);
     if (!g.preview.running()) toned_text(Tone::warning, g.preview.problem());
     else if (g.first_person && !g.eyes.problem().empty()) toned_text(Tone::warning, g.eyes.problem());
+    if (g.preview.running()) held_.draw_problem();
 
     const std::shared_ptr<const CharacterDocument> c = g.preview.character();
     if (g.shown != c || (c && !g.gpu)) {
@@ -540,8 +542,11 @@ void GraphWorkspace::draw_preview(OpenGraph& g) {
     panel_.draw(g.camera, [&](int width, int height) {
         ViewOptions options;
         options.grid = grid_;
-        Scene scene;
+        Scene scenes[2];
+        Scene& scene = scenes[0];
+        std::size_t shown = 0;
         if (c) {
+            ++shown;
             options.ground = c->model().low[1];
             scene.asset = &c->model();
             scene.model = g.gpu.get();
@@ -551,8 +556,9 @@ void GraphWorkspace::draw_preview(OpenGraph& g) {
                 options.lens = &g.eyes.lens();
                 scene.skin = g.eyes.skin();
             }
+            if (scene.skin && held_.place(*c, scene.skin, scenes[shown])) ++shown;
         }
-        panel_.viewport().render(width, height, g.camera, {&scene, c ? 1u : 0u}, options);
+        panel_.viewport().render(width, height, g.camera, {scenes, shown}, options);
     }, nullptr, g.first_person ? &g.eyes : nullptr);
 }
 

@@ -181,6 +181,7 @@ void test_layers_match_the_runtime() {
     CHECK(back != nullptr);
     cm_author* b = cm_author_create(back, rig, nullptr);
     CHECK(std::string(cm_author_view(b)) == v);
+    CHECK(bytes(cm_clip_write(back)) == file && bytes(cm_author_write(b)) == file);  // layers and all
     CHECK(max_diff(pose(b, 0.4f, CM_STAGE_FINAL), pose(a, 0.4f, CM_STAGE_FINAL)) == 0.0);
     // The inspector's value: the layer's own track, not the composed pose.
     float lv[9];

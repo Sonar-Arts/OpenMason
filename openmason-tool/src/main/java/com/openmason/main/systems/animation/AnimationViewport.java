@@ -16,10 +16,10 @@ import java.nio.ByteBuffer;
 import static org.lwjgl.opengl.GL33C.*;
 
 /**
- * The Animation tab's viewport (OpenMason #165; USER DECISION 2026-11-25: its own viewport, not the Scene's): the
- * animated model drawn by the engine {@link ModelRenderer} with the session's palette, plus an overlay of lines and
- * points (skeleton, the selected joint, control-rig targets, poles) into its own frame buffer. Presentation only:
- * poses come from the native authoring session, picking from the native character overlay. GL thread only.
+ * The open clip's capture viewport (OpenMason #165): the animated model drawn by the engine {@link ModelRenderer}
+ * with the session's palette, plus an overlay of lines and points (skeleton, control-rig targets, poles) into its own
+ * frame buffer. Presentation only: poses come from the native authoring session and the native character overlay.
+ * No tab shows it; clips are edited in the C++ editor. GL thread only.
  */
 final class AnimationViewport implements AutoCloseable {
 

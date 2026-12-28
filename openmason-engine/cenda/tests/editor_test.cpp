@@ -5,8 +5,13 @@
 #include "core/keybinds.hpp"
 #include "core/log.hpp"
 #include "core/project.hpp"
+#include "model/animation_keys.hpp"
+#include "model/animation_player.hpp"
 #include "model/character_document.hpp"
 #include "model/graph_preview.hpp"
+#include "model/held_items.hpp"
+#include "view/animation_shapes.hpp"
+#include "view/point_drag.hpp"
 #include "view/canvas_view.hpp"
 #include "view/eyes.hpp"
 #include "model/model_file.hpp"
@@ -372,10 +377,10 @@ void assets() {
         for (const Asset* a : arranged(all, search, order, down)) out += (a->folder.empty() ? "" : a->folder + "/") + a->name + " ";
         return out;
     };
-    CHECK(names(AssetOrder::name, false) == "A UI/x/y/a b deep/B c cow Scenes/s ");
-    CHECK(names(AssetOrder::type, false) == "A b deep/B c Scenes/s UI/x/y/a cow ");
-    CHECK(names(AssetOrder::type, true) == "cow UI/x/y/a Scenes/s c deep/B b A ");
-    CHECK(names(AssetOrder::name, false, "C") == "c cow " && names(AssetOrder::name, false, "zz").empty());
+    CHECK(names(AssetOrder::name, false) == "A UI/x/y/a b deep/B c clip cow Scenes/s ");
+    CHECK(names(AssetOrder::type, false) == "A b deep/B c Scenes/s UI/x/y/a clip cow ");
+    CHECK(names(AssetOrder::type, true) == "cow clip UI/x/y/a Scenes/s c deep/B b A ");
+    CHECK(names(AssetOrder::name, false, "C") == "c clip cow " && names(AssetOrder::name, false, "zz").empty());
 }
 
 // The same mouse, the same transforms as the Java editor's gizmo.
@@ -556,7 +561,7 @@ void broken_plugins() {
     plugin("l-good", R"(, "logic": "logic.lua", "contributes": {"fileTypes": [{"id": "x", "name": "X", "extension": ".x"}]})",
            "assert(io == nil and os == nil and require == nil)\n"
            "local ok, why = pcall(mason.no.such)\nassert(not ok and why:find('no.such'))\n"
-           "assert(mason.editor.info().api == '1.0')\n"
+           "assert(mason.editor.info().api == '1.1')\n"
            "mason.on('boom', function() error('boom') end)\nmason.on('big', function(p) assert(#p.text == 100000) end)");
     put(folder / "plugins/m-same/plugin.json", R"({"id": "l-good", "version": "2", "api": "1.0"})");
     put(folder / "plugins/n-java.jar", "not a zip");
@@ -1231,9 +1236,381 @@ void resources() {
     CHECK(c.target()[1] == 1 && c.distance() > 1.7f && c.distance() < 5);
 }
 
+// --- Animations ---
+
+Array numbers(std::initializer_list<float> v) { return Array(v.begin(), v.end()); }
+
+KeyChoice chosen(KeyRow::Kind row, const std::string& target, std::initializer_list<float> times) { return {row, target, times}; }
+
+// The steps of AnimationStepsFixtureTest (openmason-tool), which recorded the files from the Java editor.
+void animation_steps(const fs::path& project, const Contributions& known) {
+    std::string error;
+    AnimationDocument* on = nullptr;
+    const auto same = [&](const char* step) {
+        const std::string name = std::string(step) + ".omanim";
+        CHECK(on->save_as(project / "Animations" / name, &error) == SaveResult::saved && !on->unsaved());
+        const std::string is = *read_file(on->path()), was = *read_file(kFixtures / "animations" / name);
+#if defined(__linux__) && defined(__x86_64__)
+        if (is != was) std::fprintf(stderr, "%s has other bytes\n", step), ++failures;
+#endif
+        const auto archive = [&](const std::string& bytes) { return open_archive(bytes, name, &error); };
+        const auto now = archive(is), before = archive(was);
+        CHECK(now->list("") == before->list(""));
+        for (const std::string& entry : before->list("")) {
+            const auto a = parse_json(now->read(entry).value_or("")), b = parse_json(*before->read(entry));
+            if (a && b && !alike(*a, *b)) std::fprintf(stderr, "%s is another animation in %s\n", step, entry.c_str()), ++failures;
+        }
+    };
+    const auto edit = [&](const char* what, Object members, const char* key = "") { on->edit("Edit", key, {operation(what, std::move(members))}); };
+    const auto joint = [&](const char* name) { return on->model().joint_index(name); };
+    const auto id = [&](const char* name) { return on->model().joints()[static_cast<std::size_t>(joint(name))].id; };
+    using Row = KeyRow::Kind;
+
+    AnimationDocument a({}, project / "Models/goblin.omo", project, known);
+    on = &a;
+    CHECK(a.title() == "New Clip" && !a.unsaved() && !a.history().can_undo() && a.state()->layers.size() == 1);
+    same("new");
+
+    a.key(0, joint("elbow_l"), 0);
+    for (const float z : {70.5f, 64.25f}) edit("key", {{"layer", "Base"}, {"joint", id("elbow_l")}, {"time", 0.25f}, {"rot", numbers({0, 0, z})}}, "key");
+    edit("key", {{"layer", "Base"}, {"joint", id("elbow_l")}, {"time", 0.5f}, {"easing", kEasings[3]}, {"pos", numbers({0.01f, -0.02f, 0.03f})}, {"rot", numbers({10.5f, 0, 20})}, {"scale", numbers({1, 1.1f, 1})}});
+    a.key(0, joint("wrist_l"), 0.25f);
+    edit("key", {{"layer", "Base"}, {"joint", id("wrist_l")}, {"time", 0.75f}, {"rot", numbers({0, 33.3f, 0})}});
+    edit("header", {{"name", "Wave"}});
+    edit("header", {{"duration", 1.5f}}, "duration");
+    a.edit("Move", {}, move_keys(*a.state(), 0, chosen(Row::joint, id("elbow_l"), {0.25f}), 0.1f));
+    a.edit("Ease", {}, ease_keys(*a.state(), 0, chosen(Row::joint, id("wrist_l"), {0.25f}), "STEP"));
+    a.edit("Delete", {}, remove_keys(*a.state(), 0, chosen(Row::joint, id("wrist_l"), {0.75f})));
+    same("keys");
+
+    CHECK(a.add_layer("Arms", false) == "Arms");
+    edit("layer", {{"name", "Arms"}, {"mask", Array{Object{{"joint", id("shoulder_l")}, {"weight", 1.0}, {"branch", true}}}}});
+    edit("key", {{"layer", "Arms"}, {"joint", id("shoulder_l")}, {"time", 0.2f}, {"rot", numbers({0, 0, 45})}});
+    edit("layer", {{"name", "Arms"}, {"weight", 0.5f}}, "weight");
+    CHECK(a.add_layer("", true) == "Additive 2");
+    edit("key", {{"layer", "Additive 2"}, {"joint", id("neck")}, {"time", 0.f}, {"rot", numbers({15, 0, 0})}});
+    edit("layer", {{"name", "Additive 2"}, {"meshSpace", true}});
+    for (const auto& [time, value] : {std::pair{0.f, 0.f}, {0.5f, 1.f}, {1.f, 0.25f}}) edit("layer_weight", {{"layer", "Additive 2"}, {"time", time}, {"value", value}});
+    a.edit("Move", {}, move_keys(*a.state(), 2, chosen(Row::weight, "", {0.5f}), 0.1f));
+    a.edit("Delete", {}, remove_keys(*a.state(), 2, chosen(Row::weight, "", {1.f})));
+    CHECK(a.add_layer("", false) == "Layer 3");
+    edit("layer", {{"name", "Layer 3"}, {"passthrough", false}});
+    edit("layer", {{"name", "Layer 3"}, {"mute", true}});
+    edit("layer", {{"name", "Layer 3"}, {"index", 2}});
+    same("layers");
+
+    // The Java editor took the joints right above it, also parts between the bones (add_limb does not).
+    const auto& all = a.model().joints();
+    const auto& end = all[static_cast<std::size_t>(joint("wrist_l"))];
+    const auto& middle = all[static_cast<std::size_t>(end.parent)];
+    edit("effector", {{"name", "IK wrist_l"}, {"kind", "twoBone"}, {"upper", all[static_cast<std::size_t>(middle.parent)].id}, {"mid", middle.id}, {"end", end.id}});
+    const auto on_limb = [&](Object members) { edit("effector_key", [&] {
+        members.insert(members.begin(), Field{"effector", "IK wrist_l"});
+        return std::move(members);
+    }()); };
+    edit("match", {{"effector", "IK wrist_l"}, {"time", 0.5f}, {"to", "ik"}});
+    on_limb({{"time", 0.9f}, {"weight", 1}, {"pos", numbers({0.35f, 0.6f, -0.3f})}});
+    on_limb({{"time", 0.9f}, {"pole", numbers({0.6f, 0.5f, 0.4f})}});
+    on_limb({{"time", 1.2f}, {"weight", 0}, {"pos", numbers({0.3f, 0.55f, -0.2f})}});
+    CHECK(a.add_look_at(joint("neck")) == "Aim neck");
+    edit("effector_key", {{"effector", "Aim neck"}, {"time", 0.3f}, {"weight", 1}, {"pos", numbers({0.5f, 1.25f, -2})}});
+    a.edit("Move", {}, move_keys(*a.state(), 0, chosen(Row::effector, "Aim neck", {0.3f}), 0.2f));
+    same("rig");
+
+    const std::string root = a.model().joints().front().id;
+    edit("clip_layer", {{"type", "OVERLAY"}});
+    edit("clip_layer", {{"fadeIn", 0.2f}}, "fade");
+    edit("clip_layer", {{"priority", 2}}, "priority");
+    edit("clip_layer", {{"mask", Array{id("shoulder_l")}}});
+    edit("root_motion", {{"joint", root}, {"axes", Array{"x", "z", "yaw"}}});
+    edit("key", {{"layer", "Base"}, {"joint", root}, {"time", 0.f}, {"pos", numbers({0, 0, 0})}});
+    edit("key", {{"layer", "Base"}, {"joint", root}, {"time", 1.2f}, {"pos", numbers({0.4f, 0, -1.1f})}, {"rot", numbers({0, 40, 0})}});
+    edit("notify", {{"name", "footstep"}, {"time", 0.25f}, {"payload", Object{{"foot", "left"}, {"loud", 0.5}}}});
+    edit("notify", {{"name", "range"}, {"time", 0.5f}, {"duration", 1.f}});
+    edit("notify", {{"name", "event"}, {"time", 0.1f}});
+    edit("notify", {{"index", 0}, {"remove", true}});
+    edit("marker", {{"name", "foot"}, {"time", 0.25f}});
+    edit("marker", {{"name", "other"}, {"time", 0.75f}});
+    edit("curve", {{"name", "trail"}, {"keys", Array{Object{{"time", 0.f}, {"value", 0.f}}}}});
+    edit("curve", {{"name", "trail"}, {"keys", Array{Object{{"time", 0.f}, {"value", 0.f}}, Object{{"time", 0.4f}, {"value", 0.85f}}}}});
+    edit("additive", {{"reference", "frame"}, {"time", 0.2f}});
+    edit("additive", {{"reference", "character"}});
+    same("finished");
+
+    // It poses the goblin as the Java editor did.
+    AnimationPlayer p(a);
+    const auto near = [](const Value& was, float is) { return std::abs(was.as_number(1e9) - static_cast<double>(is)) < 1e-4; };
+    const auto at = [&](const Value& was, const auto& is) { return was.array() && std::ranges::equal(*was.array(), is, near); };
+    const Value recorded = *parse_json(*read_file(kFixtures / "animations/poses.json"));
+    for (const Value& was : *recorded.array()) {
+        p.seek(static_cast<float>(was["time"].as_number(-1)));
+        for (const bool joints_only : {true, false}) {
+            p.joints_only = joints_only;
+            p.pose();
+            const std::span joints(cc_overlay_joints(p.overlay()), static_cast<std::size_t>(cc_overlay_joint_count(p.overlay())));
+            std::vector<float> points;
+            for (const cc_overlay_joint& j : joints) points.insert(points.end(), std::begin(j.point), std::end(j.point));
+            CHECK(at(was[joints_only ? "joints" : "final"], points));
+        }
+        CHECK(was["handles"].array()->size() == p.handles().size());
+        for (const Value& h : *was["handles"].array()) {
+            const AnimationHandle* const is = p.handle(h["effector"].as_string());
+            CHECK(is && at(h["target"], is->target) && at(h["end"], is->end) && near(h["weight"], is->weight) && is->kind == h["kind"].as_string());
+            CHECK(is && is->pole.has_value() == (h.find("pole") != nullptr) && (!is->pole || at(h["pole"], *is->pole)));
+        }
+        // In place, the root stands where it began.
+        p.in_place = true;
+        p.pose();
+        const auto way = [&](std::size_t i) { return static_cast<float>(was["way"].at_pointer("/" + std::to_string(i)).as_number(0)); };
+        const auto back = shown_at(p, {way(0), way(1), way(2)});
+        CHECK(std::hypot(back[0], back[1], back[2]) < 1e-4f);
+        const auto there = model_point(p, shown_at(p, {1, 2, 3}));
+        CHECK(std::hypot(there[0] - 1, there[1] - 2, there[2] - 3) < 1e-4f);
+        p.in_place = false;
+    }
+
+    AnimationDocument walking({project / "Clips/Walking.omanim", {}, {}}, project / "Characters/goblin.omchar", project, known);
+    on = &walking;
+    edit("key", {{"layer", "Base"}, {"joint", "role:head"}, {"time", 0.25f}, {"rot", numbers({0, 0, 12.5f})}});
+    const auto& tracks = walking.state()->layers[0].tracks;
+    const auto role = std::ranges::find(tracks, "role:head", &AnimationState::Track::target);
+    CHECK(role != tracks.end() && role->joint == walking.model().joint_index(*walking.model().state()->joint_of("head")));
+    same("walking");
+
+    AnimationDocument carried({}, project / "Characters/player.omchar", project, known);
+    on = &carried;
+    RetargetSource source(project / "Characters/goblin.omchar", project / "Clips/Walking.omanim", project, known);
+    source.bake_onto(carried, "Retarget");
+    CHECK(carried.state()->layers.size() == 2 && carried.state()->layers[1].tracks.size() > 5 && source.pose(100));
+    CHECK(carried.history().undo() && carried.state()->layers.size() == 1 && !carried.history().can_undo() && carried.history().redo());
+    same("retargeted");
+
+    put(project / "Models/cube.omo", *read_file(kFixtures / "animations/cube.omo"));
+    AnimationDocument shapes({}, project / "Models/cube.omo", project, known);
+    on = &shapes;
+    AnimationPlayer face(shapes);
+    face.pose();
+    CHECK(face.shapes().size() == 2 && face.shapes()[0].name == "Smile" && !face.shapes()[0].keyed);
+    const auto shape = [&](const char* name, float time, float value) { edit("morph_key", {{"layer", "Base"}, {"morph", name}, {"time", time}, {"value", value}}); };
+    shape("Smile", 0, 0);
+    shape("Smile", 0.5f, 0.75f);
+    shape("Frown", 0.2f, 0.4f);
+    face.seek(0.25f);
+    face.pose();
+    CHECK(face.shapes()[0].keyed && std::abs(face.weights()[0] - 0.375f) < 1e-5f && std::abs(face.weights()[1] - 0.4f) < 1e-5f);
+    shapes.edit("Move", {}, move_keys(*shapes.state(), 0, chosen(Row::shape, "Smile", {0.5f}), 0.2f));
+    same("shapes");
+}
+
+// Its file, its model, and what the panels and the timeline ask for.
+void animation_document(const fs::path& project, const Contributions& known) {
+    std::string error;
+    const auto open = [&](const fs::path& file, const fs::path& model = {}) { return std::make_unique<AnimationDocument>(AnimationDocument::Source{file, {}, {}}, model, project, known); };
+    // Every clip of the game, opened and saved, is as it was; so is one that was edited and taken back.
+    const std::string walking = *read_file(project / "Clips/Walking.omanim");
+    const auto named = [&](const char* model) {
+        const Handle<cm_clip, cm_clip_destroy> c(cm_clip_read(reinterpret_cast<const std::uint8_t*>(walking.data()), static_cast<std::int64_t>(walking.size()), nullptr));
+        cm_clip_set_string(c.get(), CM_FIELD_MODEL_REF, model);
+        const Handle<cc_bytes, cc_bytes_destroy> b(cm_clip_write(c.get()));
+        return std::string(reinterpret_cast<const char*>(cc_bytes_data(b.get())), static_cast<std::size_t>(cc_bytes_size(b.get())));
+    };
+    const auto reference = [&](const std::string& bytes) { return AnimationDocument({{}, bytes, "x"}, project / "Models/goblin.omo", project, known).state()->model; };
+    for (const char* model : {"../Models/goblin.omo", "Models/goblin.omo", "goblin"}) {
+        const std::string was = named(model);
+        put(project / "Clips/Named.omanim", was);
+        const auto d = open(project / "Clips/Named.omanim");
+        CHECK(d->model().joints().size() > 5 && !d->unsaved() && d->save(false, &error) == SaveResult::saved && read_file(d->path()) == was);
+        d->edit("Rename", {}, {operation("header", {{"name", "Other"}})});
+        CHECK(d->unsaved() && d->history().undo() && !d->unsaved() && d->bytes() == was);
+        // Elsewhere its model is named anew, and stays so.
+        CHECK(d->save_as(project / "Deep/er/Named.omanim", &error) == SaveResult::saved && reference(*read_file(d->path())) == "../../" + to_utf8(d->model_path().lexically_relative(project)));
+        CHECK(d->save(true, &error) == SaveResult::saved && reference(*read_file(d->path())).starts_with("../../") && !d->history().can_undo());
+        CHECK(!open(d->path())->unsaved());
+    }
+    // One that names none, or one that is gone, asks; with a model from somebody it names that.
+    for (const char* model : {"", "gone.omo"}) {
+        put(project / "Clips/Lost.omanim", named(model));
+        bool asked = false;
+        try {
+            open(project / "Clips/Lost.omanim");
+        } catch (const ModelWanted&) {
+            asked = true;
+        }
+        CHECK(asked);
+        const auto d = open(project / "Clips/Lost.omanim", project / "Models/goblin.omo");
+        CHECK(!d->unsaved() && d->save(false, &error) == SaveResult::saved && open(d->path())->model_path() == project / "Models/goblin.omo");
+    }
+    put(project / "Clips/Broken.omanim", "x");
+    CHECK(!refusal([&] { open(project / "Clips/Broken.omanim", project / "Models/goblin.omo"); }).empty());
+    CHECK(refusal([&] { open(project / "Clips/Walking.omanim", project / "none.omo"); }).contains("none.omo"));
+
+    // A clip somebody else keeps comes back as it went, and once edited still names the model it named.
+    AnimationDocument handed({{}, named("goblin"), "State Walking"}, {}, project, known);
+    CHECK(handed.path().empty() && !handed.unsaved() && handed.clip() == named("goblin") && handed.save(false, &error) == SaveResult::nowhere);
+    handed.edit("Rename", {}, {operation("header", {{"name", "Stroll"}})});
+    CHECK(reference(handed.clip()) == "goblin" && handed.title() == "Stroll");
+
+    // The end to end test of the Java editor's tools: layers move the pose; FK to IK and back does not.
+    const auto d = open(project / "Clips/Walking.omanim", project / "Models/goblin.omo");
+    AnimationPlayer p(*d);
+    const auto points = [&](float time) {
+        p.seek(time);
+        p.pose();
+        std::vector<float> out;
+        for (int i = 0; i < cc_overlay_joint_count(p.overlay()); ++i) out.insert(out.end(), cc_overlay_joints(p.overlay())[i].point, cc_overlay_joints(p.overlay())[i].point + 3);
+        return out;
+    };
+    const auto apart = [](const std::vector<float>& a, const std::vector<float>& b) {
+        float most = 0;
+        for (std::size_t i = 0; i < a.size(); ++i) most = std::max(most, std::abs(a[i] - b[i]));
+        return most;
+    };
+    const float t = 0.37f;
+    const auto first = points(t);
+    const auto edit = [&](const char* what, Object members) { d->edit("Edit", {}, {operation(what, std::move(members))}); };
+    d->edit("Layers", {}, {operation("layer", {{"name", "Arms"}, {"weight", 0.5}, {"mask", Array{Object{{"joint", "shoulder_l"}, {"branch", true}}}}}),
+                           operation("key", {{"layer", "Arms"}, {"joint", "elbow_l"}, {"time", 0}, {"rot", numbers({0, 0, 70})}}),
+                           operation("layer", {{"name", "Nod"}, {"mode", "additive"}}),
+                           operation("key", {{"layer", "Nod"}, {"joint", "neck"}, {"time", 0}, {"rot", numbers({15, 0, 0})}}),
+                           operation("layer_weight", {{"layer", "Nod"}, {"time", 0}, {"value", 0}}), operation("layer_weight", {{"layer", "Nod"}, {"time", 0.5}, {"value", 1}})});
+    CHECK(apart(first, points(t)) > 0.01f && std::abs(d->layer_value(1, d->model().joint_index("elbow_l"), 0)[5] - 70) < 1e-3f);
+    const std::string limb = d->add_limb(d->model().joint_index("wrist_l"));
+    CHECK(limb == "IK wrist_l" && std::string(cm_author_view(d->session())).contains(d->model().joints()[static_cast<std::size_t>(d->model().joint_index("shoulder_l"))].id));
+    edit("match", {{"effector", limb}, {"time", t}, {"to", "ik"}});
+    CHECK(refusal([&] { edit("match", {{"effector", limb}, {"time", t}, {"to", "fk"}, {"layer", "Arms"}}); }).contains("no layer holds the pose"));
+    d->history().undo();
+    edit("layer", {{"name", "Arms"}, {"weight", 1}});
+    const auto fk = points(t);
+    edit("match", {{"effector", limb}, {"time", t}, {"to", "ik"}});
+    CHECK(apart(fk, points(t)) < 1e-4f && std::abs(p.handle(limb)->weight - 1) < 1e-6f);
+    edit("match", {{"effector", limb}, {"time", t}, {"to", "fk"}});
+    CHECK(apart(fk, points(t)) < 1e-4f);
+    const auto before = d->state();
+    CHECK(refusal([&] { d->edit("Two", {}, {operation("header", {{"name", "X"}}), operation("key", {{"joint", "no_such"}, {"time", 0}})}); }).contains("ops[1] (key)"));
+    CHECK(d->state() == before);
+    CHECK(d->save_as(project / "Animations/Authored.omanim", &error) == SaveResult::saved);
+    const auto again = open(d->path());
+    CHECK(again->state()->layers.size() == 3 && again->state()->effector(limb)->keys.size() == before->effector(limb)->keys.size() && again->bytes() == *read_file(d->path()));
+    const auto& joints = d->model().joints();
+    const int top = static_cast<int>(std::ranges::find(joints, -1, &CharacterDocument::Joint::parent) - joints.begin());
+    CHECK(!d->has_limb(top) && refusal([&] { d->add_limb(top); }).contains("two joints"));
+    CHECK(refusal([&] { d->add_layer("Arms", false); }).contains("Arms"));
+
+    // Time.
+    p.playing = true;
+    p.seek(0);
+    const float length = d->state()->duration, frame = 1 / d->state()->fps;
+    p.advance(length + 0.01f);
+    CHECK(std::abs(p.time() - 0.01f) < 1e-5f);
+    p.step(1);
+    CHECK(!p.playing && std::abs(p.time() - frame) < 1e-5f);
+    p.step(-5);
+    CHECK(p.time() == 0);
+    p.seek(length * 3);
+    CHECK(p.time() == length);
+
+    // Rows, and the operations for what is chosen in them.
+    using Row = KeyRow::Kind;
+    AnimationDocument f({project / "Animations/finished.omanim", {}, {}}, {}, project, known);
+    const auto s = f.state();
+    const auto rows = key_rows(*s, 1);
+    CHECK(rows.size() == 6 && rows[0].kind == Row::notifies && rows[0].times.size() == 2 && rows[1].times.size() == 2 && rows[2].target == "IK wrist_l");
+    CHECK(rows[4].kind == Row::weight && rows[5].kind == Row::joint && rows[5].joint == f.model().joint_index("shoulder_l") && !rows[0].can_move() && rows[5].can_move());
+    CHECK(key_rows(*s, 0)[4].kind == Row::joint && key_rows(*s, 99).size() == 4);
+    CHECK(remove_keys(*s, 0, {}).empty() && remove_keys(*s, 0, chosen(Row::notifies, "", {0.1f})).empty() && move_keys(*s, 0, chosen(Row::joint, "x", {1}), 0).empty());
+    CHECK(remove_keys(*s, 0, chosen(Row::effector, "IK wrist_l", {0.5f, 0.9f})).size() == 2 && ease_keys(*s, 0, chosen(Row::effector, "IK wrist_l", {0.5f}), "STEP").empty());
+    // A moved key of a limb keeps its pole and its weight.
+    const float times[] = {0.9f, 1.2f};
+    f.edit("Move", {}, move_keys(*s, 0, chosen(Row::effector, "IK wrist_l", {times[0], times[1]}), 0.1f));
+    const auto& moved = f.state()->effector("IK wrist_l")->keys;
+    CHECK(moved.size() == 3 && std::abs(moved[1].time - 1) < 1e-6f && moved[1].pole && (*moved[1].pole)[0] == 0.6f && moved[2].weight == 0);
+    f.edit("Remove", {}, remove_track(*f.state(), 0, chosen(Row::joint, key_rows(*f.state(), 0)[4].target, {})));
+    CHECK(key_rows(*f.state(), 0).size() == key_rows(*s, 0).size() - 1 && remove_track(*s, 1, chosen(Row::weight, "", {})).empty());
+    CHECK(value_at({}, 1) == 0 && value_at({{1, 2}, {3, 6}}, 0) == 2 && value_at({{1, 2}, {3, 6}}, 2) == 4 && value_at({{1, 2}, {3, 6}}, 9) == 6);
+}
+
+// What a game's plugin says can be held, on the hand of a character.
+void held_items(Editor& e, const fs::path& project) {
+    const fs::path game = kFixtures / "held_items";  // some of the game's own files
+    put(project.parent_path() / "settings/stonebreak.properties", write_properties({{"resources", to_utf8(fs::absolute(game))}}, ""));
+    HeldItems items(e.known, e.targets);
+    CHECK(items.any() && items.list().size() == 4 && std::ranges::is_sorted(items.list(), {}, [](const auto& l) { return lower(l.label); }));
+    std::string problem;
+    const auto staff = items.find("stonebreak.held:SB_Staff", &problem), sword = items.find("stonebreak.held:SB_Sword", &problem);
+    CHECK(staff && sword && problem.empty() && staff->socket == "grip_r" && sword->socket == "grip_r" && !sword->model.positions.empty());
+    CHECK(items.find("stonebreak.held:SB_Staff", nullptr) == staff && !items.find("stonebreak.held:SB_Nothing", &problem) && problem.contains("SB_Nothing"));
+    if (!sword) return;
+    // The game: grip . (45 degrees about Z, 1 / 0.32 as large, 0.3 lower). In the grip's own scale the middle of a sprite is on its origin.
+    const Value grips = *parse_json(*read_file(game / "held/held_grips.json"));
+    const auto kind = [&](const char* name, int i) { return static_cast<float>(grips.at_pointer("/kinds/" + std::string(name) + "/position/" + std::to_string(i)).as_number(9)); };
+    const auto middle = [](const HeldItem& i) {
+        std::array<float, 3> out{};
+        for (std::size_t r = 0; r < 3; ++r) out[r] = i.offset[4 + r] * 0.3f + i.offset[12 + r];
+        return out;
+    };
+    const auto is_at = [&](const HeldItem& i, const char* name) {
+        const auto m = middle(i);
+        return std::abs(m[0] - kind(name, 0)) < 1e-4f && std::abs(m[1] - kind(name, 1)) < 1e-4f && std::abs(m[2] - kind(name, 2)) < 1e-4f;
+    };
+    CHECK(is_at(*sword, "tool") && is_at(*items.find("stonebreak.held:SB_Stone_Pickaxe", nullptr), "two_handed") && is_at(*items.find("stonebreak.held:SB_Banana", nullptr), "item"));
+    CHECK(!is_at(*staff, "tool"));
+
+    CharacterDocument c(project / "Characters/goblin.omchar", project, e.known);
+    const auto rest = c.state();
+    CHECK(!held_at(*sword, c, cc_overlay_skin(rest->overlay.get()), &problem) && problem.contains("grip_r"));
+    c.edit("Place", {}, [&](cc_char* d) { return cc_char_place_standard_socket(d, c.rig(), "grip_r"); });
+    const auto now = c.state();
+    const auto held = held_at(*sword, c, cc_overlay_skin(now->overlay.get()), &problem);
+    const cc_overlay_socket& hand = cc_overlay_sockets(now->overlay.get())[0];
+    CHECK(held && problem.empty());
+    if (held) {
+        for (std::size_t r = 0; r < 3; ++r) {
+            float is = hand.matrix[12 + r];
+            for (std::size_t k = 0; k < 3; ++k) is += hand.matrix[k * 4 + r] * sword->offset[12 + k];
+            CHECK(std::abs((*held)[12 + r] - is) < 1e-4f);
+        }
+    }
+    CHECK(!held_at(*sword, c, nullptr, &problem) && !problem.empty());
+}
+
+// A target that is dragged stays under the mouse, and as far from the camera.
+void point_drag() {
+    Camera c;
+    c.set(4, 20, 30, 45);
+    const Eye eye{c.view(), c.projection(2), 800, 400};
+    const std::vector<DragPoint> all{{"a", {0.2f, 0.1f, 0}}, {"b", {-0.5f, 0.4f, 0.3f}}};
+    const auto at = *on_picture(eye, all[1].at);
+    PointDrag d;
+    CHECK(!d.press(eye, at[0] + 30, at[1], all) && !d.held() && !d.drag(eye, 1, 1));
+    CHECK(d.press(eye, at[0] + 3, at[1] - 3, all) && d.held()->id == "b");
+    const auto to = d.drag(eye, 300, 120);
+    CHECK(to.has_value());
+    const auto depth = [&](const Vec3& p) { return eye.view[2] * p[0] + eye.view[6] * p[1] + eye.view[10] * p[2]; };
+    const auto now = *on_picture(eye, *to);
+    CHECK(std::abs(now[0] - 300) < 0.05f && std::abs(now[1] - 120) < 0.05f && std::abs(depth(*to) - depth(all[1].at)) < 1e-4f);
+    d.release();
+    CHECK(!d.held() && !on_picture(eye, {eye.view[2] * 50, eye.view[6] * 50, eye.view[10] * 50}));
+}
+
+void animations() {
+    const TempFolder folder;
+    Editor e(folder / "settings");
+    e.host.load({kFixtures / "plugins"});
+    const fs::path project = folder / "Game";
+    put_goblin(project, e.known);
+    std::string error;
+    CharacterDocument player(base_model("SB_Player.sbe", project / "Models/player.omo"), project, e.known);
+    player.auto_map();
+    CHECK(player.save_as(project / "Characters/player.omchar", &error) == SaveResult::saved);
+    animation_steps(project, e.known);
+    animation_document(project, e.known);
+    held_items(e, project);
+    point_drag();
+}
+
 }  // namespace
 
-// One part a process, so that they run side by side: core, plugins, characters, graphs, models [another game's resources].
+// One part a process, so that they run side by side: core, plugins, characters, graphs, animations, models [another game's resources].
 int main(int argc, char** argv) {
     const std::string_view part = argc > 1 ? argv[1] : "";
     if (part == "core") {
@@ -1260,6 +1637,8 @@ int main(int argc, char** argv) {
     } else if (part == "graphs") {
         graphs();
         first_person();
+    } else if (part == "animations") {
+        animations();
     } else if (part == "projects") {  // by hand: any folder of projects, only read
         int files = 0;
         for (fs::recursive_directory_iterator it(argc > 2 ? argv[2] : "."), end; it != end; ++it) {
@@ -1271,7 +1650,7 @@ int main(int argc, char** argv) {
         }
         std::printf("%d projects\n", files);
     } else {
-        std::fprintf(stderr, "core, plugins, models, characters or graphs?\n");
+        std::fprintf(stderr, "core, plugins, models, characters, graphs or animations?\n");
         return 2;
     }
     if (failures) std::fprintf(stderr, "%d checks failed\n", failures.load());

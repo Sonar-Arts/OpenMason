@@ -3,9 +3,10 @@ package com.openmason.main.systems.mcp;
 import java.util.Map;
 
 /**
- * A preview viewport of its own (the Animation tab's, the open animation graph's) as MCP sees it: renders its current
- * frame on demand (so a capture never reads a stale frame of a hidden tab) and switches its Eyes preview (the
- * character in first person, {@code animation.EyesView}). GL thread only.
+ * A preview viewport of its own (the open clip's, the open animation graph's) as MCP sees it: renders its current
+ * frame on demand (so a capture never reads a stale frame) and switches its Eyes preview (the character in first
+ * person, {@code animation.EyesView}). No tab shows the clip; it is edited in the C++ editor (save with
+ * {@code anim_save}), and {@code viewport_capture} pictures it. GL thread only.
  */
 public interface PreviewViewport {
 

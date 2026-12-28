@@ -16,8 +16,8 @@ import java.util.Optional;
 
 /**
  * One open animation (OpenMason #165): a clip being authored for a model - the native {@link AnimationAuthoring}
- * session (layers, control rig, notifies / curves / markers, root motion, additive; one undo history shared by the
- * Animation tab and the {@code anim_*} MCP tools) and the model it animates, loaded through #163's
+ * session (layers, control rig, notifies / curves / markers, root motion, additive; one undo history for the
+ * {@code anim_*} MCP tools) and the model it animates, loaded through #163's
  * {@link CharacterDocument} (an .omo, any model container a plugin reads, or an .omchar for role-addressed clips).
  * Playback state (time, playing, loop view) lives here too. GL- and ImGui-free; main thread only.
  */
@@ -67,15 +67,24 @@ public final class AnimationSession implements AutoCloseable {
 
     /** Opens an .omanim for a model / character file (the clip's modelRef when {@code modelFile} is null). */
     public static AnimationSession open(Path clipFile, Path modelFile, Path projectRoot) throws IOException {
-        byte[] bytes = Files.readAllBytes(clipFile);
+        return open(Files.readAllBytes(clipFile), clipFile.getFileName().toString(), clipFile, modelFile, projectRoot);
+    }
+
+    /** Opens clip bytes from another editor, without a clip file (the modelRef or {@code modelFile} supplies the model). */
+    public static AnimationSession of(byte[] clip, Path modelFile, Path projectRoot) throws IOException {
+        return open(clip, "clip", null, modelFile, projectRoot);
+    }
+
+    private static AnimationSession open(byte[] bytes, String name, Path clipFile, Path modelFile, Path projectRoot)
+            throws IOException {
         Path model = modelFile;
         try (AnimClipDocument clip = AnimClipDocument.read(bytes)) {
             if (model == null) {
                 String ref = clip.modelRef().orElse(null);
                 if (ref == null || ref.isBlank()) {
-                    throw new IOException(clipFile.getFileName() + " names no model (modelRef): choose the model to animate");
+                    throw new IOException(name + " names no model (modelRef): choose the model to animate");
                 }
-                model = resolve(ref, clipFile, projectRoot);
+                model = resolve(ref, clipFile, projectRoot, name);
             }
             CharacterDocument m = loadModel(model, projectRoot);
             try {
@@ -87,11 +96,13 @@ public final class AnimationSession implements AutoCloseable {
         }
     }
 
-    private static Path resolve(String ref, Path clip, Path projectRoot) throws IOException {
+    private static Path resolve(String ref, Path clip, Path projectRoot, String name) throws IOException {
         Path p = Path.of(ref);
         if (p.isAbsolute() && Files.isRegularFile(p)) return p;
-        Path parent = clip.toAbsolutePath().getParent();
-        if (!p.isAbsolute() && parent != null && Files.isRegularFile(parent.resolve(p))) return parent.resolve(p).normalize();
+        if (clip != null) {
+            Path parent = clip.toAbsolutePath().getParent();
+            if (!p.isAbsolute() && parent != null && Files.isRegularFile(parent.resolve(p))) return parent.resolve(p).normalize();
+        }
         if (!p.isAbsolute() && projectRoot != null && Files.isRegularFile(projectRoot.resolve(p))) return projectRoot.resolve(p).normalize();
         // A model id ("SB_Goblin"): a file of that stem under the project.
         if (projectRoot != null && Files.isDirectory(projectRoot)) {
@@ -101,7 +112,7 @@ public final class AnimationSession implements AutoCloseable {
                 if (hit.isPresent()) return hit.get();
             }
         }
-        throw new IOException("model '" + ref + "' of " + clip.getFileName() + " not found: choose the model to animate");
+        throw new IOException("model '" + ref + "' of " + name + " not found: choose the model to animate");
     }
 
     private static String stem(Path p) {
@@ -207,11 +218,6 @@ public final class AnimationSession implements AutoCloseable {
             }
         }
         return authoring.write();
-    }
-
-    /** Forgets the file (a clip handed over by another editor: Save asks where). */
-    public void detachFile() {
-        file = null;
     }
 
     public void saved(Path path) {

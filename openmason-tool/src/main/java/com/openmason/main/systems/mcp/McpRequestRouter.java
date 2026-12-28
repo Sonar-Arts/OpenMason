@@ -100,7 +100,7 @@ public final class McpRequestRouter {
             Map.entry("attach_get_selected", "use model_summary"),
             Map.entry("attach_undo", "use undo with domain:\"attach\""),
             Map.entry("attach_redo", "use redo with domain:\"attach\""),
-            // #165: the anim_* tools author through the Animation tab's native session.
+            // #165: the anim_* tools author through one open native session.
             Map.entry("anim_open_editor", "use anim_new (model) or anim_open (an .omanim)"),
             Map.entry("anim_load", "use anim_open"),
             Map.entry("anim_new_clip", "use anim_new"),

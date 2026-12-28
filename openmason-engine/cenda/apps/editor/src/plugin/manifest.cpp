@@ -59,6 +59,14 @@ public:
         }
         return out;
     }
+    std::array<float, 3> numbers(std::string_view key, std::array<float, 3> usual) {  // three, or one for all of them
+        const Value* v = field(key);
+        if (!v) return usual;
+        const Array all = v->array() ? *v->array() : Array{*v, *v, *v};
+        if (all.size() != 3 || !std::ranges::all_of(all, &Value::is_number)) bad(key, "a number or three");
+        for (std::size_t i = 0; i < 3; ++i) usual[i] = static_cast<float>(all[i].as_number(0));
+        return usual;
+    }
     const Value* field(std::string_view key) {
         known_.emplace_back(key);
         const Value* v = json_.find(key);
@@ -254,6 +262,33 @@ const std::pair<std::string_view, Handler> kKinds[] = {
          if (!into.file_types.find(s.file_type)) throw std::invalid_argument("no file type " + s.file_type);
          into.asset_sections.add(owner, std::move(s));
      }},
+    {"heldItems",
+     [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
+         HeldItemSource s;
+         s.id = f.required("id");
+         s.title = f.required("title");
+         s.folder = lower(f.required("folder"));
+         s.grip = f.texts("grip");
+         if (const Value* frame = f.field("frame")) {
+             Fields g(*frame, f.at("frame"));
+             s.frame = {g.numbers("position", {}), g.numbers("rotation", {}), g.numbers("scale", {1, 1, 1})};
+             g.finish();
+         }
+         if (const Value* defaults = f.field("defaults")) {
+             Fields d(*defaults, f.at("defaults"));
+             s.defaults_file = d.required("file");
+             const Value* grips = d.field("grips");
+             if (!grips || !grips->array()) throw std::invalid_argument(d.at("grips") + " must be a list");
+             for (const Value& e : *grips->array()) {
+                 Fields g(e, d.at("grips"));
+                 s.defaults.push_back({g.texts("when"), g.required("grip")});
+                 g.finish();
+             }
+             d.finish();
+         }
+         if (s.grip.empty() && s.defaults.empty()) throw std::invalid_argument(f.at("grip") + " is missing");
+         into.held_items.add(owner, std::move(s));
+     }},
 };
 
 }  // namespace
@@ -273,7 +308,7 @@ void Contributions::add_core_file_types() {
              FileType{"omsc", "Scene", ".omsc", 2},
              FileType{"omui", "UI Document", ".omui", 3},
              FileType{"omp", "Project", ".omp", 0, false},
-             FileType{"omanim", "Animation", ".omanim", 0, false},
+             FileType{"omanim", "Animation", ".omanim", 6},
              FileType{"omanimgraph", "Animation Graph", ".omanimgraph", 5},
              FileType{"omchar", "Character", ".omchar", 4},
              FileType{"omfx", "Particle Library", ".omfx", 0, false},
@@ -292,6 +327,7 @@ void Contributions::remove_owner(std::string_view owner) {
     themes.remove_owner(owner);
     preference_pages.remove_owner(owner);
     asset_sections.remove_owner(owner);
+    held_items.remove_owner(owner);
 }
 
 std::optional<ApiVersion> ApiVersion::parse(std::string_view text) {

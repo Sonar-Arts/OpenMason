@@ -1,7 +1,7 @@
 # Plugins for the C++ editor
 
 A plugin is data first: a manifest, JSON schemas, and only where that is not enough a script. This is the contract of
-OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.0**.
+OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.1**.
 
 ## Where a plugin lies
 
@@ -49,6 +49,7 @@ Each is a list. Ids are unique within a kind, over all plugins.
 | `menuEntries` | `command`*, `id`, `menu` ("Tools"), `order`, `separator` |
 | `preferencePages` | `id`*, `title`*, `schema`*, `order`, `file` (in the plugin settings folder) |
 | `assetSections` | `id`*, `title`*, `fileType`*, `pointer`*, `schema`*, `order` |
+| `heldItems` (1.1) | `id`*, `title`*, `folder`*, `grip`, `frame`, `defaults` `{file*, grips*}` |
 
 **File types** are listed in the project browser. The ids and extensions of Open Mason's own are taken: `omp`, `omo`, `omt`,
 `omsc`, `omui`, `omanim`, `omanimgraph`, `omchar`, `omfx`. A type with a model container opens in the viewer.
@@ -67,6 +68,13 @@ those are; the first that is found counts:
 4. `packaged`: true when the plugin itself carries a copy (read only)
 
 `within` lists where the tree may lie inside a folder somebody picked, `marker` a folder every such tree has.
+
+**Held items** are what a character can have in its hands in a preview: the model containers in `folder`, a key of the active
+target's `folders` ("sbo.item"). A grip is `{socket, position, rotation, scale}`: the socket of the character, and where on it lies
+the frame the game holds things in (degrees, about X, then Y, then Z; `scale` is one number or three). `grip` points to it in an
+item's manifest; the first that is there counts. An item without one gets its grip from `defaults`: `file` is a JSON file in the
+resources, and of `grips`, `{when, grip}`, the first counts whose `when` (pointers into the item's manifest, one of which must be
+there; none = always) fits. `frame` `{position, rotation, scale}` is where an item's model lies in the frame that is held.
 
 **Schemas** are given in place or as a file name. Understood of JSON Schema 2020-12: `type` (one, or one with `"null"`),
 `title`, `description`, `default`, `enum`, `minimum`, `maximum`, `properties`, `required`, `items`, and `format`:

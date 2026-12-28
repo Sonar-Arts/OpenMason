@@ -51,7 +51,9 @@ add_library(mason_editor_core STATIC
         src/plugin/host.cpp src/plugin/assets.cpp
         src/model/model_asset.cpp src/model/model_file.cpp src/model/scaffold.cpp src/model/pick_table.cpp
         src/model/character_document.cpp src/model/graph_document.cpp src/model/graph_preview.cpp
-        src/view/camera.cpp src/view/gizmo.cpp src/view/character_shapes.cpp src/view/canvas_view.cpp src/view/eyes.cpp)
+        src/model/animation_document.cpp src/model/animation_player.cpp src/model/animation_keys.cpp src/model/held_items.cpp
+        src/view/camera.cpp src/view/gizmo.cpp src/view/point_drag.cpp src/view/character_shapes.cpp src/view/animation_shapes.cpp
+        src/view/canvas_view.cpp src/view/eyes.cpp)
 target_include_directories(mason_editor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_include_directories(mason_editor_core PRIVATE ${CMAKE_SOURCE_DIR}/libomformat/src)  # its JSON layout
 find_package(Threads REQUIRED)

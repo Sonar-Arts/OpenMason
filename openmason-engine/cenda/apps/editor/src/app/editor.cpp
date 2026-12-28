@@ -71,7 +71,8 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
                 }}),
       workspaces_(preferences_), viewer_(std::make_shared<Viewer>(known_, targets_, session_, preferences_, browser_)),
       characters_(std::make_shared<CharacterWorkspace>(known_, session_, preferences_, saving_)),
-      graphs_(std::make_shared<GraphWorkspace>(known_, session_, preferences_, saving_)),
+      graphs_(std::make_shared<GraphWorkspace>(known_, targets_, session_, preferences_, saving_)),
+      animations_(std::make_shared<AnimationWorkspace>(known_, targets_, session_, preferences_, saving_)),
       hub_(projects_, known_, dialog_,
            {[this](const fs::path& p) { open_path(p); },
             [this](const std::string& n, const fs::path& f, const ProjectTemplate& t, const std::string& g) { create_project(n, f, t, g); },
@@ -97,12 +98,23 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
     viewer_->on_drop = [this](const fs::path& p) { open_path(p); };
     viewer_->takes = [this](std::string_view type) { return workspaces_.opener_of(type) != nullptr; };
     characters_->on_new = [this] { new_character(); };
-    graphs_->pick_character = [this](GraphWorkspace::Chosen chosen) {
+    const auto pick_model = [this](std::string title, std::function<void(const fs::path&)> chosen) {
         auto extensions = model_extensions();
         extensions.emplace_back(CharacterDocument::kExtension);
-        dialog_.open_file("Character or Model", folder(), std::move(extensions), std::move(chosen));
+        dialog_.open_file(std::move(title), folder(), std::move(extensions), std::move(chosen));
     };
-    graphs_->pick_clip = [this](GraphWorkspace::Chosen chosen) { dialog_.open_file("Animation", folder(), {".omanim"}, std::move(chosen)); };
+    const auto pick_clip = [this](std::function<void(const fs::path&)> chosen) {
+        dialog_.open_file("Animation", folder(), {std::string(AnimationDocument::kExtension)}, std::move(chosen));
+    };
+    graphs_->pick_character = [pick_model](GraphWorkspace::Chosen chosen) { pick_model("Character or Model", std::move(chosen)); };
+    graphs_->pick_clip = pick_clip;
+    animations_->on_new = [this] { new_animation(); };
+    animations_->pick_model = [pick_model](const std::string& why, AnimationWorkspace::Chosen chosen) { pick_model(why + ": Choose Its Model", std::move(chosen)); };
+    animations_->pick_character = [this](AnimationWorkspace::Chosen chosen) {
+        dialog_.open_file("Source Character", folder(), {std::string(CharacterDocument::kExtension)}, std::move(chosen));
+    };
+    animations_->pick_clip = pick_clip;
+    animations_->say = [this](const std::string& text) { say(text); };
     saving_.on_saved = [this](const Savable& s) {
         say("Saved " + s.title());
         browser_.refresh();
@@ -153,6 +165,8 @@ void Editor::register_core() {
     workspaces_.openers().add(kCoreId, {"omchar", CharacterWorkspace::kId});
     workspaces_.registry().add(kCoreId, {GraphWorkspace::kId, "Animation Graph", true, GraphWorkspace::kLayoutVersion, graphs_, "ANIMGRAPH"});
     workspaces_.openers().add(kCoreId, {"omanimgraph", GraphWorkspace::kId});
+    workspaces_.registry().add(kCoreId, {AnimationWorkspace::kId, "Animation", true, AnimationWorkspace::kLayoutVersion, animations_, "ANIMATION"});
+    workspaces_.openers().add(kCoreId, {"omanim", AnimationWorkspace::kId});
 
     int order = 0;
     const auto command = [&](const char* menu, const char* id, const char* title, const char* key, std::function<void()> run,
@@ -210,9 +224,20 @@ void Editor::register_core() {
     const auto graph = [this] { return graphs_->active() != nullptr; };
     command("View", "graph.frame", "Frame Graph", "F", [this] { graphs_->frame(); }, graph, false, GraphWorkspace::kId);
     command("View", "graph.play", "Play / Pause Preview", "Space", [this] { graphs_->toggle_play(); }, graph, false, GraphWorkspace::kId);
+    const auto animation = [this] { return animations_->active() != nullptr; };
+    const auto in_animation = [&](const char* id, const char* title, const char* key, std::function<void()> run) {
+        command("View", id, title, key, std::move(run), animation, false, AnimationWorkspace::kId);
+    };
+    in_animation("animation.frame", "Frame Animation", "F", [this] { animations_->frame(); });
+    in_animation("animation.play", "Play / Pause Animation", "Space", [this] { animations_->toggle_play(); });
+    in_animation("animation.back", "One Frame Back", "Key 263", [this] { animations_->step(-1); });
+    in_animation("animation.forward", "One Frame Forward", "Key 262", [this] { animations_->step(1); });
+    in_animation("animation.key", "Key Chosen Joint", "K", [this] { animations_->key_joint(); });
+    in_animation("animation.delete", "Delete Chosen Keys", "Del", [this] { animations_->remove_chosen(); });
     command("View", "layout.reset", "Reset Layout", "", [this] { workspaces_.reset_layout(workspaces_.active()); },
             [this] { return !in_hub_ && !workspaces_.active().empty(); }, true);
     command("Tools", "character.new", "New Character from Model...", "", [this] { new_character(); });
+    command("Tools", "animation.new", "New Animation...", "", [this] { new_animation(); });
     command("Tools", "graph.new", "New Animation Graph", "", [this] {
         in_hub_ = false;
         workspaces_.open(GraphWorkspace::kId);
@@ -239,6 +264,19 @@ void Editor::new_character() {
         if (std::string error; !characters_->create(p, &error)) {
             say(to_utf8(p.filename()) + ": " + error);
             log_warning("No character for {}: {}", to_utf8(p), error);
+        }
+    });
+}
+
+void Editor::new_animation() {
+    auto extensions = model_extensions();
+    extensions.emplace_back(CharacterDocument::kExtension);
+    dialog_.open_file("New Animation for a Model or Character", folder(), std::move(extensions), [this](const fs::path& p) {
+        in_hub_ = false;
+        workspaces_.open(AnimationWorkspace::kId);
+        if (std::string error; !animations_->create(p, &error)) {
+            say(to_utf8(p.filename()) + ": " + error);
+            log_warning("No animation for {}: {}", to_utf8(p), error);
         }
     });
 }

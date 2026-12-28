@@ -2,9 +2,8 @@
 
 The shell of OpenMason #7: window, docking, project hub, preferences, plugin host, and the first workspace, a model viewer; and
 what every editing workspace needs (#199): documents, undo, saving, picking, gizmos, the project browser. Workspaces
-are ported one by one (#8), and the Java editor (`openmason-tool`) loses each that is here: so far Character (#202) and Animation Graph (#203). It stays
-the one to work with for the others. Both use
-the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
+are ported one by one (#8), and the Java editor (`openmason-tool`) loses each that is here: so far Character (#202), Animation Graph (#203) and
+Animation (#204). It stays the one to work with for the others. Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
 
 ```
 cmake --preset editor && cmake --build --preset editor --parallel
@@ -18,9 +17,9 @@ only the core is built.
 |---|---|---|
 | `src/core` | values and JSON, files, settings, commands and keys, themes, projects, documents and histories | nothing else |
 | `src/plugin` | manifest, schemas, file types, game targets, their files, script logic, the host ([contract](../../../docs/plugins.md)) | core |
-| `src/model` | `.omo` and containers to something drawable, characters, animation graphs and how they play, a template's models, the engine's own histories | core, plugin, the engine |
-| `src/view` | camera, viewport (the engine's own passes and shaders), picking, gizmo, a character's joints and sockets, its own eyes, the geometry of a canvas | model, OpenGL |
-| `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, node canvas, characters, graphs, preferences | everything |
+| `src/model` | `.omo` and containers to something drawable, characters, animations, animation graphs and how they play, what a game has to hold, a template's models, the engine's own histories | core, plugin, the engine |
+| `src/view` | camera, viewport (the engine's own passes and shaders), picking, gizmo, points to drag, a character's joints and sockets, its own eyes, the geometry of a canvas | model, OpenGL |
+| `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, node canvas, characters, graphs, animations, preferences | everything |
 
 - **The picture is the engine's.** The viewer draws through `mmd_*` with the shaders in `engine-core`, and loads models by
   `EntityModelLoader`'s rules. `EditorShellParityGlTest` (openmason-tool, `-Dopenmason.editor.parity=true`) holds it to the
@@ -49,6 +48,10 @@ only the core is built.
   picture (`mdd_*`), `pick` answers a click, `hover` the mouse without waiting. A mesh that is edited brings its own `PickTable`.
 - **Gizmo.** The Java editor's to the last bit, with two differences: its middle scale box works (there it moves nothing), and turns and
   scales can be snapped. `gizmo_drags.txt` is recorded from Java (`GizmoDragFixtureTest`), never from here.
+- **Points to drag.** `ViewportPanel::Points` (`view/point_drag.hpp`): the mouse takes hold of the nearest one and moves it in the plane that
+  faces the camera. For targets of a rig; for an object with a transform take the gizmo.
+- **Something in a hand.** `HeldView` (`app/held_view.hpp`): the items of the active game, as its plugin's manifest describes them (`heldItems`), on
+  the pose a view shows, also from the eyes.
 - **Session.** `save_session` / `restore_session` with the fields of the Java editor (`ProjectFile::scene`, `session`, `model`). Give
   `WorkspaceInfo::session` the Java workspace's name. What a project says of workspaces that are not here yet stays.
 - **Thumbnails.** `ProjectBrowser::thumbnails().set_maker(type, ...)` for a file type with a picture of its own. UI documents have
@@ -57,7 +60,7 @@ only the core is built.
 ## Characters
 
 `CharacterDocument` (`model/character_document.hpp`) is an `.omchar` with its model, profile and undo history, without a window. Opened
-with a model instead, it is a new character for that. Animations and graphs load their models through it (#203, #204).
+with a model instead, it is a new character for that. Animations and graphs load their models through it.
 
 - **Edits** are the engine's `cc_char_*` setters inside `edit()`: one step to undo, and none when one of them is refused.
 - **`state()`** is everything a view asks each frame, worked out once an edit. Keep the pointer while drawing: it does not change.
@@ -77,10 +80,27 @@ with a model instead, it is a new character for that. Animations and graphs load
   and in the same states; moving a node does not. What the character and the clips are is in the graph (`editor.preview`): paths
   beside the file, in the project, or whole.
 - **`debug()`** is what the engine did in the last step, and no more: `editor_graphs` compares it with the engine alone.
-- **Eyes** (`view/eyes.hpp`): a pose from the character's own eyes, for any view that has one to pose again (animations, #204).
+- **Eyes** (`view/eyes.hpp`): a pose from the character's own eyes, for any view that has one to pose again (graphs, animations).
   `ViewOptions::lens` draws through it, and `ViewportPanel::draw` turns it with the mouse.
 - **Parity**: `tests/fixtures/editor/graphs` was written by the Java editor (`GraphStepsFixtureTest`): the same steps give the same bytes,
   and played on the goblin the same numbers. Never record it from here.
+
+## Animations
+
+`AnimationDocument` (`model/animation_document.hpp`) is an `.omanim` with its model and undo history, without a window; `AnimationPlayer` poses it at a
+time; `model/animation_keys.hpp` has the rows of a timeline and the operations on the keys chosen in them.
+
+- **Edits** are the engine's operations (`omformat/omanim_author.hpp`) in `edit()`: one step to undo, all of them or none. `state()` is everything a view
+  asks each frame.
+- **Its model** is the one the clip names: beside it, in the project, or by its name alone anywhere in the project. When there is none the constructor throws
+  `ModelWanted`, and the workspace asks. Only an `.omchar` has roles for a clip to address.
+- **Saved unchanged, the file keeps its bytes.** Edited, it names its model relative to itself while the two are close. That is no edit.
+- **A clip of an asset** (#211): `AnimationWorkspace::open_clip` takes its bytes and a model to fall back to, `active()->clip()` gives them back, the same ones
+  when nothing was edited.
+- **Parity**: `tests/fixtures/editor/animations` was written by the Java editor (`AnimationStepsFixtureTest`): the same steps give the same bytes, and pose the
+  goblin the same. Never record it from here. Four intended differences: poles can be dragged too; IK for a bone takes the two bones above it and not the parts
+  between them, which gave limbs that do not bend; naming the model at a save is no undo step; and a clip whose model is not there asks for it, where the Java
+  editor first tried the scene's.
 
 ## A canvas of nodes
 
@@ -90,6 +110,6 @@ of whatever document it shows. With `Style::pins` links run between pins, with `
 states. Links have ids of the caller's: when removing one renumbers the others, choose nothing after it. Its geometry is
 `view/canvas_view.hpp`, without a window. Comment frames of the UI graphs are not in it yet (#210).
 
-Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters` and `editor_graphs` need no window and
-run everywhere; `editor_ui_*` (shell, documents, browser, picking, characters, graphs) work the real windows without a desktop and are skipped where there
+Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs` and `editor_animations` need no window and
+run everywhere; `editor_ui_*` (shell, documents, browser, picking, characters, graphs, animations) work the real windows without a desktop and are skipped where there
 is no OpenGL.

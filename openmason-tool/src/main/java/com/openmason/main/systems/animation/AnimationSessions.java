@@ -6,9 +6,9 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * The animation open in the editor (OpenMason #165): ONE session shared by the Animation tab and the
- * {@code anim_*} MCP tools, so an agent's edits show in the tab and both use one native undo history (user
- * decision 2026-11-25). GL- and ImGui-free (works headless for tests). Main thread only.
+ * The animation open for the {@code anim_*} MCP tools (OpenMason #165): ONE session with its own native undo history,
+ * shared by those tools and the {@code viewport_*} capture. No tab shows it; clips are edited in the C++ editor, so
+ * finished work is saved with {@code anim_save}. GL- and ImGui-free (works headless for tests). Main thread only.
  */
 public final class AnimationSessions {
 

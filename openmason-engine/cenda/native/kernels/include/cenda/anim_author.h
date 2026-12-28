@@ -1,4 +1,4 @@
-/* Cenda animation authoring (OpenMason #165, epic #166): the native model behind Open Mason's Animation tab and its
+/* Cenda animation authoring (OpenMason #165, epic #166): the native model behind Open Mason's Animation workspace and its
  * anim_* MCP tools - Maya's animation layers and HumanIK control rig, Unreal's notify / curve tracks, over the
  * .omanim clip. Part of CM ABI 1 (additions); sources src/anim/anim_author.cpp over libomformat's
  * omformat/omanim_author.hpp (which documents the authoring data and every operation); ctest `anim_author`.

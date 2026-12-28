@@ -242,6 +242,10 @@ mmd_draw Viewport::draw_of(const Scene& scene, const Pickable& p) {
     d.model = p.placed.data();
     d.parts = p.parts.data();
     d.part_words = static_cast<int>(p.parts.size());
+    if (!scene.shapes.empty()) {
+        d.weights = scene.shapes.data();
+        d.weight_count = static_cast<int>(scene.shapes.size());
+    }
     return d;
 }
 

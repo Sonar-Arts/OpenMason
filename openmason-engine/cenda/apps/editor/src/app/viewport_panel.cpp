@@ -31,7 +31,23 @@ void ViewportPanel::work(const Hold& hold, const Eye& eye, ImVec2 mouse, bool ho
     if (hold.now() != before) hold.done(before);
 }
 
-ViewportPanel::Result ViewportPanel::draw(Camera& camera, const std::function<void(int, int)>& render, const Hold* hold, EyesView* eyes) {
+void ViewportPanel::work(const Points& points, const Eye& eye, ImVec2 mouse, bool hovered) {
+    if (!points.drag.held()) {
+        if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::GetIO().KeyShift && points.drag.press(eye, mouse.x, mouse.y, points.all)) {
+            points.taken(*points.drag.held());
+        }
+        return;
+    }
+    if (!ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
+        points.drag.release();
+        return points.let_go();
+    }
+    const ImVec2 moved = ImGui::GetIO().MouseDelta;
+    if ((moved.x != 0 || moved.y != 0) && points.drag.drag(eye, mouse.x, mouse.y)) points.moved(*points.drag.held());
+}
+
+ViewportPanel::Result ViewportPanel::draw(Camera& camera, const std::function<void(int, int)>& render, const Hold* hold, EyesView* eyes,
+                                          const Points* points) {
     Result r;
     r.at = ImGui::GetCursorScreenPos();
     r.size = ImGui::GetContentRegionAvail();
@@ -45,10 +61,12 @@ ViewportPanel::Result ViewportPanel::draw(Camera& camera, const std::function<vo
     const ImGuiIO& io = ImGui::GetIO();
     const bool active = ImGui::IsItemActive(), hovered = ImGui::IsItemHovered();
     const ImVec2 mouse{io.MousePos.x - r.at.x, io.MousePos.y - r.at.y};
-    if (hold) {
-        work(*hold, {camera.view(), camera.projection(static_cast<float>(width) / static_cast<float>(height)), r.size.x, r.size.y}, mouse, hovered, active);
-    }
-    const bool held = hold && hold->gizmo.dragging();
+    const Eye eye{camera.view(), camera.projection(static_cast<float>(width) / static_cast<float>(height)), r.size.x, r.size.y};
+    if (hold) work(*hold, eye, mouse, hovered, active);
+    const bool grabbed = points && points->drag.held();
+    if (points && !eyes) work(*points, eye, mouse, hovered);
+    // In the frame it is let go, too: that is no click.
+    const bool held = (hold && hold->gizmo.dragging()) || grabbed || (points && points->drag.held());
     const bool dragged = io.MouseDragMaxDistanceSqr[0] >= io.MouseDragThreshold * io.MouseDragThreshold;
     if (eyes) {
         if (active) eyes->turn(io.MouseDelta.x, io.MouseDelta.y);

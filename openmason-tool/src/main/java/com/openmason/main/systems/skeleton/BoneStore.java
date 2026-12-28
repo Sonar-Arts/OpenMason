@@ -55,7 +55,7 @@ public final class BoneStore {
     private final List<OMOFormat.BoneEntry> bones = new ArrayList<>();
     private final Map<String, OMOFormat.BoneEntry> byId = new HashMap<>();
 
-    // Pose layer (a posed preview of the Scene model; the Animation tab poses its own viewport).
+    // Pose layer (a posed preview of the Scene model; an animation poses its own viewport).
     private final Map<String, BonePose> pose = new LinkedHashMap<>();
     private boolean poseActive;
     private Function<String, PartTransform> partRestLookup;
@@ -391,7 +391,7 @@ public final class BoneStore {
 
     /**
      * A viewport (gizmo) edit of a bone's local position/rotation (null = unchanged): a REST edit.
-     * (Animation is authored in the Animation tab's own viewport since OM #165.)
+     * (Animations are edited in the C++ editor, OM #204.)
      */
     public void editLocal(String boneId, Vector3f position, Vector3f rotation) {
         OMOFormat.BoneEntry b = byId.get(boneId);

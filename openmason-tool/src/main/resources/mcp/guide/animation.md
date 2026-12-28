@@ -1,8 +1,10 @@
 # Animation (.omanim clips)
 
-The Animation tab authors one clip for one model at a time, over a native
-session the `anim_*` tools share (one undo history: `undo`/`redo` with
-domain:"anim"). A clip has:
+The `anim_*` tools operate on one open clip for one model, over a native
+session with its own undo history (`undo`/`redo` with domain:"anim"). No
+tab shows it; clips are edited in the C++ editor (OpenMason #204),
+so save finished work with `anim_save`. `viewport_capture {view:"animation"}`
+is a picture of the open clip. A clip has:
 - **Authoring layers** (Maya-style): layer 0 = base; more layers on top, each
   `override` (replace, weighted; `passthrough` off = the rest pose where it has
   no keys) or `additive` (its difference from the rest pose is added; `meshSpace`

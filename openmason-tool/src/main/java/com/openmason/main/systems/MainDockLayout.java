@@ -46,9 +46,6 @@ public final class MainDockLayout {
     /** Dockspace string id of the Particle Editor workspace. */
     public static final String PARTICLES_DOCKSPACE_ID = "OpenMasonParticleDockSpace";
 
-    /** The Animation workspace (OM #165). */
-    public static final String ANIMATION_DOCKSPACE_ID = "OpenMasonAnimationDockSpace";
-
     private final WorkspaceState workspaceState;
     private final WorkspaceLayouts layouts;
     private final WorkspaceTabStrip tabStrip = new WorkspaceTabStrip();

@@ -18,7 +18,7 @@ import java.util.Set;
  * {@code EditableModel.setVertexDataPreview}: the model re-uploads the morph targets when
  * {@link VertexDataAuthoring#dataRevision()} or its structure changed, and copies {@link #weights(List)} and
  * {@link #hiddenGroups()} into its {@code ModelAppearance} whenever {@link #revision()} changed, so a slider or a Hide
- * toggle shows in the next frame with no re-bake. The Animation tab's viewport previews keyed weights of the saved
+ * toggle shows in the next frame with no re-bake. The open clip's preview shows keyed weights of the saved
  * model separately. Main thread only.
  */
 public final class VertexDataPreview {

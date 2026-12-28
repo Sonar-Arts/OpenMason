@@ -21,7 +21,7 @@ import java.util.function.Consumer;
 /**
  * Scripted animation authoring: builds DETACHED {@code .omanim} clips in
  * memory as native clips ({@link AnimClipDocument}, OM #165) — identical
- * semantics live and headless (clips never touch the Animation tab's open clip
+ * semantics live and headless (clips never touch the open clip of the anim_* tools
  * or its undo history; open a written file there to inspect it).
  *
  * <p>Any joint keys: a PART (track keyed by its id, its name as the binding

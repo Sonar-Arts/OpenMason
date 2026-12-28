@@ -111,7 +111,9 @@ public:
         make_morphs();
         make_rig();
         make_groups();
-        for (const co_attachment& s : records<co_attachment>(doc_, co_doc_attachments_get)) a_.sockets.push_back(text(s.name));
+        for (const co_attachment& s : records<co_attachment>(doc_, co_doc_attachments_get)) {
+            a_.sockets.push_back({text(s.name), text(s.parent_part_id), text(s.parent_part_name), std::to_array(s.pos), std::to_array(s.rot), std::to_array(s.scale)});
+        }
         measure();
         return std::move(a_);
     }

@@ -45,6 +45,7 @@ struct Scene {
     Mat4 placed = identity();
     const GpuPickTable* table = nullptr;  // for a model that can be picked
     const float* skin = nullptr;          // a pose of the caller's, 16 a joint, instead of the clip's
+    std::span<const float> shapes{};      // the weights of its shape keys; empty = as the model says
 };
 
 class Viewport {

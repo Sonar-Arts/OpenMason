@@ -31,6 +31,12 @@ struct ModelBone {
     int parent = -1;  // joint
 };
 
+// A place on the model where something can be held or worn.
+struct ModelSocket {
+    std::string name, joint, joint_name;  // the joint by its id, else by its name; both "": the model's root
+    std::array<float, 3> position{}, rotation{}, scale{1, 1, 1};
+};
+
 struct ModelMaterial {
     std::string name;
     cenda::omformat::RgbaImage image;
@@ -48,7 +54,7 @@ struct ModelAsset {
     std::vector<ModelBone> bones;    // the joints after them
     std::vector<mmd_face> faces;
     std::map<std::int32_t, ModelMaterial> materials;  // those with a picture that a face uses
-    std::vector<std::string> sockets;
+    std::vector<ModelSocket> sockets;
     std::array<float, 3> low{}, high{};
     Handle<cr_rig, cr_rig_destroy> rig;
     Handle<cr_morphs, cr_morphs_destroy> morphs;       // or null

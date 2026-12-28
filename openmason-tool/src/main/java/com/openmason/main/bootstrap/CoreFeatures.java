@@ -14,7 +14,9 @@ import com.openmason.main.plugins.EditorRegistries;
 import com.openmason.main.plugins.PluginManager;
 import com.openmason.main.plugins.PluginsPreferencePage;
 import com.openmason.main.systems.MainDockLayout;
-import com.openmason.main.systems.ViewportController;
+import com.openmason.main.systems.animation.AnimationCapture;
+import com.openmason.main.systems.animation.AnimationSession;
+import com.openmason.main.systems.animation.AnimationSessions;
 import com.openmason.main.systems.io.BuiltinFileTypes;
 import com.openmason.main.systems.layout.BuiltinWorkspaces;
 import com.openmason.main.systems.layout.MainLayoutBuilder;
@@ -47,9 +49,11 @@ import com.openmason.main.systems.uiEditor.view.UiWorkspaceLayout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * The editor's own features, registered through the same {@link PluginContext} registrars as
@@ -58,7 +62,7 @@ import java.util.Set;
  * plugin, and a failure here stops start-up instead of being rolled back quietly.
  *
  * <p>Registered in tab order: the Scene workspace and the general features, then the UI editor, the
- * Texture editor, the Animation editor and scripting. Everything is owned by {@link #ID}, which a
+ * Texture editor, animation and scripting. Everything is owned by {@link #ID}, which a
  * plugin may name in {@code requires()} (it is always satisfied).
  */
 public final class CoreFeatures {
@@ -284,57 +288,64 @@ public final class CoreFeatures {
     }
 
     /**
-     * The Animation workspace (OM #165): a closable tab authoring .omanim clips (layers, control rig, events,
-     * retarget) over the native authoring session, the file type, the anim_* MCP tools (which edit the same open
-     * clip: one shared undo history), the {@code animation} topic, and the clip bridge the asset kinds of a game
-     * plugin use to hand state clips to and from the editor.
+     * Animation clips (OM #165): the .omanim file type, the {@code anim_*} MCP tools with the clip they have open, and
+     * its preview for the {@code viewport_*} tools. Clips are edited in the C++ editor (OM #204); the tools share one
+     * open clip and its undo history. The clip bridge serves game asset-kind state editors.
      */
     private static void animation(PluginContext context) {
         ServiceRegistry services = context.services();
-        WorkspaceState workspaces = services.require(WorkspaceState.class);
-        WorkspaceLayouts layouts = services.require(WorkspaceLayouts.class);
-        com.openmason.main.systems.animation.AnimationSessions sessions = new com.openmason.main.systems.animation.AnimationSessions();
+        AnimationSessions sessions = new AnimationSessions();
         sessions.setProjectRoot(() -> services.find(ProjectDirectory.class).map(ProjectDirectory::get)
                 .filter(d -> d != null && !d.isBlank()).map(Path::of).orElse(null));
-        services.publish(com.openmason.main.systems.animation.AnimationSessions.class, sessions);
-        com.openmason.main.systems.animation.AnimationWorkspace editor = new com.openmason.main.systems.animation.AnimationWorkspace(
-                services.require(FileDialogService.class), services.require(StatusService.class), workspaces, sessions);
+        services.publish(AnimationSessions.class, sessions);
         // A clip without a model it can find opens on the model the Scene holds (when saved).
-        editor.setSceneModel(() -> services.find(com.openmason.main.systems.stateHandling.ModelState.class).map(ms -> {
+        Supplier<Path> sceneModel = () -> services.find(com.openmason.main.systems.stateHandling.ModelState.class).map(ms -> {
             String omo = ms.getCurrentOMOFilePath();
             String path = omo != null ? omo : ms.getCurrentModelPath();
             return path == null || path.isBlank() ? null : Path.of(path);
-        }).orElse(null));
-        editor.setHeldItemProviders(() -> services.find(com.openmason.main.plugins.EditorRegistries.class)
-                .map(r -> r.heldItems().all()).orElse(java.util.List.of()));
-        services.publish(com.openmason.main.systems.animation.AnimationWorkspace.class, editor);
-        context.workspaces().register(WorkspaceDescriptor.builder(BuiltinWorkspaces.ANIMATION, "Animation")
-                .description("Animation: author .omanim clips - layers, IK control rig, notifies, curves, retargeting")
-                .closable(true)
-                .minSize(900f, 560f)
-                .layoutVersion(com.openmason.main.systems.animation.AnimationWorkspace.LAYOUT_VERSION)
-                .dockspaceName(MainDockLayout.ANIMATION_DOCKSPACE_ID)
-                .dock(editor)
-                .build());
-        editor.setResetLayoutAction(() -> layouts.requestReset(BuiltinWorkspaces.ANIMATION));
-        context.menuEntries().register(MenuItem.of("animation.tools.open", TopMenu.TOOLS, 110, "Animation Editor", editor::show));
+        }).orElse(null);
+        StatusService status = services.require(StatusService.class);
+        AnimationCapture capture = new AnimationCapture(sessions,
+                () -> services.find(com.openmason.main.plugins.EditorRegistries.class).map(r -> r.heldItems().all()).orElse(java.util.List.of()));
+        services.publish(AnimationCapture.class, capture);
         context.fileTypes().register(BuiltinFileTypes.OMANIM);
-        context.fileOpeners().register(new FileOpener(BuiltinFileTypes.OMANIM.id(), editor::openFile));
         context.mcpTools().register(BuiltinMcpTools.ANIMATION);
         context.guideTopics().register(BuiltinKnowledge.topic("animation"));
         // Asset kinds whose states carry clips (a game plugin's editors, #88) hand them over through this.
         services.publish(com.openmason.main.systems.menus.dialogs.AnimationClipBridge.class,
                 new com.openmason.main.systems.menus.dialogs.AnimationClipBridge(
                         () -> sessions.current().map(s -> s.authoring().write()).orElse(null),
-                        (bytes, label) -> editor.openBytes(bytes, label),
+                        (bytes, label) -> openInEditor(bytes, label, sessions, sceneModel, status),
                         () -> sessions.current().map(com.openmason.main.systems.animation.AnimationSession::displayName).orElse(null)));
         context.lifecycle().register(new LifecycleListener() {
             @Override
             public void shuttingDown() {
-                editor.cleanup();
+                capture.close();
                 sessions.close();
             }
         });
+    }
+
+    private static void openInEditor(byte[] bytes, String label, AnimationSessions sessions,
+                                     Supplier<Path> sceneModel, StatusService status) {
+        if (sessions.current().map(AnimationSession::isDirty).orElse(false)) {
+            status.updateStatus("Not opened: the open clip has unsaved changes (anim_save it)");
+            return;
+        }
+        try {
+            AnimationSession session;
+            try {
+                session = AnimationSession.of(bytes, null, sessions.projectRoot());
+            } catch (IOException noRef) {
+                Path scene = sceneModel.get();
+                if (scene == null) throw noRef;
+                session = AnimationSession.of(bytes, scene, sessions.projectRoot());
+            }
+            sessions.replace(session);
+            status.updateStatus("Opened " + label + " for the anim_* tools");
+        } catch (Exception e) {
+            status.updateStatus("Could not open " + label + ": " + e.getMessage());
+        }
     }
 
     /**

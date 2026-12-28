@@ -32,10 +32,10 @@ import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 
 /**
- * The {@code anim_*} MCP tools' backend (OpenMason #165): every call runs on the main thread against the ONE clip
- * the Animation tab shows ({@link AnimationSessions}); every edit is ONE undo step of the native authoring history
- * (all or nothing). Layers, keys, the control rig, matching, baking and retargeting are native; this class
- * marshals arguments and shapes the replies.
+ * The {@code anim_*} MCP tools' backend (OpenMason #165): every call runs on the main thread against the ONE open
+ * clip ({@link AnimationSessions}); every edit is ONE undo step of the native authoring history (all or nothing).
+ * No tab shows the clip; it is edited in the C++ editor, so save finished work with {@code anim_save}. Layers, keys,
+ * the control rig, matching, baking and retargeting are native; this class marshals arguments and shapes the replies.
  */
 public final class AnimationEditingService {
 
@@ -53,7 +53,7 @@ public final class AnimationEditingService {
 
     private AnimationSessions sessions() {
         AnimationSessions s = sessions.get();
-        if (s == null) throw new IllegalStateException("the Animation workspace is unavailable");
+        if (s == null) throw new IllegalStateException("animations are unavailable");
         return s;
     }
 

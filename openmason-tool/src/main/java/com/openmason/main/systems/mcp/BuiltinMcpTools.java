@@ -70,10 +70,10 @@ public final class BuiltinMcpTools {
 
     public static final McpToolContribution VIEWPORT = new McpToolContribution("core.viewport",
             "Viewport camera, gizmo, previews and screenshots (viewport_capture)", c -> {
-        // The previews (the Animation tab, the open animation graph) for viewport_capture {view} and viewport_eyes.
+        // The previews (the open clip, the open animation graph) for viewport_capture {view} and viewport_eyes.
         java.util.function.Function<String, PreviewViewport> previews = name -> {
             Class<? extends PreviewViewport> cls = switch (name) {
-                case "animation" -> com.openmason.main.systems.animation.AnimationWorkspace.class;
+                case "animation" -> com.openmason.main.systems.animation.AnimationCapture.class;
                 case "animgraph" -> com.openmason.main.systems.animgraph.AnimGraphCapture.class;
                 default -> null;
             };
@@ -128,7 +128,7 @@ public final class BuiltinMcpTools {
 
     // ── openmason.animation ─────────────────────────────────────────────────
 
-    /** Animation authoring (OM #165): .omanim clips through the clip open in the Animation tab. */
+    /** Animation authoring (OM #165): .omanim clips through the open clip. */
     public static final McpToolContribution ANIMATION = new McpToolContribution("animation",
             "Animation clips (.omanim): keys, layers, pose, playback, retarget", c ->
             new com.openmason.main.systems.animation.mcp.AnimationToolDefinitions(

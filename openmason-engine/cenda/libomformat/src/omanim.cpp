@@ -408,6 +408,8 @@ Clip read(std::span<const std::byte> archive) {
     }
     for (ZipEntry& e : entries) {
         if (e.name == kManifestEntry || data_files.contains(e.name)) continue;
+        // Archives in it (the layers) are written as they were: read and written again, a clip keeps its bytes.
+        e.precompressed = e.data.size() > 2 && e.data[0] == std::byte{'P'} && e.data[1] == std::byte{'K'};
         c.unknown_entries.push_back(std::move(e));
     }
     return c;

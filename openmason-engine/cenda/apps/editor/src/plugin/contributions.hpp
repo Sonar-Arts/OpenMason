@@ -7,6 +7,8 @@
 #include "plugin/schema.hpp"
 #include "plugin/target.hpp"
 
+#include <array>
+
 namespace mason::editor {
 
 struct FileType {
@@ -59,6 +61,27 @@ struct AssetSection {
     Schema schema;
 };
 
+// A place in some frame: moved, turned in degrees about X, then Y, then Z, scaled.
+struct HeldPlace {
+    std::array<float, 3> position{}, rotation{}, scale{1, 1, 1};
+};
+
+// The items of a game that a character can hold, for previews. A grip is {socket, position, rotation, scale}: where the frame the
+// game holds things in lies on a socket.
+struct HeldItemSource {
+    std::string id, title;
+    std::string folder;             // of the target's: "sbo.item"
+    HeldPlace frame;                // of an item's model, in the frame that is held
+    std::vector<std::string> grip;  // pointers into an item's manifest: the first that is there
+    // For an item without one: from a file in the resources, by the first rule that fits.
+    std::string defaults_file;
+    struct Default {
+        std::vector<std::string> when;  // pointers into the item's manifest, one of which must be there; empty: always
+        std::string grip;               // a pointer into the file
+    };
+    std::vector<Default> defaults;
+};
+
 struct MenuEntry {
     std::string id;
     std::string menu;  // "Tools"
@@ -77,6 +100,7 @@ struct Contributions {
     Registry<Theme> themes{"theme"};
     Registry<PreferencePage> preference_pages{"preference page"};
     Registry<AssetSection> asset_sections{"asset section"};
+    Registry<HeldItemSource> held_items{"held item source"};
 
     // By the extension; null for a file nobody knows.
     const FileType* type_of(const fs::path& file) const;

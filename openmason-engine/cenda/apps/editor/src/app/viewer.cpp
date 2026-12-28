@@ -317,7 +317,7 @@ void Viewer::draw_inspector() {
         for (const ModelBone& b : asset_->bones) ImGui::BulletText("%s", b.name.c_str());
     }
     if (!asset_->sockets.empty() && ImGui::CollapsingHeader(std::format("Attachment Points ({})###sockets", asset_->sockets.size()).c_str())) {
-        for (const std::string& s : asset_->sockets) ImGui::BulletText("%s", s.c_str());
+        for (const ModelSocket& s : asset_->sockets) ImGui::BulletText("%s", s.name.c_str());
     }
 }
 

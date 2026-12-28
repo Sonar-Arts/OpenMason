@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * Shape-key keys in the Animation tab (#171): on a model with shape keys (the importer's {@code morph_cube.gltf}:
+ * Shape-key keys of a clip (#171): on a model with shape keys (the importer's {@code morph_cube.gltf}:
  * Smile, Frown), {@code morph_key} operations (what the inspector sliders send) make a morph track on the layer, the
  * dope sheet sees it in the view, the preview samples the baked weights, and the clip round trips through OMANIM 1.3:
  * saved, read back as a plain clip (morph tracks), reopened for editing with the same weights.

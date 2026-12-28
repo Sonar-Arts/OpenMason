@@ -13,10 +13,11 @@ import static com.openmason.main.systems.mcp.McpArgs.optBool;
 import static com.openmason.main.systems.mcp.McpArgs.optString;
 
 /**
- * The {@code animation} MCP group (OpenMason #165): author .omanim clips through the clip open in the Animation tab -
- * layers, keys on parts AND bones (or roles), the control rig (IK effectors, look-at, switch-and-match), notifies,
- * curves, markers, root motion, additive, retarget bakes. Every edit is one undo step ({@code undo}/{@code redo}
- * with domain "anim"). Guide: describe_api topic:"animation".
+ * The {@code animation} MCP group (OpenMason #165): author .omanim clips through the open clip - layers, keys on parts
+ * AND bones (or roles), the control rig (IK effectors, look-at, switch-and-match), notifies, curves, markers, root
+ * motion, additive, retarget bakes. No tab shows the clip; edit clips in the C++ editor and save finished work with
+ * {@code anim_save}. Every edit is one undo step ({@code undo}/{@code redo} with domain "anim"). Guide: describe_api
+ * topic:"animation".
  */
 public final class AnimationToolDefinitions {
 
@@ -30,7 +31,7 @@ public final class AnimationToolDefinitions {
 
     public void registerAll(McpToolRegistry registry) {
         registry.register(new McpTool("anim_new",
-                "Start a clip in the Animation tab for 'model' (.omo, a plugin's model container, or an .omchar for "
+                "Start a clip for 'model' (.omo, a plugin's model container, or an .omchar for "
                         + "role-addressed tracks and retargeting). Guide: describe_api topic:'animation'.",
                 schema().str("model", "Model or character file").str("name", "Clip name").num("fps", "Frames per second")
                         .num("duration", "Seconds").bool("discard", "Drop unsaved changes of the open clip")
@@ -39,7 +40,7 @@ public final class AnimationToolDefinitions {
                         optFloat(args, "duration"), optBool(args, "discard", false))));
 
         registry.register(new McpTool("anim_open",
-                "Open an .omanim in the Animation tab, on its modelRef or on 'model'. Authoring layers and IK keys "
+                "Open an .omanim as the open clip, on its modelRef or on 'model'. Authoring layers and IK keys "
                         + "stored in the file come back editable; every other section is kept.",
                 schema().str("path", "An .omanim").str("model", "The model / character it animates")
                         .bool("discard", "Drop unsaved changes of the open clip").required("path").build(),
@@ -67,7 +68,7 @@ public final class AnimationToolDefinitions {
                 args -> service.edit(args.get("ops"), optString(args, "label"))));
 
         registry.register(new McpTool("anim_transport",
-                "Playback in the tab: play, pause, seek (time), fk_only (value), in_place (value: root motion preview).",
+                "Playback of the open clip: play, pause, seek (time), fk_only (value), in_place (value: root motion preview).",
                 schema().enumStr("action", "Action", "play", "pause", "seek", "fk_only", "in_place").num("time", "Seconds")
                         .bool("value", "For fk_only / in_place").required("action").build(),
                 args -> service.transport(optString(args, "action"), optFloat(args, "time"),
