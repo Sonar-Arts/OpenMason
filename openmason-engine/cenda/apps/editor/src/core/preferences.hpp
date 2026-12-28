@@ -41,6 +41,7 @@ inline constexpr std::string_view kMouseSensitivity = "camera.mouse.sensitivity"
 inline constexpr std::string_view kPanSensitivity = "camera.pan.sensitivity";
 inline constexpr std::string_view kTheme = "ui.shell.theme";      // the Java editor keeps its own in Theme.ini
 inline constexpr std::string_view kDensity = "ui.shell.density";
+inline constexpr std::string_view kDisplayScale = "ui.shell.display_scale";  // follow the display's; the Java editor never does
 inline constexpr std::string_view kWindowWidth = "ui.shell.window.width";
 inline constexpr std::string_view kWindowHeight = "ui.shell.window.height";
 inline constexpr std::string_view kWindowMaximized = "ui.shell.window.maximized";

@@ -19,7 +19,7 @@ namespace mason::editor {
 namespace {
 constexpr float kFontSize = 16;
 std::map<std::string, std::array<float, 3>, std::less<>> g_status;
-ImFont* g_medium = nullptr;
+ImFont *g_medium = nullptr, *g_bold = nullptr;
 
 struct SizeSlot {
     std::string_view name;
@@ -68,13 +68,12 @@ Ui::Ui(GLFWwindow* window, const fs::path& ini) : window_(window), ini_(to_utf8(
     };
     io.FontDefault = add("/fonts/JetBrainsMono-Regular.ttf");
     g_medium = add("/fonts/JetBrainsMono-Medium.ttf");
+    g_bold = add("/fonts/JetBrainsMono-Bold.ttf");
     if (!window_) {
         io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
         return;
     }
     if (glfwGetPlatform() != GLFW_PLATFORM_NULL) io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
-    io.ConfigDpiScaleFonts = true;
-    io.ConfigDpiScaleViewports = true;
 #ifdef __linux__
     // A panel outside the main window is moved and sized by the window manager. When ImGui does it, every step is a request
     // to the compositor and the window shakes.
@@ -118,6 +117,12 @@ void Ui::end_frame() {
     }
 }
 
+void follow_display_scale(bool follow) {
+    ImGuiIO& io = ImGui::GetIO();
+    io.ConfigDpiScaleFonts = io.ConfigDpiScaleViewports = follow;
+    if (!follow) ImGui::GetStyle().FontScaleDpi = 1;  // else ImGui sets it each frame
+}
+
 void apply_theme(const Theme& theme, Density density) {
     ImGuiStyle style;
     ImGui::StyleColorsDark(&style);
@@ -157,6 +162,7 @@ void apply_theme(const Theme& theme, Density density) {
 }
 
 ImFont* medium_font() { return g_medium; }
+ImFont* bold_font() { return g_bold; }
 
 ImVec4 tone(Tone t) {
     constexpr std::string_view names[] = {"error", "warning", "success", "danger"};
@@ -190,8 +196,6 @@ void help(const std::string& text) {
     ImGui::EndTooltip();
 }
 
-namespace {
-// White or near black, whichever reads better on it.
 bool filled_button(const char* label, ImVec2 size, ImVec4 fill) {
     const auto linear = [](float c) { return c <= 0.03928f ? c / 12.92f : std::pow((c + 0.055f) / 1.055f, 2.4f); };
     const float luminance = 0.2126f * linear(fill.x) + 0.7152f * linear(fill.y) + 0.0722f * linear(fill.z);
@@ -205,7 +209,6 @@ bool filled_button(const char* label, ImVec2 size, ImVec4 fill) {
     ImGui::PopStyleColor(4);
     return pressed;
 }
-}  // namespace
 
 bool primary_button(const char* label, ImVec2 size) {
     ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);

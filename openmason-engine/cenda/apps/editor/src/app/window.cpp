@@ -1,9 +1,12 @@
 #include "app/window.hpp"
 
+#include "core/embedded.hpp"
 #include "core/log.hpp"
+#include "omformat/image.hpp"
 #include "view/gl.hpp"
 
 #include <cstdlib>
+#include <span>
 #include <stdexcept>
 
 namespace mason::editor {
@@ -19,6 +22,18 @@ BackendChoice choose_backend(std::string_view wanted, bool linux_desktop, bool h
     if (has_x11) return {Backend::x11, w.empty() || w == "auto" || w == "x11" ? "" : "unknown window system " + w};
     return {Backend::standard, "this build has no X11; panels may not drag out of the window"};
 }
+
+namespace {
+// Only these two let a program set it; elsewhere it comes with the installed application.
+void set_icon(GLFWwindow* window) {
+    if (glfwGetPlatform() != GLFW_PLATFORM_X11 && glfwGetPlatform() != GLFW_PLATFORM_WIN32) return;
+    const auto png = embedded_file("/icons/logo.png");
+    cenda::omformat::RgbaImage image;
+    if (!png || !cenda::omformat::decode_image(std::as_bytes(std::span(*png)), image)) return;
+    const GLFWimage icon{image.width, image.height, image.pixels.data()};
+    glfwSetWindowIcon(window, 1, &icon);
+}
+}  // namespace
 
 Window::Window(const Options& o) {
     glfwSetErrorCallback([](int code, const char* text) { log_warning("GLFW {:#x}: {}", static_cast<unsigned>(code), text); });
@@ -48,7 +63,7 @@ Window::Window(const Options& o) {
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
     glfwWindowHint(GLFW_VISIBLE, o.visible);
     glfwWindowHint(GLFW_MAXIMIZED, o.maximized && o.visible);
-    glfwWindowHint(GLFW_SCALE_TO_MONITOR, GLFW_TRUE);
+    glfwWindowHint(GLFW_SCALE_TO_MONITOR, o.display_scale);
     glfwWindowHintString(GLFW_X11_CLASS_NAME, "openmason");
     glfwWindowHintString(GLFW_WAYLAND_APP_ID, "openmason");
     if (glfwGetPlatform() == GLFW_PLATFORM_NULL) glfwWindowHint(GLFW_CONTEXT_CREATION_API, GLFW_EGL_CONTEXT_API);
@@ -57,6 +72,7 @@ Window::Window(const Options& o) {
         glfwTerminate();
         throw std::runtime_error("no window with OpenGL 3.3");
     }
+    set_icon(window_);
     width_ = o.width;
     height_ = o.height;
     maximized_ = o.maximized;

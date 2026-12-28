@@ -17,7 +17,7 @@ struct CardText {
     std::string title;
     std::string text;    // dimmer, under the title
     std::string note;    // a card's last line; at the right of a row
-    std::string badge;   // "" for none
+    std::string badge;   // in a card's corner; "" for none
     bool faded = false;  // it is not there any more
 };
 struct CardUse {
@@ -35,6 +35,11 @@ bool nav_row(const char* label, bool selected);
 // A value and what pressing it does, at the right: "~/Projects      Change".
 bool value_row(const char* id, const std::string& value, const char* action);
 
+// A line that begins in the accent colour.
+void rule();
+// Letters of a size as Java's painter counts it (16 is a title, 14 a name, 13 a button, 12 and 11 beside them), for ImGui's own
+// widgets. Until ImGui::PopFont.
+void push_letters(float size, bool medium);
 // Small, dim and in capitals, with a line to the right.
 void small_heading(const char* title);
 // The head of a page about one thing: its first letter large on a panel, then its name and a badge.

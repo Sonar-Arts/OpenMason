@@ -19,6 +19,17 @@
 namespace mason::editor {
 
 namespace {
+constexpr float kUpperPart = 310, kLowerPart = 110;  // of the sidebar under the logo, in points
+// A dot with room around it. Not ASCII, but the font has it.
+constexpr const char* kDot = "   \xC2\xB7   ";
+
+bool begin_part(const char* id, ImVec2 size, ImGuiWindowFlags flags = 0, bool border = true) {
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {points(15), points(15)});
+    const bool open = ImGui::BeginChild(id, size, border ? ImGuiChildFlags_Borders : ImGuiChildFlags_AlwaysUseWindowPadding, flags);
+    ImGui::PopStyleVar();
+    return open;
+}
+
 std::string folder_name(const fs::path& project) {
     const fs::path folder = project.parent_path();
     return to_utf8(folder.filename().empty() ? folder : folder.filename());
@@ -89,18 +100,19 @@ void Hub::draw() {
                         !ImGui::IsAnyItemActive();
     if (escape && about_ != About::nothing) show(About::nothing);
 
-    ImGui::BeginChild("##hub", {0, 0}, ImGuiChildFlags_AlwaysUseWindowPadding,
-                      ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, {0, 0, 0, 0});  // the window's own, around the parts
+    begin_part("##hub", {0, 0}, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse, false);
+    ImGui::PopStyleColor();
     const ImVec2 origin = ImGui::GetCursorScreenPos();
     const ImVec2 available = ImGui::GetContentRegionAvail();
     const float side_width = points(230), gap = points(10);
     const float page_width = std::max(0.f, available.x - side_width - gap);
 
-    ImGui::BeginChild("##hub-side", {side_width, available.y}, ImGuiChildFlags_Borders);
+    begin_part("##hub-side", {side_width, available.y});
     draw_sidebar();
     ImGui::EndChild();
     ImGui::SameLine(0, gap);
-    ImGui::BeginChild("##hub-page", {page_width, available.y}, ImGuiChildFlags_Borders);
+    begin_part("##hub-page", {page_width, available.y});
     if (page_ == Page::home) draw_home();
     else draw_learn();
     ImGui::EndChild();
@@ -115,50 +127,71 @@ void Hub::draw() {
 }
 
 void Hub::draw_sidebar() {
-    const float top = ImGui::GetCursorScreenPos().y;
-    const float height = ImGui::GetContentRegionAvail().y;
+    const float bottom = ImGui::GetCursorScreenPos().y + ImGui::GetContentRegionAvail().y;
     const float logo_size = points(84);
+    space(6);
     ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.f, (ImGui::GetContentRegionAvail().x - logo_size) * 0.5f));
     draw_logo(logo_size);
     space(8);
-    ImGui::PushFont(medium_font(), 0);
-    centered("Open Mason");
-    ImGui::PopFont();
-    centered("Project Hub", true);
-    space(8);
 
-    const float width = ImGui::GetContentRegionAvail().x;
-    if (primary_button("New Project...", {width, points(34)})) new_project();
-    if (ImGui::Button("Open Project...", {width, points(34)})) {
+    // From here on everything has its place, with a margin.
+    const ImVec2 top = ImGui::GetCursorScreenPos();
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {points(8), 0});
+    ImGui::BeginChild("##hub-nav", {0, std::max(points(kUpperPart + kLowerPart), bottom - top.y)}, ImGuiChildFlags_AlwaysUseWindowPadding,
+                      ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+    ImGui::PopStyleVar();
+    const float height = ImGui::GetWindowSize().y;
+    const auto at = [](float y) { ImGui::SetCursorPosY(points(y)); };
+    at(4);
+    push_letters(16, true);
+    centered("Project Hub");
+    ImGui::PopFont();
+    at(28);
+    push_letters(11, false);
+    centered("Open Mason", true);
+    ImGui::PopFont();
+    at(52);
+    rule();
+    at(66);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, points(6));
+    const float button_height = points(36);
+    push_letters(13, true);
+    const bool wanted = primary_button("+  New Project", {-1, button_height});
+    ImGui::PopFont();
+    ImGui::PopStyleVar();
+    if (wanted) new_project();
+    const auto heading = [](const char* title) {
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + points(6));
+        small_heading(title);
+    };
+    at(112);
+    heading("Navigation");
+    const auto page = [&](const char* label, Page which) {
+        if (!nav_row(label, page_ == which)) return;
+        page_ = which;
+        show(About::nothing);
+    };
+    at(134);
+    page("Home", Page::home);
+    at(176);
+    page("Learn", Page::learn);
+    at(218);
+    if (nav_row("Open Project...", false)) {
         dialog_.open_file("Open Project", projects_.base(), {std::string(kProjectExtension)}, [this](const fs::path& p) { actions_.open(p); });
     }
-    space(8);
-    small_heading("Navigation");
-    if (nav_row("Home", page_ == Page::home)) {
-        page_ = Page::home;
-        show(About::nothing);
-    }
-    if (nav_row("Learn", page_ == Page::learn)) {
-        page_ = Page::learn;
-        show(About::nothing);
-    }
+    at(260);
+    if (nav_row("Without Project", false)) actions_.without_project();
+    help("Look at files that belong to no project");
 
-    const float upper_end = ImGui::GetCursorScreenPos().y;
-    const float bottom = top + height;
-    const float lower_height = points(18) + points(38) * 2 + points(34) + ImGui::GetStyle().ItemSpacing.y * 4;
-    if (bottom - upper_end >= lower_height + points(12)) {
-        const ImVec2 at = ImGui::GetCursorScreenPos();
-        ImGui::SetCursorScreenPos({at.x, bottom - lower_height});
-    } else {
-        space(12);
-    }
-    small_heading("Projects Folder");
+    ImGui::SetCursorPosY(height - points(kLowerPart));
+    heading("Projects Folder");
+    ImGui::SetCursorPosY(height - points(88));
     if (value_row("##folder", to_utf8(projects_.base()), "Change")) {
         dialog_.choose_folder("Projects Folder", projects_.base(), [this](const fs::path& p) { actions_.change_folder(p); });
     }
+    ImGui::SetCursorPosY(height - points(46));
     if (nav_row("Preferences", false)) actions_.preferences();
-    const float continue_width = ImGui::GetContentRegionAvail().x;
-    if (ImGui::Button("Continue Without Project", {continue_width, points(34)})) actions_.without_project();
+    ImGui::EndChild();
 }
 
 void Hub::draw_home() {
@@ -179,6 +212,7 @@ void Hub::draw_home() {
 
 void Hub::draw_templates() {
     small_heading("Templates");
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + points(10) - ImGui::GetStyle().ItemSpacing.y);
     const std::string wanted = lower(search_);
     std::vector<const ProjectTemplate*> templates = known_.templates.all();
     std::erase_if(templates, [&](const ProjectTemplate* t) {
@@ -209,6 +243,7 @@ void Hub::draw_templates() {
         else show_template(*t);
     }
     ImGui::PopStyleVar();
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() - gap + ImGui::GetStyle().ItemSpacing.y);
 }
 
 void Hub::draw_projects() {
@@ -225,40 +260,40 @@ void Hub::draw_projects() {
         return;
     }
 
-    const float start = ImGui::GetCursorPosX();
-    const float available = ImGui::GetContentRegionAvail().x;
-    const std::string heading = "PROJECTS (" + std::to_string(entries.size()) + ")";
+    space(2);
+    const float start = ImGui::GetCursorPosX(), available = ImGui::GetContentRegionAvail().x;
+    const float toggle_width = points(52);
     ImGui::AlignTextToFramePadding();
-    ImGui::TextUnformatted(heading.c_str());
+    ImVec4 quieter = ImGui::GetStyleColorVec4(ImGuiCol_Text);
+    quieter.w = 0.85f;
+    ImGui::TextColored(quieter, "PROJECTS  (%d)", static_cast<int>(entries.size()));
     ImGui::SameLine();
-    const float title_end = ImGui::GetCursorPosX() - ImGui::GetStyle().ItemSpacing.x;
-    const float frame_width = ImGui::GetStyle().FramePadding.x * 2;
-    const float group_width = ImGui::CalcTextSize("Grid").x + ImGui::CalcTextSize("List").x + frame_width * 2 +
-                              ImGui::GetStyle().ItemSpacing.x;
-    ImGui::SetCursorPosX(std::max(title_end + ImGui::GetStyle().ItemSpacing.x, start + available - group_width));
-    const auto toggle = [&](const char* label, bool active, bool list) {
-        if (active) ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_HeaderHovered));
-        const bool pressed = ImGui::SmallButton(label);
-        if (active) ImGui::PopStyleColor();
-        if (pressed) as_list_ = list;
+    ImGui::SetCursorPosX(start + std::max(0.f, available - toggle_width * 2 - ImGui::GetStyle().ItemSpacing.x));
+    const auto toggle = [&](const char* label, bool list) {
+        const ImVec2 size{toggle_width, 0};
+        if (as_list_ == list ? filled_button(label, size, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive)) : ImGui::Button(label, size)) as_list_ = list;
     };
-    toggle("Grid", !as_list_, false);
+    toggle("Grid", false);
     ImGui::SameLine();
-    toggle("List", as_list_, true);
+    toggle("List", true);
+    space(6);
     ImGui::Separator();
+    space(12);
 
     const auto text_for = [&](const ProjectEntry& e, bool grid) {
         CardText text;
         text.title = e.name;
         const std::string folder = folder_name(e.path), file = to_utf8(e.path.filename());
         if (grid) {
-            text.text = age(e, AgeStyle::brief) + "  -  " + folder;
+            text.text = age(e, AgeStyle::brief) + kDot + folder;
             text.note = file;
+            text.badge = e.missing ? "Missing" : e.external ? "External" : "";
         } else {
-            text.text = folder + " - " + file;
+            text.text = folder + kDot + file;
+            if (e.external) text.text += std::string(kDot) + "External";
+            if (e.missing) text.text += std::string(kDot) + "Missing";
             text.note = age(e, AgeStyle::brief);
         }
-        text.badge = e.missing ? "Missing" : e.external ? "External" : "";
         text.faded = e.missing;
         return text;
     };
@@ -288,7 +323,7 @@ void Hub::draw_projects() {
     };
 
     if (as_list_) {
-        const float row_width = std::max(0.f, std::min(ImGui::GetContentRegionAvail().x, points(640)));
+        const float row_width = std::max(0.f, std::min(ImGui::GetContentRegionAvail().x, points(480)));
         const float row_height = points(56), gap = points(8);
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {ImGui::GetStyle().ItemSpacing.x, gap});
         ImGuiListClipper rows;
@@ -402,7 +437,7 @@ void Hub::draw_panel() {
     background.w = 1;
     ImGui::PushStyleColor(ImGuiCol_ChildBg, background);
     ImGui::SetCursorScreenPos({x, origin.y});
-    const bool content = ImGui::BeginChild("##hub-panel", {width, height}, ImGuiChildFlags_Borders);
+    const bool content = begin_part("##hub-panel", {width, height});
     if (content) {
         ImGui::BeginDisabled(!panel_open_);
         if (about_ == About::new_project) {
@@ -431,7 +466,7 @@ void Hub::draw_new_form(const ProjectTemplate& t) {
     ImGui::SetNextItemWidth(-1);
     const bool entered = ImGui::InputTextWithHint("##name", "My Project", &name_, ImGuiInputTextFlags_EnterReturnsTrue);
 
-    field_label("Folder");
+    field_label("Directory");
     const float browse_width = points(80);
     ImGui::SetNextItemWidth(std::max(0.f, ImGui::GetContentRegionAvail().x - browse_width - ImGui::GetStyle().ItemSpacing.x));
     ImGui::InputTextWithHint("##dir", "Choose a folder...", &folder_);
@@ -439,9 +474,9 @@ void Hub::draw_new_form(const ProjectTemplate& t) {
     if (ImGui::Button("Browse", {browse_width, 0})) {
         dialog_.choose_folder("Project Folder", from_utf8(folder_), [this](const fs::path& p) { picked_folder_ = to_utf8(p); });
     }
-    ImGui::Checkbox("Create a folder for the project", &subfolder_);
+    ImGui::Checkbox("Create project subfolder", &subfolder_);
 
-    field_label("Game");
+    field_label("Game Target");
     const bool fixed = !t.target.empty();
     const std::string target_name = target_label(known_, target_);
     ImGui::BeginDisabled(fixed);

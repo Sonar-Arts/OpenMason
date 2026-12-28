@@ -152,7 +152,7 @@ void hub_and_project(const AppPaths& paths, Window& window) {
     Session s(paths, window);
     CHECK(s.editor.in_hub());
     // New project, by the button and the keyboard.
-    s.press("##hub-side", {"New Project..."});
+    s.press("##hub-nav", {"+  New Project"});
     CHECK(Session::window("##hub-panel"));
     s.type("My Fence");
     s.key(ImGuiKey_Enter);
@@ -336,7 +336,7 @@ void hub(const AppPaths& paths, Window& window) {
     CHECK(s.editor.in_hub() && Session::window("##hub-panel"));
     CHECK(read_file(beta) == beta_bytes && fs::exists(beta) && !fs::exists(projects / "Beta.omp"));
 
-    s.press("##hub-panel", {"Create a folder for the project"});
+    s.press("##hub-panel", {"Create project subfolder"});
     s.press("##hub-panel", {"##name"});
     s.key(ImGuiKey_A, true);
     s.type("Fresh");
@@ -348,8 +348,8 @@ void hub(const AppPaths& paths, Window& window) {
     s.frames(40, 0.05f);
     CHECK(s.editor.in_hub() && !Session::window("##hub-panel"));
 
-    s.press("##hub-side", {"Learn"});
-    s.press("##hub-side", {"Home"});
+    s.press("##hub-nav", {"Learn"});
+    s.press("##hub-nav", {"Home"});
     s.press("##hub-body", {"Grid"});
     s.press("##hub-body", {"List"});
     CHECK(s.editor.in_hub());
@@ -1495,7 +1495,7 @@ void preferences(const AppPaths& paths, Window& window) {
     }
     // One that holds none of the panels, too: a stale file.
     Session s(paths, window);
-    s.press("##hub-side", {"Continue Without Project"});
+    s.press("##hub-nav", {"Without Project"});
     s.frames(4);
     check_docked(s, *s.editor.workspaces().registry().find(Viewer::kId));
     CHECK(s.editor.preferences().integer(std::string(pref::kLayoutPrefix) + Viewer::kId, 0) == Viewer::kLayoutVersion);

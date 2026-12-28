@@ -176,8 +176,9 @@ void Editor::register_core() {
     }
     ProjectTemplate blank;
     blank.id = "blank";
-    blank.name = "Blank";
-    blank.description = "An empty project.";
+    blank.name = "Blank Template";
+    blank.description = "Start with a blank project. Access all Open Mason tools and create whatever you need.";
+    blank.facts = {{"Tools", "All"}};
     known_.templates.add(kCoreId, std::move(blank));
     known_.add_core_file_types();
 
@@ -365,6 +366,7 @@ void Editor::start() {
 
 void Editor::apply_look() {
     const Theme* theme = known_.themes.find(preferences_.text(pref::kTheme));
+    follow_display_scale(preferences_.flag(pref::kDisplayScale, false));
     apply_theme(theme ? *theme : *known_.themes.all().front(), density_from(preferences_.text(pref::kDensity)));
 }
 
@@ -511,13 +513,16 @@ void Editor::draw(float seconds) {
     ImGui::SetNextWindowViewport(v->ID);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0);
+    // The hub is the whole window: it has what one needs there, and the commands keep their keys.
+    const ImGuiWindowFlags menus = in_hub_ ? ImGuiWindowFlags_None : ImGuiWindowFlags_MenuBar;
+    if (in_hub_) ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0, 0});
     ImGui::Begin("###shell", nullptr,
-                 ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+                 menus | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
                      ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoBringToFrontOnFocus |
                      ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
-    ImGui::PopStyleVar(2);
-    draw_menus();
-    if (in_hub_) {
+    ImGui::PopStyleVar(menus ? 2 : 3);
+    if (menus) draw_menus();
+    if (!menus) {
         hub_.draw();
     } else {
         const float status = ImGui::GetTextLineHeightWithSpacing();
@@ -534,10 +539,8 @@ void Editor::draw(float seconds) {
 
 void Editor::draw_menus() {
     if (!ImGui::BeginMenuBar()) return;
-    if (!in_hub_) {
-        if (ImGui::MenuItem("Home")) keys_.run("project.close");
-        help("Close the project and go to the project hub");
-    }
+    if (ImGui::MenuItem("Home")) keys_.run("project.close");
+    help("Close the project and go to the project hub");
     // The editor's own menus in their order, then those only plugins fill.
     std::vector<std::string> menus{"File", "Edit", "View", "Tools", "Help"};
     std::map<std::string, std::vector<const MenuEntry*>> of;

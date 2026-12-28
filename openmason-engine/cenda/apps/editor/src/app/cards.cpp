@@ -76,6 +76,19 @@ ImVec4 shade(ImVec4 c, float amount) {
 
 ImU32 u32(ImVec4 c) { return ImGui::GetColorU32(c); }
 
+// What lies directly on a dark page and is not opaque came out darker in the Java editor, and quieter for it.
+ImU32 quiet(ImVec4 c) {
+    const bool dark = ImGui::GetStyle().Colors[ImGuiCol_WindowBg].y < 0.5f;
+    return dark ? u32({c.x * c.w, c.y * c.w, c.z * c.w, c.w}) : u32(c);
+}
+
+// Between two rows of pixels, as there: half of it on each.
+void hairline(ImDrawList* draw, float left, float right, float cy, ImVec4 color) {
+    color.w *= 0.5f;
+    const float middle = std::round(cy);
+    draw->AddRectFilled({left, middle - points(1.f)}, {right, middle + points(1.f)}, quiet(color));
+}
+
 Palette capture_palette() {
     const ImGuiStyle& style = ImGui::GetStyle();
     Palette p{};
@@ -401,9 +414,9 @@ CardUse card(const char* id, ImVec2 size, const CardText& text, bool selected) {
     const float badge_w = badge_width(medium_font(), badge_size, view(text.badge));
     const float title_width = std::max(0.f, content_width - (badge_w > 0.f ? badge_w + points(8.f) : 0.f));
     const float title_size = letters(14.f);
-    const std::vector<Line> title = wrap_lines(view(text.title), medium_font(), title_size, title_width, 2);
+    const std::vector<Line> title = wrap_lines(view(text.title), bold_font(), title_size, title_width, 2);
     float ty = min.y + pad;
-    draw_lines(draw, medium_font(), title_size, content_x, ty, title, u32(palette.text));
+    draw_lines(draw, bold_font(), title_size, content_x, ty, title, u32(palette.text));
     ty += wrapped_height(title, title_size);
     if (!text.text.empty()) {
         ty += points(4.f);
@@ -450,36 +463,22 @@ CardUse list_row(const char* id, ImVec2 size, const CardText& text, bool selecte
     const float right = item.max.x - pad;
     const float cy = item.min.y + height * 0.5f;
     const float note_size = letters(12.f);
-    const float badge_size = letters(11.f);
     const float note_width = text_width(ImGui::GetFont(), note_size, view(text.note));
-    const float badge_w = badge_width(medium_font(), badge_size, view(text.badge));
-    const bool has_note = !text.note.empty();
-    const bool has_badge = !text.badge.empty();
-    const float note_left = right - note_width;
-    float trailing_left = has_note ? note_left : right;
-    if (has_badge) {
-        const float badge_right = has_note ? note_left - points(8.f) : right;
-        const float badge_left = badge_right - badge_w;
-        trailing_left = std::min(trailing_left, badge_left);
+    if (!text.note.empty()) {
+        draw_ellipsized(draw, ImGui::GetFont(), note_size, right, cy, std::max(0.f, right - content_x), true, u32(palette.dim), view(text.note));
     }
-    if (has_note) {
-        draw_ellipsized(draw, ImGui::GetFont(), note_size, right, cy, std::max(0.f, right - content_x), true,
-                        u32(palette.dim), view(text.note));
-    }
-    const float left_limit = has_note || has_badge ? trailing_left - points(16.f) : right;
-    const float left_width = std::max(0.f, left_limit - content_x);
+    const float left_width = std::max(0.f, right - content_x - (text.note.empty() ? 0.f : note_width + points(16.f)));
     const float title_size = letters(14.f);
     if (!text.text.empty()) {
-        draw_ellipsized(draw, medium_font(), title_size, content_x, item.min.y + height * 0.36f, left_width, false,
+        draw_ellipsized(draw, bold_font(), title_size, content_x, item.min.y + height * 0.36f, left_width, false,
                         u32(palette.text), view(text.title));
         draw_ellipsized(draw, ImGui::GetFont(), letters(12.f), content_x, item.min.y + height * 0.68f, left_width, false,
                         u32(palette.faint), view(text.text));
     } else {
-        draw_ellipsized(draw, medium_font(), title_size, content_x, cy, left_width, false, u32(palette.text), view(text.title));
+        draw_ellipsized(draw, bold_font(), title_size, content_x, cy, left_width, false, u32(palette.text), view(text.title));
     }
     draw->PopClipRect();
     if (text.faded) draw->AddRectFilled(item.min, item.max, u32(with_alpha(palette.background, 0.55f)), radius);
-    if (has_badge) draw_badge(draw, medium_font(), badge_size, trailing_left, cy, view(text.badge), palette);
     focus_of(item, radius);
     return use;
 }
@@ -496,7 +495,7 @@ bool nav_row(const char* label, bool selected) {
     const float active = std::max(motion.hover * 0.65f, motion.selected);
     if (active > 0.01f) {
         const float alpha = 0.55f * motion.hover + 0.5f * motion.selected - 0.1f * motion.press;
-        draw->AddRectFilled(item.min, item.max, u32(with_alpha(palette.surface_hover, alpha)), points(6.f));
+        draw->AddRectFilled(item.min, item.max, quiet(with_alpha(palette.surface_hover, alpha)), points(6.f));
     }
     const float bar_height = (height - points(14.f)) * active;
     if (bar_height > points(0.5f)) {
@@ -506,7 +505,7 @@ bool nav_row(const char* label, bool selected) {
     }
     std::string_view shown(label);
     if (const std::size_t hash = shown.find("##"); hash != std::string_view::npos) shown = shown.substr(0, hash);
-    ImFont* font = motion.selected > 0.5f ? medium_font() : ImGui::GetFont();
+    ImFont* font = motion.selected > 0.5f ? bold_font() : ImGui::GetFont();
     draw_ellipsized(draw, font, letters(14.f), item.min.x + points(16.f), item.min.y + height * 0.5f,
                     std::max(0.f, (item.max.x - item.min.x) - points(32.f)), false,
                     u32(mix(palette.dim, palette.text, active)), shown);
@@ -524,7 +523,7 @@ bool value_row(const char* id, const std::string& value, const char* action) {
     ImDrawList* draw = ImGui::GetWindowDrawList();
     const float height = item.max.y - item.min.y;
     if (motion.hover > 0.01f) {
-        draw->AddRectFilled(item.min, item.max, u32(with_alpha(palette.surface_hover, 0.55f * motion.hover)), points(6.f));
+        draw->AddRectFilled(item.min, item.max, quiet(with_alpha(palette.surface_hover, 0.55f * motion.hover)), points(6.f));
     }
     const float inset = points(16.f);
     const float action_size = letters(11.f);
@@ -547,6 +546,21 @@ bool value_row(const char* id, const std::string& value, const char* action) {
     return use.clicked;
 }
 
+void rule() {
+    const float width = ImGui::GetContentRegionAvail().x, height = points(8.f);
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    ImGui::Dummy({width, height});
+    const Palette palette = capture_palette();
+    ImDrawList* draw = ImGui::GetWindowDrawList();
+    const float tick = at.x + std::min(points(16.f), width), cy = at.y + height * 0.5f;
+    hairline(draw, at.x, tick, cy, palette.accent);
+    hairline(draw, tick, at.x + width, cy, palette.separator);
+}
+
+void push_letters(float size, bool medium) {
+    ImGui::PushFont(medium ? medium_font() : nullptr, ImGui::GetStyle().FontSizeBase * size * kFontHeight / 16.f);
+}
+
 void small_heading(const char* title) {
     const float width = ImGui::GetContentRegionAvail().x;
     const float height = points(18.f);
@@ -563,9 +577,7 @@ void small_heading(const char* title) {
     draw_line_parts(draw, font, size, at.x, cy, false, u32(palette.dim), {std::string_view(label), false});
     const float line_x = at.x + label_width + points(10.f);
     if (line_x < at.x + width) {
-        const float line_height = points(1.f);
-        draw->AddRectFilled({line_x, cy - line_height * 0.5f}, {at.x + width, cy + line_height * 0.5f},
-                            u32(palette.separator));
+        hairline(draw, line_x, at.x + width, cy, palette.separator);
     }
 }
 

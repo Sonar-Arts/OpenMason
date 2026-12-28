@@ -23,6 +23,7 @@ public:
         std::string title = "Open Mason";
         int width = 1600, height = 900;
         bool maximized = false, visible = true, vsync = true;
+        bool display_scale = false;  // the size is in the display's own units
         bool headless = false;  // no desktop at all: GLFW's null platform, drawing into textures only
     };
     explicit Window(const Options& options);  // throws std::runtime_error

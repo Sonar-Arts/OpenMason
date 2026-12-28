@@ -31,7 +31,7 @@ only the core is built.
   Several in one place: `Workspaces::dock_tabs` keeps their order. Panels or places changed: raise its `layout_version`.
 - **On Linux it runs on X11** (XWayland), because a Wayland program may not place the windows panels are dragged into;
   `OPENMASON_WINDOW_SYSTEM` overrides. NVIDIA's threaded dispatch is off (`app/window.cpp` says why).
-- **Text ImGui draws is ASCII.** Tab bars with menus go inside a `RightClickGuard`.
+- **Text ImGui draws is ASCII**, but for the dot of the hub, which the font has. Tab bars with menus go inside a `RightClickGuard`.
 
 ## An editing workspace
 
@@ -63,7 +63,10 @@ only the core is built.
 
 `Hub` (`app/hub.hpp`) is what shows without a project: the Java editor's home screen. Templates and projects are cards or rows of `app/cards.hpp`, which any
 page that offers things can use; they are ordinary ImGui items, sized with `points()`. The panel about what is chosen slides over the page, so that nothing
-under it moves. "Home" in the menu bar comes back here (`project.close`).
+under it moves. "Home" in the menu bar comes back here (`project.close`); the hub itself has no menu bar, as in Java, but the commands keep their keys.
+Its measures are the Java hub's, checked against a picture of it.
+
+The editor is drawn at the same size on every display, as the Java one is, unless Preferences > Appearance > "Follow the display's scaling" is on.
 
 Different from the Java editor on purpose: a project can be renamed before it was ever opened; "Remove from List" is offered only where it helps (a project in the
 projects folder is found again at once), and deleting the file is a choice of its own. The Java hub stays as long as the Java editor starts with it (#10).

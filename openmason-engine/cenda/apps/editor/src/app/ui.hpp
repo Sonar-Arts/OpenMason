@@ -28,9 +28,12 @@ private:
     std::string ini_;
 };
 
+// Whether everything is as large as the display asks for, or always the same size.
+void follow_display_scale(bool follow);
 void apply_theme(const Theme& theme, Density density);
 
-ImFont* medium_font();  // a little heavier than the standard one, for titles
+ImFont* medium_font();  // a little heavier than the standard one
+ImFont* bold_font();
 
 enum class Tone { error, warning, success, danger };
 ImVec4 tone(Tone t);  // of the theme in use
@@ -39,6 +42,8 @@ void section(const char* title);
 void toned_text(Tone t, const std::string& text);
 void hint(const std::string& text);         // dim, wrapped
 void help(const std::string& text);         // a tooltip on the last item
+// White or near black text, whichever reads better on the colour.
+bool filled_button(const char* label, ImVec2 size, ImVec4 fill);
 bool primary_button(const char* label, ImVec2 size = {});
 bool danger_button(const char* label, ImVec2 size = {});
 // A modal in the middle of the window it belongs to. Between begin (true) and end the content.

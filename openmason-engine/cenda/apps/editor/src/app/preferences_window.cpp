@@ -102,6 +102,9 @@ void PreferencesWindow::appearance() {
         ImGui::SameLine();
         ImGui::TextDisabled("%s", std::string(d.description).c_str());
     }
+    section("Size");
+    bool follow = p.flag(pref::kDisplayScale, false);
+    if (ImGui::Checkbox("Follow the display's scaling", &follow)) p.set(pref::kDisplayScale, follow), e_.look_changed();
 }
 
 void PreferencesWindow::keyboard() {

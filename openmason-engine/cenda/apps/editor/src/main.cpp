@@ -147,6 +147,7 @@ int run(const Options& o) {
         w.height = std::max(480, p.integer(pref::kWindowHeight, w.height));
         w.maximized = p.flag(pref::kWindowMaximized, false);
         w.vsync = p.flag(pref::kVsync, true);
+        w.display_scale = p.flag(pref::kDisplayScale, false);
     }
     if (!o.render.empty()) w.headless = true, w.visible = false, w.vsync = false, w.maximized = false;
     Window window(w);
