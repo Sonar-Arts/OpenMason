@@ -76,6 +76,9 @@ add_library(cenda::omformat ALIAS omformat)
 
 target_include_directories(omformat PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(omformat PRIVATE cenda_yyjson cenda_miniz cenda_warnings)
+# Pictures and curves come out bit for bit as Java's (parity-tested), so a*b+c is never fused: compilers do that where the
+# processor can (aarch64, x86-64-v3).
+target_compile_options(omformat PRIVATE $<IF:$<BOOL:${MSVC}>,/fp:precise,-ffp-contract=off>)
 # Linked into libcenda_kernels (a shared lib).
 set_target_properties(omformat PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden)
 

@@ -18,6 +18,7 @@ bool write_file(const fs::path& file, std::string_view content, std::string* err
 // Paths as text are UTF-8 on every platform.
 std::string to_utf8(const fs::path& p);
 fs::path from_utf8(std::string_view s);
+std::string with_slashes(const fs::path& p);  // UTF-8 too; the same text on every platform
 // Absolute, without "." and "..", links untouched. Never throws.
 fs::path normalized(const fs::path& p);
 bool is_inside(const fs::path& p, const fs::path& folder);

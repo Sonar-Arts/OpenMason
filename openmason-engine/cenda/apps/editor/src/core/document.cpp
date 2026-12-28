@@ -1,6 +1,7 @@
 #include "core/document.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <stdexcept>
 
 namespace mason::editor {

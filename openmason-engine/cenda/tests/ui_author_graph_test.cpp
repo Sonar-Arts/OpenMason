@@ -78,7 +78,8 @@ public:
     }
 
     void scenes() {
-        for (const Value& s : items(load(recording_, "scenes.bin"))) {
+        const Value all = load(recording_, "scenes.bin");
+        for (const Value& s : items(all)) {
             const std::string name = text(s, "name");
             scenes_.push_back(Object{{"document", field(s, "document")}, {"components", field(s, "components")}, {"scripts", field(s, "scripts")}});
             const Value env = call("graph_environment", {scenes_.back()});
@@ -95,7 +96,8 @@ public:
 
     void graphs() {
         std::size_t n = 0;
-        for (const Value& g : items(load(recording_, "graphs.bin"))) {
+        const Value all = load(recording_, "graphs.bin");
+        for (const Value& g : items(all)) {
             const std::string what = "graph " + std::to_string(n++) + ": ";
             const Value &scene = scene_of(g), &graph = field(g, "graph");
             same(what + "diagnostics", field(g, "diagnostics"), call("graph_validate", {scene, graph}));
@@ -117,7 +119,8 @@ public:
 
     void edits() {
         std::size_t n = 0;
-        for (const Value& session : items(load(recording_, "sessions.bin"))) {
+        const Value all = load(recording_, "sessions.bin");
+        for (const Value& session : items(all)) {
             Value graph = field(session, "graph"), layout;
             const std::string of = "session " + std::to_string(n++) + ", step ";
             const auto needs_ports = [](std::string_view op) { return op == "arrange" || op == "connect" || op == "palette" || op == "options"; };

@@ -44,15 +44,14 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libfontconfig1 libfreetype6
 
       - name: Configure Cenda (release)
-        working-directory: openmason-engine/cenda
-        # FETCHCONTENT_BASE_DIR overrides the preset's $HOME cache (restored by cenda-deps-cache).
-        run: >
-          cmake --preset release -DFETCHCONTENT_BASE_DIR="${{ runner.temp }}/cenda-deps"
-          -DFETCHCONTENT_UPDATES_DISCONNECTED=ON -DBUILD_TESTING=OFF
+        uses: ./.github/actions/cenda-configure
+        with:
+          options: -DBUILD_TESTING=OFF
 
       - name: Build Cenda
         working-directory: openmason-engine/cenda
-        run: cmake --build --preset release --parallel
+        # With a number: Make otherwise starts every compiler at once, and the runner is out of memory.
+        run: cmake --build --preset release --parallel 4
 
       - uses: actions/setup-java@v6
         with:
@@ -131,17 +130,15 @@ jobs:
         run: sudo apt-get install -y -q --no-install-recommends xorg-dev libwayland-dev libxkbcommon-dev
 
       - name: Configure Cenda (release)
-        working-directory: openmason-engine/cenda
-        # FETCHCONTENT_BASE_DIR overrides the preset's $HOME cache, which Windows runners lack
-        # (restored by cenda-deps-cache). The editor program is built on Linux; its core and that core's tests everywhere.
-        run: >
-          cmake --preset release -DFETCHCONTENT_BASE_DIR="${{ runner.temp }}/cenda-deps"
-          -DFETCHCONTENT_UPDATES_DISCONNECTED=ON
-          -DMASON_BUILD_EDITOR=${{ runner.os == 'Linux' && 'ON' || 'OFF' }}
+        # The editor program is built on Linux; its core and that core's tests everywhere.
+        uses: ./.github/actions/cenda-configure
+        with:
+          options: -DMASON_BUILD_EDITOR=${{ runner.os == 'Linux' && 'ON' || 'OFF' }}
 
       - name: Build Cenda
         working-directory: openmason-engine/cenda
-        run: cmake --build --preset release --parallel
+        # With a number: Make otherwise starts every compiler at once, and the runner is out of memory.
+        run: cmake --build --preset release --parallel 4
 
       - name: Native tests
         working-directory: openmason-engine/cenda

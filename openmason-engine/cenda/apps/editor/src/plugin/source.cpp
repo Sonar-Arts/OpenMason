@@ -30,10 +30,7 @@ public:
         for (fs::recursive_directory_iterator it(start, fs::directory_options::skip_permission_denied, ec), end;
              !ec && it != end; it.increment(ec)) {
             std::error_code unreadable;
-            if (it->is_regular_file(unreadable)) {
-                const std::u8string s = it->path().lexically_relative(folder_).generic_u8string();
-                out.emplace_back(s.begin(), s.end());
-            }
+            if (it->is_regular_file(unreadable)) out.push_back(with_slashes(it->path().lexically_relative(folder_)));
         }
         std::ranges::sort(out);
         return out;

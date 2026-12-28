@@ -23,4 +23,7 @@ set_target_properties(mason_ui_author mason_ui_author_miniz PROPERTIES POSITION_
         C_VISIBILITY_PRESET hidden CXX_VISIBILITY_PRESET hidden)
 if(MSVC)
     set_target_properties(mason_ui_author mason_ui_author_miniz PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreaded)
+    target_compile_options(mason_ui_author PRIVATE /fp:precise)
+else()
+    target_compile_options(mason_ui_author PRIVATE -ffp-contract=off)  # numbers as Java computes them
 endif()

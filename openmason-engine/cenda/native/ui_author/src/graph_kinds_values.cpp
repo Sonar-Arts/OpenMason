@@ -134,8 +134,10 @@ std::vector<Problem> check_format(const KindContext&, const GraphNode& n) {
 }
 
 void write_format(Emit& e) {
+    const auto parts = pieces(e.prop("template"));
+    if (!parts) throw std::invalid_argument("the template is malformed");
     std::string text;
-    for (const Piece& p : *pieces(e.prop("template"))) text.append(text.empty() ? "" : " .. ").append(p.hole ? e.as_text(e.in(p.text)) : lua_quote(p.text));
+    for (const Piece& p : *parts) text.append(text.empty() ? "" : " .. ").append(p.hole ? e.as_text(e.in(p.text)) : lua_quote(p.text));
     e.line("local " + e.out("text") + " = " + (text.empty() ? "\"\"" : text));
 }
 

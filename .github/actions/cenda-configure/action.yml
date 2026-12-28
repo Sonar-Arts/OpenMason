@@ -1,0 +1,31 @@
+# Configures Cenda, which downloads the dependencies cenda-deps-cache did not restore: raw.githubusercontent.com answered 503
+# now and then (2026-12-27), and CMake does not try again after an HTTP error. What was downloaded before a failure is kept.
+#
+# FETCHCONTENT_BASE_DIR overrides the preset's $HOME cache, which Windows runners lack; it is the folder cenda-deps-cache
+# restores.
+name: Configure Cenda
+description: Configure Cenda's release preset, trying again when a download fails.
+
+inputs:
+  options:
+    description: More options for cmake.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: openmason-engine/cenda
+      env:
+        OPTIONS: ${{ inputs.options }}
+        DEPS: ${{ runner.temp }}/cenda-deps
+      run: |
+        for wait in 15 45 0; do
+          # shellcheck disable=SC2086 # several options
+          cmake --preset release -DFETCHCONTENT_BASE_DIR="$DEPS" -DFETCHCONTENT_UPDATES_DISCONNECTED=ON $OPTIONS && exit 0
+          if [ "$wait" != 0 ]; then
+            echo "::warning::Configuring failed; trying again in $wait s"
+            sleep "$wait"
+          fi
+        done
+        exit 1

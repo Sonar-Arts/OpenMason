@@ -11,7 +11,7 @@ namespace {
 Asset asset_of(const fs::path& below, const FileType& t) {
     Asset a;
     a.name = to_utf8(below.stem());
-    a.folder = to_utf8(below.parent_path());
+    a.folder = with_slashes(below.parent_path());
     a.type = t.id;
     a.type_name = t.name;
     a.type_order = t.order;

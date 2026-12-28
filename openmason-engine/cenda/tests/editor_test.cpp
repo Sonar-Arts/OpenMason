@@ -644,7 +644,7 @@ void models(const fs::path& game) {
     CHECK(refusal([&] { ModelFile::open("a.xyz", "", e.known); }).contains("no plugin"));
 
     // A new project's models, from shapes and from the game.
-    put(folder / "settings/stonebreak.properties", "resources=" + to_utf8(fs::absolute(game)) + "\n");
+    put(folder / "settings/stonebreak.properties", write_properties({{"resources", to_utf8(fs::absolute(game))}}, ""));
     const ProjectTemplate* biome = e.known.templates.find("new-biome");
     const fs::path first = scaffold(*biome, folder / "biome", e.targets, e.known);
     CHECK(first == folder / "biome/Log.omo");
@@ -817,7 +817,7 @@ void characters() {
     };
     CHECK(reference(project / "Goblin.omchar") == "Models/Goblin.omo");
     CHECK(c.save_as(project / "a/b/Goblin.omchar", &error) == SaveResult::saved && reference(c.path()) == "../../Models/Goblin.omo");
-    CHECK(c.save_as(project / "a/b/c/Goblin.omchar", &error) == SaveResult::saved && reference(c.path()) == to_utf8(model));
+    CHECK(c.save_as(project / "a/b/c/Goblin.omchar", &error) == SaveResult::saved && reference(c.path()) == to_utf8(normalized(model)));
     CHECK(!c.unsaved() && !c.history().redo_label().contains("model"));
     const std::string omo = *read_file(model);
     c.edit("Embed", {}, [&](cc_char* d) { return cc_char_model_set(d, reinterpret_cast<const std::uint8_t*>(omo.data()), static_cast<std::int64_t>(omo.size()), nullptr); });

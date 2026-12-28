@@ -752,7 +752,8 @@ void characters(const AppPaths& paths, Window& window) {
     s.frames(3);
     const std::string now = c.history().undo_label();
     const auto turned = [&] {
-        for (const auto& t : c.state()->pose) {
+        const auto state = c.state();
+        for (const auto& t : state->pose) {
             if (t.joint == head) return t.rotation[0];
         }
         return 0.f;

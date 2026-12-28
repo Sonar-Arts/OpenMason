@@ -35,6 +35,7 @@
 *.omo    binary
 *.oma    binary
 *.omanim binary
+*.omchar binary
 *.omt    binary
 *.pt     binary
 *.omui   binary

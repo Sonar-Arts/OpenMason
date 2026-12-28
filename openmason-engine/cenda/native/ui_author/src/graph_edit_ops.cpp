@@ -117,13 +117,9 @@ void add_graph_edit_ops(Ops& ops) {
     // {answer}, and when something was done {label, graph, annotated, layout: JSON or nil}; `annotated`: the layout counts
     ops["graph_edit"] = [run](const Args& a) -> Value {
         return run(a, [](const GraphEditor& e, Value answer) -> Value {
-            Object out{{"answer", std::move(answer)}};
-            if (e.label.empty()) return out;
-            out.emplace_back("label", e.label);
-            out.emplace_back("graph", write_graph(e.graph, Form::kFull));
-            out.emplace_back("annotated", e.annotated);
-            out.emplace_back("layout", e.layout.empty() ? Value() : Value(write_layout(e.layout)));
-            return out;
+            if (e.label.empty()) return Object{{"answer", std::move(answer)}};
+            return Object{{"answer", std::move(answer)}, {"label", e.label}, {"graph", write_graph(e.graph, Form::kFull)}, {"annotated", e.annotated},
+                          {"layout", e.layout.empty() ? Value() : Value(write_layout(e.layout))}};
         });
     };
     ops["graph_layout"] = [](const Args& a) -> Value { return author::value_of(read_layout(a.text(0))); };  // JSON

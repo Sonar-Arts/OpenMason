@@ -321,8 +321,7 @@ std::string CharacterDocument::model_reference() const {
     if (model_file_.empty()) return text(CC_FIELD_MODEL_REF);
     const fs::path relative = folder_.empty() ? fs::path() : model_file_.lexically_relative(folder_);
     if (relative.empty() || std::ranges::count(relative, fs::path("..")) > 2) return to_utf8(model_file_);
-    const std::u8string s = relative.generic_u8string();
-    return {s.begin(), s.end()};
+    return with_slashes(relative);
 }
 
 std::string CharacterDocument::bytes() const {

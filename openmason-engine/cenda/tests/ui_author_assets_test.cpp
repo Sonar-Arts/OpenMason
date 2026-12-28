@@ -128,9 +128,8 @@ struct World {
     Value wire() const {
         Array out;
         for (const AssetSource& s : sources) {
-            Object source{{"name", s.name}, {"origin", word(s.origin)}};
-            if (s.pack) source.emplace_back("packId", *s.pack);
-            out.push_back(std::move(source));
+            if (s.pack) out.push_back(Object{{"name", s.name}, {"origin", word(s.origin)}, {"packId", *s.pack}});
+            else out.push_back(Object{{"name", s.name}, {"origin", word(s.origin)}});
         }
         return out;
     }
@@ -333,7 +332,8 @@ void replay(const Value& c, const std::string& op, const std::string& what) {
         Object out = *resolution(table_of(doc), world, true).object(), candidates;
         for (const std::string& id : ids_of(doc)) {
             Array rows;
-            for (const Value& a : *call("asset_candidates", {table_of(doc), world.wire(), id}, world, true).array()) rows.push_back(asset_row(a));
+            const Value found = call("asset_candidates", {table_of(doc), world.wire(), id}, world, true);
+            for (const Value& a : *found.array()) rows.push_back(asset_row(a));
             candidates.emplace_back(id, std::move(rows));
         }
         out.emplace_back("candidates", std::move(candidates));

@@ -12,6 +12,7 @@
 #include <bit>
 #include <cctype>
 #include <cstring>
+#include <iterator>
 #include <set>
 
 namespace cenda::omformat::omfx {

@@ -55,6 +55,11 @@ std::string to_utf8(const fs::path& p) {
     return {s.begin(), s.end()};
 }
 
+std::string with_slashes(const fs::path& p) {
+    const std::u8string s = p.generic_u8string();
+    return {s.begin(), s.end()};
+}
+
 fs::path from_utf8(std::string_view s) { return fs::path(std::u8string(s.begin(), s.end())); }
 
 fs::path normalized(const fs::path& p) {

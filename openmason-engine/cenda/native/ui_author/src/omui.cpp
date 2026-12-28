@@ -5,6 +5,7 @@
 #include "vocabulary.hpp"
 
 #include <algorithm>
+#include <iterator>
 
 namespace mason::ui::author {
 
