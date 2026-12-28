@@ -2,24 +2,16 @@ package com.openmason.main.systems.animgraph;
 
 import java.nio.file.Path;
 import java.util.Optional;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * The animation graph open in the editor (OpenMason #164): ONE session shared by the Animation Graph tab and the
- * {@code animgraph_*} MCP tools, so an agent's edits show in the tab and both use one native undo history (user
- * decision 2026-11-25). GL- and ImGui-free (works headless for tests). Main thread only.
+ * The animation graph the {@code animgraph_*} MCP tools have open (OpenMason #164): one session with its native undo history.
+ * GL- and ImGui-free (works headless for tests). Main thread only.
  */
 public final class AnimGraphSessions {
 
     private AnimGraphSession current;
-    private Consumer<AnimGraphSession> onOpened = d -> { };
     private Supplier<Path> projectRoot = () -> null;
-
-    /** Called after a document becomes current (the workspace brings its tab forward). */
-    public void setOnOpened(Consumer<AnimGraphSession> onOpened) {
-        this.onOpened = onOpened == null ? d -> { } : onOpened;
-    }
 
     public void setProjectRoot(Supplier<Path> projectRoot) {
         this.projectRoot = projectRoot == null ? () -> null : projectRoot;
@@ -49,7 +41,6 @@ public final class AnimGraphSessions {
         current = doc;
         if (doc != null) {
             doc.setProjectRoot(projectRoot.get());
-            onOpened.accept(doc);
         }
     }
 

@@ -274,7 +274,7 @@ void Contributions::add_core_file_types() {
              FileType{"omui", "UI Document", ".omui", 3},
              FileType{"omp", "Project", ".omp", 0, false},
              FileType{"omanim", "Animation", ".omanim", 0, false},
-             FileType{"omanimgraph", "Animation Graph", ".omanimgraph", 0, false},
+             FileType{"omanimgraph", "Animation Graph", ".omanimgraph", 5},
              FileType{"omchar", "Character", ".omchar", 4},
              FileType{"omfx", "Particle Library", ".omfx", 0, false},
          }) {

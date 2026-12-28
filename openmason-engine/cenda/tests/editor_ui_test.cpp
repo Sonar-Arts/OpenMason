@@ -800,6 +800,241 @@ void characters(const AppPaths& paths, Window& window) {
     s.frames(3);
 }
 
+// The Animation Graph workspace, worked with the mouse: a graph from nothing, its machine, its blend space, played on the goblin.
+void graphs(const AppPaths& paths, Window& window) {
+    Session s(paths, window);
+    const fs::path root = paths.projects() / "Moves";
+    ProjectSession made;
+    std::string error;
+    CHECK(made.save_as(root / "Moves.omp", "Moves", &error) && s.editor.open_project(root / "Moves.omp"));
+    GraphWorkspace& w = s.editor.graphs();
+    s.editor.workspaces().open(GraphWorkspace::kId);
+    s.frames(3);  // without a graph it draws too
+    s.run("graph.new");
+    CHECK(w.active() && w.active()->title() == "New graph");
+    OpenGraph& g = *w.active();
+    check_docked(s, *s.editor.workspaces().registry().find(GraphWorkspace::kId));
+    const auto front = [](const char* panel) {
+        const ImGuiWindow* p = ImGui::FindWindowByName(panel);
+        return p && p->DockNode && p->DockNode->VisibleWindow == p;
+    };
+    const char *canvas = "Graph###graph.canvas", *machine = "State Machine###graph.machine", *blend = "Blend Space###graph.blend",
+               *parameters = "Parameters###graph.parameters", *inspector = "Inspector###graph.inspector", *debugger = "Debugger###graph.debugger",
+               *problems = "Problems###graph.problems";
+    CHECK(front(machine) && front(debugger));
+
+    const auto id_in = [&](const char* panel, std::initializer_list<const char*> labels) {
+        const ImGuiWindow* p = Session::window(panel);
+        CHECK(p);
+        const void* const own = &g;
+        ImGuiID at = p ? ImHashData(&own, sizeof own, p->ID) : 0;
+        for (const char* l : labels) at = ImHashStr(l, 0, at);
+        return at;
+    };
+    const auto in = [&](const char* panel, std::initializer_list<const char*> labels) {
+        ImGui::SetWindowFocus(panel);
+        s.frames(3);
+        ImGui::ActivateItemByID(id_in(panel, labels));
+        s.frames(3);
+    };
+    const auto menu = [&](const char* item) {
+        CHECK(GImGui->OpenPopupStack.Size > 0);
+        if (GImGui->OpenPopupStack.Size == 0) return;
+        const ImGuiWindow* p = GImGui->OpenPopupStack.back().Window;
+        ImGui::ActivateItemByID(p ? ImHashStr(item, 0, p->ID) : 0);
+        s.frames(3);
+        CHECK(GImGui->OpenPopupStack.Size == 0);
+    };
+    const auto drag = [&](ImVec2 from, ImVec2 to) {
+        s.move(from);
+        s.frames(1);
+        s.button(0, true);
+        for (int i = 1; i <= 4; ++i) s.move({from.x + (to.x - from.x) * static_cast<float>(i) / 4, from.y + (to.y - from.y) * static_cast<float>(i) / 4});
+        s.button(0, false);
+        s.frames(2);
+    };
+    const auto pin = [&](const char* node, bool output, int index) { return g.canvas.place_of_pin(node, output, index); };
+    const auto steps = [&] {
+        int n = 0;
+        while (g.history().undo()) ++n;
+        for (int i = 0; i < n; ++i) g.history().redo();
+        return n;
+    };
+
+    // Parameters and slots by their panel.
+    for (const char* slot : {"idle", "walk"}) {
+        in(parameters, {"##slot"});
+        s.type(slot);
+        s.key(ImGuiKey_Enter);
+    }
+    in(parameters, {"##parameter"});
+    s.type("speed");
+    in(parameters, {"Add###add-parameter"});
+    CHECK(g.state()->member("parameters", "speed")["type"].as_string() == "float" && g.state()->file["slots"].array()->size() == 2);
+
+    // Nodes by the canvas's menu, where it was asked for.
+    const ImGuiWindow* const area = ImGui::FindWindowByName(canvas);
+    const auto on_canvas = [&](float x, float y) { return ImVec2{area->InnerRect.Min.x + x * area->InnerRect.GetWidth(), area->InnerRect.Min.y + y * area->InnerRect.GetHeight()}; };
+    s.click(on_canvas(0.05f, 0.1f), 1);
+    menu("Clip");
+    CHECK(g.state()->nodes.size() == 1 && g.state()->root() == "clip1" && g.canvas.chosen_node() == "clip1");
+    s.click(on_canvas(0.05f, 0.5f), 1);
+    menu("Clip");
+    s.click(on_canvas(0.4f, 0.1f), 1);
+    menu("Blend 1D");
+    s.click(on_canvas(0.7f, 0.1f), 1);
+    menu("State Machine");
+    CHECK(g.state()->nodes.size() == 4 && g.machine == "stateMachine1" && g.canvas.chosen_node() == "stateMachine1");
+    // Its name in the inspector, once somebody is done typing.
+    s.click(g.canvas.place_of("clip2"));
+    CHECK(g.canvas.chosen_node() == "clip2");
+    in(inspector, {"clip2", "Name"});
+    s.key(ImGuiKey_A, true);
+    s.type("stroll");
+    CHECK(g.state()->node("clip2"));
+    s.key(ImGuiKey_Enter);
+    CHECK(g.state()->node("stroll") && g.canvas.chosen_node() == "stroll" && g.error.empty());
+    g.edit("Slots", {}, {operation("node", {{"id", "clip1"}, {"slot", "idle"}}), operation("node", {{"id", "stroll"}, {"slot", "walk"}}), operation("node", {{"id", "blend1d1"}, {"param", "speed"}})});
+    s.frames(2);
+
+    // Links from pin to pin, either way.
+    drag(pin("clip1", true, 0), pin("blend1d1", false, 0));
+    drag(pin("blend1d1", false, 1), pin("stroll", true, 0));
+    drag(pin("blend1d1", true, 0), pin("stateMachine1", false, 0));
+    CHECK(g.state()->node("blend1d1")->inputs.size() == 2 && g.state()->node("blend1d1")->inputs[1].child == "stroll");
+    CHECK(g.state()->machine("stateMachine1")->states.size() == 1 && g.history().undo_label() == "Link blend1d1");
+    // Taken away: a link that was clicked, then given back. A link to nowhere is none.
+    const int linked = steps();
+    drag(pin("clip1", true, 0), on_canvas(0.5f, 0.9f));
+    CHECK(steps() == linked);
+    const ImVec2 a = pin("clip1", true, 0), b = pin("blend1d1", false, 0);
+    s.click({(a.x + b.x) / 2, (a.y + b.y) / 2});
+    CHECK(g.canvas.chosen_link() == "blend1d1|sample:0" && g.canvas.chosen().empty());
+    s.key(ImGuiKey_Delete);
+    CHECK(g.state()->node("blend1d1")->inputs.size() == 1 && g.canvas.chosen_link().empty());
+    s.key(ImGuiKey_Z, true);
+    CHECK(g.state()->node("blend1d1")->inputs.size() == 2);
+
+    // A drag is one step, of all that is chosen; the canvas moves and zooms without any.
+    s.click(g.canvas.place_of("clip1"));
+    ImGui::GetIO().AddKeyEvent(ImGuiMod_Ctrl, true);
+    s.click(g.canvas.place_of("stroll"));
+    ImGui::GetIO().AddKeyEvent(ImGuiMod_Ctrl, false);
+    s.frames(1);
+    CHECK(g.canvas.chosen().size() == 2);
+    const auto were = g.state();
+    const ImVec2 held = g.canvas.place_of("clip1");
+    drag(held, {held.x + 40, held.y + 20});
+    const double by = g.state()->node("clip1")->x - were->node("clip1")->x;
+    CHECK(by > 20 && std::abs(g.state()->node("stroll")->x - were->node("stroll")->x - by) < 0.2 && g.state()->node("blend1d1")->x == were->node("blend1d1")->x);
+    CHECK(steps() == linked + 1 && g.history().undo_label() == "Move 2 nodes");
+    s.key(ImGuiKey_Z, true);
+    CHECK(g.state()->node("clip1")->x == were->node("clip1")->x);
+    s.click(g.canvas.place_of("clip1"));
+    CHECK(g.canvas.chosen_node() == "clip1");
+    const auto apart = [&] { return g.canvas.place_of("blend1d1").x - g.canvas.place_of("clip1").x; };
+    const float distance = apart();
+    s.move(g.canvas.place_of("clip1"));
+    ImGui::GetIO().AddMouseWheelEvent(0, 2);
+    s.frames(2);
+    CHECK(apart() > distance * 1.2f);
+    s.run("graph.frame");
+    drag(on_canvas(0.02f, 0.03f), on_canvas(0.98f, 0.97f));
+    CHECK(g.canvas.chosen().size() == 4);
+
+    // The machine: states by its menu, a transition by Shift and a drag, its condition in the inspector.
+    ImGui::SetWindowFocus(machine);
+    s.frames(3);
+    const ImGuiWindow* const field = ImGui::FindWindowByName(machine);
+    s.click({field->InnerRect.Max.x - 90, field->InnerRect.Max.y - 40}, 1);
+    menu("Add State");
+    CHECK(g.state()->machine("stateMachine1")->state("state1") && g.states.chosen_node() == "state1" && g.canvas.chosen().empty());
+    ImGui::GetIO().AddKeyEvent(ImGuiMod_Shift, true);
+    drag(g.states.place_of("blend1d1"), g.states.place_of("state1"));
+    ImGui::GetIO().AddKeyEvent(ImGuiMod_Shift, false);
+    s.frames(2);
+    CHECK(g.state()->machine("stateMachine1")->transitions.size() == 1 && g.states.chosen_link() == "0");
+    const int zero = 0;
+    ImGui::SetWindowFocus(inspector);
+    s.frames(3);
+    ImGui::ActivateItemByID(ImHashStr("+ Condition", 0, ImHashData(&zero, sizeof zero, id_in(inspector, {}))));
+    s.frames(3);
+    CHECK(g.state()->machine("stateMachine1")->transitions[0].label == "speed");
+    CHECK(!g.state()->valid && !g.preview.running());
+
+    // A problem that is clicked shows its node.
+    const auto& all = g.state()->problems;
+    const auto empty = std::ranges::find(all, "state:state1", &GraphState::Problem::subject);
+    CHECK(empty != all.end());
+    in(problems, {("###problem-" + std::to_string(empty - all.begin())).c_str()});
+    CHECK(g.canvas.chosen_node() == "stateMachine1" && g.states.chosen_node() == "state1");
+
+    g.edit("Finish", {}, {operation("state", {{"machine", "stateMachine1"}, {"name", "state1"}, {"node", "clip1"}}), operation("graph", {{"root", "stateMachine1"}}),
+                          operation("transition", {{"machine", "stateMachine1"}, {"index", 0}, {"conditions", Array{Object{{"param", "speed"}, {"op", ">"}, {"value", 4}}}}})});
+    s.frames(2);
+    CHECK(g.state()->valid && g.preview.problem().contains("No character"));
+    g.set_character(to_utf8(fs::path(MASON_GAME_FIXTURES) / "sbe/Mobs/SB_Goblin.sbe"));
+    g.set_clip("idle", "model:Idle");
+    g.set_clip("walk", "model:Walking");
+    s.frames(20);
+    CHECK(g.preview.running() && g.debug.time > 0.2f && g.debug.node("stateMachine1")->state == "blend1d1" && g.gpu);
+
+    // The blend space: a sample is dragged in one step, Ctrl moves the input.
+    s.click(g.canvas.place_of("blend1d1"));
+    ImGui::SetWindowFocus(blend);
+    s.frames(3);
+    const ImGuiWindow* const space = ImGui::FindWindowByName(blend);
+    const auto sample = [&](int i) { return g.state()->member("nodes", "blend1d1")["samples"].at_pointer("/" + std::to_string(i) + "/value").as_number(-1); };
+    const auto across = [&](double v) {
+        return ImVec2{space->InnerRect.Min.x + ImGui::GetStyle().WindowPadding.x + static_cast<float>((v - g.range[0]) / (g.range[2] - g.range[0])) * (space->InnerRect.GetWidth() - 2 * ImGui::GetStyle().WindowPadding.x),
+                      space->InnerRect.Min.y + 57};
+    };
+    const int until = steps();
+    CHECK(sample(1) == 1);
+    drag(across(1), across(1.4));
+    CHECK(sample(1) > 1.2 && sample(1) < 1.6 && sample(0) == 0 && steps() == until + 1);
+    ImGui::GetIO().AddKeyEvent(ImGuiMod_Ctrl, true);
+    drag(across(0.1), across(0.7));
+    ImGui::GetIO().AddKeyEvent(ImGuiMod_Ctrl, false);
+    s.frames(3);
+    const auto speed = g.preview.value("speed")[0];
+    CHECK(speed > 0.5f && speed < 0.9f && g.debug.node("stroll")->influence > 0.3f && steps() == until + 1);
+
+    // The debugger: it stands still, goes one step, begins again.
+    in(debugger, {"###play"});
+    const float stood = g.debug.time;
+    s.frames(5);
+    CHECK(!g.playing && g.debug.time == stood);
+    in(debugger, {"Step"});
+    CHECK(std::abs(g.debug.time - stood - 1.f / 60) < 1e-4f);
+    in(debugger, {"Restart"});
+    s.key(ImGuiKey_Space);
+    s.frames(3);
+    CHECK(g.playing && g.debug.time > 0 && g.debug.time < stood);
+    in("Preview###graph.preview", {"Eyes"});
+    s.frames(3);
+    CHECK(g.first_person && !g.eyes.problem().empty());  // this model has no roles
+    in("Preview###graph.preview", {"Character..."});
+    CHECK(Session::popup("Character or Model###file-dialog"));
+    s.key(ImGuiKey_Escape);
+
+    // Saved, and found again; the project knows the workspace.
+    s.key(ImGuiKey_S, true);
+    CHECK(Session::popup("Save New graph As###file-dialog"));
+    s.key(ImGuiKey_Enter);
+    const fs::path file = root / "New graph.omanimgraph";
+    CHECK(!g.unsaved() && read_file(file) == g.bytes());
+    s.run("project.save");
+    CHECK(ProjectFile::parse(*read_file(root / "Moves.omp"))->session()->workspace == "ANIMGRAPH");
+    CHECK(std::ranges::any_of(s.editor.browser().project(), [](const Asset& x) { return x.type == "omanimgraph"; }));
+    w.create();
+    s.frames(2);
+    CHECK(s.editor.open_path(file) && w.active() == &g && w.documents()->all().size() == 2);
+    s.run("project.close");
+    CHECK(w.documents()->all().empty());
+    s.frames(3);
+}
+
 void preferences(const AppPaths& paths, Window& window) {
     // A layout of an older version is built again.
     {
@@ -867,6 +1102,7 @@ int main(int argc, char** argv) {
         if (wanted("browser")) browser(paths, window);
         if (wanted("picking")) picking(paths, window);
         if (wanted("characters")) characters(paths, window);
+        if (wanted("graphs")) graphs(paths, window);
     } catch (const std::runtime_error& e) {
         const std::string_view why = e.what();
         if (!why.contains("OpenGL") && !why.contains("GLFW")) throw;

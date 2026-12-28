@@ -1,0 +1,106 @@
+{
+  "format": "omanimgraph",
+  "version": "1.1",
+  "name": "New graph",
+  "profile": "humanoid",
+  "parameters": [
+    {
+      "name": "speed",
+      "type": "float"
+    },
+    {
+      "name": "turn",
+      "type": "vec2"
+    },
+    {
+      "name": "grounded",
+      "type": "bool"
+    },
+    {
+      "name": "mood",
+      "type": "int"
+    },
+    {
+      "name": "jump",
+      "type": "trigger"
+    },
+    {
+      "name": "aim",
+      "type": "float"
+    }
+  ],
+  "slots": [
+    "idle",
+    "walk",
+    "run",
+    "leap",
+    "wave"
+  ],
+  "root": "idle",
+  "nodes": [
+    {
+      "id": "idle",
+      "type": "clip",
+      "slot": "idle"
+    },
+    {
+      "id": "walk",
+      "type": "clip",
+      "slot": "walk",
+      "sync": "feet"
+    },
+    {
+      "id": "run",
+      "type": "clip",
+      "slot": "run",
+      "rate": 1.13,
+      "sync": "feet"
+    },
+    {
+      "id": "leap",
+      "type": "clip",
+      "slot": "leap"
+    },
+    {
+      "id": "blend1d1",
+      "type": "blend1d",
+      "param": "speed",
+      "samples": []
+    },
+    {
+      "id": "stateMachine1",
+      "type": "stateMachine",
+      "entry": "",
+      "states": [],
+      "transitions": []
+    }
+  ],
+  "editor": {
+    "nodes": {
+      "blend1d1": [
+        -100.0,
+        60.0
+      ],
+      "idle": [
+        -400.0,
+        12.4
+      ],
+      "leap": [
+        -400.0,
+        400.0
+      ],
+      "run": [
+        -400.0,
+        268.8
+      ],
+      "stateMachine1": [
+        180.0,
+        60.0
+      ],
+      "walk": [
+        -400.0,
+        140.0
+      ]
+    }
+  }
+}

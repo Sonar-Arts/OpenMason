@@ -70,11 +70,11 @@ public final class BuiltinMcpTools {
 
     public static final McpToolContribution VIEWPORT = new McpToolContribution("core.viewport",
             "Viewport camera, gizmo, previews and screenshots (viewport_capture)", c -> {
-        // The tab previews (Animation, Animation Graph) for viewport_capture {view} and viewport_eyes.
+        // The previews (the Animation tab, the open animation graph) for viewport_capture {view} and viewport_eyes.
         java.util.function.Function<String, PreviewViewport> previews = name -> {
             Class<? extends PreviewViewport> cls = switch (name) {
                 case "animation" -> com.openmason.main.systems.animation.AnimationWorkspace.class;
-                case "animgraph" -> com.openmason.main.systems.animgraph.AnimGraphWorkspace.class;
+                case "animgraph" -> com.openmason.main.systems.animgraph.AnimGraphCapture.class;
                 default -> null;
             };
             if (cls == null) return null;
@@ -192,7 +192,7 @@ public final class BuiltinMcpTools {
                             McpSharedServices.of(c).writes()),
                     c.mapper()).registerAll(c.registry()));
 
-    /** Animation graphs (OM #164): .omanimgraph editing, preview and debugging through the Animation Graph tab. */
+    /** Animation graphs (OM #164): .omanimgraph editing, preview and debugging, one open graph with its undo history. */
     public static final McpToolContribution ANIMGRAPH = new McpToolContribution("animgraph",
             "Animation graphs (.omanimgraph): edit, evaluate, preview", c ->
             new com.openmason.main.systems.animgraph.mcp.AnimGraphToolDefinitions(

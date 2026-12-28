@@ -25,7 +25,8 @@ import java.util.zip.ZipInputStream;
 
 /**
  * One open animation graph (OpenMason #164): the editable native document ({@link AnimGraphDocument}, one undo
- * history shared by the Animation Graph tab and the {@code animgraph_*} MCP tools) plus its live PREVIEW - a
+ * history, edited by the {@code animgraph_*} MCP tools; the C++ editor has its own, {@code model/graph_document}, and
+ * {@code GraphStepsFixtureTest} holds both to the same files) plus its live PREVIEW - a
  * character (an {@code .omchar} or a model, loaded through #163's {@link CharacterDocument}), a clip per slot
  * (embedded in the character's model container or an {@code .omanim} file) and parameter values - evaluated by the
  * native runtime. The preview setup is stored in the graph's {@code editor.preview} section (user decision

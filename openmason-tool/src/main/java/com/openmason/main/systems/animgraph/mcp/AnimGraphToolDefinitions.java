@@ -15,7 +15,7 @@ import static com.openmason.main.systems.mcp.McpArgs.optString;
 
 /**
  * The {@code animgraph} MCP group (OpenMason #164): build and debug {@code .omanimgraph} animation graphs through the
- * graph open in the Animation Graph tab. Each apply is one undo step. Guide: describe_api topic:"animgraph".
+ * one that is open. Each apply is one undo step. Guide: describe_api topic:"animgraph".
  */
 public final class AnimGraphToolDefinitions {
 
@@ -29,13 +29,13 @@ public final class AnimGraphToolDefinitions {
 
     public void registerAll(McpToolRegistry registry) {
         registry.register(new McpTool("animgraph_new",
-                "New animation graph in the Animation Graph tab. Guide: describe_api topic:'animgraph'.",
+                "New animation graph, which is then the open one. Guide: describe_api topic:'animgraph'.",
                 schema().str("name", "Graph name").str("profile", "Skeleton profile (humanoid...)")
                         .bool("discard", "Drop unsaved changes of the open graph").build(),
                 args -> service.create(optString(args, "name"), optString(args, "profile"), optBool(args, "discard", false))));
 
         registry.register(new McpTool("animgraph_open",
-                "Open an .omanimgraph (drafts too) in the Animation Graph tab.",
+                "Open an .omanimgraph (drafts too).",
                 schema().str("path", "File (absolute or project:/target: path)").bool("discard", "Drop unsaved changes")
                         .required("path").build(),
                 args -> service.open(McpArgs.reqString(args, "path"), optBool(args, "discard", false))));
@@ -52,7 +52,7 @@ public final class AnimGraphToolDefinitions {
                 args -> service.apply(args.get("ops"), optString(args, "label"))));
 
         registry.register(new McpTool("animgraph_undo",
-                "Undo (or redo:true) the last graph edit (tab and tools share one history).",
+                "Undo (or redo:true) the last graph edit.",
                 schema().bool("redo", "Redo instead").build(),
                 args -> service.undo(optBool(args, "redo", false))));
 
@@ -63,7 +63,7 @@ public final class AnimGraphToolDefinitions {
                 args -> service.preview(optString(args, "character"), args.get("slots"))));
 
         registry.register(new McpTool("animgraph_evaluate",
-                "Set params {name: value}, fire triggers, run frames x dt on the live preview (the Debugger's numbers; "
+                "Set params {name: value}, fire triggers, run frames x dt on the live preview (it stands still otherwise; "
                         + "restart:true first) or a fresh instance (headless:true); returns per-node debug values.",
                 schema().obj("params", "Parameter values").strArray("triggers", "Triggers to fire")
                         .intg("frames", "Frames (default 1)").num("dt", "Seconds per frame (default 1/60)")

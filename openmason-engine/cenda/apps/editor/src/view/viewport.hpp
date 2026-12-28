@@ -33,6 +33,7 @@ struct ViewOptions {
     bool unrendered = false;  // plain grey, to judge the shape
     bool wireframe = false;
     float ground = 0;  // the height the grid lies at
+    const Lens* lens = nullptr;  // instead of the camera
 };
 
 struct Scene {

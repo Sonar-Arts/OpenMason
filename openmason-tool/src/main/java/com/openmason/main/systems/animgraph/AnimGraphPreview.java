@@ -15,7 +15,7 @@ import java.nio.ByteBuffer;
 import static org.lwjgl.opengl.GL33C.*;
 
 /**
- * The Animation Graph tab's preview viewport (OpenMason #164): the preview character drawn by the engine
+ * The open graph's preview, drawn for the viewport_* MCP tools (OpenMason #164): the preview character drawn by the engine
  * {@link ModelRenderer} with the palette the native graph instance evaluated, over the shared preview floor, into its
  * own frame buffer. Presentation only. GL thread only.
  */

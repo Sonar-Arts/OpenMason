@@ -1,6 +1,7 @@
 // A 3D view in a panel, with the mouse: it turns, pans and zooms the camera, works a gizmo, and says where it was clicked.
 #pragma once
 
+#include "view/eyes.hpp"
 #include "view/gizmo.hpp"
 #include "view/viewport.hpp"
 
@@ -26,7 +27,8 @@ public:
         bool clicked = false;            // there; not at the end of a drag
     };
     // Fills the current window. `render` draws width x height pixels with viewport().render, after what the mouse did.
-    Result draw(Camera& camera, const std::function<void(int width, int height)>& render, const Hold* hold = nullptr);
+    // With `eyes` the mouse turns those, not the camera.
+    Result draw(Camera& camera, const std::function<void(int width, int height)>& render, const Hold* hold = nullptr, EyesView* eyes = nullptr);
 
     Viewport& viewport();  // made when first asked for; throws std::runtime_error
 

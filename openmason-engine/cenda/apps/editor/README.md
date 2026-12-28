@@ -2,7 +2,7 @@
 
 The shell of OpenMason #7: window, docking, project hub, preferences, plugin host, and the first workspace, a model viewer; and
 what every editing workspace needs (#199): documents, undo, saving, picking, gizmos, the project browser. Workspaces
-are ported one by one (#8), and the Java editor (`openmason-tool`) loses each that is here: so far Character (#202). It stays
+are ported one by one (#8), and the Java editor (`openmason-tool`) loses each that is here: so far Character (#202) and Animation Graph (#203). It stays
 the one to work with for the others. Both use
 the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
 
@@ -18,9 +18,9 @@ only the core is built.
 |---|---|---|
 | `src/core` | values and JSON, files, settings, commands and keys, themes, projects, documents and histories | nothing else |
 | `src/plugin` | manifest, schemas, file types, game targets, their files, script logic, the host ([contract](../../../docs/plugins.md)) | core |
-| `src/model` | `.omo` and containers to something drawable, characters, a template's models, the engine's own histories | core, plugin, the engine |
-| `src/view` | camera, viewport (the engine's own passes and shaders), picking, gizmo, a character's joints and sockets | model, OpenGL |
-| `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, characters, preferences | everything |
+| `src/model` | `.omo` and containers to something drawable, characters, animation graphs and how they play, a template's models, the engine's own histories | core, plugin, the engine |
+| `src/view` | camera, viewport (the engine's own passes and shaders), picking, gizmo, a character's joints and sockets, its own eyes, the geometry of a canvas | model, OpenGL |
+| `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, node canvas, characters, graphs, preferences | everything |
 
 - **The picture is the engine's.** The viewer draws through `mmd_*` with the shaders in `engine-core`, and loads models by
   `EntityModelLoader`'s rules. `EditorShellParityGlTest` (openmason-tool, `-Dopenmason.editor.parity=true`) holds it to the
@@ -66,6 +66,30 @@ with a model instead, it is a new character for that. Animations and graphs load
 - **Parity**: `tests/fixtures/editor/characters` was written by the Java editor (`CharacterStepsFixtureTest`), and the same steps give the
   same bytes here. Never record it from here.
 
-Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models` and `editor_characters` need no window and
-run everywhere; `editor_ui_*` (shell, documents, browser, picking, characters) work the real windows without a desktop and are skipped where there
+## Animation graphs
+
+`GraphDocument` (`model/graph_document.hpp`) is an `.omanimgraph` without a window, `GraphPreview` plays it on a character.
+
+- **Edits** are the engine's operations (`omformat/omanimgraph_edit.hpp`) in `edit()`: one step to undo, all of them or none. `operation()`
+  makes one. `state()` is everything a view asks each frame, as with characters.
+- **Saved unchanged, the file keeps its bytes**, also one that was not written by an editor. A graph with errors can be saved too.
+- **The preview follows the document**: `follow()` once a frame. An edit that changes how it plays builds it again, with the same values
+  and in the same states; moving a node does not. What the character and the clips are is in the graph (`editor.preview`): paths
+  beside the file, in the project, or whole.
+- **`debug()`** is what the engine did in the last step, and no more: `editor_graphs` compares it with the engine alone.
+- **Eyes** (`view/eyes.hpp`): a pose from the character's own eyes, for any view that has one to pose again (animations, #204).
+  `ViewOptions::lens` draws through it, and `ViewportPanel::draw` turns it with the mouse.
+- **Parity**: `tests/fixtures/editor/graphs` was written by the Java editor (`GraphStepsFixtureTest`): the same steps give the same bytes,
+  and played on the goblin the same numbers. Never record it from here.
+
+## A canvas of nodes
+
+`NodeCanvas` (`app/node_canvas.hpp`) is for every graph (particles #209, UI graphs #210). It takes a `Picture` each frame and tells what
+somebody did: moved, linked, chose, opened, asked for a menu or to remove. It changes nothing itself, so all of that becomes operations
+of whatever document it shows. With `Style::pins` links run between pins, with `Style::arrows` from node to node, as between
+states. Links have ids of the caller's: when removing one renumbers the others, choose nothing after it. Its geometry is
+`view/canvas_view.hpp`, without a window. Comment frames of the UI graphs are not in it yet (#210).
+
+Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters` and `editor_graphs` need no window and
+run everywhere; `editor_ui_*` (shell, documents, browser, picking, characters, graphs) work the real windows without a desktop and are skipped where there
 is no OpenGL.

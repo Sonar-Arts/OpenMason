@@ -3,7 +3,7 @@ package com.openmason.main.systems.mcp;
 import java.util.Map;
 
 /**
- * A tab's own preview viewport (the Animation tab, the Animation Graph tab) as MCP sees it: renders its current
+ * A preview viewport of its own (the Animation tab's, the open animation graph's) as MCP sees it: renders its current
  * frame on demand (so a capture never reads a stale frame of a hidden tab) and switches its Eyes preview (the
  * character in first person, {@code animation.EyesView}). GL thread only.
  */

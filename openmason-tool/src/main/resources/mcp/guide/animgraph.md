@@ -3,8 +3,9 @@
 An **animation graph** turns parameters (speed, grounded, jump...) into a pose every frame, for every character of a
 profile: Unreal's Anim Graph / Unity's Animator / Godot's AnimationTree as data. It is written against clip SLOTS
 (the character binds a clip to each) and profile ROLES, never a skeleton. The model, its checks, compilation and
-evaluation are native (Cenda `cg_*`); `animgraph_*` tools edit the graph open in the **Animation Graph** tab (the user
-sees it; tab and tools share one undo history; every `animgraph_apply` is one step, all or nothing).
+evaluation are native (Cenda `cg_*`); `animgraph_*` tools edit one open graph with its own undo history (every
+`animgraph_apply` is one step, all or nothing). No tab shows it (the user edits graphs in the C++ editor), so `animgraph_save`
+what is done. `viewport_capture {view:"animgraph"}` is a picture of its preview.
 
 Nodes form a DAG under the output (`root`): a node may feed several parents and is evaluated ONCE per frame (one
 clip clock, influence summed). Node types: `clip` (slot, rate, rateParam, sync group), `blend1d` (float param,
@@ -35,5 +36,5 @@ Renames rewrite every reference: `{op:"param",name:"speed",rename:"velocity"}`, 
 (saved in the graph's editor section; `model:` clips come from the character model's container) ->
 `animgraph_evaluate {params:{speed:3}, triggers:["jump"], frames:30, restart:true}` returns per node: active,
 influence, clip time, progress, input weights (blend samples / machine states / layer base + layers), machine state
-and transition blend, plus notifies and curves - the numbers the tab's Debugger shows. `headless:true` evaluates a
+and transition blend, plus notifies and curves (the preview only moves when it is evaluated). `headless:true` evaluates a
 fresh instance with the same inputs instead (the live preview is untouched).

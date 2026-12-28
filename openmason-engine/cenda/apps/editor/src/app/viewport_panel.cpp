@@ -31,7 +31,7 @@ void ViewportPanel::work(const Hold& hold, const Eye& eye, ImVec2 mouse, bool ho
     if (hold.now() != before) hold.done(before);
 }
 
-ViewportPanel::Result ViewportPanel::draw(Camera& camera, const std::function<void(int, int)>& render, const Hold* hold) {
+ViewportPanel::Result ViewportPanel::draw(Camera& camera, const std::function<void(int, int)>& render, const Hold* hold, EyesView* eyes) {
     Result r;
     r.at = ImGui::GetCursorScreenPos();
     r.size = ImGui::GetContentRegionAvail();
@@ -50,13 +50,16 @@ ViewportPanel::Result ViewportPanel::draw(Camera& camera, const std::function<vo
     }
     const bool held = hold && hold->gizmo.dragging();
     const bool dragged = io.MouseDragMaxDistanceSqr[0] >= io.MouseDragThreshold * io.MouseDragThreshold;
-    if (active && !held) {
+    if (eyes) {
+        if (active) eyes->turn(io.MouseDelta.x, io.MouseDelta.y);
+        if (hovered) eyes->zoom(io.MouseWheel);
+    } else if (active && !held) {
         constexpr float turn = 0.1f;  // degrees a pixel, before the sensitivity
         const bool pan = ImGui::IsMouseDown(ImGuiMouseButton_Middle) || io.KeyShift;
         if (pan) camera.pan(io.MouseDelta.x, io.MouseDelta.y);
         else camera.rotate(io.MouseDelta.x * turn, -io.MouseDelta.y * turn);
     }
-    if (hovered && !held && io.MouseWheel != 0) camera.zoom(-io.MouseWheel);
+    if (hovered && !held && !eyes && io.MouseWheel != 0) camera.zoom(-io.MouseWheel);
 
     render(width, height);
     // GL's rows go upwards.

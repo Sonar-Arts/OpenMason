@@ -106,7 +106,7 @@ public final class ViewportCaptureService {
                 for (int i = 0; i < at.length; i++) {
                     preview.seek(at[i]);
                     int[] frame = preview.renderFrame(width, height);
-                    if (frame == null) throw new IllegalStateException("nothing open in the " + view + " tab");
+                    if (frame == null) throw new IllegalStateException("nothing is open in the " + view + " tab");
                     BufferedImage tile = readTexture(frame[0], frame[1], frame[2]);
                     if (out == null) {
                         out = new BufferedImage(tile.getWidth() * cols, tile.getHeight() * rows,
@@ -143,7 +143,7 @@ public final class ViewportCaptureService {
             PreviewViewport preview = previews == null || view == null ? null : previews.apply(view);
             if (preview == null) throw new IllegalArgumentException("width/height need a tab preview view");
             int[] f = preview.renderFrame(width, height);
-            if (f == null) throw new IllegalStateException("nothing open in the " + view + " tab");
+            if (f == null) throw new IllegalStateException("nothing is open in the " + view + " tab");
             return readTexture(f[0], f[1], f[2]);
         }));
         return new McpImageContent(McpImageCodec.encodePngBase64(McpImageCodec.downscale(frame, target)), "image/png");
@@ -154,7 +154,7 @@ public final class ViewportCaptureService {
         PreviewViewport preview = previews == null ? null : previews.apply(view);
         if (preview == null) throw new IllegalArgumentException("unknown view '" + view + "' (scene, animation, animgraph)");
         int[] frame = preview.renderFrame(0, 0);
-        if (frame == null) throw new IllegalStateException("nothing open in the " + view + " tab");
+        if (frame == null) throw new IllegalStateException("nothing is open in the " + view + " tab");
         return readTexture(frame[0], frame[1], frame[2]);
     }
 

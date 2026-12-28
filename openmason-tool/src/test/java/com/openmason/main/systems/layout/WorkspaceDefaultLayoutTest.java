@@ -121,16 +121,6 @@ class WorkspaceDefaultLayoutTest {
     }
 
     @Test
-    void theAnimationGraphLayoutDocksEveryPanel() {
-        Contributions<WorkspaceDescriptor> workspaces = WorkspaceFixtures.builtins();
-        com.openmason.main.systems.animgraph.AnimGraphWorkspace graph =
-                new com.openmason.main.systems.animgraph.AnimGraphWorkspace(null, new StatusService(),
-                        new WorkspaceState(workspaces), new com.openmason.main.systems.animgraph.AnimGraphSessions());
-        assertEquals(8, graph.panelWindows().size());
-        assertDocksEveryPanel("Animation Graph", graph.panelWindows(), graph);
-    }
-
-    @Test
     void theAnimationLayoutDocksEveryPanel() {
         Contributions<WorkspaceDescriptor> workspaces = WorkspaceFixtures.builtins();
         com.openmason.main.systems.animation.AnimationWorkspace animation =

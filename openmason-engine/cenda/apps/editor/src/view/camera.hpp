@@ -13,6 +13,11 @@ Mat4 identity();
 Mat4 look_at(const Vec3& eye, const Vec3& target, const Vec3& up);
 Mat4 perspective(float fov_y, float aspect, float near_plane, float far_plane);
 
+// A look that is no camera's. The models may have a projection of their own.
+struct Lens {
+    Mat4 view = identity(), projection = identity(), models = identity();
+};
+
 class Camera {
 public:
     static constexpr float kMinDistance = 0.05f, kMaxDistance = 100, kMaxPitch = 89, kMinFov = 10, kMaxFov = 120;

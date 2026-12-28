@@ -409,41 +409,25 @@ public final class CoreFeatures {
     }
 
     /**
-     * The Animation Graph workspace (OM #164): a closable tab authoring and debugging .omanimgraph graphs, the file
-     * type, and the animgraph_* MCP tools, which edit the same open graph (one shared native undo history).
+     * Animation graphs (OM #164): the .omanimgraph file type, the animgraph_* MCP tools with the graph they have open, and its
+     * preview for the viewport_* tools. Their workspace is the C++ editor's (OM #203).
      */
     private static void animGraph(PluginContext context) {
         ServiceRegistry services = context.services();
-        WorkspaceState workspaces = services.require(WorkspaceState.class);
-        WorkspaceLayouts layouts = services.require(WorkspaceLayouts.class);
         com.openmason.main.systems.animgraph.AnimGraphSessions sessions = new com.openmason.main.systems.animgraph.AnimGraphSessions();
         sessions.setProjectRoot(() -> services.find(ProjectDirectory.class).map(ProjectDirectory::get)
                 .filter(d -> d != null && !d.isBlank()).map(Path::of).orElse(null));
         services.publish(com.openmason.main.systems.animgraph.AnimGraphSessions.class, sessions);
-        com.openmason.main.systems.animgraph.AnimGraphWorkspace editor = new com.openmason.main.systems.animgraph.AnimGraphWorkspace(
-                services.require(FileDialogService.class), services.require(StatusService.class), workspaces, sessions);
-        editor.setHeldItemProviders(() -> services.find(com.openmason.main.plugins.EditorRegistries.class)
-                .map(r -> r.heldItems().all()).orElse(java.util.List.of()));
-        services.publish(com.openmason.main.systems.animgraph.AnimGraphWorkspace.class, editor);
-        context.workspaces().register(WorkspaceDescriptor.builder(BuiltinWorkspaces.ANIMGRAPH, "Animation Graph")
-                .description("Animation Graph: state machines, blend spaces and layers with a live preview and debugger")
-                .closable(true)
-                .minSize(900f, 560f)
-                .layoutVersion(com.openmason.main.systems.animgraph.AnimGraphWorkspace.LAYOUT_VERSION)
-                .dockspaceName(MainDockLayout.ANIMGRAPH_DOCKSPACE_ID)
-                .dock(editor)
-                .build());
-        editor.setResetLayoutAction(() -> layouts.requestReset(BuiltinWorkspaces.ANIMGRAPH));
-        context.menuEntries().register(MenuItem.of("animgraph.tools.open", TopMenu.TOOLS, 146, "Animation Graph Editor",
-                editor::show));
+        com.openmason.main.systems.animgraph.AnimGraphCapture capture = new com.openmason.main.systems.animgraph.AnimGraphCapture(sessions,
+                () -> services.find(com.openmason.main.plugins.EditorRegistries.class).map(r -> r.heldItems().all()).orElse(java.util.List.of()));
+        services.publish(com.openmason.main.systems.animgraph.AnimGraphCapture.class, capture);
         context.fileTypes().register(BuiltinFileTypes.OMANIMGRAPH);
-        context.fileOpeners().register(new FileOpener(BuiltinFileTypes.OMANIMGRAPH.id(), editor::openFile));
         context.mcpTools().register(BuiltinMcpTools.ANIMGRAPH);
         context.guideTopics().register(BuiltinKnowledge.topic("animgraph"));
         context.lifecycle().register(new LifecycleListener() {
             @Override
             public void shuttingDown() {
-                editor.cleanup();
+                capture.close();
                 sessions.close();
             }
         });

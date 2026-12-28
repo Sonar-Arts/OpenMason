@@ -1,0 +1,247 @@
+{
+  "format": "omanimgraph",
+  "version": "1.1",
+  "name": "New graph",
+  "profile": "humanoid",
+  "parameters": [
+    {
+      "name": "speed",
+      "type": "float"
+    },
+    {
+      "name": "grounded",
+      "type": "bool"
+    },
+    {
+      "name": "mood",
+      "type": "int"
+    },
+    {
+      "name": "jump",
+      "type": "trigger"
+    },
+    {
+      "name": "wave",
+      "type": "float"
+    }
+  ],
+  "slots": [
+    "idle",
+    "walk",
+    "run",
+    "leap",
+    "wave"
+  ],
+  "masks": [
+    {
+      "name": "arm",
+      "entries": [
+        {
+          "role": "upper_arm_r",
+          "weight": 0.8,
+          "depth": 2
+        },
+        {
+          "joint": "head",
+          "branch": false
+        }
+      ]
+    }
+  ],
+  "root": "slot1",
+  "nodes": [
+    {
+      "id": "idle",
+      "type": "clip",
+      "slot": "idle"
+    },
+    {
+      "id": "walk",
+      "type": "clip",
+      "slot": "walk",
+      "sync": "feet"
+    },
+    {
+      "id": "run",
+      "type": "clip",
+      "slot": "run",
+      "rate": 1.13,
+      "sync": "feet"
+    },
+    {
+      "id": "leap",
+      "type": "clip",
+      "slot": "leap"
+    },
+    {
+      "id": "blend1d1",
+      "type": "blend1d",
+      "param": "speed",
+      "samples": [
+        {
+          "node": "idle",
+          "value": 0.0
+        },
+        {
+          "node": "walk",
+          "value": 1.517
+        },
+        {
+          "node": "run",
+          "value": 4.982
+        }
+      ]
+    },
+    {
+      "id": "stateMachine1",
+      "type": "stateMachine",
+      "entry": "ground",
+      "states": [
+        {
+          "name": "ground",
+          "node": "blend1d1"
+        },
+        {
+          "name": "leap",
+          "node": "leap"
+        },
+        {
+          "name": "state1",
+          "node": "idle"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ground",
+          "to": "leap",
+          "conditions": [
+            {
+              "param": "speed",
+              "op": ">",
+              "value": 0.35
+            },
+            {
+              "param": "jump"
+            }
+          ],
+          "priority": 2,
+          "blend": 0.125,
+          "mode": "inertialize"
+        },
+        {
+          "from": "leap",
+          "to": "ground",
+          "blend": 0.2,
+          "mode": "crossfade",
+          "exitTime": 0.85
+        },
+        {
+          "from": "*",
+          "to": "state1",
+          "conditions": [
+            {
+              "param": "mood",
+              "op": "==",
+              "value": 3
+            }
+          ],
+          "blend": 0.2,
+          "mode": "inertialize",
+          "canInterrupt": false
+        }
+      ]
+    },
+    {
+      "id": "clip1",
+      "type": "clip",
+      "slot": "wave"
+    },
+    {
+      "id": "layer1",
+      "type": "layer",
+      "base": "stateMachine1",
+      "layers": [
+        {
+          "node": "clip1",
+          "mode": "override",
+          "mask": "arm",
+          "weight": 0.65,
+          "weightParam": "wave",
+          "passthrough": false
+        }
+      ]
+    },
+    {
+      "id": "slot1",
+      "type": "slot",
+      "name": "body",
+      "source": "layer1"
+    }
+  ],
+  "editor": {
+    "nodes": {
+      "blend1d1": [
+        -840.0,
+        -60.0
+      ],
+      "clip1": [
+        -560.0,
+        60.0
+      ],
+      "idle": [
+        -1120.0,
+        -120.0
+      ],
+      "layer1": [
+        -280.0,
+        0.0
+      ],
+      "leap": [
+        -840.0,
+        60.0
+      ],
+      "run": [
+        -1120.0,
+        120.0
+      ],
+      "slot1": [
+        0.0,
+        0.0
+      ],
+      "stateMachine1": [
+        -560.0,
+        -60.0
+      ],
+      "walk": [
+        -1120.0,
+        0.0
+      ]
+    },
+    "states": {
+      "stateMachine1": {
+        "ground": [
+          -160.0,
+          0.0
+        ],
+        "leap": [
+          80.0,
+          -138.6
+        ],
+        "state1": [
+          80.0,
+          138.6
+        ]
+      }
+    },
+    "preview": {
+      "character": "Characters/goblin.omchar",
+      "slots": {
+        "idle": "file:Clips/Idle.omanim",
+        "leap": "file:Clips/Stab.omanim",
+        "run": "file:Clips/Walking.omanim",
+        "walk": "file:Clips/Walking.omanim",
+        "wave": "file:Clips/Smash.omanim"
+      }
+    }
+  }
+}

@@ -59,7 +59,7 @@ public final class BuiltinFileTypes {
     public static final FileType OMCHAR = FileType.of("omchar", "Character", ".omchar")
             .withSave("project", "Characters", "character");
 
-    /** Animation graphs (OM #157/#164, native .omanimgraph), edited in the Animation Graph tab. */
+    /** Animation graphs (OM #157/#164, native .omanimgraph), edited in the C++ editor and by the animgraph_* MCP tools. */
     public static final FileType OMANIMGRAPH = FileType.of("omanimgraph", "Animation Graph", ".omanimgraph")
             .withSave("project", "AnimGraphs", "graph");
 

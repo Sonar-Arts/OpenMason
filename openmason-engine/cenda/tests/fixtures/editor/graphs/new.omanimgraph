@@ -1,0 +1,10 @@
+{
+  "format": "omanimgraph",
+  "version": "1.1",
+  "name": "New graph",
+  "profile": "humanoid",
+  "parameters": [],
+  "slots": [],
+  "root": "",
+  "nodes": []
+}

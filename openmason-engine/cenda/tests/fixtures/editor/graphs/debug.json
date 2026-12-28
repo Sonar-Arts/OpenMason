@@ -1,0 +1,261 @@
+[ {
+  "time" : 0.75,
+  "nodes" : [ {
+    "id" : "idle",
+    "active" : false,
+    "influence" : 0.0,
+    "time" : 0.0,
+    "bound" : true,
+    "progress" : 0.0
+  }, {
+    "id" : "walk",
+    "active" : true,
+    "influence" : 0.49986,
+    "time" : 0.0475,
+    "bound" : true,
+    "progress" : 1.05938
+  }, {
+    "id" : "run",
+    "active" : true,
+    "influence" : 0.50014,
+    "time" : 0.0475,
+    "bound" : true,
+    "progress" : 1.05938
+  }, {
+    "id" : "leap",
+    "active" : false,
+    "influence" : 0.0,
+    "time" : 0.0,
+    "bound" : true,
+    "progress" : 0.0
+  }, {
+    "id" : "blend1d1",
+    "active" : true,
+    "influence" : 1.0,
+    "progress" : 1.05938,
+    "weights" : [ 0.0, 0.49986, 0.50014 ]
+  }, {
+    "id" : "stateMachine1",
+    "active" : true,
+    "influence" : 1.0,
+    "progress" : 1.05938,
+    "weights" : [ 1.0, 0.0, 0.0 ],
+    "state" : "ground",
+    "blend" : 1.0
+  }, {
+    "id" : "clip1",
+    "active" : true,
+    "influence" : 0.325,
+    "time" : 0.75,
+    "bound" : true,
+    "progress" : 0.83333
+  }, {
+    "id" : "layer1",
+    "active" : true,
+    "influence" : 1.0,
+    "progress" : 1.05938,
+    "weights" : [ 1.0, 0.325 ]
+  }, {
+    "id" : "slot1",
+    "active" : true,
+    "influence" : 1.0,
+    "progress" : 1.05938
+  } ],
+  "notifies" : [ ],
+  "curves" : { }
+}, {
+  "time" : 0.81667,
+  "nodes" : [ {
+    "id" : "idle",
+    "active" : false,
+    "influence" : 0.0,
+    "time" : 0.0,
+    "bound" : true,
+    "progress" : 0.0
+  }, {
+    "id" : "walk",
+    "active" : false,
+    "influence" : 0.0,
+    "time" : 0.0475,
+    "bound" : true,
+    "progress" : 0.0
+  }, {
+    "id" : "run",
+    "active" : false,
+    "influence" : 0.0,
+    "time" : 0.0475,
+    "bound" : true,
+    "progress" : 0.0
+  }, {
+    "id" : "leap",
+    "active" : true,
+    "influence" : 1.0,
+    "time" : 0.06667,
+    "bound" : true,
+    "progress" : 0.11111
+  }, {
+    "id" : "blend1d1",
+    "active" : false,
+    "influence" : 0.0,
+    "progress" : 0.0,
+    "weights" : [ 0.0, 0.49986, 0.50014 ]
+  }, {
+    "id" : "stateMachine1",
+    "active" : true,
+    "influence" : 1.0,
+    "progress" : 0.11111,
+    "weights" : [ 0.0, 1.0, 0.0 ],
+    "state" : "leap",
+    "blend" : 1.0
+  }, {
+    "id" : "clip1",
+    "active" : true,
+    "influence" : 0.325,
+    "time" : 0.81667,
+    "bound" : true,
+    "progress" : 0.90741
+  }, {
+    "id" : "layer1",
+    "active" : true,
+    "influence" : 1.0,
+    "progress" : 0.11111,
+    "weights" : [ 1.0, 0.325 ]
+  }, {
+    "id" : "slot1",
+    "active" : true,
+    "influence" : 1.0,
+    "progress" : 0.11111
+  } ],
+  "notifies" : [ ],
+  "curves" : { }
+}, {
+  "time" : 2.31667,
+  "nodes" : [ {
+    "id" : "idle",
+    "active" : false,
+    "influence" : 0.0,
+    "time" : 0.0,
+    "bound" : true,
+    "progress" : 0.0
+  }, {
+    "id" : "walk",
+    "active" : true,
+    "influence" : 0.49986,
+    "time" : 0.36767,
+    "bound" : true,
+    "progress" : 1.45958
+  }, {
+    "id" : "run",
+    "active" : true,
+    "influence" : 0.50014,
+    "time" : 0.36767,
+    "bound" : true,
+    "progress" : 1.45958
+  }, {
+    "id" : "leap",
+    "active" : false,
+    "influence" : 0.0,
+    "time" : 0.6,
+    "bound" : true,
+    "progress" : 0.0
+  }, {
+    "id" : "blend1d1",
+    "active" : true,
+    "influence" : 1.0,
+    "progress" : 1.45958,
+    "weights" : [ 0.0, 0.49986, 0.50014 ]
+  }, {
+    "id" : "stateMachine1",
+    "active" : true,
+    "influence" : 1.0,
+    "progress" : 1.45958,
+    "weights" : [ 1.0, 0.0, 0.0 ],
+    "state" : "ground",
+    "blend" : 1.0
+  }, {
+    "id" : "clip1",
+    "active" : true,
+    "influence" : 0.325,
+    "time" : 0.9,
+    "bound" : true,
+    "progress" : 1.0
+  }, {
+    "id" : "layer1",
+    "active" : true,
+    "influence" : 1.0,
+    "progress" : 1.45958,
+    "weights" : [ 1.0, 0.325 ]
+  }, {
+    "id" : "slot1",
+    "active" : true,
+    "influence" : 1.0,
+    "progress" : 1.45958
+  } ],
+  "notifies" : [ ],
+  "curves" : { }
+}, {
+  "time" : 2.51666,
+  "nodes" : [ {
+    "id" : "idle",
+    "active" : true,
+    "influence" : 1.0,
+    "time" : 0.2,
+    "bound" : true,
+    "progress" : 0.1
+  }, {
+    "id" : "walk",
+    "active" : false,
+    "influence" : 0.0,
+    "time" : 0.36767,
+    "bound" : true,
+    "progress" : 0.0
+  }, {
+    "id" : "run",
+    "active" : false,
+    "influence" : 0.0,
+    "time" : 0.36767,
+    "bound" : true,
+    "progress" : 0.0
+  }, {
+    "id" : "leap",
+    "active" : false,
+    "influence" : 0.0,
+    "time" : 0.6,
+    "bound" : true,
+    "progress" : 0.0
+  }, {
+    "id" : "blend1d1",
+    "active" : false,
+    "influence" : 0.0,
+    "progress" : 0.0,
+    "weights" : [ 0.0, 0.49986, 0.50014 ]
+  }, {
+    "id" : "stateMachine1",
+    "active" : true,
+    "influence" : 1.0,
+    "progress" : 0.1,
+    "weights" : [ 0.0, 0.0, 1.0 ],
+    "state" : "state1",
+    "blend" : 1.0
+  }, {
+    "id" : "clip1",
+    "active" : true,
+    "influence" : 0.325,
+    "time" : 0.9,
+    "bound" : true,
+    "progress" : 1.0
+  }, {
+    "id" : "layer1",
+    "active" : true,
+    "influence" : 1.0,
+    "progress" : 0.1,
+    "weights" : [ 1.0, 0.325 ]
+  }, {
+    "id" : "slot1",
+    "active" : true,
+    "influence" : 1.0,
+    "progress" : 0.1
+  } ],
+  "notifies" : [ ],
+  "curves" : { }
+} ]

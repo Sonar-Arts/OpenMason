@@ -3,6 +3,7 @@
 
 #include "app/character_workspace.hpp"
 #include "app/file_dialog.hpp"
+#include "app/graph_workspace.hpp"
 #include "app/hub.hpp"
 #include "app/preferences_window.hpp"
 #include "app/save_flow.hpp"
@@ -37,6 +38,7 @@ public:
 
     Viewer& viewer() { return *viewer_; }
     CharacterWorkspace& characters() { return *characters_; }
+    GraphWorkspace& graphs() { return *graphs_; }
     Workspaces& workspaces() { return workspaces_; }
     ProjectBrowser& browser() { return browser_; }
     SaveFlow& saving() { return saving_; }
@@ -53,6 +55,8 @@ private:
     void create_project(const std::string& name, const fs::path& folder, const ProjectTemplate& t, const std::string& target);
     void close_project();
     void new_character();  // of a model somebody picks
+    std::vector<std::string> model_extensions() const;
+    fs::path folder() const;  // where dialogs begin
     void apply_look();
     void apply_general();
     void draw_menus();
@@ -84,6 +88,7 @@ private:
     Workspaces workspaces_;
     std::shared_ptr<Viewer> viewer_;
     std::shared_ptr<CharacterWorkspace> characters_;
+    std::shared_ptr<GraphWorkspace> graphs_;
     Hub hub_;
     PreferencesWindow preferences_window_;
 

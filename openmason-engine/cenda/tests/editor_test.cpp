@@ -6,6 +6,9 @@
 #include "core/log.hpp"
 #include "core/project.hpp"
 #include "model/character_document.hpp"
+#include "model/graph_preview.hpp"
+#include "view/canvas_view.hpp"
+#include "view/eyes.hpp"
 #include "model/model_file.hpp"
 #include "model/native_history.hpp"
 #include "model/pick_table.hpp"
@@ -839,6 +842,373 @@ void characters() {
     CHECK(!refusal([&] { CharacterDocument(folder / "broken.omchar", {}, e.known); }).empty());
 }
 
+// --- Animation graphs ---
+
+// The goblin with its roles, and its clips as files, as GraphStepsFixtureTest makes them.
+void put_goblin(const fs::path& project, const Contributions& known) {
+    std::string error;
+    const auto archive = open_archive(kGame / "sbe/Mobs/SB_Goblin.sbe", &error);
+    for (const std::string& entry : archive->list("")) {
+        if (entry.ends_with("clip.omanim")) put(project / "Clips" / (to_utf8(from_utf8(entry).parent_path().filename()) + ".omanim"), *archive->read(entry));
+    }
+    CharacterDocument c(base_model("SB_Goblin.sbe", project / "Models/goblin.omo"), project, known);
+    c.auto_map();
+    CHECK(c.save_as(project / "Characters/goblin.omchar", &error) == SaveResult::saved);
+}
+
+// The steps of GraphStepsFixtureTest (openmason-tool), which recorded the files from the Java editor.
+void graph_steps(const fs::path& project, const Contributions& known) {
+    GraphDocument g{fs::path()};
+    std::string error;
+    const auto same = [&](const char* step) {
+        const std::string name = std::string(step) + ".omanimgraph";
+        CHECK(g.save_as(project / "AnimGraphs" / name, &error) == SaveResult::saved && !g.unsaved());
+        if (read_file(g.path()) != read_file(kFixtures / "graphs" / name)) std::fprintf(stderr, "%s is another graph\n", step), ++failures;
+    };
+    const auto edit = [&](const char* what, Object members, const char* key = "") { g.edit("Edit", key, {operation(what, std::move(members))}); };
+    const auto node = [&](const char* id, const char* member, Value v) { edit("node", {{"id", id}, {member, std::move(v)}}, id); };
+    const auto link = [&](const char* parent, const char* child, const char* at) { edit("link", {{"parent", parent}, {"child", child}, {"at", at}}); };
+    const auto in_machine = [&](const char* what, Object members, const char* key = "") {
+        g.edit("Edit", key, {operation(what, {{"machine", "stateMachine1"}}, std::move(members))});
+    };
+    CHECK(g.title() == "New graph" && !g.unsaved());
+    same("new");
+
+    using Named = std::pair<const char*, const char*>;
+    for (const auto& [name, type] : {Named{"speed", "float"}, {"turn", "vec2"}, {"grounded", "bool"}, {"mood", "int"}, {"jump", "trigger"}, {"aim", "float"}}) {
+        edit("param", {{"name", name}, {"type", type}});
+    }
+    for (const char* s : {"idle", "walk", "run", "leap", "wave"}) edit("slot", {{"name", s}});
+    CHECK(g.add_node("clip", -400.04, 12.36) == "clip1" && g.add_node("clip", -400, 140) == "clip2" && g.add_node("clip", -400, 268.75) == "clip3");
+    CHECK(g.add_node("clip", -400, 400) == "clip4" && g.add_node("blend1d", -100, 60) == "blend1d1" && g.add_node("stateMachine", 180, 60) == "stateMachine1");
+    for (const auto& [from, to] : {Named{"clip1", "idle"}, {"clip2", "walk"}, {"clip3", "run"}, {"clip4", "leap"}}) node(from, "rename", to);
+    for (const char* s : {"idle", "walk", "run", "leap"}) node(s, "slot", s);
+    node("run", "rate", 1.13f);
+    node("run", "rateParam", "aim");
+    node("walk", "sync", "feet");
+    node("run", "sync", "feet");
+    node("run", "rateParam", {});
+    node("blend1d1", "param", "speed");
+    same("nodes");
+
+    for (const char* s : {"idle", "walk", "run"}) link("blend1d1", s, "append");
+    edit("sample", {{"node", "blend1d1"}, {"index", 1}, {"value", 1.517}});
+    edit("sample", {{"node", "blend1d1"}, {"index", 2}, {"value", 4.982}});
+    edit("position", {{"node", "run"}, {"x", -420.3}, {"y", 301.1}});
+    link("stateMachine1", "blend1d1", "append");
+    link("stateMachine1", "leap", "append");
+    edit("unlink", {{"parent", "blend1d1"}, {"at", "sample:0"}});
+    link("blend1d1", "idle", "append");
+    edit("sample", {{"node", "blend1d1"}, {"index", 2}, {"value", 0.0}});
+    same("linked");
+
+    in_machine("state", {{"name", "blend1d1"}, {"rename", "ground"}});
+    CHECK(g.add_state("stateMachine1", true, 40, -90) == "conduit1" && g.add_state("stateMachine1", false, 200, 50) == "state1");
+    in_machine("state", {{"name", "state1"}, {"node", "idle"}});
+    in_machine("position", {{"state", "leap"}, {"x", 150.2}, {"y", -20.7}});
+    in_machine("transition", {{"from", "ground"}, {"to", "leap"}});
+    in_machine("transition", {{"from", "leap"}, {"to", "ground"}});
+    in_machine("transition", {{"from", "*"}, {"to", "state1"}});
+    in_machine("transition", {{"index", 0}, {"conditions", Array{Object{{"param", "speed"}, {"op", ">"}, {"value", 0.35f}}, Object{{"param", "jump"}}}}});
+    in_machine("transition", {{"index", 0}, {"priority", 2}});
+    in_machine("transition", {{"index", 0}, {"blend", 0.125f}});
+    in_machine("transition", {{"index", 1}, {"mode", "crossfade"}});
+    in_machine("transition", {{"index", 1}, {"exitTime", 1.0}});
+    in_machine("transition", {{"index", 1}, {"exitTime", 0.85f}});
+    in_machine("transition", {{"index", 2}, {"canInterrupt", false}});
+    in_machine("transition", {{"index", 2}, {"conditions", Array{Object{{"param", "mood"}, {"op", "=="}, {"value", 3}}}}});
+    in_machine("state", {{"name", "conduit1"}, {"remove", true}});
+    same("machine");
+
+    CHECK(g.add_node("clip", 180, 300) == "clip1");
+    node("clip1", "slot", "wave");
+    g.add_node("layer", 460, 60);
+    link("layer1", "stateMachine1", "base");
+    link("layer1", "clip1", "append");
+    edit("mask", {{"name", "arm"}, {"entries", Array{Object{{"role", "upper_arm_r"}, {"weight", 0.8f}, {"depth", 2}}, Object{{"joint", "head"}, {"branch", false}}}}});
+    node("layer1", "layers", Array{Object{{"node", "clip1"}, {"mask", "arm"}, {"weight", 0.65f}, {"weightParam", "aim"}, {"passthrough", false}}});
+    g.add_node("slot", 740, 60);
+    node("slot1", "name", "body");
+    link("slot1", "layer1", "source");
+    edit("graph", {{"root", "slot1"}});
+    edit("param", {{"name", "turn"}, {"remove", true}});
+    edit("param", {{"name", "aim"}, {"rename", "wave"}});
+    CHECK(g.state()->valid && g.state()->root() == "slot1" && g.state()->member("nodes", "layer1")["layers"].at_pointer("/0/weightParam").as_string() == "wave");
+    same("finished");
+    edit("layout", {{"onlyMissing", false}});
+    same("laid-out");
+
+    g.set_character("Characters/goblin.omchar");
+    for (const auto& [slot, clip] : {Named{"idle", "Idle"}, {"walk", "Walking"}, {"run", "Walking"}, {"leap", "Stab"}, {"wave", "Smash"}}) {
+        g.set_clip(slot, "file:Clips/" + std::string(clip) + ".omanim");
+    }
+    same("preview");
+
+    // Played, the debugger says what the Java editor's said.
+    const Value recorded = *parse_json(*read_file(kFixtures / "graphs/debug.json"));
+    GraphPreview p(g, project, known);
+    p.follow();
+    CHECK(p.running() && p.problem().empty() && p.trouble("idle").empty());
+    const auto steps = [&](int n, float seconds) {
+        while (n-- > 0) p.step(seconds);
+    };
+    std::size_t at = 0;
+    const auto says = [&] {
+        const Value& was = (*recorded.array())[at++];
+        const GraphDebug is = p.debug();
+        const auto near = [](const Value& a, float b) { return std::abs(a.as_number(-1) - static_cast<double>(b)) < 2e-4; };
+        CHECK(near(was["time"], is.time) && was["nodes"].array()->size() == is.nodes.size());
+        for (const Value& w : *was["nodes"].array()) {
+            const GraphDebug::Node& n = *is.node(w["id"].as_string());
+            CHECK(w["active"].as_bool(false) == n.active && near(w["influence"], n.influence) && near(w["progress"], n.progress));
+            CHECK(!w.find("time") || (near(w["time"], n.time) && n.clip && w["bound"].as_bool(false) == n.bound));
+            CHECK(w["state"].as_string() == n.state && (!w.find("blend") || near(w["blend"], n.blend)));
+            if (const Array* weights = w["weights"].array()) CHECK(std::ranges::equal(*weights, n.weights, near));
+        }
+    };
+    p.set("speed", {3.25f, 0});
+    p.set("wave", {0.5f, 0});
+    p.restart();
+    steps(45, 1.f / 60);
+    says();
+    p.fire("jump");
+    steps(4, 1.f / 60);
+    says();
+    steps(90, 1.f / 60);
+    says();
+    p.set("mood", {3, 0});
+    steps(6, 1.f / 30);
+    says();
+}
+
+// The debugger's numbers and the pose, against the engine alone: no document, no preview.
+void graph_without_editor(const fs::path& project, const Contributions& known) {
+    const fs::path file = project / "AnimGraphs/preview.omanimgraph";
+    const GraphDocument g(file);
+    GraphPreview p(g, project, known);
+    p.follow();
+    p.set("speed", {2.5f, 0});
+    p.restart();
+
+    const CharacterDocument c(project / "Characters/goblin.omchar", project, known);
+    const std::string text = *read_file(file);
+    const Handle<cg_graph, cg_graph_destroy> graph(cg_graph_read(text.data(), static_cast<std::int64_t>(text.size()), nullptr));
+    const Handle<cg_instance, cg_instance_destroy> alone(cg_instance_create(graph.get(), c.rig(), c.definition(), nullptr));
+    for (const auto& [slot, source] : g.state()->clips) {
+        const std::string bytes = *read_file(project / source.substr(5));
+        const Handle<cm_clip, cm_clip_destroy> clip(cm_clip_read(reinterpret_cast<const std::uint8_t*>(bytes.data()), static_cast<std::int64_t>(bytes.size()), nullptr));
+        CHECK(cg_instance_bind_slot(alone.get(), cg_graph_slot_find(graph.get(), slot.c_str()), clip.get(), nullptr) == CG_OK);
+    }
+    cg_instance_set_float(alone.get(), cg_graph_param_find(graph.get(), "speed"), 2.5f);
+    std::vector<float> skin(c.joints().size() * 16), world(skin.size());
+    std::vector<cg_node_debug> nodes(static_cast<std::size_t>(cg_graph_node_count(graph.get())));
+    bool same = true, leapt = false;
+    for (int i = 0; i < 200; ++i) {
+        if (i == 60) {
+            p.fire("jump");
+            cg_instance_fire_trigger(alone.get(), cg_graph_param_find(graph.get(), "jump"));
+        }
+        const float seconds = i % 3 == 0 ? 0.02f : 0.0131f;
+        CHECK(p.step(seconds) && cg_instance_evaluate(alone.get(), seconds, nullptr, 0, nullptr, skin.data(), world.data(), nullptr) == CG_OK);
+        cg_instance_debug(alone.get(), nodes.data());
+        const GraphDebug d = p.debug();
+        for (std::size_t n = 0; n < nodes.size(); ++n) {
+            const GraphDebug::Node& is = d.nodes[n];
+            same &= is.influence == nodes[n].influence && is.time == nodes[n].time && is.progress == nodes[n].progress && is.active == ((nodes[n].flags & CG_DEBUG_ACTIVE) != 0);
+            std::vector<float> weights(is.weights.size());
+            if (!weights.empty()) cg_instance_debug_weights(alone.get(), static_cast<int>(n), weights.data(), static_cast<int>(weights.size()));
+            same &= weights == is.weights;
+            leapt |= is.state == "leap";
+        }
+        same &= std::equal(skin.begin(), skin.end(), p.skin()) && std::equal(world.begin(), world.end(), p.world());
+    }
+    CHECK(same && leapt);
+}
+
+void graphs() {
+    const TempFolder folder;
+    Editor e(folder / "settings");
+    e.host.load({kFixtures / "plugins"});
+    const fs::path project = folder / "Game";
+    put_goblin(project, e.known);
+    graph_steps(project, e.known);
+    graph_without_editor(project, e.known);
+
+    // Opened and saved nothing changes, however the file was written; an edit taken back neither.
+    std::string error, spaced = write_json(*parse_json(*read_file(project / "AnimGraphs/finished.omanimgraph")));
+    spaced.insert(1, "\n\n\t");
+    put(project / "own.omanimgraph", spaced);
+    GraphDocument own(project / "own.omanimgraph");
+    CHECK(own.title() == "own" && !own.unsaved() && own.save(false, &error) == SaveResult::saved && read_file(own.path()) == spaced);
+    own.edit("Rename", {}, {operation("graph", {{"name", "Mine"}})});
+    CHECK(own.unsaved() && own.bytes() != spaced && own.history().undo_label() == "Rename" && own.history().undo() && own.bytes() == spaced && !own.unsaved());
+
+    // All operations of an edit or none; a drag is one step.
+    const auto before = own.state();
+    CHECK(refusal([&] { own.edit("Two", {}, {operation("slot", {{"name", "extra"}}), operation("link", {{"parent", "idle"}, {"child", "walk"}})}); }).contains("ops[1]"));
+    CHECK(own.state() == before && !own.history().can_undo());
+    for (const double x : {1.0, 2.0, 3.0}) own.edit("Move", "move", {operation("position", {{"node", "idle"}, {"x", x}, {"y", 0}})});
+    CHECK(own.state()->node("idle")->x == 3 && own.history().undo() && !own.history().can_undo() && before->nodes.size() == own.state()->nodes.size());
+
+    // The preview follows the graph: it goes on in its state with its values, waits while there are errors, and does not mind the
+    // canvas.
+    GraphDocument g(project / "AnimGraphs/preview.omanimgraph");
+    GraphPreview p(g, project, e.known);
+    p.follow();
+    p.set("speed", {2, 0});
+    for (int i = 0; i < 30; ++i) p.step(1.f / 60);
+    p.fire("jump");
+    for (int i = 0; i < 6; ++i) p.step(1.f / 60);
+    CHECK(p.debug().node("stateMachine1")->state == "leap");
+    const float walked = p.debug().node("leap")->time;
+    g.edit("Move", {}, {operation("position", {{"node", "leap"}, {"x", 5}, {"y", 5}})});
+    p.follow();
+    p.step(0);
+    CHECK(p.debug().node("leap")->time == walked);
+    g.edit("Rate", {}, {operation("node", {{"id", "walk"}, {"rate", 0.5}})});
+    p.follow();
+    CHECK(p.debug().node("stateMachine1")->state == "leap" && p.value("speed")[0] == 2 && p.skin());
+    // Also over many in a row, as while a value is dragged.
+    for (const double rate : {0.6, 0.7, 0.8}) {
+        g.edit("Rate", "rate", {operation("node", {{"id", "walk"}, {"rate", rate}})});
+        p.follow();
+    }
+    p.step(1.f / 60);
+    CHECK(p.debug().node("stateMachine1")->state == "leap");
+    g.edit("Break", {}, {operation("node", {{"id", "blend1d1"}, {"param", "grounded"}})});
+    p.follow();
+    CHECK(!g.state()->valid && !p.running() && p.problem().contains("errors") && !p.step(0.1f) && !g.compile());
+    CHECK(std::ranges::contains(g.state()->problems, "blend1d1", &GraphState::Problem::node) && g.save(false, &error) == SaveResult::saved);
+    g.history().undo();
+    p.follow();
+    for (int i = 0; i < 3; ++i) p.step(1.f / 60);
+    CHECK(p.running() && p.debug().node("stateMachine1")->state == "leap");
+    p.restart();
+    CHECK(p.step(0) && p.debug().node("stateMachine1")->state == "ground" && p.debug().time == 0);
+    p.travel("stateMachine1", "leap");
+    p.step(0.01f);
+    CHECK(p.debug().node("stateMachine1")->state == "leap");
+
+    // Clips that are not there, and a character that is not. A model alone will do, with the clips it has.
+    g.set_clip("idle", "file:Clips/none.omanim");
+    p.follow();
+    CHECK(p.running() && p.trouble("idle").contains("none.omanim") && p.trouble("walk").empty());
+    g.set_character("nobody.omchar");
+    p.follow();
+    CHECK(!p.running() && !p.character() && p.problem().contains("nobody.omchar"));
+    g.set_character(to_utf8(kGame / "sbe/Mobs/SB_Goblin.sbe"));
+    g.set_clip("idle", "model:Idle");
+    p.follow();
+    CHECK(p.running() && std::ranges::contains(p.model_clips(), "Idle") && std::ranges::contains(p.model_clips(), "Walking") && p.trouble("idle").empty());
+
+    // A default counts until somebody sets the value.
+    g.edit("Default", {}, {operation("param", {{"name", "grounded"}, {"default", true}})});
+    CHECK(p.value("grounded")[0] == 1);
+    p.set("grounded", {0, 0});
+    CHECK(p.value("grounded")[0] == 0);
+    CHECK(!refusal([&] { GraphDocument(folder / "none.omanimgraph"); }).empty());
+    put(folder / "broken.omanimgraph", "{\"nodes\": 3}");
+    CHECK(!refusal([&] { GraphDocument(folder / "broken.omanimgraph"); }).empty());
+}
+
+// As a character sees itself: layers for first person are on, and all but its arms is gone.
+void first_person() {
+    const TempFolder folder;
+    Editor e(folder / "settings");
+    e.host.load({kFixtures / "plugins"});
+    put_goblin(folder.path(), e.known);
+    GraphDocument g{fs::path()};
+    g.edit("Make", {}, {operation("param", {{"name", "own"}, {"type", "float"}}), operation("slot", {{"name", "idle"}}), operation("slot", {{"name", "stab"}}),
+                        operation("node", {{"id", "body"}, {"type", "clip"}, {"slot", "idle"}}), operation("node", {{"id", "arms"}, {"type", "clip"}, {"slot", "stab"}}),
+                        operation("node", {{"id", "all"}, {"type", "layer"}, {"base", "body"},
+                                           {"layers", Array{Object{{"node", "arms"}, {"weightParam", "own"}, {"view", "firstPerson"}}}}}),
+                        operation("graph", {{"root", "all"}})});
+    g.set_character("Characters/goblin.omchar");
+    g.set_clip("idle", "file:Clips/Idle.omanim");
+    g.set_clip("stab", "file:Clips/Stab.omanim");
+    GraphPreview p(g, folder.path(), e.known);
+    p.follow();
+    CHECK(p.running());
+    const Mat4 still = identity();
+    std::vector<float> skin, world;
+    CHECK(!p.pose_first_person(still.data(), skin, world));
+    const std::size_t joints = p.character()->joints().size() * 16;
+    const auto differs = [&] {
+        for (int i = 0; i < 20; ++i) p.step(0.02f);
+        CHECK(p.pose_first_person(still.data(), skin, world));
+        return !std::equal(skin.begin(), skin.end(), p.skin(), p.skin() + joints);
+    };
+    CHECK(!differs());
+    p.set_first_person(true);
+    CHECK(differs() && p.value("own")[0] == 0);
+
+    EyesView eyes;
+    const auto pose = [&](const float* base, auto& s, auto& w) { return p.pose_first_person(base, s, w); };
+    CHECK(eyes.look(*p.character(), p.skin(), p.world(), pose, 1.5f) && eyes.problem().empty());
+    const auto size_of = [&](const char* role) {
+        const auto j = static_cast<std::size_t>(p.character()->joint_index(*p.character()->state()->joint_of(role)));
+        const float* m = eyes.skin() + j * 16;
+        return std::abs(m[0]) + std::abs(m[1]) + std::abs(m[2]);
+    };
+    CHECK(size_of("hand_r") > 0.01f && size_of("head") < 1e-6f && size_of("hips") < 1e-6f);
+    const float ahead = eyes.lens().view[10];  // it looks to -Z
+    CHECK(ahead > 0.999f);
+    eyes.turn(-360, 0);  // a quarter to the left
+    CHECK(std::abs(eyes.yaw - 90) < 1e-3f && eyes.look(*p.character(), p.skin(), p.world(), pose, 1.5f) && std::abs(eyes.lens().view[2] - 1) < 1e-3f);
+    eyes.turn(0, -10000);
+    eyes.zoom(1000);
+    CHECK(eyes.pitch == Camera::kMaxPitch && eyes.fov == EyesView::kMinFov);
+    CHECK(!eyes.look(*p.character(), nullptr, nullptr, pose, 1) && !eyes.problem().empty());
+    p.set_first_person(false);
+    CHECK(!differs());
+}
+
+// GraphCanvasViewTest's cases (openmason-tool), for the canvas both graph editors get.
+void canvas() {
+    const auto near = [](double a, double b) { return std::abs(a - b) < 1e-9; };
+    const std::vector<CanvasBox> boxes{CanvasBox::of(0, 0, 160, 1, 2), CanvasBox::of(300, 40, 160, 3, 1)};
+    CanvasView v;
+    v.pan(37, -12);
+    v.set_zoom(1.7);
+    const CanvasPoint there = v.to_canvas(v.to_screen({123.5, -48}));
+    CHECK(near(there.x, 123.5) && near(there.y, -48));
+    const CanvasPoint under = v.to_canvas({250, 180});
+    v.zoom_about({250, 180}, 1.2);
+    CHECK(near(v.zoom(), 2.04) && near(v.to_screen(under).x, 250) && near(v.to_screen(under).y, 180));
+    v.zoom_about({}, 1000);
+    CHECK(v.zoom() == CanvasView::kMaxZoom);
+    v.zoom_about({}, 1e-6);
+    CHECK(v.zoom() == CanvasView::kMinZoom);
+
+    const CanvasBox high = CanvasBox::of(10, 20, 10, 4, 2);
+    CHECK(near(high.height, CanvasBox::kHeader + 4 * CanvasBox::kRow + CanvasBox::kFooter) && high.width == CanvasBox::kMinWidth);
+    CHECK(near(CanvasBox::of(0, 0, 200, 0, 0).height, CanvasBox::kHeader + CanvasBox::kRow + CanvasBox::kFooter));
+    CHECK(high.pin(false, 1).x == 10 && near(high.pin(false, 1).y, 20 + CanvasBox::kHeader + 1.5 * CanvasBox::kRow) && high.pin(true, 0).x == 10 + high.width);
+
+    v = {};
+    const std::vector<CanvasBox> stacked{CanvasBox::of(0, 0, 200, 1, 1), CanvasBox::of(50, 10, 200, 1, 1)};
+    CHECK(v.box_at(stacked, {60, 30}) == 1 && v.box_at(stacked, {10, 30}) == 0 && v.box_at(stacked, {900, 900}) == -1);
+    const CanvasPoint in = boxes[1].pin(false, 2), out = boxes[1].pin(true, 0);
+    CHECK((v.pin_at(boxes, in, 8) == CanvasView::Pin{1, false, 2}) && (v.pin_at(boxes, out, 8) == CanvasView::Pin{1, true, 0}));
+    CHECK((v.boxes_in(boxes, {-10, -10}, {50, 50}) == std::vector{0}) && (v.boxes_in(boxes, {470, 100}, {-5, -5}) == std::vector{0, 1}) && v.boxes_in(boxes, {600, 600}, {700, 700}).empty());
+    const std::vector curves{CanvasCurve::between({0, 0}, {300, 100}), CanvasCurve::between({0, 200}, {300, 300})};
+    const CanvasPoint middle = curves[0].at(0.5);
+    CHECK(near(curves[0].at(0).x, 0) && near(curves[0].at(1).y, 100) && curves[0].distance({0, 0}) < 1e-6);
+    CHECK(v.curve_at(curves, {middle.x + 2, middle.y + 2}, 7) == 0 && v.curve_at(curves, {middle.x + 40, middle.y - 40}, 7) == -1 && v.curve_at(curves, curves[1].at(0.3), 7) == 1);
+    v.pan(100, 50);
+    v.set_zoom(2);
+    const CanvasPoint pin = v.to_screen(boxes[0].pin(true, 1));
+    CHECK((v.pin_at(boxes, {pin.x + 3, pin.y - 2}, 10) == CanvasView::Pin{0, true, 1}) && v.pin_at(boxes, {pin.x + 40, pin.y}, 10).box == -1);
+
+    v.frame(boxes, 800, 600);
+    for (const CanvasBox& b : boxes) {
+        const CanvasPoint low = v.to_screen({b.x, b.y}), top = v.to_screen({b.x + b.width, b.y + b.height});
+        CHECK(low.x >= 0 && low.y >= 0 && top.x <= 800 && top.y <= 600);
+    }
+    v.frame({}, 800, 600);
+    CHECK(v.zoom() == 1);
+}
+
 void resources() {
     for (const char* id : {"mason-spectrum-dark", "mason-spectrum-light"}) {
         const Theme t = Theme::from_json(*parse_json(*embedded_file(std::string("/themes/") + id + ".json")));
@@ -863,7 +1233,7 @@ void resources() {
 
 }  // namespace
 
-// One part a process, so that they run side by side: core, plugins, characters, models [another game's resources].
+// One part a process, so that they run side by side: core, plugins, characters, graphs, models [another game's resources].
 int main(int argc, char** argv) {
     const std::string_view part = argc > 1 ? argv[1] : "";
     if (part == "core") {
@@ -877,6 +1247,7 @@ int main(int argc, char** argv) {
         native_histories();
         assets();
         gizmo();
+        canvas();
         schemas();
         resources();
     } else if (part == "plugins") {
@@ -886,6 +1257,9 @@ int main(int argc, char** argv) {
         models(argc > 2 ? fs::path(argv[2]) : kGame);
     } else if (part == "characters") {
         characters();
+    } else if (part == "graphs") {
+        graphs();
+        first_person();
     } else if (part == "projects") {  // by hand: any folder of projects, only read
         int files = 0;
         for (fs::recursive_directory_iterator it(argc > 2 ? argv[2] : "."), end; it != end; ++it) {
@@ -897,7 +1271,7 @@ int main(int argc, char** argv) {
         }
         std::printf("%d projects\n", files);
     } else {
-        std::fprintf(stderr, "core, plugins, models or characters?\n");
+        std::fprintf(stderr, "core, plugins, models, characters or graphs?\n");
         return 2;
     }
     if (failures) std::fprintf(stderr, "%d checks failed\n", failures.load());

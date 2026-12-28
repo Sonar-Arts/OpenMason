@@ -26,7 +26,7 @@ import java.util.function.Supplier;
 
 /**
  * The {@code animgraph_*} MCP tools' backend (OpenMason #164): every call runs on the main thread against the ONE
- * graph the Animation Graph tab shows ({@link AnimGraphSessions}); each apply is ONE native undo step (all or
+ * graph that is open ({@link AnimGraphSessions}); each apply is ONE native undo step (all or
  * nothing). The edits, checks, compilation and evaluation are native; this class marshals and shapes replies.
  */
 public final class AnimGraphEditingService {
@@ -45,7 +45,7 @@ public final class AnimGraphEditingService {
 
     private AnimGraphSessions sessions() {
         AnimGraphSessions s = sessions.get();
-        if (s == null) throw new IllegalStateException("the Animation Graph workspace is unavailable");
+        if (s == null) throw new IllegalStateException("animation graphs are unavailable");
         return s;
     }
 

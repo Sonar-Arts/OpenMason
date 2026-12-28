@@ -54,7 +54,7 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
       plugins_(known_, targets_, paths.plugin_settings()), keys_(known_.commands, preferences_),
       projects_(paths.config / "recent-projects.json", projects_folder(preferences_, paths)),
       project_(std::make_shared<OpenProject>(*this)),
-      saving_(dialog_, known_, [this] { return session_.is_open() ? session_.root() : projects_.base(); }),
+      saving_(dialog_, known_, [this] { return folder(); }),
       browser_(known_, targets_, session_, preferences_,
                {[this](const Asset& a) { open_path(a.path); }, [this](std::string_view type) { return workspaces_.opener_of(type) != nullptr; },
                 [this](const fs::path& p) {
@@ -71,6 +71,7 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
                 }}),
       workspaces_(preferences_), viewer_(std::make_shared<Viewer>(known_, targets_, session_, preferences_, browser_)),
       characters_(std::make_shared<CharacterWorkspace>(known_, session_, preferences_, saving_)),
+      graphs_(std::make_shared<GraphWorkspace>(known_, session_, preferences_, saving_)),
       hub_(projects_, known_, dialog_,
            {[this](const fs::path& p) { open_path(p); },
             [this](const std::string& n, const fs::path& f, const ProjectTemplate& t, const std::string& g) { create_project(n, f, t, g); },
@@ -96,6 +97,12 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
     viewer_->on_drop = [this](const fs::path& p) { open_path(p); };
     viewer_->takes = [this](std::string_view type) { return workspaces_.opener_of(type) != nullptr; };
     characters_->on_new = [this] { new_character(); };
+    graphs_->pick_character = [this](GraphWorkspace::Chosen chosen) {
+        auto extensions = model_extensions();
+        extensions.emplace_back(CharacterDocument::kExtension);
+        dialog_.open_file("Character or Model", folder(), std::move(extensions), std::move(chosen));
+    };
+    graphs_->pick_clip = [this](GraphWorkspace::Chosen chosen) { dialog_.open_file("Animation", folder(), {".omanim"}, std::move(chosen)); };
     saving_.on_saved = [this](const Savable& s) {
         say("Saved " + s.title());
         browser_.refresh();
@@ -144,6 +151,8 @@ void Editor::register_core() {
     workspaces_.open(Viewer::kId);
     workspaces_.registry().add(kCoreId, {CharacterWorkspace::kId, "Character", true, CharacterWorkspace::kLayoutVersion, characters_, "CHARACTER"});
     workspaces_.openers().add(kCoreId, {"omchar", CharacterWorkspace::kId});
+    workspaces_.registry().add(kCoreId, {GraphWorkspace::kId, "Animation Graph", true, GraphWorkspace::kLayoutVersion, graphs_, "ANIMGRAPH"});
+    workspaces_.openers().add(kCoreId, {"omanimgraph", GraphWorkspace::kId});
 
     int order = 0;
     const auto command = [&](const char* menu, const char* id, const char* title, const char* key, std::function<void()> run,
@@ -167,7 +176,7 @@ void Editor::register_core() {
         for (const FileType* t : std::as_const(known_.file_types).all()) {
             if (workspaces_.opener_of(t->id)) extensions.push_back(t->extension);
         }
-        dialog_.open_file("Open File", session_.is_open() ? session_.root() : projects_.base(), extensions, [this](const fs::path& p) { open_path(p); });
+        dialog_.open_file("Open File", folder(), extensions, [this](const fs::path& p) { open_path(p); });
     });
     command("File", "file.save", "Save", "Ctrl+S", [this] { saving_.save({active()}); }, [this] { return active() != nullptr; }, true);
     command("File", "file.save_as", "Save As...", "Ctrl+Shift+S", [this] { saving_.save_as(active()); }, [this] { return active() != nullptr; });
@@ -198,19 +207,33 @@ void Editor::register_core() {
     command("View", "viewer.play", "Play / Pause", "Space", [this] { viewer_->toggle_play(); }, model, false, Viewer::kId);
     command("View", "character.frame", "Frame Character", "F", [this] { characters_->frame(); }, [this] { return characters_->active() != nullptr; }, false,
             CharacterWorkspace::kId);
+    const auto graph = [this] { return graphs_->active() != nullptr; };
+    command("View", "graph.frame", "Frame Graph", "F", [this] { graphs_->frame(); }, graph, false, GraphWorkspace::kId);
+    command("View", "graph.play", "Play / Pause Preview", "Space", [this] { graphs_->toggle_play(); }, graph, false, GraphWorkspace::kId);
     command("View", "layout.reset", "Reset Layout", "", [this] { workspaces_.reset_layout(workspaces_.active()); },
             [this] { return !in_hub_ && !workspaces_.active().empty(); }, true);
     command("Tools", "character.new", "New Character from Model...", "", [this] { new_character(); });
+    command("Tools", "graph.new", "New Animation Graph", "", [this] {
+        in_hub_ = false;
+        workspaces_.open(GraphWorkspace::kId);
+        graphs_->create();
+    });
     command("Help", "editor.plugins", "Plugins...", "", [this] { preferences_window_.open("plugins"); });
     command("Help", "editor.about", "About Open Mason", "", [this] { about_ = true; });
 }
 
-void Editor::new_character() {
-    std::vector<std::string> extensions;
-    for (const FileType* t : std::as_const(known_.file_types).all()) {
-        if (ModelFile::can_open(from_utf8("model" + t->extension), known_)) extensions.push_back(t->extension);
+fs::path Editor::folder() const { return session_.is_open() ? session_.root() : projects_.base(); }
+
+std::vector<std::string> Editor::model_extensions() const {
+    std::vector<std::string> out;
+    for (const FileType* t : known_.file_types.all()) {
+        if (ModelFile::can_open(from_utf8("model" + t->extension), known_)) out.push_back(t->extension);
     }
-    dialog_.open_file("New Character from Model", session_.is_open() ? session_.root() : projects_.base(), extensions, [this](const fs::path& p) {
+    return out;
+}
+
+void Editor::new_character() {
+    dialog_.open_file("New Character from Model", folder(), model_extensions(), [this](const fs::path& p) {
         in_hub_ = false;
         workspaces_.open(CharacterWorkspace::kId);
         if (std::string error; !characters_->create(p, &error)) {

@@ -121,8 +121,8 @@ void Viewport::resize(int width, int height) {
 
 void Viewport::render(int width, int height, const Camera& camera, std::span<const Scene> scenes, const ViewOptions& options) {
     resize(std::max(1, width), std::max(1, height));
-    const Mat4 view = view_ = camera.view();
-    const Mat4 projection = projection_ = camera.projection(static_cast<float>(width_) / static_cast<float>(height_));
+    const Mat4 view = view_ = options.lens ? options.lens->view : camera.view();
+    const Mat4 projection = projection_ = options.lens ? options.lens->projection : camera.projection(static_cast<float>(width_) / static_cast<float>(height_));
     glBindFramebuffer(GL_FRAMEBUFFER, frame_);
     glViewport(0, 0, width_, height_);
     glDisable(GL_SCISSOR_TEST);
@@ -139,7 +139,7 @@ void Viewport::render(int width, int height, const Camera& camera, std::span<con
     drawn_.resize(scenes.size());
     for (std::size_t i = 0; i < scenes.size(); ++i) {
         drawn_[i] = {};
-        if (scenes[i].asset && scenes[i].model) draw_model(view, projection, scenes[i], options, drawn_[i]);
+        if (scenes[i].asset && scenes[i].model) draw_model(view, options.lens ? options.lens->models : projection, scenes[i], options, drawn_[i]);
     }
     if (int lines = 0, models = 0; mdd_count(shapes_.get(), &lines, &models) == MDD_OK && lines + models > 0) {
         mdd_view v{};

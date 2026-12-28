@@ -21,7 +21,7 @@ import java.util.Optional;
  * One open character (OpenMason #163): an {@code .omchar} definition, its native undo history
  * ({@link CharacterEditSession}), the model it characterizes (any format the engine model loader reads: .omo, or a
  * model container a game plugin reads) and the profile it maps onto. GL- and ImGui-free:
- * the {@code char_*} MCP tools edit through it, and the animation and graph workspaces load their models through it. The
+ * the {@code char_*} MCP tools edit through it, and the animation workspace and the graph tools load their models through it. The
  * C++ editor has its own ({@code model/character_document}); {@code CharacterStepsFixtureTest} holds both to the same files.
  *
  * <p>Thin by design (Java feature freeze): every edit, check and measurement is a native call; this class only
