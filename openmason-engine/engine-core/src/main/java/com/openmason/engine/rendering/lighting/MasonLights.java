@@ -42,7 +42,7 @@ public final class MasonLights {
     private static final Logger LOGGER = LoggerFactory.getLogger(MasonLights.class);
 
     /** Must equal {@code MLT_ABI_VERSION} in lights.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 2;
+    static final int EXPECTED_ABI = 3;
 
     /** {@code MLT_OK} and the {@code MLT_ERR_*} codes. */
     static final int OK = 0, ERR_ARG = -1, ERR_STATE = -2, ERR_GL = -3, ERR_ALLOC = -4;
@@ -50,7 +50,11 @@ public final class MasonLights {
     /** {@code MLT_MAX_NEAR}: near (shadowed, bounce-lit) light slots. */
     public static final int MAX_NEAR = 16;
     /** {@code MLT_MAX_FAR}: far (unshadowed) light slots. */
-    public static final int MAX_FAR = 64;
+    public static final int MAX_FAR = 1008;
+    /** {@code MLT_FAR_GRID_X/Y/Z}: the far lights' lookup grid, in cells. */
+    public static final int FAR_GRID_X = 16, FAR_GRID_Y = 4, FAR_GRID_Z = 16;
+    /** {@code MLT_FAR_GRID_CELLS}. */
+    public static final int FAR_GRID_CELLS = FAR_GRID_X * FAR_GRID_Y * FAR_GRID_Z;
     /** {@code MLT_SHADOW_FACES}: depth views per point light. */
     public static final int SHADOW_FACES = 6;
     /** {@code MLT_INDIRECT_SIZE}: cells per bounce-volume edge; the light sits in cell 11. */
@@ -62,7 +66,8 @@ public final class MasonLights {
     /** {@code MLT_MAX_CASCADES}: sun cascades the schedule handles. */
     public static final int MAX_CASCADES = 4;
     /** {@code MLT_BLOCK_VEC4S}: vec4 rows of the std140 {@code MasonLights} block. */
-    public static final int BLOCK_VEC4S = 162;
+    public static final int BLOCK_VEC4S = 2 + 2 * MAX_NEAR + 2 * MAX_FAR
+        + (FAR_GRID_CELLS + MAX_FAR) / 4;
     /** {@code MLT_BLOCK_FLOATS}. */
     public static final int BLOCK_FLOATS = BLOCK_VEC4S * 4;
     /**

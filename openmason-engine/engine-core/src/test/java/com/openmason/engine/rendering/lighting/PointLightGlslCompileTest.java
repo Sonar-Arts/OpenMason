@@ -78,6 +78,9 @@ class PointLightGlslCompileTest {
         assertEquals(MasonLights.MAX_NEAR, define(BLOCK, "MAX_POINT_LIGHTS"));
         assertEquals(MasonLights.MAX_FAR, define(BLOCK, "MAX_FAR_POINT_LIGHTS"));
         assertEquals(MasonLights.MAX_NEAR, PointLightGlsl.MAX_LIGHTS);
+        assertEquals(MasonLights.FAR_GRID_X, define(BLOCK, "FAR_LIGHT_GRID_X"));
+        assertEquals(MasonLights.FAR_GRID_Y, define(BLOCK, "FAR_LIGHT_GRID_Y"));
+        assertEquals(MasonLights.FAR_GRID_Z, define(BLOCK, "FAR_LIGHT_GRID_Z"));
 
         int at = BLOCK.indexOf("layout(std140) uniform MasonLights {");
         assertTrue(at >= 0, "light_block.glsl declares the std140 MasonLights block");
@@ -87,15 +90,17 @@ class PointLightGlslCompileTest {
         int rows = 0;
         while (member.find()) {
             String type = member.group(1);
-            assertTrue(type.equals("vec4") || type.equals("ivec4"), "every member is one vec4 row per entry: " + type);
+            assertTrue(type.equals("vec4") || type.equals("ivec4") || type.equals("uvec4"), "every member is one vec4 row per entry: " + type);
             int length = member.group(3) == null ? 1 : define(BLOCK, member.group(3));
             members.add(type + " " + member.group(2) + "[" + length + "]");
             rows += length;
         }
-        // The rows of mlt_lights_pack (lights.h): header, look, near pos, near color, far pos, far color.
+        // The rows of mlt_lights_pack (lights.h): header, look, near pos, near color, far pos, far color, grid cells, grid index.
         assertEquals(List.of("ivec4 u_pointLightHeader[1]", "vec4 u_pointLightLook[1]",
             "vec4 u_pointLightPos[" + MasonLights.MAX_NEAR + "]", "vec4 u_pointLightColor[" + MasonLights.MAX_NEAR + "]",
-            "vec4 u_farLightPos[" + MasonLights.MAX_FAR + "]", "vec4 u_farLightColor[" + MasonLights.MAX_FAR + "]"), members);
+            "vec4 u_farLightPos[" + MasonLights.MAX_FAR + "]", "vec4 u_farLightColor[" + MasonLights.MAX_FAR + "]",
+            "uvec4 u_farLightCells[" + MasonLights.FAR_GRID_CELLS / 4 + "]",
+            "uvec4 u_farLightIndex[" + MasonLights.MAX_FAR / 4 + "]"), members);
         assertEquals(MasonLights.BLOCK_VEC4S, rows);
         assertEquals(MasonLights.BLOCK_FLOATS, rows * 4);
     }

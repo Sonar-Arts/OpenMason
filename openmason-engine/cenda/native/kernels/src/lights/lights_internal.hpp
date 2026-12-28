@@ -47,8 +47,12 @@ enum BlockRow {
     kRowNearColor = kRowNearPos + MLT_MAX_NEAR,
     kRowFarPos = kRowNearColor + MLT_MAX_NEAR,
     kRowFarColor = kRowFarPos + MLT_MAX_FAR,
-    kRowCount = kRowFarColor + MLT_MAX_FAR
+    kRowFarCells = kRowFarColor + MLT_MAX_FAR,           // uvec4: one uint per grid cell
+    kRowFarIndex = kRowFarCells + MLT_FAR_GRID_CELLS / 4,  // uvec4: one uint per far light
+    kRowCount = kRowFarIndex + MLT_MAX_FAR / 4
 };
+static_assert(MLT_FAR_GRID_CELLS == MLT_FAR_GRID_X * MLT_FAR_GRID_Y * MLT_FAR_GRID_Z, "grid cells");
+static_assert(MLT_FAR_GRID_CELLS % 4 == 0 && MLT_MAX_FAR % 4 == 0, "whole uvec4 rows");
 static_assert(kRowCount == MLT_BLOCK_VEC4S, "block rows");
 
 }  // namespace mason::lights

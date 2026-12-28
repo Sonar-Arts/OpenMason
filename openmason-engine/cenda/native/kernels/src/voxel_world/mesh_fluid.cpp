@@ -10,7 +10,7 @@
 //    flow over sources below -> pulled down by up to half; else tallest. 0 when no fluid touches it. Aligned
 //    to 1e-4 and clamped to [1/16, max].
 //  - Faces: never against the same fluid; always (inset 1/64) against TRANSLUCENT blocks; the top face against
-//    air or any non-see-through block; other faces against air or see-through blocks; SIDE faces toward an
+//    any other block (the surface lies below the cell's top); other faces against air or see-through blocks; SIDE faces toward an
 //    UNKNOWN cell (missing cube below its column top) are skipped (seam guard, as the old unloaded-chunk rule);
 //    then the fluid block's CULL face rules (cv_face_rule_add) drop faces toward their neighbour ids.
 //  - Bottom of every face: attached to the fluid below (its surface), or to the top of the block below (a
@@ -133,11 +133,8 @@ void mesh_fluids(MeshWork& w, GpuMeshBuild& out, float* bmin, float* bmax) {
                         const bool translucent = (w.flags[nid] & CV_BLOCK_TRANSLUCENT) != 0 && (ncls & kClsAir) == 0;
                         const bool air = (ncls & kClsAir) != 0;
                         const bool see = (ncls & kClsSee) != 0;
-                        bool draw;
-                        if (translucent) draw = true;
-                        else if (f == 0) draw = !see || air;
-                        else draw = see || air;
-                        if (!draw) continue;
+                        // The surface lies below the cell's top, so nothing above can hide it.
+                        if (f != 0 && !translucent && !see && !air) continue;
                         if (ruled && (face_rule_kinds(w, px, py, pz, f) & CV_FACE_RULE_CULL_WHEN_NEIGHBOUR_IN) != 0) {
                             continue;   // neighbour face rule (cv_face_rule_add); OPAQUE has no meaning here
                         }

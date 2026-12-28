@@ -53,7 +53,7 @@
 extern "C" {
 #endif
 
-#define MLT_ABI_VERSION 2
+#define MLT_ABI_VERSION 3
 
 enum {
     MLT_OK = 0,
@@ -66,7 +66,12 @@ enum {
 /* Capacities fixed by the engine GLSL (/shaders/lighting/point_lights.glsl, far_lights.glsl,
  * /shaders/shadow/point_shadow.glsl, indirect_light.glsl). */
 #define MLT_MAX_NEAR 16
-#define MLT_MAX_FAR 64
+#define MLT_MAX_FAR 1008
+/* The far lights' lookup grid: cells of 2 * radius, wrapped (toroidal), powers of two. */
+#define MLT_FAR_GRID_X 16
+#define MLT_FAR_GRID_Y 4
+#define MLT_FAR_GRID_Z 16
+#define MLT_FAR_GRID_CELLS 1024 /* X * Y * Z */
 #define MLT_SHADOW_FACES 6
 #define MLT_INDIRECT_SIZE 23 /* cells per volume edge; the light sits in cell 11 */
 #define MLT_INDIRECT_GRID 4  /* volumes tiled 4 x 4 in x and y */
@@ -97,7 +102,7 @@ typedef struct mlt_select_settings {
     int32_t reserved;      /* 0 */
 } mlt_select_settings;
 
-/* Settings that match nothing in particular: 16 near, 64 far, reach 64. */
+/* Settings that match nothing in particular: every near and far slot, reach 64. */
 int32_t mlt_select_settings_default(mlt_select_settings* out);
 
 enum {
@@ -161,17 +166,29 @@ typedef struct mlt_published {
     float pulse;  /* mlt_light_pulse(elapsed, period) */
 } mlt_published;
 
-/* The block, as the GLSL declares it (std140, 162 vec4):
+/* The block, as the GLSL declares it (std140, 2558 vec4 = 40928 bytes):
  *   ivec4 header: x near count, y far count, z 1 = point shadows on, w 1 = bounce light on
- *   vec4  look:   x soft cap, y night ambient, z day ambient, w 0
+ *   vec4  look:   x soft cap, y night ambient, z day ambient, w far grid cells per block = 1 / (2 radius)
  *   vec4  nearPos[16]:   xyz render position, w radius
  *   vec4  nearColor[16]: rgb color * peak * intensity, w slot
- *   vec4  farPos[64]:    xyz render position, w radius
- *   vec4  farColor[64]:  rgb color * peak * intensity, w 0
+ *   vec4  farPos[1008]:   xyz render position, w radius
+ *   vec4  farColor[1008]: rgb color * peak * intensity, w 0
+ *   uvec4 farCells[256]:  one uint per grid cell, (first << 16) | count: its run in farIndex
+ *   uvec4 farIndex[252]:  far light indices (one uint each), grouped by cell, ascending within one
  * Near lights fill nearPos/nearColor in the order passed (slot = their index); far ones farPos;
  * a near light past MLT_MAX_NEAR or a far one past MLT_MAX_FAR is dropped (slot -1). The header's z
- * and w come from `shadows` / `indirect`. */
-#define MLT_BLOCK_VEC4S 162
+ * and w come from `shadows` / `indirect`.
+ *
+ * The far grid lets a surface test only the far lights around it. A light is in ONE cell,
+ *   c = floor(render position * look.w) per axis,  g = c & (MLT_FAR_GRID_* - 1),
+ *   cell = g.x + MLT_FAR_GRID_X * (g.z + MLT_FAR_GRID_Z * g.y)
+ * and since a cell is a light's diameter wide, those reaching a point p are all in the 2 x 2 x 2
+ * cells from floor(p * look.w - 0.5): eight different cells of the wrapped grid, so none is met twice.
+ * Lights a whole grid apart share a cell; the distance test sorts them out.
+ *
+ * The block is larger than the 16 KiB GL guarantees (every desktop driver has 64 KiB):
+ * mlt_lights_create fails with MLT_ERR_GL where it does not fit. */
+#define MLT_BLOCK_VEC4S 2558
 #define MLT_BLOCK_FLOATS (MLT_BLOCK_VEC4S * 4)
 
 /* GL-free: packs the block (int fields as their int32 bits) and fills `published` (count entries,
