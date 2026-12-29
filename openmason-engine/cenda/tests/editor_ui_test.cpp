@@ -116,6 +116,14 @@ public:
         button(which, false);
         frames(2);
     }
+    // Two clicks are one however long the frames between them take: on a busy runner, longer than ImGui waits by default.
+    void double_click(ImVec2 at) {
+        ImGuiIO& io = ImGui::GetIO();
+        const float wait = std::exchange(io.MouseDoubleClickTime, 60.f);
+        click(at);
+        click(at);
+        io.MouseDoubleClickTime = wait;
+    }
     // Presses a button of a dialog and waits for what comes after it.
     void answer(const char* dialog, const char* choice) {
         CHECK(popup(dialog));
@@ -1124,8 +1132,9 @@ void characters(const AppPaths& paths, Window& window) {
             return ImHashData(&own, sizeof own, body->ID);
         }());
         bool found = false;
-        for (float y = body->InnerRect.Max.y - 3; y > body->InnerRect.Min.y && !found; y -= 3) {
-            for (float x = body->InnerRect.Min.x + 4; x < body->InnerRect.Max.x && !found; x += 6) {
+        // Steps that no role fits between: the mouse finds the smallest one from 7.4 away. Each is a frame.
+        for (float y = body->InnerRect.Max.y - 3; y > body->InnerRect.Min.y && !found; y -= 8) {
+            for (float x = body->InnerRect.Min.x + 4; x < body->InnerRect.Max.x && !found; x += 12) {
                 s.move({x, y});
                 const ImGuiWindow* tip = ImGui::FindWindowByName("##Tooltip_00");
                 if (GImGui->HoveredId != item || !tip || !tip->Active) continue;

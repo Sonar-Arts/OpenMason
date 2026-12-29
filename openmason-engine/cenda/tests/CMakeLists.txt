@@ -328,7 +328,8 @@ if(TARGET mason_editor_app)
             MASON_GAME_FIXTURES="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources")
     foreach(_part shell hub documents browser picking characters graphs animations models rigging scenes)
         add_test(NAME editor_ui_${_part} COMMAND editor_ui ${_part})
-        set_tests_properties(editor_ui_${_part} PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
+        # The ARM runner draws them in software, four at a time: up to 90 s (2026-12-29).
+        set_tests_properties(editor_ui_${_part} PROPERTIES TIMEOUT 240 SKIP_RETURN_CODE 77)
         if(WIN32)
             set_tests_properties(editor_ui_${_part} PROPERTIES
                     ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")

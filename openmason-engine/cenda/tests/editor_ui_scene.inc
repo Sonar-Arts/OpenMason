@@ -260,9 +260,7 @@ void scenes(const AppPaths& paths, Window& window) {
     CHECK(o->instance(second)->visible);
     // Two clicks look at it.
     o->camera.set(50, 30, 0, 45);
-    const ImVec2 row = place_of(second, "Well 2###row");
-    s.click(row);
-    s.click(row);
+    s.double_click(place_of(second, "Well 2###row"));
     CHECK(o->chosen.first() == second && distance() < 50);
 
     // 7. The inspector: typed or dragged, a field is one step; the name; and the model's button.

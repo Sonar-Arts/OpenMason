@@ -719,10 +719,12 @@ std::string rig_step(MeshDocument& d, const std::vector<std::string>& t) {
         Places all;
         for (std::size_t i = 0; i < s->parts.size(); ++i) all.push_back(static_cast<std::int32_t>(i));
         const float center[3] = {float_from_hex(t[1]), float_from_hex(t[2]), float_from_hex(t[3])};
+        // Not in the lambda: MSVC can have a second copy of a constexpr array there, and find() and begin() each their own.
+        const auto mode = static_cast<std::int32_t>(std::ranges::find(modes, t[6]) - modes.begin());
         std::int32_t changed = 0;
         d.edit(op, [&](MeshDocument::Edit& e) {
             changed = e.check(med_weights_paint(e.model(), all.data(), static_cast<std::int32_t>(all.size()), center, float_from_hex(t[4]), node(t[5]).c_str(),
-                                                static_cast<std::int32_t>(std::ranges::find(modes, t[6]) - modes.begin()), float_from_hex(t[7]), e.change()));
+                                                mode, float_from_hex(t[7]), e.change()));
         });
         return std::to_string(changed);
     }

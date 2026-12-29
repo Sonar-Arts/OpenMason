@@ -167,10 +167,10 @@ std::string random_id() {
     return id;
 }
 
-// Relative to the folder, or absolute on another drive.
+// Relative to the folder and with slashes, so that every platform can read it, or absolute on another drive.
 std::string stored_path(const fs::path& file, const fs::path& folder) {
     const fs::path p = normalized(file), r = p.lexically_relative(folder);
-    return to_utf8(r.empty() ? p : r);
+    return r.empty() ? to_utf8(p) : with_slashes(r);
 }
 
 bool is_project(const fs::path& p) { return lower(to_utf8(p.extension())) == kProjectExtension; }
