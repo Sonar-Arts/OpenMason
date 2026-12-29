@@ -50,11 +50,8 @@ public class mainOpenMason {
     private MainImGuiInterface mainInterface;
     private ViewportImGuiInterface viewportInterface;
     /** Second 3D surface: shares the centre dock node with the model editor's viewport. */
-    private com.openmason.main.systems.scene.SceneViewerImGuiInterface sceneViewerInterface;
+    private com.openmason.main.systems.scene.SceneSession sceneSession;
 
-    /** Which centre tab is in front, recorded into the project file on save. */
-    private final com.openmason.main.systems.layout.CenterTabTracker centerTabTracker =
-            new com.openmason.main.systems.layout.CenterTabTracker();
     private TextureCreatorImGui textureCreatorInterface;
     private TextureEditorWorkspace textureEditorWorkspace;
     private com.openmason.main.systems.menus.scriptingWindow.ScriptingWindow scriptingWindow;
@@ -198,7 +195,7 @@ public class mainOpenMason {
      * when composition fails part-way so {@link #cleanup()} can dispose what was created.
      */
     private void initializeUI() {
-        UiComposition composition = new UiComposition(omConfig, window(), centerTabTracker,
+        UiComposition composition = new UiComposition(omConfig, window(),
                 new UiComposition.Host() {
                     @Override
                     public void createNewProjectFile(String name, String directory, ProjectTemplate template,
@@ -209,11 +206,6 @@ public class mainOpenMason {
                     @Override
                     public void openRecentProject(RecentProject project) {
                         mainOpenMason.this.openRecentProject(project);
-                    }
-
-                    @Override
-                    public void restoreSceneSession(com.openmason.main.systems.project.OMPFormat.SceneReference ref) {
-                        mainOpenMason.this.restoreSceneSession(ref);
                     }
 
                     @Override
@@ -238,7 +230,7 @@ public class mainOpenMason {
             projectHubScreen = composition.projectHubScreen();
             mainInterface = composition.mainInterface();
             viewportInterface = composition.viewportInterface();
-            sceneViewerInterface = composition.sceneViewerInterface();
+            sceneSession = composition.sceneSession();
             textureCreatorInterface = composition.textureCreatorInterface();
             textureEditorWorkspace = composition.textureEditorWorkspace();
             scriptingWindow = composition.scriptingWindow();
@@ -616,8 +608,7 @@ public class mainOpenMason {
         // First use of the base folder (or a per-project subfolder) — make sure
         // the directory chain exists before the pre-save writes the .omp.
         AppPaths.ensureDir(java.nio.file.Path.of(directory));
-        // Scenes live in their own subfolder; create it up front so the Scene Viewer's
-        // save dialog has somewhere sensible to default to.
+        // Scenes live in their own subfolder.
         com.openmason.main.systems.project.ProjectLayout.ensureScaffold(java.nio.file.Path.of(directory));
         // Template models go down before the pre-save, whose browser refresh then lists them.
         com.openmason.api.target.GameTarget target =
@@ -738,38 +729,6 @@ public class mainOpenMason {
             mainInterface.openProjectFromHub(project.getPath());
             logger.info("Opening project from hub: {}", project.getPath());
         }
-    }
-
-    /**
-     * Re-open the scene a project recorded as open, and put the centre tab back where the
-     * user left it. Runs from {@code ProjectService.openProject} after the document is
-     * restored; the outgoing project's scene was already dropped at the session boundary.
-     *
-     * <p>A null reference is a pre-1.2 project: the (already cleared) scene stays empty
-     * and the tabs are not moved, so upgrading users see no change.
-     */
-    private void restoreSceneSession(com.openmason.main.systems.project.OMPFormat.SceneReference ref) {
-        if (ref == null) {
-            return;
-        }
-        if (ref.sceneFilePath() != null && !ref.sceneFilePath().isBlank()) {
-            String dir = mainInterface.getProjectDirectorySupplier().get();
-            java.nio.file.Path root = dir == null ? null : java.nio.file.Path.of(dir);
-            String scenePath = com.openmason.main.systems.project.ProjectPaths
-                    .resolve(root, ref.sceneFilePath());
-            if (scenePath != null && java.nio.file.Files.exists(java.nio.file.Path.of(scenePath))) {
-                if (!sceneViewerInterface.getSceneService().openScene(scenePath, root)) {
-                    logger.warn("Could not re-open the project's scene: {}", scenePath);
-                }
-            } else {
-                logger.warn("Project references a scene that no longer exists: {} (resolved: {})",
-                        ref.sceneFilePath(), scenePath);
-            }
-        }
-        mainInterface.requestCenterTab(
-                com.openmason.main.systems.layout.CenterTab.resolve(
-                        ref.activeCenterTab(),
-                        com.openmason.main.systems.layout.CenterTab.MODEL_EDITOR).windowTitle());
     }
 
     /**
@@ -960,7 +919,7 @@ public class mainOpenMason {
         if (resource == null) return;
         try {
             if (resource instanceof ViewportImGuiInterface v) v.dispose();
-            else if (resource instanceof com.openmason.main.systems.scene.SceneViewerImGuiInterface s) s.dispose();
+            else if (resource instanceof com.openmason.main.systems.scene.SceneSession s) s.dispose();
             else if (resource instanceof TextureCreatorImGui t) t.dispose();
             else if (resource instanceof ThemeManager tm) tm.dispose();
         } catch (Exception e) {

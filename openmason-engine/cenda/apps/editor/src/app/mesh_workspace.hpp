@@ -1,9 +1,11 @@
 // The Model workspace: makes .omo models. Parts are put together from shapes, their vertices, edges and faces are edited with the mouse,
 // faces get textures and shading, and "Rigging" gives the model bones, sockets, weights, shape keys and vertex groups.
+// The scene viewer (scene_viewer.hpp), which places such models, has its panels here too, as in the Java editor.
 #pragma once
 
 #include "app/project_browser.hpp"
 #include "app/save_flow.hpp"
+#include "app/scene_viewer.hpp"
 #include "app/viewport_panel.hpp"
 #include "app/workspaces.hpp"
 #include "model/mesh_rig.hpp"
@@ -69,10 +71,16 @@ struct OpenMesh final : MeshDocument {
 class MeshWorkspace final : public Workspace {
 public:
     static constexpr const char* kId = "model";
-    static constexpr int kLayoutVersion = 3;
+    static constexpr int kLayoutVersion = 4;
 
     MeshWorkspace(ProjectSession& session, Preferences& preferences, SaveFlow& saving, ProjectBrowser& browser)
-        : session_(session), preferences_(preferences), saving_(saving), browser_(browser) {}
+        : session_(session), preferences_(preferences), saving_(saving), browser_(browser), scenes_(session, preferences, saving) {}
+
+    SceneViewer& scenes() { return scenes_; }
+    // The two views in the middle: which of them somebody works in. That one's documents have the tabs, undo and save.
+    enum class Center { model, scene };
+    Center center() const { return center_; }
+    void bring_forward(Center which);
 
     void create();  // a block
     // The block there is while nothing else is open: no document until somebody edits it, and gone once another model opens.
@@ -131,7 +139,9 @@ public:
     void draw_toolbar() override;
     void draw_panels(float seconds, bool shown) override;
     bool open_file(const fs::path& file, std::string* error) override;
-    DocumentSet* documents() override { return &documents_; }
+    DocumentSet* documents() override { return center_ == Center::scene ? &scenes_.documents() : &documents_; }
+    std::vector<DocumentSet*> document_sets() override { return {&documents_, &scenes_.documents()}; }
+    std::string_view command_context() const override { return center_ == Center::scene ? SceneViewer::kContext : ""; }
     void save_session(ProjectSession& project) override;
     void restore_session(const ProjectSession& project) override;
     bool keeps(const KeyChord& key) const override;
@@ -222,6 +232,13 @@ private:
     Preferences& preferences_;
     SaveFlow& saving_;
     ProjectBrowser& browser_;
+    SceneViewer scenes_;
+    Center center_ = Center::model;
+    Center tab_ = Center::model;  // of the two, the one in front: what the project records
+    Center wanted_ = Center::model;
+    int asking_ = 0;              // frames in which it is still brought to the front: its window may not be there at first
+    void note_center(bool model_visible, bool model_focused);
+    void restore_model(const ProjectSession& project);
     DocumentSet documents_;
     std::weak_ptr<Savable> default_;
     void drop_default();

@@ -4,6 +4,7 @@
 #include "app/document_tabs.hpp"
 #include "app/toolbar.hpp"
 #include "app/ui.hpp"
+#include "core/log.hpp"
 
 #include <imgui_internal.h>
 
@@ -113,7 +114,9 @@ void MeshWorkspace::create() {
 
 void MeshWorkspace::create_default() {
     if (!documents_.all().empty()) return;
+    const int asking = asking_;
     create();
+    asking_ = asking;  // it is there, and nobody asked for it
     if (!documents_.all().empty()) default_ = documents_.all().back();
 }
 
@@ -136,11 +139,18 @@ bool MeshWorkspace::create(const std::string& name, std::string_view omo, bool o
         return false;
     }
     if (only_copy) active()->lose_file();
+    bring_forward(Center::model);
     return true;
 }
 
 bool MeshWorkspace::open_file(const fs::path& file, std::string* error) {
-    if (const Document* open = documents_.find(file)) return documents_.activate(open), true;
+    if (lower(to_utf8(file.extension())) == SceneDocument::kExtension) {
+        if (!scenes_.open_file(file, error)) return false;
+        bring_forward(Center::scene);
+        session_.mark_dirty();
+        return true;
+    }
+    if (const Document* open = documents_.find(file)) return documents_.activate(open), bring_forward(Center::model), true;
     try {
         auto opened = std::make_shared<OpenMesh>(file);
         if (const OpenMesh* before = active()) opened->camera = before->camera;
@@ -155,6 +165,7 @@ bool MeshWorkspace::open_file(const fs::path& file, std::string* error) {
         m.error = "These parts of the file cannot be read, and a save leaves them out:";
         for (const std::string& name : m.file().lost) m.error += " " + name;
     }
+    bring_forward(Center::model);
     session_.mark_dirty();  // the project remembers it
     return true;
 }
@@ -173,6 +184,8 @@ void MeshWorkspace::save_session(ProjectSession& project) {
     f.set_panels(shown_);
     stored_.grid = options_.grid;
     stored_.unrendered = options_.unrendered;
+    const OpenScene* const s = scenes_.active();
+    f.set_scene({s && !s->path().empty() ? project.relative(s->path()) : "", tab_ == Center::scene ? "SCENE_VIEWER" : "MODEL_EDITOR"});
     const OpenMesh* m = active();
     if (!m || m->path().empty()) return;
     const Camera& c = m->camera;
@@ -181,7 +194,22 @@ void MeshWorkspace::save_session(ProjectSession& project) {
 }
 
 void MeshWorkspace::restore_session(const ProjectSession& project) {
+    scenes_.create_default();
     if (!project.is_open()) return create_default();
+    const auto scene = project.file().scene();
+    if (scene && !scene->file.empty()) {
+        std::string error;
+        const fs::path file = project.resolve(scene->file);
+        if (!scenes_.open_file(file, &error)) log_warning("The project's scene {} is not open: {}", to_utf8(file), error);
+    }
+    const int asking = asking_;
+    restore_model(project);
+    // A project from before scenes were recorded says nothing: the tabs stay as they are.
+    if (scene) bring_forward(scene->center_tab == "SCENE_VIEWER" ? Center::scene : Center::model);
+    else asking_ = asking;
+}
+
+void MeshWorkspace::restore_model(const ProjectSession& project) {
     stored_ = project.file().viewport();
     options_.grid = stored_.grid;
     options_.unrendered = stored_.unrendered;
@@ -342,7 +370,7 @@ void MeshWorkspace::toggle_walk() {
 
 float MeshWorkspace::snap() const { return snaps_ ? snap_step_ : 0; }
 
-bool MeshWorkspace::keeps(const KeyChord& key) const { return panel_.keeps(key); }
+bool MeshWorkspace::keeps(const KeyChord& key) const { return center_ == Center::scene ? scenes_.keeps(key) : panel_.keeps(key); }
 
 // ---- Layout ------------------------------------------------------------------------------------------------------------------------
 
@@ -350,16 +378,57 @@ void MeshWorkspace::build_layout(ImGuiID dock, ImVec2) {
     ImGuiID middle = dock;
     const ImGuiID files = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Down, 0.3f, nullptr, &middle);
     const ImGuiID left = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Left, 0.19f, nullptr, &middle);
+    ImGuiID right = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Right, 0.22f, nullptr, &middle);
+    const ImGuiID below = ImGui::DockBuilderSplitNode(right, ImGuiDir_Down, 0.55f, nullptr, &right);
     ImGui::DockBuilderDockWindow(kProperties, left);
     ImGui::DockBuilderDockWindow(kRigging, left);
-    ImGui::DockBuilderDockWindow(kView, middle);
+    Workspaces::dock_tabs(middle, {kView, SceneViewer::kView});
+    ImGui::DockBuilderDockWindow(SceneViewer::kOutliner, right);
+    ImGui::DockBuilderDockWindow(SceneViewer::kInspector, below);
     ImGui::DockBuilderDockWindow(kFiles, files);
+    // What a project says of the tab in front counts for more than a new arrangement.
+    if (asking_ == 0) bring_forward(Center::scene);
 }
 
-std::vector<std::string> MeshWorkspace::panels() const { return {kView, kProperties, kRigging, kFiles}; }
+std::vector<std::string> MeshWorkspace::panels() const {
+    return {kView, kProperties, kRigging, kFiles, SceneViewer::kView, SceneViewer::kOutliner, SceneViewer::kInspector};
+}
+
+void MeshWorkspace::bring_forward(Center which) {
+    wanted_ = which;
+    asking_ = 3;
+    if (which == Center::scene) scenes_.shown().viewer = true;
+}
+
+// Which one is in front is what somebody has the focus in; else, when only one of them is to be seen, that; else what it was.
+void MeshWorkspace::note_center(bool model_visible, bool model_focused) {
+    const Center before = tab_;
+    if (scenes_.focused()) tab_ = Center::scene;
+    else if (model_focused) tab_ = Center::model;
+    else if (scenes_.visible() != model_visible) tab_ = scenes_.visible() ? Center::scene : Center::model;
+    if (tab_ != before || scenes_.focused() || model_focused) center_ = tab_;
+    // Somebody who presses something in a panel at the side works on what that is for. The focus says less: a panel that appears has it.
+    if (const ImGuiWindow* const under = GImGui->HoveredWindow; under && (ImGui::IsMouseClicked(ImGuiMouseButton_Left) || ImGui::IsMouseClicked(ImGuiMouseButton_Right))) {
+        const auto is = [&](const char* panel) { return under->RootWindow == ImGui::FindWindowByName(panel); };
+        if (is(SceneViewer::kOutliner) || is(SceneViewer::kInspector)) center_ = Center::scene;
+        if (is(kProperties) || is(kRigging)) center_ = Center::model;
+    }
+    if (asking_ == 0) return;
+    --asking_;
+    const char* const window = wanted_ == Center::scene ? SceneViewer::kView : kView;
+    if (!ImGui::FindWindowByName(window)) return;
+    ImGui::SetWindowFocus(window);
+    center_ = tab_ = wanted_;
+}
 
 std::vector<JavaPanel> MeshWorkspace::java_panels() const {
-    return {{"Model Editor", kView}, {"Model Properties", kProperties}, {"Project Browser", kFiles}, {"Rigging", kRigging}};
+    return {{"Model Editor", kView},
+            {"Scene Viewer", SceneViewer::kView},
+            {"Model Properties", kProperties},
+            {"Project Browser", kFiles},
+            {"Rigging", kRigging},
+            {"Scene Outliner", SceneViewer::kOutliner},
+            {"Scene Inspector", SceneViewer::kInspector}};
 }
 
 std::string MeshWorkspace::tip(const std::string& text, const char* command) const {
@@ -368,7 +437,8 @@ std::string MeshWorkspace::tip(const std::string& text, const char* command) con
 }
 
 void MeshWorkspace::draw_toolbar() {
-    draw_document_tabs(documents_, saving_);
+    if (center_ == Center::scene) scenes_.draw_tabs();
+    else draw_document_tabs(documents_, saving_);
     if (!shown_.toolbar) return;
     OpenMesh* const m = active();
     Toolbar bar(Toolbar::Kind::workspace);
@@ -441,6 +511,7 @@ void MeshWorkspace::draw_panels(float seconds, bool shown) {
         m->forget_gone();
     }
     // The first time, ImGui shows the last one drawn of those in one place.
+    bool visible = false, focused = false;
     if (shown_.properties) draw_properties(m);
     if (shows_rigging_) {
         ImGui::SetNextWindowSizeConstraints({points(300), points(200)}, {points(500), points(800)});
@@ -458,6 +529,8 @@ void MeshWorkspace::draw_panels(float seconds, bool shown) {
         ImGui::End();
     }
     if (ImGui::Begin(kView, nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse)) {
+        visible = true;
+        focused = ImGui::IsWindowFocused();
         if (m) {
             ImGui::PushID(m);
             draw_view(*m);
@@ -471,6 +544,8 @@ void MeshWorkspace::draw_panels(float seconds, bool shown) {
     }
     ImGui::End();
     if (m && !ImGui::IsAnyItemActive()) m->seal();  // whatever was dragged was let go
+    scenes_.draw(seconds);
+    note_center(visible, focused);
 }
 
 // ---- The view ------------------------------------------------------------------------------------------------------------------------

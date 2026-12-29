@@ -2,9 +2,6 @@ package com.openmason.main.systems.layout;
 
 import com.openmason.main.systems.menus.panes.projectBrowser.ProjectBrowserImGui;
 import com.openmason.main.systems.menus.panes.propertyPane.PropertyPanelImGui;
-import com.openmason.main.systems.scene.views.SceneInspectorImGui;
-import com.openmason.main.systems.scene.views.SceneOutlinerImGui;
-import com.openmason.main.systems.scene.views.SceneViewerMainView;
 import com.openmason.main.systems.viewport.views.ViewportMainView;
 import imgui.ImGui;
 import imgui.ImGuiViewport;
@@ -16,9 +13,9 @@ import imgui.type.ImInt;
  *
  * <pre>
  * +--------------+----------------------------------+------------------+
- * | Model        |  [Scene Viewer] [Model Editor]   | Scene Outliner   |
- * | Properties   |                                  +------------------+
- * |              |        (central node)            | Scene Inspector  |
+ * | Model        |  Model Editor                    | Assistant        |
+ * | Properties   |                                  |                  |
+ * |              |        (central node)            |                  |
  * +--------------+----------------------------------+------------------+
  * |  Project Browser                                                    |
  * +---------------------------------------------------------------------+
@@ -46,24 +43,16 @@ public final class MainLayoutBuilder {
      *
      * <p>v5 (2026-12-28): the Rigging pane is gone (the C++ editor has it, #206); Model
      * Properties has the left column to itself.
+     *
+     * <p>v6 (2026-12-28): the Scene Viewer, Outliner and Inspector are gone (the C++ editor has them, #207).
      */
-    public static final int LAYOUT_VERSION = 5;
+    public static final int LAYOUT_VERSION = 6;
 
     /** Every panel {@link #build} docks (the Scene workspace's {@code panelWindows()}). */
     public static final java.util.List<String> PANEL_WINDOWS = java.util.List.of(
-            SceneViewerMainView.WINDOW_TITLE, ViewportMainView.WINDOW_TITLE, PropertyPanelImGui.WINDOW_TITLE,
-            SceneOutlinerImGui.WINDOW_TITLE,
-            com.openmason.main.systems.assistant.ui.AssistantPaneImGui.WINDOW_TITLE,
-            SceneInspectorImGui.WINDOW_TITLE, ProjectBrowserImGui.WINDOW_TITLE);
+            ViewportMainView.WINDOW_TITLE, PropertyPanelImGui.WINDOW_TITLE,
+            com.openmason.main.systems.assistant.ui.AssistantPaneImGui.WINDOW_TITLE, ProjectBrowserImGui.WINDOW_TITLE);
 
-    private String pendingFocusWindow;
-
-    /** The tab to focus after a rebuild; consumed once. */
-    public String takePendingFocusWindow() {
-        String window = pendingFocusWindow;
-        pendingFocusWindow = null;
-        return window;
-    }
 
     /**
      * Arranges the default layout into {@code dockspaceId}; whether that is due (no saved layout,
@@ -89,24 +78,14 @@ public final class MainLayoutBuilder {
         ImInt center = new ImInt();
         imgui.internal.ImGui.dockBuilderSplitNode(rest.get(), imgui.flag.ImGuiDir.Right, 0.22f, right, center);
 
-        ImInt rightBottom = new ImInt();
-        ImInt rightTop = new ImInt();
-        imgui.internal.ImGui.dockBuilderSplitNode(right.get(), imgui.flag.ImGuiDir.Down, 0.55f, rightBottom, rightTop);
-
-        // Centre node: tab order follows dock order, left to right.
-        imgui.internal.ImGui.dockBuilderDockWindow(SceneViewerMainView.WINDOW_TITLE, center.get());
         imgui.internal.ImGui.dockBuilderDockWindow(ViewportMainView.WINDOW_TITLE, center.get());
-
         imgui.internal.ImGui.dockBuilderDockWindow(PropertyPanelImGui.WINDOW_TITLE, left.get());
-        imgui.internal.ImGui.dockBuilderDockWindow(SceneOutlinerImGui.WINDOW_TITLE, rightTop.get());
         imgui.internal.ImGui.dockBuilderDockWindow(
-                com.openmason.main.systems.assistant.ui.AssistantPaneImGui.WINDOW_TITLE, rightTop.get());
-        imgui.internal.ImGui.dockBuilderDockWindow(SceneInspectorImGui.WINDOW_TITLE, rightBottom.get());
+                com.openmason.main.systems.assistant.ui.AssistantPaneImGui.WINDOW_TITLE, right.get());
         imgui.internal.ImGui.dockBuilderDockWindow(ProjectBrowserImGui.WINDOW_TITLE, bottom.get());
 
         // Mark the centre as the central node so window resizing is absorbed there and the
-        // side columns keep their widths. Deliberately NOT NoTabBar — that would hide the
-        // Scene Viewer / Model Editor tabs and make one of them unreachable.
+        // side columns keep their widths.
         var centerNode = imgui.internal.ImGui.dockBuilderGetNode(center.get());
         if (centerNode != null) {
             centerNode.addLocalFlags(imgui.internal.flag.ImGuiDockNodeFlags.CentralNode);
@@ -114,7 +93,6 @@ public final class MainLayoutBuilder {
 
         imgui.internal.ImGui.dockBuilderFinish(dockspaceId);
 
-        pendingFocusWindow = SceneViewerMainView.WINDOW_TITLE;
     }
 
     /** Work-area size helper for callers that just want the current viewport. */

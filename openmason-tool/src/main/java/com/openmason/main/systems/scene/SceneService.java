@@ -386,26 +386,27 @@ public class SceneService {
             return false;
         }
         Path path = Path.of(absolutePath).toAbsolutePath();
-        for (SceneModelRef ref : document.models()) {
+        boolean reloaded = false;
+        for (SceneModelRef ref : document.models()) { // one for each time it was added
             if (ref.sourcePath() == null || !ref.sourcePath().toAbsolutePath().equals(path)) {
                 continue;
             }
             try {
                 ModelHandle old = ref.handle();
-                ModelHandle fresh = modelCache.acquire(path);
-                document.replaceHandle(ref.sessionId(), fresh);
+                document.replaceHandle(ref.sessionId(), modelCache.acquire(path));
                 ref.setStatus(ResolutionStatus.REFERENCED);
                 document.adoptOrphans(ref.sessionId());
                 modelCache.release(old);
-                onSceneChanged.run();
-                logger.info("Reloaded scene model {}", path.getFileName());
-                return true;
+                reloaded = true;
             } catch (IOException e) {
                 logger.error("Failed to reload {}: {}", path, e.getMessage());
-                return false;
             }
         }
-        return false;
+        if (reloaded) {
+            onSceneChanged.run();
+            logger.info("Reloaded scene model {}", path.getFileName());
+        }
+        return reloaded;
     }
 
     // --------------------------------------------------------------- accessors

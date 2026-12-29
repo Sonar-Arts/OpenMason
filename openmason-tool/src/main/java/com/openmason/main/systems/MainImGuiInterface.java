@@ -28,8 +28,6 @@ import com.openmason.main.systems.themes.utils.ImGuiHelpers;
 import com.openmason.main.systems.themes.core.ThemeManager;
 import com.openmason.main.systems.menus.toolbars.ModelEditorToolbarRenderer;
 import imgui.ImGui;
-import imgui.flag.ImGuiDir;
-import imgui.type.ImInt;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -63,8 +61,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
     private PropertyPanelImGui propertyPanelImGui;
     private ProjectBrowserImGui projectBrowserImGui;
 
-    /** The Scene Viewer, once composed; null in headless/snapshot construction. */
-    private com.openmason.main.systems.scene.SceneViewerImGuiInterface sceneViewer;
     private com.openmason.main.systems.uiEditor.view.UiEditorWorkspace uiEditor;
 
     private PreferencesWindow preferencesWindow; // Initialized after components
@@ -159,9 +155,7 @@ public class MainImGuiInterface implements ProjectBrowserListener {
         this.projectLifecycle = new ProjectLifecycle(new ProjectService(), modelState,
                 uiVisibilityState, modelOperations, statusService);
         projectLifecycle.setOnProjectPathChanged(this::refreshProjectBrowserRoot);
-        com.openmason.main.systems.layout.CenterTabFocusRequest centerTabFocus =
-                new com.openmason.main.systems.layout.CenterTabFocusRequest();
-        this.dockLayout = new MainDockLayout(workspaceState, workspaceLayouts, centerTabFocus);
+        this.dockLayout = new MainDockLayout(workspaceState, workspaceLayouts);
         layoutService.setResetDockLayout(dockLayout::resetLayout);
 
         // Model-save dialogs start in the open project's folder (.OMP location)
@@ -191,8 +185,7 @@ public class MainImGuiInterface implements ProjectBrowserListener {
         // Initialize toolbar
         this.toolbarRenderer = new ModelEditorToolbarRenderer(uiVisibilityState, modelState, modelOperations,
                 viewportOperations, statusService);
-        this.sceneWorkspaceDock = new com.openmason.main.systems.layout.SceneWorkspaceDock(
-                centerTabFocus, toolbarRenderer::render);
+        this.sceneWorkspaceDock = new com.openmason.main.systems.layout.SceneWorkspaceDock(toolbarRenderer::render);
 
         // Initialize components
         initializeComponents();
@@ -378,7 +371,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
             // Scene is neither the main window's front tab nor a visible window of its own: its
             // panels stay docked but hidden (the UI and Texture workspaces draw their own).
             aboutDialog.render();
-            dockLayout.tickCenterTabFocus();
             if (fileMenuHandler != null && fileMenuHandler.getHomeScreenDialog() != null) {
                 fileMenuHandler.getHomeScreenDialog().render();
             }
@@ -405,7 +397,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
 
         // Runs after every window has been submitted, which is what makes focusing a
         // freshly docked tab actually take effect.
-        dockLayout.tickCenterTabFocus();
 
         // Render home screen dialog if open
         if (fileMenuHandler != null && fileMenuHandler.getHomeScreenDialog() != null) {
@@ -507,19 +498,16 @@ public class MainImGuiInterface implements ProjectBrowserListener {
         return projectLifecycle.getProjectDirectorySupplier();
     }
 
-    /** The shared UI visibility flags, needed by the Scene Viewer's windows. */
-    /** Forwards the File menu's Scene group to the app-supplied handlers. */
-    public void setSceneActions(Runnable newScene, Runnable openScene,
-                                Runnable saveScene, Runnable saveSceneAs,
-                                java.util.function.BooleanSupplier sceneDirty) {
+    /** Whether the open scene has unsaved edits (made with the {@code scene_*} tools). */
+    public void setSceneDirtySupplier(java.util.function.BooleanSupplier sceneDirty) {
         if (fileMenuHandler != null) {
-            fileMenuHandler.setSceneActions(newScene, openScene, saveScene, saveSceneAs, sceneDirty);
+            fileMenuHandler.setSceneDirtySupplier(sceneDirty);
         }
     }
 
     /**
      * Wire the project file's scene node to the scene layer: {@code saveSupplier} is read
-     * on every project save (which scene is open + which centre tab is in front), and
+     * on every project save (which scene is open), and
      * {@code restoreHook} runs after a project opens (null reference = pre-1.2 file).
      */
     public void setSceneSessionHooks(
@@ -535,24 +523,8 @@ public class MainImGuiInterface implements ProjectBrowserListener {
         }
     }
 
-    /** Forwards live camera-preference changes to the Scene Viewer. */
-    public void setSceneCameraPreferenceSink(java.util.function.BiConsumer<Float, Float> sink) {
-        if (preferencesWindow != null) {
-            preferencesWindow.setSceneCameraSink(sink);
-        }
-    }
-
     public UIVisibilityState getUIVisibilityState() {
         return uiVisibilityState;
-    }
-
-    /**
-     * Bring a centre-dock tab to the front (Scene Viewer or 3D Viewport).
-     * Deferred by a few frames, because focusing a window ImGui has not submitted yet
-     * silently does nothing.
-     */
-    public void requestCenterTab(String windowTitle) {
-        dockLayout.requestCenterTab(windowTitle);
     }
 
     public PropertyPanelImGui getPropertyPanel() {
@@ -615,16 +587,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
                         modelOperations.saveModel();
                     }
                 });
-    }
-
-    public void setSceneViewer(com.openmason.main.systems.scene.SceneViewerImGuiInterface sceneViewer) {
-        this.sceneViewer = sceneViewer;
-        services.put(com.openmason.main.systems.scene.SceneViewerImGuiInterface.class, sceneViewer);
-    }
-
-    /** The Scene Viewer (scene service, document, actions), or null before composition. */
-    public com.openmason.main.systems.scene.SceneViewerImGuiInterface getSceneViewer() {
-        return sceneViewer;
     }
 
     public void setUiEditor(com.openmason.main.systems.uiEditor.view.UiEditorWorkspace uiEditor) {

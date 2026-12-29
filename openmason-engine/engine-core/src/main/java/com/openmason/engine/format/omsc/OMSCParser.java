@@ -8,27 +8,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 /**
- * Reads {@code .omsc} archives.
- *
- * <p>Absent JSON fields fall back to defaults and the reader never gates on the version
- * number, matching the house style across the other formats.
+ * Reads {@code .omsc} archives, through the native codec ({@link NativeScene}): that fills in what is missing, checks what the
+ * instances refer to and never looks at the version. Here its manifest only becomes records.
  */
 public class OMSCParser {
 
@@ -63,46 +54,21 @@ public class OMSCParser {
      * re-export or inspection.
      */
     public RawParse parseRaw(Path omscPath) throws IOException {
-        OMSCFormat.Document manifest = null;
-        Map<String, byte[]> rawEntries = new HashMap<>();
-
-        try (ZipInputStream zis = new ZipInputStream(Files.newInputStream(omscPath))) {
-            ZipEntry entry;
-            while ((entry = zis.getNextEntry()) != null) {
-                String name = entry.getName();
-                if (OMSCFormat.MANIFEST_FILENAME.equals(name)) {
-                    manifest = parseManifest(readBytes(zis));
-                } else if (name.startsWith(OMSCFormat.MODELS_DIR_PREFIX)
-                        && name.endsWith(OMSCFormat.EMBEDDED_MODEL_FILENAME)) {
-                    rawEntries.put(name, readBytes(zis));
-                }
-                zis.closeEntry();
+        try (NativeScene scene = NativeScene.read(Files.readAllBytes(omscPath))) {
+            for (String warning : scene.warnings()) {
+                logger.warn("{}: {}", omscPath, warning);
             }
-        }
-
-        if (manifest == null) {
-            throw new IOException("Not an .OMSC archive (no " + OMSCFormat.MANIFEST_FILENAME + "): " + omscPath);
-        }
-
-        Map<String, byte[]> byModelId = new LinkedHashMap<>();
-        for (OMSCFormat.ModelRef ref : manifest.models()) {
-            byte[] data = rawEntries.get(ref.file());
-            if (data == null) {
-                // Tolerated, unlike SBO's hard error: an .OMSC has a second resolution
-                // channel (the project-relative path), so a missing embedded copy can
-                // still produce a fully renderable scene.
-                logger.warn("Scene declares model '{}' but the archive has no entry at {}",
-                        ref.modelId(), ref.file());
-                continue;
+            OMSCFormat.Document manifest = parseManifest(scene.manifest());
+            Map<String, byte[]> byModelId = new LinkedHashMap<>();
+            for (OMSCFormat.ModelRef ref : manifest.models()) {
+                byte[] data = scene.model(ref.modelId());
+                if (data != null) byModelId.put(ref.modelId(), data);
             }
-            validateChecksum(ref, data, omscPath);
-            byModelId.put(ref.modelId(), data);
+            return new RawParse(manifest, byModelId);
         }
-
-        return new RawParse(manifest, byModelId);
     }
 
-    private OMSCFormat.Document parseManifest(byte[] json) throws IOException {
+    private OMSCFormat.Document parseManifest(String json) throws IOException {
         JsonNode root = objectMapper.readTree(json);
 
         List<OMSCFormat.ModelRef> models = new ArrayList<>();
@@ -179,34 +145,6 @@ public class OMSCParser {
                 b(node, "showGizmo", true),
                 b(node, "gridSnappingEnabled", false),
                 f(node, "gridSnappingIncrement", 0.25f));
-    }
-
-    private void validateChecksum(OMSCFormat.ModelRef ref, byte[] data, Path source) {
-        if (ref.checksum() == null || ref.checksum().isBlank()) {
-            return;
-        }
-        try {
-            MessageDigest digest = MessageDigest.getInstance(OMSCFormat.CHECKSUM_ALGORITHM);
-            String actual = HexFormat.of().formatHex(digest.digest(data));
-            if (!actual.equalsIgnoreCase(ref.checksum())) {
-                // Warn only. A mismatch means the archive was edited, not that the bytes
-                // are unusable — refusing to open would strand the user's whole scene.
-                logger.warn("Checksum mismatch for model '{}' in {} (expected {}, got {})",
-                        ref.modelId(), source, ref.checksum(), actual);
-            }
-        } catch (NoSuchAlgorithmException e) {
-            logger.warn("Cannot verify checksums: {}", e.getMessage());
-        }
-    }
-
-    private static byte[] readBytes(ZipInputStream zis) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] buffer = new byte[8192];
-        int read;
-        while ((read = zis.read(buffer)) != -1) {
-            out.write(buffer, 0, read);
-        }
-        return out.toByteArray();
     }
 
     private static String text(JsonNode node, String field, String fallback) {

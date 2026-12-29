@@ -69,8 +69,7 @@ public class ListViewRenderer implements ViewRenderer {
 
                 ImGui.tableSetColumnIndex(1);
                 boolean clicked = ImGui.selectable(item.name() + "##" + item.pathString(), false, 0, 0, 0);
-                boolean dragging = ProjectBrowserDragSource.emit(item);
-                if (clicked && !dragging) {
+                if (clicked) {
                     controller.selectAsset(item);
                 }
                 if (ImGui.isItemClicked(1)) {

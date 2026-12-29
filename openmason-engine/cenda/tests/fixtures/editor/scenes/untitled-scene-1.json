@@ -1,0 +1,31 @@
+{
+  "version" : "1.0",
+  "sceneName" : "Untitled Scene",
+  "author" : null,
+  "description" : null,
+  "createdAt" : "",
+  "lastSavedAt" : "",
+  "models" : [ ],
+  "instances" : [ ],
+  "camera" : {
+    "mode" : "ARCBALL",
+    "distance" : 7.5,
+    "pitch" : 12.25,
+    "yaw" : 200.0,
+    "fov" : 60.0,
+    "targetX" : 1.0,
+    "targetY" : 2.0,
+    "targetZ" : 3.0
+  },
+  "viewport" : {
+    "viewModeIndex" : 0,
+    "renderModeIndex" : 0,
+    "gridVisible" : false,
+    "axesVisible" : true,
+    "unrenderedMode" : true,
+    "showVertices" : false,
+    "showGizmo" : false,
+    "gridSnappingEnabled" : true,
+    "gridSnappingIncrement" : 0.125
+  }
+}

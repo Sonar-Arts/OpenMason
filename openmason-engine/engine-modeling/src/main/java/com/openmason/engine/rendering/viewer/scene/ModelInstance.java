@@ -16,7 +16,7 @@ import org.joml.Vector3f;
 public final class ModelInstance {
 
     private final String id;
-    private final ModelHandle model;
+    private ModelHandle model;
     private final TransformState transform;
 
     private String name;
@@ -32,6 +32,7 @@ public final class ModelInstance {
 
     public String id() { return id; }
     public ModelHandle model() { return model; }
+    void setModel(ModelHandle model) { this.model = model; }
 
     /** Live transform — the gizmo writes straight into this. */
     public TransformState transform() { return transform; }

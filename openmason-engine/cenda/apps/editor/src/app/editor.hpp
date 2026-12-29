@@ -64,6 +64,8 @@ private:
     void new_animation(std::string title, std::vector<std::string> extensions);  // asks for a file of these types
     std::vector<std::string> model_extensions() const;
     fs::path folder() const;  // where dialogs begin
+    fs::path scene_folder() const;
+    void save_scenes();  // with the project, without asking: those without a file go to its "Scenes"
     void apply_look();
     void apply_general();
     void draw_menus();

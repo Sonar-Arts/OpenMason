@@ -463,16 +463,6 @@ public class FileDialogService {
     }
 
     /**
-     * Like {@link #showOpenOMODialog(OpenCallback)}, but starts in the open
-     * project's root (where the .OMP lives) when a project is loaded. Used by
-     * the SBE editor so model replacements default to the assets that belong to
-     * the entity's project.
-     */
-    public void showOpenOMOInProjectDialog(OpenCallback callback) {
-        showOpenDialog(StartIn.PROJECT, callback, com.openmason.main.systems.io.BuiltinFileTypes.OMO);
-    }
-
-    /**
      * Show save OMO (Open Mason Object) dialog using native file dialog.
      * Starts in the open project's folder (where the .OMP lives) when a
      * project is loaded, so models land next to their project by default.
@@ -511,21 +501,6 @@ public class FileDialogService {
     /** Choose an .sbui export target. */
     public void showSaveSBUIDialog(String defaultName, OpenCallback callback) {
         showSaveDialog(com.openmason.main.systems.io.BuiltinFileTypes.SBUI, defaultName, projectDirectoryOrNull(), callback);
-    }
-
-    /** Open a .OMSC scene, starting in the project's Scenes folder. */
-    public void showOpenOMSCDialog(OpenCallback callback) {
-        showOpenDialog(StartIn.TYPE_FOLDER, callback, com.openmason.main.systems.io.BuiltinFileTypes.OMSC);
-    }
-
-    /** Save a .OMSC scene, defaulting into the project's Scenes folder. */
-    public void showSaveOMSCDialog(SaveOMSCCallback callback) {
-        showSaveDialog(com.openmason.main.systems.io.BuiltinFileTypes.OMSC, "scene.omsc", null, callback::onSave);
-    }
-
-    /** Callback interface for scene save operations. */
-    public interface SaveOMSCCallback {
-        void onSave(String filePath);
     }
 
     /**

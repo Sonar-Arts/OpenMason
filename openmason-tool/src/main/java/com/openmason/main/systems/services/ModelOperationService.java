@@ -50,7 +50,7 @@ public class ModelOperationService {
     private Runnable beforeSave = () -> { };
     private Runnable afterSave = () -> { };
 
-    /** Fired with the absolute path after a successful .omo save; the Scene Viewer reloads placements from it. */
+    /** Fired with the absolute path after a successful .omo save; the open scene reloads its placements from it. */
     private java.util.function.Consumer<String> onModelSaved = path -> { };
 
     public ModelOperationService(ModelState modelState, StatusService statusService,

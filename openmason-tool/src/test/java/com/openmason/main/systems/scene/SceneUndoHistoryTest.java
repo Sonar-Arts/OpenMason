@@ -1,6 +1,5 @@
 package com.openmason.main.systems.scene;
 
-import com.openmason.engine.rendering.viewer.gizmo.TransformUndoSink;
 import com.openmason.engine.rendering.viewer.scene.ModelCache;
 import com.openmason.engine.rendering.viewer.scene.ModelHandle;
 import com.openmason.engine.rendering.viewer.scene.ModelInstance;
@@ -22,9 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The scene's undo history must never disagree with the scene it belongs to.
  *
  * <p>These pin the three ways they could drift: entries surviving a scene swap (undoing
- * into a scene they never belonged to), entries outliving their deleted instance (Ctrl+Z
- * steps that visibly do nothing), and a committed gizmo drag not marking the document
- * dirty (the move silently lost on close).
+ * into a scene they never belonged to), and entries outliving their deleted instance (Ctrl+Z
+ * steps that visibly do nothing).
  */
 class SceneUndoHistoryTest {
 
@@ -55,57 +53,11 @@ class SceneUndoHistoryTest {
         return service.placeInstance(ref, key, 0, 0, 0);
     }
 
-    private static SceneGizmoUndoBridge bridgeFor(SceneService service, ModelInstance selected,
-                                                  ModelCommandHistory history, boolean[] dirtyFlag) {
-        return new SceneGizmoUndoBridge(
-                history,
-                () -> selected,
-                service.getDocument().scene()::byId,
-                () -> dirtyFlag[0] = true);
-    }
-
-    private static void commitDrag(SceneGizmoUndoBridge bridge, Vector3f from, Vector3f to) {
+    private static void pushMove(ModelCommandHistory history, SceneService service, ModelInstance instance, Vector3f from, Vector3f to) {
         Vector3f rot = new Vector3f();
         Vector3f scale = new Vector3f(1, 1, 1);
-        bridge.onTransformCommitted(TransformUndoSink.Mode.TRANSLATE,
-                from, rot, scale, to, rot, scale);
-    }
-
-    @Test
-    @DisplayName("a committed gizmo drag pushes an undoable entry AND marks the scene dirty")
-    void commitRecordsAndMarksDirty() throws IOException {
-        SceneService service = newService();
-        ModelInstance instance = placeInstance(service, "well");
-        instance.transform().setPosition(5, 0, 0);
-        service.getDocument().clearDirty(); // simulate a just-saved scene
-
-        ModelCommandHistory history = new ModelCommandHistory();
-        boolean[] dirty = {false};
-        commitDrag(bridgeFor(service, instance, history, dirty),
-                new Vector3f(0, 0, 0), new Vector3f(5, 0, 0));
-
-        assertTrue(history.canUndo(), "the drag must be undoable");
-        assertTrue(dirty[0], "a gizmo-only edit must not close without a save prompt");
-
-        history.undo();
-        assertEquals(0f, instance.transform().getPositionX(), 1e-6f);
-        history.redo();
-        assertEquals(5f, instance.transform().getPositionX(), 1e-6f);
-    }
-
-    @Test
-    @DisplayName("no selected instance at commit time records nothing")
-    void commitWithoutSelectionIsIgnored() throws IOException {
-        SceneService service = newService();
-        placeInstance(service, "well");
-
-        ModelCommandHistory history = new ModelCommandHistory();
-        boolean[] dirty = {false};
-        commitDrag(bridgeFor(service, null, history, dirty),
-                new Vector3f(), new Vector3f(5, 0, 0));
-
-        assertFalse(history.canUndo());
-        assertFalse(dirty[0]);
+        history.pushCompleted(new SceneInstanceTransformCommand(instance.id(), service.getDocument().scene()::byId, "Move",
+                from, rot, scale, to, rot, scale));
     }
 
     @Test
@@ -115,8 +67,7 @@ class SceneUndoHistoryTest {
         ModelInstance instance = placeInstance(service, "well");
 
         ModelCommandHistory history = new ModelCommandHistory();
-        commitDrag(bridgeFor(service, instance, history, new boolean[1]),
-                new Vector3f(), new Vector3f(5, 0, 0));
+        pushMove(history, service, instance, new Vector3f(), new Vector3f(5, 0, 0));
 
         service.getDocument().scene().remove(instance);
         instance.transform().setPosition(5, 0, 0);
@@ -134,12 +85,10 @@ class SceneUndoHistoryTest {
         ModelInstance deleted = placeInstance(service, "stall");
 
         ModelCommandHistory history = new ModelCommandHistory();
-        SceneGizmoUndoBridge keptBridge = bridgeFor(service, kept, history, new boolean[1]);
-        SceneGizmoUndoBridge deletedBridge = bridgeFor(service, deleted, history, new boolean[1]);
 
-        commitDrag(keptBridge, new Vector3f(), new Vector3f(1, 0, 0));
-        commitDrag(deletedBridge, new Vector3f(), new Vector3f(2, 0, 0));
-        commitDrag(deletedBridge, new Vector3f(2, 0, 0), new Vector3f(3, 0, 0));
+        pushMove(history, service, kept, new Vector3f(), new Vector3f(1, 0, 0));
+        pushMove(history, service, deleted, new Vector3f(), new Vector3f(2, 0, 0));
+        pushMove(history, service, deleted, new Vector3f(2, 0, 0), new Vector3f(3, 0, 0));
         history.undo(); // one of the deleted instance's entries now sits on the redo stack
 
         String deletedId = deleted.id();

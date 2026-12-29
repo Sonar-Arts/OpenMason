@@ -1,33 +1,20 @@
 package com.openmason.main.systems.scene;
 
-import com.openmason.engine.rendering.viewer.gizmo.GizmoState;
 import com.openmason.engine.rendering.viewer.scene.ModelInstance;
 import com.openmason.main.systems.services.commands.ModelCommand;
+import com.openmason.main.systems.services.commands.ModelCommandHistory;
 import org.joml.Vector3f;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 /**
- * Everything the Scene Viewer's UI can do, in one place.
+ * Every edit of the open scene, in one place, so that selection, undo history and dirty flag stay consistent.
  *
- * <p>The views call these rather than mutating the document directly, so selection,
- * gizmo state, the undo history and the dirty flag stay consistent no matter which
- * surface triggered the change (viewport click, outliner row, toolbar button, shortcut,
- * or an MCP tool).
- *
- * <p>Every mutation is recorded in the scene's command history: placement, delete and
- * duplicate as lifecycle entries, rename / visibility / lock as property entries, typed
- * transforms as transform entries — the same kind a gizmo drag records.
+ * <p>Every mutation is recorded in the scene's command history: placement, delete and duplicate as lifecycle entries, rename /
+ * visibility / lock as property entries, transforms as transform entries.
  */
-public class SceneViewerActions {
-
-    private static final Logger logger = LoggerFactory.getLogger(SceneViewerActions.class);
+public class SceneActions {
 
     /** Offset applied to a duplicate so it is visibly beside the original, not inside it. */
     private static final float DUPLICATE_OFFSET = 1.0f;
@@ -35,62 +22,22 @@ public class SceneViewerActions {
     private final SceneService sceneService;
     private final SceneDocument document;
     private final SceneSelectionState selection;
-    private final SceneViewerController controller;
+    private final SceneLook look;
+    private final ModelCommandHistory history;
 
-    private Supplier<Path> projectRootSupplier = () -> null;
-    private Runnable onAddModelRequested = () -> { };
-    private Consumer<String> onEditModelRequested = path -> { };
-
-    public SceneViewerActions(SceneService sceneService, SceneDocument document,
-                              SceneSelectionState selection, SceneViewerController controller) {
+    SceneActions(SceneService sceneService, SceneSelectionState selection, SceneLook look, ModelCommandHistory history) {
         this.sceneService = sceneService;
-        this.document = document;
+        this.document = sceneService.getDocument();
         this.selection = selection;
-        this.controller = controller;
-        // The outline pass follows the selection, primary first.
-        this.controller.setOutlinedInstances(this::selectedPrimaryFirst);
-    }
-
-    public void setProjectRootSupplier(Supplier<Path> supplier) {
-        this.projectRootSupplier = supplier != null ? supplier : () -> null;
-    }
-
-    /** Wired to a file dialog that picks a .omo to place. */
-    public void setOnAddModelRequested(Runnable callback) {
-        this.onAddModelRequested = callback != null ? callback : () -> { };
-    }
-
-    /** Wired to the model editor: opens the given .omo for part-level editing. */
-    public void setOnEditModelRequested(Consumer<String> callback) {
-        this.onEditModelRequested = callback != null ? callback : path -> { };
+        this.look = look;
+        this.history = history;
     }
 
     // -------------------------------------------------------------- queries
 
-    public boolean hasSelection() {
-        return !selection.isEmpty();
-    }
-
     /** Selected instances in scene order. */
     public List<ModelInstance> selected() {
         return selection.resolve(document.instances());
-    }
-
-    /** Selected instances with the primary first — the order the outline pass wants. */
-    private List<ModelInstance> selectedPrimaryFirst() {
-        List<ModelInstance> ordered = selected();
-        ModelInstance primary = primary();
-        if (primary == null || ordered.isEmpty() || ordered.get(0) == primary) {
-            return ordered;
-        }
-        List<ModelInstance> out = new ArrayList<>(ordered.size());
-        out.add(primary);
-        for (ModelInstance instance : ordered) {
-            if (instance != primary) {
-                out.add(instance);
-            }
-        }
-        return out;
     }
 
     public ModelInstance primary() {
@@ -100,50 +47,23 @@ public class SceneViewerActions {
 
     // ------------------------------------------------------------ selection
 
-    public void selectAll() {
-        selection.clear();
-        for (ModelInstance instance : document.instances()) {
-            selection.toggle(instance.id());
-        }
-        syncGizmoToSelection();
-    }
-
     public void clearSelection() {
         selection.clear();
-        syncGizmoToSelection();
     }
 
-    /** Replace the selection with one instance (outliner / MCP). */
+    /** Replace the selection with one instance. */
     public void select(String instanceId) {
         selection.select(instanceId);
-        syncGizmoToSelection();
-    }
-
-    /** Keep the gizmo pointed at the primary and the outline on the whole selection. */
-    public void syncGizmoToSelection() {
-        ModelInstance primary = primary();
-        List<ModelInstance> followers = new ArrayList<>();
-        for (ModelInstance instance : selected()) {
-            if (instance != primary) {
-                followers.add(instance);
-            }
-        }
-        controller.setGizmoSelection(primary, followers);
     }
 
     // ------------------------------------------------------------- mutations
 
-    public void requestAddModel() {
-        onAddModelRequested.run();
-    }
-
     /** Place a model that has already been loaded into the document. */
     public ModelInstance place(SceneModelRef model, String name, float x, float y, float z) {
         ModelInstance instance = sceneService.placeInstance(model, name, x, y, z);
-        controller.commandHistory().pushCompleted(
+        history.pushCompleted(
                 SceneInstanceLifecycleCommand.added(document, instance, "Place " + instance.name()));
         selection.select(instance.id());
-        syncGizmoToSelection();
         return instance;
     }
 
@@ -160,7 +80,6 @@ public class SceneViewerActions {
             selection.toggle(copy.id());
         }
         pushCompleted(parts, parts.size() == 1 ? parts.get(0).getDescription() : "Duplicate Instances");
-        syncGizmoToSelection();
         markDirty();
     }
 
@@ -186,7 +105,6 @@ public class SceneViewerActions {
         // Earlier entries for these instances stay: undoing the delete puts the same
         // objects (same ids) back, and those entries become meaningful again.
         pushCompleted(parts, parts.size() == 1 ? parts.get(0).getDescription() : "Delete Instances");
-        syncGizmoToSelection();
         markDirty();
     }
 
@@ -216,8 +134,6 @@ public class SceneViewerActions {
         }
         execute(new SceneInstancePropertyCommand(instance.id(), document.scene()::byId,
                 SceneInstancePropertyCommand.Property.LOCKED, instance.isLocked(), locked));
-        // Locking the primary takes it away from the gizmo; unlocking gives it back.
-        syncGizmoToSelection();
     }
 
     /**
@@ -237,10 +153,9 @@ public class SceneViewerActions {
         if (newPos.equals(oldPos, 1e-6f) && newRot.equals(oldRot, 1e-6f) && newScale.equals(oldScale, 1e-6f)) {
             return;
         }
-        controller.commandHistory().pushCompleted(new SceneInstanceTransformCommand(
+        history.pushCompleted(new SceneInstanceTransformCommand(
                 instance.id(), document.scene()::byId, description,
                 oldPos, oldRot, oldScale, newPos, newRot, newScale));
-        syncGizmoToSelection();
         markDirty();
     }
 
@@ -263,87 +178,29 @@ public class SceneViewerActions {
 
     /** Frame the selection, or the whole scene when nothing is selected. */
     public void focusSelected() {
-        List<ModelInstance> targets = selected();
-        if (targets.isEmpty()) {
-            controller.focusOn((ModelInstance) null);
-        } else {
-            controller.focusOn(targets);
-        }
+        look.focusOn(selected());
     }
 
     public void frameAll() {
-        controller.focusOn((ModelInstance) null);
-    }
-
-    public void resetView() {
-        controller.resetView();
-    }
-
-    // ---------------------------------------------------------------- models
-
-    public void importMissingModels() {
-        Path root = projectRootSupplier.get();
-        if (root == null) {
-            logger.warn("Cannot import models: no project is open");
-            return;
-        }
-        int imported = sceneService.importMissingModelsToProject(root);
-        logger.info("Imported {} model(s) into the project", imported);
-    }
-
-    /** Open the selected instance's source model in the Model Editor. */
-    public void editSelectedModel() {
-        ModelInstance instance = primary();
-        if (instance == null) {
-            return;
-        }
-        SceneModelRef ref = document.modelFor(instance);
-        if (ref == null || ref.sourcePath() == null) {
-            logger.warn("'{}' has no file to edit — import it into the project first", instance.name());
-            return;
-        }
-        onEditModelRequested.accept(ref.sourcePath().toString());
-    }
-
-    // ----------------------------------------------------------------- gizmo
-
-    /** Current gizmo mode (translate / rotate / scale). */
-    public GizmoState.Mode gizmoMode() {
-        return controller.gizmoState().getCurrentMode();
-    }
-
-    public void setGizmoMode(GizmoState.Mode mode) {
-        controller.gizmoState().setCurrentMode(mode);
-    }
-
-    /**
-     * Shortcut variant: ignored while the camera is in first-person mode, where W/E/R
-     * would collide with the WASD fly keys the camera controller polls directly.
-     */
-    public void setGizmoModeFromShortcut(GizmoState.Mode mode) {
-        if (controller.camera().getCameraMode()
-                == com.openmason.engine.rendering.viewer.camera.ViewerCamera.CameraMode.FIRST_PERSON) {
-            return;
-        }
-        setGizmoMode(mode);
+        look.focusOn(List.of());
     }
 
     // ------------------------------------------------------------------ undo
 
     public boolean canUndo() {
-        return controller.commandHistory().canUndo();
+        return history.canUndo();
     }
 
     public boolean canRedo() {
-        return controller.commandHistory().canRedo();
+        return history.canRedo();
     }
 
     public String undoDescription() {
-        return controller.commandHistory().getUndoDescription();
+        return history.getUndoDescription();
     }
 
     public String redoDescription() {
-        return controller.commandHistory().getRedoDescription();
+        return history.getRedoDescription();
     }
 
     /** Undo the last scene edit. */
@@ -351,7 +208,7 @@ public class SceneViewerActions {
         if (!canUndo()) {
             return;
         }
-        controller.commandHistory().undo();
+        history.undo();
         afterHistoryMove();
     }
 
@@ -359,19 +216,23 @@ public class SceneViewerActions {
         if (!canRedo()) {
             return;
         }
-        controller.commandHistory().redo();
+        history.redo();
         afterHistoryMove();
     }
 
-    /** An undo may have removed or restored instances: drop stale ids, re-aim the gizmo. */
+    /** An undo may have removed or restored instances: drop stale ids. */
     private void afterHistoryMove() {
+        dropStaleSelection();
+        markDirty();
+    }
+
+    /** Ids that no longer resolve. */
+    void dropStaleSelection() {
         for (String id : selection.selectedIds()) {
             if (document.scene().byId(id) == null) {
                 selection.remove(id);
             }
         }
-        syncGizmoToSelection();
-        markDirty();
     }
 
     public void markDirty() {
@@ -379,15 +240,15 @@ public class SceneViewerActions {
     }
 
     private void execute(ModelCommand command) {
-        controller.commandHistory().executeCommand(command);
+        history.executeCommand(command);
         markDirty();
     }
 
     private void pushCompleted(List<ModelCommand> parts, String description) {
         if (parts.size() == 1) {
-            controller.commandHistory().pushCompleted(parts.get(0));
+            history.pushCompleted(parts.get(0));
         } else {
-            controller.commandHistory().pushCompleted(new SceneCompositeCommand(description, parts));
+            history.pushCompleted(new SceneCompositeCommand(description, parts));
         }
     }
 }

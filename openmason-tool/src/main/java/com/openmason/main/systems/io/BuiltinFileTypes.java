@@ -21,8 +21,7 @@ public final class BuiltinFileTypes {
             .withBrowse(".OMO Model", 0, "");
 
     public static final FileType OMSC = FileType.of("omsc", "Open Mason Scene", ".omsc")
-            .withSave("project", "Scenes", "scene")
-            .withBrowse(".OMSC Scene", 2, "", "Scenes");
+            .withSave("project", "Scenes", "scene");
 
     public static final FileType OMP = FileType.of("omp", "Open Mason Project", ".omp");
 

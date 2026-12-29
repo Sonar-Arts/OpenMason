@@ -68,9 +68,8 @@ public class GridViewRenderer implements ViewRenderer {
             ImGui.dummy(THUMBNAIL_SIZE, THUMBNAIL_SIZE);
         }
 
-        boolean dragging = ProjectBrowserDragSource.emit(item);
 
-        if (ImGui.isItemClicked() && !dragging) {
+        if (ImGui.isItemClicked()) {
             controller.selectAsset(item);
         }
         if (ImGui.isItemHovered()) {

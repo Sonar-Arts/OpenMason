@@ -33,7 +33,7 @@ foreach(_file IN LISTS _ui_tests)
 endforeach()
 
 if(CENDA_BUILD_KERNELS)
-    set(_kernel_tests kernels_smoke kernels_chunk audio_engine video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication settings compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array model_edit model_edit_parts model_rig particles)
+    set(_kernel_tests kernels_smoke kernels_chunk audio_engine video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication settings compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array model_edit model_edit_parts model_rig particles scene_file)
     foreach(_test IN LISTS _kernel_tests)
         add_executable(${_test} ${_test}_test.cpp)
         target_link_libraries(${_test} PRIVATE cenda_kernels cenda_warnings)
@@ -306,6 +306,19 @@ if(TARGET mason_editor_core)
     endif()
 endif()
 
+# Its scenes (#207), also without a window.
+if(TARGET mason_editor_core)
+    add_executable(editor_scenes editor_scene_test.cpp)
+    target_link_libraries(editor_scenes PRIVATE mason_editor_core cenda_warnings)
+    target_compile_definitions(editor_scenes PRIVATE MASON_EDITOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/editor")
+    add_test(NAME editor_scenes COMMAND editor_scenes)
+    set_tests_properties(editor_scenes PROPERTIES TIMEOUT 120)
+    if(WIN32)
+        set_tests_properties(editor_scenes PROPERTIES
+                ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
+    endif()
+endif()
+
 # The same with its windows, worked without a desktop. Skipped where there is no OpenGL.
 if(TARGET mason_editor_app)
     add_executable(editor_ui editor_ui_test.cpp)
@@ -313,7 +326,7 @@ if(TARGET mason_editor_app)
     target_compile_definitions(editor_ui PRIVATE
             MASON_EDITOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/editor"
             MASON_GAME_FIXTURES="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources")
-    foreach(_part shell hub documents browser picking characters graphs animations models rigging)
+    foreach(_part shell hub documents browser picking characters graphs animations models rigging scenes)
         add_test(NAME editor_ui_${_part} COMMAND editor_ui ${_part})
         set_tests_properties(editor_ui_${_part} PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
         if(WIN32)

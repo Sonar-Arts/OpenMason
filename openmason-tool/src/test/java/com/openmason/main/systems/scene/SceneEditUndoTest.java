@@ -1,8 +1,6 @@
 package com.openmason.main.systems.scene;
 
 import com.openmason.engine.modeling.ModelBounds;
-import com.openmason.engine.rendering.viewer.gizmo.TransformUndoSink;
-import com.openmason.engine.rendering.viewer.scene.InstanceTransformTarget;
 import com.openmason.engine.rendering.viewer.scene.ModelCache;
 import com.openmason.engine.rendering.viewer.scene.ModelHandle;
 import com.openmason.engine.rendering.viewer.scene.ModelInstance;
@@ -187,84 +185,6 @@ class SceneEditUndoTest {
             scene.add(handle, "i" + i);
         }
         return scene;
-    }
-
-    @Test
-    @DisplayName("followers move by the primary's translation delta, keeping the group's shape")
-    void followersTranslateByDelta() {
-        ModelScene scene = sceneOf(3);
-        List<ModelInstance> all = scene.instances();
-        all.get(1).transform().setPosition(2, 0, 0);
-        all.get(2).transform().setPosition(0, 0, 3);
-
-        InstanceTransformTarget target = new InstanceTransformTarget();
-        target.setInstance(all.get(0));
-        target.setFollowers(List.of(all.get(1), all.get(2)));
-
-        target.beginDrag();
-        target.setPosition(1, 1, 0);
-        target.setPosition(1.5f, 1, 0); // a second frame: deltas are from drag START, not cumulative
-        target.endDrag();
-
-        assertEquals(3.5f, all.get(1).transform().getPositionX(), 1e-6f);
-        assertEquals(1f, all.get(1).transform().getPositionY(), 1e-6f);
-        assertEquals(1.5f, all.get(2).transform().getPositionX(), 1e-6f);
-        assertEquals(3f, all.get(2).transform().getPositionZ(), 1e-6f);
-    }
-
-    @Test
-    @DisplayName("followers scale by the primary's ratio and rotate by its delta; locked ones stay put")
-    void followersScaleAndRotate() {
-        ModelScene scene = sceneOf(3);
-        List<ModelInstance> all = scene.instances();
-        all.get(1).transform().setScale(2, 2, 2);
-        all.get(2).setLocked(true);
-
-        InstanceTransformTarget target = new InstanceTransformTarget();
-        target.setInstance(all.get(0));
-        target.setFollowers(all);   // primary and locked are filtered out
-        assertEquals(1, target.followers().size());
-
-        target.beginDrag();
-        target.setScale(2, 1, 1);
-        target.setRotation(0, 90, 0);
-        target.endDrag();
-
-        assertEquals(4f, all.get(1).transform().getScaleX(), 1e-6f);
-        assertEquals(2f, all.get(1).transform().getScaleY(), 1e-6f);
-        assertEquals(90f, all.get(1).transform().getRotationY(), 1e-6f);
-        assertEquals(0f, all.get(2).transform().getRotationY(), 1e-6f, "locked follower untouched");
-    }
-
-    @Test
-    @DisplayName("a group drag lands in the history as one entry that moves everyone back")
-    void groupDragIsOneUndoEntry() throws IOException {
-        SceneService service = newService();
-        SceneDocument doc = service.getDocument();
-        ModelInstance a = placeInstance(service, "a");
-        ModelInstance b = placeInstance(service, "b");
-        b.transform().setPosition(2, 0, 0);
-
-        InstanceTransformTarget target = new InstanceTransformTarget();
-        target.setInstance(a);
-        target.setFollowers(List.of(b));
-        ModelCommandHistory history = new ModelCommandHistory();
-        SceneGizmoUndoBridge bridge = new SceneGizmoUndoBridge(history, target::instance,
-                doc.scene()::byId, () -> { }, target::followerStarts);
-
-        // Same order as the gizmo: beginDrag, writes, commit, THEN endDrag.
-        target.beginDrag();
-        target.setPosition(1, 0, 0);
-        bridge.onTransformCommitted(TransformUndoSink.Mode.TRANSLATE,
-                new Vector3f(), new Vector3f(), new Vector3f(1, 1, 1),
-                new Vector3f(1, 0, 0), new Vector3f(), new Vector3f(1, 1, 1));
-        target.endDrag();
-
-        assertEquals(3f, b.transform().getPositionX(), 1e-6f);
-        history.undo();
-        assertEquals(0f, a.transform().getPositionX(), 1e-6f);
-        assertEquals(2f, b.transform().getPositionX(), 1e-6f, "the follower came back in the same step");
-        assertFalse(history.canUndo(), "exactly one entry");
     }
 
     // ---------------------------------------------------------------- insert

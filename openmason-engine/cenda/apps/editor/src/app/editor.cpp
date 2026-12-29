@@ -49,6 +49,7 @@ public:
 
 private:
     void capture() {
+        e_.save_scenes();
         for (const WorkspaceInfo* w : e_.workspaces_.registry().all()) w->workspace->save_session(e_.session_);
         e_.workspaces_.save_session(e_.session_.file());
     }
@@ -60,13 +61,14 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
       plugins_(known_, targets_, paths.plugin_settings()), keys_(known_.commands, preferences_),
       projects_(paths.config / "recent-projects.json", projects_folder(preferences_, paths)),
       project_(std::make_shared<OpenProject>(*this)),
-      saving_(dialog_, known_, [this] { return folder(); }),
+      saving_(dialog_, known_, [this](std::string_view type) { return type == "omsc" ? scene_folder() : folder(); }),
       browser_(known_, targets_, session_, preferences_,
                {[this](const Asset& a) { open_path(a.path); }, [this](std::string_view type) { return workspaces_.opener_of(type) != nullptr; },
                 [this](const fs::path& p) {
                     for (const WorkspaceInfo* w : workspaces_.registry().all()) {
-                        DocumentSet* d = w->workspace->documents();
-                        if (Document* open = d ? d->find(p) : nullptr) open->lose_file();
+                        for (const DocumentSet* d : w->workspace->document_sets()) {
+                            if (Document* open = d->find(p)) open->lose_file();
+                        }
                     }
                 },
                 [this] { keys_.run("model.new"); }}),
@@ -124,6 +126,11 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
         });
     };
     models_->say = [this](const std::string& text) { say(text); };
+    SceneViewer& scenes = models_->scenes();
+    scenes.key_of = models_->key_of;
+    scenes.say = models_->say;
+    scenes.on_edit = [this](const fs::path& omo) { open_path(omo); };
+    scenes.on_add = [this] { dialog_.open_file("Add Model", folder(), {std::string(MeshDocument::kExtension)}, [this](const fs::path& p) { models_->scenes().place(p, {}); }); };
     import_.on_done = [this](const Imported& made, const fs::path&, std::string* error) {
         in_hub_ = false;
         workspaces_.open(MeshWorkspace::kId);
@@ -164,12 +171,14 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
     saving_.on_saved = [this](const Savable& s) {
         say("Saved " + s.title());
         browser_.refresh();
+        if (s.type() == "omo") models_->scenes().model_saved(s.path());
     };
     workspaces_.before_close = [this](const WorkspaceInfo& w, std::function<void()> close) {
-        DocumentSet* d = w.workspace->documents();
-        if (!d) return close();
-        saving_.before_closing(d->unsaved(), [d, close = std::move(close)] {
-            d->close_all();
+        std::vector<std::shared_ptr<Savable>> unsaved;
+        const auto sets = w.workspace->document_sets();
+        for (const DocumentSet* d : sets) std::ranges::copy(d->unsaved(), std::back_inserter(unsaved));
+        saving_.before_closing(unsaved, [sets, close = std::move(close)] {
+            for (DocumentSet* d : sets) d->close_all();
             close();
         });
     };
@@ -213,7 +222,8 @@ void Editor::register_core() {
         workspaces_.registry().add(kCoreId, {id, title, closable, version, std::move(what), description, session});
         if (*file_type) workspaces_.openers().add(kCoreId, {file_type, id});
     };
-    add_workspace(MeshWorkspace::kId, "Model", false, MeshWorkspace::kLayoutVersion, models_, "MODELING", "Models, textures and scenes", "omo");
+    add_workspace(MeshWorkspace::kId, "Scene", false, MeshWorkspace::kLayoutVersion, models_, "MODELING", "Models, textures and scenes", "omo");
+    workspaces_.openers().add(kCoreId, {"omsc", MeshWorkspace::kId});
     add_workspace(AnimationWorkspace::kId, "Animation", true, AnimationWorkspace::kLayoutVersion, animations_, "ANIMATION",
               "Animation: author .omanim clips - layers, IK control rig, notifies, curves, retargeting", "omanim");
     add_workspace(CharacterWorkspace::kId, "Character", true, CharacterWorkspace::kLayoutVersion, characters_, "CHARACTER",
@@ -259,13 +269,36 @@ void Editor::register_core() {
         dialog_.open_file("Open File", folder(), extensions, [this](const fs::path& p) { open_path(p); });
     });
     file("model.import", "Import Model...", "", [this] { import_.start(folder()); });
-    file("file.save", "Save", "Ctrl+S", [this] { saving_.save({active()}); }, [this] { return active() != nullptr; });
+    file("file.save", "Save", "Ctrl+S", [this] {
+        // Asked for by itself, a scene without a file is saved where somebody says; only with everything else it finds a place of its own.
+        if (const auto what = active(); what->path().empty()) saving_.save_as(what);
+        else saving_.save({what});
+    }, [this] { return active() != nullptr; });
     file("file.save_as", "Save As...", "Ctrl+Shift+S", [this] { saving_.save_as(active()); }, [this] { return active() != nullptr; });
     file("file.save_all", "Save All", "Ctrl+Alt+S", [this] {
         auto all = all_open();
         std::erase_if(all, [](const auto& s) { return !s->unsaved(); });
         saving_.save(std::move(all));
     }, [this] { return std::ranges::any_of(all_open(), &Savable::unsaved); });
+    file("scene.new", "New Scene", "", [this] {
+        in_hub_ = false;
+        workspaces_.open(MeshWorkspace::kId);
+        models_->scenes().create();
+        models_->bring_forward(MeshWorkspace::Center::scene);
+    });
+    file("scene.open", "Open Scene...", "", [this] {
+        dialog_.open_file("Open Scene", scene_folder(), {std::string(SceneDocument::kExtension)}, [this](const fs::path& p) { open_path(p); });
+    });
+    const auto scene = [this]() -> std::shared_ptr<Savable> {
+        const DocumentSet& all = models_->scenes().documents();
+        const auto it = std::ranges::find(all.all(), all.active(), &std::shared_ptr<Document>::get);
+        return it == all.all().end() ? nullptr : *it;
+    };
+    file("scene.save", "Save Scene", "", [this, scene] {
+        if (const auto s = scene(); s->path().empty()) saving_.save_as(s);
+        else saving_.save({s});
+    }, [scene] { return scene() && scene()->unsaved(); });
+    file("scene.save_as", "Save Scene As...", "", [this, scene] { saving_.save_as(scene()); }, [scene] { return scene() != nullptr; });
     file("project.save", "Save Project", "", [this] { saving_.save({project_}); }, [this] { return session_.is_open(); });
     file("project.save_as", "Save Project As...", "", [this] { saving_.save_as(project_); });
     file("project.close", "Close Project", "", [this] { after_saving([this] { close_project(); }, SaveFlow::Leaving::for_the_hub); });
@@ -344,6 +377,25 @@ void Editor::register_core() {
 
 fs::path Editor::folder() const { return session_.is_open() ? session_.root() : projects_.base(); }
 
+fs::path Editor::scene_folder() const {
+    if (!session_.is_open()) return folder();
+    const fs::path scenes = session_.root() / "Scenes";
+    std::error_code ec;
+    fs::create_directories(scenes, ec);
+    return ec ? folder() : scenes;
+}
+
+void Editor::save_scenes() {
+    if (!session_.is_open()) return;
+    for (const auto& s : models_->scenes().documents().all()) {
+        if (!s->unsaved()) continue;
+        std::string error;
+        if (s->save(false, &error) == SaveResult::saved) continue;
+        say(s->title() + " is not saved: " + error);
+        log_warning("{} is not saved with the project: {}", s->title(), error);
+    }
+}
+
 std::vector<std::string> Editor::model_extensions() const {
     std::vector<std::string> out;
     for (const FileType* t : known_.file_types.all()) {
@@ -389,6 +441,29 @@ void Editor::register_model_commands() {
     add("Tools", "model.gizmo_move", "Gizmo: Move", "", [m] { m->gizmo().mode = Gizmo::Mode::move; });
     add("Tools", "model.gizmo_turn", "Gizmo: Rotate", "", [m] { m->gizmo().mode = Gizmo::Mode::turn; });
     add("Tools", "model.gizmo_scale", "Gizmo: Scale", "", [m] { m->gizmo().mode = Gizmo::Mode::scale; });
+
+    // The Java editor's too (SceneKeybindActions). Its Undo and Redo are the ones for everything.
+    SceneViewer* const s = &m->scenes();
+    const auto works = [this, s] { return !in_hub_ && workspaces_.active() == MeshWorkspace::kId && s->active() && !s->dragging(); };
+    const auto in_scene = [&](const char* category, const char* id, const char* title, const char* key, std::function<void()> run) {
+        known_.commands.add(kCoreId, {id, title, category, SceneViewer::kContext, *KeyChord::parse(key), std::move(run), works});
+    };
+    in_scene("Editing", "scene.delete", "Delete Selected", "Del", [s] { s->delete_chosen(); });
+    in_scene("Editing", "scene.duplicate", "Duplicate Selected", "Ctrl+D", [s] { s->duplicate_chosen(); });
+    in_scene("Selection", "scene.select_all", "Select All", "Ctrl+A", [s] { s->choose_all(); });
+    in_scene("Selection", "scene.deselect", "Deselect", "Esc", [s] { s->choose_nothing(); });
+    in_scene("View", "scene.focus", "Focus Selection", "F", [s] { s->focus(); });
+    in_scene("View", "scene.frame_all", "Frame Whole Scene", "Key 268", [s] { s->frame_all(); });
+    in_scene("View", "scene.toggle_grid", "Toggle Grid", "Ctrl+G", [s] { s->toggle_grid(); });
+    // Not while somebody walks: beside W, A, S and D these keys are pressed by mistake.
+    const auto gizmo = [&](const char* id, const char* title, const char* key, Gizmo::Mode mode) {
+        in_scene("Tools", id, title, key, [s, mode] {
+            if (!s->walking()) s->set_gizmo(mode);
+        });
+    };
+    gizmo("scene.gizmo_move", "Gizmo: Move", "W", Gizmo::Mode::move);
+    gizmo("scene.gizmo_rotate", "Gizmo: Rotate", "E", Gizmo::Mode::turn);
+    gizmo("scene.gizmo_scale", "Gizmo: Scale", "R", Gizmo::Mode::scale);
 }
 
 void Editor::new_character() {
@@ -416,6 +491,7 @@ void Editor::new_animation(std::string title, std::vector<std::string> extension
 void Editor::start() {
     apply_look();
     models_->create_default();
+    models_->scenes().create_default();
     plugins_.event("started");
 }
 
@@ -467,7 +543,7 @@ Document* Editor::document() {
 std::vector<std::shared_ptr<Savable>> Editor::all_open() const {
     std::vector<std::shared_ptr<Savable>> out;
     for (const WorkspaceInfo* w : const_cast<Workspaces&>(workspaces_).registry().all()) {
-        if (const DocumentSet* d = w->workspace->documents()) out.insert(out.end(), d->all().begin(), d->all().end());
+        for (const DocumentSet* d : w->workspace->document_sets()) out.insert(out.end(), d->all().begin(), d->all().end());
     }
     if (session_.is_open()) out.push_back(project_);  // last: it records what the others are called now
     return out;
@@ -497,7 +573,7 @@ bool Editor::open_project(const fs::path& file) {
     in_hub_ = false;
     log_info("Opened project {}", session_.file().name());
     for (const WorkspaceInfo* w : workspaces_.registry().all()) {
-        if (DocumentSet* d = w->workspace->documents()) d->close_all();
+        for (DocumentSet* d : w->workspace->document_sets()) d->close_all();
         w->workspace->restore_session(session_);
     }
     workspaces_.restore_session(session_.file());
@@ -527,7 +603,7 @@ void Editor::close_project() {
     if (session_.is_open()) plugins_.event("projectClosed", Object{{"path", to_utf8(session_.path())}});
     session_.close();
     for (const WorkspaceInfo* w : workspaces_.registry().all()) {
-        if (DocumentSet* d = w->workspace->documents()) d->close_all();
+        for (DocumentSet* d : w->workspace->document_sets()) d->close_all();
         w->workspace->restore_session(session_);
     }
     browser_.refresh();
@@ -554,9 +630,10 @@ void Editor::title() {
 
 void Editor::draw(float seconds) {
     title();
-    const std::string context = in_hub_ || preferences_window_.in_front() ? "" : workspaces_.active();
+    std::string context = in_hub_ || preferences_window_.in_front() ? "" : workspaces_.active();
     const KeyChord key = pressed_key();
     const WorkspaceInfo* active_workspace = in_hub_ ? nullptr : workspaces_.registry().find(context);
+    if (active_workspace && !active_workspace->workspace->command_context().empty()) context = active_workspace->workspace->command_context();
     if (!ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel) &&
         !(active_workspace && active_workspace->workspace->keeps(key))) {
         keys_.dispatch(key, context);
@@ -657,6 +734,10 @@ void Editor::draw_view_menu() {
     if (item("Project Browser", nullptr, shown.browser)) shown.browser ^= true;
     if (item("Model Properties", nullptr, shown.properties)) shown.properties ^= true;
     if (item("Rigging", nullptr, models_->shows_rigging())) models_->shows_rigging() ^= true;
+    SceneViewer::Shown& scene = models_->scenes().shown();
+    if (item("Scene Viewer", nullptr, scene.viewer)) scene.viewer ^= true;
+    if (item("Scene Outliner", nullptr, scene.outliner)) scene.outliner ^= true;
+    if (item("Scene Inspector", nullptr, scene.inspector)) scene.inspector ^= true;
     if (item("Toolbar", nullptr, shown.toolbar)) shown.toolbar ^= true;
     ImGui::Separator();
     draw_layout_menu();
@@ -720,11 +801,29 @@ void Editor::draw_file_menu() {
     item("Import Model...", "model.import");
     item("Open Project...", "project.open");
     ImGui::Separator();
-    const Document* const front = document();
+    const Document* front = document();
+    if (front && front->type() == "omsc") front = models_->active();  // scenes have entries of their own
     const FileType* const type = front ? known_.file_types.find(front->type()) : nullptr;
     const std::string what = type ? type->name : "Model";
-    item("Save " + what, "file.save", front && front->unsaved());
-    item("Save " + what + " As...", "file.save_as", front != nullptr);
+    // In front of a scene they still save the model, whose key does not.
+    const bool other = front && front != document();
+    const auto model = [this, front] {
+        const auto all = all_open();
+        return *std::ranges::find(all, static_cast<const Savable*>(front), [](const auto& s) { return static_cast<const Savable*>(s.get()); });
+    };
+    if (other) {
+        if (ImGui::MenuItem(("Save " + what).c_str(), nullptr, false, front->unsaved())) saving_.save({model()});
+        if (ImGui::MenuItem(("Save " + what + " As...").c_str())) saving_.save_as(model());
+    } else {
+        item("Save " + what, "file.save", front && front->unsaved());
+        item("Save " + what + " As...", "file.save_as", front != nullptr);
+    }
+    ImGui::Separator();
+    item("New Scene", "scene.new");
+    item("Open Scene...", "scene.open");
+    const Document* const scene = models_->scenes().documents().active();
+    item("Save Scene", "scene.save", scene && scene->unsaved());
+    item("Save Scene As...", "scene.save_as", scene != nullptr);
     ImGui::Separator();
     item("Save Project", "project.save", session_.is_open());
     item("Save Project As...", "project.save_as");

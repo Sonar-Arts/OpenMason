@@ -68,7 +68,7 @@ bool SaveFlow::settle(SaveResult r) {
 void SaveFlow::ask_where() {
     const Savable& s = *queue_.front();
     const FileType* t = known_.file_types.find(s.type());
-    const fs::path start = s.path().empty() ? folder_() / from_utf8(safe_file_name(s.title())) : s.path();
+    const fs::path start = s.path().empty() ? folder_(s.type()) / from_utf8(safe_file_name(s.title())) : s.path();
     dialog_.save_file("Save " + s.title() + " As", start, t ? t->extension : "", [this](const fs::path& p) {
         if (queue_.empty()) return;
         error_.clear();

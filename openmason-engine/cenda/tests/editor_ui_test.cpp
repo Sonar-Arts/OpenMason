@@ -2147,6 +2147,7 @@ void animations(const AppPaths& paths, Window& window) {
 
 #include "editor_ui_mesh.inc"
 #include "editor_ui_rig.inc"
+#include "editor_ui_scene.inc"
 
 // Somebody's panels from the Java editor: its own imgui.ini, as it was on 2026-12-28.
 void java_layout(const AppPaths& paths, Window& window) {
@@ -2421,6 +2422,7 @@ int main(int argc, char** argv) {
         if (wanted("animations")) animations(paths, window);
         if (wanted("models")) models(paths, window);
         if (wanted("rigging")) rigging(paths, window);
+        if (wanted("scenes")) scenes(paths, window);
     } catch (const std::runtime_error& e) {
         const std::string_view why = e.what();
         if (!why.contains("OpenGL") && !why.contains("GLFW")) throw;

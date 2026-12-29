@@ -93,6 +93,9 @@ public class SceneDocument {
         }
         if (ref.handle() != null) {
             refByHandle.remove(ref.handle());
+            if (newHandle != null) {
+                scene.replaceModel(ref.handle(), newHandle);
+            }
         }
         ref.setHandle(newHandle);
         if (newHandle != null) {

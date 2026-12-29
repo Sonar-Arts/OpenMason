@@ -31,7 +31,6 @@ module openmason.engine.modeling {
     exports com.openmason.engine.rendering.viewer.gizmo.rendering;
     exports com.openmason.engine.rendering.viewer.math;
     exports com.openmason.engine.rendering.viewer.passes;
-    exports com.openmason.engine.rendering.viewer.picking;
     exports com.openmason.engine.rendering.viewer.scene;
     exports com.openmason.engine.rendering.viewer.transform;
 }

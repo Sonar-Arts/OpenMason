@@ -234,6 +234,9 @@ check_abi "replication" "$HERE/native/kernels/include/mason/replication.h" MRP_A
 # Settings (mst_*, #138: typed values with defaults and ranges, the JSON file, what changed).
 check_abi "settings" "$HERE/native/kernels/include/mason/settings.h" MST_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/settings/SettingsStore.java"
+# Scene files (msn_*, #207: the .omsc codec).
+check_abi "scene files" "$HERE/native/kernels/include/mason/scene_file.h" MSN_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/format/omsc/NativeScene.java"
 # The tool catalog (ct_*, #176: which tools the MCP server lists per session).
 check_abi "tool catalog" "$HERE/native/kernels/include/cenda/tool_catalog.h" CT_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/toolcatalog/CendaToolCatalog.java"

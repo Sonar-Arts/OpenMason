@@ -51,8 +51,7 @@ public class CompactListRenderer implements ViewRenderer {
             }
             ImGui.sameLine(0, ICON_TEXT_SPACING);
             boolean clicked = ImGui.selectable(item.name() + "##" + item.pathString(), false);
-            boolean dragging = ProjectBrowserDragSource.emit(item);
-            if (clicked && !dragging) {
+            if (clicked) {
                 controller.selectAsset(item);
             }
             if (ImGui.isItemHovered()) ImGui.setTooltip(item.pathString());

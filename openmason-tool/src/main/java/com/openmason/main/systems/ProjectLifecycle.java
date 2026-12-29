@@ -112,7 +112,7 @@ public final class ProjectLifecycle {
 
     /**
      * Wire the project file's scene node to the scene layer: {@code saveSupplier} is read
-     * on every project save (which scene is open + which centre tab is in front), and
+     * on every project save (which scene is open), and
      * {@code restoreHook} runs after a project opens (null reference = pre-1.2 file).
      */
     public void setSceneSessionHooks(Supplier<OMPFormat.SceneReference> saveSupplier,

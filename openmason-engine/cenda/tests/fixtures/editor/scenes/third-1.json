@@ -1,0 +1,55 @@
+{
+  "version" : "1.0",
+  "sceneName" : "First",
+  "author" : null,
+  "description" : null,
+  "createdAt" : "",
+  "lastSavedAt" : "",
+  "models" : [ {
+    "modelId" : "96304558d93539b2",
+    "path" : "Well.omo",
+    "sourceName" : "Well.omo",
+    "file" : "models/96304558d93539b2/model.omo",
+    "checksum" : "96304558d93539b2a258f513c16daa999cafe4c575ca15e1ff1dbf841a723bb2",
+    "size" : 1424
+  } ],
+  "instances" : [ {
+    "id" : "#1",
+    "name" : "Twin",
+    "modelId" : "96304558d93539b2",
+    "transform" : {
+      "posX" : 0.1,
+      "posY" : 0.2,
+      "posZ" : 0.3,
+      "rotX" : 0.0,
+      "rotY" : 0.0,
+      "rotZ" : 0.0,
+      "scaleX" : 1.0,
+      "scaleY" : 1.0,
+      "scaleZ" : 1.0
+    },
+    "visible" : true,
+    "locked" : true
+  } ],
+  "camera" : {
+    "mode" : "ARCBALL",
+    "distance" : 7.5,
+    "pitch" : 12.25,
+    "yaw" : 200.0,
+    "fov" : 60.0,
+    "targetX" : 1.0,
+    "targetY" : 2.0,
+    "targetZ" : 3.0
+  },
+  "viewport" : {
+    "viewModeIndex" : 0,
+    "renderModeIndex" : 0,
+    "gridVisible" : false,
+    "axesVisible" : true,
+    "unrenderedMode" : true,
+    "showVertices" : false,
+    "showGizmo" : true,
+    "gridSnappingEnabled" : true,
+    "gridSnappingIncrement" : 0.125
+  }
+}

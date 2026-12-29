@@ -122,6 +122,7 @@ void rigging(const AppPaths& paths, Window& window) {
     OpenMesh* const m = w.active();
     CHECK(m != nullptr);
     if (!m) return;
+    w.bring_forward(MeshWorkspace::Center::model);  // a project that is new begins with the scene viewer
     ImGui::GetIO().MouseDoubleClickTime = 0;  // two fields are dragged at the same place on screen
     m->camera.set(6, 30, 30, 45);
     s.frames(3);

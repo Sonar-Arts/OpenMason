@@ -219,6 +219,7 @@ add_library(cenda_kernels SHARED
         src/replication/client.cpp
         src/replication/motion.cpp
         src/settings/settings.cpp
+        src/scene/scene_file.cpp
         src/tool/tool_catalog.cpp)
 
 target_include_directories(cenda_kernels PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

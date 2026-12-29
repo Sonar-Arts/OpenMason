@@ -5,8 +5,8 @@ import com.openmason.main.systems.services.EditorServices;
 import com.openmason.main.systems.scene.SceneDocument;
 import com.openmason.main.systems.scene.SceneModelRef;
 import com.openmason.main.systems.scene.SceneService;
-import com.openmason.main.systems.scene.SceneViewerActions;
-import com.openmason.main.systems.scene.SceneViewerImGuiInterface;
+import com.openmason.main.systems.scene.SceneActions;
+import com.openmason.main.systems.scene.SceneSession;
 import com.openmason.main.systems.threading.MainThreadExecutor;
 import org.joml.Vector3f;
 
@@ -20,11 +20,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * Thread-safe facade over the Scene Viewer for the MCP tools: inspect the open scene,
+ * Thread-safe facade over the open scene ({@link SceneSession}) for the MCP tools: inspect the open scene,
  * place / transform / rename / show / lock / delete / duplicate instances, drive the
  * selection, and new / open / save the scene.
  *
- * <p>Every mutation goes through {@link SceneViewerActions}, so an MCP edit lands in
+ * <p>Every mutation goes through {@link SceneActions}, so an MCP edit lands in
  * the same undo history, marks the scene dirty and re-aims the gizmo exactly as a UI
  * edit would. Every method marshals to the main/GL thread via {@link MainThreadExecutor}
  * and blocks the caller, mirroring {@link AttachmentEditingService}.
@@ -72,13 +72,13 @@ public final class SceneEditingService {
 
     public SceneInfo getInfo() {
         return await(MainThreadExecutor.submit(() -> {
-            SceneViewerImGuiInterface viewer = requireViewer();
-            SceneDocument doc = viewer.getDocument();
-            SceneViewerActions actions = viewer.getActions();
+            SceneSession session = requireSession();
+            SceneDocument doc = session.getDocument();
+            SceneActions actions = session.getActions();
             return new SceneInfo(doc.sceneName(), doc.currentScenePath(), doc.isDirty(),
                     doc.author(), doc.description(),
                     doc.instances().size(), doc.models().size(), doc.orphanInstances().size(),
-                    viewer.getSelection().selectedIds(),
+                    session.getSelection().selectedIds(),
                     actions.canUndo(), actions.canRedo(),
                     actions.canUndo() ? actions.undoDescription() : null,
                     actions.canRedo() ? actions.redoDescription() : null);
@@ -87,11 +87,11 @@ public final class SceneEditingService {
 
     public List<InstanceView> listInstances() {
         return await(MainThreadExecutor.submit(() -> {
-            SceneViewerImGuiInterface viewer = requireViewer();
-            SceneDocument doc = viewer.getDocument();
+            SceneSession session = requireSession();
+            SceneDocument doc = session.getDocument();
             List<InstanceView> out = new ArrayList<>();
             for (ModelInstance i : doc.instances()) {
-                out.add(InstanceView.from(doc, i, viewer.getSelection().isSelected(i.id())));
+                out.add(InstanceView.from(doc, i, session.getSelection().isSelected(i.id())));
             }
             return out;
         }));
@@ -99,7 +99,7 @@ public final class SceneEditingService {
 
     public List<ModelView> listModels() {
         return await(MainThreadExecutor.submit(() -> {
-            SceneDocument doc = requireViewer().getDocument();
+            SceneDocument doc = requireSession().getDocument();
             List<ModelView> out = new ArrayList<>();
             for (SceneModelRef ref : doc.models()) {
                 out.add(new ModelView(ref.sessionId(), ref.sourceName(),
@@ -112,9 +112,9 @@ public final class SceneEditingService {
 
     public InstanceView getInstance(String idOrName) {
         return await(MainThreadExecutor.submit(() -> {
-            SceneViewerImGuiInterface viewer = requireViewer();
-            ModelInstance i = resolve(viewer.getDocument(), idOrName);
-            return InstanceView.from(viewer.getDocument(), i, viewer.getSelection().isSelected(i.id()));
+            SceneSession session = requireSession();
+            ModelInstance i = resolve(session.getDocument(), idOrName);
+            return InstanceView.from(session.getDocument(), i, session.getSelection().isSelected(i.id()));
         }));
     }
 
@@ -122,8 +122,8 @@ public final class SceneEditingService {
 
     public InstanceView place(String omoPath, String name, Vector3f position, Vector3f rotation, Vector3f scale) {
         return await(MainThreadExecutor.submit(() -> {
-            SceneViewerImGuiInterface viewer = requireViewer();
-            SceneService service = viewer.getSceneService();
+            SceneSession session = requireSession();
+            SceneService service = session.getSceneService();
             Path path = resolveOmoPath(omoPath);
             SceneModelRef ref;
             try {
@@ -135,59 +135,58 @@ public final class SceneEditingService {
                     ? name
                     : (ref.sourceName() != null ? ref.sourceName().replaceFirst("(?i)\\.omo$", "") : "Instance");
             Vector3f p = position != null ? position : new Vector3f();
-            ModelInstance instance = viewer.getActions().place(ref, instanceName, p.x, p.y, p.z);
+            ModelInstance instance = session.getActions().place(ref, instanceName, p.x, p.y, p.z);
             if (rotation != null || scale != null) {
                 // Fold the initial pose into the placement rather than a second undo step.
                 var t = instance.transform();
                 if (rotation != null) t.setRotation(rotation.x, rotation.y, rotation.z);
                 if (scale != null) t.setScale(scale.x, scale.y, scale.z);
-                viewer.getActions().syncGizmoToSelection();
             }
-            return InstanceView.from(viewer.getDocument(), instance, true);
+            return InstanceView.from(session.getDocument(), instance, true);
         }));
     }
 
     public InstanceView setTransform(String idOrName, Vector3f position, Vector3f rotation, Vector3f scale) {
         return await(MainThreadExecutor.submit(() -> {
-            SceneViewerImGuiInterface viewer = requireViewer();
-            ModelInstance i = resolve(viewer.getDocument(), idOrName);
+            SceneSession session = requireSession();
+            ModelInstance i = resolve(session.getDocument(), idOrName);
             if (i.isLocked()) {
                 throw new IllegalStateException("Instance '" + i.name() + "' is locked");
             }
-            viewer.getActions().setTransform(i, position, rotation, scale);
-            return InstanceView.from(viewer.getDocument(), i, viewer.getSelection().isSelected(i.id()));
+            session.getActions().setTransform(i, position, rotation, scale);
+            return InstanceView.from(session.getDocument(), i, session.getSelection().isSelected(i.id()));
         }));
     }
 
     public InstanceView setProperties(String idOrName, String name, Boolean visible, Boolean locked) {
         return await(MainThreadExecutor.submit(() -> {
-            SceneViewerImGuiInterface viewer = requireViewer();
-            ModelInstance i = resolve(viewer.getDocument(), idOrName);
-            SceneViewerActions actions = viewer.getActions();
+            SceneSession session = requireSession();
+            ModelInstance i = resolve(session.getDocument(), idOrName);
+            SceneActions actions = session.getActions();
             if (name != null) actions.rename(i, name);
             if (visible != null) actions.setVisible(i, visible);
             if (locked != null) actions.setLocked(i, locked);
-            return InstanceView.from(viewer.getDocument(), i, viewer.getSelection().isSelected(i.id()));
+            return InstanceView.from(session.getDocument(), i, session.getSelection().isSelected(i.id()));
         }));
     }
 
     public McpAck delete(List<String> idsOrNames) {
         return await(MainThreadExecutor.submit(() -> {
-            SceneViewerImGuiInterface viewer = requireViewer();
-            selectAll(viewer, idsOrNames);
-            viewer.getActions().deleteSelected();
+            SceneSession session = requireSession();
+            selectAll(session, idsOrNames);
+            session.getActions().deleteSelected();
             return McpAck.ok();
         }));
     }
 
     public List<InstanceView> duplicate(List<String> idsOrNames) {
         return await(MainThreadExecutor.submit(() -> {
-            SceneViewerImGuiInterface viewer = requireViewer();
-            selectAll(viewer, idsOrNames);
-            viewer.getActions().duplicateSelected();
+            SceneSession session = requireSession();
+            selectAll(session, idsOrNames);
+            session.getActions().duplicateSelected();
             List<InstanceView> out = new ArrayList<>();
-            for (ModelInstance i : viewer.getActions().selected()) {
-                out.add(InstanceView.from(viewer.getDocument(), i, true));
+            for (ModelInstance i : session.getActions().selected()) {
+                out.add(InstanceView.from(session.getDocument(), i, true));
             }
             return out;
         }));
@@ -195,24 +194,24 @@ public final class SceneEditingService {
 
     public List<String> select(List<String> idsOrNames) {
         return await(MainThreadExecutor.submit(() -> {
-            SceneViewerImGuiInterface viewer = requireViewer();
+            SceneSession session = requireSession();
             if (idsOrNames == null || idsOrNames.isEmpty()) {
-                viewer.getActions().clearSelection();
+                session.getActions().clearSelection();
             } else {
-                selectAll(viewer, idsOrNames);
+                selectAll(session, idsOrNames);
             }
-            return viewer.getSelection().selectedIds();
+            return session.getSelection().selectedIds();
         }));
     }
 
     public McpAck focus(String idOrName) {
         return await(MainThreadExecutor.submit(() -> {
-            SceneViewerImGuiInterface viewer = requireViewer();
+            SceneSession session = requireSession();
             if (idOrName == null || idOrName.isBlank()) {
-                viewer.getActions().frameAll();
+                session.getActions().frameAll();
             } else {
-                viewer.getActions().select(resolve(viewer.getDocument(), idOrName).id());
-                viewer.getActions().focusSelected();
+                session.getActions().select(resolve(session.getDocument(), idOrName).id());
+                session.getActions().focusSelected();
             }
             return McpAck.ok();
         }));
@@ -222,7 +221,7 @@ public final class SceneEditingService {
 
     public SceneInfo newScene(String name) {
         await(MainThreadExecutor.submit(() -> {
-            requireViewer().getSceneService().newScene(name);
+            requireSession().getSceneService().newScene(name);
             return Boolean.TRUE;
         }));
         return getInfo();
@@ -230,7 +229,7 @@ public final class SceneEditingService {
 
     public SceneInfo open(String path) {
         boolean ok = await(MainThreadExecutor.submit(() ->
-                requireViewer().getSceneService().openScene(resolveScenePath(path), projectRoot())));
+                requireSession().getSceneService().openScene(resolveScenePath(path), projectRoot())));
         if (!ok) {
             throw new IllegalArgumentException("Could not open scene: " + path);
         }
@@ -239,7 +238,7 @@ public final class SceneEditingService {
 
     public SceneInfo save(String path) {
         boolean ok = await(MainThreadExecutor.submit(() -> {
-            SceneService service = requireViewer().getSceneService();
+            SceneService service = requireSession().getSceneService();
             if (path != null && !path.isBlank()) {
                 return service.saveSceneAs(resolveScenePath(path), projectRoot());
             }
@@ -257,12 +256,12 @@ public final class SceneEditingService {
     /** Save As to an already-resolved absolute path (the write sandbox picked it). */
     public boolean saveAsPath(String absolutePath) {
         return await(MainThreadExecutor.submit(() ->
-                requireViewer().getSceneService().saveSceneAs(absolutePath, projectRoot())));
+                requireSession().getSceneService().saveSceneAs(absolutePath, projectRoot())));
     }
 
     public Map<String, Object> undo() {
         return await(MainThreadExecutor.submit(() -> {
-            SceneViewerActions actions = requireViewer().getActions();
+            SceneActions actions = requireSession().getActions();
             String what = actions.canUndo() ? actions.undoDescription() : null;
             actions.undo();
             return Map.of("undone", what != null ? what : "", "canUndo", actions.canUndo());
@@ -271,7 +270,7 @@ public final class SceneEditingService {
 
     public Map<String, Object> redo() {
         return await(MainThreadExecutor.submit(() -> {
-            SceneViewerActions actions = requireViewer().getActions();
+            SceneActions actions = requireSession().getActions();
             String what = actions.canRedo() ? actions.redoDescription() : null;
             actions.redo();
             return Map.of("redone", what != null ? what : "", "canRedo", actions.canRedo());
@@ -280,12 +279,12 @@ public final class SceneEditingService {
 
     // ---------------------------------------------------------------- helpers
 
-    private SceneViewerImGuiInterface requireViewer() {
-        SceneViewerImGuiInterface viewer = editorServices != null ? editorServices.getSceneViewer() : null;
-        if (viewer == null) {
-            throw new IllegalStateException("The Scene Viewer is not available (is a project open?)");
+    private SceneSession requireSession() {
+        SceneSession session = editorServices != null ? editorServices.getSceneSession() : null;
+        if (session == null) {
+            throw new IllegalStateException("The scene is not available (is a project open?)");
         }
-        return viewer;
+        return session;
     }
 
     private Path projectRoot() {
@@ -350,15 +349,14 @@ public final class SceneEditingService {
         return match;
     }
 
-    private static void selectAll(SceneViewerImGuiInterface viewer, List<String> idsOrNames) {
+    private static void selectAll(SceneSession session, List<String> idsOrNames) {
         if (idsOrNames == null || idsOrNames.isEmpty()) {
             throw new IllegalArgumentException("at least one instance id or name is required");
         }
-        viewer.getSelection().clear();
+        session.getSelection().clear();
         for (String ref : idsOrNames) {
-            viewer.getSelection().toggle(resolve(viewer.getDocument(), ref).id());
+            session.getSelection().toggle(resolve(session.getDocument(), ref).id());
         }
-        viewer.getActions().syncGizmoToSelection();
     }
 
     private static <T> T await(CompletableFuture<T> future) {

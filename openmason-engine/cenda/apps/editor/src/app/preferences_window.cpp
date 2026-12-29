@@ -518,6 +518,7 @@ void PreferencesWindow::keybinds() {
         const WorkspaceInfo* const w = e_.workspaces.find(context);
         std::string title = w ? w->title : context;
         if (context == "model") title = "Model Editor";
+        if (context == "scene") title = "Scene";
         rows::section(title);
         std::vector<const Command*> here;
         std::ranges::copy_if(commands, std::back_inserter(here), [&](const Command* c) { return c->context == context; });

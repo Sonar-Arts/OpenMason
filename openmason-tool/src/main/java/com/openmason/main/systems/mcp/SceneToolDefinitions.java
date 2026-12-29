@@ -8,7 +8,7 @@ import static com.openmason.main.systems.mcp.McpArgs.optVec3;
 import static com.openmason.main.systems.mcp.McpArgs.reqString;
 
 /**
- * Wires the {@link SceneEditingService} surface as MCP tools for the Scene Viewer:
+ * Wires the {@link SceneEditingService} surface as MCP tools:
  * inspect the open .omsc scene, place / transform / rename / show / lock / delete /
  * duplicate instances, drive the selection and camera, and new / open / save the scene.
  *

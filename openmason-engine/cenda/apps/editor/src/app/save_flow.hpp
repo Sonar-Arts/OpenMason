@@ -11,8 +11,8 @@ namespace mason::editor {
 
 class SaveFlow {
 public:
-    // folder: where a first "Save As" begins.
-    SaveFlow(FileDialog& dialog, const Contributions& known, std::function<fs::path()> folder)
+    // folder: where a first "Save As" of a file type begins.
+    SaveFlow(FileDialog& dialog, const Contributions& known, std::function<fs::path(std::string_view type)> folder)
         : dialog_(dialog), known_(known), folder_(std::move(folder)) {}
 
     void save(std::vector<std::shared_ptr<Savable>> what);
@@ -35,7 +35,7 @@ private:
 
     FileDialog& dialog_;
     const Contributions& known_;
-    std::function<fs::path()> folder_;
+    std::function<fs::path(std::string_view type)> folder_;
     std::vector<std::shared_ptr<Savable>> queue_;
     std::function<void()> then_;
     Leaving leaving_ = Leaving::documents;

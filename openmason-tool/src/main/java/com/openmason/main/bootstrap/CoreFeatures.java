@@ -38,7 +38,6 @@ import com.openmason.main.systems.menus.preferences.PreferencesWindow;
 import com.openmason.main.systems.menus.textureCreator.TextureCreatorImGui;
 import com.openmason.main.systems.menus.textureCreator.TextureEditorWorkspace;
 import com.openmason.main.systems.menus.textureCreator.rendering.TextureEditorLayoutBuilder;
-import com.openmason.main.systems.scene.SceneViewerImGuiInterface;
 import com.openmason.main.systems.services.ModelOperationService;
 import com.openmason.main.systems.services.ProjectDirectory;
 import com.openmason.main.systems.services.ScriptingPresenter;
@@ -104,7 +103,7 @@ public final class CoreFeatures {
     }
 
     /**
-     * The Scene workspace (model editor + scene viewer), the File/Edit/View/Tools/About menus, the
+     * The Scene workspace (the model editor), the File/Edit/View/Tools/About menus, the
      * model/scene/project/PNG file types, the model, bone, attachment, scene, viewport, save,
      * knowledge and meta MCP tools, the general guide topics and knowledge packs, the general
      * preference pages (plus the Plugins page) and the blank template.
@@ -148,11 +147,6 @@ public final class CoreFeatures {
         // The importer as an entity-model format: imported models work wherever an attachable model does.
         com.openmason.engine.format.spi.Formats.register(
                 new com.openmason.main.systems.io.ImportedModelCodec());
-        context.fileOpeners().register(new FileOpener(BuiltinFileTypes.OMSC.id(), path -> {
-            String dir = services.find(ProjectDirectory.class).map(ProjectDirectory::get).orElse(null);
-            services.require(SceneViewerImGuiInterface.class).getSceneService()
-                    .openScene(path.toString(), dir == null ? null : Path.of(dir));
-        }));
 
         for (var tools : List.of(BuiltinMcpTools.SAVE, BuiltinMcpTools.PROJECTS, BuiltinMcpTools.MODEL_FILES, BuiltinMcpTools.MODEL,
                 BuiltinMcpTools.BONES, BuiltinMcpTools.SKIN, BuiltinMcpTools.ATTACHMENTS, BuiltinMcpTools.VIEWPORT, BuiltinMcpTools.SCENE,

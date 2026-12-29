@@ -1,0 +1,215 @@
+{
+  "version" : "1.0",
+  "sceneName" : "First",
+  "author" : null,
+  "description" : null,
+  "createdAt" : "",
+  "lastSavedAt" : "",
+  "models" : [ {
+    "modelId" : "96304558d93539b2",
+    "path" : "Well.omo",
+    "sourceName" : "Well.omo",
+    "file" : "models/96304558d93539b2/model.omo",
+    "checksum" : "96304558d93539b2a258f513c16daa999cafe4c575ca15e1ff1dbf841a723bb2",
+    "size" : 1424
+  }, {
+    "modelId" : "58f999535af24482",
+    "path" : "Props/Lamp.omo",
+    "sourceName" : "Lamp.omo",
+    "file" : "models/58f999535af24482/model.omo",
+    "checksum" : "58f999535af244828d3e80972727a08ccc4ef691306aa46aca74171fd76223d7",
+    "size" : 5274
+  } ],
+  "instances" : [ {
+    "id" : "#1",
+    "name" : "Well",
+    "modelId" : "96304558d93539b2",
+    "transform" : {
+      "posX" : 1.5,
+      "posY" : -2.25,
+      "posZ" : 3.3333333,
+      "rotX" : 10.0,
+      "rotY" : 20.5,
+      "rotZ" : -30.0,
+      "scaleX" : 1.0,
+      "scaleY" : 2.0,
+      "scaleZ" : 0.5
+    },
+    "visible" : true,
+    "locked" : false
+  }, {
+    "id" : "#2",
+    "name" : "Old Well",
+    "modelId" : "96304558d93539b2",
+    "transform" : {
+      "posX" : 3.25,
+      "posY" : 0.0,
+      "posZ" : -1.5,
+      "rotX" : 0.0,
+      "rotY" : 0.0,
+      "rotZ" : 0.0,
+      "scaleX" : 1.0,
+      "scaleY" : 1.0,
+      "scaleZ" : 1.0
+    },
+    "visible" : true,
+    "locked" : false
+  }, {
+    "id" : "#3",
+    "name" : "Lamp \"tall\" \\ über",
+    "modelId" : "58f999535af24482",
+    "transform" : {
+      "posX" : -2.0,
+      "posY" : 1.125,
+      "posZ" : 4.0625,
+      "rotX" : 0.0,
+      "rotY" : 0.0,
+      "rotZ" : 0.0,
+      "scaleX" : 1.0,
+      "scaleY" : 1.0,
+      "scaleZ" : 1.0
+    },
+    "visible" : false,
+    "locked" : false
+  }, {
+    "id" : "#4",
+    "name" : "Twin",
+    "modelId" : "96304558d93539b2",
+    "transform" : {
+      "posX" : 0.1,
+      "posY" : 0.2,
+      "posZ" : 0.3,
+      "rotX" : 0.0,
+      "rotY" : 0.0,
+      "rotZ" : 0.0,
+      "scaleX" : 1.0,
+      "scaleY" : 1.0,
+      "scaleZ" : 1.0
+    },
+    "visible" : true,
+    "locked" : true
+  }, {
+    "id" : "#5",
+    "name" : "Well 3",
+    "modelId" : "96304558d93539b2",
+    "transform" : {
+      "posX" : 1.0,
+      "posY" : 0.0,
+      "posZ" : 1.0,
+      "rotX" : 0.0,
+      "rotY" : 0.0,
+      "rotZ" : 0.0,
+      "scaleX" : 1.0,
+      "scaleY" : 1.0,
+      "scaleZ" : 1.0
+    },
+    "visible" : true,
+    "locked" : false
+  }, {
+    "id" : "#6",
+    "name" : "Well 3 2",
+    "modelId" : "96304558d93539b2",
+    "transform" : {
+      "posX" : 2.0,
+      "posY" : 0.0,
+      "posZ" : 2.0,
+      "rotX" : 0.0,
+      "rotY" : 0.0,
+      "rotZ" : 0.0,
+      "scaleX" : 1.0,
+      "scaleY" : 1.0,
+      "scaleZ" : 1.0
+    },
+    "visible" : true,
+    "locked" : false
+  }, {
+    "id" : "#7",
+    "name" : "Well 2",
+    "modelId" : "96304558d93539b2",
+    "transform" : {
+      "posX" : 1.0,
+      "posY" : 0.0,
+      "posZ" : 1.0,
+      "rotX" : 0.0,
+      "rotY" : 0.0,
+      "rotZ" : 0.0,
+      "scaleX" : 1.0,
+      "scaleY" : 1.0,
+      "scaleZ" : 1.0
+    },
+    "visible" : true,
+    "locked" : false
+  }, {
+    "id" : "#8",
+    "name" : "Old Well 2",
+    "modelId" : "96304558d93539b2",
+    "transform" : {
+      "posX" : 4.25,
+      "posY" : 0.0,
+      "posZ" : -0.5,
+      "rotX" : 0.0,
+      "rotY" : 0.0,
+      "rotZ" : 0.0,
+      "scaleX" : 1.0,
+      "scaleY" : 1.0,
+      "scaleZ" : 1.0
+    },
+    "visible" : true,
+    "locked" : false
+  }, {
+    "id" : "#9",
+    "name" : "Twin 2",
+    "modelId" : "96304558d93539b2",
+    "transform" : {
+      "posX" : 1.1,
+      "posY" : 0.2,
+      "posZ" : 1.3,
+      "rotX" : 0.0,
+      "rotY" : 0.0,
+      "rotZ" : 0.0,
+      "scaleX" : 1.0,
+      "scaleY" : 1.0,
+      "scaleZ" : 1.0
+    },
+    "visible" : true,
+    "locked" : false
+  }, {
+    "id" : "#10",
+    "name" : "Old Well 3",
+    "modelId" : "96304558d93539b2",
+    "transform" : {
+      "posX" : 4.25,
+      "posY" : 0.0,
+      "posZ" : -0.5,
+      "rotX" : 0.0,
+      "rotY" : 0.0,
+      "rotZ" : 0.0,
+      "scaleX" : 1.0,
+      "scaleY" : 1.0,
+      "scaleZ" : 1.0
+    },
+    "visible" : true,
+    "locked" : false
+  } ],
+  "camera" : {
+    "mode" : "ARCBALL",
+    "distance" : 7.5,
+    "pitch" : 12.25,
+    "yaw" : 200.0,
+    "fov" : 60.0,
+    "targetX" : 1.0,
+    "targetY" : 2.0,
+    "targetZ" : 3.0
+  },
+  "viewport" : {
+    "viewModeIndex" : 0,
+    "renderModeIndex" : 0,
+    "gridVisible" : false,
+    "axesVisible" : true,
+    "unrenderedMode" : true,
+    "showVertices" : false,
+    "showGizmo" : true,
+    "gridSnappingEnabled" : true,
+    "gridSnappingIncrement" : 0.125
+  }
+}

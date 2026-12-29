@@ -79,6 +79,15 @@ public final class ModelScene {
         return null;
     }
 
+    /** Every instance that places {@code old} places {@code fresh} from now on: the model's file was saved. */
+    public void replaceModel(ModelHandle old, ModelHandle fresh) {
+        for (ModelInstance instance : instances) {
+            if (instance.model() == old) {
+                instance.setModel(fresh);
+            }
+        }
+    }
+
     /** How many instances place the given model. */
     public int instanceCountOf(ModelHandle model) {
         int count = 0;

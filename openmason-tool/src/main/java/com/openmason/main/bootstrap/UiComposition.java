@@ -2,7 +2,6 @@ package com.openmason.main.bootstrap;
 
 import com.openmason.main.omConfig;
 import com.openmason.main.systems.MainImGuiInterface;
-import com.openmason.main.systems.layout.CenterTabTracker;
 import com.openmason.main.systems.menus.mainHub.ProjectHubScreen;
 import com.openmason.main.systems.menus.mainHub.model.ProjectTemplate;
 import com.openmason.main.systems.menus.mainHub.model.RecentProject;
@@ -16,7 +15,7 @@ import com.openmason.main.systems.menus.scriptingWindow.ScriptingWindow;
 import com.openmason.main.systems.menus.textureCreator.TextureEditorWorkspace;
 import com.openmason.main.systems.project.OMPFormat;
 import com.openmason.main.systems.rendering.model.miscComponents.OMTTextureLoader;
-import com.openmason.main.systems.scene.SceneViewerImGuiInterface;
+import com.openmason.main.systems.scene.SceneSession;
 import com.openmason.main.systems.themes.core.ThemeManager;
 import com.openmason.main.systems.viewport.ViewportImGuiInterface;
 import org.slf4j.Logger;
@@ -41,8 +40,6 @@ public final class UiComposition {
         /** Project Hub "open recent" transition. */
         void openRecentProject(RecentProject project);
 
-        /** Re-open the scene recorded in a project and restore the centre tab. */
-        void restoreSceneSession(OMPFormat.SceneReference ref);
 
         /** Leave any tool and return to the Project Hub. */
         void transitionToHomeScreen();
@@ -56,7 +53,6 @@ public final class UiComposition {
 
     private final omConfig omConfig;
     private final long window;
-    private final CenterTabTracker centerTabTracker;
     private final Host host;
     private final com.openmason.main.plugins.EditorRegistries registries;
 
@@ -64,7 +60,9 @@ public final class UiComposition {
     private ProjectHubScreen projectHubScreen;
     private MainImGuiInterface mainInterface;
     private ViewportImGuiInterface viewportInterface;
-    private SceneViewerImGuiInterface sceneViewerInterface;
+    private SceneSession sceneSession;
+    /** The project's {@code activeCenterTab}, kept for the next save. */
+    private String recordedCenterTab;
     private TextureCreatorImGui textureCreatorInterface;
     private TextureEditorWorkspace textureEditorWorkspace;
     private ScriptingWindow scriptingWindow;
@@ -73,11 +71,10 @@ public final class UiComposition {
     private com.openmason.main.systems.layout.WorkspaceLayouts workspaceLayouts;
     private com.openmason.main.systems.uiEditor.view.UiEditorWorkspace uiEditor;
 
-    public UiComposition(omConfig omConfig, long window, CenterTabTracker centerTabTracker, Host host,
+    public UiComposition(omConfig omConfig, long window, Host host,
                          com.openmason.main.plugins.EditorRegistries registries) {
         this.omConfig = omConfig;
         this.window = window;
-        this.centerTabTracker = centerTabTracker;
         this.host = host;
         this.registries = registries;
         this.workspaceState = new com.openmason.main.systems.layout.WorkspaceState(registries.workspaces());
@@ -87,7 +84,7 @@ public final class UiComposition {
     public ProjectHubScreen projectHubScreen() { return projectHubScreen; }
     public MainImGuiInterface mainInterface() { return mainInterface; }
     public ViewportImGuiInterface viewportInterface() { return viewportInterface; }
-    public SceneViewerImGuiInterface sceneViewerInterface() { return sceneViewerInterface; }
+    public SceneSession sceneSession() { return sceneSession; }
     public TextureCreatorImGui textureCreatorInterface() { return textureCreatorInterface; }
     public TextureEditorWorkspace textureEditorWorkspace() { return textureEditorWorkspace; }
     public ScriptingWindow scriptingWindow() { return scriptingWindow; }
@@ -148,97 +145,49 @@ public final class UiComposition {
             mainInterface.registerModelFileKeybinds(
                     com.openmason.main.systems.keybinds.KeybindRegistry.getInstance());
 
-            // Scene Viewer: peer of the model editor's viewport, with its own ModelViewer.
-            sceneViewerInterface = new com.openmason.main.systems.scene.SceneViewerImGuiInterface(
-                    mainInterface.getUIVisibilityState());
-            // A scene belongs to its project: drop it whenever the session changes.
-            mainInterface.setOnProjectSessionReset(() -> {
-                sceneViewerInterface.getSceneService().clearCurrentScene();
-                if (uiEditor != null) {
-                    uiEditor.discardAll(); // UI documents belong to their project too
-                }
-            });
-
-            // Camera sensitivities are user preferences: apply them to both surfaces.
-            mainInterface.setSceneCameraPreferenceSink(
-                    (orbit, pan) -> sceneViewerInterface.applyCameraPreferences(orbit, pan));
-
-            sceneViewerInterface.setProjectRootSupplier(() -> {
-                String dir = mainInterface.getProjectDirectorySupplier().get();
-                return dir == null ? null : java.nio.file.Path.of(dir);
-            });
-            sceneViewerInterface.setOnEditModelRequested(omoPath -> {
-                mainInterface.getModelOperations().loadOMOModel(omoPath);
-                mainInterface.requestCenterTab(
-                        com.openmason.main.systems.viewport.views.ViewportMainView.WINDOW_TITLE);
-            });
-            // The edit round-trip: saving a model in the editor refreshes every scene
-            // instance that places it.
-            mainInterface.getModelOperations().setOnModelSaved(
-                    path -> sceneViewerInterface.getSceneService().reloadModel(path));
-            // Lets the MCP scene tools and the File menu's dirty checks reach the scene.
-            mainInterface.setSceneViewer(sceneViewerInterface);
-            // Scene open/save, routed through the shell so the project root is applied.
+            // The open scene, without a window: the C++ editor has the scene viewer (#207); the scene_* tools work on this one.
             java.util.function.Supplier<java.nio.file.Path> sceneRoot = () -> {
                 String dir = mainInterface.getProjectDirectorySupplier().get();
                 return dir == null ? null : java.nio.file.Path.of(dir);
             };
-            mainInterface.setSceneActions(
-                    () -> sceneViewerInterface.getSceneService().newScene("Untitled Scene"),
-                    () -> mainInterface.getFileDialogService().showOpenOMSCDialog(path ->
-                            sceneViewerInterface.getSceneService().openScene(path, sceneRoot.get())),
-                    () -> {
-                        var svc = sceneViewerInterface.getSceneService();
-                        if (svc.hasCurrentScene()) {
-                            svc.saveScene(sceneRoot.get());
-                        } else {
-                            mainInterface.getFileDialogService().showSaveOMSCDialog(path ->
-                                    svc.saveSceneAs(path, sceneRoot.get()));
-                        }
-                    },
-                    () -> mainInterface.getFileDialogService().showSaveOMSCDialog(path ->
-                            sceneViewerInterface.getSceneService().saveSceneAs(path, sceneRoot.get())),
-                    () -> sceneViewerInterface.getSceneService().hasUnsavedChanges());
+            sceneSession = new SceneSession(
+                    new com.openmason.engine.rendering.viewer.scene.OmoModelLoader(
+                            new com.openmason.engine.rendering.gl.PngTextureUploader()),
+                    com.openmason.engine.rendering.viewer.scene.ModelCache.glDisposer());
+            registries.services().put(SceneSession.class, sceneSession);
+            // A scene belongs to its project: drop it whenever the session changes.
+            mainInterface.setOnProjectSessionReset(() -> {
+                sceneSession.getSceneService().clearCurrentScene();
+                if (uiEditor != null) {
+                    uiEditor.discardAll(); // UI documents belong to their project too
+                }
+            });
+            // The edit round-trip: saving a model in the editor refreshes every scene
+            // instance that places it.
+            mainInterface.getModelOperations().setOnModelSaved(
+                    path -> sceneSession.getSceneService().reloadModel(path));
+            mainInterface.setSceneDirtySupplier(() -> sceneSession.getSceneService().hasUnsavedChanges());
 
-            // Projects re-open the scene that was open when they were saved. Save side:
-            // record the open .omsc (project-relative) + the front centre tab into the
-            // .omp's scene node. Restore side: openProject hands the node back and the
-            // scene and tab come back. A dirty, already-saved scene is also written out
-            // alongside the project, the same way the active model is.
+            // Projects record the open scene and which of the C++ editor's centre tabs was in front; here
+            // that only comes back as it was. A scene with unsaved edits is written with the project.
             mainInterface.setSceneSessionHooks(
                     () -> {
-                        var svc = sceneViewerInterface.getSceneService();
-                        java.nio.file.Path root = sceneRoot.get();
+                        var svc = sceneSession.getSceneService();
                         String stored = svc.hasCurrentScene()
                                 ? com.openmason.main.systems.project.ProjectPaths
-                                        .relativize(root, svc.getCurrentScenePath())
+                                        .relativize(sceneRoot.get(), svc.getCurrentScenePath())
                                 : null;
-                        return new com.openmason.main.systems.project.OMPFormat.SceneReference(
-                                stored, centerTabTracker.activeTab().name());
+                        return new com.openmason.main.systems.project.OMPFormat.SceneReference(stored, recordedCenterTab);
                     },
-                    host::restoreSceneSession);
+                    ref -> restoreScene(ref, sceneRoot.get()));
             mainInterface.setSaveOpenSceneAction(() -> {
-                var svc = sceneViewerInterface.getSceneService();
+                var svc = sceneSession.getSceneService();
                 if (svc.hasUnsavedChanges()) {
                     // An untitled scene lands in the project's Scenes/ folder under its
                     // name, so save-with-project / save-on-exit never drops it.
                     svc.saveIntoProject(sceneRoot.get());
                 }
             });
-
-            sceneViewerInterface.setOnAddModelRequested(() ->
-                    mainInterface.getFileDialogService().showOpenOMOInProjectDialog(path -> {
-                        try {
-                            var svc = sceneViewerInterface.getSceneService();
-                            var ref = svc.addModelFromFile(java.nio.file.Path.of(path), sceneRoot.get());
-                            String name = ref.sourceName() != null
-                                    ? ref.sourceName().replaceFirst("(?i)\\.omo$", "")
-                                    : "Instance";
-                            sceneViewerInterface.getActions().place(ref, name, 0, 0, 0);
-                        } catch (Exception e) {
-                            logger.error("Could not add model {}: {}", path, e.getMessage());
-                        }
-                    }));
 
             textureCreatorInterface = TextureCreatorImGui.createDefault();
             textureEditorWorkspace = new TextureEditorWorkspace(textureCreatorInterface);
@@ -444,27 +393,26 @@ public final class UiComposition {
         workspaceState.addListener(w -> mainInterface.notifyUiEditorSessionChanged());
     }
 
-    /**
-     * The Scene workspace's centre views: the model editor viewport and the Scene Viewer, drawn
-     * while the workspace shows; afterwards the front centre tab is noted so a project save can
-     * record it.
-     */
+    /** Re-open the scene a project recorded; its models resolve against {@code root}. Null: a project from before 1.2. */
+    private void restoreScene(com.openmason.main.systems.project.OMPFormat.SceneReference ref, java.nio.file.Path root) {
+        recordedCenterTab = ref != null ? ref.activeCenterTab() : null;
+        if (ref == null || ref.sceneFilePath() == null || ref.sceneFilePath().isBlank()) {
+            return;
+        }
+        String path = com.openmason.main.systems.project.ProjectPaths.resolve(root, ref.sceneFilePath());
+        if (path == null || !java.nio.file.Files.exists(java.nio.file.Path.of(path))) {
+            logger.warn("Project references a scene that no longer exists: {} (resolved: {})", ref.sceneFilePath(), path);
+        } else if (!sceneSession.getSceneService().openScene(path, root)) {
+            logger.warn("Could not re-open the project's scene: {}", path);
+        }
+    }
+
+    /** The Scene workspace's centre view, the model editor viewport, drawn while the workspace shows. */
     private void wireScenePanels() {
-        mainInterface.getSceneWorkspaceDock().setPanels(deltaTime -> {
-            renderSafely("Viewport", () -> {
-                viewportInterface.render();
-                viewportInterface.update(deltaTime);
-            });
-            renderSafely("Scene Viewer", () -> {
-                sceneViewerInterface.render();
-                sceneViewerInterface.update(deltaTime);
-            });
-            var sceneState = sceneViewerInterface.getUIState();
-            var modelState = viewportInterface.getViewportUIState();
-            centerTabTracker.noteFrame(
-                    sceneState.isSceneViewVisible(), sceneState.isSceneViewFocused(),
-                    modelState.isViewportWindowVisible(), modelState.isViewportFocused());
-        });
+        mainInterface.getSceneWorkspaceDock().setPanels(deltaTime -> renderSafely("Viewport", () -> {
+            viewportInterface.render();
+            viewportInterface.update(deltaTime);
+        }));
     }
 
     private static void renderSafely(String name, Runnable render) {

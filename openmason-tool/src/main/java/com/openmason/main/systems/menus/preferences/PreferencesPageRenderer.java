@@ -393,28 +393,6 @@ public class PreferencesPageRenderer {
         );
     }
 
-    /**
-     * Camera sensitivities are user preferences, so they must reach every 3D surface —
-     * not just the model editor's viewport. Supplied by the shell because this renderer
-     * predates there being a second one.
-     */
-    private java.util.function.BiConsumer<Float, Float> sceneCameraSink;
-
-    public void setSceneCameraSink(java.util.function.BiConsumer<Float, Float> sink) {
-        this.sceneCameraSink = sink;
-    }
-
-    private void applyToSceneCamera(float orbitSpeed, float panSpeed) {
-        if (sceneCameraSink != null) {
-            sceneCameraSink.accept(orbitSpeed, panSpeed);
-        }
-    }
-
-    private float panSensitivityValue() {
-        return Math.max(MIN_PAN_SENSITIVITY,
-                Math.min(MAX_PAN_SENSITIVITY, cameraPanSensitivity.get()));
-    }
-
     private void applyModelEditorSettings() {
         // Camera orbit speed
         float orbitSpeed = Math.max(MIN_CAMERA_SENSITIVITY,
@@ -423,7 +401,6 @@ public class PreferencesPageRenderer {
         if (viewport != null && viewport.getCamera() != null) {
             viewport.getCamera().setMouseSensitivity(orbitSpeed);
         }
-        applyToSceneCamera(orbitSpeed, panSensitivityValue());
 
         // Camera pan speed
         float panSpeed = Math.max(MIN_PAN_SENSITIVITY,
@@ -432,7 +409,6 @@ public class PreferencesPageRenderer {
         if (viewport != null && viewport.getCamera() != null) {
             viewport.getCamera().setPanSensitivity(panSpeed);
         }
-        applyToSceneCamera(orbitSpeed, panSpeed);
 
         // Grid snapping increment
         int snapIndex = gridSnappingIncrementIndex.get();

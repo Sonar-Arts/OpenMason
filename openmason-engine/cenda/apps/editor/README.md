@@ -3,7 +3,7 @@
 The shell of OpenMason #7: window, docking, project hub, preferences, plugin host, and the first workspace, a model viewer; and
 what every editing workspace needs (#199): documents, undo, saving, picking, gizmos, the project browser. Workspaces
 are ported one by one (#8), and the Java editor (`openmason-tool`) loses each that is here: so far Character (#202), Animation Graph (#203),
-Animation (#204) and the mesh tools (#205). It stays the one to work with for the others. Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
+Animation (#204), the mesh tools (#205), Rigging (#206) and the scene viewer (#207). It stays the one to work with for the others. Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
 
 ```
 cmake --preset editor && cmake --build --preset editor --parallel
@@ -55,7 +55,7 @@ Agreed on (2026-12-28), for the whole editor:
 - Turning the mouse wheel up moves closer. In the Java editor it moves away, half as fast.
 - "Open Model..." lists every file type the editor opens, and "Save Model" is named after what is in front ("Save Character").
 - The blank model is called "New Model", has no texture, and is unsaved only once it was edited. Java's is "Untitled Block", gray, and unsaved from the start.
-- The menus are Java's (`Editor::draw_file_menu` and its neighbours), entry for entry. Entries of parts that are not ported come with them: scenes #207,
+- The menus are Java's (`Editor::draw_file_menu` and its neighbours), entry for entry. Entries of parts that are not ported come with them:
   textures #208, particles #209, UI #210; "Edit Stats Overlay", "Scripting Editor" and "Assistant" have no part here yet. Not in Java: "Viewer" in Tools, and
   "Load from Java Editor" in Layout. **A command goes into no menu by itself**: it has a key and a line in the preferences. Nothing stands in a menu greyed out for another workspace.
 
@@ -170,6 +170,40 @@ Different from the Java editor:
 - From the list of parts there was here before, after Java's own entries: Rename (also F2 or a double click), Merge, Show Only This, Show All, work on several parts, and "Pivot" in "Part Transform".
 - Nothing sets a pose of a bone: the Java editor kept one, but no control of it was left.
 
+## Scenes
+
+A scene (`.omsc`) is models placed in a space. `SceneDocument` (`model/scene_document.hpp`) is one with its undo history, without a window; `SceneViewer` (`app/scene_viewer`)
+has the three panels, which lie in the Model workspace as in the Java editor: "Scene Viewer" beside "Model Editor", "Scene Outliner" and "Scene Inspector" at the right. That workspace
+is called "Scene" since then, as there.
+
+- **The format** is `libomformat`'s (`omformat/omsc.hpp`). A model is in it by the path of its file and with its bytes. The file counts when it is there, else the copy ("Import to project"
+  writes it out), and what has neither is listed as missing and stays in the file through every save.
+- **Edits** are methods of the document, one step each; a drag is `begin`, `move`, `end`. Its history is snapshots of the list.
+- **One model, one mesh**: `ModelShelf` has each `ModelAsset` once, by its bytes, for all scenes, and the viewer one `GpuModel` for each. None of them is an editable model.
+- **A model that is saved** shows wherever it is placed (`model_saved`).
+- **What the mouse is on, where a model lands and how a group follows** is `view/scene_space`, windowless. A click takes the nearest box around a model, as in Java, not its shape.
+- **Two views in one workspace**: `MeshWorkspace::center()` says which one somebody works in, and with it whose tabs show, what Undo and Save mean and which commands have the keys
+  (`Workspace::document_sets`, `command_context`). The project records which was in front.
+- **Saving**: alone, a scene without a file asks where, in the project's `Scenes`. With the project, or with everything before something closes, it goes there under its own name.
+- **Parity**: `tests/fixtures/editor/scenes` was recorded from the Java editor: 99 steps with the scene after each and the files saved between them (`SceneStepsFixtureTest`), and 1000 picks,
+  200 drops and 240 group drags. `editor_scenes` replays them. Never record them from here. With pictures: a scene of 52 models is the same but for some 50 pixels where two surfaces
+  coincide, and the panels, menus and tooltips are the same but for what is listed here.
+
+Kept as Java has it: the camera and the switches are saved but are no change; the first "Save As" writes the name the scene had before; a duplicate of "Well 2" is "Well 2 2"; the
+number of models counts each time one was added; "*" at a model that changed since the save stays until the scene is opened again.
+
+Different from the Java editor:
+- Several scenes can be open, each with its tabs, camera and history. The tabs above the toolbar are those of the view in front.
+- "New Scene" and opening another one do not throw the open one away. Java did, without asking.
+- Undoing back to what was saved is no unsaved change.
+- Turning the camera with the mouse does not choose or let go of anything. In Java the end of every turn was a click, too.
+- The scene's keys also work while the outliner or the inspector is in use, and the keys for "Undo" and "Redo" are the ones for everything.
+- Opening a scene or a model brings its view to the front. In Java it could open behind the other one.
+- What is missing in the project and in the scene stays in the file. Java dropped it at the next save.
+- What goes wrong with a drop, "Edit Model..." or an import is said in the line at the bottom; Java only logged it.
+- Two texts have "-" where Java showed a broken character for a dash.
+- The gizmo is the one every view here has: its lines are a little stronger than Java's.
+
 ## Characters
 
 `CharacterDocument` (`model/character_document.hpp`) is an `.omchar` with its model, profile and undo history, without a window. Opened
@@ -253,6 +287,6 @@ states. The colours and widths are in `Style` too, at first those of the animati
 the caller's: when removing one renumbers the others, choose nothing after it. Its geometry is
 `view/canvas_view.hpp`, without a window. Comment frames of the UI graphs are not in it yet (#210).
 
-Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs` and `editor_animations` need no window and
-run everywhere; `editor_ui_*` (shell, hub, documents, browser, picking, characters, graphs, animations) work the real windows without a desktop and are skipped where there
+Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs`, `editor_animations`, `editor_meshes` and `editor_scenes` need no window and
+run everywhere; `editor_ui_*` (shell, hub, documents, browser, picking, characters, graphs, animations, models, rigging, scenes) work the real windows without a desktop and are skipped where there
 is no OpenGL.

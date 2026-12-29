@@ -2,7 +2,6 @@ package com.openmason.main.systems;
 
 import com.openmason.api.workspace.WorkspaceDescriptor;
 import com.openmason.main.systems.layout.BuiltinWorkspaces;
-import com.openmason.main.systems.layout.CenterTabFocusRequest;
 import com.openmason.main.systems.layout.DetachedWorkspaceWindow;
 import com.openmason.main.systems.layout.WorkspaceLayouts;
 import com.openmason.main.systems.layout.WorkspaceState;
@@ -53,12 +52,10 @@ public final class MainDockLayout {
     private final Set<String> detachedVisible = new HashSet<>();
     /** Dockspace ids, hashed in the host window so they are stable whichever window submits them. */
     private final Map<String, Integer> dockspaceIds = new HashMap<>();
-    private final CenterTabFocusRequest centerTabFocus;
 
-    public MainDockLayout(WorkspaceState workspaceState, WorkspaceLayouts layouts, CenterTabFocusRequest centerTabFocus) {
+    public MainDockLayout(WorkspaceState workspaceState, WorkspaceLayouts layouts) {
         this.workspaceState = Objects.requireNonNull(workspaceState, "workspaceState");
         this.layouts = Objects.requireNonNull(layouts, "layouts");
-        this.centerTabFocus = Objects.requireNonNull(centerTabFocus, "centerTabFocus");
     }
 
     /**
@@ -145,24 +142,6 @@ public final class MainDockLayout {
     /** The workspace's real dockspace (in the main host or its own window) and its default layout. */
     private void submitDockspace(WorkspaceDescriptor ws, float width, float height) {
         ws.dock().submitBody(dockspaceIds.get(ws.id()), width, height, layouts.gate(ws));
-    }
-
-    /**
-     * Bring a centre-dock tab to the front (Scene Viewer or 3D Viewport).
-     * Deferred by a few frames, because focusing a window ImGui has not submitted yet
-     * silently does nothing.
-     */
-    public void requestCenterTab(String windowTitle) {
-        centerTabFocus.request(windowTitle);
-    }
-
-    /**
-     * Advance the deferred centre-tab focus. Must run after every window has been
-     * submitted for the frame, which is what makes focusing a freshly docked tab
-     * actually take effect.
-     */
-    public void tickCenterTabFocus() {
-        centerTabFocus.tick();
     }
 
     /** Ask for the Scene workspace's default layout to be rebuilt on the next frame. */

@@ -1,0 +1,916 @@
+# Edits of a scene in the Java editor, and what there was after each: its name, the steps to undo and to redo, and the instances, with
+# > for the first chosen one and + for the others. Recorded by SceneStepsFixtureTest (openmason-tool); never write the answers by hand.
+file Well.omo start.omo
+  Untitled Scene; undo: ; redo: 
+file Props/Lamp.omo shapes-8.omo
+  Untitled Scene; undo: ; redo: 
+file Twin.omo start.omo
+  Untitled Scene; undo: ; redo: 
+new
+  Untitled Scene; undo: ; redo: 
+undo
+  Untitled Scene; undo: ; redo: 
+duplicate
+  Untitled Scene; undo: ; redo: 
+delete
+  Untitled Scene; undo: ; redo: 
+place Well.omo 0 0 0
+  Untitled Scene; undo: Place Well; redo: 
+  > O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+place Well.omo 3.25 0 -1.5
+  Untitled Scene; undo: Place Well 2; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Well 2 | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+place Props/Lamp.omo -2 1.125 4.0625
+  Untitled Scene; undo: Place Lamp; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Lamp | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+place Twin.omo 0.1 0.2 0.3
+  Untitled Scene; undo: Place Twin; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Lamp | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+select 0
+  Untitled Scene; undo: Place Twin; redo: 
+  > O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Lamp | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+duplicate
+  Untitled Scene; undo: Duplicate Well; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Lamp | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+duplicate
+  Untitled Scene; undo: Duplicate Well 3; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Lamp | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+rename 1  Old Well 
+  Untitled Scene; undo: Rename Instance; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Lamp | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+rename 1 Old Well
+  Untitled Scene; undo: Rename Instance; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Lamp | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+rename 1  
+  Untitled Scene; undo: Rename Instance; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Lamp | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+rename 2 Lamp "tall" \ über
+  Untitled Scene; undo: Rename Instance; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+select 1
+  Untitled Scene; undo: Rename Instance; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+toggle 3
+  Untitled Scene; undo: Rename Instance; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+toggle 0
+  Untitled Scene; undo: Rename Instance; redo: 
+  + O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+duplicate
+  Untitled Scene; undo: Duplicate Instances; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+undo
+  Untitled Scene; undo: Rename Instance; redo: Duplicate Instances
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+redo
+  Untitled Scene; undo: Duplicate Instances; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+visible 2 false
+  Untitled Scene; undo: Hide Instance; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+visible 2 false
+  Untitled Scene; undo: Hide Instance; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+locked 3 true
+  Untitled Scene; undo: Lock Instance; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+transform 3 9 9 9 0 0 0 1 1 1
+  Untitled Scene; undo: Lock Instance; redo: 
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+transform 0 1.5 -2.25 3.3333333 10 20.5 -30 1 2 0.5
+  Untitled Scene; undo: Transform Well; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+transform 0 1.5 -2.25 3.3333333 10 20.5 -30 1 2 0.5
+  Untitled Scene; undo: Transform Well; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+transform 0 1.5000001 -2.25 3.3333333 10 20.5 -30 1 2 0.5
+  Untitled Scene; undo: Transform Well; redo: 
+  - O _ Well | REFERENCED | 1.5000001 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+transform 5 0 0 0 0 0 0 -1 1 1
+  Untitled Scene; undo: Transform Well 3 2; redo: 
+  - O _ Well | REFERENCED | 1.5000001 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 -1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+undo
+  Untitled Scene; undo: Transform Well; redo: Transform Well 3 2
+  - O _ Well | REFERENCED | 1.5000001 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+undo
+  Untitled Scene; undo: Lock Instance; redo: Transform Well
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+redo
+  Untitled Scene; undo: Transform Well; redo: Transform Well 3 2
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+camera ARCBALL 7.5 12.25 200 60 1 2 3
+  Untitled Scene; undo: Transform Well; redo: Transform Well 3 2
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+view false true true true 0.125
+  Untitled Scene; undo: Transform Well; redo: Transform Well 3 2
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+save Scenes/First.omsc
+  First; undo: Transform Well; redo: Transform Well 3 2
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+all
+  First; undo: Transform Well; redo: Transform Well 3 2
+  > O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  + O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  + - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  + O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+delete
+  First; undo: Delete Instances; redo: 
+  > O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+undo
+  First; undo: Transform Well; redo: Delete Instances
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  > O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+range 2
+  First; undo: Transform Well; redo: Delete Instances
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  > - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  + O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+select 1
+  First; undo: Transform Well; redo: Delete Instances
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  > O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+range 4
+  First; undo: Transform Well; redo: Delete Instances
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  > O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  + - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  + O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+range 0
+  First; undo: Transform Well; redo: Delete Instances
+  > O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  + O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+range 1
+  First; undo: Transform Well; redo: Delete Instances
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  > O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+delete
+  First; undo: Delete Old Well; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+undo
+  First; undo: Transform Well; redo: Delete Old Well
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+undo
+  First; undo: Lock Instance; redo: Transform Well
+  - O _ Well | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+redo
+  First; undo: Transform Well; redo: Delete Old Well
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+redo
+  First; undo: Delete Old Well; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+save
+  First; undo: Delete Old Well; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+nothing
+  First; undo: Delete Old Well; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+undo
+  First; undo: Transform Well; redo: Delete Old Well
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+range 2
+  First; undo: Transform Well; redo: Delete Old Well
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  > - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+toggle 2
+  First; undo: Transform Well; redo: Delete Old Well
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+toggle 1
+  First; undo: Transform Well; redo: Delete Old Well
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  > O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+toggle 1
+  First; undo: Transform Well; redo: Delete Old Well
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+save
+  First; undo: Transform Well; redo: Delete Old Well
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+new
+  Untitled Scene; undo: ; redo: 
+keep
+  Untitled Scene; undo: ; redo: 
+place Twin.omo 1 1 1
+  Untitled Scene; undo: Place Twin; redo: 
+  > O _ Twin | REFERENCED | 1.0 1.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+keep
+  Untitled Scene; undo: Place Twin; redo: 
+  > O _ Twin | REFERENCED | 1.0 1.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+new
+  Untitled Scene; undo: ; redo: 
+keep
+  Untitled Scene 2; undo: ; redo: 
+open Scenes/First.omsc
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+select 2
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  > - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+transform 2 0 0 0 0 0 0 1 1 1
+  First; undo: Transform Lamp "tall" \ über; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  > - _ Lamp "tall" \ über | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+file Well.omo topology-8.omo
+  First; undo: Transform Lamp "tall" \ über; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  > - _ Lamp "tall" \ über | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+open Scenes/First.omsc
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED_MODIFIED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED_MODIFIED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED_MODIFIED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED_MODIFIED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED_MODIFIED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED_MODIFIED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED_MODIFIED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED_MODIFIED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+select 1
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED_MODIFIED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  > O _ Old Well | REFERENCED_MODIFIED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED_MODIFIED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED_MODIFIED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED_MODIFIED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED_MODIFIED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED_MODIFIED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED_MODIFIED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+duplicate
+  First; undo: Duplicate Old Well; redo: 
+  - O _ Well | REFERENCED_MODIFIED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED_MODIFIED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED_MODIFIED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED_MODIFIED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED_MODIFIED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED_MODIFIED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED_MODIFIED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED_MODIFIED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Old Well 3 | REFERENCED_MODIFIED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+save Scenes/Second.omsc
+  Second; undo: Duplicate Old Well; redo: 
+  - O _ Well | REFERENCED_MODIFIED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED_MODIFIED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED_MODIFIED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED_MODIFIED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED_MODIFIED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED_MODIFIED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED_MODIFIED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED_MODIFIED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Old Well 3 | REFERENCED_MODIFIED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+open Scenes/Second.omsc
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+forget Props/Lamp.omo
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+open Scenes/Second.omsc
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | EMBEDDED_FALLBACK | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+elsewhere Scenes/Second.omsc
+  First; undo: ; redo: 
+  - O _ Well | EMBEDDED_FALLBACK | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | EMBEDDED_FALLBACK | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | EMBEDDED_FALLBACK | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | EMBEDDED_FALLBACK | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | EMBEDDED_FALLBACK | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | EMBEDDED_FALLBACK | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | EMBEDDED_FALLBACK | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | EMBEDDED_FALLBACK | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | EMBEDDED_FALLBACK | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | EMBEDDED_FALLBACK | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+open Scenes/Second.omsc
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | EMBEDDED_FALLBACK | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+import
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+undo
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+save
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+open Scenes/Second.omsc
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+forget Lamp.omo
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+unlisted Scenes/Second.omsc Lamp.omo
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | REFERENCED | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+open Scenes/Second.omsc
+  First; undo: ; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  ? Lamp "tall" \ über
+all
+  First; undo: ; redo: 
+  > O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  + O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  + O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  + O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  ? Lamp "tall" \ über
+delete
+  First; undo: Delete Instances; redo: 
+  > O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  ? Lamp "tall" \ über
+save Scenes/Third.omsc
+  Third; undo: Delete Instances; redo: 
+  > O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  ? Lamp "tall" \ über
+undo
+  Third; undo: ; redo: Delete Instances
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  > O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  ? Lamp "tall" \ über
+place Well.omo 0 0 0
+  Third; undo: Place Well 4; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Well 4 | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  ? Lamp "tall" \ über
+save
+  Third; undo: Place Well 4; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Well 4 | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  ? Lamp "tall" \ über
+open Scenes/Nothing.omsc
+  Third; undo: Place Well 4; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Well 4 | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  ? Lamp "tall" \ über
+junk Scenes/Junk.omsc
+  Third; undo: Place Well 4; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Well 4 | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  ? Lamp "tall" \ über
+open Scenes/Junk.omsc
+  Third; undo: Place Well 4; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Well 4 | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  ? Lamp "tall" \ über
+junk Well.omo
+  Third; undo: Place Well 4; redo: 
+  - O _ Well | REFERENCED | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | REFERENCED | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | REFERENCED | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | REFERENCED | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | REFERENCED | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | REFERENCED | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 3 | REFERENCED | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  > O _ Well 4 | REFERENCED | 0.0 0.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0
+  ? Lamp "tall" \ über
+open Scenes/First.omsc
+  First; undo: ; redo: 
+  - O _ Well | EMBEDDED_FALLBACK | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | EMBEDDED_FALLBACK | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | EMBEDDED_FALLBACK | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | EMBEDDED_FALLBACK | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | EMBEDDED_FALLBACK | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | EMBEDDED_FALLBACK | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | EMBEDDED_FALLBACK | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | EMBEDDED_FALLBACK | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | EMBEDDED_FALLBACK | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+camera FIRST_PERSON 7.5 12.25 200 60 1 2 3
+  First; undo: ; redo: 
+  - O _ Well | EMBEDDED_FALLBACK | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | EMBEDDED_FALLBACK | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | EMBEDDED_FALLBACK | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | EMBEDDED_FALLBACK | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | EMBEDDED_FALLBACK | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | EMBEDDED_FALLBACK | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | EMBEDDED_FALLBACK | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | EMBEDDED_FALLBACK | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | EMBEDDED_FALLBACK | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+save Scenes/Walk
+  Walk; undo: ; redo: 
+  - O _ Well | EMBEDDED_FALLBACK | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | EMBEDDED_FALLBACK | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | EMBEDDED_FALLBACK | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | EMBEDDED_FALLBACK | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | EMBEDDED_FALLBACK | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | EMBEDDED_FALLBACK | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | EMBEDDED_FALLBACK | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | EMBEDDED_FALLBACK | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | EMBEDDED_FALLBACK | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0
+open Scenes/Walk.omsc
+  First; undo: ; redo: 
+  - O _ Well | EMBEDDED_FALLBACK | 1.5 -2.25 3.3333333 10.0 20.5 -30.0 1.0 2.0 0.5
+  - O _ Old Well | EMBEDDED_FALLBACK | 3.25 0.0 -1.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - - _ Lamp "tall" \ über | EMBEDDED_FALLBACK | -2.0 1.125 4.0625 0.0 0.0 0.0 1.0 1.0 1.0
+  - O L Twin | EMBEDDED_FALLBACK | 0.1 0.2 0.3 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 | EMBEDDED_FALLBACK | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 3 2 | EMBEDDED_FALLBACK | 2.0 0.0 2.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Well 2 | EMBEDDED_FALLBACK | 1.0 0.0 1.0 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Old Well 2 | EMBEDDED_FALLBACK | 4.25 0.0 -0.5 0.0 0.0 0.0 1.0 1.0 1.0
+  - O _ Twin 2 | EMBEDDED_FALLBACK | 1.1 0.2 1.3 0.0 0.0 0.0 1.0 1.0 1.0

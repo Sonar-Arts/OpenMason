@@ -47,6 +47,10 @@ public:
     }
     // What it has open to edit; null for one that only shows things. Undo, redo and save go to its active one.
     virtual DocumentSet* documents() { return nullptr; }
+    // All of them, for one that edits several kinds of things side by side: documents() is then the one somebody works on.
+    virtual std::vector<DocumentSet*> document_sets() { return documents() ? std::vector{documents()} : std::vector<DocumentSet*>{}; }
+    // The context of its commands now; "" = its id.
+    virtual std::string_view command_context() const { return {}; }
 
     // What it keeps in the project: written before that is saved, and taken back when one was opened, or closed (then
     // project.is_open() is false).

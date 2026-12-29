@@ -1,27 +1,19 @@
 package com.openmason.engine.format.omsc;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import com.openmason.engine.format.omo.OMOFormat;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HexFormat;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 /**
  * Writes {@code .omsc} archives.
@@ -31,11 +23,8 @@ import java.util.zip.ZipOutputStream;
  * would normalize fields, break checksum equality with the file on disk, and silently
  * drop anything either side does not model. This mirrors {@code SBOSerializer}.
  *
- * <p>Callers key their models by an arbitrary <em>session id</em>; this class maps those
- * onto content-hash ids, merging any that collapse to the same bytes and rewriting the
- * emitted instances accordingly. Doing that remap in exactly one place is what keeps a
- * mid-session model edit (which changes the content hash) from having to re-key live
- * objects.
+ * <p>Callers key their models by an arbitrary <em>session id</em>. The native codec ({@link NativeScene}) makes the ids in the
+ * file, from the bytes, and models with the same bytes become one.
  */
 public class OMSCSerializer {
 
@@ -45,7 +34,6 @@ public class OMSCSerializer {
 
     public OMSCSerializer() {
         this.objectMapper = new ObjectMapper();
-        this.objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
     }
 
     /**
@@ -88,68 +76,25 @@ public class OMSCSerializer {
 
         Map<String, byte[]> supplied = modelBytes != null ? modelBytes : Map.of();
 
-        // session id -> content id, and the deduplicated set of entries to write.
-        Map<String, String> sessionToContent = new HashMap<>();
-        Map<String, byte[]> bytesByContentId = new LinkedHashMap<>();
-        Map<String, OMSCFormat.ModelRef> refsByContentId = new LinkedHashMap<>();
-
-        for (OMSCFormat.ModelRef ref : document.models()) {
-            byte[] data = supplied.get(ref.modelId());
-            if (data == null) {
-                logger.error("No bytes supplied for model '{}'", ref.modelId());
-                return false;
-            }
-            String checksum = computeChecksum(data);
-            String contentId = checksum.substring(0, OMSCFormat.MODEL_ID_LENGTH);
-            sessionToContent.put(ref.modelId(), contentId);
-
-            if (!bytesByContentId.containsKey(contentId)) {
-                bytesByContentId.put(contentId, data);
-                refsByContentId.put(contentId, new OMSCFormat.ModelRef(
-                        contentId,
-                        ref.path(),
-                        ref.sourceName(),
-                        OMSCFormat.modelEntryPath(contentId),
-                        checksum,
-                        data.length));
-            }
-        }
-
-        List<OMSCFormat.InstanceEntry> remapped = new ArrayList<>(document.instances().size());
-        for (OMSCFormat.InstanceEntry instance : document.instances()) {
-            String contentId = sessionToContent.get(instance.modelId());
-            if (contentId == null) {
-                logger.error("Instance '{}' references unknown model '{}'", instance.id(), instance.modelId());
-                return false;
-            }
-            remapped.add(new OMSCFormat.InstanceEntry(
-                    instance.id(), instance.name(), contentId,
-                    instance.transform(), instance.visible(), instance.locked()));
-        }
-
-        OMSCFormat.Document toWrite = new OMSCFormat.Document(
-                OMSCFormat.FORMAT_VERSION,
-                document.sceneName(), document.author(), document.description(),
-                document.createdAt(), document.lastSavedAt(),
-                new ArrayList<>(refsByContentId.values()), remapped,
-                document.camera(), document.viewport());
-
         Path temp = null;
-        try {
-            temp = Files.createTempFile("omsc_save_", ".tmp");
-            try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(temp.toFile()))) {
-                writeManifest(zos, toWrite);
-                for (Map.Entry<String, byte[]> entry : bytesByContentId.entrySet()) {
-                    writeEntry(zos, OMSCFormat.modelEntryPath(entry.getKey()), entry.getValue());
+        try (NativeScene scene = NativeScene.of(objectMapper.writeValueAsString(new ManifestDTO(document)))) {
+            for (OMSCFormat.ModelRef ref : document.models()) {
+                byte[] data = supplied.get(ref.modelId());
+                if (data == null) {
+                    logger.error("No bytes supplied for model '{}'", ref.modelId());
+                    return false;
                 }
+                scene.setModel(ref.modelId(), data);
             }
+            byte[] archive = scene.write();
+            temp = Files.createTempFile("omsc_save_", ".tmp");
+            Files.write(temp, archive);
             // Plain REPLACE_EXISTING, not ATOMIC_MOVE: the temp file lives in the system
             // temp dir, which may be on a different filesystem.
             Files.move(temp, Path.of(outputPath), StandardCopyOption.REPLACE_EXISTING);
             logger.info("Saved scene '{}' with {} instances / {} models to {}",
-                    toWrite.sceneName(), remapped.size(), bytesByContentId.size(), outputPath);
+                    document.sceneName(), document.instances().size(), document.models().size(), outputPath);
             return true;
-
         } catch (IOException e) {
             logger.error("Error writing .OMSC file {}", outputPath, e);
             if (temp != null) {
@@ -160,26 +105,6 @@ public class OMSCSerializer {
                 }
             }
             return false;
-        }
-    }
-
-    private void writeManifest(ZipOutputStream zos, OMSCFormat.Document document) throws IOException {
-        byte[] json = objectMapper.writeValueAsBytes(new ManifestDTO(document));
-        writeEntry(zos, OMSCFormat.MANIFEST_FILENAME, json);
-    }
-
-    private void writeEntry(ZipOutputStream zos, String entryName, byte[] data) throws IOException {
-        zos.putNextEntry(new ZipEntry(entryName));
-        zos.write(data);
-        zos.closeEntry();
-    }
-
-    private String computeChecksum(byte[] data) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance(OMSCFormat.CHECKSUM_ALGORITHM);
-            return HexFormat.of().formatHex(digest.digest(data));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(OMSCFormat.CHECKSUM_ALGORITHM + " unavailable", e);
         }
     }
 

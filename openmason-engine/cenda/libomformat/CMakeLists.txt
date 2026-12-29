@@ -66,6 +66,7 @@ add_library(omformat STATIC
         src/omlook.cpp
         src/omappearance.cpp
         src/omo.cpp
+        src/omsc.cpp
         src/image.cpp
         src/omfx/rules.cpp
         src/omfx/json.cpp

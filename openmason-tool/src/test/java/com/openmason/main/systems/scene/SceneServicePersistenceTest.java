@@ -202,4 +202,24 @@ class SceneServicePersistenceTest {
         assertFalse(service.saveIntoProject(null));
         assertNull(service.getCurrentScenePath());
     }
+
+    @Test
+    @DisplayName("a model that was saved keeps its placements, and they survive the next save")
+    void reloadedModelKeepsItsPlacements() throws IOException {
+        Path omo = tempDir.resolve("Well.omo");
+        Files.write(omo, new byte[]{1, 2, 3});
+        SceneService service = newService();
+        for (int i = 0; i < 2; i++) {
+            service.placeInstance(service.addModelFromFile(omo, tempDir), "Well", i, 2, 3);
+        }
+        Files.write(omo, new byte[]{4, 5, 6, 7});
+        Files.setLastModifiedTime(omo, java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis() + 5000));
+
+        assertTrue(service.reloadModel(omo.toString()));
+
+        for (var instance : service.getDocument().instances()) {
+            assertNotNull(service.getDocument().modelFor(instance));
+        }
+        assertEquals(2, service.extractState(tempDir).instances().size());
+    }
 }
