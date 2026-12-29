@@ -32,7 +32,7 @@ import java.util.function.Consumer;
  * @param menuEntries    menu items/sections that start an editor or export
  * @param viewportContent non-model content the Model Editor viewport can show for this kind
  * @param templates      Project Hub templates built on this kind
- * @param textureActions entries of the Texture Editor's Tools menu (exports to this kind...)
+ * @param textureActions entries of the Texture Editor's Tools menu (exports to this kind...); no longer shown, see {@link TextureAction}
  */
 public record AssetFormatContribution(String id,
                                       FileType fileType,

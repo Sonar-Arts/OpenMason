@@ -1,0 +1,902 @@
+# Everything at once
+open three-16x16.omt
+= 9e49ae43b280c184
+tool Shapes
+= 9e49ae43b280c184
+option fill 0
+= 9e49ae43b280c184
+stroke 0 - 6,1 -1,5
+= 6cdc67e0dce70056
+stroke 0 - 2,13 -2,17 -2,15
+= 37f90bc11822d0f5
+stroke 0 - 12,1 10,-2
+= f43ef8b91efe91fe
+stroke 0 - 9,13 4,17 -2,17
+= 16bec50133aa574b
+tool Eraser
+= 16bec50133aa574b
+brush 5
+= 16bec50133aa574b
+stroke 0 - 3,2 12,-2 9,4 17,8
+= 8d87a8f009714628
+stroke 0 - 14,14 16,14 14,10 12,3
+= 794e34966a4de793
+stroke 0 - 15,10 17,10 10,4 17,8
+= 2a0350b7d4df3604
+stroke 0 - 10,4 16,8 8,1
+= a09e5f7731d38b80
+stroke 0 - 10,11 16,17 17,10 10,9
+= f7fae3100a4c7701
+stroke 0 - 2,1 2,10 7,10 10,12 1,17
+= 219708d5635cc4fd
+tool Pencil
+= 219708d5635cc4fd
+brush 2
+= 219708d5635cc4fd
+color FFFFFFFF
+= 219708d5635cc4fd
+stroke 0 - 12,15 5,11 10,14 17,13 12,17
+= 76fdc24c15759abe
+stroke 0 - 13,11 16,9 11,2 7,-2
+= b8d4403174244529
+color FFFFFFFF
+= b8d4403174244529
+stroke 0 - 15,5 14,5
+= 1e40ae9ba3b29026
+color 10FFEE01
+= 1e40ae9ba3b29026
+stroke 0 - 10,4 17,-2 17,6 17,9
+= 41f43663b1063c95
+stroke 0 - 15,12 7,9
+= a695d6ee4d04a33d
+color FFFFFFFF
+= a695d6ee4d04a33d
+stroke 0 - 5,3 6,-2 0,-2 9,-2 17,-2
+= af4d61f7e1cb162d
+symmetry QUADRANT -4 -3
+= af4d61f7e1cb162d
+tool Pencil
+= af4d61f7e1cb162d
+color 10FFEE01
+= af4d61f7e1cb162d
+stroke 0 - 4,8 6,10 12,4
+= 8784bfd604b0a2e3
+stroke 0 - 3,15 8,17 14,17
+= 69654a5feae862c1
+stroke 0 - 2,4 -2,5 -2,11
+= dd07e7f91c6d3179
+layer add More
+= bef45171a3275123
+tool Line
+= bef45171a3275123
+option fill 0
+= bef45171a3275123
+stroke 0 - 2,8 9,10 5,12 3,17
+= 5e93c639e25a488b
+stroke 0 - 7,6 5,9 3,6 10,12
+= 06e52b88185d1fce
+stroke 0 - 0,8 6,7
+= c0682dd45ec81a4d
+color 7F7F7F7F
+= c0682dd45ec81a4d
+stroke 0 - 14,11 16,4 14,-2 12,4
+= 87ed185a8ae903e4
+color FFFFFFFF
+= 87ed185a8ae903e4
+stroke 0 - 0,15 2,8 -2,11 -2,17 -2,17
+= 914b59c3b6abc01d
+stroke 0 - 2,12 7,15 0,11 -2,6
+= c42025a93a56715e
+tool Shapes
+= c42025a93a56715e
+option fill 1
+= c42025a93a56715e
+stroke 0 - 4,4 -2,-2 -2,5 -2,9
+= 80e24e6f799f5c3f
+stroke 0 - 6,0 5,-2 5,5
+= 98076de4279b63dc
+color 7F7F7F7F
+= 98076de4279b63dc
+stroke 0 - 8,13 3,5 5,10 14,17
+= 0e090db2acd4d7f2
+stroke 0 - 4,0 9,-2 0,-2
+= dc825739e0b8cd50
+color 123456C0
+= dc825739e0b8cd50
+stroke 0 - 1,10 8,17
+= 244c0a4ca2b37f71
+stroke 0 - 1,7 -2,6
+= 8d0a2bc63d1b1188
+tool Shapes
+= 8d0a2bc63d1b1188
+shape Rectangle
+= 8d0a2bc63d1b1188
+stroke 0 - 8,14 15,17 17,17
+= 7b1fce05c9e194f8
+stroke 0 - 6,14 1,17 -2,17 3,17
+= 8daca244f8818269
+color FFFFFFFF
+= 8daca244f8818269
+stroke 0 - 2,6 2,0 -2,2 -2,1 -2,6
+= f87dc620a06828d9
+color 00FF00FF
+= f87dc620a06828d9
+stroke 0 - 15,5 13,1 17,8 17,9 17,6
+= 438d32aece6c4cea
+tool Line
+= 438d32aece6c4cea
+option fill 1
+= 438d32aece6c4cea
+stroke 0 - 12,10 17,10
+= d2a67a8747a10d43
+stroke 0 - 3,7 -2,0
+= 1c7d269c1d100472
+stroke 0 - 5,8 0,12
+= da04a57ef99a7182
+stroke 0 - 12,4 17,11 17,17 17,10
+= f3a1d552e9fc3354
+tool Eraser
+= f3a1d552e9fc3354
+brush 1
+= f3a1d552e9fc3354
+stroke 0 - 2,8 -2,6
+= ebc5e3050efbd68d
+stroke 0 - 13,8 8,0 15,-2 9,-2
+= e0dd60cd3599de4a
+stroke 0 - 1,5 -2,5 -2,12 -2,12
+= 98de21442668968e
+stroke 0 - 5,8 7,-1 6,-2 -2,-2 5,6
+= de8c6464c718317e
+stroke 0 - 15,7 17,1 17,7
+= b20c57ecac75ab30
+new 24 20
+= 3cf8d636a781847a
+tool Fill
+= 3cf8d636a781847a
+color C08040FF
+= 3cf8d636a781847a
+stroke 0 - 12,10
+= 8a98c975dab161a3
+tool Selection Brush
+= 8a98c975dab161a3
+brush 5
+= 8a98c975dab161a3
+stroke 0 - 11,7 15,10
+= 0301794bb1d0a59f
+stroke 1 - 11,7
+= d828167f6ad0eebe
+tool Move
+= d828167f6ad0eebe
+~handle SCALE_NORTH_EAST - 11,7 11,1
+= 20cf72de813359fe
+up
+= d828167f6ad0eebe
+~rotate - 180 -5
+= 72b2e24ff659a9eb
+up
+= d828167f6ad0eebe
+confirm
+= 72f96118385f34e3
+undo
+= d828177f6ad0f071
+redo
+= 72f96118385f34e3
+deselect
+= 73a4de7de28707a3
+tool Shapes
+= 73a4de7de28707a3
+stroke 0 - 22,9 14,14 10,10
+= 769727be85b7be43
+color 10FFEE01
+= 769727be85b7be43
+stroke 0 - 15,8 22,5
+= c25ebbc76259ff23
+color FF0000FF
+= c25ebbc76259ff23
+stroke 0 - 8,2 3,5
+= 064c1221a2c5e423
+stroke 0 - 0,9 0,7 -2,16 5,11 8,12
+= d6f18bcf2aa1fc23
+tool Rectangle Selection
+= d6f18bcf2aa1fc23
+stroke 0 - 4,11 12,15
+= 0011ed20b5bbc4ea
+tool Shapes
+= 0011ed20b5bbc4ea
+color 0000FFFF
+= 0011ed20b5bbc4ea
+stroke 0 - 3,12 8,20 0,11 8,9
+= ac0c88f2bd1b126a
+undo
+= 0011ee20b5bbc69d
+deselect
+= d6f18acf2aa1fa70
+redo
+= 55411ec1121465a3
+tool Pencil
+= 55411ec1121465a3
+option fill 1
+= 55411ec1121465a3
+stroke 0 - 8,7 5,5
+= d919feb9a7b870a3
+stroke 0 - 15,12 8,18 8,10 5,3 0,4
+= d3e43da1386943ff
+stroke 0 - 19,18 14,9 20,1 25,0
+= d8ce3d8626c29d53
+stroke 0 - 22,6 25,6
+= 24cecf8f3523b8db
+tool Rectangle Selection
+= 24cecf8f3523b8db
+stroke 0 - 7,7 11,14
+= 41db8f8af49d78a3
+tool Line
+= 41db8f8af49d78a3
+stroke 0 - 9,14 2,21
+= da534081f5f316ef
+undo
+= 41db8e8af49d76f0
+deselect
+= 24cece8f3523b728
+redo
+= 491bf82c0e146597
+tool Line
+= 491bf82c0e146597
+stroke 0 - 15,15 18,6 14,-2
+= 4df14b2e3b26c6f3
+stroke 0 - 12,9 7,13 9,16 10,10 11,1
+= 7e04925825f652e3
+stroke 0 - 11,13 10,5
+= d2ecee9a2f3986f3
+stroke 0 - 21,9 16,7
+= 66b160bd7aa49a2f
+stroke 0 - 16,10 13,12 17,3 20,11 25,8
+= c4f30bb3c6746d9b
+tool Rectangle Selection
+= c4f30bb3c6746d9b
+stroke 0 - 11,6 18,13
+= 9599ac981b58ef3b
+tool Line
+= 9599ac981b58ef3b
+stroke 0 - 12,7 12,13 20,16 14,12
+= 5fd2b3e83a02995b
+undo
+= 9599ab981b58ed88
+deselect
+= c4f30ab3c6746be8
+redo
+= 881f0e19776e12fb
+tool Shapes
+= 881f0e19776e12fb
+shape Ellipse
+= 881f0e19776e12fb
+stroke 0 - 13,4 21,1 19,-2 15,-1 23,-2
+= 65d34edb0ca00113
+stroke 0 - 8,18 5,9 9,12 13,19
+= e429fa0e86f7cc53
+color 80402080
+= e429fa0e86f7cc53
+stroke 0 - 1,15 0,21 2,16 9,21
+= e7453709f003f307
+stroke 0 - 2,8 0,11 3,16
+= 4a9593d8f2360dbf
+stroke 0 - 0,4 -2,8 4,17 10,8
+= 18d11353aafb8b63
+color FF00FFFE
+= 18d11353aafb8b63
+stroke 0 - 14,7 8,5 3,0 10,-2 15,-2
+= af35cf42ae9da7b3
+tool Rectangle Selection
+= af35cf42ae9da7b3
+stroke 0 - 12,2 17,9
+= eff916f07e376176
+tool Move
+= eff916f07e376176
+~handle SCALE_NORTH_EAST s 12,2 8,16
+= 96c4dfcc3436c096
+up
+= eff916f07e376176
+~handle SCALE_NORTH - 12,2 2,9
+= df8ccc258a08d236
+up
+= eff916f07e376176
+deselect
+= fb44a4fa2ea73d13
+undo
+= eff917f07e376329
+redo
+= 4032826874e2165d
+deselect
+= fb44a4fa2ea73d13
+symmetry NONE 0 0
+= fb44a4fa2ea73d13
+# the hand moves the view: what is painted next lands elsewhere, until another texture opens
+tool Grabber
+= fb44a4fa2ea73d13
+stroke 0 - 5,5 6,6 9,8 3,9
+= fb44a4fa2ea73d13
+tool Pencil
+= fb44a4fa2ea73d13
+color FF00FFFE
+= fb44a4fa2ea73d13
+open names-24x16.omt
+= dd6dfbb89f77c83a
+layer active 0
+= 7c57d75fb45eaa9d
+symmetry HORIZONTAL 2 0
+= 7c57d75fb45eaa9d
+tool Pencil
+= 7c57d75fb45eaa9d
+color FF0000FF
+= 7c57d75fb45eaa9d
+stroke 0 - 0,9 5,8 6,6
+= bfc0176734e99091
+stroke 0 - 15,7 23,5 14,9
+= 95c8b809dd87d14c
+stroke 0 - 22,9 14,0 11,6
+= 2cc17501d0e915e1
+layer opacity 0 0.257
+= ae21709477494d96
+tool Selection Brush
+= ae21709477494d96
+brush 4
+= ae21709477494d96
+stroke 0 c 6,6 10,9
+= 7e8c46ad4ee1aa12
+tool Move
+= 7e8c46ad4ee1aa12
+~stroke 0 s 8,7 16,2
+= 4b30bfc4e2395d7c
+up
+= 7e8c46ad4ee1aa12
+confirm
+= 76ab083acf269c9e
+undo
+= 7e8c47ad4ee1abc5
+redo
+= 76ab083acf269c9e
+deselect
+= fc19c34a84113522
+tool Rectangle Selection
+= fc19c34a84113522
+stroke 0 - 12,3 17,9
+= d967b543f4986c95
+tool Move
+= d967b543f4986c95
+cut
+= 2c1b10b40d416147
+paste
+= d967b543f4986c95
+~rotate - 90 2
+= 8d7e77e36ab03093
+up
+= d967b543f4986c95
+settle
+= 2420993b1545fda4
+undo
+= d967b443f4986ae2
+redo
+= 2420993b1545fda4
+deselect
+= 049a3cb015da6e98
+symmetry HORIZONTAL -2 2
+= 049a3cb015da6e98
+tool Pencil
+= 049a3cb015da6e98
+color FFFFFFFF
+= 049a3cb015da6e98
+stroke 0 - 0,4 4,-2 -2,-2
+= 4b5cf2edad0d940c
+stroke 0 - 12,14 13,8 6,4
+= f516ff470250a444
+stroke 0 - 10,6 6,13 11,5
+= bed5448fbd739c50
+tool Shapes
+= bed5448fbd739c50
+stroke 0 - 0,2 -1,-2
+= 812c992613f5c4ce
+stroke 0 - 17,6 20,8
+= 0f79ae60fad30f48
+stroke 0 - 13,2 5,8 2,10 10,15
+= 136284ac2412a8d8
+color FFCC0040
+= 136284ac2412a8d8
+stroke 0 - 0,13 -2,16 -2,17 -2,17 -2,9
+= 96870e4980b515a3
+stroke 0 - 19,10 21,9
+= 51c2db5d62a537a9
+stroke 0 - 8,10 7,10
+= 3783a886d61a57a1
+tool Pencil
+= 3783a886d61a57a1
+brush 2
+= 3783a886d61a57a1
+option fill 1
+= 3783a886d61a57a1
+stroke 0 - 8,13 14,8 20,4 11,4 6,2
+= d934834ab0dd75e6
+stroke 0 - 14,11 7,17 4,17 0,15
+= ccfd82804cf7ef8e
+stroke 0 - 15,10 11,14
+= 1696ac518e240892
+stroke 0 - 8,2 5,-2
+= 82c11450e407e59d
+stroke 0 - 5,7 0,11 5,9 13,3 13,3
+= d1a0a582727602e7
+stroke 0 - 11,8 10,5 15,3 11,1
+= c109564df3e7213d
+tool Fill
+= c109564df3e7213d
+stroke 0 - 3,0
+= 9c6e7ef49537d89e
+stroke 0 - 7,14
+= b65449ba9685beef
+tool Fill
+= b65449ba9685beef
+stroke 0 - 21,0
+= bf7d65091a655e88
+color 7F7F7F7F
+= bf7d65091a655e88
+stroke 0 - 22,11
+= 7b48c0b535694ab2
+tool Line
+= 7b48c0b535694ab2
+option fill 0
+= 7b48c0b535694ab2
+stroke 0 - 19,6 10,7
+= b212e16ace3aa899
+stroke 0 - 5,9 -2,6 -2,12 6,17
+= eb70d0d1f5c6a834
+color 00FF00FF
+= eb70d0d1f5c6a834
+stroke 0 - 21,4 25,-2 21,1 20,5 20,5
+= 44545c87a632757c
+stroke 0 - 9,11 13,15
+= 75e8b823c9a23fe0
+color FFCC0040
+= 75e8b823c9a23fe0
+stroke 0 - 12,12 9,3 13,-1
+= 23ec5575af1750cf
+face 24 24 0 0 1 1 5 0.5 0 1 0.4 0.8 1 0.2 1 0 0.4
+= 48f2c472ae6a4eae
+tool Rectangle Selection
+= 48f2c472ae6a4eae
+stroke 0 - 12,5 17,8
+= 9f263addd845aa80
+tool Move
+= 9f263addd845aa80
+copy
+= 9f263addd845aa80
+paste
+= 9f29a0ddd8488da9
+~rotate - 180 34
+= 9f29a0ddd8488da9
+up
+= 9f29a0ddd8488da9
+~handle SCALE_NORTH_EAST - 12,5 9,5
+= 9f29a0ddd8488da9
+up
+= 9f29a0ddd8488da9
+deselect
+= 48f62a72ae6d31d7
+undo
+= 9f299fddd8488bf6
+redo
+= 9fd07b61072261e9
+deselect
+= 48f62a72ae6d31d7
+tool Pencil
+= 48f62a72ae6d31d7
+brush 2
+= 48f62a72ae6d31d7
+stroke 0 - 15,10 7,13
+= 6b542acb3a0182a3
+color 00000000
+= 6b542acb3a0182a3
+stroke 0 - 20,7 23,4 25,0
+= a63de01484f7c0bf
+stroke 0 - 12,16 8,19
+= d2ac88f47e8a645f
+stroke 0 - 7,23 4,15 12,7
+= 332fbfa993bc861f
+tool Rectangle Selection
+= 332fbfa993bc861f
+stroke 0 - 6,14 14,19
+= 321f40fc66698037
+tool Move
+= 321f40fc66698037
+~handle SCALE_SOUTH_WEST - 6,14 21,11
+= c9e5dd860a787e19
+up
+= 321f40fc66698037
+settle
+= 982d99b417af0bb4
+undo
+= 321f3ffc66697e84
+redo
+= 982d99b417af0bb4
+deselect
+= a2a1690f4b9945ef
+tool Rectangle Selection
+= a2a1690f4b9945ef
+stroke 0 - 0,15 7,19
+= 82160d9522795d50
+tool Move
+= 82160d9522795d50
+~rotate - -117 -9
+= 8193a6e0ec8547fd
+up
+= 82160d9522795d50
+~stroke 0 - 3,17 13,11
+= 1c0dbfc7196592f8
+up
+= 82160d9522795d50
+confirm
+= 55656f7dee0fe6b1
+undo
+= 82160e9522795f03
+redo
+= 55656f7dee0fe6b1
+deselect
+= a240855c7459c5df
+layer opacity 0 0.041
+= 99f396fec5cfbc2a
+tool Line
+= 99f396fec5cfbc2a
+stroke 0 - 16,12 11,3
+= 03947fb3ade0062b
+stroke 0 - 6,4 12,4
+= b53ca42cd0c6f9ee
+stroke 0 - 21,23 19,16 21,15
+= 9f09a9e412ea0666
+color 7F7F7F7F
+= 9f09a9e412ea0666
+stroke 0 - 14,4 13,11 19,8 25,7
+= 03c67453a5655ef1
+stroke 0 - 10,11 2,8 -2,11
+= 46165fd79a518760
+color 80402080
+= 46165fd79a518760
+stroke 0 - 12,5 11,-1 18,-2 20,3
+= 13e7e7bc805be6ae
+tool Rectangle Selection
+= 13e7e7bc805be6ae
+stroke 0 - 14,3 20,10
+= 3751c2dd41582377
+tool Move
+= 3751c2dd41582377
+~handle SCALE_SOUTH - 14,3 12,11
+= 417333e7bf6e6721
+up
+= 3751c2dd41582377
+deselect
+= 0e2e9c3d006b3046
+undo
+= 3751c1dd415821c4
+redo
+= 15deccc95d355fd4
+deselect
+= 0e2e9c3d006b3046
+tool Pencil
+= 0e2e9c3d006b3046
+brush 2
+= 0e2e9c3d006b3046
+stroke 0 - 16,8 16,17 17,8 9,6
+= 67cb3c9091cfe830
+color 7F7F7F7F
+= 67cb3c9091cfe830
+stroke 0 - 13,16 15,8 10,14 8,6 -1,-2
+= 6cd253dc6d6066ba
+color FFCC0040
+= 6cd253dc6d6066ba
+stroke 0 - 3,16 5,24 3,25 12,25
+= 153d4f6a8bd3f4ca
+stroke 0 - 11,19 17,15 12,6
+= 2b9a42fd18f831ff
+layer visible 0 0
+= 5edf50527301ae77
+layer visible 0 1
+= 2b9a42fd18f831ff
+symmetry NONE 0 0
+= 2b9a42fd18f831ff
+# the hand moves the view: what is painted next lands elsewhere, until another texture opens
+tool Grabber
+= 2b9a42fd18f831ff
+stroke 0 - 10,10 10,10 2,4
+= 2b9a42fd18f831ff
+tool Pencil
+= 2b9a42fd18f831ff
+color FF00FFFE
+= 2b9a42fd18f831ff
+stroke 0 - 2,2 21,21
+= 4b9c8908d3ba543b
+importpng noise-16x16.png 32 32
+= 32beb7d73afb442e
+layer active 0
+= 32beb7d73afb442e
+tool Rectangle Selection
+= 32beb7d73afb442e
+stroke 0 - 11,19 19,25
+= 2b087b79c47374e6
+tool Move
+= 2b087b79c47374e6
+~handle SCALE_EAST - 11,19 0,2
+= 5af03335a3f6c78b
+up
+= 2b087b79c47374e6
+~stroke 0 - 15,22 11,15
+= 69fa07de0b4c13fb
+up
+= 2b087b79c47374e6
+confirm
+= 7f03053d48931add
+undo
+= 2b087c79c4737699
+redo
+= 7f03053d48931add
+deselect
+= 62bad0e8e93169e9
+tool Pencil
+= 62bad0e8e93169e9
+color 10FFEE01
+= 62bad0e8e93169e9
+stroke 0 - 26,11 32,10 24,9
+= 13eb59411dc5ab01
+stroke 0 - 0,24 3,28 -2,33 2,28 -1,21
+= e27b2280e50ecef9
+stroke 0 - 7,21 5,12
+= 4c3d893ac042a515
+stroke 0 - 16,18 26,14 18,20 8,15 6,12
+= ebdb6269ad7584a9
+layer add More
+= 33734a25a55395ba
+tool Fill
+= 33734a25a55395ba
+stroke 0 - 15,24
+= c84d7470bc6ffd58
+tool Rectangle Selection
+= c84d7470bc6ffd58
+stroke 0 - 1,0 5,3
+= 885fa80c74f84177
+tool Move
+= 885fa80c74f84177
+~stroke 0 s 3,1 1,1
+= 693e576828fbf04f
+up
+= 885fa80c74f84177
+confirm
+= 04baa711e0b4a624
+undo
+= 885fa70c74f83fc4
+redo
+= 04baa711e0b4a624
+deselect
+= 18c623a9239ce968
+tool Pencil
+= 18c623a9239ce968
+color 7F7F7F7F
+= 18c623a9239ce968
+stroke 0 - 12,4 14,-2 11,-2 7,-2
+= 22de780a07999604
+color C08040FF
+= 22de780a07999604
+stroke 0 - 18,30 11,24
+= 8e53bf8990adef32
+color C08040FF
+= 8e53bf8990adef32
+stroke 0 - 18,20 18,23 16,13
+= 7e521986eca088c2
+stroke 0 - 3,23 3,32 9,33 8,33
+= 0c72ecf1137d7512
+stroke 0 - 1,27 7,20 8,25 -1,32 7,28
+= 0056f97c1974bd6c
+stroke 0 - 18,10 21,0
+= 2d6dc967d740ea6c
+tool Rectangle Selection
+= 2d6dc967d740ea6c
+stroke 0 - 1,0 7,6
+= c222630f248b8363
+tool Move
+= c222630f248b8363
+copy
+= c222630f248b8363
+paste
+= c222630f248b8363
+~handle SCALE_SOUTH_EAST s 1,0 10,18
+= 31471b32ad15b622
+up
+= c222630f248b8363
+confirm
+= a005c57f8eebccbd
+undo
+= c222620f248b81b0
+redo
+= a005c57f8eebccbd
+deselect
+= b91b0777809f6613
+symmetry HORIZONTAL 3 -2
+= b91b0777809f6613
+tool Pencil
+= b91b0777809f6613
+color 00FF00FF
+= b91b0777809f6613
+stroke 0 - 31,6 32,8 26,11
+= 2dd471af07079ff7
+stroke 0 - 25,5 29,-2 31,-2
+= 98d469a18fc923ff
+stroke 0 - 19,16 23,24 30,20
+= c0aa0b6784fc3b17
+undo
+= 98d468a18fc9224c
+undo
+= 2dd470af07079e44
+redo
+= 98d468a18fc9224c
+redo
+= c0aa0b6784fc3b17
+tool Pencil
+= c0aa0b6784fc3b17
+brush 3
+= c0aa0b6784fc3b17
+stroke 0 - 20,10 24,14 22,22 19,16 19,20
+= 100414641006a6f5
+stroke 0 - 12,17 11,26 5,20
+= 60cf0948a4fa3141
+stroke 0 - 22,10 19,10 15,8 8,3
+= 033a19cf92633b94
+stroke 0 - 12,24 6,18
+= 1bd6d0c8b6e684ae
+stroke 0 - 27,17 23,10 33,3 31,-1
+= 9f9230427708834b
+stroke 0 - 2,0 4,3 1,9 11,8 15,-2
+= b28848a3c01a5c3d
+symmetry NONE 0 0
+= b28848a3c01a5c3d
+# the hand moves the view: what is painted next lands elsewhere, until another texture opens
+tool Grabber
+= b28848a3c01a5c3d
+stroke 0 - 1,1 2,2 12,4
+= b28848a3c01a5c3d
+tool Pencil
+= b28848a3c01a5c3d
+color FF00FFFE
+= b28848a3c01a5c3d
+stroke 0 - 2,2 29,29
+= e02e768b6845a3f5
+new 64 48
+= 4930b7daf1deec9e
+tool Fill
+= 4930b7daf1deec9e
+color C08040FF
+= 4930b7daf1deec9e
+stroke 0 - 32,24
+= 467128fdfaf20fc7
+tool Shapes
+= 467128fdfaf20fc7
+shape Rectangle
+= 467128fdfaf20fc7
+color FFFFFFFF
+= 467128fdfaf20fc7
+stroke 0 - 12,36 20,49 12,49 23,29
+= 2467cd487df512a7
+stroke 0 - 43,26 51,18 41,22 52,8
+= 82c8ec10ec868297
+tool Rectangle Selection
+= 82c8ec10ec868297
+stroke 0 - 40,3 46,8
+= 651b97d5e13fcc22
+tool Shapes
+= 651b97d5e13fcc22
+shape Rectangle
+= 651b97d5e13fcc22
+stroke 0 - 16,4 35,-2 44,18
+= 04d2139afcea3802
+undo
+= 651b98d5e13fcdd5
+deselect
+= 82c8eb10ec8680e4
+redo
+= abee7e8e8629c6f7
+tool Rectangle Selection
+= abee7e8e8629c6f7
+stroke 0 - 49,30 55,34
+= e149f8c00f3f4c2e
+tool Shapes
+= e149f8c00f3f4c2e
+color 7F7F7F7F
+= e149f8c00f3f4c2e
+stroke 0 - 17,33 18,49 34,28 55,7
+= 6d4483d4ef003d3e
+undo
+= e149f9c00f3f4de1
+deselect
+= abee7d8e8629c544
+redo
+= 54c2366f47422c47
+undo
+= abee7d8e8629c544
+tool Line
+= abee7d8e8629c544
+stroke 0 - 23,28 24,16 16,20
+= ce8c7587c497dd47
+stroke 0 - 11,42 25,49 23,40
+= 2382d45f2a635f87
+stroke 0 - 10,47 17,49 3,49
+= 7ec13fa6c13c6133
+color 10FFEE01
+= 7ec13fa6c13c6133
+stroke 0 - 17,30 27,44 9,49
+= baff0fb8a6520337
+stroke 0 - 62,15 65,4 65,21
+= 36760f3174e94b17
+layer add More
+= 3bf09e1bc45015e4
+layer duplicate 0
+= 44150b41d771061e
+tool Selection Brush
+= 44150b41d771061e
+brush 7
+= 44150b41d771061e
+stroke 0 - 26,30 30,33
+= a2da600f0d3104dc
+stroke 1 - 26,30
+= 62a3c72a51da93e9
+tool Move
+= 62a3c72a51da93e9
+~stroke 0 s 28,31 42,6
+= 62a3c72a51da93e9
+up
+= 62a3c72a51da93e9
+~handle SCALE_WEST - 26,30 4,13
+= 6b528a0662987b20
+up
+= 62a3c72a51da93e9
+settle
+= a318b61e544383c1
+undo
+= 62a3c62a51da9236
+redo
+= a318b61e544383c1
+deselect
+= c3d6a0771a314ca1
+tool Rectangle Selection
+= c3d6a0771a314ca1
+stroke 0 - 42,23 48,29
+= bb5c1e60ea11a816
+tool Move
+= bb5c1e60ea11a816
+~rotate - -10 -17
+= 53217904efad2d0d
+up
+= bb5c1e60ea11a816
+~stroke 0 - 45,26 37,22
+= b62927d2448ee509
+up
+= bb5c1e60ea11a816
+settle
+= 8b59a5397cecd839
+undo
+= bb5c1f60ea11a9c9
+redo
+= 8b59a5397cecd839
+deselect
+= 62b6027332faaccd
+undo
+= bb5c1f60ea11a9c9
+undo
+= 62a3c62a51da9236
+undo
+= aa34d3862fd1525d
+redo
+= 62a3c62a51da9236
+redo
+= a318b51e5443820e
+redo
+= 8b59a5397cecd839
+noise White 0.54 0 1.0 0.33 3 0.71 0.13 681633740
+= cea9f4b5d183fa39
+tool Shapes
+= cea9f4b5d183fa39
+color 123456C0
+= cea9f4b5d183fa39
+stroke 0 - 27,2 48,21
+= 25bdc44d512cf1a9

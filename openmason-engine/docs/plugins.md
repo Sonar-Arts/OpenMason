@@ -1,7 +1,7 @@
 # Plugins for the C++ editor
 
 A plugin is data first: a manifest, JSON schemas, and only where that is not enough a script. This is the contract of
-OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.1**.
+OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.2**.
 
 ## Where a plugin lies
 
@@ -49,10 +49,14 @@ Each is a list. Ids are unique within a kind, over all plugins.
 | `menuEntries` | `command`*, `id`, `menu` ("Tools"), `order`, `separator` |
 | `preferencePages` | `id`*, `title`*, `schema`*, `order`, `file` (in the plugin settings folder) |
 | `assetSections` | `id`*, `title`*, `fileType`*, `pointer`*, `schema`*, `order` |
+| `textureActions` (1.2) | `command`*, `id`, `order`, `separator`, `needsTexture` (true) |
 | `heldItems` (1.1) | `id`*, `title`*, `folder`*, `grip`, `frame`, `defaults` `{file*, grips*}` |
 
 **File types** are listed in the project browser. The ids and extensions of Open Mason's own are taken: `omp`, `omo`, `omt`,
 `omsc`, `omui`, `omanim`, `omanimgraph`, `omchar`, `omfx`. A type with a model container opens in the viewer.
+
+**Texture actions** are the entries of the "Tools" menu in the Texture Editor, which is there only when a plugin has some: exporting what is
+open there, say. One that needs a texture can be chosen while a texture with a file is in front; its command asks `texture.current` for it.
 
 **Model containers** say how to find the models in a ZIP with a JSON manifest. A string that begins with `/` is a JSON
 pointer into that manifest, any other is the name of an entry. `variants` and `states` are
@@ -101,6 +105,7 @@ local target = mason.target.active()
 | `editor.open` | `path` | true when it opened |
 | `log.write` | `text`, `level` ("info", "warning", "error") | |
 | `project.current` | | `{name, path, target}` or null |
+| `texture.current` (1.2) | | `{path, name, width, height}` of what is in front in the Texture Editor, or null; `path` is "" until it is saved |
 | `target.active` | | `{id, name, namespace, resources, writable}` or null |
 | `target.folder` | `type`, `subtype` | the folder, "" for none |
 | `target.list` | `folder` | every file below it |

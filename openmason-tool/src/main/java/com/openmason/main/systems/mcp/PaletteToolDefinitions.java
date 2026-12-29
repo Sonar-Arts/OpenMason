@@ -27,8 +27,8 @@ public final class PaletteToolDefinitions {
     public void registerAll(McpToolRegistry registry) {
         registry.register(new McpTool(
                 "tex_palette_list",
-                "List the texture editor's saved palettes (the user's swatches in the color panel / "
-                        + "palette strip): each palette's name and swatches as hex (#rrggbb[aa]), plus the "
+                "List the texture editor's saved palettes (the user's swatches): "
+                        + "each palette's name and swatches as hex (#rrggbb[aa]), plus the "
                         + "active one. Reuse these colours in tex_* calls to match the user's palette.",
                 schema().build(),
                 args -> palettes.list()));

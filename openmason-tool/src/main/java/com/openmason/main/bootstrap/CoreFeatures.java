@@ -35,13 +35,9 @@ import com.openmason.main.systems.particles.ParticleEditorWorkspace;
 import com.openmason.main.systems.menus.mainHub.services.TemplateService;
 import com.openmason.main.systems.menus.preferences.PreferencesPageRenderer;
 import com.openmason.main.systems.menus.preferences.PreferencesWindow;
-import com.openmason.main.systems.menus.textureCreator.TextureCreatorImGui;
-import com.openmason.main.systems.menus.textureCreator.TextureEditorWorkspace;
-import com.openmason.main.systems.menus.textureCreator.rendering.TextureEditorLayoutBuilder;
 import com.openmason.main.systems.services.ModelOperationService;
 import com.openmason.main.systems.services.ProjectDirectory;
 import com.openmason.main.systems.services.ScriptingPresenter;
-import com.openmason.main.systems.services.TextureEditorPresenter;
 import com.openmason.main.systems.stateHandling.UIVisibilityState;
 import com.openmason.main.systems.uiEditor.view.UiEditorWorkspace;
 import com.openmason.main.systems.uiEditor.view.UiWorkspaceLayout;
@@ -60,8 +56,8 @@ import java.util.function.Supplier;
  * plugins themselves: they always ship, are not listed on the Plugins page, register before any
  * plugin, and a failure here stops start-up instead of being rolled back quietly.
  *
- * <p>Registered in tab order: the Scene workspace and the general features, then the UI editor, the
- * Texture editor, animation and scripting. Everything is owned by {@link #ID}, which a
+ * <p>Registered in tab order: the Scene workspace and the general features, then the UI editor,
+ * textures, animation and scripting. Everything is owned by {@link #ID}, which a
  * plugin may name in {@code requires()} (it is always satisfied).
  */
 public final class CoreFeatures {
@@ -86,7 +82,7 @@ public final class CoreFeatures {
         PluginContext context = registries.contextFor(INFO);
         general(context);
         uiEditor(context);
-        textureEditor(context);
+        textures(context);
         animation(context);
         scripting(context);
         particles(context);
@@ -227,58 +223,14 @@ public final class CoreFeatures {
     }
 
     /**
-     * The Texture Editor: the closable Texture workspace (asks about unsaved textures before it
-     * closes), Tools → Texture Editor, the .omt file type (opened as a document tab), the
-     * {@code tex_*} and per-face texture MCP tools, the {@code texture_editor} topic and its
-     * preference page.
+     * Textures: the .omt file type, the {@code tex_*} and per-face texture MCP tools with the textures they have open
+     * ({@code TextureSession}), and the {@code texture_editor} topic. The Texture Editor is the C++ editor's (OM #208).
      */
-    private static void textureEditor(PluginContext context) {
-        ServiceRegistry services = context.services();
-        TextureEditorWorkspace workspace = services.require(TextureEditorWorkspace.class);
-        TextureCreatorImGui editor = services.require(TextureCreatorImGui.class);
-        WorkspaceState workspaces = services.require(WorkspaceState.class);
-        WorkspaceLayouts layouts = services.require(WorkspaceLayouts.class);
-
-        context.workspaces().register(WorkspaceDescriptor.builder(BuiltinWorkspaces.TEXTURE, "Texture")
-                .description("Texture Editor: paint .omt textures and per-face model textures")
-                .closable(true)
-                // Keeps the fixed left chrome (Color 320 + Tools 48) plus a workable canvas and Layers column.
-                .minSize(1100f, 700f)
-                .layoutVersion(TextureEditorLayoutBuilder.LAYOUT_VERSION)
-                .dockspaceName(MainDockLayout.TEXTURE_DOCKSPACE_ID)
-                .dock(workspace)
-                .build());
-        workspace.setResetLayoutAction(() -> layouts.requestReset(BuiltinWorkspaces.TEXTURE));
-        // Closing the Texture tab asks about unsaved textures first (it comes forward to ask).
-        workspaces.setCloseGuard(BuiltinWorkspaces.TEXTURE, proceed -> {
-            if (editor.confirmCloseAll(proceed)) {
-                return true;
-            }
-            workspaces.set(BuiltinWorkspaces.TEXTURE);
-            return false;
-        });
-
-        // Brings the editor forward with its open textures; a fresh untitled one when none is open.
-        context.menuEntries().register(MenuItem.of("texture.tools.open", TopMenu.TOOLS, 100, "Texture Editor", () -> {
-            editor.getController().ensureDocument();
-            services.find(TextureEditorPresenter.class).ifPresent(TextureEditorPresenter::show);
-        }));
-
+    private static void textures(PluginContext context) {
         context.fileTypes().register(BuiltinFileTypes.OMT);
-        // Opens the texture as a document tab (or focuses its tab).
-        context.fileOpeners().register(new FileOpener(BuiltinFileTypes.OMT.id(), path -> {
-            if (!editor.getController().loadProject(path.toString())) {
-                logger.warn("Failed to open .OMT in texture editor: {}", path);
-                return;
-            }
-            services.find(TextureEditorPresenter.class).ifPresent(TextureEditorPresenter::show);
-        }));
-
         context.mcpTools().register(BuiltinMcpTools.TEXTURE);
         context.mcpTools().register(BuiltinMcpTools.FACE_TEXTURES);
         context.guideTopics().register(BuiltinKnowledge.topic("texture_editor"));
-        context.preferencePages().register(services.require(PreferencesWindow.class).getPageRenderer()
-                .textureEditorPage());
     }
 
     /**
@@ -358,7 +310,7 @@ public final class CoreFeatures {
                 services.require(StatusService.class), workspaces);
         services.publish(ParticleEditorWorkspace.class, editor);
 
-        // A closable workspace tab like the Texture Editor: exists while open, ends only on the user's close
+        // A closable workspace tab: exists while open, ends only on the user's close
         // (its guard asks about unsaved changes), can pop out into its own window.
         context.workspaces().register(WorkspaceDescriptor.builder(BuiltinWorkspaces.PARTICLES, "Particles")
                 .description("FX Editor: author .omfx FX systems (emitters, module stacks, graphs) with a live preview")

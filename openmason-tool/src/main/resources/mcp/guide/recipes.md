@@ -33,7 +33,7 @@ One shared texture covers the whole selection. Live viewport only; the run is
 one model-domain undo entry. Verify with `viewport_capture`.
 
 ## Paint the editor canvas via script
-Requires the texture editor window to be OPEN.
+Requires a texture to be open (`tex_open_editor` / `tex_load_project`).
 ```python
 import om
 om.canvas.fill((90, 60, 40, 255))

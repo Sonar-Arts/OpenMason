@@ -2,6 +2,7 @@
 #include "app/cards.hpp"
 #include "app/ui.hpp"
 #include "core/files.hpp"
+#include "model/face_texture.hpp"
 #include "model/model_asset.hpp"
 #include "view/viewport.hpp"
 
@@ -12,7 +13,6 @@
 #include <cstdint>
 #include <format>
 #include <functional>
-#include <limits>
 #include <map>
 #include <memory>
 #include <optional>
@@ -28,95 +28,17 @@ namespace {
 
 std::int32_t size32(std::size_t n) { return static_cast<std::int32_t>(n); }
 
-std::string text(const char* value) { return value ? value : ""; }
-
 bool valid_image(const cenda::omformat::RgbaImage& image) {
     return image.width > 0 && image.height > 0 &&
            image.pixels.size() == static_cast<std::size_t>(image.width) * static_cast<std::size_t>(image.height) * std::size_t{4};
 }
 
-struct MaterialRecord {
-    std::int32_t id = 0;
-    std::int32_t texture = 0;
-    std::int32_t layer = 0;
-    bool emissive = false;
-    std::uint32_t tint = 0xFFFFFFFFu;
-    bool has_base = false;
-    std::array<float, 4> base{1.f, 1.f, 1.f, 1.f};
-    std::string name;
-};
-
-std::optional<MaterialRecord> material_at(med_model* model, std::int32_t id) {
-    for (std::int32_t i = 0; i < med_material_count(model); ++i) {
-        med_material raw{};
-        if (med_material_at(model, i, &raw) != MED_OK || raw.id != id) continue;
-        MaterialRecord out;
-        out.id = raw.id;
-        out.texture = raw.texture;
-        out.layer = raw.layer;
-        out.emissive = raw.emissive != 0;
-        out.tint = raw.tint;
-        out.has_base = raw.has_base != 0;
-        if (out.has_base) std::copy_n(raw.base, 4, out.base.begin());
-        out.name = text(raw.name);
-        return out;
-    }
-    return std::nullopt;
-}
-
-med_material as_med_material(const MaterialRecord& record) {
-    med_material out{};
-    out.id = record.id;
-    out.texture = record.texture;
-    out.layer = record.layer;
-    out.emissive = record.emissive ? 1 : 0;
-    out.tint = record.tint;
-    out.has_base = record.has_base ? 1 : 0;
-    std::copy(record.base.begin(), record.base.end(), out.base);
-    out.name = record.name.c_str();
-    return out;
-}
-
-// med_set_material replaces the record. Keep its name alive while the native call reads it.
 template <typename Change>
 void update_material(MeshDocument::Edit& e, std::int32_t id, Change change) {
-    const auto old = material_at(e.model(), id);
-    if (!old) throw std::runtime_error("The material no longer exists");
-    MaterialRecord updated = *old;
-    change(updated);
-    const med_material raw = as_med_material(updated);
-    e.check(med_set_material(e.model(), &raw));
-}
-
-std::int32_t next_material_id(med_model* model) {
-    std::int64_t next = 101;
-    for (std::int32_t i = 0; i < med_material_count(model); ++i) {
-        med_material raw{};
-        if (med_material_at(model, i, &raw) != MED_OK) continue;
-        next = std::max(next, static_cast<std::int64_t>(raw.id) + 1);
-    }
-    if (next > std::numeric_limits<std::int32_t>::max()) throw std::runtime_error("No material id is left");
-    return static_cast<std::int32_t>(next);
-}
-
-struct MappingRecord {
-    co_face_mapping map{};
-    std::int32_t flags = 0;
-};
-
-std::optional<MappingRecord> mapping_at(med_model* model, std::int32_t face) {
-    const std::int32_t count = med_mappings(model, nullptr, nullptr, 0);
-    if (count <= 0) return std::nullopt;
-    std::vector<co_face_mapping> maps(static_cast<std::size_t>(count));
-    std::vector<std::int32_t> flags(static_cast<std::size_t>(count), 0);
-    const std::int32_t got = med_mappings(model, maps.data(), flags.data(), count);
-    if (got < 0) return std::nullopt;
-    const std::int32_t n = std::min(got, count);
-    for (std::int32_t i = 0; i < n; ++i) {
-        const auto index = static_cast<std::size_t>(i);
-        if (maps[index].face_id == face) return MappingRecord{maps[index], flags[index]};
-    }
-    return std::nullopt;
+    auto material = material_at(e.model(), id);
+    if (!material) throw std::runtime_error("The material no longer exists");
+    change(*material);
+    set_material(e, *material);
 }
 
 std::vector<std::int32_t> live_faces(const OpenMesh& m, const std::vector<std::int32_t>& faces) {
@@ -358,8 +280,8 @@ void MeshWorkspace::draw_face_material(OpenMesh& m) {
 
     const auto mapping = mapping_at(m.model(), faces.front());
     const auto material = mapping ? material_at(m.model(), mapping->map.material_id) : std::nullopt;
-    const std::string name = material && !material->name.empty() ? material->name : "Default";
-    const bool has_own = name != "Default";
+    const bool has_own = material && !material->is_default();
+    const std::string name = has_own ? material->name : "Default";
     row("Material");
     ImGui::TextDisabled("%s", name.c_str());
 
@@ -392,14 +314,9 @@ void MeshWorkspace::draw_face_material(OpenMesh& m) {
     }
     ImGui::Spacing();
 
-    const auto give = [](MeshDocument::Edit& e, const std::vector<std::int32_t>& to, std::int32_t id) {
-        const std::vector<std::int32_t> materials(to.size(), id);
-        e.check(med_map_whole(e.model(), to.data(), materials.data(), size32(to.size())));
-        e.check(med_derive(e.model(), e.change()));
-    };
     ImGui::BeginDisabled(!pick_picture);
     if (ImGui::Button("Assign OMT Texture...")) {
-        pick_picture({".omt"}, later_picture(documents_, m, [this, faces, give](OpenMesh& still, const fs::path& file) {
+        pick_picture({".omt"}, later_picture(documents_, m, [this, faces](OpenMesh& still, const fs::path& file) {
             attempt(still, [&] {
                 const std::vector<std::int32_t> live = live_faces(still, faces);
                 if (live.empty()) throw std::runtime_error("The chosen faces no longer exist");
@@ -408,10 +325,9 @@ void MeshWorkspace::draw_face_material(OpenMesh& m) {
                     MaterialRecord record;
                     record.id = next_material_id(e.model());
                     record.name = to_utf8(file.filename());
-                    const med_material raw = as_med_material(record);
-                    e.check(med_set_material(e.model(), &raw));
+                    set_material(e, record);
                     e.file().pictures[record.id] = picture;
-                    give(e, live, record.id);
+                    show_material(e, live, record.id);
                 });
             });
         }));
@@ -420,15 +336,16 @@ void MeshWorkspace::draw_face_material(OpenMesh& m) {
     help("Select an .OMT file to assign as material to the selected face(s)");
     if (has_own) {
         ImGui::SameLine();
-        if (ImGui::SmallButton("Clear")) edit(m, "Clear Material", [&](MeshDocument::Edit& e) { give(e, faces, 0); });
+        if (ImGui::SmallButton("Clear")) edit(m, "Clear Material", [&](MeshDocument::Edit& e) { show_material(e, faces, 0); });
         help("Revert to default material");
     }
 
-    // It waits for the texture editor (#208).
-    ImGui::BeginDisabled();
-    ImGui::Button("Edit Texture");
+    ImGui::BeginDisabled(faces.size() != 1 || !on_edit_face);
+    if (ImGui::Button("Edit Texture") && !working()) attempt(m, [&] { on_edit_face(std::static_pointer_cast<OpenMesh>(weak_document(documents_, m).lock()), faces.front()); });
     ImGui::EndDisabled();
-    tooltip_even_if_disabled("Texture editor bridge not configured");
+    tooltip_even_if_disabled(!on_edit_face ? "Texture editor bridge not configured"
+                             : faces.size() != 1 ? "Select exactly one face to edit its texture"
+                                                 : "Open this face in the texture editor");
     ImGui::BeginDisabled(faces.size() != 1);
     if (ImGui::Button("Add Socket") && !working()) attempt(m, [&] { m.choose_socket(add_socket_on(m, faces.front())); });
     ImGui::EndDisabled();

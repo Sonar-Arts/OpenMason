@@ -237,6 +237,17 @@ const std::pair<std::string_view, Handler> kKinds[] = {
          if (!into.commands.find(e.command)) throw std::invalid_argument("no command " + e.command);
          into.menu_entries.add(owner, std::move(e));
      }},
+    {"textureActions",
+     [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
+         TextureAction a;
+         a.command = f.required("command");
+         a.id = f.text("id", a.command);
+         a.order = f.integer("order", 1000);
+         a.separator = f.flag("separator", false);
+         a.needs_texture = f.flag("needsTexture", true);
+         if (!into.commands.find(a.command)) throw std::invalid_argument("no command " + a.command);
+         into.texture_actions.add(owner, std::move(a));
+     }},
     {"preferencePages",
      [](Fields& f, const std::string& owner, const Files& files, Contributions& into) {
          PreferencePage p;
@@ -328,6 +339,7 @@ void Contributions::remove_owner(std::string_view owner) {
     preference_pages.remove_owner(owner);
     asset_sections.remove_owner(owner);
     held_items.remove_owner(owner);
+    texture_actions.remove_owner(owner);
 }
 
 std::optional<ApiVersion> ApiVersion::parse(std::string_view text) {

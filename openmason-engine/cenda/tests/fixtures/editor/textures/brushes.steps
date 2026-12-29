@@ -1,0 +1,353 @@
+# Pencil, eraser, colour picker: sizes, edges, half transparent colours
+new 16 16
+= f0594d1494fe786e
+tool Pencil
+= f0594d1494fe786e
+stroke 0 - 3,3
+= 8d9b80c290fa8b97
+color FF0000FF
+= 8d9b80c290fa8b97
+stroke 0 - 0,0 15,15
+= 7ab93ee65ec7c0d7
+stroke 0 - 15,0 15,0 0,15
+= 069bea5af169fa17
+# one stroke that leaves the canvas and comes back; one that starts outside; one that never enters
+stroke 0 - 2,8 -4,8 -4,12 2,12
+= f66d1dd703ce6c3b
+stroke 0 - -3,-3 5,1 9,1
+= 929d6c207ba1b51f
+stroke 0 - 20,20 -1,5
+= 929d6c207ba1b51f
+undo
+= f66d1cd703ce6a88
+undo
+= 069be95af169f864
+redo
+= f66d1cd703ce6a88
+color 80402080
+= f66d1cd703ce6a88
+stroke 0 - 1,14 14,1
+= e3d9fae8ff57c263
+stroke 0 - 1,14 14,1
+= e3d9fae8ff57c263
+color 00000000
+= e3d9fae8ff57c263
+stroke 0 - 0,8 15,8
+= fd7bee69bd088b3b
+color 12345600
+= fd7bee69bd088b3b
+stroke 0 - 0,9 15,9
+= 39303c23244e9553
+# the right button does nothing with a pencil
+stroke 1 - 4,4 8,8
+= 39303c23244e9553
+undo
+= fd7bed69bd088988
+undo
+= e3d9f9e8ff57c0b0
+undo
+= f66d1cd703ce6a88
+tool Eraser
+= f66d1cd703ce6a88
+stroke 0 - 5,5 10,5
+= cfb62d9ff692a253
+brush 4
+= cfb62d9ff692a253
+stroke 0 - 8,8
+= d5943c63937d7683
+stroke 0 - 0,0
+= a34c6eb89274f52f
+stroke 0 - 8,8
+= a34c6eb89274f52f
+undo
+= d5943b63937d74d0
+# every size, on clean ground
+new 24 20
+= 3cf8d636a781847a
+tool Pencil
+= 3cf8d636a781847a
+color 00FF00FF
+= 3cf8d636a781847a
+brush 1
+= 3cf8d636a781847a
+stroke 0 - 7,5
+= 7e6c67ed2e7afef3
+color 0000FFFF
+= 7e6c67ed2e7afef3
+brush 2
+= 7e6c67ed2e7afef3
+stroke 0 - 14,10
+= 68f0fd13f648db03
+color FFFFFFFF
+= 68f0fd13f648db03
+brush 3
+= 68f0fd13f648db03
+stroke 0 - 21,15
+= c848838c4230168b
+color 000000FF
+= c848838c4230168b
+brush 4
+= c848838c4230168b
+stroke 0 - 4,0
+= de996e5df51e83eb
+color 80402080
+= de996e5df51e83eb
+brush 5
+= de996e5df51e83eb
+stroke 0 - 11,5
+= cc29c1617d889c6b
+color FFCC0040
+= cc29c1617d889c6b
+brush 6
+= cc29c1617d889c6b
+stroke 0 - 18,10
+= 3beffef2f9123a4b
+color 10FFEE01
+= 3beffef2f9123a4b
+brush 7
+= 3beffef2f9123a4b
+stroke 0 - 1,15
+= 92cd43d5ac155bdb
+color 123456C0
+= 92cd43d5ac155bdb
+brush 8
+= 92cd43d5ac155bdb
+stroke 0 - 8,0
+= 2702266f7e8b5c37
+color FF00FFFE
+= 2702266f7e8b5c37
+brush 9
+= 2702266f7e8b5c37
+stroke 0 - 15,5
+= 11e5ca5a5e46862b
+color 7F7F7F7F
+= 11e5ca5a5e46862b
+brush 10
+= 11e5ca5a5e46862b
+stroke 0 - 22,10
+= 88eb7e08728bc443
+color C08040FF
+= 88eb7e08728bc443
+brush 11
+= 88eb7e08728bc443
+stroke 0 - 5,15
+= ed43bcd9bf9f2417
+color FF0000FF
+= ed43bcd9bf9f2417
+brush 12
+= ed43bcd9bf9f2417
+stroke 0 - 12,0
+= 282fb79c0a91c81b
+color 00FF00FF
+= 282fb79c0a91c81b
+brush 13
+= 282fb79c0a91c81b
+stroke 0 - 19,5
+= 417408e3f989e033
+color 0000FFFF
+= 417408e3f989e033
+brush 14
+= 417408e3f989e033
+stroke 0 - 2,10
+= 207b199797c1bd23
+color FFFFFFFF
+= 207b199797c1bd23
+brush 15
+= 207b199797c1bd23
+stroke 0 - 9,15
+= 730c2546c5c7024f
+color 000000FF
+= 730c2546c5c7024f
+brush 16
+= 730c2546c5c7024f
+stroke 0 - 16,0
+= e9108bf48ce7e36f
+color 80402080
+= e9108bf48ce7e36f
+brush 17
+= e9108bf48ce7e36f
+stroke 0 - 23,5
+= 47c029682c1d8c2f
+color FFCC0040
+= 47c029682c1d8c2f
+brush 18
+= 47c029682c1d8c2f
+stroke 0 - 6,10
+= 1df7dd4fc1a21cd7
+color 10FFEE01
+= 1df7dd4fc1a21cd7
+brush 19
+= 1df7dd4fc1a21cd7
+stroke 0 - 13,15
+= 84580e92b3770247
+color 123456C0
+= 84580e92b3770247
+brush 20
+= 84580e92b3770247
+stroke 0 - 20,0
+= ff51eff69c9cb987
+brush 0
+= ff51eff69c9cb987
+stroke 0 - 12,10
+= b822d168921e97b7
+brush 99
+= b822d168921e97b7
+stroke 0 - 23,19
+= 9ad3fa5f9be70d77
+brush -3
+= 9ad3fa5f9be70d77
+stroke 0 - 1,1 1,18
+= 886c39d99069d0fb
+undo
+= 9ad3f95f9be70bc4
+undo
+= b822d068921e9604
+undo
+= ff51eef69c9cb7d4
+undo
+= 84580d92b3770094
+redo
+= ff51eef69c9cb7d4
+redo
+= b822d068921e9604
+stroke 0 - 9,9
+= 3e34836d5e6d8827
+redo
+= 3e34836d5e6d8827
+new 32 32
+= 90b9319e57109a0e
+color 123456C0
+= 90b9319e57109a0e
+brush 3
+= 90b9319e57109a0e
+~stroke 0 - 4,4 20,9
+= c700f0fef9cce31e
+up
+= c70456fef9cfc647
+undo
+= 90b9329e57109bc1
+tool Pencil
+= 90b9329e57109bc1
+color 123456C0
+= 90b9329e57109bc1
+brush 4
+= 90b9329e57109bc1
+stroke 0 - 16,29
+= 08787acecf617677
+undo
+= 90b9329e57109bc1
+tool Eraser
+= 90b9329e57109bc1
+color C08040FF
+= 90b9329e57109bc1
+brush 8
+= 90b9329e57109bc1
+stroke 0 - 26,11 16,4 11,11
+= 90b9329e57109bc1
+tool Eraser
+= 90b9329e57109bc1
+color 0000FFFF
+= 90b9329e57109bc1
+brush 7
+= 90b9329e57109bc1
+stroke 0 - 24,16 29,8 22,13
+= 90b9329e57109bc1
+tool Eraser
+= 90b9329e57109bc1
+color FFCC0040
+= 90b9329e57109bc1
+brush 4
+= 90b9329e57109bc1
+stroke 0 - 31,23
+= 90b9329e57109bc1
+tool Eraser
+= 90b9329e57109bc1
+color C08040FF
+= 90b9329e57109bc1
+brush 3
+= 90b9329e57109bc1
+stroke 0 - 13,1 20,-5 32,-5 36,6 36,-5 28,4 22,6
+= 90b9329e57109bc1
+tool Pencil
+= 90b9329e57109bc1
+color 80402080
+= 90b9329e57109bc1
+brush 9
+= 90b9329e57109bc1
+stroke 0 - 15,25 21,16 20,17 6,15 -5,3 -2,-5 8,3
+= de662bb6020b53b7
+undo
+= 90b9329e57109bc1
+tool Eraser
+= 90b9329e57109bc1
+color 0000FFFF
+= 90b9329e57109bc1
+brush 8
+= 90b9329e57109bc1
+stroke 0 - 22,24 13,18 22,21 22,8 17,8
+= 90b9329e57109bc1
+undo
+= 90b9329e57109bc1
+tool Pencil
+= 90b9329e57109bc1
+color C08040FF
+= 90b9329e57109bc1
+brush 1
+= 90b9329e57109bc1
+stroke 0 - 15,23 27,12 17,24 10,24
+= df4f57f76bf711d7
+tool Eraser
+= df4f57f76bf711d7
+color 0000FFFF
+= df4f57f76bf711d7
+brush 7
+= df4f57f76bf711d7
+stroke 0 - 16,9 24,5 13,1
+= df4f57f76bf711d7
+undo
+= 90b9329e57109bc1
+# picker: takes the pixel under the last point inside; a press that never enters takes the last pick again
+new 32 32
+= 90b9319e57109a0e
+tool Pencil
+= 90b9319e57109a0e
+brush 4
+= 90b9319e57109a0e
+color C08040FF
+= 90b9319e57109a0e
+stroke 0 - 9,9
+= 3c417626fde210f7
+color 10FFEE80
+= 3c417626fde210f7
+stroke 0 - 20,20
+= a90bd55869c2fca7
+tool Color Picker
+= a90bd55869c2fca7
+stroke 0 - 4,4 20,20 40,40
+= a90bd55869c2fca7
+tool Pencil
+= a90bd55869c2fca7
+brush 1
+= a90bd55869c2fca7
+stroke 0 - 0,31 31,0
+= 733ca6678f37ca27
+color FF00FFFE
+= 733ca6678f37ca27
+tool Color Picker
+= 733ca6678f37ca27
+stroke 0 - -5,-5
+= 733ca6678f37ca27
+tool Pencil
+= 733ca6678f37ca27
+stroke 0 - 0,0 31,31
+= 1524a367af0fc0c7
+tool Color Picker
+= 1524a367af0fc0c7
+stroke 0 - 20,20 9,9 1,5
+= 1524a367af0fc0c7
+stroke 0 - 9,9
+= 1524a367af0fc0c7
+tool Pencil
+= 1524a367af0fc0c7
+stroke 0 - 0,3 31,3
+= 726c609072acdaef

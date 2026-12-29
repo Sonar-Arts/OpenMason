@@ -48,7 +48,7 @@ public interface WorkspaceDock {
 
     /**
      * Everything below the toolbar: by default the dockspace filling the rest of the window. A
-     * workspace with fixed chrome around its dock (the Texture Editor's tool columns and status
+     * workspace with fixed chrome around its dock (tool columns, a status
      * bar) submits {@code dockspaceId} itself and then calls {@link WorkspaceLayout#applyIfNeeded}.
      */
     default void submitBody(int dockspaceId, float width, float height, WorkspaceLayout layout) {

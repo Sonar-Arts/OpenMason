@@ -220,6 +220,7 @@ int main() {
     mesh_test::tools();
     mesh_test::imports();
     mesh_test::replay();
+    mesh_test::faces();
     if (mesh_test::failures == 0) std::printf("editor_meshes: ok\n");
     return mesh_test::failures == 0 ? 0 : 1;
 }

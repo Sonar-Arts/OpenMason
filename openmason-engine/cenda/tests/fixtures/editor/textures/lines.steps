@@ -1,0 +1,171 @@
+# The line tool: directions, single clicks, previews, selections
+new 24 24
+= 483803b2639a14ee
+tool Line
+= 483803b2639a14ee
+color FF0000FF
+= 483803b2639a14ee
+color FFFFFFFF
+= 483803b2639a14ee
+stroke 0 - 3,3
+= 168bbba3cfb8e0ff
+color 10FFEE01
+= 168bbba3cfb8e0ff
+stroke 0 - 0,0 23,23
+= a4f23e5d4322c777
+color 0000FFFF
+= a4f23e5d4322c777
+stroke 0 - 23,0 0,23
+= b1351f1b834223af
+color 10FFEE01
+= b1351f1b834223af
+stroke 0 - 2,5 21,5
+= a49097db0877fce7
+color 000000FF
+= a49097db0877fce7
+stroke 0 - 21,7 2,7
+= 7df82c50ff235cdf
+color FFFFFFFF
+= 7df82c50ff235cdf
+stroke 0 - 5,2 5,21
+= 59df2548ce79945f
+color FFFFFFFF
+= 59df2548ce79945f
+stroke 0 - 7,21 7,2
+= fc86e49ca54d1cbf
+color FFCC0040
+= fc86e49ca54d1cbf
+stroke 0 - 1,1 22,9
+= b1df19a62909f6cb
+color 10FFEE01
+= b1df19a62909f6cb
+stroke 0 - 22,20 1,12
+= 13ee96bad2c3edb7
+color FF0000FF
+= 13ee96bad2c3edb7
+stroke 0 - 3,1 9,22
+= 5d810d6ebf26001b
+color FFCC0040
+= 5d810d6ebf26001b
+stroke 0 - 20,22 14,1
+= 229b3e1914717f97
+color 0000FFFF
+= 229b3e1914717f97
+stroke 0 - 10,10 11,10
+= b7353a2678b671a7
+color 123456C0
+= b7353a2678b671a7
+stroke 0 - 10,12 10,13
+= cbce27533ca6a237
+color FFFFFFFF
+= cbce27533ca6a237
+stroke 0 - 10,14 11,15
+= b23dc42a558c32a7
+color 80402080
+= b23dc42a558c32a7
+stroke 0 - 1,1 10,4 20,3 4,18
+= 98a3546e714532ab
+color FFFFFFFF
+= 98a3546e714532ab
+stroke 0 - 4,4 9,9 4,4
+= 5b83fb605cc94a07
+color FFCC0040
+= 5b83fb605cc94a07
+stroke 0 - -2,-2 12,3 30,30
+= f34b80a3d2324587
+color 7F7F7F7F
+= f34b80a3d2324587
+stroke 0 - 4,4 40,4
+= fdc596526bfb6d87
+undo
+= f34b7fa3d23243d4
+undo
+= 5b83fa605cc94854
+redo
+= f34b7fa3d23243d4
+~stroke 0 - 2,2 20,11
+= 5227029d87434ee4
+up
+= 5227039d87435097
+~stroke 0 - 2,2 20,11 3,20
+= 225c7cbec48e167b
+up
+= 225c7cbec48e167b
+# over half transparent ground, and with a colour that erases
+color 7F7F7F7F
+= 225c7cbec48e167b
+stroke 0 - 0,11 23,13
+= 1412cdce588fbf6b
+stroke 0 - 0,11 23,13
+= 28a62542942dc50b
+color 00000000
+= 28a62542942dc50b
+stroke 0 - 0,2 23,20
+= 004133405230abe7
+undo
+= 28a62442942dc358
+redo
+= 004133405230abe7
+# in a selection
+tool Rectangle Selection
+= 004133405230abe7
+stroke 0 - 6,6 15,17
+= cfdd8da9a58d4b0c
+tool Line
+= cfdd8da9a58d4b0c
+color 00FF00FF
+= cfdd8da9a58d4b0c
+stroke 0 - 0,0 23,23
+= f04527d45731a71c
+stroke 0 - 0,2 4,2
+= f04527d45731a71c
+deselect
+= 6dd92d0731a74197
+undo
+= 6dd92c0731a73fe4
+undo
+= 004132405230aa34
+redo
+= 6dd92c0731a73fe4
+new 40 12
+= f1dd0d492d1a4c02
+color 00FF00FF
+= f1dd0d492d1a4c02
+stroke 0 - 10,5 9,-5 39,4
+= 8da3ab91bfd9f69b
+color 00FF00FF
+= 8da3ab91bfd9f69b
+stroke 0 - 9,0 1,-2 35,6
+= af185f370d4fa54b
+color 123456C0
+= af185f370d4fa54b
+stroke 0 - 30,5 25,5 17,8
+= 78171b87e9f494a3
+color 0000FFFF
+= 78171b87e9f494a3
+stroke 0 - 15,7 -5,15 28,11
+= e5b84174fdba1f77
+color 7F7F7F7F
+= e5b84174fdba1f77
+stroke 0 - 19,9 41,1 21,11
+= 10772772cd2261eb
+color C08040FF
+= 10772772cd2261eb
+stroke 0 - 14,11 37,4 22,11
+= 4ca8da4a5bdaf5e3
+color 00FF00FF
+= 4ca8da4a5bdaf5e3
+stroke 0 - 18,0 4,0 8,9
+= 3843771d1b51e36b
+color 000000FF
+= 3843771d1b51e36b
+stroke 0 - 28,8 -3,7 13,10
+= bde2134dfb0ec1e3
+color 000000FF
+= bde2134dfb0ec1e3
+stroke 0 - 12,1 20,11 39,9
+= 1a1821d1904d472b
+undo
+= bde2124dfb0ec030
+undo
+= 3843761d1b51e1b8

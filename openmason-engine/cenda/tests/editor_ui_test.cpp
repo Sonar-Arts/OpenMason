@@ -45,8 +45,8 @@ struct TempFolder {
 // The editor, and hands to use it with: widgets are pressed by their label in the window that holds them.
 class Session {
 public:
-    Session(const AppPaths& paths, Window& window)
-        : window_(window.handle()), ui_(window.handle(), paths.config / "layout.ini"), editor(paths, {fs::path(MASON_EDITOR_FIXTURES) / "plugins"}, &window) {
+    Session(const AppPaths& paths, Window& window, const std::vector<fs::path>& plugins = {fs::path(MASON_EDITOR_FIXTURES) / "plugins"})
+        : window_(window.handle()), ui_(window.handle(), paths.config / "layout.ini"), editor(paths, plugins, &window) {
         ImGui::GetIO().ConfigInputTrickleEventQueue = false;
         editor.start();
         frames(3);
@@ -193,6 +193,7 @@ void hub_and_project(const AppPaths& paths, Window& window) {
     CHECK(s.editor.open_project(file));
     for (const WorkspaceInfo* w : s.editor.workspaces().registry().all()) {
         s.editor.workspaces().open(w->id);
+        if (w->id == TextureWorkspace::kId) s.editor.textures().show_all_panels();
         s.frames(3);
         check_docked(s, *w);
     }
@@ -662,7 +663,7 @@ void documents(const AppPaths& paths, Window& window) {
     ProjectSession fresh;
     CHECK(fresh.save_as(root / "Spots.omp", "Spots", &error));
     // What the Java editor had in front and in a window of its own, and this one does not have.
-    fresh.file().set_session({"UI", {"UI/a.omui"}, "UI/a.omui", {"TEXTURE"}, {}});
+    fresh.file().set_session({"UI", {"UI/a.omui"}, "UI/a.omui", {"PARTICLES"}, {}});
     CHECK(fresh.save(false, &error) == SaveResult::saved);
     CHECK(write_file(a, "[0, 0, 0]") && write_file(b, "[1, 2, 3]") && write_file(root / "broken.spot", "{}"));
     CHECK(s.editor.open_project(root / "Spots.omp"));
@@ -676,14 +677,14 @@ void documents(const AppPaths& paths, Window& window) {
     s.frames(4);
     CHECK(s.editor.document()->path() == a);  // the tabs follow
     CHECK(!s.editor.open_path(root / "broken.spot") && s.editor.status().contains("no spot") && p.set.all().size() == 2);
-    CHECK(!s.editor.open_path(root / "t.omt") && s.editor.status().contains("nothing opens .omt"));
+    CHECK(!s.editor.open_path(root / "t.omfx") && s.editor.status().contains("nothing opens .omfx"));
     check_docked(s, *s.editor.workspaces().registry().find("placer"));
 
     // Another workspace in front belongs to the project; the others it names stay.
     CHECK(s.editor.session().dirty());
     s.run("project.save");
     const SessionState now = *ProjectFile::parse(*read_file(root / "Spots.omp"))->session();
-    CHECK(now.workspace == "PLACER" && now.detached == std::vector<std::string>{"TEXTURE"} && now.documents.size() == 1);
+    CHECK(now.workspace == "PLACER" && now.detached == std::vector<std::string>{"PARTICLES"} && now.documents.size() == 1);
 
     // The gizmo: a drag moves along its axis, is one step to undo, and Escape takes it back.
     const auto drag = [&](bool escape) {
@@ -2157,6 +2158,7 @@ void animations(const AppPaths& paths, Window& window) {
 #include "editor_ui_mesh.inc"
 #include "editor_ui_rig.inc"
 #include "editor_ui_scene.inc"
+#include "editor_ui_texture.inc"
 
 // Somebody's panels from the Java editor: its own imgui.ini, as it was on 2026-12-28.
 void java_layout(const AppPaths& paths, Window& window) {
@@ -2432,6 +2434,10 @@ int main(int argc, char** argv) {
         if (wanted("models")) models(paths, window);
         if (wanted("rigging")) rigging(paths, window);
         if (wanted("scenes")) scenes(paths, window);
+        if (wanted("textures")) textures(paths, window);
+        if (wanted("texture_panels")) texture_panels(paths, window);
+        if (wanted("texture_color")) texture_color(paths, window);
+        if (wanted("texture_faces")) texture_faces(paths, window);
     } catch (const std::runtime_error& e) {
         const std::string_view why = e.what();
         if (!why.contains("OpenGL") && !why.contains("GLFW")) throw;

@@ -164,7 +164,9 @@ int run(const Options& o) {
     static Editor* dropped_on;
     dropped_on = &editor;
     glfwSetDropCallback(window.handle(), [](GLFWwindow*, int count, const char** files) {
-        for (int i = 0; i < count; ++i) dropped_on->open_path(from_utf8(files[i]));
+        std::vector<fs::path> all;
+        for (int i = 0; i < count; ++i) all.push_back(from_utf8(files[i]));
+        dropped_on->drop(all);
     });
     if (!o.file.empty()) {
         editor.open_path(o.file);

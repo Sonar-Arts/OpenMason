@@ -9,7 +9,6 @@ import com.openmason.main.systems.menus.panes.propertyPane.interfaces.IThemeCont
 import com.openmason.main.systems.menus.panes.propertyPane.interfaces.IViewportConnector;
 import com.openmason.main.systems.menus.panes.propertyPane.sections.FaceMaterialSection;
 import com.openmason.main.systems.menus.panes.propertyPane.sections.TextureChooserSection;
-import com.openmason.main.systems.menus.textureCreator.FaceEditorBridge;
 import com.openmason.main.systems.menus.panes.propertyPane.theming.PanelThemeContext;
 import com.openmason.main.systems.stateHandling.ModelState;
 import com.openmason.main.systems.themes.core.ThemeManager;
@@ -123,7 +122,6 @@ public class PropertyPanelImGui {
 
         if (ImGui.begin(WINDOW_TITLE, windowFlags)) {
             // Create bounded child region to prevent infinite scrolling headers
-            // Matches the pattern used in ColorPanel (texture editor)
             ImGui.beginChild("##properties_content", 0, 0, false);
 
             // Unity-style section order: texture/material.
@@ -203,39 +201,11 @@ public class PropertyPanelImGui {
     }
 
     /**
-     * Set the face editor bridge on the face material section.
-     *
-     * @param bridge the bridge coordinating viewport-to-texture-editor handoff
-     */
-    public void setFaceEditorBridge(FaceEditorBridge bridge) {
-        faceMaterialSection.setFaceEditorBridge(bridge);
-    }
-
-    /**
      * @return the viewport connector wired into this panel, or {@code null} if
      * {@link #setViewport3D} has not yet been called.
      */
     public IViewportConnector getViewportConnector() {
         return viewportConnector;
-    }
-
-    /**
-     * Set a callback on the face material section for when the user requests to edit a texture.
-     *
-     * @param callback action to run when the texture editor should be shown
-     */
-    public void setOnEditTextureRequested(Runnable callback) {
-        faceMaterialSection.setOnEditTextureRequested(callback);
-    }
-
-    /**
-     * Open a face in the texture editor programmatically — the same flow as
-     * the face material section's "Edit Texture" button (MCP entry point).
-     *
-     * @return true if the face region was opened
-     */
-    public boolean openFaceTextureEditor(int faceId) {
-        return faceMaterialSection.openFaceForEditing(faceId);
     }
 
     /** Outline {@code faceId} in the viewport as the face being texture-edited. */

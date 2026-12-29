@@ -30,7 +30,7 @@ public class GrabberTool implements DrawingTool {
      */
     @Override
     public void onMouseDrag(int x, int y, int color, PixelCanvas canvas, DrawCommand command) {
-        // Active state maintained - panning handled by CanvasPanel
+        // Active state maintained - panning is handled by whoever drives the canvas
         // This method is called to maintain tool protocol consistency
     }
 

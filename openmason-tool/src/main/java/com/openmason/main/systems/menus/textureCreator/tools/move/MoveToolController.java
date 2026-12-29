@@ -2,20 +2,14 @@ package com.openmason.main.systems.menus.textureCreator.tools.move;
 
 import com.openmason.main.systems.menus.textureCreator.TextureCreatorPreferences;
 import com.openmason.main.systems.menus.textureCreator.canvas.PixelCanvas;
-import com.openmason.main.systems.menus.textureCreator.canvas.CanvasState;
 import com.openmason.main.systems.menus.textureCreator.commands.DrawCommand;
 import com.openmason.main.systems.menus.textureCreator.commands.move.MoveSelectionCommand;
 import com.openmason.main.systems.menus.textureCreator.selection.SelectionManager;
 import com.openmason.main.systems.menus.textureCreator.selection.SelectionRegion;
 import com.openmason.main.systems.menus.textureCreator.tools.DrawingTool;
-import imgui.ImDrawList;
-import org.lwjgl.BufferUtils;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.awt.Rectangle;
-import java.nio.DoubleBuffer;
 import java.util.Objects;
 
 /**
@@ -28,15 +22,13 @@ public class MoveToolController implements DrawingTool {
 
     private static final Logger logger = LoggerFactory.getLogger(MoveToolController.class);
 
-    private final TransformOverlayRenderer overlayRenderer = new TransformOverlayRenderer();
-
     private SelectionManager selectionManager;
     private SelectionManager.SelectionChangeListener selectionListener;
     private TextureCreatorPreferences preferences;
 
     private MoveToolSession session;
     private TransformPreviewLayer previewLayer;
-    private TransformHandle hoveredHandle = TransformHandle.NONE;
+    private TransformHandle hoveredHandle = TransformHandle.NONE; // what the mouse is over: known to a window only
     private MoveSelectionCommand pendingCommand;
 
     private DragContext dragContext;
@@ -44,12 +36,8 @@ public class MoveToolController implements DrawingTool {
 
     private SelectionRegion lastSelection;
 
-    // Mouse capture state for infinite dragging
+    // Whether a rotation has the mouse to itself. The window that takes it is the editor's, which is C++ (#208).
     private boolean isMouseCaptured = false;
-    private double savedCursorX = 0.0;
-    private double savedCursorY = 0.0;
-    private long windowHandle = 0L;
-    private boolean rawMouseMotionSupported = false;
 
     // Accumulated mouse delta for rotation (when mouse is captured)
     // Horizontal movement for rotation
@@ -172,7 +160,7 @@ public class MoveToolController implements DrawingTool {
 
         dragContext = null;
         hoveredHandle = TransformHandle.NONE;
-        // Keep pendingCommand so CanvasPanel can still apply it if required
+        // Keep pendingCommand so that it can still be applied if required
     }
 
     public void cancelAndReset(PixelCanvas canvas) {
@@ -229,99 +217,8 @@ public class MoveToolController implements DrawingTool {
         }
     }
 
-    /**
-     * Set the GLFW window handle for mouse capture functionality.
-     * This should be called from the application initialization.
-     */
-    public void setWindowHandle(long windowHandle) {
-        this.windowHandle = windowHandle;
-        if (windowHandle != 0L) {
-            this.rawMouseMotionSupported = GLFW.glfwRawMouseMotionSupported();
-            logger.info("Move tool: Window handle set successfully (handle={}, rawMotion={})",
-                    windowHandle, rawMouseMotionSupported);
-        } else {
-            logger.error("Move tool: Invalid window handle (0) - mouse capture will not work!");
-        }
-    }
-
-    /**
-     * Capture the mouse cursor for infinite dragging (rotation only).
-     * Hides cursor and enables unlimited mouse movement.
-     */
-    private void captureMouse() {
-        if (windowHandle == 0L) {
-            logger.warn("Cannot capture mouse: window handle not set");
-            return;
-        }
-
-        if (isMouseCaptured) {
-            return;  // Already captured
-        }
-
-        try {
-            // Save current cursor position
-            DoubleBuffer xPos = BufferUtils.createDoubleBuffer(1);
-            DoubleBuffer yPos = BufferUtils.createDoubleBuffer(1);
-            GLFW.glfwGetCursorPos(windowHandle, xPos, yPos);
-            savedCursorX = xPos.get(0);
-            savedCursorY = yPos.get(0);
-
-            // Disable cursor (hides it and enables infinite movement)
-            GLFW.glfwSetInputMode(windowHandle, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_DISABLED);
-
-            // Verify it was set
-            int newMode = GLFW.glfwGetInputMode(windowHandle, GLFW.GLFW_CURSOR);
-            if (newMode != GLFW.GLFW_CURSOR_DISABLED) {
-                logger.error("Failed to set cursor to DISABLED mode");
-                return;
-            }
-
-            // Enable raw mouse motion if supported for better control
-            if (rawMouseMotionSupported) {
-                GLFW.glfwSetInputMode(windowHandle, GLFW.GLFW_RAW_MOUSE_MOTION, GLFW.GLFW_TRUE);
-            }
-
-            isMouseCaptured = true;
-            logger.debug("Mouse captured for infinite rotation");
-
-        } catch (Exception e) {
-            logger.error("Failed to capture mouse", e);
-        }
-    }
-
-    /**
-     * Release mouse capture and restore cursor visibility and position.
-     */
     private void releaseMouse() {
-        if (!isMouseCaptured) {
-            return;  // Already released, nothing to do
-        }
-
-        if (windowHandle == 0L) {
-            logger.warn("Cannot release mouse: window handle is 0");
-            isMouseCaptured = false;  // Reset the flag anyway
-            return;
-        }
-
-        try {
-            // Restore normal cursor mode
-            GLFW.glfwSetInputMode(windowHandle, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_NORMAL);
-
-            // Disable raw mouse motion
-            if (rawMouseMotionSupported) {
-                GLFW.glfwSetInputMode(windowHandle, GLFW.GLFW_RAW_MOUSE_MOTION, GLFW.GLFW_FALSE);
-            }
-
-            // Restore cursor position
-            GLFW.glfwSetCursorPos(windowHandle, savedCursorX, savedCursorY);
-
-            isMouseCaptured = false;
-            logger.debug("Mouse capture released");
-
-        } catch (Exception e) {
-            logger.error("Failed to release mouse - forcing flag reset", e);
-            isMouseCaptured = false;  // Reset flag even if GLFW calls fail
-        }
+        isMouseCaptured = false;
     }
 
     public void setSelectionManager(SelectionManager manager) {
@@ -346,47 +243,6 @@ public class MoveToolController implements DrawingTool {
 
     public void setPreferences(TextureCreatorPreferences preferences) {
         this.preferences = preferences;
-    }
-
-    public void updateHoveredHandle(float mouseX,
-                                    float mouseY,
-                                    SelectionRegion selection,
-                                    CanvasState canvasState,
-                                    float canvasDisplayX,
-                                    float canvasDisplayY) {
-
-        if (selection == null || selection.isEmpty()) {
-            hoveredHandle = TransformHandle.NONE;
-            return;
-        }
-
-        Rectangle bounds = selection.getBounds();
-        TransformationState transform = session != null ? session.transform() : TransformationState.identity();
-
-        hoveredHandle = overlayRenderer.detectHandle(mouseX, mouseY, bounds, transform, canvasState, canvasDisplayX, canvasDisplayY);
-    }
-
-    public void renderOverlay(ImDrawList drawList,
-                              SelectionRegion selection,
-                              CanvasState canvasState,
-                              float canvasDisplayX,
-                              float canvasDisplayY) {
-
-        if (selection == null || selection.isEmpty()) {
-            return;
-        }
-
-        Rectangle bounds = selection.getBounds();
-        TransformationState transform = session != null ? session.transform() : TransformationState.identity();
-
-        overlayRenderer.render(drawList,
-                bounds,
-                transform,
-                canvasState,
-                canvasDisplayX,
-                canvasDisplayY,
-                hoveredHandle,
-                dragContext != null ? dragContext.handle : TransformHandle.NONE);
     }
 
     public MoveSelectionCommand getPendingCommand() {
@@ -485,12 +341,11 @@ public class MoveToolController implements DrawingTool {
         // Example: Rotate 45° → release → rotate more → base starts at 45° (not 0°)
         dragContext = DragContext.forHandle(handle, session.snapshot(), session.transform(), startX, startY, isRotation);
 
-        // Reset accumulated delta for THIS drag operation and capture mouse for infinite dragging
+        // Reset accumulated delta for THIS drag operation
         // The delta is reset because it represents movement SINCE THE START OF THIS DRAG,
         // not cumulative movement across all drags (that's stored in session.transform)
         if (isRotation) {
             accumulatedDeltaX = 0.0f;
-            captureMouse();
         }
     }
 

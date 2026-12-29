@@ -93,8 +93,8 @@ public final class ProjectLifecycle {
 
     /**
      * Supplier of the open project's root folder (the directory the .OMP lives in),
-     * or null when no project is loaded. Shared with other save dialogs (e.g. the
-     * texture editor) so their file dialogs start in the project root too.
+     * or null when no project is loaded. Shared with other save dialogs so
+     * their file dialogs start in the project root too.
      */
     public Supplier<String> getProjectDirectorySupplier() {
         return () -> {

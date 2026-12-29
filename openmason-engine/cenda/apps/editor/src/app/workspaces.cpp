@@ -140,11 +140,14 @@ void Workspaces::place(WorkspaceInfo& w, ImGuiID dock, ImVec2 size) {
 void Workspaces::draw_dock(WorkspaceInfo& w, float seconds) {
     w.workspace->draw_toolbar();
     const ImGuiID dock = dock_space_id(w.id);
-    const ImVec2 size = ImGui::GetContentRegionAvail();
+    const float footer = w.workspace->footer_height(), height = ImGui::GetContentRegionAvail().y - footer;
+    if (height > 0 && w.workspace->draw_beside(height) > 0) ImGui::SameLine(0, 0);
+    const ImVec2 size{ImGui::GetContentRegionAvail().x, height};
     if (size.x > 0 && size.y > 0) {
         place(w, dock, size);
         ImGui::DockSpace(dock, size);
     }
+    w.workspace->draw_footer();
     w.workspace->draw_panels(seconds, true);
 }
 

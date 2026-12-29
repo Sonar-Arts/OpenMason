@@ -30,7 +30,7 @@ import static org.lwjgl.opengl.GL11.glReadPixels;
  * Dev hook for live runs: {@code -Dopenmason.autoscreenshot=<seconds>:<file.png>[:quit]} writes the
  * main window's own back buffer (the whole Open Mason UI, nothing else on the desktop) once, after
  * the given time, then optionally exits. Every other Open Mason window open at that moment (a
- * popped-out workspace, the Texture Editor, a floating panel) is written beside it as
+ * popped-out workspace, a floating panel) is written beside it as
  * {@code <file>.<window title>.png}, re-drawn from its own ImGui draw data (never a desktop grab).
  * Called right before the buffer swap, after the platform windows were rendered.
  *

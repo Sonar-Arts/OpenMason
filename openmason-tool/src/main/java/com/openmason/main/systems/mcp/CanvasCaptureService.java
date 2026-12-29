@@ -2,7 +2,7 @@ package com.openmason.main.systems.mcp;
 
 import com.openmason.main.systems.services.EditorServices;
 import com.openmason.main.systems.menus.textureCreator.TextureCreatorController;
-import com.openmason.main.systems.menus.textureCreator.TextureCreatorImGui;
+import com.openmason.main.systems.menus.textureCreator.TextureSession;
 import com.openmason.main.systems.menus.textureCreator.canvas.PixelCanvas;
 import com.openmason.main.systems.menus.textureCreator.layers.LayerManager;
 import com.openmason.main.systems.threading.MainThreadExecutor;
@@ -100,11 +100,9 @@ public final class CanvasCaptureService {
     }
 
     private TextureCreatorController requireController() {
-        TextureCreatorImGui ui = editorServices.getTextureCreator();
-        if (ui == null) throw new IllegalStateException("Texture editor not initialized");
-        TextureCreatorController c = ui.getController();
-        if (c == null) throw new IllegalStateException("Texture editor controller not available");
-        return c;
+        TextureSession session = editorServices.getTextureSession();
+        if (session == null) throw new IllegalStateException("Texture editor not initialized");
+        return session.getController();
     }
 
     private static <T> T await(CompletableFuture<T> future) {

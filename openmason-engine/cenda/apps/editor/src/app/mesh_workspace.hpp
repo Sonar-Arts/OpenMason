@@ -126,6 +126,8 @@ public:
     std::function<void(const std::vector<std::string>& extensions, std::function<void(const fs::path&)>)> pick_picture;
     // Asks for a file with a model in it, a game's too.
     std::function<void(std::function<void(const fs::path&, ModelAsset)>)> pick_model;
+    // "Edit Texture". What it throws is shown in the panel.
+    std::function<void(const std::shared_ptr<OpenMesh>& model, int face)> on_edit_face;
     std::function<void(const std::string&)> say;
     std::function<void(const fs::path&)> on_drop;             // a file of the project onto the view
     std::function<bool(std::string_view type)> takes;         // whether that opens something

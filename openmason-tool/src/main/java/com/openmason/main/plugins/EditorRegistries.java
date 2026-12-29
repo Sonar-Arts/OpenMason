@@ -127,7 +127,7 @@ public final class EditorRegistries {
         return List.copyOf(out);
     }
 
-    /** Every Texture Editor Tools-menu entry of every registered asset kind, by order (#88). */
+    /** Every texture action of every registered asset kind, by order (#88); no menu shows them since #208. */
     public List<com.openmason.api.asset.TextureAction> textureActions() {
         List<com.openmason.api.asset.TextureAction> out = new ArrayList<>();
         for (AssetFormatContribution f : assetFormats.all()) {

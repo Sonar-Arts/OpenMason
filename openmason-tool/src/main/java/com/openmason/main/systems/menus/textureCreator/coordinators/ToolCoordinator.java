@@ -2,7 +2,7 @@ package com.openmason.main.systems.menus.textureCreator.coordinators;
 
 import com.openmason.main.systems.menus.textureCreator.TextureCreatorController;
 import com.openmason.main.systems.menus.textureCreator.TextureCreatorState;
-import com.openmason.main.systems.menus.toolbars.TextureEditorToolbarRenderer;
+import com.openmason.main.systems.menus.textureCreator.tools.ToolSet;
 import com.openmason.main.systems.menus.textureCreator.tools.DrawingTool;
 import com.openmason.main.systems.menus.textureCreator.tools.move.MoveToolController;
 import org.slf4j.Logger;
@@ -15,16 +15,16 @@ public class ToolCoordinator {
     private static final Logger logger = LoggerFactory.getLogger(ToolCoordinator.class);
 
     private final TextureCreatorState state;
-    private final TextureEditorToolbarRenderer toolbarPanel;
+    private final ToolSet toolSet;
     private TextureCreatorController controller;  // Set after construction to avoid circular dependency
     private PasteCoordinator pasteCoordinator;    // Set after construction to avoid circular dependency
 
     /**
      * Create tool coordinator.
      */
-    public ToolCoordinator(TextureCreatorState state, TextureEditorToolbarRenderer toolbarPanel) {
+    public ToolCoordinator(TextureCreatorState state, ToolSet toolSet) {
         this.state = state;
-        this.toolbarPanel = toolbarPanel;
+        this.toolSet = toolSet;
     }
 
     /**
@@ -45,7 +45,7 @@ public class ToolCoordinator {
         }
 
         state.setCurrentTool(tool);
-        toolbarPanel.setCurrentTool(tool);
+        toolSet.setCurrentTool(tool);
         logger.debug("Switched to tool: {}", tool.getClass().getSimpleName());
     }
 
@@ -53,12 +53,12 @@ public class ToolCoordinator {
      * Switch to the grabber tool (default navigation tool).
      */
     public void switchToGrabberTool() {
-        toolbarPanel.getTools().stream()
+        toolSet.getTools().stream()
             .filter(t -> t.getClass().getSimpleName().equals("GrabberTool"))
             .findFirst()
             .ifPresentOrElse(
                 this::switchToTool,
-                () -> logger.warn("Grabber tool not found in toolbar")
+                () -> logger.warn("Grabber tool not found")
             );
     }
 
@@ -67,40 +67,29 @@ public class ToolCoordinator {
      * Used for paste operations and manual selection movement.
      */
     public void switchToMoveTool() {
-        toolbarPanel.getTools().stream()
+        toolSet.getTools().stream()
             .filter(t -> t.getClass().getSimpleName().equals("MoveToolController"))
             .findFirst()
             .ifPresentOrElse(
                 this::switchToTool,
-                () -> logger.warn("Move tool not found in toolbar")
+                () -> logger.warn("Move tool not found")
             );
     }
 
     /**
-     * Get the move tool instance from toolbar.
+     * Get the move tool instance.
      *
      * @return move tool or null if not found
      */
     public MoveToolController getMoveTool() {
-        return toolbarPanel.getMoveToolInstance();
+        return toolSet.getMoveToolInstance();
     }
 
     /**
-     * Get current tool from toolbar.
+     * Get the current tool.
      */
     public DrawingTool getCurrentTool() {
-        return toolbarPanel.getCurrentTool();
-    }
-
-    /**
-     * Sync tool state from toolbar to state object.
-     * Call this after toolbar rendering to ensure state is up-to-date.
-     */
-    public void syncToolState() {
-        DrawingTool toolbarTool = toolbarPanel.getCurrentTool();
-        if (toolbarTool != state.getCurrentTool()) {
-            state.setCurrentTool(toolbarTool);
-        }
+        return toolSet.getCurrentTool();
     }
 
     /**

@@ -14,9 +14,6 @@ import com.openmason.main.systems.menus.mainHub.model.ProjectTemplate;
 import com.openmason.main.systems.menus.mainHub.model.RecentProject;
 import com.openmason.main.systems.project.TemplateScaffolder;
 import com.openmason.main.systems.themes.core.ThemeManager;
-import com.openmason.main.systems.menus.textureCreator.TextureCreatorImGui;
-import com.openmason.main.systems.menus.textureCreator.TexturePreviewPipeline;
-import com.openmason.main.systems.menus.textureCreator.TextureEditorWorkspace;
 import com.openmason.main.systems.skija.SkijaContext;
 import com.openmason.main.systems.skija.SkijaTestPanel;
 import com.openmason.main.systems.uiPreview.MasonryPreviewPanel;
@@ -52,11 +49,10 @@ public class mainOpenMason {
     /** Second 3D surface: shares the centre dock node with the model editor's viewport. */
     private com.openmason.main.systems.scene.SceneSession sceneSession;
 
-    private TextureCreatorImGui textureCreatorInterface;
-    private TextureEditorWorkspace textureEditorWorkspace;
+    /** The textures the {@code tex_*} tools have open. */
+    private com.openmason.main.systems.menus.textureCreator.TextureSession textureSession;
     private com.openmason.main.systems.menus.scriptingWindow.ScriptingWindow scriptingWindow;
     private com.openmason.main.systems.assistant.AssistantController assistantController;
-    private TexturePreviewPipeline texturePreviewPipeline;
     private final McpServerBootstrap mcpServer = new McpServerBootstrap();
     /** Every contribution list + the shared services; filled by the plugins (#379). */
     private final com.openmason.main.plugins.EditorRegistries registries =
@@ -81,7 +77,6 @@ public class mainOpenMason {
     // State flags
     private boolean showHomeScreen = true;
     private boolean showModelEditor = false;
-    private boolean showTextureEditor = false;
     private boolean shouldClose = false;
     private boolean cleanedUp = false;
 
@@ -170,7 +165,6 @@ public class mainOpenMason {
             MainThreadExecutor.drain();
             if (++frame == 3) {
                 devOpenUiEditor();
-                devOpenTextureEditor();
                 devOpenParticleEditor();
             }
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -217,11 +211,6 @@ public class mainOpenMason {
                     public void requestExit() {
                         shouldClose = true;
                     }
-
-                    @Override
-                    public void showTextureEditor() {
-                        openTextureEditor();
-                    }
                 }, registries);
         try {
             composition.compose();
@@ -231,10 +220,8 @@ public class mainOpenMason {
             mainInterface = composition.mainInterface();
             viewportInterface = composition.viewportInterface();
             sceneSession = composition.sceneSession();
-            textureCreatorInterface = composition.textureCreatorInterface();
-            textureEditorWorkspace = composition.textureEditorWorkspace();
+            textureSession = composition.textureSession();
             scriptingWindow = composition.scriptingWindow();
-            texturePreviewPipeline = composition.texturePreviewPipeline();
             uiEditor = composition.uiEditor();
             workspaceState = composition.workspaceState();
         }
@@ -300,27 +287,6 @@ public class mainOpenMason {
                 }
             });
         }
-        if (mainInterface != null && textureEditorWorkspace != null) {
-            mainInterface.setTextureEditorPresenter(new com.openmason.main.systems.services.TextureEditorPresenter() {
-                @Override
-                public void show() {
-                    openTextureEditor();
-                }
-
-                @Override
-                public boolean isVisible() {
-                    return showTextureEditor && workspaceState != null
-                            && workspaceState.isOpen(com.openmason.main.systems.layout.BuiltinWorkspaces.TEXTURE);
-                }
-
-                @Override
-                public void flush() {
-                    if (texturePreviewPipeline != null) {
-                        texturePreviewPipeline.flush();
-                    }
-                }
-            });
-        }
         registerPlugins();
     }
 
@@ -366,7 +332,7 @@ public class mainOpenMason {
             saveSheetDialog.render();
         }
 
-        // Scripting window — standalone like the texture editor.
+        // Scripting window — a window of its own.
         if (scriptingWindow != null) {
             scriptingWindow.render();
         }
@@ -385,10 +351,6 @@ public class mainOpenMason {
             for (var ws : workspaceState.workspaces()) {
                 boolean shown = showModelEditor && mainInterface != null && mainInterface.isWorkspaceShown(ws.id());
                 safeRender(() -> ws.dock().renderPanels(deltaTime, shown), ws.label());
-            }
-            // Closing the Texture tab runs the editor's tear-down.
-            if (showTextureEditor && !workspaceState.isOpen(com.openmason.main.systems.layout.BuiltinWorkspaces.TEXTURE)) {
-                onTextureEditorClosed();
             }
         }
 
@@ -431,8 +393,8 @@ public class mainOpenMason {
         }
 
         // Flush pending texture preview updates to the 3D viewport
-        if (texturePreviewPipeline != null) {
-            texturePreviewPipeline.flush();
+        if (textureSession != null) {
+            textureSession.flushPreview();
         }
     }
 
@@ -495,31 +457,6 @@ public class mainOpenMason {
         String graph = System.getProperty("openmason.particles.graph");
         if (graph != null && !graph.isBlank()) {
             editor.openGraph(graph.trim());
-        }
-    }
-
-    /**
-     * Dev hook for live runs: {@code -Dopenmason.texeditor=<project.omp>[,<texture.omt>]} opens the
-     * project (when given) and the Texture Editor tab, with the texture loaded; add
-     * {@code -Dopenmason.texeditor.detached=true} to pop the tab out into its own window.
-     */
-    private void devOpenTextureEditor() {
-        String spec = System.getProperty("openmason.texeditor");
-        if (spec == null || mainInterface == null || textureCreatorInterface == null) {
-            return;
-        }
-        String[] parts = spec.split(",", 2);
-        transitionToMainInterface();
-        if (!parts[0].isBlank()) {
-            mainInterface.openProjectFromHub(parts[0].trim());
-        }
-        if (parts.length > 1 && !parts[1].isBlank()
-                && !textureCreatorInterface.getController().loadProject(parts[1].trim())) {
-            logger.warn("openmason.texeditor: could not open {}", parts[1].trim());
-        }
-        openTextureEditor();
-        if (Boolean.getBoolean("openmason.texeditor.detached")) {
-            workspaceState.detach(com.openmason.main.systems.layout.BuiltinWorkspaces.TEXTURE);
         }
     }
 
@@ -732,38 +669,13 @@ public class mainOpenMason {
     }
 
     /**
-     * Tear-down that runs once the texture editor's tab has gone away (the user closed it; unsaved
-     * textures were saved or discarded first, see {@code TextureEditorWorkspace.confirmClose}):
-     * every document closes. The controller's listeners flush face documents to their textures,
-     * clear the viewport highlight and save the .OMO when face edits were open.
-     */
-    private void onTextureEditorClosed() {
-        showTextureEditor = false;
-        textureCreatorInterface.getController().closeAll(
-                com.openmason.main.systems.menus.textureCreator.TextureCreatorController.CloseReason.WORKSPACE_CLOSED);
-    }
-
-    /**
-     * Opens the Texture Editor's workspace tab and brings it forward (its own window again when it
-     * was closed from one).
-     */
-    private void openTextureEditor() {
-        if (workspaceState == null) {
-            return;
-        }
-        showTextureEditor = true;
-        workspaceState.open(com.openmason.main.systems.layout.BuiltinWorkspaces.TEXTURE);
-    }
-
-    /**
      * Transition back to home screen from any tool.
      */
     private void transitionToHomeScreen() {
         showHomeScreen = true;
         showModelEditor = false;
-        showTextureEditor = false;
-        if (workspaceState != null) {
-            workspaceState.close(com.openmason.main.systems.layout.BuiltinWorkspaces.TEXTURE);
+        if (textureSession != null) {
+            textureSession.setOpen(false); // its textures stay
         }
         if (projectHubScreen != null) {
             projectHubScreen.onShown();
@@ -844,8 +756,8 @@ public class mainOpenMason {
     }
 
     private void cleanupOpenGLResources() {
-        if (texturePreviewPipeline != null) {
-            texturePreviewPipeline.dispose();
+        if (textureSession != null) {
+            textureSession.dispose();
         }
 
         if (skijaTestPanel != null) {
@@ -891,7 +803,6 @@ public class mainOpenMason {
         }
 
         safeDispose(viewportInterface);
-        safeDispose(textureCreatorInterface);
         safeDispose(themeManager);
 
         try {
@@ -920,7 +831,6 @@ public class mainOpenMason {
         try {
             if (resource instanceof ViewportImGuiInterface v) v.dispose();
             else if (resource instanceof com.openmason.main.systems.scene.SceneSession s) s.dispose();
-            else if (resource instanceof TextureCreatorImGui t) t.dispose();
             else if (resource instanceof ThemeManager tm) tm.dispose();
         } catch (Exception e) {
             logger.error("Error disposing resource: {}", resource.getClass().getSimpleName(), e);

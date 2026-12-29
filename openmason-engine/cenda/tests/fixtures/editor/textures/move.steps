@@ -1,0 +1,257 @@
+# Moving a selection: previews, borders, what confirms and what drops it
+importpng opaque-24x24.png 24 24
+= dc62c2a85b951d8e
+tool Rectangle Selection
+= dc62c2a85b951d8e
+stroke 0 - 4,4 9,8
+= 5c35560380e14b3a
+tool Move
+= 5c35560380e14b3a
+stroke 0 - 5,5 8,5
+= 5c35560380e14b3a
+stroke 0 - 8,6 8,12
+= 5c35560380e14b3a
+confirm
+= ee192c2efb9c41a1
+undo
+= 5c35570380e14ced
+redo
+= ee192c2efb9c41a1
+tool Move
+= ee192c2efb9c41a1
+stroke 0 - 8,12 12,12
+= ee192c2efb9c41a1
+confirm
+= 77b0e97f1b8eaa4d
+undo
+= ee192b2efb9c3fee
+undo
+= 5c35570380e14ced
+# without a selection
+deselect
+= dc62c3a85b951f41
+tool Move
+= dc62c3a85b951f41
+stroke 0 - 5,5 9,9
+= dc62c3a85b951f41
+confirm
+= dc62c3a85b951f41
+cancel
+= dc62c3a85b951f41
+# a click beside it keeps what is pending; a drag from beside it moves nothing
+tool Rectangle Selection
+= dc62c3a85b951f41
+stroke 0 - 2,2 7,7
+= 17ce8cc615b3b7fc
+tool Move
+= 17ce8cc615b3b7fc
+~stroke 0 - 3,3 9,4
+= 902a4f37715229e0
+up
+= 17ce8cc615b3b7fc
+stroke 0 - 20,20
+= 17ce8cc615b3b7fc
+stroke 0 - 20,20 10,10
+= 17ce8cc615b3b7fc
+stroke 0 - 9,4 9,12
+= 17ce8cc615b3b7fc
+confirm
+= bcbc472efa1cd87e
+# back where it was: nothing to confirm
+tool Rectangle Selection
+= bcbc472efa1cd87e
+stroke 0 - 10,10 14,14
+= 7121f45108c4e19f
+tool Move
+= 7121f45108c4e19f
+stroke 0 - 12,12 15,15 12,12
+= 7121f45108c4e19f
+confirm
+= 7121f45108c4e19f
+stroke 0 - 12,12
+= 7121f45108c4e19f
+confirm
+= 7121f45108c4e19f
+stroke 0 - 12,12 14,12
+= 7121f45108c4e19f
+stroke 0 - 14,12 12,12
+= 7121f45108c4e19f
+confirm
+= 7121f45108c4e19f
+cancel
+= 0cc9c3a141acdf9f
+# shift keeps to one direction
+tool Rectangle Selection
+= 0cc9c3a141acdf9f
+stroke 0 - 10,10 14,14
+= 7121f45108c4e19f
+tool Move
+= 7121f45108c4e19f
+~stroke 0 s 12,12 18,14
+= ac49c8128c4c607c
+up
+= 7121f45108c4e19f
+stroke 0 s 18,12 17,3
+= 7121f45108c4e19f
+stroke 0 s 17,3 14,0
+= 7121f45108c4e19f
+confirm
+= b81e78977a577f8a
+# over the border, and out of sight
+tool Rectangle Selection
+= b81e78977a577f8a
+stroke 0 - 0,0 5,5
+= ee068cbcf5f3466e
+tool Move
+= ee068cbcf5f3466e
+stroke 0 - 2,2 -2,-1
+= ee068cbcf5f3466e
+confirm
+= a026325f9ff61196
+undo
+= ee068dbcf5f34821
+tool Rectangle Selection
+= ee068dbcf5f34821
+stroke 0 - 16,16 23,23
+= a3e3aa91036a684d
+tool Move
+= a3e3aa91036a684d
+stroke 0 - 20,20 27,27
+= a3e3aa91036a684d
+confirm
+= affc4939c9789dd2
+tool Rectangle Selection
+= affc4939c9789dd2
+stroke 0 - 0,10 5,15
+= b9dbc6bb0e16ca3c
+tool Move
+= b9dbc6bb0e16ca3c
+~stroke 0 - 1,11 60,11
+= b9dbc6bb0e16ca3c
+up
+= b9dbc6bb0e16ca3c
+confirm
+= b9dbc6bb0e16ca3c
+stroke 0 - 1,11 3,11
+= b9dbc6bb0e16ca3c
+confirm
+= b9dbc6bb0e16ca3c
+# cancelled, deselected, settled
+tool Rectangle Selection
+= b9dbc6bb0e16ca3c
+stroke 0 - 8,8 12,12
+= 2e37187f40058c77
+tool Move
+= 2e37187f40058c77
+stroke 0 - 9,9 14,14
+= 2e37187f40058c77
+cancel
+= 564d086715d56157
+tool Rectangle Selection
+= 564d086715d56157
+stroke 0 - 8,8 12,12
+= 2e37187f40058c77
+tool Move
+= 2e37187f40058c77
+stroke 0 - 9,9 14,14
+= 2e37187f40058c77
+deselect
+= 7630825a46745f93
+tool Rectangle Selection
+= 7630825a46745f93
+stroke 0 - 8,8 12,12
+= f36f11f2393a8813
+tool Move
+= f36f11f2393a8813
+stroke 0 - 9,9 4,4
+= f36f11f2393a8813
+settle
+= 2743b754f2be2f46
+settle
+= 2743b754f2be2f46
+undo
+= f36f10f2393a8660
+# another tool drops it
+tool Rectangle Selection
+= f36f10f2393a8660
+stroke 0 - 8,8 12,12
+= f36f10f2393a8660
+tool Move
+= f36f10f2393a8660
+stroke 0 - 9,9 14,14
+= f36f10f2393a8660
+tool Pencil
+= f36f10f2393a8660
+stroke 0 - 9,9 10,9
+= 4104632f722c9913
+tool Move
+= 4104632f722c9913
+confirm
+= 4104632f722c9913
+stroke 0 - 9,9 11,9
+= 4104632f722c9913
+undo
+= f36f10f2393a8660
+confirm
+= 2e6e63a822baeb4c
+undo
+= 4104622f722c9760
+redo
+= 2e6e63a822baeb4c
+# a free-form selection with see-through pixels, both ways
+open three-16x16.omt
+= 9e49ae43b280c184
+tool Selection Brush
+= 9e49ae43b280c184
+brush 5
+= 9e49ae43b280c184
+stroke 0 - 4,4 9,6
+= 6f49eef2ebc6a1f9
+tool Move
+= 6f49eef2ebc6a1f9
+~stroke 0 - 5,5 9,10
+= 57e10bbb0b97bbbd
+up
+= 6f49eef2ebc6a1f9
+confirm
+= 8bdc2a27f1c1f07e
+undo
+= 6f49edf2ebc6a046
+option skip 0
+= 6f49edf2ebc6a046
+tool Move
+= 6f49edf2ebc6a046
+stroke 0 - 5,5 9,10
+= 6f49edf2ebc6a046
+confirm
+= e1796d2de0d5b106
+undo
+= 6f49edf2ebc6a046
+option skip 1
+= 6f49edf2ebc6a046
+tool Move
+= 6f49edf2ebc6a046
+stroke 0 - 5,5 6,6
+= 6f49edf2ebc6a046
+new 16 16
+= f0594d1494fe786e
+open three-16x16.omt
+= 9e49ae43b280c184
+layer active 0
+= 895d9e18e3b58453
+tool Rectangle Selection
+= 895d9e18e3b58453
+stroke 0 - 0,0 7,7
+= abb5383bc457ffb8
+tool Move
+= abb5383bc457ffb8
+~stroke 0 - 1,1 8,8
+= 08e401c92704bf08
+up
+= abb5383bc457ffb8
+layer active 1
+= 5b631de9fbb20edd
+confirm
+= 796f37baeeff94d1
+undo
+= 5b631ce9fbb20d2a

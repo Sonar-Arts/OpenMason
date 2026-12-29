@@ -568,7 +568,7 @@ void plugins() {
     const TempFolder folder;
     Editor e(folder / "settings");
     std::string said;
-    e.host.set_services({[&](std::string_view s) { said = s; }, [] { return Value(); }, {}});
+    e.host.set_services({[&](std::string_view s) { said = s; }, [] { return Value(); }, {}, {}});
     e.host.load({kFixtures / "plugins", folder / "none"});
     using State = PluginHost::State;
     CHECK(e.state("stonebreak") == State::active && e.state("hello") == State::active);
@@ -630,8 +630,11 @@ void broken_plugins() {
     plugin("l-good", R"(, "logic": "logic.lua", "contributes": {"fileTypes": [{"id": "x", "name": "X", "extension": ".x"}]})",
            "assert(io == nil and os == nil and require == nil)\n"
            "local ok, why = pcall(mason.no.such)\nassert(not ok and why:find('no.such'))\n"
-           "assert(mason.editor.info().api == '1.1')\n"
+           "assert(mason.editor.info().api == '1.2' and mason.texture.current() == nil)\n"
            "mason.on('boom', function() error('boom') end)\nmason.on('big', function(p) assert(#p.text == 100000) end)");
+    plugin("p-texture", R"(, "contributes": {"textureActions": [{"command": "nobody.has"}]})");
+    plugin("q-texture", R"(, "logic": "logic.lua", "contributes": {"commands": [{"id": "q.pack", "title": "Pack"}],
+                           "textureActions": [{"command": "q.pack", "order": 3, "separator": true, "needsTexture": false}]})", "mason.command('q.pack', function() end)");
     put(folder / "plugins/m-same/plugin.json", R"({"id": "l-good", "version": "2", "api": "1.0"})");
     put(folder / "plugins/n-java.jar", "not a zip");
     fs::create_directories(folder / "plugins/o-empty");
@@ -644,7 +647,9 @@ void broken_plugins() {
     CHECK(e.state("i-error") == State::failed && e.state("j-endless") == State::failed && e.state("k-silent") == State::failed);
     CHECK(e.state("h-kind") == State::failed && e.state("l-good") == State::active);
     // What failed left nothing behind: "x" is the good one's.
-    CHECK(e.known.file_types.size() == 1 && e.known.file_types.owner_of("x") == "l-good" && e.known.commands.size() == 0);
+    CHECK(e.known.file_types.size() == 1 && e.known.file_types.owner_of("x") == "l-good" && e.known.commands.size() == 1);
+    const TextureAction* const action = e.known.texture_actions.find("q.pack");
+    CHECK(e.state("p-texture") == State::failed && e.known.texture_actions.size() == 1 && action && action->order == 3 && action->separator && !action->needs_texture);
     const auto count = [&](State s) { return std::ranges::count(e.host.statuses(), s, &PluginHost::Status::state); };
     CHECK(count(State::duplicate) == 1 && count(State::unreadable) == 2);
     CHECK(Log::instance().lines().size() > 5);

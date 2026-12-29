@@ -112,7 +112,7 @@ public final class TextureToolDefinitions {
                         + "painted grey texel is uniform), not black. grid:true adds texel lines, a "
                         + "blue line every 8 texels and x (top) / y (left) rulers: capture plain to "
                         + "judge the overall shape, then with grid:true to read off exact coordinates "
-                        + "of texels to fix. Requires the texture editor to be open.",
+                        + "of texels to fix. Requires a texture to be open.",
                 schema()
                         .intg("max_size", "Longest-side pixel target, 64-2048 (default 1024; small "
                                 + "canvases are raised to " + PixelArtCapture.MIN_TEXEL_PX + " px/texel)")
@@ -180,7 +180,7 @@ public final class TextureToolDefinitions {
                         .build(),
                 args -> editor.resizeFaceTexture(reqInt(args, "width"), reqInt(args, "height"))));
 
-        // ---------- Editor window / session ----------
+        // ---------- Documents / session ----------
 
         registry.accept(new McpTool(
                 "tex_editor_status",
@@ -192,11 +192,11 @@ public final class TextureToolDefinitions {
 
         registry.accept(new McpTool(
                 "tex_open_editor",
-                "Open a texture as a document tab (opens the editor if closed; never closes it). "
-                        + "face_id: that model face like the 'Edit Texture' button (material created, "
+                "Open a texture as a document tab (without a window: the user sees faces painted on the "
+                        + "model, not the canvas). face_id: that model face (material created, "
                         + "pixels loaded, masked to the face, live preview on the model); an open face "
-                        + "tab is just focused. width+height: new untitled tab. Neither: show the editor "
-                        + "(new 16x16 tab if none). The tab becomes active; tex_* tools target the active "
+                        + "tab is just focused. width+height: new untitled tab. Neither: the active "
+                        + "tab (new 16x16 one if none). The tab becomes active; tex_* tools target the active "
                         + "tab unless given 'document'.",
                 schema()
                         .intg("face_id", "Model face to edit (see model_face_list_textures)")
@@ -210,7 +210,7 @@ public final class TextureToolDefinitions {
 
         registry.accept(new McpTool(
                 "tex_close_document",
-                "Close a document tab (default: active); the editor itself stays open. A face tab "
+                "Close a document tab (default: active). A face tab "
                         + "flushes to the model and saves it. An unsaved texture needs save=true (saved "
                         + "like tex_save_project, closed only if that succeeds) or discard=true.",
                 schema().str("file_path", "With save: target .omt path")
@@ -220,15 +220,15 @@ public final class TextureToolDefinitions {
 
         registry.accept(new McpTool(
                 "tex_flush",
-                "Push pending canvas edits to the face's GPU texture now (keeps the editor open). "
+                "Push pending canvas edits to the face's GPU texture now (keeps the tab open). "
                         + "Use before viewport_capture to see edits on the model.",
                 schema().build(),
                 args -> editor.flushToModel()));
 
         registry.accept(new McpTool(
                 "tex_load_project",
-                "Open a .omt texture project (layers + palette) as a document tab and show the "
-                        + "editor; a tab already showing that file is focused instead (its edits kept).",
+                "Open a .omt texture project (layers + palette) as a document tab; "
+                        + "a tab already showing that file is focused instead (its edits kept).",
                 schema().str("file_path", "Absolute .omt path").required("file_path").build(),
                 args -> editor.loadProject(reqString(args, "file_path"))));
 
@@ -434,8 +434,8 @@ public final class TextureToolDefinitions {
 
         registry.accept(new McpTool(
                 "tex_set_symmetry",
-                "Configure the editor's mirror-painting symmetry for the user's interactive "
-                        + "brush strokes: mode none|horizontal|vertical|quadrant, axis offsets in px "
+                "Configure the mirror-painting symmetry of the "
+                        + "brush tools (tex_* drawing ops are not mirrored): mode none|horizontal|vertical|quadrant, axis offsets in px "
                         + "from centre, and axis-line display.",
                 schema()
                         .enumStr("mode", "Symmetry mode", "none", "horizontal", "vertical", "quadrant")
@@ -450,10 +450,10 @@ public final class TextureToolDefinitions {
 
         registry.accept(new McpTool(
                 "tex_set_tool",
-                "Select the toolbar tool the USER will paint with (Pencil, Eraser, Fill, Line, "
+                "Select the current tool (Pencil, Eraser, Fill, Line, "
                         + "Shapes, Color Picker, selection tools...) and/or the current paint colour. "
-                        + "Omit both to just read the tool state. Useful for handing the user a "
-                        + "prepared setup; MCP drawing itself uses tex_* ops directly.",
+                        + "Omit both to just read the tool state. MCP drawing itself "
+                        + "uses tex_* ops directly.",
                 schema()
                         .str("tool", "Tool name (case-insensitive); see availableTools in the result")
                         .rgba("color", "Current paint colour RGBA")

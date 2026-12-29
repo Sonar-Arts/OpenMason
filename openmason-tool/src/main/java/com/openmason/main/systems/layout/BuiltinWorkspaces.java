@@ -1,8 +1,7 @@
 package com.openmason.main.systems.layout;
 
 /**
- * Ids of the built-in workspaces. The stored names stay {@code MODELING}/{@code UI}/{@code TEXTURE}
- * so older projects (their {@code uiEditor.workspace}/{@code detached} fields) and saved dock
+ * Ids of the built-in workspaces. The stored names stay {@code MODELING}/{@code UI} so older projects (their {@code uiEditor.workspace}/{@code detached} fields) and saved dock
  * layouts keep resolving.
  */
 public final class BuiltinWorkspaces {
@@ -12,9 +11,6 @@ public final class BuiltinWorkspaces {
 
     /** The UI workspace: game UI screens and components. */
     public static final String UI = "UI";
-
-    /** The Texture Editor: closable, present while it is open. */
-    public static final String TEXTURE = "TEXTURE";
 
     /** The Particle Editor: closable, present while it is open. */
     public static final String PARTICLES = "PARTICLES";

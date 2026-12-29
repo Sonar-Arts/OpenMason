@@ -2,7 +2,6 @@ package com.openmason.main.systems.mcp;
 
 import com.openmason.main.systems.services.EditorServices;
 import com.openmason.main.systems.menus.textureCreator.TextureCreatorController;
-import com.openmason.main.systems.menus.textureCreator.TextureCreatorImGui;
 import com.openmason.main.systems.menus.textureCreator.canvas.PixelCanvas;
 import com.openmason.main.systems.menus.textureCreator.canvas.PixelPaintOps;
 import com.openmason.main.systems.menus.textureCreator.commands.CommandHistory;
@@ -11,6 +10,7 @@ import com.openmason.engine.modeling.uv.FaceTextureMapping.UVRegion;
 import com.openmason.main.systems.menus.textureCreator.SymmetryState;
 import com.openmason.main.systems.menus.textureCreator.TextureCreatorState;
 import com.openmason.main.systems.menus.textureCreator.TextureDocument;
+import com.openmason.main.systems.menus.textureCreator.TextureSession;
 import com.openmason.main.systems.menus.textureCreator.filters.noise.NoiseConfig;
 import com.openmason.main.systems.menus.textureCreator.filters.noise.NoiseFilter;
 import com.openmason.main.systems.menus.textureCreator.filters.noise.NoiseGenerator;
@@ -166,7 +166,7 @@ public final class TextureEditingService {
                 (px, py, c) -> recordIfEditable(canvas, px, py, c), x, y, w, h, color, true));
     }
 
-    // ===================== Editor window / face session =====================
+    // ===================== Documents / face session =====================
 
     /** Where the editor is and what it is looking at. */
     public EditorStatus getEditorStatus() {
@@ -174,22 +174,20 @@ public final class TextureEditingService {
     }
 
     /**
-     * Open a texture as a document tab inside the editor (opening the Texture workspace only
-     * when it is not open; it is never closed here). Three modes:
+     * Open a texture as a document. Three modes:
      * <ul>
-     *   <li>{@code faceId != null}: that model face — same flow as the property panel's
-     *       "Edit Texture" button (creates the face material if needed, loads its GPU pixels,
-     *       masks to the face polygon, highlights it in the viewport). A face already open in
+     *   <li>{@code faceId != null}: that model face ({@code FaceTextures}: creates the face material if needed,
+     *       loads its GPU pixels, masks to the face polygon, highlights it in the viewport). A face already open in
      *       a tab is just focused, keeping its layers and history.</li>
      *   <li>{@code width/height != null}: a new untitled canvas of that size, in a new tab.</li>
-     *   <li>neither: bring the editor forward on its active document (a new untitled 16x16
+     *   <li>neither: its active document (a new untitled 16x16
      *       one when nothing is open).</li>
      * </ul>
      */
     public EditorStatus openEditor(Integer faceId, Integer width, Integer height) {
         return onMain((() -> {
-            com.openmason.main.systems.services.TextureEditorPresenter presenter = requirePresenter();
-            TextureCreatorController c = requireController();
+            TextureSession session = requireSession();
+            TextureCreatorController c = session.getController();
             if (faceId != null) {
                 var panel = editorServices.getPropertyPanel();
                 if (panel == null || panel.getViewportConnector() == null) {
@@ -201,13 +199,10 @@ public final class TextureEditingService {
                     throw new IllegalArgumentException("Face " + faceId + " out of range [0, "
                             + (faceCount - 1) + "] — see model_face_list_textures");
                 }
-                if (!panel.openFaceTextureEditor(faceId)) {
+                if (!session.getFaces().open(faceId)) {
                     throw new IllegalArgumentException("Face " + faceId
                             + " could not be opened for editing (unknown face, or no model loaded)");
                 }
-                // openFaceTextureEditor fires the edit-texture callback which shows the
-                // workspace; be explicit in case the callback is not wired.
-                presenter.show();
             } else if (width != null || height != null) {
                 if (width == null || height == null) {
                     throw new IllegalArgumentException("width and height must be given together");
@@ -217,11 +212,10 @@ public final class TextureEditingService {
                             + width + "x" + height);
                 }
                 c.newTexture(new TextureCreatorState.CanvasSize(width, height));
-                presenter.show();
             } else {
                 c.ensureDocument();
-                presenter.show();
             }
+            session.setOpen(true);
             return editorStatusUnsafe();
         }));
     }
@@ -229,8 +223,7 @@ public final class TextureEditingService {
     /**
      * Close one document tab (the active one, or the one named by {@link #inDocument}). A face
      * document is flushed to the model and the model saved, as when the user closes its tab. A
-     * texture with unsaved changes is refused unless {@code discard}. The Texture workspace
-     * itself stays open, even with no document left — closing it is the user's decision.
+     * texture with unsaved changes is refused unless {@code discard}.
      */
     public EditorStatus closeDocument(boolean discard) {
         return onMain((() -> {
@@ -254,14 +247,14 @@ public final class TextureEditingService {
         }));
     }
 
-    /** Open a {@code .omt} texture project as a document tab (or focus its tab) and show the editor. */
+    /** Open a {@code .omt} texture project as a document tab (or focus its tab). */
     public EditorStatus loadProject(String filePath) {
         return onMain((() -> {
-            TextureCreatorController c = requireController();
-            if (c.openProject(filePath) == null) {
+            TextureSession session = requireSession();
+            if (session.getController().openProject(filePath) == null) {
                 throw new IllegalArgumentException("Failed to load texture project: " + filePath);
             }
-            requirePresenter().show();
+            session.setOpen(true);
             return editorStatusUnsafe();
         }));
     }
@@ -289,33 +282,26 @@ public final class TextureEditingService {
     }
 
     private void flushPreview() {
-        var p = editorServices.getTextureEditorPresenter();
-        if (p != null) p.flush();
-    }
-
-    private com.openmason.main.systems.services.TextureEditorPresenter requirePresenter() {
-        var p = editorServices.getTextureEditorPresenter();
-        if (p == null) throw new IllegalStateException("Texture editor window is not wired yet");
-        return p;
+        TextureSession session = editorServices.getTextureSession();
+        if (session != null) session.flushPreview();
     }
 
     private EditorStatus editorStatusUnsafe() {
-        TextureCreatorImGui ui = editorServices.getTextureCreator();
-        TextureCreatorController c = ui != null ? ui.getController() : null;
-        var presenter = editorServices.getTextureEditorPresenter();
-        boolean visible = presenter != null && presenter.isVisible();
-        if (c == null) {
-            return new EditorStatus(visible, List.of(), null, false, -1, null, null, null, null, null);
+        TextureSession session = editorServices.getTextureSession();
+        if (session == null) {
+            return new EditorStatus(false, List.of(), null, false, -1, null, null, null, null, null);
         }
+        TextureCreatorController c = session.getController();
+        boolean open = session.isOpen();
         List<DocumentView> docs = new ArrayList<>();
         for (TextureDocument d : c.getDocuments()) {
             docs.add(documentView(d, d == c.getActiveDocument()));
         }
-        String tool = ui.getCurrentToolName();
+        String tool = session.getCurrentToolName();
         SymmetryState sym = c.getState().getSymmetryState();
         String symmetry = sym != null ? sym.getMode().name().toLowerCase(Locale.ROOT) : null;
         if (!c.hasOpenDocument()) {
-            return new EditorStatus(visible, docs, null, false, -1, null, null, tool, symmetry, null);
+            return new EditorStatus(open, docs, null, false, -1, null, null, tool, symmetry, null);
         }
         TextureDocument doc = c.getActiveDocument();
         LayerManager lm = doc.getLayerManager();
@@ -329,7 +315,7 @@ public final class TextureEditingService {
             var b = selection.getBounds();
             sel = new int[]{b.x, b.y, b.width, b.height};
         }
-        return new EditorStatus(visible, docs, doc.id(), doc.isFace(),
+        return new EditorStatus(open, docs, doc.id(), doc.isFace(),
                 doc.isFace() ? doc.face().materialId() : -1, region, canvasInfo(doc), tool, symmetry, sel);
     }
 
@@ -591,31 +577,28 @@ public final class TextureEditingService {
     /** Select the interactive toolbar tool and/or the current paint colour for the user. */
     public ToolStatus setTool(String toolName, int[] rgbaOrNull) {
         return onMain((() -> {
-            TextureCreatorImGui ui = editorServices.getTextureCreator();
-            if (ui == null) throw new IllegalStateException("Texture editor not initialized");
-            if (toolName != null && !ui.selectToolByName(toolName)) {
+            TextureSession session = requireSession();
+            if (toolName != null && !session.selectToolByName(toolName)) {
                 throw new IllegalArgumentException("Unknown tool '" + toolName + "' (valid: "
-                        + String.join(", ", ui.getToolNames()) + ")");
+                        + String.join(", ", session.getToolNames()) + ")");
             }
             if (rgbaOrNull != null) {
-                ui.getState().setCurrentColor(PixelCanvas.packRGBA(
+                session.getState().setCurrentColor(PixelCanvas.packRGBA(
                         rgbaOrNull[0], rgbaOrNull[1], rgbaOrNull[2], rgbaOrNull[3]));
             }
-            return toolStatusUnsafe(ui);
+            return toolStatusUnsafe(session);
         }));
     }
 
     public ToolStatus getToolStatus() {
         return onMain((() -> {
-            TextureCreatorImGui ui = editorServices.getTextureCreator();
-            if (ui == null) throw new IllegalStateException("Texture editor not initialized");
-            return toolStatusUnsafe(ui);
+            return toolStatusUnsafe(requireSession());
         }));
     }
 
-    private static ToolStatus toolStatusUnsafe(TextureCreatorImGui ui) {
-        int[] rgba = PixelCanvas.unpackRGBA(ui.getState().getCurrentColor());
-        return new ToolStatus(ui.getCurrentToolName(), ui.getToolNames(), rgba);
+    private static ToolStatus toolStatusUnsafe(TextureSession session) {
+        int[] rgba = PixelCanvas.unpackRGBA(session.getState().getCurrentColor());
+        return new ToolStatus(session.getCurrentToolName(), session.getToolNames(), rgba);
     }
 
     // ===================== Composite (whole-texture readers, e.g. sprite_mesh) =====================
@@ -705,26 +688,21 @@ public final class TextureEditingService {
      */
     public CanvasInfo resizeFaceTexture(int width, int height) {
         return onMain((() -> {
-            TextureCreatorImGui ui = editorServices.getTextureCreator();
-            if (ui == null) throw new IllegalStateException("Texture editor not initialized");
-            var dialog = ui.getFaceTextureResizeDialog();
-            if (dialog == null) {
-                throw new IllegalStateException("Face texture resize dialog not wired");
-            }
+            var faces = requireSession().getFaces();
             TextureDocument doc = requireDocument();
             if (!doc.isFace()) {
                 throw new IllegalStateException("Texture '" + doc.title()
                         + "' is not a model face — tex_open_editor {face_id} first");
             }
             requireController().activate(doc); // the resize works on the active face document
-            if (!dialog.canOpen()) {
+            if (!faces.canResize()) {
                 throw new IllegalStateException(
                         "No face region is active — open a face in the texture editor first");
             }
             if (width <= 0 || height <= 0) {
                 throw new IllegalArgumentException("Dimensions must be positive: " + width + "x" + height);
             }
-            boolean ok = dialog.resizeCurrentFace(width, height);
+            boolean ok = faces.resizeCurrentFace(width, height);
             if (!ok) {
                 throw new IllegalStateException("Face texture resize failed");
             }
@@ -810,12 +788,14 @@ public final class TextureEditingService {
 
     // ===================== Plumbing =====================
 
+    private TextureSession requireSession() {
+        TextureSession session = editorServices.getTextureSession();
+        if (session == null) throw new IllegalStateException("Texture editor not initialized");
+        return session;
+    }
+
     private TextureCreatorController requireController() {
-        TextureCreatorImGui ui = editorServices.getTextureCreator();
-        if (ui == null) throw new IllegalStateException("Texture editor not initialized");
-        TextureCreatorController c = ui.getController();
-        if (c == null) throw new IllegalStateException("Texture editor controller not available");
-        return c;
+        return requireSession().getController();
     }
 
     /**
@@ -897,7 +877,7 @@ public final class TextureEditingService {
     public record PixelEntry(int x, int y, int r, int g, int b, int a) {}
 
     /**
-     * Editor status: whether the Texture workspace is open, the open documents (tabs) and the
+     * Editor status: whether a tool opened a texture in it, the open documents (tabs) and the
      * active one; the rest describes the active document ({@code faceRegionPx} = its face's UV
      * region in canvas pixels [x0,y0,x1,y1], {@code selection} = [x,y,w,h]); null/-1 when no
      * document is open.

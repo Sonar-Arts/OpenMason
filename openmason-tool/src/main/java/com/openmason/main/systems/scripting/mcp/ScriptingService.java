@@ -107,10 +107,9 @@ public final class ScriptingService {
         // switch mid-run does not redirect them); with none open the command layer raises a
         // teaching error on the first canvas op.
         LiveCanvasSurface canvasSurface = null;
-        var textureCreator = editorServices.getTextureCreator();
-        if (textureCreator != null && textureCreator.getController() != null
-                && textureCreator.getController().hasOpenDocument()) {
-            var controller = textureCreator.getController();
+        var textures = editorServices.getTextureSession();
+        if (textures != null && textures.getController().hasOpenDocument()) {
+            var controller = textures.getController();
             canvasSurface = new LiveCanvasSurface(controller, controller.getActiveDocument());
         }
 

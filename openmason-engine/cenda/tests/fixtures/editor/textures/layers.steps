@@ -1,0 +1,294 @@
+# Layers: order, opacity, visibility, merging, and undo across them
+new 16 12
+= ffac83ecddad216a
+color FF0000FF
+= ffac83ecddad216a
+tool Pencil
+= ffac83ecddad216a
+brush 4
+= ffac83ecddad216a
+stroke 0 - 2,2 13,9
+= 50400837dba616ff
+layer add Layer 2
+= cc96212bba5b5a86
+color 0000FFFF
+= cc96212bba5b5a86
+stroke 0 - 13,2 2,9
+= 07da1eed24db8f64
+layer opacity 1 0.5
+= a93c4a9166f0a52c
+layer visible 0 0
+= d64f73a6b34d5378
+layer visible 0 1
+= a93c4a9166f0a52c
+layer opacity 0 0.33
+= 8c2d9256ff989d7e
+layer add Grün 木
+= 4429ae6e06292958
+color 80402080
+= 4429ae6e06292958
+stroke 0 - 0,6 15,6
+= aa7257e733e51fe0
+layer duplicate 1
+= 0a0dc223882c8287
+layer duplicate 0
+= 102d0b5334e06c26
+layer move 0 4
+= b727107fe79c1755
+layer move 3 1
+= 7d4b8ca2e22dc069
+layer active 2
+= 9655e37e19708c0b
+layer move 2 0
+= 8bed494960368717
+layer move 4 2
+= 3c5bfacb9cea9771
+layer move 0 3
+= 458355ca13e4084e
+undo
+= 3c5bf9cb9cea95be
+undo
+= 8bed484960368564
+undo
+= 9655e27e19708a58
+redo
+= 8bed484960368564
+layer name 1 New name, with words
+= 09f3289e762504ea
+layer remove 2
+= b7936c1736c9e8a0
+undo
+= 1e31f888e69b097c
+layer remove 0
+= 9f11c60542d779c7
+undo
+= 09f3289e762504ea
+redo
+= ce31f252d8553662
+undo
+= 09f3289e762504ea
+layer active 4
+= f2d03cb65dcba066
+layer remove 4
+= eab6fad1d9810458
+layer remove 1
+= 1a59c1149c70e100
+undo
+= 2f3532253b823d09
+undo
+= f2d03cb65dcba066
+# opacity and name are not in the history: undoing an older step keeps or loses them
+layer opacity 4 0.25
+= 16269dd92bf97625
+layer remove 4
+= eab6fad1d9810458
+undo
+= 16269dd92bf97625
+layer visible 4 0
+= d54524c08c1fbe9d
+undo
+= 9a99bb6e689204c9
+redo
+= d54524c08c1fbe9d
+layer opacity 2 0
+= e5ef506a239af3d6
+layer opacity 2 1
+= d54524c08c1fbe9d
+layer opacity 2 0.9999
+= c540d79ac290c3bb
+tool Eraser
+= c540d79ac290c3bb
+stroke 0 - 0,0 15,11
+= f8fd447b0017a782
+layer active 0
+= 8df9d386e27ede2e
+stroke 0 - 0,11 15,0
+= 89d1d5bdcb8f5f0a
+undo
+= 8df9d486e27edfe1
+undo
+= c7219dfe4a840ed7
+# merged down: opacity goes into the pixels, a hidden layer too
+open three-16x16.omt
+= 9e49ae43b280c184
+layer merge 2
+= c8f18c500dd255e7
+layer opacity 0 0.4
+= 5888ce93d09030bf
+layer merge 1
+= 236db51e7ca074e4
+open three-16x16.omt
+= 9e49ae43b280c184
+layer visible 1 0
+= 891e8dcadaba7069
+layer merge 1
+= 8c84e01ebdf9143b
+layer active 0
+= 8c84e01ebdf9143b
+tool Pencil
+= 8c84e01ebdf9143b
+stroke 0 - 3,3 12,12
+= 21ba54af1ed5f30c
+layer merge 1
+= 85882397b07c3777
+undo
+= 8584be97b0795601
+open names-24x16.omt
+= dd6dfbb89f77c83a
+layer visible 1 1
+= 24cae7499e41d5f8
+layer merge 3
+= 29c784d976859e0c
+layer active 1
+= 58500294ce9ac35f
+layer opacity 1 0.123456
+= 01706a708d57245e
+tool Rectangle Selection
+= 01706a708d57245e
+stroke 0 - 3,3 12,12
+= 302ce86a5deff68f
+layer active 0
+= 837faf71ab62a748
+delete
+= a79a0b9a895654be
+layer active 2
+= 782416f5fdbf42f0
+tool Fill
+= 782416f5fdbf42f0
+color 7F7F7F7F
+= 782416f5fdbf42f0
+stroke 0 - 4,4
+= 2c785c2896db4254
+layer add Top
+= e947485b91087da5
+stroke 0 - 4,4
+= 180332c007e0ce2c
+layer duplicate 3
+= ab53b12562d93e7e
+undo
+= 180333c007e0cfdf
+undo
+= e947475b91087bf2
+undo
+= 2c785d2896db4407
+redo
+= e947475b91087bf2
+redo
+= 180333c007e0cfdf
+redo
+= ab53b12562d93e7e
+# a moved selection comes back to its own layer
+tool Move
+= ab53b12562d93e7e
+stroke 0 - 5,5 9,9
+= ab53b12562d93e7e
+layer active 0
+= 2f8a84244a30922a
+stroke 0 - 9,9 11,9
+= 2f8a84244a30922a
+confirm
+= 4d2eb9a401e5cfbd
+undo
+= 61d714afcf3aec98
+layer active 3
+= 47921b7518c7c99f
+undo
+= e485fc4a5bb92dc6
+new 16 16
+= f0594d1494fe786e
+tool Pencil
+= f0594d1494fe786e
+brush 2
+= f0594d1494fe786e
+color 80402080
+= f0594d1494fe786e
+layer opacity 0 0.165
+= e87075854ede811b
+stroke 0 - 15,9 14,3 8,-2
+= 3b45024a62f0d807
+color 7F7F7F7F
+= 3b45024a62f0d807
+layer opacity 0 0.886
+= 2a28883f44e4d1db
+stroke 0 - 15,1 8,4 10,4
+= cf1d832f720edf22
+color 00FF00FF
+= cf1d832f720edf22
+layer opacity 0 0.46
+= f2668988d9a5c207
+stroke 0 - 12,12 5,10 8,9
+= 6f35cf69eb92720d
+color 0000FFFF
+= 6f35cf69eb92720d
+layer add L1
+= 2d638d586011b614
+stroke 0 - 10,1 10,3 2,0
+= 86c3cae084d7d1b9
+color 000000FF
+= 86c3cae084d7d1b9
+layer add L2
+= 30ab6c01f8ce11ab
+stroke 0 - 14,13 6,10 4,13
+= e6d504ac36e5e943
+color FF0000FF
+= e6d504ac36e5e943
+layer move 0 2
+= b4a2ebbe43316943
+stroke 0 - 14,2 9,-1 5,-2
+= 7bba1f237a74fdcd
+color 00FF00FF
+= 7bba1f237a74fdcd
+layer add L3
+= a7bd2cd153ae4d8b
+stroke 0 - 12,12 15,12 17,15
+= 77e26ebb8fd2404b
+color C08040FF
+= 77e26ebb8fd2404b
+layer duplicate 1
+= 5a8e861d3e4241e8
+stroke 0 - 6,6 5,14 10,7
+= 5b0e2a3f5f56d91a
+color FFCC0040
+= 5b0e2a3f5f56d91a
+layer opacity 4 0.197
+= 122d916faff68b10
+stroke 0 - 6,10 4,3 4,5
+= 64b45f4cc5f193b3
+color 00FF00FF
+= 64b45f4cc5f193b3
+layer add L5
+= f315ebcb6bd58a60
+stroke 0 - 6,3 12,-2 16,-2
+= 67a521ff8a327074
+color 00FF00FF
+= 67a521ff8a327074
+layer move 2 4
+= ff28da645a770e4b
+stroke 0 - 7,3 2,-2 5,-2
+= 9436e007232d1dac
+color 000000FF
+= 9436e007232d1dac
+layer move 1 3
+= 26dfa2c013dd6b6c
+stroke 0 - 12,9 7,12 8,15
+= 52e3341dae4b99ae
+undo
+= 26dfa3c013dd6d1f
+undo
+= 9436e107232d1f5f
+undo
+= ff28d9645a770c98
+undo
+= 67a522ff8a327227
+undo
+= f315eccb6bd58c13
+undo
+= e12bcdcfef3d87ae
+undo
+= 8a4a2f64a768efed
+redo
+= e12bcdcfef3d87ae
+redo
+= f315eccb6bd58c13
+redo
+= 67a522ff8a327227

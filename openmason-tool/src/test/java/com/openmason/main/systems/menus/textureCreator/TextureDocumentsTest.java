@@ -118,7 +118,7 @@ class TextureDocumentsTest {
         paint(2, 2);
         Path file = dir.resolve("a.omt");
         controller.saveProject(file.toString());
-        controller.closeAll(TextureCreatorController.CloseReason.USER);
+        controller.closeDocuments(controller.getDocuments(), TextureCreatorController.CloseReason.USER);
 
         TextureDocument loaded = controller.openProject(file.toString());
         assertSame(loaded, controller.getActiveDocument());
@@ -172,13 +172,13 @@ class TextureDocumentsTest {
         TextureDocument a = controller.newTexture(new TextureCreatorState.CanvasSize(4, 4));
         TextureDocument b = controller.newTexture(new TextureCreatorState.CanvasSize(4, 4));
         controller.activate(b); // already active: nothing
-        controller.closeDocuments(List.of(a, b), TextureCreatorController.CloseReason.WORKSPACE_CLOSED);
+        controller.closeDocuments(List.of(a, b), TextureCreatorController.CloseReason.USER);
 
         assertEquals(List.of(
                 "settle", "activated Untitled-1",
                 "settle", "activated Untitled-2",
                 "settle", "closing Untitled-1", "closing Untitled-2", "activated No Texture",
-                "closed 2 WORKSPACE_CLOSED"), events);
+                "closed 2 USER"), events);
     }
 
     @Test
@@ -233,7 +233,7 @@ class TextureDocumentsTest {
     @Test
     void activatingAClosedDocumentIsRefused() {
         TextureDocument a = controller.newTexture(new TextureCreatorState.CanvasSize(4, 4));
-        controller.closeAll(TextureCreatorController.CloseReason.USER);
+        controller.closeDocuments(controller.getDocuments(), TextureCreatorController.CloseReason.USER);
         assertThrows(IllegalArgumentException.class, () -> controller.activate(a));
     }
 

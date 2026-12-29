@@ -1,13 +1,11 @@
 package com.openmason.main.systems.menus.textureCreator;
 
-import com.openmason.main.systems.menus.textureCreator.panels.status.CanvasHoverInfo;
 import com.openmason.main.systems.menus.textureCreator.selection.SelectionManager;
 import com.openmason.main.systems.menus.textureCreator.selection.SelectionRegion;
 import com.openmason.main.systems.menus.textureCreator.tools.DrawingTool;
-import imgui.type.ImBoolean;
 
 /**
- * State management for the Texture Creator component. Tool, colour, symmetry, grid and hover state
+ * State management for the Texture Creator component. Tool, colour and symmetry
  * are shared by every open texture; canvas size, file, dirty flag and selection belong to the
  * bound {@link TextureDocument} (the controller binds its active document, so readers always see
  * the texture on screen).
@@ -37,8 +35,6 @@ public class TextureCreatorState {
     private DrawingTool currentTool;
     private int currentColor; // RGBA packed as int
     private final SymmetryState symmetryState; // Symmetry/mirror mode state
-    private final ImBoolean showGrid;
-    private final CanvasHoverInfo canvasHoverInfo; // Hovered pixel for status bar
 
     /**
      * Create new texture creator state with defaults.
@@ -49,8 +45,6 @@ public class TextureCreatorState {
         this.currentTool = null; // Will be set when tools are initialized
         this.currentColor = 0xFF000000; // Black, full alpha
         this.symmetryState = new SymmetryState(); // Initialize symmetry state
-        this.showGrid = new ImBoolean(true);
-        this.canvasHoverInfo = new CanvasHoverInfo();
     }
 
     /** The texture the per-document accessors read and write. */
@@ -61,13 +55,6 @@ public class TextureCreatorState {
     /** Called by the controller whenever its active document changes. */
     void bindDocument(TextureDocument document) {
         this.document = java.util.Objects.requireNonNull(document, "document");
-    }
-
-    /**
-     * Get the canvas hover info (hovered pixel coordinates for the status bar).
-     */
-    public CanvasHoverInfo getCanvasHoverInfo() {
-        return canvasHoverInfo;
     }
 
     // Getters and setters
@@ -106,10 +93,6 @@ public class TextureCreatorState {
 
     public void setUnsavedChanges(boolean unsavedChanges) {
         document.setUnsavedChanges(unsavedChanges);
-    }
-
-    public ImBoolean getShowGrid() {
-        return showGrid;
     }
 
     /**

@@ -2,7 +2,7 @@ package com.openmason.api.prefs;
 
 /**
  * A page of the Preferences window. Pages sort by {@link #order()} in the sidebar (built-ins:
- * Model Editor 100, Texture Editor 200, Folders 300, Keybinds 400, Assistant 500, Common 600,
+ * Model Editor 100, Folders 300, Keybinds 400, Assistant 500, Common 600,
  * Plugins 700).
  */
 public interface PreferencePage {

@@ -1,8 +1,6 @@
 package com.openmason.main.systems.menus.preferences;
 
 import com.openmason.main.omConfig;
-import com.openmason.main.systems.menus.textureCreator.TextureCreatorImGui;
-import com.openmason.main.systems.menus.textureCreator.TextureCreatorPreferences;
 import com.openmason.main.systems.menus.panes.propertyPane.PropertyPanelImGui;
 import com.openmason.main.systems.themes.application.DensityManager;
 import com.openmason.main.systems.themes.core.ThemeDefinition;
@@ -87,12 +85,6 @@ public class PreferencesPageRenderer {
         com.openmason.engine.rendering.viewer.gizmo.GizmoDisplayMode.AUTO_SHOW_ON_SELECT
     };
 
-    // Texture Editor ImGui state holders
-    private final ImFloat gridOpacitySlider = new ImFloat();
-    private final ImFloat cubeNetOverlayOpacitySlider = new ImFloat();
-    private final ImFloat rotationSpeedSlider = new ImFloat();
-    private final ImBoolean skipTransparentPixelsCheckbox = new ImBoolean();
-
     // Common ImGui state holders
     private final ImInt themeIndex = new ImInt();
     private final ImInt densityIndex = new ImInt();
@@ -120,7 +112,6 @@ public class PreferencesPageRenderer {
     // Dependencies
     private final PreferencesManager preferencesManager;
     private final ThemeManager themeManager;
-    private TextureCreatorImGui textureCreatorImGui;
 
     // Component references for applying settings
     private final ViewportController viewport;
@@ -136,18 +127,15 @@ public class PreferencesPageRenderer {
      *
      * @param preferencesManager   the preferences manager for persistence
      * @param themeManager         the theme manager for appearance settings
-     * @param textureCreatorImGui  the texture creator instance (for accessing preferences)
      * @param viewport             the 3D viewport for camera updates (can be null)
      * @param propertyPanel        the property panel for UI updates (can be null)
      */
     public PreferencesPageRenderer(PreferencesManager preferencesManager,
                                    ThemeManager themeManager,
-                                   TextureCreatorImGui textureCreatorImGui,
                                    ViewportController viewport,
                                    PropertyPanelImGui propertyPanel) {
         this.preferencesManager = preferencesManager;
         this.themeManager = themeManager;
-        this.textureCreatorImGui = textureCreatorImGui;
         this.viewport = viewport;
         this.propertyPanel = propertyPanel;
 
@@ -195,7 +183,6 @@ public class PreferencesPageRenderer {
 
     /** Ids of the built-in pages. */
     public static final String MODEL_EDITOR = "model_editor";
-    public static final String TEXTURE_EDITOR = "texture_editor";
     public static final String FOLDERS = "folders";
     public static final String KEYBINDS = "keybinds";
     public static final String ASSISTANT = "assistant";
@@ -208,15 +195,6 @@ public class PreferencesPageRenderer {
     public com.openmason.api.prefs.PreferencePage modelEditorPage() {
         return page(MODEL_EDITOR, "Model Editor", 100, this::renderModelEditorPage,
                 this::syncModelEditorState, this::applyModelEditorSettings);
-    }
-
-    public com.openmason.api.prefs.PreferencePage textureEditorPage() {
-        return page(TEXTURE_EDITOR, "Texture Editor", 200, this::renderTextureEditorPage, () -> {
-            TextureCreatorPreferences texPrefs = getTexturePreferences();
-            if (texPrefs != null) {
-                syncTextureEditorState(texPrefs);
-            }
-        }, this::applyTextureEditorSettings);
     }
 
     public com.openmason.api.prefs.PreferencePage foldersPage() {
@@ -509,104 +487,6 @@ public class PreferencesPageRenderer {
     }
 
     // ========================================
-    // Texture Editor Page
-    // ========================================
-
-    private void renderTextureEditorPage() {
-        TextureCreatorPreferences preferences = getTexturePreferences();
-        if (preferences == null) {
-            ImGui.text("No preferences available");
-            return;
-        }
-
-        PreferencesRows.section("Grid Overlay");
-        PreferencesRows.slider(
-                "Grid Opacity",
-                "Controls the opacity of the pixel grid overlay (toggleable with 'G' key).\n" +
-                        "Includes both minor grid lines (every pixel) and major lines (every 4th pixel).\n" +
-                        "Grid only visible when zoomed in 3x or more.",
-                gridOpacitySlider,
-                TextureCreatorPreferences.MIN_OPACITY,
-                TextureCreatorPreferences.MAX_OPACITY,
-                "%.2f"
-        );
-
-        PreferencesRows.section("Cube Net Reference (64x48)");
-        PreferencesRows.slider(
-                "Reference Opacity",
-                "Controls opacity of the cube-net reference overlay (independent of grid).\n" +
-                        "Shows face labels (TOP, LEFT, FRONT, RIGHT, BACK, BOTTOM) and boundaries.\n" +
-                        "Always visible under pixels, renders over grid when enabled.\n" +
-                        "Only appears when editing 64x48 canvases.",
-                cubeNetOverlayOpacitySlider,
-                TextureCreatorPreferences.MIN_OPACITY,
-                TextureCreatorPreferences.MAX_OPACITY,
-                "%.2f"
-        );
-
-        PreferencesRows.section("Tool Behavior");
-
-        PreferencesRows.group("Move Tool");
-        PreferencesRows.slider(
-                "Rotation Speed",
-                "Controls rotation speed when using the move tool's rotate handle.\n" +
-                        "Higher values = faster rotation.\n" +
-                        "Default: 0.5 degrees per pixel of mouse movement",
-                rotationSpeedSlider,
-                TextureCreatorPreferences.MIN_ROTATION_SPEED,
-                TextureCreatorPreferences.MAX_ROTATION_SPEED,
-                "%.2f deg/px"
-        );
-
-        PreferencesRows.group("Paste/Move Operations");
-        PreferencesRows.checkbox(
-                "Skip Transparent Pixels",
-                "When enabled, fully transparent pixels (alpha = 0) won't overwrite existing pixels\n" +
-                        "during paste or move operations. When disabled, transparent pixels will clear\n" +
-                        "the destination, allowing you to erase with transparent selections.",
-                skipTransparentPixelsCheckbox
-        );
-
-        renderResetButton(this::resetTextureEditorToDefaults);
-    }
-
-    private void applyTextureEditorSettings() {
-        TextureCreatorPreferences prefs = getTexturePreferences();
-        if (prefs == null) {
-            return;
-        }
-
-        prefs.setGridOpacity(gridOpacitySlider.get());
-        prefs.setCubeNetOverlayOpacity(cubeNetOverlayOpacitySlider.get());
-        prefs.setRotationSpeed(rotationSpeedSlider.get());
-        prefs.setSkipTransparentPixelsOnPaste(skipTransparentPixelsCheckbox.get());
-
-        logger.debug("Texture Editor settings applied");
-    }
-
-    private void resetTextureEditorToDefaults() {
-        gridOpacitySlider.set(0.5f);
-        cubeNetOverlayOpacitySlider.set(0.5f);
-        rotationSpeedSlider.set(0.5f);
-        skipTransparentPixelsCheckbox.set(true);
-        logger.debug("Texture Editor preferences reset to defaults (pending Apply)");
-    }
-
-    private void syncTextureEditorState(TextureCreatorPreferences preferences) {
-        gridOpacitySlider.set(preferences.getGridOpacity());
-        cubeNetOverlayOpacitySlider.set(preferences.getCubeNetOverlayOpacity());
-        rotationSpeedSlider.set(preferences.getRotationSpeed());
-        skipTransparentPixelsCheckbox.set(preferences.isSkipTransparentPixelsOnPaste());
-    }
-
-    private TextureCreatorPreferences getTexturePreferences() {
-        if (textureCreatorImGui != null) {
-            return textureCreatorImGui.getPreferences();
-        }
-        return null;
-    }
-
-    // ========================================
     // Common Page
     // ========================================
 
@@ -727,8 +607,7 @@ public class PreferencesPageRenderer {
 
     /** Maps internal context IDs to user-friendly section names. */
     private static final java.util.Map<String, String> CONTEXT_DISPLAY_NAMES = java.util.Map.of(
-            "viewport", "Model Editor",
-            "texture", "Texture Editor"
+            "viewport", "Model Editor"
     );
 
     /**
@@ -887,18 +766,6 @@ public class PreferencesPageRenderer {
         }
 
         logger.info("All keybinds reset to defaults");
-    }
-
-    // ========================================
-    // Lifecycle Methods
-    // ========================================
-
-    /**
-     * Sets the TextureCreatorImGui instance for texture editor preferences.
-     */
-    public void setTextureCreatorImGui(TextureCreatorImGui textureCreatorImGui) {
-        this.textureCreatorImGui = textureCreatorImGui;
-        logger.debug("TextureCreatorImGui reference updated");
     }
 
     // ========================================

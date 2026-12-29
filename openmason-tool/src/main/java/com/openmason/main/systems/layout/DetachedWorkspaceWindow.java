@@ -15,7 +15,7 @@ import imgui.type.ImBoolean;
  * Texture Editor's treatment, so KWin owns drag/resize/close and nothing shakes under XWayland)
  * hosting the workspace's toolbar and the same dockspace the main window uses, so every panel
  * keeps its place whichever window holds it. Closing the window docks the tab back; a
- * {@link WorkspaceDescriptor#closable() closable} tab (the Texture Editor) also comes to the front there,
+ * {@link WorkspaceDescriptor#closable() closable} tab (the Particle Editor) also comes to the front there,
  * since only its tab's own close button ends it.
  */
 public final class DetachedWorkspaceWindow {

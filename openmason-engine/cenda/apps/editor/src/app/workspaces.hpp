@@ -34,6 +34,10 @@ public:
     // instead of build_layout, when there is none yet or that was an older version's.
     virtual std::vector<JavaPanel> java_panels() const { return {}; }
     virtual void draw_toolbar() {}
+    // For one with fixed columns at the left of its dock space, or a row below it. draw_beside gives the width they took.
+    virtual float draw_beside(float height) { return (void)height, 0.f; }
+    virtual float footer_height() const { return 0; }
+    virtual void draw_footer() {}
     // Begins and ends every panel's window. shown: the workspace is on screen; if not, only what goes on without it.
     virtual void draw_panels(float seconds, bool shown) = 0;
     // Keys this workspace uses itself now, so no command gets them.
@@ -49,6 +53,9 @@ public:
     virtual DocumentSet* documents() { return nullptr; }
     // All of them, for one that edits several kinds of things side by side: documents() is then the one somebody works on.
     virtual std::vector<DocumentSet*> document_sets() { return documents() ? std::vector{documents()} : std::vector<DocumentSet*>{}; }
+    virtual void close_documents() {  // all of them, without asking
+        for (DocumentSet* d : document_sets()) d->close_all();
+    }
     // The context of its commands now; "" = its id.
     virtual std::string_view command_context() const { return {}; }
 

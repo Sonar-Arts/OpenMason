@@ -1,6 +1,5 @@
 package com.openmason.main.systems.menus.preferences;
 
-import com.openmason.main.systems.menus.textureCreator.TextureCreatorImGui;
 import com.openmason.main.systems.menus.panes.propertyPane.PropertyPanelImGui;
 import com.openmason.main.systems.menus.windows.WindowTitleBar;
 import com.openmason.main.systems.themes.core.ThemeManager;
@@ -87,7 +86,6 @@ public class PreferencesWindow {
                              com.openmason.api.Contributions<com.openmason.api.prefs.PreferencePage> pages,
                              PreferencesManager preferencesManager,
                              ThemeManager themeManager,
-                             TextureCreatorImGui textureCreatorImGui,
                              ViewportController viewport,
                              PropertyPanelImGui propertyPanel) {
         if (visible == null) {
@@ -101,7 +99,6 @@ public class PreferencesWindow {
         this.pageRenderer = new PreferencesPageRenderer(
                 preferencesManager,
                 themeManager,
-                textureCreatorImGui,
                 viewport,
                 propertyPanel
         );
@@ -437,12 +434,4 @@ public class PreferencesWindow {
     public PreferencesPageRenderer getPageRenderer() {
         return pageRenderer;
     }
-
-    /**
-     * Sets the TextureCreatorImGui instance for texture editor preferences.
-     */
-    public void setTextureCreatorImGui(TextureCreatorImGui textureCreatorImGui) {
-        pageRenderer.setTextureCreatorImGui(textureCreatorImGui);
-    }
-
 }

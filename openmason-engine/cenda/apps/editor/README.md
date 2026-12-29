@@ -3,7 +3,7 @@
 The shell of OpenMason #7: window, docking, project hub, preferences, plugin host, and the first workspace, a model viewer; and
 what every editing workspace needs (#199): documents, undo, saving, picking, gizmos, the project browser. Workspaces
 are ported one by one (#8), and the Java editor (`openmason-tool`) loses each that is here: so far Character (#202), Animation Graph (#203),
-Animation (#204), the mesh tools (#205), Rigging (#206) and the scene viewer (#207). It stays the one to work with for the others. Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
+Animation (#204), the mesh tools (#205), Rigging (#206), the scene viewer (#207) and the Texture Editor (#208). It stays the one to work with for the others. Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
 
 ```
 cmake --preset editor && cmake --build --preset editor --parallel
@@ -20,8 +20,9 @@ only the core is built.
 | `src/core` | values and JSON, files, settings, commands and keys, themes, projects, documents and histories | nothing else |
 | `src/plugin` | manifest, schemas, file types, game targets, their files, script logic, the host ([contract](../../../docs/plugins.md)) | core |
 | `src/model` | `.omo` and containers to something drawable, models being edited and the tools for them, characters, animations, animation graphs and how they play, what a game has to hold, a template's models, the engine's own histories | core, plugin, the engine |
+| `src/paint` | a texture being painted: pixels, masks, layers, selections, the tools and what they move, noise, palettes, `.omt` documents | core, the engine |
 | `src/view` | camera, viewport (the engine's own passes and shaders), a model being edited and its marks, picking, gizmo, points to drag, a character's joints and sockets, its own eyes, the geometry of a canvas | model, OpenGL |
-| `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, models, import, node canvas, characters, graphs, animations, preferences | everything |
+| `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, models, import, node canvas, characters, graphs, animations, textures, preferences | everything |
 
 - **The picture is the engine's.** The viewer draws through `mmd_*` with the shaders in `engine-core`, and loads models by
   `EntityModelLoader`'s rules. `EditorShellParityGlTest` (openmason-tool, `-Dopenmason.editor.parity=true`) holds it to the
@@ -56,7 +57,7 @@ Agreed on (2026-12-28), for the whole editor:
 - "Open Model..." lists every file type the editor opens, and "Save Model" is named after what is in front ("Save Character").
 - The blank model is called "New Model", has no texture, and is unsaved only once it was edited. Java's is "Untitled Block", gray, and unsaved from the start.
 - The menus are Java's (`Editor::draw_file_menu` and its neighbours), entry for entry. Entries of parts that are not ported come with them:
-  textures #208, particles #209, UI #210; "Edit Stats Overlay", "Scripting Editor" and "Assistant" have no part here yet. Not in Java: "Viewer" in Tools, and
+  particles #209, UI #210; "Edit Stats Overlay", "Scripting Editor" and "Assistant" have no part here yet. Not in Java: "Viewer" in Tools, and
   "Load from Java Editor" in Layout. **A command goes into no menu by itself**: it has a key and a line in the preferences. Nothing stands in a menu greyed out for another workspace.
 
 ## An editing workspace
@@ -110,7 +111,7 @@ keys in files of its own.
 Dialogs: `begin_dialog`, then the content, then `DialogButtons` (`app/ui.hpp`), which has the Java editor's sizes, order and keys.
 
 Different from the Java editor:
-- No pages "Texture Editor" (#208) and "Assistant": nothing here reads them yet. "Common" has a section "Display" more: display scaling (agreed on) and VSync.
+- No page "Assistant": nothing here reads it yet. "Common" has a section "Display" more: display scaling (agreed on) and VSync.
 - Not in the Java editor: "Browse..." beside the projects folder, and a filter over the keybinds, by name or key.
 - Keybinds: one section a workspace, and "Global" for what works in all of them, such as Undo, Open and Save. J, F and X can be chosen here, so they are not among the fixed controls. Every key
   can be captured, arrows too. "Reassign" leaves the other command without a key, as its text says; there it went back to its default, and both had the same one.
@@ -137,13 +138,12 @@ workspace (`app/mesh_workspace`, with `mesh_properties` and the Rigging panel) s
 - **Toolbars** (`app/toolbar.hpp`) are the Java editor's, to the texts: files and camera above the panels, gizmo, camera and display above the picture, "Camera", "Rendering"
   and "Transform" as panels over its left edge, and labels in the picture. Only Tab changes what is edited: no buttons for it. The grid lies at height 0, wherever the
   model is. The gizmo shows while a part is chosen (Preferences > Model Editor > "Display Mode").
-- **"Model Properties"** (`app/mesh_properties.cpp`) is the Java panel as it was before #205. "Edit Texture" waits for #208; a PNG is refused as the
+- **"Model Properties"** (`app/mesh_properties.cpp`) is the Java panel as it was before #205. "Edit Texture" opens the face in the Texture Editor (below); a PNG is refused as the
   model's texture, because the file keeps an OMT; a texture that came with the file is called `texture.omt`, not after a temporary file.
 - **"+ Part"** in "Rigging" opens the Java editor's "Add Part" pane (`app/mesh_shapes.cpp`): always one block in size, a block and a half from the last.
 - **The camera stays where it was when a model opens**, as in Java, and looks at the origin until it is moved: so a project shows the same in both editors. "Fit" keeps the distance.
 - **A blank model is there to begin with** (`create_default`), as in Java: at the start, and in a project that records none. Untouched it is no document: nobody is asked about
   it, a project does not record it, and the first model that opens takes its place.
-- "Edit Texture" comes with #208.
 
 ### Rigging
 
@@ -278,6 +278,47 @@ time; `model/animation_keys.hpp` has the rows of a timeline and the operations o
   - The space bar after a click into the picture or the timeline only plays; there it pressed what was clicked once more.
   - The words of the parser about a payload that is no JSON, and of `held_at` about an item that cannot be held, are this editor's.
 
+## Textures
+
+`paint/` is the painting without a window, for #9's `tex_*` tools, too. `TextureDocument` is an `.omt` with its layers and undo history, or the texture of a face;
+`Painter` is the hand: tools, colour, symmetry and clipboard, which stay the same whatever is in front. The workspace (`app/texture_workspace`) is the Java editor's screen:
+its own menu bar, the row of what the tool can be set to, colours (`texture_color`) and tools (`texture_tools`) in fixed columns, the canvas (`texture_canvas`), "Layers",
+"Noise Filter" and "Symmetry" (`texture_panels`).
+
+- **The mouse** goes to `Painter::mouse` once a frame, in pixels of the canvas. A tool gets down, drag and up; what it paints goes through a `Surface`, which knows the mask and
+  the selection, and into a `Stroke`, one step to undo.
+- **Edits** are methods of the document, one step each. Opacity, visibility and names are none, as in the Java editor, but count as changes.
+- **What is moved floats** over the layer until Enter; `Painter::show` settles it before another texture comes to the front.
+- **Saved unchanged, the file keeps its bytes**, a layer that did not change its PNG, and what this version does not know stays in it. The Java editor dropped that.
+- **The face of a model** (`model/face_texture`, `app/face_editing`): "Edit Texture" gives it a material and a picture of its own, one step of the model, and opens that. Strokes are steps of the
+  texture; the model has all that was painted since something else was done to it as one step, "Paint Face n". Undoing one brings the other along. While somebody paints, only the picture on the
+  graphics card changes (`EditModel::show_picture`). Closing the tab saves the model, as in Java; closing the model closes its faces.
+- **`draw_beside`, `draw_footer`** of a `Workspace` are for columns and rows like these, which are no panels and have no place to choose.
+- **What plugins add** to its "Tools" menu: `textureActions` of the contract (1.2). Without any there is no such menu, as in Java. The exports of Stonebreak come with #211.
+- **Pictures**: 47 states of the canvas (zooms, selections, everything that is moved, scaled, turned or mirrored) are the Java editor's to the pixel, and so are menus and status; what differs in the
+  colours, the tools and the panels are edges of round shapes and the thickness of separators.
+- **Parity**: `tests/fixtures/editor/textures` was recorded from the Java editor (`TextureStepsFixtureTest`): some 2200 strokes, transforms, filters and edits of layers with a digest of
+  every pixel after each, also in the middle of a drag, and 1600 questions about colours, masks, grips and the view. `editor_textures` replays them. Never record them from here.
+
+Kept as Java has it, though it looks odd: undo while something floats leaves it floating; Escape after "Paste" without a move only lets go of the selection; what floats is drawn
+over all layers with full strength; adding noise is a step also at strength 0; Shift makes a square of what is scaled; the size "2" of the selection brush is one pixel; the
+grid shows only through empty pixels. No outline of the face and no names of the cube net on the canvas: the code was there, but nothing drew it.
+
+Different from the Java editor:
+- What was only turned can be confirmed. There Enter did nothing, and the turn was lost.
+- Dropped pictures, imported layers and "Merge Down" can be undone. "Merge Down" had no control there; it stands after Java's own entries in the menu of a layer.
+- Every change counts as unsaved. There adding, moving or hiding a layer did not, and closing did not ask.
+- Undo, Redo, Save, Save As and Preferences are the commands for everything, with their keys. Questions about unsaved textures and the file dialogs are this editor's own.
+- What goes wrong when a file is opened, imported or exported is said in the line at the bottom; Java only logged it.
+- Undo and redo reach the model from a face and the face from the model; Java's model knew nothing of painting. A face that is deleted or gets another material closes its texture; Java went on
+  painting where nobody saw it.
+- A click beside the texture, or with the grabber, changes nothing. In Java it made the texture unsaved.
+- The line at the left below says what was opened, but not that a dialog was cancelled. "Save Project As..." shows its key.
+- "Move" has the delta sign, where Java showed a broken letter; the wheel only zooms, where Java also moved the canvas by two pixels.
+- "Exit" in its File menu closes the editor; there it did nothing.
+- A noise preview belongs to the texture it was started on, and ends when another one comes to the front.
+- Symmetry has no radial mode, though the Java editor's description names one: the program had none.
+
 ## A canvas of nodes
 
 `NodeCanvas` (`app/node_canvas.hpp`) is for every graph (particles #209, UI graphs #210). It takes a `Picture` each frame and tells what
@@ -287,7 +328,7 @@ states. The colours and widths are in `Style` too, at first those of the animati
 the caller's: when removing one renumbers the others, choose nothing after it. Its geometry is
 `view/canvas_view.hpp`, without a window. Comment frames of the UI graphs are not in it yet (#210).
 
-Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs`, `editor_animations`, `editor_meshes` and `editor_scenes` need no window and
-run everywhere; `editor_ui_*` (shell, hub, documents, browser, picking, characters, graphs, animations, models, rigging, scenes) work the real windows without a desktop and are skipped where there
-is no OpenGL. Six of them (shell, characters, graphs, animations, models, rigging) are too slow for CI, which draws without a GPU: they are labelled `data`, and
+Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs`, `editor_animations`, `editor_meshes`, `editor_scenes` and `editor_textures` need no window and
+run everywhere; `editor_ui_*` (shell, hub, documents, browser, picking, characters, graphs, animations, models, rigging, scenes, textures, texture_panels, texture_color, texture_faces) work the real windows without a desktop and are skipped where there
+is no OpenGL. Ten of them (shell, characters, graphs, animations, models, rigging and the four of textures) are too slow for CI, which draws without a GPU: they are labelled `data`, and
 `ctest --preset release-data -R editor_ui` runs them.

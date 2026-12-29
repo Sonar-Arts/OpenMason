@@ -15,7 +15,7 @@ import java.util.Map;
 
 /**
  * The main window's workspace tabs (Unity-style document tabs), one per registered workspace in
- * registration order: {@code Scene}, {@code UI}, while the Texture Editor is open {@code Texture},
+ * registration order: {@code Scene}, {@code UI}, while the Particle Editor is open {@code Particles},
  * then any plugin's, at the top of the main window above the front
  * workspace's toolbar. Closable tabs carry a close button.
  *

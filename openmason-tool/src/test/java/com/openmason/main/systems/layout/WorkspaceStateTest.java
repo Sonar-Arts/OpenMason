@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The main window's Scene | UI | Texture tabs: switching, popping tabs out, the one-tab-stays rule,
- * and the closable Texture tab's open/close lifecycle.
+ * The main window's Scene | UI | Tool tabs: switching, popping tabs out, the one-tab-stays rule,
+ * and the closable Tool tab's open/close lifecycle.
  */
 class WorkspaceStateTest {
 
@@ -87,39 +87,39 @@ class WorkspaceStateTest {
     }
 
     @Test
-    void theTextureTabOnlyExistsWhileOpen() {
+    void theToolTabOnlyExistsWhileOpen() {
         WorkspaceState s = WorkspaceFixtures.state();
-        assertFalse(s.isOpen(BuiltinWorkspaces.TEXTURE), "a fresh session has no Texture tab");
-        assertTrue(s.descriptor(BuiltinWorkspaces.TEXTURE).orElseThrow().closable());
+        assertFalse(s.isOpen(WorkspaceFixtures.TOOL), "a fresh session has no Tool tab");
+        assertTrue(s.descriptor(WorkspaceFixtures.TOOL).orElseThrow().closable());
         assertFalse(s.descriptor(BuiltinWorkspaces.MODELING).orElseThrow().closable()
                 || s.descriptor(BuiltinWorkspaces.UI).orElseThrow().closable());
-        assertFalse(s.canDetach(BuiltinWorkspaces.TEXTURE));
-        s.set(BuiltinWorkspaces.TEXTURE);
+        assertFalse(s.canDetach(WorkspaceFixtures.TOOL));
+        s.set(WorkspaceFixtures.TOOL);
         assertEquals(BuiltinWorkspaces.MODELING, s.current(), "a closed tab cannot be brought forward");
-        assertFalse(s.detach(BuiltinWorkspaces.TEXTURE));
+        assertFalse(s.detach(WorkspaceFixtures.TOOL));
 
-        s.open(BuiltinWorkspaces.TEXTURE);
-        assertTrue(s.isOpen(BuiltinWorkspaces.TEXTURE));
-        assertEquals(BuiltinWorkspaces.TEXTURE, s.current(), "opening brings the tab to the front");
+        s.open(WorkspaceFixtures.TOOL);
+        assertTrue(s.isOpen(WorkspaceFixtures.TOOL));
+        assertEquals(WorkspaceFixtures.TOOL, s.current(), "opening brings the tab to the front");
 
-        assertTrue(s.close(BuiltinWorkspaces.TEXTURE));
-        assertFalse(s.isOpen(BuiltinWorkspaces.TEXTURE));
+        assertTrue(s.close(WorkspaceFixtures.TOOL));
+        assertFalse(s.isOpen(WorkspaceFixtures.TOOL));
         assertEquals(BuiltinWorkspaces.MODELING, s.current());
-        assertFalse(s.close(BuiltinWorkspaces.TEXTURE), "closing twice changes nothing");
+        assertFalse(s.close(WorkspaceFixtures.TOOL), "closing twice changes nothing");
         assertFalse(s.close(BuiltinWorkspaces.UI), "fixed tabs never close");
         assertTrue(s.isOpen(BuiltinWorkspaces.UI));
     }
 
     @Test
-    void anOpenTextureTabCountsTowardTheOneTabStaysRule() {
+    void anOpenToolTabCountsTowardTheOneTabStaysRule() {
         WorkspaceState s = WorkspaceFixtures.state();
-        s.open(BuiltinWorkspaces.TEXTURE);
+        s.open(WorkspaceFixtures.TOOL);
         assertTrue(s.detach(BuiltinWorkspaces.MODELING));
-        assertTrue(s.detach(BuiltinWorkspaces.UI), "Texture keeps the main window occupied");
-        assertEquals(BuiltinWorkspaces.TEXTURE, s.current());
-        assertFalse(s.canDetach(BuiltinWorkspaces.TEXTURE));
+        assertTrue(s.detach(BuiltinWorkspaces.UI), "Tool keeps the main window occupied");
+        assertEquals(WorkspaceFixtures.TOOL, s.current());
+        assertFalse(s.canDetach(WorkspaceFixtures.TOOL));
 
-        s.close(BuiltinWorkspaces.TEXTURE);
+        s.close(WorkspaceFixtures.TOOL);
         assertFalse(s.isDetached(BuiltinWorkspaces.MODELING), "closing the last main-window tab docks Scene back");
         assertTrue(s.isDetached(BuiltinWorkspaces.UI));
         assertEquals(BuiltinWorkspaces.MODELING, s.current());
@@ -128,85 +128,85 @@ class WorkspaceStateTest {
     @Test
     void theEditorOnlyEndsWhenExplicitlyClosedAndReopensInTheMainWindow() {
         WorkspaceState s = WorkspaceFixtures.state();
-        s.open(BuiltinWorkspaces.TEXTURE);
-        assertTrue(s.detach(BuiltinWorkspaces.TEXTURE));
-        assertTrue(s.takeFocusRequest(BuiltinWorkspaces.TEXTURE));
+        s.open(WorkspaceFixtures.TOOL);
+        assertTrue(s.detach(WorkspaceFixtures.TOOL));
+        assertTrue(s.takeFocusRequest(WorkspaceFixtures.TOOL));
         assertEquals(BuiltinWorkspaces.MODELING, s.current());
 
-        s.attach(BuiltinWorkspaces.TEXTURE, true); // its popped-out window's close button
-        assertTrue(s.isOpen(BuiltinWorkspaces.TEXTURE), "closing the window does not end the editor");
-        assertFalse(s.isDetached(BuiltinWorkspaces.TEXTURE));
-        assertEquals(BuiltinWorkspaces.TEXTURE, s.current(), "it lands back at the front of the main window");
+        s.attach(WorkspaceFixtures.TOOL, true); // its popped-out window's close button
+        assertTrue(s.isOpen(WorkspaceFixtures.TOOL), "closing the window does not end the editor");
+        assertFalse(s.isDetached(WorkspaceFixtures.TOOL));
+        assertEquals(WorkspaceFixtures.TOOL, s.current(), "it lands back at the front of the main window");
 
-        s.detach(BuiltinWorkspaces.TEXTURE);
-        assertTrue(s.close(BuiltinWorkspaces.TEXTURE)); // the popped-out tab button's close icon
-        assertFalse(s.isDetached(BuiltinWorkspaces.TEXTURE));
-        assertFalse(s.takeFocusRequest(BuiltinWorkspaces.TEXTURE), "no stale focus request for a closed tab");
+        s.detach(WorkspaceFixtures.TOOL);
+        assertTrue(s.close(WorkspaceFixtures.TOOL)); // the popped-out tab button's close icon
+        assertFalse(s.isDetached(WorkspaceFixtures.TOOL));
+        assertFalse(s.takeFocusRequest(WorkspaceFixtures.TOOL), "no stale focus request for a closed tab");
 
-        s.open(BuiltinWorkspaces.TEXTURE);
-        assertFalse(s.isDetached(BuiltinWorkspaces.TEXTURE), "a reopened editor always starts in the main window");
-        assertEquals(BuiltinWorkspaces.TEXTURE, s.current());
+        s.open(WorkspaceFixtures.TOOL);
+        assertFalse(s.isDetached(WorkspaceFixtures.TOOL), "a reopened editor always starts in the main window");
+        assertEquals(WorkspaceFixtures.TOOL, s.current());
     }
 
     @Test
     void reopeningAnOpenTabRaisesIt() {
         WorkspaceState s = WorkspaceFixtures.state();
-        s.open(BuiltinWorkspaces.TEXTURE);
+        s.open(WorkspaceFixtures.TOOL);
         s.set(BuiltinWorkspaces.UI);
-        s.open(BuiltinWorkspaces.TEXTURE); // e.g. "Edit Texture" while the tab is open behind UI
-        assertEquals(BuiltinWorkspaces.TEXTURE, s.current());
-        s.detach(BuiltinWorkspaces.TEXTURE);
-        s.takeFocusRequest(BuiltinWorkspaces.TEXTURE);
-        s.open(BuiltinWorkspaces.TEXTURE);
-        assertTrue(s.takeFocusRequest(BuiltinWorkspaces.TEXTURE), "a popped-out editor raises its window");
+        s.open(WorkspaceFixtures.TOOL); // e.g. from the Tools menu while the tab is open behind UI
+        assertEquals(WorkspaceFixtures.TOOL, s.current());
+        s.detach(WorkspaceFixtures.TOOL);
+        s.takeFocusRequest(WorkspaceFixtures.TOOL);
+        s.open(WorkspaceFixtures.TOOL);
+        assertTrue(s.takeFocusRequest(WorkspaceFixtures.TOOL), "a popped-out editor raises its window");
     }
 
     @Test
     void restoreNeverOpensOrClosesTheEditor() {
         WorkspaceState s = WorkspaceFixtures.state();
-        s.restore(BuiltinWorkspaces.TEXTURE, List.of(BuiltinWorkspaces.TEXTURE));
-        assertFalse(s.isOpen(BuiltinWorkspaces.TEXTURE));
+        s.restore(WorkspaceFixtures.TOOL, List.of(WorkspaceFixtures.TOOL));
+        assertFalse(s.isOpen(WorkspaceFixtures.TOOL));
         assertEquals(BuiltinWorkspaces.MODELING, s.current(), "a closed front tab falls back to Scene");
         assertTrue(s.detached().isEmpty(), "a closed tab in the record is ignored");
 
-        s.open(BuiltinWorkspaces.TEXTURE);
-        assertFalse(s.isDetached(BuiltinWorkspaces.TEXTURE));
+        s.open(WorkspaceFixtures.TOOL);
+        assertFalse(s.isDetached(WorkspaceFixtures.TOOL));
 
-        s.restore(BuiltinWorkspaces.UI, List.of(BuiltinWorkspaces.TEXTURE, BuiltinWorkspaces.MODELING));
-        assertTrue(s.isOpen(BuiltinWorkspaces.TEXTURE), "a restore never closes an open editor");
-        assertEquals(Set.of(BuiltinWorkspaces.TEXTURE, BuiltinWorkspaces.MODELING), s.detached());
+        s.restore(BuiltinWorkspaces.UI, List.of(WorkspaceFixtures.TOOL, BuiltinWorkspaces.MODELING));
+        assertTrue(s.isOpen(WorkspaceFixtures.TOOL), "a restore never closes an open editor");
+        assertEquals(Set.of(WorkspaceFixtures.TOOL, BuiltinWorkspaces.MODELING), s.detached());
         assertEquals(BuiltinWorkspaces.UI, s.current());
     }
 
     @Test
     void aCloseGuardHoldsTheUsersCloseUntilItProceeds() {
         WorkspaceState s = WorkspaceFixtures.state();
-        s.open(BuiltinWorkspaces.TEXTURE);
+        s.open(WorkspaceFixtures.TOOL);
         List<Runnable> held = new ArrayList<>();
-        s.setCloseGuard(BuiltinWorkspaces.TEXTURE, proceed -> {
+        s.setCloseGuard(WorkspaceFixtures.TOOL, proceed -> {
             held.add(proceed);
-            return false; // e.g. asking about unsaved textures
+            return false; // e.g. asking about unsaved changes
         });
 
-        assertFalse(s.requestClose(BuiltinWorkspaces.TEXTURE));
-        assertTrue(s.isOpen(BuiltinWorkspaces.TEXTURE), "still open while the guard asks");
+        assertFalse(s.requestClose(WorkspaceFixtures.TOOL));
+        assertTrue(s.isOpen(WorkspaceFixtures.TOOL), "still open while the guard asks");
 
         held.get(0).run(); // the user answered Save / Don't Save
-        assertFalse(s.isOpen(BuiltinWorkspaces.TEXTURE));
+        assertFalse(s.isOpen(WorkspaceFixtures.TOOL));
     }
 
     @Test
     void aGuardThatAllowsClosesAtOnceAndFixedTabsNeverClose() {
         WorkspaceState s = WorkspaceFixtures.state();
-        s.open(BuiltinWorkspaces.TEXTURE);
-        s.setCloseGuard(BuiltinWorkspaces.TEXTURE, proceed -> true);
-        assertTrue(s.requestClose(BuiltinWorkspaces.TEXTURE));
-        assertFalse(s.isOpen(BuiltinWorkspaces.TEXTURE));
+        s.open(WorkspaceFixtures.TOOL);
+        s.setCloseGuard(WorkspaceFixtures.TOOL, proceed -> true);
+        assertTrue(s.requestClose(WorkspaceFixtures.TOOL));
+        assertFalse(s.isOpen(WorkspaceFixtures.TOOL));
 
         assertFalse(s.requestClose(BuiltinWorkspaces.MODELING));
         assertTrue(s.isOpen(BuiltinWorkspaces.MODELING));
-        s.setCloseGuard(BuiltinWorkspaces.TEXTURE, null);
-        s.open(BuiltinWorkspaces.TEXTURE);
-        assertTrue(s.requestClose(BuiltinWorkspaces.TEXTURE), "no guard: closes as before");
+        s.setCloseGuard(WorkspaceFixtures.TOOL, null);
+        s.open(WorkspaceFixtures.TOOL);
+        assertTrue(s.requestClose(WorkspaceFixtures.TOOL), "no guard: closes as before");
     }
 }

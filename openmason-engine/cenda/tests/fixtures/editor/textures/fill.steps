@@ -1,0 +1,122 @@
+# Flood fill: borders, selections, layers
+new 16 16
+= f0594d1494fe786e
+tool Fill
+= f0594d1494fe786e
+color 00000000
+= f0594d1494fe786e
+stroke 0 - 3,3
+= f0594d1494fe786e
+color FF0000FF
+= f0594d1494fe786e
+stroke 0 - 3,3
+= 253d6f8bbb2fcf97
+stroke 0 - 9,9
+= 253d6f8bbb2fcf97
+tool Line
+= 253d6f8bbb2fcf97
+color 0000FFFF
+= 253d6f8bbb2fcf97
+stroke 0 - 0,5 15,10
+= a454b79f4008f7d7
+tool Fill
+= a454b79f4008f7d7
+color 00FF00FF
+= a454b79f4008f7d7
+stroke 0 - 0,0 15,15
+= 2cc3ccb1ab90d46b
+color 80402080
+= 2cc3ccb1ab90d46b
+stroke 0 - 15,15
+= 265fe4c9fd31264f
+undo
+= 2cc3cbb1ab90d2b8
+undo
+= a454b69f4008f624
+redo
+= 2cc3cbb1ab90d2b8
+stroke 0 - -1,-1 2,2
+= 26ade1159e7fbefb
+stroke 0 - 20,20
+= 26ade1159e7fbefb
+open three-16x16.omt
+= 9e49ae43b280c184
+color FF00FFFE
+= 9e49ae43b280c184
+stroke 0 - 0,0
+= ec66dd2e1b239a00
+stroke 0 - 8,3
+= 0c17d4f8b96046ce
+layer active 0
+= 20d13a98cc66332d
+stroke 0 - 0,0
+= 82f0f992fc7a3f16
+stroke 0 - 15,15
+= 0be80675a534e7d2
+undo
+= 82f0fa92fc7a40c9
+undo
+= 20d13998cc66317a
+tool Rectangle Selection
+= 20d13998cc66317a
+stroke 0 - 2,2 10,6
+= f5ee93e695231582
+tool Fill
+= f5ee93e695231582
+color FFFFFFFF
+= f5ee93e695231582
+stroke 0 - 3,3
+= 37725ccfa984247c
+stroke 0 - 14,14
+= 37725ccfa984247c
+undo
+= f5ee93e695231582
+redo
+= 37725ccfa984247c
+deselect
+= 3fb806a176726e14
+undo
+= 20d13998cc66317a
+tool Selection Brush
+= 20d13998cc66317a
+brush 3
+= 20d13998cc66317a
+stroke 0 - 1,1 14,1 14,14
+= 3003194793016c0e
+tool Fill
+= 3003194793016c0e
+layer active 2
+= 8518e2ded1df8310
+color 10FFEE01
+= 8518e2ded1df8310
+stroke 0 - 5,1
+= 9f8e49accaa445f0
+layer active 1
+= bc6b6aa524ae18db
+stroke 0 - 5,1
+= dd1f6f705a0051a8
+undo
+= bc6b69a524ae1728
+undo
+= 4f04b17b47a50e93
+undo
+= 402d46118213d209
+# diagonal neighbours do not connect
+new 12 12
+= 5adb141c639695ce
+tool Pencil
+= 5adb141c639695ce
+color 000000FF
+= 5adb141c639695ce
+stroke 0 - 0,11 11,0
+= 8cc6e0a442b50137
+tool Fill
+= 8cc6e0a442b50137
+color FFCC0040
+= 8cc6e0a442b50137
+stroke 0 - 0,0
+= daa9e4e4e3bac017
+stroke 0 - 11,11
+= b07ddf649e93de37
+stroke 0 - 5,6
+= 52d969d5d0bb25ab

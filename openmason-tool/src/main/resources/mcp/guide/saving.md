@@ -56,7 +56,7 @@ drops nothing; absent = game default), `tool{toolClass, tier (int or wood|stone|
 `gameProperties.material` is listed when `tier >= requiredTier`). Missing fields get the export window's defaults: next free `numericId`,
 a free atlas slot, `<namespace>:<slug>` id (the game target's namespace), the OS user as author.
 
-**Texture-only SBO** (the Texture Editor's Export SBO) — `sbo_export` with `source: "texture"`: the payload is
+**Texture-only SBO** — `sbo_export` with `source: "texture"`: the payload is
 the texture editor's open `.omt` (saved first when untitled or dirty; refused while a model-face session is
 open) or an explicit `omt` path inside a root (implies the texture source). `objectType` defaults to `item`;
 `block`/`entity` are refused (they need a model). Items need `numericId > 0` (next free item id by default).

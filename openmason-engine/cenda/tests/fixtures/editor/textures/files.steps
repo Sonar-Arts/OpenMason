@@ -1,0 +1,201 @@
+# Texture files, pictures, drops, and the painting of tools and scripts
+open three-16x16.omt
+= 9e49ae43b280c184
+save saved-three.omt
+= 9e49ae43b280c184
+png saved-three.png
+= 9e49ae43b280c184
+open saved-three.omt
+= 9e49ae43b280c184
+tool Pencil
+= 9e49ae43b280c184
+color FF0000FF
+= 9e49ae43b280c184
+brush 3
+= 9e49ae43b280c184
+stroke 0 - 1,1 14,9
+= 1d5ef10ad8271245
+open saved-three.omt
+= 9e49ae43b280c184
+open broken.omt
+= 9e49ae43b280c184
+open newer-16x16.omt
+= 8991670b016a4559
+save saved-newer.omt
+= 8991670b016a4559
+open names-24x16.omt
+= dd6dfbb89f77c83a
+layer opacity 1 0.1
+= 5e6b25a0bb2b15a5
+layer visible 2 0
+= 1b73923ebf6a4448
+layer active 1
+= e2d2a3183a6d604a
+save saved-names.omt
+= e2d2a3183a6d604a
+open saved-names.omt
+= e2d2a3183a6d604a
+png saved-names.png
+= e2d2a3183a6d604a
+new 31 5
+= b73f1c2c4742763c
+layer add Über "quoted" \ </a>
+= 4db169860232e53f
+stroke 0 - 0,0 30,4
+= edb77045d911b903
+save saved-quoted.omt
+= edb77045d911b903
+open saved-quoted.omt
+= edb40a45d90ed5da
+# pictures as a texture
+importpng leaf-10x6.png 16 16
+= 5f8b7f6c437d72ce
+importpng tall-9x40.png 9 40
+= b3f883715a4448d1
+importpng tall-9x40.png 16 16
+= 578be79d0f7ec2be
+importpng grey-7x7.png 32 8
+= 3274300c5be5b7c6
+importpng greyalpha-12x4.png 12 4
+= e12f99da5dfc26e6
+importpng noise-16x16.png 5 5
+= 9b3449c56509ecaa
+png saved-small.png
+= 9b3449c56509ecaa
+importpng saved-small.png 5 5
+= fcfb91cb3966165a
+importpng broken.png 5 5
+= fcfb91cb3966165a
+# dropped: a layer each, the last one ready to be moved
+new 16 16
+= f0594d1494fe786e
+droppng leaf-10x6.png
+= 92fd4b2ea62ec4b9
+~stroke 0 - 7,7 9,10
+= 9adda5d1e4435fd9
+up
+= 92fd4b2ea62ec4b9
+confirm
+= ccf480311539021c
+undo
+= 92fd4a2ea62ec306
+undo
+= 92fd4a2ea62ec306
+droppng grey-7x7.png tall-9x40.png
+= 2752e981629c25fa
+stroke 0 - 7,7 9,7
+= 2752e981629c25fa
+handle SCALE_SOUTH - 7,20 7,10
+= 2752e981629c25fa
+confirm
+= 5b222fae49fb3627
+undo
+= 2752e981629c25fa
+droppng broken.png
+= 2752e981629c25fa
+droppng leaf-10x6.png
+= 1abd64a440818fbc
+cancel
+= b29994101497bc6b
+stroke 0 - 7,7 9,7
+= b29994101497bc6b
+undo
+= b29994101497bc6b
+droppng opaque-24x24.png
+= 4cb5879a93bb4c68
+copy
+= 4cb5879a93bb4c68
+stroke 0 - 7,7 12,7
+= 4cb5879a93bb4c68
+confirm
+= fea65a6f6c27b8e0
+deselect
+= adbd5db78bf396f6
+paste
+= 4cb2229a93b86af2
+confirm
+= 4cb2229a93b86af2
+settle
+= 4cb2229a93b86af2
+# other textures as layers
+new 16 16
+= f0594d1494fe786e
+omtflat three-16x16.omt
+= 7c44fce548cf44bb
+omtlayers three-16x16.omt
+= 94cc9c1227b860f6
+omtlayers names-24x16.omt
+= 94cc9c1227b860f6
+omtflat names-24x16.omt
+= 94cc9c1227b860f6
+layer opacity 4 0.2
+= dc44f0c4c1ee8216
+omtflat newer-16x16.omt
+= b21ef2b00bc49fd6
+tool Pencil
+= b21ef2b00bc49fd6
+stroke 0 - 2,2 9,2
+= 7f74a7ebb678d1ed
+undo
+= b21ef3b00bc4a189
+layer remove 0
+= 485b1cc33349f327
+undo
+= 12cc2e3c44920802
+save saved-layers.omt
+= 12cc2e3c44920802
+# the painting of tools and scripts: no history
+new 20 16
+= df3910b0833b7082
+op rect 2 2 9 6 FF0000FF 1
+= 939751893f53de3a
+op rect 1 1 11 8 000000FF 0
+= 4a8fcf5592d9323a
+op rect -3 10 50 1 0000FFFF 1
+= 26e0f41d3dd58c8a
+op rect 4 4 0 5 FFFFFFFF 1
+= 26e0f41d3dd58c8a
+op ellipse 8 4 11 11 00FF0080 1
+= 380877a430878282
+op ellipse 9 1 6 9 FFFFFFFF 0
+= 240681d2ef2da57e
+op ellipse 0 0 1 1 FFCC00FF 0
+= 2f6fa21f1e605c62
+op ellipse 15 10 9 9 C08040FF 1
+= 7864dd936b337a46
+op line 0 15 19 0 FF00FFFF
+= 7b5dc844a47c3f62
+op line 19 3 -5 3 7F7F7F7F
+= 752d04bb1f6bed3a
+op line 3 3 3 3 FFFFFFFF
+= 803ee9993f6c543a
+op flood 0 0 10FFEEFF
+= f6fb181d40eb0062
+op flood 0 0 10FFEEFF
+= f6fb181d40eb0062
+op flood 30 0 10FFEEFF
+= f6fb181d40eb0062
+op flood 12 8 00000000
+= aa0240e3d0028ab2
+op outline 0 -
+= 11b2362f7c6b5222
+op outline 1 -
+= 0ed45bf4d5a82836
+op outline 0 FFFFFFFF
+= fd8cf91b9e3c23b6
+op outline 1 000000FF
+= 97137e860b54b7aa
+tool Rectangle Selection
+= 97137e860b54b7aa
+stroke 0 - 5,2 9,13
+= 0dd93b355a6f946d
+op flood 0 0 FF8800FF
+= d54c6778be295225
+op rect 0 0 20 16 0088FFFF 0
+= d54c6778be295225
+op outline 1 -
+= de02a763b64b92e5
+op ellipse 0 0 20 16 00FF00FF 1
+= a4b6d382c62b0fa5
+undo
+= a4b6d382c62b0fa5

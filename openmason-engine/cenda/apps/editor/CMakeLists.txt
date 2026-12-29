@@ -27,7 +27,9 @@ foreach(_theme mason-spectrum-dark mason-spectrum-light)
     list(APPEND _embedded "/themes/${_theme}.json|${CMAKE_CURRENT_SOURCE_DIR}/themes/${_theme}.json")
 endforeach()
 # home-screen.png: the Java editor's icons/navigation/home-screen.svg, drawn by its own rasterizer (Batik) at 32 x 32.
-foreach(_icon logo home-screen)
+# From its icons/textureEditor/svg: tools-24.png and tools-96.png, drawn by Skia as its strip of tools does, in the order of paint::ToolId and then
+# the ellipse and the triangle; shape-*.png, at half their size, as its menu of shapes shows them.
+foreach(_icon logo home-screen tools-24 tools-96 shape-rectangle shape-ellipse shape-triangle)
     list(APPEND _embedded "/icons/${_icon}.png|${CMAKE_CURRENT_SOURCE_DIR}/icons/${_icon}.png")
 endforeach()
 string(REPLACE ";" "\n" _lines "${_embedded}")
@@ -56,8 +58,10 @@ add_library(mason_editor_core STATIC
         src/model/model_asset.cpp src/model/model_file.cpp src/model/scaffold.cpp src/model/pick_table.cpp
         src/model/character_document.cpp src/model/graph_document.cpp src/model/graph_preview.cpp
         src/model/animation_document.cpp src/model/animation_player.cpp src/model/animation_keys.cpp src/model/held_items.cpp
-        src/model/mesh_file.cpp src/model/mesh_document.cpp src/model/mesh_rig.cpp src/model/mesh_selection.cpp src/model/mesh_tools.cpp src/model/model_import.cpp
+        src/model/mesh_file.cpp src/model/mesh_document.cpp src/model/mesh_rig.cpp src/model/mesh_selection.cpp src/model/mesh_tools.cpp src/model/face_texture.cpp src/model/model_import.cpp
         src/model/scene_document.cpp
+        src/paint/pixels.cpp src/paint/layers.cpp src/paint/symmetry.cpp src/paint/transform.cpp src/paint/tools.cpp src/paint/noise.cpp
+        src/paint/palette.cpp src/paint/texture_document.cpp src/paint/painter.cpp
         src/view/camera.cpp src/view/gizmo.cpp src/view/point_drag.cpp src/view/character_shapes.cpp src/view/animation_shapes.cpp
         src/view/canvas_view.cpp src/view/eyes.cpp src/view/rig_shapes.cpp src/view/scene_space.cpp)
 target_include_directories(mason_editor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)

@@ -91,6 +91,15 @@ struct MenuEntry {
     std::function<void()> draw = {};  // instead of a command: items of its own
 };
 
+// An entry of the Texture Editor's own "Tools" menu: exporting what is open there, say.
+struct TextureAction {
+    std::string id;
+    std::string command;
+    int order = 0;
+    bool separator = false;      // above it
+    bool needs_texture = true;   // it can be chosen only while a texture with a file is open
+};
+
 struct Contributions {
     Registry<Command> commands{"command"};
     Registry<MenuEntry> menu_entries{"menu entry"};
@@ -102,6 +111,7 @@ struct Contributions {
     Registry<PreferencePage> preference_pages{"preference page"};
     Registry<AssetSection> asset_sections{"asset section"};
     Registry<HeldItemSource> held_items{"held item source"};
+    Registry<TextureAction> texture_actions{"texture action"};
 
     // By the extension; null for a file nobody knows.
     const FileType* type_of(const fs::path& file) const;

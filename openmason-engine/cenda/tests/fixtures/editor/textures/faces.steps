@@ -1,0 +1,206 @@
+# Faces and their masks, the cube net
+face 16 16 0 0 1 1 0
+= 008cc891469ed86e
+tool Pencil
+= 008cc891469ed86e
+color FF0000FF
+= 008cc891469ed86e
+brush 5
+= 008cc891469ed86e
+stroke 0 - 0,0 15,15
+= a7655f2f40c2fb47
+facepng opaque-24x24.png
+= d795de871cf1ddd7
+undo
+= a7655e2f40c2f994
+face 24 24 0 0 1 1 3 0.5 0 1 1 0 1
+= 6590bbacc83089ee
+stroke 0 - 0,0 23,23
+= 8540e94bb64738a7
+undo
+= 6590bcacc8308ba1
+tool Fill
+= 6590bcacc8308ba1
+color 00FF00FF
+= 6590bcacc8308ba1
+stroke 0 - 12,20
+= b0773b6cc0907597
+stroke 0 - 0,0
+= b0773b6cc0907597
+facepng leaf-10x6.png
+= bcf4de7b7fe85537
+undo
+= b0773a6cc09073e4
+redo
+= bcf4de7b7fe85537
+tool Rectangle Selection
+= bcf4de7b7fe85537
+stroke 0 - 4,10 20,20
+= 2057b23102bf4a09
+tool Move
+= 2057b23102bf4a09
+~stroke 0 - 10,15 3,8
+= 892facaf0a242399
+up
+= 2057b23102bf4a09
+rotate - 70
+= 2057b23102bf4a09
+confirm
+= 2518f81c43031eda
+undo
+= 2057b13102bf4856
+copy
+= 2057b13102bf4856
+paste
+= 2057b23102bf4a09
+stroke 0 - 12,12 20,5
+= 2057b23102bf4a09
+confirm
+= e5fb66abaa938935
+undo
+= 2057b13102bf4856
+undo
+= 2057b13102bf4856
+deselect
+= bcf4dd7b7fe85384
+# part of a texture
+face 32 24 0.25 0.125 0.75 0.875 6 0.25 0 0.75 0 1 0.5 0.75 1 0.25 1 0 0.5
+= 659a328967ef39b6
+tool Shapes
+= 659a328967ef39b6
+shape Ellipse
+= 659a328967ef39b6
+color 80402080
+= 659a328967ef39b6
+stroke 0 - 4,4 28,20
+= f1b36db279001cbf
+option fill 0
+= f1b36db279001cbf
+shape Triangle
+= f1b36db279001cbf
+color 0000FFFF
+= f1b36db279001cbf
+stroke 0 - 6,2 26,21
+= 73f1e98ef67d08cf
+option fill 1
+= 73f1e98ef67d08cf
+tool Line
+= 73f1e98ef67d08cf
+stroke 0 - 0,0 31,23
+= dd230b281e63e5a7
+tool Eraser
+= dd230b281e63e5a7
+brush 6
+= dd230b281e63e5a7
+stroke 0 - 16,0 16,23
+= 1db54dc7b738a197
+facepng noise-16x16.png
+= bfcb497c023bf3c4
+noise Simplex 0.6 0 1.0 0.2 3 0.5 0.2 8
+= e2d8f6cf36a61ebd
+undo
+= bfcb4a7c023bf577
+op flood 16 12 FF00FFFE
+= fa7ee0926cdfe0e7
+op outline 0 FFFFFFFF
+= 10c484eddfaf590c
+# a layer added to it has no mask
+layer add Free
+= 163a5b54c3dfca41
+stroke 0 - 0,0 31,23
+= 163a5b54c3dfca41
+tool Fill
+= 163a5b54c3dfca41
+stroke 0 - 0,0
+= 353aa3a2c209b8fd
+layer duplicate 0
+= feecddaf8a525a8a
+stroke 0 - 0,0
+= b82440853de11756
+facepng leaf-10x6.png
+= 778362f5163e9005
+undo
+= b82441853de11909
+face 20 20 0.1 0.2 0.93 0.77 4 0 0 1 0.1 0.8 1 0.13 0.7
+= 387c8a18d41bcebe
+color FF8800FF
+= 387c8a18d41bcebe
+tool Fill
+= 387c8a18d41bcebe
+stroke 0 - 10,10
+= 5d304aa5aa24a09b
+tool Pencil
+= 5d304aa5aa24a09b
+color 0088FFFF
+= 5d304aa5aa24a09b
+stroke 0 - 0,19 19,0
+= 9219229ff34acb6b
+# the cube net keeps its corners
+new 64 48
+= 4930b7daf1deec9e
+brush 9
+= 4930b7daf1deec9e
+color C08040FF
+= 4930b7daf1deec9e
+stroke 0 - 0,0 63,47
+= 51abee25891d99c7
+stroke 0 - 8,40 40,8 60,20
+= d3faf7ea354f84c7
+tool Fill
+= d3faf7ea354f84c7
+color 0000FFFF
+= d3faf7ea354f84c7
+stroke 0 - 24,8
+= fc0db6bf84ba51b3
+stroke 0 - 2,2
+= fbc174d4efffe8e3
+tool Shapes
+= fbc174d4efffe8e3
+shape Rectangle
+= fbc174d4efffe8e3
+stroke 0 - 10,10 50,40
+= 25876d8b5f366e23
+undo
+= fbc173d4efffe730
+tool Rectangle Selection
+= fbc173d4efffe730
+stroke 0 - 16,16 31,31
+= bceb2956a0e3ff29
+tool Move
+= bceb2956a0e3ff29
+stroke 0 - 20,20 10,8
+= bceb2956a0e3ff29
+confirm
+= 042b6a13f1b8a8b7
+undo
+= bceb2956a0e3ff29
+layer duplicate 0
+= b80ce6d32c194a50
+layer add More
+= b5495001dc6e68d9
+deselect
+= 0860635b84af4c12
+tool Fill
+= 0860635b84af4c12
+stroke 0 - 0,0
+= bf5ccbbeefb8b784
+face 64 48 0.25 0 0.75 1 6 0.25 0 0.75 0 1 0.5 0.75 1 0.25 1 0 0.5
+= 8be462e74aa2e17e
+stroke 0 - 32,24
+= 1fb243dcb50a482f
+tool Pencil
+= 1fb243dcb50a482f
+color FF00FFFF
+= 1fb243dcb50a482f
+stroke 0 - 0,24 63,24
+= b85d4ef1931f8067
+importpng opaque-24x24.png 64 48
+= 8152ffc8cd7c0e1e
+stroke 0 - 0,0 63,47
+= a3c22a08703591ff
+undo
+= 815300c8cd7c0fd1
+open net-64x48.omt
+= b781a294fefb20e3
+stroke 0 - 0,0 63,47
+= 2f84d069e9e13c7a

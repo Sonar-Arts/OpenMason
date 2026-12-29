@@ -1,0 +1,123 @@
+# The noise filter as its panel applies it
+new 24 24
+= 483803b2639a14ee
+noise Simplex 0.5 0 1.0 0.3 4 0.5 0.2 1234
+= 7d96ba7ff24a8dae
+undo
+= 483804b2639a16a1
+color C08040FF
+= 483804b2639a16a1
+tool Fill
+= 483804b2639a16a1
+stroke 0 - 1,1
+= bea2334abc390417
+noise Simplex 0.5 0 1.0 0.3 4 0.5 0.2 1234
+= a9076861c64820b7
+undo
+= bea2324abc390264
+noise Value 0.5 0 1.0 0.3 4 0.5 0.2 1234
+= 72be0f4796b2acbf
+undo
+= bea2324abc390264
+noise White 0.5 0 1.0 0.3 4 0.5 0.2 1234
+= fa582d467dbc3747
+undo
+= bea2324abc390264
+noise Simplex 1.0 1 1.0 0.0 1 0.5 0.0 0
+= 39da8f9c839b6b5f
+undo
+= bea2324abc390264
+noise Value 1.0 1 1.0 0.0 1 0.5 0.0 -1
+= a86849e35b898817
+undo
+= bea2324abc390264
+noise White 1.0 1 1.0 0.0 1 0.5 0.0 9223372036854775807
+= 0d5802cd24469bd3
+undo
+= bea2324abc390264
+noise Simplex 0.25 0 0.13 0.0 8 1.0 1.0 -9223372036854775808
+= ca3c6f07a6fd0b57
+undo
+= bea2324abc390264
+noise Value 0.8 0 0.37 1.0 3 0.0 0.5 77
+= 121438387b385217
+undo
+= bea2324abc390264
+noise White 0.8 1 2.5 0.2 2 0.9 0.7 42
+= 052ba30bebdf201b
+undo
+= bea2324abc390264
+noise Simplex 0.0 0 1.0 0.3 4 0.5 0.2 5
+= bea2334abc390417
+undo
+= bea2324abc390264
+noise Value 0.33 0 0.0 0.01 1 0.5 0.0 6
+= a3f0902b87ea8dab
+undo
+= bea2324abc390264
+redo
+= a3f0902b87ea8dab
+noise Value 0.4 0 1.0 0.1 2 0.7 0.3 99
+= e2aae8a64d009f27
+noise Simplex 0.4 1 1.0 0.1 2 0.7 0.3 99
+= 2a5f89ca7f5e4637
+undo
+= e2aae7a64d009d74
+undo
+= a3f08f2b87ea8bf8
+# in a selection, over see-through pixels
+open three-16x16.omt
+= 9e49ae43b280c184
+tool Rectangle Selection
+= 9e49ae43b280c184
+stroke 0 - 3,2 12,9
+= 28a509c607ba3996
+noise Simplex 0.7 0 1.0 0.5 5 0.8 0.1 31337
+= 23612c3ac00099be
+tool Selection Brush
+= 23612c3ac00099be
+brush 5
+= 23612c3ac00099be
+stroke 0 c 3,3 12,12
+= 363c4ac5a446cde8
+noise Value 0.9 1 1.0 0.25 3 0.2 0.6 31337
+= e2e0c9c4b5ddaa3b
+deselect
+= 981dc45acc70ecab
+undo
+= 688d37e99ee73989
+undo
+= 9e49af43b280c337
+redo
+= 688d37e99ee73989
+# a big one
+new 128 128
+= 5b31de83e60d530e
+color 7F7F7F7F
+= 5b31de83e60d530e
+tool Fill
+= 5b31de83e60d530e
+stroke 0 - 100,3
+= 8f442fed919a3637
+noise Simplex 0.5 0 1.0 0.3 4 0.5 0.2 208
+= dcd2f2b13107cb17
+noise Value 0.5 0 0.05 0.4 6 0.9 0.2 208
+= 8c5a26fba7ec3497
+undo
+= dcd2f1b13107c964
+noise White 0.2 1 1.0 0.0 8 0.5 0.0 208
+= d780478e527ce327
+open net-64x48.omt
+= b781a294fefb20e3
+noise Value 0.5 0 1.0 0.3 4 0.5 0.2 11
+= 673569990e4f705a
+new 64 48
+= 4930b7daf1deec9e
+tool Fill
+= 4930b7daf1deec9e
+stroke 0 - 20,20
+= 83afafc0490bafc7
+noise White 0.5 0 1.0 0.3 4 0.5 0.2 11
+= e5af676148ff198f
+undo
+= 83afaec0490bae14

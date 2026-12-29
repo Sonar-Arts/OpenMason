@@ -12,6 +12,7 @@ struct HostServices {
     std::function<void(std::string_view text)> show_status;
     std::function<Value()> project;                            // {name, path, target}, or null
     std::function<bool(std::string_view path)> open_file;
+    std::function<Value()> texture;                            // of the Texture Editor: {path, name, width, height}, or null
 };
 
 class PluginHost {

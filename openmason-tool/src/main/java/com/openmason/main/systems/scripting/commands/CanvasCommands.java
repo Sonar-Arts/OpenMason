@@ -26,7 +26,7 @@ import java.util.function.Consumer;
  * Scripted texture-editor canvas painting and layer management — the
  * {@code om.canvas} / {@code canvas_*} side of the scripting funnel.
  *
- * <p>Live-only: the texture editor window must be open (the surface is null
+ * <p>Live-only: a texture must be open (the surface is null
  * otherwise and every command raises a teaching error). Paint commands target
  * the ACTIVE layer and honor the editor's own semantics: layer shape mask and
  * active selection constrain writes, exactly like painting with the mouse.

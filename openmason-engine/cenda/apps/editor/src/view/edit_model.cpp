@@ -195,6 +195,15 @@ void EditModel::send_pictures(const MeshDocument& d) {
     }
 }
 
+void EditModel::show_picture(std::int32_t material, const paint::Pixels& picture) {
+    const auto it = std::ranges::find(materials_, material, &mmd_material::id);
+    if (it == materials_.end() || !it->texture) return;  // it has none yet: what is painted shows when the model gets it
+    glBindTexture(GL_TEXTURE_2D, it->texture);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, picture.width(), picture.height(), 0, GL_RGBA, GL_UNSIGNED_BYTE, picture.all().data());
+    glBindTexture(GL_TEXTURE_2D, 0);
+}
+
 Pickable EditModel::pickable(const Mat4& placed) const {
     Pickable p;
     p.mesh = mesh_.get();

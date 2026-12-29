@@ -199,10 +199,6 @@ public abstract class BaseToolbarRenderer {
         return KeybindRegistry.getInstance().getActionDisplayName(actionId, fallback);
     }
 
-    // ===========================
-    // Legacy methods for TextureEditorToolbarRenderer compatibility
-    // ===========================
-
     /**
      * Display a tooltip if the last item is hovered.
      */
@@ -210,69 +206,5 @@ public abstract class BaseToolbarRenderer {
         if (ImGui.isItemHovered()) {
             ImGui.setTooltip(tooltip);
         }
-    }
-
-    /**
-     * Apply custom button padding.
-     * Call {@link #popButtonPadding()} after rendering buttons.
-     */
-    protected void pushButtonPadding(float horizontal, float vertical) {
-        ImGui.pushStyleVar(ImGuiStyleVar.FramePadding, horizontal, vertical);
-    }
-
-    /**
-     * Remove custom button padding.
-     */
-    protected void popButtonPadding() {
-        ImGui.popStyleVar(1);
-    }
-
-    /**
-     * Render an icon button with optional highlighting.
-     */
-    protected boolean renderIconButton(int textureId, float size, String tooltip, boolean highlighted) {
-        if (highlighted) {
-            pushHighlightedFlatButtonStyle();
-        }
-
-        boolean clicked = ImGui.imageButton("##icon" + textureId, textureId, size, size);
-
-        if (highlighted) {
-            popHighlightedFlatButtonStyle();
-        }
-
-        if (tooltip != null && !tooltip.isEmpty()) {
-            renderTooltip(tooltip);
-        }
-
-        return clicked;
-    }
-
-    /**
-     * Render a standard button with optional highlighting.
-     */
-    protected boolean renderButton(String label, String tooltip, boolean highlighted) {
-        if (highlighted) {
-            pushHighlightedFlatButtonStyle();
-        }
-
-        boolean clicked = ImGui.button(label);
-
-        if (highlighted) {
-            popHighlightedFlatButtonStyle();
-        }
-
-        if (tooltip != null && !tooltip.isEmpty()) {
-            renderTooltip(tooltip);
-        }
-
-        return clicked;
-    }
-
-    /**
-     * Render a standard button without highlighting.
-     */
-    protected boolean renderButton(String label, String tooltip) {
-        return renderButton(label, tooltip, false);
     }
 }

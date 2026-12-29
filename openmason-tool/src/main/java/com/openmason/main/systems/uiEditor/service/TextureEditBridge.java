@@ -8,7 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * "Edit texture" between the UI editor and the Texture Editor (#294). OMT textures open as they
+ * "Edit texture" between the UI editor and the Texture Editor (#294), which here means the textures the tex_* tools have
+ * open: the editor with a window is the C++ one (#208). OMT textures open as they
  * are. A game texture container (a registered
  * {@code TextureDecoder}, #88) opens through its layered OMT source ({@link UiImageAssets#omtSourceFor});
  * when the Texture Editor saves that OMT the container is re-wrapped with its own identity, so the UI

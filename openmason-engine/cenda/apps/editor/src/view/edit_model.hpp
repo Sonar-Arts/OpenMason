@@ -2,6 +2,7 @@
 #pragma once
 
 #include "model/mesh_rig.hpp"
+#include "paint/pixels.hpp"
 #include "view/pick.hpp"
 
 #include "mason/model_draw.h"
@@ -21,6 +22,9 @@ public:
     // The same: how the shape keys stand, and which vertex groups do not show. Edges and vertices are still picked where the overlay draws them, on
     // the mesh as it is without that.
     void show(const MeshDocument& document, const ShapePreview& preview);
+
+    // This on a material until the next follow() that brings pictures: somebody is painting it.
+    void show_picture(std::int32_t material, const paint::Pixels& picture);
 
     bool empty() const { return !plan_; }
     // A part is shown elsewhere than its vertices are: it is being moved.

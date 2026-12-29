@@ -1,0 +1,271 @@
+# Copy, cut, paste, and the move that follows a paste
+new 20 20
+= 1e0b2e37c2b3e0ae
+paste
+= 1e0b2e37c2b3e0ae
+copy
+= 1e0b2e37c2b3e0ae
+cut
+= 1e0b2e37c2b3e0ae
+open three-16x16.omt
+= 9e49ae43b280c184
+layer active 0
+= 895d9e18e3b58453
+paste
+= 895d9e18e3b58453
+copy
+= 895d9e18e3b58453
+tool Rectangle Selection
+= 895d9e18e3b58453
+stroke 0 - 2,2 7,6
+= deb9374a9b01c701
+copy
+= deb9374a9b01c701
+paste
+= deb5d14a9afee3d8
+confirm
+= deb5d14a9afee3d8
+settle
+= deb5d14a9afee3d8
+undo
+= deb9364a9b01c54e
+undo
+= deb9364a9b01c54e
+# pasted, moved, confirmed; the tool from before comes back
+tool Rectangle Selection
+= deb9364a9b01c54e
+stroke 0 - 2,2 7,6
+= deb9364a9b01c54e
+cut
+= b0795245789cc8f7
+undo
+= deb9364a9b01c54e
+cut
+= b0795245789cc8f7
+paste
+= deb5d14a9afee3d8
+~stroke 0 - 3,3 10,10
+= 0a6ad62d575a30e2
+up
+= deb5d14a9afee3d8
+confirm
+= aca4600253ae10a0
+stroke 0 - 1,1 3,3
+= eaa2881ed99579b7
+undo
+= deb5d24a9afee58b
+undo
+= b0795145789cc744
+undo
+= deb9364a9b01c54e
+redo
+= b0795145789cc744
+redo
+= deb5d24a9afee58b
+redo
+= aca4600253ae10a0
+# pasted, moved, cancelled
+tool Pencil
+= aca4600253ae10a0
+paste
+= f86dc0acb5caa3e3
+stroke 0 - 3,3 9,4
+= f86dc0acb5caa3e3
+cancel
+= 9f63d968540f09a4
+stroke 0 - 0,0 5,5
+= 0733006bdec49125
+undo
+= 9f63d968540f09a4
+paste
+= f86dc0acb5caa3e3
+cancel
+= 9f63da68540f0b57
+cancel
+= 9f63da68540f0b57
+# twice; over a selection that is elsewhere; undone while it floats
+tool Rectangle Selection
+= 9f63da68540f0b57
+stroke 0 - 9,9 14,14
+= 5c3af2c935f441f6
+copy
+= 5c3af2c935f441f6
+stroke 0 - 0,0 3,3
+= c1365cdc7e456be2
+paste
+= 5c3af2c935f441f6
+stroke 0 - 10,10 4,4
+= 5c3af2c935f441f6
+paste
+= 5c3af2c935f441f6
+stroke 0 - 10,10 12,8
+= 5c3af2c935f441f6
+confirm
+= 8073c4c940ae5034
+confirm
+= 8073c4c940ae5034
+undo
+= 5c3af3c935f443a9
+stroke 0 - 0,0 11,11
+= 5c3af3c935f443a9
+paste
+= 5c3af2c935f441f6
+confirm
+= 5c3af2c935f441f6
+undo
+= 5c3af3c935f443a9
+deselect
+= 9f63d968540f09a4
+tool Pencil
+= 9f63d968540f09a4
+paste
+= 5c3af2c935f441f6
+stroke 0 - 10,10 7,7
+= 5c3af2c935f441f6
+undo
+= 5c3af3c935f443a9
+confirm
+= a49a05f9fb8bd068
+undo
+= 5c3af3c935f443a9
+deselect
+= 9f63d968540f09a4
+# see-through pixels, both ways
+layer active 1
+= b2d9540c23e7990f
+tool Selection Brush
+= b2d9540c23e7990f
+brush 7
+= b2d9540c23e7990f
+stroke 0 - 5,5 9,9
+= d23748810c9aa9f6
+copy
+= d23748810c9aa9f6
+deselect
+= b2d9540c23e7990f
+layer active 2
+= de99ed1f9aa4657e
+paste
+= e66b099798990e96
+rotate - 90 90
+= e66b099798990e96
+confirm
+= 04f7d003112fab8d
+undo
+= e66b0a9798991049
+option skip 0
+= e66b0a9798991049
+deselect
+= 62766508b7726921
+paste
+= fbafb3b431ef48f6
+handle SCALE_SOUTH_EAST - 12,12 15,15
+= fbafb3b431ef48f6
+deselect
+= 95128c80a8138fe6
+undo
+= fbafb4b431ef4aa9
+undo
+= e66b0a9798991049
+option skip 1
+= e66b0a9798991049
+# into a smaller texture; partly outside
+new 9 9
+= 284970a6a0dd22fe
+paste
+= 54e6b7e09d2e1793
+stroke 0 - 5,5 1,1
+= 54e6b7e09d2e1793
+settle
+= f036f88969bf9aaa
+tool Rectangle Selection
+= f036f88969bf9aaa
+stroke 0 - 0,0 8,8
+= 1268c64efa234637
+cut
+= c3c5412731727ccf
+stroke 0 - 7,7 8,8
+= f6670adb10f47d26
+paste
+= fad1f5aec9804a03
+tool Pencil
+= fad1f5aec9804a03
+settle
+= fad1f5aec9804a03
+undo
+= c3c5402731727b1c
+delete
+= c3c5402731727b1c
+undo
+= 1268c54efa234484
+# another texture while a paste floats
+paste
+= 1268c64efa234637
+stroke 0 - 4,4 6,6
+= 1268c64efa234637
+new 12 12
+= 5adb141c639695ce
+paste
+= 6a8ef5769b893147
+confirm
+= 6a8ef5769b893147
+tool Pencil
+= 6a8ef5769b893147
+stroke 0 - 0,0 11,11
+= 2b0f354b749e42cf
+# undone while it floats and then cancelled: cancelling undoes one step more, if it was moved before
+new 16 16
+= f0594d1494fe786e
+tool Pencil
+= f0594d1494fe786e
+brush 2
+= f0594d1494fe786e
+color FF8800FF
+= f0594d1494fe786e
+stroke 0 - 2,2 6,2
+= bd78dafa01c64507
+color 0088FFFF
+= bd78dafa01c64507
+stroke 0 - 2,5 6,5
+= b0ea8b030e264c97
+tool Rectangle Selection
+= b0ea8b030e264c97
+stroke 0 - 1,1 7,6
+= 25e0c088f5a87b79
+copy
+= 25e0c088f5a87b79
+paste
+= 25e0c088f5a87b79
+stroke 0 - 3,3 9,9
+= 25e0c088f5a87b79
+undo
+= 25e0bf88f5a879c6
+cancel
+= bd78d9fa01c64354
+redo
+= b0ea8a030e264ae4
+redo
+= b0ea8b030e264c97
+redo
+= b0ea8b030e264c97
+# another tool while it floats: the paste ends when something settles it
+tool Rectangle Selection
+= b0ea8b030e264c97
+stroke 0 - 1,1 7,6
+= 25e0c088f5a87b79
+paste
+= 25e0c088f5a87b79
+stroke 0 - 3,3 8,8
+= 25e0c088f5a87b79
+tool Pencil
+= 25e0c088f5a87b79
+cancel
+= b0ea8b030e264c97
+stroke 0 - 12,1 12,12
+= 43a28f3e54c0c5af
+settle
+= 43a28f3e54c0c5af
+stroke 0 - 13,1 13,12
+= a38b6b467b68ac67
+undo
+= 852a2ed9856f7e6c

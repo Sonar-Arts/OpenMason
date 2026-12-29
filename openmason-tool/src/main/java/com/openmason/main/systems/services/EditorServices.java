@@ -6,7 +6,7 @@ import com.openmason.main.systems.mcp.approval.ApprovalGate;
 import com.openmason.main.systems.mcp.approval.SaveSheetGate;
 import com.openmason.main.systems.menus.dialogs.FileDialogService;
 import com.openmason.main.systems.menus.panes.propertyPane.PropertyPanelImGui;
-import com.openmason.main.systems.menus.textureCreator.TextureCreatorImGui;
+import com.openmason.main.systems.menus.textureCreator.TextureSession;
 import com.openmason.main.systems.scene.SceneSession;
 import com.openmason.main.systems.stateHandling.ModelState;
 import com.openmason.main.systems.uiEditor.view.UiEditorWorkspace;
@@ -59,12 +59,8 @@ public final class EditorServices {
         return get(FileDialogService.class);
     }
 
-    public TextureCreatorImGui getTextureCreator() {
-        return get(TextureCreatorImGui.class);
-    }
-
-    public TextureEditorPresenter getTextureEditorPresenter() {
-        return get(TextureEditorPresenter.class);
+    public TextureSession getTextureSession() {
+        return get(TextureSession.class);
     }
 
     public PropertyPanelImGui getPropertyPanel() {

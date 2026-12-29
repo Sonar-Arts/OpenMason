@@ -1,0 +1,81 @@
+# Rotations as the editor's frames run them: the frame of the release tells the move tool first (see TextureStepsFixtureTest.rotate)
+importpng opaque-24x24.png 24 24
+= dc62c2a85b951d8e
+tool Rectangle Selection
+= dc62c2a85b951d8e
+stroke 0 - 8,6 14,12
+= 703e1afe552f4744
+tool Move
+= 703e1afe552f4744
+rotateframe - -60
+= 703e1afe552f4744
+confirm
+= 703e1afe552f4744
+stroke 0 - 11,9 12,9
+= 703e1afe552f4744
+confirm
+= f07998aa4286a0d5
+undo
+= 703e1bfe552f48f7
+tool Rectangle Selection
+= 703e1bfe552f48f7
+stroke 0 - 8,6 14,12
+= 703e1bfe552f48f7
+tool Move
+= 703e1bfe552f48f7
+~rotateframe - -60
+= 5badb49bb06ac7b7
+up
+= 703e1bfe552f48f7
+settle
+= 703e1bfe552f48f7
+tool Rectangle Selection
+= 703e1bfe552f48f7
+stroke 0 - 8,6 14,12
+= 703e1bfe552f48f7
+tool Move
+= 703e1bfe552f48f7
+stroke 0 - 11,9 13,9
+= 703e1bfe552f48f7
+rotateframe - 45 45
+= 703e1bfe552f48f7
+confirm
+= c9e1c8b707ac7406
+undo
+= 703e1bfe552f48f7
+tool Rectangle Selection
+= 703e1bfe552f48f7
+stroke 0 - 8,6 14,12
+= 703e1bfe552f48f7
+tool Move
+= 703e1bfe552f48f7
+copy
+= 703e1bfe552f48f7
+paste
+= 704180fe55322a6d
+rotateframe s 100
+= 704180fe55322a6d
+confirm
+= 704180fe55322a6d
+settle
+= 704180fe55322a6d
+undo
+= 703e1bfe552f48f7
+tool Rectangle Selection
+= 703e1bfe552f48f7
+stroke 0 - 8,6 14,12
+= 703e1bfe552f48f7
+tool Move
+= 703e1bfe552f48f7
+stroke 0 - 11,9 13,9
+= 703e1bfe552f48f7
+~rotateframe - 80
+= a94b65c364bc037f
+cancel
+= 703e1bfe552f48f7
+up
+= 703e1bfe552f48f7
+confirm
+= 703e1bfe552f48f7
+cancel
+= dc62c3a85b951f41

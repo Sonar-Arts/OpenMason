@@ -41,7 +41,7 @@ import java.util.Objects;
 /**
  * Sprite-sheet authoring (#294): named regions, nine-slice insets, pivots, logical sizes, fill
  * and sampling, tint/opacity, animation frames and per-state skins over a texture the Texture
- * Editor owns. Only metadata is edited here; the texture opens in the Texture Editor.
+ * Editor owns. Only metadata is edited here.
  *
  * <p>Canvas: drag on empty texels to draw a region, drag a region to move it, its edges to resize
  * it and the dashed slice guides to set insets; wheel zooms, middle or right drag pans. Edits
@@ -294,7 +294,7 @@ final class SpritesPanel implements AutoCloseable {
             ctx.editTexture(textureId);
         }
         if (ImGui.isItemHovered()) {
-            ImGui.setTooltip("Open " + textureId + " in the Texture Editor; saving it updates every document");
+            ImGui.setTooltip("Open " + textureId + " for the tex_* tools; saving it updates every document");
         }
         if (draft.dirty()) {
             ImGui.sameLine();

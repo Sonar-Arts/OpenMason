@@ -204,6 +204,7 @@ Value PluginHost::call(const Plugin& p, std::string_view function, const Value& 
         return services_.open_file && services_.open_file(required(a, "path"));
     }
     if (function == "project.current") return services_.project ? services_.project() : Value();
+    if (function == "texture.current") return services_.texture ? services_.texture() : Value();
     if (function == "target.active") {
         const GameTarget* t = targets_.active();
         if (!t) return {};

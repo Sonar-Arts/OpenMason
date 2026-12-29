@@ -70,7 +70,7 @@ public final class UiEditorContext implements AutoCloseable {
     public String timelineRequest;
 
     // ── textures and sprites (#294) ──
-    /** Routes "Edit texture" to the Texture Editor (SBTs through their OMT source). */
+    /** Routes "Edit texture" to the textures the tex_* tools have open (SBTs through their OMT source). */
     public final com.openmason.main.systems.uiEditor.service.TextureEditBridge textures =
         new com.openmason.main.systems.uiEditor.service.TextureEditBridge();
     private com.openmason.main.systems.uiEditor.service.TextureEditBridge.Opener textureEditor;
@@ -206,14 +206,15 @@ public final class UiEditorContext implements AutoCloseable {
         }
     }
 
-    /** Installed by the host application: opens an OMT in the Texture Editor. */
+    /** Installed by the host application: opens an OMT for the tex_* tools. */
     public void setTextureEditor(com.openmason.main.systems.uiEditor.service.TextureEditBridge.Opener opener) {
         this.textureEditor = opener;
     }
 
     /**
-     * Opens the texture behind an image reference (a texture id or {@code sheet#sprite}) in the
-     * Texture Editor; a refusal (embedded snapshot, packaged asset, flat PNG) lands in the status line.
+     * Opens the texture behind an image reference (a texture id or {@code sheet#sprite}) for the
+     * tex_* tools (the Texture Editor is the C++ editor's, #208); that, or a refusal (embedded snapshot, packaged
+     * asset, flat PNG), lands in the status line.
      */
     public void editTexture(String ref) {
         UiEditorDocument d = doc();
@@ -222,7 +223,7 @@ public final class UiEditorContext implements AutoCloseable {
         }
         String problem = textures.edit(com.openmason.main.systems.uiEditor.service.UiImageAssets.editableTexture(
             d.archive(), ref, project), textureEditor);
-        d.setLastMessage(problem);
+        d.setLastMessage(problem != null ? problem : "Opened " + ref + " for the tex_* tools");
     }
 
     /**

@@ -16,7 +16,7 @@ import com.openmason.main.systems.services.StatusService;
 import com.openmason.main.systems.services.ViewportOperationService;
 import com.openmason.main.systems.stateHandling.ModelState;
 import com.openmason.main.systems.stateHandling.UIVisibilityState;
-import com.openmason.main.systems.menus.textureCreator.TextureCreatorImGui;
+import com.openmason.main.systems.menus.textureCreator.TextureSession;
 import com.openmason.main.systems.menus.dialogs.AboutDialog;
 import com.openmason.main.systems.menus.dialogs.DeleteAssetDialog;
 import com.openmason.main.systems.menus.dialogs.FileDialogService;
@@ -81,8 +81,8 @@ public class MainImGuiInterface implements ProjectBrowserListener {
     // Viewport
     private ViewportController viewport3D;
 
-    // Texture editor (set after construction via setTextureCreatorInterface)
-    private TextureCreatorImGui textureCreatorImGui;
+    // The open textures (set after construction via setTextureSession)
+    private TextureSession textureSession;
 
     // Delete-asset confirmation dialog (shown from the Project Browser's Delete… menu)
     private final DeleteAssetDialog deleteAssetDialog = new DeleteAssetDialog();
@@ -269,17 +269,15 @@ public class MainImGuiInterface implements ProjectBrowserListener {
 
             // Initialize unified preferences window after components are created
             // (needs viewport and property panel for real-time updates)
-            // Note: TextureCreatorImGui will be set later from OpenMasonApp after it's created
             this.preferencesWindow = new PreferencesWindow(
                     uiVisibilityState.getShowPreferencesWindow(),
                     registries.preferencePages(),
                     preferencesManager,
                     themeManager,
-                    null, // TextureCreatorImGui set later via setTextureCreatorInterface()
                     viewport3D,
                     propertyPanelImGui
             );
-            logger.debug("Unified preferences window initialized (TextureCreatorImGui will be set later)");
+            logger.debug("Unified preferences window initialized");
 
         } catch (Exception e) {
             logger.error("Failed to initialize components", e);
@@ -369,7 +367,7 @@ public class MainImGuiInterface implements ProjectBrowserListener {
 
         if (!isWorkspaceShown(com.openmason.main.systems.layout.BuiltinWorkspaces.MODELING)) {
             // Scene is neither the main window's front tab nor a visible window of its own: its
-            // panels stay docked but hidden (the UI and Texture workspaces draw their own).
+            // panels stay docked but hidden (the other workspaces draw their own).
             aboutDialog.render();
             if (fileMenuHandler != null && fileMenuHandler.getHomeScreenDialog() != null) {
                 fileMenuHandler.getHomeScreenDialog().render();
@@ -442,7 +440,7 @@ public class MainImGuiInterface implements ProjectBrowserListener {
         }
         boolean deleted = projectBrowserImGui.getController().deleteAsset(entry);
         assetEditorDetacher.afterDelete(entry, deleted, getModelState(),
-                textureCreatorImGui != null ? textureCreatorImGui.getController() : null);
+                textureSession != null ? textureSession.getController() : null);
     }
 
     /**
@@ -491,8 +489,8 @@ public class MainImGuiInterface implements ProjectBrowserListener {
 
     /**
      * Supplier of the open project's root folder (the directory the .OMP lives in),
-     * or null when no project is loaded. Shared with other save dialogs (e.g. the
-     * texture editor) so their file dialogs start in the project root too.
+     * or null when no project is loaded. Shared with other save dialogs so
+     * their file dialogs start in the project root too.
      */
     public java.util.function.Supplier<String> getProjectDirectorySupplier() {
         return projectLifecycle.getProjectDirectorySupplier();
@@ -651,13 +649,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
         return preferencesWindow;
     }
 
-    /**
-     * Get the texture creator interface, or null if not yet wired.
-     */
-    public TextureCreatorImGui getTextureCreator() {
-        return textureCreatorImGui;
-    }
-
     /** Assistant chat pane (installed by the app shell once the harness exists). */
     private com.openmason.main.systems.assistant.ui.AssistantPaneImGui assistantPane;
 
@@ -666,7 +657,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
     }
 
     private com.openmason.main.systems.services.ScriptingPresenter scriptingPresenter;
-    private com.openmason.main.systems.services.TextureEditorPresenter textureEditorPresenter;
 
     public void setScriptingPresenter(com.openmason.main.systems.services.ScriptingPresenter presenter) {
         this.scriptingPresenter = presenter;
@@ -677,44 +667,16 @@ public class MainImGuiInterface implements ProjectBrowserListener {
         return scriptingPresenter;
     }
 
-    /** Install the shell's texture editor window control. */
-    public void setTextureEditorPresenter(com.openmason.main.systems.services.TextureEditorPresenter presenter) {
-        this.textureEditorPresenter = presenter;
-        services.put(com.openmason.main.systems.services.TextureEditorPresenter.class, presenter);
-    }
-
-    /** @return the texture editor window control, or null before the shell wires it */
-    public com.openmason.main.systems.services.TextureEditorPresenter getTextureEditorPresenter() {
-        return textureEditorPresenter;
-    }
-
-    /**
-     * Sets the TextureCreatorImGui instance for unified preferences.
-     */
-    public void setTextureCreatorInterface(TextureCreatorImGui textureCreatorImGui) {
-        this.textureCreatorImGui = textureCreatorImGui;
-        services.put(TextureCreatorImGui.class, textureCreatorImGui);
-        if (preferencesWindow != null) {
-            preferencesWindow.setTextureCreatorImGui(textureCreatorImGui);
-            logger.debug("TextureCreatorImGui wired up to unified preferences window");
-        } else {
-            logger.warn("Cannot set TextureCreatorImGui - unified preferences window not initialized");
-        }
-
-        // The saved .OMT the Texture Editor holds (only project files, never PNG-backed sessions):
-        // what asset kinds' texture exports read (#88), and the gate of their Tools-menu entries.
+    /** The open textures of the {@code tex_*} tools; an asset kind's texture export reads the saved .OMT among them (#88). */
+    public void setTextureSession(TextureSession textureSession) {
+        this.textureSession = textureSession;
+        services.put(TextureSession.class, textureSession);
+        // Only project files, never PNG-backed sessions.
         com.openmason.api.asset.TextureSource textureSource = () -> {
-            if (textureCreatorImGui == null) return null;
-            var state = textureCreatorImGui.getState();
-            if (state == null || !state.isProjectFile() || !state.hasFilePath()) {
-                return null;
-            }
-            return state.getCurrentFilePath();
+            var state = textureSession.getState();
+            return state.isProjectFile() && state.hasFilePath() ? state.getCurrentFilePath() : null;
         };
         services.put(com.openmason.api.asset.TextureSource.class, textureSource);
-        if (textureCreatorImGui != null) {
-            textureCreatorImGui.setTextureActions(registries::textureActions, textureSource::currentOmtPath);
-        }
     }
 
     /**

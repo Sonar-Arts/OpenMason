@@ -2,20 +2,19 @@
 
 The texture editor is a layered pixel canvas with document tabs: every open
 texture — a .omt project, a new canvas, or a model face — is its own tab with
-its own layers, undo history, selection and view. You can open textures
-yourself; the user does not have to. You never close the editor itself (that
-is the user's call), only documents.
+its own layers, undo history, selection and view. It has no window here: the
+user sees a painted face on the model, not the canvas (the Texture Editor to
+paint in by hand is the C++ editor's), so show results with `canvas_capture`.
 
 ## Documents
-1. `tex_open_editor {face_id}` — open a model face as a tab exactly like the
-   property panel's "Edit Texture" button: material created if missing, GPU
+1. `tex_open_editor {face_id}` — open a model face as a tab: material created if missing, GPU
    pixels loaded, canvas masked to the face polygon, edits live-preview on the
    model. A face that is already open is just focused (its layers kept).
    `tex_open_editor {width, height}` opens a new untitled canvas tab;
    `tex_load_project {file_path}` opens a .omt as a tab (focuses it if open).
-   No args just shows the editor. The opened tab becomes ACTIVE.
+   The opened tab becomes ACTIVE.
 2. Paint with the `tex_*` tools below. They act on the ACTIVE tab's active
-   layer and honour its face mask + selection, like the mouse does. Pass
+   layer and honour its face mask + selection. Pass
    `document: "<id>"` to work on another open tab without switching to it.
 3. `tex_flush` pushes the active face tab's edits to the model (then
    `viewport_capture`). `tex_save_project {document}` saves any tab (re-saves
@@ -65,15 +64,15 @@ first. `tex_outline` grows a 1-px border (or `inside:true` recolours the edge
 row); with no colour each pixel is a darker, cooler shade of its neighbour —
 never flat black. `tex_set_selection {rect}` constrains everything after it.
 
-## Handing the user a setup
-`tex_set_tool {tool, color}` picks the interactive toolbar tool (Pencil,
-Eraser, Fill, Line, Shapes, Color Picker, selections…) and paint colour;
+## Current tool
+`tex_set_tool {tool, color}` picks the current tool (Pencil, Eraser, Fill,
+Line, Shapes, Color Picker, selections…) and paint colour;
 `tex_set_symmetry {mode: none|horizontal|vertical|quadrant, offset_x,
-offset_y, show_axes}` mirrors their brush strokes.
+offset_y, show_axes}` mirrors its strokes. Neither changes what the drawing
+tools above do.
 
 ## Palettes — the user's swatches
-`tex_palette_list` shows the saved palettes (colour panel + palette strip) as
-hex; paint with those colours to match the user's look. `tex_palette_create
+`tex_palette_list` shows the saved palettes as hex; paint with those colours to match the user's look. `tex_palette_create
 {name, colors}` builds a ramp and makes it active (omit colors for DB32);
 `tex_palette_switch`, `tex_palette_add_swatches {colors}`,
 `tex_palette_remove_swatch {index|color}` and `tex_palette_delete {name}`

@@ -1,0 +1,186 @@
+# Mirrored strokes, offsets, and the tools that take part
+new 17 16
+= 01047d478052dc29
+tool Pencil
+= 01047d478052dc29
+color FF0000FF
+= 01047d478052dc29
+symmetry HORIZONTAL 0 0
+= 01047d478052dc29
+color FFCC0040
+= 01047d478052dc29
+stroke 0 - 1,1 6,4
+= 249eee29e452d2c0
+stroke 0 - 8,3 8,12
+= 77975a9d2ca0fbe0
+stroke 0 - 2,7 12,8
+= 2bc3f312e76bce60
+stroke 0 - 0,0 16,15
+= 24aeeebef79062e0
+undo
+= 2bc3f412e76bd013
+symmetry VERTICAL 0 0
+= 2bc3f412e76bd013
+color FFFFFFFF
+= 2bc3f412e76bd013
+stroke 0 - 1,1 6,4
+= 9575264a24c23f00
+stroke 0 - 8,3 8,12
+= 807e36bb09df5410
+stroke 0 - 2,7 12,8
+= 2d19e08c5f79f4d0
+stroke 0 - 0,0 16,15
+= 93d0887f99ad1890
+undo
+= 2d19e18c5f79f683
+symmetry QUADRANT 0 0
+= 2d19e18c5f79f683
+color 80402080
+= 2d19e18c5f79f683
+stroke 0 - 1,1 6,4
+= e7f5bebb2e5bb690
+stroke 0 - 8,3 8,12
+= 5b9df6ea08f44680
+stroke 0 - 2,7 12,8
+= fd1d7e554f879980
+stroke 0 - 0,0 16,15
+= 07145c1185ca4180
+undo
+= fd1d7f554f879b33
+symmetry VERTICAL 3 0
+= fd1d7f554f879b33
+stroke 0 - 9,1 12,9
+= 5ba237c316c80900
+symmetry HORIZONTAL 0 -5
+= 5ba237c316c80900
+stroke 0 - 9,1 12,9
+= bef81de9f16cba00
+symmetry QUADRANT -4 6
+= bef81de9f16cba00
+brush 3
+= bef81de9f16cba00
+stroke 0 - 3,3 9,13
+= b9115e0634741100
+brush 4
+= b9115e0634741100
+stroke 0 - 3,3 9,13
+= 8cdb3e4c808ff500
+undo
+= b9115f06347412b3
+undo
+= bef81ee9f16cbbb3
+tool Eraser
+= bef81ee9f16cbbb3
+brush 2
+= bef81ee9f16cbbb3
+symmetry QUADRANT 0 0
+= bef81ee9f16cbbb3
+stroke 0 - 2,2 7,9
+= a2e81b0f22d0d400
+symtool EraserTool 0
+= a2e81b0f22d0d400
+stroke 0 - 1,9 7,9
+= ac05e98265353b00
+symtool EraserTool 1
+= ac05e98265353b00
+# the other tools do not mirror, whatever is switched on
+tool Line
+= ac05e98265353b00
+symtool LineTool 1
+= ac05e98265353b00
+stroke 0 - 1,1 5,3
+= cf0dcdd4af8d6180
+tool Fill
+= cf0dcdd4af8d6180
+symtool FillTool 1
+= cf0dcdd4af8d6180
+stroke 0 - 0,15
+= d2a81e9c7bd65b00
+tool Shapes
+= d2a81e9c7bd65b00
+symtool ShapeTool 1
+= d2a81e9c7bd65b00
+stroke 0 - 1,1 4,4
+= 72111da3d6f1f900
+tool Selection Brush
+= 72111da3d6f1f900
+symtool SelectionBrushTool 1
+= 72111da3d6f1f900
+stroke 0 - 2,2 5,5
+= dd8a724b6180a2e0
+tool Pencil
+= dd8a724b6180a2e0
+stroke 0 - 0,2 16,2
+= dd8a724b6180a2e0
+deselect
+= 72111da3d6f1f900
+symtool PencilTool 0
+= 72111da3d6f1f900
+stroke 0 - 0,2 16,2
+= 72111da3d6f1f900
+symtool PencilTool 1
+= 72111da3d6f1f900
+new 20 13
+= 361138bf2d6084e1
+symmetry HORIZONTAL -6 0
+= 361138bf2d6084e1
+brush 5
+= 361138bf2d6084e1
+color 80402080
+= 361138bf2d6084e1
+stroke 0 - 4,11 -2,8 -1,15 -3,14
+= fd8fc37be7a3bfb8
+symmetry QUADRANT 1 -3
+= fd8fc37be7a3bfb8
+brush 5
+= fd8fc37be7a3bfb8
+color FFCC0040
+= fd8fc37be7a3bfb8
+stroke 0 - 17,3 22,1 22,-3 22,-3
+= f95ae563ca6746d8
+symmetry HORIZONTAL -4 0
+= f95ae563ca6746d8
+brush 3
+= f95ae563ca6746d8
+color 00FF00FF
+= f95ae563ca6746d8
+stroke 0 - 3,10 8,15 5,11 -3,7
+= 8dcf7a1f47829d38
+symmetry VERTICAL -6 2
+= 8dcf7a1f47829d38
+brush 2
+= 8dcf7a1f47829d38
+color 000000FF
+= 8dcf7a1f47829d38
+stroke 0 - 4,1 -2,-2 2,5 6,13
+= 3b511c16d8c75cd0
+symmetry HORIZONTAL -5 6
+= 3b511c16d8c75cd0
+brush 4
+= 3b511c16d8c75cd0
+color FFFFFFFF
+= 3b511c16d8c75cd0
+stroke 0 - 6,3 8,-3 8,-3 15,-3
+= e4c84c2de5478ab8
+symmetry QUADRANT 1 -5
+= e4c84c2de5478ab8
+brush 3
+= e4c84c2de5478ab8
+color 0000FFFF
+= e4c84c2de5478ab8
+stroke 0 - 8,9 6,11 13,6 16,-2
+= 21cd94aeaa4c6fd8
+symmetry HORIZONTAL 4 5
+= 21cd94aeaa4c6fd8
+brush 3
+= 21cd94aeaa4c6fd8
+color FFFFFFFF
+= 21cd94aeaa4c6fd8
+stroke 0 - 15,0 20,-3 18,-3 19,4
+= 4b4cbc254778d620
+undo
+= 21cd95aeaa4c718b
+symmetry NONE 0 0
+= 21cd95aeaa4c718b
+stroke 0 - 0,0 19,12
+= c80a2f45ff6ee738

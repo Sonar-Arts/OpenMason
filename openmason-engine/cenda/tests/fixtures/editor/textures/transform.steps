@@ -1,0 +1,419 @@
+# Scaling and rotating a selection with the handles, several times before it is confirmed
+importpng opaque-24x24.png 24 24
+= dc62c2a85b951d8e
+tool Rectangle Selection
+= dc62c2a85b951d8e
+stroke 0 - 8,8 14,12
+= 0797a2fefb1437f6
+tool Move
+= 0797a2fefb1437f6
+~handle SCALE_NORTH_WEST - 8,8 4,11 13,4
+= 79820021455c967a
+up
+= 0797a2fefb1437f6
+confirm
+= 72417f32947b0d91
+undo
+= 0797a3fefb1439a9
+tool Rectangle Selection
+= 0797a3fefb1439a9
+stroke 0 - 8,8 14,12
+= 0797a3fefb1439a9
+tool Move
+= 0797a3fefb1439a9
+handle SCALE_NORTH - 11,8 7,11 16,4
+= 0797a3fefb1439a9
+confirm
+= c09c2a59393a7126
+undo
+= 0797a3fefb1439a9
+tool Rectangle Selection
+= 0797a3fefb1439a9
+stroke 0 - 8,8 14,12
+= 0797a3fefb1439a9
+tool Move
+= 0797a3fefb1439a9
+~handle SCALE_NORTH_EAST - 14,8 10,11 19,4
+= 8da36e53c45956b1
+up
+= 0797a3fefb1439a9
+confirm
+= 841d2839cd45d7e4
+undo
+= 0797a3fefb1439a9
+tool Rectangle Selection
+= 0797a3fefb1439a9
+stroke 0 - 8,8 14,12
+= 0797a3fefb1439a9
+tool Move
+= 0797a3fefb1439a9
+~handle SCALE_EAST - 14,11 10,14 19,7
+= d49bf306ae288b99
+up
+= 0797a3fefb1439a9
+confirm
+= d75ac8c4b31f0794
+undo
+= 0797a3fefb1439a9
+tool Rectangle Selection
+= 0797a3fefb1439a9
+stroke 0 - 8,8 14,12
+= 0797a3fefb1439a9
+tool Move
+= 0797a3fefb1439a9
+~handle SCALE_SOUTH_EAST - 14,13 10,16 19,9
+= b4e2258b97a1929b
+up
+= 0797a3fefb1439a9
+confirm
+= dc8119f0fd663fe3
+undo
+= 0797a3fefb1439a9
+tool Rectangle Selection
+= 0797a3fefb1439a9
+stroke 0 - 8,8 14,12
+= 0797a3fefb1439a9
+tool Move
+= 0797a3fefb1439a9
+handle SCALE_SOUTH - 11,13 7,16 16,9
+= 0797a3fefb1439a9
+confirm
+= 4f7367f5b09dfb52
+undo
+= 0797a3fefb1439a9
+tool Rectangle Selection
+= 0797a3fefb1439a9
+stroke 0 - 8,8 14,12
+= 0797a3fefb1439a9
+tool Move
+= 0797a3fefb1439a9
+~handle SCALE_SOUTH_WEST - 8,13 4,16 13,9
+= aedcbe0ec64aed25
+up
+= 0797a3fefb1439a9
+confirm
+= 8dad1a35f8da1eb0
+undo
+= 0797a3fefb1439a9
+tool Rectangle Selection
+= 0797a3fefb1439a9
+stroke 0 - 8,8 14,12
+= 0797a3fefb1439a9
+tool Move
+= 0797a3fefb1439a9
+~handle SCALE_WEST - 8,11 4,14 13,7
+= 36e2353daa29273d
+up
+= 0797a3fefb1439a9
+confirm
+= a2b958799683e4f9
+undo
+= 0797a3fefb1439a9
+# shift; a click alone; past the other side; one after another
+tool Rectangle Selection
+= 0797a3fefb1439a9
+stroke 0 - 8,8 14,12
+= 0797a3fefb1439a9
+tool Move
+= 0797a3fefb1439a9
+handle SCALE_SOUTH_EAST s 14,13 20,14
+= 0797a3fefb1439a9
+handle SCALE_EAST s 14,11 16,11
+= 0797a3fefb1439a9
+handle SCALE_NORTH - 11,8 11,5
+= 0797a3fefb1439a9
+stroke 0 - 11,11 9,9
+= 0797a3fefb1439a9
+confirm
+= aeba05ad4c913db1
+undo
+= 0797a3fefb1439a9
+tool Rectangle Selection
+= 0797a3fefb1439a9
+stroke 0 - 8,8 14,12
+= 0797a3fefb1439a9
+tool Move
+= 0797a3fefb1439a9
+handle SCALE_EAST - 14,11
+= 0797a3fefb1439a9
+confirm
+= 0797a3fefb1439a9
+handle SCALE_EAST - 14,11 14,11
+= 0797a3fefb1439a9
+confirm
+= 0797a3fefb1439a9
+undo
+= 0797a3fefb1439a9
+tool Rectangle Selection
+= 0797a3fefb1439a9
+stroke 0 - 8,8 14,12
+= 0797a3fefb1439a9
+tool Move
+= 0797a3fefb1439a9
+handle SCALE_EAST - 14,11 3,11
+= 0797a3fefb1439a9
+handle SCALE_SOUTH - 11,13 11,8
+= 0797a3fefb1439a9
+confirm
+= 808bcf2f1b80cafa
+undo
+= 0797a3fefb1439a9
+tool Rectangle Selection
+= 0797a3fefb1439a9
+stroke 0 - 8,8 14,12
+= 0797a3fefb1439a9
+tool Move
+= 0797a3fefb1439a9
+handle PIVOT_CENTER - 11,10 13,12
+= 0797a3fefb1439a9
+confirm
+= 0797a3fefb1439a9
+undo
+= 0797a3fefb1439a9
+# rotation
+tool Rectangle Selection
+= 0797a3fefb1439a9
+stroke 0 - 8,6 14,12
+= 703e1bfe552f48f7
+tool Move
+= 703e1bfe552f48f7
+rotate - -20 -30
+= 703e1bfe552f48f7
+confirm
+= 6fa2f4492f8cce70
+undo
+= 703e1bfe552f48f7
+tool Rectangle Selection
+= 703e1bfe552f48f7
+stroke 0 - 8,6 14,12
+= 703e1bfe552f48f7
+tool Move
+= 703e1bfe552f48f7
+rotate - -180
+= 703e1bfe552f48f7
+confirm
+= e2856b0bbf4bbbec
+undo
+= 703e1bfe552f48f7
+tool Rectangle Selection
+= 703e1bfe552f48f7
+stroke 0 - 8,6 14,12
+= 703e1bfe552f48f7
+tool Move
+= 703e1bfe552f48f7
+rotate - 360
+= 703e1bfe552f48f7
+confirm
+= bea9b1b28c20292c
+undo
+= 703e1bfe552f48f7
+tool Rectangle Selection
+= 703e1bfe552f48f7
+stroke 0 - 8,6 14,12
+= 703e1bfe552f48f7
+tool Move
+= 703e1bfe552f48f7
+rotate - -90 -90
+= 703e1bfe552f48f7
+confirm
+= e2856b0bbf4bbbec
+undo
+= 703e1bfe552f48f7
+tool Rectangle Selection
+= 703e1bfe552f48f7
+stroke 0 - 8,6 14,12
+= 703e1bfe552f48f7
+tool Move
+= 703e1bfe552f48f7
+rotate - 100 -7
+= 703e1bfe552f48f7
+confirm
+= 2effdf6211c84ce0
+undo
+= 703e1bfe552f48f7
+tool Rectangle Selection
+= 703e1bfe552f48f7
+stroke 0 - 8,6 14,12
+= 703e1bfe552f48f7
+tool Move
+= 703e1bfe552f48f7
+rotate - -177
+= 703e1bfe552f48f7
+confirm
+= e2856b0bbf4bbbec
+undo
+= 703e1bfe552f48f7
+tool Rectangle Selection
+= 703e1bfe552f48f7
+stroke 0 - 8,6 14,12
+= 703e1bfe552f48f7
+tool Move
+= 703e1bfe552f48f7
+rotate - 4
+= 703e1bfe552f48f7
+confirm
+= 703e1bfe552f48f7
+undo
+= 703e1bfe552f48f7
+tool Rectangle Selection
+= 703e1bfe552f48f7
+stroke 0 - 8,6 14,12
+= 703e1bfe552f48f7
+tool Move
+= 703e1bfe552f48f7
+rotate - 720 1.5
+= 703e1bfe552f48f7
+confirm
+= 703e1bfe552f48f7
+undo
+= 703e1bfe552f48f7
+tool Rectangle Selection
+= 703e1bfe552f48f7
+stroke 0 - 8,6 14,12
+= 703e1bfe552f48f7
+tool Move
+= 703e1bfe552f48f7
+rotate - -33.3
+= 703e1bfe552f48f7
+confirm
+= 124a87feea2ef698
+undo
+= 703e1bfe552f48f7
+tool Rectangle Selection
+= 703e1bfe552f48f7
+stroke 0 - 6,8 15,12
+= e653d319b4745b9b
+tool Move
+= e653d319b4745b9b
+~rotate s -40 -20
+= 0ac22974cba81168
+up
+= e653d319b4745b9b
+rotate s -7
+= e653d319b4745b9b
+confirm
+= aa66fd5eb6d15710
+undo
+= e653d319b4745b9b
+tool Rectangle Selection
+= e653d319b4745b9b
+stroke 0 - 6,8 15,12
+= e653d319b4745b9b
+tool Move
+= e653d319b4745b9b
+rotate - -60
+= e653d319b4745b9b
+~rotate - -30.5
+= baa32a1761f7ae17
+up
+= e653d319b4745b9b
+handle SCALE_EAST - 15,10 20,10
+= e653d319b4745b9b
+stroke 0 - 12,10 9,12
+= e653d319b4745b9b
+~handle SCALE_NORTH_WEST s 6,8 2,3
+= e5a94e8b7f1a8646
+up
+= e653d319b4745b9b
+confirm
+= 51a765072cb9cdc8
+undo
+= e653d319b4745b9b
+redo
+= 51a765072cb9cdc8
+tool Move
+= 51a765072cb9cdc8
+rotate -
+= 51a765072cb9cdc8
+confirm
+= 51a765072cb9cdc8
+deselect
+= 1e7c48d06f040bbf
+tool Move
+= 1e7c48d06f040bbf
+rotate - 50
+= 1e7c48d06f040bbf
+confirm
+= 1e7c48d06f040bbf
+cancel
+= 1e7c48d06f040bbf
+importpng opaque-24x24.png 20 14
+= 1f535fda9ccc4a98
+tool Selection Brush
+= 1f535fda9ccc4a98
+brush 6
+= 1f535fda9ccc4a98
+stroke 0 - 5,5 12,9
+= 0e5e871c0d5b2d17
+tool Move
+= 0e5e871c0d5b2d17
+rotate - -61 -20
+= 0e5e871c0d5b2d17
+handle SCALE_SOUTH_WEST - 4,10 1,13
+= 0e5e871c0d5b2d17
+confirm
+= 5971cbcb0b651755
+undo
+= 0e5e861c0d5b2b64
+undo
+= 0e5e861c0d5b2b64
+tool Rectangle Selection
+= 0e5e861c0d5b2b64
+stroke 0 - 7,1 15,2
+= ece4f5eaeef15475
+tool Move
+= ece4f5eaeef15475
+handle SCALE_NORTH s 13,7 -2,-3
+= ece4f5eaeef15475
+stroke 0 - 7,1 19,12
+= ece4f5eaeef15475
+confirm
+= 0887d3423eb80722
+tool Rectangle Selection
+= 0887d3423eb80722
+stroke 0 - 2,4 4,8
+= 2891f69af0ac924b
+tool Move
+= 2891f69af0ac924b
+handle SCALE_SOUTH - 6,7 21,14
+= 2891f69af0ac924b
+handle SCALE_SOUTH s 1,11 3,10
+= 2891f69af0ac924b
+confirm
+= ad3afb0da8851868
+tool Rectangle Selection
+= ad3afb0da8851868
+stroke 0 - 6,3 11,3
+= c0a46dce6835d4e0
+tool Move
+= c0a46dce6835d4e0
+stroke 0 - 6,3 1,-2
+= c0a46dce6835d4e0
+stroke 0 - 6,3 6,11
+= c0a46dce6835d4e0
+confirm
+= c0a46dce6835d4e0
+tool Rectangle Selection
+= c0a46dce6835d4e0
+stroke 0 - 8,3 17,10
+= 359da4614293cba9
+tool Move
+= 359da4614293cba9
+handle SCALE_SOUTH_WEST s 9,11 13,6
+= 359da4614293cba9
+confirm
+= 6238f486486890be
+tool Rectangle Selection
+= 6238f486486890be
+stroke 0 - 5,1 11,8
+= ea70c2cb4e8cb66f
+tool Move
+= ea70c2cb4e8cb66f
+rotate s -77 -50
+= ea70c2cb4e8cb66f
+rotate - -113 -33
+= ea70c2cb4e8cb66f
+confirm
+= 5accaa7f849b1019
+undo
+= ea70c1cb4e8cb4bc

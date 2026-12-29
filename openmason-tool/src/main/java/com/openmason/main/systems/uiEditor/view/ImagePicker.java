@@ -18,7 +18,7 @@ import java.util.Map;
  * The inspector's image field (#294) for {@code background-image} and {@code Image.source}:
  * free text plus a picker of the document's textures and every sprite and skin of its sprite
  * sheets ({@code sheet#name}), project textures and sheets to add, and buttons that open the
- * texture in the Texture Editor or the sheet in the Sprites panel.
+ * texture for the tex_* tools or the sheet in the Sprites panel.
  */
 final class ImagePicker {
 
@@ -63,7 +63,7 @@ final class ImagePicker {
             ctx.editTexture(ref);
         }
         if (ImGui.isItemHovered()) {
-            ImGui.setTooltip("Open the texture in the Texture Editor; saving updates every document using it");
+            ImGui.setTooltip("Open the texture for the tex_* tools; saving updates every document using it");
         }
         UiSpriteRef sprite = UiSpriteRef.parse(ref);
         if (sprite != null) {

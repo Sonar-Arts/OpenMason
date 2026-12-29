@@ -3,6 +3,7 @@
 #include "app/cards.hpp"
 #include "app/preference_rows.hpp"
 #include "app/ui.hpp"
+#include "paint/palette.hpp"
 
 #include <imgui_stdlib.h>
 
@@ -79,6 +80,10 @@ void PreferencesWindow::read() {
     values_.vertex_size = static_cast<float>(p.number(pref::kVertexSize, 5));
     values_.snap = nearest_step(p.number(pref::kSnapStep, 0.5));
     values_.gizmo = p.text(pref::kGizmoDisplay) == kGizmoIds[0] ? 0 : 1;
+    values_.grid_opacity = static_cast<float>(p.number(paint::pref::kGridOpacity, 0.5));
+    values_.net_opacity = static_cast<float>(p.number(paint::pref::kNetOpacity, 0.5));
+    values_.turn_speed = static_cast<float>(p.number(paint::pref::kTurnSpeed, 0.5));
+    values_.skip_transparent = p.flag(paint::pref::kSkipTransparent, true);
     values_.folder = p.text(pref::kProjectsFolder);
     if (values_.folder.empty()) values_.folder = to_utf8(e_.standard_projects);
     values_.theme = 0;
@@ -101,6 +106,10 @@ void PreferencesWindow::apply() {
     p.set_float(pref::kVertexSize, std::clamp(values_.vertex_size, 1.f, 15.f));
     p.set_float(pref::kSnapStep, kStepSizes[static_cast<std::size_t>(values_.snap)]);
     p.set(pref::kGizmoDisplay, kGizmoIds[static_cast<std::size_t>(values_.gizmo)]);
+    p.set_float(paint::pref::kGridOpacity, std::clamp(values_.grid_opacity, 0.f, 1.f));
+    p.set_float(paint::pref::kNetOpacity, std::clamp(values_.net_opacity, 0.f, 1.f));
+    p.set_float(paint::pref::kTurnSpeed, std::clamp(values_.turn_speed, 0.1f, 2.f));
+    p.set(paint::pref::kSkipTransparent, values_.skip_transparent);
     p.set(pref::kProjectsFolder, trimmed(values_.folder).empty() ? to_utf8(e_.standard_projects) : values_.folder);
     if (const auto themes = e_.known.themes.all(); static_cast<std::size_t>(values_.theme) < themes.size()) {
         p.set(pref::kTheme, themes[static_cast<std::size_t>(values_.theme)]->id);
@@ -150,6 +159,7 @@ void PreferencesWindow::close() {
 
 std::vector<PreferencesWindow::Page> PreferencesWindow::pages() {
     std::vector<Page> out{{"model_editor", "Model Editor", 100, [this] { model_editor(); }},
+                          {"texture_editor", "Texture Editor", 200, [this] { texture_editor(); }},
                           {"folders", "Folders", 300, [this] { folders(); }},
                           {"keybinds", "Keybinds", 400, [this] { keybinds(); }},
                           {"common", "Common", 600, [this] { common(); }},
@@ -320,6 +330,29 @@ void PreferencesWindow::model_editor() {
     values_.orbit = 3, values_.pan = 1, values_.vertex_size = 5;
     values_.snap = nearest_step(0.0625);  // not what a new editor has, which is 1/2; the Java editor's button does the same
     values_.gizmo = 1;
+}
+
+void PreferencesWindow::texture_editor() {
+    rows::section("Grid Overlay");
+    rows::slider("Grid Opacity", "Controls the opacity of the pixel grid overlay (toggleable with 'G' key).\n"
+                                 "Includes both minor grid lines (every pixel) and major lines (every 4th pixel).\nGrid only visible when zoomed in 3x or more.",
+                 values_.grid_opacity, 0, 1, "%.2f");
+    rows::section("Cube Net Reference (64x48)");
+    rows::slider("Reference Opacity", "Controls opacity of the cube-net reference overlay (independent of grid).\n"
+                                      "Shows face labels (TOP, LEFT, FRONT, RIGHT, BACK, BOTTOM) and boundaries.\n"
+                                      "Always visible under pixels, renders over grid when enabled.\nOnly appears when editing 64x48 canvases.",
+                 values_.net_opacity, 0, 1, "%.2f");
+    rows::section("Tool Behavior");
+    rows::group("Move Tool");
+    rows::slider("Rotation Speed", "Controls rotation speed when using the move tool's rotate handle.\nHigher values = faster rotation.\n"
+                                   "Default: 0.5 degrees per pixel of mouse movement", values_.turn_speed, 0.1f, 2, "%.2f deg/px");
+    rows::group("Paste/Move Operations");
+    rows::checkbox("Skip Transparent Pixels", "When enabled, fully transparent pixels (alpha = 0) won't overwrite existing pixels\n"
+                                              "during paste or move operations. When disabled, transparent pixels will clear\n"
+                                              "the destination, allowing you to erase with transparent selections.", values_.skip_transparent);
+    if (!reset_button()) return;
+    values_.grid_opacity = values_.net_opacity = values_.turn_speed = 0.5f;
+    values_.skip_transparent = true;
 }
 
 void PreferencesWindow::folders() {

@@ -17,9 +17,7 @@ import java.util.Map;
  * A composite, animated, interactive surface — MortarUI's core bridge. One
  * {@link SkijaImGuiPanel} (one FBO) paints many {@link MortarPart}s; the panel's
  * single overlaid invisible button captures input; the previous frame's
- * animated {@link PartState}s feed this frame's paint. This generalizes the
- * proven {@code SkijaToolStripRenderer} pattern from one fixed grid of cells to
- * an arbitrary set of caller-positioned parts.
+ * animated {@link PartState}s feed this frame's paint.
  *
  * <p>Per-frame usage:</p>
  * <pre>

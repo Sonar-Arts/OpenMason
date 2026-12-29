@@ -30,16 +30,11 @@ public class PreferencesManager {
     private static final String GIZMO_DISPLAY_MODE_KEY = "viewport.gizmo.display.mode";
 
     // Texture Creator preferences
-    private static final String TEXTURE_EDITOR_GRID_OPACITY_KEY = "texture.editor.grid.opacity";
-    private static final String TEXTURE_EDITOR_CUBE_NET_OVERLAY_OPACITY_KEY = "texture.editor.cube.net.overlay.opacity";
-    private static final String TEXTURE_EDITOR_COLOR_HISTORY_KEY = "texture.editor.color.history";
     private static final String TEXTURE_EDITOR_ROTATION_SPEED_KEY = "texture.editor.rotation.speed";
     private static final String TEXTURE_EDITOR_SKIP_TRANSPARENT_PASTE_KEY = "texture.editor.skip.transparent.paste";
     private static final String TEXTURE_EDITOR_SHAPE_FILL_MODE_KEY = "texture.editor.shape.fill.mode";
-    private static final String TEXTURE_EDITOR_LAYOUT_VERSION_KEY = "texture.editor.layout.version";
     private static final String TEXTURE_EDITOR_PALETTE_KEY = "texture.editor.palette";
     private static final String TEXTURE_EDITOR_PALETTES_JSON_KEY = "texture.editor.palettes.json";
-    private static final String TEXTURE_EDITOR_COLOR_COLUMN_WIDTH_KEY = "texture.editor.color.column.width";
 
     // Default values - 3D Model Editor
     private static final float DEFAULT_CAMERA_MOUSE_SENSITIVITY = 3.0f;
@@ -51,9 +46,6 @@ public class PreferencesManager {
     private static final float DEFAULT_GRID_SNAPPING_INCREMENT = SnappingUtil.SNAP_HALF_BLOCK;
 
     // Default values - Texture Creator
-    private static final float DEFAULT_TEXTURE_GRID_OPACITY = 0.5f;
-    private static final float DEFAULT_CUBE_NET_OVERLAY_OPACITY = 0.5f;
-    private static final String DEFAULT_COLOR_HISTORY = ""; // Empty list
     private static final float DEFAULT_ROTATION_SPEED = 0.5f; // 0.5 degrees per pixel
     private static final boolean DEFAULT_SKIP_TRANSPARENT_PASTE = true; // Skip transparent pixels by default
     private static final boolean DEFAULT_SHAPE_FILL_MODE = true; // Filled shapes by default
@@ -136,9 +128,6 @@ public class PreferencesManager {
         dirty |= populateIfMissing(CAMERA_PAN_SENSITIVITY_KEY, DEFAULT_CAMERA_PAN_SENSITIVITY);
         dirty |= populateIfMissing(GRID_SNAPPING_ENABLED_KEY, DEFAULT_GRID_SNAPPING_ENABLED);
         dirty |= populateIfMissing(GRID_SNAPPING_INCREMENT_KEY, DEFAULT_GRID_SNAPPING_INCREMENT);
-        dirty |= populateIfMissing(TEXTURE_EDITOR_GRID_OPACITY_KEY, DEFAULT_TEXTURE_GRID_OPACITY);
-        dirty |= populateIfMissing(TEXTURE_EDITOR_CUBE_NET_OVERLAY_OPACITY_KEY, DEFAULT_CUBE_NET_OVERLAY_OPACITY);
-        dirty |= populateIfMissing(TEXTURE_EDITOR_COLOR_HISTORY_KEY, DEFAULT_COLOR_HISTORY);
         dirty |= populateIfMissing(TEXTURE_EDITOR_ROTATION_SPEED_KEY, DEFAULT_ROTATION_SPEED);
         dirty |= populateIfMissing(TEXTURE_EDITOR_SKIP_TRANSPARENT_PASTE_KEY, DEFAULT_SKIP_TRANSPARENT_PASTE);
         dirty |= populateIfMissing(TEXTURE_EDITOR_SHAPE_FILL_MODE_KEY, DEFAULT_SHAPE_FILL_MODE);
@@ -191,9 +180,6 @@ public class PreferencesManager {
         properties.setProperty(GRID_SNAPPING_INCREMENT_KEY, String.valueOf(DEFAULT_GRID_SNAPPING_INCREMENT));
 
         // Texture Creator defaults
-        properties.setProperty(TEXTURE_EDITOR_GRID_OPACITY_KEY, String.valueOf(DEFAULT_TEXTURE_GRID_OPACITY));
-        properties.setProperty(TEXTURE_EDITOR_CUBE_NET_OVERLAY_OPACITY_KEY, String.valueOf(DEFAULT_CUBE_NET_OVERLAY_OPACITY));
-        properties.setProperty(TEXTURE_EDITOR_COLOR_HISTORY_KEY, DEFAULT_COLOR_HISTORY);
         properties.setProperty(TEXTURE_EDITOR_ROTATION_SPEED_KEY, String.valueOf(DEFAULT_ROTATION_SPEED));
         properties.setProperty(TEXTURE_EDITOR_SKIP_TRANSPARENT_PASTE_KEY, String.valueOf(DEFAULT_SKIP_TRANSPARENT_PASTE));
         properties.setProperty(TEXTURE_EDITOR_SHAPE_FILL_MODE_KEY, String.valueOf(DEFAULT_SHAPE_FILL_MODE));
@@ -384,57 +370,7 @@ public class PreferencesManager {
         logger.info("Loaded {} custom keybinds from preferences", loadedCount);
     }
 
-    // Texture Creator Settings
-
-    /**
-     * Get texture editor grid opacity setting.
-     * Controls both minor grid lines and major grid lines (every 4th).
-     */
-    public float getTextureEditorGridOpacity() {
-        String value = properties.getProperty(TEXTURE_EDITOR_GRID_OPACITY_KEY);
-        if (value != null) {
-            try {
-                return Float.parseFloat(value);
-            } catch (NumberFormatException e) {
-                logger.warn("Invalid texture editor grid opacity value: {}, using default", value);
-            }
-        }
-        return DEFAULT_TEXTURE_GRID_OPACITY;
-    }
-
-    /**
-     * Set texture editor grid opacity setting.
-     * Controls both minor grid lines and major grid lines (every 4th).
-     */
-    public void setTextureEditorGridOpacity(float opacity) {
-        properties.setProperty(TEXTURE_EDITOR_GRID_OPACITY_KEY, String.valueOf(opacity));
-        savePreferences();
-    }
-
-    /**
-     * Get texture editor cube net overlay opacity setting.
-     * Controls the opacity of face labels and boundaries for 64x48 cube net textures.
-     */
-    public float getTextureEditorCubeNetOverlayOpacity() {
-        String value = properties.getProperty(TEXTURE_EDITOR_CUBE_NET_OVERLAY_OPACITY_KEY);
-        if (value != null) {
-            try {
-                return Float.parseFloat(value);
-            } catch (NumberFormatException e) {
-                logger.warn("Invalid cube net overlay opacity value: {}, using default", value);
-            }
-        }
-        return DEFAULT_CUBE_NET_OVERLAY_OPACITY;
-    }
-
-    /**
-     * Set texture editor cube net overlay opacity setting.
-     * Controls the opacity of face labels and boundaries for 64x48 cube net textures.
-     */
-    public void setTextureEditorCubeNetOverlayOpacity(float opacity) {
-        properties.setProperty(TEXTURE_EDITOR_CUBE_NET_OVERLAY_OPACITY_KEY, String.valueOf(opacity));
-        savePreferences();
-    }
+    // Texture settings, as far as the windowless tools read them. The rest and the page are the C++ editor's (#208).
 
     /**
      * Get texture editor rotation speed setting.
@@ -454,16 +390,6 @@ public class PreferencesManager {
     }
 
     /**
-     * Set texture editor rotation speed setting.
-     * Controls how many degrees of rotation per pixel of mouse movement.
-     * Higher values = faster rotation.
-     */
-    public void setTextureEditorRotationSpeed(float speed) {
-        properties.setProperty(TEXTURE_EDITOR_ROTATION_SPEED_KEY, String.valueOf(speed));
-        savePreferences();
-    }
-
-    /**
      * Get texture editor skip transparent pixels on paste/move setting.
      * When enabled, fully transparent pixels (alpha = 0) won't overwrite existing pixels.
      * When disabled, transparent pixels will clear the destination.
@@ -477,111 +403,8 @@ public class PreferencesManager {
     }
 
     /**
-     * Set texture editor skip transparent pixels on paste/move setting.
-     * When enabled, fully transparent pixels (alpha = 0) won't overwrite existing pixels.
-     * When disabled, transparent pixels will clear the destination.
-     */
-    public void setTextureEditorSkipTransparentPixelsOnPaste(boolean skip) {
-        properties.setProperty(TEXTURE_EDITOR_SKIP_TRANSPARENT_PASTE_KEY, String.valueOf(skip));
-        savePreferences();
-    }
-
-    /**
-     * Get the last-applied texture editor dock layout version. Used to force a
-     * one-time rebuild of the default layout when the curated layout changes,
-     * even if an older imgui.ini layout exists. 0 = never built.
-     */
-    public int getTextureEditorLayoutVersion() {
-        String value = properties.getProperty(TEXTURE_EDITOR_LAYOUT_VERSION_KEY);
-        if (value != null) {
-            try {
-                return Integer.parseInt(value);
-            } catch (NumberFormatException e) {
-                logger.warn("Invalid layout version value: {}, using 0", value);
-            }
-        }
-        return 0;
-    }
-
-    /**
-     * Persist the texture editor dock layout version after a rebuild.
-     */
-    public void setTextureEditorLayoutVersion(int version) {
-        properties.setProperty(TEXTURE_EDITOR_LAYOUT_VERSION_KEY, String.valueOf(version));
-        savePreferences();
-    }
-
-    /**
-     * Reset texture creator settings to defaults.
-     */
-    public void resetTextureCreatorToDefaults() {
-        properties.setProperty(TEXTURE_EDITOR_GRID_OPACITY_KEY, String.valueOf(DEFAULT_TEXTURE_GRID_OPACITY));
-        properties.setProperty(TEXTURE_EDITOR_CUBE_NET_OVERLAY_OPACITY_KEY, String.valueOf(DEFAULT_CUBE_NET_OVERLAY_OPACITY));
-        properties.setProperty(TEXTURE_EDITOR_COLOR_HISTORY_KEY, DEFAULT_COLOR_HISTORY);
-        properties.setProperty(TEXTURE_EDITOR_ROTATION_SPEED_KEY, String.valueOf(DEFAULT_ROTATION_SPEED));
-        properties.setProperty(TEXTURE_EDITOR_SKIP_TRANSPARENT_PASTE_KEY, String.valueOf(DEFAULT_SKIP_TRANSPARENT_PASTE));
-        properties.setProperty(TEXTURE_EDITOR_SHAPE_FILL_MODE_KEY, String.valueOf(DEFAULT_SHAPE_FILL_MODE));
-        savePreferences();
-    }
-
-    /**
-     * Get texture editor color history.
-     * Returns a list of colors (packed RGBA ints) from most recent to oldest.
-     *
-     * @return list of colors, empty if none
-     */
-    public List<Integer> getTextureEditorColorHistory() {
-        String value = properties.getProperty(TEXTURE_EDITOR_COLOR_HISTORY_KEY);
-        List<Integer> colors = new ArrayList<>();
-
-        if (value != null && !value.trim().isEmpty()) {
-            // Parse comma-separated list of hex color values
-            String[] hexColors = value.split(",");
-            for (String hex : hexColors) {
-                try {
-                    hex = hex.trim();
-                    if (!hex.isEmpty()) {
-                        // Parse as unsigned integer (hex string without 0x prefix)
-                        long colorLong = Long.parseLong(hex, 16);
-                        colors.add((int)colorLong);
-                    }
-                } catch (NumberFormatException e) {
-                    logger.warn("Invalid color in history: {}", hex);
-                }
-            }
-        }
-
-        return colors;
-    }
-
-    /**
-     * Set texture editor color history.
-     * Saves a list of colors (packed RGBA ints) as comma-separated hex values.
-     * KISS approach: Simple string serialization.
-     *
-     * @param colors list of colors (packed RGBA ints)
-     */
-    public void setTextureEditorColorHistory(List<Integer> colors) {
-        if (colors == null || colors.isEmpty()) {
-            properties.setProperty(TEXTURE_EDITOR_COLOR_HISTORY_KEY, DEFAULT_COLOR_HISTORY);
-        } else {
-            // Serialize as comma-separated hex values
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < colors.size(); i++) {
-                if (i > 0) {
-                    sb.append(",");
-                }
-                // Convert to hex string (8 hex digits for RGBA)
-                sb.append(String.format("%08X", colors.get(i)));
-            }
-            properties.setProperty(TEXTURE_EDITOR_COLOR_HISTORY_KEY, sb.toString());
-        }
-        savePreferences();
-    }
-
-    /**
      * Get texture editor palette swatches (packed RGBA ints).
-     * Same comma-separated hex serialization as the color history.
+     * Comma-separated hex values; what was saved before there were several palettes.
      *
      * @return list of swatch colors; empty if none persisted yet
      */
@@ -601,49 +424,6 @@ public class PreferencesManager {
             }
         }
         return colors;
-    }
-
-    /**
-     * Set texture editor palette swatches (packed RGBA ints).
-     */
-    public void setTextureEditorPalette(List<Integer> colors) {
-        if (colors == null || colors.isEmpty()) {
-            properties.setProperty(TEXTURE_EDITOR_PALETTE_KEY, "");
-        } else {
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < colors.size(); i++) {
-                if (i > 0) {
-                    sb.append(",");
-                }
-                sb.append(String.format("%08X", colors.get(i)));
-            }
-            properties.setProperty(TEXTURE_EDITOR_PALETTE_KEY, sb.toString());
-        }
-        savePreferences();
-    }
-
-    /**
-     * Get the texture editor's color column width in pixels (the fixed-chrome
-     * left panel, resized via its custom splitter).
-     */
-    public float getTextureEditorColorColumnWidth(float defaultWidth) {
-        String value = properties.getProperty(TEXTURE_EDITOR_COLOR_COLUMN_WIDTH_KEY);
-        if (value != null) {
-            try {
-                return Float.parseFloat(value);
-            } catch (NumberFormatException e) {
-                logger.warn("Invalid color column width: {}, using default", value);
-            }
-        }
-        return defaultWidth;
-    }
-
-    /**
-     * Persist the texture editor's color column width.
-     */
-    public void setTextureEditorColorColumnWidth(float width) {
-        properties.setProperty(TEXTURE_EDITOR_COLOR_COLUMN_WIDTH_KEY, String.valueOf(width));
-        savePreferences();
     }
 
     /**
@@ -674,14 +454,5 @@ public class PreferencesManager {
             return Boolean.parseBoolean(value);
         }
         return DEFAULT_SHAPE_FILL_MODE;
-    }
-
-    /**
-     * Set texture editor shape tool fill mode.
-     * When true, shapes are filled. When false, shapes are outline only.
-     */
-    public void setTextureEditorShapeToolFillMode(boolean fillMode) {
-        properties.setProperty(TEXTURE_EDITOR_SHAPE_FILL_MODE_KEY, String.valueOf(fillMode));
-        savePreferences();
     }
 }

@@ -46,6 +46,8 @@ void hint(const std::string& text);         // dim, wrapped
 void help(const std::string& text);         // a tooltip on the last item
 bool primary_button(const char* label, ImVec2 size = {});
 bool danger_button(const char* label, ImVec2 size = {});
+bool success_button(const char* label, ImVec2 size = {});
+bool filled_button(const char* label, ImVec2 size, ImVec4 rest, ImVec4 hovered, ImVec4 held);  // letters that can be read on it
 // A modal in the middle of the window it belongs to, at least as wide (at the standard size) and as large as its content. Between
 // begin (true) and end the content.
 bool begin_dialog(const char* title, float width);

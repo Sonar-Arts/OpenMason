@@ -40,6 +40,8 @@ private:
     struct Values {
         float orbit = 3, pan = 1, vertex_size = 5;
         int snap = 0, gizmo = 0;  // places in their lists
+        float grid_opacity = 0.5f, net_opacity = 0.5f, turn_speed = 0.5f;
+        bool skip_transparent = true;
         std::string folder;
         int theme = 0, density = 0;
         bool display_scale = false, vsync = true;
@@ -55,6 +57,7 @@ private:
     void draw_buttons();
 
     void model_editor();
+    void texture_editor();
     void folders();
     void keybinds();
     void common();

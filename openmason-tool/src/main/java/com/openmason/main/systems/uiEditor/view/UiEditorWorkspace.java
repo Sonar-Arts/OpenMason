@@ -120,7 +120,7 @@ public final class UiEditorWorkspace implements AutoCloseable {
         return ctx;
     }
 
-    /** Installed by the host: opens an OMT file in the Texture Editor (#294). */
+    /** Installed by the host: opens an OMT file for the tex_* tools (#294). */
     public void setTextureEditor(com.openmason.main.systems.uiEditor.service.TextureEditBridge.Opener opener) {
         ctx.setTextureEditor(opener);
     }

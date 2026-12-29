@@ -6,6 +6,9 @@ import java.util.Objects;
  * An entry of the Texture Editor's Tools menu an asset kind brings (#88): "Export &lt;container&gt;...",
  * "&lt;kind&gt; Editor...". Entries are sorted by {@code order}.
  *
+ * <p>Shown by nobody since the Texture Editor is the C++ editor's (#208): there a plugin's manifest brings them. The type stays
+ * for the plugins that register them.
+ *
  * @param id              stable id, unique within its contribution
  * @param label           menu text
  * @param order           position in the menu

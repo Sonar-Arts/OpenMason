@@ -78,6 +78,7 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
       characters_(std::make_shared<CharacterWorkspace>(known_, session_, saving_)),
       graphs_(std::make_shared<GraphWorkspace>(known_, targets_, session_, preferences_, saving_)),
       animations_(std::make_shared<AnimationWorkspace>(known_, targets_, session_, saving_)),
+      textures_(std::make_shared<TextureWorkspace>(preferences_, saving_, dialog_)), faces_(*models_, *textures_, saving_, [this] { open_textures(); }),
       hub_(projects_, known_, dialog_,
            {[this](const fs::path& p) { open_path(p); },
             [this](const std::string& n, const fs::path& f, const ProjectTemplate& t, const std::string& g) { create_project(n, f, t, g); },
@@ -94,7 +95,12 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
                                if (!session_.is_open()) return {};
                                return Object{{"name", session_.file().name()}, {"path", to_utf8(session_.path())}, {"target", session_.target()}};
                            },
-                           [this](std::string_view path) { return open_path(from_utf8(path)); }});
+                           [this](std::string_view path) { return open_path(from_utf8(path)); },
+                           [this]() -> Value {
+                               const paint::TextureDocument* const t = textures_->active();
+                               if (!t) return {};
+                               return Object{{"path", to_utf8(t->path())}, {"name", t->title()}, {"width", t->width()}, {"height", t->height()}};
+                           }});
     plugins_.load(plugins);
     // A game's containers have models to look at, until a workspace comes that edits them.
     for (const ModelContainer* c : std::as_const(known_.containers).all()) {
@@ -168,6 +174,23 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
     };
     animations_->pick_clip = pick_clip;
     animations_->say = [this](const std::string& text) { say(text); };
+    textures_->say = models_->say;
+    textures_->key_of = models_->key_of;
+    textures_->run = [this](const char* command) { keys_.run(command); };
+    textures_->folder = [this] { return folder(); };
+    textures_->on_home = [this] { keys_.run("project.close"); };
+    textures_->on_quit = [this] { ask_to_quit(); };
+    textures_->on_about = [this] { about_ = true, about_what_ = "Texture Creator"; };
+    textures_->plugin_entries = [this] {
+        auto actions = std::as_const(known_.texture_actions).all();
+        std::ranges::stable_sort(actions, {}, &TextureAction::order);
+        std::vector<TextureWorkspace::PluginEntry> out;
+        for (const TextureAction* a : actions) {
+            const Command* const c = known_.commands.find(a->command);
+            if (c) out.push_back({c->title, a->separator, a->needs_texture, [this, id = c->id] { keys_.run(id); }});
+        }
+        return out;
+    };
     saving_.on_saved = [this](const Savable& s) {
         say("Saved " + s.title());
         browser_.refresh();
@@ -175,10 +198,9 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
     };
     workspaces_.before_close = [this](const WorkspaceInfo& w, std::function<void()> close) {
         std::vector<std::shared_ptr<Savable>> unsaved;
-        const auto sets = w.workspace->document_sets();
-        for (const DocumentSet* d : sets) std::ranges::copy(d->unsaved(), std::back_inserter(unsaved));
-        saving_.before_closing(unsaved, [sets, close = std::move(close)] {
-            for (DocumentSet* d : sets) d->close_all();
+        for (const DocumentSet* d : w.workspace->document_sets()) std::ranges::copy(d->unsaved(), std::back_inserter(unsaved));
+        saving_.before_closing(unsaved, [closing = w.workspace, close = std::move(close)] {
+            closing->close_documents();
             close();
         });
     };
@@ -224,6 +246,8 @@ void Editor::register_core() {
     };
     add_workspace(MeshWorkspace::kId, "Scene", false, MeshWorkspace::kLayoutVersion, models_, "MODELING", "Models, textures and scenes", "omo");
     workspaces_.openers().add(kCoreId, {"omsc", MeshWorkspace::kId});
+    add_workspace(TextureWorkspace::kId, "Texture", true, TextureWorkspace::kLayoutVersion, textures_, "TEXTURE",
+              "Texture Editor: paint .omt textures and per-face model textures", "omt");
     add_workspace(AnimationWorkspace::kId, "Animation", true, AnimationWorkspace::kLayoutVersion, animations_, "ANIMATION",
               "Animation: author .omanim clips - layers, IK control rig, notifies, curves, retargeting", "omanim");
     add_workspace(CharacterWorkspace::kId, "Character", true, CharacterWorkspace::kLayoutVersion, characters_, "CHARACTER",
@@ -235,6 +259,7 @@ void Editor::register_core() {
     workspaces_.open(MeshWorkspace::kId);
 
     register_model_commands();
+    register_texture_commands();
 
     // Commands have keys, and names in the preferences. The menus are pieces of their own, the Java editor's: most commands are in none.
     known_.menu_entries.add(kCoreId, {"core.file", "File", "", 0, false, [this] { draw_file_menu(); }});
@@ -358,11 +383,12 @@ void Editor::register_core() {
         graphs_->create();
     });
     command("Help", "editor.plugins", "Plugins...", "", [this] { preferences_window_.open("plugins"); });
-    command("Help", "editor.about", "About Open Mason", "", [this] { about_ = true; });
+    command("Help", "editor.about", "About Open Mason", "", [this] { about_ = true, about_what_ = "Model Editor"; });
 
     // What the Tools menu opens, by the names it had there. The viewer is not in the Java editor, but once closed nothing else brings it back.
     int order = 0;
     for (const auto& [id, title, workspace] : std::initializer_list<std::array<const char*, 3>>{
+             {"texture.open", "Texture Editor", TextureWorkspace::kId},
              {"animation.open", "Animation Editor", AnimationWorkspace::kId},
              {"character.open", "Character Editor", CharacterWorkspace::kId},
              {"graph.open", "Animation Graph Editor", GraphWorkspace::kId},
@@ -370,6 +396,7 @@ void Editor::register_core() {
         command("Tools", id, title, "", [this, workspace] {
             in_hub_ = false;
             workspaces_.open(workspace);
+            if (workspace == std::string_view(TextureWorkspace::kId)) textures_->ensure();
         });
         known_.menu_entries.add(kCoreId, {id, "Tools", id, order += 10});
     }
@@ -466,6 +493,45 @@ void Editor::register_model_commands() {
     gizmo("scene.gizmo_scale", "Gizmo: Scale", "R", Gizmo::Mode::scale);
 }
 
+// Groups, names and keys are the Java editor's (TextureEditorKeybindActions). Its Undo, Redo, Save and Preferences are the ones for everything.
+void Editor::register_texture_commands() {
+    TextureWorkspace* const t = textures_.get();
+    const auto in_front = [this] { return !in_hub_ && workspaces_.active() == TextureWorkspace::kId; };
+    const auto add = [&](const char* category, const char* id, const char* title, const char* key, std::function<void()> run, bool needs_texture = true) {
+        known_.commands.add(kCoreId, {id, title, category, TextureWorkspace::kId, *KeyChord::parse(key), std::move(run),
+                                      [in_front, t, needs_texture] { return in_front() && (!needs_texture || t->any()); }});
+    };
+    const auto view = [t](void (paint::CanvasView::*what)()) { return [t, what] { (t->active()->view.*what)(); }; };
+    add("File Operations", "texture.new_texture", "New Texture", "Ctrl+N", [t] { t->ask_for_new(); }, false);
+    add("File Operations", "texture.open_project", "Open Project", "Ctrl+O", [t] { t->open_texture(); }, false);
+    add("Clipboard", "texture.copy", "Copy Selection", "Ctrl+C", [t] { t->painter().copy(); });
+    add("Clipboard", "texture.cut", "Cut Selection", "Ctrl+X", [t] { t->painter().cut(); });
+    add("Clipboard", "texture.paste", "Paste", "Ctrl+V", [t] { t->painter().paste(); });
+    add("Selection", "texture.delete_selection", "Delete Selection", "Del", [t] { t->painter().erase_selected(); });
+    add("Selection", "texture.delete_selection_backspace", "Delete Selection (Backspace)", "Backspace", [t] { t->painter().erase_selected(); });
+    add("Selection", "texture.deselect", "Deselect All", "Ctrl+D", [t] { t->painter().deselect(); });
+    add("View", "texture.toggle_grid", "Toggle Grid", "Ctrl+Shift+G", [t] { t->shows_grid() ^= true; });
+    add("View", "texture.zoom_in", "Zoom In", "=", view(&paint::CanvasView::zoom_in));
+    add("View", "texture.zoom_in_numpad", "Zoom In (Numpad)", "Numpad +", view(&paint::CanvasView::zoom_in));
+    add("View", "texture.zoom_out", "Zoom Out", "-", view(&paint::CanvasView::zoom_out));
+    add("View", "texture.zoom_out_numpad", "Zoom Out (Numpad)", "Numpad -", view(&paint::CanvasView::zoom_out));
+    add("View", "texture.reset_view", "Reset View", "0", view(&paint::CanvasView::reset));
+    add("View", "texture.reset_view_numpad", "Reset View (Numpad)", "Numpad 0", view(&paint::CanvasView::reset));
+    add("Tools", "texture.confirm", "Confirm Tool Action", "Enter", [t] { t->painter().confirm(); });
+    add("Tools", "texture.confirm_numpad", "Confirm Tool Action (Numpad)", "Numpad Enter", [t] { t->painter().confirm(); });
+    add("Tools", "texture.cancel", "Cancel Tool Action", "Esc", [t] { t->painter().cancel(); });
+}
+
+void Editor::open_textures() {
+    in_hub_ = false;
+    workspaces_.open(TextureWorkspace::kId);
+}
+
+void Editor::drop(const std::vector<fs::path>& files) {
+    if (!in_hub_ && workspaces_.active() == TextureWorkspace::kId) return textures_->drop(files);
+    for (const fs::path& f : files) open_path(f);
+}
+
 void Editor::new_character() {
     dialog_.open_file("New Character from Model", folder(), model_extensions(), [this](const fs::path& p) {
         in_hub_ = false;
@@ -504,6 +570,7 @@ void Editor::apply_look() {
 void Editor::apply_general() {
     projects_.set_base(projects_folder(preferences_, paths_));
     if (window_) window_->set_vsync(preferences_.flag(pref::kVsync, true));
+    textures_->read_preferences();
 }
 
 bool Editor::open_path(const fs::path& file) {
@@ -573,7 +640,7 @@ bool Editor::open_project(const fs::path& file) {
     in_hub_ = false;
     log_info("Opened project {}", session_.file().name());
     for (const WorkspaceInfo* w : workspaces_.registry().all()) {
-        for (DocumentSet* d : w->workspace->document_sets()) d->close_all();
+        w->workspace->close_documents();
         w->workspace->restore_session(session_);
     }
     workspaces_.restore_session(session_.file());
@@ -603,7 +670,7 @@ void Editor::close_project() {
     if (session_.is_open()) plugins_.event("projectClosed", Object{{"path", to_utf8(session_.path())}});
     session_.close();
     for (const WorkspaceInfo* w : workspaces_.registry().all()) {
-        for (DocumentSet* d : w->workspace->document_sets()) d->close_all();
+        w->workspace->close_documents();
         w->workspace->restore_session(session_);
     }
     browser_.refresh();
@@ -660,6 +727,7 @@ void Editor::draw(float seconds) {
         const float status = ImGui::GetTextLineHeightWithSpacing();
         ImGui::BeginChild("##main", {0, -status}, 0, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
         workspaces_.draw(seconds);
+        faces_.follow();
         ImGui::EndChild();
         draw_status();
         dialog_.draw();
@@ -875,19 +943,19 @@ void Editor::draw_dialogs() {
 
 // What it says is the Java editor's.
 void Editor::draw_about() {
-    constexpr const char* title = "About Model Editor";
+    const std::string title = "About " + about_what_;
     if (std::exchange(about_, false)) {
         if (!logo_) logo_ = load_icon("/icons/logo.png");
-        ImGui::OpenPopup(title);
+        ImGui::OpenPopup(title.c_str());
     }
-    if (!begin_dialog(title, 360)) return;
+    if (!begin_dialog(title.c_str(), 360)) return;
     if (logo_) {
         const float size = points(96);
         ImGui::SetCursorPosX((ImGui::GetWindowSize().x - size) * 0.5f);
         ImGui::Image(static_cast<ImTextureID>(logo_), {size, size});
         for (int i = 0; i < 3; ++i) ImGui::Spacing();
     }
-    ImGui::TextColored(ImGui::GetStyleColorVec4(ImGuiCol_CheckMark), "Model Editor");
+    ImGui::TextColored(ImGui::GetStyleColorVec4(ImGuiCol_CheckMark), "%s", about_what_.c_str());
     ImGui::SameLine();
     ImGui::TextUnformatted("v0.0.5");
     ImGui::TextDisabled("Part of the OpenMason Toolset");

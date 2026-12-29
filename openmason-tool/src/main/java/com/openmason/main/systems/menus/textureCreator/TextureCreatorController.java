@@ -41,10 +41,8 @@ public class TextureCreatorController {
 
     /** Why documents are closing; listeners decide on flushes and saves from it. */
     public enum CloseReason {
-        /** The user closed tabs (or an agent closed a document). */
+        /** A document was closed. */
         USER,
-        /** The Texture workspace tab was closed. */
-        WORKSPACE_CLOSED,
         /** A different model was loaded: face documents point at textures that are gone. */
         MODEL_CHANGED
     }
@@ -230,11 +228,6 @@ public class TextureCreatorController {
         for (DocumentListener l : documentListeners) {
             l.closed(List.copyOf(closing), reason);
         }
-    }
-
-    /** Closes every open document (see {@link #closeDocuments}). */
-    public void closeAll(CloseReason reason) {
-        closeDocuments(getDocuments(), reason);
     }
 
     /** Closes every face document (see {@link #closeDocuments}). */

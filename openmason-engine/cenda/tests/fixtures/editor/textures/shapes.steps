@@ -1,0 +1,361 @@
+# Rectangles, ellipses, triangles; filled and as outlines
+new 24 24
+= 483803b2639a14ee
+tool Shapes
+= 483803b2639a14ee
+new 24 24
+= 483803b2639a14ee
+shape Rectangle
+= 483803b2639a14ee
+option fill 1
+= 483803b2639a14ee
+color 10FFEE01
+= 483803b2639a14ee
+stroke 0 - 5,5
+= 9f4745220f30a867
+color 123456C0
+= 9f4745220f30a867
+stroke 0 - 2,2 9,7
+= 67743d8939658717
+color 0000FFFF
+= 67743d8939658717
+stroke 0 - 21,20 12,11
+= f72219e050aa60a7
+color FF0000FF
+= f72219e050aa60a7
+stroke 0 - 20,3 14,9
+= db3346d976c2d1fb
+color 00FF00FF
+= db3346d976c2d1fb
+stroke 0 - 3,15 9,15
+= a8f2481f36689e2b
+color 80402080
+= a8f2481f36689e2b
+stroke 0 - 12,1 12,9
+= 972e3ab70038cb6b
+color FFFFFFFF
+= 972e3ab70038cb6b
+stroke 0 - 0,0 23,23
+= 62557974af9cd217
+color 10FFEE01
+= 62557974af9cd217
+stroke 0 - 16,16 17,17
+= f63835427c9c58b7
+undo
+= 62557874af9cd064
+undo
+= 972e39b70038c9b8
+option fill 0
+= 972e39b70038c9b8
+color 10FFEE01
+= 972e39b70038c9b8
+stroke 0 - 5,5
+= 9ee5158a7718b303
+color FFCC0040
+= 9ee5158a7718b303
+stroke 0 - 2,2 9,7
+= 86a5af4b591eb493
+color 123456C0
+= 86a5af4b591eb493
+stroke 0 - 21,20 12,11
+= dd9560aadd962463
+color 000000FF
+= dd9560aadd962463
+stroke 0 - 20,3 14,9
+= 020dc2e677bb2c03
+color C08040FF
+= 020dc2e677bb2c03
+stroke 0 - 3,15 9,15
+= 4f8fc88996d3ec73
+color C08040FF
+= 4f8fc88996d3ec73
+stroke 0 - 12,1 12,9
+= ae97f2381a16b6e3
+color 0000FFFF
+= ae97f2381a16b6e3
+stroke 0 - 0,0 23,23
+= 19cdfdba2d56bb03
+color 10FFEE01
+= 19cdfdba2d56bb03
+stroke 0 - 16,16 17,17
+= 52022d996f193b93
+undo
+= 19cdfcba2d56b950
+undo
+= ae97f1381a16b530
+new 24 24
+= 483803b2639a14ee
+shape Ellipse
+= 483803b2639a14ee
+option fill 1
+= 483803b2639a14ee
+color FFFFFFFF
+= 483803b2639a14ee
+stroke 0 - 5,5
+= cc56c5fa5f1593ff
+color 0000FFFF
+= cc56c5fa5f1593ff
+stroke 0 - 2,2 9,7
+= d1d1cecf78b57db7
+color 123456C0
+= d1d1cecf78b57db7
+stroke 0 - 21,20 12,11
+= 548c2580d7abddf7
+color 00FF00FF
+= 548c2580d7abddf7
+stroke 0 - 20,3 14,9
+= b8b574337e251957
+color C08040FF
+= b8b574337e251957
+stroke 0 - 3,15 9,15
+= 0dc0618beb8afd57
+color 123456C0
+= 0dc0618beb8afd57
+stroke 0 - 12,1 12,9
+= 02057eca3d3a32d7
+color C08040FF
+= 02057eca3d3a32d7
+stroke 0 - 0,0 23,23
+= 2354afee2d909caf
+color 10FFEE01
+= 2354afee2d909caf
+stroke 0 - 16,16 17,17
+= 2354afee2d909caf
+undo
+= 02057dca3d3a3124
+undo
+= 0dc0608beb8afba4
+option fill 0
+= 0dc0608beb8afba4
+color 7F7F7F7F
+= 0dc0608beb8afba4
+stroke 0 - 5,5
+= 98849f3b1f4ac977
+color 123456C0
+= 98849f3b1f4ac977
+stroke 0 - 2,2 9,7
+= b9435b7db16f197f
+color FFCC0040
+= b9435b7db16f197f
+stroke 0 - 21,20 12,11
+= b345e4721d40f84f
+color 80402080
+= b345e4721d40f84f
+stroke 0 - 20,3 14,9
+= 1cf6e6d68344c33f
+color 00FF00FF
+= 1cf6e6d68344c33f
+stroke 0 - 3,15 9,15
+= 4fb269a6d41ac33f
+color 80402080
+= 4fb269a6d41ac33f
+stroke 0 - 12,1 12,9
+= 85cdbdaa90479a7f
+color 123456C0
+= 85cdbdaa90479a7f
+stroke 0 - 0,0 23,23
+= 86e0d4ed2f50a377
+color 000000FF
+= 86e0d4ed2f50a377
+stroke 0 - 16,16 17,17
+= 6ab89dba093c9d57
+undo
+= 86e0d3ed2f50a1c4
+undo
+= 85cdbcaa904798cc
+new 24 24
+= 483803b2639a14ee
+shape Triangle
+= 483803b2639a14ee
+option fill 1
+= 483803b2639a14ee
+color FF00FFFE
+= 483803b2639a14ee
+stroke 0 - 5,5
+= a2ff6cc0c5cb09d7
+color FF0000FF
+= a2ff6cc0c5cb09d7
+stroke 0 - 2,2 9,7
+= be22c4e79679553b
+color 7F7F7F7F
+= be22c4e79679553b
+stroke 0 - 21,20 12,11
+= 0c144fdd0b74f81b
+color FF00FFFE
+= 0c144fdd0b74f81b
+stroke 0 - 20,3 14,9
+= adb8c54622dcbf2b
+color 0000FFFF
+= adb8c54622dcbf2b
+stroke 0 - 3,15 9,15
+= f9612e2b4e2ffecf
+color FF00FFFE
+= f9612e2b4e2ffecf
+stroke 0 - 12,1 12,9
+= e4bb9312b85493f7
+color 80402080
+= e4bb9312b85493f7
+stroke 0 - 0,0 23,23
+= b8ade03a1bc3444f
+color 0000FFFF
+= b8ade03a1bc3444f
+stroke 0 - 16,16 17,17
+= 42ae607973cecbff
+undo
+= b8addf3a1bc3429c
+undo
+= e4bb9212b8549244
+option fill 0
+= e4bb9212b8549244
+color 10FFEE01
+= e4bb9212b8549244
+stroke 0 - 5,5
+= 10ecea360bf3ad27
+color 000000FF
+= 10ecea360bf3ad27
+stroke 0 - 2,2 9,7
+= 2fb4bc5340d26fb3
+color FF0000FF
+= 2fb4bc5340d26fb3
+stroke 0 - 21,20 12,11
+= a6a8cfde03a581f3
+color 0000FFFF
+= a6a8cfde03a581f3
+stroke 0 - 20,3 14,9
+= db99042a0d1b436b
+color 123456C0
+= db99042a0d1b436b
+stroke 0 - 3,15 9,15
+= 88a20c659a867c87
+color 000000FF
+= 88a20c659a867c87
+stroke 0 - 12,1 12,9
+= c112b487f960a7c7
+color 80402080
+= c112b487f960a7c7
+stroke 0 - 0,0 23,23
+= 7d20291dbeb2eaef
+color 7F7F7F7F
+= 7d20291dbeb2eaef
+stroke 0 - 16,16 17,17
+= 2a3831db1a3927af
+undo
+= 7d20281dbeb2e93c
+undo
+= c112b387f960a614
+option fill 1
+= c112b387f960a614
+color 80402080
+= c112b387f960a614
+~stroke 0 - 3,3 18,12
+= fa82903fd0ac99f8
+up
+= fa82913fd0ac9bab
+shape Ellipse
+= fa82913fd0ac9bab
+~stroke 0 - 3,3 9,9 20,14
+= 3c6d0a5a4b460ac7
+up
+= 3c6d0a5a4b460ac7
+option fill 0
+= 3c6d0a5a4b460ac7
+~stroke 0 - 20,22 6,8 1,1
+= ea6ab99fb080d4b3
+up
+= ea6ab99fb080d4b3
+undo
+= 3c6d095a4b460914
+tool Selection Brush
+= 3c6d095a4b460914
+brush 7
+= 3c6d095a4b460914
+stroke 0 - 8,8 15,15
+= 308921b3abf5db0e
+tool Shapes
+= 308921b3abf5db0e
+option fill 1
+= 308921b3abf5db0e
+color 0000FFFF
+= 308921b3abf5db0e
+stroke 0 - 2,2 21,21
+= 6a081533c6cd9ead
+shape Rectangle
+= 6a081533c6cd9ead
+color FFCC0040
+= 6a081533c6cd9ead
+stroke 0 - 21,2 2,21
+= ba8df719174d5af5
+deselect
+= 2fed8c987eeeb803
+undo
+= c287e55251c3de38
+redo
+= 2fed8c987eeeb803
+new 33 17
+= c78382564065c2ee
+shape Triangle
+= c78382564065c2ee
+option fill 1
+= c78382564065c2ee
+color 123456C0
+= c78382564065c2ee
+stroke 0 - 18,7 11,9 23,0
+= f3acd14b681216c7
+shape Rectangle
+= f3acd14b681216c7
+option fill 1
+= f3acd14b681216c7
+color 10FFEE01
+= f3acd14b681216c7
+stroke 0 - 28,6 9,14 24,3
+= 1fb929c716128d47
+shape Ellipse
+= 1fb929c716128d47
+option fill 0
+= 1fb929c716128d47
+color C08040FF
+= 1fb929c716128d47
+stroke 0 - 4,9 14,17 19,6
+= 4e05bb9cb66a5187
+shape Rectangle
+= 4e05bb9cb66a5187
+option fill 0
+= 4e05bb9cb66a5187
+color 7F7F7F7F
+= 4e05bb9cb66a5187
+stroke 0 - 27,5 26,5 25,10
+= cd9c8441159fe83b
+shape Rectangle
+= cd9c8441159fe83b
+option fill 0
+= cd9c8441159fe83b
+color 7F7F7F7F
+= cd9c8441159fe83b
+stroke 0 - 11,8 22,4 13,7
+= 7862f7158bd4249b
+shape Triangle
+= 7862f7158bd4249b
+option fill 0
+= 7862f7158bd4249b
+color FF0000FF
+= 7862f7158bd4249b
+stroke 0 - 30,13 21,8 32,6
+= 7d602d8f3886f95b
+shape Triangle
+= 7d602d8f3886f95b
+option fill 0
+= 7d602d8f3886f95b
+color FF0000FF
+= 7d602d8f3886f95b
+stroke 0 - 26,1 29,18 19,13
+= 7872007348a489af
+shape Rectangle
+= 7872007348a489af
+option fill 0
+= 7872007348a489af
+color 80402080
+= 7872007348a489af
+stroke 0 - 6,9 19,4 17,1
+= e9a55651ac3e5dcf
+option fill 1
+= e9a55651ac3e5dcf

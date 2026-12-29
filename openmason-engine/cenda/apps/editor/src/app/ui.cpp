@@ -21,6 +21,12 @@ namespace mason::editor {
 namespace {
 constexpr float kFontSize = 16;
 std::map<std::string, std::array<float, 3>, std::less<>> g_status;
+bool g_status_light = false;  // they are for a light background
+
+bool on_light() {
+    const ImVec4 c = ImGui::GetStyleColorVec4(ImGuiCol_WindowBg);
+    return 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z > 0.5f;
+}
 ImFont *g_medium = nullptr, *g_bold = nullptr;
 
 struct SizeSlot {
@@ -177,6 +183,7 @@ void apply_theme(const Theme& theme, Density density) {
         else style.*slot->one = v[0] == 0 ? 0 : std::max(v[0] * s, slot->smallest);
     }
     g_status = {theme.status.begin(), theme.status.end()};
+    g_status_light = on_light();
     ImGui::GetStyle() = style;
 }
 
@@ -203,8 +210,12 @@ ImFont* bold_font() { return g_bold; }
 
 ImVec4 tone(Tone t) {
     constexpr std::string_view names[] = {"error", "warning", "success", "danger"};
+    // Where a workspace is darker or lighter than its theme, the theme's own would not be readable.
+    constexpr ImVec4 kOnDark[] = {{1, 0.4f, 0.4f, 1}, {1, 0.75f, 0.3f, 1}, {0.4f, 0.9f, 0.4f, 1}, {0.66f, 0.22f, 0.22f, 1}};
+    constexpr ImVec4 kOnLight[] = {{0.72f, 0.1f, 0.1f, 1}, {0.62f, 0.38f, 0, 1}, {0.08f, 0.48f, 0.14f, 1}, {0.78f, 0.2f, 0.2f, 1}};
+    const bool light = on_light();
     const auto it = g_status.find(names[static_cast<int>(t)]);
-    if (it == g_status.end()) return ImGui::GetStyleColorVec4(ImGuiCol_Text);
+    if (it == g_status.end() || light != g_status_light) return (light ? kOnLight : kOnDark)[static_cast<int>(t)];
     return {it->second[0], it->second[1], it->second[2], 1};
 }
 
@@ -235,29 +246,36 @@ void help(const std::string& text) {
 
 namespace {
 // White or near black, whichever reads better on it.
-bool filled_button(const char* label, ImVec2 size, ImVec4 fill) {
+ImVec4 letters_on(ImVec4 fill) {
     const auto linear = [](float c) { return c <= 0.04045f ? c / 12.92f : std::pow((c + 0.055f) / 1.055f, 2.4f); };
     const auto luminance = [&](ImVec4 c) { return 0.2126f * linear(c.x) + 0.7152f * linear(c.y) + 0.0722f * linear(c.z); };
     constexpr ImVec4 dark{21 / 255.f, 23 / 255.f, 27 / 255.f, 1};
     const float under = luminance(fill) + 0.05f;
-    const bool dark_text = under / (luminance(dark) + 0.05f) > 1.05f / under;
+    return under / (luminance(dark) + 0.05f) > 1.05f / under ? dark : ImVec4(1, 1, 1, 1);
+}
+bool toned_button(const char* label, ImVec2 size, ImVec4 fill) {
     const auto lighter = [&](float f) { return ImVec4(fill.x + (1 - fill.x) * f, fill.y + (1 - fill.y) * f, fill.z + (1 - fill.z) * f, 1); };
-    ImGui::PushStyleColor(ImGuiCol_Button, fill);
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, lighter(0.12f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, lighter(0.2f));
-    ImGui::PushStyleColor(ImGuiCol_Text, dark_text ? dark : ImVec4(1, 1, 1, 1));
+    return filled_button(label, size, fill, lighter(0.12f), lighter(0.2f));
+}
+}  // namespace
+
+bool filled_button(const char* label, ImVec2 size, ImVec4 rest, ImVec4 hovered, ImVec4 held) {
+    ImGui::PushStyleColor(ImGuiCol_Button, rest);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hovered);
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, held);
+    ImGui::PushStyleColor(ImGuiCol_Text, letters_on(rest));
     const bool pressed = ImGui::Button(label, size);
     ImGui::PopStyleColor(4);
     return pressed;
 }
-}  // namespace
 
 bool primary_button(const char* label, ImVec2 size) {
     ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_HeaderActive);
     accent.w = 1;
-    return filled_button(label, size, accent);
+    return toned_button(label, size, accent);
 }
-bool danger_button(const char* label, ImVec2 size) { return filled_button(label, size, tone(Tone::danger)); }
+bool danger_button(const char* label, ImVec2 size) { return toned_button(label, size, tone(Tone::danger)); }
+bool success_button(const char* label, ImVec2 size) { return toned_button(label, size, tone(Tone::success)); }
 
 bool begin_dialog(const char* title, float width) {
     const ImGuiViewport* v = ImGui::GetWindowViewport();

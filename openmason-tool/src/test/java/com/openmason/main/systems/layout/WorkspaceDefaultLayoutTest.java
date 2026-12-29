@@ -3,7 +3,6 @@ package com.openmason.main.systems.layout;
 import com.openmason.api.Contributions;
 import com.openmason.api.workspace.WorkspaceDescriptor;
 import com.openmason.api.workspace.WorkspaceDock;
-import com.openmason.main.systems.menus.textureCreator.rendering.TextureEditorLayoutBuilder;
 import com.openmason.main.systems.particles.ParticleEditorWorkspace;
 import com.openmason.main.systems.services.StatusService;
 import com.openmason.main.systems.uiEditor.view.UiWorkspaceLayout;
@@ -124,12 +123,6 @@ class WorkspaceDefaultLayoutTest {
     void theSceneLayoutDocksEveryPanel() {
         MainLayoutBuilder builder = new MainLayoutBuilder();
         assertDocksEveryPanel("Scene", MainLayoutBuilder.PANEL_WINDOWS, builder::build);
-    }
-
-    @Test
-    void theTextureLayoutDocksEveryPanel() {
-        TextureEditorLayoutBuilder builder = new TextureEditorLayoutBuilder();
-        assertDocksEveryPanel("Texture", TextureEditorLayoutBuilder.PANEL_WINDOWS, builder::build);
     }
 
     @Test

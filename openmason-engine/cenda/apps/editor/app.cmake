@@ -16,6 +16,7 @@ add_library(mason_editor_app STATIC
         src/app/project_browser.cpp src/app/viewer.cpp src/app/import_dialog.cpp src/app/mesh_workspace.cpp src/app/scene_viewer.cpp src/app/panel_rows.cpp src/app/rigging_panel.cpp src/app/rigging_skin.cpp src/app/rigging_shapes.cpp src/app/mesh_shapes.cpp src/app/mesh_properties.cpp src/app/character_workspace.cpp
         src/app/node_canvas.cpp src/app/graph_workspace.cpp src/app/graph_panels.cpp
         src/app/animation_workspace.cpp src/app/animation_timeline.cpp src/app/animation_panels.cpp src/app/animation_clip_panels.cpp
+        src/app/texture_workspace.cpp src/app/face_editing.cpp src/app/texture_canvas.cpp src/app/texture_color.cpp src/app/texture_tools.cpp src/app/texture_panels.cpp src/app/texture_dialogs.cpp
         src/app/cards.cpp src/app/toolbar.cpp src/app/hub.cpp src/app/preferences_window.cpp src/app/editor.cpp)
 target_include_directories(mason_editor_app SYSTEM PUBLIC ${glfw_SOURCE_DIR}/deps)  # glad
 target_link_libraries(mason_editor_app PUBLIC mason_editor_core mason_imgui PRIVATE cenda_miniz cenda_warnings)

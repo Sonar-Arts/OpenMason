@@ -1,6 +1,6 @@
 package com.openmason.main.systems.mcp;
 
-import com.openmason.main.systems.menus.textureCreator.TextureCreatorImGui;
+import com.openmason.main.systems.menus.textureCreator.TextureSession;
 import com.openmason.main.systems.menus.textureCreator.canvas.PixelCanvas;
 import com.openmason.main.systems.menus.textureCreator.palette.PaletteLibrary;
 import com.openmason.main.systems.menus.textureCreator.palette.PaletteModel;
@@ -41,11 +41,11 @@ public final class PaletteEditingService {
 
     public PaletteEditingService(EditorServices editorServices) {
         this(() -> {
-            TextureCreatorImGui ui = editorServices.getTextureCreator();
-            if (ui == null || ui.getPaletteLibrary() == null) {
+            TextureSession session = editorServices.getTextureSession();
+            if (session == null) {
                 throw new IllegalStateException("Texture editor not initialized");
             }
-            return ui.getPaletteLibrary();
+            return session.getPaletteLibrary();
         }, PaletteEditingService::onMain);
     }
 

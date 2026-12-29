@@ -139,20 +139,4 @@ class ShortcutKeyTest {
             }
         }
     }
-
-    @Test
-    void shortcutManagerRejectsNullsAndCountsRegistrations() {
-        KeyboardShortcutManager manager = new KeyboardShortcutManager();
-
-        assertThrows(IllegalArgumentException.class, () -> manager.register(null, () -> { }));
-        assertThrows(IllegalArgumentException.class, () -> manager.register(ShortcutKey.ctrl(GLFW.GLFW_KEY_S), null));
-
-        manager.register(ShortcutKey.ctrl(GLFW.GLFW_KEY_S), () -> { });
-        manager.register(ShortcutKey.ctrl(GLFW.GLFW_KEY_S), () -> { }); // same chord replaces
-        manager.register(ShortcutKey.ctrl(GLFW.GLFW_KEY_O), () -> { });
-        assertEquals(2, manager.getShortcutCount());
-
-        manager.clear();
-        assertEquals(0, manager.getShortcutCount());
-    }
 }

@@ -381,25 +381,10 @@ public class FileDialogService {
     }
 
     /**
-     * Show save PNG dialog using native file dialog.
-     * @param callback callback to receive selected file path
-     */
-    public void showSavePNGDialog(SavePNGCallback callback) {
-        showSaveDialog(com.openmason.main.systems.io.BuiltinFileTypes.PNG, "texture.png", null, callback::onSave);
-    }
-
-    /**
      * Callback interface for open operations.
      */
     public interface OpenCallback {
         void onOpen(String filePath);
-    }
-
-    /**
-     * Callback interface for PNG save operations.
-     */
-    public interface SavePNGCallback {
-        void onSave(String filePath);
     }
 
     /**
@@ -440,26 +425,20 @@ public class FileDialogService {
     }
 
     /**
-     * Show save OMT (Open Mason Texture) dialog using native file dialog.
-     * @param callback callback to receive selected file path
-     */
-    public void showSaveOMTDialog(SaveOMTCallback callback) {
-        showSaveDialog(com.openmason.main.systems.io.BuiltinFileTypes.OMT, "texture.omt", null, callback::onSave);
-    }
-
-    /**
-     * Callback interface for OMT save operations.
-     */
-    public interface SaveOMTCallback {
-        void onSave(String filePath);
-    }
-
-    /**
      * Show open OMO (Open Mason Object) dialog using native file dialog.
      * @param callback callback to receive selected file path
      */
     public void showOpenOMODialog(OpenCallback callback) {
         showOpenDialog(StartIn.LAST_USED, callback, com.openmason.main.systems.io.BuiltinFileTypes.OMO);
+    }
+
+    /**
+     * Like {@link #showOpenOMODialog(OpenCallback)}, but starts in the open
+     * project's root (where the .OMP lives) when a project is loaded. Only
+     * plugins call it: Stonebreak's SBO and SBE editors and export windows.
+     */
+    public void showOpenOMOInProjectDialog(OpenCallback callback) {
+        showOpenDialog(StartIn.PROJECT, callback, com.openmason.main.systems.io.BuiltinFileTypes.OMO);
     }
 
     /**

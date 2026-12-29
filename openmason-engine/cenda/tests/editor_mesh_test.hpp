@@ -43,5 +43,6 @@ void selection();  // editor_mesh_selection_test.cpp
 void tools();      // editor_mesh_tools_test.cpp
 void imports();    // editor_mesh_import_test.cpp
 void replay();     // editor_mesh_replay_test.cpp
+void faces();      // editor_mesh_faces_test.cpp
 
 }  // namespace mesh_test
