@@ -157,6 +157,12 @@ private:
     std::string error_, note_;        // of opening one
     std::string new_layer_, new_event_, payload_;
     float curve_value_ = 0;
+    // The weight somebody set to key, for as long as the layer and the playhead stay.
+    struct KeyWeight {
+        std::string layer;
+        double time = -1;
+        float value = 1;
+    } key_weight_;
 };
 
 }  // namespace mason::editor

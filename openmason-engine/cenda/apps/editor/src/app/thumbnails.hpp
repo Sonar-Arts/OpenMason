@@ -33,6 +33,7 @@ public:
 
     // Null until it is made; then maybe one without a texture.
     const Picture* of(const Asset& asset);
+    bool makes(const Asset& asset) const;  // whether files of its type have one
     void forget(const fs::path& file);
     void update();  // once a frame
     bool busy() const { return !jobs_.empty(); }

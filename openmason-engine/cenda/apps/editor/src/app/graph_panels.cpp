@@ -55,6 +55,10 @@ std::string trimmed(const std::string& s) {
     return first == std::string::npos ? "" : s.substr(first, s.find_last_not_of(" \t") - first + 1);
 }
 
+void tip(const char* text) {
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", text);
+}
+
 }  // namespace
 
 void GraphWorkspace::draw_message(OpenGraph& g) {
@@ -108,6 +112,8 @@ void GraphWorkspace::draw_parameters(OpenGraph& g) {
     }
     ImGui::Separator();
     draw_slots(g, *s);
+    ImGui::Separator();
+    draw_masks(g, *s);
 }
 
 void GraphWorkspace::draw_slots(OpenGraph& g, const GraphState& s) {
@@ -130,6 +136,84 @@ void GraphWorkspace::draw_slots(OpenGraph& g, const GraphState& s) {
         edit(g, "add slot", {}, {operation("slot", {{"name", name}})});
         new_slot_.clear();
     }
+}
+
+// Not in the Java editor, which could only choose among masks a file came with.
+void GraphWorkspace::draw_masks(OpenGraph& g, const GraphState& s) {
+    ImGui::TextDisabled("Masks (the joints a layer or a montage slot moves)");
+    for (const Value& mask : list_of(s.file["masks"])) {
+        const std::string name = mask["name"].as_string();
+        ImGui::PushID(("m" + name).c_str());
+        const bool open = ImGui::TreeNodeEx("##entries", ImGuiTreeNodeFlags_AllowOverlap | ImGuiTreeNodeFlags_NoTreePushOnOpen, "%s", name.c_str());
+        ImGui::SameLine();
+        ImGui::TextDisabled("%d", static_cast<int>(list_of(mask["entries"]).size()));
+        ImGui::SameLine();
+        if (ImGui::SmallButton("rename")) ask_rename("mask", name);
+        ImGui::SameLine();
+        if (ImGui::SmallButton("x")) edit(g, "remove mask", {}, {operation("mask", {{"name", name}, {"remove", true}})});
+        draw_rename(g, "mask", name);
+        if (open) {
+            ImGui::TreePush("##entries");
+            if (Array entries = list_of(mask["entries"]); draw_mask_entries(entries)) {
+                edit(g, "edit mask " + name, "mask:" + name, {operation("mask", {{"name", name}, {"entries", std::move(entries)}})});
+            }
+            ImGui::TreePop();
+        }
+        ImGui::PopID();
+    }
+    ImGui::SetNextItemWidth(points(120));
+    ImGui::InputTextWithHint("##newMask", "new mask", &new_mask_);
+    ImGui::SameLine();
+    if (!ImGui::SmallButton("Add mask")) return;
+    if (const std::string name = trimmed(new_mask_); !name.empty()) {
+        edit(g, "add mask", {}, {operation("mask", {{"name", name}})});
+        new_mask_.clear();
+    }
+}
+
+bool GraphWorkspace::draw_mask_entries(Array& entries) {
+    bool changed = false;
+    int gone = -1;
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        Value& e = entries[i];
+        ImGui::PushID(static_cast<int>(i));
+        const char* const kind = e.find("role") ? "role" : e.find("joint") ? "joint" : "morph";
+        std::string of = e[kind].as_string();
+        ImGui::SetNextItemWidth(points(110));
+        if (ImGui::InputText("##of", &of) && !trimmed(of).empty()) e.set(kind, trimmed(of)), changed = true;
+        ImGui::SameLine();
+        ImGui::TextDisabled("%s", kind);
+        ImGui::SameLine();
+        float weight = static_cast<float>(e["weight"].as_number(1));
+        ImGui::SetNextItemWidth(points(70));
+        if (ImGui::SliderFloat("##weight", &weight, 0, 1, "%.2f")) e.set("weight", written(weight)), changed = true;
+        tip("Weight");
+        if (kind != std::string_view("morph")) {
+            ImGui::SameLine();
+            bool branch = e["branch"].as_bool(true);
+            if (ImGui::Checkbox("branch", &branch)) e.set("branch", branch), changed = true;
+            tip("Everything below it too");
+            ImGui::SameLine();
+            int depth = static_cast<int>(e["depth"].as_integer(0));
+            ImGui::SetNextItemWidth(points(45));
+            if (ImGui::DragInt("##depth", &depth, 0.05f, 0, 32)) e.set("depth", depth), changed = true;
+            tip("Blend depth: over how many joints downwards it reaches its full weight");
+        }
+        ImGui::SameLine();
+        if (ImGui::SmallButton("x")) gone = static_cast<int>(i);
+        ImGui::PopID();
+    }
+    if (gone >= 0) entries.erase(entries.begin() + gone), changed = true;
+    const auto add = [&](const char* button, const char* kind, const char* first, const char* what) {
+        if (ImGui::SmallButton(button)) entries.push_back(Object{{kind, first}}), changed = true;
+        tip(what);
+    };
+    add("+ role", "role", "spine", "A joint by its role in the character");
+    ImGui::SameLine();
+    add("+ joint", "joint", "joint", "A joint by its name or id");
+    ImGui::SameLine();
+    add("+ morph", "morph", "*", "A shape key by its name, * for every one");
+    return changed;
 }
 
 void GraphWorkspace::draw_rename(OpenGraph& g, const char* what, const std::string& name) {
@@ -155,7 +239,22 @@ void GraphWorkspace::draw_inspector(OpenGraph& g) {
     const std::string state = g.states.chosen_node(), link = g.states.chosen_link();
     if (!state.empty()) draw_state(g, *s, state);
     else if (!link.empty()) draw_transition(g, *s, std::stoi(link));
-    else ImGui::TextDisabled("Select a node, state or transition.");
+    else draw_settings(g, *s);
+}
+
+// Of the graph itself, while nothing in it is chosen. Not in the Java editor.
+void GraphWorkspace::draw_settings(OpenGraph& g, const GraphState& s) {
+    ImGui::TextDisabled("Select a node, state or transition.");
+    ImGui::Separator();
+    ImGui::TextUnformatted("Graph");
+    const auto set = [&](const char* key, Value v) { edit(g, "edit graph", std::string("graph:") + key, {operation("graph", {{key, std::move(v)}})}); };
+    std::string name = s.file["name"].as_string(), profile = s.file["profile"].as_string();
+    if (ImGui::InputText("Name", &name)) set("name", or_none(name));
+    if (ImGui::InputTextWithHint("Profile", "(any)", &profile)) set("profile", or_none(profile));
+    tip("Whose roles its masks name: humanoid, quadruped, bird, or one of your own");
+    float least = static_cast<float>(s.file["notifyThreshold"].as_number(0.1));
+    if (ImGui::SliderFloat("Notify threshold", &least, 0, 1, "%.2f")) set("notifyThreshold", written(least));
+    tip("How much a clip must count for its notifies to be sent");
 }
 
 void GraphWorkspace::draw_node(OpenGraph& g, const GraphState& s, const Value& n) {
@@ -180,12 +279,29 @@ void GraphWorkspace::draw_node(OpenGraph& g, const GraphState& s, const Value& n
         if (ImGui::DragFloat("Rate", &rate, 0.01f)) set({{"rate", written(rate)}});
         pick("Rate param", "rateParam", names(s, "parameters", "float"), kNone, true);
         text("Sync group", "sync");
+        float start = static_cast<float>(n["start"].as_number(0));
+        if (ImGui::SliderFloat("Start", &start, 0, 1, "%.2f")) set({{"start", written(start)}});
+        tip("Where in the clip it begins, 0 to 1. At 1, a clip that does not loop holds its last pose");
     } else if (type == "blend1d") {
         pick("Parameter", "param", names(s, "parameters", "float"), kNone);
     } else if (type == "blend2d") {
+        const auto floats = names(s, "parameters", "float");
         std::string now = n["param"].as_string(), mode = n["mode"].as_string("cartesian");
-        if (choose("Parameter (vec2)", now, names(s, "parameters", "vec2"), kNone)) set({{"param", now}, {"paramX", {}}, {"paramY", {}}});
+        bool apart = n.find("paramX") || n.find("paramY");
+        if (apart) {
+            pick("Parameter X", "paramX", floats, kNone);
+            pick("Parameter Y", "paramY", floats, kNone);
+        } else if (choose("Parameter (vec2)", now, names(s, "parameters", "vec2"), kNone)) {
+            set({{"param", now}, {"paramX", {}}, {"paramY", {}}});
+        }
         if (choose("Mode", mode, {"cartesian", "directional"}, "")) set({{"mode", mode}});
+        ImGui::BeginDisabled(!apart && floats.empty());
+        if (ImGui::Checkbox("Separate X and Y", &apart)) {
+            if (apart) set({{"param", {}}, {"paramX", floats.front()}, {"paramY", floats.back()}});
+            else set({{"paramX", {}}, {"paramY", {}}});
+        }
+        ImGui::EndDisabled();
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) ImGui::SetTooltip("A float parameter for each direction instead of one vec2");
     } else if (type == "stateMachine") {
         ImGui::TextDisabled("Edit its states in the State Machine panel.");
     } else if (type == "layer") {
@@ -225,6 +341,23 @@ void GraphWorkspace::draw_layers(OpenGraph&, const GraphState& s, const Value& n
         pick("Weight param", "weightParam", names(s, "parameters", "float"), kNone);
         bool pass = l["passthrough"].as_bool(true);
         if (ImGui::Checkbox("Passthrough", &pass)) l.set("passthrough", pass), changed = true;
+        ImGui::SameLine();
+        bool model = l["meshSpace"].as_bool(false);
+        if (ImGui::Checkbox("Mesh space", &model)) l.set("meshSpace", model), changed = true;
+        tip("Turns joints as seen from the model, not from the joint above them (an aim offset)");
+        ImGui::SameLine();
+        bool own = l["view"].as_string() == "firstPerson";
+        if (ImGui::Checkbox("First person", &own)) {
+            if (own) l.set("view", "firstPerson");
+            else l.erase("view");
+            changed = true;
+        }
+        tip("Only the character itself sees this layer. For layers of the output node");
+        if (l["mode"].as_string() == "additive") {
+            std::string reference = l["reference"].as_string("rest");
+            if (choose("Reference", reference, {"rest", "character"}, "")) l.set("reference", reference), changed = true;
+            tip("The pose it is the difference to: the model at rest, or the character's reference pose");
+        }
         ImGui::PopID();
         ImGui::Separator();
     }

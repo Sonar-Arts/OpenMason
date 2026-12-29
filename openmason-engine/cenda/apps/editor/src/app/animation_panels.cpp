@@ -224,15 +224,15 @@ void AnimationWorkspace::draw_layer(OpenAnimation& a, const AnimationState& s) {
         if (ImGui::Checkbox("Mesh space", &on)) change("mesh space", "meshSpace", on);
         tip("Add the rotation delta in model space (an aim offset) instead of each joint's local space");
     }
-    // As in the Java editor it is the layer's weight again in every frame, so that is what the button keys.
-    float weight = layer.weight;
+    // In the Java editor it springs back to the layer's weight, and nothing else can be keyed.
+    if (const double now = a.player.time(); key_weight_.layer != name || key_weight_.time != now) key_weight_ = {name, now, layer.weight};
     ImGui::SetNextItemWidth(points(120));
-    ImGui::SliderFloat("##wkv", &weight, 0.f, 1.f, "%.2f");
+    ImGui::SliderFloat("##wkv", &key_weight_.value, 0.f, 1.f, "%.2f");
     ImGui::SameLine();
     if (ImGui::Button("Key weight")) {
-        edit(a, "weight key", {}, {operation("layer_weight", {{"layer", name}, {"time", a.player.time()}, {"value", weight}})});
+        edit(a, "weight key", {}, {operation("layer_weight", {{"layer", name}, {"time", a.player.time()}, {"value", key_weight_.value}})});
     }
-    tip("Keys the layer's weight at the playhead (it multiplies the layer weight)");
+    tip("Keys this weight at the playhead (it multiplies the layer weight)");
 
     ImGui::Text("Mask");
     if (layer.mask.empty()) ImGui::TextDisabled("  whole body");

@@ -212,12 +212,28 @@ void ProjectBrowser::draw_files(const char* id, const std::vector<Asset>& (Proje
     }
 }
 
-// Nothing for a file that has no picture, as in the Java editor.
+// A file that has no picture gets a dark tile with its type, framed as the pictures are. The Java editor leaves it empty; it lists only one
+// such type.
 void ProjectBrowser::draw_picture(const Asset& a, ImVec2 at, View view) {
     const Thumbnails::Picture* const p = thumbnails_.of(a);
     const auto which = static_cast<std::size_t>(view);
-    if (!p || !p->textures[which]) return;
     const float size = points(static_cast<float>(Thumbnails::kSizes[which]));
+    if (!p || !p->textures[which]) {
+        if (!p && thumbnails_.makes(a)) return;  // it is being made
+        ImDrawList* const draw = ImGui::GetWindowDrawList();
+        const ImVec2 end{at.x + size, at.y + size};
+        draw->AddRectFilled(at, end, ImGui::GetColorU32(ImGuiCol_FrameBg));
+        draw->AddRect(at, end, IM_COL32(0x66, 0x66, 0x66, 255));
+        if (view != View::grid) return;
+        const std::string type = to_utf8(a.path.extension()).substr(1);
+        ImFont* const font = ImGui::GetFont();
+        float letters = ImGui::GetFontSize();
+        const float width = font->CalcTextSizeA(letters, FLT_MAX, 0, type.c_str()).x, room = size - points(8);
+        if (width > room) letters *= room / width;
+        const ImVec2 text = font->CalcTextSizeA(letters, FLT_MAX, 0, type.c_str());
+        draw->AddText(font, letters, {at.x + (size - text.x) / 2, at.y + (size - text.y) / 2}, ImGui::GetColorU32(ImGuiCol_TextDisabled), type.c_str());
+        return;
+    }
     ImGui::GetWindowDrawList()->AddImage(static_cast<ImTextureID>(p->textures[which]), at, {at.x + size, at.y + size},
                                          {0, p->upwards ? 1.f : 0.f}, {1, p->upwards ? 0.f : 1.f});
 }

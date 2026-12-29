@@ -326,8 +326,13 @@ void PreferencesWindow::folders() {
     rows::section("Projects Folder");
     wrapped("The Project Hub scans this folder for projects, and new projects are created here by default. Changes are applied when you click OK or Apply.");
     ImGui::Spacing();
-    ImGui::SetNextItemWidth(-1);
+    const float browse = ImGui::CalcTextSize("Browse...").x + ImGui::GetStyle().FramePadding.x * 2;
+    ImGui::SetNextItemWidth(-browse - ImGui::GetStyle().ItemSpacing.x);
     ImGui::InputText("##projectsFolder", &values_.folder);
+    ImGui::SameLine();
+    if (ImGui::Button("Browse...")) {  // not in the Java editor
+        e_.dialog.choose_folder("Projects Folder", from_utf8(values_.folder), [this](const fs::path& f) { values_.folder = to_utf8(f); });
+    }
     if (reset_button()) values_.folder = to_utf8(e_.standard_projects);
 }
 
@@ -494,7 +499,12 @@ void PreferencesWindow::keybinds() {
     draw_capture();
     draw_conflict();
     wrapped("Keybind changes take effect immediately. Cancel reverts any keybind changes made since Preferences was opened (or last applied).");
-    const std::vector<const Command*> commands = e_.known.commands.all();
+    ImGui::Spacing();
+    ImGui::SetNextItemWidth(points(rows::kControls));
+    ImGui::InputTextWithHint("##searchKeybinds", "Filter keybinds...", &search_);  // not in the Java editor
+    const std::string wanted = lower(search_);
+    std::vector<const Command*> commands = e_.known.commands.all();
+    std::erase_if(commands, [&](const Command* c) { return !lower(c->title).contains(wanted) && !lower(e_.keys.label_of(c->id)).contains(wanted); });
     const auto each_once = [](const auto& items, auto&& key_of, auto&& visit) {
         std::vector<std::string> seen;
         for (const Command* c : items) {

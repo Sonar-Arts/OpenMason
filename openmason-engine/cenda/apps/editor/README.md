@@ -45,6 +45,8 @@ those look odd. Before writing one, read its Java view code and take the numbers
 
 - Adding what Java does not have, leaving something out, or fixing what seems wrong there: ask the owner first and wait for a yes, unless they asked for it themselves.
   Telling them afterwards is not asking.
+- **What a screen here could already do and Java's could not may stay when it is genuinely useful** (the owner, 2026-12-28), drawn as the panel around it is: the same rows, small buttons, dim
+  headings and tooltips, after Java's own controls and never instead of them. It is listed with the differences too.
 - A difference that cannot be avoided, or was agreed on, is written down in the section of that screen, with the reason.
 
 Agreed on (2026-12-28), for the whole editor:
@@ -81,8 +83,8 @@ Agreed on (2026-12-28), for the whole editor:
 - **Thumbnails.** `ProjectBrowser::thumbnails().set_maker(type, ...)` for a file type with a picture of its own. Those of models and textures are the Java
   editor's to the pixel (`model/asset_picture`); a game's containers are drawn. UI documents have none yet: they come with #210.
 - **Project browser.** The Java editor's, checked against pictures of it. Different: it lists every type the editor knows, in all folders (there models,
-  textures, scenes and UI documents, in fixed ones); the arrow of "Sort" is one (there a broken letter); the view is kept. The
-  viewer, which Java does not have, shows it with a second tab for the game's files.
+  textures, scenes and UI documents, in fixed ones); the arrow of "Sort" is one (there a broken letter); the view is kept; a file
+  without a picture shows its type on a dark tile (there nothing). The viewer, which Java does not have, shows it with a second tab for the game's files.
 
 ## The project hub
 
@@ -107,6 +109,7 @@ Dialogs: `begin_dialog`, then the content, then `DialogButtons` (`app/ui.hpp`), 
 
 Different from the Java editor:
 - No pages "Texture Editor" (#208) and "Assistant": nothing here reads them yet. "Common" has a section "Display" more: display scaling (agreed on) and VSync.
+- Not in the Java editor: "Browse..." beside the projects folder, and a filter over the keybinds, by name or key.
 - Keybinds: one section a workspace, and "Global" for what works in all of them, such as Undo, Open and Save. J, F and X can be chosen here, so they are not among the fixed controls. Every key
   can be captured, arrows too. "Reassign" leaves the other command without a key, as its text says; there it went back to its default, and both had the same one.
 - "Plugins" says what plugins can add here and how they are found.
@@ -182,8 +185,8 @@ with a model instead, it is a new character for that. Animations and graphs load
   panel that just opened may keep the zoom of its first frame). Java's wheel moves closer in this preview, so that is no difference here.
 - **Without a control**, because the Java editor has none: Ctrl or Shift chooses several nodes or states, one by one or with a frame, and links from an input; Ctrl on a
   problem also shows its node and chooses its state; F brings everything into view, Space plays and pauses.
-- **Not to be edited here**, as there: masks, a clip's start, a blend by two parameters, a layer's reference, space and view, the graph's name, profile and notify threshold. The engine's
-  operations know them all, and they stay in the file.
+- **Beyond the Java editor**: masks are made and edited under the slots; a clip's "Start", "Separate X and Y" of a plane, "Mesh space", "First person" and "Reference" of a layer; and with nothing
+  chosen the inspector has the graph's name, profile and notify threshold.
 
 ## Animations
 
@@ -202,9 +205,10 @@ time; `model/animation_keys.hpp` has the rows of a timeline and the operations o
 - **The screen is the Java editor's** (`AnimationWorkspace`, `AnimationPanels`, `AnimationViewport`): the row above the panels, the nine panels with their titles, texts and
   tooltips, the picture and the row under it, the labels of the steps to undo. The picture's camera is `view/preview_camera.hpp`: its own speeds, which no preference changes. The
   timeline scrolls as one, ruler included. What goes wrong stands over the picture until somebody presses "ok".
-- **Odd there, and so here**: the slider beside "Key weight" jumps back to the layer's weight, which is what gets keyed; "New curve" with a name that is taken begins that
-  curve anew; "Add range (to end)" leaves the payload out; a click on a target of the control rig keys it, without a drag; the right button opens the menu of the keys that are
-  chosen and chooses none, and does so wherever a row would be, also below or above the panel's edge; joints that stand before their parent in the file are not indented.
+- **Mended**: the weight beside "Key weight" stays where it was set (there it jumps back, and only the layer's own weight can be keyed), "New curve" refuses a name that is taken (there
+  it begins that curve anew), and "Add range (to end)" takes the payload along (there it leaves it out).
+- **Odd there, and so here**: a click on a target of the control rig keys it, without a drag; the right button opens the menu of the keys that are chosen and chooses none, and does so
+  wherever a row would be, also below or above the panel's edge; joints that stand before their parent in the file are not indented.
 - **Different from the Java editor**, with the reason:
   - Several clips can be open, each with its own choices, camera and retarget source; the questions about unsaved ones are `SaveFlow`'s, the file dialogs this editor's own.
   - A clip whose model is not there asks for it, where the Java editor first tried the scene's. Naming the model at a save is no undo step.

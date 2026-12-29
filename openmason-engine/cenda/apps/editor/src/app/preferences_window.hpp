@@ -79,6 +79,7 @@ private:
     std::map<std::string, Value> drafts_;             // of the plugins' pages
     std::map<std::string, std::string> refused_;      // why a page of theirs was not applied
 
+    std::string search_;  // among the keybinds
     bool dragging_ = false;
     ImVec2 grab_{}, at_{};
 

@@ -1408,6 +1408,46 @@ void graphs(const AppPaths& paths, Window& window) {
     for (const char* row : {"pa_bool", "pa_trigger", "pa_vec2", "pkind"}) in(parameters, {row, "x"});
     CHECK(g.state()->file["slots"].array()->size() == 2 && g.state()->file["parameters"].array()->size() == 1);
 
+    // Masks, and what is said of the graph itself while nothing is chosen.
+    in(parameters, {"##newMask"});
+    s.type("arms");
+    in(parameters, {"Add mask"});
+    in(parameters, {"marms", "##entries"});
+    for (const char* kind : {"+ role", "+ joint", "+ morph"}) in(parameters, {"marms", "##entries", kind});
+    const auto entries = [&] { return *g.state()->member("masks", "arms")["entries"].array(); };
+    CHECK(entries().size() == 3 && entries()[0]["role"].as_string() == "spine" && entries()[2]["morph"].as_string() == "*" && g.history().undo_label() == "edit mask arms");
+    const auto of_entry = [&](int entry, const char* label) {
+        const ImGuiID row = ImHashData(&entry, sizeof entry, id_in(parameters, {"marms", "##entries"}));
+        ImGui::ActivateItemByID(ImHashStr(label, 0, row));
+        s.frames(3);
+    };
+    of_entry(0, "branch");
+    CHECK(!entries()[0]["branch"].as_bool(true));
+    of_entry(0, "##of");
+    s.key(ImGuiKey_A, true);
+    s.type("chest");
+    s.key(ImGuiKey_Enter);
+    CHECK(entries()[0]["role"].as_string() == "chest");
+    of_entry(1, "x");
+    CHECK(entries().size() == 2);
+    in(parameters, {"marms", "rename"});
+    in(parameters, {"marms", "##rename"});
+    s.key(ImGuiKey_A, true);
+    s.type("upper");
+    in(parameters, {"marms", "OK"});
+    CHECK(g.state()->file["masks"].array()->size() == 1 && !g.state()->member("masks", "upper").is_null());
+    in(parameters, {"mupper", "x"});
+    CHECK(!g.state()->file["masks"].array() || g.state()->file["masks"].array()->empty());
+    in(inspector, {"Profile"});
+    s.type("bird");
+    s.key(ImGuiKey_Enter);
+    CHECK(g.state()->file["profile"].as_string() == "bird");
+    in(inspector, {"Profile"});
+    s.key(ImGuiKey_A, true);
+    s.key(ImGuiKey_Backspace);
+    s.key(ImGuiKey_Enter);
+    CHECK(g.state()->file["profile"].is_null());
+
     // Nodes by the canvas's menu, where it was asked for.
     const ImGuiWindow* const area = ImGui::FindWindowByName(canvas);
     const auto on_canvas = [&](float x, float y) { return ImVec2{area->InnerRect.Min.x + x * area->InnerRect.GetWidth(), area->InnerRect.Min.y + y * area->InnerRect.GetHeight()}; };
@@ -1657,6 +1697,31 @@ void graphs(const AppPaths& paths, Window& window) {
     in(inspector, {"Delete transition"});
     CHECK(g.state()->machine("stateMachine1")->transitions.size() == 1 && g.states.chosen_link().empty());
 
+    // A plane by two parameters, a layer of the model's own space, a clip that begins later: each a step, taken back afterwards.
+    const int before_extras = steps();
+    g.edit("Extras", {}, {operation("node", {{"id", "plane"}, {"type", "blend2d"}}),
+                          operation("node", {{"id", "lay"}, {"type", "layer"}, {"base", "clip1"}, {"layers", Array{Object{{"node", "stroll"}, {"mode", "additive"}}}}})});
+    const auto of = [&](const char* node, const char* member) { return g.state()->member("nodes", node)[member]; };
+    g.choose_node("plane");
+    in(inspector, {"Separate X and Y"});
+    CHECK(of("plane", "paramX").as_string() == "speed" && of("plane", "paramY").as_string() == "speed" && of("plane", "param").is_null());
+    in(inspector, {"Separate X and Y"});
+    CHECK(of("plane", "paramX").is_null() && of("plane", "paramY").is_null());
+    g.choose_node("lay");
+    for (const char* label : {"Mesh space", "First person"}) {
+        in(inspector, {});
+        ImGui::ActivateItemByID(ImHashStr(label, 0, ImHashData(&zero, sizeof zero, id_in(inspector, {}))));
+        s.frames(3);
+    }
+    CHECK(of("lay", "layers").array() && (*of("lay", "layers").array())[0]["meshSpace"].as_bool(false) && (*of("lay", "layers").array())[0]["view"].as_string() == "firstPerson");
+    g.choose_node("clip1");
+    in(inspector, {"Start"});
+    s.key(ImGuiKey_RightArrow);
+    s.key(ImGuiKey_Enter);
+    CHECK(of("clip1", "start").as_number(0) > 0 && of("clip1", "start").as_number(0) < 0.2);
+    while (steps() > before_extras) g.history().undo();
+    s.frames(2);
+
     // The row above the panels.
     s.press("##main", {"Undo"});
     CHECK(g.state()->machine("stateMachine1")->transitions.size() == 2);
@@ -1872,9 +1937,16 @@ void animations(const AppPaths& paths, Window& window) {
     s.type("{\"foot\": 1}");
     in(events, {"Add notify at playhead"});
     CHECK(a.state()->notifies.size() == 1 && a.state()->notifies[0].name == "step" && a.state()->notifies[0].payload == "{\"foot\":1}" && a.error.empty());
+    in(events, {"Add range (to end)"});
+    CHECK(a.state()->notifies.size() == 2 && std::ranges::all_of(a.state()->notifies, [](const auto& n) { return n.payload == "{\"foot\":1}"; }));
+    s.run("edit.undo");
+    CHECK(a.state()->notifies.size() == 1);
     in(events, {"Add marker at playhead"});
     in(events, {"New curve"});
     CHECK(a.state()->markers.size() == 1 && a.state()->curves.size() == 1);
+    in(events, {"New curve"});  // that name is taken
+    CHECK(a.state()->curves.size() == 1 && a.error.contains("already a curve named step"));
+    in(view, {"ok##animErr"});
     in(events, {"key##cstep"});
     if (GImGui->OpenPopupStack.Size == 1) {
         ImGui::ActivateItemByID(ImHashStr("Key at playhead", 0, GImGui->OpenPopupStack.back().Window->ID));
@@ -1955,7 +2027,21 @@ void animations(const AppPaths& paths, Window& window) {
     has(layers, {"Additive"}, "mode");
     has(layers, {"Override"}, "mode");
     has(layers, {"Passthrough"}, "passthrough");
+    // Another weight than the layer's own: a click into the slider. It is looked for with the mouse, the arrows step the playhead.
+    ImGui::SetWindowFocus(layers);
+    s.frames(3);
+    if (const ImGuiWindow* const list = ImGui::FindWindowByName(layers)) {
+        const void* const own = &a;
+        const ImGuiID slider = ImHashStr("##wkv", 0, ImHashData(&own, sizeof own, list->ID));
+        for (float y = list->InnerRect.Min.y; y < list->InnerRect.Max.y; y += 6) {
+            s.move({list->InnerRect.Min.x + 40, y});
+            if (GImGui->HoveredId != slider) continue;
+            s.click({list->InnerRect.Min.x + 40, y});
+            break;
+        }
+    }
     has(layers, {"Key weight"}, "weight key");
+    CHECK(a.state()->layers[2].weight == 1 && a.state()->layers[2].weights.size() == 1 && a.state()->layers[2].weights[0].value < 0.95f);
     has(layers, {"Add selected joint (branch)"}, "mask");
     has(layers, {"x##mask0"}, "mask");
     CHECK(a.state()->layers[2].mask.empty() && a.state()->layers[2].weights.size() == 1 && !a.state()->layers[2].passthrough);
@@ -1987,7 +2073,7 @@ void animations(const AppPaths& paths, Window& window) {
     s.key(ImGuiKey_Enter);
     CHECK(a.state()->name == "Waving");
     has(events, {"Add range (to end)"}, "add notify");
-    CHECK(a.state()->notifies.back().duration > 0 && a.state()->notifies.back().payload.empty());
+    CHECK(a.state()->notifies.back().duration > 0 && !a.state()->notifies.back().payload.empty());
     a.player.seek(0);
     in(events, {"go##n0"});
     CHECK(a.player.time() == a.state()->notifies[0].time);
@@ -2183,6 +2269,10 @@ void preferences(const AppPaths& paths, Window& window) {
     s.type(to_utf8(elsewhere).c_str());
     s.key(ImGuiKey_Escape);  // out of the field, not out of the window
     CHECK(Session::popup("Preferences"));
+    s.press("##Content", {"folders", "Browse..."});
+    CHECK(Session::popup("Projects Folder###file-dialog"));
+    s.key(ImGuiKey_Escape);
+    CHECK(Session::popup("Preferences"));
     s.press("##Content", {"folders", "Reset to Defaults"});
     s.press("Preferences", {"Apply"});
     CHECK(kept.text(pref::kProjectsFolder) == to_utf8(paths.projects()));
@@ -2190,12 +2280,20 @@ void preferences(const AppPaths& paths, Window& window) {
     // Keys change at once; until they are applied, Cancel takes them back.
     page("Keybinds##keybinds");
     const auto key_of = [&](const char* command) { return kept.text(std::string(pref::kKeybindPrefix) + command); };
+    // Filtered by name or key; what is left can be bound as ever.
+    s.press("##Content", {"keybinds", "##searchKeybinds"});
+    s.type("grab");
+    s.key(ImGuiKey_Enter);
     s.press("##Content", {"keybinds", "model.grab", "Rebind"});
     CHECK(Session::popup("Capture Keybind##keyCapture"));
     s.key(ImGuiKey_F11);  // nobody may have it
     CHECK(Session::popup("Capture Keybind##keyCapture"));
     s.key(ImGuiKey_Escape);
     CHECK(!Session::popup("Capture Keybind##keyCapture") && Session::popup("Preferences") && key_of("model.grab").empty());
+    s.press("##Content", {"keybinds", "##searchKeybinds"});
+    s.key(ImGuiKey_A, true);
+    s.key(ImGuiKey_Backspace);
+    s.key(ImGuiKey_Enter);
     s.press("##Content", {"keybinds", "model.grab", "Rebind"});
     s.key(ImGuiKey_Q);
     CHECK(key_of("model.grab").empty());

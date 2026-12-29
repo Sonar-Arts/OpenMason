@@ -89,6 +89,9 @@ private:
     void draw_message(OpenGraph& g);
     void draw_parameters(OpenGraph& g);
     void draw_slots(OpenGraph& g, const GraphState& s);
+    void draw_masks(OpenGraph& g, const GraphState& s);
+    static bool draw_mask_entries(Array& entries);
+    void draw_settings(OpenGraph& g, const GraphState& s);
     // Another name for a parameter, a slot or a node, in a row of its own, while it is asked for.
     void draw_rename(OpenGraph& g, const char* what, const std::string& name);
     void ask_rename(const char* what, const std::string& name) { renaming_ = std::string(what) + ":" + name, new_name_ = name; }
@@ -110,7 +113,7 @@ private:
     ViewportPanel panel_;
     HeldView held_;
     HeldItems items_;  // what the list of the preview offers
-    std::string new_parameter_, new_slot_, character_;
+    std::string new_parameter_, new_slot_, new_mask_, character_;
     std::string renaming_, new_name_;  // "param:speed"; "" = nothing
     int shown_in_ = -2;  // the last frame it was shown in
 };

@@ -41,6 +41,8 @@ void Thumbnails::free(Picture& p) {
     glDeleteTextures(static_cast<int>(end - p.textures.begin()), p.textures.data());
 }
 
+bool Thumbnails::makes(const Asset& a) const { return makers_.contains(a.type) || ModelFile::can_open(a.path, known_); }
+
 const Thumbnails::Picture* Thumbnails::of(const Asset& a) {
     const auto it = entries_.find(a.path);
     if (it != entries_.end()) {
@@ -55,8 +57,8 @@ const Thumbnails::Picture* Thumbnails::of(const Asset& a) {
     // The old one stays until there is a new one.
     const Picture* old = it == entries_.end() ? nullptr : &it->second.picture;
     if (jobs_.size() >= kJobs || std::ranges::find(jobs_, a.path, &Job::file) != jobs_.end()) return old;
+    if (!makes(a)) return old;
     const auto maker = makers_.find(a.type);
-    if (maker == makers_.end() && !ModelFile::can_open(a.path, known_)) return old;
     std::optional<std::string> packed;
     if (const GameTarget* t = targets_.active(); a.packed && t) packed = targets_.read(*t, to_utf8(a.path));
     const auto work = [file = a.path, packed = std::move(packed), make = maker == makers_.end() ? Maker() : maker->second,

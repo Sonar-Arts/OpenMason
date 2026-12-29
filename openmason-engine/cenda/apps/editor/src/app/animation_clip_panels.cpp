@@ -198,21 +198,22 @@ void AnimationWorkspace::draw_events(OpenAnimation& a) {
     ImGui::SameLine();
     ImGui::SetNextItemWidth(points(160));
     ImGui::InputTextWithHint("##evPayload", "payload {json}", &payload_);
-    if (ImGui::Button("Add notify at playhead")) {
-        Object members{{"name", named("event")}, {"time", t}};
+    const auto add_notify = [&](Object members) {
         std::string reason;
         std::optional<Value> payload;
         const bool plain = payload_.find_first_not_of(" \t") == std::string::npos;
         if (!plain && !(payload = parse_json(payload_, &reason))) {
             a.error = "payload is not JSON: " + reason;
-        } else {
-            if (payload) members.emplace_back("payload", std::move(*payload));
-            edit(a, "add notify", {}, {operation("notify", std::move(members))});
+            return;
         }
-    }
+        if (payload) members.emplace_back("payload", std::move(*payload));
+        edit(a, "add notify", {}, {operation("notify", std::move(members))});
+    };
+    if (ImGui::Button("Add notify at playhead")) add_notify({{"name", named("event")}, {"time", t}});
     ImGui::SameLine();
+    // The Java editor leaves its payload out.
     if (ImGui::Button("Add range (to end)")) {
-        edit(a, "add notify", {}, {operation("notify", {{"name", named("range")}, {"time", t}, {"duration", std::max(1.f / std::max(1.f, s->fps), s->duration - t)}})});
+        add_notify({{"name", named("range")}, {"time", t}, {"duration", std::max(1.f / std::max(1.f, s->fps), s->duration - t)}});
     }
 
     ImGui::Separator();
@@ -232,7 +233,9 @@ void AnimationWorkspace::draw_events(OpenAnimation& a) {
     ImGui::Text("Curves");
     for (const AnimationState::Curve& c : s->curves) draw_curve(a, *s, c);
     if (ImGui::Button("New curve")) {
-        edit(a, "new curve", {}, {operation("curve", {{"name", named("curve")}, {"keys", Array{Object{{"time", 0}, {"value", 0}}}}})});
+        // The Java editor puts the new one in place of the old.
+        if (const std::string name = named("curve"); std::ranges::contains(s->curves, name, &AnimationState::Curve::name)) a.error = "There is already a curve named " + name;
+        else edit(a, "new curve", {}, {operation("curve", {{"name", name}, {"keys", Array{Object{{"time", 0}, {"value", 0}}}}})});
     }
     tip("Float curves (a weapon trail, a blink) the game reads by name while the clip plays");
 }
