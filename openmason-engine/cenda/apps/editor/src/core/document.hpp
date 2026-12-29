@@ -15,6 +15,7 @@ class Savable {
 public:
     virtual ~Savable() = default;
     virtual std::string title() const = 0;
+    virtual std::string file_name() const { return title(); }  // what a first "Save As" offers, without the ending
     virtual std::string_view type() const = 0;  // its file type's id
     virtual fs::path path() const = 0;          // empty: never saved
     virtual bool unsaved() const = 0;

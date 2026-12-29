@@ -1,0 +1,455 @@
+# The document itself: its name, what it promises and asks for, sheets, scripts, graphs and what it depends on.
+open pause ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+title
+= . -> Pause Menu
+displayname "Pause"
+= 05e51cd3caa8* 1/0 [] Rename document
+displayname "Pause menu"
+= 0d7d9123c0ff* 1/0 [] Rename document
+end
+= .
+displayname "Pause menu"
+= .
+displayname ""
+= 45af883a7fe7* 2/0 [] Rename document
+title
+= . -> pause_menu.omui
+undo
+= 0d7d9123c0ff* 1/1 [] Rename document -> true ! Undo Rename document
+undo
+= dd7d955a2249 0/2 [] -> true ! Undo Rename document
+title
+= . -> Pause Menu
+
+# What a host must have
+host api demo:session 1 0
+= 6bcc63909b51* 1/0 [] Declare host API demo:session
+host api demo:session 2 1
+= 2d758c5f87a4* 1/0 [] Declare host API demo:session
+host api demo:session 2 1
+= .
+end
+= .
+host api demo:session 3 1
+= f8c7fc8bcd17* 2/0 [] Declare host API demo:session
+host api demo:other 0 0
+= . ! host API version must be 1 or more, not 0
+host api demo:other -1 0
+= . ! host API version must be 1 or more, not -1
+host api "No Id" 1 0
+= . ! 'No Id' is not a host contract id (namespace:name, lowercase)
+host api nocolon 1 0
+= . ! 'nocolon' is not a host contract id (namespace:name, lowercase)
+host api demo:session - 0
+= dd7d955a2249* 2/0 [] Declare host API demo:session
+host api demo:session - 0
+= . ! The document declares no host API demo:session
+host provider demo:icon 1 0
+= eedda00ea938* 3/0 [] Declare provider demo:icon
+host provider demo:icon - 1
+= dd7d955a2249* 3/0 [] Declare provider demo:icon
+host provider demo:icon - 1
+= . ! The document declares no provider demo:icon
+host provider demo:Icon 1 1
+= . ! 'demo:Icon' is not a host contract id (namespace:name, lowercase)
+host api demo:a/b.c-d_e 4 1
+= ad6b312d1274* 4/0 [] Declare host API demo:a/b.c-d_e
+
+# Only components have these
+cparam label string null -1
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+nocparam label
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+cevent pressed []
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+nocevent pressed
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+cslot icon root
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+nocslot icon
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+
+# Sheets
+sheet extra
+= d7396db67ae0* 5/0 [] Add style sheet extra
+sheet extra
+= . ! A sheet named 'extra' already exists
+sheet "No Good"
+= . ! 'No Good' is not a valid sheet id (lowercase, digits, _ - /)
+sheet themes/dark
+= 9c4254f31151* 6/0 [] Add style sheet themes/dark
+attach extra 0
+= c95560560b2f* 7/0 [] Detach extra
+attach extra 0
+= .
+attach extra 1
+= 114a2a440f72* 8/0 [] Attach extra
+attach extra 1
+= .
+attach stonebreak:ui/themes/stone 1
+= 880cdba3db29* 9/0 [] Attach stonebreak:ui/themes/stone
+attach nowhere 1
+= ~ce2d325cff9a* 10/0 [] Attach nowhere
+undo
+= 880cdba3db29* 9/1 [] Attach stonebreak:ui/themes/stone -> true ! Undo Attach nowhere
+movesheet pause -1
+= .
+movesheet pause -1
+= .
+movesheet pause 99
+= cc5b8a99847f* 10/0 [] Reorder style sheets
+movesheet pause 1
+= .
+movesheet nowhere 1
+= .
+rule extra .panel {"width":10}
+= f747726ea22d* 11/0 [] Add rule .panel
+rule extra .panel:hover {}
+= 39b45aba782b* 12/0 [] Add rule .panel:hover
+rule extra "#title, Label.big > Box" {"color":"var(--x)"}
+= 59c86aff4110* 13/0 [] Add rule #title, Label.big > Box
+rule extra "::" {}
+= . ! Selector: unexpected ':' at 1
+rule extra "" {}
+= . ! Selector: empty selector
+rule extra ".a:selected" {}
+= . ! Selector: unknown pseudo-state ':selected' (declare it in customStates)
+rule pause ".a:selected" {}
+= a70031643471* 14/0 [] Add rule .a:selected
+rule pause ".a:unknown" {}
+= . ! Selector: unknown pseudo-state ':unknown' (declare it in customStates)
+rule stonebreak:ui/themes/stone .a {}
+= . ! Style sheet 'stonebreak:ui/themes/stone' is not part of this document (shared sheets are edited in their own file)
+rule nowhere .a {}
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+norule extra 0
+= 7313fc226642* 15/0 [] Delete rule
+undo
+= a70031643471* 14/1 [] Add rule .a:selected -> true ! Undo Delete rule
+norule extra 9
+= . ! No rule #9
+norule extra -1
+= . ! No rule #-1
+moverule extra 0 1
+= 94df5afc006d* 15/0 [] Reorder rules
+moverule extra 0 99
+= 6564dd9dace0* 16/0 [] Reorder rules
+moverule extra 2 -99
+= 94df5afc006d* 17/0 [] Reorder rules
+moverule extra 0 0
+= .
+moverule extra 5 1
+= . ! No rule #5
+selector extra 0 "#other"
+= 6ba0f9ec536b* 18/0 [] Edit selector
+selector extra 0 "#other"
+= .
+selector extra 0 "%"
+= . ! Selector: unexpected '%' at 0
+selector extra 7 .a
+= . ! No rule #7
+selector extra 7 "%"
+= . ! Selector: unexpected '%' at 0
+declare extra 1 width 11
+= ae0454297e16* 19/0 [] Set width
+declare extra 1 width 12
+= 69978a778f7f* 19/0 [] Set width
+declare extra 0 width 12
+= f6cd5e1040d5* 20/0 [] Set width
+declare extra 0 width null
+= 69978a778f7f* 20/0 [] Set width
+declare extra 0 width null
+= .
+declare extra 0 --token "\"#FFFFFF\""
+= 0f0e89a51907* 21/0 [] Set --token
+undo
+= 69978a778f7f* 20/1 [] Set width -> true ! Undo Set --token
+declare extra 7 width 1
+= . ! No rule #7
+declare extra 1 color "\"no colour\""
+= ~edcb18b470a3* 21/0 [] Set color
+undo
+= 69978a778f7f* 20/1 [] Set width -> true ! Undo Set color
+transition extra 1 width {"property":"width","duration":0.25,"easing":"ease-out","delay":0}
+= 79207376d261* 21/0 [] Set width transition
+transition extra 1 width {"property":"width","duration":0.5,"easing":"ease-in-out","delay":0.1}
+= 3dcb548ae6eb* 21/0 [] Set width transition
+end
+= .
+transition extra 1 all {"property":"all","duration":1,"easing":"step","delay":0,"bezier":[0.25,0.1,0.25,1]}
+= eee3998c7947* 22/0 [] Set all transition
+transition extra 1 color {"property":"color","duration":-1,"easing":"linear","delay":0}
+= . ! A transition needs a duration and delay of 0 s or more
+transition extra 1 color {"property":"color","duration":1,"easing":"linear","delay":-0.5}
+= . ! A transition needs a duration and delay of 0 s or more
+transition extra 1 color {"property":"color","duration":1,"easing":"linear","delay":0,"bezier":[2,0,0,1]}
+= . ! A transition needs a duration and delay of 0 s or more and bezier x values must lie in [0, 1]
+transition extra 9 color {"property":"color","duration":1,"easing":"linear","delay":0}
+= . ! No rule #9
+transition extra 1 width null
+= 8dd12beb661f* 23/0 [] Remove width transition
+transition extra 1 width null
+= .
+variable extra --accent "\"#FF00FF\""
+= ccb8643300d7* 24/0 [] Set --accent
+variable extra --accent "\"#FF00FE\""
+= ffe4cd39f72a* 24/0 [] Set --accent
+variable extra --accent null
+= 8dd12beb661f* 24/0 [] Set --accent
+variable extra --accent null
+= .
+variable extra --size 12
+= f580fe7ab067* 25/0 [] Set --size
+variable nowhere --size 12
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+labels
+= . -> [Set --size,Set --accent,Remove width transition,Set all transition,Set width transition,Set width,Set width,Edit selector,Reorder rules,Reorder rules,Reorder rules,Add rule .a:selected,Add rule #title, Label.big > Box,Add rule .panel:hover,Add rule .panel,Reorder style sheets,Attach stonebreak:ui/themes/stone,Attach extra,Detach extra,Add style sheet themes/dark,Add style sheet extra,Declare host API demo:a/b.c-d_e,Declare provider demo:icon,Declare host API demo:session,Declare host API demo:session] []
+
+# Code
+script pause "return {}"
+= ccaadb71a1ec* 26/0 [] Edit script pause
+script pause "return { a = 1 }"
+= f1d0251e22bf* 26/0 [] Edit script pause
+script other/one "-- \u00e4\nlocal x = \"y\"\n"
+= a9b241b886f2* 27/0 [] Edit script other/one
+script "Not Good" ""
+= . ! 'Not Good' is not a valid script id
+codebehind other/one
+= 51d83dc0bb3e* 28/0 [] Set code-behind other/one
+codebehind other/one
+= .
+codebehind -
+= d322247fe942* 29/0 [] Remove code-behind
+codebehind ""
+= .
+codebehind nowhere
+= ~b9cf2a36a3b8* 30/0 [] Set code-behind nowhere
+undo
+= d322247fe942* 29/1 [] Remove code-behind -> true ! Undo Set code-behind nowhere
+newcodebehind main "local M = {}\nreturn M\n"
+= 1be7462e992a* 30/0 [] Add code-behind main
+newcodebehind "Not Good" ""
+= . ! 'Not Good' is not a valid script id
+undo
+= d322247fe942* 29/1 [] Remove code-behind -> true ! Undo Add code-behind main
+
+# Its table
+dependency {"id":"demo:ui/panel","kind":"texture","sha256":"44962d2972a408dce15e100519cb4ca8ccbc38d685156642a81ffbbec9577213","size":22,"mode":"shared","sourceHint":"UI/demo/ui/panel.omt","optional":false}
+= 3120e02e9a54* 30/0 [] Add dependency demo:ui/panel
+dependency {"id":"demo:ui/panel","kind":"image","sha256":"00962d2972a408dce15e100519cb4ca8ccbc38d685156642a81ffbbec9577213","size":23,"mode":"shared","optional":true}
+= .
+dependency {"id":"demo:ui/a","kind":"component","sha256":"44962d2972a408dce15e100519cb4ca8ccbc38d685156642a81ffbbec9577213","size":22,"mode":"shared","optional":true,"requires":["demo:ui/panel","demo:ui/panel","demo:ui/font"],"license":"CC0","fallback":"demo:ui/panel","extra":true}
+= ~823d63404587* 31/0 [] Add dependency demo:ui/a
+instance demo:ui/a [] panel - 0
+= ~6fba5791e455* 32/0 [a] Add a
+instance demo:ui/nothing [] panel - 0
+= . ! Component demo:ui/nothing is not a dependency of this document
+instance demo:ui/deep/StoneThing [{"id":"demo:ui/deep/StoneThing","kind":"component","sha256":"44962d2972a408dce15e100519cb4ca8ccbc38d685156642a81ffbbec9577213","size":22,"mode":"shared","optional":false},{"id":"demo:ui/font","kind":"font","sha256":"44962d2972a408dce15e100519cb4ca8ccbc38d685156642a81ffbbec9577213","size":22,"mode":"shared","optional":false}] panel - end
+= ~eacb1ad50312* 33/0 [stone_thing] Add stone_thing
+undo
+= ~6fba5791e455* 32/1 [a] Add a -> true ! Undo Add stone_thing
+instance demo:ui/deep/thing [{"id":"demo:ui/deep/thing","kind":"component","sha256":"44962d2972a408dce15e100519cb4ca8ccbc38d685156642a81ffbbec9577213","size":22,"mode":"shared","optional":false},{"id":"demo:ui/font","kind":"font","sha256":"00962d2972a408dce15e100519cb4ca8ccbc38d685156642a81ffbbec9577213","size":21,"mode":"shared","optional":false}] panel - end
+= 2362125c082a* 33/0 [thing] Add thing
+instance demo:ui/a [] title - 0
+= . ! Label 'title' cannot hold children
+instance demo:ui/a [] nobody - 0
+= . ! No element 'nobody' in the document
+instance demo:ui/b [{"id":"demo:ui/b","kind":"component","sha256":"44962d2972a408dce15e100519cb4ca8ccbc38d685156642a81ffbbec9577213","size":22,"mode":"shared","optional":false}] title - 0
+= . ! Label 'title' cannot hold children
+instance demo:ui/a [] quit icon 0
+= 8ac412ce479a* 34/0 [a_2] Add a
+renameasset stonebreak:ui/textures/panel demo:ui/other_panel
+= ba7abf360c42* 35/0 [a_2] Rename stonebreak:ui/textures/panel
+renameasset stonebreak:ui/components/stone_button demo:ui/button
+= fb3c06e3f2bd* 36/0 [a_2] Rename stonebreak:ui/components/stone_button
+renameasset demo:ui/other_panel demo:ui/button
+= . ! 'demo:ui/button' is already in the dependency table: ERROR DUPLICATE_ID dependencies.json: 'demo:ui/button' is already in the dependency table
+renameasset nobody:here demo:ui/x
+= . ! 'nobody:here' is not in the document's dependency table: ERROR UNRESOLVED_REFERENCE dependencies.json: 'nobody:here' is not in the document's dependency table
+renameasset demo:ui/other_panel "Not Good"
+= . ! 'Not Good' is not a logical id: ERROR INVALID_ID dependencies.json: 'Not Good' is not a logical id
+undo
+= ba7abf360c42* 35/1 [a_2] Rename stonebreak:ui/textures/panel -> true ! Undo Rename stonebreak:ui/components/stone_button
+undo
+= 8ac412ce479a* 34/2 [a_2] Add a -> true ! Undo Rename stonebreak:ui/textures/panel
+plan one stonebreak:ui/textures/panel demo:ui/late
+= .
+displayname "In between"
+= 9e29910c5eaf* 35/0 [a_2] Rename document
+planned one
+= . ! Rename stonebreak:ui/textures/panel was planned against an older version of the document
+undo
+= 8ac412ce479a* 34/1 [a_2] Add a -> true ! Undo Rename document
+planned one
+= 037129956ca3* 35/0 [a_2] Rename stonebreak:ui/textures/panel
+file saved-document.omui
+= .
+
+# Graphs, merged with what the document became meanwhile
+open graphs ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+keep base
+= .
+script pause "-- ours"
+= 0afe1f455773* 1/0 [] Edit script pause
+codebehind -
+= 889b99b64b09* 2/0 [] Remove code-behind
+keep ours
+= .
+undo
+= 0afe1f455773* 1/1 [] Edit script pause -> true ! Undo Remove code-behind
+undo
+= dd7d955a2249 0/2 [] -> true ! Undo Edit script pause
+graphs ours base
+= 889b99b64b09* 1/0 [] Edit behavior graphs
+graphs ours base
+= .
+undo
+= dd7d955a2249 0/1 [] -> true ! Undo Edit behavior graphs
+script pause "-- theirs"
+= 9a505cbf76f7* 1/0 [] Edit script pause
+graphs ours base
+= . ! Not saved: pause changed both here and in the document since the graph editor opened it; apply or undo the other change, then save again (the graph edits are kept)
+undo
+= dd7d955a2249 0/1 [] -> true ! Undo Edit script pause
+codebehind other
+= ~481765e514d1* 1/0 [] Set code-behind other
+graphs ours base
+= . ! Not saved: code-behind changed both here and in the document since the graph editor opened it; apply or undo the other change, then save again (the graph edits are kept)
+undo
+= dd7d955a2249 0/1 [] -> true ! Undo Set code-behind other
+script pause "-- ours"
+= 0afe1f455773* 1/0 [] Edit script pause
+graphs ours base
+= 889b99b64b09* 2/0 [] Edit behavior graphs
+undo
+= 0afe1f455773* 1/1 [] Edit script pause -> true ! Undo Edit behavior graphs
+undo
+= dd7d955a2249 0/2 [] -> true ! Undo Edit script pause
+graphs ours -
+= 0afe1f455773* 1/0 [] Edit behavior graphs
+open graphs ui:script/graph_pause.omui
+= e9bca22f32aa 0/0 []
+keep theirs
+= .
+doc graphs
+= .
+open pause ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+graphs theirs -
+= c8629f5c3da6* 1/0 [] Edit behavior graphs
+undo
+= dd7d955a2249 0/1 [] -> true ! Undo Edit behavior graphs
+graphs theirs base
+= b1e2d0758d98* 1/0 [] Edit behavior graphs
+undo
+= dd7d955a2249 0/1 [] -> true ! Undo Edit behavior graphs
+editor editor/graphs/behaviors.layout.json "{\"a\":1}"
+= 81cc64f3767d* 1/0 [] Editor entry
+editor editor/graphs/other.layout.json "{\"b\":1}"
+= 32099a9f9225* 2/0 [] Editor entry
+keep laidout
+= .
+undo
+= 81cc64f3767d* 1/1 [] Editor entry -> true ! Undo Editor entry
+undo
+= dd7d955a2249 0/2 [] -> true ! Undo Editor entry
+graphs laidout base
+= 32099a9f9225* 1/0 [] Edit behavior graphs
+graphs theirs laidout
+= b1e2d0758d98* 2/0 [] Edit behavior graphs
+graphs base laidout
+= .
+
+# A component
+open button ui:omui/stone_button.omui
+= e8145aca087d 0/0 []
+cparam label string "\"New\"" -1
+= 641b6f290376* 1/0 [] Set parameter label
+cparam label string "\"Newer\"" 1
+= 5b6f3186c074* 1/0 [] Set parameter label
+cparam label color "\"#FFFFFF\"" 0
+= 717b1242692a* 1/0 [] Set parameter label
+cparam label color "\"white\"" 0
+= . ! The default of parameter 'label' is not a color
+cparam size int 4 -1
+= b71e01664b57* 2/0 [] Set parameter size
+cparam size int 4.5 -1
+= . ! The default of parameter 'size' is not a int
+cparam size number 4.5 -1
+= a5a26d7a5d60* 2/0 [] Set parameter size
+cparam list list [1,2] 0
+= 1843ba3602d7* 3/0 [] Set parameter list
+cparam map object {"b":1,"a":2} 99
+= c8e00c4c1810* 4/0 [] Set parameter map
+cparam on bool 1 -1
+= . ! The default of parameter 'on' is not a bool
+cparam picture asset "\"demo:ui/x\"" 2
+= 1742cc1d6b2b* 5/0 [] Set parameter picture
+cparam "no good" string null -1
+= . ! 'no good' is not a valid parameter name (letter or _, then letters, digits, _ -; at most 64)
+cparam 1st string null -1
+= . ! '1st' is not a valid parameter name (letter or _, then letters, digits, _ -; at most 64)
+cparam "" string null -1
+= . ! '' is not a valid parameter name (letter or _, then letters, digits, _ -; at most 64)
+nocparam size
+= 283b5743ec97* 6/0 [] Remove parameter size
+nocparam size
+= . ! This component has no parameter 'size'
+cevent pressed [["button","int"],["at","object"]]
+= 80878d5bd98d* 7/0 [] Set event pressed
+cevent chosen [["index","int"]]
+= b7cf008d90e2* 8/0 [] Set event chosen
+cevent chosen [["index","int"],["index","string"]]
+= . ! Event 'chosen' lists argument 'index' twice
+cevent chosen [["in dex","int"]]
+= . ! 'in dex' is not a valid event argument name (letter or _, then letters, digits, _ -; at most 64)
+cevent "no good" []
+= . ! 'no good' is not a valid event name (letter or _, then letters, digits, _ -; at most 64)
+nocevent pressed
+= 59becc0d40ac* 9/0 [] Remove event pressed
+nocevent pressed
+= . ! This component has no event 'pressed'
+cslot icon label
+= f09dccbe561b* 10/0 [] Set slot icon
+cslot body button
+= c6530ee0a56c* 11/0 [] Set slot body
+cslot body button
+= .
+cslot other nobody
+= . ! Slot 'other' needs an element of this component as its host; there is no 'nobody'
+cslot "no good" button
+= . ! 'no good' is not a valid slot name (letter or _, then letters, digits, _ -; at most 64)
+cslot "no good" nobody
+= . ! 'no good' is not a valid slot name (letter or _, then letters, digits, _ -; at most 64)
+nocslot icon
+= f99f96d74e1a* 12/0 [] Remove slot icon
+nocslot icon
+= . ! This component has no slot 'icon'
+file saved-component.omui
+= .
+
+# A component that has said nothing yet
+open bare ui:omui/stone_button.omui
+= e8145aca087d 0/0 []
+nocparam label
+= b5409573f42c* 1/0 [] Remove parameter label
+nocparam enabled
+= ce95fa65333b* 2/0 [] Remove parameter enabled
+nocevent pressed
+= 098b4967f9a6* 3/0 [] Remove event pressed
+nocslot icon
+= c4d1f90b67b7* 4/0 [] Remove slot icon
+labels
+= . -> [Remove slot icon,Remove event pressed,Remove parameter enabled,Remove parameter label] []
+undo
+= 098b4967f9a6* 3/1 [] Remove event pressed -> true ! Undo Remove slot icon
+undo
+= ce95fa65333b* 2/2 [] Remove parameter enabled -> true ! Undo Remove event pressed
+undo
+= b5409573f42c* 1/3 [] Remove parameter label -> true ! Undo Remove parameter enabled
+undo
+= e8145aca087d 0/4 [] -> true ! Undo Remove parameter label
+undo
+= . -> false

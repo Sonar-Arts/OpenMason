@@ -2,7 +2,7 @@
 // (docs/ui-program/ui-animation.md). All of it writes the elements' animation layer.
 #pragma once
 
-#include "animation_model.hpp"
+#include "animated_property.hpp"
 #include "instance.hpp"
 
 #include <deque>
@@ -102,16 +102,15 @@ public:
     std::size_t channels() const;
 
 private:
-    struct Property;
     struct Channel;
     struct Playback;
     using ChannelPtr = std::shared_ptr<Channel>;
     using PlaybackPtr = std::shared_ptr<Playback>;
 
-    static std::optional<Property> property_of(std::string_view target, const Element& element);
-    static std::optional<Value> cascaded(const Element& element, const Property& property);
-    static void show(Element& element, const Property& property, const Value* value);
-    std::optional<Value> underlying(const Element& element, const Property& property) const;
+    static std::optional<AnimatedProperty> property_of(std::string_view target, const Element& element);
+    static std::optional<Value> cascaded(const Element& element, const AnimatedProperty& property);
+    static void show(Element& element, const AnimatedProperty& property, const Value* value);
+    std::optional<Value> underlying(const Element& element, const AnimatedProperty& property) const;
 
     PlaybackPtr find(int64_t token) const;
     int64_t start(const PlaybackPtr& playback, double at, double speed);
@@ -120,7 +119,7 @@ private:
     void end(Playback& playback, Signal signal, bool release_channels);
 
     ChannelPtr existing(std::string_view key, std::string_view property, bool style) const;
-    ChannelPtr channel(const std::string& key, const Property& property);
+    ChannelPtr channel(const std::string& key, const AnimatedProperty& property);
     void take(Channel& channel, Playback& from);
     void drop_adds(Channel& channel, Owner holder, int64_t keep);
     void release(Channel& channel);

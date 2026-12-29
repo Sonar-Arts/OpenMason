@@ -9,7 +9,7 @@ pixels or the pixel/layer editor.
 | Wire shape | `format/omui/UiSpriteSheet`, `UiSpriteRef`, `UiSpriteSheets` (geometry checks), `io/SpriteSheetCodec` |
 | Resolution and export | `ui/assets/SpriteBinding`, `TextureSizes`, `export/SpriteChecks` |
 | Runtime | `ui/runtime/paint/UiImage`, `SpriteSlices` (geometry), `SpriteFrames` (timing) for the editor, `ResolvedUiAssets.image`; painting is native (`ui_sprite.cpp`) |
-| Editor | `openmason-tool` `systems/uiEditor/service/{UiImageAssets,SpriteSheetDraft,TextureEditBridge}`, `view/{SpritesPanel,ImagePicker,SheetTexture}` |
+| Editor | `cenda/apps/editor` `src/uidoc/{images,sheet_draft,texture_files}`, `src/app/uidoc/{sprites_*,image_field}` |
 
 ## 1. Sheets on the wire
 
@@ -176,7 +176,7 @@ references, sheets and bindings intact (`SpriteExportTest`).
   so it holds after a restart and when the OMT is opened straight from the Texture Editor. A sibling the author
   edited is never overwritten; a sibling *older* than an SBT that differs from it (a pull, a re-export) is
   refreshed from the SBT before opening, the previous layers kept as `<name>.omt.stale`.
-- **Propagation**: `TextureCreatorController.addSaveListener` → `UiEditorWorkspace.textureSaved` →
+- **Propagation**: a save in the Texture Editor → `Shared::texture_saved` (Java, for the tools: `UiEditorSession.textureSaved`) →
   every open document's runtime invalidates and repaints, so every shared reference updates; embedded
   snapshots stay as they are until **Refresh Snapshot**. UI Assets marks a shared row whose file changed since
   the document recorded it (`changed`) and offers **Accept Current Version** (records the new hash).

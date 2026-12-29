@@ -1,0 +1,263 @@
+# What tools read of a document that is laid out.
+open pause ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+lay 640 480 1 1
+= . -> root 0.0 0.0 640.0 480.0 | panel 60.0 -40.0 520.0 560.0 | title 213.0 109.0 214.0 32.0 | resume 140.0 161.0 360.0 50.0 | resume/button 140.0 161.0 360.0 50.0 | resume/icon_box 140.0 178.0 16.0 16.0 | resume/label 156.0 176.0 141.0 20.0 | statistics 140.0 231.0 360.0 50.0 | statistics/button 140.0 231.0 360.0 50.0 | statistics/icon_box 140.0 248.0 16.0 16.0 | statistics/label 156.0 246.0 85.0 20.0 | resync 140.0 301.0 360.0 50.0 | resync/button 140.0 301.0 360.0 50.0 | resync/icon_box 140.0 318.0 16.0 16.0 | resync/label 156.0 316.0 72.0 20.0 | quit 140.0 371.0 360.0 50.0 | quit/button 140.0 371.0 360.0 50.0 | quit/icon_box 140.0 388.0 16.0 16.0 | quit_icon 140.0 388.0 16.0 0.0 | quit/label 156.0 386.0 116.0 20.0
+tree 0
+= . -> 1443 02838bcb8e8a
+tree 1
+= . -> 3646 2ccf166d3ada
+element "root" 0
+= . -> 305 faee4c77d7e9
+element "root" 1
+= . -> 640 7b439a545b38
+sheets "root"
+= . -> 920 5d3478bb110a
+element "panel" 0
+= . -> 555 776963198dea
+element "panel" 1
+= . -> 1424 0b20cfbfaf98
+sheets "panel"
+= . -> 1083 3e4382cbf714
+element "title" 0
+= . -> 265 16e53921595c
+element "title" 1
+= . -> 667 712658d0e9ad
+sheets "title"
+= . -> 1100 1d89c114477d
+element "quit" 0
+= . -> 437 ef778a963093
+element "quit" 1
+= . -> 522 a0260e4e2c1c
+sheets "quit"
+= . -> 920 5d3478bb110a
+element "quit_icon" 0
+= . -> 254 008773847cf7
+element "quit_icon" 1
+= . -> 294 d045db86c6bf
+sheets "quit_icon"
+= . -> 920 5d3478bb110a
+element "quit/button" 0
+= . -> 525 0580fcf06c1c
+element "quit/button" 1
+= . -> 1127 84268a7b08fa
+sheets "quit/button"
+= . -> 1110 1ccf70be8d43
+element "quit/label" 0
+= . -> 415 7fcfb3d4ca99
+element "quit/label" 1
+= . -> 455 b46b81deae44
+sheets "quit/label"
+= . -> 920 5d3478bb110a
+element "quit/icon_box" 0
+= . -> 329 08fa85e159f8
+element "quit/icon_box" 1
+= . -> 500 07e224142232
+sheets "quit/icon_box"
+= . -> 920 5d3478bb110a
+element "resume/label" 0
+= . -> 419 69c4e01ebfe4
+element "resume/label" 1
+= . -> 459 4d6c05d51f57
+sheets "resume/label"
+= . -> 920 5d3478bb110a
+element "resume/nothing" 0
+= . -> Component stonebreak:ui/components/stone_button has no element 'nothing' (ui_tree with internals lists them)
+element "resume/nothing" 1
+= . -> Component stonebreak:ui/components/stone_button has no element 'nothing' (ui_tree with internals lists them)
+sheets "resume/nothing"
+= . -> No laid-out element 'resume/nothing' to match rules against
+element "nobody" 0
+= . -> No element 'nobody'. Elements: [root, panel, title, resume, statistics, resync, quit, quit_icon]
+element "nobody" 1
+= . -> No element 'nobody'. Elements: [root, panel, title, resume, statistics, resync, quit, quit_icon]
+sheets "nobody"
+= . -> No laid-out element 'nobody' to match rules against
+element "#title" 0
+= . -> 265 16e53921595c
+element "#title" 1
+= . -> 667 712658d0e9ad
+sheets "#title"
+= . -> 1100 1d89c114477d
+element "#quit/label" 0
+= . -> 415 7fcfb3d4ca99
+element "#quit/label" 1
+= . -> 455 b46b81deae44
+sheets "#quit/label"
+= . -> 920 5d3478bb110a
+oprop quit/label text "\"Leave\""
+= c34940eb7596* 1/0 [] Override text
+ostyle quit/label {"color":"#FF0000"} x
+= 184a8de3932f* 2/0 [] x
+classes title ["panel","title"]
+= be164f2c68fc* 3/0 [] Edit classes of title
+lay 640 480 1 1
+= . -> root 0.0 0.0 640.0 480.0 | panel 60.0 -40.0 520.0 560.0 | title 213.0 109.0 214.0 32.0 | resume 140.0 161.0 360.0 50.0 | resume/button 140.0 161.0 360.0 50.0 | resume/icon_box 140.0 178.0 16.0 16.0 | resume/label 156.0 176.0 141.0 20.0 | statistics 140.0 231.0 360.0 50.0 | statistics/button 140.0 231.0 360.0 50.0 | statistics/icon_box 140.0 248.0 16.0 16.0 | statistics/label 156.0 246.0 85.0 20.0 | resync 140.0 301.0 360.0 50.0 | resync/button 140.0 301.0 360.0 50.0 | resync/icon_box 140.0 318.0 16.0 16.0 | resync/label 156.0 316.0 72.0 20.0 | quit 140.0 371.0 360.0 50.0 | quit/button 140.0 371.0 360.0 50.0 | quit/icon_box 140.0 388.0 16.0 16.0 | quit_icon 140.0 388.0 16.0 0.0 | quit/label 156.0 386.0 116.0 20.0
+element quit/label 1
+= . -> 641 081d07f72d37
+sheets quit/label
+= . -> 920 5d3478bb110a
+element quit/button 1
+= . -> 1127 84268a7b08fa
+sheets quit/button
+= . -> 1110 1ccf70be8d43
+element title 1
+= . -> 874 efbb73395521
+sheets title
+= . -> 1261 4dfaf2479bd1
+open d ui:script/graph_pause.omui
+= e9bca22f32aa 0/0 []
+lay 400 300 1.25 1
+= . -> root 0.0 0.0 400.0 300.0 | panel -25.0 -37.0 450.0 375.0 | title 104.0 5.0 191.0 30.0 | online 161.0 50.0 77.0 25.0 | status 160.0 90.0 79.0 25.0 | resync 100.0 131.0 200.0 45.0 | resync_label 153.0 141.0 94.0 25.0 | resume 100.0 191.0 200.0 45.0 | resume_label 150.0 201.0 100.0 25.0 | quit 100.0 251.0 200.0 45.0 | quit_label 175.0 261.0 50.0 25.0
+tree 1
+= . -> 1166 b371d6a5718f
+element @0 1
+= . -> 702 8573617d2968
+sheets @0
+= . -> 55 dc70aa5fd344
+element @1 1
+= . -> 1034 f1df577ca732
+sheets @1
+= . -> 55 dc70aa5fd344
+element @2 1
+= . -> 474 6c98f136a89d
+sheets @2
+= . -> 55 dc70aa5fd344
+element @3 1
+= . -> 512 68372d2104ae
+sheets @3
+= . -> 55 dc70aa5fd344
+element @4 1
+= . -> 381 5be19a25cffc
+sheets @4
+= . -> 55 dc70aa5fd344
+open d ui:omui/stone_button.omui
+= e8145aca087d 0/0 []
+lay 400 300 1.25 1
+= . -> button 0.0 0.0 450.0 63.0 | icon_box 0.0 21.0 20.0 20.0 | label 20.0 18.0 82.0 25.0
+tree 1
+= . -> 685 a10fe0bb138c
+element @0 1
+= . -> 880 6dc1fea9538c
+sheets @0
+= . -> 1168 63e1b2e1f216
+element @1 1
+= . -> 409 11517f1553c9
+sheets @1
+= . -> 978 9d79065adbd6
+element @2 1
+= . -> 351 71245ec21423
+sheets @2
+= . -> 978 9d79065adbd6
+element @3 1
+= . -> 880 6dc1fea9538c
+sheets @3
+= . -> 1168 63e1b2e1f216
+element @4 1
+= . -> 409 11517f1553c9
+sheets @4
+= . -> 978 9d79065adbd6
+open d game:ui/shared/stonebreak/ui/components/house_slider.omui
+= 5017d3001954 0/0 []
+lay 400 300 1.25 1
+= . -> slider 0.0 0.0 400.0 300.0 | label 0.0 20.0 400.0 18.0 | track 0.0 25.0 400.0 25.0 | fill 0.0 25.0 0.0 25.0 | thumb -5.0 21.0 10.0 33.0
+tree 1
+= . -> 921 1d6cb94dba30
+element @0 1
+= . -> 680 2ff2b50e8f0a
+sheets @0
+= . -> 2389 b1ff41e7a926
+element @1 1
+= . -> 1767 8119d4cc4e83
+sheets @1
+= . -> 2395 3808da10c380
+element @2 1
+= . -> 1548 85d4e3b05429
+sheets @2
+= . -> 2395 ee0356a868c4
+element @3 1
+= . -> 1527 ee3ef474bab5
+sheets @3
+= . -> 2394 0b7fbca9f2e8
+element @4 1
+= . -> 2450 69e2be543d9c
+sheets @4
+= . -> 2395 9468da278aab
+open d game:ui/shared/stonebreak/ui/components/section_header.omui
+= f8b2a4cd2e7e 0/0 []
+lay 400 300 1.25 1
+= . -> header 0.0 0.0 400.0 20.0 | rule_left 0.0 9.0 188.0 2.0 | rule_left_shadow 0.0 9.0 188.0 1.0 | rule_left_light 0.0 10.0 188.0 1.0 | label 200.0 0.0 0.0 20.0 | rule_right 213.0 9.0 187.0 2.0 | rule_right_shadow 213.0 9.0 187.0 1.0 | rule_right_light 213.0 10.0 187.0 1.0
+tree 1
+= . -> 1516 8dbf63900154
+element @0 1
+= . -> 1148 0e2acbb042e6
+sheets @0
+= . -> 1802 bb2f2c234e8d
+element @1 1
+= . -> 896 3c86881f0774
+sheets @1
+= . -> 1800 fa31477fc763
+element @2 1
+= . -> 753 356a01aa3f6f
+sheets @2
+= . -> 1807 b9ac2710b39d
+element @3 1
+= . -> 747 3087afd5b03e
+sheets @3
+= . -> 1806 604e8bbfecba
+element @4 1
+= . -> 1634 7f6b6e3f55d0
+sheets @4
+= . -> 1801 e7561c765002
+open d game:ui/shared/stonebreak/ui/components/dropdown_button.omui
+= 0ac0d0a2820e 0/0 []
+lay 400 300 1.25 1
+= . -> button 0.0 0.0 400.0 300.0 | label 0.0 150.0 400.0 25.0 | chevron 378.0 144.0 12.0 12.0
+tree 1
+= . -> 581 206784e3755f
+element @0 1
+= . -> 843 20c9e3397556
+sheets @0
+= . -> 2350 ef98d98aa888
+element @1 1
+= . -> 1719 a66310992b3b
+sheets @1
+= . -> 2356 c364970edf84
+element @2 1
+= . -> 1994 d3726e8997ea
+sheets @2
+= . -> 2358 48d9fa5d5055
+element @3 1
+= . -> 843 20c9e3397556
+sheets @3
+= . -> 2350 ef98d98aa888
+element @4 1
+= . -> 1719 a66310992b3b
+sheets @4
+= . -> 2356 c364970edf84
+open d game:ui/shared/stonebreak/ui/components/meter_row.omui
+= f493094a5a43 0/0 []
+lay 400 300 1.25 1
+= . -> row 0.0 0.0 400.0 23.0 | label 0.0 0.0 0.0 23.0 | value 400.0 0.0 0.0 23.0 | bar 0.0 21.0 0.0 2.0
+tree 1
+= . -> 844 76bbb6740f0e
+element @0 1
+= . -> 631 481010bf3d07
+sheets @0
+= . -> 1727 310bb1a98150
+element @1 1
+= . -> 1488 768315c3760d
+sheets @1
+= . -> 1729 6bc4246f9c8d
+element @2 1
+= . -> 1623 ac244c49aece
+sheets @2
+= . -> 1729 981d24a4f1da
+element @3 1
+= . -> 1504 d45bc57259c6
+sheets @3
+= . -> 1727 e3ea95317d91
+element @4 1
+= . -> 631 481010bf3d07
+sheets @4
+= . -> 1727 310bb1a98150

@@ -10,7 +10,7 @@ validation and the same lifetime rules.
 | Runtime | native: `cenda/native/ui`, `cenda/native/paint` ([ui-native.md](ui-native.md) section 4); class names below that are not in the Java facade name rules of it |
 | Java facade, activation gate | `openmason-engine/engine-ui/.../ui/runtime/binding`; `ui/data/UiScope` answers the native scope |
 | Game host | `com.stonebreak.ui.runtime.GameUiHost` (+ `GameUiDocuments.openBound/bind/activationGate`) |
-| Editor host | `openmason-tool` `systems/uiPreview/UiDocumentPreviewPanel` on `FixtureHost` |
+| Editor host | `cenda/apps/editor` `src/uidoc/{stage,fixtures}`; for the `ui_*` tools `systems/uiEditor/view/DesignerRuntime` on `FixtureHost` |
 
 ## 1. The host
 

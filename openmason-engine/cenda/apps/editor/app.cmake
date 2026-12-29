@@ -8,10 +8,12 @@ add_library(mason_imgui STATIC
 target_include_directories(mason_imgui SYSTEM PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends ${imgui_SOURCE_DIR}/misc/cpp)
 target_link_libraries(mason_imgui PUBLIC glfw ${CMAKE_DL_LIBS})
 
+file(GLOB _uidoc_app CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/app/uidoc/*.cpp)
+
 # Everything but main, so that the layout test can drive it.
-add_library(mason_editor_app STATIC
-        src/view/gl.cpp src/view/program.cpp src/view/pick.cpp src/view/viewport.cpp src/view/edit_model.cpp src/view/mesh_overlay.cpp src/view/rig_marks.cpp src/view/weight_heat.cpp src/view/fx_view.cpp
-        src/app/window.cpp src/app/ui.cpp src/app/preference_rows.cpp src/app/schema_editor.cpp src/app/file_dialog.cpp src/app/workspaces.cpp src/app/java_layout.cpp
+add_library(mason_editor_app STATIC ${_uidoc_app}
+        src/view/gl.cpp src/view/program.cpp src/view/pick.cpp src/view/viewport.cpp src/view/edit_model.cpp src/view/mesh_overlay.cpp src/view/rig_marks.cpp src/view/weight_heat.cpp src/view/fx_view.cpp src/view/gl_state.cpp src/view/ui_surface.cpp
+        src/app/window.cpp src/app/key_tap.cpp src/app/ui.cpp src/app/preference_rows.cpp src/app/schema_editor.cpp src/app/file_dialog.cpp src/app/workspaces.cpp src/app/java_layout.cpp
         src/app/save_flow.cpp src/app/document_tabs.cpp src/app/document_header.cpp src/app/viewport_panel.cpp src/app/held_view.cpp src/app/thumbnails.cpp
         src/app/project_browser.cpp src/app/viewer.cpp src/app/import_dialog.cpp src/app/mesh_workspace.cpp src/app/scene_viewer.cpp src/app/panel_rows.cpp src/app/rigging_panel.cpp src/app/rigging_skin.cpp src/app/rigging_shapes.cpp src/app/mesh_shapes.cpp src/app/mesh_properties.cpp src/app/character_workspace.cpp
         src/app/node_canvas.cpp src/app/graph_workspace.cpp src/app/graph_panels.cpp
@@ -31,7 +33,11 @@ endif()
 add_executable(openmason src/main.cpp)
 target_link_libraries(openmason PRIVATE mason_editor_app cenda_warnings)
 if(WIN32)
-    # No rpath there: the engine's library lies beside the program.
+    # No rpath there: the engine's libraries lie beside the program.
     add_custom_command(TARGET openmason POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:cenda_kernels> $<TARGET_FILE_DIR:openmason>)
+    if(TARGET mason_paint)
+        add_custom_command(TARGET openmason POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:mason_paint> $<TARGET_FILE_DIR:openmason>)
+    endif()
 endif()

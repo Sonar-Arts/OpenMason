@@ -1,25 +1,27 @@
-# UI Editor workspace (#293)
+# UI Editor workspace (#293, in C++ since #210)
 
-The Open Mason workspace for authoring Stonebreak UI screens and reusable components. It is
-hardcoded Open Mason UI (ImGui + glyphs drawn into draw lists); its canvas shows the **engine's own
-result**: documents run through `GameUiDocuments` (the game's runtime context, painter, fonts and
-Masonry backend) on `MasonryPreview`.
+The Open Mason workspace for authoring a game's UI screens and reusable components. Its canvas shows the **engine's own
+result**: documents run in the native runtime the game uses, with the game's font, contracts, fixture and looks, which its
+plugin describes (`uiHosts`, [plugins.md](../plugins.md)).
 
-Code: `openmason-tool/src/main/java/com/openmason/main/systems/uiEditor/`.
+Code: `openmason-engine/cenda/apps/editor`; its README, "UI documents", says how it differs from the Java editor. This file
+has the rules. It names Java classes where the rule was first written down: those of the views are gone, the ones without a
+window stay in `openmason-tool` (`systems/uiEditor`) for the `ui_*` tools until they move, too (#9).
 
 ## Layers
 
-| Layer | Package | What lives there |
-| --- | --- | --- |
-| Document | `document` | `UiEditorDocument` (immutable `OmuiArchive` source, file identity, origin, selection, history), `UiTree` (structural edits with structural sharing), `UiIds` (fresh ids/names, subtree remap), `Nodes` (copy-with helpers that keep unknown fields), `NodeLocation` (parent + slot + index) |
-| Commands | `command` | `UiCommand`, `UiEditContext`, `UiHistory` (snapshot undo/redo, merge keys, saved serial = dirty), `NodeCommands`, `OverrideCommands`, `DocumentCommands`, `UiClipboard` |
-| Services | `service` | `UiDocumentService` (create/open/SBUI copy/import/save/export/close), `UiProjectContext` (project `UI/` folder, asset sources, scan), `UiRecoveryService`, `UiDiagnosticsService`, `UiDocumentTemplates`, `UiSnapshot` (CPU render: thumbnails, smoke tests) |
-| Canvas logic | `canvas` | `CanvasTransform`, `ResizeHandle`, `ResizeMath`, `SnapEngine`, `DropTargets`, `AlignDistribute`, `Box` (GL-free, unit-tested) |
-| Views | `view` | `UiEditorWorkspace` (wiring, shortcuts, file flows, session), `DesignerRuntime`, `CanvasView`, panels, `UiEditorDialogs`, `widgets/` (`Glyphs`, `EditorWidgets`, `ValueFields`) |
+| Layer | C++ (`src/`) | Java, for the tools | What lives there |
+| --- | --- | --- | --- |
+| Document | `uidoc/{ui_document,tree}` | `document`, `command/UiHistory` | the archive (immutable snapshots), file, selection, history; structural edits with structural sharing; fresh ids and names |
+| Commands | `uidoc/{node,override,document,animation}_commands`, `clipboard` | `command` | every edit, a step each |
+| Services | `uidoc/{project,documents,recovery,deploy,images,diagnostics,view_state,...}` | `service` | the project's `UI/` folder, open / import / save / export, crash recovery, what is wrong |
+| Running | `uidoc/{screen,stage,fixtures,assets_in_use,game_ui,looks}` | `view/DesignerRuntime`, engine-ui | a document that runs, in design or preview; what the game brings |
+| Canvas logic | `uidoc/{canvas_transform,resize,snap,drop_targets,align}` | - | maths without a window |
+| Tools | `uidoc/{op_batch,op_catalog,inspector}` | `ops`, `automation` | batches of operations and what agents ask |
+| Views | `app/uidoc/` | - | the workspace and its panels |
 
-Engine additions: `StyleResolver.trace` / `StyleTrace` + `UiDocumentInstance.styleTrace(el)` (the cascade
-explained, same matching as styling), `UiDocumentInstance.hitDesign` (design-time picking that ignores
-`picking-mode`), `UiFeatures.used(archive)`, `GameUiDocuments.open(omui, projectSources, ...)`.
+Both sides are held to the same recordings (`cenda/tests/fixtures/editor/uidoc`, made by the Java editor: `UiDoc*FixtureTest`;
+ctests `editor_uidoc_replay*`): the same edits give the same files. Never record them from the C++ side.
 
 ## Commands and undo
 
@@ -58,7 +60,7 @@ explained, same matching as styling), `UiDocumentInstance.hitDesign` (design-tim
   (`instance.reload` + `scripts.reload`). Host requests are listed, never performed. Leaving preview
   discards the runtime, so preview can never write the source. While the document holds the keyboard,
   editor shortcuts stand down (`setNextFrameWantCaptureKeyboard`); while the designer shows a Preview,
-  only View and File shortcuts reach the editor at all (`UiEditorWorkspace.allowedInPreview`), so
+  only View and File shortcuts reach the editor at all (`UiWorkspace::takes_keys`), so
   Delete/Ctrl+Z/Ctrl+V pressed at a running screen never edit the source.
 * All documents paint through ONE Skia GPU context (`MasonryPreview(typeface, GPU, shareContext=true)`:
   one glyph atlas and resource cache), each with its own framebuffer; a designer popped out into its
@@ -95,29 +97,21 @@ taken, so Lua edited meanwhile (Script panel, an agent's `set_script`) survives;
 changed refuses the save naming it (the graph edits stay in the window). The Script panel never
 applies typed text over a newer version of its module either: Apply pauses behind a Reload / Keep My
 Text banner, and typed-but-unapplied Lua counts as unsaved (save, close, exit and automation flush it
-through `UiEditorContext.PendingEdits`).
+through `Shared::flush_pending`).
 
 ## Project integration
 
 * Workspaces: the main window's tab strip `Scene | UI` (Unity-style document tabs above each
-  workspace's toolbar; `layout/WorkspaceTabStrip`, `Workspace`, `WorkspaceState`). Each workspace has
-  its own dockspace (Scene `OpenMasonDockSpace` + `MainLayoutBuilder`; UI `OpenMasonUiDockSpace` +
-  `UiWorkspaceLayout`); the one not in front is kept alive with `KeepAliveOnly`. Either tab can be
-  popped out into its own WM-decorated OS window (`layout/DetachedWorkspaceWindow`, the Texture
-  Editor's treatment) as long as one tab stays in the main window: drag the tab off the strip, its
+  workspace's toolbar; `app/workspaces`). Each workspace has its own dockspace. Either tab can be
+  popped out into its own OS window as long as one tab stays in the main window: drag the tab off the strip, its
   context menu, or (UI) the toolbar's Pop Out / Window > Open in New Window. The same dockspace id moves
   into that window with the workspace's toolbar (the main host keeps it alive every frame), so panels
   keep their arrangement; closing the window docks the tab back behind the front one, Dock Back puts
-  it in front. A popped-out tab stays on the strip as its name plus a pop-out icon; clicking it raises the window
-  (ImGui focus + `glfwRestoreWindow`/`glfwFocusWindow` on its platform handle, since ImGui focus alone
-  never raises an OS window), as does asking for a detached workspace (`WorkspaceState.set`, opening a
-  `.omui`, Tools > UI Editor). Right-clicking any tab opens its menu without switching to it
-  (`TabRightClickGuard`, also on the UI document tabs).
-  Panels draw while their workspace is the front tab or a visible window (`MainDockLayout.isShown`).
-  Caveat: Scene's 3D views sample GL-framebuffer textures, which flickered across contexts in pop-out
-  windows on Mesa/XWayland before; the UI canvas switches to CPU raster when popped out. Dev hook
-  `-Dopenmason.uieditor.detached=true|scene`.
-* UI toolbar (`UiWorkspaceHeader`, drawn above the UI dockspace in whichever window holds it; same
+  it in front. A popped-out tab stays on the strip as its name plus a pop-out icon; clicking it raises the window,
+  as does asking for a detached workspace (opening a `.omui`, Tools > UI Editor). Right-clicking any tab
+  opens its menu without switching to it (also on the UI document tabs). The UI canvas is painted on the CPU
+  when popped out: framebuffer textures flickered across contexts on Mesa / XWayland. Option `--pop-out`.
+* UI toolbar (`app/uidoc/ui_header`, drawn above the UI dockspace in whichever window holds it; same
   28 px flat style as the Scene toolbar): File (New Screen/Component, Open, Import SBUI, Save, Save As,
   Save All, Export SBUI, Close) and Window (pop out / dock back, Graphs, Reset Layout) menus, quick
   Save / Save All / Export, the active document's path, Pop Out / Dock Back. UI document actions are
@@ -146,7 +140,7 @@ through `UiEditorContext.PendingEdits`).
   confirmation (`overwrite:true`). The plain export's `.sbui` is a bundle for resource packs and mods.
 * `.omp` optional `uiEditor` node: `workspace`, `documents` (project-relative), `activeDocument`
   (1.3); `detached` (names of popped-out tabs, written only when non-empty; never all of them) and `settings` (canvas overlays, snapping,
-  grid step, renderer; owned by `UiEditorWorkspace.sessionSettings/restoreSettings`, written only
+  grid step, renderer; owned by `UiWorkspace::save_session` / `restore_session`, written only
   when non-empty) (1.4). Absent (older files) = Scene, no UI documents, docked, default settings.
   Unknown workspace values read as Scene (stored name `MODELING`).
   Opening, closing, activating or saving a UI document and switching workspace mark the project dirty
@@ -155,7 +149,7 @@ through `UiEditorContext.PendingEdits`).
   UI documents it could not save in its status line.
 * Project Browser `.omui` entries with runtime thumbnails (`UiThumbnailRenderer`), dirty checks on
   exit/home/open-project, "Don't Save" discards UI documents and their recovery slots. Save Project
-  (`UiEditorWorkspace.saveAllInPlace`) first applies the Graphs window's unsaved edits to their
+  (`UiWorkspace::save_with_project`) first applies the Graphs window's unsaved edits to their
   document (`GraphEditorWindow.applyToDocument`) and typed Lua, saves every dirty document in place,
   and re-saves clean documents whose editor view changed (`UiDocumentService.editorStampsChanged`:
   zoom/pan, frame, scales, selection, hidden/locked, Timeline view), so the project save keeps the UI
@@ -175,25 +169,22 @@ Ctrl+A select siblings, Esc deselect, Shift+Enter select parent, F frame selecti
 zoom, middle/right/Space drag pan, double-click drills into components, Alt bypasses snapping, Shift
 keeps aspect on corner resize, Esc cancels a drag.
 
-## Dev hooks
+## Pictures and dev hooks
 
-`-Dopenmason.uieditor=<project.omp>[,<doc.omui|.sbui>]` opens the project in the UI workspace,
-`-Dopenmason.uieditor.select=<key,...>`, `-Dopenmason.uieditor.preview=true`; combine with
-`-Dopenmason.autoscreenshot=<s>:<file.png>:quit`.
+`openmason <project.omp> --with <doc.omui|.sbui> [--select <key,...>] [--preview] [--sprites <sheet>] [--timeline <clip>[@s]] [--pop-out]
+--screenshot <file.png>`; with `OPENMASON_WINDOW_SYSTEM=headless` without a desktop.
 
 ## Tests
+
+C++: ctests `editor_uidoc_*` (without a window) and `editor_ui_uidoc_*` (the real windows; label `data`). Java, for what the tools use:
 
 `UiCommandsTest` (undo/redo, compound atomicity, move identity, duplicate remap, merge, dirty, features,
 rename, overrides, cross-document paste), `UiTreeTest`, `CanvasMathTest`, `UiDocumentServiceTest`
 (create/save/reopen, SBUI copy, import, missing dependencies kept, recovery), `UiAuthoringEndToEndTest`
 (author, save, export, load like the game; canvas geometry at two scales, design picking, drop targets,
 painted pixels), `OMPUiEditorReferenceTest` (1.3/1.4 round trip, older files untouched),
-`UiProjectSaveTest` (project save keeps view state of clean documents, never rewrites untouched ones,
-settings round trip), `WorkspaceStateTest` (tabs, either tab pops out, the last one stays).
-Live runs: `-Dopenmason.autoscreenshot` also writes every other Open Mason window as
-`<file>.<window title>.png`, re-drawn offscreen from its own ImGui draw data
-(`ImGuiBackend.captureSecondaryViewports`), so popped-out workspaces can be checked without desktop
-screenshots.
+`UiEditorSessionTest` (project save keeps view state of clean documents, never rewrites untouched ones,
+the project's canvas settings come back as they were).
 
 ## Host contracts (#297)
 
@@ -233,11 +224,11 @@ Agents and scripts edit UI documents through the same command layer as the panel
 * **MCP** (`systems/mcp/UiEditingService` + `UiToolDefinitions`): 20 `ui_*` tools (`ui_save` in place or at the convention path, `ui_save_as` elsewhere); writes go through
   `AssetWriteService` (`WriteKind.OMUI`/`SBUI`); preview captures read the live GPU frame back
   (`UiPreviewFrameGrabber`), design captures paint the source on the CPU (`UiSnapshot`). Guide topic
-  `ui_editor`. Reached via `MainImGuiInterface.getUiEditor()`. A call that times out before the UI thread
+  `ui_editor`. Reached via `EditorServices.getUiEditor()` (`UiEditorSession`). A call that times out before the UI thread
   ran it is cancelled (it never applies late, so a retry cannot duplicate an edit). `ui_close
   {discard:true}` moves unsaved changes to a crash-recovery slot the author can restore; `ui_save`
   refuses a file changed on disk unless `overwrite:true`. Letter keys reach previewed documents
-  translated to the active keyboard layout (`ToolInputTap` → `LayoutKeys`, as in the game).
+  translated to the active keyboard layout (`LayoutKeys`, as in the game).
 * **Python** (`om.ui`): calls queue ops into `UiScriptCommands` (validated per call, line-accurate
   errors); on success the queue runs as one `ui_ops` batch through `LiveUiScriptTarget`, so a script and
   the equivalent batch produce identical documents (`UiScriptEquivalenceTest`).

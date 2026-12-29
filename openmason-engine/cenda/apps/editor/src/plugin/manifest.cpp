@@ -331,6 +331,43 @@ const std::pair<std::string_view, Handler> kKinds[] = {
          c.manifest = *manifest->object();
          into.fx_containers.add(owner, std::move(c));
      }},
+    {"textureContainers",
+     [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
+         TextureContainer c;
+         c.id = f.required("id");
+         c.extension = lower(f.required("extension"));
+         if (!c.extension.starts_with('.')) throw std::invalid_argument(f.at("extension") + " must begin with a dot");
+         c.texture = f.text("texture", c.texture);
+         c.manifest = f.text("manifest", c.manifest);
+         c.checksum = f.text("checksum");
+         c.written = f.text("written");
+         for (const char* key : {"checksum", "written"}) {
+             const std::string pointer = f.text(key);
+             if (!pointer.empty() && !pointer.starts_with('/')) throw std::invalid_argument(f.at(key) + " must be a JSON pointer");
+         }
+         into.texture_containers.add(owner, std::move(c));
+     }},
+    {"uiHosts",
+     [](Fields& f, const std::string& owner, const Files& files, Contributions& into) {
+         const auto there = [&](std::string file) {
+             if (!file.empty() && !files.own->read(file)) throw std::invalid_argument("the plugin has no " + file);
+             return file;
+         };
+         UiHost h;
+         h.id = f.required("id");
+         h.target = f.required("target");
+         h.files = files.own;
+         h.host = there(f.required("host"));
+         h.widgets = there(f.text("widgets"));
+         h.looks = there(f.text("looks"));
+         h.fixture = f.required("fixture");
+         h.font = f.text("font");
+         if (!into.targets.find(h.target)) throw std::invalid_argument("no game target " + h.target);
+         for (const UiHost* other : into.ui_hosts.all()) {
+             if (other->target == h.target) throw std::invalid_argument("the game target " + h.target + " has a UI host");
+         }
+         into.ui_hosts.add(owner, std::move(h));
+     }},
 };
 
 }  // namespace
@@ -348,7 +385,8 @@ void Contributions::add_core_file_types() {
              FileType{"omo", "Model", ".omo", 0},
              FileType{"omt", "Texture", ".omt", 1},
              FileType{"omsc", "Scene", ".omsc", 2},
-             FileType{"omui", "UI Document", ".omui", 3},
+             FileType{"omui", "UI Document", ".omui", 3, true, "UI"},
+             FileType{"sbui", "Exported UI Document", ".sbui", 0, false},
              FileType{"omp", "Project", ".omp", 0, false},
              FileType{"omanim", "Animation", ".omanim", 6},
              FileType{"omanimgraph", "Animation Graph", ".omanimgraph", 5},
@@ -372,6 +410,8 @@ void Contributions::remove_owner(std::string_view owner) {
     held_items.remove_owner(owner);
     texture_actions.remove_owner(owner);
     fx_containers.remove_owner(owner);
+    texture_containers.remove_owner(owner);
+    ui_hosts.remove_owner(owner);
 }
 
 std::optional<ApiVersion> ApiVersion::parse(std::string_view text) {

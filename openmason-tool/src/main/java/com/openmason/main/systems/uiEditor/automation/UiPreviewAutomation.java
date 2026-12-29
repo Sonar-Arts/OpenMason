@@ -119,9 +119,6 @@ public final class UiPreviewAutomation {
         }
         if (m != null) {
             rt.setMode(m);
-            if (d == ui.service().active()) {
-                ui.reveal();
-            }
         }
         if (clearForced) {
             rt.clearForcedStates();

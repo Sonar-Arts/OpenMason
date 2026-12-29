@@ -8,7 +8,7 @@ laid-out and painted element tree.
 | Runtime | native: `cenda/native/ui`, `cenda/native/paint` ([ui-native.md](ui-native.md) section 4); class names below that are not in the Java facade name rules of it |
 | Java facade | `openmason-engine/engine-ui/src/main/java/com/openmason/engine/ui/runtime` |
 | Game host | `com.stonebreak.ui.runtime.GameUiDocuments` |
-| Editor host | `openmason-tool` `systems/uiPreview/UiDocumentPreviewPanel` |
+| Editor host | `cenda/apps/editor` `src/uidoc/{screen,stage}`; for the `ui_*` tools `systems/uiEditor/view/DesignerRuntime` |
 
 ## 1. Three layers
 
@@ -426,7 +426,7 @@ throws in `prepare` or `draw` reports `DRAW_PROVIDER_FAILED` and shows the place
 | Host | How it hosts documents |
 | --- | --- |
 | Game window | `ui.runtime.screens.DocumentScreenHost` (below), painting each view with `GameUiDocuments.render(view, masonry, w, h, uiScale)` on the game's Skija backend. Dev overlay: `-Dstonebreak.uidoc=<file.omui\|file.sbui>` draws a document over every game state as an `OVERLAY` screen of that host |
-| Open Mason | `UiDocumentPreviewPanel` (`-Dopenmason.uidoc.preview=<file>`) on `MasonryPreview`, on the GPU framebuffer or the raster upload path. "Reload" calls `instance.reload` (§8) |
+| Open Mason | the canvas of the UI workspace (`cenda/apps/editor` `uidoc/stage` on `view/ui_surface`), on the graphics card or the CPU |
 
 `UiDocumentGlTest` (`-Dstonebreak.ui.gl=true`) renders one document through both targets after hover, focus and
 disabled changes: **0 px differ**.

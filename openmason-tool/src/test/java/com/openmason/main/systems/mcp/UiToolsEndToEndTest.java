@@ -68,7 +68,7 @@ class UiToolsEndToEndTest {
         project = Files.createDirectories(tmp.resolve("proj"));
         UiProjectContext projectCtx = new UiProjectContext(() -> project);
         ctx = new UiEditorContext(new UiDocumentService(projectCtx, new UiRecoveryService(tmp.resolve("rec"))));
-        UiAutomation automation = new UiAutomation(ctx, null);
+        UiAutomation automation = new UiAutomation(ctx);
         AssetWriteService writes = new AssetWriteService(null, new WriteSandbox(WriteRoots.of(project,
             Files.createDirectories(tmp.resolve("game")), Files.createDirectories(tmp.resolve("exports")))),
             () -> WritePolicy.ASK_RISKY);

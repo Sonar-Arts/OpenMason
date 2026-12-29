@@ -630,11 +630,16 @@ void broken_plugins() {
     plugin("l-good", R"(, "logic": "logic.lua", "contributes": {"fileTypes": [{"id": "x", "name": "X", "extension": ".x"}]})",
            "assert(io == nil and os == nil and require == nil)\n"
            "local ok, why = pcall(mason.no.such)\nassert(not ok and why:find('no.such'))\n"
-           "assert(mason.editor.info().api == '1.3' and mason.texture.current() == nil)\n"
+           "assert(mason.editor.info().api == '1.4' and mason.texture.current() == nil)\n"
            "mason.on('boom', function() error('boom') end)\nmason.on('big', function(p) assert(#p.text == 100000) end)");
     plugin("p-texture", R"(, "contributes": {"textureActions": [{"command": "nobody.has"}]})");
     plugin("q-texture", R"(, "logic": "logic.lua", "contributes": {"commands": [{"id": "q.pack", "title": "Pack"}],
                            "textureActions": [{"command": "q.pack", "order": 3, "separator": true, "needsTexture": false}]})", "mason.command('q.pack', function() end)");
+    const std::string game = R"(, "contributes": {"gameTargets": [{"id": "r"}], "uiHosts": [{"id": "r.ui", "target": "r", "host": ")", rest = R"(", "fixture": "f.json"}]})";
+    plugin("r-host", game + "nowhere.json" + rest);
+    plugin("s-host", game + "logic.lua" + R"(", "fixture": "f.json"}, {"id": "s.ui", "target": "r", "host": "logic.lua)" + rest, "-- a file");
+    plugin("t-host", R"(, "contributes": {"uiHosts": [{"id": "t.ui", "target": "nobody", "host": "logic.lua)" + rest, "-- a file");
+    plugin("u-host", game + "logic.lua" + rest, "-- a file");
     put(folder / "plugins/m-same/plugin.json", R"({"id": "l-good", "version": "2", "api": "1.0"})");
     put(folder / "plugins/n-java.jar", "not a zip");
     fs::create_directories(folder / "plugins/o-empty");
@@ -650,6 +655,9 @@ void broken_plugins() {
     CHECK(e.known.file_types.size() == 1 && e.known.file_types.owner_of("x") == "l-good" && e.known.commands.size() == 1);
     const TextureAction* const action = e.known.texture_actions.find("q.pack");
     CHECK(e.state("p-texture") == State::failed && e.known.texture_actions.size() == 1 && action && action->order == 3 && action->separator && !action->needs_texture);
+    // A file that is missing, two for a game, a game nobody has.
+    CHECK(e.state("r-host") == State::failed && e.state("s-host") == State::failed && e.state("t-host") == State::failed && e.state("u-host") == State::active);
+    CHECK(e.known.ui_hosts.size() == 1 && e.known.ui_hosts.owner_of("r.ui") == "u-host");
     const auto count = [&](State s) { return std::ranges::count(e.host.statuses(), s, &PluginHost::Status::state); };
     CHECK(count(State::duplicate) == 1 && count(State::unreadable) == 2);
     CHECK(Log::instance().lines().size() > 5);

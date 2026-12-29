@@ -1,0 +1,1673 @@
+# Written by a random generator with a fixed seed: steps in any order, refused ones among them.
+open slider game:ui/shared/stonebreak/ui/components/house_slider.omui
+= 5017d3001954 0/0 []
+open button ui:omui/stone_button.omui
+= e8145aca087d 0/0 []
+copy ["@1","@2"]
+= . -> 2 17320437cab4 cd39ad49f531 17320437cab4
+doc slider
+= 5017d3001954 0/0 []
+sheet extra
+= 4320b0e58890* 1/0 [] Add style sheet extra
+rule extra .panel {"width":10}
+= 244535cd6bfd* 2/0 [] Add rule .panel
+rule extra Label:hover {"color":"#FFFFFF"}
+= 6ace02b45cb4* 3/0 [] Add rule Label:hover
+clip close 1
+= 365fe016c818* 4/0 [] Add animation close
+clip open 0.5
+= 85db7cd8c2ce* 5/0 [] Add animation open
+doc button
+= e8145aca087d 0/0 []
+sheet extra
+= 39c5630b44a2* 1/0 [] Add style sheet extra
+rule extra .panel {"width":10}
+= 3adb99dac37a* 2/0 [] Add rule .panel
+rule extra Label:hover {"color":"#FFFFFF"}
+= bf228bb3a95f* 3/0 [] Add rule Label:hover
+clip close 1
+= f080364c4e36* 4/0 [] Add animation close
+clip open 0.5
+= 4a7153736320* 5/0 [] Add animation open
+select []
+= .
+variable extra --gap "\"#6CA7F1\""
+= 6b73df5392cb* 6/0 [] Set --gap
+newcodebehind main "return {}"
+= a591f2f1235b* 7/0 [] Add code-behind main
+displayname "Screen 0"
+= 0ffa705166bd* 8/0 [] Rename document
+classes @59 ["danger","a"]
+= 4949d1cdbd20* 9/0 [] Edit classes of label
+cparam p1 string "\"d\"" 0
+= e4341c502266* 10/0 [] Set parameter p1
+reorder @32 2
+= .
+newcodebehind main "return {}"
+= .
+undo
+= 4949d1cdbd20* 9/1 [] Edit classes of label -> true ! Undo Set parameter p1
+undo
+= 0ffa705166bd* 8/2 [] Rename document -> true ! Undo Edit classes of label
+undo
+= a591f2f1235b* 7/3 [] Add code-behind main -> true ! Undo Rename document
+undo
+= 6b73df5392cb* 6/4 [] Set --gap -> true ! Undo Add code-behind main
+undo
+= 4a7153736320* 5/5 [] Add animation open -> true ! Undo Set --gap
+undo
+= f080364c4e36* 4/6 [] Add animation close -> true ! Undo Add animation open
+both "Agent" ; move ["@25","@45","@47","@29"] @41 - 0 ; rename @17 "go" ; rule extra "Box .big" {"font-size":158,"display":"flex"}
+= . ! Label 'label' cannot hold children
+undo
+= bf228bb3a95f* 3/7 [] Add rule Label:hover -> true ! Undo Add animation close
+transition stone_button 0 all {"property":"all","duration":0.1,"easing":"ease-in","delay":0}
+= c85886dc61f0* 4/0 [] Set all transition
+saved
+= c85886dc61f0 4/0 [] Set all transition
+undo
+= bf228bb3a95f* 3/1 [] Add rule Label:hover -> true ! Undo Set all transition
+duplicate ["@1","@5","@7"]
+= 8922e28b7373* 4/0 [icon_box_2,label_2] Duplicate 3 elements
+create Box @55 icon 0 {"style":{"left":"50%"},"props":{"text":{"b":1,"a":[true]}}}
+= . ! Button 'button' cannot hold slot content
+rename @42 "title"
+= ae9493e73202* 5/0 [icon_box_2,label_2] Rename icon_box_2
+toggle @9
+= ae9493e73202* 5/0 [icon_box_2] Rename icon_box_2
+both "Agent" ; create Canvas @16 - 0 ; move ["@40"] @14 - end ; duplicate @4 ; prop @39 tooltip null
+= . ! Label 'label_2' cannot hold children
+duplicate ["@46","@5"]
+= . ! Select elements to duplicate (the root cannot be)
+move @6 @13 - 5
+= . ! Label 'label' cannot hold children
+oprop @34/no text "\"O1\""
+= . ! label_2 is not a component instance
+param @1 label "\"L3\""
+= . ! icon_box is not a component instance
+end
+= .
+oclasses @1/a/b [] ["b","c"]
+= . ! icon_box is not a component instance
+end
+= .
+undo
+= 8922e28b7373* 4/1 [icon_box_2,label_2] Duplicate 3 elements -> true ! Undo Rename icon_box_2
+wrap ["@43","@52","@1","@51"] ScrollView
+= 3f12530ed563* 5/0 [scroll_view] Wrap in ScrollView
+declare house_slider 1 flex-direction "\"column\""
+= . ! Style sheet 'house_slider' is not part of this document (shared sheets are edited in their own file)
+rule extra "Box .big" {"color":"#CA4304"}
+= 70ee274e78c6* 6/0 [scroll_view] Add rule Box .big
+select []
+= 70ee274e78c6* 6/0 [] Add rule Box .big
+displayname "Screen 5"
+= 2ff1276c5e12* 7/0 [] Rename document
+reorder @23 2
+= .
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+paste @35 - end
+= . ! Label 'label_2' cannot hold children
+rule house_slider "%" {"display":"none"}
+= . ! Style sheet 'house_slider' is not part of this document (shared sheets are edited in their own file)
+c close - "Edit clip" ; ease label prop:text 0.5 ease-out ; duration 3
+= . ! No animation 'close'
+host provider demo:b 3 1
+= de3458ec5e4b* 8/0 [] Declare provider demo:b
+end
+= .
+ostyle @35/icon_box {"width":null} "Override style"
+= . ! label_2 is not a component instance
+move ["@54","@46","@14","@34"] @39 - 2
+= . ! The root element cannot be moved
+source @56 -
+= .
+cparam p0 int 4 -1
+= 3980049a7d66* 9/0 [] Set parameter p0
+c open - "Edit clip" ; key label style:color 0.9603 "\"#6629D9\"" ease-in
+= . ! No animation 'open'
+oclasses @32/a/b [] ["c"]
+= . ! icon_box is not a component instance
+add @0/no
+= 3980049a7d66* 9/0 [button/no] Set parameter p0
+transition extra 3 opacity {"property":"opacity","duration":1,"easing":"linear","delay":0}
+= . ! No rule #3
+styles @50 {"opacity":1,"left":null} "Move 2 elements"
+= b46eafb5c6d5* 10/0 [button/no] Move 2 elements
+bind @32 prop:text {"target":"prop:text","path":".label","mode":"two-way"}
+= 8408dbd76b3e* 11/0 [button/no] Bind prop:text
+prop ["@35","@14"] tooltip [1,2,"x"]
+= 17198fadaca3* 12/0 [button/no] Set tooltip
+move ["@23","@10"] @31 - 1
+= ed400becf182* 13/0 [label,label_2] Move 2 elements
+reorder @45 -2
+= fb72f488b22c* 14/0 [label,label_2] Send Backward
+rename @17 "row_2"
+= 789aa89b06e1* 15/0 [label,label_2] Rename icon_box_2
+c menu/in - "Edit clip" ; duration 1.5
+= . ! No animation 'menu/in'
+end
+= .
+both "Agent" ; wrap ["@40","@42"] Box ; style @11 opacity 1 ; classes @8 []
+= . ! Select elements other than the root to wrap
+duplicate @56
+= 643622168561* 16/0 [label_3] Duplicate label
+transition extra 1 width {"property":"width","duration":1,"easing":"step","delay":0.5}
+= a2d1938dd17f* 17/0 [label_3] Set width transition
+undo
+= 643622168561* 16/1 [label_3] Duplicate label -> true ! Undo Set width transition
+undo
+= 789aa89b06e1* 15/2 [label,label_2] Rename icon_box_2 -> true ! Undo Duplicate label
+displayname "Screen 2"
+= 549a30741737* 16/0 [label,label_2] Rename document
+style ["@9","@11","@54","@4"] left 88.436
+= 219e4a977841* 17/0 [label,label_2] Set left
+reorder @33 9
+= 9447c9caff6d* 18/0 [label,label_2] Bring Forward
+styles ["@29","@3","@54"] {"font-size":333.432,"height":"50%"} "Move 2 elements"
+= 8255528c7afd* 19/0 [label,label_2] Move 2 elements
+oclasses @35/label [] ["c","a"]
+= . ! icon_box is not a component instance
+nocslot s2
+= . ! This component has no slot 's2'
+cparam p1 string "\"d\"" 0
+= 723b0b4d2a02* 20/0 [label,label_2] Set parameter p1
+move @51 @3 icon 0
+= . ! Label 'label_2' cannot hold slot content
+styles ["@12","@13","@12","@25"] {"background-color":"#35FCF1","top":"50%","display":"none"} "Set style"
+= e0a89e0e4275* 21/0 [label,label_2] Set style
+reorder @1 2
+= .
+oclasses @3/button [] ["b","a"]
+= . ! label_2 is not a component instance
+renameasset stonebreak:ui/textures/panel stonebreak:ui/textures/panel
+= . ! 'stonebreak:ui/textures/panel' is not in the document's dependency table: ERROR UNRESOLVED_REFERENCE dependencies.json: 'stonebreak:ui/textures/panel' is not in the document's dependency table
+move ["@57","@55","@29"] @40 - 0
+= . ! Cannot move scroll_view into itself
+style ["@55","@7","@40"] opacity 1
+= 3f3d862b9859* 22/0 [label,label_2] Set opacity
+undo
+= e0a89e0e4275* 21/1 [label,label_2] Set style -> true ! Undo Set opacity
+undo
+= 723b0b4d2a02* 20/2 [label,label_2] Set parameter p1 -> true ! Undo Set style
+undo
+= 8255528c7afd* 19/3 [label,label_2] Move 2 elements -> true ! Undo Set parameter p1
+nocslot s2
+= . ! This component has no slot 's2'
+undo
+= 9447c9caff6d* 18/4 [label,label_2] Bring Forward -> true ! Undo Move 2 elements
+putmachine {"id":"n","driver":"manual","initial":"a","states":[{"name":"b","clip":"open"},{"name":"a"}],"transitions":[{"from":"a","to":"b","clip":"close","blend":0.1},{"from":"*","to":"a","blend":0.2,"reduced":"open"}]} x
+= ~afbdfbd983a6* 19/0 [label,label_2] Edit state machine n
+oclasses @12/no ["b","c"] []
+= . ! button is not a component instance
+selector extra 1 "Label"
+= ~fb44a874b656* 20/0 [label,label_2] Edit selector
+redo
+= . -> false
+redo
+= . -> false
+ids
+= . -> [button,scroll_view,label,label_2,icon_box_2,icon_box]
+putmachine {"id":"m","driver":"manual","initial":"a","states":[{"name":"b","clip":"open"},{"name":"a"}],"transitions":[{"from":"a","to":"b","clip":"close","blend":0.1},{"from":"*","to":"a","blend":0.2,"reduced":"open"}]} x
+= ~dcfc38863b58* 21/0 [label,label_2] Edit state machine m
+copy @53
+= . -> 1 e0767c840932 49441c597f44 e0767c840932
+moverule extra 0 3
+= ~e7af1c8a0e1e* 22/0 [label,label_2] Reorder rules
+oreset @51/button
+= . ! label_2 is not a component instance
+style @25 top "\"auto\""
+= ~7cf9c8e26fd4* 23/0 [label,label_2] Set top
+style ["@50","@31"] top "\"50%\""
+= ~08727d3d30ec* 24/0 [label,label_2] Set top
+c close - "Edit clip" ; key label style:color 1 "\"#48978B\"" linear
+= . ! No animation 'close'
+c close drag "Edit clip" ; notrack label style:left ; track label prop:text ; ease label style:opacity 0.5 ease-out
+= . ! No animation 'close'
+norule extra 1
+= ~98b4ea6b5f34* 25/0 [label,label_2] Delete rule
+rule stone_button ".a:odd" {"color":"#38C2A3"}
+= . ! Selector: unknown pseudo-state ':odd' (declare it in customStates)
+move ["@17","@37","@41","@14"] @3 - 5
+= . ! Label 'label_2' cannot hold children
+end
+= .
+putmachine {"id":"m","driver":"manual","initial":"a","states":[{"name":"b","clip":"open"},{"name":"a"}],"transitions":[{"from":"a","to":"b","clip":"close","blend":0.1},{"from":"*","to":"a","blend":0,"reduced":"open"}]} -
+= ~7fd15e36dc6f* 26/0 [label,label_2] Edit state machine m
+select ["@10","@31","@38"]
+= ~7fd15e36dc6f* 26/0 [icon_box_2,scroll_view,label] Edit state machine m
+doc slider
+= 85db7cd8c2ce* 5/0 [] Add animation open
+both "Agent" ; classes @36 ["danger","a"] ; rename @12 "Head" ; style @29 row-gap 12.5 ; param @29 label "\"L4\""
+= . ! thumb is not a component instance
+style ["@29","@39"] color "\"#D6F2B5\""
+= 7222ec8288bd* 6/0 [] Set color
+c menu/in - "Edit clip" ; loop ping_pong ; movekeys [["label","style:color",1]] 0.05
+= . ! No animation 'menu/in'
+both "Agent" ; rule extra ".panel" {"font-size":3,"left":0} ; style @49 background-color "\"var(--accent)\"" ; param @38 enabled true
+= . ! fill is not a component instance
+rename @23 "main-panel"
+= a64618929fca* 7/0 [] Rename fill
+nocslot s2
+= . ! This component has no slot 's2'
+redo
+= . -> false
+duplicate ["@49","@30"]
+= . ! Select elements to duplicate (the root cannot be)
+transition stone_button 3 color {"property":"color","duration":0.1,"easing":"linear","delay":0}
+= . ! Style sheet 'stone_button' is not part of this document (shared sheets are edited in their own file)
+doc slider
+= .
+oprop @40/button text 3
+= . ! slider is not a component instance
+create ScrollView @11 - 2 {"props":{"text":"stonebreak:ui/textures/panel"}}
+= . ! Label 'label' cannot hold children
+declare stone_button 0 opacity 0.5
+= . ! Style sheet 'stone_button' is not part of this document (shared sheets are edited in their own file)
+rule extra ".a:hover" {"position":"relative"}
+= 6666fc3d85cc* 8/0 [] Add rule .a:hover
+declare extra 1 top 367.779
+= 12316aaedb31* 9/0 [] Set top
+wrap ["@48","@1"] Box
+= f1edabdda170* 10/0 [box] Wrap in Box
+toend @4 0
+= 94d6166724ee* 11/0 [box] Send to Back
+c close drag "Move keys" ; key label prop:text 1 "\"#4D0FA1\"" -
+= d126582d1f4d* 12/0 [box] Move keys
+newcodebehind pause "return {}"
+= 7f810fb583eb* 13/0 [box] Add code-behind pause
+c menu/in - "Edit clip" ; ease label style:color 1 ease-out
+= . ! No animation 'menu/in'
+transition stone_button 3 width null
+= . ! Style sheet 'stone_button' is not part of this document (shared sheets are edited in their own file)
+c close - "Move keys" ; value button style:opacity 0.0119 2 ; key label style:color 0.2 "\"#76D1BE\"" - ; ease label prop:text 0.2 ease-out
+= . ! no key of style:opacity at 0.012 s
+move @29 @0 - 2
+= 7f810fb583eb* 13/0 [thumb] Add code-behind pause
+doc slider
+= .
+paste @50 - 1
+= b131c7a334ef* 14/0 [icon_box] Paste element
+paste @52 - 1
+= . ! Label 'label' cannot hold children
+source @18 .a.b[2]
+= 22d75380e7c2* 15/0 [icon_box] Set data source of icon_box
+copy @29
+= . -> 1 ccc7fb652123 7bb418b65a88 ccc7fb652123
+prop ["@56","@37"] maxLines "\"text 5\""
+= ddc2b7f65a50* 16/0 [icon_box] Set maxLines
+both "Agent" ; wrap ["@57","@52"] Box ; delete @9
+= . ! Only siblings can be wrapped together
+move @14 @57 - end
+= . ! The root element cannot be moved
+create TextField @57 - 5 {"props":{"text":"\u00fc\n\"q\""}}
+= b86c877567ff* 17/0 [text_field] Add TextField
+prop @25 tooltip "false"
+= 3e37c67517a7* 18/0 [text_field] Set tooltip
+classes @47 ["big","a","panel"]
+= f9dc2e26b178* 19/0 [text_field] Edit classes of thumb
+create Button @13 - 5 {"style":{"row-gap":3,"height":-2.581},"props":{"text":"text 6"}}
+= 390392a780c7* 20/0 [button] Add Button
+cslot s1 @0
+= 17883c98a0ce* 21/0 [button] Set slot s1
+rule house_slider ".a:hover" {"top":10,"color":"#FBD863","height":"50%"}
+= a63f36a9680c* 22/0 [button] Add rule .a:hover
+undo
+= 17883c98a0ce* 21/1 [button] Set slot s1 -> true ! Undo Add rule .a:hover
+undo
+= 390392a780c7* 20/2 [button] Add Button -> true ! Undo Set slot s1
+undo
+= f9dc2e26b178* 19/3 [text_field] Edit classes of thumb -> true ! Undo Add Button
+undo
+= 3e37c67517a7* 18/4 [text_field] Set tooltip -> true ! Undo Edit classes of thumb
+undo
+= b86c877567ff* 17/5 [text_field] Add TextField -> true ! Undo Set tooltip
+undo
+= ddc2b7f65a50* 16/6 [icon_box] Set maxLines -> true ! Undo Add TextField
+declare extra 1 height null
+= .
+oprop @15/a/b source 3
+= . ! track is not a component instance
+c menu/in - "Move keys" ; key label style:left 0.2819 10 linear
+= . ! No animation 'menu/in'
+attach extra 0
+= 753248e8fbf4* 17/0 [icon_box] Detach extra
+end
+= .
+move ["@17","@33","@58"] @34 - end
+= 1528f2f04976* 18/0 [box] Move 3 elements
+paste @43 - end
+= 4f734a4eb766* 19/0 [track_2] Paste element
+transition extra 0 opacity {"property":"opacity","duration":0,"easing":"linear","delay":0.5}
+= 0a024c9e01b2* 20/0 [track_2] Set opacity transition
+prop ["@17","@50","@48"] text "{\"b\":1,\"a\":[true]}"
+= 47f52f2301d8* 21/0 [track_2] Set text
+rename @54 "a"
+= 21e53f89e130* 22/0 [track_2] Rename icon_box
+redo
+= . -> false
+param @46 label true
+= . ! icon_box is not a component instance
+c open drag "Edit clip" ; key label prop:text 0.2 "\"#9B39F3\"" step ; key label prop:text 0.1 "\"#C79B52\"" step ; loop ping_pong
+= 6e81435f2d25* 23/0 [track_2] Edit clip
+duplicate ["@18","@15"]
+= 707e5511870a* 24/0 [track_3,fill_2] Duplicate 2 elements
+doc slider
+= .
+c open - "Key" ; loop ping_pong
+= .
+nocparam p1
+= . ! This component has no parameter 'p1'
+reorder @11 1
+= a38855dafc58* 25/0 [track_3,fill_2] Bring Forward
+putmachine {"id":"n","driver":"manual","initial":"a","states":[{"name":"b","clip":"open"},{"name":"a"}],"transitions":[{"from":"a","to":"b","clip":"close","blend":0.1},{"from":"*","to":"a","blend":0,"reduced":"open"}]} -
+= 3069a762fb04* 26/0 [track_3,fill_2] Edit state machine n
+rule extra "%" {"top":"50%"}
+= . ! Selector: unexpected '%' at 0
+host api demo:b 2 1
+= 7a12a589f0fe* 27/0 [track_3,fill_2] Declare host API demo:b
+undo
+= 3069a762fb04* 26/1 [track_3,fill_2] Edit state machine n -> true ! Undo Declare host API demo:b
+undo
+= a38855dafc58* 25/2 [track_3,fill_2] Bring Forward -> true ! Undo Edit state machine n
+undo
+= 707e5511870a* 24/3 [track_3,fill_2] Duplicate 2 elements -> true ! Undo Bring Forward
+rename @35 "a"
+= . ! Another element is already named 'a'
+param @29 enabled null
+= . ! fill_2 is not a component instance
+create Label @58 - end {"props":{"text":"#B53DC1"}}
+= c0289a6dbe7d* 25/0 [label_2] Add Label
+codebehind -
+= a6b4ec9d0616* 26/0 [label_2] Remove code-behind
+host provider demo:b 2 1
+= d1b73be37294* 27/0 [label_2] Declare provider demo:b
+source @25 -
+= .
+nocparam p3
+= . ! This component has no parameter 'p3'
+c close - "Key" ; nokey label style:color 0.25 ; event 0 first ; noevent 0 ; curve label style:color 0 [0.2,0,0.4,1]
+= . ! no key of style:color at 0.250 s
+prop @44 value true
+= 0b125adf9af4* 28/0 [label_2] Set value
+move ["@12"] @25 - 2
+= . ! Cannot move track into itself
+styles ["@56","@52","@31"] {"flex-direction":"column"} "Set style"
+= 66d076373ab5* 29/0 [label_2] Set style
+newcodebehind main "return {}"
+= 5eb1997ed54e* 30/0 [label_2] Add code-behind main
+style ["@16","@33"] top 10
+= 8b1fa6d265d9* 31/0 [label_2] Set top
+toend @12 0
+= .
+cparam p3 string "\"d\"" 2
+= 1edb4a5e85f8* 32/0 [label_2] Set parameter p3
+create TextField @28 - 1 {"props":{"text":"#D4602D"}}
+= . ! Label 'label' cannot hold children
+param @56 label true
+= . ! track is not a component instance
+newcodebehind main "return {}"
+= .
+prop @19 tooltip null
+= .
+styles @40 {"left":"auto","top":"auto"} "Set style"
+= 82c2b1cf00a0* 33/0 [label_2] Set style
+reorder @35 1
+= cf12d4d53f60* 34/0 [label_2] Bring Forward
+c close - "Edit clip" ; value label prop:text 0.25 "\"#8D8E84\"" ; track label style:left
+= . ! no key of prop:text at 0.250 s
+ids
+= . -> [slider,track,track_3,track_2,thumb,box,label,icon_box,fill,label_2,fill_2]
+move @44 @43 - 5
+= . ! The root element cannot be moved
+c close - "Edit clip" ; track label style:color
+= e343f766749b* 35/0 [label_2] Edit clip
+transition extra 3 opacity {"property":"opacity","duration":0.1,"easing":"step","delay":0}
+= . ! No rule #3
+c close - "Move keys" ; duration 1
+= .
+wrap ["@19","@49"] Box
+= 3971f3334742* 36/0 [box_2] Wrap in Box
+wrap @7 ScrollView
+= 6058251d3bcd* 37/0 [scroll_view] Wrap in ScrollView
+prop @57 tooltip "\"\\u00fc\\n\\\"q\\\"\""
+= 552cdfe33b7e* 38/0 [scroll_view] Set tooltip
+c open - "Key" ; event 0 first ; moveevent 0 0.3
+= 9ec08f688b7c* 39/0 [scroll_view] Key
+paste @34 - 0
+= . ! Label 'label' cannot hold children
+oclasses @49/icon_box [] ["c","b"]
+= . ! fill is not a component instance
+end
+= .
+undo
+= 552cdfe33b7e* 38/1 [scroll_view] Set tooltip -> true ! Undo Key
+redo
+= 9ec08f688b7c* 39/0 [scroll_view] Key -> true ! Redo Key
+style ["@18","@37","@10","@45"] width null
+= .
+move ["@41","@29"] @50 - 5
+= . ! Label 'label_2' cannot hold children
+paste @44 - 0
+= bfd8f6ef633d* 40/0 [track_4] Paste element
+end
+= .
+undo
+= 9ec08f688b7c* 39/1 [scroll_view] Key -> true ! Undo Paste element
+host api demo:c 1 1
+= 1c5d202b7304* 40/0 [scroll_view] Declare host API demo:c
+c open - "Key" ; loop once
+= 301e808814e4* 41/0 [scroll_view] Key
+undo
+= 1c5d202b7304* 40/1 [scroll_view] Declare host API demo:c -> true ! Undo Key
+undo
+= 9ec08f688b7c* 39/2 [scroll_view] Key -> true ! Undo Declare host API demo:c
+undo
+= 552cdfe33b7e* 38/3 [scroll_view] Set tooltip -> true ! Undo Key
+undo
+= 6058251d3bcd* 37/4 [scroll_view] Wrap in ScrollView -> true ! Undo Set tooltip
+undo
+= 3971f3334742* 36/5 [box_2] Wrap in Box -> true ! Undo Wrap in ScrollView
+undo
+= e343f766749b* 35/6 [label_2] Edit clip -> true ! Undo Wrap in Box
+styles ["@28"] {"opacity":0.5,"height":-3} "Set style"
+= 2854becb4d77* 36/0 [label_2] Set style
+create Canvas @54 icon 0
+= . ! Box 'fill_2' cannot hold slot content
+nocparam p1
+= . ! This component has no parameter 'p1'
+ostyle @53/icon_box {"height":0.1,"color":"#B1894D","width":"50%"} "Override style"
+= . ! label_2 is not a component instance
+c menu/in drag "Key" ; movekeys [["label","style:opacity",0.2]] 0.05 ; movekeys [["button","style:color",0.25]] 3
+= . ! No animation 'menu/in'
+norule house_slider 4
+= 023e3ef2cb4f* 37/0 [label_2] Delete rule
+param @13 enabled true
+= . ! track_3 is not a component instance
+style ["@47","@52"] flex-direction null
+= e1feab7e52ec* 38/0 [label_2] Reset flex-direction
+oprop @53/a/b text 3
+= . ! label_2 is not a component instance
+toend @37 1
+= .
+undo
+= 023e3ef2cb4f* 37/1 [label_2] Delete rule -> true ! Undo Reset flex-direction
+undo
+= 2854becb4d77* 36/2 [label_2] Set style -> true ! Undo Delete rule
+source @40 .item
+= d5200e0a7e5b* 37/0 [label_2] Set data source of icon_box
+move ["@52","@47"] @16 - end
+= 1ddbd8ffebe5* 38/0 [track_2,fill] Move 2 elements
+undo
+= d5200e0a7e5b* 37/1 [label_2] Set data source of icon_box -> true ! Undo Move 2 elements
+undo
+= 2854becb4d77* 36/2 [label_2] Set style -> true ! Undo Set data source of icon_box
+style ["@53","@48","@51","@11"] position null
+= .
+cslot s0 @0
+= 53a36b4d181b* 37/0 [label_2] Set slot s0
+param @27 enabled "\"L2\""
+= . ! box is not a component instance
+cparam p3 string "\"d\"" -1
+= .
+oprop @26/a/b text "\"O4\""
+= . ! thumb is not a component instance
+putmachine {"id":"n","driver":"manual","initial":"a","states":[{"name":"b","clip":"open"},{"name":"a"}],"transitions":[{"from":"a","to":"b","clip":"close","blend":0.1},{"from":"*","to":"a","blend":0.2,"reduced":"open"}]} -
+= efa03d33e4fe* 38/0 [label_2] Edit state machine n
+create Canvas @2 - 0 {"style":{"display":"flex","background-color":"var(--accent)"}}
+= 5babf23d53b5* 39/0 [canvas] Add Canvas
+duplicate @6
+= c1412ebd950a* 40/0 [box_2] Duplicate box
+selector extra 0 "#title > Label, .b"
+= cf3ea2a3186a* 41/0 [box_2] Edit selector
+rename @18 "main-panel"
+= . ! Another element is already named 'main-panel'
+prop ["@45","@52"] tooltip 389.666
+= a0e07978b61e* 42/0 [box_2] Set tooltip
+style ["@58","@29","@25","@8"] row-gap 1
+= e378a579022f* 43/0 [box_2] Set row-gap
+undo
+= a0e07978b61e* 42/1 [box_2] Set tooltip -> true ! Undo Set row-gap
+c open - "Edit clip" ; event 0 first ; moveevent 0 0.3
+= 23172a0795a5* 43/0 [box_2] Edit clip
+rename @26 -
+= 171da6d4df3f* 44/0 [box_2] Rename icon_box
+styles ["@3","@22","@53"] {"background-color":"#DEB4FB","left":10} "Resize"
+= 9a8537738d78* 45/0 [box_2] Resize
+style ["@28","@53"] top 0
+= 7a5fa9838f4e* 46/0 [box_2] Set top
+reorder @51 1
+= 170cbcaffdac* 47/0 [box_2] Bring Forward
+style ["@37","@5"] opacity 0.25
+= 0ff5c2073d0b* 48/0 [box_2] Set opacity
+prop ["@37","@15","@15","@25"] value true
+= 37c39228725a* 49/0 [box_2] Set value
+declare extra 3 opacity null
+= . ! No rule #3
+variable extra --accent "\"#2E5371\""
+= d3eb053843af* 50/0 [box_2] Set --accent
+style ["@46","@34"] opacity 0.25
+= 8002caa03f2b* 51/0 [box_2] Set opacity
+toend @48 0
+= 049e176163ed* 52/0 [box_2] Send to Back
+ostyle @23/a/b {"color":"#222461","background-color":"var(--accent)"} "Override style"
+= . ! thumb is not a component instance
+rename @20 "go"
+= 5213c8b70199* 53/0 [box_2] Rename track_3
+style ["@19","@43"] color "\"#D892F7\""
+= c247a618f89b* 54/0 [box_2] Set color
+nocslot s2
+= . ! This component has no slot 's2'
+duplicate @21
+= a4cf02dbae96* 55/0 [canvas_2] Duplicate canvas
+bind @11 prop:value {"target":"prop:value","path":"session.online","mode":"once","converter":"display_if"}
+= c5503df52ace* 56/0 [canvas_2] Bind prop:value
+wrap ["@17","@58"] Label
+= . ! Label cannot hold children
+undo
+= a4cf02dbae96* 55/1 [canvas_2] Duplicate canvas -> true ! Undo Bind prop:value
+undo
+= c247a618f89b* 54/2 [box_2] Set color -> true ! Undo Duplicate canvas
+undo
+= 5213c8b70199* 53/3 [box_2] Rename track_3 -> true ! Undo Set color
+undo
+= 049e176163ed* 52/4 [box_2] Send to Back -> true ! Undo Rename track_3
+undo
+= 8002caa03f2b* 51/5 [box_2] Set opacity -> true ! Undo Send to Back
+undo
+= d3eb053843af* 50/6 [box_2] Set --accent -> true ! Undo Set opacity
+rename @31 "x_1"
+= d722873c1665* 51/0 [box_2] Rename label_3
+doc button
+= ~7fd15e36dc6f* 26/0 [icon_box_2,scroll_view,label] Edit state machine m
+style ["@35","@1","@13"] width "\"auto\""
+= ~d120e77d9107* 27/0 [icon_box_2,scroll_view,label] Set width
+both "Agent" ; move @49 @19 body end ; wrap @38 Label
+= . ! ScrollView 'scroll_view' cannot hold slot content
+paste @15 - 1
+= . ! Label 'label_2' cannot hold children
+delete ["@59","@53","@16"]
+= ~5f642c89c8d0* 28/0 [scroll_view] Delete 3 elements
+copy ["@53","@35"]
+= . -> 1 303eaab7b69e f9778ead3dbe 303eaab7b69e
+redo
+= . -> false
+declare extra 3 top "\"50%\""
+= . ! No rule #3
+oprop @31/no text "\"O3\""
+= . ! label_2 is not a component instance
+paste @49 - 5
+= ~d722a5358f0b* 29/0 [scroll_view_2] Paste element
+paste @20 - 2
+= . ! Label 'label_4' cannot hold children
+doc button
+= .
+bind @53 prop:value {"target":"prop:value","path":"session.online","mode":"once"}
+= ~f92f271f9030* 30/0 [scroll_view_2] Bind prop:value
+bind @15 style:display {"target":"style:display","path":".a","mode":"once","converter":"display_if"}
+= ~8a964aa650e4* 31/0 [scroll_view_2] Bind style:display
+c close drag "Move keys" ; value label style:opacity 0.1 94.086
+= . ! No animation 'close'
+nomachine n
+= ~fe8a8d37aa73* 32/0 [scroll_view_2] Delete state machine n
+wrap @39 Box
+= ~0ef752cd50aa* 33/0 [box] Wrap in Box
+both "Agent" ; style ["@48","@24"] opacity 0.5 ; param @20 enabled "\"L1\"" ; delete ["@32","@53"]
+= . ! box is not a component instance
+undo
+= ~fe8a8d37aa73* 32/1 [scroll_view_2] Delete state machine n -> true ! Undo Wrap in Box
+undo
+= ~8a964aa650e4* 31/2 [scroll_view_2] Bind style:display -> true ! Undo Delete state machine n
+prop @40 text "\"\\u00fc\\n\\\"q\\\"\""
+= ~2daaaa1bf374* 32/0 [scroll_view_2] Set text
+prop @26 maxLines true
+= ~4fc0b96c8c60* 33/0 [scroll_view_2] Set maxLines
+ids
+= . -> [button,scroll_view,label,label_2,scroll_view_2,label_3,label_4]
+create ListView @51 - end {"style":{"width":"50%"},"props":{"text":-3}}
+= . ! Label 'label' cannot hold children
+variable house_slider --gap 8
+= . ! Style sheet 'house_slider' is not part of this document (shared sheets are edited in their own file)
+ostyle @57/icon_box {"width":null} "Override style"
+= . ! scroll_view is not a component instance
+c close drag "Key" ; key label style:left 0.5 0 ease-in
+= . ! No animation 'close'
+variable stone_button --accent "\"#81B73C\""
+= ~d7b0c618d85b* 34/0 [scroll_view_2] Set --accent
+styles ["@0","@1","@31"] {"height":"auto","font-size":null} "Resize"
+= ~d4ba6814132b* 35/0 [scroll_view_2] Resize
+wrap ["@51","@35"] ScrollView
+= . ! Select elements other than the root to wrap
+create Box @27 - 2 {"style":{"flex-direction":"column","top":101.703,"opacity":0.25}}
+= . ! Label 'label_4' cannot hold children
+prop ["@7","@18","@45","@18"] source "{\"b\":1,\"a\":[true]}"
+= ~3b66fef39eba* 36/0 [scroll_view_2] Set source
+rename @45 -
+= ~ca5a18e31194* 37/0 [scroll_view_2] Rename label_2
+end
+= .
+move ["@20"] @25 - 2
+= ~ca5a18e31194* 37/0 [label_4] Rename label_2
+styles ["@52","@53"] {"flex-direction":"row-reverse"} "Move 2 elements"
+= ~25555eff6177* 38/0 [label_4] Move 2 elements
+variable extra --accent "\"#62C3D1\""
+= ~a852767e75de* 39/0 [label_4] Set --accent
+displayname "Screen 3"
+= ~39e4073eae98* 40/0 [label_4] Rename document
+classes @35 ["a","panel"]
+= ~d169bcd4026b* 41/0 [label_4] Edit classes of button
+paste @46 body 2
+= . ! ScrollView 'scroll_view_2' cannot hold slot content
+delete ["@32","@50","@17","@36"]
+= ~1ad8a05a5c83* 42/0 [button] Delete 4 elements
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+styles ["@9"] {"background-color":"#E928FF","display":"flex"} "Move 2 elements"
+= ~db1649a7b3cb* 43/0 [button] Move 2 elements
+both "Agent" ; wrap @51 Label ; wrap ["@50","@58"] ScrollView
+= . ! Label cannot hold children
+source @34 session
+= ~9cfba22729d1* 44/0 [button] Set data source of button
+norule extra 0
+= ~8f0bee25b7ea* 45/0 [button] Delete rule
+move ["@14","@28"] @37 - 1
+= . ! The root element cannot be moved
+script main "return 4\n"
+= ~838d2aec5d5f* 46/0 [button] Edit script main
+delete ["@12","@1"]
+= . ! The root element cannot be deleted
+declare house_slider 3 opacity 0
+= . ! Style sheet 'house_slider' is not part of this document (shared sheets are edited in their own file)
+prop @16 source 10
+= ~d37d8441312c* 47/0 [button] Set source
+move @26 @28 - 0
+= . ! The root element cannot be moved
+style @49 display "\"flex\""
+= .
+bind @13 prop:text {"target":"prop:text","path":".a","mode":"to-source","converter":"display_if"}
+= ~9dc6c4c8e255* 48/0 [button] Bind prop:text
+doc slider
+= d722873c1665* 51/0 [box_2] Rename label_3
+nocslot s1
+= . ! This component has no slot 's1'
+undo
+= d3eb053843af* 50/1 [box_2] Set --accent -> true ! Undo Rename label_3
+undo
+= 37c39228725a* 49/2 [box_2] Set value -> true ! Undo Set --accent
+rule extra "Label" {"width":10,"opacity":0}
+= 97801c0c00ec* 50/0 [box_2] Add rule Label
+prop ["@46","@2","@58","@36"] source false
+= d4394dab321c* 51/0 [box_2] Set source
+source @19 .item
+= 942881218f3e* 52/0 [box_2] Set data source of track
+redo
+= . -> false
+redo
+= . -> false
+prop ["@10","@44"] value true
+= 0bf8eb187f2c* 53/0 [box_2] Set value
+prop @52 source "\"text 2\""
+= 5b47c676ec1e* 54/0 [box_2] Set source
+create Canvas @39 - 1
+= . ! Canvas 'canvas' cannot hold children
+displayname "Screen 2"
+= 821e40d364f2* 55/0 [box_2] Rename document
+end
+= .
+oprop @25/label source 3
+= . ! label is not a component instance
+redo
+= . -> false
+rename @32 -
+= b64ffd71e64e* 56/0 [box_2] Rename icon_box_2
+nomachine m
+= . ! No state machine 'm'
+movesheet extra 1
+= .
+codebehind -
+= 080ffdc6d7f5* 57/0 [box_2] Remove code-behind
+prop ["@32"] tooltip "true"
+= 4ac25a310a4d* 58/0 [box_2] Set tooltip
+rule extra "#title" {"font-size":125.967}
+= 5629eb2dc782* 59/0 [box_2] Add rule #title
+move @32 @25 - end
+= . ! Label 'label' cannot hold children
+nocslot s1
+= . ! This component has no slot 's1'
+doc slider
+= .
+bind @7 prop:text {"target":"prop:text","path":".a","mode":"to-target"}
+= b6356014abb1* 60/0 [box_2] Bind prop:text
+c close - "Move keys" ; movekeys [["label","style:left",0.1]] 3 ; track label prop:text
+= . ! no key of style:left at 0.100 s
+move ["@22","@30"] @4 icon 2
+= . ! Box 'track_2' cannot hold slot content
+selector stone_button 1 "Label"
+= . ! Style sheet 'stone_button' is not part of this document (shared sheets are edited in their own file)
+c close - "Move keys" ; key label style:left 0.2 10 step
+= 1b65595264d0* 61/0 [box_2] Move keys
+paste @20 body 2
+= . ! Box 'track_3' cannot hold slot content
+oreset @46/label
+= . ! label_2 is not a component instance
+prop @53 text "12.5"
+= 9f26d6ecc69b* 62/0 [box_2] Set text
+oprop @35/button text null
+= . ! label_4 is not a component instance
+oclasses @54/button ["c","b"] ["c"]
+= . ! slider is not a component instance
+both "Agent" ; prop ["@39","@4"] maxLines 100 ; duplicate ["@52","@34","@4"] ; delete ["@36","@49"]
+= . ! The root element cannot be deleted
+create Button @3 - 0 {"style":{"row-gap":0,"flex-direction":"row-reverse"}}
+= . ! Canvas 'canvas' cannot hold children
+declare house_slider 2 color "\"#1F76A4\""
+= 1a004f09480c* 63/0 [box_2] Set color
+styles ["@12"] {"opacity":null,"flex-direction":"column"} "Set style"
+= 0e81500f4c12* 64/0 [box_2] Set style
+move ["@31","@18","@1"] @49 body 5
+= . ! Label 'label_3' cannot hold slot content
+copy ["@22","@21"]
+= . -> 2 5e6768bcf197 8fb3c928afb5 5e6768bcf197
+create ListView @51 - 1 {"style":{"height":2,"color":"#2A2C79","position":"relative"},"props":{"text":{"b":1,"a":[true]}}}
+= 6f54e2323141* 65/0 [list_view] Add ListView
+copy ["@18","@48"]
+= . -> 2 24a220cb7227 d96cfb1c619b 24a220cb7227
+style ["@8","@58","@15","@56"] position "\"absolute\""
+= 798793145977* 66/0 [list_view] Set position
+prop ["@9","@1","@42"] value null
+= 679e28bff84b* 67/0 [list_view] Reset value
+oreset @54/a/b
+= . ! list_view is not a component instance
+style ["@23"] flex-direction "\"column\""
+= 3a7dd496a9e2* 68/0 [list_view] Set flex-direction
+ostyle @53/label {"background-color":"#0A818A"} "Override style"
+= . ! fill_4 is not a component instance
+classes @10 []
+= .
+styles ["@51","@26","@42"] {"row-gap":0,"position":"relative"} "Move 2 elements"
+= 729a01101d08* 69/0 [list_view] Move 2 elements
+declare extra 1 row-gap 336
+= 6e8427b90e2f* 70/0 [list_view] Set row-gap
+newcodebehind main "return {}"
+= 45c0784eb0d4* 71/0 [list_view] Add code-behind main
+param @50 label "\"L1\""
+= . ! box_2 is not a component instance
+rename @7 -
+= f5cd35fe88be* 72/0 [list_view] Rename label
+move @11 @52 - 0
+= 621f2d35f235* 73/0 [fill_2] Move fill_2
+style ["@7","@18","@31"] opacity null
+= 03f46937b2a5* 74/0 [fill_2] Reset opacity
+create Button @54 - 0 {"style":{"height":10,"width":10,"opacity":0},"props":{"text":true}}
+= ba2d8ac9c835* 75/0 [button] Add Button
+moverule stone_button 4 1
+= . ! Style sheet 'stone_button' is not part of this document (shared sheets are edited in their own file)
+undo
+= 03f46937b2a5* 74/1 [fill_2] Reset opacity -> true ! Undo Add Button
+undo
+= 621f2d35f235* 73/2 [fill_2] Move fill_2 -> true ! Undo Reset opacity
+undo
+= f5cd35fe88be* 72/3 [list_view] Rename label -> true ! Undo Move fill_2
+both "Agent" ; rule extra "Box .big" {"opacity":0.5} ; duplicate @19 ; prop ["@0","@50"] maxLines "true" ; variable extra --accent null
+= . ! Select elements to duplicate (the root cannot be)
+renameclip open close
+= . ! An animation named 'close' already exists
+move ["@27","@57","@7"] @21 - 1
+= . ! The root element cannot be moved
+oreset @0/a/b
+= . ! slider is not a component instance
+doc button
+= ~9dc6c4c8e255* 48/0 [button] Bind prop:text
+prop ["@12","@35"] tooltip [1,2,"x"]
+= ~af00cc68be2e* 49/0 [button] Set tooltip
+ids
+= . -> [button]
+selector extra 4 ".a:hover"
+= . ! No rule #4
+paste @31 - 5
+= ~960d8ae45a3b* 50/0 [label_2,label_4] Paste 2 elements
+doc button
+= .
+wrap ["@58"] ScrollView
+= ~c89c1c87509a* 51/0 [scroll_view] Wrap in ScrollView
+doc button
+= .
+checkpoint c
+= .
+style ["@59","@32","@0"] opacity 0.25
+= ~c0e6e1145da2* 52/0 [scroll_view] Set opacity
+prop ["@56","@6","@56","@9"] text null
+= ~10d09a0ec9fa* 53/0 [scroll_view] Reset text
+delete ["@33"]
+= ~160edcfb97cc* 54/0 [button] Delete scroll_view
+rollback c
+= ~c89c1c87509a* 51/0 [scroll_view] Wrap in ScrollView -> true ! Rolled back Set opacity (the run that made it failed)
+oclasses @10/button [] ["b"]
+= . ! label_2 is not a component instance
+codebehind -
+= .
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+rename @18 "x_1"
+= ~db9371ddecb9* 52/0 [scroll_view] Rename label_2
+prop @38 maxLines null
+= .
+oclasses @23/label [] ["a"]
+= . ! label_4 is not a component instance
+rename @49 "main-panel"
+= ~b7582b9c6313* 53/0 [scroll_view] Rename scroll_view
+moverule extra 4 1
+= . ! No rule #4
+declare extra 3 width "\"auto\""
+= . ! No rule #3
+styles ["@20","@14"] {"left":null} "Set style"
+= ~576efc8e8357* 54/0 [scroll_view] Set style
+paste @37 icon 0
+= . ! ScrollView 'scroll_view' cannot hold slot content
+oreset @51/label
+= . ! label_4 is not a component instance
+declare house_slider 1 height null
+= . ! Style sheet 'house_slider' is not part of this document (shared sheets are edited in their own file)
+checkpoint c
+= .
+prop ["@58"] maxLines null
+= .
+prop ["@44","@19","@25"] maxLines "\"\\u00fc\\n\\\"q\\\"\""
+= ~e83fa389251b* 55/0 [scroll_view] Set maxLines
+style ["@2","@56","@15"] background-color "\"var(--accent)\""
+= ~60bdb1198812* 56/0 [scroll_view] Set background-color
+rollback c
+= ~576efc8e8357* 54/0 [scroll_view] Set style -> true ! Rolled back Set maxLines (the run that made it failed)
+param @13 enabled true
+= . ! scroll_view is not a component instance
+move ["@55","@36","@52","@7"] @26 - 1
+= . ! Label 'label_2' cannot hold children
+duplicate @9
+= ~47869e429cbf* 55/0 [scroll_view_2] Duplicate scroll_view
+delete ["@25","@4","@6"]
+= . ! The root element cannot be deleted
+variable extra --gap 8
+= ~0e6a6d299e27* 56/0 [scroll_view_2] Set --gap
+classes @17 ["a","big"]
+= ~13fd29bd2810* 57/0 [scroll_view_2] Edit classes of label_4
+transition extra 2 width {"property":"width","duration":0.25,"easing":"step","delay":-1}
+= . ! A transition needs a duration and delay of 0 s or more
+cparam p2 string "\"d\"" 1
+= ~f3be69e3308f* 58/0 [scroll_view_2] Set parameter p2
+c open - "Key" ; curve label style:opacity 0 [0.2,0,0.4,1]
+= . ! No animation 'open'
+both "Agent" ; wrap ["@38","@57"] Box ; rename @2 "main-panel" ; variable house_slider --accent 8
+= . ! Only siblings can be wrapped together
+styles ["@2","@12","@7"] {"background-color":"var(--accent)","left":null} "Set style"
+= ~32ff73893a0a* 59/0 [scroll_view_2] Set style
+style ["@20","@55","@39","@14"] font-size 12.5
+= ~d6b142335451* 60/0 [scroll_view_2] Set font-size
+ostyle @14/label {"opacity":0.25,"font-size":2} "Override style"
+= . ! label_2 is not a component instance
+styles ["@8","@57"] {"left":"auto","height":null,"position":"absolute"} "Move 2 elements"
+= ~79b2b81948e9* 61/0 [scroll_view_2] Move 2 elements
+oreset @45/label
+= . ! scroll_view_2 is not a component instance
+movesheet extra 1
+= .
+newcodebehind main "return {}"
+= ~7c67714cbf5d* 62/0 [scroll_view_2] Add code-behind main
+renameasset stonebreak:ui/textures/other stonebreak:ui/textures/other
+= . ! 'stonebreak:ui/textures/other' is not in the document's dependency table: ERROR UNRESOLVED_REFERENCE dependencies.json: 'stonebreak:ui/textures/other' is not in the document's dependency table
+ostyle @58/no {"flex-direction":"row-reverse"} "Override style"
+= . ! label_3 is not a component instance
+nocparam p1
+= . ! This component has no parameter 'p1'
+oprop @3/icon_box text "\"O1\""
+= . ! scroll_view_2 is not a component instance
+copy @28
+= . -> 1 5a3b9f5ee489 74d9a9a9f7d9 5a3b9f5ee489
+move ["@32","@29","@33","@19"] @36 - 0
+= ~7c67714cbf5d* 62/0 [scroll_view,scroll_view_2,label_4] Add code-behind main
+classes @35 ["title","danger","panel"]
+= ~950bbae0c44f* 63/0 [scroll_view,scroll_view_2,label_4] Edit classes of label_4
+move ["@22","@12","@52","@46"] @54 - 5
+= . ! The root element cannot be moved
+add @16/button
+= ~950bbae0c44f* 63/0 [scroll_view,scroll_view_2,label_4,label_3/button] Edit classes of label_4
+c close - "Key" ; notrack label style:left
+= . ! No animation 'close'
+prop ["@12","@58"] text [1,2,"x"]
+= ~97786c60a9f1* 64/0 [scroll_view,scroll_view_2,label_4,label_3/button] Set text
+toend @35 1
+= .
+delete ["@7","@20"]
+= ~b2265eebf72b* 65/0 [button] Delete 2 elements
+prop ["@32"] maxLines false
+= ~ae3900b95dab* 66/0 [button] Set maxLines
+host provider demo:a 3 0
+= ~aab908bb3341* 67/0 [button] Declare provider demo:a
+bind @35 prop:value {"target":"prop:value","path":"session.online","mode":"to-source","converter":"display_if"}
+= ~5bb002edb0a7* 68/0 [button] Bind prop:value
+ostyle @1/label {"width":null} "Override style"
+= . ! scroll_view_2 is not a component instance
+doc button
+= .
+cparam p3 string "\"d\"" -1
+= ~e21d85492b98* 69/0 [button] Set parameter p3
+create TextField @4 - 1 {"props":{"text":"\u00fc\n\"q\""}}
+= ~e8492076a8de* 70/0 [text_field] Add TextField
+style ["@42","@31","@24"] top 2
+= ~91bc7921cd51* 71/0 [text_field] Set top
+prop @32 value "true"
+= .
+create TextField @7 - 1 {"props":{"text":[1,2,"x"]}}
+= . ! Label 'label_3' cannot hold children
+create Button @41 - 1 {"props":{"text":"#B38C86"}}
+= ~9d1cb90f1cf2* 72/0 [button_2] Add Button
+param @9 enabled "\"L2\""
+= . ! button_2 is not a component instance
+reorder @22 1
+= ~7eb6dbca74ef* 73/0 [button_2] Bring Forward
+undo
+= ~9d1cb90f1cf2* 72/1 [button_2] Add Button -> true ! Undo Bring Forward
+undo
+= ~91bc7921cd51* 71/2 [text_field] Set top -> true ! Undo Add Button
+undo
+= ~e8492076a8de* 70/3 [text_field] Add TextField -> true ! Undo Set top
+oreset @41/no
+= . ! scroll_view_2 is not a component instance
+both "Agent" ; wrap @24 Box ; style ["@54"] opacity null ; rule extra "Box .big" {"display":"none"} ; prop @45 tooltip {"b":1,"a":[true]}
+= ~4c9fdded7c13* 71/0 [box] Agent
+moverule house_slider 0 1
+= . ! Style sheet 'house_slider' is not part of this document (shared sheets are edited in their own file)
+paste @28 body 0
+= . ! Box 'box' cannot hold slot content
+delete ["@4"]
+= ~7423c94f39a6* 72/0 [button] Delete box
+moverule stone_button 2 -1
+= ~079a840cefb1* 73/0 [button] Reorder rules
+delete ["@18","@32","@55","@56"]
+= . ! The root element cannot be deleted
+move ["@33","@30","@1"] @41 - 5
+= . ! Cannot move scroll_view_2 into itself
+c menu/in - "Edit clip" ; loop once ; ease label style:opacity 0.25 ease-out ; nokey label prop:text 0.2
+= . ! No animation 'menu/in'
+reorder @35 1
+= .
+styles ["@22"] {"display":"none"} "Resize"
+= ~16e90a8288ab* 74/0 [button] Resize
+declare stone_button 2 opacity 0.5
+= ~6bdfe3d9c8bb* 75/0 [button] Set opacity
+c menu/in drag "Move keys" ; key label style:opacity 0 292 linear
+= . ! No animation 'menu/in'
+oprop @44/icon_box source null
+= . ! button is not a component instance
+end
+= .
+c close drag "Move keys" ; ease label style:color 1 ease-out
+= . ! No animation 'close'
+checkpoint c
+= .
+style ["@42","@59"] left "\"50%\""
+= ~340908619080* 76/0 [button] Set left
+style @13 position "\"absolute\""
+= .
+prop ["@37","@29","@53","@37"] value {"b":1,"a":[true]}
+= ~373e51638866* 77/0 [button] Set value
+rollback c
+= ~6bdfe3d9c8bb* 75/0 [button] Set opacity -> true ! Rolled back Set left (the run that made it failed)
+declare extra 1 height null
+= .
+prop ["@47","@14"] value {"b":1,"a":[true]}
+= ~cfc8ecaa9516* 76/0 [button] Set value
+doc slider
+= f5cd35fe88be* 72/3 [list_view] Rename label
+prop ["@14","@56","@4","@49"] source null
+= fc786fd83d22* 73/0 [list_view] Reset source
+ids
+= . -> [slider,track,track_3,canvas,track_2,thumb,box,label,icon_box,fill,label_2,fill_2,box_2,label_3,icon_box_2,fill_4,list_view,fill_3,label_4]
+paste @13 - end
+= . ! Label 'label_3' cannot hold children
+oclasses @50/icon_box [] []
+= . ! box_2 is not a component instance
+transition extra 3 width {"property":"width","duration":0.1,"easing":"step","delay":0.5}
+= 47b556dee81c* 74/0 [list_view] Set width transition
+classes @5 []
+= e8c07138eb75* 75/0 [list_view] Edit classes of thumb
+move ["@29","@22"] @57 - end
+= 22ff723facc5* 76/0 [canvas,label_2] Move 2 elements
+wrap ["@47"] ScrollView
+= 417fbe2c5dd6* 77/0 [scroll_view] Wrap in ScrollView
+style @24 display "\"none\""
+= 7ea707b681c6* 78/0 [scroll_view] Set display
+wrap @6 Box
+= 1ca8ab85381a* 79/0 [box_3] Wrap in Box
+delete @14
+= 6827b2bff8d6* 80/0 [box_2] Delete icon_box_2
+copy ["@24"]
+= . -> 1 3fd2debe8c4e 87d191a26c1e 3fd2debe8c4e
+checkpoint c
+= .
+prop @33 tooltip -3
+= b4d9f6c68858* 81/0 [box_2] Set tooltip
+style ["@39","@8"] left "\"50%\""
+= cebd21f65bf5* 82/0 [box_2] Set left
+prop ["@48","@20","@2","@5"] text "true"
+= da184ce47514* 83/0 [box_2] Set text
+rollback c
+= 6827b2bff8d6* 80/0 [box_2] Delete icon_box_2 -> true ! Rolled back Set tooltip (the run that made it failed)
+prop ["@42","@24","@51"] text false
+= ecf682993bb2* 81/0 [box_2] Set text
+delete ["@22","@35","@55"]
+= 36df160d6701* 82/0 [track] Delete 3 elements
+checkpoint c
+= .
+delete ["@49"]
+= c29ecf874def* 83/0 [box_2] Delete fill_4
+prop ["@13","@42"] maxLines true
+= a651bb01d0e4* 84/0 [box_2] Set maxLines
+style @8 display null
+= .
+rollback c
+= 36df160d6701* 82/0 [track] Delete 3 elements -> true ! Rolled back Delete fill_4 (the run that made it failed)
+c close - "Key" ; event 0 first ; moveevent 0 0.3 ; ease label style:color 0.5 ease-out ; loop ping_pong
+= . ! no key of style:color at 0.500 s
+c open - "Key" ; key label style:opacity 0 10 -
+= ~61de0f56ab9c* 83/0 [track] Key
+oprop @34/icon_box source "\"O1\""
+= . ! canvas is not a component instance
+putmachine {"id":"n","driver":"manual","initial":"a","states":[{"name":"b","clip":"open"},{"name":"a"}],"transitions":[{"from":"a","to":"b","clip":"close","blend":0.1},{"from":"*","to":"a","blend":0.2,"reduced":"open"}]} x
+= .
+declare stone_button 3 width 12.5
+= . ! Style sheet 'stone_button' is not part of this document (shared sheets are edited in their own file)
+oreset @18/label
+= . ! slider is not a component instance
+ostyle @11/icon_box {"width":null} "Override style"
+= . ! box_2 is not a component instance
+transition stone_button 3 width {"property":"width","duration":0.25,"easing":"linear","delay":-1}
+= . ! Style sheet 'stone_button' is not part of this document (shared sheets are edited in their own file)
+nomachine n
+= ~d68aab35d0a7* 84/0 [track] Delete state machine n
+oprop @49/no source 3
+= . ! fill_4 is not a component instance
+undo
+= ~61de0f56ab9c* 83/1 [track] Key -> true ! Undo Delete state machine n
+undo
+= 36df160d6701* 82/2 [track] Delete 3 elements -> true ! Undo Key
+toggle @55
+= 36df160d6701* 82/2 [] Delete 3 elements
+sheet stone_button
+= b9f859d70841* 83/0 [] Add style sheet stone_button
+rename @57 "Head"
+= fcdffcb7aa18* 84/0 [] Rename thumb
+doc button
+= ~cfc8ecaa9516* 76/0 [button] Set value
+move ["@21"] @40 icon 5
+= . ! Button 'button' cannot hold slot content
+reorder @41 1
+= ~4bcfbd51a098* 77/0 [button] Bring Forward
+redo
+= . -> false
+undo
+= ~cfc8ecaa9516* 76/1 [button] Set value -> true ! Undo Bring Forward
+undo
+= ~6bdfe3d9c8bb* 75/2 [button] Set opacity -> true ! Undo Set value
+end
+= .
+transition extra 0 opacity {"property":"opacity","duration":0.25,"easing":"step","delay":0.5}
+= ~cb783005646a* 76/0 [button] Set opacity transition
+prop ["@33","@45"] source "false"
+= ~e28306fc898a* 77/0 [button] Set source
+style ["@54","@22","@41","@3"] left "\"50%\""
+= ~87929714eef0* 78/0 [button] Set left
+rename @13 "x_1"
+= ~24819c412af1* 79/0 [button] Rename scroll_view_2
+redo
+= . -> false
+doc button
+= .
+classes @33 ["title","big"]
+= ~736c75490611* 80/0 [button] Edit classes of scroll_view_2
+declare stone_button 0 display "\"flex\""
+= ~21c028990deb* 81/0 [button] Set display
+style ["@49","@56"] position "\"relative\""
+= ~8f565d1e84f1* 82/0 [button] Set position
+rename @53 "Head"
+= ~329ee02b5db4* 83/0 [button] Rename scroll_view_2
+end
+= .
+c close drag "Move keys" ; movekeys [["button","prop:text",0.1]] 3
+= . ! No animation 'close'
+declare extra 3 color "\"#E85A75\""
+= . ! No rule #3
+c open - "Key" ; event 0 first ; moveevent 0 0.3 ; event 0 go
+= . ! No animation 'open'
+delete @58
+= ~be5e8444a85b* 84/0 [scroll_view_2] Delete label_3
+undo
+= ~329ee02b5db4* 83/1 [button] Rename scroll_view_2 -> true ! Undo Delete label_3
+classes @15 ["title"]
+= ~bee81a54790d* 84/0 [button] Edit classes of text_field
+selector stone_button 2 ".a:odd"
+= . ! Selector: unknown pseudo-state ':odd' (declare it in customStates)
+ostyle @29/a/b {"width":null} "Override style"
+= . ! scroll_view_2 is not a component instance
+end
+= .
+param @40 label "\"L2\""
+= . ! button is not a component instance
+param @46 label "\"L2\""
+= . ! label_3 is not a component instance
+delete @12
+= . ! The root element cannot be deleted
+copy @51
+= . -> 1 8ce67f14c7e1 c7050cf1c839 8ce67f14c7e1
+prop ["@6","@23"] source "true"
+= ~740eac9fb40f* 85/0 [button] Set source
+create Box @36 - end {"style":{"background-color":"#9AF035","position":"relative"}}
+= ~a60a60c37f36* 86/0 [box] Add Box
+style @38 row-gap null
+= .
+prop @47 text "{\"b\":1,\"a\":[true]}"
+= ~3b139c4c5992* 87/0 [box] Set text
+doc button
+= .
+styles ["@16","@10","@13","@44"] {"position":"absolute","height":"auto","font-size":12.5} "Set style"
+= ~0707ab211eb8* 88/0 [box] Set style
+wrap ["@2","@23","@27","@16"] Label
+= . ! Label cannot hold children
+paste @32 - 0
+= . ! Label 'label_3' cannot hold children
+rename @22 "b"
+= ~4132483e6965* 89/0 [box] Rename label_3
+style ["@49","@1"] height null
+= ~e575656bf66e* 90/0 [box] Reset height
+toggle @56
+= ~e575656bf66e* 90/0 [box,scroll_view_2] Reset height
+moverule stone_button 3 -1
+= . ! No rule #3
+rule stone_button ".panel" {"position":"absolute"}
+= ~7b82935143c5* 91/0 [box,scroll_view_2] Add rule .panel
+displayname "Screen 0"
+= ~84424bb64d3e* 92/0 [box,scroll_view_2] Rename document
+variable stone_button --gap 8
+= ~f4c10646a727* 93/0 [box,scroll_view_2] Set --gap
+c close - "Move keys" ; event 0 stop
+= . ! No animation 'close'
+wrap ["@1","@58"] Label
+= . ! Label cannot hold children
+oprop @37/a/b source "\"O4\""
+= . ! label_3 is not a component instance
+param @47 label "\"L1\""
+= . ! label_3 is not a component instance
+cparam p0 string "\"d\"" -1
+= ~c6ddca43b218* 94/0 [box,scroll_view_2] Set parameter p0
+undo
+= ~f4c10646a727* 93/1 [box,scroll_view_2] Set --gap -> true ! Undo Set parameter p0
+undo
+= ~84424bb64d3e* 92/2 [box,scroll_view_2] Rename document -> true ! Undo Set --gap
+delete @10
+= . ! The root element cannot be deleted
+c close - "Key" ; nokey label style:color 0.5
+= . ! No animation 'close'
+paste @44 - 5
+= ~5ddab43bf115* 93/0 [text_field_2] Paste element
+undo
+= ~84424bb64d3e* 92/1 [box,scroll_view_2] Rename document -> true ! Undo Paste element
+transition extra 3 opacity {"property":"opacity","duration":0,"easing":"ease-in","delay":0.5}
+= . ! No rule #3
+copy ["@36"]
+= . -> 1 d3a0bbdb50e0 3dc4a2e49006 d3a0bbdb50e0
+styles ["@38"] {"top":null,"row-gap":1} "Resize"
+= ~01eed05d8dfd* 93/0 [box,scroll_view_2] Resize
+classes @59 ["panel","big"]
+= ~27e514f44776* 94/0 [box,scroll_view_2] Edit classes of box
+paste @42 - 2
+= . ! Label 'label_3' cannot hold children
+move ["@46","@28"] @29 - 5
+= ~0875c67e0ce2* 95/0 [scroll_view_2,text_field] Move 2 elements
+paste @10 - 1
+= ~f1f055372372* 96/0 [scroll_view_3] Paste element
+checkpoint c
+= .
+delete @59
+= ~68d58135ba2c* 97/0 [scroll_view_2] Delete label_3
+prop ["@12","@15","@11"] tooltip null
+= ~d0c7b2857a8c* 98/0 [scroll_view_2] Reset tooltip
+prop ["@28","@27"] text null
+= ~394810fd60e7* 99/0 [scroll_view_2] Reset text
+rollback c
+= ~f1f055372372* 96/0 [scroll_view_3] Paste element -> true ! Rolled back Delete label_3 (the run that made it failed)
+c close drag "Move keys" ; event 1 stop ; event 0 stop ; key label style:left 0.5 194 linear
+= . ! No animation 'close'
+wrap @26 ScrollView
+= ~3e8fea939096* 97/0 [scroll_view] Wrap in ScrollView
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+classes @15 ["panel","a"]
+= ~7b6c64e6a545* 98/0 [scroll_view] Edit classes of label_4
+nocevent e0
+= . ! This component has no event 'e0'
+delete ["@24"]
+= . ! The root element cannot be deleted
+putmachine {"id":"n","driver":"manual","initial":"a","states":[{"name":"b","clip":"open"},{"name":"a"}],"transitions":[{"from":"a","to":"b","clip":"close","blend":0.1},{"from":"*","to":"a","blend":0,"reduced":"open"}]} x
+= ~e0b2d9128155* 99/0 [scroll_view] Edit state machine n
+create TextField @41 - 1 {"style":{"row-gap":12.5,"flex-direction":"column"}}
+= ~540e5374fff4* 100/0 [text_field_2] Add TextField
+undo
+= ~e0b2d9128155* 99/1 [scroll_view] Edit state machine n -> true ! Undo Add TextField
+create ListView @41 - 5
+= ~0e6d470bcacf* 100/0 [list_view] Add ListView
+declare extra 1 top "\"auto\""
+= ~b62344314a6a* 101/0 [list_view] Set top
+declare extra 3 opacity 0.25
+= . ! No rule #3
+end
+= .
+transition extra 2 all {"property":"all","duration":0,"easing":"step","delay":-1}
+= . ! A transition needs a duration and delay of 0 s or more
+host api demo:c - 1
+= . ! The document declares no host API demo:c
+c open - "Edit clip" ; event 1 go ; key label style:left 0.2048 373.568 step ; event 0.3994 go
+= . ! No animation 'open'
+end
+= .
+both "Agent" ; duplicate ["@19","@30","@16","@30"] ; rename @45 "two words" ; classes @27 ["big"] ; wrap ["@31","@15"] Label
+= . ! 'two words' is not a valid name (letters, digits, _ and -)
+create Box @5 - 1 {"style":{"row-gap":146.661,"position":"relative"}}
+= ~b4a6e06bc2d1* 102/0 [box_2] Add Box
+style ["@46","@9"] height "\"auto\""
+= ~d83c10937c5b* 103/0 [box_2] Set height
+declare extra 0 opacity 0
+= ~39aefa473f84* 104/0 [box_2] Set opacity
+style ["@56","@45","@19"] color "\"#0984CE\""
+= ~60b26defd490* 105/0 [box_2] Set color
+declare house_slider 2 opacity 1
+= . ! Style sheet 'house_slider' is not part of this document (shared sheets are edited in their own file)
+rename @48 "a"
+= ~e936586c4fb9* 106/0 [box_2] Rename scroll_view_3
+putmachine {"id":"m","driver":"manual","initial":"a","states":[{"name":"b","clip":"open"},{"name":"a"}],"transitions":[{"from":"a","to":"b","clip":"close","blend":0.1},{"from":"*","to":"a","blend":0.2,"reduced":"open"}]} -
+= ~4aad04a82be4* 107/0 [box_2] Edit state machine m
+create Image @31 icon end
+= . ! Box 'box' cannot hold slot content
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+move ["@36","@3","@24","@17"] @24 - 1
+= . ! TextField 'text_field' cannot hold children
+displayname "Screen 2"
+= ~9155c89ca266* 108/0 [box_2] Rename document
+declare house_slider 2 top null
+= . ! Style sheet 'house_slider' is not part of this document (shared sheets are edited in their own file)
+ostyle @2/no {"color":"#7E9535","top":0.1,"flex-direction":"row"} "Override style"
+= . ! scroll_view_2 is not a component instance
+move ["@20","@14"] @17 icon end
+= . ! ScrollView 'scroll_view' cannot hold slot content
+style @10 display null
+= ~d65b7ccd9599* 109/0 [box_2] Reset display
+create Label @9 - 2 {"style":{"position":"relative"}}
+= . ! Label 'label_4' cannot hold children
+create Image @29 - 5 {"props":{"text":[1,2,"x"]}}
+= . ! Label 'label_4' cannot hold children
+rename @17 "go"
+= ~cdbade6852cb* 110/0 [box_2] Rename scroll_view
+move ["@47","@40","@12"] @24 - 2
+= . ! TextField 'text_field' cannot hold children
+style @8 width 0
+= ~d0f58ba9103e* 111/0 [box_2] Set width
+delete ["@23","@9"]
+= ~177929d16409* 112/0 [scroll_view_2] Delete 2 elements
+toggle @50
+= ~177929d16409* 112/0 [] Delete 2 elements
+wrap ["@32","@4","@42","@36"] Label
+= . ! Label cannot hold children
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+create Box @5 body 2 {"props":{"text":false}}
+= . ! Box 'box_2' cannot hold slot content
+variable house_slider --accent null
+= . ! Style sheet 'house_slider' is not part of this document (shared sheets are edited in their own file)
+declare extra 1 color "\"#B31E04\""
+= ~41aa4b8e0f96* 113/0 [] Set color
+end
+= .
+prop ["@40","@33","@6"] maxLines "[1,2,\"x\"]"
+= ~1c3be1802079* 114/0 [] Set maxLines
+c open - "Edit clip" ; key label style:opacity 0.5 -3 step ; notrack label style:color ; nokey label style:left 0.1
+= . ! No animation 'open'
+c open drag "Edit clip" ; key label prop:text 0.4212 "\"#3275D7\"" - ; nokey label style:left 0
+= . ! No animation 'open'
+paste @4 icon 2
+= . ! ListView 'list_view' cannot hold slot content
+classes @4 ["danger","big","a"]
+= ~c986c26416fe* 115/0 [] Edit classes of list_view
+rename @23 -
+= ~40b98cceee54* 116/0 [] Rename scroll_view_3
+create Label @5 - 5 {"style":{"height":"auto","font-size":3}}
+= ~2f06e7f94d39* 117/0 [label] Add Label
+displayname "Screen 1"
+= ~483bc03f764d* 118/0 [label] Rename document
+nomachine m
+= ~cd7b956f3bdb* 119/0 [label] Delete state machine m
+selector stone_button 3 "Label"
+= ~7b3d61ff3fdb* 120/0 [label] Edit selector
+rename @2 "a"
+= ~d03ee300ffe1* 121/0 [label] Rename scroll_view_2
+variable extra --accent 8
+= ~ebeb015910ed* 122/0 [label] Set --accent
+oreset @45/a/b
+= . ! button is not a component instance
+undo
+= ~d03ee300ffe1* 121/1 [label] Rename scroll_view_2 -> true ! Undo Set --accent
+undo
+= ~7b3d61ff3fdb* 120/2 [label] Edit selector -> true ! Undo Rename scroll_view_2
+rule extra "Box .big" {"font-size":116,"background-color":"var(--accent)"}
+= ~684ed67b076c* 121/0 [label] Add rule Box .big
+classes @54 ["big","danger","panel"]
+= ~06ebb82a3d7a* 122/0 [label] Edit classes of button
+classes @50 []
+= .
+toend @16 0
+= ~420925472096* 123/0 [label] Send to Back
+clip close 2
+= ~2ca215a5b54b* 124/0 [label] Add animation close
+prop ["@17","@27"] value "\"#98CCC6\""
+= ~4dd63eabceed* 125/0 [label] Set value
+selector stone_button 3 "Label"
+= .
+rule extra ".a:hover" {"opacity":1}
+= ~91d151df62f7* 126/0 [label] Add rule .a:hover
+declare house_slider 0 color null
+= . ! Style sheet 'house_slider' is not part of this document (shared sheets are edited in their own file)
+move @12 @29 icon end
+= . ! ScrollView 'scroll_view_3' cannot hold slot content
+end
+= .
+create TextField @3 - 1 {"props":{"text":"text 4"}}
+= ~435170935648* 127/0 [text_field_2] Add TextField
+rule stone_button "Box .big" {"left":"auto","width":2,"opacity":0}
+= ~22c11e283a60* 128/0 [text_field_2] Add rule Box .big
+rename @56 "b"
+= ~bf2741393f60* 129/0 [text_field_2] Rename text_field
+rename @57 "title"
+= ~a65ab8e4113b* 130/0 [text_field_2] Rename list_view
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+undo
+= ~bf2741393f60* 129/1 [text_field_2] Rename text_field -> true ! Undo Rename list_view
+paste @8 - 2
+= ~0a8a8bdf9eda* 130/0 [scroll_view_4] Paste element
+variable house_slider --gap null
+= . ! Style sheet 'house_slider' is not part of this document (shared sheets are edited in their own file)
+reorder @39 1
+= .
+undo
+= ~bf2741393f60* 129/1 [text_field_2] Rename text_field -> true ! Undo Paste element
+reorder @39 -1
+= .
+reorder @53 2
+= .
+delete ["@29","@14","@24","@59"]
+= ~9bf4bb7fe390* 130/0 [box] Delete 4 elements
+prop ["@13","@33"] maxLines -3
+= ~b70ee116f0d8* 131/0 [box] Set maxLines
+undo
+= ~9bf4bb7fe390* 130/1 [box] Delete 4 elements -> true ! Undo Set maxLines
+undo
+= ~bf2741393f60* 129/2 [text_field_2] Rename text_field -> true ! Undo Delete 4 elements
+undo
+= ~22c11e283a60* 128/3 [text_field_2] Add rule Box .big -> true ! Undo Rename text_field
+ids
+= . -> [button,scroll_view,scroll_view_3,box,scroll_view_2,text_field_2,text_field,list_view,box_2,label]
+styles ["@39","@59","@35"] {"display":"flex"} "Move 2 elements"
+= ~3766df74199e* 129/0 [text_field_2] Move 2 elements
+doc button
+= .
+declare extra 0 font-size 209.268
+= ~e4e14eacc5ad* 130/0 [text_field_2] Set font-size
+move ["@9","@49"] @55 - 0
+= . ! TextField 'text_field_2' cannot hold children
+rename @57 -
+= .
+doc slider
+= fcdffcb7aa18* 84/0 [] Rename thumb
+end
+= .
+undo
+= b9f859d70841* 83/1 [] Add style sheet stone_button -> true ! Undo Rename thumb
+undo
+= 36df160d6701* 82/2 [] Delete 3 elements -> true ! Undo Add style sheet stone_button
+undo
+= ecf682993bb2* 81/3 [box_2] Set text -> true ! Undo Delete 3 elements
+declare extra 3 row-gap 186
+= 82465f3e57c1* 82/0 [box_2] Set row-gap
+copy @37
+= . -> 1 f042804284a6 e6e952a81664 f042804284a6
+create TextField @27 - 1
+= . ! Label 'label' cannot hold children
+bind @24 style:display {"target":"style:display","path":".a","mode":"to-target","converter":"display_if"}
+= a7d7e6bbc28f* 83/0 [box_2] Bind style:display
+declare stone_button 2 left null
+= . ! Style sheet 'stone_button' is not part of this document (shared sheets are edited in their own file)
+create Box @17 - 2 {"style":{"font-size":33},"props":{"text":false}}
+= . ! Label 'label_4' cannot hold children
+copy ["@38","@25","@33"]
+= . -> 3 9eb5b908cf8e 154b0e3c4add 9eb5b908cf8e
+style ["@2","@31"] width 21
+= 7c55beed305b* 84/0 [box_2] Set width
+classes @0 ["title"]
+= 070acfd1dcb6* 85/0 [box_2] Edit classes of slider
+declare house_slider 1 position null
+= 19f89f778b85* 86/0 [box_2] Remove position
+classes @23 []
+= 3fca359792ee* 87/0 [box_2] Edit classes of track_2
+rule stone_button "Label" {"font-size":3}
+= . ! Style sheet 'stone_button' is not part of this document (shared sheets are edited in their own file)
+param @47 enabled "\"L2\""
+= . ! label is not a component instance
+move ["@35"] @8 - 0
+= 4261b226ece9* 88/0 [list_view] Move list_view
+doc button
+= ~e4e14eacc5ad* 130/0 [text_field_2] Set font-size
+prop ["@13","@5","@6"] maxLines 0.1
+= ~57ecea4d75ef* 131/0 [text_field_2] Set maxLines
+styles @38 {"row-gap":323,"width":100,"position":"relative"} "Resize"
+= ~1946beb6276a* 132/0 [text_field_2] Resize
+end
+= .
+c open drag "Move keys" ; movekeys [["label","prop:text",0.1]] 3
+= . ! No animation 'open'
+rule extra "#title > Label, .b" {"opacity":0.5}
+= ~81de0a13a037* 133/0 [text_field_2] Add rule #title > Label, .b
+style ["@8","@53"] left 1
+= ~949252196e6b* 134/0 [text_field_2] Set left
+move @59 @6 - 2
+= . ! TextField 'text_field' cannot hold children
+putmachine {"id":"m","driver":"manual","initial":"a","states":[{"name":"b","clip":"open"},{"name":"a"}],"transitions":[{"from":"a","to":"b","clip":"close","blend":0.1},{"from":"*","to":"a","blend":0,"reduced":"open"}]} -
+= ~a7748956e018* 135/0 [text_field_2] Edit state machine m
+delete ["@30"]
+= . ! The root element cannot be deleted
+moverule extra 1 3
+= ~331cda17f98d* 136/0 [text_field_2] Reorder rules
+rule extra ".a:hover" {"top":"auto","position":"relative"}
+= ~2b389994ed27* 137/0 [text_field_2] Add rule .a:hover
+toend @28 1
+= .
+oclasses @41/no ["b"] ["b","c"]
+= . ! scroll_view is not a component instance
+style @18 position "\"absolute\""
+= ~6769d1a751a7* 138/0 [text_field_2] Set position
+move ["@14"] @26 icon 0
+= . ! TextField 'text_field' cannot hold slot content
+cparam p0 string "\"d\"" 2
+= ~7ded8d44cc7c* 139/0 [text_field_2] Set parameter p0
+saved
+= ~7ded8d44cc7c 139/0 [text_field_2] Set parameter p0
+style ["@31","@6","@19"] background-color "\"#BBE587\""
+= ~45ca4c6286ca* 140/0 [text_field_2] Set background-color
+reorder @39 2
+= .
+param @50 label "\"L4\""
+= . ! button is not a component instance
+select ["@52","@6","@51"]
+= ~45ca4c6286ca* 140/0 [scroll_view_3,text_field,scroll_view] Set background-color
+declare house_slider 0 position "\"relative\""
+= . ! Style sheet 'house_slider' is not part of this document (shared sheets are edited in their own file)
+doc slider
+= 4261b226ece9* 88/0 [list_view] Move list_view
+undo
+= 3fca359792ee* 87/1 [box_2] Edit classes of track_2 -> true ! Undo Move list_view
+undo
+= 19f89f778b85* 86/2 [box_2] Remove position -> true ! Undo Edit classes of track_2
+move ["@19","@4"] @15 - 1
+= . ! Cannot move thumb into itself
+c close - "Move keys" ; duration 3 ; ease label style:left 0 ease-out ; nokey label style:color 0.2
+= . ! no key of style:left at 0.000 s
+doc button
+= ~45ca4c6286ca* 140/0 [scroll_view_3,text_field,scroll_view] Set background-color
+oreset @21/no
+= . ! scroll_view is not a component instance
+variable extra --gap "\"#329DDF\""
+= ~46fe7fd6ca5b* 141/0 [scroll_view_3,text_field,scroll_view] Set --gap
+style ["@58","@21","@52","@23"] color "\"#F00444\""
+= ~bbe5c05abd7e* 142/0 [scroll_view_3,text_field,scroll_view] Set color
+doc button
+= .
+create ScrollView @53 - 2
+= ~2b20fabaed63* 143/0 [scroll_view_4] Add ScrollView
+classes @45 ["title","a"]
+= ~1bfd34cca2a1* 144/0 [scroll_view_4] Edit classes of scroll_view
+transition house_slider 3 opacity {"property":"opacity","duration":1,"easing":"step","delay":0}
+= . ! Style sheet 'house_slider' is not part of this document (shared sheets are edited in their own file)
+delete ["@45","@37"]
+= ~d7c589f5e01a* 145/0 [button] Delete 2 elements
+move ["@32","@3"] @47 - 5
+= . ! Label 'label' cannot hold children
+duplicate @4
+= ~1a42b0a677f0* 146/0 [text_field_3] Duplicate text_field
+c open - "Edit clip" ; key label style:left 0.25 0.1 step ; value label style:color 0 "\"#0FF064\"" ; event 0 first ; noevent 0
+= . ! No animation 'open'
+style ["@45"] top "\"auto\""
+= ~59d313965607* 147/0 [text_field_3] Set top
+duplicate @41
+= ~aca6dae421ae* 148/0 [text_field_4] Duplicate text_field_3
+style ["@12","@34"] position "\"relative\""
+= ~bdc81afe4aa9* 149/0 [text_field_4] Set position
+oprop @49/label text null
+= . ! label is not a component instance
+copy ["@11","@22","@27"]
+= . -> 1 21a73519f4f2 f4337cf7fb16 21a73519f4f2
+transition stone_button 2 width {"property":"width","duration":0.25,"easing":"ease-in","delay":0.5}
+= ~b7b3b4dd82fb* 150/0 [text_field_4] Set width transition
+select ["@48","@57","@48"]
+= ~b7b3b4dd82fb* 150/0 [box_2,list_view] Set width transition
+c close - "Edit clip" ; key label style:left 0.1 397.103 step ; notrack button style:opacity
+= . ! no track style:opacity on button
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+prop ["@29","@47"] value "\"stonebreak:ui/textures/panel\""
+= ~47a0fe8f2e86* 151/0 [box_2,list_view] Set value
+move @50 @29 - 2
+= . ! Label 'label' cannot hold children
+c open - "Edit clip" ; event 0 first ; noevent 0
+= . ! No animation 'open'
+create Button @13 icon 0 {"props":{"text":"stonebreak:ui/textures/panel"}}
+= . ! ScrollView 'scroll_view_4' cannot hold slot content
+cparam p2 string "\"d\"" 0
+= ~14332842b0b5* 152/0 [box_2,list_view] Set parameter p2
+oprop @30/no text null
+= . ! button is not a component instance
+duplicate ["@11"]
+= ~3ca16fa1bace* 153/0 [box_3] Duplicate box
+nomachine n
+= ~07b02a294118* 154/0 [box_3] Delete state machine n
+doc slider
+= 19f89f778b85* 86/2 [box_2] Remove position
+redo
+= 3fca359792ee* 87/1 [box_2] Edit classes of track_2 -> true ! Redo Edit classes of track_2
+move @9 @59 icon 2
+= . ! Label 'label_2' cannot hold slot content
+rename @7 -
+= .
+styles ["@35","@53","@9","@57"] {"opacity":null,"height":"50%"} "Resize"
+= 5a241bcb713c* 88/0 [box_2] Resize
+duplicate @10
+= cc388cca80a4* 89/0 [scroll_view_2] Duplicate scroll_view
+undo
+= 5a241bcb713c* 88/1 [box_2] Resize -> true ! Undo Duplicate scroll_view
+undo
+= 3fca359792ee* 87/2 [box_2] Edit classes of track_2 -> true ! Undo Resize
+undo
+= 19f89f778b85* 86/3 [box_2] Remove position -> true ! Undo Edit classes of track_2
+undo
+= 070acfd1dcb6* 85/4 [box_2] Edit classes of slider -> true ! Undo Remove position
+undo
+= 7c55beed305b* 84/5 [box_2] Set width -> true ! Undo Edit classes of slider
+undo
+= a7d7e6bbc28f* 83/6 [box_2] Bind style:display -> true ! Undo Set width
+style ["@24","@59","@52","@0"] left 2
+= 01f604e9fbac* 84/0 [box_2] Set left
+delete ["@26","@49"]
+= ~a48f390757b5* 85/0 [box] Delete 2 elements
+rename @26 "two words"
+= . ! 'two words' is not a valid name (letters, digits, _ and -)
+style ["@21","@52","@5","@34"] flex-direction "\"row-reverse\""
+= ~75b2e6e662b4* 86/0 [box] Set flex-direction
+reorder @28 -2
+= ~0c039c52b168* 87/0 [box] Send Backward
+undo
+= ~75b2e6e662b4* 86/1 [box] Set flex-direction -> true ! Undo Send Backward
+transition house_slider 3 all {"property":"all","duration":0.1,"easing":"linear","delay":0}
+= ~c090c65ba384* 87/0 [box] Set all transition
+machine n manual label
+= . ! A state machine named 'n' already exists
+source @45 .item
+= ~654b00bbdadd* 88/0 [box] Set data source of fill_4
+redo
+= . -> false
+copy ["@18","@18","@27","@18"]
+= . -> 2 55112d968c1e b1cedf9b6f32 55112d968c1e
+rename @3 "title"
+= ~3717dee66d3c* 89/0 [box] Rename track_2
+ids
+= . -> [slider,track,track_3,track_2,thumb,box,icon_box,scroll_view,fill_2,box_2,label_3,fill_4,list_view,fill_3,label_4,canvas,label_2]

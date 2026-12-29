@@ -66,7 +66,6 @@ public final class AppWindow {
             omConfig.saveConfiguration();
         });
         window.create();
-        ToolInputTap.install(window.input()); // before ImGui, which chains to the engine callbacks
 
         // GLFW posts the Windows taskbar-icon update as a window message. If the event loop is
         // not pumped within ~500ms of glfwSetWindowIcon, Windows drops the taskbar update (the

@@ -37,24 +37,10 @@ import java.util.Map;
 public final class UiAutomation {
 
     private final UiEditorContext ctx;
-    private final Runnable reveal;
-    private final java.util.function.BiConsumer<UiEditorDocument, UiRecoveryService.Slot> offerRecovery;
     private final UiPreviewAutomation preview;
 
-    /** @param reveal brings the UI Editor workspace to the front (a no-op headless) */
-    public UiAutomation(UiEditorContext ctx, Runnable reveal) {
-        this(ctx, reveal, null);
-    }
-
-    /**
-     * @param offerRecovery shows the author the Restore/Discard banner for a newer crash-recovery
-     *                      copy of a document automation opened (null headless)
-     */
-    public UiAutomation(UiEditorContext ctx, Runnable reveal,
-                        java.util.function.BiConsumer<UiEditorDocument, UiRecoveryService.Slot> offerRecovery) {
+    public UiAutomation(UiEditorContext ctx) {
         this.ctx = ctx;
-        this.reveal = reveal == null ? () -> { } : reveal;
-        this.offerRecovery = offerRecovery == null ? (d, s) -> { } : offerRecovery;
         this.preview = new UiPreviewAutomation(this);
     }
 
@@ -68,10 +54,6 @@ public final class UiAutomation {
 
     public UiPreviewAutomation preview() {
         return preview;
-    }
-
-    void reveal() {
-        reveal.run();
     }
 
     // ── documents ───────────────────────────────────────────────────────────
@@ -177,7 +159,6 @@ public final class UiAutomation {
         String name = displayName == null || displayName.isBlank()
             ? documentId.substring(documentId.lastIndexOf('/') + 1) : displayName.trim();
         UiEditorDocument d = ctx.service.create(t, documentId, name);
-        reveal();
         return d;
     }
 
@@ -204,10 +185,6 @@ public final class UiAutomation {
         if (r.document() == null) {
             throw new IllegalArgumentException(r.error());
         }
-        reveal();
-        if (r.recovery() != null) {
-            offerRecovery.accept(r.document(), r.recovery());
-        }
         return r.document();
     }
 
@@ -218,13 +195,12 @@ public final class UiAutomation {
      * @return true when unsaved changes were moved to crash recovery
      */
     public boolean close(UiEditorDocument d, boolean discard) {
-        boolean dirty = d.isDirty() || ctx.hasPendingEdits(d);
+        boolean dirty = d.isDirty();
         if (dirty && !discard) {
             throw new IllegalStateException("'" + d.title() + "' has unsaved changes: ui_save it first, or pass"
                 + " discard:true to close it (the changes stay in crash recovery for the author)");
         }
         if (dirty) {
-            ctx.flushPendingEdits(d);
             if (!ctx.service.closeKeepingRecovery(d)) {
                 throw new IllegalStateException("'" + d.title() + "' was not closed: its unsaved changes could not"
                     + " be kept in crash recovery (see the log); save or close it in the editor");
@@ -237,7 +213,6 @@ public final class UiAutomation {
 
     public void activate(UiEditorDocument d) {
         ctx.service.activate(d);
-        reveal();
     }
 
     // ── inspection ──────────────────────────────────────────────────────────
@@ -412,7 +387,6 @@ public final class UiAutomation {
      */
     public void saveTo(UiEditorDocument d, Path target, boolean overwriteExternal) {
         requireSavable(d);
-        ctx.flushPendingEdits(d);
         String err = ctx.service.saveAs(d, target, overwriteExternal);
         if (err != null) {
             throw new IllegalStateException(err);
@@ -447,7 +421,6 @@ public final class UiAutomation {
         if (r.document() == null) {
             throw new IllegalArgumentException(r.error());
         }
-        reveal();
         return r.document();
     }
 

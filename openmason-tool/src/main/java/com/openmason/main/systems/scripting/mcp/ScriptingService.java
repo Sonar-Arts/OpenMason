@@ -188,8 +188,7 @@ public final class ScriptingService {
     private com.openmason.main.systems.scripting.commands.UiScriptCommands.Target uiTarget() {
         var ws = editorServices.getUiEditor();
         return ws == null ? null : new com.openmason.main.systems.scripting.live.LiveUiScriptTarget(
-                new com.openmason.main.systems.uiEditor.automation.UiAutomation(ws.context(), ws::reveal,
-                        ws::offerRecovery), mapper);
+                new com.openmason.main.systems.uiEditor.automation.UiAutomation(ws.context()), mapper);
     }
 
     private static final java.util.regex.Pattern OM_CALL = java.util.regex.Pattern.compile("\\bom\\.(\\w+)");

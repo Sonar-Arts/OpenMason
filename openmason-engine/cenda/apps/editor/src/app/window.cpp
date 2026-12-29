@@ -1,5 +1,6 @@
 #include "app/window.hpp"
 
+#include "app/key_tap.hpp"
 #include "core/embedded.hpp"
 #include "core/log.hpp"
 #include "omformat/image.hpp"
@@ -85,6 +86,7 @@ Window::Window(const Options& o) {
         self.width_ = width;
         self.height_ = height;
     });
+    KeyTap::listen(window_);
     glfwMakeContextCurrent(window_);
     set_vsync(o.vsync);
     try {

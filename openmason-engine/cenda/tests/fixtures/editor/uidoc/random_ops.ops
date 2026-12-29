@@ -1,0 +1,349 @@
+# Batches made at random, of which many are refused.
+open d0 ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+[{"op":"set_rule","sheet":"pause","rule":3,"style":{"no-such":{"b":1,"a":[1,null]},"width":"100%"}},{"op":"add_rule","sheet":"pause","selector":"bad>>","style":{"background-image":20.5},"transitions":{"opacity":{"duration":0.1}}},{"op":"add_sheet","id":"open"},{"op":"move","keys":"panel","parent":"root"}]
+= . -> failed 0 set_rule ! op 0 (set_rule): No rule #3
+[{"op":"bind","key":"resync","target":"class:on","path":"."}]
+= 104b09872052* 1/0 [] Agent: bind -> 1 {}
+[{"op":"set_data_source","key":"scroll_view","path":"a b"}]
+= . -> failed 0 set_data_source ! op 0 (set_data_source): No element 'scroll_view' in the document
+[{"op":"set_style","keys":["quit/label","quit/none"],"style":{"--own":"100%","flex-direction":null,"color":"100%"}}]
+= . -> failed 0 set_style ! op 0 (set_style): Component stonebreak:ui/components/stone_button has no element 'none'; its elements: [button, icon_box, label] (ui_tree with internals:true lists keys)
+[{"op":"create","type":"Toggle","name":"fresh","as":"a0"},{"op":"clear_style","keys":["resume/label","#panel","quit_2/label"],"properties":["--own","row-gap"]},{"op":"set_rule","sheet":"hud","rule":".title","style":{"background-image":"auto","position":20.5}}]
+= . -> refused 0 create: unknown widget type 'Toggle'; built-ins: [Box, Button, Canvas, DrawProvider, Image, Label, ListView, ScrollView, TextField] | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+redo
+= . -> false
+[{"op":"set_data_source","key":"button","path":"session"},{"op":"move_rule","sheet":"pause","rule":".danger","delta":-3}]
+= . -> failed 0 set_data_source ! op 0 (set_data_source): No element 'button' in the document
+[{"op":"create","parent":"root","index":1,"type":"Button","style":{"left":1,"width":20.5,"position":20.5},"bindings":[{"target":"prop:","path":"session.name"}]},{"op":"move","keys":"quit/label","after":"resync"},{"op":"add_rule","sheet":"hud","selector":"bad>>","style":{"width":"auto","no-such":"red","position":null},"transitions":{"opacity":{"duration":0,"easing":"ease-in"}}}]
+= . -> failed 1 move ! op 1 (move): move works on document elements; 'quit/label' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"add_instance","parent":"quit","index":-1,"component":"stonebreak:ui/components/stone_button","name":"more","as":"a0"}]
+= . -> failed 0 add_instance ! op 0 (add_instance): index must be 0 or more
+[{"op":"reorder","key":"quit","delta":-1},{"op":"create","type":"Button"}]
+= 621ec87ba492* 2/0 [button] Agent: 2 edits -> 2 {}
+[{"op":"add_rule","sheet":"hud","selector":"#panel > .title","style":{"height":2.5}},{"op":"move","keys":["title","#quit","title/x"],"parent":"panel"}]
+= . -> failed 0 add_rule ! op 0 (add_rule): Style sheet 'hud' is not part of this document (shared sheets are edited in their own file)
+[{"op":"add_instance","component":"stonebreak:ui/components/stone_button","as":"a0"},{"op":"set_classes","keys":"$a0","classes":["danger","title","big"],"add":["danger","1x","panel"]},{"op":"set_data_source","key":"$a0","path":"session"},{"op":"delete","keys":["statistics","title"]}]
+= . -> failed 1 set_classes ! op 1 (set_classes): '1x' is not a valid class name (letters, digits, _ and -)
+[{"op":"create","parent":"quit","type":"Toggle","id":"box_2","props":{"value":0.1,"enabled":-0.0},"style":{"row-gap":true},"as":"a0"}]
+= . -> refused 0 create: unknown widget type 'Toggle'; built-ins: [Box, Button, Canvas, DrawProvider, Image, Label, ListView, ScrollView, TextField] | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"set_style","keys":["quit/label","resume/label","quit/label"],"style":{"no-such":20.5,"opacity":"auto"}},{"op":"bind","key":"panel","target":"prop:text","path":"session.name"},{"op":"move_rule","sheet":"pause","rule":"#panel","delta":2},{"op":"create","parent":"root","index":4,"slot":"icon","type":"Button","props":{"source":2.5,"value":2.5}}]
+= . -> failed 2 move_rule ! op 2 (move_rule): Sheet 'pause' has no rule '#panel'; rules: [.panel, #panel > Label.title, Instance .danger:hover, Instance .danger:selected]
+[{"op":"set_rule","sheet":"hud","rule":".title","selector":"#frame Label","style":{"--own":10},"transitions":{"width":{"duration":2,"easing":"ease-in"}}},{"op":"set_style","keys":"resume/label","style":{"width":"100%","background-image":1e+21}}]
+= . -> failed 0 set_rule ! op 0 (set_rule): Style sheet 'hud' is not part of this document; in-archive sheets: [pause]
+[{"op":"set_data_source","key":"quit_2/label","path":".a"}]
+= . -> failed 0 set_data_source ! op 0 (set_data_source): set_data_source works on document elements; 'quit_2/label' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"delete","keys":"title"},{"op":"set_style","keys":["quit_icon","resync/icon_box"],"style":{"display":"red","position":"auto","--own":20.5}}]
+= . -> failed 1 set_style ! op 1 (set_style): the document would not save: display: expected one of [flex, none] (document.json); position: expected one of [absolute, relative] (document.json)
+[{"op":"create","type":"Slider","id":"quit","style":{"--own":"auto","height":"auto","row-gap":10},"bindings":[{"target":"style:nope","path":"session.name"}]}]
+= . -> refused 0 create: unknown widget type 'Slider'; built-ins: [Box, Button, Canvas, DrawProvider, Image, Label, ListView, ScrollView, TextField] | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"add_sheet","id":"menu/main"},{"op":"set_prop","keys":["root","box","panel"],"prop":"enabled","value":-0.0}]
+= . -> failed 1 set_prop ! op 1 (set_prop): No element 'box' in the document
+[{"op":"clear_prop","keys":["title_2","resume/label"],"prop":"value"}]
+= . -> failed 0 clear_prop ! op 0 (clear_prop): No element 'title_2' in the document
+[{"op":"remove_graph","id":"pause"},{"op":"clear_prop","keys":"box","prop":"text"}]
+= . -> failed 0 remove_graph ! op 0 (remove_graph): No graph 'pause'; graphs: [behaviors]
+[{"op":"create","type":"Box","id":"9x","classes":["panel"],"props":{"source":-0.0,"enabled":0.1},"as":"a0"},{"op":"set_prop","keys":"$a0","prop":"value","value":true}]
+= . -> refused 0 create: id '9x' is not a valid element id (letter or _, then letters, digits, _ -; at most 64) | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"set_code_behind","module":null}]
+= a2e0cd06d651* 3/0 [button] Agent: set_code_behind -> 1 {}
+[{"op":"create","type":"Button","id":"label_2","style":{"left":{"b":1,"a":[1,null]},"--own":20.5,"row-gap":null},"as":"a0"},{"op":"create","parent":"panel","type":"ListView","id":"quit_2"},{"op":"set_style","keys":["quit/button"],"style":{"position":"100%","left":"auto","--own":"red"}}]
+= . -> failed 0 create ! op 0 (create): the document would not save: left: expected a number (px), "N%" or "auto" (document.json)
+undo
+= 621ec87ba492* 2/1 [button] Agent: 2 edits -> true ! Undo Agent: set_code_behind
+[{"op":"set_component_param","name":"a","type":"int"},{"op":"reorder","key":"quit/none","to":"back"},{"op":"add_rule","sheet":"pause","selector":"#panel"}]
+= . -> failed 0 set_component_param ! op 0 (set_component_param): Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+[{"op":"add_rule","sheet":"pause","selector":"Label:nope","style":{"font-size":"100%","row-gap":[1,2]},"transitions":{"opacity":{"duration":2,"easing":"linear"},"color":{"duration":0.1}}}]
+= . -> failed 0 add_rule ! op 0 (add_rule): Selector: unknown pseudo-state ':nope' (declare it in customStates)
+[{"op":"move","keys":["quit/none","label_2"],"parent":"quit"},{"op":"set_prop","keys":"resume/label","prop":"enabled","value":"#FF0000"}]
+= . -> failed 0 move ! op 0 (move): move works on document elements; 'quit/none' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"remove_graph","id":"behaviors"}]
+= 96df418f6fb7* 3/0 [button] Agent: remove_graph -> 1 {}
+[{"op":"create","parent":"root","type":"Button","style":{"display":10,"no-such":1e+21},"as":"a0"},{"op":"set_prop","keys":"$a0/label","prop":"text","value":"50%"},{"op":"reorder","key":"panel","delta":1}]
+= . -> failed 1 set_prop ! op 1 (set_prop): 'button_2' is not a component instance, so 'button_2/label' names nothing (internal keys are <instance>/<node>)
+undo
+= 621ec87ba492* 2/1 [button] Agent: 2 edits -> true ! Undo Agent: remove_graph
+[{"op":"create","parent":"quit","type":"Button","id":"title_2","as":"a0"},{"op":"set_classes","keys":"resume/label","add":["title"],"remove":["big"]},{"op":"set_token","sheet":"hud","name":"--accent","value":"50%"}]
+= . -> failed 0 create ! op 0 (create): Instance 'quit' cannot hold children
+[{"op":"move_sheet","id":"pause","delta":-2},{"op":"create","type":"Box","classes":["title","title","panel"],"props":{"source":0.1,"text":"50%"},"style":{"display":"red"}},{"op":"move","keys":"resume/label","parent":"root"},{"op":"set_classes","keys":"resume/label","add":["danger","title","title"],"remove":["panel"]}]
+= . -> failed 2 move ! op 2 (move): move works on document elements; 'resume/label' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"create","parent":"quit","index":4,"slot":"icon","type":"Button","as":"a0"},{"op":"rename","key":"quit_2/label","name":"fresh"},{"op":"create","type":"ScrollView","props":{"enabled":true,"value":"#FF0000"},"as":"a1"},{"op":"set_script","id":"Bad","source":"return {}"}]
+= . -> failed 1 rename ! op 1 (rename): rename works on document elements; 'quit_2/label' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"set_rule","sheet":"hud","rule":"#panel","transitions":{"color":{"duration":2,"easing":"ease-in"}}},{"op":"set_classes","keys":"box_2","add":["title","panel"],"remove":["big","danger","danger"]},{"op":"set_style","keys":"root","style":{"no-such":"Text","row-gap":null,"font-size":"red"}}]
+= . -> failed 0 set_rule ! op 0 (set_rule): Style sheet 'hud' is not part of this document; in-archive sheets: [pause]
+[{"op":"set_prop","keys":["resume/label","resume/label","quit/label"],"prop":"text","value":2.5}]
+= 9293b92b2426* 3/0 [button] Agent: set_prop -> 1 {}
+[{"op":"set_classes","keys":["panel"]}]
+= . -> refused 0 set_classes: give classes (replace) and/or add / remove | set_classes {keys, classes?, add?, remove?}
+[{"op":"duplicate","keys":["quit","quit","nobody"]}]
+= . -> failed 0 duplicate ! op 0 (duplicate): No element 'nobody' in the document
+[{"op":"set_data_source","key":"panel_2","path":"a b"}]
+= . -> failed 0 set_data_source ! op 0 (set_data_source): No element 'panel_2' in the document
+[{"op":"put_clip","clip":{"id":"hud","duration":1,"tracks":[{"target":"panel","property":"style:width","keys":[{"time":0,"value":0.0}]}]}},{"op":"move_sheet","id":"hud","delta":2}]
+= 62463aaab49f* 4/0 [button] Agent: 2 edits -> 2 {}
+[{"op":"set_prop","keys":["quit/button","resync/icon_box","resume/label"],"prop":"enabled","value":1e+21}]
+= e0c3e78f49e7* 5/0 [button] Agent: set_prop -> 1 {}
+[{"op":"add_instance","after":"button","component":"stonebreak:ui/components/stone_button"},{"op":"put_graph","graph":{"id":"Bad","nodes":[],"edges":[]}}]
+= . -> failed 1 put_graph ! op 1 (put_graph): graph.id 'Bad' is not a valid graph id (lowercase, digits, _ - /)
+[{"op":"reorder","key":"title/x","delta":-2},{"op":"set_classes","keys":["quit/button"],"remove":["big","title"]}]
+= . -> failed 0 reorder ! op 0 (reorder): reorder works on document elements; 'title/x' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+open d40 ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+[{"op":"remove_rule","sheet":"pause","rule":3}]
+= . -> failed 0 remove_rule ! op 0 (remove_rule): No rule #3
+[{"op":"set_prop","keys":["quit","resume/label"],"prop":"text","value":"50%"},{"op":"add_instance","parent":"quit","component":"stonebreak:ui/components/stone_button","name":"more","as":"a0"},{"op":"add_rule","sheet":"pause","selector":"#panel > .title"},{"op":"set_component_param","name":"a","type":"int"}]
+= . -> failed 1 add_instance ! op 1 (add_instance): Instance 'quit' cannot hold children
+[{"op":"create","type":"Box","id":"statistics","props":{"value":"Text","text":"50%"},"as":"a0"}]
+= . -> failed 0 create ! op 0 (create): Element id 'statistics' is already used
+[{"op":"create","parent":"panel","type":"Box","classes":["danger","danger"],"style":{"height":"var(--accent)","--own":[1,2]}}]
+= b845559644df* 1/0 [box] Agent: create -> 1 {}
+[{"op":"wrap","keys":"quit","type":"Button","as":"a0"},{"op":"set_style","keys":"box","style":{"row-gap":20.5}}]
+= ac6357ffe3de* 2/0 [button] Agent: 2 edits -> 2 {a0=[button]}
+[{"op":"create","parent":"quit/label","index":3,"type":"Box","classes":["danger","big"],"as":"a0"},{"op":"move","keys":["button","$a0","$a0"],"parent":"root"},{"op":"bind","key":"panel","target":"prop:text","path":"session.name"},{"op":"set_param","key":"resume","param":"label","value":"Text"}]
+= . -> failed 0 create ! op 0 (create): parent works on document elements; 'quit/label' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"reorder","key":"panel","delta":2},{"op":"remove_dependency","id":"stonebreak:ui/scripts/common","force":true},{"op":"set_data_source","key":"title","path":".a"},{"op":"add_instance","component":"stonebreak:ui/components/stone_button","params":{"label":5},"as":"a0"}]
+= 8b2c359bc502* 3/0 [stone_button] Agent: 4 edits -> 4 {a0=[stone_button]}
+[{"op":"reorder","key":"quit/button","delta":-3}]
+= . -> failed 0 reorder ! op 0 (reorder): reorder works on document elements; 'quit/button' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"set_prop","keys":["quit/none","quit/button","resume/label"],"prop":"text","value":"#FF0000"},{"op":"put_clip","clip":{"id":"x","duration":1,"tracks":[{"target":"nobody","property":"style:width","keys":[{"time":0,"value":0.0},{"time":0.5,"value":0.25}]}]}}]
+= . -> failed 0 set_prop ! op 0 (set_prop): Component stonebreak:ui/components/stone_button has no element 'none'; its elements: [button, icon_box, label] (ui_tree with internals:true lists keys)
+[{"op":"clear_style","keys":"resync/icon_box","properties":["font-size","opacity"]},{"op":"bind","key":"statistics","target":"prop:text","path":"session.name","mode":"once"},{"op":"create","parent":"panel","type":"ListView","as":"a0"}]
+= 85598e7764c8* 4/0 [list_view] Agent: 3 edits -> 3 {a0=[list_view]}
+[{"op":"put_clip","clip":{"id":"hud","duration":1,"tracks":[{"target":"panel","property":"style:width","keys":[{"time":0,"value":0.0},{"time":0.5,"value":0.25}]}]}}]
+= 0a1ce84d5832* 5/0 [list_view] Agent: put_clip -> 1 {}
+[{"op":"set_prop","keys":"title/x","prop":"text","value":null},{"op":"reorder","key":"root","delta":-3},{"op":"put_clip","clip":{"id":"behaviors","duration":"x","tracks":[{"target":"nobody","property":"style:opacity","keys":[{"time":0,"value":0.0},{"time":0.25,"value":0.125}]}]}},{"op":"set_data_source","key":"panel_2","path":"a b"}]
+= . -> failed 0 set_prop ! op 0 (set_prop): 'title' is not a component instance, so 'title/x' names nothing (internal keys are <instance>/<node>)
+[{"op":"create","parent":"panel","type":"ListView","as":"a0"}]
+= cb02b69efee7* 6/0 [list_view_2] Agent: create -> 1 {a0=[list_view_2]}
+[{"op":"create","parent":"quit","type":"Box","style":{"opacity":"auto","color":-0.0,"height":10}}]
+= . -> failed 0 create ! op 0 (create): Instance 'quit' cannot hold children
+[{"op":"reset_override","keys":"title/x"},{"op":"create","parent":"root","type":"Slider"},{"op":"move","keys":"box","parent":"resync/icon_box","index":-1},{"op":"remove_clip","id":"Bad"}]
+= . -> refused 1 create: unknown widget type 'Slider'; built-ins: [Box, Button, Canvas, DrawProvider, Image, Label, ListView, ScrollView, TextField] | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"set_style","keys":["title/x"],"style":{"font-size":"50%"}},{"op":"set_rule","sheet":"hud","rule":".title","style":{"row-gap":"100%"}},{"op":"set_param","key":"quit","param":"label","value":5}]
+= . -> failed 0 set_style ! op 0 (set_style): 'title' is not a component instance, so 'title/x' names nothing (internal keys are <instance>/<node>)
+[{"op":"remove_graph","id":"hud"},{"op":"set_prop","keys":"quit/label","prop":"text","value":[1,2]}]
+= . -> failed 0 remove_graph ! op 0 (remove_graph): No graph 'hud'; graphs: [behaviors]
+[{"op":"set_style","keys":["resync/icon_box","resync","quit/button"],"style":{"height":"100%","width":10,"no-such":null}},{"op":"set_style","keys":["title/x"],"style":{"left":"red","display":null,"position":"red"}},{"op":"set_prop","keys":"quit_2/label","prop":"value","value":"#FF0000"}]
+= . -> failed 1 set_style ! op 1 (set_style): 'title' is not a component instance, so 'title/x' names nothing (internal keys are <instance>/<node>)
+[{"op":"set_classes","keys":["#quit","quit/label","resume/label"],"add":["panel","panel"],"remove":["panel","panel","danger"]}]
+= 14d25f527383* 7/0 [list_view_2] Agent: set_classes -> 1 {}
+[{"op":"create","parent":"panel","index":5,"type":"Button","style":{"flex-direction":"100%"}}]
+= . -> failed 0 create ! op 0 (create): the document would not save: flex-direction: expected one of [column, column-reverse, row, row-reverse] (document.json)
+[{"op":"add_instance","parent":"quit","index":6,"slot":"icon","component":"stonebreak:ui/components/stone_button"},{"op":"create","parent":"panel","index":5,"type":"Image","style":{"flex-direction":10,"--own":"red"},"bindings":[{"target":"prop:text","path":"session.name"}]},{"op":"set_classes","keys":"quit/label","remove":["danger","danger"]}]
+= . -> failed 1 create ! op 1 (create): the document would not save: flex-direction: expected one of [column, column-reverse, row, row-reverse] (document.json)
+[{"op":"set_rule","sheet":"pause","rule":3,"style":{"--own":20.5,"opacity":-0.0}},{"op":"remove_rule","sheet":"pause","rule":".title"},{"op":"put_graph","graph":{"id":"open","nodes":[],"edges":[]}},{"op":"set_style","keys":["quit/label","quit/none"],"style":{"no-such":1,"left":"100%","width":10}}]
+= . -> failed 0 set_rule ! op 0 (set_rule): No rule #3
+[{"op":"set_code_behind","module":"hud"},{"op":"set_style","keys":"quit_2/label","style":{"position":"50%","no-such":"auto","flex-direction":20.5}},{"op":"set_code_behind","module":"stonebreak:ui/scripts/common"},{"op":"remove_graph","id":"pause"}]
+= . -> failed 1 set_style ! op 1 (set_style): No element 'quit_2' in the document
+[{"op":"set_style","keys":"resume/label","style":{"background-image":null}},{"op":"set_host_api","id":"stonebreak:session","version":null},{"op":"move_rule","sheet":"pause","rule":".danger","delta":0},{"op":"set_prop","keys":"title/x","prop":"text","value":"Text"}]
+= . -> failed 2 move_rule ! op 2 (move_rule): Sheet 'pause' has no rule '.danger'; rules: [.panel, #panel > Label.title, Instance .danger:hover, Instance .danger:selected]
+[{"op":"create","after":"title","type":"TextField","name":"own"}]
+= 4d089f9683b4* 8/0 [text_field] Agent: create -> 1 {}
+[{"op":"set_script","id":"hud","source":"return {}"}]
+= 524fd829a1f7* 9/0 [text_field] Agent: set_script -> 1 {}
+[{"op":"reorder","key":"box_2","to":"back"},{"op":"create","type":"ScrollView","classes":["_x","big","panel"],"props":{"source":true,"value":5},"style":{"width":20.5,"no-such":10},"as":"a0"}]
+= . -> failed 0 reorder ! op 0 (reorder): No element 'box_2' in the document
+[{"op":"remove_rule","sheet":"pause","rule":3}]
+= . -> failed 0 remove_rule ! op 0 (remove_rule): No rule #3
+[{"op":"move_sheet","id":"pause","delta":0},{"op":"set_prop","keys":"quit/none","prop":"enabled","value":1e+21},{"op":"set_param","key":"resume","param":"label","value":2.5},{"op":"set_component_param","name":"a","type":"int"}]
+= . -> failed 1 set_prop ! op 1 (set_prop): Component stonebreak:ui/components/stone_button has no element 'none'; its elements: [button, icon_box, label] (ui_tree with internals:true lists keys)
+[{"op":"set_data_source","key":"box","path":"a b"}]
+= . -> failed 0 set_data_source ! op 0 (set_data_source): the document would not save: Invalid data path 'a b' (document.json)
+[{"op":"set_prop","keys":"label_2","prop":"text","value":-0.0}]
+= . -> failed 0 set_prop ! op 0 (set_prop): No element 'label_2' in the document
+saved
+= 524fd829a1f7 9/0 [text_field] Agent: set_script
+[{"op":"delete","keys":["quit_2/label"]}]
+= . -> failed 0 delete ! op 0 (delete): delete works on document elements; 'quit_2/label' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"set_rule","sheet":"pause","rule":".title","selector":"*","style":{"left":"red","height":2.5,"opacity":20.5}},{"op":"set_classes","keys":["quit/button","panel_2"],"add":["danger","a-b"]}]
+= . -> failed 0 set_rule ! op 0 (set_rule): Sheet 'pause' has no rule '.title'; rules: [.panel, #panel > Label.title, Instance .danger:hover, Instance .danger:selected]
+[{"op":"bind","key":"nobody","target":"prop:","path":".","converter":"upper"},{"op":"wrap","keys":["button","resume/label"],"type":"Box"},{"op":"create","parent":"root","type":"Button","props":{"text":null},"style":{"left":null,"width":5}},{"op":"set_rule","sheet":"pause","rule":5,"selector":"#frame Label","transitions":{"all":{"duration":0.1,"easing":"step"}}}]
+= . -> failed 0 bind ! op 0 (bind): No element 'nobody' in the document
+[{"op":"create","type":"Box","classes":["panel","big"],"bindings":[{"target":"class:on","path":"."}],"as":"a0"},{"op":"set_prop","keys":"box_2","prop":"enabled","value":5},{"op":"set_classes","keys":"resume/label"},{"op":"unbind","key":"$a0","target":"style:display"}]
+= . -> refused 2 set_classes: give classes (replace) and/or add / remove | set_classes {keys, classes?, add?, remove?}
+[{"op":"move","keys":"statistics"},{"op":"create","parent":"panel","type":"Box","id":"button","as":"a0"},{"op":"set_classes","keys":"resume","add":["title","danger","a-b"],"remove":["panel","panel","title"]},{"op":"create","before":"$a0","type":"ScrollView","name":"title","bindings":[{"target":"style:display","path":".label","converter":"upper"}]}]
+= . -> failed 1 create ! op 1 (create): Element id 'button' is already used
+[{"op":"remove_clip","id":"behaviors"}]
+= . -> failed 0 remove_clip ! op 0 (remove_clip): No animation 'behaviors'
+[{"op":"move_rule","sheet":"pause","rule":".danger","delta":3},{"op":"move","keys":"title_2","parent":"root"}]
+= . -> failed 0 move_rule ! op 0 (move_rule): Sheet 'pause' has no rule '.danger'; rules: [.panel, #panel > Label.title, Instance .danger:hover, Instance .danger:selected]
+[{"op":"bind","key":"quit/button","target":"style:nope","path":"a b"}]
+= . -> failed 0 bind ! op 0 (bind): bind works on document elements; 'quit/button' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"set_rule","sheet":"pause","rule":2},{"op":"set_prop","keys":"quit/label","prop":"enabled","value":1e+21},{"op":"add_sheet","id":"hud"},{"op":"set_style","keys":["quit_2/label"],"style":{"font-size":2.5,"left":{"b":1,"a":[1,null]}}}]
+= . -> failed 3 set_style ! op 3 (set_style): No element 'quit_2' in the document
+open d80 ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+[{"op":"put_clip","clip":{"id":"x","duration":0.5,"tracks":[{"target":"title","property":"prop:value","keys":[{"time":1,"value":0.5}]}]}},{"op":"clear_style","keys":["label_2","quit_2/label","quit_2/label"],"properties":["no-such","row-gap"]}]
+= . -> failed 1 clear_style ! op 1 (clear_style): No element 'label_2' in the document
+[{"op":"set_prop","keys":["title"],"prop":"enabled","value":1e+21},{"op":"remove_graph","id":"hud"},{"op":"create","parent":"title/x","index":-1,"type":"Box","id":"statistics","props":{"value":true,"text":null}}]
+= . -> failed 1 remove_graph ! op 1 (remove_graph): No graph 'hud'; graphs: [behaviors]
+[{"op":"set_classes","keys":"nobody","classes":["1x","panel"],"add":["panel"],"remove":["title","title"]},{"op":"bind","key":"title","target":"style:nope","path":"session.name","converter":"upper"},{"op":"reset_override","keys":"quit_2/label"},{"op":"set_param","key":"quit","param":"label","value":true}]
+= . -> failed 0 set_classes ! op 0 (set_classes): No element 'nobody' in the document
+[{"op":"set_classes","keys":["resume/label","quit/button"]},{"op":"set_param","key":"resume","param":"label","value":0.1}]
+= . -> refused 0 set_classes: give classes (replace) and/or add / remove | set_classes {keys, classes?, add?, remove?}
+[{"op":"rename","key":"resync","name":" x "},{"op":"remove_rule","sheet":"pause","rule":1}]
+= 185b1c1ccd39* 1/0 [] Agent: 2 edits -> 2 {}
+[{"op":"reorder","key":"title","to":"back"}]
+= . -> 1 {}
+[{"op":"delete","keys":"resync/icon_box"}]
+= . -> failed 0 delete ! op 0 (delete): delete works on document elements; 'resync/icon_box' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"wrap","keys":["box","title","resume/label"],"type":"Button"}]
+= . -> failed 0 wrap ! op 0 (wrap): No element 'box' in the document
+[{"op":"set_prop","keys":"quit_icon","prop":"text","value":1e+21}]
+= 2f3139c3b812* 2/0 [] Agent: set_prop -> 1 {}
+[{"op":"attach_sheet","id":"pause","attached":true}]
+= . -> 1 {}
+[{"op":"reset_override","keys":"title/x"},{"op":"add_rule","sheet":"hud","selector":"bad>>","style":{"row-gap":null,"--own":"auto"}}]
+= . -> failed 0 reset_override ! op 0 (reset_override): title is not a component instance
+redo
+= . -> false
+[{"op":"rename","key":"quit/none","name":" x "},{"op":"set_classes","keys":["panel","quit_2/label"],"classes":["panel","danger"],"add":["title"],"remove":["danger"]},{"op":"set_host_api","id":"stonebreak:session","version":null},{"op":"reorder","key":"quit/label","delta":-2}]
+= . -> failed 0 rename ! op 0 (rename): rename works on document elements; 'quit/none' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"bind","key":"title/x","target":"style:nope","path":"."},{"op":"delete","keys":["label","box_2"]},{"op":"add_instance","before":"quit","component":"stonebreak:ui/components/stone_button","as":"a0"}]
+= . -> failed 0 bind ! op 0 (bind): bind works on document elements; 'title/x' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"set_classes","keys":"resync/icon_box","remove":["danger"]}]
+= 027ec62d0d19* 3/0 [] Agent: set_classes -> 1 {}
+[{"op":"put_clip","clip":{"id":"x","duration":2,"tracks":[{"target":"title","property":"style:opacity","keys":[{"time":0,"value":0.0},{"time":0.5,"value":0.25},{"time":1,"value":0.5}]}]}}]
+= 0041e6a6dca8* 4/0 [] Agent: put_clip -> 1 {}
+[{"op":"move","keys":["#panel","#none"]},{"op":"set_prop","keys":"resync/icon_box","prop":"enabled","value":"50%"}]
+= . -> failed 0 move ! op 0 (move): No element named 'none'; names: [panel, quit, resume, root, statistics, title, x]
+[{"op":"attach_sheet","id":"Bad","attached":true},{"op":"reorder","key":"#title","to":"front"}]
+= . -> failed 0 attach_sheet ! op 0 (attach_sheet): the document would not save: No style sheet 'Bad' in the archive (document.json)
+[{"op":"set_token","sheet":"pause","name":"--accent","value":1e+21}]
+= a7dc15ceb16a* 5/0 [] Agent: set_token -> 1 {}
+[{"op":"set_style","keys":["resume/label","resync/icon_box","resync/icon_box"],"style":{"--own":"red","background-image":null}}]
+= be07d4f97c30* 6/0 [] Agent: set_style -> 1 {}
+[{"op":"create","type":"Label"}]
+= bf3e0e375cfe* 7/0 [label] Agent: create -> 1 {}
+[{"op":"set_classes","keys":["resync/icon_box","resync"],"classes":["panel"],"add":["title","title"],"remove":["danger","big"]}]
+= . -> failed 0 set_classes ! op 0 (set_classes): 'resync/icon_box' is inside a component: use add/remove (an override adds or removes classes on top of the component's own)
+[{"op":"set_prop","keys":["resync","quit_icon","quit_2/label"],"prop":"enabled","value":"#FF0000"}]
+= . -> failed 0 set_prop ! op 0 (set_prop): No element 'quit_2' in the document
+[{"op":"move_rule","sheet":"pause","rule":0,"delta":3},{"op":"rename","key":"resume","name":"a b"},{"op":"add_rule","sheet":"pause","selector":".a,.b","style":{"left":"red","--own":20.5}}]
+= . -> failed 1 rename ! op 1 (rename): 'a b' is not a valid name (letters, digits, _ and -)
+[{"op":"delete","keys":"resume"}]
+= 4790cd2e066f* 8/0 [panel] Agent: delete -> 1 {}
+[{"op":"clear_prop","keys":["box_2","quit/button","quit/label"],"prop":"text"}]
+= . -> failed 0 clear_prop ! op 0 (clear_prop): No element 'box_2' in the document
+[{"op":"set_data_source","key":"quit/none","path":null},{"op":"add_instance","parent":"root","index":4,"component":"stonebreak:ui/components/stone_button"}]
+= . -> failed 0 set_data_source ! op 0 (set_data_source): set_data_source works on document elements; 'quit/none' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"reset_override","keys":"quit_2/label"}]
+= . -> failed 0 reset_override ! op 0 (reset_override): No element 'quit_2' in the document
+redo
+= . -> false
+[{"op":"wrap","keys":"quit/button","type":"Box"}]
+= . -> failed 0 wrap ! op 0 (wrap): wrap works on document elements; 'quit/button' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"add_sheet","id":"open"},{"op":"clear_style","keys":["resync/icon_box","resume/label","resume"],"properties":["left","row-gap"]}]
+= . -> failed 1 clear_style ! op 1 (clear_style): No element 'resume' in the document
+[{"op":"create","type":"Toggle","props":{"text":"Text","enabled":0.1},"style":{"opacity":"red"},"as":"a0"}]
+= . -> refused 0 create: unknown widget type 'Toggle'; built-ins: [Box, Button, Canvas, DrawProvider, Image, Label, ListView, ScrollView, TextField] | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"create","parent":"quit","index":2,"type":"Button","classes":["title"],"as":"a0"},{"op":"create","parent":"quit","type":"ListView","props":{"value":"var(--accent)","source":5},"style":{"opacity":-0.0},"as":"a1"},{"op":"clear_prop","keys":["title/x"],"prop":"text"}]
+= . -> failed 0 create ! op 0 (create): Instance 'quit' cannot hold children
+[{"op":"reorder","key":"root","delta":1},{"op":"set_style","keys":"nobody","style":{"row-gap":[1,2],"color":"100%"}}]
+= . -> failed 0 reorder ! op 0 (reorder): The root has no siblings
+[{"op":"set_data_source","key":"quit/none","path":"a b"},{"op":"move_sheet","id":"stonebreak:ui/themes/stone","delta":1}]
+= . -> failed 0 set_data_source ! op 0 (set_data_source): set_data_source works on document elements; 'quit/none' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"set_data_source","key":"label","path":null},{"op":"create","type":"Label","as":"a0"}]
+= 72eb69a91d7c* 9/0 [label_2] Agent: 2 edits -> 2 {a0=[label_2]}
+[{"op":"remove_rule","sheet":"pause","rule":5},{"op":"set_classes","keys":"quit/none","add":["title","big"],"remove":["title","title"]}]
+= . -> failed 0 remove_rule ! op 0 (remove_rule): No rule #5
+[{"op":"bind","key":"quit_2","target":"prop:text","path":"."}]
+= . -> failed 0 bind ! op 0 (bind): No element 'quit_2' in the document
+[{"op":"delete","keys":["title/x"]}]
+= . -> failed 0 delete ! op 0 (delete): delete works on document elements; 'title/x' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"move","keys":"quit/label"},{"op":"rename","key":"box","name":"a b"},{"op":"add_instance","parent":"quit","index":-1,"component":"stonebreak:ui/components/stone_button"},{"op":"create","type":"Toggle","style":{"no-such":0.1},"as":"a0"}]
+= . -> refused 3 create: unknown widget type 'Toggle'; built-ins: [Box, Button, Canvas, DrawProvider, Image, Label, ListView, ScrollView, TextField] | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"set_rule","sheet":"pause","rule":5}]
+= . -> 1 {}
+[{"op":"set_script","id":"x","source":"return {}"},{"op":"bind","key":"quit","target":"class:on","path":"session.name"},{"op":"set_prop","keys":"quit","prop":"text","value":2.5}]
+= 6088567a3a96* 10/0 [label_2] Agent: 3 edits -> 3 {}
+open d120 ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+[{"op":"unbind","key":"panel_2","target":"prop:text"},{"op":"clear_style","keys":"title/x","properties":["height","color"]}]
+= . -> failed 0 unbind ! op 0 (unbind): No element 'panel_2' in the document
+[{"op":"unbind","key":"panel_2","target":"style:display"},{"op":"set_classes","keys":"statistics","add":["title","big"],"remove":["title","panel"]},{"op":"set_classes","keys":"quit/none","add":["title","danger","title"],"remove":["danger"]}]
+= . -> failed 0 unbind ! op 0 (unbind): No element 'panel_2' in the document
+undo
+= . -> false
+[{"op":"add_rule","sheet":"pause","selector":"bad>>"},{"op":"set_style","keys":"title/x","style":{"opacity":"100%"}},{"op":"create","parent":"panel","index":-1,"type":"Label","style":{"left":10,"flex-direction":10}},{"op":"set_rule","sheet":"pause","rule":"#panel","style":{"no-such":true,"color":"50%","opacity":[1,2]}}]
+= . -> failed 0 add_rule ! op 0 (add_rule): Selector: unexpected 'b' at 0
+[{"op":"bind","key":"quit/none","target":"style:display","path":"session.name","mode":"two-way"},{"op":"create","parent":"label","slot":"icon","type":"TextField","classes":["title"],"props":{"value":[1,2]},"as":"a0"},{"op":"rename","key":"$a0","name":" x "},{"op":"add_rule","sheet":"pause","selector":".title","style":{"display":1,"opacity":1},"transitions":{"color":{"duration":2}}}]
+= . -> failed 0 bind ! op 0 (bind): bind works on document elements; 'quit/none' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"create","type":"ListView","name":"fresh","classes":["title"],"style":{"width":20.5,"font-size":"100%"},"as":"a0"},{"op":"clear_style","keys":"$a0","properties":["color","background-image"]},{"op":"move","keys":"$a0","before":"nobody"}]
+= . -> failed 2 move ! op 2 (move): No element 'nobody' in the document
+[{"op":"create","parent":"resync/icon_box","type":"ScrollView","props":{"source":true,"value":true},"style":{"color":"50%","font-size":0.1},"bindings":[{"target":"prop:text","path":".","converter":"upper"}]},{"op":"set_classes","keys":["quit_icon"],"classes":["danger","big"],"add":["danger","danger","panel"],"remove":["panel","big","danger"]},{"op":"move_rule","sheet":"pause","rule":3,"delta":-3},{"op":"bind","key":"quit_2","target":"class:on","path":".label"}]
+= . -> failed 0 create ! op 0 (create): parent works on document elements; 'resync/icon_box' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"clear_style","keys":["quit/label","resume/label"],"properties":["--own","display"]},{"op":"attach_sheet","id":"Bad","attached":false}]
+= . -> 2 {}
+redo
+= . -> false
+[{"op":"wrap","keys":"quit/none","type":"Button"}]
+= . -> failed 0 wrap ! op 0 (wrap): wrap works on document elements; 'quit/none' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"create","parent":"quit_2/label","type":"Label","props":{"text":null},"style":{"display":"red","left":"#FF0000","opacity":10}},{"op":"add_sheet","id":"pause"},{"op":"clear_prop","keys":"quit/label","prop":"text"}]
+= . -> failed 0 create ! op 0 (create): parent works on document elements; 'quit_2/label' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"move","keys":"resync"}]
+= 4217cf1ad0d1* 1/0 [resync] Agent: move -> 1 {}
+[{"op":"remove_clip","id":"behaviors"},{"op":"clear_style","keys":["title_2"],"properties":["position","position"]},{"op":"set_style","keys":"quit/button","style":{"display":"red"}},{"op":"set_prop","keys":["scroll_view"],"prop":"enabled","value":[1,2]}]
+= . -> failed 0 remove_clip ! op 0 (remove_clip): No animation 'behaviors'
+[{"op":"remove_dependency","id":"stonebreak:ui/scripts/common","force":false}]
+= . -> failed 0 remove_dependency ! op 0 (remove_dependency): 'stonebreak:ui/scripts/common' is still used by the document's content (pass force:true to remove it anyway)
+[{"op":"remove_clip","id":"Bad"}]
+= . -> failed 0 remove_clip ! op 0 (remove_clip): No animation 'Bad'
+[{"op":"set_prop","keys":"quit_2/label","prop":"enabled","value":1e+21},{"op":"clear_style","keys":"resync","properties":["position","color"]}]
+= . -> failed 0 set_prop ! op 0 (set_prop): No element 'quit_2' in the document
+[{"op":"add_rule","sheet":"pause","selector":"bad>>","style":{"height":5,"position":5},"transitions":{"opacity":{"duration":2}}},{"op":"clear_prop","keys":"resync/icon_box","prop":"label"},{"op":"set_prop","keys":"title","prop":"value","value":"50%"},{"op":"reset_override","keys":"quit/none"}]
+= . -> failed 0 add_rule ! op 0 (add_rule): Selector: unexpected 'b' at 0
+[{"op":"wrap","keys":"resume/label","type":"ScrollView","as":"a0"},{"op":"set_data_source","key":"resync","path":"session"}]
+= . -> failed 0 wrap ! op 0 (wrap): wrap works on document elements; 'resume/label' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"bind","key":"resync","target":"style:display","path":"a b"},{"op":"add_sheet","id":"x"},{"op":"move","keys":"panel_2","parent":"panel"},{"op":"put_clip","clip":{"id":"Bad","duration":2,"tracks":[{"target":"panel","property":"prop:value","keys":[{"time":0.25,"value":0.125},{"time":1,"value":0.5}]}]}}]
+= . -> failed 2 move ! op 2 (move): No element 'panel_2' in the document
+[{"op":"create","type":"TextField","name":"title","classes":["danger","big"],"as":"a0"},{"op":"move_rule","sheet":"pause","rule":"*","delta":-2}]
+= . -> failed 0 create ! op 0 (create): Another element is already named 'title'
+redo
+= . -> false
+[{"op":"set_param","key":"label","param":"label","value":"#FF0000"}]
+= . -> failed 0 set_param ! op 0 (set_param): No element 'label' in the document
+[{"op":"put_clip","clip":{"id":"pause","duration":2,"tracks":[{"target":"panel","property":"prop:value","keys":[{"time":0.5,"value":0.25}]}]}},{"op":"put_clip","clip":{"id":"behaviors","duration":1,"tracks":[{"target":"nobody","property":"prop:value","keys":[{"time":0,"value":0.0},{"time":0.25,"value":0.125}]}]}},{"op":"set_prop","keys":"quit/button","prop":"text","value":0.1},{"op":"set_classes","keys":"resync","classes":["danger","panel"],"remove":["big","title"]}]
+= . -> failed 1 put_clip ! op 1 (put_clip): the document would not save: No node with id 'nobody' (animations/behaviors.anim.json)
+[{"op":"set_classes","keys":"resume"},{"op":"set_script","id":"behaviors","source":"return {}"}]
+= . -> refused 0 set_classes: give classes (replace) and/or add / remove | set_classes {keys, classes?, add?, remove?}
+[{"op":"create","parent":"panel","type":"ScrollView","name":"title","as":"a0"},{"op":"delete","keys":"$a0/label"},{"op":"set_rule","sheet":"pause","rule":"#panel","selector":"#frame Label","style":{"height":0.1,"position":"auto"}}]
+= . -> failed 0 create ! op 0 (create): Another element is already named 'title'
+[{"op":"set_classes","keys":["title/x"],"add":["big","title","title"]},{"op":"set_rule","sheet":"pause","rule":0,"selector":".title"}]
+= . -> failed 0 set_classes ! op 0 (set_classes): 'title' is not a component instance, so 'title/x' names nothing (internal keys are <instance>/<node>)
+[{"op":"remove_clip","id":"x"},{"op":"duplicate","keys":"label"}]
+= . -> failed 0 remove_clip ! op 0 (remove_clip): No animation 'x'
+[{"op":"set_style","keys":["quit/none"],"style":{"height":null,"flex-direction":5}},{"op":"set_prop","keys":["title/x"],"prop":"text","value":[1,2]}]
+= . -> failed 0 set_style ! op 0 (set_style): Component stonebreak:ui/components/stone_button has no element 'none'; its elements: [button, icon_box, label] (ui_tree with internals:true lists keys)
+[{"op":"create","parent":"quit","type":"Box","style":{"opacity":20.5,"width":null,"row-gap":0.1},"as":"a0"},{"op":"set_rule","sheet":"pause","rule":3,"style":{"row-gap":null,"opacity":null}}]
+= . -> failed 0 create ! op 0 (create): Instance 'quit' cannot hold children
+[{"op":"move_sheet","id":"stonebreak:ui/themes/stone","delta":-1}]
+= . -> 1 {}
+redo
+= . -> false
+[{"op":"set_code_behind","module":null},{"op":"rename","key":"resync","name":" x "}]
+= 63eda4e5f9e7* 2/0 [resync] Agent: 2 edits -> 2 {}
+[{"op":"set_code_behind","module":null},{"op":"clear_prop","keys":"quit","prop":"text"},{"op":"remove_graph","id":"Bad"}]
+= . -> failed 2 remove_graph ! op 2 (remove_graph): No graph 'Bad'; graphs: [behaviors]
+[{"op":"set_param","key":"resync","param":"label","value":0.1}]
+= b348a20e6ce8* 3/0 [resync] Agent: set_param -> 1 {}
+[{"op":"move_sheet","id":"hud","delta":0},{"op":"bind","key":"panel_2","target":"style:display","path":"."}]
+= . -> failed 1 bind ! op 1 (bind): No element 'panel_2' in the document
+[{"op":"set_data_source","key":"quit","path":"session"}]
+= cfc24b0e1c4e* 4/0 [resync] Agent: set_data_source -> 1 {}
+[{"op":"clear_prop","keys":"quit/button","prop":"text"},{"op":"set_prop","keys":["resume"],"prop":"value","value":5}]
+= 67d0e5e9f966* 5/0 [resync] Agent: 2 edits -> 2 {}
+[{"op":"unbind","key":"quit/none","target":"style:display"},{"op":"move","keys":"title"},{"op":"add_instance","parent":"quit","component":"stonebreak:ui/components/stone_button","as":"a0"},{"op":"set_style","keys":"$a0","style":{"position":"100%","flex-direction":"100%"}}]
+= . -> failed 0 unbind ! op 0 (unbind): unbind works on document elements; 'quit/none' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"create","parent":"quit","index":0,"type":"Slider","id":"root","as":"a0"},{"op":"rename","key":"quit","name":" x "}]
+= . -> refused 0 create: unknown widget type 'Slider'; built-ins: [Box, Button, Canvas, DrawProvider, Image, Label, ListView, ScrollView, TextField] | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"bind","key":"quit_2/label","target":"style:nope","path":"a b","converter":"upper"},{"op":"set_style","keys":["title_2","quit/button","statistics"],"style":{"display":"auto","row-gap":20.5,"no-such":null}},{"op":"set_param","key":"quit","param":"label","value":[1,2]}]
+= . -> failed 0 bind ! op 0 (bind): bind works on document elements; 'quit_2/label' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"move_rule","sheet":"pause","rule":"*","delta":2},{"op":"set_prop","keys":"quit/button","prop":"value","value":0.1}]
+= . -> failed 0 move_rule ! op 0 (move_rule): Sheet 'pause' has no rule '*'; rules: [.panel, #panel > Label.title, Instance .danger:hover, Instance .danger:selected]
+[{"op":"duplicate","keys":"quit","as":"a0"},{"op":"move","keys":"$a0","parent":"resync"}]
+= . -> failed 1 move ! op 1 (move): Instance 'resync' cannot hold children
+[{"op":"create","parent":"panel","index":5,"type":"ListView","style":{"flex-direction":10,"opacity":{"b":1,"a":[1,null]}},"as":"a0"}]
+= . -> failed 0 create ! op 0 (create): the document would not save: flex-direction: expected one of [column, column-reverse, row, row-reverse] (document.json); opacity: expected a number in [0, 1] (document.json)
+[{"op":"move","keys":"title","parent":"quit"}]
+= . -> failed 0 move ! op 0 (move): Instance 'quit' cannot hold children

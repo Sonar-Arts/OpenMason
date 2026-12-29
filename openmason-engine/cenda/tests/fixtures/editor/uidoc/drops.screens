@@ -1,0 +1,639 @@
+# Where a drop goes, in rows and columns, turned around, beside absolute elements and components.
+open pause ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+delete panel
+= ~7e54ae1155de* 1/0 [root] Delete panel
+create Box root - end {"style":{"width":300,"height":200,"flex-direction":"row","position":"absolute","left":10,"top":20,"column-gap":8,"padding-left":6}}
+= ~704c1813062e* 2/0 [box] Add Box
+rename box row
+= ~f1a94305be55* 3/0 [box] Rename box
+create Box box - end {"style":{"width":40,"height":50}}
+= ~5307d9b86cea* 4/0 [box_2] Add Box
+create Box box - end {"style":{"width":60,"height":60}}
+= ~f5e0c64848ad* 5/0 [box_3] Add Box
+create Box box - end {"style":{"width":30,"height":70}}
+= ~f1334882ed65* 6/0 [box_4] Add Box
+create Box root - end {"style":{"width":200,"height":300,"position":"absolute","left":340,"top":20,"row-gap":5}}
+= ~7a7ed6da0788* 7/0 [box_5] Add Box
+rename box_5 column
+= ~5eb355e140e1* 8/0 [box_5] Rename box_5
+create Box box_5 - end {"style":{"width":100,"height":30}}
+= ~2d8f1da8696d* 9/0 [box_6] Add Box
+create Box box_5 - end {"style":{"width":100,"height":0}}
+= ~aac6f369dcd9* 10/0 [box_7] Add Box
+create Box box_5 - end {"style":{"width":100,"height":50}}
+= ~c7533e0f088e* 11/0 [box_8] Add Box
+create Box box_5 - end {"style":{"width":100,"height":40}}
+= ~bf666d4cfc47* 12/0 [box_9] Add Box
+create Box box_5 - 1 {"style":{"width":20,"height":20,"position":"absolute","left":5,"top":5}}
+= ~2808d44b3177* 13/0 [box_10] Add Box
+create Box root - end {"style":{"width":260,"height":90,"flex-direction":"row-reverse","position":"absolute","left":10,"top":240}}
+= ~4043a607e1ec* 14/0 [box_11] Add Box
+create Button box_11 - end {"style":{"width":50,"height":30}}
+= ~3359061ba086* 15/0 [button] Add Button
+create Button box_11 - end {"style":{"width":40,"height":30}}
+= ~e2ba058be2b1* 16/0 [button_2] Add Button
+create Box root - end {"style":{"width":150,"height":140,"flex-direction":"column-reverse","position":"absolute","left":560,"top":20}}
+= ~0cb3ca656021* 17/0 [box_12] Add Box
+create Label box_12 - end {"style":{"width":60,"height":30}}
+= ~9ce05cd66e27* 18/0 [label] Add Label
+create Label box_12 - end {"style":{"width":60,"height":40}}
+= ~b74a1f6560e1* 19/0 [label_2] Add Label
+create Box root - end {"style":{"width":80,"height":60,"position":"absolute","left":560,"top":200}}
+= ~aa496de878cd* 20/0 [box_13] Add Box
+ids
+= . -> [root,box,box_2,box_3,box_4,box_5,box_6,box_10,box_7,box_8,box_9,box_11,button,button_2,box_12,label,label_2,box_13]
+lay 800 600 1 1
+= . -> root 0.0 0.0 800.0 600.0 | box 10.0 20.0 300.0 200.0 | box_2 16.0 20.0 40.0 50.0 | box_3 64.0 20.0 60.0 60.0 | box_4 132.0 20.0 30.0 70.0 | box_5 340.0 20.0 200.0 300.0 | box_6 340.0 20.0 100.0 30.0 | box_10 345.0 25.0 20.0 20.0 | box_7 340.0 55.0 100.0 0.0 | box_8 340.0 60.0 100.0 50.0 | box_9 340.0 115.0 100.0 40.0 | box_11 10.0 240.0 260.0 90.0 | button 220.0 240.0 50.0 30.0 | button_2 180.0 240.0 40.0 30.0 | box_12 560.0 20.0 150.0 140.0 | label 560.0 130.0 60.0 30.0 | label_2 560.0 90.0 60.0 40.0 | box_13 560.0 200.0 80.0 60.0
+drop 172.3 215.4 []
+= . -> box box 3 164.0 20.0 164.0 90.0
+drop 677.4 187.0 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 43.8 0.3 ["root"]
+= . -> nowhere
+drop 344.6 218.1 []
+= . -> box_5 box_5 5 340.0 157.0 440.0 157.0
+drop 736.8 185.5 ["root"]
+= . -> nowhere
+drop 404.5 155.8 ["root"]
+= . -> nowhere
+drop 107.2 252.1 ["root"]
+= . -> nowhere
+drop 684.7 152.9 []
+= . -> box_12 box_12 0 560.0 128.0 620.0 128.0
+drop 495.2 20.9 ["root"]
+= . -> nowhere
+drop 708.3 12.3 ["root"]
+= . -> nowhere
+drop 18.1 345.5 ["box_2"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 438.1 367.7 ["box_2"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 527.0 368.0 ["box_2"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 537.5 228.6 []
+= . -> box_5 box_5 5 340.0 157.0 440.0 157.0
+drop 649.8 34.5 []
+= . -> box_12 box_12 2 560.0 132.0 620.0 132.0
+drop 363.7 99.5 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 319.9 248.8 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 308.8 332.6 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 256.4 232.0 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 168.1 131.4 []
+= . -> box box 3 164.0 20.0 164.0 90.0
+drop 633.0 396.4 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 513.2 277.9 []
+= . -> box_5 box_5 5 340.0 157.0 440.0 157.0
+drop 713.7 361.4 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 72.5 260.5 ["box_5","box_7"]
+= . -> box_11 box_11 2 222.0 240.0 222.0 270.0
+drop 614.5 227.3 []
+= . -> box_13 box_13 0 564.0 204.0 636.0 204.0
+drop 87.7 190.2 ["box_5","box_7"]
+= . -> box box 1 60.0 20.0 60.0 80.0
+drop 732.4 30.8 ["root"]
+= . -> nowhere
+drop 44.6 358.3 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 213.9 306.4 ["root"]
+= . -> nowhere
+drop 83.6 240.0 ["root"]
+= . -> nowhere
+drop 28.5 286.0 []
+= . -> box_11 box_11 2 222.0 240.0 222.0 270.0
+drop 405.4 368.4 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 371.5 399.4 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 0.4 38.8 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 18.4 74.9 ["box_2"]
+= . -> box box 0 14.0 20.0 14.0 70.0
+drop 212.3 101.7 ["box_5","box_7"]
+= . -> box box 3 164.0 20.0 164.0 90.0
+drop 26.6 346.5 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 263.3 51.0 ["root"]
+= . -> nowhere
+drop 276.5 181.5 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 282.7 346.1 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 411.6 246.2 ["root"]
+= . -> nowhere
+drop 372.7 169.6 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 528.1 374.3 ["box_2"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 723.5 206.1 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 247.5 314.3 ["box"]
+= . -> box_11 box_11 0 218.0 240.0 218.0 270.0
+drop 229.6 147.5 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 466.0 19.3 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 242.7 137.9 []
+= . -> box box 3 164.0 20.0 164.0 90.0
+drop 448.6 108.0 ["box_2"]
+= . -> box_5 box_5 4 340.0 112.5 440.0 112.5
+drop 11.5 19.5 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 10.8 144.5 ["box_5","box_7"]
+= . -> box box 0 14.0 20.0 14.0 70.0
+drop 335.0 235.0 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 127.2 70.0 ["root"]
+= . -> nowhere
+drop 270.0 236.2 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 581.5 37.5 ["root"]
+= . -> nowhere
+drop 15.1 225.5 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 92.9 197.5 ["box_5","box_7"]
+= . -> box box 1 60.0 20.0 60.0 80.0
+drop 593.8 91.7 []
+= . -> box_12 box_12 2 560.0 132.0 620.0 132.0
+drop 500.2 258.1 []
+= . -> box_5 box_5 5 340.0 157.0 440.0 157.0
+drop 70.9 125.4 []
+= . -> box box 1 60.0 20.0 60.0 80.0
+drop 497.8 85.9 ["root"]
+= . -> nowhere
+drop 632.4 63.6 []
+= . -> box_12 box_12 2 560.0 132.0 620.0 132.0
+drop 547.8 83.3 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 331.1 86.1 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 20.3 382.8 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 596.0 334.6 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 638.5 132.7 ["root"]
+= . -> nowhere
+drop 473.2 321.5 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 434.2 165.6 ["box"]
+= . -> box_5 box_5 5 340.0 157.0 440.0 157.0
+drop 586.4 104.8 []
+= . -> box_12 box_12 2 560.0 132.0 620.0 132.0
+drop 467.5 112.6 ["box"]
+= . -> box_5 box_5 4 340.0 112.5 440.0 112.5
+drop 300.1 367.8 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 143.7 188.3 ["root"]
+= . -> nowhere
+drop 650.6 394.7 ["box_2"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 411.4 394.2 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 160.5 296.9 ["root"]
+= . -> nowhere
+drop 556.3 297.9 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 400.2 355.3 ["root"]
+= . -> nowhere
+drop 45.7 233.4 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 84.4 94.0 []
+= . -> box box 1 60.0 20.0 60.0 80.0
+drop 668.2 276.0 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 662.9 359.4 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 31.8 189.8 []
+= . -> box box 0 14.0 20.0 14.0 70.0
+drop 123.0 116.5 ["box_5","box_7"]
+= . -> box box 2 128.0 20.0 128.0 90.0
+drop 9.8 212.5 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 694.6 242.9 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 88.4 388.7 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 350.5 311.8 []
+= . -> box_5 box_5 5 340.0 157.0 440.0 157.0
+drop 159.5 44.5 ["root"]
+= . -> nowhere
+drop 83.8 92.0 []
+= . -> box box 1 60.0 20.0 60.0 80.0
+drop 681.7 321.5 ["root"]
+= . -> nowhere
+drop 681.0 192.4 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 637.6 15.2 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 180.0 245.3 ["box"]
+= . -> button_2 button_2 0 184.0 244.0 216.0 244.0
+drop 310.1 186.5 ["root"]
+= . -> nowhere
+drop 605.5 342.1 ["root"]
+= . -> nowhere
+drop 89.5 45.5 []
+= . -> box_3 box_3 0 68.0 24.0 120.0 24.0
+drop 354.7 8.4 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 59.2 198.4 []
+= . -> box box 1 60.0 20.0 60.0 80.0
+drop 112.0 24.1 ["box_2"]
+= . -> box_3 box_3 0 68.0 24.0 120.0 24.0
+drop 477.0 232.6 []
+= . -> box_5 box_5 5 340.0 157.0 440.0 157.0
+drop 192.4 395.1 ["box_2"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 87.2 220.0 ["box_5","box_7"]
+= . -> box box 1 60.0 20.0 60.0 80.0
+drop 533.7 317.1 ["box"]
+= . -> box_5 box_5 5 340.0 157.0 440.0 157.0
+drop 128.0 146.2 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 479.5 214.2 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 591.9 247.3 ["box_2"]
+= . -> box_13 box_13 0 564.0 204.0 636.0 204.0
+drop 34.5 249.1 ["root"]
+= . -> nowhere
+drop 518.6 165.3 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 306.6 2.3 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 394.2 276.5 []
+= . -> box_5 box_5 5 340.0 157.0 440.0 157.0
+drop 593.3 85.9 []
+= . -> box_12 box_12 2 560.0 132.0 620.0 132.0
+drop 650.4 374.3 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 716.8 221.4 ["root"]
+= . -> nowhere
+drop 190.3 183.0 []
+= . -> box box 3 164.0 20.0 164.0 90.0
+drop 694.6 291.3 ["root"]
+= . -> nowhere
+drop 656.1 316.0 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 75.9 123.9 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 71.8 233.0 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 347.8 90.6 ["box_2"]
+= . -> box_8 box_8 0 344.0 64.0 436.0 64.0
+drop 28.0 32.2 []
+= . -> box_2 box_2 0 20.0 24.0 52.0 24.0
+drop 486.1 147.2 ["root"]
+= . -> nowhere
+drop 12.5 335.8 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 14.0 41.6 ["box_2"]
+= . -> box box 0 14.0 20.0 14.0 70.0
+drop 618.0 380.7 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 218.0 31.0 ["root"]
+= . -> nowhere
+drop 414.9 209.2 []
+= . -> box_5 box_5 5 340.0 157.0 440.0 157.0
+drop 74.5 298.3 ["box"]
+= . -> box_11 box_11 2 222.0 240.0 222.0 270.0
+drop 40.5 126.3 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 129.4 26.3 []
+= . -> box box 2 128.0 20.0 128.0 90.0
+drop 476.2 178.9 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 556.4 154.5 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 441.6 375.2 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 306.6 28.7 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 170.3 371.4 ["root"]
+= . -> nowhere
+drop 551.8 60.1 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 418.5 229.8 ["box"]
+= . -> box_5 box_5 5 340.0 157.0 440.0 157.0
+drop 505.7 58.3 ["box_2"]
+= . -> box_5 box_5 3 340.0 55.0 440.0 55.0
+drop 663.6 55.5 []
+= . -> box_12 box_12 2 560.0 132.0 620.0 132.0
+drop 366.0 190.8 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 380.4 174.4 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 634.3 50.2 ["root"]
+= . -> nowhere
+drop 143.4 232.2 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 691.4 339.9 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 705.3 114.8 ["box_5","box_7"]
+= . -> box_12 box_12 1 560.0 125.0 620.0 125.0
+drop 632.2 236.1 ["box"]
+= . -> box_13 box_13 0 564.0 204.0 636.0 204.0
+drop 430.6 103.2 []
+= . -> box_8 box_8 0 344.0 64.0 436.0 64.0
+drop 223.9 103.6 ["root"]
+= . -> nowhere
+drop 280.1 64.8 []
+= . -> box box 3 164.0 20.0 164.0 90.0
+drop 172.9 190.5 ["root"]
+= . -> nowhere
+lay 800 600 1.5 1
+= . -> root 0.0 0.0 800.0 600.0 | box 15.0 30.0 450.0 300.0 | box_2 24.0 30.0 60.0 75.0 | box_3 96.0 30.0 90.0 90.0 | box_4 198.0 30.0 45.0 105.0 | box_5 510.0 30.0 300.0 450.0 | box_6 510.0 30.0 150.0 45.0 | box_10 518.0 38.0 30.0 30.0 | box_7 510.0 83.0 150.0 0.0 | box_8 510.0 90.0 150.0 75.0 | box_9 510.0 173.0 150.0 60.0 | box_11 15.0 360.0 390.0 135.0 | button 330.0 360.0 75.0 45.0 | button_2 270.0 360.0 60.0 45.0 | box_12 840.0 30.0 225.0 210.0 | label 840.0 195.0 90.0 45.0 | label_2 840.0 135.0 90.0 60.0 | box_13 840.0 300.0 120.0 90.0
+drop 139.3 594.7 ["box_2"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 700.0 119.5 ["box"]
+= . -> box_5 box_5 3 510.0 82.5 660.0 82.5
+drop 833.8 492.1 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 22.9 595.6 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 855.9 237.2 ["box_5","box_7"]
+= . -> box_12 box_12 0 840.0 193.0 930.0 193.0
+drop 881.3 22.7 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 890.4 387.2 ["root"]
+= . -> nowhere
+drop 673.7 575.0 ["root"]
+= . -> nowhere
+drop 250.4 533.6 ["root"]
+= . -> nowhere
+drop 254.9 108.2 ["box_5","box_7"]
+= . -> box box 3 245.0 30.0 245.0 135.0
+drop 673.5 17.2 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 165.6 22.2 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 420.4 436.0 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 113.6 154.8 []
+= . -> box box 1 90.0 30.0 90.0 120.0
+drop 31.3 268.7 ["box_5","box_7"]
+= . -> box box 0 22.0 30.0 22.0 105.0
+drop 673.9 -0.8 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 328.1 224.7 []
+= . -> box box 3 245.0 30.0 245.0 135.0
+drop 206.1 349.0 ["box_2"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 387.9 324.3 []
+= . -> box box 3 245.0 30.0 245.0 135.0
+drop 882.8 41.1 ["box_2"]
+= . -> box_12 box_12 2 840.0 197.0 930.0 197.0
+drop 108.1 531.7 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 92.4 564.5 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 676.8 217.9 ["box_2"]
+= . -> box_5 box_5 5 510.0 235.0 660.0 235.0
+drop 292.0 403.9 ["box_5","box_7"]
+= . -> button_2 button_2 0 274.0 364.0 326.0 364.0
+drop 943.9 489.5 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 753.0 576.6 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 563.9 313.0 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 491.4 208.1 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 290.9 435.4 ["box_5","box_7"]
+= . -> box_11 box_11 2 332.0 360.0 332.0 405.0
+drop 177.9 385.6 ["box_5","box_7"]
+= . -> box_11 box_11 2 332.0 360.0 332.0 405.0
+drop 145.3 219.3 ["box_5","box_7"]
+= . -> box box 2 192.0 30.0 192.0 135.0
+drop 451.5 60.5 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 137.1 195.6 ["box_5","box_7"]
+= . -> box box 1 90.0 30.0 90.0 120.0
+drop 647.8 249.2 []
+= . -> box_5 box_5 5 510.0 235.0 660.0 235.0
+drop 645.7 271.9 []
+= . -> box_5 box_5 5 510.0 235.0 660.0 235.0
+drop 781.1 421.8 []
+= . -> box_5 box_5 5 510.0 235.0 660.0 235.0
+drop 714.4 451.5 ["box"]
+= . -> box_5 box_5 5 510.0 235.0 660.0 235.0
+drop 573.7 232.1 []
+= . -> box_9 box_9 0 514.0 177.0 656.0 177.0
+drop 262.2 226.9 ["root"]
+= . -> nowhere
+drop 132.2 284.6 []
+= . -> box box 1 90.0 30.0 90.0 120.0
+drop 243.4 460.2 []
+= . -> box_11 box_11 2 332.0 360.0 332.0 405.0
+drop 874.6 566.8 ["box_2"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 539.2 461.9 []
+= . -> box_5 box_5 5 510.0 235.0 660.0 235.0
+drop 495.5 597.4 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 266.8 55.3 []
+= . -> box box 3 245.0 30.0 245.0 135.0
+drop 562.2 545.5 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 180.8 109.4 ["box_2"]
+= . -> box_3 box_3 0 100.0 34.0 182.0 34.0
+drop 668.5 231.7 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 124.1 362.8 ["root"]
+= . -> nowhere
+drop 395.4 112.2 ["box"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 166.2 103.2 ["root"]
+= . -> nowhere
+drop 246.4 467.9 []
+= . -> box_11 box_11 2 332.0 360.0 332.0 405.0
+drop 841.5 264.1 ["box_2"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 949.1 226.8 ["box"]
+= . -> box_12 box_12 0 840.0 193.0 930.0 193.0
+drop 905.7 182.3 ["box_2"]
+= . -> box_12 box_12 1 840.0 187.5 930.0 187.5
+drop 976.9 410.4 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 895.2 398.9 []
+= . -> root root 5 4.0 4.0 796.0 4.0
+drop 599.4 434.7 []
+= . -> box_5 box_5 5 510.0 235.0 660.0 235.0
+drop 103.0 452.4 []
+= . -> box_11 box_11 2 332.0 360.0 332.0 405.0
+drop 489.3 311.8 ["box_2"]
+= . -> root root 5 4.0 4.0 796.0 4.0
+lay 1000 500 0.75 2
+= . -> root 0.0 0.0 1000.0 500.0 | box 15.0 30.0 450.0 300.0 | box_2 24.0 30.0 60.0 75.0 | box_3 96.0 30.0 90.0 90.0 | box_4 198.0 30.0 45.0 105.0 | box_5 510.0 30.0 300.0 450.0 | box_6 510.0 30.0 150.0 45.0 | box_10 518.0 38.0 30.0 30.0 | box_7 510.0 83.0 150.0 0.0 | box_8 510.0 90.0 150.0 75.0 | box_9 510.0 173.0 150.0 60.0 | box_11 15.0 360.0 390.0 135.0 | button 330.0 360.0 75.0 45.0 | button_2 270.0 360.0 60.0 45.0 | box_12 840.0 30.0 225.0 210.0 | label 840.0 195.0 90.0 45.0 | label_2 840.0 135.0 90.0 60.0 | box_13 840.0 300.0 120.0 90.0
+drop 194.9 374.3 []
+= . -> box_11 box_11 2 332.0 360.0 332.0 405.0
+drop 32.2 237.7 ["box_5","box_7"]
+= . -> box box 0 22.0 30.0 22.0 105.0
+drop 946.5 49.1 []
+= . -> box_12 box_12 2 840.0 197.0 930.0 197.0
+drop 958.8 427.6 []
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 464.6 38.0 []
+= . -> box box 3 245.0 30.0 245.0 135.0
+drop 20.6 294.9 ["box"]
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 73.2 256.4 []
+= . -> box box 1 90.0 30.0 90.0 120.0
+drop 319.7 417.2 ["box_5","box_7"]
+= . -> box_11 box_11 1 337.5 360.0 337.5 405.0
+drop 691.9 34.0 ["root"]
+= . -> nowhere
+drop 599.1 444.6 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 75.4 477.2 ["root"]
+= . -> nowhere
+drop 201.1 25.7 []
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 434.2 362.1 ["box_2"]
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 312.4 376.6 ["box_2"]
+= . -> button_2 button_2 0 274.0 364.0 326.0 364.0
+drop 73.3 92.1 []
+= . -> box_2 box_2 0 28.0 34.0 80.0 34.0
+drop 388.5 224.5 []
+= . -> box box 3 245.0 30.0 245.0 135.0
+drop 535.1 199.7 ["box_5","box_7"]
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 486.5 6.3 ["box_2"]
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 755.9 189.7 []
+= . -> box_5 box_5 4 510.0 169.0 660.0 169.0
+drop 452.7 13.1 []
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 363.8 174.9 ["box"]
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 358.3 189.9 []
+= . -> box box 3 245.0 30.0 245.0 135.0
+drop 803.2 120.5 []
+= . -> box_5 box_5 3 510.0 82.5 660.0 82.5
+drop 139.2 218.1 []
+= . -> box box 1 90.0 30.0 90.0 120.0
+drop 154.9 5.8 ["box"]
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 400.8 76.6 []
+= . -> box box 3 245.0 30.0 245.0 135.0
+drop 135.0 290.2 ["box_2"]
+= . -> box box 1 90.0 30.0 90.0 120.0
+drop 487.7 24.0 []
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 400.1 149.2 []
+= . -> box box 3 245.0 30.0 245.0 135.0
+drop 702.0 19.8 ["box_2"]
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 34.3 234.2 []
+= . -> box box 0 22.0 30.0 22.0 105.0
+drop 237.8 183.7 []
+= . -> box box 3 245.0 30.0 245.0 135.0
+drop 160.6 296.9 []
+= . -> box box 2 192.0 30.0 192.0 135.0
+drop 912.3 283.3 ["root"]
+= . -> nowhere
+drop 726.3 128.4 ["root"]
+= . -> nowhere
+drop 941.7 377.8 []
+= . -> box_13 box_13 0 844.0 304.0 956.0 304.0
+drop 486.0 267.1 []
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 813.7 300.1 []
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 313.6 22.5 ["box_2"]
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 969.1 282.2 []
+= . -> root root 5 4.0 4.0 996.0 4.0
+drop 0 0 ["root"]
+= . -> nowhere
+open pause ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+style ["resume","quit","statistics"] height 40
+= 77ec4f3b7871* 1/0 [] Set height
+lay 640 480 1 1
+= . -> root 0.0 0.0 640.0 480.0 | panel 60.0 -40.0 520.0 560.0 | title 213.0 124.0 214.0 32.0 | resume 140.0 176.0 360.0 40.0 | resume/button 140.0 176.0 360.0 50.0 | resume/icon_box 140.0 193.0 16.0 16.0 | resume/label 156.0 191.0 141.0 20.0 | statistics 140.0 236.0 360.0 40.0 | statistics/button 140.0 236.0 360.0 50.0 | statistics/icon_box 140.0 253.0 16.0 16.0 | statistics/label 156.0 251.0 85.0 20.0 | resync 140.0 296.0 360.0 50.0 | resync/button 140.0 296.0 360.0 50.0 | resync/icon_box 140.0 313.0 16.0 16.0 | resync/label 156.0 311.0 72.0 20.0 | quit 140.0 366.0 360.0 40.0 | quit/button 140.0 366.0 360.0 50.0 | quit/icon_box 140.0 383.0 16.0 16.0 | quit_icon 140.0 383.0 16.0 0.0 | quit/label 156.0 381.0 116.0 20.0
+drop 62.6 325.2 []
+= . -> panel panel 4 140.0 356.0 500.0 356.0
+drop 104.9 12.8 []
+= . -> panel panel 0 213.0 122.0 427.0 122.0
+drop 117.0 242.2 []
+= . -> panel panel 2 140.0 226.0 500.0 226.0
+drop 124.4 467.3 ["box_2"]
+= . -> panel panel 5 140.0 408.0 500.0 408.0
+drop 214.3 227.1 []
+= . -> panel panel 2 140.0 226.0 500.0 226.0
+drop 601.4 11.6 []
+= . -> root root 0 60.0 -42.0 580.0 -42.0
+drop 479.8 301.3 ["box_2"]
+= . -> panel panel 3 140.0 286.0 500.0 286.0
+drop 51.6 137.3 ["root"]
+= . -> nowhere
+drop 261.4 241.1 ["box"]
+= . -> panel panel 2 140.0 226.0 500.0 226.0
+drop 210.5 324.8 ["box_2"]
+= . -> panel panel 4 140.0 356.0 500.0 356.0
+drop 107.6 353.8 ["box_5","box_7"]
+= . -> panel panel 4 140.0 356.0 500.0 356.0
+drop 243.9 449.8 []
+= . -> panel panel 5 140.0 408.0 500.0 408.0
+drop 590.7 171.0 ["box_2"]
+= . -> root root 0 60.0 -42.0 580.0 -42.0
+drop 277.8 210.6 ["box_5","box_7"]
+= . -> panel panel 2 140.0 226.0 500.0 226.0
+drop 305.0 125.7 []
+= . -> panel panel 0 213.0 122.0 427.0 122.0
+drop 322.0 360.1 ["box_5","box_7"]
+= . -> panel panel 4 140.0 356.0 500.0 356.0
+drop 444.5 455.5 []
+= . -> panel panel 5 140.0 408.0 500.0 408.0
+drop 94.3 339.7 []
+= . -> panel panel 4 140.0 356.0 500.0 356.0
+drop 525.7 39.6 ["box_5","box_7"]
+= . -> panel panel 0 213.0 122.0 427.0 122.0
+drop 431.9 42.1 []
+= . -> panel panel 0 213.0 122.0 427.0 122.0
+drop 382.4 383.7 []
+= . -> panel panel 4 140.0 356.0 500.0 356.0
+drop 561.7 418.0 ["box_2"]
+= . -> panel panel 5 140.0 408.0 500.0 408.0
+drop 295.9 416.4 ["box_5","box_7"]
+= . -> panel panel 5 140.0 408.0 500.0 408.0
+drop 210.2 174.5 []
+= . -> panel panel 1 140.0 166.0 500.0 166.0
+drop 120.7 376.6 []
+= . -> panel panel 4 140.0 356.0 500.0 356.0
+drop 213.3 146.0 ["box_2"]
+= . -> panel panel 1 140.0 166.0 500.0 166.0
+drop 47.2 309.8 []
+= . -> root root 1 60.0 522.0 580.0 522.0
+drop 438.9 469.2 ["box_5","box_7"]
+= . -> panel panel 5 140.0 408.0 500.0 408.0
+drop 87.3 472.9 []
+= . -> panel panel 5 140.0 408.0 500.0 408.0
+drop 143.3 464.1 []
+= . -> panel panel 5 140.0 408.0 500.0 408.0
+drop 543.7 245.0 ["box"]
+= . -> panel panel 2 140.0 226.0 500.0 226.0
+drop 498.8 288.1 ["root"]
+= . -> nowhere
+drop 564.5 374.4 ["box_2"]
+= . -> panel panel 4 140.0 356.0 500.0 356.0
+drop 109.6 33.4 ["root"]
+= . -> nowhere
+drop 515.1 285.1 ["root"]
+= . -> nowhere
+drop 618.3 91.6 []
+= . -> root root 0 60.0 -42.0 580.0 -42.0
+drop 50.3 220.6 []
+= . -> root root 0 60.0 -42.0 580.0 -42.0
+drop 527.4 325.1 []
+= . -> panel panel 4 140.0 356.0 500.0 356.0
+drop 409.0 364.3 ["root"]
+= . -> nowhere
+drop 446.2 190.4 ["box_5","box_7"]
+= . -> panel panel 1 140.0 166.0 500.0 166.0

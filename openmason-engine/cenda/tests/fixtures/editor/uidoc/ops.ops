@@ -1,0 +1,423 @@
+# Batches of ui_ops. First on elements, with everything that is refused before it runs.
+open pause ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+[]
+= . -> refused -1 The batch has no ops | "ops" is a non-empty array of {"op":...}; ops: create, add_instance, delete, move, duplicate, wrap, reorder, rename, set_prop, clear_prop, set_style, clear_style, set_classes, set_data_source, bind, unbind, set_param, reset_override, set_display_name, set_host_api, set_provider, add_sheet, attach_sheet, move_sheet, add_rule, set_rule, remove_rule, move_rule, set_token, set_script, set_code_behind, put_clip, remove_clip, put_state_machine, remove_state_machine, set_component_param, remove_component_param, set_component_event, remove_component_event, set_component_slot, remove_component_slot, put_graph, remove_graph, add_dependency, set_dependency, remove_dependency, embed_dependency, refresh_dependency, extract_dependency, relink_dependency, put_sprite_sheet
+{"ops":5}
+= . -> refused -1 The batch has no ops | "ops" is a non-empty array of {"op":...}; ops: create, add_instance, delete, move, duplicate, wrap, reorder, rename, set_prop, clear_prop, set_style, clear_style, set_classes, set_data_source, bind, unbind, set_param, reset_override, set_display_name, set_host_api, set_provider, add_sheet, attach_sheet, move_sheet, add_rule, set_rule, remove_rule, move_rule, set_token, set_script, set_code_behind, put_clip, remove_clip, put_state_machine, remove_state_machine, set_component_param, remove_component_param, set_component_event, remove_component_event, set_component_slot, remove_component_slot, put_graph, remove_graph, add_dependency, set_dependency, remove_dependency, embed_dependency, refresh_dependency, extract_dependency, relink_dependency, put_sprite_sheet
+{"ops":[]}
+= . -> refused -1 The batch has no ops | "ops" is a non-empty array of {"op":...}; ops: create, add_instance, delete, move, duplicate, wrap, reorder, rename, set_prop, clear_prop, set_style, clear_style, set_classes, set_data_source, bind, unbind, set_param, reset_override, set_display_name, set_host_api, set_provider, add_sheet, attach_sheet, move_sheet, add_rule, set_rule, remove_rule, move_rule, set_token, set_script, set_code_behind, put_clip, remove_clip, put_state_machine, remove_state_machine, set_component_param, remove_component_param, set_component_event, remove_component_event, set_component_slot, remove_component_slot, put_graph, remove_graph, add_dependency, set_dependency, remove_dependency, embed_dependency, refresh_dependency, extract_dependency, relink_dependency, put_sprite_sheet
+{"version":2,"ops":[{"op":"delete","keys":"title"}]}
+= . -> refused -1 Unsupported UI op batch version 2 | this build reads version 1
+[5]
+= . -> refused 0 ops[0] must be an object {"op":...} | null
+[{}]
+= . -> refused 0 ops[0] has no "op" | ops: create, add_instance, delete, move, duplicate, wrap, reorder, rename, set_prop, clear_prop, set_style, clear_style, set_classes, set_data_source, bind, unbind, set_param, reset_override, set_display_name, set_host_api, set_provider, add_sheet, attach_sheet, move_sheet, add_rule, set_rule, remove_rule, move_rule, set_token, set_script, set_code_behind, put_clip, remove_clip, put_state_machine, remove_state_machine, set_component_param, remove_component_param, set_component_event, remove_component_event, set_component_slot, remove_component_slot, put_graph, remove_graph, add_dependency, set_dependency, remove_dependency, embed_dependency, refresh_dependency, extract_dependency, relink_dependency, put_sprite_sheet
+[{"op":null}]
+= . -> refused 0 ops[0] has no "op" | ops: create, add_instance, delete, move, duplicate, wrap, reorder, rename, set_prop, clear_prop, set_style, clear_style, set_classes, set_data_source, bind, unbind, set_param, reset_override, set_display_name, set_host_api, set_provider, add_sheet, attach_sheet, move_sheet, add_rule, set_rule, remove_rule, move_rule, set_token, set_script, set_code_behind, put_clip, remove_clip, put_state_machine, remove_state_machine, set_component_param, remove_component_param, set_component_event, remove_component_event, set_component_slot, remove_component_slot, put_graph, remove_graph, add_dependency, set_dependency, remove_dependency, embed_dependency, refresh_dependency, extract_dependency, relink_dependency, put_sprite_sheet
+[{"op":7}]
+= . -> refused 0 Unknown op '7' | ops: create, add_instance, delete, move, duplicate, wrap, reorder, rename, set_prop, clear_prop, set_style, clear_style, set_classes, set_data_source, bind, unbind, set_param, reset_override, set_display_name, set_host_api, set_provider, add_sheet, attach_sheet, move_sheet, add_rule, set_rule, remove_rule, move_rule, set_token, set_script, set_code_behind, put_clip, remove_clip, put_state_machine, remove_state_machine, set_component_param, remove_component_param, set_component_event, remove_component_event, set_component_slot, remove_component_slot, put_graph, remove_graph, add_dependency, set_dependency, remove_dependency, embed_dependency, refresh_dependency, extract_dependency, relink_dependency, put_sprite_sheet
+[{"op":"set_porp","keys":"title"}]
+= . -> refused 0 Unknown op 'set_porp' (did you mean 'set_prop'?) | ops: create, add_instance, delete, move, duplicate, wrap, reorder, rename, set_prop, clear_prop, set_style, clear_style, set_classes, set_data_source, bind, unbind, set_param, reset_override, set_display_name, set_host_api, set_provider, add_sheet, attach_sheet, move_sheet, add_rule, set_rule, remove_rule, move_rule, set_token, set_script, set_code_behind, put_clip, remove_clip, put_state_machine, remove_state_machine, set_component_param, remove_component_param, set_component_event, remove_component_event, set_component_slot, remove_component_slot, put_graph, remove_graph, add_dependency, set_dependency, remove_dependency, embed_dependency, refresh_dependency, extract_dependency, relink_dependency, put_sprite_sheet
+[{"op":"nothing_like_it"}]
+= . -> refused 0 Unknown op 'nothing_like_it' | ops: create, add_instance, delete, move, duplicate, wrap, reorder, rename, set_prop, clear_prop, set_style, clear_style, set_classes, set_data_source, bind, unbind, set_param, reset_override, set_display_name, set_host_api, set_provider, add_sheet, attach_sheet, move_sheet, add_rule, set_rule, remove_rule, move_rule, set_token, set_script, set_code_behind, put_clip, remove_clip, put_state_machine, remove_state_machine, set_component_param, remove_component_param, set_component_event, remove_component_event, set_component_slot, remove_component_slot, put_graph, remove_graph, add_dependency, set_dependency, remove_dependency, embed_dependency, refresh_dependency, extract_dependency, relink_dependency, put_sprite_sheet
+[{"op":"delete"}]
+= . -> refused 0 delete needs 'keys' | delete {keys}
+[{"op":"delete","keys":[]}]
+= . -> refused 0 delete.keys must be an element key or an array of them | delete {keys}
+[{"op":"delete","keys":["title",""]}]
+= . -> refused 0 delete.keys must be an element key or an array of them | delete {keys}
+[{"op":"delete","keys":" "}]
+= . -> refused 0 delete.keys must be an element key or an array of them | delete {keys}
+[{"op":"delete","keys":"title","as":"x"}]
+= . -> refused 0 delete creates nothing to bind with "as" | null
+[{"op":"delete","keys":"title","key":"title"}]
+= . -> refused 0 delete has no field 'key' | delete {keys}
+[{"op":"create","type":"Label","as":"1a"}]
+= . -> refused 0 "as" must be a name like "title" (letters, digits, _ -) | null
+[{"op":"create","type":"Label","as":5}]
+= . -> refused 0 "as" must be a name like "title" (letters, digits, _ -) | null
+[{"op":"create","type":"Lable"}]
+= . -> refused 0 create: unknown widget type 'Lable'; built-ins: [Box, Button, Canvas, DrawProvider, Image, Label, ListView, ScrollView, TextField] | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"create","type":"Instance"}]
+= . -> refused 0 create: component instances are placed with add_instance {component} | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"create","type":"Label","id":"9a"}]
+= . -> refused 0 create: id '9a' is not a valid element id (letter or _, then letters, digits, _ -; at most 64) | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"create","type":"Label","index":1.5}]
+= . -> refused 0 create.index must be an integer | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"create","type":"Label","index":4294967296}]
+= . -> refused 0 create.index must be an integer | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"create","type":"Label","classes":"a"}]
+= . -> refused 0 create.classes must be an array of strings | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"create","type":"Label","props":[]}]
+= . -> refused 0 create.props must be a JSON object | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"create","type":"Label","bindings":{}}]
+= . -> refused 0 create.bindings must be an array of {target, path, mode?, converter?} | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"create","type":"Label","bindings":[{"target":"prop:text"}]}]
+= . -> refused 0 create: each binding needs target and path | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"create","type":"Label","bindings":[{"target":"prop:text","path":".a","mode":"sideways"}]}]
+= . -> refused 0 create: binding mode is one of [once, to-source, to-target, two-way] | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"create","type":"Label","before":"title","after":"title"}]
+= . -> refused 0 create: give before or after, not both | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"create","type":"Label","before":"title","index":1}]
+= . -> refused 0 create: before/after place next to a sibling; drop parent/index/slot | create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?}
+[{"op":"create","type":"Label"},{"op":"move","keys":"$x","parent":"panel"}]
+= . -> refused 1 '$x' refers to $x, which no earlier op binds | bind it first with "as":"x" on a create, add_instance, duplicate or wrap
+[{"op":"create","type":"Label","as":"x"},{"op":"move","keys":["title","$y/inner"],"parent":"panel"}]
+= . -> refused 1 '$y/inner' refers to $y, which no earlier op binds | bind it first with "as":"y" on a create, add_instance, duplicate or wrap
+[{"op":"wrap","keys":"title","type":"Label"}]
+= . -> refused 0 wrap: Label cannot hold children; containers: [Box, Button, ListView, ScrollView] | wrap {keys, type, as?}
+[{"op":"wrap","keys":"title","type":"Instance"}]
+= . -> refused 0 wrap: Instance cannot hold children; containers: [Box, Button, ListView, ScrollView] | wrap {keys, type, as?}
+[{"op":"reorder","key":"title"}]
+= . -> refused 0 reorder: give delta (+1 forward, -1 backward) or to ("front"|"back") | reorder {key, delta?, to?}
+[{"op":"reorder","key":"title","delta":1,"to":"front"}]
+= . -> refused 0 reorder: give delta (+1 forward, -1 backward) or to ("front"|"back") | reorder {key, delta?, to?}
+[{"op":"reorder","key":"title","to":"top"}]
+= . -> refused 0 reorder: to is "front" or "back" | reorder {key, delta?, to?}
+[{"op":"rename","key":"title"}]
+= . -> refused 0 rename needs 'name' | rename {key, name}
+[{"op":"set_prop","keys":"title","prop":"text"}]
+= . -> refused 0 set_prop needs 'value' | set_prop {keys, prop, value}
+[{"op":"set_classes","keys":"title"}]
+= . -> refused 0 set_classes: give classes (replace) and/or add / remove | set_classes {keys, classes?, add?, remove?}
+[{"op":"bind","key":"title","target":"text","path":".a"}]
+= . -> refused 0 bind: target is prop:<name>, style:<property> or class:<name> | bind {key, target, path, mode?, converter?}
+[{"op":"bind","key":"title","target":"prop:text","path":".a","mode":"x"}]
+= . -> refused 0 bind: binding mode is one of [once, to-source, to-target, two-way] | bind {key, target, path, mode?, converter?}
+[{"op":"set_host_api","id":"a:b","version":"1"}]
+= . -> refused 0 set_host_api: version must be a positive integer, or null to remove the declaration | set_host_api {id, version, optional?}
+[{"op":"set_host_api","id":"a:b","version":0}]
+= . -> refused 0 set_host_api: version must be a positive integer, or null to remove the declaration | set_host_api {id, version, optional?}
+[{"op":"set_token","sheet":"pause","name":"accent","value":1}]
+= . -> refused 0 set_token: token names start with -- ("--accent") | set_token {sheet, name, value}
+[{"op":"add_rule","sheet":"pause","selector":".x","transitions":"fast"}]
+= . -> refused 0 add_rule: transitions is {"<property>": {duration, easing?, delay?} | null} or an array of {property, duration, easing?, delay?} | add_rule {sheet, selector, style?, transitions?}
+[{"op":"add_rule","sheet":"pause","selector":".x","transitions":[{"duration":1}]}]
+= . -> refused 0 add_rule: each transition is {property, duration, easing?, delay?, bezier?} | add_rule {sheet, selector, style?, transitions?}
+[{"op":"add_rule","sheet":"pause","selector":".x","transitions":{"opacity":{"easing":"linear"}}}]
+= . -> refused 0 add_rule: transition 'opacity' needs duration (seconds, 0 or more) | add_rule {sheet, selector, style?, transitions?}
+[{"op":"add_rule","sheet":"pause","selector":".x","transitions":{"opacity":{"duration":-1}}}]
+= . -> refused 0 add_rule: transition 'opacity' needs duration (seconds, 0 or more) | add_rule {sheet, selector, style?, transitions?}
+[{"op":"add_rule","sheet":"pause","selector":".x","transitions":{"opacity":{"duration":1,"speed":2}}}]
+= . -> refused 0 add_rule: transition 'opacity' has no field 'speed' (duration, easing, delay, bezier) | add_rule {sheet, selector, style?, transitions?}
+[{"op":"add_rule","sheet":"pause","selector":".x","transitions":{"opacity":{"duration":1,"easing":"bounce"}}}]
+= . -> refused 0 add_rule: transition 'opacity': easing is linear, ease-in, ease-out, ease-in-out or step | add_rule {sheet, selector, style?, transitions?}
+[{"op":"add_rule","sheet":"pause","selector":".x","transitions":{"opacity":{"duration":1,"delay":"1"}}}]
+= . -> refused 0 add_rule: transition 'opacity': delay is seconds, 0 or more | add_rule {sheet, selector, style?, transitions?}
+[{"op":"add_rule","sheet":"pause","selector":".x","transitions":{"opacity":{"duration":1,"bezier":[0,1]}}}]
+= . -> refused 0 add_rule: transition 'opacity': bezier is [x1, y1, x2, y2] | add_rule {sheet, selector, style?, transitions?}
+[{"op":"add_rule","sheet":"pause","selector":".x","transitions":{"opacity":{"duration":1,"bezier":[2,0,1,1]}}}]
+= . -> refused 0 add_rule: transition 'opacity': bezier x values must lie in [0, 1] | add_rule {sheet, selector, style?, transitions?}
+[{"op":"add_rule","sheet":"pause","selector":".x","transitions":{"opacity":{"duration":1,"bezier":[0,20,1,1]}}}]
+= . -> refused 0 add_rule: transition 'opacity': bezier y values must lie in [-10, 10] | add_rule {sheet, selector, style?, transitions?}
+[{"op":"put_clip","clip":{}}]
+= . -> refused 0 put_clip: clip.id is required (the clip's id, e.g. "open") | put_clip {clip}
+[{"op":"put_graph","graph":{"id":5}}]
+= . -> refused 0 put_graph: graph.id is required (the graph's id, e.g. "behaviors") | put_graph {graph}
+[{"op":"put_state_machine","machine":{}}]
+= . -> refused 0 put_state_machine: machine.id is required (the state machine's id) | put_state_machine {machine}
+[{"op":"set_component_param","name":"a","type":"boolean"}]
+= . -> refused 0 set_component_param: type is bool, int, number, string, color, asset, list or object | set_component_param {name, type, default?, index?}
+[{"op":"set_component_event","name":"a","args":{}}]
+= . -> refused 0 set_component_event: args is an array of {name, type} | set_component_event {name, args?}
+[{"op":"set_component_event","name":"a","args":[{"name":"b"}]}]
+= . -> refused 0 set_component_event: each event argument is {name, type} | set_component_event {name, args?}
+[{"op":"set_component_event","name":"a","args":[{"name":"b","type":"c"}]}]
+= . -> refused 0 set_component_event: type is bool, int, number, string, color, asset, list or object | set_component_event {name, args?}
+[{"op":"add_dependency"}]
+= . -> refused 0 add_dependency: give path (a project file) or id + kind | add_dependency {path?, id?, kind?, embed?, optional?, fallback?, requires?, license?}
+[{"op":"extract_dependency","id":"a:b","collision":"merge"}]
+= . -> refused 0 extract_dependency: collision is fail, keep_project or replace | extract_dependency {id, collision?}
+[{"op":"put_sprite_sheet","sprites":[]}]
+= . -> refused 0 put_sprite_sheet: give id (a sheet of this document) or texture (its sheet is created when missing), not both | put_sprite_sheet {id?, texture?, sprites?, skins?, width?, height?}
+[{"op":"put_sprite_sheet","id":"a:b","texture":"a:c"}]
+= . -> refused 0 put_sprite_sheet: give id (a sheet of this document) or texture (its sheet is created when missing), not both | put_sprite_sheet {id?, texture?, sprites?, skins?, width?, height?}
+[{"op":"put_sprite_sheet","id":"a:b","sprites":{}}]
+= . -> refused 0 put_sprite_sheet: sprites is an array of objects | put_sprite_sheet {id?, texture?, sprites?, skins?, width?, height?}
+[{"op":"put_sprite_sheet","id":"a:b","width":0}]
+= . -> refused 0 put_sprite_sheet: width is the texture size in texels (1 or more) | put_sprite_sheet {id?, texture?, sprites?, skins?, width?, height?}
+
+# Elements that are made, moved and changed.
+{"label":" Agent: build ","ops":[{"op":"create","parent":"panel","type":"Label","id":"subtitle","name":"subtitle","props":{"text":"Paused","none":null},"classes":["title"],"style":{"font-size":18,"color":null},"data_source":".info","bindings":[{"target":"prop:text","path":"session.name","mode":"once","converter":"upper"}],"as":"sub"},{"op":"move","keys":"$sub","before":"resume"},{"op":"set_style","keys":["title","$sub"],"style":{"color":"#FFFFFF"}},{"op":"rename","key":"panel","name":"frame"},{"op":"set_display_name","name":"Pause (agent)"}]}
+= 44424de2a9eb* 1/0 [subtitle] Agent: build -> 5 {sub=[subtitle]}
+undo
+= dd7d955a2249 0/1 [] -> true ! Undo Agent: build
+redo
+= 44424de2a9eb* 1/0 [subtitle] Agent: build -> true ! Redo Agent: build
+[{"op":"create","type":"Box"}]
+= a15671e653ef* 2/0 [box] Agent: create -> 1 {}
+[{"op":"create","type":"Box","parent":"#frame","index":0,"as":"a"},{"op":"create","type":"Label","parent":"$a","as":"b"},{"op":"create","type":"Label","after":"$b"},{"op":"create","type":"Image","before":"$b"}]
+= 04da1d1de2e6* 3/0 [image] Agent: 4 edits -> 4 {a=[box_2], b=[label]}
+[{"op":"create","type":"Label","parent":"title"}]
+= . -> failed 0 create ! op 0 (create): Label 'title' cannot hold children
+[{"op":"create","type":"Label","parent":"quit"}]
+= . -> failed 0 create ! op 0 (create): Instance 'quit' cannot hold children
+[{"op":"create","type":"Label","parent":"quit","slot":"icon","index":0}]
+= 42b9c3730b94* 4/0 [label_3] Agent: create -> 1 {}
+[{"op":"create","type":"Label","parent":"nobody"}]
+= . -> failed 0 create ! op 0 (create): No element 'nobody' in the document
+[{"op":"create","type":"Label","parent":"quit/button"}]
+= . -> failed 0 create ! op 0 (create): parent works on document elements; 'quit/button' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"create","type":"Label","parent":"#nobody"}]
+= . -> failed 0 create ! op 0 (create): No element named 'nobody'; names: [frame, quit, resume, resync, root, statistics, subtitle, title]
+[{"op":"create","type":"Label","before":"root"}]
+= . -> failed 0 create ! op 0 (create): The root has no siblings; use parent instead of before
+[{"op":"create","type":"Label","index":-1}]
+= . -> failed 0 create ! op 0 (create): index must be 0 or more
+[{"op":"create","type":"Label","id":"title"}]
+= . -> failed 0 create ! op 0 (create): Element id 'title' is already used
+[{"op":"create","type":"Label","name":"a b"}]
+= . -> failed 0 create ! op 0 (create): 'a b' is not a valid name (letters, digits, _ and -)
+[{"op":"create","type":"Label","name":"title"}]
+= . -> failed 0 create ! op 0 (create): Another element is already named 'title'
+[{"op":"create","type":"Label","classes":["a","1 b"]}]
+= . -> failed 0 create ! op 0 (create): '1 b' is not a valid class name (letters, digits, _ and -)
+[{"op":"create","type":"demo:Gauge"}]
+= . -> failed 0 create ! op 0 (create): the document would not save: Provider widget 'demo:Gauge' is not declared in manifest providers (document.json)
+[{"op":"create","type":"Label"},{"op":"create","type":"demo:Gauge"},{"op":"create","type":"demo:Other"}]
+= . -> failed 1 create ! op 1 (create): the document would not save: Provider widget 'demo:Gauge' is not declared in manifest providers (document.json)
+[{"op":"create","type":"demo:Gauge"},{"op":"delete","keys":"gauge"}]
+= 42b9c3730b94* 4/0 [root] Agent: create -> 2 {}
+[{"op":"create","type":"ScrollView","as":"s"},{"op":"create","parent":"$s","type":"Label","props":{"text":"row"}}]
+= 92f81953de1f* 5/0 [label_4] Agent: 2 edits -> 2 {s=[scroll_view]}
+[{"op":"duplicate","keys":["title","quit"],"as":"copies"},{"op":"set_style","keys":"$copies","style":{"left":40,"position":"absolute"}},{"op":"rename","key":"$copies","name":"first"}]
+= a6b0876973c9* 6/0 [title_2,quit_2] Agent: 3 edits -> 3 {copies=[title_2, quit_2]}
+[{"op":"duplicate","keys":"root"}]
+= . -> failed 0 duplicate ! op 0 (duplicate): Select elements to duplicate (the root cannot be)
+[{"op":"wrap","keys":["title","resume"],"type":"Box","as":"w"},{"op":"set_classes","keys":"$w","classes":["b","a","b"],"add":["c"],"remove":["a"]}]
+= cf8517219fc7* 7/0 [box_3] Agent: 2 edits -> 2 {w=[box_3]}
+[{"op":"wrap","keys":["title","quit_icon"],"type":"Box"}]
+= . -> failed 0 wrap ! op 0 (wrap): Only siblings can be wrapped together
+[{"op":"wrap","keys":"root","type":"Box"}]
+= . -> failed 0 wrap ! op 0 (wrap): Select elements other than the root to wrap
+[{"op":"reorder","key":"quit","delta":-2},{"op":"reorder","key":"statistics","to":"front"},{"op":"reorder","key":"resync","to":"back"}]
+= 55ce4631371f* 8/0 [box_3] Agent: 3 edits -> 3 {}
+[{"op":"reorder","key":"root","delta":1}]
+= . -> failed 0 reorder ! op 0 (reorder): The root has no siblings
+[{"op":"rename","key":"title","name":null}]
+= 9815789c3a51* 9/0 [box_3] Agent: rename -> 1 {}
+[{"op":"rename","key":"title","name":"2nd"}]
+= . -> failed 0 rename ! op 0 (rename): '2nd' is not a valid name (letters, digits, _ and -)
+[{"op":"move","keys":["quit","resync"],"parent":"root","index":0}]
+= 82b9cc363eab* 10/0 [resync,quit] Agent: move -> 1 {}
+[{"op":"move","keys":"root","parent":"panel"}]
+= . -> failed 0 move ! op 0 (move): The root element cannot be moved
+[{"op":"move","keys":"panel","parent":"title"}]
+= . -> failed 0 move ! op 0 (move): Label 'title' cannot hold children
+[{"op":"move","keys":"panel","parent":"panel"}]
+= . -> failed 0 move ! op 0 (move): Cannot move panel into itself
+[{"op":"set_prop","keys":["title","subtitle"],"prop":"text","value":"Hi"},{"op":"clear_prop","keys":"title","prop":"text"},{"op":"set_prop","keys":"title","prop":"info","value":{"b":[1,2.5,null],"a":true}}]
+= 811e4c489009* 11/0 [resync,quit] Agent: 3 edits -> 3 {}
+[{"op":"set_prop","keys":["title","nobody"],"prop":"text","value":"Hi"}]
+= . -> failed 0 set_prop ! op 0 (set_prop): No element 'nobody' in the document
+[{"op":"set_prop","keys":"title","prop":"info","value":null}]
+= 0d33252ee9a5* 12/0 [resync,quit] Agent: set_prop -> 1 {}
+[{"op":"set_style","keys":"panel","style":{"width":500,"height":null,"--own":"x"}},{"op":"clear_style","keys":["panel","title"],"properties":["row-gap","row-gap","color"]}]
+= b0a98de4797d* 13/0 [resync,quit] Agent: 2 edits -> 2 {}
+[{"op":"set_data_source","key":"panel","path":"session.panel"},{"op":"set_data_source","key":"root","path":null}]
+= 9635d844621c* 14/0 [resync,quit] Agent: 2 edits -> 2 {}
+[{"op":"bind","key":"title","target":"prop:text","path":".name","mode":"two-way"},{"op":"bind","key":"title","target":"class:big","path":".big"},{"op":"unbind","key":"title","target":"class:big"}]
+= 8436afffef1a* 15/0 [resync,quit] Agent: 3 edits -> 3 {}
+[{"op":"bind","key":"title","target":"prop:text","path":"a b"}]
+= . -> failed 0 bind ! op 0 (bind): the document would not save: Invalid data path 'a b' (document.json)
+[{"op":"bind","key":"title","target":"prop:text","path":"a b"},{"op":"unbind","key":"title","target":"prop:text"}]
+= 9635d844621c* 16/0 [resync,quit] Agent: 2 edits -> 2 {}
+[{"op":"unbind","key":"quit/label","target":"prop:text"}]
+= . -> failed 0 unbind ! op 0 (unbind): unbind works on document elements; 'quit/label' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"create","type":"Label","as":"x"},{"op":"set_prop","keys":"$x","prop":"text","value":"ok"},{"op":"set_style","keys":"nope","style":{"width":1}},{"op":"delete","keys":"title"}]
+= . -> failed 2 set_style ! op 2 (set_style): No element 'nope' in the document
+[{"op":"delete","keys":["title","quit","quit_icon"]}]
+= 7ff82700ff2c* 17/0 [root] Agent: delete -> 1 {}
+[{"op":"delete","keys":"root"}]
+= . -> failed 0 delete ! op 0 (delete): The root element cannot be deleted
+[{"op":"delete","keys":"resume/label"}]
+= . -> failed 0 delete ! op 0 (delete): delete works on document elements; 'resume/label' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+undo
+= 9635d844621c* 16/1 [resync,quit] Agent: 2 edits -> true ! Undo Agent: delete
+undo
+= 8436afffef1a* 15/2 [resync,quit] Agent: 3 edits -> true ! Undo Agent: 2 edits
+labels
+= . -> [Agent: 3 edits,Agent: 2 edits,Agent: 2 edits,Agent: set_prop,Agent: 3 edits,Agent: move,Agent: rename,Agent: 3 edits,Agent: 2 edits,Agent: 3 edits,Agent: 2 edits,Agent: create,Agent: 4 edits,Agent: create,Agent: build] [Agent: 2 edits,Agent: delete]
+tree 0
+= . -> {"key": "root","type": "Box","name": "root","children": [{"key": "resync","type": "Instance","name": "resync","component": "stonebreak:ui/components/stone_button"},{"key": "quit","type": "Instance","name": "quit","classes": ["menu-button"],"component": "stonebreak:ui/components/stone_button","overrides": 1,"slots": {"icon": [{"key": "label_3","type": "Label"},{"key": "quit_icon","type": "Image"}]}},{"key": "panel","type": "Box","name": "frame","classes": ["panel"],"children": [{"key": "box_2","type": "Box","children": [{"key": "image","type": "Image"},{"key": "label","type": "Label"},{"key": "label_2","type": "Label"}]},{"key": "box_3","type": "Box","classes": ["b","c"],"children": [{"key": "title","type": "Label","classes": ["title"]},{"key": "resume","type": "Instance","name": "resume","classes": ["menu-button"],"component": "stonebreak:ui/components/stone_button"}]},{"key": "title_2","type": "Label","name": "first","classes": ["title"]},{"key": "subtitle","type": "Label","name": "subtitle","classes": ["title"]},{"key": "quit_2","type": "Instance","name": "quit_2","classes": ["menu-button"],"component": "stonebreak:ui/components/stone_button","overrides": 1,"slots": {"icon": [{"key": "label_5","type": "Label"},{"key": "quit_icon_2","type": "Image"}]}},{"key": "statistics","type": "Instance","name": "statistics","classes": ["menu-button"],"component": "stonebreak:ui/components/stone_button"}]},{"key": "box","type": "Box"},{"key": "scroll_view","type": "ScrollView","children": [{"key": "label_4","type": "Label"}]}]}
+element #frame 0
+= . -> {"key": "panel","type": "Box","name": "frame","classes": ["panel"],"style": {"--own": "x","align-items": "center","background-image": "stonebreak:ui/textures/panel","flex-direction": "column","justify-content": "center","padding-top": 50,"width": 500},"dataSource": "session.panel","children": ["box_2","box_3","title_2","subtitle","quit_2","statistics"],"location": {"parent": "root","index": 2}}
+element title 0
+= . -> {"key": "title","type": "Label","classes": ["title"],"bindings": [{"target": "prop:text","path": ".name","mode": "two-way"}],"location": {"parent": "box_3","index": 0}}
+element quit 0
+= . -> {"key": "quit","type": "Instance","name": "quit","classes": ["menu-button"],"instanceOf": {"component": "stonebreak:ui/components/stone_button","params": {"label": "Quit to Menu"},"overrides": ["button"],"slots": ["icon"]},"location": {"parent": "root","index": 1}}
+element quit/button 0
+= . -> {"key": "quit/button","instance": "quit","component": "stonebreak:ui/components/stone_button","override": {"addClasses": ["danger"]}}
+element quit_icon 0
+= . -> {"key": "quit_icon","type": "Image","props": {"source": "stonebreak:ui/textures/panel"},"location": {"parent": "quit","slot": "icon","index": 1}}
+element nobody 0
+= . -> none: No element 'nobody'. 22 elements (ui_tree lists them)
+element #nobody 0
+= . -> none: No element named 'nobody'; names: [first, frame, quit, quit_2, resume, resync, root, statistics, subtitle]
+element title/x 0
+= . -> none: 'title' is not a component instance in this document (internal keys are <instance>/<node>)
+element quit/none 0
+= . -> {"key": "quit/none","instance": "quit","component": "stonebreak:ui/components/stone_button"}
+
+# Inside of components.
+open more ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+[{"op":"set_prop","keys":["resume/label","quit/label"],"prop":"text","value":"Go"},{"op":"set_style","keys":"quit/label","style":{"color":"#FF0000","opacity":null}},{"op":"set_classes","keys":"quit/button","add":["big","big"],"remove":["danger"]},{"op":"set_param","key":"statistics","param":"label","value":"Stats"},{"op":"reset_override","keys":"resume/label"}]
+= a610df2ee2ba* 1/0 [] Agent: 5 edits -> 5 {}
+[{"op":"set_classes","keys":"quit/button","add":["danger"],"remove":["big"]}]
+= f045a339719c* 2/0 [] Agent: set_classes -> 1 {}
+[{"op":"set_classes","keys":["title","quit/button"],"classes":["x"]}]
+= . -> failed 0 set_classes ! op 0 (set_classes): 'quit/button' is inside a component: use add/remove (an override adds or removes classes on top of the component's own)
+[{"op":"set_classes","keys":"quit/button","add":["not a name"]}]
+= . -> failed 0 set_classes ! op 0 (set_classes): 'not a name' is not a valid class name (letters, digits, _ and -)
+[{"op":"set_prop","keys":"quit/lable","prop":"text","value":"Go"}]
+= . -> failed 0 set_prop ! op 0 (set_prop): Component stonebreak:ui/components/stone_button has no element 'lable'; its elements: [button, icon_box, label] (ui_tree with internals:true lists keys)
+[{"op":"set_prop","keys":"quit/label/x","prop":"text","value":"Go"}]
+= . -> failed 0 set_prop ! op 0 (set_prop): 'quit/label' is a Label, not a nested component instance, so 'quit/label/x' names nothing
+[{"op":"set_prop","keys":"quit/","prop":"text","value":"Go"}]
+= . -> failed 0 set_prop ! op 0 (set_prop): the document would not save: Invalid override target '' (document.json)
+[{"op":"set_style","keys":"title/x","style":{"width":1}}]
+= . -> failed 0 set_style ! op 0 (set_style): 'title' is not a component instance, so 'title/x' names nothing (internal keys are <instance>/<node>)
+[{"op":"set_style","keys":["nobody/x","title"],"style":{"width":1}}]
+= . -> failed 0 set_style ! op 0 (set_style): No element 'nobody' in the document
+[{"op":"set_style","keys":"#quit/label","style":{"width":1}},{"op":"clear_style","keys":"quit/label","properties":["width","color"]},{"op":"clear_prop","keys":"quit/label","prop":"text"}]
+= cfe56ab68188* 3/0 [] Agent: 3 edits -> 3 {}
+[{"op":"set_param","key":"title","param":"label","value":1}]
+= . -> failed 0 set_param ! op 0 (set_param): title is not a component instance
+[{"op":"set_param","key":"quit","param":"label","value":null}]
+= fcfb42693d88* 4/0 [] Agent: set_param -> 1 {}
+[{"op":"set_param","key":"quit/label","param":"label","value":1}]
+= . -> failed 0 set_param ! op 0 (set_param): set_param works on document elements; 'quit/label' is inside a component instance (use set_prop/set_style/set_classes to override it, reset_override to reset it)
+[{"op":"reset_override","keys":"title"}]
+= . -> failed 0 reset_override ! op 0 (reset_override): 'title' is a document element, not an instance internal (reset_override takes keys like quit/label)
+[{"op":"reset_override","keys":"quit/button"}]
+= 6eec0d826615* 5/0 [] Agent: reset_override -> 1 {}
+[{"op":"add_instance","parent":"panel","component":"stonebreak:ui/components/stone_button","name":"extra","params":{"label":"More","enabled":null},"as":"btn"},{"op":"set_prop","keys":"$btn/label","prop":"text","value":"x"}]
+= 4c8b354b5af3* 6/0 [stone_button] Agent: 2 edits -> 2 {btn=[stone_button]}
+[{"op":"add_instance","component":"test:ui/none"}]
+= . -> failed 0 add_instance ! op 0 (add_instance): No component 'test:ui/none': it is neither a dependency of this document nor a component in the open project (save the component first; ui_documents lists open ones)
+[{"op":"add_instance","component":"stonebreak:ui/textures/panel"}]
+= . -> failed 0 add_instance ! op 0 (add_instance): stonebreak:ui/textures/panel is a texture dependency, not a component
+[{"op":"add_instance","component":"stonebreak:ui/pause_menu"}]
+= . -> failed 0 add_instance ! op 0 (add_instance): A document cannot contain an instance of itself
+[{"op":"add_instance","component":"stonebreak:ui/components/stone_button","before":"root"}]
+= . -> failed 0 add_instance ! op 0 (add_instance): The root has no siblings; use parent instead of before
+
+# Sheets, scripts, clips, graphs and machines.
+[{"op":"add_sheet","id":"hud"},{"op":"add_rule","sheet":"hud","selector":"#panel","style":{"background-color":"#203040","color":null}},{"op":"add_rule","sheet":"hud","selector":".title:hover","style":{"color":"red"}},{"op":"set_rule","sheet":"hud","rule":".title:hover","style":{"color":null,"opacity":0.5}},{"op":"move_rule","sheet":"hud","rule":1,"delta":-1},{"op":"set_token","sheet":"pause","name":"--accent","value":"#FFFFFF"},{"op":"set_token","sheet":"pause","name":"--gone","value":null}]
+= 24b2696fd105* 7/0 [stone_button] Agent: 7 edits -> 7 {}
+[{"op":"add_rule","sheet":"hud","selector":".title","style":{"opacity":0.6},"transitions":{"opacity":{"duration":0.14,"easing":"ease-out"},"color":{"duration":0.2,"delay":0.05,"bezier":[0.2,0,0.4,1]}}},{"op":"add_rule","sheet":"hud","selector":"#panel > Label, .a .b","transitions":[{"property":"all","duration":0.3},{"property":"all","duration":0.4,"easing":"step"}]},{"op":"set_rule","sheet":"hud","rule":".title","transitions":{"color":null,"translate-x":{"duration":0.1,"easing":"ease-in"}}}]
+= 7bc27f23a5fa* 8/0 [stone_button] Agent: 3 edits -> 3 {}
+[{"op":"add_sheet","id":"hud"}]
+= . -> failed 0 add_sheet ! op 0 (add_sheet): A sheet named 'hud' already exists
+[{"op":"add_sheet","id":"Hud"}]
+= . -> failed 0 add_sheet ! op 0 (add_sheet): 'Hud' is not a valid sheet id (lowercase, digits, _ - /)
+[{"op":"add_rule","sheet":"hud","selector":"#a >> b"}]
+= . -> failed 0 add_rule ! op 0 (add_rule): Selector: unexpected '>' at 4
+[{"op":"add_rule","sheet":"none","selector":".a"}]
+= . -> failed 0 add_rule ! op 0 (add_rule): Style sheet 'none' is not part of this document (shared sheets are edited in their own file)
+[{"op":"set_rule","sheet":"hud","rule":0,"selector":".title:active"},{"op":"set_rule","sheet":"hud","rule":".title:active","selector":"::"}]
+= . -> failed 1 set_rule ! op 1 (set_rule): Selector: unexpected ':' at 1
+[{"op":"set_rule","sheet":"hud","rule":9,"style":{"color":"red"}}]
+= . -> failed 0 set_rule ! op 0 (set_rule): No rule #9
+[{"op":"remove_rule","sheet":"hud","rule":".none"}]
+= . -> failed 0 remove_rule ! op 0 (remove_rule): Sheet 'hud' has no rule '.none'; rules: [.title:hover, #panel, .title, #panel > Label, .a .b]
+[{"op":"remove_rule","sheet":"none","rule":0}]
+= . -> failed 0 remove_rule ! op 0 (remove_rule): Style sheet 'none' is not part of this document; in-archive sheets: [hud, pause]
+[{"op":"remove_rule","sheet":"hud","rule":"#panel"}]
+= 85b4f8d97489* 9/0 [stone_button] Agent: remove_rule -> 1 {}
+[{"op":"move_sheet","id":"hud","delta":-1},{"op":"attach_sheet","id":"pause","attached":false},{"op":"attach_sheet","id":"pause"}]
+= c9da2a9d2fa4* 10/0 [stone_button] Agent: 3 edits -> 3 {}
+[{"op":"attach_sheet","id":"nowhere"}]
+= . -> failed 0 attach_sheet ! op 0 (attach_sheet): the document would not save: No style sheet 'nowhere' in the archive (document.json)
+sheets -
+= . -> {"attached": ["stonebreak:ui/themes/stone","hud","pause"],"sheets": [{"id": "hud","attached": true,"rules": [{"index": 0,"selector": ".title:hover","specificity": 2048,"style": {"opacity": 0.5}},{"index": 1,"selector": ".title","specificity": 1024,"style": {"opacity": 0.6},"transitions": [{"property": "opacity","duration": 0.14,"easing": "ease-out"},{"property": "translate-x","duration": 0.1,"easing": "ease-in"}]},{"index": 2,"selector": "#panel > Label, .a .b","specificity": 1048577,"style": {},"transitions": [{"property": "all","duration": 0.4,"easing": "step"}]}]},{"id": "pause","attached": true,"tokens": {"--accent": "#FFFFFF"},"customStates": ["selected"],"rules": [{"index": 0,"selector": ".panel","specificity": 1024,"style": {"background-color": "#00000078"}},{"index": 1,"selector": "#panel > Label.title","specificity": 1049601,"style": {"color": "var(--accent)","font-size": 32}},{"index": 2,"selector": "Instance .danger:hover, Instance .danger:selected","specificity": 2049,"style": {"-sb-tint": "#FF8080FF"}}]}]}
+[{"op":"set_script","id":"extra","source":"return {}"},{"op":"set_code_behind","module":"extra"}]
+= 2ae669a41c20* 11/0 [stone_button] Agent: 2 edits -> 2 {}
+[{"op":"set_code_behind","module":null}]
+= 5923ad3d4189* 12/0 [stone_button] Agent: set_code_behind -> 1 {}
+[{"op":"set_code_behind","module":"nowhere"}]
+= . -> failed 0 set_code_behind ! op 0 (set_code_behind): the document would not save: No script 'nowhere' in the archive (document.json)
+[{"op":"set_script","id":"Bad Id","source":"x"}]
+= . -> failed 0 set_script ! op 0 (set_script): 'Bad Id' is not a valid script id
+[{"op":"put_clip","clip":{"id":"pulse","duration":0.5,"loop":"loop","tracks":[{"target":"title","property":"opacity","keys":[{"time":0.5,"value":0.4},{"time":0,"value":1}]}]}}]
+= . -> failed 0 put_clip ! op 0 (put_clip): the document would not save: expected prop:, style: or class: prefix (animations/pulse.anim.json); Key times must increase strictly and stay within the duration (animations/pulse.anim.json)
+[{"op":"put_clip","clip":{"id":"pulse","duration":0.5,"loop":"loop","tracks":[{"target":"title","property":"opacity","keys":[{"time":0,"value":1},{"time":0.5,"value":0.4,"easing":"ease-in"}]}]}},{"op":"put_clip","clip":{"id":"pulse2","duration":1,"tracks":[],"more":{"b":1,"a":2}}}]
+= . -> failed 0 put_clip ! op 0 (put_clip): the document would not save: expected prop:, style: or class: prefix (animations/pulse.anim.json)
+[{"op":"put_clip","clip":{"id":"c"}}]
+= . -> failed 0 put_clip ! op 0 (put_clip): Clip 'c': Required field 'duration' is missing
+[{"op":"put_clip","clip":{"id":"c","duration":"1"}}]
+= . -> failed 0 put_clip ! op 0 (put_clip): Clip 'c': Expected a number in [0.0, 3600.0], found string
+[{"op":"put_clip","clip":{"id":"C C","duration":1}}]
+= . -> failed 0 put_clip ! op 0 (put_clip): 'C C' is not a valid clip id (lowercase, digits, _ - /)
+[{"op":"remove_clip","id":"nothing"}]
+= . -> failed 0 remove_clip ! op 0 (remove_clip): No animation 'nothing'
+[{"op":"put_state_machine","machine":{"id":"button","driver":"interaction","element":"resume","initial":"normal","states":[{"name":"normal"},{"name":"hover","clip":"pulse"}],"transitions":[{"to":"hover","blend":0.1}]}}]
+= . -> failed 0 put_state_machine ! op 0 (put_state_machine): the document would not save: No clip 'pulse' (animations/button.states.json)
+[{"op":"remove_clip","id":"pulse"}]
+= . -> failed 0 remove_clip ! op 0 (remove_clip): No animation 'pulse'
+[{"op":"put_state_machine","machine":{"id":"button"}}]
+= . -> failed 0 put_state_machine ! op 0 (put_state_machine): State machine 'button': Required field 'initial' is missing
+[{"op":"put_state_machine","machine":{"id":"But ton"}}]
+= . -> failed 0 put_state_machine ! op 0 (put_state_machine): machine.id 'But ton' is not a valid id (lowercase, digits, _ - /)
+[{"op":"put_state_machine","machine":{"id":"other","initial":"a","states":[{"name":"b"}]}}]
+= . -> failed 0 put_state_machine ! op 0 (put_state_machine): the document would not save: No state 'a' (animations/other.states.json)
+[{"op":"remove_state_machine","id":"button"},{"op":"remove_clip","id":"pulse"}]
+= . -> failed 0 remove_state_machine ! op 0 (remove_state_machine): No state machine 'button'
+[{"op":"remove_state_machine","id":"button"}]
+= . -> failed 0 remove_state_machine ! op 0 (remove_state_machine): No state machine 'button'
+[{"op":"put_graph","graph":{"id":"more","nodes":[],"edges":[]}},{"op":"remove_graph","id":"behaviors"}]
+= eb63b665e3b7* 13/0 [stone_button] Agent: 2 edits -> 2 {}
+[{"op":"put_graph","graph":{"id":"bad","nodes":5}}]
+= . -> failed 0 put_graph ! op 0 (put_graph): Graph 'bad': Expected array, found number
+[{"op":"put_graph","graph":{"id":"Bad Id"}}]
+= . -> failed 0 put_graph ! op 0 (put_graph): graph.id 'Bad Id' is not a valid graph id (lowercase, digits, _ - /)
+[{"op":"remove_graph","id":"behaviors"}]
+= . -> failed 0 remove_graph ! op 0 (remove_graph): No graph 'behaviors'; graphs: [more]
+[{"op":"set_host_api","id":"stonebreak:network.resync","version":1},{"op":"set_host_api","id":"stonebreak:session","version":2,"optional":true},{"op":"set_provider","id":"stonebreak:item-icon","version":1}]
+= 8d00e4b3797c* 14/0 [stone_button] Agent: 3 edits -> 3 {}
+[{"op":"set_host_api","id":"stonebreak:session","version":null}]
+= 91a7c8f75293* 15/0 [stone_button] Agent: set_host_api -> 1 {}
+[{"op":"set_host_api","id":"stonebreak:nothing","version":null}]
+= . -> failed 0 set_host_api ! op 0 (set_host_api): The document declares no host API stonebreak:nothing
+[{"op":"set_provider","id":"Not An Id","version":1}]
+= . -> failed 0 set_provider ! op 0 (set_provider): 'Not An Id' is not a host contract id (namespace:name, lowercase)
+[{"op":"set_component_param","name":"a","type":"int"}]
+= . -> failed 0 set_component_param ! op 0 (set_component_param): Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+labels
+= . -> [Agent: set_host_api,Agent: 3 edits,Agent: 2 edits,Agent: set_code_behind,Agent: 2 edits,Agent: 3 edits,Agent: remove_rule,Agent: 3 edits,Agent: 7 edits,Agent: 2 edits,Agent: reset_override,Agent: set_param,Agent: 3 edits,Agent: set_classes,Agent: 5 edits] []
+
+# The contract of a component.
+open button ui:omui/stone_button.omui
+= e8145aca087d 0/0 []
+tree 0
+= . -> {"key": "button","type": "Button","name": "button","classes": ["stone-button"],"children": [{"key": "icon_box","type": "Box","name": "icon"},{"key": "label","type": "Label","name": "label"}],"contract": {"params": [{"name": "label","type": "string","default": "Button"},{"name": "enabled","type": "bool","default": true}],"events": [{"name": "pressed","args": []}],"slots": [{"name": "icon","host": "icon_box"}]}}
+[{"op":"set_component_param","name":"on","type":"bool","default":false},{"op":"set_component_param","name":"fraction","type":"number","index":0},{"op":"set_component_event","name":"chosen","args":[{"name":"index","type":"int"}]},{"op":"set_component_slot","name":"content","host":"button"}]
+= fd1221ed0e36* 1/0 [] Agent: 4 edits -> 4 {}
+[{"op":"set_component_param","name":"on","type":"number","default":0.5}]
+= 7b8443b50c97* 2/0 [] Agent: set_component_param -> 1 {}
+[{"op":"set_component_param","name":"on","type":"number","index":99}]
+= 5ef500f2aac7* 3/0 [] Agent: set_component_param -> 1 {}
+[{"op":"set_component_param","name":"on","type":"number","index":-5}]
+= 169aaf4eaffa* 4/0 [] Agent: set_component_param -> 1 {}
+[{"op":"set_component_param","name":"on","type":"bool","default":"yes"}]
+= . -> failed 0 set_component_param ! op 0 (set_component_param): The default of parameter 'on' is not a bool
+[{"op":"set_component_param","name":"9lives","type":"int"}]
+= . -> failed 0 set_component_param ! op 0 (set_component_param): '9lives' is not a valid parameter name (letter or _, then letters, digits, _ -; at most 64)
+[{"op":"set_component_event","name":"chosen"}]
+= b7830be4f0d7* 5/0 [] Agent: set_component_event -> 1 {}
+[{"op":"set_component_event","name":"twice","args":[{"name":"a","type":"int"},{"name":"a","type":"int"}]}]
+= . -> failed 0 set_component_event ! op 0 (set_component_event): Event 'twice' lists argument 'a' twice
+[{"op":"set_component_slot","name":"content","host":"nowhere"}]
+= . -> failed 0 set_component_slot ! op 0 (set_component_slot): No element 'nowhere' in the document
+[{"op":"remove_component_param","name":"on"},{"op":"remove_component_event","name":"chosen"},{"op":"remove_component_slot","name":"content"}]
+= d4538ca0827a* 6/0 [] Agent: 3 edits -> 3 {}
+[{"op":"remove_component_param","name":"ghost"}]
+= . -> failed 0 remove_component_param ! op 0 (remove_component_param): This component has no parameter 'ghost'
+[{"op":"remove_component_event","name":"ghost"}]
+= . -> failed 0 remove_component_event ! op 0 (remove_component_event): This component has no event 'ghost'
+[{"op":"remove_component_slot","name":"ghost"}]
+= . -> failed 0 remove_component_slot ! op 0 (remove_component_slot): This component has no slot 'ghost'
+tree 0
+= . -> {"key": "button","type": "Button","name": "button","classes": ["stone-button"],"children": [{"key": "icon_box","type": "Box","name": "icon"},{"key": "label","type": "Label","name": "label"}],"contract": {"params": [{"name": "fraction","type": "number"},{"name": "label","type": "string","default": "Button"},{"name": "enabled","type": "bool","default": true}],"events": [{"name": "pressed","args": []}],"slots": [{"name": "icon","host": "icon_box"}]}}

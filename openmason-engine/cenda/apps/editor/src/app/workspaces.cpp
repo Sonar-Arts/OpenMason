@@ -41,7 +41,10 @@ void Workspaces::dock_tabs(ImGuiID node, std::span<const char* const> panels) {
 void Workspaces::open(std::string_view id) {
     if (!registry_.find(id)) return;
     open_.insert(std::string(id));
-    if (detached_.contains(std::string(id))) return;
+    if (detached_.contains(std::string(id))) {
+        raise_ = id;
+        return;
+    }
     active_ = select_ = id;
 }
 
@@ -49,6 +52,19 @@ void Workspaces::close(std::string_view id) {
     open_.erase(std::string(id));
     detached_.erase(std::string(id));
     if (active_ == id) active_.clear();
+    if (focused_ == id) focused_.clear();
+}
+
+bool Workspaces::can_detach(std::string_view id) const {
+    return is_open(id) && !is_detached(id) && std::ranges::count_if(open_, [&](const std::string& o) { return !detached_.contains(o); }) > 1;
+}
+
+void Workspaces::detach(std::string_view id) {
+    if (can_detach(id)) detached_.insert(std::string(id));
+}
+
+void Workspaces::dock_back(std::string_view id) {
+    if (detached_.erase(std::string(id)) > 0) select_ = id;
 }
 
 void Workspaces::ask_to_close(std::string_view id) {
@@ -184,10 +200,9 @@ WorkspaceInfo* Workspaces::draw_tabs(std::string& wanted_close) {
     {
         const RightClickGuard guard;
         if (ImGui::BeginTabBar("##workspaces", ImGuiTabBarFlags_FittingPolicyScroll)) {
-            const auto attached = std::ranges::count_if(open_, [&](const std::string& id) { return !detached_.contains(id); });
             for (WorkspaceInfo* w : registry_.all()) {
                 if (!open_.contains(w->id) || detached_.contains(w->id)) continue;
-                const bool can_detach = attached > 1;  // the main window keeps one
+                const bool can_detach = this->can_detach(w->id);
                 bool keep = true;
                 const ImGuiTabItemFlags flags = ImGuiTabItemFlags_NoReorder | (select_ == w->id ? ImGuiTabItemFlags_SetSelected : 0);
                 const bool selected = ImGui::BeginTabItem((w->title + "###" + w->id).c_str(), w->closable ? &keep : nullptr, flags);
@@ -284,6 +299,7 @@ void Workspaces::draw_own_window(WorkspaceInfo& w, float seconds) {
     }
     if (visible) draw_dock(w, seconds);
     else w.workspace->draw_panels(seconds, false);
+    if (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows | ImGuiFocusedFlags_DockHierarchy)) focused_ = w.id;
     ImGui::End();
     if (!keep) {
         detached_.erase(w.id);
@@ -292,23 +308,27 @@ void Workspaces::draw_own_window(WorkspaceInfo& w, float seconds) {
 }
 
 void Workspaces::draw(float seconds) {
-    const std::string front_before = active_;
-    const std::set<std::string> detached_before = detached_;
     std::string wanted_close;
     const std::string asked = select_;
-    WorkspaceInfo* const front = draw_tabs(wanted_close);
+    WorkspaceInfo* front = draw_tabs(wanted_close);
     if (select_ == asked) select_.clear();  // else a tab's menu chose one, for the next frame
+    // ImGui's strip shows what was asked for a frame later.
+    if (is_open(asked) && !is_detached(asked)) front = registry_.find(asked);
     active_ = front && !detached_.contains(front->id) ? front->id : "";
     if (front && active_ == front->id) draw_dock(*front, seconds);
     else if (!front) hint("No workspace is open. The Tools menu lists them.");
 
+    focused_.clear();
     for (WorkspaceInfo* w : registry_.all()) {
         if (!open_.contains(w->id) || w->id == active_) continue;
         if (detached_.contains(w->id)) draw_own_window(*w, seconds);
         else w->workspace->draw_panels(seconds, false);
     }
     if (!wanted_close.empty()) ask_to_close(wanted_close);
-    if (on_change && (active_ != front_before || detached_ != detached_before)) on_change();
+    if (active_ == told_front_ && detached_ == told_detached_) return;
+    told_front_ = active_;
+    told_detached_ = detached_;
+    if (on_change) on_change();
 }
 
 }  // namespace mason::editor

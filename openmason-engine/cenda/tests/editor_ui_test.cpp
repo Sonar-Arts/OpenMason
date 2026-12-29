@@ -6,9 +6,29 @@
 #include "app/java_layout.hpp"
 #include "app/mesh_workspace.hpp"
 #include "app/ui.hpp"
+#include "app/uidoc/designer_panel.hpp"
+#include "app/uidoc/details_panel.hpp"
+#include "app/uidoc/drag_payloads.hpp"
+#include "app/uidoc/styles_panel.hpp"
+#include "app/uidoc/ui_thumbnails.hpp"
+#include "app/uidoc/value_fields.hpp"
 #include "app/window.hpp"
+#include "json.hpp"
+#include "app/uidoc/graph_window.hpp"
+#include "app/uidoc/sprites_panel.hpp"
+#include "graph_kinds.hpp"
 #include "model/scaffold.hpp"
+#include "omui.hpp"
+#include "paint/texture_document.hpp"
+#include "uidoc/document_commands.hpp"
+#include "uidoc/animation_commands.hpp"
+#include "uidoc/node_commands.hpp"
+#include "uidoc/picture.hpp"
+#include "uidoc/hierarchy.hpp"
+#include "uidoc/images.hpp"
+#include "uidoc/override_commands.hpp"
 #include "view/gl.hpp"
+#include "view/ui_surface.hpp"
 #include "view/viewport.hpp"
 
 #include <imgui_impl_glfw.h>
@@ -18,6 +38,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <stdexcept>
 #include <thread>
 
@@ -513,9 +534,9 @@ void models_and_layout(const AppPaths& paths, Window& window) {
     s.frames(3);
     CHECK(s.editor.workspaces().active() == Viewer::kId);
     ImGuiTabBar* bar = ImGui::TabBarFindByID(Session::id("##main", {"##workspaces"}));
-    CHECK(bar && bar->Tabs.Size == 3);  // Model, Viewer, Second
-    if (bar && bar->Tabs.Size == 3) {
-        const ImGuiTabItem& tab = bar->Tabs[2];
+    CHECK(bar && bar->Tabs.Size == 4);  // Scene, UI, Viewer, Second
+    if (bar && bar->Tabs.Size == 4) {
+        const ImGuiTabItem& tab = bar->Tabs[3];
         ImGuiIO& io = ImGui::GetIO();
         // Through the backend, which else reports where the real mouse is.
         ImGui_ImplGlfw_CursorEnterCallback(window.handle(), 1);
@@ -566,7 +587,7 @@ void models_and_layout(const AppPaths& paths, Window& window) {
             s.frames(3);
             aside();
         };
-        tear(2);
+        tear(3);
         CHECK(ImGui::FindWindowByName("Open Mason Toolset - Second###own-second")->Active && s.editor.workspaces().active() != "second");
         const auto attached = [&] { return std::ranges::count_if(strip()->Tabs, [](const ImGuiTabItem& t) { return !(t.Flags & ImGuiTabItemFlags_Trailing); }); };
         while (attached() > 1) {
@@ -664,7 +685,7 @@ void documents(const AppPaths& paths, Window& window) {
     ProjectSession fresh;
     CHECK(fresh.save_as(root / "Spots.omp", "Spots", &error));
     // What the Java editor had in front and in a window of its own, and this one does not have.
-    fresh.file().set_session({"UI", {"UI/a.omui"}, "UI/a.omui", {"SCRIPTING"}, {}});
+    fresh.file().set_session({"SCRIPTING", {"UI/a.omui"}, "UI/a.omui", {"SCRIPTING"}, {}});
     CHECK(fresh.save(false, &error) == SaveResult::saved);
     CHECK(write_file(a, "[0, 0, 0]") && write_file(b, "[1, 2, 3]") && write_file(root / "broken.spot", "{}"));
     CHECK(s.editor.open_project(root / "Spots.omp"));
@@ -678,14 +699,15 @@ void documents(const AppPaths& paths, Window& window) {
     s.frames(4);
     CHECK(s.editor.document()->path() == a);  // the tabs follow
     CHECK(!s.editor.open_path(root / "broken.spot") && s.editor.status().contains("no spot") && p.set.all().size() == 2);
-    CHECK(!s.editor.open_path(root / "t.omui") && s.editor.status().contains("nothing opens .omui"));
+    s.editor.contributions().file_types.add("test", {"mute", "Mute", ".mute"});
+    CHECK(!s.editor.open_path(root / "t.mute") && s.editor.status().contains("nothing opens .mute"));
     check_docked(s, *s.editor.workspaces().registry().find("placer"));
 
     // Another workspace in front belongs to the project; the others it names stay.
     CHECK(s.editor.session().dirty());
     s.run("project.save");
     const SessionState now = *ProjectFile::parse(*read_file(root / "Spots.omp"))->session();
-    CHECK(now.workspace == "PLACER" && now.detached == std::vector<std::string>{"SCRIPTING"} && now.documents.size() == 1);
+    CHECK(now.workspace == "PLACER" && now.detached == std::vector<std::string>{"SCRIPTING"} && now.documents.empty());  // that one is not there
 
     // The gizmo: a drag moves along its axis, is one step to undo, and Escape takes it back.
     const auto drag = [&](bool escape) {
@@ -2161,6 +2183,13 @@ void animations(const AppPaths& paths, Window& window) {
 #include "editor_ui_scene.inc"
 #include "editor_ui_texture.inc"
 #include "editor_ui_fx.inc"
+#include "editor_ui_uidoc_tree.inc"
+#include "editor_ui_uidoc_surface.inc"
+#include "editor_ui_uidoc_texts.inc"
+#include "editor_ui_uidoc_canvas.inc"
+#include "editor_ui_uidoc_details.inc"
+#include "editor_ui_uidoc_shell.inc"
+#include "editor_ui_uidoc_graphs.inc"
 
 // Somebody's panels from the Java editor: its own imgui.ini, as it was on 2026-12-28.
 void java_layout(const AppPaths& paths, Window& window) {
@@ -2441,6 +2470,17 @@ int main(int argc, char** argv) {
         if (wanted("texture_color")) texture_color(paths, window);
         if (wanted("texture_faces")) texture_faces(paths, window);
         if (wanted("particles")) particles(paths, window);
+        if (wanted("uidoc_styles")) uidoc_styles(paths, window);
+        if (wanted("uidoc_script")) uidoc_script(paths, window);
+        if (wanted("uidoc_timeline")) uidoc_timeline(paths, window);
+        if (wanted("uidoc_typing")) uidoc_typing(paths, window);
+        if (wanted("uidoc_surface")) uidoc_surface();
+        if (wanted("uidoc_canvas")) uidoc_canvas(paths, window);
+        if (wanted("uidoc_details")) uidoc_details(paths, window);
+        if (wanted("uidoc_shell")) uidoc_shell(paths, window);
+        if (wanted("uidoc_graphs")) uidoc_graphs(paths, window);
+        if (wanted("uidoc_sprites")) uidoc_sprites(paths, window);
+        if (wanted("uidoc_tree")) uidoc_tree(paths, window);
     } catch (const std::runtime_error& e) {
         const std::string_view why = e.what();
         if (!why.contains("OpenGL") && !why.contains("GLFW")) throw;

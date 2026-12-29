@@ -58,7 +58,7 @@ public final class UiComposition {
     private ScriptingWindow scriptingWindow;
     private final com.openmason.main.systems.layout.WorkspaceState workspaceState;
     private com.openmason.main.systems.layout.WorkspaceLayouts workspaceLayouts;
-    private com.openmason.main.systems.uiEditor.view.UiEditorWorkspace uiEditor;
+    private com.openmason.main.systems.uiEditor.service.UiEditorSession uiEditor;
 
     public UiComposition(omConfig omConfig, long window, Host host,
                          com.openmason.main.plugins.EditorRegistries registries) {
@@ -78,7 +78,7 @@ public final class UiComposition {
     public ScriptingWindow scriptingWindow() { return scriptingWindow; }
     public com.openmason.main.systems.layout.WorkspaceState workspaceState() { return workspaceState; }
     public com.openmason.main.systems.layout.WorkspaceLayouts workspaceLayouts() { return workspaceLayouts; }
-    public com.openmason.main.systems.uiEditor.view.UiEditorWorkspace uiEditor() { return uiEditor; }
+    public com.openmason.main.systems.uiEditor.service.UiEditorSession uiEditor() { return uiEditor; }
 
     /**
      * Initialize UI components and wire up callbacks.
@@ -232,53 +232,19 @@ public final class UiComposition {
     }
 
     /**
-     * The UI workspace (#293): its own dockspace and panels behind the main window's
-     * {@code Scene | UI} tabs (or its own window when popped out), its toolbar, file dialogs,
-     * keybinds, the project-save hooks and the project file's uiEditor node (tab in front, popped
-     * out or not, open UI documents, active one, canvas settings).
+     * The open UI documents, without a window: the C++ editor has the UI workspace (#210). The project-save hooks and the project
+     * file's uiEditor node stay, so that a project keeps what it recorded.
      */
     private void wireUiEditor(java.util.function.Supplier<java.nio.file.Path> projectRoot) {
-        uiEditor = new com.openmason.main.systems.uiEditor.view.UiEditorWorkspace(projectRoot);
-        uiEditor.setOnActivateRequest(() -> workspaceState.set(com.openmason.main.systems.layout.BuiltinWorkspaces.UI));
-        mainInterface.setUiEditor(uiEditor); // MCP / scripting reach the workspace here (#324)
-        var dialogs = mainInterface.getFileDialogService();
-        uiEditor.setFileDialogs(new com.openmason.main.systems.uiEditor.view.UiEditorWorkspace.FileDialogs() {
-            @Override
-            public void openUiDocument(java.util.function.Consumer<String> chosen) {
-                dialogs.showOpenUiDocumentDialog(chosen::accept);
-            }
-
-            @Override
-            public void saveOmui(String defaultName, java.util.function.Consumer<String> chosen) {
-                dialogs.showSaveOMUIDialog(defaultName, chosen::accept);
-            }
-
-            @Override
-            public void saveSbui(String defaultName, java.util.function.Consumer<String> chosen) {
-                dialogs.showSaveSBUIDialog(defaultName, chosen::accept);
-            }
-
-            @Override
-            public void openSbui(java.util.function.Consumer<String> chosen) {
-                dialogs.showOpenSBUIDialog(chosen::accept);
-            }
-        });
-        uiEditor.registerKeybinds(com.openmason.main.systems.keybinds.KeybindRegistry.getInstance());
-        // #294: "Edit Texture" opens the texture behind a UI image for the tex_* tools; saves refresh every document.
-        uiEditor.setTextureEditor(omt -> {
-            if (!textureSession.getController().loadProject(omt.toString())) {
-                return "Could not open " + omt.getFileName();
-            }
-            textureSession.setOpen(true);
-            return null;
-        });
+        uiEditor = new com.openmason.main.systems.uiEditor.service.UiEditorSession(projectRoot);
+        mainInterface.setUiEditor(uiEditor); // MCP / scripting reach the documents here (#324)
         textureSession.getController().addSaveListener(uiEditor::textureSaved);
         var editor = uiEditor;
         var workspaces = workspaceState;
         mainInterface.setUiMenuHooks(new com.openmason.main.systems.menus.FileMenuHandler.UiMenuHooks() {
             @Override
             public boolean anyDirty() {
-                return editor.hasUnsavedChanges();
+                return editor.service().hasUnsavedChanges();
             }
 
             @Override
@@ -291,27 +257,17 @@ public final class UiComposition {
                 editor.discardAll();
             }
         });
-        var uiTab = com.openmason.main.systems.layout.BuiltinWorkspaces.UI;
-        editor.setDockControls(() -> workspaces.isDetached(uiTab), () -> workspaces.canDetach(uiTab), () -> {
-            if (workspaces.isDetached(uiTab)) {
-                workspaces.attach(uiTab, true);
-            } else {
-                workspaces.detach(uiTab);
-            }
-        });
-        editor.setOnResetLayout(() -> workspaceLayouts.requestReset(uiTab));
         mainInterface.setUiEditorSessionHooks(
                 () -> new com.openmason.main.systems.project.OMPFormat.UiEditorReference(
-                        workspaces.current(), editor.sessionDocuments(), editor.sessionActive(),
-                        java.util.List.copyOf(workspaces.detached()), editor.sessionSettings()),
+                        workspaces.current(), editor.documents(), editor.active(),
+                        java.util.List.copyOf(workspaces.detached()), editor.settings()),
                 ref -> {
                     if (ref == null) {
                         // A pre-1.3 project: Scene, as it always opened.
                         workspaces.restore(com.openmason.main.systems.layout.BuiltinWorkspaces.MODELING, java.util.List.of());
                         return;
                     }
-                    editor.restoreSession(ref.documents(), ref.activeDocument());
-                    editor.restoreSettings(ref.settings());
+                    editor.restore(ref.documents(), ref.activeDocument(), ref.settings());
                     workspaces.restore(workspaces.resolve(ref.workspace()),
                             ref.detached().stream().map(workspaces::find)
                                     .filter(java.util.Objects::nonNull).toList());

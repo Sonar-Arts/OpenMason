@@ -142,10 +142,8 @@ The painter fills an opaque backdrop first, so ImGui's straight-alpha blend show
 unchanged. A transparent preview would need `(ONE, ONE_MINUS_SRC_ALPHA)`; #283 measured the default blend
 darkening translucent edges by up to 40 levels.
 
-**Input.** Input is converted separately from drawing: `PreviewMapping.canvasX/Y = (pointer − imageOrigin) /
-zoom`, with no Y inversion. `MasonryPreviewPanel` (`-Dopenmason.masonry.preview=true`) is the developer proof
-surface. It has a path switch, zoom, UI scale, hover routed through the mapping, and the game font and SBT
-texture. The UI Editor (#293) will host real documents with the same component.
+Since #210 only the pictures the `ui_*` tools take go through it. The canvas of the editor is C++: `cenda/apps/editor`
+`src/view/ui_surface`, with the same two paths. Pointer input is converted apart from drawing (`PreviewInput`, `uidoc/stage.hpp`).
 
 ## 7. Evidence
 

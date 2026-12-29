@@ -138,6 +138,21 @@ struct Reader {
 std::string java_text(double n) { return java_number(n); }
 std::string java_text(float n) { return java_number(n); }
 
+std::string java_text(const Value& v) {
+    if (const std::string* s = v.string()) return "Str[value=" + *s + "]";
+    if (const double* n = v.number()) return "Num[value=" + java_text(*n) + "]";
+    if (const bool* b = v.boolean()) return *b ? "Bool[value=true]" : "Bool[value=false]";
+    if (v.is_null()) return "Null[]";
+    std::string out;
+    const auto item = [&out](const std::string& s) { out += (out.empty() ? "" : ", ") + s; };
+    if (const Array* a = v.array()) {
+        for (const Value& x : *a) item(java_text(x));
+        return "Arr[items=[" + out + "]]";
+    }
+    for (const Field& f : *v.object()) item(f.first + "=" + java_text(f.second));
+    return "Obj[fields={" + out + "}]";
+}
+
 void encode(const Value& value, std::vector<uint8_t>& out) {
     if (value.is_null()) {
         out.push_back(CL_TAG_NIL);

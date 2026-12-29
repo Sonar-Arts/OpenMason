@@ -478,8 +478,7 @@ bool foldout(const char* title, bool& open) {
     };
     const ImVec2 chevron[]{at(-3.f, -4.f), at(3.f, 0.f), at(-3.f, 4.f)};
     draw->AddPolyline(chevron, 3, u32(mix(palette.dim, palette.text, std::max(motion.hover, turned * 0.5f))), ImDrawFlags_None, points(1.6f));
-    draw_ellipsized(draw, bold_font(), letters(13.f), item.min.x + points(26.f), cy, item.max.x - item.min.x - points(26.f), false,
-                    u32(palette.text), title);
+    draw_whole_steps(draw, bold_font(), letters(13.f), item.min.x + points(26.f), cy, item.max.x, u32(palette.text), title);
     draw->AddRectFilled({item.min.x, item.max.y - points(1.f)}, item.max, quiet(palette.separator));
     focus_of(item, points(5.f));
     return open;

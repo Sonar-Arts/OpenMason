@@ -1,0 +1,6 @@
+{
+  "data": {"session": {"online": true, "name": "x"}},
+  "collections": {"saves": {"identity": "id", "items": [{"id": "a", "title": "One"}]}},
+  "contracts": {"session": "demo:session", "saves": "demo:saves"},
+  "actions": {"demo:screen.close": {"result": null, "contract": "demo:screen"}}
+}

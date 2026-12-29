@@ -96,13 +96,13 @@ class WorkspaceTabRightClickTest {
         assertEquals(BuiltinWorkspaces.MODELING, state.current());
 
         click(ImGuiMouseButton.Left, ui);
-        assertEquals(BuiltinWorkspaces.UI, state.current(), "control: a left click does switch");
+        assertEquals(WorkspaceFixtures.UI, state.current(), "control: a left click does switch");
     }
 
     @Test
     void clickingAPoppedOutTabRaisesItsWindowWithoutDockingIt() {
-        state.detach(BuiltinWorkspaces.UI);
-        assertTrue(state.takeFocusRequest(BuiltinWorkspaces.UI)); // the pop-out's own request, consumed by its window
+        state.detach(WorkspaceFixtures.UI);
+        assertTrue(state.takeFocusRequest(WorkspaceFixtures.UI)); // the pop-out's own request, consumed by its window
         ImGui.newFrame();
         float scene = ImGui.calcTextSize("Scene").x + 28f;
         float w = ImGui.calcTextSize("UI" + WorkspaceTabStrip.ICON_GAP).x + 28f;
@@ -113,8 +113,8 @@ class WorkspaceTabRightClickTest {
         }
 
         click(ImGuiMouseButton.Left, new float[]{scene + 2f + w / 2f, h / 2f}); // the popped-out tab, after Scene
-        assertTrue(state.takeFocusRequest(BuiltinWorkspaces.UI), "the window is asked to come forward");
-        assertTrue(state.isDetached(BuiltinWorkspaces.UI), "it stays in its own window");
+        assertTrue(state.takeFocusRequest(WorkspaceFixtures.UI), "the window is asked to come forward");
+        assertTrue(state.isDetached(WorkspaceFixtures.UI), "it stays in its own window");
         assertEquals(BuiltinWorkspaces.MODELING, state.current());
     }
 }

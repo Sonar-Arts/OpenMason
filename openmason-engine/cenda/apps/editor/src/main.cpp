@@ -25,6 +25,13 @@ constexpr const char* kHelp = R"(openmason [file]            an .omp project or 
   --screenshot <file.png>   draws the window for some frames, writes a picture of it and quits
   --frames <n>              how many (30)
 
+  --with <file>             opens this too, a document of the project say; may be there several times
+  --select <key>[,<key>]    chooses these elements of the UI document in front
+  --preview                 and runs it
+  --sprites <sheet>  --timeline <clip>[@<seconds>]
+                            shows this in the panel
+  --pop-out                 the UI workspace in a window of its own
+
   --render <file.png>       writes a picture of the model alone and quits; needs no desktop
   --size <width>x<height>   its size (800x600)
   --camera <distance>,<pitch>,<yaw>,<fov>
@@ -37,11 +44,12 @@ OPENMASON_WINDOW_SYSTEM (auto, any, x11, wayland, headless)
 
 struct Options {
     fs::path file, screenshot, render, config, data;
-    std::string variant, state;
+    std::vector<fs::path> with;
+    std::string variant, state, select, sprites, timeline;
     float time = -1;
     int frames = 30, width = 800, height = 600;
     std::vector<float> camera, target;
-    bool grid = true, unrendered = false, edges = false;
+    bool grid = true, unrendered = false, edges = false, preview = false, pop_out = false;
 };
 
 std::vector<float> numbers(std::string_view s, char separator, std::size_t count) {
@@ -73,6 +81,12 @@ bool parse(int argc, char** argv, Options& o) {
         else if (a == "--render") o.render = from_utf8(next());
         else if (a == "--variant") o.variant = next();
         else if (a == "--state") o.state = next();
+        else if (a == "--with") o.with.push_back(from_utf8(next()));
+        else if (a == "--select") o.select = next();
+        else if (a == "--sprites") o.sprites = next();
+        else if (a == "--timeline") o.timeline = next();
+        else if (a == "--preview") o.preview = true;
+        else if (a == "--pop-out") o.pop_out = true;
         else if (a == "--time") o.time = numbers(next(), ',', 1)[0];
         else if (a == "--frames") o.frames = std::max(1, static_cast<int>(numbers(next(), ',', 1)[0]));
         else if (a == "--size") {
@@ -101,6 +115,24 @@ void show(Editor& editor, const Options& o) {
     if (!o.camera.empty()) v.camera().set(o.camera[0], o.camera[1], o.camera[2], o.camera[3]);
     if (!o.target.empty()) v.camera().set_target({o.target[0], o.target[1], o.target[2]});
     if (o.edges) v.options().wireframe = true;
+}
+
+void show_ui(Editor& editor, const Options& o) {
+    for (const fs::path& f : o.with) editor.open_path(f);
+    UiWorkspace& ui = editor.ui_documents();
+    if (o.pop_out) editor.workspaces().detach(UiWorkspace::kId);
+    uiwork::Shared& shared = ui.shared();
+    if (!shared.doc()) return;
+    std::vector<std::string> keys;
+    for (std::size_t at = 0; at < o.select.size();) {
+        const std::size_t end = std::min(o.select.find(',', at), o.select.size());
+        keys.push_back(o.select.substr(at, end - at));
+        at = end + 1;
+    }
+    if (!keys.empty()) shared.doc()->select(keys);
+    shared.edit_sheet = o.sprites;
+    shared.timeline = o.timeline;
+    if (o.preview) ui.toggle_preview();
 }
 
 void save_png(const fs::path& file, int width, int height, const unsigned char* rgb) {
@@ -172,6 +204,7 @@ int run(const Options& o) {
         editor.open_path(o.file);
         show(editor, o);
     }
+    show_ui(editor, o);
 
     double last = glfwGetTime();
     for (int frame = 0; !editor.wants_to_quit(); ++frame) {

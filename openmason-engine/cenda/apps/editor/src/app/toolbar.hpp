@@ -25,6 +25,7 @@ public:
     // As wide as its longest item. True when one was picked.
     bool combo(const char* id, std::span<const char* const> items, int& now, const std::string& tip);
     void divide();
+    void go_on_here() { first_ = true; }  // the next item stands where the cursor is
     // What comes next stands at the right end, if there is room for it.
     void to_the_right(float width);
     static float width_of(std::span<const char* const> buttons);

@@ -116,6 +116,30 @@ struct FxContainer {
     std::vector<std::pair<std::string, Value>> manifest;
 };
 
+// A game's own file for textures: a ZIP with a JSON manifest and an .omt in it. Everything that shows or measures textures reads the
+// .omt; the Texture Editor edits it as a file beside the container.
+struct TextureContainer {
+    std::string id;
+    std::string extension;                  // ".sbt"
+    std::string texture = "texture.omt";    // the entry
+    std::string manifest = "manifest.json";
+    // Fields to bring up to date when another .omt is put in, by pointer: the SHA-256 of it, and the time.
+    std::string checksum = {}, written = {};
+};
+
+// What the UI documents of a game run on, as far as an editor needs it: data in place of the game's code, and a script that paints what
+// the game paints itself (uidoc/game_ui.hpp reads them).
+struct UiHost {
+    std::string id;
+    std::string target;
+    std::shared_ptr<const PluginSource> files;  // where the next three are: beside the manifest
+    std::string host;     // JSON: contracts, data roots, actions and draw providers
+    std::string widgets;  // JSON: those the game adds; "" = none
+    std::string looks;    // Lua: surfaces, symbols, widgets and draw providers; "" = none
+    std::string fixture;  // JSON in the game's resources: data for a preview
+    std::string font;     // in the game's resources; "" = the editor's own
+};
+
 struct Contributions {
     Registry<Command> commands{"command"};
     Registry<MenuEntry> menu_entries{"menu entry"};
@@ -129,6 +153,8 @@ struct Contributions {
     Registry<HeldItemSource> held_items{"held item source"};
     Registry<TextureAction> texture_actions{"texture action"};
     Registry<FxContainer> fx_containers{"FX container"};
+    Registry<TextureContainer> texture_containers{"texture container"};
+    Registry<UiHost> ui_hosts{"UI host"};
 
     // By the extension; null for a file nobody knows.
     const FileType* type_of(const fs::path& file) const;

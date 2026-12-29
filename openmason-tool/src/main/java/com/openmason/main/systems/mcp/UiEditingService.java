@@ -19,7 +19,7 @@ import com.openmason.main.systems.uiEditor.ops.UiOpBatch;
 import com.openmason.main.systems.uiEditor.ops.UiOpException;
 import com.openmason.main.systems.uiEditor.service.UiDocumentService;
 import com.openmason.main.systems.uiEditor.service.UiGameDeploy;
-import com.openmason.main.systems.uiEditor.view.UiEditorWorkspace;
+import com.openmason.main.systems.uiEditor.service.UiEditorSession;
 
 import java.awt.image.BufferedImage;
 import java.nio.file.Path;
@@ -58,22 +58,22 @@ public final class UiEditingService {
         this.grabber = grabber;
     }
 
-    /** The production wiring: the workspace the shell installed, one automation per workspace. */
+    /** The production wiring: the documents the shell installed, one automation for them. */
     public static UiEditingService forInterface(EditorServices editorServices, AssetWriteService writes,
                                                 ObjectMapper mapper) {
         Supplier<UiAutomation> supplier = new Supplier<>() {
-            private UiEditorWorkspace bound;
+            private UiEditorSession bound;
             private UiAutomation cached;
 
             @Override
             public synchronized UiAutomation get() {
-                UiEditorWorkspace ws = editorServices == null ? null : editorServices.getUiEditor();
+                UiEditorSession ws = editorServices == null ? null : editorServices.getUiEditor();
                 if (ws == null) {
                     throw new IllegalStateException("The UI Editor is not available (open a project first)");
                 }
                 if (ws != bound) {
                     bound = ws;
-                    cached = new UiAutomation(ws.context(), ws::reveal, ws::offerRecovery);
+                    cached = new UiAutomation(ws.context());
                 }
                 return cached;
             }

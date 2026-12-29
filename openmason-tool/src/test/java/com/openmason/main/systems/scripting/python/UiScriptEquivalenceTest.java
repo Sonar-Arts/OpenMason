@@ -69,7 +69,7 @@ class UiScriptEquivalenceTest {
         UiEditorContext ctx = new UiEditorContext(new UiDocumentService(project,
             new UiRecoveryService(tmp.resolve("rec" + contexts.size()))));
         contexts.add(ctx);
-        UiAutomation ui = new UiAutomation(ctx, null);
+        UiAutomation ui = new UiAutomation(ctx);
         ui.open(PAUSE);
         return ui;
     }

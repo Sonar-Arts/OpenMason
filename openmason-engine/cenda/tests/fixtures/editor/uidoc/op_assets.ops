@@ -1,0 +1,189 @@
+# Batches of ui_ops on what a document depends on, with the files of a project.
+put UI/test/ui/textures/panel.png game:ui/mainMenu/Dirt.png
+= -
+put "Art/New Rage.png" game:ui/textChat/emojiPNGS/Rage.png
+= .
+put UI/test/ui/textures/stone.sprites.json ui:omui/stone.sprites.json
+= .
+put UI/test/ui/components/stone_button.omui ui:omui/stone_button.omui
+= .
+fresh pause ui:omui/pause_menu.omui
+= dd7d955a2249* 0/0 []
+[{"op":"add_dependency","path":"UI/test/ui/textures/panel.png","optional":true},{"op":"set_dependency","id":"test:ui/textures/panel","license":"CC0"}]
+= 39bb8e9b7ae1* 1/0 [] Agent: 2 edits -> 2 {}
+[{"op":"add_dependency","path":"UI/test/ui/textures/panel.png"}]
+= . -> 1 {}
+[{"op":"add_dependency","path":"UI/test/ui/textures/panel.png","license":null,"requires":["stonebreak:ui/scripts/common","a:b","a:b"]}]
+= . -> failed 0 add_dependency ! op 0 (add_dependency): the document would not save: 'a:b' is not in the table (dependencies.json)
+[{"op":"add_dependency","path":"UI/test/ui/textures/panel.png","kind":"font"}]
+= . -> failed 0 add_dependency ! op 0 (add_dependency): 'test:ui/textures/panel' is already listed as a image dependency
+[{"op":"add_dependency","path":"UI/test/ui/textures/panel.png","kind":"painting"}]
+= . -> failed 0 add_dependency ! op 0 (add_dependency): Unknown kind 'painting'; kinds: texture, sprites, image, component, stylesheet, script, font, sound
+[{"op":"add_dependency","path":"Art/New Rage.png"}]
+= 6c908a40bbc4* 2/0 [] Agent: add_dependency -> 1 {}
+[{"op":"add_dependency","path":"Art/New Rage.png","id":"test:rage","kind":"TEXTURE"}]
+= 64429f7f3881* 3/0 [] Agent: add_dependency -> 1 {}
+[{"op":"add_dependency","path":"Art/New Rage.png","id":"No Id"}]
+= . -> failed 0 add_dependency ! op 0 (add_dependency): 'No Id' is not a dependency id (namespace:path, lowercase)
+[{"op":"add_dependency","path":"../outside.png"}]
+= . -> failed 0 add_dependency ! op 0 (add_dependency): '../outside.png' is outside the project
+[{"op":"add_dependency","path":"Art"}]
+= . -> failed 0 add_dependency ! op 0 (add_dependency): No project file 'Art' (paths are project-relative, e.g. UI/mygame/ui/textures/panel.omt)
+[{"op":"add_dependency","path":"Art/none.png"}]
+= . -> failed 0 add_dependency ! op 0 (add_dependency): No project file 'Art/none.png' (paths are project-relative, e.g. UI/mygame/ui/textures/panel.omt)
+[{"op":"add_dependency","path":"UI/test/ui/components/stone_button.omui"}]
+= . -> failed 0 add_dependency ! op 0 (add_dependency): Cannot tell the kind of UI/test/ui/components/stone_button.omui: pass kind (texture, sprites, image, component, stylesheet, script, font, sound)
+[{"op":"add_dependency","path":"UI/test/ui/components/stone_button.omui","kind":"component"}]
+= c76a258c481c* 4/0 [] Agent: add_dependency -> 1 {}
+[{"op":"add_dependency","path":"UI/test/ui/textures/stone.sprites.json"}]
+= . -> failed 0 add_dependency ! op 0 (add_dependency): Sprite sheet UI/test/ui/textures/stone.sprites.json draws from 't:tex/ui', which is neither listed by this document nor found in the project
+[{"op":"add_dependency","path":"UI/test/ui/textures/panel.png","kind":"sprites","id":"test:broken"}]
+= . -> failed 0 add_dependency ! op 0 (add_dependency): Cannot read sprite sheet UI/test/ui/textures/panel.png: Sprite sheet panel.png: ERROR INVALID_TEXT panel.png: Not valid UTF-8; ERROR MALFORMED_JSON panel.png: Not a sprite sheet
+[{"op":"add_dependency","id":"test:ui/textures/panel","kind":"image"}]
+= . -> 1 {}
+[{"op":"add_dependency","id":"test:ui/components/stone_button","kind":"component"}]
+= . -> 1 {}
+[{"op":"add_dependency","id":"test:ui/none","kind":"texture"}]
+= . -> failed 0 add_dependency ! op 0 (add_dependency): No texture 'test:ui/none' in the project or the game's packaged assets (add a project file with path instead)
+[{"op":"add_dependency","id":"test:ui/none"}]
+= . -> failed 0 add_dependency ! op 0 (add_dependency): add_dependency by id needs kind (texture, sprites, image, component, stylesheet, script, font, sound), or pass path
+[{"op":"add_dependency","id":"none","kind":"texture"}]
+= . -> failed 0 add_dependency ! op 0 (add_dependency): 'none' is not a dependency id (namespace:path, lowercase)
+[{"op":"set_dependency","id":"test:ui/textures/panel","fallback":"test:rage","requires":[],"optional":false}]
+= . -> failed 0 set_dependency ! op 0 (set_dependency): the document would not save: Only optional dependencies have a fallback (dependencies.json)
+[{"op":"set_dependency","id":"test:ui/textures/panel","fallback":"bad"}]
+= . -> failed 0 set_dependency ! op 0 (set_dependency): 'bad' is not a dependency id (namespace:path, lowercase)
+[{"op":"set_dependency","id":"test:none"}]
+= . -> failed 0 set_dependency ! op 0 (set_dependency): 'test:none' is not a dependency of this document; rows: [project:art/new_rage, stonebreak:ui/components/stone_button, stonebreak:ui/scripts/common, stonebreak:ui/textures/panel, stonebreak:ui/themes/stone, test:rage, test:ui/components/stone_button, test:ui/textures/panel]
+[{"op":"remove_dependency","id":"test:rage"}]
+= bf8a35ac4286* 5/0 [] Agent: remove_dependency -> 1 {}
+[{"op":"remove_dependency","id":"stonebreak:ui/textures/panel"}]
+= . -> failed 0 remove_dependency ! op 0 (remove_dependency): 'stonebreak:ui/textures/panel' is still used by the document's content (pass force:true to remove it anyway)
+[{"op":"remove_dependency","id":"stonebreak:ui/themes/stone"}]
+= . -> failed 0 remove_dependency ! op 0 (remove_dependency): 'stonebreak:ui/themes/stone' is still used by the document's content (pass force:true to remove it anyway)
+[{"op":"remove_dependency","id":"stonebreak:ui/components/stone_button","force":true}]
+= . -> failed 0 remove_dependency ! op 0 (remove_dependency): the document would not save: 'stonebreak:ui/components/stone_button' is not in dependencies.json (document.json)
+[{"op":"remove_dependency","id":"stonebreak:ui/scripts/common","force":true}]
+= 7f0dca7176ab* 6/0 [] Agent: remove_dependency -> 1 {}
+[{"op":"remove_dependency","id":"test:none"}]
+= . -> failed 0 remove_dependency ! op 0 (remove_dependency): 'test:none' is not a dependency of this document; rows: [project:art/new_rage, stonebreak:ui/components/stone_button, stonebreak:ui/textures/panel, stonebreak:ui/themes/stone, test:ui/components/stone_button, test:ui/textures/panel]
+[{"op":"set_dependency","id":"test:ui/textures/panel","fallback":null},{"op":"remove_dependency","id":"test:rage"}]
+= . -> failed 1 remove_dependency ! op 1 (remove_dependency): 'test:rage' is not a dependency of this document; rows: [project:art/new_rage, stonebreak:ui/components/stone_button, stonebreak:ui/textures/panel, stonebreak:ui/themes/stone, test:ui/components/stone_button, test:ui/textures/panel]
+
+# Copies in the document, and back into the project.
+[{"op":"embed_dependency","id":"test:ui/textures/panel"}]
+= b89879a24bac* 7/0 [] Agent: embed_dependency -> 1 {}
+[{"op":"embed_dependency","id":"test:none"}]
+= . -> failed 0 embed_dependency ! op 0 (embed_dependency): 'test:none' is not in the document's dependency table
+[{"op":"embed_dependency","id":"stonebreak:ui/themes/stone"}]
+= . -> failed 0 embed_dependency ! op 0 (embed_dependency): Cannot embed 'stonebreak:ui/themes/stone': no shared source has it
+[{"op":"extract_dependency","id":"test:ui/textures/panel"}]
+= 7f0dca7176ab* 8/0 [] Agent: extract_dependency -> 1 {}
+undo
+= b89879a24bac* 7/1 [] Agent: embed_dependency -> true ! Undo Agent: extract_dependency
+put UI/test/ui/textures/panel.png game:ui/textChat/emojiPNGS/Rage.png
+= .
+[{"op":"extract_dependency","id":"test:ui/textures/panel"}]
+= . -> failed 0 extract_dependency ! op 0 (extract_dependency): project:UI/test/ui/textures/panel.png already holds 'test:ui/textures/panel' with different content; choose keep-project or replace
+[{"op":"refresh_dependency","id":"test:ui/textures/panel"}]
+= 680d356000a5* 8/0 [] Agent: refresh_dependency -> 1 {}
+[{"op":"refresh_dependency","id":"test:none"}]
+= . -> failed 0 refresh_dependency ! op 0 (refresh_dependency): 'test:none' is not in the document's dependency table
+undo
+= b89879a24bac* 7/1 [] Agent: embed_dependency -> true ! Undo Agent: refresh_dependency
+files
+= . -> [Art/New Rage.png c3273c6f0a9a,UI/test/ui/components/stone_button.omui e8145aca087d,UI/test/ui/textures/panel.png c3273c6f0a9a,UI/test/ui/textures/stone.sprites.json 426ca232a0fb]
+[{"op":"extract_dependency","id":"test:ui/textures/panel","collision":"replace"},{"op":"delete","keys":"nobody"}]
+= . -> failed 1 delete ! op 1 (delete): No element 'nobody' in the document
+files
+= . -> [Art/New Rage.png c3273c6f0a9a,UI/test/ui/components/stone_button.omui e8145aca087d,UI/test/ui/textures/panel.png c3273c6f0a9a,UI/test/ui/textures/stone.sprites.json 426ca232a0fb]
+[{"op":"extract_dependency","id":"test:ui/textures/panel","collision":"replace"}]
+= 7f0dca7176ab* 8/0 [] Agent: extract_dependency -> 1 {}
+files
+= . -> [Art/New Rage.png c3273c6f0a9a,UI/test/ui/components/stone_button.omui e8145aca087d,UI/test/ui/textures/panel.png 2afb2f3d1633,UI/test/ui/textures/stone.sprites.json 426ca232a0fb]
+undo
+= b89879a24bac* 7/1 [] Agent: embed_dependency -> true ! Undo Agent: extract_dependency
+files
+= . -> [Art/New Rage.png c3273c6f0a9a,UI/test/ui/components/stone_button.omui e8145aca087d,UI/test/ui/textures/panel.png c3273c6f0a9a,UI/test/ui/textures/stone.sprites.json 426ca232a0fb]
+[{"op":"extract_dependency","id":"test:ui/textures/panel","collision":"keep_project"}]
+= 7b425747d226* 8/0 [] Agent: extract_dependency -> 1 {}
+remove UI/test/ui/textures/panel.png
+= .
+[{"op":"embed_dependency","id":"test:ui/textures/panel"}]
+= . -> failed 0 embed_dependency ! op 0 (embed_dependency): Cannot embed 'test:ui/textures/panel': no shared source has it
+[{"op":"relink_dependency","id":"test:ui/textures/panel","path":"Art/New Rage.png"}]
+= 3ecd8a1872de* 9/0 [] Agent: relink_dependency -> 1 {}
+[{"op":"relink_dependency","id":"test:ui/textures/panel","path":"Art/none.png"}]
+= . -> failed 0 relink_dependency ! op 0 (relink_dependency): No project file 'Art/none.png' (paths are project-relative, e.g. UI/mygame/ui/textures/panel.omt)
+[{"op":"relink_dependency","id":"test:none","path":"Art/New Rage.png"}]
+= . -> failed 0 relink_dependency ! op 0 (relink_dependency): 'test:none' is not in the document's dependency table
+[{"op":"extract_dependency","id":"test:ui/textures/panel"}]
+= . -> failed 0 extract_dependency ! op 0 (extract_dependency): 'test:ui/textures/panel' is already shared
+[{"op":"add_dependency","path":"Art/New Rage.png","id":"test:rage","embed":true,"license":"CC0"}]
+= 7476f10f928d* 10/0 [] Agent: add_dependency -> 1 {}
+labels
+= . -> [Agent: add_dependency,Agent: relink_dependency,Agent: extract_dependency,Agent: embed_dependency,Agent: remove_dependency,Agent: remove_dependency,Agent: add_dependency,Agent: add_dependency,Agent: add_dependency,Agent: 2 edits] []
+
+# Sprite sheets.
+put UI/test/ui/textures/panel.png game:ui/mainMenu/Dirt.png
+= .
+fresh sheets ui:omui/pause_menu.omui
+= dd7d955a2249* 0/0 []
+[{"op":"put_sprite_sheet","texture":"test:ui/textures/panel"}]
+= . -> failed 0 put_sprite_sheet ! op 0 (put_sprite_sheet): 'test:ui/textures/panel' is not a texture of this document
+[{"op":"add_dependency","path":"UI/test/ui/textures/panel.png"},{"op":"put_sprite_sheet","texture":"test:ui/textures/panel","sprites":[{"name":"panel","x":0,"y":0,"w":4,"h":4,"logicalWidth":12,"logicalHeight":12,"slice":{"left":1,"top":1,"right":1,"bottom":1},"edges":"tile","center":"tile","sampling":"nearest"},{"name":"dot","x":0,"y":0,"w":2,"h":2},{"name":"dot_hover","x":2,"y":0,"w":2,"h":2}],"skins":[{"name":"button","normal":"dot","hover":"dot_hover"}]},{"op":"create","type":"Box","id":"bg","style":{"background-image":"test:ui/textures/panel_sprites#panel"}}]
+= 8b91e2563c43* 1/0 [bg] Agent: 3 edits -> 3 {}
+sprites
+= . -> {"sheets": [{"id": "test:ui/textures/panel_sprites","mode": "shared","texture": "test:ui/textures/panel","width": 16,"height": 16,"sprites": [{"name": "dot","x": 0,"y": 0,"w": 2,"h": 2},{"name": "dot_hover","x": 2,"y": 0,"w": 2,"h": 2},{"name": "panel","x": 0,"y": 0,"w": 4,"h": 4,"logicalWidth": 12,"logicalHeight": 12,"slice": {"left": 1,"top": 1,"right": 1,"bottom": 1},"edges": "tile","center": "tile","sampling": "nearest"}],"skins": [{"name": "button","normal": "dot","hover": "dot_hover"}]}]}
+files
+= . -> [Art/New Rage.png c3273c6f0a9a,UI/test/ui/components/stone_button.omui e8145aca087d,UI/test/ui/textures/panel.png 2afb2f3d1633,UI/test/ui/textures/panel_sprites.sprites.json 8400ba724a3c,UI/test/ui/textures/stone.sprites.json 426ca232a0fb]
+[{"op":"put_sprite_sheet","id":"test:ui/textures/panel_sprites","skins":[{"name":"button","normal":"dot"}],"width":7}]
+= 6f5ff736482b* 2/0 [bg] Agent: put_sprite_sheet -> 1 {}
+sprites
+= . -> {"sheets": [{"id": "test:ui/textures/panel_sprites","mode": "shared","texture": "test:ui/textures/panel","width": 7,"height": 16,"sprites": [{"name": "dot","x": 0,"y": 0,"w": 2,"h": 2},{"name": "dot_hover","x": 2,"y": 0,"w": 2,"h": 2},{"name": "panel","x": 0,"y": 0,"w": 4,"h": 4,"logicalWidth": 12,"logicalHeight": 12,"slice": {"left": 1,"top": 1,"right": 1,"bottom": 1},"edges": "tile","center": "tile","sampling": "nearest"}],"skins": [{"name": "button","normal": "dot"}],"sizeChanged": "16x16"}]}
+undo
+= 8b91e2563c43* 1/1 [bg] Agent: 3 edits -> true ! Undo Agent: put_sprite_sheet
+sprites
+= . -> {"sheets": [{"id": "test:ui/textures/panel_sprites","mode": "shared","texture": "test:ui/textures/panel","width": 16,"height": 16,"sprites": [{"name": "dot","x": 0,"y": 0,"w": 2,"h": 2},{"name": "dot_hover","x": 2,"y": 0,"w": 2,"h": 2},{"name": "panel","x": 0,"y": 0,"w": 4,"h": 4,"logicalWidth": 12,"logicalHeight": 12,"slice": {"left": 1,"top": 1,"right": 1,"bottom": 1},"edges": "tile","center": "tile","sampling": "nearest"}],"skins": [{"name": "button","normal": "dot","hover": "dot_hover"}]}]}
+[{"op":"put_sprite_sheet","id":"test:ui/textures/panel_sprites","sprites":[{"name":"wide","x":2,"y":0,"w":800,"h":2}],"skins":[]}]
+= . -> failed 0 put_sprite_sheet ! op 0 (put_sprite_sheet): Sprites outside the 16x16 texture 'test:ui/textures/panel': wide
+[{"op":"put_sprite_sheet","id":"test:ui/textures/panel_sprites","sprites":[{"name":"thin","x":0,"y":0,"w":2,"h":2,"slice":{"left":2,"top":0,"right":2,"bottom":0}}],"skins":[]}]
+= . -> failed 0 put_sprite_sheet ! op 0 (put_sprite_sheet): Slices larger than their region (left + right > w or top + bottom > h): thin
+[{"op":"put_sprite_sheet","id":"test:ui/textures/panel_sprites","sprites":[{"x":0}]}]
+= . -> failed 0 put_sprite_sheet ! op 0 (put_sprite_sheet): Not a sprite sheet: /sprites/0/name: Required field 'name' is missing
+[{"op":"put_sprite_sheet","id":"test:ui/textures/panel_sprites","sprites":[5]}]
+= . -> failed 0 put_sprite_sheet ! op 0 (put_sprite_sheet): Not a sprite sheet: /sprites/0: Expected an object, found number
+[{"op":"put_sprite_sheet","id":"test:ui/textures/panel_sprites","skins":[{"name":"button","normal":"gone"}]}]
+= . -> failed 0 put_sprite_sheet ! op 0 (put_sprite_sheet): Not a sprite sheet: /skins/0/normal: Skin 'button' names no sprite 'gone'
+[{"op":"put_sprite_sheet","id":"test:ui/textures/nope","sprites":[]}]
+= . -> failed 0 put_sprite_sheet ! op 0 (put_sprite_sheet): 'test:ui/textures/nope' is not a sprite sheet of this document (add it with add_dependency {path}, or pass texture to create one)
+[{"op":"put_sprite_sheet","id":"test:ui/textures/panel"}]
+= . -> failed 0 put_sprite_sheet ! op 0 (put_sprite_sheet): 'test:ui/textures/panel' is not a sprite sheet of this document (add it with add_dependency {path}, or pass texture to create one)
+[{"op":"remove_dependency","id":"test:ui/textures/panel_sprites"}]
+= . -> failed 0 remove_dependency ! op 0 (remove_dependency): 'test:ui/textures/panel_sprites' is still used by the document's content (pass force:true to remove it anyway)
+[{"op":"remove_dependency","id":"test:ui/textures/panel"}]
+= . -> failed 0 remove_dependency ! op 0 (remove_dependency): 'test:ui/textures/panel' is still used by the document's content, row test:ui/textures/panel_sprites (requires) (pass force:true to remove it anyway)
+[{"op":"embed_dependency","id":"test:ui/textures/panel_sprites"},{"op":"put_sprite_sheet","id":"test:ui/textures/panel_sprites","sprites":[{"name":"panel","x":0,"y":0,"w":3,"h":3}],"skins":[]}]
+= abdc012d0789* 2/0 [bg] Agent: 2 edits -> 2 {}
+sprites
+= . -> {"sheets": [{"id": "test:ui/textures/panel_sprites","mode": "embedded","texture": "test:ui/textures/panel","width": 16,"height": 16,"sprites": [{"name": "panel","x": 0,"y": 0,"w": 3,"h": 3}],"skins": []}]}
+remove UI/test/ui/textures/panel.png
+= .
+sprites
+= . -> {"sheets": [{"id": "test:ui/textures/panel_sprites","mode": "embedded","texture": "test:ui/textures/panel","width": 16,"height": 16,"sprites": [{"name": "panel","x": 0,"y": 0,"w": 3,"h": 3}],"skins": []}]}
+
+# A component of the project.
+open button ui:omui/stone_button.omui
+= e8145aca087d 0/0 []
+[{"op":"set_display_name","name":"Button"}]
+= 3c01794bd3f4* 1/0 [] Agent: set_display_name -> 1 {}
+write UI/stonebreak/ui/components/stone_button.omui
+= .
+fresh deck ui:script/minigame.omui
+= 07ae937868d1* 0/0 []
+[{"op":"add_instance","component":"stonebreak:ui/components/stone_button","as":"c"},{"op":"set_style","keys":"$c/button","style":{"width":222}},{"op":"set_prop","keys":"$c/label","prop":"text","value":"Deep"}]
+= 81309d1ae25e* 1/0 [stone_button] Agent: 3 edits -> 3 {c=[stone_button]}
+[{"op":"set_prop","keys":"stone_button/lable","prop":"text","value":"Deep"}]
+= . -> failed 0 set_prop ! op 0 (set_prop): Component stonebreak:ui/components/stone_button has no element 'lable'; its elements: [button, icon_box, label] (ui_tree with internals:true lists keys)
+element stone_button/label 0
+= . -> {"key": "stone_button/label","instance": "stone_button","component": "stonebreak:ui/components/stone_button","override": {"props": {"text": "Deep"}}}

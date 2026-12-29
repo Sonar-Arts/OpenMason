@@ -11,7 +11,7 @@ and configure animations and receive completions, but sampling runs in the host'
 | Runtime | native: `cenda/native/ui`, `cenda/native/paint` ([ui-native.md](ui-native.md) section 4); class names below that are not in the Java facade name rules of it |
 | Java facade | `ui/runtime/anim/{UiAnimator,UiClocks,UiStateMachines}`; `AnimProperty` = how values blend, for the timeline |
 | Game host | `com.stonebreak.ui.runtime.GameUiDocuments.frame(view, dt, gameRunning)` |
-| Editor | `openmason-tool` `systems/uiEditor/timeline/` (`ClipEdits`, `TimelineSession`, `TimelineScrubber`, `TimelineViewState`), `command/AnimationCommands`, `view/{TimelinePanel,TimelineKeyFields,StateMachineSection}` |
+| Editor | `cenda/apps/editor` `src/uidoc/{clip_edits,timeline_*,scrubber}`, `src/app/uidoc/timeline_*` (Java: `systems/uiEditor/timeline/ClipEdits`, `TimelineViewState`), `command/AnimationCommands`, `view/{TimelinePanel,TimelineKeyFields,StateMachineSection}` |
 
 ## 1. Ownership and the frame
 
@@ -231,7 +231,7 @@ The UI Editor's **Timeline** tab (bottom dock) authors the document's clips and 
   save, apart from the clips; clips' bytes never change because of the view.
 - Style Sheets panel: every rule card lists its transitions (property, duration, delay, easing or curve) with
   "+ transition" (`DocumentCommands.setRuleTransition`).
-- Dev hook: `-Dopenmason.uieditor.timeline=<clip>[@seconds]` (with `-Dopenmason.uieditor=<omp>,<doc>`).
+- For pictures: `openmason <omp> --with <doc> --timeline <clip>[@seconds] --screenshot <png>`.
 
 ## 10. Tests
 

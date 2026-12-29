@@ -1,5 +1,6 @@
 // Drawing calls of mason/paint.h: one Skia canvas call each.
 #include "paint_internal.hpp"
+#include "ui_looks.hpp"
 
 #include "include/core/SkRRect.h"
 
@@ -128,4 +129,8 @@ void mp_draw_image(mp_surface* s, const mp_object* image, const float src[4], co
     s->canvas()->drawImageRect(i->get(), rect_of(src), rect_of(dst),
                                SkSamplingOptions(sampling == 1 ? SkFilterMode::kLinear : SkFilterMode::kNearest),
                                paint != nullptr ? &p : nullptr, SkCanvas::kStrict_SrcRectConstraint);
+}
+
+void mp_draw_stone(mp_surface* s, const float box[4], float radius, const uint32_t argb[7]) {
+    mason::ui::stone(*s->canvas(), {box[0], box[1], box[2], box[3]}, radius, {argb[0], argb[1], argb[2], argb[3], argb[4], argb[5], argb[6]});
 }

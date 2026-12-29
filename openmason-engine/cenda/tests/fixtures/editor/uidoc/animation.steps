@@ -1,0 +1,341 @@
+# Clips and state machines.
+open pause ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+clip close 0.5
+= cf1746790ec8* 1/0 [] Add animation close
+clip close 0.5
+= . ! An animation named 'close' already exists
+clip "Not Good" 1
+= . ! 'Not Good' is not a valid clip id (lowercase, digits, _ - /)
+clip zero 0
+= . ! a clip lasts more than 0 and at most 3600 s
+clip long 3601
+= . ! a clip lasts more than 0 and at most 3600 s
+clip long 3600
+= eea53a272610* 2/0 [] Add animation long
+clip nan -1
+= . ! a clip lasts more than 0 and at most 3600 s
+clip fine 0.12345678
+= 2829f9375442* 3/0 [] Add animation fine
+removeclip long
+= 1d198cf1840d* 4/0 [] Delete animation long
+removeclip long
+= . ! No animation 'long'
+c nobody - "Edit" ; loop loop
+= . ! No animation 'nobody'
+c close - "Rename it" ; rename other
+= . ! Use rename to change a clip's id
+c close - "Loop" ; loop ping_pong
+= cdc63a3e4321* 5/0 [] Loop
+c close - "Loop" ; loop ping_pong
+= .
+c close - "Add track" ; track panel style:opacity
+= 804b40c8d729* 6/0 [] Add track
+c close - "Add track" ; track panel style:opacity
+= . ! the clip already animates style:opacity on panel
+c close - "Add track" ; track title prop:text
+= 7de400f06fe2* 7/0 [] Add track
+c close - "Add track" ; track panel style:left
+= 40c01e83e169* 8/0 [] Add track
+c close - "Remove track" ; notrack title prop:text
+= 3675f072f821* 9/0 [] Remove track
+c close - "Remove track" ; notrack title prop:text
+= . ! no track prop:text on title
+
+# Keys
+c close - "Key" ; key panel style:opacity 0 1 ease-in
+= aaf3e580ce92* 10/0 [] Key
+c close - "Key" ; key panel style:opacity 0.25 0.5 -
+= a00598b5c492* 11/0 [] Key
+c close - "Key" ; key panel style:opacity 0.5000004 0 step
+= c47b19f9aad6* 12/0 [] Key
+c close - "Key" ; key panel style:opacity 0.6 0 step
+= . ! 0.600 s lies outside the clip (0 to 0.500 s)
+c close - "Key" ; key panel style:opacity -0.1 0 step
+= . ! -0.100 s lies outside the clip (0 to 0.500 s)
+c close - "Key" ; key panel style:opacity 0.25 0.75 -
+= 8385dfe608ff* 13/0 [] Key
+c close - "Key" ; key panel style:opacity 0.2500004 0.8 -
+= 5d82cd805395* 14/0 [] Key
+c close - "Key" ; key panel style:opacity 0.1234567891 0.9 linear
+= b9a7efb692f1* 15/0 [] Key
+c close - "Key" ; key title style:color 0.1 "\"#FF0000\"" linear
+= f885f4330e04* 16/0 [] Key
+c close - "Key" ; key title style:display 0.1 "\"none\"" linear
+= 7d3a57413d5f* 17/0 [] Key
+c close - "Curve" ; curve panel style:opacity 0.25 [0.25,0.1,0.25,1]
+= f9e1a5b31bf4* 18/0 [] Curve
+c close - "Curve" ; curve panel style:opacity 0.25 [1.5,0.1,0.25,1]
+= . ! bezier x values must lie in [0, 1]
+c close - "Curve" ; curve panel style:opacity 0.3 [0.5,0.1,0.25,1]
+= . ! no key of style:opacity at 0.300 s
+c close - "Key" ; key panel style:opacity 0.25 0.6 -
+= 47ced95ae7b8* 19/0 [] Key
+c close - "Easing" ; ease panel style:opacity 0.25 ease-out
+= d9325f356722* 20/0 [] Easing
+c close - "Curve" ; curve panel style:opacity 0.25 [0.25,-0.1,0.25,1.4]
+= eaf933fc2295* 21/0 [] Curve
+c close - "Curve" ; curve panel style:opacity 0.25 null
+= d9325f356722* 22/0 [] Curve
+c close - "Easing" ; ease panel style:opacity 0.33 ease-out
+= . ! no key of style:opacity at 0.330 s
+c close - "Value" ; value panel style:opacity 0 0.95
+= c447a1e18786* 23/0 [] Value
+c close - "Value" ; value panel style:left 0 0.95
+= . ! no key of style:left at 0.000 s
+c close - "Value" ; value nobody style:left 0 0.95
+= . ! no key of style:left at 0.000 s
+c close drag "Move key" ; movekeys [["panel","style:opacity",0.25]] 0.05
+= 561df293fc99* 24/0 [] Move key
+c close drag "Move key" ; movekeys [["panel","style:opacity",0.3]] 0.05
+= a7497e0959b0* 24/0 [] Move key
+end
+= .
+c close drag "Move keys" ; movekeys [["panel","style:opacity",0.35],["title","style:color",0.1]] 9
+= . ! a key of style:opacity is already at 0.500 s
+c close drag "Move keys" ; movekeys [["panel","style:opacity",0],["title","style:display",0.1]] -9
+= .
+c close drag "Move keys" ; movekeys [["panel","style:opacity",0],["title","style:display",0.1]] 0.0333333333333
+= 953c7b83af29* 25/0 [] Move keys
+c close drag "Move keys" ; movekeys [["panel","style:opacity",0.123457]] 0.3765433
+= . ! a key of style:opacity is already at 0.500 s
+c close drag "Move keys" ; movekeys [["panel","style:opacity",0.123457]] 0.376543
+= . ! a key of style:opacity is already at 0.500 s
+c close drag "Move keys" ; movekeys [["panel","style:opacity",0.9]] 0.3
+= . ! no key of style:opacity at 0.900 s
+c close drag "Move keys" ; movekeys [] 0.3
+= .
+c close - "Delete key" ; nokey title style:color 0.25
+= . ! no key of style:color at 0.250 s
+c close - "Delete key" ; nokey title style:color 0.25
+= . ! no key of style:color at 0.250 s
+c close - "Duration" ; duration 0.1
+= . ! keys or events at 0.500 s lie after 0.100 s
+c close - "Duration" ; duration 0.6
+= 08c5a69187cc* 26/0 [] Duration
+c close - "Duration" ; duration 1.23456789
+= d6cc194ea504* 27/0 [] Duration
+c close - "Duration" ; duration 0
+= . ! a clip lasts more than 0 and at most 3600 s
+c close - "Duration" ; duration 4000
+= . ! a clip lasts more than 0 and at most 3600 s
+
+# Events
+c close - "Event" ; event 0.5 done
+= 43c495583804* 28/0 [] Event
+c close - "Event" ; event 0.5 "  before  "
+= be07621f68e0* 29/0 [] Event
+c close - "Event" ; event 1.3 late
+= . ! 1.300 s lies outside the clip (0 to 1.235 s)
+c close - "Event" ; event 0.1 "  "
+= . ! an event needs a name
+c close - "Event" ; event 0 start
+= 0a21c08f44a2* 30/0 [] Event
+c close - "Move event" ; moveevent 0 1
+= 7c55c7948a88* 31/0 [] Move event
+c close - "Move event" ; moveevent 0 5
+= . ! 5.000 s lies outside the clip (0 to 1.235 s)
+c close - "Delete event" ; noevent 1
+= e6702bc105f4* 32/0 [] Delete event
+c close - "Duration" ; duration 0.9
+= . ! keys or events at 1.000 s lie after 0.900 s
+c close field "Duration" ; duration 1
+= 66fb64286a7e* 33/0 [] Duration
+c close field "Duration" ; duration 1.1
+= c536df4099bf* 33/0 [] Duration
+undo
+= e6702bc105f4* 32/1 [] Delete event -> true ! Undo Duration
+
+# Names carry their references along
+machine menu interaction panel
+= 5d9bf11ff1e4* 33/0 [] Add state machine menu
+machine menu manual -
+= . ! A state machine named 'menu' already exists
+machine "Not Good" manual -
+= . ! 'Not Good' is not a valid id (lowercase, digits, _ - /)
+machine free manual panel
+= 11c8d7b587b5* 34/0 [] Add state machine free
+machine hover interaction -
+= . ! Select the element whose hover/pressed/disabled states drive it
+putmachine {"id":"menu","driver":"interaction","element":"panel","initial":"normal","states":[{"name":"normal"},{"name":"hover","clip":"open"},{"name":"disabled","clip":"close","why":1}],"transitions":[{"from":"normal","to":"hover","clip":"open","blend":0.1,"reduced":"close"},{"from":"*","to":"normal","clip":"close","blend":0},{"from":"hover","to":"normal","blend":0.5}]} -
+= 1fc3d70ff5c2* 35/0 [] Edit state machine menu
+putmachine {"id":"menu","driver":"interaction","element":"panel","initial":"normal","states":[{"name":"normal","clip":"close"},{"name":"hover","clip":"open"}],"transitions":[{"from":"normal","to":"hover","clip":"open","blend":0.2,"reduced":"close"}]} blend
+= 361bbf77b077* 36/0 [] Edit state machine menu
+putmachine {"id":"menu","driver":"interaction","element":"panel","initial":"normal","states":[{"name":"normal","clip":"close"},{"name":"hover","clip":"open"}],"transitions":[{"from":"normal","to":"hover","clip":"open","blend":0.3,"reduced":"close"}]} blend
+= b8a1020cbed2* 36/0 [] Edit state machine menu
+end
+= .
+putmachine {"id":"free","driver":"manual","initial":"a","states":[{"name":"b","clip":"close"},{"name":"a"}]} -
+= d9af10083b78* 37/0 [] Edit state machine free
+removeclip close
+= . ! 'close' is played by state machine free, menu
+removeclip open
+= . ! 'open' is played by state machine menu
+removeclip nobody
+= . ! No animation 'nobody'
+renameclip close shut
+= f65f94f0bad0* 38/0 [] Rename animation close to shut
+renameclip close shut
+= . ! No animation 'close'
+renameclip shut open
+= . ! An animation named 'open' already exists
+renameclip shut "Not Good"
+= . ! 'Not Good' is not a valid clip id (lowercase, digits, _ - /)
+renameclip shut shut
+= . ! An animation named 'shut' already exists
+renameclip open open/first
+= f9bffb9abbb9* 39/0 [] Rename animation open to open/first
+nomachine free
+= c2c7683b6f81* 40/0 [] Delete state machine free
+nomachine free
+= . ! No state machine 'free'
+removeclip shut
+= . ! 'shut' is played by state machine menu
+nomachine menu
+= 4f3b74b3f01a* 41/0 [] Delete state machine menu
+removeclip shut
+= 9731aba335cf* 42/0 [] Delete animation shut
+undo
+= 4f3b74b3f01a* 41/1 [] Delete state machine menu -> true ! Undo Delete animation shut
+redo
+= 9731aba335cf* 42/0 [] Delete animation shut -> true ! Redo Delete animation shut
+removeclip shut
+= . ! No animation 'shut'
+removeclip open/first
+= d239104dd386* 43/0 [] Delete animation open/first
+undo
+= 9731aba335cf* 42/1 [] Delete animation shut -> true ! Undo Delete animation open/first
+putclip {"id":"open/first","duration":2,"loop":"loop","tracks":[{"target":"title","property":"style:opacity","keys":[{"time":0,"value":0,"easing":"linear"},{"time":1,"value":1,"easing":"ease-in","bezier":[0.1,0.2,0.3,0.4]}]},{"target":"panel","property":"style:opacity","keys":[]}],"events":[{"time":1,"name":"b"},{"time":1,"name":"a"}],"kept":"yes"}
+= 490fbb79c113* 43/0 [] Edit animation open/first
+putclip {"id":"open/first","duration":3,"loop":"loop","tracks":[],"events":[]}
+= dcd955d58f09* 43/0 [] Edit animation open/first
+labels
+= . -> [Edit animation open/first,Delete animation shut,Delete state machine menu,Delete state machine free,Rename animation open to open/first,Rename animation close to shut,Edit state machine free,Edit state machine menu,Edit state machine menu,Add state machine free,Add state machine menu,Delete event,Move event,Event,Event,Event,Duration,Duration,Move keys,Move key,Value,Curve,Curve,Easing,Key,Curve,Key,Key,Key,Key,Key,Key,Key,Key,Remove track,Add track,Add track,Add track,Loop,Delete animation long,Add animation fine,Add animation long,Add animation close] []
+file saved-animation.omui
+= .
+
+# Graph nodes that play a clip follow its name
+open graphs ui:script/graph_pause.omui
+= e9bca22f32aa 0/0 []
+clip quit 1
+= 0b41e8ade6b8* 1/0 [] Add animation quit
+renameclip quit leave
+= b4fdbdc1f8a6* 2/0 [] Rename animation quit to leave
+undo
+= 0b41e8ade6b8* 1/1 [] Add animation quit -> true ! Undo Rename animation quit to leave
+
+# The timeline's own steps
+open time ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+at 0.1
+= .
+keys []
+= . -> [] - 0.1
+deletekeys open
+= . -> nothing to do
+copykeys open
+= . -> 0 false
+pastekeys open
+= . -> nothing to do
+easekeys open ease-in
+= . -> nothing to do
+keyhere open panel style:opacity
+= 08eea8de0b3d* 1/0 [] Add key -> [panel|style:opacity|0.1] panel|style:opacity 0.1
+keyhere open panel style:opacity
+= . -> [panel|style:opacity|0.1] panel|style:opacity 0.1
+keyhere open panel style:nothing
+= . -> nothing to do
+keyhere open nobody prop:text
+= . -> nothing to do
+valueat open panel style:opacity 0
+= . -> 0\n
+valueat open panel style:opacity 0.05
+= . -> 0.6859999820590019\n
+valueat open panel style:opacity 0.125
+= . -> 0.8199999839862189\n
+valueat open panel style:opacity 0.2
+= . -> 0.9279999974568689\n
+valueat open panel style:opacity 0.25
+= . -> 1\n
+valueat open panel style:opacity 9
+= . -> 1\n
+valueat open panel style:translate-y 0.05
+= . -> -10.240000486373901\n
+valueat open panel style:left 0
+= . -> none
+valueat open title style:opacity 0
+= . -> none
+keys [["panel","style:opacity",0],["panel","style:translate-y",0.25]]
+= . -> [panel|style:opacity|0.0,panel|style:translate-y|0.25] panel|style:opacity 0.1
+copykeys open
+= . -> 2 true
+at 0.05
+= .
+pastekeys open
+= 74c3e284ad5e* 2/0 [] Paste 2 keys -> [panel|style:opacity|0.05] panel|style:opacity 0.05
+track panel style:translate-y
+= .
+pastekeys open
+= . -> [panel|style:opacity|0.05] panel|style:translate-y 0.05
+at 0.2
+= .
+pastekeys open
+= be52168082cd* 3/0 [] Paste 2 keys -> [panel|style:opacity|0.2] panel|style:translate-y 0.2
+keys [["panel","style:opacity",0]]
+= . -> [panel|style:opacity|0.0] panel|style:translate-y 0.2
+copykeys open
+= . -> 1 true
+at 0.15
+= .
+pastekeys open
+= 45b1a1bb99f8* 4/0 [] Paste 1 key -> [panel|style:translate-y|0.15] panel|style:translate-y 0.15
+track -
+= .
+at 0.16
+= .
+pastekeys open
+= c1f473980643* 5/0 [] Paste 1 key -> [panel|style:translate-y|0.16] - 0.16
+keys []
+= . -> [] - 0.16
+pastekeys open
+= . -> nothing to do
+keys [["panel","style:opacity",0.05],["panel","style:opacity",0.1]]
+= . -> [panel|style:opacity|0.05,panel|style:opacity|0.1] - 0.16
+easekeys open step
+= b3815bf03cda* 6/0 [] Set easing -> [panel|style:opacity|0.05,panel|style:opacity|0.1] - 0.16
+movedkeys open 0.02
+= . -> [panel|style:opacity|0.07,panel|style:opacity|0.12]
+movedkeys open 0.05
+= . -> [panel|style:opacity|0.1,panel|style:opacity|0.15]
+movedkeys open -5
+= . -> a key of style:opacity is already at 0.000 s
+movedkeys open 5
+= . -> a key of style:opacity is already at 0.200 s
+deletekeys open
+= d9254ff932e2* 7/0 [] Delete 2 keys -> [] - 0.16
+undo
+= b3815bf03cda* 6/1 [] Set easing -> true ! Undo Delete 2 keys
+keys [["panel","style:opacity",0.05],["panel","style:opacity",0.1],["nobody","style:left",0]]
+= . -> [panel|style:opacity|0.05,panel|style:opacity|0.1,nobody|style:left|0.0] - 0.16
+at -4
+= .
+at 99
+= .
+track nobody style:left
+= .
+retain open
+= . -> [panel|style:opacity|0.05,panel|style:opacity|0.1] - 0.25
+track panel style:opacity
+= .
+retain open
+= . -> [panel|style:opacity|0.05,panel|style:opacity|0.1] panel|style:opacity 0.25
+retain nobody
+= . -> [] - 0.25
+keys [["panel","style:opacity",0.05]]
+= . -> [panel|style:opacity|0.05] - 0.25
+undo
+= c1f473980643* 5/2 [] Paste 1 key -> true ! Undo Set easing
+retain open
+= . -> [panel|style:opacity|0.05] - 0.25
+labels
+= . -> [Paste 1 key,Paste 1 key,Paste 2 keys,Paste 2 keys,Add key] [Set easing,Delete 2 keys]

@@ -1,0 +1,102 @@
+# Instances of components: their parameters and what a document overrides inside of them.
+open pause ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+param resume label "\"Go on\""
+= f32d4070ea7a* 1/0 [] Set label
+param resume label "\"Go on!\""
+= 0f8d99ebc3e1* 1/0 [] Set label
+end
+= .
+param resume label "\"Go on!\""
+= .
+param resume label null
+= 8014c3693ef4* 2/0 [] Reset label
+param resume label null
+= .
+param resume enabled false
+= e5906ea4f8b7* 3/0 [] Set enabled
+param resume nothing {"b":2,"a":1}
+= fe21c2742929* 4/0 [] Set nothing
+param title label 1
+= . ! title is not a component instance
+param nobody label 1
+= . ! No element 'nobody' in the document
+under quit -
+= . -> [button]
+under quit button
+= . -> [button]
+under quit but
+= . -> []
+oprop quit/label text "\"Leave\""
+= fee631c2fbff* 5/0 [] Override text
+oprop quit/label text "\"Leave now\""
+= 6f13faa61454* 5/0 [] Override text
+oprop quit/label text null
+= fe21c2742929* 5/0 [] Override text
+oprop quit/label text null
+= .
+oprop quit label 1
+= . ! quit is not inside a component instance
+oprop title/label text 1
+= . ! title is not a component instance
+oprop nobody/label text 1
+= . ! No element 'nobody' in the document
+oprop quit/no_such text "\"Orphan\""
+= b9d0ab53efc2* 6/0 [] Override text
+ostyle quit/label {"color":"#FF0000","font-size":20} "Override style"
+= 55d028cb6cb2* 7/0 [] Override style
+ostyle quit/label {"color":null,"font-size":21} "Override style"
+= b523e944b8bb* 7/0 [] Override style
+ostyle quit/label {"font-size":null} "Override style"
+= b9d0ab53efc2* 8/0 [] Override style
+ostyle quit/button {"opacity":0.5} "Override opacity"
+= 5fed7c11b9fd* 9/0 [] Override opacity
+ostyle quit/button {"opacity":0.6} "Override opacity"
+= 9a26fdbfa440* 9/0 [] Override opacity
+under quit -
+= . -> [button,no_such]
+oclasses quit/button ["big","big","a"] ["danger"]
+= a24134af990e* 10/0 [] Override classes
+oclasses quit/button [] []
+= c09d32fc02ea* 11/0 [] Override classes
+oclasses quit ["a"] []
+= . ! quit is not inside a component instance
+oreset quit/button
+= adb095af55e6* 12/0 [] Reset quit/button to source
+oreset quit/button
+= .
+oreset quit/no_such
+= f0170db5425e* 13/0 [] Reset quit/no_such to source
+oreset quit/no_such
+= .
+oreset quit
+= . ! quit is not inside a component instance
+oreset title/x
+= . ! title is not a component instance
+oclasses quit/a/b ["deep"] ["deeper"]
+= 9a143d542ce3* 14/0 [] Override classes
+oprop quit/a/c text "\"x\""
+= 0eac93373998* 15/0 [] Override text
+oprop quit/a text "\"x\""
+= 1b4cb9a2449b* 16/0 [] Override text
+oprop quit/ab text "\"x\""
+= ebfbab864036* 17/0 [] Override text
+under quit a
+= . -> [a,a/b,a/c]
+under quit a/b
+= . -> [a/b]
+under quit -
+= . -> [a,a/b,a/c,ab]
+undo
+= 1b4cb9a2449b* 16/1 [] Override text -> true ! Undo Override text
+undo
+= 0eac93373998* 15/2 [] Override text -> true ! Undo Override text
+undo
+= 9a143d542ce3* 14/3 [] Override classes -> true ! Undo Override text
+undo
+= f0170db5425e* 13/4 [] Reset quit/no_such to source -> true ! Undo Override classes
+redo
+= 9a143d542ce3* 14/3 [] Override classes -> true ! Redo Override classes
+labels
+= . -> [Override classes,Reset quit/no_such to source,Reset quit/button to source,Override classes,Override classes,Override opacity,Override style,Override style,Override text,Override text,Set nothing,Set enabled,Reset label,Set label] [Override text,Override text,Override text]
+

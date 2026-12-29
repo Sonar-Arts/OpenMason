@@ -110,6 +110,11 @@ MP_API int32_t mp_image_size(const mp_object* image, int32_t* width, int32_t* he
  * a deferred image back (it decodes premultiplied) is not. With out == NULL only the size is written. */
 MP_API int32_t mp_decode_pixels(const uint8_t* data, int64_t size, int32_t format, int32_t* width, int32_t* height,
                                 uint8_t* out, int64_t capacity);
+/* Frames of an encoded image, 1 for one that does not move; MP_ERR_FORMAT when these are no image. */
+MP_API int32_t mp_frame_count(const uint8_t* data, int64_t size);
+/* As mp_decode_pixels, one frame with what is left of those before it. millis: how long it is shown; may be NULL. */
+MP_API int32_t mp_decode_frame(const uint8_t* data, int64_t size, int32_t frame, int32_t format, int32_t* width, int32_t* height,
+                               int32_t* millis, uint8_t* out, int64_t capacity);
 /* The image's pixels, tightly packed, in `format`. MP_ERR_ARG when encoded bytes turn out not to decode. */
 MP_API int32_t mp_image_read_pixels(const mp_object* image, int32_t format, uint8_t* out, int64_t capacity);
 
@@ -189,6 +194,10 @@ MP_API void mp_draw_text(mp_surface* s, const char* utf8, int32_t length, float 
 /* src, dst: l, t, r, b. Sampling never reaches outside src. */
 MP_API void mp_draw_image(mp_surface* s, const mp_object* image, const float src[4], const float dst[4],
                           int32_t sampling, const mp_paint* paint);
+
+/* The engine's stone surface (its panels and buttons): soft shadows, fill, speckles, bevel, rim. box: x, y, width,
+ * height. argb: fill, border, highlight, shadow, drop shadow, dark speckles, light speckles; one without alpha is left out. */
+MP_API void mp_draw_stone(mp_surface* s, const float box[4], float radius, const uint32_t argb[7]);
 
 /* --- GL ---------------------------------------------------------------------------------------------- */
 

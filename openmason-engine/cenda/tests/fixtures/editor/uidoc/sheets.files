@@ -1,0 +1,119 @@
+# A sprite sheet while it is edited.
+d open {"format":"omui-sprites","version":1,"texture":"a:b","width":64,"height":32,"sprites":[{"name":"button","x":0,"y":0,"w":16,"h":8,"slice":{"left":2,"top":2,"right":2,"bottom":2}},{"name":"hover","x":16,"y":0,"w":16,"h":8},{"name":"dot","x":40,"y":0,"w":4,"h":4}],"skins":[{"name":"stone","normal":"button","hover":"hover","pressed":"dot"},{"name":"plain","normal":"dot"}],"kept":1}
+= - -> bd8029bd35a4. null [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8] [plain=dot/null,stone=button/hover]
+d undo
+= . -> bd8029bd35a4. null [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8] [plain=dot/null,stone=button/hover]
+d redo
+= . -> bd8029bd35a4. null [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8] [plain=dot/null,stone=button/hover]
+d check 64 32
+= . -> bd8029bd35a4. null [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8] [plain=dot/null,stone=button/hover] : [] []
+d check 20 6
+= . -> bd8029bd35a4. null [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8] [plain=dot/null,stone=button/hover] : [button,dot,hover] []
+d select button
+= . -> bd8029bd35a4. button [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8] [plain=dot/null,stone=button/hover]
+d add 1 2 3 4 -
+= . -> e6cfe6890b02*u. sprite [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [plain=dot/null,stone=button/hover] : sprite
+d add 1 2 0 -4 drag
+= . -> bc749ee80050*u. sprite_2 [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4,sprite_2@1,2,1,1] [plain=dot/null,stone=button/hover] : sprite_2
+d add 5 5 5 5 drag
+= . -> 0174ea7a3012*u. sprite_3 [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4,sprite_2@1,2,1,1,sprite_3@5,5,5,5] [plain=dot/null,stone=button/hover] : sprite_3
+d set sprite_3 {"name":"sprite_3","x":9,"y":9,"w":9,"h":9} drag
+= . -> a0a0036eed42*u. sprite_3 [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4,sprite_2@1,2,1,1,sprite_3@9,9,9,9] [plain=dot/null,stone=button/hover]
+d set sprite_3 {"name":"sprite_3","x":9,"y":9,"w":10,"h":9} drag
+= . -> 794331b69331*u. sprite_3 [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4,sprite_2@1,2,1,1,sprite_3@9,9,10,9] [plain=dot/null,stone=button/hover]
+d end
+= . -> 794331b69331*u. sprite_3 [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4,sprite_2@1,2,1,1,sprite_3@9,9,10,9] [plain=dot/null,stone=button/hover]
+d set sprite_3 {"name":"sprite_3","x":9,"y":9,"w":11,"h":9} drag
+= . -> a44ac9e9b422*u. sprite_3 [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4,sprite_2@1,2,1,1,sprite_3@9,9,11,9] [plain=dot/null,stone=button/hover]
+d set sprite_3 {"name":"sprite_3","x":9,"y":9,"w":11,"h":9} drag
+= . -> a44ac9e9b422*u. sprite_3 [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4,sprite_2@1,2,1,1,sprite_3@9,9,11,9] [plain=dot/null,stone=button/hover]
+d undo
+= . -> 794331b69331*ur. sprite_3 [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4,sprite_2@1,2,1,1,sprite_3@9,9,10,9] [plain=dot/null,stone=button/hover]
+d undo
+= . -> e6cfe6890b02*ur. sprite_3 [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [plain=dot/null,stone=button/hover]
+d undo
+= . -> bd8029bd35a4r. sprite_3 [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8] [plain=dot/null,stone=button/hover]
+d redo
+= . -> e6cfe6890b02*ur. sprite_3 [button@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [plain=dot/null,stone=button/hover]
+d rename button btn
+= . -> b04d0c3c7418*u. sprite_3 [btn@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [plain=dot/null,stone=btn/hover] : true
+d rename btn btn
+= . -> b04d0c3c7418*u. sprite_3 [btn@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [plain=dot/null,stone=btn/hover] : true
+d rename btn hover
+= . -> b04d0c3c7418*u. sprite_3 [btn@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [plain=dot/null,stone=btn/hover] : false
+d rename btn "no good"
+= . -> b04d0c3c7418*u. sprite_3 [btn@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [plain=dot/null,stone=btn/hover] : false
+d rename btn stone
+= . -> b04d0c3c7418*u. sprite_3 [btn@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [plain=dot/null,stone=btn/hover] : false
+d rename none x
+= . -> b04d0c3c7418*u. sprite_3 [btn@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [plain=dot/null,stone=btn/hover] : false
+d rename stone rock
+= . -> 7df2fe34830a*u. sprite_3 [btn@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [plain=dot/null,rock=btn/hover] : true
+d select plain
+= . -> 7df2fe34830a*u. plain [btn@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [plain=dot/null,rock=btn/hover]
+d rename plain flat
+= . -> 14c15cf0326a*u. flat [btn@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [flat=dot/null,rock=btn/hover] : true
+d rename hover over
+= . -> 2a4867443a7f*u. flat [btn@0,0,16,8,dot@40,0,4,4,over@16,0,16,8,sprite@1,2,3,4] [flat=dot/null,rock=btn/over] : true
+d undo
+= . -> 14c15cf0326a*ur. flat [btn@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [flat=dot/null,rock=btn/hover]
+d duplicate btn
+= . -> 4825a2c6ba0b*u. btn_2 [btn@0,0,16,8,btn_2@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [flat=dot/null,rock=btn/hover]
+d duplicate btn
+= . -> 79622dd12428*u. btn_3 [btn@0,0,16,8,btn_2@0,0,16,8,btn_3@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [flat=dot/null,rock=btn/hover]
+d duplicate btn_2
+= . -> 4f46baa52e5e*u. btn_4 [btn@0,0,16,8,btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [flat=dot/null,rock=btn/hover]
+d duplicate rock
+= . -> dfdeecc581ba*u. rock_2 [btn@0,0,16,8,btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [flat=dot/null,rock=btn/hover,rock_2=btn/hover]
+d duplicate none
+= . -> dfdeecc581ba*u. rock_2 [btn@0,0,16,8,btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [flat=dot/null,rock=btn/hover,rock_2=btn/hover]
+d fresh btn_2
+= . -> dfdeecc581ba*u. rock_2 [btn@0,0,16,8,btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [flat=dot/null,rock=btn/hover,rock_2=btn/hover] : btn_5
+d fresh new
+= . -> dfdeecc581ba*u. rock_2 [btn@0,0,16,8,btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [flat=dot/null,rock=btn/hover,rock_2=btn/hover] : new
+d fresh x_9
+= . -> dfdeecc581ba*u. rock_2 [btn@0,0,16,8,btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [flat=dot/null,rock=btn/hover,rock_2=btn/hover] : x
+d remove dot
+= . -> ebbaa86a7d1e*u. rock_2 [btn@0,0,16,8,btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,hover@16,0,16,8,sprite@1,2,3,4] [rock=btn/hover,rock_2=btn/hover]
+d undo
+= . -> dfdeecc581ba*ur. rock_2 [btn@0,0,16,8,btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [flat=dot/null,rock=btn/hover,rock_2=btn/hover]
+d remove btn
+= . -> 2b416e6d1c76*u. rock_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [flat=dot/null]
+d remove rock
+= . -> 2b416e6d1c76*u. rock_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [flat=dot/null]
+d remove flat
+= . -> 0ef3187ce121*u. rock_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] []
+d remove none
+= . -> 0ef3187ce121*u. rock_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] []
+d addskin over
+= . -> 2ea77708a663*u. skin [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [skin=over/null] : skin
+d addskin hover
+= . -> 04add7d41205*u. skin_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [skin=over/null,skin_2=hover/null] : skin_2
+d setskin skin {"name":"skin","normal":"hover","focused":"hover"} -
+= . -> e7038aec132e*u. skin_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [skin=hover/null,skin_2=hover/null]
+d setskin skin {"name":"skin","normal":"hover","disabled":"btn_2"} s
+= . -> d6f865778209*u. skin_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [skin=hover/null,skin_2=hover/null]
+d setskin skin {"name":"skin","normal":"hover"} s
+= . -> e405f0bec335*u. skin_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,hover@16,0,16,8,sprite@1,2,3,4] [skin=hover/null,skin_2=hover/null]
+d set hover {"name":"moved","x":1,"y":1,"w":1,"h":1,"tint":"#FF0000","opacity":0.5,"frames":[{"x":1,"y":1,"duration":0.1},{"x":2,"y":2,"duration":0.2}],"loop":"once"} -
+= . -> 4e5d9fc7346d*u. skin_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,moved@1,1,1,1,sprite@1,2,3,4] [skin=moved/null,skin_2=moved/null]
+d size 128 64
+= . -> 0dea499f4051*u. skin_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,moved@1,1,1,1,sprite@1,2,3,4] [skin=moved/null,skin_2=moved/null]
+d size 128 64
+= . -> 0dea499f4051*u. skin_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,moved@1,1,1,1,sprite@1,2,3,4] [skin=moved/null,skin_2=moved/null]
+d applied
+= . -> 0dea499f4051u. skin_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,moved@1,1,1,1,sprite@1,2,3,4] [skin=moved/null,skin_2=moved/null]
+d undo
+= . -> 4e5d9fc7346d*ur. skin_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,moved@1,1,1,1,sprite@1,2,3,4] [skin=moved/null,skin_2=moved/null]
+d redo
+= . -> 0dea499f4051u. skin_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,moved@1,1,1,1,sprite@1,2,3,4] [skin=moved/null,skin_2=moved/null]
+d redo
+= . -> 0dea499f4051u. skin_2 [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,moved@1,1,1,1,sprite@1,2,3,4] [skin=moved/null,skin_2=moved/null]
+d select moved
+= . -> 0dea499f4051u. moved [btn_2@0,0,16,8,btn_3@0,0,16,8,btn_4@0,0,16,8,dot@40,0,4,4,moved@1,1,1,1,sprite@1,2,3,4] [skin=moved/null,skin_2=moved/null]
+d reload {"format":"omui-sprites","version":1,"texture":"a:c","width":8,"height":8,"sprites":[{"name":"moved","x":0,"y":0,"w":1,"h":1}]}
+= . -> fbd540296d68. moved [moved@0,0,1,1] []
+d reload {"format":"omui-sprites","version":1,"texture":"a:c","width":8,"height":8,"sprites":[]}
+= . -> 83d4af9d24e1. null [] []
+d undo
+= . -> 83d4af9d24e1. null [] []

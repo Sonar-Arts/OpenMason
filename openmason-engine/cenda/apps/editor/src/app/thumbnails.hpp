@@ -29,7 +29,9 @@ public:
     Thumbnails& operator=(const Thumbnails&) = delete;
 
     // For a file type that has none yet: the workspace that edits it brings one.
-    void set_maker(std::string type, Maker maker) { makers_[std::move(type)] = std::move(maker); }
+    void set_maker(std::string type, Maker maker) { set_maker_source(std::move(type), [maker = std::move(maker)] { return maker; }); }
+    // The same when it needs something of the window's thread: there it is asked for a maker, for every picture.
+    void set_maker_source(std::string type, std::function<Maker()> source) { makers_[std::move(type)] = std::move(source); }
 
     // Null until it is made; then maybe one without a texture.
     const Picture* of(const Asset& asset);
@@ -56,7 +58,7 @@ private:
 
     const Contributions& known_;
     const GameTargets& targets_;
-    std::map<std::string, Maker, std::less<>> makers_;
+    std::map<std::string, std::function<Maker()>, std::less<>> makers_;
     std::map<fs::path, Entry> entries_;
     std::vector<Job> jobs_;
     std::vector<std::pair<int, Picture>> retired_;  // with the frame that was

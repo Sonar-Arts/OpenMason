@@ -1,0 +1,101 @@
+# How a document is looked at, kept in its file.
+fetch ui:omui/pause_menu.omui UI/stonebreak/ui/pause_menu.omui
+= - +UI/stonebreak/ui/pause_menu.omui:dd7d955a2249
+openfile pause UI/stonebreak/ui/pause_menu.omui
+= dd7d955a2249 0/0 [] -> file
+viewed
+= dd7d955a2249 0/0 [resume] -> frame 1920 1080 scale 1.0 1.0 1.0 at 1.0 0.0 0.0 fit auto hidden [] locked [] clip - snap 60.0 open 1.0 0.0
+stamp
+= . -> { "frame": { "height": 1080, "width": 1920 }, "hidden": [], "locked": [], "pan": [ 0, 0 ], "pixelRatio": 1, "selection": [ "resume" ], "uiScale": 1, "zoom": 1 } 0847674e0625 { "clips": { "open": { "scroll": 0, "zoom": 1 } }, "snapFps": 60 } ffaa99c1833f
+view at 0.3333 100.5 -0.5 ; frame 800 600 ; scale 0.75 1.25 ; hide quit ; hide panel ; lock title ; clip open 3.14159 0.12345 ; snap 24
+= .
+select ["title","quit/label"]
+= dd7d955a2249 0/0 [title,quit/label]
+stamp
+= . -> { "frame": { "height": 600, "width": 800 }, "hidden": [ "panel", "quit" ], "locked": [ "title" ], "pan": [ 101, 0 ], "pixelRatio": 1.25, "selection": [ "title", "quit/label" ], "uiScale": 0.75, "zoom": 0.333 } 5de5cc55ff53 { "activeClip": "open", "clips": { "open": { "scroll": 0.123, "zoom": 3.142 } }, "snapFps": 24 } 2e0f7ada1b8e
+save
+= c0c68d3a61f2 0/0 [title,quit/label] +UI/stonebreak/ui/pause_menu.omui:c0c68d3a61f2 -> saved <project>/UI/stonebreak/ui/pause_menu.omui ! Saved UI/stonebreak/ui/pause_menu.omui
+viewed
+= c0c68d3a61f2 0/0 [title,quit/label] -> frame 800 600 scale 0.75 1.25 0.9375 at 0.333 101.0 0.0 hidden [panel,quit] locked [title] clip open snap 24.0 open 3.142 0.123
+session
+= -
+openfile pause UI/stonebreak/ui/pause_menu.omui
+= c0c68d3a61f2 0/0 [] -> file
+viewed
+= c0c68d3a61f2 0/0 [title,quit/label] -> frame 800 600 scale 0.75 1.25 0.9375 at 0.333 101.0 0.0 hidden [panel,quit] locked [title] clip open snap 24.0 open 3.142 0.123
+stamp
+= . -> { "frame": { "height": 600, "width": 800 }, "hidden": [ "panel", "quit" ], "locked": [ "title" ], "pan": [ 101, 0 ], "pixelRatio": 1.25, "selection": [ "title", "quit/label" ], "uiScale": 0.75, "zoom": 0.333 } 5de5cc55ff53 { "activeClip": "open", "clips": { "open": { "scroll": 0.123, "zoom": 3.142 } }, "snapFps": 24 } 2e0f7ada1b8e
+stampschanged
+= . -> false
+removeclip open
+= c89f2ceca518* 1/0 [title,quit/label] Delete animation open
+stamp
+= . -> { "frame": { "height": 600, "width": 800 }, "hidden": [ "panel", "quit" ], "locked": [ "title" ], "pan": [ 101, 0 ], "pixelRatio": 1.25, "selection": [ "title", "quit/label" ], "uiScale": 0.75, "zoom": 0.333 } 5de5cc55ff53 nothing
+stampschanged
+= . -> false
+save
+= c89f2ceca518 1/0 [title,quit/label] Delete animation open +UI/stonebreak/ui/pause_menu.omui:c89f2ceca518 -> saved <project>/UI/stonebreak/ui/pause_menu.omui ! Saved UI/stonebreak/ui/pause_menu.omui
+clip other 1
+= 368879087df2* 2/0 [title,quit/label] Add animation other
+view clip other 0.1 -1 ; snap 1000
+= .
+stamp
+= . -> { "frame": { "height": 600, "width": 800 }, "hidden": [ "panel", "quit" ], "locked": [ "title" ], "pan": [ 101, 0 ], "pixelRatio": 1.25, "selection": [ "title", "quit/label" ], "uiScale": 0.75, "zoom": 0.333 } 5de5cc55ff53 { "activeClip": "other", "clips": { "other": { "scroll": -1, "zoom": 0.1 } }, "snapFps": 1000 } 896cd68118c8
+editor editor/workspace.json "{}"
+= 145130d2c8e6* 3/0 [title,quit/label] Editor entry
+viewed
+= . -> frame 1920 1080 scale 1.0 1.0 1.0 at 1.0 0.0 0.0 fit auto hidden [] locked [] clip - snap 24.0 open 1.0 0.0
+editor editor/workspace.json "{\"frame\":{\"width\":1,\"height\":99999},\"uiScale\":9,\"pixelRatio\":0,\"zoom\":99,\"pan\":[1],\"hidden\":[\"a\",1,\"b\"],\"locked\":\"x\",\"selection\":[\"title\"]}"
+= cdf0d4f33468* 4/0 [title,quit/label] Editor entry
+viewed
+= . -> frame 16 16384 scale 4.0 0.5 2.0 at 16.0 1.0 0.0 hidden [a,b] locked [] clip - snap 24.0 open 1.0 0.0
+editor editor/workspace.json "{\"zoom\":2}"
+= 679e9d4b80e9* 5/0 [title,quit/label] Editor entry
+viewed
+= . -> frame 1920 1080 scale 1.0 1.0 1.0 at 1.0 0.0 0.0 fit auto hidden [] locked [] clip - snap 24.0 open 1.0 0.0
+editor editor/workspace.json "{\"pan\":[5,6]}"
+= 771e2acb2776* 6/0 [title,quit/label] Editor entry
+viewed
+= . -> frame 1920 1080 scale 1.0 1.0 1.0 at 1.0 0.0 0.0 fit auto hidden [] locked [] clip - snap 24.0 open 1.0 0.0
+editor editor/workspace.json "{\"frame\":{\"width\":640.9},\"uiScale\":2,\"zoom\":3,\"pan\":[4]}"
+= 13472abf4880* 7/0 [title,quit/label] Editor entry
+viewed
+= . -> frame 640 1080 scale 2.0 1.0 2.0 at 3.0 4.0 0.0 hidden [] locked [] clip - snap 24.0 open 1.0 0.0
+editor editor/workspace.json "{broken"
+= 1e09d18555d6* 8/0 [title,quit/label] Editor entry
+viewed
+= . -> frame 1920 1080 scale 1.0 1.0 1.0 at 1.0 0.0 0.0 fit auto hidden [] locked [] clip - snap 24.0 open 1.0 0.0
+editor editor/workspace.json "[]"
+= 78e9aee95aff* 9/0 [title,quit/label] Editor entry
+viewed
+= . -> frame 1920 1080 scale 1.0 1.0 1.0 at 1.0 0.0 0.0 fit auto hidden [] locked [] clip - snap 24.0 open 1.0 0.0
+editor editor/timeline.json "{\"activeClip\":\"other\",\"snapFps\":-5,\"clips\":{\"other\":{\"zoom\":500,\"scroll\":-2},\"open\":{\"zoom\":2},\"gone\":3}}"
+= c27800b84e7a* 10/0 [title,quit/label] Editor entry
+viewed
+= . -> frame 1920 1080 scale 1.0 1.0 1.0 at 1.0 0.0 0.0 fit auto hidden [] locked [] clip other snap 0.0 open 1.0 0.0
+editor editor/timeline.json "{\"activeClip\":\"gone\",\"snapFps\":\"x\",\"clips\":[]}"
+= 7e440095530f* 11/0 [title,quit/label] Editor entry
+viewed
+= . -> frame 1920 1080 scale 1.0 1.0 1.0 at 1.0 0.0 0.0 fit auto hidden [] locked [] clip - snap 60.0 open 1.0 0.0
+editor editor/timeline.json "{\"activeClip\":5,\"snapFps\":5000}"
+= 4a2a47f39d0b* 12/0 [title,quit/label] Editor entry
+viewed
+= . -> frame 1920 1080 scale 1.0 1.0 1.0 at 1.0 0.0 0.0 fit auto hidden [] locked [] clip - snap 1000.0 open 1.0 0.0
+editor editor/timeline.json "nothing"
+= 12b381e3efc7* 13/0 [title,quit/label] Editor entry
+viewed
+= . -> frame 1920 1080 scale 1.0 1.0 1.0 at 1.0 0.0 0.0 fit auto hidden [] locked [] clip - snap 60.0 open 1.0 0.0
+select []
+= 12b381e3efc7* 13/0 [] Editor entry
+editor editor/workspace.json "{\"selection\":[\"title\",\"quit/label\"]}"
+= c1c7b89990f3* 14/0 [] Editor entry
+viewed
+= c1c7b89990f3* 14/0 [title,quit/label] Editor entry -> frame 1920 1080 scale 1.0 1.0 1.0 at 1.0 0.0 0.0 fit auto hidden [] locked [] clip - snap 60.0 open 1.0 0.0
+resolution 1280 720
+= . -> 1280 x 720, HD 16:9
+resolution 3440 1440
+= . -> 3440 x 1440, Ultrawide 21:9
+resolution 1 1
+= . -> Custom, Any size
+resolution 0 0
+= . -> Custom, Any size

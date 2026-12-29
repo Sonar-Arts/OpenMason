@@ -38,7 +38,7 @@ void SaveFlow::before_closing(const std::vector<std::shared_ptr<Savable>>& what,
     ask_ = true;
     leaving_ = leaving;
     const FileType* const one = leaving == Leaving::documents && queue_.size() == 1 ? known_.file_types.find(queue_.front()->type()) : nullptr;
-    unsaved_title_ = leaving == Leaving::for_the_hub ? "Return to Home Screen" : one ? "Unsaved " + (one->document.empty() ? one->name : one->document) : "Unsaved Changes";
+    unsaved_title_ = leaving == Leaving::for_the_hub ? "Return to Home Screen" : one ? "Unsaved " + (one->document.empty() || one->name.ends_with("Document") ? one->name : one->document) : "Unsaved Changes";
 }
 
 void SaveFlow::go_on() {
@@ -68,7 +68,7 @@ bool SaveFlow::settle(SaveResult r) {
 void SaveFlow::ask_where() {
     const Savable& s = *queue_.front();
     const FileType* t = known_.file_types.find(s.type());
-    const fs::path start = s.path().empty() ? folder_(s.type()) / from_utf8(safe_file_name(s.title())) : s.path();
+    const fs::path start = s.path().empty() ? folder_(s.type()) / from_utf8(safe_file_name(s.file_name())) : s.path();
     dialog_.save_file("Save " + s.title() + " As", start, t ? t->extension : "", [this](const fs::path& p) {
         if (queue_.empty()) return;
         error_.clear();

@@ -46,12 +46,32 @@ add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp
 # Windows is built for another C runtime ---
 get_target_property(_lua_sources cenda_lua SOURCES)
 get_target_property(_lua_includes cenda_lua INTERFACE_INCLUDE_DIRECTORIES)
+get_target_property(_yoga_includes yogacore INTERFACE_INCLUDE_DIRECTORIES)
 add_library(mason_editor_lua STATIC ${_lua_sources} ${CMAKE_SOURCE_DIR}/native/ui/src/lua_host.cpp)
 target_include_directories(mason_editor_lua SYSTEM PRIVATE ${_lua_includes})
 target_include_directories(mason_editor_lua PUBLIC ${CMAKE_SOURCE_DIR}/native/ui/include)
 set_target_properties(mason_editor_lua PROPERTIES C_STANDARD 99)
 
-add_library(mason_editor_core STATIC
+# --- UI documents as files (native/ui_author) and what of the runtime they need: compiled again for the same reason. A document that runs,
+# runs in libmason_paint (mason/ui.h) ---
+file(GLOB _ui_author CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/native/ui_author/src/*.cpp)
+list(FILTER _ui_author EXCLUDE REGEX "/(abi|[a-z_]*_ops)\\.cpp$")
+file(GLOB _ui_runtime CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/native/ui/src/*.cpp)
+list(FILTER _ui_runtime EXCLUDE REGEX "/lua_host\\.cpp$")  # in mason_editor_lua
+add_library(mason_editor_ui STATIC ${_ui_author} ${_ui_runtime} ${CMAKE_BINARY_DIR}/native/ui/prelude.cpp)
+# Nothing here lays out, but compiling a graph and checking a script need the runtime, and that is one with its layout: Yoga, too.
+get_target_property(_yoga_sources yogacore SOURCES)
+add_library(mason_editor_yoga STATIC ${_yoga_sources})
+target_include_directories(mason_editor_yoga SYSTEM PUBLIC ${_yoga_includes})
+target_link_libraries(mason_editor_ui PRIVATE mason_editor_yoga)
+target_include_directories(mason_editor_ui PUBLIC ${CMAKE_SOURCE_DIR}/native/ui_author/src ${CMAKE_SOURCE_DIR}/native/ui/src
+        PRIVATE ${CMAKE_SOURCE_DIR}/native/common ${CMAKE_SOURCE_DIR}/native/kernels/include)
+target_include_directories(mason_editor_ui SYSTEM PRIVATE ${_lua_includes})
+target_link_libraries(mason_editor_ui PUBLIC mason_editor_lua PRIVATE cenda_miniz cenda_warnings)
+
+file(GLOB _uidoc CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/uidoc/*.cpp)
+
+add_library(mason_editor_core STATIC ${_uidoc}
         src/core/value.cpp src/core/files.cpp src/core/log.cpp src/core/preferences.cpp src/core/keybinds.cpp
         src/core/theme.cpp src/core/disk_file.cpp src/core/history.cpp src/core/document.cpp src/core/project.cpp src/core/desktop.cpp src/core/embedded.cpp ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp
         src/plugin/source.cpp src/plugin/schema.cpp src/plugin/target.cpp src/plugin/manifest.cpp src/plugin/lua_logic.cpp
@@ -71,15 +91,21 @@ target_include_directories(mason_editor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/
 target_include_directories(mason_editor_core PRIVATE ${CMAKE_SOURCE_DIR}/libomformat/src)  # its JSON layout
 find_package(Threads REQUIRED)
 target_link_libraries(mason_editor_core
-        PUBLIC cenda_kernels cenda::omformat mason_editor_lua Threads::Threads
+        PUBLIC cenda_kernels cenda::omformat mason_editor_ui mason_editor_lua Threads::Threads
         PRIVATE cenda_yyjson cenda_miniz cenda_warnings)
+if(TARGET mason_paint)  # runs and paints UI documents
+    target_link_libraries(mason_editor_core PUBLIC mason_paint)
+    target_compile_definitions(mason_editor_core PUBLIC MASON_EDITOR_PAINT=1)
+endif()
 
 # Positions, normals and the camera round as in the Java viewer.
-if(MSVC)
-    target_compile_options(mason_editor_core PRIVATE /fp:precise)
-else()
-    target_compile_options(mason_editor_core PRIVATE -ffp-contract=off)
-endif()
+foreach(_library mason_editor_core mason_editor_ui)
+    if(MSVC)
+        target_compile_options(${_library} PRIVATE /fp:precise)
+    else()
+        target_compile_options(${_library} PRIVATE -ffp-contract=off)
+    endif()
+endforeach()
 
 if(MASON_BUILD_EDITOR)
     include(app.cmake)

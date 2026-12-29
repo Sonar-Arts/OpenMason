@@ -18,7 +18,7 @@
 
 namespace mason::editor {
 
-// A panel of the Java editor by its window's title, and the one that took its place.
+// A panel of the Java editor by its window's title ("Canvas", "Palette###uiPalette"), and the one that took its place.
 struct JavaPanel {
     const char *java, *panel;
 };
@@ -42,6 +42,10 @@ public:
     virtual void draw_panels(float seconds, bool shown) = 0;
     // Keys this workspace uses itself now, so no command gets them.
     virtual bool keeps(const KeyChord& key) const { (void)key; return false; }
+    // Its panels see a key before the commands do: whether one took it is then known when keeps() is asked.
+    virtual bool panels_first() const { return false; }
+    // In every frame somebody may use keys here and no command took one.
+    virtual void keys_left() {}
 
     // Opens a file of a type registered for this workspace (FileOpener), or brings it to the front. False with the reason.
     virtual bool open_file(const fs::path& file, std::string* error) {
@@ -99,6 +103,12 @@ public:
     std::function<void()> on_change;  // another one in front, or in a window of its own
     bool is_open(std::string_view id) const { return open_.contains(std::string(id)); }
     const std::string& active() const { return active_; }  // "" = none
+    // The one somebody works in: a window of its own that has the focus, else the one in front.
+    const std::string& in_use() const { return focused_.empty() ? active_ : focused_; }
+    bool is_detached(std::string_view id) const { return detached_.contains(std::string(id)); }
+    bool can_detach(std::string_view id) const;  // one stays in the main window
+    void detach(std::string_view id);            // into a window of its own
+    void dock_back(std::string_view id);         // to the front of the main window
     void reset_layout(std::string_view id) { reset_.insert(std::string(id)); }
     // Arranges it as it was in the Java editor. False when no arrangement of that is found.
     bool load_java_layout(std::string_view id);
@@ -133,9 +143,11 @@ private:
     Registry<WorkspaceInfo> registry_{"workspace"};
     Registry<FileOpener> openers_{"file opener"};
     std::set<std::string> open_, detached_, reset_, as_in_java_, checked_, unproven_;
-    std::string active_, select_, raise_;  // raise_: its window comes to the front
+    std::string active_, select_, raise_, focused_;  // raise_: its window comes to the front
     std::map<std::string, ImVec2> torn_off_;  // where a tab was let go
     std::string restored_front_;  // what restore_session brought to the front
+    std::string told_front_;      // on_change knows of these
+    std::set<std::string> told_detached_;
 };
 
 }  // namespace mason::editor

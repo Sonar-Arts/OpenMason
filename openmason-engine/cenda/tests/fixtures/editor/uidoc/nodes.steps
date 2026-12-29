@@ -1,0 +1,441 @@
+# Elements: every node command, with what it refuses.
+open pause ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+ids
+= . -> [root,panel,title,resume,statistics,resync,quit,quit_icon]
+create Label root - end
+= 50b2a1f77f60* 1/0 [label] Add Label
+create Label root - 0
+= e87c7dfd926a* 2/0 [label_2] Add Label
+create ScrollView panel - 2 {"style":{"width":300,"height":200},"classes":["list","a"]}
+= 46fe6edc00c3* 3/0 [scroll_view] Add ScrollView
+create Button nobody - end
+= . ! No element 'nobody' in the document
+create Button title - end
+= . ! Label 'title' cannot hold children
+create Label resume - end
+= . ! Instance 'resume' cannot hold children
+create Label resume icon end {"props":{"text":"In a slot"}}
+= e909ac7339b7* 4/0 [label_3] Add Label
+create Image resume icon 0
+= 6a347a7682e0* 5/0 [image] Add Image
+create Label quit icon 1
+= 422171c29eb5* 6/0 [label_4] Add Label
+create Label root icon end
+= . ! Box 'root' cannot hold slot content
+create Instance root - end
+= ~8f2bf294c28c* 7/0 [instance] Add Instance
+create demo:gadget root - end
+= ~abc0fc3fc09a* 8/0 [gadget] Add demo:gadget
+create TextField root - 9999
+= ~12bc6d0d2755* 9/0 [text_field] Add TextField
+create ListView root - 1
+= ~f32d810bf055* 10/0 [list_view] Add ListView
+create Canvas root - 1
+= ~a37100ea1e74* 11/0 [canvas] Add Canvas
+where label_2
+= . -> root - 0 [root,label_2]
+where label_3
+= . -> resume icon 1 [root,panel,resume,label_3]
+where image
+= . -> resume icon 0 [root,panel,resume,image]
+where root
+= . -> nowhere [root]
+where nobody
+= . -> nowhere []
+ids
+= . -> [root,label_2,canvas,list_view,panel,title,resume,image,label_3,scroll_view,statistics,resync,quit,quit_icon,label_4,label,instance,gadget,text_field]
+undo
+= ~f32d810bf055* 10/1 [list_view] Add ListView -> true ! Undo Add Canvas
+undo
+= ~12bc6d0d2755* 9/2 [text_field] Add TextField -> true ! Undo Add ListView
+redo
+= ~f32d810bf055* 10/1 [list_view] Add ListView -> true ! Redo Add ListView
+redo
+= ~a37100ea1e74* 11/0 [canvas] Add Canvas -> true ! Redo Add Canvas
+redo
+= . -> false
+undo
+= ~f32d810bf055* 10/1 [list_view] Add ListView -> true ! Undo Add Canvas
+undo
+= ~12bc6d0d2755* 9/2 [text_field] Add TextField -> true ! Undo Add ListView
+undo
+= ~abc0fc3fc09a* 8/3 [gadget] Add demo:gadget -> true ! Undo Add TextField
+undo
+= ~8f2bf294c28c* 7/4 [instance] Add Instance -> true ! Undo Add demo:gadget
+undo
+= 422171c29eb5* 6/5 [label_4] Add Label -> true ! Undo Add Instance
+create TextField root - 9999
+= 27f38c8ea184* 7/0 [text_field] Add TextField
+create ListView root - 1
+= dbf39babcdaf* 8/0 [list_view] Add ListView
+create Canvas root - 1
+= 69bc1a001c21* 9/0 [canvas] Add Canvas
+
+# Prepared ones
+insert "Add template" {"id":"tip","type":"Box","typeVersion":1,"name":"tip","children":[{"id":"tip_text","type":"Label","typeVersion":1,"props":{"text":"Hint"}}]} root - 0
+= 66f5468ffce2* 10/0 [tip] Add template
+insert "Add template" {"id":"tip","type":"Box","typeVersion":1} root - 0
+= . ! Element id 'tip' is already used
+insert "Add template" {"id":"other","type":"Box","typeVersion":1,"children":[{"id":"title","type":"Label","typeVersion":1}]} root - 0
+= . ! Element id 'title' is already used
+insert "Add template" {"id":"other","type":"Box","typeVersion":1} title - 0
+= . ! Label 'title' cannot hold children
+insert "Add template" {"id":"other","type":"Box","typeVersion":1} nobody - 0
+= . ! No element 'nobody' in the document
+insert "Odd one" {"id":"odd","type":"Box","typeVersion":3,"classes":["z","a","z"],"style":{"width":12.5},"bindings":[{"target":"prop:visible","path":".b"},{"target":"class:on","path":".a","mode":"two-way"}],"later":{"b":1,"a":[1,2]}} root - 1
+= ~5e8d29b86e73* 11/0 [odd] Odd one
+undo
+= 66f5468ffce2* 10/1 [tip] Add template -> true ! Undo Odd one
+
+# Fields
+rename title heading
+= b6a885a0630a* 11/0 [tip] Rename title
+rename title "  spaced  "
+= 2b9d152d38e4* 12/0 [tip] Rename title
+rename title -
+= 84ff2ebd7f00* 13/0 [tip] Rename title
+rename title -
+= .
+rename title ""
+= .
+rename title "two words"
+= . ! 'two words' is not a valid name (letters, digits, _ and -)
+rename title 9lives
+= . ! '9lives' is not a valid name (letters, digits, _ and -)
+rename title panel
+= . ! Another element is already named 'panel'
+rename panel box
+= c49b8981eb5f* 14/0 [tip] Rename panel
+undo
+= 84ff2ebd7f00* 13/1 [tip] Rename title -> true ! Undo Rename panel
+rename panel title
+= 160ec85ca820* 14/0 [tip] Rename panel
+rename resume go-on
+= 89dfc6246979* 15/0 [tip] Rename resume
+rename nobody x
+= . ! No element 'nobody' in the document
+rename tip_text hint
+= d5eae34c621d* 16/0 [tip] Rename tip_text
+prop title text "\"Paused\""
+= 2e9b3344571d* 17/0 [tip] Set text
+prop title text "\"Paused!\""
+= 73658598671e* 17/0 [tip] Set text
+prop title text "\"Paused!!\""
+= e958bdd1e39c* 17/0 [tip] Set text
+end
+= .
+prop title text "\"Paused\""
+= 2e9b3344571d* 18/0 [tip] Set text
+prop title text null
+= c6f1325d3f0c* 18/0 [tip] Set text
+prop title text null
+= .
+prop ["title","tip_text"] text "\"Both\""
+= f805e4456df9* 19/0 [tip] Set text
+prop ["title","nobody"] text "\"None\""
+= . ! No element 'nobody' in the document
+prop title maxLines 3
+= 711b6679e42a* 20/0 [tip] Set maxLines
+prop title data {"z":1,"a":[true,null,{"y":2,"x":"\u00e9"}]}
+= 967c9da02e24* 21/0 [tip] Set data
+prop title big 123456789.125
+= 9fe05c182d1f* 22/0 [tip] Set big
+prop title small 1e-7
+= f2be462afcc4* 23/0 [tip] Set small
+prop title zero -0.0
+= 02cc35902b63* 24/0 [tip] Set zero
+undo
+= f2be462afcc4* 23/1 [tip] Set small -> true ! Undo Set zero
+style title color "\"#FF0000\""
+= 4d6a165186a2* 24/0 [tip] Set color
+style title color "\"#00FF00\""
+= 32e48fbbf346* 24/0 [tip] Set color
+style title color null
+= f2be462afcc4* 24/0 [tip] Set color
+style title color null
+= .
+style ["title","panel"] opacity 0.5
+= 3bb7350f87b7* 25/0 [tip] Set opacity
+style ["nobody"] opacity 0.5
+= . ! No element 'nobody' in the document
+style title no-such-thing 1
+= 4f15c98256a5* 26/0 [tip] Set no-such-thing
+undo
+= 3bb7350f87b7* 25/1 [tip] Set opacity -> true ! Undo Set no-such-thing
+styles title {"width":100,"height":null,"color":"#FFFFFF80"} "Resize title"
+= 63c14a633921* 26/0 [tip] Resize title
+styles title {"width":101,"height":null,"color":"#FFFFFF80"} "Resize title"
+= ff318d8b867f* 26/0 [tip] Resize title
+styles title {"height":40} "Resize title"
+= 55c3ed351e59* 27/0 [tip] Resize title
+styles ["title","panel"] {"width":null} "Clear width"
+= 7a779c78e7f9* 28/0 [tip] Clear width
+classes title ["b","a","b"]
+= 01f1b9982a7c* 29/0 [tip] Edit classes of title
+classes title ["b","a"]
+= .
+classes title []
+= 19a754d4fab9* 30/0 [tip] Edit classes of title
+classes title ["1x"]
+= . ! '1x' is not a valid class name
+classes title ["has space"]
+= . ! 'has space' is not a valid class name
+classes nobody ["a"]
+= . ! No element 'nobody' in the document
+source panel .stats
+= e93b5843c146* 31/0 [tip] Set data source of panel
+source panel "not a path!"
+= ~714650b03e0c* 32/0 [tip] Set data source of panel
+undo
+= e93b5843c146* 31/1 [tip] Set data source of panel -> true ! Undo Set data source of panel
+source panel -
+= 19a754d4fab9* 32/0 [tip] Set data source of panel
+source panel ""
+= .
+source nobody .a
+= . ! No element 'nobody' in the document
+bind title prop:text {"target":"prop:text","path":".name","mode":"to-target"}
+= f1fe7d8da071* 33/0 [tip] Bind prop:text
+bind title prop:text {"target":"prop:text","path":".other","mode":"two-way","converter":"upper"}
+= 69e79d5ab562* 34/0 [tip] Bind prop:text
+bind title class:active {"target":"class:active","path":".on","mode":"to-target","note":"kept"}
+= 1e1955268874* 35/0 [tip] Bind class:active
+bind title style:color {"target":"style:color","path":".tint","mode":"once"}
+= 30e777e7797a* 36/0 [tip] Bind style:color
+bind title prop:text null
+= 51904f601f5d* 37/0 [tip] Unbind prop:text
+bind title prop:text null
+= .
+bind title nonsense {"target":"nonsense","path":"??","mode":"to-target"}
+= ~76c1e9920091* 38/0 [tip] Bind nonsense
+undo
+= 51904f601f5d* 37/1 [tip] Unbind prop:text -> true ! Undo Bind nonsense
+bind nobody prop:text null
+= . ! No element 'nobody' in the document
+
+# Order
+ids
+= . -> [root,tip,tip_text,label_2,canvas,list_view,panel,title,resume,image,label_3,scroll_view,statistics,resync,quit,quit_icon,label_4,label,text_field]
+reorder title 1
+= 3a4bb0710b40* 38/0 [tip] Bring Forward
+reorder title 1
+= d428c9b7fa39* 39/0 [tip] Bring Forward
+reorder title -1
+= 3a4bb0710b40* 40/0 [tip] Send Backward
+reorder title -99
+= 51904f601f5d* 41/0 [tip] Send Backward
+reorder title -1
+= .
+reorder title 99
+= 5c45c4be4d01* 42/0 [tip] Bring Forward
+reorder title 1
+= .
+reorder root 1
+= . ! The root has no siblings
+reorder nobody 1
+= . ! The root has no siblings
+reorder quit_icon 1
+= e830b0d59aba* 43/0 [tip] Bring Forward
+reorder quit_icon -1
+= 5c45c4be4d01* 44/0 [tip] Send Backward
+toend resume 1
+= 455bdd2d0a9c* 45/0 [tip] Bring to Front
+toend resume 1
+= .
+toend resume 0
+= 5c45c4be4d01* 46/0 [tip] Send to Back
+toend root 1
+= .
+toend quit_icon 1
+= e830b0d59aba* 47/0 [tip] Bring to Front
+
+# Moving
+move title root - 0
+= ffd934d6f0ae* 48/0 [title] Move title
+move title root - end
+= e0ac3297b8f0* 49/0 [title] Move title
+move ["title","resume"] panel - 1
+= e7efe0f61030* 50/0 [resume,title] Move 2 elements
+move ["resume","title"] panel - 3
+= 22846abe49be* 51/0 [resume,title] Move 2 elements
+move ["panel","title"] root - 0
+= 8aa14350f7f9* 52/0 [panel] Move 2 elements
+move ["tip","panel"] root - end
+= 9596c4a71ba4* 53/0 [panel,tip] Move 2 elements
+move ["tip_text"] panel - 0
+= 9cbd3cd8820f* 54/0 [tip_text] Move tip_text
+move panel panel - 0
+= . ! Cannot move panel into itself
+move panel tip - 0
+= ed68b6880384* 55/0 [panel] Move panel
+move tip panel - 0
+= . ! Cannot move tip into itself
+move panel tip - 0
+= .
+move root panel - 0
+= . ! The root element cannot be moved
+move title nobody - 0
+= . ! No element 'nobody' in the document
+move nobody panel - 0
+= . ! Nothing to move (component internals stay inside their component)
+move title resync - 0
+= . ! Instance 'resync' cannot hold children
+move title resync icon 0
+= ebaf6a8cb2e4* 56/0 [title] Move title
+move ["resume/label"] panel - 0
+= . ! Nothing to move (component internals stay inside their component)
+move ["resume/label","title"] panel - 0
+= 1e4b784ab28f* 57/0 [title] Move 2 elements
+move quit_icon resume icon 0
+= 1f2401aed230* 58/0 [quit_icon] Move quit_icon
+undo
+= 1e4b784ab28f* 57/1 [title] Move 2 elements -> true ! Undo Move quit_icon
+undo
+= ebaf6a8cb2e4* 56/2 [title] Move title -> true ! Undo Move 2 elements
+move ["title","quit_icon"] quit icon 0
+= ab6ccb8dc20b* 57/0 [title,quit_icon] Move 2 elements
+
+# Copies and wrapping
+select ["title"]
+= ab6ccb8dc20b* 57/0 [title] Move 2 elements
+duplicate title
+= 14ba4a33ce75* 58/0 [title_2] Duplicate title
+duplicate ["title","title_2"]
+= 40f6c8036e8a* 59/0 [title_3,title_4] Duplicate 2 elements
+duplicate title_9
+= . ! Select elements to duplicate (the root cannot be)
+duplicate root
+= . ! Select elements to duplicate (the root cannot be)
+duplicate ["root","title"]
+= . ! Select elements to duplicate (the root cannot be)
+duplicate ["quit"]
+= f64a5cbef019* 60/0 [quit_2] Duplicate quit
+duplicate ["resume/label"]
+= . ! Select elements to duplicate (the root cannot be)
+duplicate ["panel","title"]
+= f40f32210c7e* 61/0 [panel_2] Duplicate 2 elements
+wrap ["title"] Box
+= 55394827fb15* 62/0 [box] Wrap in Box
+wrap ["resume","quit"] Box
+= 485a83e5ac8e* 63/0 [box_2] Wrap in Box
+wrap ["resume","title"] ScrollView
+= . ! Only siblings can be wrapped together
+wrap ["resume","resume_2"] Label
+= . ! Label cannot hold children
+wrap ["resume"] Nothing
+= . ! Nothing cannot hold children
+wrap ["root"] Box
+= . ! Select elements other than the root to wrap
+wrap ["resume/label"] Box
+= . ! Select elements other than the root to wrap
+wrap ["nobody"] Box
+= . ! Select elements other than the root to wrap
+wrap quit_icon Box
+= 48927c378dc7* 64/0 [box_3] Wrap in Box
+undo
+= 485a83e5ac8e* 63/1 [box_2] Wrap in Box -> true ! Undo Wrap in Box
+
+# Deleting
+delete title_3
+= 7e9f1e432e6b* 64/0 [quit] Delete title_3
+delete ["title","title_2"]
+= e9d9413abede* 65/0 [box] Delete 2 elements
+delete root
+= . ! The root element cannot be deleted
+delete ["root","panel"]
+= . ! The root element cannot be deleted
+delete nobody
+= . ! Nothing to delete (component internals are reset, not deleted)
+delete ["resume/label"]
+= . ! Nothing to delete (component internals are reset, not deleted)
+delete ["resume/label","resume"]
+= c1ce9bbf7036* 66/0 [box_2] Delete 2 elements
+delete ["panel","quit"]
+= ~fd77b08a2e60* 67/0 [tip] Delete 2 elements
+undo
+= c1ce9bbf7036* 66/1 [box_2] Delete 2 elements -> true ! Undo Delete 2 elements
+delete quit_icon
+= b9e8e9fcf2a6* 67/0 [quit] Delete quit_icon
+ids
+= . -> [root,label_2,canvas,list_view,label,text_field,tip,panel,tip_text,scroll_view,box_2,quit,box,title_4,label_4,statistics,resync,quit_2,title_5,title_6,title_7,title_8,quit_icon_2,label_5,panel_2,tip_text_2,scroll_view_2,resume_2,image_2,label_6,statistics_2,resync_2,quit_3,title_9,title_10,title_11,title_12,quit_icon_3,label_7,quit_4,title_13,title_14,title_15,title_16,quit_icon_4,label_8]
+delete ["panel","tip","odd"]
+= ~27052a2cbc2e* 68/0 [root] Delete 3 elements
+ids
+= . -> [root,label_2,canvas,list_view,label,text_field]
+undo
+= b9e8e9fcf2a6* 67/1 [quit] Delete quit_icon -> true ! Undo Delete 3 elements
+undo
+= c1ce9bbf7036* 66/2 [box_2] Delete 2 elements -> true ! Undo Delete quit_icon
+
+# Asking
+topmost ["title","panel","tip_text","tip"]
+= . -> [tip]
+topmost []
+= . -> []
+contains panel title
+= . -> false
+contains title panel
+= . -> false
+contains root root
+= . -> true
+contains nobody root
+= . -> false
+holds Box
+= . -> true
+holds Button
+= . -> true
+holds Label
+= . -> false
+holds Instance
+= . -> false
+holds ScrollView
+= . -> true
+holds ListView
+= . -> true
+holds Canvas
+= . -> false
+holds demo:gadget
+= . -> false
+labels
+= . -> [Delete 2 elements,Delete 2 elements,Delete title_3,Wrap in Box,Wrap in Box,Duplicate 2 elements,Duplicate quit,Duplicate 2 elements,Duplicate title,Move 2 elements,Move title,Move panel,Move tip_text,Move 2 elements,Move 2 elements,Move 2 elements,Move 2 elements,Move title,Move title,Bring to Front,Send to Back,Bring to Front,Send Backward,Bring Forward,Bring Forward,Send Backward,Send Backward,Bring Forward,Bring Forward,Unbind prop:text,Bind style:color,Bind class:active,Bind prop:text,Bind prop:text,Set data source of panel,Set data source of panel,Edit classes of title,Edit classes of title,Clear width,Resize title,Resize title,Set opacity,Set color,Set small,Set big,Set data,Set maxLines,Set text,Set text,Set text,Rename tip_text,Rename resume,Rename panel,Rename title,Rename title,Rename title,Add template,Add Canvas,Add ListView,Add TextField,Add Label,Add Image,Add Label,Add ScrollView,Add Label,Add Label] [Delete quit_icon,Delete 3 elements]
+
+# Names and ids that are nearly the same
+open button ui:omui/stone_button.omui
+= e8145aca087d 0/0 []
+create Box button - end
+= 3056bf75473b* 1/0 [box] Add Box
+create Box button - end
+= d96184a88825* 2/0 [box_2] Add Box
+create Box button - end
+= c79a24793b26* 3/0 [box_3] Add Box
+create Box box - end
+= d693de254add* 4/0 [box_4] Add Box
+delete box_2
+= bb0223bbcf53* 5/0 [button] Delete box_2
+create Box button - end
+= 4617a35c137a* 6/0 [box_2] Add Box
+rename box item
+= 1204b447fa52* 7/0 [box_2] Rename box
+duplicate box
+= 46216480a10b* 8/0 [box_5] Duplicate box
+duplicate box_4
+= 852fb250ca18* 9/0 [box_7] Duplicate box_4
+rename box_4 item_9
+= 52cf9cdcbc67* 10/0 [box_7] Rename box_4
+duplicate box_4
+= 1bebe95857db* 11/0 [box_8] Duplicate box_4
+duplicate label
+= adddde0fe37c* 12/0 [label_2] Duplicate label
+duplicate label_2
+= d021d15ee581* 13/0 [label_3] Duplicate label_2
+insert "Long" {"id":"a_very_long_name_that_goes_right_up_to_the_limit_of_an_id_sixty_4","type":"Box","typeVersion":1,"name":"a_very_long_name_that_goes_right_up_to_the_limit_of_an_id_sixty_4"} button - end
+= ~cd2780294ad0* 14/0 [a_very_long_name_that_goes_right_up_to_the_limit_of_an_id_sixty_4] Long
+insert "Long" {"id":"a_very_long_name_that_goes_up_to_the_limit_of_an_id_of_sixty_fou","type":"Box","typeVersion":1,"name":"Long-Name"} button - end
+= ~1c025b9bd20e* 15/0 [a_very_long_name_that_goes_up_to_the_limit_of_an_id_of_sixty_fou] Long
+duplicate a_very_long_name_that_goes_up_to_the_limit_of_an_id_of_sixty_fou
+= ~76207e8411c3* 16/0 [a_very_long_name_that_goes_up_to_the_limit_of_an_id_of_sixty_f_2] Duplicate a_very_long_name_that_goes_up_to_the_limit_of_an_id_of_sixty_fou
+duplicate a_very_long_name_that_goes_up_to_the_limit_of_an_id_of_sixty_fou
+= ~28fde60e1944* 17/0 [a_very_long_name_that_goes_up_to_the_limit_of_an_id_of_sixty_f_3] Duplicate a_very_long_name_that_goes_up_to_the_limit_of_an_id_of_sixty_fou
+ids
+= . -> [button,icon_box,label,label_2,label_3,box,box_4,box_8,box_7,box_5,box_6,box_3,box_2,a_very_long_name_that_goes_right_up_to_the_limit_of_an_id_sixty_4,a_very_long_name_that_goes_up_to_the_limit_of_an_id_of_sixty_fou,a_very_long_name_that_goes_up_to_the_limit_of_an_id_of_sixty_f_3,a_very_long_name_that_goes_up_to_the_limit_of_an_id_of_sixty_f_2]

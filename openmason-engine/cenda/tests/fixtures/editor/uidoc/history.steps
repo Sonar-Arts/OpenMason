@@ -1,0 +1,185 @@
+# Steps to undo: merging, saving, going back to where a run began, and that they are not kept for ever.
+open pause ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+undo
+= . -> false
+redo
+= . -> false
+select ["title","panel","title"]
+= dd7d955a2249 0/0 [title,panel]
+primary
+= . -> panel
+toggle title
+= dd7d955a2249 0/0 [panel]
+toggle title
+= dd7d955a2249 0/0 [panel,title]
+primary
+= . -> title
+add panel
+= dd7d955a2249 0/0 [title,panel]
+primary
+= . -> panel
+select []
+= dd7d955a2249 0/0 []
+primary
+= . -> null
+select ["title","quit/label","nobody"]
+= dd7d955a2249 0/0 [title,quit/label,nobody]
+prop title text "\"a\""
+= a3de06b9c44b* 1/0 [title,quit/label] Set text
+prop title text "\"ab\""
+= d129d1b6d863* 1/0 [title,quit/label] Set text
+prop title text "\"abc\""
+= 50a9c4a2546f* 1/0 [title,quit/label] Set text
+select ["panel"]
+= 50a9c4a2546f* 1/0 [panel] Set text
+prop title text "\"abcd\""
+= 3b2c9e39b7c7* 1/0 [panel] Set text
+undo
+= dd7d955a2249 0/1 [title,quit/label] -> true ! Undo Set text
+redo
+= 3b2c9e39b7c7* 1/0 [panel] Set text -> true ! Redo Set text
+undo
+= dd7d955a2249 0/1 [title,quit/label] -> true ! Undo Set text
+prop title text "\"x\""
+= 7c90338880d6* 1/0 [title,quit/label] Set text
+redo
+= . -> false
+prop title text "\"xy\""
+= cd71c26702df* 1/0 [title,quit/label] Set text
+saved
+= cd71c26702df 1/0 [title,quit/label] Set text
+prop title text "\"xyz\""
+= 1530d20436bc* 2/0 [title,quit/label] Set text
+undo
+= cd71c26702df 1/1 [title,quit/label] Set text -> true ! Undo Set text
+undo
+= dd7d955a2249* 0/2 [title,quit/label] -> true ! Undo Set text
+redo
+= cd71c26702df 1/1 [title,quit/label] Set text -> true ! Redo Set text
+redo
+= 1530d20436bc* 2/0 [title,quit/label] Set text -> true ! Redo Set text
+undo
+= cd71c26702df 1/1 [title,quit/label] Set text -> true ! Undo Set text
+displayname "Pause Menu"
+= .
+undo
+= dd7d955a2249* 0/2 [title,quit/label] -> true ! Undo Set text
+undo
+= . -> false
+prop title text "\"Game Paused\""
+= .
+delete title
+= 1b1eb4f736dd* 1/0 [panel] Delete title
+undo
+= dd7d955a2249* 0/1 [title,quit/label] -> true ! Undo Delete title
+style title width 1
+= c1c27ea25a95* 1/0 [title,quit/label] Set width
+style title width 2
+= f6c84c562133* 1/0 [title,quit/label] Set width
+styles title {"width":3} "Other label"
+= a0e30d4bb1fc* 1/0 [title,quit/label] Set width
+style panel width 3
+= b49f458c2678* 2/0 [title,quit/label] Set width
+style title width 4
+= 5639ccaf1099* 3/0 [title,quit/label] Set width
+both "Two at once" ; prop title text "\"1\"" ; delete resume
+= 53872a0486fe* 4/0 [panel] Two at once
+both "Fails late" ; prop title text "\"2\"" ; delete nobody
+= . ! Nothing to delete (component internals are reset, not deleted)
+both "Nothing" ; reorder title 0
+= .
+undo
+= 5639ccaf1099* 3/1 [title,quit/label] Set width -> true ! Undo Two at once
+labels
+= . -> [Set width,Set width,Set width] [Two at once]
+earlier
+= . -> [b49f458c2678,a0e30d4bb1fc,dd7d955a2249]
+
+# A run that failed is taken back
+checkpoint start
+= .
+rollback start
+= . -> false
+prop title text "\"run 1\""
+= 66e2af81fc4e* 4/0 [title,quit/label] Set text
+prop resume x 1
+= 312abf5d0831* 5/0 [title,quit/label] Set x
+delete quit
+= 535fab8f413e* 6/0 [panel] Delete quit
+checkpoint later
+= .
+rollback start
+= 5639ccaf1099* 3/1 [title,quit/label] Set width -> true ! Rolled back Set text (the run that made it failed)
+rollback start
+= . -> false
+labels
+= . -> [Set width,Set width,Set width] [Two at once]
+rollback later
+= dd7d955a2249* 0/0 [title,quit/label] -> true ! Rolled back Set width (the run that made it failed)
+undo
+= . -> false
+checkpoint start
+= .
+prop title text "\"run 2\""
+= 0e4df0085d3c* 1/0 [title,quit/label] Set text
+rollback start
+= dd7d955a2249* 0/0 [title,quit/label] -> true ! Rolled back Set text (the run that made it failed)
+redo
+= . -> false
+labels
+= . -> [] []
+undo
+= . -> false
+checkpoint start
+= .
+redo
+= . -> false
+rollback start
+= . -> false
+labels
+= . -> [] []
+
+# No more than 256
+fill 260
+= b8462621e63a* 256/0 [title,quit/label] Rename document
+undo
+= edbd0e5663a6* 255/1 [title,quit/label] Rename document -> true ! Undo Rename document
+saved
+= edbd0e5663a6 255/1 [title,quit/label] Rename document
+fill 2
+= 49a6898e28e3* 256/0 [title,quit/label] Rename document
+undo
+= 0c1c040c7e17* 255/1 [title,quit/label] Rename document -> true ! Undo Rename document
+undo
+= edbd0e5663a6 254/2 [title,quit/label] Rename document -> true ! Undo Rename document
+undo
+= 2c0b25499a45* 253/3 [title,quit/label] Rename document -> true ! Undo Rename document
+redo
+= edbd0e5663a6 254/2 [title,quit/label] Rename document -> true ! Redo Rename document
+displayname "Last"
+= a51c89a73d42* 255/0 [title,quit/label] Rename document
+
+# Unsaved from the start
+fresh new ui:omui/stone_button.omui
+= e8145aca087d* 0/0 []
+undo
+= . -> false
+displayname "stone_button"
+= c21844bc0a3f* 1/0 [] Rename document
+displayname "Another"
+= 4e466d5b6d65* 1/0 [] Rename document
+undo
+= e8145aca087d* 0/1 [] -> true ! Undo Rename document
+saved
+= e8145aca087d 0/1 []
+displayname "Another"
+= 4e466d5b6d65* 1/0 [] Rename document
+undo
+= e8145aca087d 0/1 [] -> true ! Undo Rename document
+prune ["button"]
+= .
+select ["button","label"]
+= e8145aca087d 0/1 [button,label]
+prune ["button"]
+= e8145aca087d 0/1 [label]

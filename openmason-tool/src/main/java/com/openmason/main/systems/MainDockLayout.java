@@ -36,9 +36,6 @@ public final class MainDockLayout {
     /** Dockspace string id of the Scene workspace. */
     public static final String DOCKSPACE_ID = "OpenMasonDockSpace";
 
-    /** Dockspace string id of the UI Editor workspace (#293). */
-    public static final String UI_DOCKSPACE_ID = com.openmason.main.systems.uiEditor.view.UiWorkspaceLayout.DOCKSPACE_ID;
-
     private final WorkspaceState workspaceState;
     private final WorkspaceLayouts layouts;
     private final WorkspaceTabStrip tabStrip = new WorkspaceTabStrip();

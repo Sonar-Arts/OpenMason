@@ -60,6 +60,8 @@ enum class ValueType { kBool, kInt, kNumber, kString, kColor, kAsset, kList, kOb
 template <>
 struct Words<ValueType> { static constexpr std::string_view names[] = {"bool", "int", "number", "string", "color", "asset", "list", "object"}; };
 bool accepts(ValueType type, const Value& value);
+// Why `value` cannot be the property `name` of a widget; empty when it can. `keywords`: what a string may be, sorted; empty: any.
+std::string property_problem(const std::string& name, ValueType type, const std::vector<std::string>& keywords, const Value& value);
 bool is_hex_color(std::string_view s);  // "#RRGGBB" or "#RRGGBBAA"
 
 struct Param {
@@ -97,6 +99,9 @@ struct Easing {
 };
 template <>
 struct Words<Easing::Curve> { static constexpr std::string_view names[] = {"linear", "ease-in", "ease-out", "ease-in-out", "step"}; };
+
+// Why its bezier is none; empty when it is fine or there is none.
+std::string bezier_problem(const Easing& e);
 
 struct Transition {
     std::string property;  // or "all"

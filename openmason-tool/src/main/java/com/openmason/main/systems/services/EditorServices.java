@@ -9,7 +9,7 @@ import com.openmason.main.systems.menus.panes.propertyPane.PropertyPanelImGui;
 import com.openmason.main.systems.menus.textureCreator.TextureSession;
 import com.openmason.main.systems.scene.SceneSession;
 import com.openmason.main.systems.stateHandling.ModelState;
-import com.openmason.main.systems.uiEditor.view.UiEditorWorkspace;
+import com.openmason.main.systems.uiEditor.service.UiEditorSession;
 
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -72,8 +72,8 @@ public final class EditorServices {
         return get(SceneSession.class);
     }
 
-    public UiEditorWorkspace getUiEditor() {
-        return get(UiEditorWorkspace.class);
+    public UiEditorSession getUiEditor() {
+        return get(UiEditorSession.class);
     }
 
     public ScriptingPresenter getScriptingPresenter() {

@@ -68,7 +68,7 @@ class UiAgentHardeningTest {
         TestGameTargets.installShared(target);
         ctx = new UiEditorContext(new UiDocumentService(new UiProjectContext(() -> project),
             new UiRecoveryService(tmp.resolve("rec"))));
-        UiAutomation automation = new UiAutomation(ctx, null);
+        UiAutomation automation = new UiAutomation(ctx);
         AssetWriteService writes = new AssetWriteService(null, new WriteSandbox(WriteRoots.forTarget(project, target,
             Files.createDirectories(tmp.resolve("exports")))), () -> WritePolicy.ASK_RISKY);
         registry = new McpToolRegistry();

@@ -29,11 +29,11 @@ class WorkspaceStateTest {
         WorkspaceState s = WorkspaceFixtures.state();
         assertTrue(s.canDetach(BuiltinWorkspaces.MODELING));
         assertTrue(s.detach(BuiltinWorkspaces.MODELING), "Scene can pop out while UI stays");
-        assertEquals(BuiltinWorkspaces.UI, s.current(), "the main window falls back to the remaining tab");
-        assertFalse(s.canDetach(BuiltinWorkspaces.UI));
-        assertFalse(s.detach(BuiltinWorkspaces.UI), "UI is now the only tab in the main window");
+        assertEquals(WorkspaceFixtures.UI, s.current(), "the main window falls back to the remaining tab");
+        assertFalse(s.canDetach(WorkspaceFixtures.UI));
+        assertFalse(s.detach(WorkspaceFixtures.UI), "UI is now the only tab in the main window");
         assertEquals(Set.of(BuiltinWorkspaces.MODELING), s.detached());
-        assertEquals(BuiltinWorkspaces.UI, s.current());
+        assertEquals(WorkspaceFixtures.UI, s.current());
     }
 
     @Test
@@ -41,25 +41,25 @@ class WorkspaceStateTest {
         WorkspaceState s = WorkspaceFixtures.state();
         List<String> fired = new ArrayList<>();
         s.addListener(fired::add);
-        s.set(BuiltinWorkspaces.UI);
-        s.detach(BuiltinWorkspaces.UI);
+        s.set(WorkspaceFixtures.UI);
+        s.detach(WorkspaceFixtures.UI);
         assertEquals(BuiltinWorkspaces.MODELING, s.current());
-        assertTrue(s.takeFocusRequest(BuiltinWorkspaces.UI), "a fresh pop-out takes focus");
-        assertFalse(s.takeFocusRequest(BuiltinWorkspaces.UI), "one-shot");
+        assertTrue(s.takeFocusRequest(WorkspaceFixtures.UI), "a fresh pop-out takes focus");
+        assertFalse(s.takeFocusRequest(WorkspaceFixtures.UI), "one-shot");
 
-        s.set(BuiltinWorkspaces.UI); // e.g. opening a .omui from the Project Browser
+        s.set(WorkspaceFixtures.UI); // e.g. opening a .omui from the Project Browser
         assertEquals(BuiltinWorkspaces.MODELING, s.current(), "a detached tab never comes back by itself");
-        assertTrue(s.takeFocusRequest(BuiltinWorkspaces.UI));
+        assertTrue(s.takeFocusRequest(WorkspaceFixtures.UI));
         assertFalse(s.takeFocusRequest(BuiltinWorkspaces.MODELING));
-        assertEquals(List.of(BuiltinWorkspaces.UI, BuiltinWorkspaces.MODELING), fired);
+        assertEquals(List.of(WorkspaceFixtures.UI, BuiltinWorkspaces.MODELING), fired);
     }
 
     @Test
     void dockingBackChoosesWhetherTheTabTakesTheFront() {
         WorkspaceState s = WorkspaceFixtures.state();
-        s.detach(BuiltinWorkspaces.UI);
-        s.attach(BuiltinWorkspaces.UI, false); // the window's close button
-        assertFalse(s.isDetached(BuiltinWorkspaces.UI));
+        s.detach(WorkspaceFixtures.UI);
+        s.attach(WorkspaceFixtures.UI, false); // the window's close button
+        assertFalse(s.isDetached(WorkspaceFixtures.UI));
         assertEquals(BuiltinWorkspaces.MODELING, s.current());
 
         s.detach(BuiltinWorkspaces.MODELING);
@@ -73,16 +73,16 @@ class WorkspaceStateTest {
         WorkspaceState s = WorkspaceFixtures.state();
         List<String> fired = new ArrayList<>();
         s.addListener(fired::add);
-        s.restore(BuiltinWorkspaces.UI, List.of(BuiltinWorkspaces.UI));
-        assertTrue(s.isDetached(BuiltinWorkspaces.UI));
+        s.restore(WorkspaceFixtures.UI, List.of(WorkspaceFixtures.UI));
+        assertTrue(s.isDetached(WorkspaceFixtures.UI));
         assertEquals(BuiltinWorkspaces.MODELING, s.current(), "a detached tab is never also the main window's front");
         assertEquals(1, fired.size());
 
-        s.restore(BuiltinWorkspaces.UI, List.of(BuiltinWorkspaces.UI, BuiltinWorkspaces.MODELING));
+        s.restore(WorkspaceFixtures.UI, List.of(WorkspaceFixtures.UI, BuiltinWorkspaces.MODELING));
         assertEquals(Set.of(BuiltinWorkspaces.MODELING), s.detached(), "a record detaching everything keeps its front tab");
-        assertEquals(BuiltinWorkspaces.UI, s.current());
+        assertEquals(WorkspaceFixtures.UI, s.current());
 
-        s.restore(BuiltinWorkspaces.UI, List.of(BuiltinWorkspaces.MODELING));
+        s.restore(WorkspaceFixtures.UI, List.of(BuiltinWorkspaces.MODELING));
         assertEquals(2, fired.size(), "an unchanged restore does not notify");
     }
 
@@ -92,7 +92,7 @@ class WorkspaceStateTest {
         assertFalse(s.isOpen(WorkspaceFixtures.TOOL), "a fresh session has no Tool tab");
         assertTrue(s.descriptor(WorkspaceFixtures.TOOL).orElseThrow().closable());
         assertFalse(s.descriptor(BuiltinWorkspaces.MODELING).orElseThrow().closable()
-                || s.descriptor(BuiltinWorkspaces.UI).orElseThrow().closable());
+                || s.descriptor(WorkspaceFixtures.UI).orElseThrow().closable());
         assertFalse(s.canDetach(WorkspaceFixtures.TOOL));
         s.set(WorkspaceFixtures.TOOL);
         assertEquals(BuiltinWorkspaces.MODELING, s.current(), "a closed tab cannot be brought forward");
@@ -106,8 +106,8 @@ class WorkspaceStateTest {
         assertFalse(s.isOpen(WorkspaceFixtures.TOOL));
         assertEquals(BuiltinWorkspaces.MODELING, s.current());
         assertFalse(s.close(WorkspaceFixtures.TOOL), "closing twice changes nothing");
-        assertFalse(s.close(BuiltinWorkspaces.UI), "fixed tabs never close");
-        assertTrue(s.isOpen(BuiltinWorkspaces.UI));
+        assertFalse(s.close(WorkspaceFixtures.UI), "fixed tabs never close");
+        assertTrue(s.isOpen(WorkspaceFixtures.UI));
     }
 
     @Test
@@ -115,13 +115,13 @@ class WorkspaceStateTest {
         WorkspaceState s = WorkspaceFixtures.state();
         s.open(WorkspaceFixtures.TOOL);
         assertTrue(s.detach(BuiltinWorkspaces.MODELING));
-        assertTrue(s.detach(BuiltinWorkspaces.UI), "Tool keeps the main window occupied");
+        assertTrue(s.detach(WorkspaceFixtures.UI), "Tool keeps the main window occupied");
         assertEquals(WorkspaceFixtures.TOOL, s.current());
         assertFalse(s.canDetach(WorkspaceFixtures.TOOL));
 
         s.close(WorkspaceFixtures.TOOL);
         assertFalse(s.isDetached(BuiltinWorkspaces.MODELING), "closing the last main-window tab docks Scene back");
-        assertTrue(s.isDetached(BuiltinWorkspaces.UI));
+        assertTrue(s.isDetached(WorkspaceFixtures.UI));
         assertEquals(BuiltinWorkspaces.MODELING, s.current());
     }
 
@@ -152,7 +152,7 @@ class WorkspaceStateTest {
     void reopeningAnOpenTabRaisesIt() {
         WorkspaceState s = WorkspaceFixtures.state();
         s.open(WorkspaceFixtures.TOOL);
-        s.set(BuiltinWorkspaces.UI);
+        s.set(WorkspaceFixtures.UI);
         s.open(WorkspaceFixtures.TOOL); // e.g. from the Tools menu while the tab is open behind UI
         assertEquals(WorkspaceFixtures.TOOL, s.current());
         s.detach(WorkspaceFixtures.TOOL);
@@ -172,10 +172,10 @@ class WorkspaceStateTest {
         s.open(WorkspaceFixtures.TOOL);
         assertFalse(s.isDetached(WorkspaceFixtures.TOOL));
 
-        s.restore(BuiltinWorkspaces.UI, List.of(WorkspaceFixtures.TOOL, BuiltinWorkspaces.MODELING));
+        s.restore(WorkspaceFixtures.UI, List.of(WorkspaceFixtures.TOOL, BuiltinWorkspaces.MODELING));
         assertTrue(s.isOpen(WorkspaceFixtures.TOOL), "a restore never closes an open editor");
         assertEquals(Set.of(WorkspaceFixtures.TOOL, BuiltinWorkspaces.MODELING), s.detached());
-        assertEquals(BuiltinWorkspaces.UI, s.current());
+        assertEquals(WorkspaceFixtures.UI, s.current());
     }
 
     @Test

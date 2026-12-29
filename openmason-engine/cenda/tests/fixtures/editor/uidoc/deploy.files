@@ -1,0 +1,97 @@
+# Shipping documents into a game, and what the game would say.
+new hud blank_screen demo:ui/screens/hud "HUD"
+= bbbf9c0f615a* 0/0 []
+fetch editor:textures/leaf-10x6.png UI/demo/ui/leaf.png
+= bbbf9c0f615a* 0/0 [] +UI/demo/ui/leaf.png:a8de70a94192
+addimage UI/demo/ui/leaf.png
+= 0798f1dd54f0* 1/0 [] Add dependency demo:ui/leaf
+create Image root - end {"props":{"source":"demo:ui/leaf"}}
+= 4afbb97fb82a* 2/0 [image] Add Image
+deploy shared
+= . -> The project has no game target that ships UI documents
+game demo.fixture.json
+= .
+deploy shared
+= . -> hud [<project>/Game/ui/demo/ui/screens/hud.omui:4afbb97fb82a,<project>/Game/ui/demo/ui/leaf.png:a8de70a94192] [] runs []
+deployed 0
+= 4afbb97fb82a* 2/0 [image] Add Image +Game/ui/demo/ui/leaf.png:a8de70a94192 +Game/ui/demo/ui/screens/hud.omui:4afbb97fb82a -> [<project>/Game/ui/demo/ui/screens/hud.omui,<project>/Game/ui/demo/ui/leaf.png]
+deployed 0
+= 4afbb97fb82a* 2/0 [image] Add Image -> []
+deploy shared
+= . -> hud [<project>/Game/ui/demo/ui/screens/hud.omui:4afbb97fb82a,<project>/Game/ui/demo/ui/leaf.png:a8de70a94192] [] runs []
+deployed 0
+= . -> []
+fetch editor:textures/noise-16x16.png UI/demo/ui/leaf.png
+= 4afbb97fb82a* 2/0 [image] Add Image +UI/demo/ui/leaf.png:af002011a543
+deploy shared
+= 4afbb97fb82a* 2/0 [image] Add Image -> hud [<project>/Game/ui/demo/ui/screens/hud.omui:4afbb97fb82a,<project>/Game/ui/demo/ui/leaf.png:af002011a543!] [] runs [warning: Shared 'demo:ui/leaf' at project:UI/demo/ui/leaf.png differs from the recorded hash (the document is behind the shared asset)]
+deployed 0
+= . -> Not deployed: these game files exist with different content: [leaf.png] (confirm to replace them)
+deployed 1
+= 4afbb97fb82a* 2/0 [image] Add Image +Game/ui/demo/ui/leaf.png:af002011a543 -> [<project>/Game/ui/demo/ui/leaf.png]
+deploy all
+= 4afbb97fb82a* 2/0 [image] Add Image -> hud [<project>/Game/ui/demo/ui/screens/hud.omui:4afbb97fb82a] [] runs []
+save
+= 8b150abf5ada 2/0 [image] Add Image +UI/demo/ui/screens/hud.omui:8b150abf5ada -> saved <project>/UI/demo/ui/screens/hud.omui ! Saved UI/demo/ui/screens/hud.omui
+openfile own Game/ui/demo/ui/screens/hud.omui
+= 4afbb97fb82a 0/0 [] -> file
+deploy shared
+= . -> hud [<project>/Game/ui/demo/ui/leaf.png:af002011a543] [in place: the game reads this document's own file (save it to update the game)] runs [warning: Shared 'demo:ui/leaf' at project:UI/demo/ui/leaf.png differs from the recorded hash (the document is behind the shared asset)]
+create Label root - end
+= a0f09a337c76* 1/0 [label] Add Label
+deploy shared
+= . -> hud [<project>/Game/ui/demo/ui/leaf.png:af002011a543] [in place: the game reads this document's own file (save it to update the game)] runs [warning: Shared 'demo:ui/leaf' at project:UI/demo/ui/leaf.png differs from the recorded hash (the document is behind the shared asset)]
+bind label prop:text {"target":"prop:text","path":"session.name","mode":"to-target"}
+= 44437d8b1f08* 2/0 [label] Bind prop:text
+deploy shared
+= . -> hud [<project>/Game/ui/demo/ui/leaf.png:af002011a543] [in place: the game reads this document's own file (save it to update the game)] refused [error: 'session' belongs to host contract demo:session, which the manifest does not list in hostApis; the document may not observe it,warning: Shared 'demo:ui/leaf' at project:UI/demo/ui/leaf.png differs from the recorded hash (the document is behind the shared asset)]
+deployed 1
+= . -> Not deployed: the game would refuse this screen: error: 'session' belongs to host contract demo:session, which the manifest does not list in hostApis; the document may not observe it; warning: Shared 'demo:ui/leaf' at project:UI/demo/ui/leaf.png differs from the recorded hash (the document is behind the shared asset)
+host api demo:session 1 0
+= 930b9f641801* 3/0 [label] Declare host API demo:session
+deploy shared
+= . -> hud [<project>/Game/ui/demo/ui/leaf.png:af002011a543] [in place: the game reads this document's own file (save it to update the game)] runs [warning: Shared 'demo:ui/leaf' at project:UI/demo/ui/leaf.png differs from the recorded hash (the document is behind the shared asset)]
+deployed 1
+= . -> []
+deployed 1
+= . -> []
+bind label prop:text {"target":"prop:text","path":"nosuch.name","mode":"to-target"}
+= aa89e2247c0d* 4/0 [label] Bind prop:text
+deploy shared
+= . -> hud [<project>/Game/ui/demo/ui/leaf.png:af002011a543] [in place: the game reads this document's own file (save it to update the game)] refused [error: data root 'nosuch' (nosuch.name) is not provided by this host,warning: Shared 'demo:ui/leaf' at project:UI/demo/ui/leaf.png differs from the recorded hash (the document is behind the shared asset)]
+host api demo:session 9 0
+= 214fc29ff350* 5/0 [label] Declare host API demo:session
+host provider demo:icon 1 0
+= 9bf2bcd683f4* 6/0 [label] Declare provider demo:icon
+deploy shared
+= . -> hud [<project>/Game/ui/demo/ui/leaf.png:af002011a543] [in place: the game reads this document's own file (save it to update the game)] refused [error: Requires host API demo:session v9; host has v1,error: Requires provider demo:icon v1; host lacks it,error: data root 'nosuch' (nosuch.name) is not provided by this host,warning: Shared 'demo:ui/leaf' at project:UI/demo/ui/leaf.png differs from the recorded hash (the document is behind the shared asset)]
+host provider demo:icon 1 1
+= 694fdb442a1a* 6/0 [label] Declare provider demo:icon
+export shared Exports/hud.sbui
+= 694fdb442a1a* 6/0 [label] Declare provider demo:icon +Exports/hud.report.json:aaff2253d672 +Exports/hud.sbui:f303bc1abf99 -> written 1 WARNING HASH_MISMATCH dependencies.json Shared 'demo:ui/leaf' at project:UI/demo/ui/leaf.png differs from the recorded hash (the document is behind the shared asset) refused [error: Requires host API demo:session v9; host has v1,warning: Requires provider demo:icon v1; host lacks it (optional, degraded),error: data root 'nosuch' (nosuch.name) is not provided by this host,warning: Shared 'demo:ui/leaf' at project:UI/demo/ui/leaf.png differs from the recorded hash (the document is behind the shared asset)]
+bind label prop:text {"target":"prop:text","path":"","mode":"to-target"}
+= ~054fa0a3552f* 7/0 [label] Bind prop:text
+deploy shared
+= . -> Export blocked: ERROR INVALID_VALUE document.json#/root/children/1/bindings/0/path: Invalid data path ''
+undo
+= 694fdb442a1a* 6/1 [label] Declare provider demo:icon -> true ! Undo Bind prop:text
+gone UI/demo/ui/leaf.png
+= 694fdb442a1a* 6/1 [label] Declare provider demo:icon -UI/demo/ui/leaf.png
+deploy shared
+= 694fdb442a1a* 6/1 [label] Declare provider demo:icon -> Export blocked: ERROR MISSING_ENTRY dependencies.json: Required dependency 'demo:ui/leaf' was not found (looked in project)
+gone Game/ui/demo/ui/leaf.png
+= 694fdb442a1a* 6/1 [label] Declare provider demo:icon -Game/ui/demo/ui/leaf.png
+deploy shared
+= 694fdb442a1a* 6/1 [label] Declare provider demo:icon -> Export blocked: ERROR MISSING_ENTRY dependencies.json: Required dependency 'demo:ui/leaf' was not found (looked in project)
+fetch ui:omui/pause_menu.omui UI/stonebreak/ui/pause_menu.omui
+= 694fdb442a1a* 6/1 [label] Declare provider demo:icon +UI/stonebreak/ui/pause_menu.omui:dd7d955a2249
+openfile pause UI/stonebreak/ui/pause_menu.omui
+= dd7d955a2249 0/0 [] -> file
+deploy shared
+= . -> Behavior graphs have errors; fix them before exporting: ERROR GRAPH_INVALID graphs/behaviors.graph.json#/functions/0/nodes/2: behaviors#fn:log_click/print: UNKNOWN_LUA_FUNCTION: no annotated Lua function 'noop' in module stonebreak:ui/scripts/common (a callable function is exported and has a ---@ signature); ERROR GRAPH_INVALID graphs/behaviors.graph.json#/functions/0/nodes/2: behaviors#fn:log_click/print.label: BROKEN_LINK: lua:call has no input 'label'; ERROR GRAPH_INVALID graphs/behaviors.graph.json#/functions/0/nodes/2: behaviors#fn:log_click/print.exec: BROKEN_LINK: lua:call has no input 'exec'; ERROR GRAPH_INVALID graphs/behaviors.graph.json#/functions/0/nodes/2: behaviors#fn:log_click/print.then: BROKEN_LINK: lua:call has no output 'then'
+game -
+= .
+deploy shared
+= . -> The project has no game target that ships UI documents
+export shared Exports/hud.sbui
+= . -> Export blocked: behaviors#fn:log_click/print: UNKNOWN_LUA_FUNCTION: no annotated Lua function 'noop' in module stonebreak:ui/scripts/common (a callable function is exported and has a ---@ signature) 5 ERROR GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/2 behaviors#fn:log_click/print: UNKNOWN_LUA_FUNCTION: no annotated Lua function 'noop' in module stonebreak:ui/scripts/common (a callable function is exported and has a ---@ signature) | ERROR GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/2 behaviors#fn:log_click/print.label: BROKEN_LINK: lua:call has no input 'label' | ERROR GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/2 behaviors#fn:log_click/print.exec: BROKEN_LINK: lua:call has no input 'exec' | ERROR GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/2 behaviors#fn:log_click/print.then: BROKEN_LINK: lua:call has no output 'then' | WARNING GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/0 behaviors#fn:log_click/done: UNREACHABLE: no event or entry reaches this node; it is not compiled

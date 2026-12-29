@@ -36,8 +36,6 @@ import com.openmason.main.systems.services.ModelOperationService;
 import com.openmason.main.systems.services.ProjectDirectory;
 import com.openmason.main.systems.services.ScriptingPresenter;
 import com.openmason.main.systems.stateHandling.UIVisibilityState;
-import com.openmason.main.systems.uiEditor.view.UiEditorWorkspace;
-import com.openmason.main.systems.uiEditor.view.UiWorkspaceLayout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -167,53 +165,12 @@ public final class CoreFeatures {
     }
 
     /**
-     * The UI Editor (#293): the UI workspace, Tools → UI Editor, the .omui/.sbui file types (opened
-     * in the workspace), the {@code ui_*} MCP tools and the {@code ui_editor} topic.
+     * UI documents: the .omui / .sbui file types, the {@code ui_*} MCP tools with the documents they have open ({@code UiEditorSession}),
+     * and the {@code ui_editor} topic. The UI workspace is the C++ editor's (OM #210).
      */
     private static void uiEditor(PluginContext context) {
-        ServiceRegistry services = context.services();
-        UiEditorWorkspace editor = services.require(UiEditorWorkspace.class);
-        WorkspaceState workspaces = services.require(WorkspaceState.class);
-
-        context.workspaces().register(WorkspaceDescriptor.builder(BuiltinWorkspaces.UI, "UI")
-                .description("Game UI screens and components")
-                .layoutVersion(UiWorkspaceLayout.LAYOUT_VERSION)
-                .dockspaceName(MainDockLayout.UI_DOCKSPACE_ID)
-                .dock(new WorkspaceDock() {
-                    @Override
-                    public void buildDefaultLayout(int dockspaceId, float width, float height) {
-                        editor.buildDefaultLayout(dockspaceId, width, height);
-                    }
-
-                    @Override
-                    public List<String> panelWindows() {
-                        return UiWorkspaceLayout.PANEL_WINDOWS;
-                    }
-
-                    @Override
-                    public void renderHeader() {
-                        editor.renderHeader();
-                    }
-
-                    @Override
-                    public void renderPanels(float deltaTime, boolean shown) {
-                        // Ticks even while hidden (document services, recovery, released input).
-                        editor.render(deltaTime, shown);
-                    }
-                })
-                .build());
-
-        context.menuEntries().register(MenuItem.of("ui.tools.open", TopMenu.TOOLS, 130, "UI Editor",
-                () -> workspaces.set(BuiltinWorkspaces.UI)));
-
         context.fileTypes().register(BuiltinFileTypes.OMUI);
         context.fileTypes().register(BuiltinFileTypes.SBUI);
-        for (var type : List.of(BuiltinFileTypes.OMUI, BuiltinFileTypes.SBUI)) {
-            context.fileOpeners().register(new FileOpener(type.id(), path -> {
-                workspaces.set(BuiltinWorkspaces.UI);
-                editor.openFile(path);
-            }));
-        }
 
         context.mcpTools().register(BuiltinMcpTools.UI);
         context.guideTopics().register(BuiltinKnowledge.topic("ui_editor"));

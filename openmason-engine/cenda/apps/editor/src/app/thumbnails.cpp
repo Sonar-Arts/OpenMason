@@ -61,7 +61,7 @@ const Thumbnails::Picture* Thumbnails::of(const Asset& a) {
     const auto maker = makers_.find(a.type);
     std::optional<std::string> packed;
     if (const GameTarget* t = targets_.active(); a.packed && t) packed = targets_.read(*t, to_utf8(a.path));
-    const auto work = [file = a.path, packed = std::move(packed), make = maker == makers_.end() ? Maker() : maker->second,
+    const auto work = [file = a.path, packed = std::move(packed), make = maker == makers_.end() ? Maker() : maker->second(),
                        &known = known_]() mutable -> Content {
         if (!packed) packed = read_file(file);
         if (!packed) return {};

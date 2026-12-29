@@ -1,0 +1,2069 @@
+# Written by a random generator with a fixed seed: steps in any order, refused ones among them.
+open graph ui:script/graph_pause.omui
+= e9bca22f32aa 0/0 []
+open pause ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+copy ["@1","@2"]
+= . -> 1 2f03e94a1613 83cb0fcac840 2f03e94a1613
+doc graph
+= e9bca22f32aa 0/0 []
+sheet extra
+= dbcf6776cf6c* 1/0 [] Add style sheet extra
+rule extra .panel {"width":10}
+= 8c0e454763be* 2/0 [] Add rule .panel
+rule extra Label:hover {"color":"#FFFFFF"}
+= 3803f0b63546* 3/0 [] Add rule Label:hover
+clip close 1
+= 01dac290a78a* 4/0 [] Add animation close
+clip open 0.5
+= 9d28c96df1bb* 5/0 [] Add animation open
+doc pause
+= dd7d955a2249 0/0 []
+sheet extra
+= ae17a84e73c4* 1/0 [] Add style sheet extra
+rule extra .panel {"width":10}
+= c7ece63436f6* 2/0 [] Add rule .panel
+rule extra Label:hover {"color":"#FFFFFF"}
+= 5e4363f87402* 3/0 [] Add rule Label:hover
+clip close 1
+= e7d54724aecc* 4/0 [] Add animation close
+clip open 0.5
+= . ! An animation named 'open' already exists
+undo
+= 5e4363f87402* 3/1 [] Add rule Label:hover -> true ! Undo Add animation close
+undo
+= c7ece63436f6* 2/2 [] Add rule .panel -> true ! Undo Add rule Label:hover
+c close drag "Move keys" ; track title style:opacity ; event 0.5 go
+= . ! No animation 'close'
+styles @33 {"top":479,"opacity":1,"position":"relative"} "Move 2 elements"
+= 728f1cec849a* 3/0 [] Move 2 elements
+c close - "Move keys" ; notrack title style:color
+= . ! No animation 'close'
+transition pause 1 width {"property":"width","duration":0.1,"easing":"ease-in","delay":0}
+= e5ae3dcf220d* 4/0 [] Set width transition
+classes @35 ["a"]
+= 6b397b13be46* 5/0 [] Edit classes of resume
+paste @34 - 5
+= . ! Label 'title' cannot hold children
+paste @51 - end
+= . ! Instance 'resume' cannot hold children
+undo
+= e5ae3dcf220d* 4/1 [] Set width transition -> true ! Undo Edit classes of resume
+prop ["@39"] source "[1,2,\"x\"]"
+= 93816520f78f* 5/0 [] Set source
+create TextField @53 - 5 {"style":{"opacity":0},"props":{"text":"\u00fc\n\"q\""}}
+= . ! Instance 'resync' cannot hold children
+cparam p0 string "\"d\"" 2
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+reorder @13 1
+= c99ba8ec1e3e* 6/0 [] Bring Forward
+undo
+= 93816520f78f* 5/1 [] Set source -> true ! Undo Bring Forward
+undo
+= e5ae3dcf220d* 4/2 [] Set width transition -> true ! Undo Set source
+param @16 label "\"L0\""
+= . ! root is not a component instance
+create Button @10 body 5
+= . ! Label 'title' cannot hold slot content
+classes @22 []
+= e5554d669ec0* 5/0 [] Edit classes of quit
+script main "return 3\n"
+= 6f773610769d* 6/0 [] Edit script main
+source @32 .a.b[2]
+= 8c6bcd4d74ba* 7/0 [] Set data source of root
+doc pause
+= .
+undo
+= 6f773610769d* 6/1 [] Edit script main -> true ! Undo Set data source of root
+style ["@49","@34"] font-size 477
+= 87c00fda9ae4* 7/0 [] Set font-size
+move ["@34"] @13 - 1
+= . ! Instance 'resync' cannot hold children
+undo
+= 6f773610769d* 6/1 [] Edit script main -> true ! Undo Set font-size
+undo
+= e5554d669ec0* 5/2 [] Edit classes of quit -> true ! Undo Edit script main
+style ["@8","@21","@7","@39"] font-size 2
+= 092569a5b784* 6/0 [] Set font-size
+move ["@14","@36"] @5 - 1
+= . ! Instance 'resync' cannot hold children
+rule pause "Box .big" {"height":"auto","left":"50%"}
+= fe34efb2f244* 7/0 [] Add rule Box .big
+style ["@50"] top "\"auto\""
+= 225422254a49* 8/0 [] Set top
+nocevent e1
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+prop @5 maxLines null
+= .
+rule nowhere "#title" {"top":"auto"}
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+toend @32 1
+= .
+toggle @49
+= 225422254a49* 8/0 [panel] Set top
+c menu/in drag "Edit clip" ; key title style:left 1 309.695 linear
+= . ! No animation 'menu/in'
+prop ["@4","@43","@28","@51"] maxLines 100
+= a0f15bfb08bd* 9/0 [panel] Set maxLines
+duplicate ["@1","@50"]
+= f5dc9f7045c7* 10/0 [panel_2] Duplicate 2 elements
+param @36 label "\"L0\""
+= 579858a05b01* 11/0 [panel_2] Set label
+reorder @8 -1
+= fd08dedf1635* 12/0 [panel_2] Send Backward
+copy ["@36","@25"]
+= . -> 2 7241b919ed48 6a86c7b3a435 7241b919ed48
+displayname "Screen 7"
+= 290b049bc355* 13/0 [panel_2] Rename document
+declare nowhere 2 top null
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+undo
+= fd08dedf1635* 12/1 [panel_2] Send Backward -> true ! Undo Rename document
+undo
+= 579858a05b01* 11/2 [panel_2] Set label -> true ! Undo Send Backward
+undo
+= f5dc9f7045c7* 10/3 [panel_2] Duplicate 2 elements -> true ! Undo Set label
+c open - "Move keys" ; notrack title style:color
+= . ! no track style:color on title
+duplicate ["@2","@33","@5"]
+= ac3cf82d427f* 11/0 [title_3,resume_3,resync_3] Duplicate 3 elements
+declare pause 1 opacity 1
+= 213930a31f94* 12/0 [title_3,resume_3,resync_3] Set opacity
+declare extra 1 flex-direction "\"row-reverse\""
+= . ! No rule #1
+toggle @40
+= 213930a31f94* 12/0 [title_3,resume_3,resync_3,resume] Set opacity
+style ["@22","@31"] display "\"flex\""
+= f0b032ce0910* 13/0 [title_3,resume_3,resync_3,resume] Set display
+rename @56 -
+= 7889d2b54bab* 14/0 [title_3,resume_3,resync_3,resume] Rename title
+create Box @48 body 0
+= . ! Label 'title_2' cannot hold slot content
+classes @51 ["danger","big"]
+= f8f4c2d9fe80* 15/0 [title_3,resume_3,resync_3,resume] Edit classes of resync_2
+style ["@38","@46","@56"] height "\"50%\""
+= 9ff41626fe3b* 16/0 [title_3,resume_3,resync_3,resume] Set height
+wrap ["@38","@53"] Label
+= . ! Label cannot hold children
+c open drag "Edit clip" ; movekeys [["panel","style:left",0]] 0.05
+= . ! no key of style:left at 0.000 s
+doc graph
+= 9d28c96df1bb* 5/0 [] Add animation open
+declare pause 2 background-color null
+= . ! Style sheet 'pause' is not part of this document (shared sheets are edited in their own file)
+oclasses @29/a/b [] ["c"]
+= . ! resume is not a component instance
+rule pause "%" {"row-gap":272.452}
+= . ! Style sheet 'pause' is not part of this document (shared sheets are edited in their own file)
+cparam p1 string "\"d\"" 1
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/samples/graph_pause' is a screen
+redo
+= . -> false
+redo
+= . -> false
+movesheet extra 1
+= .
+prop ["@25","@11"] maxLines "[1,2,\"x\"]"
+= 77fdcb1ec540* 6/0 [] Set maxLines
+prop ["@40"] source "\"#B8E0C2\""
+= 8c7c359ccfec* 7/0 [] Set source
+c close drag "Edit clip" ; event 0 first ; moveevent 0 0.3
+= 5f8d6666207b* 8/0 [] Edit clip
+c open - "Move keys" ; value root style:opacity 0.1 10
+= . ! no key of style:opacity at 0.100 s
+rule extra "Box .big" {"opacity":0,"width":"auto","left":463}
+= dbaa171200e4* 9/0 [] Add rule Box .big
+putmachine {"id":"n","driver":"manual","initial":"a","states":[{"name":"b","clip":"open"},{"name":"a"}],"transitions":[{"from":"a","to":"b","clip":"close","blend":0.1},{"from":"*","to":"a","blend":0,"reduced":"open"}]} x
+= ca1df7a02e19* 10/0 [] Edit state machine n
+wrap ["@24","@21"] Label
+= . ! Label cannot hold children
+prop ["@15","@15","@3"] tooltip "\"\\u00fc\\n\\\"q\\\"\""
+= 60cb95e75c27* 11/0 [] Set tooltip
+cevent e0 [["a","int"]]
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/samples/graph_pause' is a screen
+both "Agent" ; create Button @3 icon end ; wrap ["@32","@23"] Box
+= . ! Label 'online' cannot hold slot content
+create Canvas @53 - 0 {"style":{"left":"50%","color":"#429000","top":100}}
+= 25d62f42afb3* 12/0 [canvas] Add Canvas
+source @20 -
+= .
+reorder @4 1
+= 22739603ca7e* 13/0 [canvas] Bring Forward
+paste @17 - 5
+= . ! Label 'resync_label' cannot hold children
+doc graph
+= .
+toend @58 1
+= 0e086f8dc649* 14/0 [canvas] Bring to Front
+rule pause "#title > Label, .b" {"flex-direction":"row-reverse","display":"flex"}
+= . ! Style sheet 'pause' is not part of this document (shared sheets are edited in their own file)
+ostyle @21/a/b {"left":1} "Override style"
+= . ! quit is not a component instance
+declare nowhere 2 display "\"none\""
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+paste @28 icon 1
+= . ! Button 'resync' cannot hold slot content
+wrap ["@46","@4"] ScrollView
+= . ! Only siblings can be wrapped together
+create Canvas @31 - 2
+= 12f1df026d7d* 15/0 [canvas_2] Add Canvas
+host provider demo:a 2 1
+= 325b55477718* 16/0 [canvas_2] Declare provider demo:a
+doc pause
+= 9ff41626fe3b* 16/0 [title_3,resume_3,resync_3,resume] Set height
+removeclip open
+= 079395f8c6c0* 17/0 [title_3,resume_3,resync_3,resume] Delete animation open
+nocslot s1
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+rule pause "#title > Label, .b" {"display":"none"}
+= 73f635d19d84* 18/0 [title_3,resume_3,resync_3,resume] Add rule #title > Label, .b
+bind @57 prop:text null
+= .
+ids
+= . -> [root,panel,title,title_3,resume,resume_3,statistics,resync,resync_3,quit,quit_icon,panel_2,title_2,resume_2,statistics_2,resync_2,quit_2,quit_icon_2]
+create Image @23 icon 2
+= 3f01b5ce460b* 19/0 [image] Add Image
+source @51 -
+= .
+toend @9 0
+= ddc39191009a* 20/0 [image] Send to Back
+paste @16 - 1
+= . ! Instance 'resync_2' cannot hold children
+prop @31 source true
+= b481c9e15900* 21/0 [image] Set source
+toend @46 0
+= 985ebb93033c* 22/0 [image] Send to Back
+duplicate ["@6","@25","@41","@46"]
+= 9fe858953751* 23/0 [resync_4,resume_4,image_2] Duplicate 4 elements
+create TextField @35 - 5
+= . ! Instance 'quit' cannot hold children
+create Box @53 icon end
+= 86a01a0aaa91* 24/0 [box] Add Box
+script pause "return 7\n"
+= ef0cdbe50ebb* 25/0 [box] Edit script pause
+move ["@7","@42"] @28 - 5
+= . ! Label 'title' cannot hold children
+bind @6 prop:value null
+= .
+c close drag "Key" ; nokey panel prop:text 1
+= . ! No animation 'close'
+oprop @48/label text 3
+= 2a8be0be6bff* 26/0 [box] Override text
+prop ["@12"] maxLines {"b":1,"a":[true]}
+= 4edc02f1a9bc* 27/0 [box] Set maxLines
+renameclip open open
+= . ! No animation 'open'
+duplicate ["@11","@47","@56","@37"]
+= 9017d7d1abb1* 28/0 [panel_3] Duplicate 4 elements
+cparam p1 int 4 -1
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+oclasses @7/button [] ["b","a"]
+= 26c6315ac503* 29/0 [panel_3] Override classes
+nocevent e0
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+displayname "Screen 4"
+= e5e782f2f12e* 30/0 [panel_3] Rename document
+create Box @14 - 0
+= . ! Instance 'quit' cannot hold children
+declare pause 2 color "\"#89C41A\""
+= 2898f8d068f3* 31/0 [panel_3] Set color
+rule extra "#title" {"position":"relative"}
+= a3efca1f4c83* 32/0 [panel_3] Add rule #title
+reorder @25 2
+= 181de0bfde13* 33/0 [panel_3] Bring Forward
+declare pause 3 top "\"auto\""
+= 5f10c9c9cdac* 34/0 [panel_3] Set top
+bind @40 style:display {"target":"style:display","path":"session.online","mode":"to-target"}
+= 29f05beea8cf* 35/0 [panel_3] Bind style:display
+rename @27 "go"
+= 07615fd8023a* 36/0 [panel_3] Rename image_3
+add @45/label
+= 07615fd8023a* 36/0 [panel_3,resume/label] Rename image_3
+transition nowhere 0 all {"property":"all","duration":1,"easing":"step","delay":0}
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+undo
+= 29f05beea8cf* 35/1 [panel_3] Bind style:display -> true ! Undo Rename image_3
+copy ["@21","@23","@56","@18"]
+= . -> 3 5f65acb88881 84cc53eb8b77 5f65acb88881
+toend @18 0
+= c3cc1a542c6a* 36/0 [panel_3] Send to Back
+create Label @15 icon 5 {"style":{"height":"auto","width":0.1}}
+= . ! Image 'quit_icon' cannot hold slot content
+delete ["@7","@57","@32"]
+= 771cd8a0a05a* 37/0 [panel] Delete 3 elements
+declare pause 1 flex-direction null
+= .
+both "Agent" ; duplicate ["@43","@29","@47","@30"] ; style ["@8","@9","@0","@24"] flex-direction "\"column\"" ; create Box @24 icon 5 ; prop ["@33"] text "{\"b\":1,\"a\":[true]}"
+= . ! Box 'box_2' cannot hold slot content
+styles @3 {"height":null} "Move 2 elements"
+= .
+move ["@30","@2","@33","@15"] @49 - end
+= . ! Image 'quit_icon' cannot hold children
+style ["@10","@44"] opacity 1
+= 807cb53cb92c* 38/0 [panel] Set opacity
+rename @52 "row_2"
+= 55e0e8978dc6* 39/0 [panel] Rename statistics_3
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+classes @59 ["big"]
+= 1a2616cd02f4* 40/0 [panel] Edit classes of box_2
+styles @24 {"font-size":null} "Move 2 elements"
+= .
+rule extra "#title" {"background-color":"#92437D"}
+= d318ae7839bb* 41/0 [panel] Add rule #title
+c open - "Key" ; key root style:opacity 0.2 0 ease-in ; event 0 first ; noevent 0 ; key title style:color 1 "\"#6CA22E\"" step
+= . ! No animation 'open'
+attach pause 0
+= 4e24d9d99455* 42/0 [panel] Detach pause
+end
+= .
+undo
+= d318ae7839bb* 41/1 [panel] Add rule #title -> true ! Undo Detach pause
+undo
+= 1a2616cd02f4* 40/2 [panel] Edit classes of box_2 -> true ! Undo Add rule #title
+undo
+= 55e0e8978dc6* 39/3 [panel] Rename statistics_3 -> true ! Undo Edit classes of box_2
+oreset @42/button
+= .
+create Box @43 body end {"props":{"text":true}}
+= 24f2a229edf5* 40/0 [box_3] Add Box
+copy @38
+= . -> 1 48a330509cda ab74f3361718 48a330509cda
+transition extra 0 width {"property":"width","duration":0.1,"easing":"linear","delay":0.5}
+= 638e3b41efe0* 41/0 [box_3] Set width transition
+rule pause ".a:odd" {"background-color":"var(--accent)"}
+= . ! Selector: unknown pseudo-state ':odd' (declare it in customStates)
+doc pause
+= .
+rule extra "Label" {"font-size":0,"height":1,"left":"50%"}
+= 41849577bc44* 42/0 [box_3] Add rule Label
+create Box @4 body 0 {"props":{"text":true}}
+= 9cd9b7ab8195* 43/0 [box_4] Add Box
+select ["@5","@8","@18"]
+= 9cd9b7ab8195* 43/0 [box_4,resume_4,resync_5] Add Box
+prop ["@3","@47"] tooltip "12.5"
+= 8a6f8a111c45* 44/0 [box_4,resume_4,resync_5] Set tooltip
+paste @56 - end
+= . ! Instance 'statistics_3' cannot hold children
+variable nowhere --gap null
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+rule nowhere "#title" {"opacity":0.5,"top":"50%"}
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+rule nowhere "Box .big" {"width":"auto","font-size":117.2}
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+nomachine n
+= . ! No state machine 'n'
+declare extra 3 background-color null
+= . ! No rule #3
+rule pause ".a:hover" {"height":"50%","opacity":0,"background-color":"#159E4C"}
+= 59c7f64f81bf* 45/0 [box_4,resume_4,resync_5] Add rule .a:hover
+declare extra 1 position null
+= 1f540733d249* 46/0 [box_4,resume_4,resync_5] Remove position
+movesheet extra -1
+= 7c3997967a5f* 47/0 [box_4,resume_4,resync_5] Reorder style sheets
+transition pause 2 opacity {"property":"opacity","duration":1,"easing":"linear","delay":0}
+= 7cd9c07397e8* 48/0 [box_4,resume_4,resync_5] Set opacity transition
+c close - "Key" ; key root style:left 0.5 2 linear ; track panel style:color
+= . ! No animation 'close'
+movesheet extra 1
+= 907e6b7ceb27* 49/0 [box_4,resume_4,resync_5] Reorder style sheets
+wrap ["@56","@3"] Box
+= . ! Only siblings can be wrapped together
+c open - "Move keys" ; key panel style:opacity 0.1 2 linear
+= . ! No animation 'open'
+toend @53 1
+= .
+create Image @12 - end {"props":{"text":10}}
+= . ! Image 'image_2' cannot hold children
+machine m interaction -
+= . ! Select the element whose hover/pressed/disabled states drive it
+styles ["@9","@8","@10"] {"font-size":1,"top":0.1,"color":"#413351"} "Resize"
+= 14bcd3bf26fd* 50/0 [box_4,resume_4,resync_5] Resize
+prop @10 value "true"
+= ef58a5d743cd* 51/0 [box_4,resume_4,resync_5] Set value
+create Box @40 icon 1 {"props":{"text":"\u00fc\n\"q\""}}
+= 8f500417a621* 52/0 [box_5] Add Box
+move ["@2","@17"] @56 icon 0
+= . ! Box 'panel_3' cannot hold slot content
+copy @25
+= . -> 1 aa95c6456c83 d9166fb40f70 aa95c6456c83
+both "Agent" ; style ["@55","@28","@37","@32"] display "\"none\"" ; wrap ["@22","@12","@27","@51"] Box
+= . ! Only siblings can be wrapped together
+rename @9 "b"
+= 40305046de66* 53/0 [box_5] Rename resume_4
+wrap ["@23","@5","@39","@15"] Label
+= . ! Label cannot hold children
+rename @28 -
+= .
+redo
+= . -> false
+undo
+= 8f500417a621* 52/1 [box_5] Add Box -> true ! Undo Rename resume_4
+undo
+= ef58a5d743cd* 51/2 [box_4,resume_4,resync_5] Set value -> true ! Undo Add Box
+undo
+= 14bcd3bf26fd* 50/3 [box_4,resume_4,resync_5] Resize -> true ! Undo Set value
+undo
+= 907e6b7ceb27* 49/4 [box_4,resume_4,resync_5] Reorder style sheets -> true ! Undo Resize
+undo
+= 7cd9c07397e8* 48/5 [box_4,resume_4,resync_5] Set opacity transition -> true ! Undo Reorder style sheets
+undo
+= 7c3997967a5f* 47/6 [box_4,resume_4,resync_5] Reorder style sheets -> true ! Undo Set opacity transition
+oreset @32/icon_box
+= .
+end
+= .
+ids
+= . -> [root,panel,statistics,resync_3,resync_4,box_4,title,title_3,resume_4,resume_3,box_3,image,image_2,box,resync,quit,quit_icon,panel_3,resync_5,statistics_3,title_4,title_5,resume_5,resume_6,resume_7,image_4,box_2,image_3,resync_7,quit_3,quit_icon_3,panel_2,resume_2,statistics_2,resync_2,quit_2,quit_icon_2]
+style ["@41","@54","@20"] color null
+= .
+style @3 color null
+= .
+selector extra 2 "Box .big"
+= e881d3d1cef8* 48/0 [box_4,resume_4,resync_5] Edit selector
+prop @22 text null
+= .
+displayname "Screen 7"
+= 389123e2bd08* 49/0 [box_4,resume_4,resync_5] Rename document
+undo
+= e881d3d1cef8* 48/1 [box_4,resume_4,resync_5] Edit selector -> true ! Undo Rename document
+undo
+= 7c3997967a5f* 47/2 [box_4,resume_4,resync_5] Reorder style sheets -> true ! Undo Edit selector
+undo
+= 1f540733d249* 46/3 [box_4,resume_4,resync_5] Remove position -> true ! Undo Reorder style sheets
+undo
+= 59c7f64f81bf* 45/4 [box_4,resume_4,resync_5] Add rule .a:hover -> true ! Undo Remove position
+undo
+= 8a6f8a111c45* 44/5 [box_4,resume_4,resync_5] Set tooltip -> true ! Undo Add rule .a:hover
+undo
+= 9cd9b7ab8195* 43/6 [box_4,resume_4,resync_5] Add Box -> true ! Undo Set tooltip
+bind @35 prop:value {"target":"prop:value","path":".a","mode":"to-source"}
+= d3e35ab57b33* 44/0 [box_4,resume_4,resync_5] Bind prop:value
+classes @53 ["big","danger"]
+= f5631b0185fd* 45/0 [box_4,resume_4,resync_5] Edit classes of quit_icon
+declare pause 0 display "\"none\""
+= 62bf4694bfc3* 46/0 [box_4,resume_4,resync_5] Set display
+both "Agent" ; param @31 enabled "\"L0\"" ; duplicate ["@3","@28"]
+= . ! panel_2 is not a component instance
+host provider demo:b - 1
+= . ! The document declares no provider demo:b
+checkpoint c
+= .
+style @43 left null
+= .
+style @11 height "\"auto\""
+= db5f000fea03* 47/0 [box_4,resume_4,resync_5] Set height
+delete ["@37","@2","@37","@12"]
+= . ! The root element cannot be deleted
+rollback c
+= 62bf4694bfc3* 46/0 [box_4,resume_4,resync_5] Set display -> true ! Rolled back Set height (the run that made it failed)
+rule pause ".a:odd" {"color":"#58D808","flex-direction":"row-reverse"}
+= . ! Selector: unknown pseudo-state ':odd' (declare it in customStates)
+prop ["@29","@21"] tooltip "\"text 2\""
+= 0ef900a69b51* 47/0 [box_4,resume_4,resync_5] Set tooltip
+transition pause 0 color {"property":"color","duration":1,"easing":"linear","delay":0.5}
+= dd96b9709772* 48/0 [box_4,resume_4,resync_5] Set color transition
+end
+= .
+source @45 .a.b[2]
+= 96873fe10686* 49/0 [box_4,resume_4,resync_5] Set data source of resume_4
+c close drag "Key" ; track root prop:text ; curve root style:color 0.5 [0.2,0,0.4,1]
+= . ! No animation 'close'
+rename @38 -
+= 8d31ae4c5d6e* 50/0 [box_4,resume_4,resync_5] Rename panel
+saved
+= 8d31ae4c5d6e 50/0 [box_4,resume_4,resync_5] Rename panel
+classes @38 ["title","big","panel"]
+= d47a4ab96880* 51/0 [box_4,resume_4,resync_5] Edit classes of panel
+renameasset stonebreak:ui/textures/other stonebreak:ui/textures/panel
+= . ! 'stonebreak:ui/textures/other' is not in the document's dependency table: ERROR UNRESOLVED_REFERENCE dependencies.json: 'stonebreak:ui/textures/other' is not in the document's dependency table
+doc pause
+= .
+selector nowhere 1 "#title"
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+rename @55 -
+= 966aba0c635b* 52/0 [box_4,resume_4,resync_5] Rename resync_5
+move ["@9","@7"] @34 body 0
+= 70bdcb145e6a* 53/0 [title_3,resume_3] Move 2 elements
+toend @27 1
+= 494d6480c651* 54/0 [title_3,resume_3] Bring to Front
+declare pause 3 position "\"absolute\""
+= 610e9e98a092* 55/0 [title_3,resume_3] Set position
+reorder @21 9
+= .
+c open drag "Edit clip" ; key panel prop:text 0.1 "\"#78545E\"" step
+= . ! No animation 'open'
+renameasset stonebreak:ui/textures/panel stonebreak:ui/textures/other
+= f87ab513e7fb* 56/0 [title_3,resume_3] Rename stonebreak:ui/textures/panel
+prop ["@22","@4","@24"] maxLines 10
+= 8fd082f82dd6* 57/0 [title_3,resume_3] Set maxLines
+paste @21 - 2
+= . ! Image 'image_3' cannot hold children
+rule pause "#title > Label, .b" {"background-color":"var(--accent)"}
+= ab9ecd8e23aa* 58/0 [title_3,resume_3] Add rule #title > Label, .b
+toend @15 0
+= a7308e12f4ab* 59/0 [title_3,resume_3] Send to Back
+bind @36 prop:value null
+= .
+paste @27 - 2
+= . ! Instance 'resync_2' cannot hold children
+rule pause "Box .big" {"position":"relative"}
+= d9895d6da50a* 60/0 [title_3,resume_3] Add rule Box .big
+paste @1 - end
+= 0d007b1f95a5* 61/0 [resume_8] Paste element
+nocslot s2
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+nocslot s2
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+copy @4
+= . -> 1 44b95e474a8e 3f1a1e43b560 44b95e474a8e
+move ["@41"] @37 - end
+= . ! The root element cannot be moved
+undo
+= d9895d6da50a* 60/1 [title_3,resume_3] Add rule Box .big -> true ! Undo Paste element
+moverule nowhere 3 3
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+variable pause --gap 8
+= 077958c2fcc7* 61/0 [title_3,resume_3] Set --gap
+undo
+= d9895d6da50a* 60/1 [title_3,resume_3] Add rule Box .big -> true ! Undo Set --gap
+undo
+= a7308e12f4ab* 59/2 [title_3,resume_3] Send to Back -> true ! Undo Add rule Box .big
+undo
+= ab9ecd8e23aa* 58/3 [title_3,resume_3] Add rule #title > Label, .b -> true ! Undo Send to Back
+delete ["@11","@47"]
+= 0737ab0cc0ce* 59/0 [quit] Delete 2 elements
+oprop @37/a/b text "\"O2\""
+= . ! box_3 is not a component instance
+bind @43 prop:value {"target":"prop:value","path":".label","mode":"to-source"}
+= f1a25fd27b27* 60/0 [quit] Bind prop:value
+delete @52
+= 95a0c1695e4f* 61/0 [panel] Delete resync
+copy @19
+= . -> 1 62df7869ba48 7e905a8dbec9 62df7869ba48
+undo
+= f1a25fd27b27* 60/1 [quit] Bind prop:value -> true ! Undo Delete resync
+undo
+= 0737ab0cc0ce* 59/2 [quit] Delete 2 elements -> true ! Undo Bind prop:value
+undo
+= ab9ecd8e23aa* 58/3 [title_3,resume_3] Add rule #title > Label, .b -> true ! Undo Delete 2 elements
+redo
+= 0737ab0cc0ce* 59/2 [quit] Delete 2 elements -> true ! Redo Delete 2 elements
+redo
+= f1a25fd27b27* 60/1 [quit] Bind prop:value -> true ! Redo Bind prop:value
+both "Agent" ; duplicate ["@17","@39","@51","@4"] ; rename @18 - ; param @25 label "\"L0\"" ; style ["@2","@7","@35","@33"] font-size 1
+= b41d26585f2f* 61/0 [resync_5,resume_5,image_3] Agent
+duplicate ["@13"]
+= db628eb29292* 62/0 [panel_3] Duplicate panel_2
+styles ["@28","@20","@52","@13"] {"font-size":0,"background-color":"var(--accent)","row-gap":0} "Resize"
+= 60bc3a48ac38* 63/0 [panel_3] Resize
+clip close 2
+= 888b3783a113* 64/0 [panel_3] Add animation close
+prop ["@44","@18","@57","@13"] source "\"#32BBA9\""
+= 2116391c45b9* 65/0 [panel_3] Set source
+host api demo:a 1 1
+= ed15ef729bdf* 66/0 [panel_3] Declare host API demo:a
+wrap @38 Label
+= . ! Label cannot hold children
+param @35 enabled "\"L0\""
+= . ! box_2 is not a component instance
+undo
+= 2116391c45b9* 65/1 [panel_3] Set source -> true ! Undo Declare host API demo:a
+source @27 -
+= .
+prop ["@27","@16"] tooltip 0.1
+= 90f2dab01695* 66/0 [panel_3] Set tooltip
+undo
+= 2116391c45b9* 65/1 [panel_3] Set source -> true ! Undo Set tooltip
+undo
+= 888b3783a113* 64/2 [panel_3] Add animation close -> true ! Undo Set source
+undo
+= 60bc3a48ac38* 63/3 [panel_3] Resize -> true ! Undo Add animation close
+move @26 @45 - end
+= . ! Instance 'resync_5' cannot hold children
+c menu/in drag "Move keys" ; movekeys [["panel","style:left",0.25]] -0.1 ; notrack title style:opacity
+= . ! No animation 'menu/in'
+duplicate ["@22","@56","@33"]
+= 45c2ee316918* 64/0 [resume_8,image_10] Duplicate 3 elements
+selector extra 1 "#title > Label, .b"
+= 44d39c15e453* 65/0 [resume_8,image_10] Edit selector
+style @45 width 2
+= 0c135d7a5372* 66/0 [resume_8,image_10] Set width
+rename @50 "x_1"
+= 249a13f5b480* 67/0 [resume_8,image_10] Rename resync_4
+paste @7 - 2
+= 0563c32c382e* 68/0 [quit_icon_4] Paste element
+oprop @38/button source "\"O3\""
+= . ! box_6 is not a component instance
+create Image @25 - 5 {"style":{"opacity":0,"width":1,"flex-direction":"row"},"props":{"text":"text 1"}}
+= 4ee279288f83* 69/0 [image_11] Add Image
+prop ["@24","@55"] maxLines false
+= eda88044bb11* 70/0 [image_11] Set maxLines
+reorder @39 -1
+= .
+host provider demo:a 1 1
+= b3cdfb4e5ee2* 71/0 [image_11] Declare provider demo:a
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+displayname "Screen 1"
+= 6b513c630410* 72/0 [image_11] Rename document
+ids
+= . -> [root,panel,statistics,resync_3,resync_4,box_4,resync_5,box_5,quit_icon_4,title,resume_4,resume_5,resync,quit,panel_2,resume_2,resync_2,title_3,resume_3,box_3,image,image_2,image_3,box,resume_8,box_7,image_11,image_7,image_8,image_9,box_8,quit_2,quit_icon_2,statistics_2,panel_3,resume_6,resync_6,title_4,resume_7,box_6,image_4,image_5,image_10,image_6,box_2,quit_3,quit_icon_3,statistics_3]
+create Canvas @19 - end {"props":{"text":{"b":1,"a":[true]}}}
+= cc77f0f360b7* 73/0 [canvas] Add Canvas
+prop ["@33","@47"] tooltip null
+= .
+bind @0 class:on null
+= .
+add @36/no
+= cc77f0f360b7* 73/0 [canvas,resume_6/no] Add Canvas
+both "Agent" ; classes @55 ["panel"] ; move @31 @32 icon 1 ; classes @52 ["danger"] ; prop ["@22","@24"] tooltip null
+= 1794467c6c4e* 74/0 [box_8] Agent
+doc pause
+= .
+delete ["@29","@57","@7","@40"]
+= f66a1c6772b6* 75/0 [resync_5] Delete 4 elements
+toggle @22
+= f66a1c6772b6* 75/0 [resync_5,box] Delete 4 elements
+prop ["@33","@49"] tooltip "10"
+= e49a30ba6c87* 76/0 [resync_5,box] Set tooltip
+style ["@31","@36"] width null
+= .
+delete ["@19"]
+= be83b9d3fff1* 77/0 [resume_3] Delete image
+oclasses @45/icon_box [] ["b"]
+= . ! panel is not a component instance
+both "Agent" ; variable pause --accent "\"#E18610\"" ; duplicate ["@9","@11"] ; duplicate @11
+= 2b10459e1bc8* 78/0 [quit_5] Agent
+oprop @52/a/b text 3
+= . ! box_4 is not a component instance
+end
+= .
+both "Agent" ; duplicate ["@2","@38","@53","@45"] ; classes @26 ["a","danger","title"] ; rename @21 "two words"
+= . ! 'two words' is not a valid name (letters, digits, _ and -)
+param @53 label true
+= 8fa2b993829b* 79/0 [quit_5] Set label
+style ["@42"] color null
+= .
+source @16 .item
+= 721030ec4f29* 80/0 [quit_5] Set data source of resume_2
+duplicate ["@7","@14"]
+= cf718bdd0b00* 81/0 [title_2,quit_6] Duplicate 2 elements
+source @11 -
+= 0751da21dde1* 82/0 [title_2,quit_6] Set data source of resume_9
+sheet pause
+= . ! A sheet named 'pause' already exists
+delete @56
+= 7298d8fb2a7b* 83/0 [panel] Delete title
+rename @38 "a"
+= a8a23f855379* 84/0 [panel] Rename title_4
+end
+= .
+move ["@46","@28","@35","@22"] @27 - 2
+= 16e89e5b76e8* 85/0 [canvas,image_11,panel_3] Move 4 elements
+wrap ["@3","@21","@22","@24"] Box
+= . ! Only siblings can be wrapped together
+paste @34 - 2
+= . ! Image 'image_4' cannot hold children
+selector extra 1 "Label"
+= f6f334b7053f* 86/0 [canvas,image_11,panel_3] Edit selector
+bind @22 prop:value {"target":"prop:value","path":"session.online","mode":"to-target"}
+= 733a1537d2ea* 87/0 [canvas,image_11,panel_3] Bind prop:value
+duplicate ["@28","@32"]
+= 263bc0b7ec45* 88/0 [image_12,title_5] Duplicate 2 elements
+param @54 enabled true
+= 509a7d929122* 89/0 [image_12,title_5] Set enabled
+norule extra 4
+= . ! No rule #4
+delete ["@46"]
+= d9b8190aefe0* 90/0 [panel_2] Delete quit_2
+c open - "Edit clip" ; key title style:color 1 "\"#CA63A7\"" step
+= . ! No animation 'open'
+declare nowhere 0 background-color "\"var(--accent)\""
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+undo
+= 509a7d929122* 89/1 [image_12,title_5] Set enabled -> true ! Undo Delete quit_2
+newcodebehind main "return {}"
+= 7eff59309a05* 90/0 [image_12,title_5] Add code-behind main
+rule pause ".panel" {"font-size":3,"row-gap":3,"left":12.5}
+= 68ce1cf73759* 91/0 [image_12,title_5] Add rule .panel
+end
+= .
+reorder @0 1
+= . ! The root has no siblings
+end
+= .
+ostyle @9/no {"width":-3} "Override style"
+= 0181bfe5cb30* 92/0 [image_12,title_5] Override style
+rule extra "%" {"background-color":"#A6E670","height":"50%","row-gap":12.5}
+= . ! Selector: unexpected '%' at 0
+prop ["@13","@21","@59","@39"] source null
+= .
+nocparam p1
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+styles ["@28"] {"flex-direction":null} "Set style"
+= 68142806f626* 93/0 [image_12,title_5] Set style
+paste @22 body 1
+= . ! Image 'image_2' cannot hold slot content
+create Image @38 - end
+= . ! Image 'image_10' cannot hold children
+undo
+= 0181bfe5cb30* 92/1 [image_12,title_5] Override style -> true ! Undo Set style
+undo
+= 68ce1cf73759* 91/2 [image_12,title_5] Add rule .panel -> true ! Undo Override style
+undo
+= 7eff59309a05* 90/3 [image_12,title_5] Add code-behind main -> true ! Undo Add rule .panel
+undo
+= 509a7d929122* 89/4 [image_12,title_5] Set enabled -> true ! Undo Add code-behind main
+removeclip open
+= . ! No animation 'open'
+bind @25 class:on {"target":"class:on","path":".label","mode":"once"}
+= abaab2befe3f* 90/0 [image_12,title_5] Bind class:on
+end
+= .
+norule extra 2
+= 99bc07588a26* 91/0 [image_12,title_5] Delete rule
+toggle @48
+= 99bc07588a26* 91/0 [image_12,title_5,box_8] Delete rule
+param @39 label true
+= . ! image_6 is not a component instance
+rule pause ".a:odd" {"height":"auto","left":12.5}
+= . ! Selector: unknown pseudo-state ':odd' (declare it in customStates)
+paste @24 icon 2
+= . ! Box 'box' cannot hold slot content
+rule extra ".panel" {"position":"absolute","color":"#09BDDD"}
+= 5a0fe2abe646* 92/0 [image_12,title_5,box_8] Add rule .panel
+duplicate @55
+= f217546ad66e* 93/0 [box_5] Duplicate box_4
+codebehind -
+= 98c1305fb5ae* 94/0 [box_5] Remove code-behind
+delete @37
+= b632160e7634* 95/0 [resume_7] Delete image_4
+moverule nowhere 4 3
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+bind @49 style:display {"target":"style:display","path":".a","mode":"to-source"}
+= 745f86ede704* 96/0 [resume_7] Bind style:display
+param @25 label null
+= . ! box is not a component instance
+prop ["@16"] maxLines "89"
+= 2636485f5f3a* 97/0 [resume_7] Set maxLines
+rule extra ".panel" {"background-color":"var(--accent)","position":"relative","font-size":100}
+= 836a90882d3b* 98/0 [resume_7] Add rule .panel
+styles ["@2","@49"] {"row-gap":2,"position":"absolute","height":12.5} "Resize"
+= a193a3217a91* 99/0 [resume_7] Resize
+c close - "Move keys" ; key panel prop:text 0.2 "\"#8F7FA7\"" ease-in
+= . ! No animation 'close'
+prop ["@31","@13","@29","@55"] value {"b":1,"a":[true]}
+= f64688e4f67a* 100/0 [resume_7] Set value
+end
+= .
+c close - "Move keys" ; loop loop ; notrack title style:left
+= . ! No animation 'close'
+copy ["@10","@24","@40","@30"]
+= . -> 4 f3475512d795 3e4e19841e1c f3475512d795
+both "Agent" ; create Box @15 - end {"style":{"width":"auto"},"props":{"text":"stonebreak:ui/textures/panel"}} ; rule extra ".a:hover" {"font-size":104.297} ; rename @27 "go" ; wrap ["@7","@50"] ScrollView
+= . ! Instance 'quit_4' cannot hold children
+classes @28 ["big","title","panel"]
+= f3a72cb03ac6* 101/0 [resume_7] Edit classes of canvas
+create ScrollView @42 body 2
+= . ! Image 'quit_icon_3' cannot hold slot content
+styles ["@0","@48"] {"top":"50%","flex-direction":"row-reverse"} "Move 2 elements"
+= a6740c1e24d7* 102/0 [resume_7] Move 2 elements
+prop ["@3"] maxLines "{\"b\":1,\"a\":[true]}"
+= 1060ed4d4cac* 103/0 [resume_7] Set maxLines
+create Box @12 icon 1
+= 7c8e8a2b85b2* 104/0 [box_6] Add Box
+undo
+= 1060ed4d4cac* 103/1 [resume_7] Set maxLines -> true ! Undo Add Box
+undo
+= a6740c1e24d7* 102/2 [resume_7] Move 2 elements -> true ! Undo Set maxLines
+undo
+= f3a72cb03ac6* 101/3 [resume_7] Edit classes of canvas -> true ! Undo Move 2 elements
+wrap ["@32"] ScrollView
+= 9b42630678a8* 102/0 [scroll_view] Wrap in ScrollView
+host api demo:c 3 1
+= 500b2523d68a* 103/0 [scroll_view] Declare host API demo:c
+create TextField @5 - 0 {"style":{"top":10,"opacity":0}}
+= 0ca40d73e847* 104/0 [text_field] Add TextField
+create Label @38 - 1 {"style":{"position":"relative","color":"#0505AC","height":0.1}}
+= . ! Instance 'resume_7' cannot hold children
+create Canvas @22 - 2 {"props":{"text":{"b":1,"a":[true]}}}
+= . ! Instance 'resume_3' cannot hold children
+move ["@26","@48","@15"] @14 - 5
+= . ! Instance 'quit' cannot hold children
+prop @49 maxLines "{\"b\":1,\"a\":[true]}"
+= 362cdb4d1b12* 105/0 [text_field] Set maxLines
+c open - "Move keys" ; key title style:opacity 0 12.5 ease-in
+= . ! No animation 'open'
+param @25 enabled true
+= . ! image_3 is not a component instance
+classes @28 ["big","danger"]
+= 9fc285b8d0ff* 106/0 [text_field] Edit classes of box_7
+prop ["@54"] text 0
+= b5916f1b337c* 107/0 [text_field] Set text
+source @47 .a.b[2]
+= f09033d62a6d* 108/0 [text_field] Set data source of image_9
+redo
+= . -> false
+redo
+= . -> false
+rename @5 -
+= .
+undo
+= b5916f1b337c* 107/1 [text_field] Set text -> true ! Undo Set data source of image_9
+ids
+= . -> [root,panel,statistics,resync_3,resync_4,box_4,text_field,box_5,resync_5,title_2,resume_4,resume_5,resume_9,resync,quit,quit_5,quit_4,quit_6,panel_2,resume_2,resync_2,title_3,resume_3,box_3,image_2,image_3,box,resume_8,box_7,canvas,image_11,image_12,panel_3,scroll_view,resume_6,resync_6,title_4,title_5,resume_7,image_5,image_10,image_6,box_2,quit_3,quit_icon_3,statistics_3,image_7,image_9,quit_2,quit_icon_2,box_8,statistics_2]
+attach pause 0
+= 1e2c968023be* 108/0 [text_field] Detach pause
+move ["@11","@43","@55","@59"] @31 icon end
+= . ! Image 'image_12' cannot hold slot content
+param @4 label true
+= 5bd7b997bdde* 109/0 [text_field] Set label
+classes @20 ["a","panel","danger"]
+= 3ce76d4abe8c* 110/0 [text_field] Edit classes of resync_2
+styles @8 {"flex-direction":"column","background-color":"var(--accent)","width":"50%"} "Set style"
+= df53bfeb285a* 111/0 [text_field] Set style
+host provider demo:b - 1
+= . ! The document declares no provider demo:b
+wrap ["@13","@12","@1"] ScrollView
+= f799cc2ed7fc* 112/0 [scroll_view_2] Wrap in ScrollView
+c open drag "Edit clip" ; key title style:color 0.1 "\"#00672D\"" linear ; key title prop:text 0.2 "\"#468C74\"" -
+= . ! No animation 'open'
+c open - "Key" ; curve panel prop:text 0.25 [0.2,0,0.4,1]
+= . ! No animation 'open'
+prop @21 source "\"stonebreak:ui/textures/panel\""
+= 1b5dba38741f* 113/0 [scroll_view_2] Set source
+copy ["@11","@41"]
+= . -> 2 925e3c54a5eb 85cd43bd3c19 925e3c54a5eb
+oreset @18/icon_box
+= .
+undo
+= f799cc2ed7fc* 112/1 [scroll_view_2] Wrap in ScrollView -> true ! Undo Set source
+removeclip close
+= . ! No animation 'close'
+saved
+= f799cc2ed7fc 112/1 [scroll_view_2] Wrap in ScrollView
+both "Agent" ; rule pause ".a:odd" {"display":"none","opacity":1} ; classes @45 ["title","big"] ; duplicate ["@29","@36","@57"] ; rename @52 "Head"
+= . ! Selector: unknown pseudo-state ':odd' (declare it in customStates)
+delete @43
+= 77067bbdc262* 113/0 [resume_7] Delete box_2
+style @46 top -3
+= 8535277c1398* 114/0 [resume_7] Set top
+rename @38 "x_1"
+= . ! Another element is already named 'x_1'
+move ["@18","@47"] @42 - 2
+= . ! Image 'image_6' cannot hold children
+transition pause 1 color {"property":"color","duration":1,"easing":"linear","delay":0}
+= 1d94ae13f0a3* 115/0 [resume_7] Set color transition
+style ["@52","@5"] width "\"50%\""
+= 8acbd65d8ba4* 116/0 [resume_7] Set width
+both "Agent" ; style ["@34","@52"] color "\"#F12AB5\"" ; create Canvas @31 - 1 {"props":{"text":true}} ; param @2 enabled "\"L3\""
+= . ! Image 'image_11' cannot hold children
+both "Agent" ; rename @30 - ; classes @28 ["panel","a"]
+= b046fe5fe410* 117/0 [resume_7] Agent
+param @58 enabled null
+= . ! box_4 is not a component instance
+move ["@21","@51"] @42 - 0
+= . ! Image 'image_6' cannot hold children
+duplicate @5
+= 6f2c38fb204a* 118/0 [resync_7] Duplicate resync_4
+paste @31 icon 2
+= . ! Box 'box' cannot hold slot content
+c open - "Edit clip" ; event 0 first ; moveevent 0 0.3
+= . ! No animation 'open'
+bind @34 prop:value {"target":"prop:value","path":".a","mode":"to-source","converter":"display_if"}
+= 9ae0a7d14265* 119/0 [resync_7] Bind prop:value
+reorder @42 -1
+= ccd53122cb80* 120/0 [resync_7] Send Backward
+select ["@39","@50"]
+= ccd53122cb80* 120/0 [resume_6,image_7] Send Backward
+oprop @43/label source "\"O1\""
+= 2350d39caae6* 121/0 [resume_6,image_7] Override source
+selector nowhere 3 "Label"
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+c open drag "Edit clip" ; track panel style:opacity ; event 1 stop ; event 1 go
+= . ! No animation 'open'
+doc pause
+= .
+transition pause 0 color null
+= d85dbc455fc2* 122/0 [resume_6,image_7] Remove color transition
+checkpoint c
+= .
+delete ["@9"]
+= 8ae57305b5aa* 123/0 [panel] Delete resync_7
+style ["@39","@29"] height 2
+= ecbd91fca15e* 124/0 [panel] Set height
+create Button @10 - end
+= . ! Label 'title_2' cannot hold children
+rollback c
+= d85dbc455fc2* 122/0 [resume_6,image_7] Remove color transition -> true ! Rolled back Delete resync_7 (the run that made it failed)
+rename @52 "go"
+= 3cf472fa7f7c* 123/0 [resume_6,image_7] Rename quit_2
+copy ["@7","@19"]
+= . -> 2 2d135338a4c6 9e74f8f78b60 2d135338a4c6
+bind @56 prop:text null
+= .
+classes @13 ["a","title","big"]
+= 513b358fb046* 124/0 [resume_6,image_7] Edit classes of resync_5
+nocparam p1
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+rename @15 -
+= c445701fc981* 125/0 [resume_6,image_7] Rename resume_4
+style @43 background-color "\"var(--accent)\""
+= b32dd8701bb9* 126/0 [resume_6,image_7] Set background-color
+host api demo:b 1 1
+= b8960b6ee510* 127/0 [resume_6,image_7] Declare host API demo:b
+create Button @2 - 2 {"style":{"background-color":"#E906E0","row-gap":374.861},"props":{"text":true}}
+= 2c52cb80d557* 128/0 [button] Add Button
+paste @47 - 1
+= . ! Image 'image_6' cannot hold children
+prop ["@53","@48","@32"] maxLines "{\"b\":1,\"a\":[true]}"
+= 8fcbcec3e7c5* 129/0 [button] Set maxLines
+rename @7 "Head"
+= c354779e8389* 130/0 [button] Rename box_4
+reorder @16 -1
+= fa7219a96758* 131/0 [button] Send Backward
+prop ["@11","@29","@52","@27"] text 2
+= b00e6e18183e* 132/0 [button] Set text
+c menu/in drag "Move keys" ; movekeys [["panel","style:opacity",1]] 3
+= . ! No animation 'menu/in'
+displayname "Screen 2"
+= 7d5a33b7a4d5* 133/0 [button] Rename document
+rename @47 "x_1"
+= . ! Another element is already named 'x_1'
+select []
+= 7d5a33b7a4d5* 133/0 [] Rename document
+end
+= .
+machine n interaction panel
+= 3a2f648fbbda* 134/0 [] Add state machine n
+undo
+= 7d5a33b7a4d5* 133/1 [] Rename document -> true ! Undo Add state machine n
+undo
+= b00e6e18183e* 132/2 [button] Set text -> true ! Undo Rename document
+undo
+= fa7219a96758* 131/3 [button] Send Backward -> true ! Undo Set text
+undo
+= c354779e8389* 130/4 [button] Rename box_4 -> true ! Undo Send Backward
+undo
+= 8fcbcec3e7c5* 129/5 [button] Set maxLines -> true ! Undo Rename box_4
+undo
+= 2c52cb80d557* 128/6 [button] Add Button -> true ! Undo Set maxLines
+c close drag "Move keys" ; duration 1.5
+= . ! No animation 'close'
+style ["@3","@18"] font-size 100
+= 9655e33637dd* 129/0 [button] Set font-size
+oreset @28/button
+= .
+removeclip open
+= . ! No animation 'open'
+param @26 enabled null
+= .
+undo
+= 2c52cb80d557* 128/1 [button] Add Button -> true ! Undo Set font-size
+undo
+= b8960b6ee510* 127/2 [resume_6,image_7] Declare host API demo:b -> true ! Undo Add Button
+prop ["@25","@29","@52"] text false
+= f34137a547b1* 128/0 [resume_6,image_7] Set text
+reorder @50 2
+= be0af829c894* 129/0 [resume_6,image_7] Bring Forward
+declare extra 3 flex-direction "\"row\""
+= 6b190a91a6bd* 130/0 [resume_6,image_7] Set flex-direction
+rename @36 "row_2"
+= 240810d27bde* 131/0 [resume_6,image_7] Rename image_12
+param @55 enabled "\"L2\""
+= 5b0f0a9b9e9f* 132/0 [resume_6,image_7] Set enabled
+move ["@18"] @13 body 5
+= d3f1bb3ad15d* 133/0 [resync] Move resync
+paste @7 - 2
+= . ! TextField 'text_field' cannot hold children
+delete ["@56","@28"]
+= . ! The root element cannot be deleted
+undo
+= 5b0f0a9b9e9f* 132/1 [resume_6,image_7] Set enabled -> true ! Undo Move resync
+toend @31 0
+= ece9d56a2cab* 133/0 [resume_6,image_7] Send to Back
+styles ["@34","@53","@41"] {"position":"relative","color":"#DABB38","height":"auto"} "Resize"
+= 837be2687982* 134/0 [resume_6,image_7] Resize
+copy @5
+= . -> 1 4fd266b3ec9d 602f5371ce23 4fd266b3ec9d
+create Box @43 - end {"props":{"text":{"b":1,"a":[true]}}}
+= . ! Instance 'resume_7' cannot hold children
+paste @25 icon 5
+= e2bab776395b* 135/0 [resync_8] Paste element
+selector pause 0 "#title > Label, .b"
+= f1205de390a3* 136/0 [resync_8] Edit selector
+prop ["@2","@6","@49"] source 0
+= af0c2428c1b4* 137/0 [resync_8] Set source
+declare extra 1 width 0.1
+= d3256cee7e19* 138/0 [resync_8] Set width
+attach extra 0
+= 19b7b0080dac* 139/0 [resync_8] Detach extra
+both "Agent" ; rename @40 "title" ; duplicate ["@24","@53","@54"] ; prop ["@59","@1"] tooltip null
+= ab22212fb180* 140/0 [resume_10,box_12] Agent
+c close - "Key" ; track panel style:color
+= . ! No animation 'close'
+styles ["@50","@22","@38","@22"] {"left":0.1,"top":2,"opacity":1} "Resize"
+= b8a2d1840f0d* 141/0 [resume_10,box_12] Resize
+doc graph
+= 325b55477718* 16/0 [canvas_2] Declare provider demo:a
+oprop @8/icon_box source 3
+= . ! resume_label is not a component instance
+paste @40 - end
+= cdf845b4ca5b* 17/0 [resync_4] Paste element
+cparam p0 string "\"d\"" -1
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/samples/graph_pause' is a screen
+param @10 enabled null
+= . ! quit is not a component instance
+displayname "Screen 4"
+= 8c1fd31e1c01* 18/0 [resync_4] Rename document
+ids
+= . -> [root,panel,title,online,resync,resync_label,status,resume,resume_label,canvas_2,quit,quit_label,canvas,resync_4,box_4,text_field,box_5]
+both "Agent" ; wrap ["@28"] ScrollView ; duplicate ["@20","@7"] ; rule extra "Label" {"row-gap":0,"width":"50%"} ; move ["@29"] @24 - 1
+= 964d743aca1a* 19/0 [canvas] Agent
+undo
+= 8c1fd31e1c01* 18/1 [resync_4] Rename document -> true ! Undo Agent
+move @5 @7 icon 5
+= . ! Button 'resume' cannot hold slot content
+prop @58 value "true"
+= 35d6fcb650c7* 19/0 [resync_4] Set value
+prop ["@32"] tooltip [1,2,"x"]
+= 1a67c1a2b3ec* 20/0 [resync_4] Set tooltip
+undo
+= 35d6fcb650c7* 19/1 [resync_4] Set value -> true ! Undo Set tooltip
+undo
+= 8c1fd31e1c01* 18/2 [resync_4] Rename document -> true ! Undo Set value
+undo
+= cdf845b4ca5b* 17/3 [resync_4] Paste element -> true ! Undo Rename document
+undo
+= 325b55477718* 16/4 [canvas_2] Declare provider demo:a -> true ! Undo Paste element
+undo
+= 12f1df026d7d* 15/5 [canvas_2] Add Canvas -> true ! Undo Declare provider demo:a
+undo
+= 0e086f8dc649* 14/6 [canvas] Bring to Front -> true ! Undo Add Canvas
+toend @17 1
+= .
+wrap ["@2","@59"] Label
+= . ! Label cannot hold children
+style @18 height null
+= .
+styles @43 {"height":-3} "Set style"
+= e8b28c9eaf18* 15/0 [canvas] Set style
+add @20/icon_box
+= e8b28c9eaf18* 15/0 [canvas,resume_label/icon_box] Set style
+create Canvas @46 - end
+= . ! Label 'quit_label' cannot hold children
+c close - "Move keys" ; value title prop:text 0 "\"#F48214\""
+= . ! no key of prop:text at 0.000 s
+norule extra 2
+= 369cdbcdc119* 16/0 [canvas,resume_label/icon_box] Delete rule
+reorder @14 -2
+= .
+c close - "Move keys" ; notrack title prop:text ; event 0 first ; noevent 0 ; event 0 first ; noevent 0
+= . ! no track prop:text on title
+prop @51 value true
+= 72a4a716705b* 17/0 [canvas,resume_label/icon_box] Set value
+rename @36 "two words"
+= . ! 'two words' is not a valid name (letters, digits, _ and -)
+create Label @26 - 0 {"style":{"color":"#D14D25","display":"none"},"props":{"text":true}}
+= . ! Label 'title' cannot hold children
+host provider demo:c - 0
+= . ! The document declares no provider demo:c
+prop ["@5","@12"] text false
+= c3c5e04a1534* 18/0 [canvas,resume_label/icon_box] Set text
+oreset @30/icon_box
+= . ! status is not a component instance
+doc pause
+= b8a2d1840f0d* 141/0 [resume_10,box_12] Resize
+cslot s0 @0
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+cparam p2 string "\"d\"" -1
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+end
+= .
+styles @54 {"display":"none","height":0} "Set style"
+= 54925e65c251* 142/0 [resume_10,box_12] Set style
+redo
+= . -> false
+oclasses @23/button ["a","c"] ["c"]
+= . ! panel_2 is not a component instance
+oreset @42/a/b
+= . ! title_5 is not a component instance
+toend @25 1
+= 7942a423b0b2* 143/0 [resume_10,box_12] Bring to Front
+selector pause 4 ".a:odd"
+= . ! Selector: unknown pseudo-state ':odd' (declare it in customStates)
+move @15 @39 icon 1
+= 234eedcaa4cf* 144/0 [resume_4] Move resume_4
+movesheet pause -1
+= .
+end
+= .
+sheet nowhere
+= 7ce4d8578031* 145/0 [resume_4] Add style sheet nowhere
+style ["@0"] opacity null
+= .
+undo
+= 234eedcaa4cf* 144/1 [resume_4] Move resume_4 -> true ! Undo Add style sheet nowhere
+undo
+= 7942a423b0b2* 143/2 [resume_10,box_12] Bring to Front -> true ! Undo Move resume_4
+undo
+= 54925e65c251* 142/3 [resume_10,box_12] Set style -> true ! Undo Bring to Front
+copy @42
+= . -> 1 b4a400ea915d fe282e77dcc6 b4a400ea915d
+create Button @53 - 2 {"style":{"left":"50%","color":"#E29313"},"props":{"text":[1,2,"x"]}}
+= . ! Instance 'resync_8' cannot hold children
+oprop @43/a/b source null
+= . ! title_4 is not a component instance
+duplicate @48
+= 0c000e9b486b* 143/0 [quit_7] Duplicate quit_3
+param @24 enabled null
+= .
+rename @44 "go"
+= . ! Another element is already named 'go'
+declare pause 2 height -3
+= 577bcea30b72* 144/0 [quit_7] Set height
+styles ["@49"] {"background-color":"var(--accent)","row-gap":3} "Resize"
+= c845f0e79bc8* 145/0 [quit_7] Resize
+script pause "return 3\n"
+= 25ebb9c3fb0b* 146/0 [quit_7] Edit script pause
+undo
+= c845f0e79bc8* 145/1 [quit_7] Resize -> true ! Undo Edit script pause
+undo
+= 577bcea30b72* 144/2 [quit_7] Set height -> true ! Undo Resize
+param @55 label null
+= cb1e54c23f45* 145/0 [quit_7] Reset label
+source @25 -
+= c5320e16334f* 146/0 [quit_7] Set data source of resume_10
+ostyle @13/label {"height":"auto","background-color":"#60A8F0"} "Override style"
+= bfbd49bc03ab* 147/0 [quit_7] Override style
+sheet nowhere
+= 0962907606e4* 148/0 [quit_7] Add style sheet nowhere
+cparam p1 int 4 -1
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+delete ["@1","@24","@18"]
+= 970aa414373e* 149/0 [root] Delete 3 elements
+toend @8 0
+= 8f360d3b30da* 150/0 [root] Send to Back
+end
+= .
+copy @28
+= . -> 1 887824f81fd2 dbcfd916a346 887824f81fd2
+style @11 color null
+= .
+styles ["@44"] {"font-size":100,"color":"#E2BB3F"} "Move 2 elements"
+= 36bc49349c2a* 151/0 [root] Move 2 elements
+moverule pause 0 -1
+= .
+style ["@29","@49","@27","@15"] width "\"auto\""
+= 8057d51e83c1* 152/0 [root] Set width
+style ["@19","@53","@37","@34"] top "\"50%\""
+= 0309c04484d0* 153/0 [root] Set top
+wrap ["@32","@46"] Label
+= . ! Label cannot hold children
+create ListView @55 - 5 {"style":{"color":"#813024","background-color":"var(--accent)"},"props":{"text":"stonebreak:ui/textures/panel"}}
+= . ! Image 'image_11' cannot hold children
+oreset @8/label
+= . ! box is not a component instance
+c close drag "Key" ; event 0 first ; noevent 0 ; movekeys [["root","style:opacity",0.1]] -0.1 ; movekeys [["title","style:opacity",0.25]] -0.1
+= . ! No animation 'close'
+rename @41 "b"
+= 58c666e5445a* 154/0 [root] Rename statistics_2
+c open - "Key" ; value panel style:left 0 -3
+= . ! No animation 'open'
+move @52 @38 - 2
+= . ! Instance 'quit_2' cannot hold children
+move @0 @29 - 2
+= . ! Instance 'statistics_3' cannot hold children
+param @38 enabled true
+= 828a3bfb375d* 155/0 [root] Set enabled
+rename @31 -
+= .
+param @59 label true
+= 13b08ca2ca3f* 156/0 [root] Set label
+oreset @26/icon_box
+= . ! quit_icon_3 is not a component instance
+create ScrollView @23 - 1 {"style":{"position":"absolute"},"props":{"text":{"b":1,"a":[true]}}}
+= . ! Image 'image_10' cannot hold children
+wrap @46 Label
+= . ! Label cannot hold children
+c close drag "Edit clip" ; event 0 stop
+= . ! No animation 'close'
+redo
+= . -> false
+redo
+= . -> false
+style ["@47","@40","@48"] width null
+= .
+variable nowhere --gap null
+= .
+undo
+= 828a3bfb375d* 155/1 [root] Set enabled -> true ! Undo Set label
+undo
+= 58c666e5445a* 154/2 [root] Rename statistics_2 -> true ! Undo Set enabled
+undo
+= 0309c04484d0* 153/3 [root] Set top -> true ! Undo Rename statistics_2
+undo
+= 8057d51e83c1* 152/4 [root] Set width -> true ! Undo Set top
+undo
+= 36bc49349c2a* 151/5 [root] Move 2 elements -> true ! Undo Set width
+undo
+= 8f360d3b30da* 150/6 [root] Send to Back -> true ! Undo Move 2 elements
+delete ["@20","@5","@53","@16"]
+= 989f763f4ccc* 151/0 [resync_2] Delete 4 elements
+cparam p2 string "\"d\"" 0
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+displayname "Screen 2"
+= 199c7f30f8b0* 152/0 [resync_2] Rename document
+nomachine m
+= . ! No state machine 'm'
+redo
+= . -> false
+oprop @22/label text "\"O1\""
+= . ! title_3 is not a component instance
+ids
+= . -> [root,panel_2,resume_10,resync_2,title_3,resume_8,image_9,image_7,resync_8,box_10,text_field_3,box_12,text_field_4,box_11,quit_2,quit_icon_2,box_8,statistics_2]
+doc pause
+= .
+wrap ["@14","@9","@31"] Box
+= . ! Only siblings can be wrapped together
+undo
+= 989f763f4ccc* 151/1 [resync_2] Delete 4 elements -> true ! Undo Rename document
+undo
+= 8f360d3b30da* 150/2 [root] Send to Back -> true ! Undo Delete 4 elements
+undo
+= 970aa414373e* 149/3 [root] Delete 3 elements -> true ! Undo Send to Back
+undo
+= 0962907606e4* 148/4 [quit_7] Add style sheet nowhere -> true ! Undo Delete 3 elements
+undo
+= bfbd49bc03ab* 147/5 [quit_7] Override style -> true ! Undo Add style sheet nowhere
+undo
+= c5320e16334f* 146/6 [quit_7] Set data source of resume_10 -> true ! Undo Override style
+redo
+= bfbd49bc03ab* 147/5 [quit_7] Override style -> true ! Redo Override style
+style @28 opacity 0.5
+= e041d43d2a43* 148/0 [quit_7] Set opacity
+ostyle @9/icon_box {"row-gap":1} "Override style"
+= 49e57d4ef187* 149/0 [quit_7] Override style
+param @15 enabled "\"L4\""
+= 8ba47ded1f26* 150/0 [quit_7] Set enabled
+script main "return 0\n"
+= e4ed4be04dad* 151/0 [quit_7] Edit script main
+end
+= .
+reorder @31 2
+= 7f615cf3d6a5* 152/0 [quit_7] Bring Forward
+nomachine n
+= . ! No state machine 'n'
+create Box @39 - 0 {"props":{"text":"stonebreak:ui/textures/panel"}}
+= a8e7636248ed* 153/0 [box_2] Add Box
+styles @19 {"flex-direction":"column","font-size":0.1,"display":"none"} "Resize"
+= e1592c00517d* 154/0 [box_2] Resize
+paste @32 icon 2
+= . ! Image 'image_2' cannot hold slot content
+machine m interaction -
+= . ! Select the element whose hover/pressed/disabled states drive it
+styles @31 {"row-gap":100,"width":null} "Set style"
+= a3ee778eaffd* 155/0 [box_2] Set style
+nomachine m
+= . ! No state machine 'm'
+ostyle @10/icon_box {"font-size":57.014,"background-color":"var(--accent)"} "Override style"
+= . ! box_6 is not a component instance
+create Button @35 - 5 {"style":{"left":"auto"},"props":{"text":"text 6"}}
+= . ! Canvas 'canvas' cannot hold children
+rule nowhere "%" {"background-color":"var(--accent)","left":90.368}
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+redo
+= . -> false
+styles ["@54","@38"] {"top":"50%","left":"50%","width":110} "Resize"
+= 5e7e7837f985* 156/0 [box_2] Resize
+prop ["@51","@11"] value {"b":1,"a":[true]}
+= 2117c710d7d1* 157/0 [box_2] Set value
+copy ["@54","@54","@57","@6"]
+= . -> 3 b382a8bb4ced 191bdc43a433 b382a8bb4ced
+declare pause 1 position "\"relative\""
+= 0783cbff4a9d* 158/0 [box_2] Set position
+c close - "Edit clip" ; notrack root style:color ; event 0 first ; noevent 0 ; movekeys [["title","style:left",0.1]] -0.1
+= . ! No animation 'close'
+nocslot s2
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+reorder @20 9
+= c3a7a4d8a7e7* 159/0 [box_2] Bring Forward
+paste @15 - 1
+= . ! Instance 'resume_4' cannot hold children
+oprop @40/no source "\"O4\""
+= . ! box_2 is not a component instance
+machine m manual -
+= ba80ac93c171* 160/0 [box_2] Add state machine m
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+doc graph
+= c3c5e04a1534* 18/0 [canvas,resume_label/icon_box] Set text
+displayname "Screen 4"
+= 71a0308d5f8b* 19/0 [canvas,resume_label/icon_box] Rename document
+rename @30 -
+= 29516695f345* 20/0 [canvas,resume_label/icon_box] Rename status
+bind @40 prop:text null
+= .
+c close drag "Key" ; notrack panel style:opacity ; event 0.25 stop
+= . ! no track style:opacity on panel
+bind @48 prop:value null
+= .
+oreset @42/icon_box
+= . ! status is not a component instance
+classes @32 []
+= .
+prop ["@16","@39"] value [1,2,"x"]
+= 60b78bbb09b6* 21/0 [canvas,resume_label/icon_box] Set value
+redo
+= . -> false
+undo
+= 29516695f345* 20/1 [canvas,resume_label/icon_box] Rename status -> true ! Undo Set value
+undo
+= 71a0308d5f8b* 19/2 [canvas,resume_label/icon_box] Rename document -> true ! Undo Rename status
+undo
+= c3c5e04a1534* 18/3 [canvas,resume_label/icon_box] Set text -> true ! Undo Rename document
+toend @37 0
+= .
+sheet pause
+= e4d4b6cc65f4* 19/0 [canvas,resume_label/icon_box] Add style sheet pause
+oreset @19/a/b
+= . ! resume is not a component instance
+create Button @55 - 1 {"style":{"display":"flex","width":100,"background-color":"var(--accent)"}}
+= 773cbcffe95e* 20/0 [button] Add Button
+style @51 color "\"#42B112\""
+= cf8734cfb71e* 21/0 [button] Set color
+styles ["@31","@30"] {"flex-direction":"row-reverse","height":277,"row-gap":100} "Move 2 elements"
+= fe64acb1a8e3* 22/0 [button] Move 2 elements
+duplicate @33
+= de533fd9ff09* 23/0 [resume_2] Duplicate resume
+rule pause ".a:odd" {"flex-direction":"row"}
+= . ! Selector: unknown pseudo-state ':odd' (declare it in customStates)
+c close drag "Key" ; track title style:opacity
+= 3935b146976e* 24/0 [resume_2] Key
+source @20 -
+= .
+rename @22 "x_1"
+= ba5c342d8514* 25/0 [resume_2] Rename status
+displayname "Screen 2"
+= dcda9e097fe6* 26/0 [resume_2] Rename document
+copy ["@36","@8"]
+= . -> 2 1a0f285a8beb 0cbc97d48bbd 1a0f285a8beb
+add @27/button
+= dcda9e097fe6* 26/0 [resume_2,resume_label_2/button] Rename document
+c close drag "Key" ; event 0 first ; moveevent 0 0.3
+= 8eb73d933690* 27/0 [resume_2,resume_label_2/button] Key
+source @35 -
+= .
+undo
+= dcda9e097fe6* 26/1 [resume_2,resume_label_2/button] Rename document -> true ! Undo Key
+undo
+= ba5c342d8514* 25/2 [resume_2] Rename status -> true ! Undo Rename document
+undo
+= 3935b146976e* 24/3 [resume_2] Key -> true ! Undo Rename status
+undo
+= de533fd9ff09* 23/4 [resume_2] Duplicate resume -> true ! Undo Key
+undo
+= fe64acb1a8e3* 22/5 [button] Move 2 elements -> true ! Undo Duplicate resume
+undo
+= cf8734cfb71e* 21/6 [button] Set color -> true ! Undo Move 2 elements
+oprop @52/icon_box source null
+= . ! root is not a component instance
+redo
+= fe64acb1a8e3* 22/5 [button] Move 2 elements -> true ! Redo Move 2 elements
+move ["@27","@32"] @5 - 1
+= . ! Label 'resync_label' cannot hold children
+rule nowhere "Box .big" {"position":"absolute","left":12.5}
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+duplicate @48
+= c8958904dc63* 23/0 [button_2] Duplicate button
+prop ["@42","@9","@53","@35"] source "35.94"
+= d9d8eaf947b9* 24/0 [button_2] Set source
+renameclip close close
+= . ! An animation named 'close' already exists
+toend @23 1
+= 2fdf8b18370b* 25/0 [button_2] Bring to Front
+c open - "Move keys" ; notrack root style:opacity ; nokey panel style:color 1 ; event 0 stop
+= . ! no track style:opacity on root
+putmachine {"id":"m","driver":"manual","initial":"a","states":[{"name":"b","clip":"open"},{"name":"a"}],"transitions":[{"from":"a","to":"b","clip":"close","blend":0.1},{"from":"*","to":"a","blend":0,"reduced":"open"}]} -
+= 6e5d0066248a* 26/0 [button_2] Edit state machine m
+declare pause 2 flex-direction "\"column\""
+= . ! No rule #2
+styles ["@22"] {"position":"relative","font-size":10,"height":249.763} "Resize"
+= 5a0924a292db* 27/0 [button_2] Resize
+selector extra 3 "Label"
+= . ! No rule #3
+prop ["@7"] maxLines 12.5
+= 1aadd91dba76* 28/0 [button_2] Set maxLines
+undo
+= 5a0924a292db* 27/1 [button_2] Resize -> true ! Undo Set maxLines
+undo
+= 6e5d0066248a* 26/2 [button_2] Edit state machine m -> true ! Undo Resize
+undo
+= 2fdf8b18370b* 25/3 [button_2] Bring to Front -> true ! Undo Edit state machine m
+undo
+= d9d8eaf947b9* 24/4 [button_2] Set source -> true ! Undo Bring to Front
+undo
+= c8958904dc63* 23/5 [button_2] Duplicate button -> true ! Undo Set source
+undo
+= fe64acb1a8e3* 22/6 [button] Move 2 elements -> true ! Undo Duplicate button
+prop @18 maxLines false
+= ddfa83b46308* 23/0 [button] Set maxLines
+param @59 enabled "\"L4\""
+= . ! resume is not a component instance
+paste @19 - 2
+= . ! Label 'status' cannot hold children
+doc graph
+= .
+style ["@18","@9","@17"] display "\"flex\""
+= af638450feac* 24/0 [button] Set display
+c menu/in drag "Move keys" ; key root style:left 0 100 - ; ease root style:opacity 0.25 ease-out
+= . ! No animation 'menu/in'
+undo
+= ddfa83b46308* 23/1 [button] Set maxLines -> true ! Undo Set display
+undo
+= fe64acb1a8e3* 22/2 [button] Move 2 elements -> true ! Undo Set maxLines
+doc pause
+= ba80ac93c171* 160/0 [box_2] Add state machine m
+oprop @2/no text "\"O3\""
+= . ! panel is not a component instance
+ids
+= . -> [root,scroll_view_2,panel,statistics,resync_3,resync_4,box_4,text_field,box_5,resync_7,box_6,text_field_2,box_9,resync_5,title_2,resume_4,resume_5,resume_9,resync,quit,quit_4,quit_6,quit_5,panel_2,resume_2,resume_10,resync_2,title_3,resume_3,box_3,box,image_3,image_2,resume_8,box_7,canvas,image_11,image_12,panel_3,scroll_view,box_2,resume_6,resync_6,title_5,title_4,resume_7,image_5,image_10,image_6,quit_3,quit_icon_3,quit_7,quit_icon_4,statistics_3,image_9,image_7,resync_8,box_10,text_field_3,box_12,text_field_4,box_11,quit_2,quit_icon_2,box_8,statistics_2]
+delete ["@2","@11"]
+= 08245ce7a21f* 161/0 [scroll_view_2] Delete 2 elements
+c open - "Key" ; value root style:left 0 12.5 ; movekeys [["root","style:color",0.5]] 0.05 ; loop loop
+= . ! No animation 'open'
+move ["@14","@51","@20","@13"] @2 body 5
+= . ! Box 'panel_2' cannot hold slot content
+c open - "Move keys" ; key title style:color 0 "\"#1A2AA9\"" step
+= . ! No animation 'open'
+styles ["@40","@53"] {"left":null,"height":10} "Move 2 elements"
+= e270cb6d2dad* 162/0 [scroll_view_2] Move 2 elements
+wrap @24 Label
+= . ! Label cannot hold children
+move ["@43","@29"] @33 icon 5
+= . ! Image 'image_9' cannot hold slot content
+wrap @1 Box
+= b8c9cb4ef6c1* 163/0 [box_4] Wrap in Box
+param @23 enabled "\"L3\""
+= . ! title_5 is not a component instance
+c menu/in drag "Key" ; loop loop ; key root style:opacity 0 10 - ; curve title style:color 0.4333 [0.2,0,0.4,1]
+= . ! No animation 'menu/in'
+declare pause 0 display "\"none\""
+= .
+c close - "Edit clip" ; value panel style:color 0.5 "\"#C8CEB4\"" ; event 0.5 go ; event 1 stop
+= . ! No animation 'close'
+end
+= .
+duplicate @2
+= 7056e7a5533b* 164/0 [scroll_view_3] Duplicate scroll_view_2
+redo
+= . -> false
+c close - "Move keys" ; key panel style:opacity 0.25 0.1 linear
+= . ! No animation 'close'
+c menu/in - "Move keys" ; key panel style:opacity 0.5337 -3 step
+= . ! No animation 'menu/in'
+sheet extra
+= . ! A sheet named 'extra' already exists
+styles @5 {"background-color":"#89D44F","width":0,"display":"flex"} "Set style"
+= 4a60d3cfb4b5* 165/0 [scroll_view_3] Set style
+rename @44 "x_1"
+= 031dc0e4adf1* 166/0 [scroll_view_3] Rename quit_icon_2
+c close - "Move keys" ; event 0 first ; moveevent 0 0.3
+= . ! No animation 'close'
+nomachine n
+= . ! No state machine 'n'
+displayname "Screen 6"
+= 75e1de7e23b2* 167/0 [scroll_view_3] Rename document
+delete @26
+= a2aa470199b7* 168/0 [resync_6] Delete resume_7
+classes @36 []
+= .
+renameasset stonebreak:ui/textures/other stonebreak:ui/textures/other
+= . ! 'stonebreak:ui/textures/other' is already in the dependency table: ERROR DUPLICATE_ID dependencies.json: 'stonebreak:ui/textures/other' is already in the dependency table
+undo
+= 75e1de7e23b2* 167/1 [scroll_view_3] Rename document -> true ! Undo Delete resume_7
+undo
+= 031dc0e4adf1* 166/2 [scroll_view_3] Rename quit_icon_2 -> true ! Undo Rename document
+undo
+= 4a60d3cfb4b5* 165/3 [scroll_view_3] Set style -> true ! Undo Rename quit_icon_2
+style ["@51","@32","@55"] width null
+= 48c100807ee5* 166/0 [scroll_view_3] Reset width
+reorder @6 1
+= 7aa2d500bdd7* 167/0 [scroll_view_3] Bring Forward
+oreset @31/icon_box
+= .
+paste @43 - 1
+= . ! Instance 'quit_2' cannot hold children
+end
+= .
+end
+= .
+end
+= .
+duplicate ["@48","@45","@22","@27"]
+= 79e755891e59* 168/0 [box_5,resync_7,box_9] Duplicate 4 elements
+both "Agent" ; move @54 @33 - 0 ; duplicate ["@29","@9","@39","@39"]
+= . ! Label 'title_6' cannot hold children
+selector extra 4 "Label"
+= . ! No rule #4
+style ["@27"] display null
+= .
+oprop @9/no text "\"O1\""
+= c7edc953bd9d* 169/0 [box_5,resync_7,box_9] Override text
+duplicate @23
+= 530d0382b90b* 170/0 [box_6] Duplicate box_2
+checkpoint c
+= .
+style ["@13"] row-gap 0
+= e08adce06205* 171/0 [box_6] Set row-gap
+duplicate @14
+= c8634542fd61* 172/0 [image_4] Duplicate image_3
+style ["@30","@4"] top null
+= .
+rollback c
+= 530d0382b90b* 170/0 [box_6] Duplicate box_2 -> true ! Rolled back Set row-gap (the run that made it failed)
+undo
+= c7edc953bd9d* 169/1 [box_5,resync_7,box_9] Override text -> true ! Undo Duplicate box_2
+undo
+= 79e755891e59* 168/2 [box_5,resync_7,box_9] Duplicate 4 elements -> true ! Undo Override text
+end
+= .
+move ["@51","@56","@20"] @52 - end
+= . ! Instance 'resume_10' cannot hold children
+both "Agent" ; create Label @13 icon 2 {"style":{"opacity":0,"font-size":0},"props":{"text":-3}} ; duplicate ["@28","@32","@49"] ; create Label @17 icon end
+= . ! Box 'box' cannot hold slot content
+undo
+= 7aa2d500bdd7* 167/3 [scroll_view_3] Bring Forward -> true ! Undo Duplicate 4 elements
+oreset @38/no
+= . ! text_field_3 is not a component instance
+c open - "Key" ; event 0 first ; moveevent 0 0.3
+= . ! No animation 'open'
+cparam p1 string "\"d\"" 0
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+copy ["@6","@16","@59"]
+= . -> 1 4b116d2703bd 69416633a2d6 4b116d2703bd
+style @30 display "\"none\""
+= 22c3e41ff858* 168/0 [scroll_view_3] Set display
+styles ["@41","@25"] {"position":"absolute","flex-direction":"row-reverse"} "Set style"
+= 62309787cbe9* 169/0 [scroll_view_3] Set style
+rule nowhere "#title" {"background-color":"#8266CC"}
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+c menu/in - "Key" ; nokey root style:opacity 0.5
+= . ! No animation 'menu/in'
+select []
+= 62309787cbe9* 169/0 [] Set style
+renameclip open menu/in
+= . ! No animation 'open'
+movesheet extra 1
+= .
+duplicate @0
+= . ! Select elements to duplicate (the root cannot be)
+c close - "Move keys" ; event 0 first ; moveevent 0 0.3
+= . ! No animation 'close'
+declare extra 3 display null
+= .
+move ["@53"] @35 - 5
+= . ! Image 'image_7' cannot hold children
+ostyle @1/no {"position":"relative","top":2} "Override style"
+= . ! box_4 is not a component instance
+renameasset stonebreak:ui/textures/panel stonebreak:ui/textures/other
+= . ! 'stonebreak:ui/textures/panel' is not in the document's dependency table: ERROR UNRESOLVED_REFERENCE dependencies.json: 'stonebreak:ui/textures/panel' is not in the document's dependency table
+declare extra 1 width null
+= 1589a3f6686c* 170/0 [] Remove width
+prop ["@56","@44","@43","@46"] maxLines "\"text 3\""
+= c8c9dc40ff12* 171/0 [] Set maxLines
+c open - "Move keys" ; event 0.25 stop
+= . ! No animation 'open'
+both "Agent" ; style ["@29","@14"] row-gap null ; prop ["@10","@28","@13"] value "true" ; create Canvas @31 icon 5 {"props":{"text":"#A5AFDD"}}
+= 57a2bcba4466* 172/0 [canvas_2] Agent
+paste @14 - 2
+= 19c36e3fa278* 173/0 [resync_3] Paste element
+c close - "Key" ; track title prop:text
+= . ! No animation 'close'
+displayname "Screen 3"
+= f9c700c2da23* 174/0 [resync_3] Rename document
+bind @36 prop:text null
+= .
+paste @50 - 5
+= b20e9ca2c118* 175/0 [resync_4] Paste element
+duplicate ["@37","@49"]
+= 114da31c9980* 176/0 [image_29,text_field_9] Duplicate 2 elements
+doc pause
+= .
+paste @52 - 2
+= 4f9ca10fcfa0* 177/0 [resync_5] Paste element
+both "Agent" ; classes @54 ["a","title"] ; move ["@36"] @18 body 1
+= . ! Label 'title_6' cannot hold slot content
+host api demo:b 1 0
+= 37eec7be4378* 178/0 [resync_5] Declare host API demo:b
+cslot s1 @0
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+nomachine n
+= . ! No state machine 'n'
+delete @0
+= . ! The root element cannot be deleted
+reorder @25 1
+= .
+style ["@3","@26"] color "\"#348F73\""
+= ba4e37e0ffcc* 179/0 [resync_5] Set color
+style ["@1","@10","@17"] background-color "\"#F9DEE6\""
+= 949f41755b2e* 180/0 [resync_5] Set background-color
+selector extra 3 "#title > Label, .b"
+= b4743f36f00a* 181/0 [resync_5] Edit selector
+classes @31 ["a"]
+= fae545626995* 182/0 [resync_5] Edit classes of box_13
+rename @48 -
+= 349c63b6d0ba* 183/0 [resync_5] Rename resync_9
+cparam p0 string "\"d\"" 0
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+param @29 label true
+= . ! panel_4 is not a component instance
+classes @46 ["a"]
+= e6ec880de8ae* 184/0 [resync_5] Edit classes of image_18
+moverule pause 2 -1
+= d85e6ded12d1* 185/0 [resync_5] Reorder rules
+rule pause "Label" {"width":-3,"top":"auto"}
+= a2dc1d93ec4e* 186/0 [resync_5] Add rule Label
+end
+= .
+declare pause 2 top 2
+= 615fb55f322d* 187/0 [resync_5] Set top
+undo
+= a2dc1d93ec4e* 186/1 [resync_5] Add rule Label -> true ! Undo Set top
+undo
+= d85e6ded12d1* 185/2 [resync_5] Reorder rules -> true ! Undo Add rule Label
+undo
+= e6ec880de8ae* 184/3 [resync_5] Edit classes of image_18 -> true ! Undo Reorder rules
+undo
+= 349c63b6d0ba* 183/4 [resync_5] Rename resync_9 -> true ! Undo Edit classes of image_18
+undo
+= fae545626995* 182/5 [resync_5] Edit classes of box_13 -> true ! Undo Rename resync_9
+undo
+= b4743f36f00a* 181/6 [resync_5] Edit selector -> true ! Undo Edit classes of box_13
+classes @7 ["panel","title"]
+= 658e36bec422* 182/0 [resync_5] Edit classes of title_3
+end
+= .
+c close - "Key" ; event 0.45 stop ; nokey title style:left 1
+= . ! No animation 'close'
+oprop @40/label text "\"O4\""
+= . ! image_17 is not a component instance
+prop ["@31","@42"] value null
+= .
+move ["@37"] @37 - 5
+= . ! Image 'image_15' cannot hold children
+rule nowhere "Box .big" {"row-gap":3,"background-color":"var(--accent)"}
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+style @8 row-gap 0
+= 43d55a8bfd6f* 183/0 [resync_5] Set row-gap
+style ["@34"] left null
+= .
+doc pause
+= .
+cslot s0 @0
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/pause_menu' is a screen
+oclasses @51/a/b [] []
+= . ! text_field_9 is not a component instance
+redo
+= . -> false
+renameasset stonebreak:ui/textures/panel stonebreak:ui/textures/other
+= . ! 'stonebreak:ui/textures/panel' is not in the document's dependency table: ERROR UNRESOLVED_REFERENCE dependencies.json: 'stonebreak:ui/textures/panel' is not in the document's dependency table
+c close - "Move keys" ; key title prop:text 0.25 "\"#EA1406\"" ease-in
+= . ! No animation 'close'
+move @38 @23 - 0
+= . ! Image 'image_8' cannot hold children
+undo
+= 658e36bec422* 182/1 [resync_5] Edit classes of title_3 -> true ! Undo Set row-gap
+undo
+= b4743f36f00a* 181/2 [resync_5] Edit selector -> true ! Undo Edit classes of title_3
+redo
+= 658e36bec422* 182/1 [resync_5] Edit classes of title_3 -> true ! Redo Edit classes of title_3
+redo
+= 43d55a8bfd6f* 183/0 [resync_5] Set row-gap -> true ! Redo Set row-gap
+create Button @22 icon 1 {"props":{"text":{"b":1,"a":[true]}}}
+= . ! Image 'image_4' cannot hold slot content
+paste @16 body end
+= . ! Image 'image_11' cannot hold slot content
+classes @45 ["title","big","danger"]
+= 8a1089c19863* 184/0 [resync_5] Edit classes of statistics_4
+moverule extra 0 1
+= d1432015093e* 185/0 [resync_5] Reorder rules
+doc graph
+= fe64acb1a8e3* 22/2 [button] Move 2 elements
+nocevent e0
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/samples/graph_pause' is a screen
+newcodebehind pause "return {}"
+= 2a09221aeeb7* 23/0 [button] Add code-behind pause
+create Image @40 - 5 {"style":{"width":1,"top":"auto"},"props":{"text":"#701C4B"}}
+= c041184878ab* 24/0 [image] Add Image
+style ["@28","@46","@36"] top -3
+= 97ca88bddc33* 25/0 [image] Set top
+oclasses @0/label ["a"] ["b","a"]
+= . ! root is not a component instance
+rule extra "%" {"flex-direction":"row","opacity":1}
+= . ! Selector: unexpected '%' at 0
+source @44 .a.b[2]
+= 00f0d7be7ec4* 26/0 [image] Set data source of title
+copy @27
+= . -> 1 1aae4be6f8a3 da4502fdbe5c 1aae4be6f8a3
+host api demo:a - 1
+= . ! The document declares no host API demo:a
+rename @24 "row_2"
+= e3c70a24c67e* 27/0 [image] Rename image
+paste @51 - end
+= 3b63535e4efa* 28/0 [canvas_2] Paste element
+undo
+= e3c70a24c67e* 27/1 [image] Rename image -> true ! Undo Paste element
+param @5 enabled true
+= . ! resync_label is not a component instance
+styles @31 {"font-size":1,"position":null,"height":1} "Resize"
+= 92da441e51da* 28/0 [image] Resize
+paste @47 - 5
+= . ! Label 'resync_label' cannot hold children
+prop ["@13"] tooltip "false"
+= daf148e051ed* 29/0 [image] Set tooltip
+rename @20 "main-panel"
+= 9960aad296b8* 30/0 [image] Rename status
+reorder @45 2
+= c0114f519a24* 31/0 [image] Bring Forward
+c open - "Move keys" ; nokey panel style:color 1
+= . ! no key of style:color at 1.000 s
+saved
+= c0114f519a24 31/0 [image] Bring Forward
+style ["@18","@21","@0","@14"] row-gap 10
+= f04f01336c45* 32/0 [image] Set row-gap
+style ["@27","@47"] background-color "\"var(--accent)\""
+= 1e5947aa07f0* 33/0 [image] Set background-color
+classes @27 ["title"]
+= 62816fd7f9bc* 34/0 [image] Edit classes of canvas
+paste @47 - 1
+= . ! Label 'status' cannot hold children
+c open - "Edit clip" ; value panel prop:text 0 "\"#AA58D3\""
+= . ! no key of prop:text at 0.000 s
+create Image @58 - 2 {"props":{"text":-3}}
+= . ! Label 'title' cannot hold children
+both "Agent" ; duplicate ["@46","@24"] ; move ["@48","@41"] @23 - 5 ; rename @18 "row_2"
+= . ! Another element is already named 'row_2'
+c open - "Edit clip" ; curve root prop:text 0.1 [0.2,0,0.4,1] ; key title style:opacity 0.1 100 -
+= . ! no key of prop:text at 0.100 s
+undo
+= 1e5947aa07f0* 33/1 [image] Set background-color -> true ! Undo Edit classes of canvas
+undo
+= f04f01336c45* 32/2 [image] Set row-gap -> true ! Undo Set background-color
+undo
+= c0114f519a24 31/3 [image] Bring Forward -> true ! Undo Set row-gap
+undo
+= 9960aad296b8* 30/4 [image] Rename status -> true ! Undo Bring Forward
+undo
+= daf148e051ed* 29/5 [image] Set tooltip -> true ! Undo Rename status
+undo
+= 92da441e51da* 28/6 [image] Resize -> true ! Undo Set tooltip
+toend @52 1
+= b9882992f390* 29/0 [image] Bring to Front
+clip open 2
+= . ! An animation named 'open' already exists
+wrap ["@23","@44","@28","@7"] Box
+= . ! Select elements other than the root to wrap
+doc graph
+= .
+putmachine {"id":"m","driver":"manual","initial":"a","states":[{"name":"b","clip":"open"},{"name":"a"}],"transitions":[{"from":"a","to":"b","clip":"close","blend":0.1},{"from":"*","to":"a","blend":0,"reduced":"open"}]} x
+= c0efa4ace64e* 30/0 [image] Edit state machine m
+paste @40 - end
+= . ! Canvas 'canvas' cannot hold children
+transition nowhere 1 width null
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+prop ["@36","@14"] source false
+= 6b877b78170d* 31/0 [image] Set source
+ostyle @49/icon_box {"row-gap":0.1,"top":2,"display":"flex"} "Override style"
+= . ! resume is not a component instance
+nocparam p2
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/samples/graph_pause' is a screen
+classes @15 []
+= .
+duplicate ["@51","@49","@48","@23"]
+= b3d28e6d2cd6* 32/0 [status_2,resume_2] Duplicate 4 elements
+variable extra --accent 8
+= b59453541a7d* 33/0 [status_2,resume_2] Set --accent
+classes @4 ["title"]
+= 5264d1613df4* 34/0 [status_2,resume_2] Edit classes of resync
+removeclip open
+= . ! 'open' is played by state machine m, n
+duplicate ["@12","@37","@13","@13"]
+= 9b04024a0cea* 35/0 [panel_2] Duplicate 4 elements
+rule pause ".a:hover" {"background-color":"var(--accent)","display":"none"}
+= aff1410fbd67* 36/0 [panel_2] Add rule .a:hover
+move ["@0"] @26 - 0
+= . ! Label 'resume_label_3' cannot hold children
+undo
+= 9b04024a0cea* 35/1 [panel_2] Duplicate 4 elements -> true ! Undo Add rule .a:hover
+undo
+= 5264d1613df4* 34/2 [status_2,resume_2] Edit classes of resync -> true ! Undo Duplicate 4 elements
+undo
+= b59453541a7d* 33/3 [status_2,resume_2] Set --accent -> true ! Undo Edit classes of resync
+moverule pause 4 1
+= . ! No rule #4
+oprop @43/no source 3
+= . ! status_2 is not a component instance
+reorder @41 1
+= .
+wrap ["@55","@7"] Box
+= 7f9cd6055c8e* 34/0 [box] Wrap in Box
+c open drag "Move keys" ; duration 0.5 ; event 0 first ; noevent 0 ; value title style:color 0.1 "\"#C87441\""
+= . ! no key of style:color at 0.100 s
+undo
+= b59453541a7d* 33/1 [status_2,resume_2] Set --accent -> true ! Undo Wrap in Box
+undo
+= b3d28e6d2cd6* 32/2 [status_2,resume_2] Duplicate 4 elements -> true ! Undo Set --accent
+undo
+= 6b877b78170d* 31/3 [image] Set source -> true ! Undo Duplicate 4 elements
+paste @44 - 5
+= . ! Label 'title' cannot hold children
+select ["@55","@31"]
+= 6b877b78170d* 31/3 [image,online] Set source
+delete ["@34","@18","@11"]
+= bb08840b42e2* 32/0 [panel] Delete 3 elements
+style ["@9","@55","@42","@14"] height 2
+= be2bc7fdc152* 33/0 [panel] Set height
+prop ["@36","@18","@58"] tooltip false
+= e0e817174383* 34/0 [panel] Set tooltip
+displayname "Screen 1"
+= 73a87c2c5abd* 35/0 [panel] Rename document
+reorder @12 -1
+= .
+ostyle @20/label {"left":12.5,"background-color":"#DECCE2"} "Override style"
+= . ! root is not a component instance
+prop ["@54","@13","@43"] maxLines "\"\\u00fc\\n\\\"q\\\"\""
+= 0cc62b03e736* 36/0 [panel] Set maxLines
+style ["@16","@30","@38"] top 295
+= d37adceff55e* 37/0 [panel] Set top
+ids
+= . -> [root,panel,title,online,resume,resume_label,button,quit,canvas,image]
+bind @23 prop:text {"target":"prop:text","path":".label","mode":"two-way","converter":"display_if"}
+= 63dae2d490b2* 38/0 [panel] Bind prop:text
+duplicate ["@28","@12","@25"]
+= acce5b9c4434* 39/0 [title_2,resume_label_2,canvas_2] Duplicate 3 elements
+wrap ["@27","@11","@28","@3"] Box
+= 3ec2fadaceaa* 40/0 [box] Wrap in Box
+undo
+= acce5b9c4434* 39/1 [title_2,resume_label_2,canvas_2] Duplicate 3 elements -> true ! Undo Wrap in Box
+undo
+= 63dae2d490b2* 38/2 [panel] Bind prop:text -> true ! Undo Duplicate 3 elements
+undo
+= d37adceff55e* 37/3 [panel] Set top -> true ! Undo Bind prop:text
+selector nowhere 0 ".a:odd"
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+both "Agent" ; classes @18 ["danger"] ; create Box @3 - 2 {"props":{"text":true}} ; style ["@10","@27"] background-color "\"#E3A32C\"" ; style @36 background-color "\"var(--accent)\""
+= . ! Label 'online' cannot hold children
+declare extra 1 top 0
+= f500f182777e* 38/0 [panel] Set top
+param @41 label null
+= . ! panel is not a component instance
+styles ["@18","@57","@6"] {"color":null} "Resize"
+= ac575fa5e7f8* 39/0 [panel] Resize
+nocparam p1
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/samples/graph_pause' is a screen
+declare extra 0 color "\"#172050\""
+= abde68b208a3* 40/0 [panel] Set color
+oprop @11/button text null
+= . ! panel is not a component instance
+rule nowhere "#title" {"opacity":1}
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+move ["@2","@21","@30","@53"] @38 - 1
+= . ! Canvas 'canvas' cannot hold children
+movesheet extra 1
+= cf8b5733a9ec* 41/0 [panel] Reorder style sheets
+style ["@13","@31","@44","@0"] font-size null
+= 12723773974e* 42/0 [panel] Reset font-size
+undo
+= cf8b5733a9ec* 41/1 [panel] Reorder style sheets -> true ! Undo Reset font-size
+undo
+= abde68b208a3* 40/2 [panel] Set color -> true ! Undo Reorder style sheets
+undo
+= ac575fa5e7f8* 39/3 [panel] Resize -> true ! Undo Set color
+undo
+= f500f182777e* 38/4 [panel] Set top -> true ! Undo Resize
+undo
+= d37adceff55e* 37/5 [panel] Set top -> true ! Undo Set top
+undo
+= 0cc62b03e736* 36/6 [panel] Set maxLines -> true ! Undo Set top
+variable extra --accent null
+= .
+undo
+= 73a87c2c5abd* 35/7 [panel] Rename document -> true ! Undo Set maxLines
+undo
+= e0e817174383* 34/8 [panel] Set tooltip -> true ! Undo Rename document
+undo
+= be2bc7fdc152* 33/9 [panel] Set height -> true ! Undo Set tooltip
+removeclip open
+= . ! 'open' is played by state machine m, n
+add @42/button
+= be2bc7fdc152* 33/9 [panel,title/button] Set height
+prop @33 value "[1,2,\"x\"]"
+= fd4bae53a1b0* 34/0 [panel,title/button] Set value
+doc graph
+= .
+cparam p3 string "\"d\"" 2
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/samples/graph_pause' is a screen
+script pause "return 1\n"
+= befe090923c4* 35/0 [panel,title/button] Edit script pause
+rename @53 "row_2"
+= . ! Another element is already named 'row_2'
+sheet pause
+= . ! A sheet named 'pause' already exists
+transition nowhere 2 width {"property":"width","duration":1,"easing":"step","delay":-1}
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+rule pause "%" {"opacity":1,"left":1}
+= . ! Selector: unexpected '%' at 0
+machine n interaction -
+= . ! A state machine named 'n' already exists
+undo
+= fd4bae53a1b0* 34/1 [panel,title/button] Set value -> true ! Undo Edit script pause
+create ListView @1 - 5 {"style":{"color":"#F0AE4F"}}
+= 4235d5115676* 35/0 [list_view] Add ListView
+rename @49 "go"
+= 1efe1f7305e3* 36/0 [list_view] Rename resume_label
+move @40 @28 - 2
+= f297bd27e59d* 37/0 [quit] Move quit
+norule nowhere 2
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+checkpoint c
+= .
+style ["@37","@56","@18","@30"] flex-direction "\"column\""
+= 7e0dc2792bcd* 38/0 [quit] Set flex-direction
+create Label @49 - end {"props":{"text":[1,2,"x"]}}
+= . ! Label 'resume_label' cannot hold children
+duplicate ["@58","@1"]
+= fde2c2bcb36c* 39/0 [panel_2] Duplicate 2 elements
+rollback c
+= f297bd27e59d* 37/0 [quit] Move quit -> true ! Rolled back Set flex-direction (the run that made it failed)
+c close drag "Key" ; event 0 first ; moveevent 0 0.3
+= 0e75ec87a531* 38/0 [quit] Key
+style @31 font-size 100
+= 22b702b75fb3* 39/0 [quit] Set font-size
+wrap ["@51","@9","@4","@58"] Box
+= 9f2ad97da8f5* 40/0 [box] Wrap in Box
+undo
+= 22b702b75fb3* 39/1 [quit] Set font-size -> true ! Undo Wrap in Box
+undo
+= 0e75ec87a531* 38/2 [quit] Key -> true ! Undo Set font-size
+script main "return 1\n"
+= 2714bfc4cf5d* 39/0 [quit] Edit script main
+move ["@8","@11","@35","@55"] @32 - 1
+= . ! The root element cannot be moved
+move ["@10","@28","@23","@48"] @51 - 0
+= . ! Cannot move panel into itself
+style ["@16","@46","@28"] width "\"50%\""
+= 3acff860610e* 40/0 [quit] Set width
+rename @19 -
+= .
+styles @24 {"row-gap":null} "Set style"
+= .
+c open drag "Edit clip" ; key panel style:left 0 10 ease-in
+= 4007cf49526d* 41/0 [quit] Edit clip
+cparam p1 string "\"d\"" 0
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/samples/graph_pause' is a screen
+attach extra 0
+= cfcdf792133b* 42/0 [quit] Detach extra
+saved
+= cfcdf792133b 42/0 [quit] Detach extra
+rename @35 "a"
+= 43a649e7b7a1* 43/0 [quit] Rename title
+cevent e0 [["a","int"]]
+= . ! Only a component document has parameters, events and slots; 'stonebreak:ui/samples/graph_pause' is a screen
+move ["@21","@39"] @51 - 2
+= . ! Cannot move button into itself
+undo
+= cfcdf792133b 42/1 [quit] Detach extra -> true ! Undo Rename title
+sheet pause
+= . ! A sheet named 'pause' already exists
+c menu/in - "Key" ; notrack panel prop:text
+= . ! No animation 'menu/in'
+delete ["@24","@18","@47"]
+= 1d03275bb3a2* 43/0 [panel] Delete 3 elements
+bind @8 prop:text null
+= .
+c menu/in drag "Edit clip" ; key title style:color 0.2 "\"#B19C8D\"" step
+= . ! No animation 'menu/in'
+delete @50
+= ~754307d20c36* 44/0 [root] Delete panel
+add @42/button
+= ~754307d20c36* 44/0 [root,root/button] Delete panel
+prop ["@28","@39"] maxLines "\"#255CBE\""
+= ~c24740bbe23f* 45/0 [root,root/button] Set maxLines
+bind @9 prop:value {"target":"prop:value","path":"session.online","mode":"to-source"}
+= ~b1921b586dcf* 46/0 [root,root/button] Bind prop:value
+both "Agent" ; classes @57 [] ; wrap ["@15","@30"] Box ; move @55 @45 - 5 ; style ["@34","@36","@29","@51"] color "\"#74058F\""
+= . ! Select elements other than the root to wrap
+rename @55 "b"
+= ~a41fc4571bfd* 47/0 [root,root/button] Rename root
+machine m interaction -
+= . ! A state machine named 'm' already exists
+transition pause 0 opacity {"property":"opacity","duration":0.1,"easing":"linear","delay":0}
+= . ! No rule #0
+reorder @57 1
+= . ! The root has no siblings
+variable nowhere --accent "\"#6ABF1B\""
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+redo
+= . -> false
+redo
+= . -> false
+redo
+= . -> false
+create ScrollView @19 - 2 {"props":{"text":[1,2,"x"]}}
+= ~2049fd551955* 48/0 [scroll_view] Add ScrollView
+ostyle @56/icon_box {"background-color":"#94E660"} "Override style"
+= . ! root is not a component instance
+rule extra ".a:odd" {"width":-3,"font-size":329}
+= . ! Selector: unknown pseudo-state ':odd' (declare it in customStates)
+declare nowhere 3 width "\"auto\""
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+end
+= .
+declare nowhere 0 row-gap 100
+= . ! Style sheet 'nowhere' is not part of this document (shared sheets are edited in their own file)
+classes @37 ["title","a"]
+= ~0b6b7b7eaf47* 49/0 [scroll_view] Edit classes of scroll_view
+undo
+= ~2049fd551955* 48/1 [scroll_view] Add ScrollView -> true ! Undo Edit classes of scroll_view
+undo
+= ~a41fc4571bfd* 47/2 [root,root/button] Rename root -> true ! Undo Add ScrollView
+reorder @11 -1
+= . ! The root has no siblings
+paste @6 icon 0
+= . ! Box 'root' cannot hold slot content
+bind @23 prop:value {"target":"prop:value","path":".a","mode":"to-source"}
+= ~a491d922c5a0* 48/0 [root,root/button] Bind prop:value
+both "Agent" ; create Canvas @3 icon 5 {"props":{"text":[1,2,"x"]}} ; rename @31 "x_1" ; param @37 label true
+= . ! Box 'root' cannot hold slot content
+move ["@15","@57"] @3 - 1
+= . ! The root element cannot be moved
+transition pause 1 all {"property":"all","duration":0,"easing":"linear","delay":0.5}
+= . ! No rule #1
+ids
+= . -> [root]

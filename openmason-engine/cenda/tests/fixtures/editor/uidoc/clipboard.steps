@@ -1,0 +1,109 @@
+# Copying and pasting, within a document and across documents.
+open pause ui:omui/pause_menu.omui
+= dd7d955a2249 0/0 []
+copy []
+= . -> nothing
+copy root
+= . -> nothing
+copy nobody
+= . -> nothing
+copy ["resume/label"]
+= . -> nothing
+copy title
+= . -> 1 9d0ad4a01a0d f0bfc1442e82 9d0ad4a01a0d
+paste panel - end
+= 923f220ff07d* 1/0 [title_2] Paste element
+paste panel - end
+= 13fcf7f6b2ab* 2/0 [title_3] Paste element
+paste root - 0
+= ae80da89b671* 3/0 [title_4] Paste element
+paste title - 0
+= . ! Label 'title' cannot hold children
+paste nobody - 0
+= . ! No element 'nobody' in the document
+paste quit icon 0
+= f9e74d4b18fe* 4/0 [title_5] Paste element
+paste panel icon 0
+= . ! Box 'panel' cannot hold slot content
+copy ["quit","title","panel"]
+= . -> 1 b4a341b1234e 9b02131b2ebf b4a341b1234e
+paste root - end
+= c44577df2e2a* 5/0 [panel_2] Paste element
+undo
+= f9e74d4b18fe* 4/1 [title_5] Paste element -> true ! Undo Paste element
+copy ["quit","title"]
+= . -> 2 9c157e6c0077 8b6c9deba3e5 9c157e6c0077
+paste panel - 1
+= 291efe0c0132* 5/0 [title_6,quit_2] Paste 2 elements
+paste panel - end
+= 9a3a6f27e1bb* 6/0 [title_8,quit_3] Paste 2 elements
+ids
+= . -> [root,title_4,panel,title,title_6,quit_2,title_7,quit_icon_2,resume,statistics,resync,quit,title_5,quit_icon,title_2,title_3,title_8,quit_3,title_9,quit_icon_3]
+fromtext -
+= . -> nothing
+fromtext ""
+= . -> nothing
+fromtext nothing
+= . -> nothing
+fromtext "OPENMASON-UI-ELEMENTS/1:"
+= . -> nothing
+fromtext "OPENMASON-UI-ELEMENTS/1:!!!"
+= . -> nothing
+fromtext "OPENMASON-UI-ELEMENTS/1:AAAA"
+= . -> nothing
+fromtext "OPENMASON-UI-ELEMENTS/2:AAAA"
+= . -> nothing
+
+# Into one that has none of what they need
+open scripted ui:script/scripted_pause.omui
+= 7e66c1335729 0/0 []
+paste panel - end
+= a3359b3fc77c* 1/0 [title_2,quit] Paste 2 elements
+paste panel - end
+= 48253b89cb76* 2/0 [title_3,quit_2] Paste 2 elements
+copy ["quit_icon"]
+= . -> 1 cb5b314f289a 3cbaa72627ed cb5b314f289a
+paste root - 0
+= 6ee4fb7aeedd* 3/0 [quit_icon_3] Paste element
+undo
+= 48253b89cb76* 2/1 [title_3,quit_2] Paste 2 elements -> true ! Undo Paste element
+undo
+= a3359b3fc77c* 1/2 [title_2,quit] Paste 2 elements -> true ! Undo Paste 2 elements
+undo
+= 7e66c1335729 0/3 [] -> true ! Undo Paste 2 elements
+redo
+= a3359b3fc77c* 1/2 [title_2,quit] Paste 2 elements -> true ! Redo Paste 2 elements
+redo
+= 48253b89cb76* 2/1 [title_3,quit_2] Paste 2 elements -> true ! Redo Paste 2 elements
+renameasset stonebreak:ui/textures/panel demo:ui/mine
+= c02d30c42597* 3/0 [title_3,quit_2] Rename stonebreak:ui/textures/panel
+paste root - 0
+= 9a111bf0b75d* 4/0 [quit_icon_3] Paste element
+
+# A component's row that is there already stays
+open button ui:omui/stone_button.omui
+= e8145aca087d 0/0 []
+copy label
+= . -> 1 925d2a783d2a a071d145a9d8 925d2a783d2a
+paste button - 0
+= 821cb54fd57b* 1/0 [label_2] Paste element
+doc pause
+= 9a3a6f27e1bb* 6/0 [title_8,quit_3] Paste 2 elements
+paste root - end
+= 9f2b1713576e* 7/0 [label] Paste element
+prop title icon "\"stonebreak:ui/textures/panel\""
+= 3cbdb9f7ad69* 8/0 [label] Set icon
+bind title prop:nonsense {"target":"prop:nonsense","path":"","mode":"to-target"}
+= ~2e24a622c417* 9/0 [label] Bind prop:nonsense
+copy title
+= . -> 1 ~c8a7f6d512ac no text
+copy ["title","resync"]
+= . -> 2 ~15b92cf4143a no text
+doc scripted
+= 9a111bf0b75d* 4/0 [quit_icon_3] Paste element
+paste panel - 2
+= ~d9d428b6e21c* 5/0 [title_4,resync_2] Paste 2 elements
+undo
+= 9a111bf0b75d* 4/1 [quit_icon_3] Paste element -> true ! Undo Paste 2 elements
+file saved-pasted.omui
+= .

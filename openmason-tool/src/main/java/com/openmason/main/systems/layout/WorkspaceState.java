@@ -83,11 +83,6 @@ public final class WorkspaceState {
         return current;
     }
 
-    /** True when the main window shows the UI workspace. */
-    public boolean isUi() {
-        return BuiltinWorkspaces.UI.equals(current);
-    }
-
     /** Whether {@code ws} has a tab: always for fixed tabs, between open and close for closable ones. */
     public boolean isOpen(String ws) {
         return open.contains(ws);

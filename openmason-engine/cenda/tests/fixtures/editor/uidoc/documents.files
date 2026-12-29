@@ -1,0 +1,293 @@
+# New documents, tabs, saving, opening, exporting, importing and what a crash leaves.
+new screen blank_screen test:ui/screens/s "S"
+= 2421e6de2d83* 0/0 []
+new menu menu_screen test:ui/screens/main_menu "Main Menu"
+= 4a3747289db6* 0/0 []
+new part blank_component test:ui/parts/blank "Part"
+= 6e468313a115* 0/0 []
+new button button_component test:ui/parts/button "A Button"
+= 60b18dbac3a6* 0/0 []
+tabs
+= . -> [S,Main Menu,Part,A Button] A Button unsaved [S,Main Menu,Part,A Button]
+target
+= . -> <project>/UI/test/ui/parts/button.omui <project>/Exports/UI/button.sbui
+stampschanged
+= . -> true
+save
+= e128740d4f6e 0/0 [] +UI/test/ui/parts/button.omui:e128740d4f6e -> saved <project>/UI/test/ui/parts/button.omui ! Saved UI/test/ui/parts/button.omui
+save
+= e128740d4f6e 0/0 [] -> saved <project>/UI/test/ui/parts/button.omui ! Saved UI/test/ui/parts/button.omui
+stampschanged
+= . -> false
+view at 2 10.4 -3.6 ; frame 1280 720 ; scale 1.5 2 ; hide label ; lock button ; hide a
+= .
+stampschanged
+= . -> true
+save
+= 34cbdd97e792 0/0 [] +UI/test/ui/parts/button.omui:34cbdd97e792 -> saved <project>/UI/test/ui/parts/button.omui ! Saved UI/test/ui/parts/button.omui
+viewed
+= 34cbdd97e792 0/0 [] -> frame 1280 720 scale 1.5 2.0 3.0 at 2.0 10.0 -4.0 hidden [a,label] locked [button] clip - snap 60.0 open 1.0 0.0
+stamp
+= . -> { "frame": { "height": 720, "width": 1280 }, "hidden": [ "a", "label" ], "locked": [ "button" ], "pan": [ 10, -4 ], "pixelRatio": 2, "selection": [], "uiScale": 1.5, "zoom": 2 } 9b50626180a1 nothing
+tabs
+= . -> [S,Main Menu,Part,A Button] A Button unsaved [S,Main Menu,Part]
+doc screen
+= 2421e6de2d83* 0/0 []
+create Label root - end
+= e5537ec30da4* 1/0 [label] Add Label
+create Box root - end {"style":{"width":10}}
+= 47bed9bd806a* 2/0 [box] Add Box
+rename label title
+= a94a86963115* 3/0 [box] Rename label
+select ["label","box"]
+= a94a86963115* 3/0 [label,box] Rename label
+save
+= 6d406fc16560 3/0 [label,box] Rename label +UI/test/ui/screens/s.omui:6d406fc16560 -> saved <project>/UI/test/ui/screens/s.omui ! Saved UI/test/ui/screens/s.omui
+target
+= 6d406fc16560 3/0 [label,box] Rename label -> <project>/UI/test/ui/screens/s.omui <project>/Exports/UI/s.sbui
+prop label text "\"after\""
+= d47c72c27c40* 4/0 [label,box] Set text
+close menu
+= .
+tabs
+= . -> [S,Part,A Button] S unsaved [S,Part]
+doc screen
+= .
+close part
+= .
+close button
+= .
+tabs
+= . -> [S] S unsaved [S]
+new twin blank_screen test:ui/screens/s "Twin"
+= a4aef6418128* 0/0 []
+save
+= . -> A document already exists at UI/test/ui/screens/s.omui: use Save As
+saveas Other/twin
+= 5da478813976 0/0 [] +Other/twin.omui:5da478813976 -> saved <project>/Other/twin.omui ! Saved Other/twin.omui
+save
+= 5da478813976 0/0 [] -> saved <project>/Other/twin.omui ! Saved Other/twin.omui
+saveas UI/test/ui/screens/s.omui
+= 5da478813976 0/0 [] +UI/test/ui/screens/s.omui:5da478813976 -> saved <project>/UI/test/ui/screens/s.omui ! Saved UI/test/ui/screens/s.omui
+tabs
+= 5da478813976 0/0 [] -> [S,Twin] Twin unsaved [S]
+openfile again UI/test/ui/screens/s.omui
+= d47c72c27c40* 4/0 [label,box] Set text -> new
+undo
+= 6d406fc16560 3/1 [label,box] Rename label -> true ! Undo Set text
+session
+= -
+openfile s UI/test/ui/screens/s.omui
+= 5da478813976 0/0 [] -> file
+viewed
+= . -> frame 1920 1080 scale 1.0 1.0 1.0 at 1.0 0.0 0.0 hidden [] locked [] clip - snap 60.0 open 1.0 0.0
+openfile s UI/test/ui/screens/s.omui
+= . -> file
+tabs
+= . -> [Twin] Twin unsaved []
+write UI/broken.omui "no zip"
+= 5da478813976 0/0 [] +UI/broken.omui:0a85e2768edd
+openfile broken UI/broken.omui
+= 5da478813976 0/0 [] -> Cannot open broken.omui: Cannot open OMUI archive: ERROR NOT_AN_ARCHIVE: Not a ZIP archive
+create Label root - end
+= 8b3593805c5d* 1/0 [label] Add Label
+write UI/test/ui/screens/s.omui "changed by somebody"
+= 8b3593805c5d* 1/0 [label] Add Label +UI/test/ui/screens/s.omui:02c611c90ef7
+save
+= 8b3593805c5d* 1/0 [label] Add Label -> Not saved: s.omui changed on disk since it was opened (reopen it to see that version, or Save As over it to replace it)
+saveas UI/test/ui/screens/s.omui
+= 37d8bc248566 1/0 [label] Add Label +UI/test/ui/screens/s.omui:37d8bc248566 -> saved <project>/UI/test/ui/screens/s.omui ! Saved UI/test/ui/screens/s.omui
+bind label prop:text {"target":"prop:text","path":"","mode":"to-target"}
+= ~6218267949bb* 2/0 [label] Bind prop:text
+save
+= . -> Not saved: Invalid data path ''
+undo
+= 37d8bc248566 1/1 [label] Add Label -> true ! Undo Bind prop:text
+save
+= . -> saved <project>/UI/test/ui/screens/s.omui ! Saved UI/test/ui/screens/s.omui
+
+# Exports, and copies made of them
+export shared Exports/s.sbui
+= 37d8bc248566 1/1 [label] Add Label +Exports/s.report.json:6126b0cf1b33 +Exports/s.sbui:4445c95f9c48 -> written 0
+export all Exports/all/s.sbui
+= 37d8bc248566 1/1 [label] Add Label +Exports/all/s.report.json:19f06087fa96 +Exports/all/s.sbui:4445c95f9c48 -> written 0
+fetch ui:omui/pause_menu.omui UI/stonebreak/ui/pause_menu.omui
+= 37d8bc248566 1/1 [label] Add Label +UI/stonebreak/ui/pause_menu.omui:dd7d955a2249
+openfile pause UI/stonebreak/ui/pause_menu.omui
+= dd7d955a2249 0/0 [] -> file
+export shared Exports/pause.sbui
+= . -> Export blocked: behaviors#fn:log_click/print: UNKNOWN_LUA_FUNCTION: no annotated Lua function 'noop' in module stonebreak:ui/scripts/common (a callable function is exported and has a ---@ signature) 5 ERROR GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/2 behaviors#fn:log_click/print: UNKNOWN_LUA_FUNCTION: no annotated Lua function 'noop' in module stonebreak:ui/scripts/common (a callable function is exported and has a ---@ signature) | ERROR GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/2 behaviors#fn:log_click/print.label: BROKEN_LINK: lua:call has no input 'label' | ERROR GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/2 behaviors#fn:log_click/print.exec: BROKEN_LINK: lua:call has no input 'exec' | ERROR GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/2 behaviors#fn:log_click/print.then: BROKEN_LINK: lua:call has no output 'then' | WARNING GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/0 behaviors#fn:log_click/done: UNREACHABLE: no event or entry reaches this node; it is not compiled
+export all Exports/pause.sbui
+= . -> Export blocked: behaviors#fn:log_click/print: UNKNOWN_LUA_FUNCTION: no annotated Lua function 'noop' in module stonebreak:ui/scripts/common (a callable function is exported and has a ---@ signature) 5 ERROR GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/2 behaviors#fn:log_click/print: UNKNOWN_LUA_FUNCTION: no annotated Lua function 'noop' in module stonebreak:ui/scripts/common (a callable function is exported and has a ---@ signature) | ERROR GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/2 behaviors#fn:log_click/print.label: BROKEN_LINK: lua:call has no input 'label' | ERROR GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/2 behaviors#fn:log_click/print.exec: BROKEN_LINK: lua:call has no input 'exec' | ERROR GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/2 behaviors#fn:log_click/print.then: BROKEN_LINK: lua:call has no output 'then' | WARNING GRAPH_INVALID graphs/behaviors.graph.json/functions/0/nodes/0 behaviors#fn:log_click/done: UNREACHABLE: no event or entry reaches this node; it is not compiled
+fetch ui:omui/pause_menu.sbui Exports/pause_menu.sbui
+= dd7d955a2249 0/0 [] +Exports/pause_menu.sbui:5a949cf10ca8
+openfile copy Exports/pause_menu.sbui
+= e6a6022e5ff6* 0/0 [] -> sbui_copy
+openfile copy Exports/pause_menu.sbui
+= . -> sbui_copy
+target
+= . -> <project>/UI/stonebreak/ui/pause_menu.omui <project>/Exports/UI/pause_menu.sbui
+save
+= . -> A document already exists at UI/stonebreak/ui/pause_menu.omui: use Save As
+importtarget Exports/pause_menu.sbui
+= . -> <project>/UI/stonebreak/ui/pause_menu_2.omui
+import back Exports/pause_menu.sbui
+= e6a6022e5ff6 0/0 [] +UI/stonebreak/ui/pause_menu_2.omui:e6a6022e5ff6 -> file
+import back Exports/pause_menu.sbui
+= e6a6022e5ff6 0/0 [] +UI/stonebreak/ui/pause_menu_3.omui:e6a6022e5ff6 -> file
+import back Exports/pause_menu.sbui Somewhere/else.omui
+= e6a6022e5ff6 0/0 [] +Somewhere/else.omui:e6a6022e5ff6 -> file
+import broken UI/broken.omui
+= e6a6022e5ff6 0/0 [] -> Import failed: Cannot open SBUI archive: ERROR NOT_AN_ARCHIVE: Not a ZIP archive
+tabs
+= . -> [Twin,Pause Menu,Pause Menu,Pause Menu,Pause Menu,Pause Menu] Pause Menu unsaved [Pause Menu]
+
+# Texture files that travel along come into the project under another name when it has others
+fetch editor:textures/leaf-10x6.png UI/test/ui/textures/leaf.png
+= e6a6022e5ff6 0/0 [] +UI/test/ui/textures/leaf.png:a8de70a94192
+new art blank_screen test:ui/art "Art"
+= 0098aa6bb56e* 0/0 []
+addimage UI/test/ui/textures/leaf.png
+= 8d3008388807* 1/0 [] Add dependency test:ui/textures/leaf
+create Image root - end {"props":{"source":"test:ui/textures/leaf"}}
+= dbb7a74111b9* 2/0 [image] Add Image
+export all Exports/art.sbui
+= dbb7a74111b9* 2/0 [image] Add Image +Exports/art.report.json:b59be401e062 +Exports/art.sbui:2ed23c29e074 -> written 0
+export shared Exports/art-shared.sbui
+= dbb7a74111b9* 2/0 [image] Add Image +Exports/art-shared.report.json:20aa7e1af3c7 +Exports/art-shared.sbui:7533d22282f5 -> written 0
+fetch editor:textures/noise-16x16.png UI/test/ui/textures/leaf.png
+= dbb7a74111b9* 2/0 [image] Add Image +UI/test/ui/textures/leaf.png:af002011a543
+import art2 Exports/art.sbui
+= 885f82e8dd79 0/0 [] +UI/test/ui/art.omui:885f82e8dd79 +UI/test/ui/textures/leaf-imported.png:a8de70a94192 -> file ! Imported; renamed to avoid clobbering project assets: {test:ui/textures/leaf=test:ui/textures/leaf-imported}
+gone UI/test/ui/textures/leaf.png
+= 885f82e8dd79 0/0 [] -UI/test/ui/textures/leaf.png
+import art3 Exports/art.sbui
+= 2de06c26efc6 0/0 [] +UI/test/ui/art_2.omui:2de06c26efc6 +UI/test/ui/textures/leaf.png:a8de70a94192 -> file
+export shared Exports/art.sbui
+= 2de06c26efc6 0/0 [] +Exports/art.report.json:20aa7e1af3c7 +Exports/art.sbui:b438ab984700 -> written 0
+
+# Recovery
+session
+= -
+slots
+= . -> 0 
+openfile s UI/test/ui/screens/s.omui
+= 37d8bc248566 0/0 [] -> file
+recover
+= . -> true
+slots
+= . -> 1 37d8bc248566 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin own
+create Label root - end
+= 565aa6f297f3* 1/0 [label_2] Add Label
+tick 19
+= .
+slots
+= . -> 1 37d8bc248566 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin own
+tick 1
+= .
+slots
+= . -> 1 565aa6f297f3 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin own
+tick 20
+= .
+create Label root - end
+= c57a993e3fba* 2/0 [label_3] Add Label
+tick 20
+= .
+slots
+= . -> 1 c57a993e3fba <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin own
+prop label x 1
+= d0c9488e3cc1* 3/0 [label_3] Set x
+bind label prop:text {"target":"prop:text","path":"","mode":"to-target"}
+= ~87c535a98e78* 4/0 [label_3] Bind prop:text
+recover
+= . -> true ! The document cannot be saved (Invalid data path ''); crash recovery keeps the state before the last 1 edit(s)
+slots
+= . -> 1 d0c9488e3cc1 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin own
+new late blank_screen test:ui/late "Late"
+= 4906ff97e8de* 0/0 []
+recover
+= . -> true
+slots
+= . -> 2 4906ff97e8de nowhere test:ui/late Late own | d0c9488e3cc1 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin own
+longago UI/test/ui/screens/s.omui
+= .
+session
+= -
+slots
+= . -> 2 4906ff97e8de nowhere test:ui/late Late | d0c9488e3cc1 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin
+openfile s UI/test/ui/screens/s.omui
+= 37d8bc248566 0/0 [] -> file recovery of Twin
+wait
+= .
+create Box root - 0
+= 038c4676ac70* 1/0 [box] Add Box
+recover
+= . -> true
+slots
+= . -> 3 038c4676ac70 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin own | 4906ff97e8de nowhere test:ui/late Late | d0c9488e3cc1 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin
+session
+= -
+openfile s UI/test/ui/screens/s.omui
+= 37d8bc248566 0/0 [] -> file recovery of Twin
+restore Twin
+= 038c4676ac70* 1/0 [] Restore recovered changes -> true
+undo
+= 37d8bc248566 0/1 [] -> true ! Undo Restore recovered changes
+redo
+= 038c4676ac70* 1/0 [] Restore recovered changes -> true ! Redo Restore recovered changes
+slots
+= . -> 2 4906ff97e8de nowhere test:ui/late Late | d0c9488e3cc1 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin
+recovered late Late
+= 4906ff97e8de* 0/0 [] -> recovered
+slots
+= . -> 1 d0c9488e3cc1 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin
+tabs
+= . -> [Twin,Late] Late unsaved [Twin,Late]
+closekeep late
+= 038c4676ac70* 1/0 [] Restore recovered changes -> true
+closekeep s
+= - -> true
+slots
+= . -> 3 038c4676ac70 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin | 4906ff97e8de nowhere test:ui/late Late | d0c9488e3cc1 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin
+discard Late
+= .
+slots
+= . -> 2 038c4676ac70 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin | d0c9488e3cc1 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin
+session
+= .
+new x blank_screen test:ui/x "X"
+= 75f961fda58a* 0/0 []
+recover
+= . -> true
+close x
+= -
+slots
+= . -> 2 038c4676ac70 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin | d0c9488e3cc1 <project>/UI/test/ui/screens/s.omui test:ui/screens/s Twin
+tabs
+= . -> [] - unsaved []
+
+# Without a project
+noproject
+= .
+new lost blank_screen test:ui/lost "Lost"
+= e22540627607* 0/0 []
+target
+= . -> nowhere lost.sbui
+save
+= . -> Choose where to save (no project is open)
+import a Exports/pause_menu.sbui
+= . -> Import needs an open project
+importtarget Exports/pause_menu.sbui
+= . -> nowhere
+convention test:ui/x
+= . -> nowhere
+relative UI/x
+= . -> null
+entries
+= . -> 0 
+images
+= . -> 0 
+saveas lost
+= 9f1990216e66 0/0 [] +lost.omui:9f1990216e66 -> saved <project>/lost.omui ! Saved <project>/lost.omui
+target
+= 9f1990216e66 0/0 [] -> <project>/lost.omui <project>/lost.sbui

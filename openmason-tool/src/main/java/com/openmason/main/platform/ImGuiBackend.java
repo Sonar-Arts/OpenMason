@@ -45,7 +45,7 @@ public final class ImGuiBackend {
 
         loadFonts(io);
 
-        // The window's engine input chain (ToolInputTap rides on it) is already installed; ImGui's
+        // The window's engine input chain is already installed; ImGui's
         // backend chains to those callbacks.
         imGuiGlfw.init(window, true);
         imGuiGl3.init("#version 330 core");

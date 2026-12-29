@@ -2,7 +2,6 @@ package com.openmason.main.systems.layout;
 
 import com.openmason.api.workspace.WorkspaceDescriptor;
 import com.openmason.api.workspace.WorkspaceDock;
-import com.openmason.main.systems.uiEditor.view.UiWorkspaceLayout;
 import imgui.ImGui;
 import imgui.ImGuiIO;
 import imgui.flag.ImGuiCond;
@@ -111,12 +110,6 @@ class WorkspaceDefaultLayoutTest {
         assertDocksEveryPanel("Scene", MainLayoutBuilder.PANEL_WINDOWS, builder::build);
     }
 
-    @Test
-    void theUiLayoutDocksEveryPanel() {
-        UiWorkspaceLayout builder = new UiWorkspaceLayout();
-        assertDocksEveryPanel("UI", UiWorkspaceLayout.PANEL_WINDOWS, builder::build);
-    }
-
     /** In-memory version record that already says current. */
     private static final class CurrentStore implements WorkspaceLayouts.VersionStore {
         final Map<String, Integer> versions = new java.util.HashMap<>();
@@ -136,7 +129,7 @@ class WorkspaceDefaultLayoutTest {
     void aStaleArrangementHoldingNoneOfThePanelsIsReplacedByTheDefault() {
         Map<String, Integer> roots = staleArrangement(store -> new WorkspaceLayouts(store)); // production predicates
         int dockspace = roots.get("##dockspace");
-        for (String panel : UiWorkspaceLayout.PANEL_WINDOWS) {
+        for (String panel : MainLayoutBuilder.PANEL_WINDOWS) {
             assertEquals(dockspace, roots.get(panel), "'" + panel + "' is docked, not left floating");
         }
         assertTrue(WorkspaceLayouts.holdsDockedWindow(dockspace));
@@ -146,28 +139,28 @@ class WorkspaceDefaultLayoutTest {
     void controlTheVersionRulesAloneLeaveThePanelsFloating() {
         Map<String, Integer> roots = staleArrangement(
                 store -> new WorkspaceLayouts(store, WorkspaceLayouts::isSplitDockspace));
-        for (String panel : UiWorkspaceLayout.PANEL_WINDOWS) {
+        for (String panel : MainLayoutBuilder.PANEL_WINDOWS) {
             assertEquals(0, roots.get(panel), "the bug this guards against: '" + panel + "' floats");
         }
     }
 
     /**
-     * The UI workspace's layout meets a split arrangement an older version saved (its windows are never submitted
+     * A workspace's layout meets a split arrangement an older version saved (its windows are never submitted
      * again) while its version record already says current; returns where its panels end up after a few frames.
      */
     private Map<String, Integer> staleArrangement(java.util.function.Function<CurrentStore, WorkspaceLayouts> gate) {
-        WorkspaceDock ui = new WorkspaceDock() {
+        WorkspaceDock dock = new WorkspaceDock() {
             @Override
             public void buildDefaultLayout(int dockspaceId, float width, float height) {
-                new UiWorkspaceLayout().build(dockspaceId, width, height);
+                new MainLayoutBuilder().build(dockspaceId, width, height);
             }
 
             @Override
             public List<String> panelWindows() {
-                return UiWorkspaceLayout.PANEL_WINDOWS;
+                return MainLayoutBuilder.PANEL_WINDOWS;
             }
         };
-        WorkspaceDescriptor ws = WorkspaceDescriptor.builder(BuiltinWorkspaces.UI, "UI").layoutVersion(2).dock(ui).build();
+        WorkspaceDescriptor ws = WorkspaceDescriptor.builder("TEST", "Test").layoutVersion(2).dock(dock).build();
         CurrentStore store = new CurrentStore();
         store.store(ws.id(), ws.layoutVersion());
         WorkspaceLayouts layouts = gate.apply(store);
@@ -186,7 +179,7 @@ class WorkspaceDefaultLayoutTest {
 
         Map<String, Integer> roots = Map.of();
         for (int i = 0; i < 4; i++) {
-            roots = frame(ui.panelWindows(), id -> layouts.applyIfNeeded(ws, id, W, H));
+            roots = frame(dock.panelWindows(), id -> layouts.applyIfNeeded(ws, id, W, H));
         }
         return roots;
     }

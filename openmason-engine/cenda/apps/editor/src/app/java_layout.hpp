@@ -25,6 +25,7 @@ private:
         char split = 0;                         // 'X', 'Y', or 0 for a leaf
         ImVec2 size;
         bool middle = false;                    // the one that takes what is left
+        bool bare = false;                      // shows no tabs
         std::vector<JavaPanel> panels;          // of a leaf, in the order of their tabs
         std::vector<std::size_t> children;      // two, or none
     };

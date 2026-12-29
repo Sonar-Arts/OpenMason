@@ -64,6 +64,7 @@ bool is_integral(double n);
 // As Java prints a double / float in the runtime's messages ("12.5", "3.0").
 std::string java_text(double n);
 std::string java_text(float n);
+std::string java_text(const Value& value);  // "Obj[fields={id=Num[value=3.0]}]": how findings print a value
 
 // CL value encoding. decode reads one value at `at` and moves it on; it throws std::runtime_error on bytes that are
 // not an encoded value (truncated, unknown tag, nested deeper than max_depth, a Lua reference).

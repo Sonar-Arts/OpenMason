@@ -22,6 +22,7 @@
 #  include "include/ports/SkFontMgr_empty.h"
 #endif
 
+#include <algorithm>
 #include <vector>
 
 using mason::paint::fail;
@@ -123,23 +124,43 @@ int32_t mp_image_size(const mp_object* image, int32_t* width, int32_t* height) {
 
 int32_t mp_decode_pixels(const uint8_t* data, int64_t size, int32_t format, int32_t* width, int32_t* height,
                          uint8_t* out, int64_t capacity) {
-    if (data == nullptr || size <= 0 || width == nullptr || height == nullptr) {
-        return fail(MP_ERR_ARG, "mp_decode_pixels: bad arguments");
+    return mp_decode_frame(data, size, 0, format, width, height, nullptr, out, capacity);
+}
+
+int32_t mp_frame_count(const uint8_t* data, int64_t size) {
+    if (data == nullptr || size <= 0) return fail(MP_ERR_ARG, "mp_frame_count: no bytes");
+    return guarded([&]() -> int32_t {
+        const auto codec = SkCodec::MakeFromData(SkData::MakeWithoutCopy(data, static_cast<size_t>(size)));
+        return codec ? std::max(1, codec->getFrameCount()) : fail(MP_ERR_FORMAT, "mp_frame_count: not an image this Skia reads");
+    }, MP_ERR_STATE);
+}
+
+int32_t mp_decode_frame(const uint8_t* data, int64_t size, int32_t frame, int32_t format, int32_t* width, int32_t* height,
+                        int32_t* millis, uint8_t* out, int64_t capacity) {
+    if (data == nullptr || size <= 0 || frame < 0 || width == nullptr || height == nullptr) {
+        return fail(MP_ERR_ARG, "decoding an image: bad arguments");
     }
     return guarded([&]() -> int32_t {
         const std::unique_ptr<SkCodec> codec =
             SkCodec::MakeFromData(SkData::MakeWithoutCopy(data, static_cast<size_t>(size)));
-        if (!codec) return fail(MP_ERR_FORMAT, "mp_decode_pixels: not an image this Skia reads");
+        if (!codec) return fail(MP_ERR_FORMAT, "decoding an image: not one this Skia reads");
+        if (frame > 0 && frame >= codec->getFrameCount()) return fail(MP_ERR_ARG, "decoding an image: no such frame");
         const SkImageInfo info = info_of(codec->dimensions().width(), codec->dimensions().height(), format);
         *width = info.width();
         *height = info.height();
+        if (millis != nullptr) {
+            SkCodec::FrameInfo about;
+            *millis = codec->getFrameCount() > 1 && codec->getFrameInfo(frame, &about) ? about.fDuration : 0;
+        }
         if (out == nullptr) return MP_OK;
         if (capacity < static_cast<int64_t>(info.minRowBytes()) * info.height()) {
-            return fail(MP_ERR_ARG, "mp_decode_pixels: buffer too small");
+            return fail(MP_ERR_ARG, "decoding an image: buffer too small");
         }
-        const SkCodec::Result result = codec->getPixels(info, out, info.minRowBytes());
+        SkCodec::Options options;
+        options.fFrameIndex = frame;
+        const SkCodec::Result result = codec->getPixels(info, out, info.minRowBytes(), frame > 0 ? &options : nullptr);
         return result == SkCodec::kSuccess ? static_cast<int32_t>(MP_OK)
-            : fail(MP_ERR_FORMAT, std::string("mp_decode_pixels: ") + SkCodec::ResultToString(result));
+            : fail(MP_ERR_FORMAT, std::string("decoding an image: ") + SkCodec::ResultToString(result));
     }, MP_ERR_STATE);
 }
 

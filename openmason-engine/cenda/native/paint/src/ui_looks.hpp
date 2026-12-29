@@ -31,6 +31,12 @@ void stroke_rounded(SkCanvas& c, const Rect& r, float radius, uint32_t color, fl
 
 // --- Surfaces -----------------------------------------------------------------------------------------------
 
+// Beveled, speckled stone with a rim and two soft shadows below it. The speckles are at the same places for the same rect.
+struct Stone {
+    uint32_t fill, border, highlight, shadow, drop_shadow, noise_dark, noise_light;
+};
+void stone(SkCanvas& c, const Rect& r, float radius, const Stone& s);
+
 struct ButtonLook {
     static constexpr uint32_t kNormal = 0xFF4C4C4C, kHighlight = 0xFF626680, kDisabled = 0xFF333333;
     static constexpr float kRadius = 3;

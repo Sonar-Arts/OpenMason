@@ -1,0 +1,45 @@
+{
+  "uiApi": 1,
+  "layoutSemantics": [
+    "flex-1"
+  ],
+  "hostApis": {
+    "demo:saves": 1,
+    "demo:screen": 1,
+    "demo:session": 1
+  },
+  "providers": {},
+  "roots": {
+    "saves": {
+      "contract": "demo:saves",
+      "type": {
+        "item": "any",
+        "identity": "id",
+        "nullable": false
+      }
+    },
+    "session": {
+      "contract": "demo:session",
+      "type": {
+        "fields": {
+          "name": "string?",
+          "online": "bool?"
+        },
+        "nullable": false
+      }
+    }
+  },
+  "actions": {
+    "demo:screen.close": {
+      "contract": "demo:screen",
+      "since": 1,
+      "params": {
+        "fields": {},
+        "nullable": false
+      },
+      "result": "any",
+      "reentrancy": "reject",
+      "cancellable": true
+    }
+  }
+}

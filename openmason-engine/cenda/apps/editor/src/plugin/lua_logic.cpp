@@ -1,16 +1,12 @@
 #include "plugin/logic.hpp"
 
-#include "mason/lua_host.h"
+#include "plugin/lua_watchdog.hpp"
 
-#include <atomic>
-#include <chrono>
-#include <condition_variable>
 #include <cstring>
-#include <mutex>
+#include <optional>
 #include <random>
 #include <set>
 #include <stdexcept>
-#include <thread>
 
 namespace mason::editor {
 
@@ -60,17 +56,9 @@ public:
         command_ = cl_ref_function(state_, 0, "__command");
         event_ = cl_ref_function(state_, 0, "__event");
         check(cl_run(state_, "__command, __event = nil, nil", 29, "=mason", 0));
-        watchdog_ = std::thread([this] { watch(); });
+        watchdog_.emplace(state_, kDeadline);
     }
 
-    ~LuaLogic() override {
-        {
-            const std::scoped_lock lock(mutex_);
-            stop_ = true;
-        }
-        wake_.notify_all();
-        if (watchdog_.joinable()) watchdog_.join();
-    }
     LuaLogic(const LuaLogic&) = delete;
     LuaLogic& operator=(const LuaLogic&) = delete;
 
@@ -127,22 +115,6 @@ private:
         return results;
     }
 
-    void watch() {
-        std::uint64_t seen = 0;
-        auto since = std::chrono::steady_clock::now();
-        std::unique_lock lock(mutex_);
-        while (!wake_.wait_for(lock, std::chrono::milliseconds(100), [this] { return stop_; })) {
-            const std::uint64_t token = cl_watch_token(state_);
-            const auto now = std::chrono::steady_clock::now();
-            if (token != seen) {
-                seen = token;
-                since = now;
-            } else if (token && now - since > kDeadline) {
-                cl_interrupt(state_, token);
-            }
-        }
-    }
-
     std::string source_, file_;
     HostCall host_;
     std::unique_ptr<cl_state, void (*)(cl_state*)> owned_;
@@ -150,10 +122,7 @@ private:
     std::vector<std::uint8_t> buffer_;
     std::set<std::string> commands_;
     int32_t command_ = 0, event_ = 0;
-    std::mutex mutex_;
-    std::condition_variable wake_;
-    bool stop_ = false;
-    std::thread watchdog_;
+    std::optional<LuaWatchdog> watchdog_;
 };
 
 }  // namespace

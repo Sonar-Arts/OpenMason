@@ -16,7 +16,7 @@ never edited.
 | Runtime | `engine/ui/script/UiScriptRuntime` (graph modules per script context), `prelude.lua` (`OP_GRAPH_LOAD`, `OP_GRAPH_HOOK`, `ui.on`/`ui.raise`) |
 | Debugger | `engine/ui/script/GraphDebugger` (hits, watches, breakpoints over debug builds) |
 | Editing model | `graph_editor.cpp` (the edits, the palette, Convert to script in `graph.cpp`); Java `engine/ui/graph/edit`: `GraphEditor` (document, history), `GraphLayout`, `PaletteEntry` |
-| Editor UI | `openmason-tool` `systems/uiPreview/graph/` (dev window beside the UI document preview) |
+| Editor UI | `cenda/apps/editor` `src/uidoc/graph_*`, `src/app/uidoc/graph_*` ("Graphs..." in the UI workspace) |
 | Samples | `openmason-engine/engine-ui/src/test/resources/ui/script/graph_pause.omui` (built by `ScriptSamples.graphPause`) |
 
 ## 1. Model
@@ -271,13 +271,12 @@ a drag token merges a drag's moves into one step.
 - **Arrange.** `arrange(function)` lays a body out in one undo step: a band per event (or the function entry),
   statements in columns by exec depth with branch arms stacked, and pure inputs below the column that reads them.
 
-**The Open Mason window** ("UI Behavior Graph", `openmason-tool` `systems/uiPreview/graph/`) drives `GraphEditor`. It
-opens with **Graphs...** in the UI document preview (`-Dopenmason.uidoc.preview=<file>`; add
-`-Dopenmason.uigraph.open=true` to open it on load).
+**The Open Mason window** ("UI Behavior Graph", `cenda/apps/editor` `src/app/uidoc/graph_*`) drives the native graph editor. It
+opens with **Graphs...** in the UI workspace.
 
-- **Pure logic, unit-tested without GL.** `GraphCanvasView` (transform, sizing, pin anchors, hit tests, bezier
-  links), `GraphScene`, `GraphValues`, `PaletteSelection` and `PinConnectPicker`.
-- **Canvas** (`GraphCanvasPanel`):
+- **Pure logic, unit-tested without GL.** `uidoc/graph_session` (the copy that is edited, its history, checks) and
+  `uidoc/graph_view` (sizes, pins, hits, links, literals).
+- **Canvas** (`graph_canvas`):
   - drag to move, box select, pan and zoom about the cursor;
   - pin-to-pin linking, with the `canConnect` reason shown on an invalid drop. A drop on empty space opens the
     palette filtered to compatible nodes;
@@ -296,8 +295,7 @@ opens with **Graphs...** in the UI document preview (`-Dopenmason.uidoc.preview=
 - **Saving.** Save writes the `.omui` atomically, and the preview hot-reloads it.
 - **Debugging.** The preview runs graphs as debug builds. Nodes it just ran glow, show hit counts and show breakpoint
   and paused markers. Output pins show their last value as a tooltip.
-- **Jump to element.** It outlines the element in the preview. Ctrl+click on a preview element selects the nodes
-  that target it.
+- **Jump to element.** It chooses the element in the designer and brings it into view.
 
 Live runs: `-Dopenmason.autoscreenshot=<s>:<file.png>[:quit]` writes the tool window's own back buffer, which shows
 the graph window.
@@ -316,7 +314,7 @@ and through the preview's path in the tool, with traces. Its resume handler is t
 `scripted_pause.lua`'s: `theGraphResumeHandlerMatchesTheHandwrittenLuaOne` runs both frame by frame and compares the
 panel opacity and the action stream.
 
-Open it with `-Dstonebreak.uidoc=<file>` in the game or `-Dopenmason.uidoc.preview=<file>` in the tool. Regenerate it
+Open it with `-Dstonebreak.uidoc=<file>` in the game or the UI workspace of the editor. Regenerate it
 with `-Dui.script.write=true`.
 
 ## Tests

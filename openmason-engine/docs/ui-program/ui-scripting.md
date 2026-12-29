@@ -10,7 +10,7 @@ script contexts as code-behind.
 | Runtime | native: `cenda/native/ui`, `cenda/native/paint` ([ui-native.md](ui-native.md) section 4); class names below that are not in the Java facade name rules of it |
 | Lua side of the API | `engine-ui/src/main/resources/.../ui/script/prelude.lua`, compiled into the library |
 | Java facade | `ui/script/{UiScripts,UiScriptRuntime,UiScriptConsole,GraphDebugger}`; `UiScriptRuntime` also compiles the graphs |
-| Editor support | `UiApiCatalog`, `UiApiStubs` (LuaLS), `UiScriptChecker`; tool `UiDocumentPreviewPanel` "Scripts" section |
+| Editor support | `UiApiCatalog`, `UiApiStubs` (LuaLS), `UiScriptChecker`; the Script and Diagnostics panels of the UI workspace |
 | Game host | `com.stonebreak.ui.runtime.GameUiDocuments.scripts/openBound/reload`, `GameUiScriptServices`, the dev overlay |
 | Samples | `openmason-engine/engine-ui/src/test/resources/ui/script/{scripted_pause,minigame}.omui` (sources under `samples/`) |
 
@@ -372,14 +372,8 @@ Style transitions, precedence and blending rules, time sources, state machines a
 
 ## 10. Editor and tooling
 
-**Preview.** `UiDocumentPreviewPanel` runs code-behind against the fixture host, and its "Scripts" section shows:
-
-- the running modules, Lua heap, calls and last-frame cost;
-- runtime and static diagnostics with `chunk:line`;
-- the console (`ui.log`, errors with tracebacks on hover);
-- the host requests (sounds, navigation, close).
-
-"Reload" hot-swaps.
+**Preview.** The UI workspace runs code-behind against the fixture host. Its Diagnostics panel shows what scripts report with
+`chunk:line`, the console (`ui.log`, errors), and the host requests (sounds, navigation, close). An Apply in the Script panel hot-swaps.
 
 **LuaLS.** "Write LuaLS stubs" writes `types/ui.d.lua` and a `.luarc.json` next to the document (`UiApiStubs`).
 The `.luarc.json` turns off the libraries the sandbox lacks and allows lowercase environment globals. Completion,
@@ -397,15 +391,10 @@ Both samples check clean. `UiApiSurfaceTest` runs this check when given `-Dui.lu
 
 **Dev hooks for live runs:**
 
-- `-Dstonebreak.uidoc.autoclick=key@seconds,...` (game overlay) and `-Dopenmason.uidoc.autoclick=...` (preview) click
-  elements through the real router.
+- `-Dstonebreak.uidoc.autoclick=key@seconds,...` (game overlay) clicks elements through the real router.
 - `-Dstonebreak.autoscreenshot=<s>:<file>[:quit]` with `-Dstonebreak.autoscreenshot.anystate=true` shoots the main
   menu, no world needed.
-- `-Dopenmason.uidoc.autoscreenshot=<s>:<file>[:quit]` writes the preview's raster frame.
-
-Both samples were verified this way in the running game and the running tool. The tool run uncovered that the
-preview's default Raster path never painted: `MasonryUI` refuses a frame on an unallocated raster backend. Fixed in
-`MasonryPreview.paint`.
+- `openmason <omp> --with <doc> --preview --screenshot <file.png>` shoots the editor's preview.
 
 **Static check.** `UiScriptChecker.check(source, chunk)` compiles in a throwaway state and reports:
 
@@ -415,7 +404,7 @@ preview's default Raster path never painted: `MasonryUI` refuses a frame on an u
 - near-miss hook names (`onOpen` → `on_open`).
 
 **Samples.** Both open with `-Dstonebreak.uidoc=<file>` in the game (a script's `ui.close()` hides the overlay)
-and `-Dopenmason.uidoc.preview=<file>` in the tool. Regenerate them with `-Dui.script.write=true` after editing
+and in the UI workspace of the editor. Regenerate them with `-Dui.script.write=true` after editing
 `samples/*.lua`.
 
 | Sample | Shows |

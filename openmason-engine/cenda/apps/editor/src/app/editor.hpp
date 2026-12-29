@@ -13,9 +13,11 @@
 #include "app/preferences_window.hpp"
 #include "app/save_flow.hpp"
 #include "app/texture_workspace.hpp"
+#include "app/uidoc/ui_workspace.hpp"
 #include "app/viewer.hpp"
 #include "app/workspaces.hpp"
 #include "core/project.hpp"
+#include "uidoc/game_ui.hpp"
 
 namespace mason::editor {
 
@@ -51,6 +53,7 @@ public:
     AnimationWorkspace& animations() { return *animations_; }
     TextureWorkspace& textures() { return *textures_; }
     FxWorkspace& particles() { return *particles_; }
+    UiWorkspace& ui_documents() { return *uis_; }
     FaceEditing& faces() { return faces_; }
     Workspaces& workspaces() { return workspaces_; }
     ProjectBrowser& browser() { return browser_; }
@@ -67,6 +70,8 @@ private:
     void register_core();
     void register_model_commands();
     void register_texture_commands();
+    void register_ui_commands();
+    void wire_ui_documents();
     void create_project(const std::string& name, const fs::path& folder, const ProjectTemplate& t, const std::string& target);
     void close_project();
     void open_textures();  // brings the Texture Editor to the front
@@ -76,6 +81,10 @@ private:
     fs::path folder() const;  // where dialogs begin
     fs::path scene_folder() const;
     void save_scenes();  // with the project, without asking: those without a file go to its "Scenes"
+    void save_ui_documents();  // the same for these
+    std::optional<SessionState> session_now() const;  // what the project would say of its workspaces
+    void session_changed();    // the project is to be saved when that is not what it said
+    void run_keys(bool allowed);
     void apply_look();
     void apply_general();
     void draw_menus();
@@ -104,6 +113,7 @@ private:
     Contributions known_;
     GameTargets targets_;
     PluginHost plugins_;
+    uidoc::GameUis game_uis_{known_, targets_};
     Keybinds keys_;
     ProjectSession session_;
     ProjectList projects_;
@@ -120,6 +130,7 @@ private:
     std::shared_ptr<AnimationWorkspace> animations_;
     std::shared_ptr<TextureWorkspace> textures_;
     std::shared_ptr<FxWorkspace> particles_;
+    std::shared_ptr<UiWorkspace> uis_;
     FaceEditing faces_;
     Hub hub_;
     PreferencesWindow preferences_window_;
@@ -128,6 +139,8 @@ private:
     std::string about_what_ = "Model Editor";
     unsigned home_icon_ = 0, logo_ = 0;  // 0 too when it cannot be read
     std::string status_, title_;
+    std::optional<SessionState> recorded_session_;  // when the project was opened or saved
+    std::vector<std::string> not_saved_;            // UI documents the last save of the project had to leave out
     double status_until_ = 0;
 };
 

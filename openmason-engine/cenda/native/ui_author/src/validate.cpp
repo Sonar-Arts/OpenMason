@@ -22,14 +22,6 @@ std::string at(const std::string& pointer, std::size_t i) { return pointer + "/"
 bool seconds(double s) { return s >= 0 && s <= kMaxSeconds; }
 std::string span() { return "[0, " + java_text(kMaxSeconds) + "] s"; }
 
-std::string bezier_problem(const Easing& e) {
-    if (!e.bezier) return {};
-    const auto [x1, y1, x2, y2] = *e.bezier;
-    if (!(x1 >= 0 && x1 <= 1 && x2 >= 0 && x2 <= 1)) return "bezier x values must lie in [0, 1]";
-    if (!(y1 >= -10 && y1 <= 10 && y2 >= -10 && y2 <= 10)) return "bezier y values must lie in [-10, 10]";
-    return {};
-}
-
 class Validator {
 public:
     Validator(const Archive& a, Findings& d) : a_(a), d_(d) {}

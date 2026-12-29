@@ -59,9 +59,6 @@ void stroke_rounded(SkCanvas& c, const Rect& r, float radius, uint32_t color, fl
 
 namespace {
 
-struct Stone {
-    uint32_t fill, border, highlight, shadow, drop_shadow, noise_dark, noise_light;
-};
 constexpr Stone kPanel{0xFF6B6B6B, 0xFF1F1F1F, 0x38FFFFFF, 0x55000000, 0x66000000, 0x38000000, 0x22FFFFFF};
 constexpr float kPanelRadius = 4;
 
@@ -129,6 +126,8 @@ void bevel(SkCanvas& c, const Rect& r, float outer_radius, uint32_t highlight, u
     c.drawPath(dark.detach(), paint_of(shadow, 1.0f));
 }
 
+}  // namespace
+
 void stone(SkCanvas& c, const Rect& r, float radius, const Stone& s) {
     const uint32_t alpha = s.drop_shadow >> 24;
     fill_rounded(c, {r.x + 1, r.y + 2, r.width, r.height}, radius, with_alpha(s.drop_shadow, alpha * 7 / 10));
@@ -138,8 +137,6 @@ void stone(SkCanvas& c, const Rect& r, float radius, const Stone& s) {
     bevel(c, r, radius, s.highlight, s.shadow);
     rim(c, r, radius, s.border);
 }
-
-}  // namespace
 
 void stone_button(SkCanvas& c, const Rect& r, float radius, uint32_t fill) {
     stone(c, r, radius, {fill, 0xFF141414, 0x3CFFFFFF, 0x60000000, 0x70000000, 0x38000000, 0x1CFFFFFF});

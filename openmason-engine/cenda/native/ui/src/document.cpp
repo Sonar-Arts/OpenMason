@@ -193,6 +193,21 @@ bool accepts(ValueType type, const Value& v) {
     return type == (v.array() != nullptr ? ValueType::kList : ValueType::kObject);
 }
 
+std::string property_problem(const std::string& name, ValueType type, const std::vector<std::string>& keywords, const Value& value) {
+    if (!accepts(type, value)) return name + " expects " + std::string(word(type)) + ", got " + std::string(value.type_name());
+    const std::string* s = value.string();
+    if (keywords.empty() || s == nullptr || std::ranges::binary_search(keywords, *s)) return {};
+    return name + " expects one of " + bracketed(keywords);
+}
+
+std::string bezier_problem(const Easing& e) {
+    if (!e.bezier) return {};
+    const auto [x1, y1, x2, y2] = *e.bezier;
+    if (!(x1 >= 0 && x1 <= 1 && x2 >= 0 && x2 <= 1)) return "bezier x values must lie in [0, 1]";
+    if (!(y1 >= -10 && y1 <= 10 && y2 >= -10 && y2 <= 10)) return "bezier y values must lie in [-10, 10]";
+    return {};
+}
+
 float Easing::apply(float u) const {
     if (bezier) return static_cast<float>(apply_bezier(*bezier, static_cast<double>(u)));
     const float x = u < 0.0f ? 0.0f : (u > 1.0f ? 1.0f : u);

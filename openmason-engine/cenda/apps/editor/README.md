@@ -3,7 +3,7 @@
 The shell of OpenMason #7: window, docking, project hub, preferences, plugin host, and the first workspace, a model viewer; and
 what every editing workspace needs (#199): documents, undo, saving, picking, gizmos, the project browser. Workspaces
 are ported one by one (#8), and the Java editor (`openmason-tool`) loses each that is here: so far Character (#202), Animation Graph (#203),
-Animation (#204), the mesh tools (#205), Rigging (#206), the scene viewer (#207), the Texture Editor (#208) and Particles (#209). It stays the one to work with for the others. Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
+Animation (#204), the mesh tools (#205), Rigging (#206), the scene viewer (#207), the Texture Editor (#208), Particles (#209) and the UI workspace (#210). It stays the one to work with for the others: the asset containers (#211) and the tools of agents (#9). Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
 
 ```
 cmake --preset editor && cmake --build --preset editor --parallel
@@ -22,8 +22,9 @@ only the core is built.
 | `src/model` | `.omo` and containers to something drawable, models being edited and the tools for them, characters, animations, animation graphs and how they play, what a game has to hold, a template's models, the engine's own histories | core, plugin, the engine |
 | `src/paint` | a texture being painted: pixels, masks, layers, selections, the tools and what they move, noise, palettes, `.omt` documents | core, the engine |
 | `src/fx` | an FX system being edited: `.omfx` documents, graphs of modules, the timeline, how it plays, presets, games' containers and what is exported, the FX a project knows | core, plugin, the engine |
+| `src/uidoc` | a UI document being edited: its tree, commands and history, files and recovery, the project's assets, how it runs in a preview, what a game's plugin says about its UI, the operations of agents | core, plugin, the engine |
 | `src/view` | camera, viewport (the engine's own passes and shaders), a model being edited and its marks, picking, gizmo, points to drag, a character's joints and sockets, its own eyes, the geometry of a canvas | model, OpenGL |
-| `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, models, import, node canvas, characters, graphs, animations, textures, particles, preferences | everything |
+| `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, models, import, node canvas, characters, graphs, animations, textures, particles, preferences; `app/uidoc` the panels of the UI workspace | everything |
 
 - **The picture is the engine's.** The viewer draws through `mmd_*` with the shaders in `engine-core`, and loads models by
   `EntityModelLoader`'s rules. `EditorShellParityGlTest` (openmason-tool, `-Dopenmason.editor.parity=true`) holds it to the
@@ -58,7 +59,7 @@ Agreed on (2026-12-28), for the whole editor:
 - "Open Model..." lists every file type the editor opens, and "Save Model" is named after what is in front ("Save Character").
 - The blank model is called "New Model", has no texture, and is unsaved only once it was edited. Java's is "Untitled Block", gray, and unsaved from the start.
 - The menus are Java's (`Editor::draw_file_menu` and its neighbours), entry for entry. Entries of parts that are not ported come with them:
-  UI #210; "Edit Stats Overlay", "Scripting Editor" and "Assistant" have no part here yet. Not in Java: "Viewer" in Tools, and
+  "Edit Stats Overlay", "Scripting Editor" and "Assistant" have no part here yet. Not in Java: "Viewer" in Tools, and
   "Load from Java Editor" in Layout. **A command goes into no menu by itself**: it has a key and a line in the preferences. Nothing stands in a menu greyed out for another workspace.
 
 ## An editing workspace
@@ -82,10 +83,13 @@ Agreed on (2026-12-28), for the whole editor:
   faces the camera. For an object with a transform take the gizmo. Animations handle the mouse themselves and only use `PointDrag` to take hold.
 - **Something in a hand.** `HeldView` (`app/held_view.hpp`): the items of the active game, as its plugin's manifest describes them (`heldItems`), on
   the pose a view shows, also from the eyes.
+- **Keys.** A command with the workspace's id as its context works in it only. `Workspaces::in_use` is the workspace somebody works in: a window of its own that has
+  the focus, else the one in front; keys, Undo and Save go there. A workspace whose panels take keys themselves says so with `panels_first`: commands get what is left.
 - **Session.** `save_session` / `restore_session` with the fields of the Java editor (`ProjectFile::scene`, `session`, `model`). Give
   `WorkspaceInfo::session` the Java workspace's name. What a project says of workspaces that are not here yet stays.
 - **Thumbnails.** `ProjectBrowser::thumbnails().set_maker(type, ...)` for a file type with a picture of its own. Those of models and textures are the Java
-  editor's to the pixel (`model/asset_picture`); a game's containers are drawn. UI documents have none yet: they come with #210.
+  editor's to the pixel (`model/asset_picture`); a game's containers are drawn. UI documents are painted as they run (`app/uidoc/ui_thumbnails`),
+  also the Java editor's picture. A maker that needs something of the window's thread comes from `set_maker_source`.
 - **Project browser.** The Java editor's, checked against pictures of it. Different: it lists every type the editor knows, in all folders (there models,
   textures, scenes and UI documents, in fixed ones); the arrow of "Sort" is one (there a broken letter); the view is kept; a file
   without a picture shows its type on a dark tile (there nothing). The viewer, which Java does not have, shows it with a second tab for the game's files.
@@ -119,6 +123,67 @@ Different from the Java editor:
 - "Plugins" says what plugins can add here and how they are found.
 - Unsaved work: several documents can be open, so those are listed; "Not Saved" (`SaveFlow`) has no Java counterpart.
 - Import does not replace the open model, so there is no warning about it.
+
+## UI documents
+
+The UI workspace (`app/uidoc/ui_workspace`) edits `.omui` screens and components; `.sbui` exports open as a copy. It is always there, the second tab, as in the Java editor.
+`uidoc/` knows the documents without a window, `app/uidoc/shared.hpp` is what its panels share. The editor (`Editor::wire_ui_documents`) gives it the project, the game and its place among the others.
+
+- **The game** (`uidoc::GameUis`, one for the editor) is read when it is first needed and forgotten when the target changes; open documents are then shown anew. Without one documents still open.
+- **Saving.** A new document goes to the place its id has in the project, without a question, unless a file is there. Save Project writes every document that has a place, and clean ones whose view
+  changed; what could not be saved is named in the status line. `UiWorkspace::flush` puts typed Lua and the graph window's edits into the documents before anything is saved, asked about or closed.
+- **Close documents with `Documents::close`**, not through their set: their recovery copy goes with them. What is unsaved when the editor ends otherwise is offered at the next start.
+- **Keys** are the Java editor's ("ui.*"); Undo, Redo, Save and Open are the ones for everything. They work while a panel has the focus; in a preview only those of View and File do. The arrows move
+  what has a place of its own (Shift: ten times as far), one step as long as a key is held.
+- **The canvas** (`app/uidoc/canvas_*`) shows the texture a `Stage` paints; at 100 % exactly those of the runtime: there and at its multiples the picture lies on whole
+  pixels (`CanvasTransform::sharpen`), and the mouse is reckoned from there too, while the stored view stays. `canvas_design` is the mouse on the elements, one step a
+  drag, `canvas_overlays` what is drawn over them; the maths is `uidoc/{canvas_transform,resize,snap,drop_targets,align}`. Look elements up by key in every frame: a reload ends them. In a preview
+  the keys come from `KeyTap`, straight from GLFW, from every window of the editor: ImGui's focus decides whose they are. In a window of its own the CPU paints, whatever the list says. The same thirty clicks and drags in both editors saved the same file,
+  byte for byte, and 60 pictures of the designer are the Java editor's but for some 20 to 110 pixels nobody can see at edges of letters.
+- **Behaviour graphs** (`app/uidoc/graph_*`) are edited in a copy (`uidoc/graph_session`) with one history for all graphs of the document; Save makes one step of it, merged with what
+  changed there meanwhile (`replace_graphs`). An edit is `session.edit([&](Graphs& e) { ... })` with the native graph editor; questions go to `session.ask()`.
+- **Sprite sheets** (`app/uidoc/sprites_*`) are edited in a `SheetDraft`; Apply writes the file as one step. What a drag does is `uidoc/sheet_drag`, where the pieces of a sprite land
+  `native/ui/src/sprite.hpp`, for the runtime and the preview.
+- **For pictures**: `openmason project.omp --with screen.omui --select title --screenshot a.png`; `--preview`, `--sprites`, `--timeline`, `--pop-out`.
+
+- **Parity**: `tests/fixtures/editor/uidoc` was recorded from the Java editor (`UiDoc*FixtureTest`): some 5000 edits, batches of `ui_ops`, saves, exports, imports, deploys and questions, with a digest of the
+  document after each, and 5000 numbers of the canvas and the timeline. `editor_uidoc_replay*` and `editor_uidoc_op_replay` replay them. Never record them from here. Every screen Stonebreak ships runs as in the
+  Java host, pixel for pixel (`editor_uidoc_game`), and everything the game paints itself comes out as the game paints it (`editor_uidoc_looks`; how: [plugins.md](../../../docs/plugins.md), "Painting a game's looks").
+- **Pictures**: some 700 of panels, menus and dialogs, taken with the same clicks in both editors. What differs is edges of letters, and what is listed here.
+
+Kept as Java has it, though it looks odd: "Custom" in the list of sizes does nothing; a zoom from the list goes about the middle of that list; what is dropped over a button goes into it; the canvas takes
+drops from the palette only; Escape in a popup also lets go of the selection; px to % keeps the number; a colour field takes any word; the error line of the style sheets stays when another sheet is chosen; an
+unapplied sprite sheet does not count as unsaved; exports go to "Exports/UI", which "UI Assets" does not list; completion of Lua takes the first entry; the script panel does not count as focused; a document whose
+last clip was deleted keeps the view of its timeline. The canvas shows a mark for item icons and models of the game: those need the running game, as in Java.
+
+Mended, with the owner's yes (2026-12-29):
+- "New UI Screen", "New UI Component", "Export" and the recovery list open. There the Designer took the focus in the same frame and closed them, so nobody could export or deploy from there.
+- What is typed in a field and left with a click on something else (another element, key or sheet, the tab of another document) goes to what it was typed for; there it went to the new
+  one, or was lost. Details, the style sheets and the timeline keep showing that until the field is done (`FieldHold` in `shared.hpp`), so a new field needs nothing for it.
+- Style sheets: rules that match are marked in the document's own sheets too, and "+" works as soon as something is typed. There only shared sheets were marked, and "+" waited for Enter.
+- The cross in a search field clears it, and the empty room below the hierarchy takes drops.
+- The canvas follows a clip in every frame; there twice a second. All of a state machine's transition can be reached (it has two lines), and each drag of its blend is a step.
+- At 100 % and its multiples the canvas is sharp; there "Fit" and zooming could leave the picture between two pixels, blurred.
+- A preview in a window of its own gets the keyboard; there only the main window's keys reached it.
+- "Graphs..." on a document without graphs is no edit: the empty graph it begins with gets into the document when something is in it. There the window was unsaved at once, and saving the project added it.
+- Save in the graph window saves a document that has no file yet, as the workspace does; there it asked for a path and wrote nothing. One that has a file still only gets the edits.
+- Save and Save As put waiting graph edits into the document first; there only what saves everything did. When the document refuses them nothing is written, and the line below the canvas says why.
+- In the palette of nodes the arrows and Enter only add the node; there Enter could also press "Add comment here".
+
+Different from the Java editor besides:
+- The questions about unsaved work and the file dialogs are the editor's own, and typed Lua counts there, also when a tab is closed. A file that somebody else changed can be written over from there. Ctrl+O is
+  "Open File" for everything; "Open UI Document..." asks for those alone.
+- Graph edits that their document refuses keep a tab, a project or the editor from closing; there they were lost.
+- "Graphs..." on a document whose graphs are open with unsaved edits keeps what they are merged with; there the next Save took back what others had changed meanwhile.
+- A graph's function that is undone away while its body is open leads back to the events; there the window threw in every frame. The list of graphs is sorted.
+- The graphs have a canvas of their own (`graph_canvas`), not `NodeCanvas`: comments are frames, links cannot be chosen, groups are chosen as one, and the debugger draws over it.
+- "Pop Out" in the header works; there it ended the program. Home, Ctrl+] and Ctrl+[ work; there the keys were not known.
+- In the project browser UI documents have "Refresh Thumbnail" and "Delete...", as every file here.
+- Another renderer shows at once; there the old picture, or none, stayed for up to half a second. Dates are in ASCII and the American form.
+- Text fields have no limit of 64 to 256 characters. Broken JSON typed for several elements that differ changes nothing.
+- A pattern of a text field is a regular expression of C++, without look-behind and Unicode classes; such a one is reported.
+- A game's texture container keeps what is in it besides the texture when it is written anew.
+- The developer windows behind `-Dopenmason.uidoc.preview` and `-Dopenmason.masonry.preview` are gone; `--with` and `--preview` show a document.
 
 ## Models
 
@@ -354,15 +419,19 @@ Different from the Java editor:
 
 ## A canvas of nodes
 
-`NodeCanvas` (`app/node_canvas.hpp`) is for every graph (particles #209, UI graphs #210). It takes a `Picture` each frame and tells what
+`NodeCanvas` (`app/node_canvas.hpp`) is for the graphs of animations and particles. It takes a `Picture` each frame and tells what
 somebody did: moved, linked, chose, opened, asked for a menu or to remove. It changes nothing itself, so all of that becomes operations
 of whatever document it shows. `Style::zoomed` is the look of the FX graph: letters, pins and links shrink with the nodes, a link is pulled off the input it leads to, and all of it
-stays in view until somebody moves something; the Java UI graphs (#210) look like that, too. With `Style::Links::pins` links run between pins, with `arrows` from node to node, as between
+stays in view until somebody moves something. With `Style::Links::pins` links run between pins, with `arrows` from node to node, as between
 states. The colours and widths are in `Style` too, at first those of the animation graphs: take the ones of the Java canvas that is ported. Links have ids of
 the caller's: when removing one renumbers the others, choose nothing after it. Its geometry is
-`view/canvas_view.hpp`, without a window. Comment frames of the UI graphs are not in it yet (#210).
+`view/canvas_view.hpp`, without a window.
 
-Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs`, `editor_animations`, `editor_meshes`, `editor_scenes`, `editor_textures`, `editor_fx` and `editor_fx_export` need no window and
-run everywhere; `editor_ui_*` (shell, hub, documents, browser, picking, characters, graphs, animations, models, rigging, scenes, textures, texture_panels, texture_color, texture_faces, particles) work the real windows without a desktop and are skipped where there
-is no OpenGL. Eleven of them (shell, characters, graphs, animations, models, rigging, the four of textures and particles) are too slow for CI, which draws without a GPU: they are labelled `data`, and
+The behaviour graphs of UI documents have a canvas of their own over the same geometry, `app/uidoc/graph_canvas.hpp`: in the Java editor nearly everything about them is
+different (links that cannot be chosen, Alt to unlink, groups that are chosen as one, comment frames, pins with types and values, a palette where a link ends in nothing,
+menus at the press of the button, what the debugger shows), so that a common one would be two in one file.
+
+Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs`, `editor_animations`, `editor_meshes`, `editor_scenes`, `editor_textures`, `editor_fx`, `editor_fx_export` and `editor_uidoc_*` need no window and
+run everywhere; `editor_ui_*` (shell, hub, documents, browser, picking, characters, graphs, animations, models, rigging, scenes, textures, texture_panels, texture_color, texture_faces, particles, uidoc_*) work the real windows without a desktop and are skipped where there
+is no OpenGL. Most of them (all but hub, documents, browser, picking and scenes) are too slow for CI, which draws without a GPU: they are labelled `data`, and
 `ctest --preset release-data -R editor_ui` runs them.

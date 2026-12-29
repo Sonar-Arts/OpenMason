@@ -444,37 +444,6 @@ public class FileDialogService {
         showSaveDialog(com.openmason.main.systems.io.BuiltinFileTypes.OMO, "model.omo", null, callback::onSave);
     }
 
-    /** The open project's UI folder when it exists, else the project folder, else null (#293). */
-    private String uiDirectoryOrNull() {
-        String projectDir = projectDirectoryOrNull();
-        if (projectDir == null) {
-            return null;
-        }
-        java.nio.file.Path ui = java.nio.file.Path.of(projectDir).resolve(
-                com.openmason.main.systems.project.ProjectLayout.UI_DIR);
-        return java.nio.file.Files.isDirectory(ui) ? ui.toString() : projectDir;
-    }
-
-    /** Open a UI document: an .omui, or an .sbui export (opened as an editable copy). */
-    public void showOpenUiDocumentDialog(OpenCallback callback) {
-        showOpenDialog(StartIn.TYPE_FOLDER, callback, com.openmason.main.systems.io.BuiltinFileTypes.OMUI, com.openmason.main.systems.io.BuiltinFileTypes.SBUI);
-    }
-
-    /** Open an .sbui export (import into the project). */
-    public void showOpenSBUIDialog(OpenCallback callback) {
-        showOpenDialog(uiDirectoryOrNull(), callback, com.openmason.main.systems.io.BuiltinFileTypes.SBUI);
-    }
-
-    /** Save a UI document (.omui), defaulting into the project's UI folder. */
-    public void showSaveOMUIDialog(String defaultName, OpenCallback callback) {
-        showSaveDialog(com.openmason.main.systems.io.BuiltinFileTypes.OMUI, defaultName, null, callback);
-    }
-
-    /** Choose an .sbui export target. */
-    public void showSaveSBUIDialog(String defaultName, OpenCallback callback) {
-        showSaveDialog(com.openmason.main.systems.io.BuiltinFileTypes.SBUI, defaultName, projectDirectoryOrNull(), callback);
-    }
-
     /**
      * Callback interface for OMO save operations.
      */

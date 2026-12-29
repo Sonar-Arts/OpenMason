@@ -1,0 +1,207 @@
+# What a project has: its documents, components and images, and the rows and sheets made of them.
+entries
+= - -> 0 
+images
+= . -> 0 
+fetch ui:omui/pause_menu.omui UI/stonebreak/ui/pause_menu.omui
+= - +UI/stonebreak/ui/pause_menu.omui:dd7d955a2249
+fetch ui:omui/stone_button.omui UI/stonebreak/ui/components/stone_button.omui
+= - +UI/stonebreak/ui/components/stone_button.omui:e8145aca087d
+fetch game:ui/shared/stonebreak/ui/components/house_slider.omui UI/stonebreak/ui/components/house_slider.omui
+= - +UI/stonebreak/ui/components/house_slider.omui:5017d3001954
+fetch ui:omui/pause_menu.sbui Exports/pause.sbui
+= - +Exports/pause.sbui:5a949cf10ca8
+fetch ui:omui/pause_menu.sbui top.sbui
+= - +top.sbui:5a949cf10ca8
+fetch ui:script/graph_pause.omui Top.OMUI
+= - +Top.OMUI:e9bca22f32aa
+write UI/broken.omui "nothing"
+= - +UI/broken.omui:1785cfc3bc6a
+write UI/loose.lua "return 1"
+= - +UI/loose.lua:486d9affb60d
+write UI/demo/scripts/a.lua "return 1"
+= - +UI/demo/scripts/a.lua:486d9affb60d
+write UI/demo/themes/Dark.uss.json "{}"
+= - +UI/demo/themes/Dark.uss.json:44136fa355b3
+write UI/demo/.hidden/b.lua "return 1"
+= - +UI/demo/.hidden/b.lua:486d9affb60d
+write UI/demo/notes.txt "x"
+= - +UI/demo/notes.txt:2d711642b726
+write Elsewhere/c.lua "return 1"
+= - +Elsewhere/c.lua:486d9affb60d
+fetch editor:textures/leaf-10x6.png UI/demo/art/leaf.png
+= - +UI/demo/art/leaf.png:a8de70a94192
+fetch editor:textures/names-24x16.omt UI/demo/art/names.omt
+= - +UI/demo/art/names.omt:0cf2472c8094
+fetch editor:textures/names-24x16.omt "UI/demo/pics/Big Names.omt"
+= - +UI/demo/pics/Big Names.omt:0cf2472c8094
+fetch editor:textures/noise-16x16.png "Pictures/.odd name (1).png"
+= - +Pictures/.odd name (1).png:af002011a543
+fetch editor:textures/noise-16x16.png Pictures/target/x.png
+= - +Pictures/target/x.png:af002011a543
+fetch editor:textures/noise-16x16.png Pictures/.git/x.png
+= - +Pictures/.git/x.png:af002011a543
+fetch editor:textures/noise-16x16.png "Pictures/\u00c4pfel.PNG"
+= - +Pictures/Äpfel.PNG:af002011a543
+fetch editor:textures/noise-16x16.png loose.png
+= - +loose.png:af002011a543
+write UI/demo/art/broken.sprites.json "{}"
+= - +UI/demo/art/broken.sprites.json:44136fa355b3
+entries
+= - -> 9 screen UI/stonebreak/ui/pause_menu.omui stonebreak:ui/pause_menu Pause Menu | screen Top.OMUI stonebreak:ui/samples/graph_pause stonebreak:ui/samples/graph_pause | component UI/stonebreak/ui/components/house_slider.omui stonebreak:ui/components/house_slider House Slider | component UI/stonebreak/ui/components/stone_button.omui stonebreak:ui/components/stone_button Stone Button | export top.sbui - top.sbui | stylesheet UI/demo/themes/Dark.uss.json demo:themes/Dark Dark.uss.json | script UI/demo/scripts/a.lua demo:scripts/a a.lua | script UI/loose.lua - loose.lua | other UI/broken.omui - broken.omui
+images
+= . -> 7 image Pictures/.odd name (1).png project:pictures/_odd_name__1_ | image Pictures/Äpfel.PNG project:pictures/_pfel | sprites UI/demo/art/broken.sprites.json demo:art/broken | image UI/demo/art/leaf.png demo:art/leaf | texture UI/demo/art/names.omt demo:art/names | texture UI/demo/pics/Big Names.omt project:ui/demo/pics/big_names | image loose.png project:loose
+convention demo:ui/screens/a
+= . -> <project>/UI/demo/ui/screens/a.omui
+convention demo:a
+= . -> <project>/UI/demo/a.omui
+relative UI/x/../y.omui
+= . -> UI/y.omui
+relative ../y.omui
+= . -> null
+rows stonebreak:ui/components/stone_button
+= . -> 1 stonebreak:ui/components/stone_button component shared e8145aca 2242 UI/stonebreak/ui/components/stone_button.omui []
+rows stonebreak:ui/components/house_slider
+= . -> 1 stonebreak:ui/components/house_slider component shared 5017d300 4037 UI/stonebreak/ui/components/house_slider.omui []
+rows stonebreak:ui/pause_menu
+= . -> 0 
+rows demo:none
+= . -> 0 
+
+# One component in another, with a texture and a component that only the inner one knows
+new inner button_component demo:ui/inner "Inner"
+= 5d1ff76559f6* 0/0 []
+addimage UI/demo/art/leaf.png
+= fbd50551474f* 1/0 [] Add dependency demo:art/leaf
+prop label icon "\"demo:art/leaf\""
+= 8bf716fa1f85* 2/0 [] Set icon
+save
+= 325cbb3c9653 2/0 [] Set icon +UI/demo/ui/inner.omui:325cbb3c9653 -> saved <project>/UI/demo/ui/inner.omui ! Saved UI/demo/ui/inner.omui
+entries
+= 325cbb3c9653 2/0 [] Set icon -> 10 screen UI/stonebreak/ui/pause_menu.omui stonebreak:ui/pause_menu Pause Menu | screen Top.OMUI stonebreak:ui/samples/graph_pause stonebreak:ui/samples/graph_pause | component UI/stonebreak/ui/components/house_slider.omui stonebreak:ui/components/house_slider House Slider | component UI/demo/ui/inner.omui demo:ui/inner Inner | component UI/stonebreak/ui/components/stone_button.omui stonebreak:ui/components/stone_button Stone Button | export top.sbui - top.sbui | stylesheet UI/demo/themes/Dark.uss.json demo:themes/Dark Dark.uss.json | script UI/demo/scripts/a.lua demo:scripts/a a.lua | script UI/loose.lua - loose.lua | other UI/broken.omui - broken.omui
+rows demo:ui/inner
+= . -> 2 demo:ui/inner component shared 325cbb3c 1803 UI/demo/ui/inner.omui [demo:art/leaf] | demo:art/leaf image shared a8de70a9 190 UI/demo/art/leaf.png []
+new outer blank_component demo:ui/outer "Outer"
+= ef4718d4cfa7* 0/0 []
+addimage UI/demo/art/names.omt
+= c5653c6b0434* 1/0 [] Add dependency demo:art/names
+save
+= 34a569c07fdb 1/0 [] Add dependency demo:art/names +UI/demo/ui/outer.omui:34a569c07fdb -> saved <project>/UI/demo/ui/outer.omui ! Saved UI/demo/ui/outer.omui
+rows demo:ui/outer
+= 34a569c07fdb 1/0 [] Add dependency demo:art/names -> 0 
+close outer
+= 325cbb3c9653 2/0 [] Set icon
+close inner
+= -
+
+# Images of a document
+new screen blank_screen demo:ui/screen "Screen"
+= b3f3c213fe6e* 0/0 []
+choices
+= . -> 0 
+addimage UI/demo/art/leaf.png
+= 84b66af163fe* 1/0 [] Add dependency demo:art/leaf
+addimage UI/demo/art/leaf.png
+= .
+addimage "Pictures/.odd name (1).png"
+= ~cd666a4031c8* 2/0 [] Add dependency project:pictures/_odd_name__1_
+addimage UI/demo/art/names.omt
+= ~b57531a9728a* 3/0 [] Add dependency demo:art/names
+newsheet demo:art/leaf
+= ~5e59c05e2172* 4/0 [] Add dependency demo:art/leaf_sprites +UI/demo/art/leaf_sprites.sprites.json:5f3c0b13ae9a
+newsheet demo:art/leaf
+= ~5e59c05e2172* 4/0 [] Add dependency demo:art/leaf_sprites
+newsheet demo:art/none
+= . -> 'demo:art/none' is not a texture of this document
+choices
+= . -> 3 demo:art/leaf Textures demo:art/leaf image | demo:art/names Textures demo:art/names texture | project:pictures/_odd_name__1_ Textures project:pictures/_odd_name__1_ image
+savesheet demo:art/leaf_sprites {"format":"omui-sprites","version":1,"texture":"demo:art/leaf","width":10,"height":6,"sprites":[{"name":"b","x":0,"y":0,"w":4,"h":4},{"name":"a","x":4,"y":0,"w":4,"h":4}],"skins":[{"name":"s","normal":"a","hover":"b"}]}
+= ~ee251cb84ec0* 5/0 [] Edit sprite sheet demo:art/leaf_sprites +UI/demo/art/leaf_sprites.sprites.json:8ea52364a05b
+choices
+= ~ee251cb84ec0* 5/0 [] Edit sprite sheet demo:art/leaf_sprites -> 6 demo:art/leaf Textures demo:art/leaf image | demo:art/names Textures demo:art/names texture | project:pictures/_odd_name__1_ Textures project:pictures/_odd_name__1_ image | demo:art/leaf_sprites#a demo:art/leaf_sprites a sprites | demo:art/leaf_sprites#b demo:art/leaf_sprites b sprites | demo:art/leaf_sprites#s demo:art/leaf_sprites s sprites skin
+undo
+= ~5e59c05e2172* 4/1 [] Add dependency demo:art/leaf_sprites +UI/demo/art/leaf_sprites.sprites.json:5f3c0b13ae9a -> true ! Undo Edit sprite sheet demo:art/leaf_sprites
+choices
+= ~5e59c05e2172* 4/1 [] Add dependency demo:art/leaf_sprites -> 3 demo:art/leaf Textures demo:art/leaf image | demo:art/names Textures demo:art/names texture | project:pictures/_odd_name__1_ Textures project:pictures/_odd_name__1_ image
+redo
+= ~ee251cb84ec0* 5/0 [] Edit sprite sheet demo:art/leaf_sprites +UI/demo/art/leaf_sprites.sprites.json:8ea52364a05b -> true ! Redo Edit sprite sheet demo:art/leaf_sprites
+savesheet demo:art/leaf_sprites {"format":"omui-sprites","version":1,"texture":"demo:art/leaf","width":10,"height":6,"sprites":[{"name":"b","x":0,"y":0,"w":4,"h":4},{"name":"a","x":4,"y":0,"w":4,"h":4}],"skins":[{"name":"s","normal":"a","hover":"b"}]}
+= ~ee251cb84ec0* 6/0 [] Edit sprite sheet demo:art/leaf_sprites
+savesheet demo:art/leaf {"format":"omui-sprites","version":1,"texture":"demo:art/leaf","width":10,"height":6,"sprites":[]}
+= . ! 'demo:art/leaf' is not a sprite sheet of this document
+write UI/demo/art/leaf_sprites.sprites.json "{\"changed\":1}"
+= ~ee251cb84ec0* 6/0 [] Edit sprite sheet demo:art/leaf_sprites +UI/demo/art/leaf_sprites.sprites.json:84270a69039a
+undo
+= ~ee251cb84ec0* 6/0 [] Edit sprite sheet demo:art/leaf_sprites -> false ! Cannot undo Edit sprite sheet demo:art/leaf_sprites: 'UI/demo/art/leaf_sprites.sprites.json' changed outside this command; refusing to overwrite it
+savesheet demo:art/leaf_sprites {"format":"omui-sprites","version":1,"texture":"demo:art/leaf","width":10,"height":6,"sprites":[]}
+= ~5e59c05e2172* 7/0 [] Edit sprite sheet demo:art/leaf_sprites +UI/demo/art/leaf_sprites.sprites.json:5f3c0b13ae9a
+editable -
+= ~5e59c05e2172* 7/0 [] Edit sprite sheet demo:art/leaf_sprites -> - nowhere No texture selected
+editable none
+= . -> - nowhere No texture selected
+editable demo:art/names
+= . -> demo:art/names <project>/UI/demo/art/names.omt
+editable demo:art/leaf
+= . -> demo:art/leaf nowhere 'demo:art/leaf' is a flat PNG; the Texture Editor edits OMT textures (import the PNG into one to keep layers)
+editable demo:art/leaf_sprites#a
+= . -> demo:art/leaf nowhere 'demo:art/leaf' is a flat PNG; the Texture Editor edits OMT textures (import the PNG into one to keep layers)
+editable demo:art/leaf_sprites
+= . -> demo:art/leaf_sprites nowhere 'demo:art/leaf_sprites' is not a texture of this document
+editable demo:art/none
+= . -> demo:art/none nowhere 'demo:art/none' is not a texture of this document
+editable demo:art/none#a
+= . -> - nowhere Sprite sheet 'demo:art/none' requires no texture
+gone UI/demo/art/names.omt
+= ~5e59c05e2172* 7/0 [] Edit sprite sheet demo:art/leaf_sprites -UI/demo/art/names.omt
+editable demo:art/names
+= ~5e59c05e2172* 7/0 [] Edit sprite sheet demo:art/leaf_sprites -> demo:art/names nowhere 'demo:art/names' does not resolve
+addsheet UI/demo/art/broken.sprites.json
+= . -> Sprite sheet broken.sprites.json: ERROR MISSING_FIELD broken.sprites.json#/format: Required field 'format' is missing; ERROR MISSING_FIELD broken.sprites.json#/version: Required field 'version' is missing; ERROR MISSING_FIELD broken.sprites.json#/texture: Required field 'texture' is missing; ERROR MISSING_FIELD broken.sprites.json#/width: Required field 'width' is missing; ERROR MISSING_FIELD broken.sprites.json#/height: Required field 'height' is missing; ...
+write UI/demo/art/broken.sprites.json "{\"format\":\"omui-sprites\",\"version\":1,\"texture\":\"demo:art/gone\",\"width\":4,\"height\":4,\"sprites\":[]}"
+= ~5e59c05e2172* 7/0 [] Edit sprite sheet demo:art/leaf_sprites +UI/demo/art/broken.sprites.json:0747c6b5df18
+addsheet UI/demo/art/broken.sprites.json
+= ~5e59c05e2172* 7/0 [] Edit sprite sheet demo:art/leaf_sprites ! Sprite sheet UI/demo/art/broken.sprites.json draws from 'demo:art/gone', which is neither listed by this document nor found in the project
+write UI/demo/art/broken.sprites.json "{\"format\":\"omui-sprites\",\"version\":1,\"texture\":\"project:loose\",\"width\":4,\"height\":4,\"sprites\":[{\"name\":\"x\",\"x\":0,\"y\":0,\"w\":2,\"h\":2}]}"
+= ~5e59c05e2172* 7/0 [] Edit sprite sheet demo:art/leaf_sprites +UI/demo/art/broken.sprites.json:90e90cf8cba6
+addsheet UI/demo/art/broken.sprites.json
+= ~c33e793671d5* 8/0 [] Add sprite sheet demo:art/broken
+choices
+= . -> 5 demo:art/leaf Textures demo:art/leaf image | demo:art/names Textures demo:art/names texture | project:loose Textures project:loose image | project:pictures/_odd_name__1_ Textures project:pictures/_odd_name__1_ image | demo:art/broken#x demo:art/broken x sprites
+labels
+= . -> [Add sprite sheet demo:art/broken,Edit sprite sheet demo:art/leaf_sprites,Edit sprite sheet demo:art/leaf_sprites,Edit sprite sheet demo:art/leaf_sprites,Add dependency demo:art/leaf_sprites,Add dependency demo:art/names,Add dependency project:pictures/_odd_name__1_,Add dependency demo:art/leaf] []
+
+# What is wrong with documents
+diagnostics
+= . -> 4 error format - Source hints are project-relative paths: hidden segment '.odd name (1).png' (source directories ignore dot-files) (dependencies.json/dependencies/5/sourceHint) 0 - | error assets - Required dependency 'demo:art/names' was not found (looked in project) (dependencies.json) 0 - | error assets - Required dependency 'project:pictures/_odd_name__1_' was not found (looked in project) (dependencies.json) 0 - | warning assets - Texture 'project:loose' is now 16x16; the regions were authored for 4x4 (demo:art/broken/width) 0 -
+prop root icon "\"demo:art/broken#nosuch\""
+= ~3ca88fbc67d4* 9/0 [] Set icon
+diagnostics
+= . -> 5 error format - Source hints are project-relative paths: hidden segment '.odd name (1).png' (source directories ignore dot-files) (dependencies.json/dependencies/5/sourceHint) 0 - | error assets - Required dependency 'demo:art/names' was not found (looked in project) (dependencies.json) 0 - | error assets - Required dependency 'project:pictures/_odd_name__1_' was not found (looked in project) (dependencies.json) 0 - | error assets - 'demo:art/broken#nosuch': sprite sheet 'demo:art/broken' has no sprite or skin 'nosuch' (dependencies.json) 0 - | warning assets - Texture 'project:loose' is now 16x16; the regions were authored for 4x4 (demo:art/broken/width) 0 -
+create Label root - end
+= ~9b0a080dad85* 10/0 [label] Add Label
+bind label prop:text {"target":"prop:text","path":"","mode":"to-target"}
+= ~df05b1cd2e72* 11/0 [label] Bind prop:text
+create demo:gadget root - end
+= ~83848069bf68* 12/0 [gadget] Add demo:gadget
+create Label root - end {"style":{"opacity":5,"nonsense":1}}
+= ~1c31cb75c639* 13/0 [label_2] Add Label
+script main "local x = \nreturn {}"
+= ~5c81ffdd0330* 14/0 [label_2] Edit script main
+script other "ui.nothing()\nfoo()\n"
+= ~11552d3df816* 15/0 [label_2] Edit script other
+codebehind gone
+= ~aefd761000b4* 16/0 [label_2] Set code-behind gone
+clip a 1
+= ~41e5b9a7062c* 17/0 [label_2] Add animation a
+c a - "Key" ; key nobody style:opacity 0 1 linear
+= ~6eebc7490611* 18/0 [label_2] Key
+diagnostics
+= . -> 13 error format label Invalid data path '' (document.json/root/children/0/bindings/0/path) 0 - | error format gadget Invalid widget type 'demo:gadget' (document.json/root/children/1/type) 0 - | warning format label_2 Unknown style property 'nonsense' preserved (document.json/root/children/2/style/nonsense) 0 - | error format label_2 opacity: expected a number in [0, 1] (document.json/root/children/2/style/opacity) 0 - | error format - No script 'gone' in the archive (document.json/codeBehind) 0 - | error format - No node with id 'nobody' (animations/a.anim.json/tracks/0/target) 0 - | error format - Source hints are project-relative paths: hidden segment '.odd name (1).png' (source directories ignore dot-files) (dependencies.json/dependencies/5/sourceHint) 0 - | error assets - Required dependency 'demo:art/names' was not found (looked in project) (dependencies.json) 0 - | error assets - Required dependency 'project:pictures/_odd_name__1_' was not found (looked in project) (dependencies.json) 0 - | error assets - 'demo:art/broken#nosuch': sprite sheet 'demo:art/broken' has no sprite or skin 'nosuch' (dependencies.json) 0 - | warning assets - Texture 'project:loose' is now 16x16; the regions were authored for 4x4 (demo:art/broken/width) 0 - | error script - unexpected symbol near 'return' (main.lua:2) 2 main | warning script - ui.nothing is not part of ui API 1 (other.lua:1) 1 other
+openfile pause UI/stonebreak/ui/pause_menu.omui
+= dd7d955a2249 0/0 [] -> file
+diagnostics
+= . -> 3 error assets - Required dependency 'stonebreak:ui/scripts/common' was not found (looked in project) (dependencies.json) 0 - | error assets - Required dependency 'stonebreak:ui/textures/panel' was not found (looked in project) (dependencies.json) 0 - | error assets - Required dependency 'stonebreak:ui/themes/stone' was not found (looked in project) (dependencies.json) 0 -
+new clean menu_screen demo:ui/clean "Clean"
+= e35fb1c2853a* 0/0 []
+diagnostics
+= . -> 0 

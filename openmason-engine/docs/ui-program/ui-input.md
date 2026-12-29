@@ -9,7 +9,7 @@ One interaction model for every Stonebreak UI document. It is built on the runti
 | Runtime | native: `cenda/native/ui`, `cenda/native/paint` ([ui-native.md](ui-native.md) section 4); class names below that are not in the Java facade name rules of it |
 | Java facade | `openmason-engine/engine-ui/.../ui/runtime/{input,access}`, `ui/l10n` |
 | Game host | `com.stonebreak.ui.runtime.GameUiInput` (+ `GamepadUiSource`), called first by `input/MenuInputRouter` |
-| Editor host | `openmason-tool` `systems/uiPreview/UiDocumentPreviewPanel` via `PreviewInput` and `platform/ToolInputTap` |
+| Editor host | `cenda/apps/editor` `src/uidoc/stage.hpp` (`PreviewInput`) and `src/app/key_tap` |
 
 `UiDocumentView.input()` is the document's `UiInputRouter`. Hosts feed it raw input and fall through to gameplay
 or editor shortcuts only when it reports the input **unconsumed**.
@@ -426,7 +426,7 @@ its legacy implementation.
   - **Clock**: `UiFrameClock` is sampled once per frame (clamped to 0.1 s); routers, the `ui` clock and scripts all
     advance by it, and the `game` clock by the simulated time the world stepped (`GameLoop`).
 - **Editor**:
-  - `ToolInputTap` taps GLFW keys and chars ahead of ImGui, which chains to it.
+  - `KeyTap` (`cenda/apps/editor` `src/app/key_tap`) taps GLFW keys and chars ahead of ImGui, which chains to it.
   - The preview forwards keys and text only while its window has keyboard focus and no ImGui text field is active;
     losing that focus cancels interactions like a game window losing focus. Pointer moves are sent only when the
     pointer actually moves.

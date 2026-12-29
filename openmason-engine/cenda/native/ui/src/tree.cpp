@@ -32,12 +32,7 @@ std::pair<std::string_view, std::string_view> split_target(std::string_view targ
 
 std::string Widget::problem(const std::string& name, const Value& value) const {
     const WidgetProperty& p = properties.at(name);
-    if (!accepts(p.type, value)) return name + " expects " + std::string(word(p.type)) + ", got " + std::string(value.type_name());
-    const std::string* s = value.string();
-    if (p.keywords.empty() || s == nullptr || std::ranges::binary_search(p.keywords, *s)) return {};
-    std::string words;
-    for (const std::string& k : p.keywords) words += (words.empty() ? "" : ", ") + k;
-    return name + " expects one of [" + words + "]";
+    return property_problem(name, p.type, p.keywords, value);
 }
 
 WidgetTable WidgetTable::read(const Value& value) {

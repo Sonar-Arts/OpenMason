@@ -97,6 +97,42 @@ void objects() {
     mp_object_destroy(nullptr);
 }
 
+// A 2 x 1 GIF of two frames: red and green for 330 ms, then blue in the second pixel alone for 50 ms.
+void frames() {
+    const uint8_t gif[] = {'G', 'I', 'F', '8', '9', 'a', 2, 0, 1, 0, 0x91, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0,
+                           0x21, 0xF9, 4, 4, 33, 0, 0, 0, 0x2C, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 0x44, 0x0A, 0,
+                           0x21, 0xF9, 4, 4, 5, 0, 0, 0, 0x2C, 1, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x54, 0x01, 0, 0x3B};
+    const auto size = static_cast<int64_t>(sizeof gif);
+    CHECK(mp_frame_count(gif, size) == 2);
+    const uint32_t none = 0;
+    CHECK(mp_frame_count(reinterpret_cast<const uint8_t*>(&none), 4) == MP_ERR_FORMAT);
+    int32_t w = 0, h = 0, millis = 0;
+    uint8_t px[8] = {};
+    CHECK(mp_decode_frame(gif, size, 0, MP_RGBA_UNPREMUL, &w, &h, &millis, px, 8) == MP_OK && w == 2 && h == 1 && millis == 330);
+    CHECK(px[0] == 255 && px[1] == 0 && px[5] == 255 && px[4] == 0);
+    CHECK(mp_decode_frame(gif, size, 1, MP_RGBA_UNPREMUL, &w, &h, &millis, px, 8) == MP_OK && millis == 50);
+    CHECK(px[0] == 255 && px[6] == 255 && px[5] == 0);  // the first pixel is what is left of the frame before
+    CHECK(mp_decode_frame(gif, size, 2, MP_RGBA_UNPREMUL, &w, &h, &millis, px, 8) == MP_ERR_ARG);
+}
+
+// The stone is the same wherever it is asked for: the runtime's "panel" is this one (ui_looks.cpp).
+void stone() {
+    mp_surface* s = mp_raster_create(40, 40);
+    const float box[4] = {4, 4, 24, 24};
+    const uint32_t colors[7] = {0xFF6B6B6B, 0xFF1F1F1F, 0x38FFFFFF, 0x55000000, 0x66000000, 0x38000000, 0x22FFFFFF};
+    mp_draw_stone(s, box, 4, colors);
+    CHECK(mp_surface_color_at(s, 1, 1) == 0 && mp_surface_color_at(s, 16, 4) != 0xFF6B6B6B);  // outside; the rim
+    CHECK(mp_surface_color_at(s, 16, 30) >> 24 != 0 && mp_surface_color_at(s, 16, 30) >> 24 != 255);  // a shadow below
+    int plain = 0, speckled = 0;
+    for (int y = 8; y < 24; ++y) for (int x = 8; x < 24; ++x) ++(mp_surface_color_at(s, x, y) == 0xFF6B6B6B ? plain : speckled);
+    CHECK(plain > 50 && speckled > 10);
+    const uint32_t fill_only[7] = {0xFF6B6B6B, 0, 0, 0, 0, 0, 0};
+    mp_surface_clear(s, 0);
+    mp_draw_stone(s, box, 4, fill_only);
+    CHECK(mp_surface_color_at(s, 16, 30) == 0 && mp_surface_color_at(s, 16, 4) == 0xFF6B6B6B && mp_surface_color_at(s, 12, 12) == 0xFF6B6B6B);
+    mp_surface_destroy(s);
+}
+
 void errors() {
     CHECK(mp_raster_create(0, 4) == nullptr);
     CHECK(mp_raster_create(4, -1) == nullptr);
@@ -119,6 +155,8 @@ int main() {
     handshake();
     raster();
     objects();
+    frames();
+    stone();
     errors();
     if (failures != 0) {
         std::fprintf(stderr, "%d check(s) failed\n", failures);

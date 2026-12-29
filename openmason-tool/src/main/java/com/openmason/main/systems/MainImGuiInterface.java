@@ -61,7 +61,7 @@ public class MainImGuiInterface implements ProjectBrowserListener {
     private PropertyPanelImGui propertyPanelImGui;
     private ProjectBrowserImGui projectBrowserImGui;
 
-    private com.openmason.main.systems.uiEditor.view.UiEditorWorkspace uiEditor;
+    private com.openmason.main.systems.uiEditor.service.UiEditorSession uiEditor;
 
     private PreferencesWindow preferencesWindow; // Initialized after components
     private final AboutDialog aboutDialog;
@@ -587,13 +587,13 @@ public class MainImGuiInterface implements ProjectBrowserListener {
                 });
     }
 
-    public void setUiEditor(com.openmason.main.systems.uiEditor.view.UiEditorWorkspace uiEditor) {
+    public void setUiEditor(com.openmason.main.systems.uiEditor.service.UiEditorSession uiEditor) {
         this.uiEditor = uiEditor;
-        services.put(com.openmason.main.systems.uiEditor.view.UiEditorWorkspace.class, uiEditor);
+        services.put(com.openmason.main.systems.uiEditor.service.UiEditorSession.class, uiEditor);
     }
 
     /** The UI Editor workspace (#293; open UI documents, their runtimes), or null before composition. */
-    public com.openmason.main.systems.uiEditor.view.UiEditorWorkspace getUiEditor() {
+    public com.openmason.main.systems.uiEditor.service.UiEditorSession getUiEditor() {
         return uiEditor;
     }
 

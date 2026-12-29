@@ -2,6 +2,7 @@
 
 #include "app/cards.hpp"
 #include "app/ui.hpp"
+#include "app/uidoc/ui_thumbnails.hpp"
 #include "app/window.hpp"
 #include "core/embedded.hpp"
 #include "core/log.hpp"
@@ -35,13 +36,16 @@ public:
     bool unsaved() const override { return e_.session_.dirty(); }
     SaveResult save(bool over, std::string* error) override {
         capture();
-        return e_.session_.save(over, error);
+        const SaveResult r = e_.session_.save(over, error);
+        if (r == SaveResult::saved) e_.recorded_session_ = e_.session_.file().session();
+        return r;
     }
     SaveResult save_as(const fs::path& file, std::string* error) override {
         capture();
         const bool fresh = !e_.session_.is_open();
         if (!e_.session_.save_as(file, to_utf8(file.stem()), error)) return SaveResult::failed;
         if (fresh) e_.targets_.project_opened(e_.session_.target());
+        e_.recorded_session_ = e_.session_.file().session();
         e_.projects_.opened(e_.session_.path(), title());
         e_.browser_.refresh();
         return SaveResult::saved;
@@ -50,6 +54,7 @@ public:
 private:
     void capture() {
         e_.save_scenes();
+        e_.save_ui_documents();
         for (const WorkspaceInfo* w : e_.workspaces_.registry().all()) w->workspace->save_session(e_.session_);
         e_.workspaces_.save_session(e_.session_.file());
     }
@@ -61,7 +66,7 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
       plugins_(known_, targets_, paths.plugin_settings()), keys_(known_.commands, preferences_),
       projects_(paths.config / "recent-projects.json", projects_folder(preferences_, paths)),
       project_(std::make_shared<OpenProject>(*this)),
-      saving_(dialog_, known_, [this](std::string_view type) { return type == "omsc" ? scene_folder() : folder(); }),
+      saving_(dialog_, known_, [this](std::string_view type) { return type == "omsc" ? scene_folder() : type == "omui" ? uis_->folder() : folder(); }),
       browser_(known_, targets_, session_, preferences_,
                {[this](const Asset& a) { open_path(a.path); }, [this](std::string_view type) { return workspaces_.opener_of(type) != nullptr; },
                 [this](const fs::path& p) {
@@ -79,7 +84,12 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
       graphs_(std::make_shared<GraphWorkspace>(known_, targets_, session_, preferences_, saving_)),
       animations_(std::make_shared<AnimationWorkspace>(known_, targets_, session_, saving_)),
       textures_(std::make_shared<TextureWorkspace>(preferences_, saving_, dialog_)),
-      particles_(std::make_shared<FxWorkspace>(known_, targets_, saving_, dialog_, [this] { return folder(); })), faces_(*models_, *textures_, saving_, [this] { open_textures(); }),
+      particles_(std::make_shared<FxWorkspace>(known_, targets_, saving_, dialog_, [this] { return folder(); })),
+      uis_(std::make_shared<UiWorkspace>(
+          saving_, dialog_,
+          uidoc::StageGame{[this] { return game_uis_.now()->look(); }, [this](const uidoc::author::Archive& d) { return game_uis_.now()->fixture(d); }},
+          [this] { return session_.is_open() ? session_.root() : fs::path(); }, [this] { return &game_uis_.now()->game(); }, uidoc::Recovery::folder_in(paths_.data))),
+      faces_(*models_, *textures_, saving_, [this] { open_textures(); }),
       hub_(projects_, known_, dialog_,
            {[this](const fs::path& p) { open_path(p); },
             [this](const std::string& n, const fs::path& f, const ProjectTemplate& t, const std::string& g) { create_project(n, f, t, g); },
@@ -109,6 +119,8 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
     }
     targets_.on_change = [this] {
         browser_.refresh();
+        game_uis_.forget();
+        uis_->game_changed();
         const GameTarget* t = targets_.active();
         plugins_.event("targetChanged", Object{{"id", t ? Value(t->id) : Value()}});
     };
@@ -194,9 +206,16 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
         }
         return out;
     };
+    wire_ui_documents();
     saving_.on_saved = [this](const Savable& s) {
-        say("Saved " + s.title());
+        std::string left_out;
+        if (s.type() == "omp" && !not_saved_.empty()) {
+            for (const std::string& line : not_saved_) left_out += (left_out.empty() ? " - but " + std::to_string(not_saved_.size()) + " UI document(s) were NOT saved: " : "; ") + line;
+        }
+        say("Saved " + s.title() + left_out);
         browser_.refresh();
+        if (s.type() == "omt") uis_->shared().texture_saved(s.path());
+        if (s.type() == "omui") uis_->open_documents().project().entries(true);
         if (s.type() == "omo") models_->scenes().model_saved(s.path());
     };
     workspaces_.before_close = [this](const WorkspaceInfo& w, std::function<void()> close) {
@@ -207,12 +226,7 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
             close();
         });
     };
-    workspaces_.on_change = [this] {
-        if (!session_.is_open() || session_.dirty()) return;
-        ProjectFile now = session_.file();
-        workspaces_.save_session(now);
-        if (now.session() != session_.file().session()) session_.mark_dirty();
-    };
+    workspaces_.on_change = [this] { session_changed(); };
 }
 
 Editor::~Editor() {
@@ -249,6 +263,8 @@ void Editor::register_core() {
     };
     add_workspace(MeshWorkspace::kId, "Scene", false, MeshWorkspace::kLayoutVersion, models_, "MODELING", "Models, textures and scenes", "omo");
     workspaces_.openers().add(kCoreId, {"omsc", MeshWorkspace::kId});
+    add_workspace(UiWorkspace::kId, "UI", false, UiWorkspace::kLayoutVersion, uis_, "UI", "Game UI screens and components", "omui");
+    workspaces_.openers().add(kCoreId, {"sbui", UiWorkspace::kId});
     add_workspace(TextureWorkspace::kId, "Texture", true, TextureWorkspace::kLayoutVersion, textures_, "TEXTURE",
               "Texture Editor: paint .omt textures and per-face model textures", "omt");
     add_workspace(AnimationWorkspace::kId, "Animation", true, AnimationWorkspace::kLayoutVersion, animations_, "ANIMATION",
@@ -261,10 +277,12 @@ void Editor::register_core() {
               "FX Editor: author .omfx FX systems (emitters, module stacks, graphs) with a live preview", "omfx");
     add_workspace(Viewer::kId, "Viewer", true, Viewer::kLayoutVersion, viewer_, "", "Viewer: look at the project's models and the game's", "");
     workspaces_.open(Viewer::kId);
+    workspaces_.open(UiWorkspace::kId);
     workspaces_.open(MeshWorkspace::kId);
 
     register_model_commands();
     register_texture_commands();
+    register_ui_commands();
 
     // Commands have keys, and names in the preferences. The menus are pieces of their own, the Java editor's: most commands are in none.
     known_.menu_entries.add(kCoreId, {"core.file", "File", "", 0, false, [this] { draw_file_menu(); }});
@@ -301,15 +319,21 @@ void Editor::register_core() {
     file("model.import", "Import Model...", "", [this] { import_.start(folder()); });
     file("file.save", "Save", "Ctrl+S", [this] {
         // Asked for by itself, a scene without a file is saved where somebody says; only with everything else it finds a place of its own.
-        if (const auto what = active(); what->path().empty()) saving_.save_as(what);
+        if (document() && document()->type() == "omui") uis_->save_active();
+        else if (const auto what = active(); what->path().empty()) saving_.save_as(what);
         else saving_.save({what});
     }, [this] { return active() != nullptr; });
-    file("file.save_as", "Save As...", "Ctrl+Shift+S", [this] { saving_.save_as(active()); }, [this] { return active() != nullptr; });
+    file("file.save_as", "Save As...", "Ctrl+Shift+S", [this] {
+        if (document() && document()->type() == "omui") uis_->save_active_as();
+        else saving_.save_as(active());
+    }, [this] { return active() != nullptr; });
     file("file.save_all", "Save All", "Ctrl+Alt+S", [this] {
+        const std::string refused = uis_->flush();
         auto all = all_open();
         std::erase_if(all, [](const auto& s) { return !s->unsaved(); });
         saving_.save(std::move(all));
-    }, [this] { return std::ranges::any_of(all_open(), &Savable::unsaved); });
+        if (!refused.empty()) say("Not saved: " + refused);
+    }, [this] { return uis_->any_unsaved() || std::ranges::any_of(all_open(), &Savable::unsaved); });
     file("scene.new", "New Scene", "", [this] {
         in_hub_ = false;
         workspaces_.open(MeshWorkspace::kId);
@@ -336,7 +360,7 @@ void Editor::register_core() {
     const auto can = [this](bool (History::*question)() const) {
         return [this, question] {
             const Document* d = document();
-            return d && !ImGui::IsAnyMouseDown() && !(d == models_->active() && models_->working()) && (d->history().*question)();  // not in the middle of a drag
+            return d && !(d == uis_->documents()->active() && uis_->previewing()) && !ImGui::IsAnyMouseDown() && !(d == models_->active() && models_->working()) && (d->history().*question)();  // not in the middle of a drag
         };
     };
     command("Edit", "edit.undo", "Undo", "Ctrl+Z", [this] { document()->history().undo(); }, can(&History::can_undo));
@@ -395,9 +419,10 @@ void Editor::register_core() {
     for (const auto& [id, title, workspace] : std::initializer_list<std::array<const char*, 3>>{
              {"texture.open", "Texture Editor", TextureWorkspace::kId},
              {"animation.open", "Animation Editor", AnimationWorkspace::kId},
+             {"ui.open_editor", "UI Editor", UiWorkspace::kId},
+             {"particles.open", "Particle Editor", FxWorkspace::kId},
              {"character.open", "Character Editor", CharacterWorkspace::kId},
              {"graph.open", "Animation Graph Editor", GraphWorkspace::kId},
-             {"particles.open", "Particle Editor", FxWorkspace::kId},
              {"viewer.open", "Viewer", Viewer::kId}}) {
         command("Tools", id, title, "", [this, workspace] {
             in_hub_ = false;
@@ -440,7 +465,7 @@ std::vector<std::string> Editor::model_extensions() const {
 // Groups, names and keys are the Java editor's (ViewportKeybindActions), with what it did not have after them. Only snapping has another
 // key: Ctrl+Shift+S saves under another name here.
 void Editor::register_model_commands() {
-    const auto open = [this] { return !in_hub_ && workspaces_.active() == MeshWorkspace::kId && models_->active() != nullptr; };
+    const auto open = [this] { return !in_hub_ && workspaces_.in_use() == MeshWorkspace::kId && models_->active() != nullptr; };
     const auto add = [&](const char* category, const char* id, const char* title, const char* key, std::function<void()> run) {
         known_.commands.add(kCoreId, {id, title, category, MeshWorkspace::kId, *key ? *KeyChord::parse(key) : KeyChord{}, std::move(run), open});
     };
@@ -477,7 +502,7 @@ void Editor::register_model_commands() {
 
     // The Java editor's too (SceneKeybindActions). Its Undo and Redo are the ones for everything.
     SceneViewer* const s = &m->scenes();
-    const auto works = [this, s] { return !in_hub_ && workspaces_.active() == MeshWorkspace::kId && s->active() && !s->dragging(); };
+    const auto works = [this, s] { return !in_hub_ && workspaces_.in_use() == MeshWorkspace::kId && s->active() && !s->dragging(); };
     const auto in_scene = [&](const char* category, const char* id, const char* title, const char* key, std::function<void()> run) {
         known_.commands.add(kCoreId, {id, title, category, SceneViewer::kContext, *KeyChord::parse(key), std::move(run), works});
     };
@@ -502,7 +527,7 @@ void Editor::register_model_commands() {
 // Groups, names and keys are the Java editor's (TextureEditorKeybindActions). Its Undo, Redo, Save and Preferences are the ones for everything.
 void Editor::register_texture_commands() {
     TextureWorkspace* const t = textures_.get();
-    const auto in_front = [this] { return !in_hub_ && workspaces_.active() == TextureWorkspace::kId; };
+    const auto in_front = [this] { return !in_hub_ && workspaces_.in_use() == TextureWorkspace::kId; };
     const auto add = [&](const char* category, const char* id, const char* title, const char* key, std::function<void()> run, bool needs_texture = true) {
         known_.commands.add(kCoreId, {id, title, category, TextureWorkspace::kId, *KeyChord::parse(key), std::move(run),
                                       [in_front, t, needs_texture] { return in_front() && (!needs_texture || t->any()); }});
@@ -526,6 +551,76 @@ void Editor::register_texture_commands() {
     add("Tools", "texture.confirm", "Confirm Tool Action", "Enter", [t] { t->painter().confirm(); });
     add("Tools", "texture.confirm_numpad", "Confirm Tool Action (Numpad)", "Numpad Enter", [t] { t->painter().confirm(); });
     add("Tools", "texture.cancel", "Cancel Tool Action", "Esc", [t] { t->painter().cancel(); });
+}
+
+// Groups, names and keys are the Java editor's (UiKeybindActions). Its Undo, Redo, Save and Open are the ones for everything. A key that must not
+// do anything now does not fall through to a command for everything either: Ctrl+N would close the project.
+void Editor::register_ui_commands() {
+    UiWorkspace* const u = uis_.get();
+    uiwork::Shared* const s = &u->shared();
+    const auto add = [&](const char* category, const char* id, const char* title, const char* key, std::function<void()> run) {
+        known_.commands.add(kCoreId, {id, title, category, UiWorkspace::kId, *KeyChord::parse(key), [u, category, run = std::move(run)] {
+                                          if (u->takes_keys(category)) run();
+                                      }, [this] { return !in_hub_ && workspaces_.in_use() == UiWorkspace::kId; }});
+    };
+    add("Editing", "ui.delete", "Delete", "Del", [s] { s->delete_selection(); });
+    add("Editing", "ui.duplicate", "Duplicate", "Ctrl+D", [s] { s->duplicate_selection(); });
+    add("Editing", "ui.copy", "Copy", "Ctrl+C", [s] { s->copy_selection(); });
+    add("Editing", "ui.cut", "Cut", "Ctrl+X", [s] { s->cut_selection(); });
+    add("Editing", "ui.paste", "Paste", "Ctrl+V", [s] { s->paste(); });
+    add("Editing", "ui.rename", "Rename", "Key 291", [u] { u->rename_chosen(); });
+    add("Editing", "ui.forward", "Bring Forward", "Ctrl+Key 93", [s] { s->reorder_selection(1); });
+    add("Editing", "ui.backward", "Send Backward", "Ctrl+Key 91", [s] { s->reorder_selection(-1); });
+    add("Selection", "ui.select_all", "Select Siblings", "Ctrl+A", [s] { s->select_siblings(); });
+    add("Selection", "ui.deselect", "Deselect", "Esc", [s] { s->select("", false); });
+    add("Selection", "ui.select_parent", "Select Parent", "Shift+Enter", [s] { s->select_parent(); });
+    add("View", "ui.frame", "Frame Selection", "F", [u] { u->frame_chosen(); });
+    add("View", "ui.fit", "Fit Frame", "Key 268", [u] { u->fit_frame(); });
+    add("View", "ui.zoom100", "Zoom 100%", "Ctrl+1", [u] { u->zoom_actual(); });
+    add("View", "ui.preview", "Toggle Preview", "Key 294", [u] { u->toggle_preview(); });
+    add("File", "ui.new", "New Document", "Ctrl+N", [u] { u->create(); });
+    add("File", "ui.close", "Close Document", "Ctrl+W", [u] { u->close_active(); });
+}
+
+void Editor::wire_ui_documents() {
+    uis_->key_of = models_->key_of;
+    uis_->show = [this] {
+        in_hub_ = false;
+        workspaces_.open(UiWorkspace::kId);
+    };
+    uis_->home = [this] { return folder(); };
+    uis_->on_files = [this] { browser_.refresh(); };
+    uis_->on_session_change = [this] { session_changed(); };
+    uis_->reset_layout = [this] { workspaces_.reset_layout(UiWorkspace::kId); };
+    uis_->own_window = {[this] { return workspaces_.is_detached(UiWorkspace::kId); }, [this] { return workspaces_.can_detach(UiWorkspace::kId); }, [this] {
+                            if (workspaces_.is_detached(UiWorkspace::kId)) workspaces_.dock_back(UiWorkspace::kId);
+                            else workspaces_.detach(UiWorkspace::kId);
+                        }};
+    uiwork::Shared& shared = uis_->shared();
+    shared.open_texture = [this](const fs::path& omt) { return open_path(omt) ? std::string() : "Could not open " + to_utf8(omt.filename()); };
+    shared.theme_names = [this](std::string_view property) { return game_uis_.now()->theme_names(property); };
+    shared.shortcut = [this](std::string_view command) {
+        constexpr std::pair<std::string_view, std::string_view> kEverywhere[]{{"ui.undo", "edit.undo"}, {"ui.redo", "edit.redo"}, {"ui.save", "file.save"}, {"ui.open", "file.open"}};
+        const auto it = std::ranges::find(kEverywhere, command, &std::pair<std::string_view, std::string_view>::first);
+        return keys_.label_of(it == std::end(kEverywhere) ? command : it->second);
+    };
+    browser_.thumbnails().set_maker_source("omui", [this] { return uiwork::ui_thumbnails(game_uis_.now()); });
+}
+
+void Editor::save_ui_documents() {
+    not_saved_ = session_.is_open() ? uis_->save_with_project() : std::vector<std::string>();
+    for (const std::string& line : not_saved_) log_warning("Not saved with the project: {}", line);
+}
+
+std::optional<SessionState> Editor::session_now() const {
+    ProjectSession now = session_;
+    uis_->save_session(now);
+    workspaces_.save_session(now.file());
+    return now.file().session();
+}
+
+void Editor::session_changed() {
+    if (session_.is_open() && !session_.dirty() && session_now() != recorded_session_) session_.mark_dirty();
 }
 
 void Editor::open_textures() {
@@ -609,7 +704,7 @@ void Editor::say(std::string text) {
 
 Document* Editor::document() {
     if (in_hub_) return nullptr;
-    const WorkspaceInfo* w = workspaces_.registry().find(workspaces_.active());
+    const WorkspaceInfo* w = workspaces_.registry().find(workspaces_.in_use());
     const DocumentSet* d = w ? w->workspace->documents() : nullptr;
     return d ? d->active() : nullptr;
 }
@@ -652,6 +747,7 @@ bool Editor::open_project(const fs::path& file) {
     }
     workspaces_.restore_session(session_.file());
     if (workspaces_.active().empty()) workspaces_.open(Viewer::kId);
+    recorded_session_ = session_now();
     plugins_.event("projectOpened", Object{{"name", session_.file().name()}, {"path", to_utf8(session_.path())}, {"target", session_.target()}});
     return true;
 }
@@ -687,10 +783,17 @@ void Editor::close_project() {
     in_hub_ = true;
 }
 
-void Editor::after_saving(std::function<void()> then, SaveFlow::Leaving leaving) { saving_.before_closing(all_open(), std::move(then), leaving); }
+void Editor::after_saving(std::function<void()> then, SaveFlow::Leaving leaving) {
+    // Graphs their document does not take would be lost without a word.
+    if (const std::string left = uis_->flush(); !left.empty()) return say("Not saved: " + left);
+    saving_.before_closing(all_open(), std::move(then), leaving);
+}
 
 void Editor::ask_to_quit() {
-    after_saving([this] { quit_ = true; });
+    after_saving([this] {
+        uis_->close_documents();  // what was let go is not offered again
+        quit_ = true;
+    });
 }
 
 void Editor::title() {
@@ -704,14 +807,10 @@ void Editor::title() {
 
 void Editor::draw(float seconds) {
     title();
-    std::string context = in_hub_ || preferences_window_.in_front() ? "" : workspaces_.active();
-    const KeyChord key = pressed_key();
-    const WorkspaceInfo* active_workspace = in_hub_ ? nullptr : workspaces_.registry().find(context);
-    if (active_workspace && !active_workspace->workspace->command_context().empty()) context = active_workspace->workspace->command_context();
-    if (!ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel) &&
-        !(active_workspace && active_workspace->workspace->keeps(key))) {
-        keys_.dispatch(key, context);
-    }
+    const bool popup = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
+    const WorkspaceInfo* const in_use = in_hub_ ? nullptr : workspaces_.registry().find(workspaces_.in_use());
+    const bool later = in_use && in_use->workspace->panels_first();
+    if (!later) run_keys(!popup);
 
     const ImGuiViewport* v = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(v->WorkPos);
@@ -742,6 +841,17 @@ void Editor::draw(float seconds) {
     draw_dialogs();
     ImGui::End();
     preferences_window_.draw();
+    if (later) run_keys(!popup);
+}
+
+void Editor::run_keys(bool allowed) {
+    if (!allowed || ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel)) return;
+    std::string context = in_hub_ || preferences_window_.in_front() ? "" : workspaces_.in_use();
+    const KeyChord key = pressed_key();
+    const WorkspaceInfo* const w = in_hub_ ? nullptr : workspaces_.registry().find(context);
+    if (w && !w->workspace->command_context().empty()) context = w->workspace->command_context();
+    if (w && w->workspace->keeps(key)) return;
+    if (!keys_.dispatch(key, context) && w) w->workspace->keys_left();
 }
 
 // The Java editor's menus, entry for entry. What belongs to parts that are not here yet comes with them; nothing stands there greyed out
@@ -890,7 +1000,7 @@ void Editor::draw_file_menu() {
         if (ImGui::MenuItem(("Save " + what).c_str(), nullptr, false, front->unsaved())) saving_.save({model()});
         if (ImGui::MenuItem(("Save " + what + " As...").c_str())) saving_.save_as(model());
     } else {
-        item("Save " + what, "file.save", front && front->unsaved());
+        item("Save " + what, "file.save", front && (front->unsaved() || (front == uis_->documents()->active() && uis_->unsaved(*uis_->shared().doc()))));
         item("Save " + what + " As...", "file.save_as", front != nullptr);
     }
     ImGui::Separator();

@@ -101,6 +101,7 @@ Ui::Ui(GLFWwindow* window, const fs::path& ini) : window_(window), ini_(to_utf8(
     // A panel outside the main window keeps ImGui's own title bar and no other (ConfigViewportsNoDecoration stays on, as in the
     // Java editor): a window the window manager moves cannot be docked again.
     ImGui_ImplGlfw_InitForOpenGL(window_, true);
+    ImGui_ImplGlfw_SetCallbacksChainForAllWindows(true);  // KeyTap hears of keys in panels outside the main window, too
     ImGui_ImplOpenGL3_Init("#version 330 core");
 }
 

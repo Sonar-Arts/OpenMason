@@ -35,6 +35,12 @@ ImVec2 pair(std::string_view text) {
     return {static_cast<float>(x), static_cast<float>(y)};
 }
 
+// As that file names a window: "uiPalette" for "Palette###uiPalette".
+std::string_view stored(std::string_view window) {
+    const std::size_t at = window.find("###");
+    return at == std::string_view::npos ? window : window.substr(at + 3);
+}
+
 ImGuiID tab_of(const char* window) { return ImHashStr("#TAB", 0, ImHashStr(window)); }
 
 }  // namespace
@@ -82,6 +88,7 @@ std::optional<JavaLayout> JavaLayout::parse(std::string_view ini, std::span<cons
             n.shown = number(field(line, "Selected="));
             n.size = pair(field(line, n.parent ? "SizeRef=" : "Size="));
             n.middle = field(line, "CentralNode=") == "1";
+            n.bare = field(line, "NoTabBar=") == "1";
             const std::string_view split = field(line, "Split=");
             n.split = split == "X" || split == "Y" ? split[0] : '\0';
             if (all.emplace(n.id, n).second) order.push_back(n.id);
@@ -100,7 +107,7 @@ std::optional<JavaLayout> JavaLayout::parse(std::string_view ini, std::span<cons
     };
     std::map<ImGuiID, int> votes;
     for (const JavaPanel& p : panels) {
-        const auto it = places.find(p.java);
+        const auto it = places.find(stored(p.java));
         if (const ImGuiID root = it == places.end() ? 0 : root_of(it->second.node)) ++votes[root];
     }
     if (votes.empty()) return std::nullopt;
@@ -119,12 +126,12 @@ std::optional<JavaLayout> JavaLayout::parse(std::string_view ini, std::span<cons
         if (const std::size_t n = out.nodes_[i].children.size(); n != 0 && (n != 2 || !out.nodes_[i].split)) return std::nullopt;
     }
     for (const JavaPanel& p : panels) {
-        const auto place = places.find(p.java);
+        const auto place = places.find(stored(p.java));
         const auto node = place == places.end() ? at.end() : at.find(place->second.node);
         if (node == at.end() || !out.nodes_[node->second].children.empty()) out.homeless_.push_back(p.panel);
         else out.nodes_[node->second].panels.push_back(p);
     }
-    for (Node& n : out.nodes_) std::ranges::stable_sort(n.panels, {}, [&](const JavaPanel& p) { return places.find(p.java)->second.order; });
+    for (Node& n : out.nodes_) std::ranges::stable_sort(n.panels, {}, [&](const JavaPanel& p) { return places.find(stored(p.java))->second.order; });
     // The first panel a workspace names is its middle; the Java editor's may have lost its place.
     const auto middle = std::ranges::find_if(out.nodes_, [](const Node& n) { return n.middle && !n.panels.empty(); });
     if (middle == out.nodes_.end()) {
@@ -152,6 +159,7 @@ void JavaLayout::split(std::size_t node, ImGuiID into, float scale_x, float scal
         Workspaces::dock_tabs(into, tabs);
         const auto front = std::ranges::find_if(n.panels, [&](const JavaPanel& p) { return tab_of(p.java) == n.shown; });
         Workspaces::show_first(into, front == n.panels.end() ? tabs.front() : front->panel);
+        if (ImGuiDockNode* const leaf = ImGui::DockBuilderGetNode(into); leaf && n.bare && tabs.size() == 1) leaf->SetLocalFlags(leaf->LocalFlags | ImGuiDockNodeFlags_NoTabBar);
         return;
     }
     const std::size_t a = n.children[0], b = n.children[1];
