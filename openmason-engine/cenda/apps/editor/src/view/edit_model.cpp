@@ -34,10 +34,12 @@ void EditModel::clear_pictures() {
 
 void EditModel::follow(const MeshDocument& d, const MeshDocument::Changes& changes) {
     if (changes.pictures) send_pictures(d);
-    const bool derived = (changes.flags & MED_DERIVED) != 0;
+    const bool derived = (changes.flags & MED_DERIVED) != 0, keys = (changes.flags & MED_KEYS) != 0;
+    if (derived) check(mmd_mesh_morphs(mesh_.get(), nullptr));  // they are for corners that go now
     if (derived || (changes.flags & MED_MOVED)) send_corners(d, changes, derived);
     // The order of the triangles goes by material.
-    if (derived || changes.pictures || (changes.flags & (MED_TRIANGLES | MED_TEXTURES))) send_triangles(d);
+    if (derived || changes.pictures || keys || (changes.flags & (MED_TRIANGLES | MED_TEXTURES))) send_triangles(d);
+    if (derived || keys) send_keys(d);
     if (derived || (changes.flags & MED_BAKED)) bind_parts(d);
     if (derived || (changes.flags & MED_NORMALS)) send_normals(d);
     if (changes.flags) ++version_;
@@ -69,6 +71,8 @@ void EditModel::send_triangles(const MeshDocument& d) {
     const auto indices = d.derived<std::int32_t>(CO_MESH_A_TRI_INDICES), faces = d.derived<std::int32_t>(CO_MESH_A_TRI_FACE_IDS);
     plan_.reset();
     table_.reset();
+    groups_.reset();
+    mask_ = 0;
     if (faces.empty()) return check(mmd_mesh_indices(mesh_.get(), nullptr, 0));
 
     std::vector<co_face_mapping> mappings(static_cast<std::size_t>(med_mappings(d.model(), nullptr, nullptr, 0)));
@@ -85,6 +89,23 @@ void EditModel::send_triangles(const MeshDocument& d) {
     }
     plan_.reset(mmd_plan_sorted(materials.data(), size32(materials.size()), nullptr, order.data()));
     if (!plan_) throw std::runtime_error(mmd_last_error());
+    if (med_group_count(d.model()) > 0) {
+        // The triangles of a group together, within those of a material: then a hidden one is a few runs less.
+        std::vector<std::int32_t> by_material, keys;
+        for (const std::int32_t t : order) {
+            const auto from = static_cast<std::size_t>(t);
+            by_material.insert(by_material.end(), {indices[from * 3], indices[from * 3 + 1], indices[from * 3 + 2]});
+            keys.push_back(materials[from]);
+        }
+        groups_.reset(med_group_mask(d.model(), by_material.data(), size32(by_material.size()), keys.data()));
+        const std::int32_t* moved = nullptr;
+        if (groups_ && co_mask_permutation(groups_.get(), &moved) == size32(order.size())) {
+            plan_.reset(mmd_plan_sorted(materials.data(), size32(materials.size()), groups_.get(), order.data()));
+            if (!plan_) throw std::runtime_error(mmd_last_error());
+            const std::vector<std::int32_t> sorted = order;
+            for (std::size_t t = 0; t < order.size(); ++t) order[t] = sorted[static_cast<std::size_t>(moved[t])];
+        }
+    }
 
     const auto loops = d.derived<std::int32_t>(CO_MESH_A_LOOP_VERTICES), offsets = d.derived<std::int32_t>(CO_MESH_A_LOOP_OFFSETS),
                slots = d.derived<std::int32_t>(CO_MESH_A_CORNER_FACES), edges = d.derived<std::int32_t>(CO_MESH_A_CORNER_EDGES);
@@ -119,6 +140,23 @@ void EditModel::bind_parts(const MeshDocument& d) {
     const std::int32_t corners = size32(d.derived<float>(CO_MESH_A_CORNER_POSITIONS).size() / 3);
     if (corners == 0 || b.corner_count != corners) return check(mmd_mesh_skin(mesh_.get(), nullptr, 0, nullptr, 0));
     check(mmd_mesh_skin(mesh_.get(), reinterpret_cast<const std::uint32_t*>(b.ranges), corners, b.influences, b.influence_count));
+}
+
+void EditModel::send_keys(const MeshDocument& d) {
+    check(mmd_mesh_morphs(mesh_.get(), nullptr));
+    keys_.reset(med_key_targets(d.model()));
+    if (keys_ && cr_morphs_vertex_count(keys_.get()) > 0) check(mmd_mesh_morphs(mesh_.get(), keys_.get()));
+}
+
+void EditModel::show(const MeshDocument& d, const ShapePreview& preview) {
+    std::vector<float> values = preview.values(*d.state());
+    std::vector<const char*> hidden;
+    for (const std::string& group : preview.hidden()) hidden.push_back(group.c_str());
+    const std::int32_t mask = plan_ && groups_ ? mmd_plan_mask(plan_.get(), hidden.data(), size32(hidden.size()), nullptr, 0) : 0;
+    check(mask);
+    if (values != values_ || mask != mask_) ++version_;
+    values_ = std::move(values);
+    mask_ = mask;
 }
 
 void EditModel::send_normals(const MeshDocument& d) {
@@ -169,6 +207,8 @@ Pickable EditModel::pickable(const Mat4& placed) const {
     }
     p.parts = {1};
     p.placed = placed;
+    p.mask = mask_;
+    p.cage = mask_ != 0 || keys_ != nullptr;
     p.version = version_;
     return p;
 }
@@ -177,6 +217,11 @@ mmd_draw EditModel::draw(const Pickable& p) const {
     mmd_draw d{};
     d.mesh = p.mesh;
     d.plan = p.plan;
+    d.mask = p.mask;
+    if (keys_ && values_.size() == static_cast<std::size_t>(cr_morphs_target_count(keys_.get()))) {
+        d.weights = values_.data();
+        d.weight_count = size32(values_.size());
+    }
     d.instances = 1;
     d.joints = p.joints.data();
     d.joint_count = size32(p.joints.size() / 16);

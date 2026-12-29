@@ -442,157 +442,6 @@ std::map<std::string, Matrix> effective_matrices(const std::vector<co_part>& par
 
 }  // namespace
 
-struct BoneFrames {
-    struct Bone {
-        std::string id, name, parent;
-        std::array<float, 3> origin{}, pos{}, rot{}, endpoint{};
-    };
-    med_model* model = nullptr;
-    std::vector<Bone> bones;
-    std::unordered_map<std::string, std::int32_t> by_id;
-    std::vector<std::int32_t> parent, root;
-    std::vector<Matrix> tail;
-    std::unordered_set<std::string> resolving;
-    std::string error;
-
-    explicit BoneFrames(const std::vector<co_bone>& records);
-    std::int32_t tail_for(const char* id, float out[16]) noexcept;
-    static std::int32_t parent_callback(void* user, const char* id, float out[16]) noexcept;
-};
-
-void check_bones(const std::shared_ptr<BoneFrames>& bones) {
-    if (!bones || bones->error.empty()) return;
-    std::string error = std::exchange(bones->error, {});
-    throw std::runtime_error(error);
-}
-
-BoneFrames::BoneFrames(const std::vector<co_bone>& records) {
-    bones.reserve(records.size());
-    for (const co_bone& record : records) {
-        Bone b;
-        b.id = text(record.id);
-        b.name = text(record.name);
-        b.parent = text(record.parent_bone_id);
-        std::copy_n(record.origin, 3, b.origin.begin());
-        std::copy_n(record.pos, 3, b.pos.begin());
-        std::copy_n(record.rot, 3, b.rot.begin());
-        std::copy_n(record.endpoint, 3, b.endpoint.begin());
-        by_id[b.id] = static_cast<std::int32_t>(bones.size());
-        bones.push_back(std::move(b));
-    }
-    if (bones.empty()) return;
-    const std::int32_t n = static_cast<std::int32_t>(bones.size());
-    parent.assign(bones.size(), -1);
-    root.resize(bones.size());
-    for (std::int32_t i = 0; i < n; ++i) {
-        if (blank(bones[static_cast<std::size_t>(i)].parent)) continue;
-        const auto it = by_id.find(bones[static_cast<std::size_t>(i)].parent);
-        if (it != by_id.end() && it->second != i) parent[static_cast<std::size_t>(i)] = it->second;
-    }
-    // BoneStore cuts a cycle at the joint where its walk detects it.
-    std::vector<std::int32_t> state(bones.size(), 0);
-    for (std::int32_t start = 0; start < n; ++start) {
-        if (state[static_cast<std::size_t>(start)] != 0) continue;
-        std::vector<std::int32_t> walk;
-        std::int32_t cur = start;
-        while (cur >= 0 && state[static_cast<std::size_t>(cur)] == 0) {
-            state[static_cast<std::size_t>(cur)] = 1;
-            walk.push_back(cur);
-            std::int32_t next = parent[static_cast<std::size_t>(cur)];
-            if (next >= 0 && state[static_cast<std::size_t>(next)] == 1) {
-                parent[static_cast<std::size_t>(cur)] = -1;
-                next = -1;
-            }
-            cur = next;
-        }
-        for (const std::int32_t w : walk) state[static_cast<std::size_t>(w)] = 2;
-    }
-    for (std::int32_t i = 0; i < n; ++i) {
-        std::int32_t r = i;
-        while (parent[static_cast<std::size_t>(r)] >= 0) r = parent[static_cast<std::size_t>(r)];
-        root[static_cast<std::size_t>(i)] = r;
-    }
-    std::vector<RigInput> inputs;
-    inputs.reserve(bones.size());
-    for (std::int32_t i = 0; i < n; ++i) {
-        const Bone& b = bones[static_cast<std::size_t>(i)];
-        RigInput in;
-        in.id = b.id;
-        in.name = b.name;
-        in.desc.parent = parent[static_cast<std::size_t>(i)];
-        in.desc.kind = CR_JOINT_BONE;
-        std::ranges::fill(in.desc.scale, 1.0f);
-        std::copy(b.origin.begin(), b.origin.end(), in.desc.origin);
-        std::copy(b.pos.begin(), b.pos.end(), in.desc.pos);
-        std::copy(b.rot.begin(), b.rot.end(), in.desc.rot_deg);
-        std::copy(b.endpoint.begin(), b.endpoint.end(), in.desc.endpoint);
-        inputs.push_back(std::move(in));
-    }
-    Rig rig = create_rig(inputs);
-    if (!rig) cr_fail();
-    const std::vector<float> frames = rest_world(rig.get(), true);
-    tail.reserve(bones.size());
-    for (std::size_t i = 0; i < bones.size(); ++i) tail.push_back(Matrix::from16(frames.data() + i * 16));
-}
-
-std::int32_t BoneFrames::parent_callback(void* user, const char* id, float out[16]) noexcept {
-    return user ? static_cast<BoneFrames*>(user)->tail_for(id, out) : -1;
-}
-
-std::int32_t BoneFrames::tail_for(const char* id, float out[16]) noexcept {
-    try {
-        if (!id || !out) return -1;
-        if (!model) {
-            error = "the model is not available for a bone parent";
-            return -1;
-        }
-        const auto found = by_id.find(id);
-        if (found == by_id.end()) return -1;
-        const std::int32_t i = found->second;
-        Matrix external;  // JOML's identity, including its property bits
-        const std::int32_t r = root[static_cast<std::size_t>(i)];
-        const Bone& root_bone = bones[static_cast<std::size_t>(r)];
-        if (!blank(root_bone.parent) && !by_id.contains(root_bone.parent) && resolving.insert(root_bone.id).second) {
-            struct Guard {
-                std::unordered_set<std::string>& set;
-                const std::string& id;
-                ~Guard() { set.erase(id); }
-            } guard{resolving, root_bone.id};
-            std::int32_t place = -1;
-            for (std::int32_t p = 0; p < med_part_count(model); ++p) {
-                med_part part{};
-                if (med_part_at(model, p, &part) != MED_OK) {
-                    error = med_last_error();
-                    return -1;
-                }
-                if (text(part.id) == root_bone.parent) {
-                    place = p;
-                    break;
-                }
-            }
-            if (place >= 0) {
-                float matrix[16];
-                const std::int32_t known = med_part_world(model, place, matrix);
-                if (known < 0) {
-                    error = med_last_error();
-                    if (error.empty()) error = "could not read a part's world matrix";
-                    return -1;
-                }
-                external = Matrix::of(matrix, known);
-            }
-        }
-        const Matrix result = external * tail[static_cast<std::size_t>(i)];
-        std::memcpy(out, result.m, sizeof result.m);
-        return 0;  // unknown properties are always safe for the native parent callback
-    } catch (const std::exception& e) {
-        error = e.what();
-        return -1;
-    } catch (...) {
-        error = "could not resolve a bone parent";
-        return -1;
-    }
-}
-
 std::string random_id() {
     std::random_device rd;
     std::mt19937_64 rng((static_cast<std::uint64_t>(rd()) << 32) ^ static_cast<std::uint64_t>(rd()));
@@ -764,7 +613,6 @@ RestoreResult restore_parts(MeshFile& out, const std::vector<co_part>& entries, 
     med_change change{};
     med_ok(med_parts_replace(out.model.get(), descriptors.empty() ? nullptr : descriptors.data(),
                              geometries.empty() ? nullptr : geometries.data(), static_cast<std::int32_t>(descriptors.size()), &change));
-    check_bones(out.bones);
     for (const co_part& entry : entries) {
         const std::int32_t place = part_by_id(out.model.get(), text(entry.id));
         if (place < 0) continue;
@@ -802,7 +650,6 @@ void add_single_part(MeshFile& out, const DocArray<float>& positions, const DocA
     const med_geometry geometry = s.geometry();
     med_change change{};
     med_nonnegative(med_part_add(out.model.get(), &part, &geometry, &change));
-    check_bones(out.bones);
 }
 
 std::shared_ptr<const MeshPicture> read_picture(const co_doc* doc, const co_material& material) {
@@ -886,11 +733,10 @@ MeshFile read_mesh(std::string_view omo, const NewId& new_id) {
     const std::vector<co_face_mapping> mappings = records<co_face_mapping>(out.read.get(), co_doc_face_mappings_get);
     const bool legacy = positions.values.empty() || indices.values.empty();
 
-    out.bones = std::make_shared<BoneFrames>(bones);
     out.model.reset(med_create(0));
     if (!out.model) med_fail();
-    out.bones->model = out.model.get();
-    med_set_parents(out.model.get(), &BoneFrames::parent_callback, out.bones.get());
+    med_change bones_change{};
+    med_ok(med_rig_load_bones(out.model.get(), out.read.get(), &bones_change));  // parts may hang from them
     med_defer_begin(out.model.get());
     bool deferred = true;
     try {
@@ -931,14 +777,13 @@ MeshFile read_mesh(std::string_view omo, const NewId& new_id) {
         if (deferred) {
             med_change ignored{};
             med_ok(med_defer_end(out.model.get(), &ignored));
-            check_bones(out.bones);
         }
         throw;
     }
-    check_bones(out.bones);
     med_change shading_change{};
     med_ok(med_shading_load(out.model.get(), out.read.get(), 0, &shading_change));
-    check_bones(out.bones);
+    med_change rig_change{};
+    med_ok(med_rig_load(out.model.get(), out.read.get(), &rig_change));
     return out;
 }
 namespace {
@@ -1205,10 +1050,6 @@ struct WrittenPart {
     std::array<std::int32_t, 4> span{};
     std::int32_t index = 0;
 };
-struct RemapInfo {
-    std::int32_t geometry_vertices = 0;
-    std::vector<med_grown> grown;
-};
 using RowPairs = std::vector<std::pair<std::int32_t, std::int32_t>>;  // written local, source local
 
 std::vector<RowPairs> make_remaps(med_model* model, const std::vector<WrittenPart>& written,
@@ -1241,26 +1082,11 @@ std::vector<RowPairs> make_remaps(med_model* model, const std::vector<WrittenPar
             }
         }
     }
-    std::vector<RemapInfo> infos(written.size());
-    for (std::size_t i = 0; i < written.size(); ++i) {
-        med_geometry geometry{};
-        med_ok(med_part_geometry(model, written[i].index, &geometry));
-        infos[i].geometry_vertices = geometry.vertex_count;
-        const med_grown* grown = nullptr;
-        const std::int32_t count = med_part_grown(model, written[i].index, &grown);
-        med_nonnegative(count);
-        if (count > 0 && !grown) med_fail();
-        if (count > 0) infos[i].grown.assign(grown, grown + count);
-        if (infos[i].grown.size() > static_cast<std::size_t>(infos[i].geometry_vertices))
-            throw std::runtime_error("a part's grown-vertex records are inconsistent");
-    }
     std::vector<RowPairs> out(written.size());
     for (std::size_t i = 0; i < written.size(); ++i) {
         const WrittenPart& wp = written[i];
         const PartInfo& part = current[static_cast<std::size_t>(wp.index)];
-        const RemapInfo& info = infos[i];
-        if (wp.span[1] <= 0 || info.geometry_vertices <= 0) continue;
-        const std::int32_t first_grown = java_sub(info.geometry_vertices, static_cast<std::int32_t>(info.grown.size()));
+        if (wp.span[1] <= 0) continue;
         for (std::int32_t local = 0; local < wp.span[1]; ++local) {
             const std::int32_t c = java_add(wp.span[0], local);
             if (c < 0 || static_cast<std::size_t>(c) >= corners || static_cast<std::size_t>(c) >= sources.size()) continue;
@@ -1268,24 +1094,7 @@ std::vector<RowPairs> make_remaps(med_model* model, const std::vector<WrittenPar
             const std::int32_t source = sources[static_cast<std::size_t>(c)];
             const std::int64_t source_end = static_cast<std::int64_t>(part.vertex_start) + part.vertex_count;
             if (source < part.vertex_start || static_cast<std::int64_t>(source) >= source_end) continue;
-            std::int32_t s = java_sub(source, part.vertex_start);
-            if (s < 0 || s >= info.geometry_vertices) continue;
-            bool usable = true;
-            std::int32_t steps = 0;
-            while (s >= first_grown && s < info.geometry_vertices) {
-                if (steps++ > static_cast<std::int32_t>(info.grown.size())) {
-                    usable = false;
-                    break;
-                }
-                const med_grown& grown = info.grown[static_cast<std::size_t>(s - first_grown)];
-                const std::int32_t next = grown.t < 0.5f ? grown.a : grown.b;
-                if (next < 0 || next >= info.geometry_vertices || next == s) {
-                    usable = false;
-                    break;
-                }
-                s = next;
-            }
-            if (usable) out[i].push_back({local, s});
+            out[i].push_back({local, java_sub(source, part.vertex_start)});
         }
     }
     return out;
@@ -1308,8 +1117,7 @@ struct SkinSoup {
     std::vector<SoupPart> parts;
 };
 
-SkinSoup make_skin_soup(const SkinData& skin, const std::vector<PartInfo>& current,
-                        const std::unordered_set<std::string>& live) {
+SkinSoup make_skin_soup(const SkinData& skin, const std::vector<PartInfo>& current) {
     std::unordered_map<std::string, std::int32_t> vertex_counts;
     for (const PartInfo& part : current) vertex_counts[part.id] = part.vertex_count;
     std::vector<SoupPart> raw_parts;
@@ -1344,7 +1152,6 @@ SkinSoup make_skin_soup(const SkinData& skin, const std::vector<PartInfo>& curre
                 const std::int32_t reg = raw.joints[k];
                 if (reg < 0 || static_cast<std::size_t>(reg) >= skin.joint_ids.size()) continue;
                 const std::string& id = skin.joint_ids[static_cast<std::size_t>(reg)];
-                if (!live.contains(id)) continue;
                 auto [it, inserted] = remap.try_emplace(id, static_cast<std::int32_t>(out.joint_ids.size()));
                 if (inserted) out.joint_ids.push_back(id);
                 row.joints.push_back(it->second);
@@ -1367,17 +1174,13 @@ struct SkinOutPart {
     std::vector<SkinOutRow> rows;
 };
 
-void write_skin(co_doc* doc, const MeshFile& file, const SkinData& skin, const std::vector<WrittenPart>& written,
+void write_skin(co_doc* doc, const SkinData& skin, const std::vector<WrittenPart>& written,
                 const std::vector<RowPairs>& remaps, const std::vector<PartInfo>& current) {
     if (written.empty() || skin.part_ids.empty()) {
         clear_skin(doc);
         return;
     }
-    std::unordered_set<std::string> live;
-    for (const PartInfo& part : current) live.insert(part.id);
-    if (file.bones)
-        for (const BoneFrames::Bone& bone : file.bones->bones) live.insert(bone.id);
-    const SkinSoup soup = make_skin_soup(skin, current, live);
+    const SkinSoup soup = make_skin_soup(skin, current);
     std::vector<SkinOutPart> out_parts;
     for (std::size_t i = 0; i < written.size(); ++i) {
         const SoupPart* source = nullptr;
@@ -1713,15 +1516,16 @@ void save_shading(med_model* model, co_doc* doc) {
 }
 
 void write_parts_and_vertex_data(const MeshFile& file, co_doc* doc, const std::vector<PartInfo>& current,
-                                 const std::vector<PartInfo>& originals, const MeshView& mesh,
-                                 const std::vector<co_part>& read_parts) {
-    const SkinData skin = read_skin(file.read.get());
-    const GroupDataSet groups = read_groups(file.read.get());
-    const MorphDataSet morphs = read_morphs(file.read.get());
+                                 const std::vector<PartInfo>& originals, const MeshView& mesh) {
+    // The engine writes the rows by the vertices of its parts; those of the file are other ones.
+    med_ok(med_rig_save(file.model.get(), doc));
+    const SkinData skin = read_skin(doc);
+    const GroupDataSet groups = read_groups(doc);
+    const MorphDataSet morphs = read_morphs(doc);
     bool always_write = false;
     if (current.size() == 1) {
         const std::string& id = current.front().id;
-        always_write = (!read_parts.empty() && skin.has_weight_for(id)) || !groups.groups.empty() || !morphs.morphs.empty();
+        always_write = skin.has_weight_for(id) || !groups.groups.empty() || !morphs.morphs.empty();
     }
     const bool any_hidden = std::ranges::any_of(originals, [](const PartInfo& p) { return !p.visible; });
     const bool write_entries = !current.empty() &&
@@ -1767,16 +1571,8 @@ void write_parts_and_vertex_data(const MeshFile& file, co_doc* doc, const std::v
         out.locked = part.locked ? 1 : 0;
     }
     co_ok(co_doc_parts_set(doc, raw.empty() ? nullptr : raw.data(), static_cast<std::int32_t>(raw.size())));
-    if (read_parts.empty()) {
-        // A partless input has no saved part identity to carry rows to; empty groups and morphs still keep their slots.
-        clear_skin(doc);
-        const std::vector<RowPairs> no_rows(written.size());
-        write_groups(doc, groups, written, no_rows);
-        write_morphs(doc, morphs, written, no_rows);
-        return;
-    }
     const std::vector<RowPairs> remaps = make_remaps(file.model.get(), written, current, mesh);
-    write_skin(doc, file, skin, written, remaps, current);
+    write_skin(doc, skin, written, remaps, current);
     write_groups(doc, groups, written, remaps);
     write_morphs(doc, morphs, written, remaps);
 }
@@ -1785,7 +1581,6 @@ std::string write_visible(const MeshFile& file, const std::vector<PartInfo>& ori
     Mesh derived(med_derived(file.model.get()));
     const MeshView mesh = mesh_view(derived.get());
     Doc doc = make_output_doc(file, mesh);
-    const std::vector<co_part> read_parts = records<co_part>(file.read.get(), co_doc_parts_get);
     const std::vector<co_material> read_materials = records<co_material>(file.read.get(), co_doc_materials_get);
     write_face_textures(file, doc.get(), read_materials);
     std::vector<PartInfo> current = part_infos(file.model.get());
@@ -1794,7 +1589,7 @@ std::string write_visible(const MeshFile& file, const std::vector<PartInfo>& ori
         current[i].visible = originals[i].visible;
         current[i].locked = originals[i].locked;
     }
-    write_parts_and_vertex_data(file, doc.get(), current, originals, mesh, read_parts);
+    write_parts_and_vertex_data(file, doc.get(), current, originals, mesh);
     save_shading(file.model.get(), doc.get());
     Bytes bytes(co_doc_write(doc.get()));
     if (!bytes) co_fail();
@@ -1823,22 +1618,18 @@ std::string write_mesh(const MeshFile& file) {
                 const std::int32_t rc = med_part_show(file.model.get(), static_cast<std::int32_t>(i), 1, &change);
                 if (rc != MED_OK && rc != MED_NONE) med_fail();
             }
-            check_bones(file.bones);
         }
         result = write_visible(file, originals);
-        check_bones(file.bones);
     } catch (...) {
         if (snapshot) {
             med_change change{};
             med_ok(med_restore(file.model.get(), snapshot.get(), nullptr, &change));
-            check_bones(file.bones);
         }
         throw;
     }
     if (snapshot) {
         med_change change{};
         med_ok(med_restore(file.model.get(), snapshot.get(), nullptr, &change));
-        check_bones(file.bones);
     }
     return result;
 }

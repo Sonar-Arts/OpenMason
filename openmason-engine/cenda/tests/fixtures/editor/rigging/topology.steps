@@ -1,0 +1,65 @@
+open start.omo
+skin-auto 2,3,4,5 b-spine,b-arm-l,b-arm-r,b-leg-l,b-leg-r 40000000 3ca3d70a 0 = 96
+group-add Grip 3f800000 2:0,1,2,8,11,13,19,20,21;3:0,1,8,13,20,21 = ok
+group-add Seam 3f000000 4:0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23;5:1,2,4,7,8,9,10,11,16,19,20,23 = ok
+key-begin = ok
+drag 110 bf01c67e 3f1676a3 bdcccccd 432,445,453 bf01c67e,3f1676a3,bdcccccd,bf01c67e,3f1676a3,bdcccccd,bf01c67e,3f1676a3,bdcccccd
+drag 124 3f17d31c 3fb4c4af 3e4ccccd 462,471,473 3f17d31c,3fb4c4af,3e4ccccd,3f17d31c,3fb4c4af,3e4ccccd,3f17d31c,3fb4c4af,3e4ccccd
+save topology-6.omo
+drag 128 be4ccccd bdcccccd 00000000 482,491,499 be4ccccd,bdcccccd,00000000,be4ccccd,bdcccccd,00000000,be4ccccd,bdcccccd,00000000
+key-capture First = First 9
+socket-add s-one 2
+subdivide 110 111 3e800000
+skin-paint bf27bd3e 3ecd2713 bdcccccd 3e99999a bone:b-spine add 3ecccccd = 14
+group-assign Grip 3e99999a 2:24,25 = 2
+save topology-12.omo
+split 117 113
+extrude 111 3e99999a
+skin-paint bf17d31c 3f9b2b15 3ecccccd 3e800000 part:2 replace 3f333333 = 6
+inset 123 3d4ccccd
+skin-normalize 2,3 = 76
+key-begin = ok
+save topology-18.omo
+drag 159 3f034839 3f9b291e 3d4ccccf 487,510,515 3f034839,3f9b291e,3d4ccccf,3f034839,3f9b291e,3d4ccccf,3f034839,3f9b291e,3d4ccccf
+key-capture Second = Second 3
+group-assign Grip 3f4ccccd 3:24,27,29,33,36,37 = 6
+delete 131
+skin-paint 00000000 bf19999a bdcccccd 3ecccccd bone:b-leg-l add 3e99999a = 24
+create 135,136,137,138 0
+save topology-24.omo
+group-assign Seam 3ee66666 4:0,1,2,3,8,11,13,14,18,19,20,21;5:1,2,8,11,19,20 = 18
+mergev 143 135
+skin-auto 5 b-spine,b-head,b-arm-l,b-arm-r,b-leg-l,b-leg-r 40000000 3d4ccccd 3 = 24
+scale 121 3fb33333
+drag 116 bf0cc4ec 3fae247e 3e4ccccd 448,450,465,468 bf0cc4ec,3fae247e,3e4ccccd,bf0cc4ec,3fae247e,3e4ccccd,bf0cc4ec,3fae247e,3e4ccccd,bf0cc4ec,3fae247e,3e4ccccd
+subdivide 122 119 3f000000
+save topology-30.omo
+skin-prune 2,3 3e19999a = 15
+duplicate 2 arm-copy
+skin-auto 7 b-arm-l,b-spine 40000000 3d4ccccd 0 = 40
+group-assign Grip 3f0ccccd 7:0,1,2,3 = 4
+bone-bind b-arm-l 7 = ok
+show 2 0
+save topology-36.omo
+skin-paint bf1b6018 3ec686df bdcccccd 3f4ccccd bone:b-arm-l add 3f000000 = 42
+group-assign Seam 3eb33333 2:0,1 = 2
+extrude 121 3dcccccd
+save topology-39.omo
+show 2 1
+skin-normalize 0,1,2,3,4,5,6,7 = 198
+merge 2,7 arms-l Arms_L
+save topology-42.omo
+skin-auto 6 b-spine,b-arm-r 40000000 3dcccccd 0 = 80
+group-assign Grip 3f800000 6:0,5,9 = 3
+key-begin = ok
+drag 153 bec93fd2 3f9b2b15 00000000 585,595,609 bec93fd2,3f9b2b15,00000000,bec93fd2,3f9b2b15,00000000,bec93fd2,3f9b2b15,00000000
+key-replace First = First 3
+remove 2
+save topology-48.omo
+skin-mirror 2,3 0 1 3ca3d70a = 12
+add cube box Box 3e99999a 3e99999a 3e99999a 00000000 00000000 00000000
+skin-paint 3e19999a be19999a be19999a 3e4ccccd part:6 add 3f000000 = 9
+skin-paint 3e19999a be19999a be19999a 3e4ccccd bone:b-head add 3f000000 = 12
+inset 158 3d4ccccd
+bone-set b-head 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 41700000 00000000 3f000000 00000000
+save topology-54.omo

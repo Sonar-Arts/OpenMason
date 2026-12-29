@@ -78,13 +78,6 @@ public class ViewportController {
     // ========== Attachment points (sockets) ==========
     private final com.openmason.main.systems.skeleton.AttachmentStore attachmentStore =
             new com.openmason.main.systems.skeleton.AttachmentStore();
-    private final com.openmason.main.systems.skeleton.AttachmentPreviewStore attachmentPreviewStore =
-            new com.openmason.main.systems.skeleton.AttachmentPreviewStore();
-
-    // ========== Gizmo Targets ==========
-    private com.openmason.main.systems.viewport.viewportRendering.gizmo.interaction.PartTransformTarget partTransformTarget;
-    private com.openmason.main.systems.viewport.viewportRendering.gizmo.interaction.BoneTransformTarget boneTransformTarget;
-    private com.openmason.main.systems.viewport.viewportRendering.gizmo.interaction.AttachmentTransformTarget attachmentTransformTarget;
 
     // ========== Input & UI ==========
     private final ViewportInputHandler inputHandler;
@@ -122,7 +115,7 @@ public class ViewportController {
      *
      * <p>Prefer {@link #ViewportController(ViewportUIState)}: the UI state must be a
      * single shared instance, otherwise menu toggles and the render pipeline read
-     * different objects (this is how "Show Bones" silently stopped working).
+     * different objects.
      */
     public ViewportController() {
         this(new ViewportUIState());
@@ -177,21 +170,10 @@ public class ViewportController {
         // Wire part transform target to gizmo — when parts are selected in the
         // ModelPartManager, the gizmo automatically positions at and transforms the part.
         // TransformState is passed so the gizmo accounts for model-level transforms.
-        this.partTransformTarget =
+        gizmoRenderer.setTransformTarget(
                 new com.openmason.main.systems.viewport.viewportRendering.gizmo.interaction.PartTransformTarget(
                         modelRenderer.getPartManager(), transformState
-                );
-        // Bone target — same gizmo, but writes into BoneStore for a selected bone.
-        this.boneTransformTarget =
-                new com.openmason.main.systems.viewport.viewportRendering.gizmo.interaction.BoneTransformTarget(
-                        boneStore, transformState
-                );
-        // Attachment target — same gizmo, writes into AttachmentStore for a selected socket.
-        this.attachmentTransformTarget =
-                new com.openmason.main.systems.viewport.viewportRendering.gizmo.interaction.AttachmentTransformTarget(
-                        attachmentStore, transformState
-                );
-        gizmoRenderer.setTransformTarget(partTransformTarget);
+                ));
 
         // Wire auto-show gizmo on part selection change, and invalidate the bone
         // skeleton cache whenever parts move (bones nested under parts inherit their world transform).
@@ -268,16 +250,11 @@ public class ViewportController {
 
             // Two passes: the shared engine grid, then everything the editor draws.
             // Registered in this order so the grid is the backdrop; the editor pass
-            // keeps its own internal tier sequence (content -> sockets -> mesh
-            // overlays -> gizmo -> rigging) exactly as before.
+            // keeps its own internal tier sequence (content -> mesh overlays -> gizmo)
+            // exactly as before.
             modelViewer.addPass(new com.openmason.engine.rendering.viewer.passes.GridPass());
             modelViewer.addPass(this.viewportRenderPipeline);
             this.viewportRenderPipeline.setContentProviders(contentProviders);
-            this.viewportRenderPipeline.setBoneStore(boneStore);
-            this.viewportRenderPipeline.setAttachmentStore(attachmentStore);
-            this.viewportRenderPipeline.setAttachmentPreviewStore(attachmentPreviewStore);
-            this.viewportRenderPipeline.setWeightPaint(weightPaintState, this::getSkinAuthoring);
-            inputHandler.setWeightPaint(weightPaintState, this::getSkinAuthoring, skinHistory, transformState);
 
             // Load vertex point size from config
             try {
@@ -628,17 +605,6 @@ public class ViewportController {
     public com.openmason.engine.modeling.parts.ModelPartManager getPartManager() {
         return modelRenderer.getPartManager();
     }
-
-    /**
-     * Assign a default solid-fill texture to all faces of a part.
-     * Creates a 16x16 gray texture, registers as a material, and maps to all part faces.
-     *
-     * @param part The part descriptor with a valid meshRange
-     */
-    public void assignDefaultMaterialToPartFaces(
-            com.openmason.engine.modeling.parts.ModelPartDescriptor part) {
-        modelRenderer.assignDefaultMaterialToPartFaces(part);
-    }
     public ViewportUIState getViewportUIState() { return viewportState; }
     public RenderingState getRenderingState() { return renderingState; }
     public TransformState getTransformState() { return transformState; }
@@ -649,12 +615,10 @@ public class ViewportController {
     /** Session-level skin weights (one native skin per part) owned by this viewport. */
     public com.openmason.main.systems.skeleton.SkinStore getSkinStore() { return skinStore; }
 
-    /** Undo history of {@link #getSkinStore()} (brush strokes, weight operations). */
+    /** Undo history of {@link #getSkinStore()} (weight operations). */
     public com.openmason.main.systems.skeleton.SkinCommandHistory getSkinHistory() { return skinHistory; }
 
-    // ========== Skin authoring + weight paint (rigging pane Skin section, MCP skin tools) ==========
-    private final com.openmason.main.systems.skeleton.WeightPaintState weightPaintState =
-            new com.openmason.main.systems.skeleton.WeightPaintState();
+    // ========== Skin authoring (MCP skin tools) ==========
     private com.openmason.main.systems.skeleton.SkinAuthoring skinAuthoring;
 
     /** Marshalling between this viewport's parts/bones/skins and the native skin ops (one per viewport). */
@@ -666,10 +630,7 @@ public class ViewportController {
         return skinAuthoring;
     }
 
-    /** Weight-paint mode settings (brush, target joint, cursor). */
-    public com.openmason.main.systems.skeleton.WeightPaintState getWeightPaintState() { return weightPaintState; }
-
-    // ========== Shape keys + vertex groups (OMO 1.9, #171 / #172: rigging pane, MCP morph_* / vgroup_*) ==========
+    // ========== Shape keys + vertex groups (OMO 1.9, #171 / #172: MCP morph_* / vgroup_*) ==========
     private com.openmason.main.systems.skeleton.vertexdata.VertexDataAuthoring vertexData;
 
     /** This viewport's shape keys and vertex groups (stores, undo history, preview state; one per viewport). */
@@ -677,96 +638,14 @@ public class ViewportController {
         if (vertexData == null) {
             vertexData = new com.openmason.main.systems.skeleton.vertexdata.VertexDataAuthoring(
                     modelRenderer.getPartManager());
-            // The scene viewport previews the shape-key sliders and hidden groups live (#175 INTEG).
+            // The scene viewport previews the shape-key values and hidden groups live (#175 INTEG).
             modelRenderer.setVertexDataPreview(vertexData.previewSource());
         }
         return vertexData;
     }
 
-    /** Unique (selectable) viewport vertex -> combined-soup vertices, for vertex-group assign / select. */
-    public com.openmason.main.systems.skeleton.vertexdata.VertexDataAuthoring.IndexBridge getVertexIndexBridge() {
-        return new com.openmason.main.systems.skeleton.vertexdata.VertexDataAuthoring.IndexBridge() {
-            @Override
-            public int uniqueCount() {
-                VertexRenderer vr = viewportRenderPipeline != null ? viewportRenderPipeline.getVertexRenderer() : null;
-                return vr != null ? vr.getVertexCount() : modelRenderer.getUniqueVertexCount();
-            }
-
-            @Override
-            public int[] soupOfUnique(int unique) {
-                int[] mesh = modelRenderer.getMeshIndicesForUniqueVertex(unique);
-                if (mesh == null) return new int[0];
-                java.util.LinkedHashSet<Integer> soup = new java.util.LinkedHashSet<>();
-                for (int mi : mesh) {
-                    for (int s : modelRenderer.getPartManager().resolveCombinedVertex(mi)) soup.add(s);
-                }
-                return soup.stream().mapToInt(Integer::intValue).toArray();
-            }
-        };
-    }
-
-    /** The selected unique vertices (vertex mode). */
-    public java.util.Set<Integer> getSelectedVertices() {
-        return vertexSelectionState.getSelectedVertexIndices();
-    }
-
-    /** Replaces the vertex selection with these unique vertices (and its highlight). */
-    public void selectVertices(java.util.Collection<Integer> uniqueVertices) {
-        VertexRenderer vr = viewportRenderPipeline != null ? viewportRenderPipeline.getVertexRenderer() : null;
-        vertexSelectionState.clearSelection();
-        for (int u : uniqueVertices) {
-            org.joml.Vector3f p = vr != null ? vr.getVertexPosition(u) : modelRenderer.getUniqueVertexPosition(u);
-            if (p != null) vertexSelectionState.toggleVertex(u, p);
-        }
-        if (vr != null) vr.updateSelectionSet(vertexSelectionState.getSelectedVertexIndices());
-    }
-
     /** Session-level attachment points (sockets) owned by this viewport. */
     public com.openmason.main.systems.skeleton.AttachmentStore getAttachmentStore() { return attachmentStore; }
-
-    /** Session-level socket test models (never serialized) owned by this viewport. */
-    public com.openmason.main.systems.skeleton.AttachmentPreviewStore getAttachmentPreviewStore() {
-        return attachmentPreviewStore;
-    }
-
-    /**
-     * Hook called by the rigging hierarchy when the user picks an attachment
-     * point (socket) in the tree. Swaps the gizmo's transform target to the
-     * socket target; passing {@code null} reverts to the part transform target.
-     */
-    public void onAttachmentSelectionChanged(String attachmentId) {
-        attachmentStore.setSelectedAttachmentId(attachmentId);
-        if (attachmentId != null) {
-            modelRenderer.getPartManager().deselectAllParts();
-            gizmoRenderer.setTransformTarget(attachmentTransformTarget);
-            updateGizmoVisibilityForSelection(true);
-        } else {
-            gizmoRenderer.setTransformTarget(partTransformTarget);
-            updateGizmoVisibilityForSelection(
-                    !modelRenderer.getPartManager().getSelectedPartIds().isEmpty()
-            );
-        }
-    }
-
-    /**
-     * Hook called by the rigging hierarchy when the user picks a bone in the tree.
-     * Swaps the gizmo's transform target to a bone target (so drags edit the bone's
-     * joint pos/rot) and brings the gizmo on-screen when in auto-show mode. Passing
-     * {@code null} reverts to the part transform target.
-     */
-    public void onBoneSelectionChanged(String boneId) {
-        boneStore.setSelectedBoneId(boneId);
-        if (boneId != null) {
-            modelRenderer.getPartManager().deselectAllParts();
-            gizmoRenderer.setTransformTarget(boneTransformTarget);
-            updateGizmoVisibilityForSelection(true);
-        } else {
-            gizmoRenderer.setTransformTarget(partTransformTarget);
-            updateGizmoVisibilityForSelection(
-                    !modelRenderer.getPartManager().getSelectedPartIds().isEmpty()
-            );
-        }
-    }
 
     /**
      * Set the face being edited in the texture editor.

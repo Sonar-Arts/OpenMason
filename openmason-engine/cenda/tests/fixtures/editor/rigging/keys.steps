@@ -1,0 +1,56 @@
+open start.omo
+key-begin = ok
+drag 110 bf34f9b2 3ee02079 3dcccccd 432,445,453 bf34f9b2,3ee02079,3dcccccd,bf34f9b2,3ee02079,3dcccccd,bf34f9b2,3ee02079,3dcccccd
+drag 111 bf4007e1 3ee107aa 00000000 433,440,452 bf4007e1,3ee107aa,00000000,bf4007e1,3ee107aa,00000000,bf4007e1,3ee107aa,00000000
+key-capture Key = Key 6
+key-begin = ok
+key-capture Key = refused
+save keys-6.omo
+drag 27 3d43ef15 4001fb69 3da9af0a 76,80,112,119 3d43ef15,4001fb69,3da9af0a,3d43ef15,4001fb69,3da9af0a,3d43ef15,4001fb69,3da9af0a,3d43ef15,4001fb69,3da9af0a
+drag 138 3dcccccd 4019999a bd4ccccd 528,531,534,537,540,543,546,549,552,555,558,561 3dcccccd,4019999a,bd4ccccd,3dcccccd,4019999a,bd4ccccd,3dcccccd,4019999a,bd4ccccd,3dcccccd,4019999a,bd4ccccd,3dcccccd,4019999a,bd4ccccd,3dcccccd,4019999a,bd4ccccd,3dcccccd,4019999a,bd4ccccd,3dcccccd,4019999a,bd4ccccd,3dcccccd,4019999a,bd4ccccd,3dcccccd,4019999a,bd4ccccd,3dcccccd,4019999a,bd4ccccd,3dcccccd,4019999a,bd4ccccd
+key-capture key = key.001 16
+transform 3 3dcccccd 3e4ccccd 00000000 3f333333 3f4ccccd 3dcccccd 41a00000 c1f00000 41700000 3fc00000 3f333333 3f99999a
+key-begin = ok
+drag 120 3f47150e 3f9f697b be0648a9 458,467,475 3f47150e,3f9f697b,be0648a9,3f47150e,3f9f697b,be0648a9,3f47150e,3f9f697b,be0648a9
+save keys-12.omo
+key-capture Bend = Bend 3
+key-rename Key Smile = ok
+key-rename Smile BEND = refused
+key-rename Smile Basis = refused
+key-rename Smile morph:Frown = ok
+key-rename frown FROWN = ok
+save keys-18.omo
+key-default FROWN 3e800000 = ok
+key-range FROWN 3f000000 3f800000 = ok
+key-range FROWN c0000000 3e000000 = ok
+key-range FROWN 3f800000 3f000000 = refused
+key-range FROWN c1300000 3f000000 = refused
+key-default Bend 40400000 = ok
+save keys-24.omo
+key-move Bend 1 = ok
+key-move Bend 0 = ok
+key-move FROWN 2 = ok
+key-begin = ok
+drag 132 00000000 bdcccccd 3dcccccd 486,495,497,511,514,520 00000000,bdcccccd,3dcccccd,00000000,bdcccccd,3dcccccd,00000000,bdcccccd,3dcccccd,00000000,bdcccccd,3dcccccd,00000000,bdcccccd,3dcccccd,00000000,bdcccccd,3dcccccd
+drag 3 3eb838b4 3f99999a 3e800000 3,6,48 3eb838b4,3f99999a,3e800000,3eb838b4,3f99999a,3e800000,3eb838b4,3f99999a,3e800000
+save keys-30.omo
+key-replace bend = Bend 9
+key-begin = ok
+drag 40 3d4ccccd 3fe36d6b 3e3504f3 117,122,164,171 3d4ccccd,3fe36d6b,3e3504f3,3d4ccccd,3fe36d6b,3e3504f3,3d4ccccd,3fe36d6b,3e3504f3,3d4ccccd,3fe36d6b,3e3504f3
+key-cancel = ok
+key-remove key.001 = ok
+key-remove key.001 = refused
+save keys-36.omo
+transform 4 00000000 00000000 00000000 bdcccccd be99999a 00000000 00000000 00000000 42b40000 3f800000 3f800000 3f800000
+key-begin = ok
+extrude 122 3e4ccccd
+key-capture Late = refused
+key-cancel = ok
+remove 0
+save keys-42.omo
+key-begin = ok
+drag 106 3e19999b becccccd 3ecccccd 412,417,431 3e19999b,becccccd,3ecccccd,3e19999b,becccccd,3ecccccd,3e19999b,becccccd,3ecccccd
+key-capture Last = Last 3
+show 2 0
+show 2 1
+save keys-47.omo

@@ -55,6 +55,8 @@ struct Pickable {
     std::vector<float> joints;            // 16 each
     std::vector<std::uint64_t> parts;     // a bit for each that shows
     Mat4 placed = identity();
+    std::int32_t mask = 0;  // of the plan: what of it shows
+    bool cage = false;      // edges and vertices are picked on all of the mesh, without its shape keys
     std::uint64_t version = 0;  // of a mesh that is edited: another one when it is
 };
 
@@ -85,7 +87,7 @@ private:
     };
     static Asked asked(const Picture& picture, const PickQuery& query);
     void draw(const Picture& picture, const Asked& a);
-    void replay(unsigned program, unsigned mode, const Picture& picture, const Mat4& projection, float point_size);
+    void replay(unsigned program, unsigned mode, const Picture& picture, const Mat4& projection, float point_size, bool cage);
     static std::size_t bytes_of(const Asked& a);
     void read(const Asked& a, std::uintptr_t into);  // an address, or an offset in the bound pack buffer
     static Picked answer(const Asked& a, const std::byte* data);

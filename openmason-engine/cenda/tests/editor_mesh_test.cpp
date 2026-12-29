@@ -176,8 +176,9 @@ void hidden_parts() {
 void game_files() {
     int models = 0;
     for (const auto& entry : fs::recursive_directory_iterator(fs::path(MASON_EDITOR_FIXTURES))) {
-        // Not the recording: its turned parts go through their matrix and back, which costs the last digit. replay() has those.
-        if (entry.path().extension() != ".omo" || entry.path().parent_path().filename() == "meshes") continue;
+        // Not the recordings: their turned parts go through their matrix and back, which costs the last digit. replay() has those.
+        const fs::path folder = entry.path().parent_path().filename();
+        if (entry.path().extension() != ".omo" || folder == "meshes" || folder == "rigging") continue;
         ++models;
         const MeshDocument d(entry.path(), counted_ids());
         CHECK(d.bytes() == read_file(entry.path()));

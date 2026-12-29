@@ -1,5 +1,5 @@
 // The C interface (mason/model_edit.h): arguments checked, exceptions turned into codes.
-#include "model.hpp"
+#include "abi.hpp"
 #include "topology.hpp"
 
 #include <algorithm>
@@ -25,62 +25,9 @@ static_assert(sizeof(med_grown) == sizeof(Geometry::Grown) && offsetof(med_grown
 static_assert(sizeof(med_shading_info) == 32 && offsetof(med_shading_info, key) == 24);
 static_assert(sizeof(med_pose) == 40 && sizeof(med_winding) == 24 && sizeof(med_face_winding) == 36);
 
-struct med_model : Model {
-    using Model::Model;
-    std::vector<med_face_winding> winding;
-    std::vector<Shading::Summary> shadings;  // the strings of the last summary
-};
-struct med_snapshot : Snapshot {};
+thread_local std::string mason::edit::t_error;
 
 namespace {
-
-thread_local std::string t_error;
-
-// Runs a call. What it throws becomes a code (null for a pointer) and med_last_error.
-template <typename F>
-auto guarded(F&& body) -> decltype(body()) {
-    using Result = decltype(body());
-    int32_t code;
-    try {
-        t_error.clear();
-        return body();
-    } catch (const Refused& e) {
-        t_error = e.what();
-        code = e.code;
-    } catch (const std::bad_alloc&) {
-        t_error = "out of memory";
-        code = MED_ERR_MEMORY;
-    } catch (const std::exception& e) {
-        t_error = e.what();
-        code = MED_ERR_ARG;
-    }
-    if constexpr (std::is_pointer_v<Result>) {
-        return nullptr;
-    } else if constexpr (!std::is_void_v<Result>) {
-        return static_cast<Result>(code);
-    }
-}
-
-void need(bool ok, const char* what) {
-    if (!ok) throw Refused(MED_ERR_ARG, what);
-}
-
-template <typename T>
-std::span<const T> given(const T* data, int64_t count) {
-    need(count >= 0 && (count == 0 || data != nullptr), "a null array, or a negative count");
-    return {data, static_cast<size_t>(count)};
-}
-
-// An edit of the model, reported into the caller's change.
-template <typename F>
-int32_t edit_model(med_model* m, med_change* change, F&& body) {
-    return guarded([&]() -> int32_t {
-        need(m != nullptr, "no model");
-        if (change != nullptr) *change = {};
-        med_change unseen{};
-        return body(change != nullptr ? *change : unseen);
-    });
-}
 
 // The end of an operation: the mesh changed shape, or `textures` with it. Without a change it was only the mesh's.
 Renumbering finish(Model& m, med_change* change, bool textures, const Edited& edited) {
@@ -913,19 +860,6 @@ int32_t med_part_attach(med_model* m, int32_t part, const char* parent, med_chan
     });
 }
 
-namespace {
-
-// Something moved: bake, or note it while a hold is open.
-void moved(med_model& m, med_change& c) {
-    if (m.parts.holds > 0) {
-        m.parts.pending = true;
-    } else {
-        m.bake(c);
-    }
-}
-
-}  // namespace
-
 int32_t med_parts_transform(med_model* m, const int32_t* parts, const float* transforms, int32_t count, med_change* change) {
     return edit_model(m, change, [&](med_change& c) {
         const auto ids = given(parts, count);
@@ -936,7 +870,7 @@ int32_t med_parts_transform(med_model* m, const int32_t* parts, const float* tra
             if (m->parts.place(ids[i], Placement::of(transforms + i * 12))) m->results.push_back(ids[i]);
         }
         const std::vector<int32_t> placed = m->results;  // a bake has results of its own
-        if (!placed.empty()) moved(*m, c);
+        if (!placed.empty()) m->moved(c);
         m->results = placed;
         return size32(placed.size());
     });
@@ -972,6 +906,7 @@ int32_t med_parts_take_corners(med_model* m, const int32_t* corners, const float
             moved.push_back({from, at(xyz, static_cast<int64_t>(i))});
         }
         m->parts.take(moved);
+        m->rigging.follow(m->parts);
         return MED_OK;
     });
 }
@@ -1032,7 +967,7 @@ void med_parts_state(const med_model* m, int32_t* holds, int32_t* pending, int64
 int32_t med_parents_moved(med_model* m, int32_t flags, med_change* change) {
     return edit_model(m, change, [&](med_change& c) {
         m->parts.forget_worlds();
-        if ((flags & MED_POSED) == 0) moved(*m, c);
+        if ((flags & MED_POSED) == 0) m->moved(c);
         return MED_OK;
     });
 }
@@ -1201,7 +1136,7 @@ int32_t med_same_snapshot(const med_snapshot* a, const med_snapshot* b) {
     return guarded([&]() -> int32_t {
         need(a != nullptr && b != nullptr, "no snapshot");
         return a->mesh.same_as(b->mesh) && a->textures.same_as(b->textures) && a->sources == b->sources &&
-                       a->parts.same_as(b->parts) && a->shading.same_as(b->shading)
+                       a->parts.same_as(b->parts) && a->shading.same_as(b->shading) && a->rigging.same_as(b->rigging)
                    ? 1
                    : 0;
     });

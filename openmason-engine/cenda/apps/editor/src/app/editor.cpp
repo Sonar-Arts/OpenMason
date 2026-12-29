@@ -112,6 +112,17 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
     models_->pick_picture = [this](const std::vector<std::string>& extensions, FileDialog::Chosen chosen) {
         dialog_.open_file("Texture", folder(), extensions, std::move(chosen));
     };
+    models_->pick_model = [this](std::function<void(const fs::path&, ModelAsset)> chosen) {
+        dialog_.open_file("Attachable Model", folder(), model_extensions(), [this, chosen = std::move(chosen)](const fs::path& p) {
+            try {
+                const auto bytes = read_file(p);
+                if (!bytes) throw std::runtime_error("cannot be read");
+                chosen(p, ModelFile::open(p, *bytes, known_).model({}, {}));
+            } catch (const std::exception& e) {
+                say(to_utf8(p.filename()) + ": " + e.what());
+            }
+        });
+    };
     models_->say = [this](const std::string& text) { say(text); };
     import_.on_done = [this](const Imported& made, const fs::path&, std::string* error) {
         in_hub_ = false;
@@ -366,6 +377,7 @@ void Editor::register_model_commands() {
     add("Editing", "model.loop", "Select Loop", "L", [m] { m->choose_loop(false); });
     add("Editing", "model.ring", "Select Ring", "Shift+L", [m] { m->choose_loop(true); });
     add("Editing", "model.delete", "Delete Faces or Parts", "X", [m] { m->delete_chosen(); });
+    add("Editing", "model.paint", "Weight Paint Mode", "Ctrl+Shift+P", [m] { m->toggle_brush(); });
     add("Mesh Tools", "model.split", "Subdivide Edge", "Ctrl+E", [m] { m->split_chosen_edges(); });
     add("Mesh Tools", "model.knife", "Knife Tool", "K", [m] { m->start(Tool::knife); });
     add("Mesh Tools", "model.inset", "Inset Faces", "I", [m] { m->start(Tool::inset); });
@@ -638,12 +650,13 @@ void Editor::draw_view_menu() {
     ImGui::Separator();
     if (item("Show Grid", viewer ? "viewer.grid" : "model.grid", options.grid)) options.grid ^= true;
     if (item("Show Axes", viewer ? nullptr : "model.axes", options.axes)) options.axes ^= true;
+    if (item("Show Bones", nullptr, models_->shows_bones())) models_->shows_bones() ^= true;
     if (item("Unrendered Mode", viewer ? nullptr : "model.unrendered", options.unrendered)) options.unrendered ^= true;
     ImGui::Separator();
     PanelState& shown = models_->shown();
     if (item("Project Browser", nullptr, shown.browser)) shown.browser ^= true;
     if (item("Model Properties", nullptr, shown.properties)) shown.properties ^= true;
-    if (item("Parts", nullptr, models_->shows_parts())) models_->shows_parts() ^= true;
+    if (item("Rigging", nullptr, models_->shows_rigging())) models_->shows_rigging() ^= true;
     if (item("Toolbar", nullptr, shown.toolbar)) shown.toolbar ^= true;
     ImGui::Separator();
     draw_layout_menu();

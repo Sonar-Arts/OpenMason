@@ -161,9 +161,19 @@ void PickPass::draw(const Picture& picture, const Asked& a) {
     glBindFramebuffer(GL_FRAMEBUFFER, frames_[0]);
     glEnable(GL_POLYGON_OFFSET_FILL);
     glPolygonOffset(1, 1);
-    replay(faces_, GL_TRIANGLES, picture, projection, 1);
+    replay(faces_, GL_TRIANGLES, picture, projection, 1, false);
     glDisable(GL_POLYGON_OFFSET_FILL);
+    const bool cage = std::ranges::any_of(picture.models, &Pickable::cage);
     const auto over_faces = [&](std::size_t i) {
+        if (cage) {  // what hides them is that mesh, too
+            glBindFramebuffer(GL_FRAMEBUFFER, frames_[i]);
+            glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+            glEnable(GL_POLYGON_OFFSET_FILL);
+            replay(faces_, GL_TRIANGLES, picture, projection, 1, true);
+            glDisable(GL_POLYGON_OFFSET_FILL);
+            glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+            return;
+        }
         glBindFramebuffer(GL_READ_FRAMEBUFFER, frames_[0]);
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, frames_[i]);
         glBlitFramebuffer(0, 0, side, side, 0, 0, side, side, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
@@ -171,19 +181,19 @@ void PickPass::draw(const Picture& picture, const Asked& a) {
     };
     if (a.query.kinds & kPickEdges) {
         over_faces(1);
-        replay(edges_, GL_TRIANGLES, picture, projection, 1);
+        replay(edges_, GL_TRIANGLES, picture, projection, 1, true);
     }
     if (a.query.kinds & kPickVertices) {
         over_faces(2);
         glEnable(GL_PROGRAM_POINT_SIZE);
-        replay(vertices_, GL_POINTS, picture, projection, a.query.vertex_size);
+        replay(vertices_, GL_POINTS, picture, projection, a.query.vertex_size, true);
         glDisable(GL_PROGRAM_POINT_SIZE);
     }
     glDepthFunc(GL_LESS);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-void PickPass::replay(unsigned program, unsigned mode, const Picture& picture, const Mat4& projection, float point_size) {
+void PickPass::replay(unsigned program, unsigned mode, const Picture& picture, const Mat4& projection, float point_size, bool cage) {
     glUseProgram(program);
     const auto at = [program](const char* name) { return glGetUniformLocation(program, name); };
     glUniformMatrix4fv(at("view"), 1, GL_FALSE, picture.view.data());
@@ -206,14 +216,15 @@ void PickPass::replay(unsigned program, unsigned mode, const Picture& picture, c
         bind(kVerticesUnit, m.table->textures_[1]);
         glUniformMatrix4fv(at("model"), 1, GL_FALSE, m.placed.data());
         glUniform1i(at("u_skinned"), 1);
-        glUniform1i(at("u_morphed"), (info.has & MMD_MESH_MORPHS) != 0);
+        glUniform1i(at("u_morphed"), (info.has & MMD_MESH_MORPHS) != 0 && !(cage && m.cage));
         glUniform1i(at("u_scene"), static_cast<int>(s));
         glBindVertexArray(info.vertex_array);
         for (int part = 0; part < mmd_plan_parts(m.plan); ++part) {
             const auto word = static_cast<std::size_t>(part / 64);
             if (word >= m.parts.size() || !(m.parts[word] >> (part % 64) & 1)) continue;
-            batches.resize(static_cast<std::size_t>(std::max(0, mmd_plan_batches(m.plan, 0, part, 1, nullptr, 0))));
-            mmd_plan_batches(m.plan, 0, part, 1, batches.data(), static_cast<int>(batches.size()));
+            const std::int32_t mask = cage && m.cage ? 0 : m.mask;
+            batches.resize(static_cast<std::size_t>(std::max(0, mmd_plan_batches(m.plan, mask, part, 1, nullptr, 0))));
+            mmd_plan_batches(m.plan, mask, part, 1, batches.data(), static_cast<int>(batches.size()));
             glUniform1i(at("u_rigidJoint"), skinned ? 0 : part + 1);
             for (const mmd_batch& b : batches) {
                 glUniform1i(at("u_firstTriangle"), b.first / 3);

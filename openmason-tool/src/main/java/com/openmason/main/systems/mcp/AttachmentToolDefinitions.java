@@ -121,7 +121,7 @@ public final class AttachmentToolDefinitions {
 
         registry.register(new McpTool(
                 "attach_select",
-                "Set the currently-selected attachment point (drives the viewport gizmo and inspector). "
+                "Set the currently-selected attachment point. "
                         + "Pass an empty/omitted id_or_name to clear selection.",
                 schema()
                         .str("id_or_name", "Socket id or name (empty/omit clears selection)")

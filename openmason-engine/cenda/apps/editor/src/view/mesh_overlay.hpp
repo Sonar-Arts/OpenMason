@@ -17,6 +17,7 @@ struct MeshMarks {
     std::int32_t hovered = -1;
     std::uint64_t version = 0;             // another one when `chosen` is another list
     float vertex_size = 5;                 // pixels
+    std::vector<std::int32_t> socketed;    // faces with a socket in their middle; they are tinted in the mode of faces
     std::vector<std::array<Vec3, 2>> lines;  // of a tool, over everything
     std::vector<Vec3> points;
 };

@@ -1,9 +1,10 @@
-// The document: mesh, textures, parts and what is derived from them, and every edit from end to end.
+// The document: mesh, textures, parts, rig and what is derived from them, and every edit from end to end.
 #pragma once
 
 #include "mesh_ops.hpp"
 #include "palette.hpp"
 #include "parts.hpp"
+#include "rigging.hpp"
 #include "shading.hpp"
 #include "textures.hpp"
 #include "write_back.hpp"
@@ -23,17 +24,23 @@ struct Snapshot {
     Sources sources;
     Parts::State parts;
     Shading::State shading;
+    Rigging::State rigging;
     bool of_parts = false;  // the mesh is what they were baked into
 };
 
 class Model {
 public:
-    explicit Model(int32_t flags) : parts_only_((flags & MED_PARTS_ONLY) != 0), edits_stay_((flags & MED_EDITS_STAY) != 0) {}
+    explicit Model(int32_t flags) : parts_only_((flags & MED_PARTS_ONLY) != 0), edits_stay_((flags & MED_EDITS_STAY) != 0) {
+        parts.set_bones(&rigging.skeleton);
+    }
+    Model(const Model&) = delete;
+    Model& operator=(const Model&) = delete;
 
     EditMesh mesh;
     Textures textures;
     Parts parts;
     Shading shading;
+    Rigging rigging;
     Palette palette;
     std::vector<int32_t> results;
     std::vector<float> floats;
@@ -66,6 +73,11 @@ public:
 
     int32_t merge_coincident(std::span<const int32_t> dropped, med_change* change);
     void bake(med_change& change);
+    // Something moved: bakes, or notes it while a hold is open.
+    void moved(med_change& change);
+    // The bones are other ones: what hangs from them may have moved.
+    void bones_changed(med_change& change);
+    void rig_follows(med_change& change) { change.flags |= rigging.follow(parts); }
     // With `since`: only what differs between the two of the parts (Parts::restore).
     void restore(const Snapshot& s, const Snapshot* since, med_change& change);
     Snapshot capture();

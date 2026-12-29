@@ -101,6 +101,11 @@ const Part& Parts::at(int32_t part) const {
     return parts_[static_cast<size_t>(part)];
 }
 
+int32_t Parts::find(const std::string& id) const {
+    const auto found = by_id_.find(id);
+    return found != by_id_.end() ? found->second : -1;
+}
+
 void Parts::index() {
     by_id_.clear();
     for (int32_t i = 0; i < count(); ++i) by_id_[parts_[static_cast<size_t>(i)].id] = i;
@@ -227,6 +232,14 @@ bool Parts::set_geometry(int32_t part, Geometry geometry) {
     Part& p = mine(part);
     if (p.locked) return false;
     p.geometry = Shared(std::move(geometry));
+    p.revision = ++revisions_;
+    return true;
+}
+
+bool Parts::set_positions(int32_t part, std::vector<float> positions) {
+    Part& p = mine(part);
+    if (p.locked) return false;
+    p.geometry.edit().positions = std::move(positions);
     p.revision = ++revisions_;
     return true;
 }
@@ -381,6 +394,8 @@ const Matrix& Parts::world(int32_t part) {
     if (p.parent) {
         if (const auto found = by_id_.find(*p.parent); found != by_id_.end()) {
             result = world(found->second) * result;
+        } else if (const auto bone = bones_ != nullptr ? bones_->parent_frame(*p.parent, *this) : std::nullopt) {
+            result = *bone * result;
         } else if (parents_ != nullptr) {
             float m[16];
             if (const int32_t known = parents_(user_, p.parent->c_str(), m); known >= 0) result = Matrix::of(m, known) * result;

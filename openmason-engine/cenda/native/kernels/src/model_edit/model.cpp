@@ -256,6 +256,7 @@ Renumbering Model::finish(const Edited& edited, med_change& change) {
         to = write_back(mesh, textures, sources_, parts, edited);
         change.flags |= MED_BAKED;
         if (!to.empty()) change.flags |= MED_TEXTURES;
+        rig_follows(change);
     }
     derive(true, change);
     return to;
@@ -277,6 +278,7 @@ void Model::take_back(std::span<const int32_t> vertices) {
         if (!there) moved.push_back({sources_.of(v), at});
     }
     parts.take(moved);
+    rigging.follow(parts);  // their number stays
 }
 
 // ---- Edits of several kinds -----------------------------------------------------------------------------------------------------
@@ -330,6 +332,7 @@ void Model::bake(med_change& change) {
         parts.bake();
     }
     change.flags |= MED_BAKED;
+    rig_follows(change);
     if (parts_only_) return;
     const Parts::Bake& baked = parts.last_bake();
     if (baked.mesh.vertex_count() == 0) {
@@ -350,9 +353,20 @@ void Model::bake(med_change& change) {
     derive(true, change);
 }
 
+void Model::moved(med_change& change) {
+    if (parts.holds > 0) parts.pending = true;
+    else bake(change);
+}
+
+void Model::bones_changed(med_change& change) {
+    change.flags |= MED_BONES;
+    parts.forget_worlds();
+    if (parts.moved_since_bake()) moved(change);
+}
+
 Snapshot Model::capture() {
     mesh.arrays();  // packs it: a snapshot is kept, and copied back as often as an edit is undone
-    return {mesh, textures, sources_, parts.capture(), shading.capture(shaded()), of_parts_};
+    return {mesh, textures, sources_, parts.capture(), shading.capture(shaded()), rigging.capture(), of_parts_};
 }
 
 void Model::restore(const Snapshot& s, const Snapshot* since, med_change& change) {
@@ -361,12 +375,13 @@ void Model::restore(const Snapshot& s, const Snapshot* since, med_change& change
     sources_ = s.sources;
     of_parts_ = s.of_parts;
     forget_derived();
-    change.flags |= MED_TEXTURES;
+    change.flags |= MED_TEXTURES | rigging.restore(s.rigging);  // before the parts: they hang from the bones
     bool elsewhere = false;
     if (!edits_stay_) {
         elsewhere = parts.restore(s.parts, since != nullptr ? &since->parts : nullptr);
         change.flags |= MED_BAKED;
     }
+    rigging.adopt(parts);
     derive(true, change);
     shading.restore(s.shading, shaded());
     shading_changed(change);

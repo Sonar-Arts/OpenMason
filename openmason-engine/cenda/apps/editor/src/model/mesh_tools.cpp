@@ -63,30 +63,6 @@ Vec3 transform_point(const Mat4& m, const Vec3& p) {
     return {v[0], v[1], v[2]};
 }
 
-// placed is the editor's TRS matrix. Inverting its linear part also transforms directions, as JOML's w=0 transform does.
-std::optional<Mat4> inverse_affine(const Mat4& m) {
-    const float a = m[0], b = m[4], c = m[8];
-    const float d = m[1], e = m[5], f = m[9];
-    const float g = m[2], h = m[6], i = m[10];
-    const float determinant = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
-    if (determinant == 0.0f || !std::isfinite(determinant)) return std::nullopt;
-    const float inverse = 1.0f / determinant;
-    Mat4 out{};
-    out[0] = (e * i - f * h) * inverse;
-    out[4] = (c * h - b * i) * inverse;
-    out[8] = (b * f - c * e) * inverse;
-    out[1] = (f * g - d * i) * inverse;
-    out[5] = (a * i - c * g) * inverse;
-    out[9] = (c * d - a * f) * inverse;
-    out[2] = (d * h - e * g) * inverse;
-    out[6] = (b * g - a * h) * inverse;
-    out[10] = (a * e - b * d) * inverse;
-    out[12] = -(out[0] * m[12] + (out[4] * m[13] + out[8] * m[14]));
-    out[13] = -(out[1] * m[12] + (out[5] * m[13] + out[9] * m[14]));
-    out[14] = -(out[2] * m[12] + (out[6] * m[13] + out[10] * m[14]));
-    out[15] = 1.0f;
-    return out;
-}
 std::optional<Vec3> model_delta(const Mat4& placed, const Vec3& world) {
     const auto inverse = inverse_affine(placed);
     if (!inverse) return std::nullopt;

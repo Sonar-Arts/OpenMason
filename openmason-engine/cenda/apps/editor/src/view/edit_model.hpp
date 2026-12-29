@@ -1,7 +1,7 @@
 // A model that is edited, on the GPU. After an edit only what changed is sent again: a drag costs what it moves.
 #pragma once
 
-#include "model/mesh_document.hpp"
+#include "model/mesh_rig.hpp"
 #include "view/pick.hpp"
 
 #include "mason/model_draw.h"
@@ -17,6 +17,10 @@ public:
 
     // Once a frame, before it is drawn: what Document::take_changes gave.
     void follow(const MeshDocument& document, const MeshDocument::Changes& changes);
+
+    // The same: how the shape keys stand, and which vertex groups do not show. Edges and vertices are still picked where the overlay draws them, on
+    // the mesh as it is without that.
+    void show(const MeshDocument& document, const ShapePreview& preview);
 
     bool empty() const { return !plan_; }
     // A part is shown elsewhere than its vertices are: it is being moved.
@@ -34,10 +38,15 @@ private:
     void send_normals(const MeshDocument& d);
     void send_pictures(const MeshDocument& d);
     void bind_parts(const MeshDocument& d);
+    void send_keys(const MeshDocument& d);
     void clear_pictures();
 
+    Handle<cr_morphs, cr_morphs_destroy> keys_;          // before the mesh, which uses them
+    Handle<co_mask_plan, co_mask_plan_destroy> groups_;  // and before the plan
     Handle<mmd_mesh, mmd_mesh_destroy> mesh_;
     Handle<mmd_plan, mmd_plan_destroy> plan_;
+    std::vector<float> values_;  // of the keys
+    std::int32_t mask_ = 0;      // of the plan: without the hidden groups
     std::unique_ptr<GpuPickTable> table_;
     std::vector<mmd_material> materials_;
     std::vector<float> joints_;

@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * Puts the captured basis back after "Capture" turned the sculpt into a shape key: the moved parts' positions are
  * replaced ({@link ModelPartManager#replacePartGeometry}, topology unchanged) as ONE model undo step, like any other
- * mesh edit (the same snapshot command the MCP model tools record). Shared by the rigging pane and
+ * mesh edit (the same snapshot command the MCP model tools record). Used by
  * {@code morph_capture}.
  */
 public final class BasisRestore {

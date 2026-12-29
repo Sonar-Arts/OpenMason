@@ -9,7 +9,7 @@ import java.util.Objects;
 
 /**
  * The Scene workspace's contents: the model editor toolbar above a passthrough dockspace holding
- * Model Properties / Rigging, the Scene Viewer and Model Editor centre tabs, the Scene Outliner /
+ * Model Properties, the Scene Viewer and Model Editor centre tabs, the Scene Outliner /
  * Inspector / Assistant column and the Project Browser ({@link MainLayoutBuilder}).
  *
  * <p>A rebuild of the default arrangement brings a centre tab forward, unless a project's recorded

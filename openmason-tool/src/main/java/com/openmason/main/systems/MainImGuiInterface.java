@@ -23,7 +23,6 @@ import com.openmason.main.systems.menus.dialogs.FileDialogService;
 import com.openmason.main.systems.menus.preferences.PreferencesWindow;
 import com.openmason.main.systems.menus.preferences.PreferencesManager;
 import com.openmason.main.systems.menus.panes.propertyPane.PropertyPanelImGui;
-import com.openmason.main.systems.menus.panes.riggingPane.RiggingPaneImGui;
 import com.openmason.main.systems.viewport.ViewportUIState;
 import com.openmason.main.systems.themes.utils.ImGuiHelpers;
 import com.openmason.main.systems.themes.core.ThemeManager;
@@ -62,7 +61,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
     private final ThemeManager themeManager;
     private final PreferencesManager preferencesManager;
     private PropertyPanelImGui propertyPanelImGui;
-    private RiggingPaneImGui riggingPaneImGui;
     private ProjectBrowserImGui projectBrowserImGui;
 
     /** The Scene Viewer, once composed; null in headless/snapshot construction. */
@@ -244,7 +242,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
                 com.openmason.main.systems.keybinds.KeybindRegistry.getInstance());
         services.put(ViewportController.class, viewport3D);
         services.put(PropertyPanelImGui.class, propertyPanelImGui);
-        services.put(RiggingPaneImGui.class, riggingPaneImGui);
         services.put(PreferencesWindow.class, preferencesWindow);
         services.put(MainImGuiInterface.class, this);
     }
@@ -275,7 +272,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
         try {
             setupViewport();
             setupPropertiesPanel();
-            setupRiggingPane();
             setupProjectBrowser();
 
             // Initialize unified preferences window after components are created
@@ -304,7 +300,7 @@ public class MainImGuiInterface implements ProjectBrowserListener {
         try {
             // The viewport shares this shell's ViewportUIState — the same object the
             // View menu and the operation services already hold. Giving the viewport
-            // its own copy is what used to make menu toggles (e.g. Show Bones) write
+            // its own copy is what used to make menu toggles (e.g. Show Grid) write
             // to a state the render pipeline never reads.
             viewport3D = new ViewportController(viewportState);
 
@@ -319,9 +315,9 @@ public class MainImGuiInterface implements ProjectBrowserListener {
 
             // Mark model as having unsaved changes whenever the command history changes
             viewport3D.getCommandHistory().setOnHistoryChange(() -> modelState.setUnsavedChanges(true));
-            // Skin weights live in the .omo too: a stroke, a weight op, undo and redo dirty the model (OM #165).
+            // Skin weights live in the .omo too: a weight op, undo and redo dirty the model (OM #165).
             viewport3D.getSkinHistory().setOnChange(() -> modelState.setUnsavedChanges(true));
-            // Bones and sockets too: any edit of either (Rigging pane, gizmo, MCP, undo) dirties the model;
+            // Bones and sockets too: any edit of either (MCP, undo) dirties the model;
             // opening a model fills them with load(), which does not.
             viewport3D.getBoneStore().addEditListener(() -> modelState.setUnsavedChanges(true));
             viewport3D.getAttachmentStore().addEditListener(() -> modelState.setUnsavedChanges(true));
@@ -339,19 +335,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
             propertyPanelImGui = new PropertyPanelImGui(themeManager, fileDialogService, modelState);
         } catch (Exception e) {
             logger.error("Failed to setup properties panel", e);
-        }
-    }
-
-    /**
-     * Setup rigging pane (parts + bones tabs).
-     */
-    private void setupRiggingPane() {
-        try {
-            riggingPaneImGui = new RiggingPaneImGui();
-            riggingPaneImGui.setFileDialogService(fileDialogService);
-            riggingPaneImGui.setViewport(viewport3D);
-        } catch (Exception e) {
-            logger.error("Failed to setup rigging pane", e);
         }
     }
 
@@ -409,10 +392,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
 
         if (uiVisibilityState.getShowPropertyPanel().get()) {
             renderPropertyPanel();
-        }
-
-        if (uiVisibilityState.getShowRiggingPane().get()) {
-            renderRiggingPane();
         }
 
         if (assistantPane != null) {
@@ -484,15 +463,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
             propertyPanelImGui.render();
         } else {
             renderPropertyPanelFallback();
-        }
-    }
-
-    /**
-     * Render the rigging pane (parts + bones).
-     */
-    private void renderRiggingPane() {
-        if (riggingPaneImGui != null) {
-            riggingPaneImGui.render();
         }
     }
 
@@ -587,10 +557,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
 
     public PropertyPanelImGui getPropertyPanel() {
         return propertyPanelImGui;
-    }
-
-    public RiggingPaneImGui getRiggingPane() {
-        return riggingPaneImGui;
     }
 
     public ThemeManager getThemeManager() {

@@ -4,8 +4,8 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * Snapshot undo/redo for {@link SkinStore} (one entry per brush stroke / weight operation), shared by
- * the rigging pane and the MCP skin tools. Same shape as {@link BoneCommandHistory}.
+ * Snapshot undo/redo for {@link SkinStore} (one entry per weight operation) of the MCP
+ * skin tools. Same shape as {@link BoneCommandHistory}.
  */
 public final class SkinCommandHistory {
 

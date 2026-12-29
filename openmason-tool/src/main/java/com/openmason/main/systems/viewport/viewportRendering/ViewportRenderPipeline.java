@@ -8,8 +8,6 @@ import com.openmason.engine.rendering.viewer.ViewerPass;
 import com.openmason.engine.rendering.viewer.ViewerPassOrder;
 import com.openmason.engine.modeling.EditableModel;
 import com.openmason.engine.rendering.viewer.gizmo.rendering.GizmoRenderer;
-import com.openmason.main.systems.viewport.viewportRendering.bones.BoneGizmoRenderer;
-import com.openmason.main.systems.skeleton.BoneStore;
 import com.openmason.engine.rendering.shaders.ShaderManager;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import com.openmason.engine.rendering.shaders.ShaderType;
@@ -82,29 +80,6 @@ public class ViewportRenderPipeline implements ViewerPass {
     // Gizmo renderer
     private final GizmoRenderer gizmoRenderer;
 
-    // Bone gizmo overlay (Maya-style joints + shafts, x-ray)
-    private final BoneGizmoRenderer boneGizmoRenderer = new BoneGizmoRenderer();
-    private BoneStore boneStore;
-
-    // Attachment point (socket) marker overlay (x-ray, shares the rigging toggle)
-    private final com.openmason.main.systems.viewport.viewportRendering.bones.AttachmentGizmoRenderer
-            attachmentGizmoRenderer =
-            new com.openmason.main.systems.viewport.viewportRendering.bones.AttachmentGizmoRenderer();
-    private com.openmason.main.systems.skeleton.AttachmentStore attachmentStore;
-
-    // Socket test models — accessory assets previewed at socket world frames
-    private final com.openmason.main.systems.viewport.viewportRendering.attachments.AttachmentPreviewRenderer
-            attachmentPreviewRenderer =
-            new com.openmason.main.systems.viewport.viewportRendering.attachments.AttachmentPreviewRenderer();
-    private com.openmason.main.systems.skeleton.AttachmentPreviewStore attachmentPreviewStore;
-
-    // Weight paint overlay (heat map of the target joint + brush circle), drawn while paint mode is on
-    private final com.openmason.main.systems.viewport.viewportRendering.bones.WeightHeatRenderer weightHeatRenderer =
-            new com.openmason.main.systems.viewport.viewportRendering.bones.WeightHeatRenderer();
-    private com.openmason.main.systems.skeleton.WeightPaintState weightPaintState;
-    private Supplier<com.openmason.main.systems.skeleton.SkinAuthoring> skinAuthoring;
-    private boolean skinListenerInstalled;
-
     // Diagnostic throttling
     private long lastDiagnosticLogTime = 0;
     private static final long DIAGNOSTIC_LOG_INTERVAL_MS = 2000;
@@ -157,42 +132,6 @@ public class ViewportRenderPipeline implements ViewerPass {
      * Call this when mesh data has been modified externally (e.g., after loading from file).
      * This forces the renderers to rebuild from the model on next render.
      */
-    /**
-     * Inject the active session's skeleton. The pipeline reads this each frame when
-     * the user has bone visualization enabled; null disables bone rendering.
-     */
-    public void setBoneStore(BoneStore store) {
-        this.boneStore = store;
-    }
-
-    public BoneStore getBoneStore() {
-        return boneStore;
-    }
-
-    /**
-     * Inject the active session's attachment points (sockets). Read each frame when
-     * the rigging overlay is enabled; null disables socket rendering.
-     */
-    public void setAttachmentStore(com.openmason.main.systems.skeleton.AttachmentStore store) {
-        this.attachmentStore = store;
-    }
-
-    public com.openmason.main.systems.skeleton.AttachmentStore getAttachmentStore() {
-        return attachmentStore;
-    }
-
-    /** Inject the socket test-model state; null disables preview rendering. */
-    public void setAttachmentPreviewStore(com.openmason.main.systems.skeleton.AttachmentPreviewStore store) {
-        this.attachmentPreviewStore = store;
-    }
-
-    /** Inject the weight-paint state and skin authoring facade; the heat map draws while paint mode is on. */
-    public void setWeightPaint(com.openmason.main.systems.skeleton.WeightPaintState state,
-                               Supplier<com.openmason.main.systems.skeleton.SkinAuthoring> authoring) {
-        this.weightPaintState = state;
-        this.skinAuthoring = authoring;
-    }
-
     public void invalidateMeshData() {
         vertexDataNeedsUpdate = true;
         edgeDataNeedsUpdate = true;
@@ -203,9 +142,8 @@ public class ViewportRenderPipeline implements ViewerPass {
     /**
      * The model editor's contribution to a {@link ModelViewer} frame.
      *
-     * <p>Runs the editor-only tiers in their historical order: content, socket previews,
-     * mesh overlays, gizmo, then the x-ray rigging overlay. The grid is no longer here —
-     * it is a shared engine pass registered ahead of this one — and the framebuffer,
+     * <p>Runs the editor-only tiers in their historical order: content, mesh overlays,
+     * gizmo. The grid is no longer here — it is a shared engine pass registered ahead of this one — and the framebuffer,
      * clear and GL state are the viewer's job.
      */
     @Override
@@ -220,19 +158,11 @@ public class ViewportRenderPipeline implements ViewerPass {
         renderContent(viewportState, renderingState, transformState);
         com.openmason.main.systems.rendering.model.editing.picking.ModelPicking.afterModelDraw(shaderManager.modelRenderer(), modelRenderer, transformState.getTransformMatrix(), renderingState.getMode() == RenderingMode.BLOCK_MODEL); // #175 F4 ID-buffer picking
 
-        // While a part / bone gizmo drag or a preview pose moves the model through its GPU palette (#175 F2),
-        // the CPU-side element overlays (and the weight heat map) still hold the baked positions: hide them until
+        // While a part gizmo drag or a preview pose moves the model through its GPU palette (#175 F2),
+        // the CPU-side element overlays still hold the baked positions: hide them until
         // the release re-bakes, whose rebuild notifications refresh them.
         boolean modelDeformed = renderingState.getMode() == RenderingMode.BLOCK_MODEL
                 && modelRenderer != null && modelRenderer.isDisplayDeformed();
-
-        // PASS 2.5: Socket test models — accessory previews posed at their
-        // socket's world frame (normal depth-tested geometry, not overlay)
-        if (renderingState.getMode() == RenderingMode.BLOCK_MODEL
-                && attachmentPreviewStore != null && !attachmentPreviewStore.isEmpty()
-                && attachmentStore != null) {
-            renderAttachmentPreviews(transformState);
-        }
 
         // PASS 3: Render mesh (vertices + edges + faces, debug overlay)
         // Vertex mode shows dots + wire; face mode shows wire + fills + face dots.
@@ -247,26 +177,9 @@ public class ViewportRenderPipeline implements ViewerPass {
             }
         }
 
-        // PASS 3.5: Weight paint heat map + brush cursor (over the model, under the gizmo)
-        if (weightPaintState != null && weightPaintState.isActive() && skinAuthoring != null
-                && renderingState.getMode() == RenderingMode.BLOCK_MODEL && !modelDeformed) {
-            renderWeightHeat(transformState);
-        }
-
         // PASS 4: Render gizmo (after content, always in fill mode)
         if (gizmoRenderer != null && gizmoRenderer.isInitialized()) {
             renderGizmo();
-        }
-
-        // PASS 5: Bone gizmos + attachment point markers (editor-only overlay, x-ray)
-        if (viewportState.getShowBones().get()
-                && renderingState.getMode() == RenderingMode.BLOCK_MODEL) {
-            if (boneStore != null && !boneStore.isEmpty()) {
-                renderBoneGizmos(transformState);
-            }
-            if (attachmentStore != null && !attachmentStore.isEmpty()) {
-                renderAttachmentGizmos(transformState);
-            }
         }
     }
 
@@ -414,119 +327,6 @@ public class ViewportRenderPipeline implements ViewerPass {
     }
 
     /**
-     * Render the bone skeleton overlay using the gizmo shader. Drawn after the model
-     * gizmo so it composites on top, with depth-test disabled inside the renderer for
-     * Maya-style x-ray display.
-     */
-    private void renderBoneGizmos(TransformState transformState) {
-        try {
-            if (!boneGizmoRenderer.isInitialized()) {
-                boneGizmoRenderer.initialize();
-            }
-            ShaderProgram gizmoShader = shaderManager.getShaderProgram(ShaderType.GIZMO);
-            boneGizmoRenderer.render(
-                    gizmoShader,
-                    context.getCamera().getViewMatrix(),
-                    context.getCamera().getProjectionMatrix(),
-                    transformState.getTransformMatrix(),
-                    boneStore,
-                    collectBoneChildPartPivots()
-            );
-        } catch (Exception e) {
-            logger.error("Error rendering bone gizmos", e);
-        }
-    }
-
-    /** The weight-paint overlay; rebuilt from the skins whenever they change. */
-    private void renderWeightHeat(TransformState transformState) {
-        var authoring = skinAuthoring.get();
-        if (authoring == null) return;
-        if (!skinListenerInstalled) {
-            authoring.skins().addListener(weightHeatRenderer::markDirty);
-            skinListenerInstalled = true;
-        }
-        weightHeatRenderer.render(authoring, weightPaintState,
-                context.getCamera().getViewMatrix(), context.getCamera().getProjectionMatrix(),
-                transformState.getTransformMatrix());
-    }
-
-    /**
-     * Render each socket's test model at the socket's world frame
-     * ({@code modelTransform · T(pos)·R(rot)·S(scale)}) — the same matrix the
-     * game mounts attachments with at rest pose, so what the author sees here
-     * is what {@code /attach} produces. Sockets that were deleted keep their
-     * (skipped) entry until a new preview replaces it or the model reloads.
-     */
-    private void renderAttachmentPreviews(TransformState transformState) {
-        try {
-            if (!attachmentPreviewRenderer.isInitialized()) {
-                attachmentPreviewRenderer.initialize();
-            }
-            Matrix4f viewMatrix = context.getCamera().getViewMatrix();
-            Matrix4f projectionMatrix = context.getCamera().getProjectionMatrix();
-
-            for (var entry : attachmentPreviewStore.snapshot().entrySet()) {
-                Matrix4f socketFrame = attachmentStore.getWorldTransform(entry.getKey());
-                if (socketFrame == null) continue; // socket deleted — stale preview
-                Matrix4f model = new Matrix4f(transformState.getTransformMatrix()).mul(socketFrame);
-                var geometry = entry.getValue().asset()
-                        .geometryFor(com.openmason.engine.entity.model.EntityAsset.DEFAULT_VARIANT);
-                attachmentPreviewRenderer.render(shaderManager.modelRenderer(), geometry, model,
-                        viewMatrix, projectionMatrix);
-            }
-        } catch (Exception e) {
-            logger.error("Error rendering socket test models", e);
-        }
-    }
-
-    /**
-     * Render the attachment point (socket) markers using the gizmo shader. Drawn in
-     * the same rigging-overlay pass as bones, with depth-test disabled inside the
-     * renderer for x-ray display.
-     */
-    private void renderAttachmentGizmos(TransformState transformState) {
-        try {
-            if (!attachmentGizmoRenderer.isInitialized()) {
-                attachmentGizmoRenderer.initialize();
-            }
-            ShaderProgram gizmoShader = shaderManager.getShaderProgram(ShaderType.GIZMO);
-            attachmentGizmoRenderer.render(
-                    gizmoShader,
-                    context.getCamera().getViewMatrix(),
-                    context.getCamera().getProjectionMatrix(),
-                    transformState.getTransformMatrix(),
-                    attachmentStore
-            );
-        } catch (Exception e) {
-            logger.error("Error rendering attachment gizmos", e);
-        }
-    }
-
-    /**
-     * Build a map of bone id → world pivots of parts that are direct children of that bone.
-     * Used by {@link BoneGizmoRenderer} to draw the connecting shafts that emanate from a
-     * bone's tail toward the parts it visually anchors. (The bone gizmo draws the shaft
-     * from the bone's tail position to each part pivot.)
-     */
-    private java.util.Map<String, java.util.List<org.joml.Vector3f>> collectBoneChildPartPivots() {
-        java.util.Map<String, java.util.List<org.joml.Vector3f>> result = new java.util.HashMap<>();
-        if (boneStore == null || boneStore.isEmpty() || modelRenderer == null) {
-            return result;
-        }
-        var partManager = modelRenderer.getPartManager();
-        if (partManager == null) return result;
-
-        for (var part : partManager.getAllParts()) {
-            String parentId = part.parentId();
-            if (parentId == null || boneStore.getById(parentId) == null) continue;
-            org.joml.Vector3f pivot = partManager.getEffectiveWorldMatrix(part.id())
-                    .transformPosition(new org.joml.Vector3f());
-            result.computeIfAbsent(parentId, k -> new java.util.ArrayList<>()).add(pivot);
-        }
-        return result;
-    }
-
-    /**
      * Render vertices pass (Blender-style vertex visualization).
      * Note: Edge rendering is handled separately in renderEdges().
      *
@@ -663,10 +463,6 @@ public class ViewportRenderPipeline implements ViewerPass {
                         faceDataNeedsUpdate = false;
                     }
 
-                    // Feed current socket positions so faces carrying an attachment
-                    // point get their cyan demarcation (no-op when unchanged).
-                    faceRenderer.setSocketPositions(collectSocketPositions());
-
                     ShaderProgram faceLineShader = shaderManager.getShaderProgram(ShaderType.BASIC);
                     ShaderProgram faceFillShader = shaderManager.getShaderProgram(ShaderType.FACE);
                     ShaderProgram faceDotShader = shaderManager.getShaderProgram(ShaderType.VERTEX);
@@ -684,21 +480,6 @@ public class ViewportRenderPipeline implements ViewerPass {
         } catch (Exception e) {
             logger.error("Error rendering faces", e);
         }
-    }
-
-    /**
-     * Model-space positions of every attachment point (socket), for the face
-     * renderer's socketed-face demarcation. Empty when no store or no sockets.
-     */
-    private java.util.List<org.joml.Vector3f> collectSocketPositions() {
-        if (attachmentStore == null || attachmentStore.isEmpty()) {
-            return java.util.List.of();
-        }
-        java.util.List<org.joml.Vector3f> out = new java.util.ArrayList<>(attachmentStore.size());
-        for (com.openmason.engine.format.omo.OMOFormat.AttachmentPointEntry p : attachmentStore.getPoints()) {
-            out.add(new org.joml.Vector3f(p.posX(), p.posY(), p.posZ()));
-        }
-        return out;
     }
 
     /**
@@ -754,12 +535,6 @@ public class ViewportRenderPipeline implements ViewerPass {
         if (faceRenderer.isInitialized()) {
             faceRenderer.cleanup();
         }
-        if (boneGizmoRenderer.isInitialized()) {
-            boneGizmoRenderer.cleanup();
-            attachmentGizmoRenderer.cleanup();
-            attachmentPreviewRenderer.cleanup();
-        }
-        weightHeatRenderer.cleanup();
         com.openmason.main.systems.rendering.model.editing.picking.ModelPicking.close(); // #175 F4
         logger.debug("ViewportRenderPipeline cleanup complete");
     }

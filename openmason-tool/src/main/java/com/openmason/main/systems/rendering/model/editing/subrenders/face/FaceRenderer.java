@@ -16,11 +16,9 @@ import org.joml.Vector3f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Set;
 
 import static org.lwjgl.opengl.GL11.*;
@@ -70,14 +68,6 @@ public class FaceRenderer implements MeshChangeListener {
 
     /** Depth range far value biasing overlays toward the camera on coplanar geometry. */
     private static final double OVERLAY_DEPTH_RANGE_FAR = 0.99999;
-
-    // ── Socket (attachment point) demarcation ──
-    /** Cyan matching the socket viewport markers and the rigging tree glyph. */
-    private static final Vector3f SOCKET_FACE_FILL = new Vector3f(0.35f, 0.80f, 0.95f);
-    private static final float SOCKET_FACE_ALPHA = 0.18f;
-    private static final Vector3f SOCKET_FACE_DOT = new Vector3f(0.35f, 0.80f, 0.95f);
-    /** A face is "socketed" when a socket sits at its centroid within this distance. */
-    private static final float SOCKET_FACE_MATCH_DISTANCE = 0.01f;
 
     // ── Outline (line) buffer: every face's boundary segments, face-contiguous ──
     private int lineVao = 0;
@@ -134,13 +124,6 @@ public class FaceRenderer implements MeshChangeListener {
     private int[] bakedFaces = new int[0];
     private int bakedHover = -1;
     private byte[] bakedState = new byte[0];
-
-    // Socket demarcation: model-space socket positions pushed by the pipeline
-    // each frame; face ids re-derived (socket at face centroid) when either
-    // the sockets or the face geometry change.
-    private final List<Vector3f> socketPositions = new ArrayList<>();
-    private final Set<Integer> socketFaceIds = new HashSet<>();
-    private boolean socketFacesDirty = false;
 
     // EditableModel integration + per-rebuild lookups
     private EditableModel genericModelRenderer = null;
@@ -229,15 +212,13 @@ public class FaceRenderer implements MeshChangeListener {
             buildTriangleLookups(meshVertices, triangleIndices);
             rebuildLineVBO();
 
-            // Fill + dot VBOs are rebuilt lazily on next render; socket-face
-            // matching re-derives against the new centroids; selection lists and
-            // baked colours follow the new buffers
+            // Fill + dot VBOs are rebuilt lazily on next render; selection lists
+            // and baked colours follow the new buffers
             bakedState = new byte[faceCount];
             bakedFaces = new int[0];
             bakedHover = -1;
             fillDataDirty = true;
             dotDataDirty = true;
-            socketFacesDirty = true;
             selectionDirty = true;
 
             logger.debug("Rebuilt face data: {} faces, {} triangles", faceCount, triangleCount);
@@ -668,68 +649,7 @@ public class FaceRenderer implements MeshChangeListener {
         if (selectedFaceIndices.contains(faceIndex)) {
             return MeshOverlayTheme.FACE_DOT_SELECT;
         }
-        if (socketFaceIds.contains(faceIndex)) {
-            return SOCKET_FACE_DOT;
-        }
         return MeshOverlayTheme.FACE_DOT;
-    }
-
-    // =========================================================================
-    // Socket (attachment point) demarcation
-    // =========================================================================
-
-    /**
-     * Push the current model-space socket positions (from the attachment
-     * store). Cheap when unchanged; a change re-derives which faces are
-     * "socketed" and recolors the face dots on the next render.
-     */
-    public void setSocketPositions(List<Vector3f> positions) {
-        List<Vector3f> incoming = positions != null ? positions : List.of();
-        if (incoming.equals(socketPositions)) {
-            return;
-        }
-        socketPositions.clear();
-        for (Vector3f p : incoming) {
-            socketPositions.add(new Vector3f(p));
-        }
-        socketFacesDirty = true;
-    }
-
-    /**
-     * Re-derive which faces carry a socket: a face is marked when a socket sits
-     * at its centroid (where the "Add Socket" face action places them, within
-     * {@link #SOCKET_FACE_MATCH_DISTANCE}). Sockets moved off a face stop
-     * marking it — the demarcation reflects where sockets actually are, and
-     * survives topology edits without persisting fragile face ids.
-     *
-     * @return true when the set of socketed faces changed
-     */
-    private boolean refreshSocketFaceIds() {
-        Set<Integer> found = new HashSet<>();
-        if (!socketPositions.isEmpty() && faceCount > 0) {
-            float maxDistSq = SOCKET_FACE_MATCH_DISTANCE * SOCKET_FACE_MATCH_DISTANCE;
-            Vector3f centroid = new Vector3f();
-            for (int f = 0; f < faceCount; f++) {
-                if (!computeFaceCentroid(f, centroid)) {
-                    continue;
-                }
-                for (Vector3f socket : socketPositions) {
-                    if (socket.distanceSquared(centroid) <= maxDistSq) {
-                        found.add(f);
-                        break;
-                    }
-                }
-            }
-        }
-        if (found.equals(socketFaceIds)) {
-            return false;
-        }
-        Set<Integer> changed = new HashSet<>(socketFaceIds);
-        changed.addAll(found);
-        socketFaceIds.clear();
-        socketFaceIds.addAll(found);
-        for (int f : changed) refreshDotColor(f);
-        return true;
     }
 
     // =========================================================================
@@ -870,11 +790,6 @@ public class FaceRenderer implements MeshChangeListener {
                 rebuildDotVBO();
                 dotDataDirty = false;
             }
-            // Socket-face matching feeds dot colors (re-coloured where the socketed set changed)
-            if (socketFacesDirty) {
-                refreshSocketFaceIds();
-                socketFacesDirty = false;
-            }
             if (selectionDirty) {
                 applySelection();
                 selectionDirty = false;
@@ -898,27 +813,12 @@ public class FaceRenderer implements MeshChangeListener {
             // ── Layer 1: translucent fills (depth writes off) ──
             boolean hasActive = activeFaceIndex >= 0 && activeFaceIndex < faceCount
                     && selectedFaceIndices.contains(activeFaceIndex);
-            boolean hasSocketFaces = faceMode && !socketFaceIds.isEmpty();
-            if ((hasSelection || hasHover || hasSocketFaces)
+            if ((hasSelection || hasHover)
                     && totalFillVertices > 0 && fillResourcesInitialized) {
                 fillShader.use();
                 fillShader.setMat4("uMVPMatrix", mvpMatrix);
                 glDepthMask(false);
                 glBindVertexArray(fillVao);
-
-                // Socketed faces (few): cyan demarcation, drawn first so selection/hover
-                // tints paint over it (a selected socketed face still reads selected).
-                if (hasSocketFaces) {
-                    fillShader.setVec3("uColor", SOCKET_FACE_FILL);
-                    fillShader.setFloat("uAlpha", SOCKET_FACE_ALPHA);
-                    for (int faceIdx : socketFaceIds) {
-                        if (faceIdx >= 0 && faceIdx < faceCount
-                                && !selectedFaceIndices.contains(faceIdx)
-                                && faceIdx != hoveredFaceIndex) {
-                            drawFaceFill(faceIdx);
-                        }
-                    }
-                }
 
                 if (hasSelection) {
                     // Every selected face but the active one: one element draw
@@ -1191,8 +1091,6 @@ public class FaceRenderer implements MeshChangeListener {
         bakedState = new byte[0];
         lineElementCount = 0;
         fillElementCount = 0;
-        socketFaceIds.clear();
-        socketFacesDirty = true;
         totalFillVertices = 0;
         dotCount = 0;
         activeFaceIndex = -1;
@@ -1282,9 +1180,6 @@ public class FaceRenderer implements MeshChangeListener {
             if (!dotDataDirty) {
                 Vector3f scratch = new Vector3f();
                 for (int i = 0; i < touchedCount; i++) refreshDotPosition(touched[i], scratch);
-            }
-            if (!socketPositions.isEmpty()) {
-                socketFacesDirty = true;
             }
         } finally {
             EditCostStats.end(EditCostStats.Span.OVERLAY_MOVE, editCostSpan);

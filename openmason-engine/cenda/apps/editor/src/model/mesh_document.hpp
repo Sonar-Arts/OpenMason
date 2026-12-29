@@ -20,9 +20,26 @@ struct MeshState {
         bool visible = true, locked = false;
         std::array<float, 12> placed{};  // origin, position, rotation in degrees, scale
         int face_start = 0, face_count = 0, vertices = 0, triangles = 0;
+        int weighted = 0;  // vertices
     };
     struct Bone {
-        std::string id, name, parent;
+        std::string id, name, parent;     // parent: a bone or a part; "" = none
+        std::array<float, 12> placed{};   // origin, position, rotation in degrees, endpoint: where its tail is
+        friend bool operator==(const Bone&, const Bone&) = default;
+    };
+    struct Socket {
+        std::string id, name, part, part_name;  // part "" = the model itself
+        std::array<float, 9> placed{0, 0, 0, 0, 0, 0, 1, 1, 1};  // position, rotation in degrees, scale
+        friend bool operator==(const Socket&, const Socket&) = default;
+    };
+    struct Key {
+        std::string name;
+        float value = 0, low = 0, high = 1;
+        int rows = 0, parts = 0;
+    };
+    struct Group {
+        std::string name;
+        int rows = 0;
     };
     struct Material {
         int id = 0;
@@ -33,11 +50,18 @@ struct MeshState {
     };
     std::vector<Part> parts;
     std::vector<Bone> bones;
+    std::vector<Socket> sockets;
+    std::vector<Key> keys;
+    std::vector<Group> groups;
     std::vector<Material> materials;  // without the default one
     int vertices = 0, edges = 0, faces = 0, triangles = 0;
 
     int part(std::string_view id) const;      // its place; -1: none
     int part_of_face(int face) const;         // -1: none
+    int bone(std::string_view id) const;
+    int socket(std::string_view id) const;
+    int key(std::string_view name) const;
+    int group(std::string_view name) const;
 };
 
 class MeshDocument : public Document {

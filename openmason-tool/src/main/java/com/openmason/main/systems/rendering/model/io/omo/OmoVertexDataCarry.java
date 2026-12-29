@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * OMO 1.9 vertex groups and morphs (shape keys) on their way to a save: the values of the editor's stores
- * ({@code skeleton.vertexdata.VertexDataAuthoring#carry}: the rigging pane's Shape Keys / Vertex Groups sections and
+ * ({@code skeleton.vertexdata.VertexDataAuthoring#carry}:
  * the {@code morph_*} / {@code vgroup_*} MCP tools edit them, #171 / #172), or a headless load passed through. Rows
  * are kept per part by part-local vertex (the restored part's own vertex order, like the skin) and written back in
  * the layout of the file being written exactly like {@link OmoSkinExport}: every written vertex of a part takes the

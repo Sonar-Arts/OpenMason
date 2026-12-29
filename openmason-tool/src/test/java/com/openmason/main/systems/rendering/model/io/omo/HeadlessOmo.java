@@ -6,6 +6,7 @@ import com.openmason.engine.modeling.parts.PartMeshRebuilder;
 import com.openmason.engine.rendering.viewer.transform.TransformState;
 import com.openmason.main.systems.rendering.model.editable.BlockModel;
 import com.openmason.main.systems.rendering.model.editable.CubeGeometry;
+import com.openmason.main.systems.skeleton.AttachmentStore;
 import com.openmason.main.systems.skeleton.BoneStore;
 import com.openmason.main.systems.skeleton.RigWiring;
 import com.openmason.main.systems.skeleton.SkinStore;
@@ -49,6 +50,11 @@ final class HeadlessOmo {
 
     /** The editor's load order, without its GPU texture upload. */
     static Session open(Path file) {
+        return open(file, null);
+    }
+
+    /** {@link #open(Path)}, with the file's sockets put into {@code sockets} (null = left out). */
+    static Session open(Path file, AttachmentStore sockets) {
         OMODeserializer reader = new OMODeserializer();
         BlockModel block = reader.load(file.toString());
         assertNotNull(block, "open " + file.getFileName());
@@ -88,11 +94,17 @@ final class HeadlessOmo {
             transform.setRotation(saved.rotX(), saved.rotY(), saved.rotZ());
             transform.setScale(saved.scaleX(), saved.scaleY(), saved.scaleZ());
         }
+        if (sockets != null) sockets.load(reader.getLastLoadedAttachmentPointEntries());
         return new Session(model, block, bones, skins, data, transform);
     }
 
     /** The editor's save order, without its GPU texture upload. */
     static void save(Session session, Path target) throws IOException {
+        save(session, target, null);
+    }
+
+    /** {@link #save(Session, Path)}, with sockets (null = none). */
+    static void save(Session session, Path target, AttachmentStore sockets) throws IOException {
         EditableModel model = session.model();
         OMOFormat.MeshData mesh = model.toMeshData();
         assertNotNull(mesh);
@@ -116,6 +128,7 @@ final class HeadlessOmo {
                 t.getPositionX(), t.getPositionY(), t.getPositionZ(),
                 t.getRotationX(), t.getRotationY(), t.getRotationZ(),
                 t.getScaleX(), t.getScaleY(), t.getScaleZ()));
+        if (sockets != null && !sockets.isEmpty()) writer.setAttachmentPointEntries(sockets.getPoints());
         Path parent = target.toAbsolutePath().getParent();
         if (parent != null) Files.createDirectories(parent);
         assertTrue(writer.save(session.block(), target.toString(), mesh), "save " + target.getFileName());

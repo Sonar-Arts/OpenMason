@@ -9,16 +9,16 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * What the editor PREVIEWS of the shape keys and vertex groups (not saved, not undone): the slider value of each
+ * What the editor PREVIEWS of the shape keys and vertex groups (not saved, not undone): the preview value of each
  * shape key (by name; absent = the key's default) and the vertex groups hidden in the preview. Written by the
- * rigging pane's Shape Keys / Vertex Groups sections and the {@code morph_set value} MCP member.
+ * {@code morph_set value} MCP member.
  *
  * <p><b>Consumer (scene viewport, #175 INTEG):</b> {@link VertexDataAuthoring#previewSource()} hands these choices,
  * with {@link VertexDataAuthoring#soupMorphs} / {@link VertexDataAuthoring#soupGroups}, to
  * {@code EditableModel.setVertexDataPreview}: the model re-uploads the morph targets when
  * {@link VertexDataAuthoring#dataRevision()} or its structure changed, and copies {@link #weights(List)} and
- * {@link #hiddenGroups()} into its {@code ModelAppearance} whenever {@link #revision()} changed, so a slider or a Hide
- * toggle shows in the next frame with no re-bake. The open clip's preview shows keyed weights of the saved
+ * {@link #hiddenGroups()} into its {@code ModelAppearance} whenever {@link #revision()} changed, so a value or a hidden
+ * group shows in the next frame with no re-bake. The open clip's preview shows keyed weights of the saved
  * model separately. Main thread only.
  */
 public final class VertexDataPreview {
@@ -47,18 +47,6 @@ public final class VertexDataPreview {
         if (name == null || !Float.isFinite(value)) return;
         Float prev = values.put(name, value);
         if (prev == null || prev != value) revision++;
-    }
-
-    public void clearValue(String name) {
-        if (values.remove(name) != null) revision++;
-    }
-
-    /** Back to every default. */
-    public void resetValues() {
-        if (!values.isEmpty()) {
-            values.clear();
-            revision++;
-        }
     }
 
     /** Raw preview weights in the order of {@code keys} (one per target), for {@code ModelAppearance}. */

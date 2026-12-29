@@ -15,13 +15,12 @@ import java.util.Objects;
  * Session-level attachment point (socket) storage for the currently loaded model.
  *
  * <p>Holds the editable list of {@link OMOFormat.AttachmentPointEntry} records.
- * Pure data + math; rendering is handled by {@code AttachmentGizmoRenderer}, and
- * serialization by the OMO I/O layer.
+ * Pure data + math; serialization is handled by the OMO I/O layer.
  *
  * <p>Socket positions/rotations are authored in <b>rest-pose model space</b> —
  * the same space the mesh vertices live in — so a socket's model-space frame is
  * simply {@code T(pos) · R_xyz(rot)}. The model-level transform is applied by
- * consumers (gizmo target, marker renderer), exactly as bone math does. The
+ * consumers, exactly as bone math does. The
  * {@code parentPartId} is runtime binding metadata (which part the socket
  * follows through animation in-game); it does not affect the editor pose.
  *

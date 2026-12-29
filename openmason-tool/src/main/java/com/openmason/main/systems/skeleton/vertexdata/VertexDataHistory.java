@@ -5,7 +5,7 @@ import java.util.Deque;
 
 /**
  * Snapshot undo/redo over the {@link ShapeKeyStore} and the {@link VertexGroupStore} together (one entry per edit),
- * shared by the rigging pane's Shape Keys / Vertex Groups sections and the {@code morph_*} / {@code vgroup_*} MCP
+ * of the {@code morph_*} / {@code vgroup_*} MCP
  * tools (undo domain {@code morph}). Same shape as {@code SkinCommandHistory}; snapshots are the stores' immutable
  * value lists, so an entry costs two list references.
  */

@@ -35,8 +35,8 @@ over a part name.
 5. Verify: key the bones in a clip (`anim_new` + `anim_edit`) and open it in the Animation
    tab, which shows the skinned mesh posed.
 
-In the editor: Rigging pane > Skin (bind, clean up, Weight Paint brush with a
-heat map; Ctrl+Shift+P toggles paint mode, Ctrl+Z steps the skin history there).
+By hand: the C++ editor's Rigging panel > Skin (bind, clean up, Weight Paint
+brush with a heat map).
 
 ## Shape keys (morph_*) and vertex groups (vgroup_*)
 Other per-vertex data saved in the .omo, rows per part by part-local vertex.
@@ -57,5 +57,5 @@ Edits survive mesh edits (rows move to the nearest new vertex). Undo domain
   part?}`; `vgroup_set {name, create?, part, vertices, weight? | weights?,
   unassign?, rename?, remove?}` (unassign without vertices = the whole part).
 
-In the editor: Rigging pane > Shape Keys / Vertex Groups (also reorder, preview
-sliders and "Hide" toggles; those previews are not saved).
+By hand: the C++ editor's Rigging panel > Shape Keys / Vertex Groups (also
+reorder, preview sliders and "Hide" toggles; those previews are not saved).

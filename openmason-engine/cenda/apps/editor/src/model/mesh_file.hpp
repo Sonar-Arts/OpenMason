@@ -1,14 +1,13 @@
-// An .omo as something to edit: the engine's model document (mason/model_edit.h) and what else the file holds. Without a window.
+// An .omo as something to edit: the engine's model document (mason/model_edit.h, mason/model_rig.h) and what else the file holds. Without a window.
 //
 // Reading cuts the file's one mesh into its parts, each in its own space; writing puts them together again. What is not edited here
-// (bones, sockets, weights, shape keys, vertex groups, sections nobody knows) stays in the document that was read, and a file is
-// written into a copy of that.
+// (sections nobody knows, say) stays in the document that was read, and a file is written into a copy of that.
 #pragma once
 
 #include "model/handle.hpp"
 
 #include "cenda/model.h"
-#include "mason/model_edit.h"
+#include "mason/model_rig.h"
 #include "omformat/image.hpp"
 
 #include <array>
@@ -27,12 +26,9 @@ struct MeshPicture {
     cenda::omformat::RgbaImage image;
 };
 
-struct BoneFrames;  // where the bones are: parts can hang from them (mesh_file.cpp)
-
 struct MeshFile {
     using Pictures = std::map<std::int32_t, std::shared_ptr<const MeshPicture>>;  // by material
 
-    std::shared_ptr<BoneFrames> bones;  // before the model, which asks it for matrices
     Handle<med_model, med_destroy> model;
     Handle<co_doc, co_doc_destroy> read;  // the document as it was read; never changed
     Pictures pictures;

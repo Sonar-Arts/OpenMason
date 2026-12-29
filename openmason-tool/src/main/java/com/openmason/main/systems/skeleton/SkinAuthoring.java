@@ -23,8 +23,8 @@ import java.util.Set;
 
 /**
  * Marshalling between the editor's model (parts, bones, per-part {@link SkinStore} skins) and the native
- * skin-authoring ops ({@code cenda/rig.h}, {@link Skin}). Shared by the rigging pane's Skin section,
- * the viewport weight-paint brush and the MCP skin tools. No weight math lives here: this class only
+ * skin-authoring ops ({@code cenda/rig.h}, {@link Skin}). Used by the MCP skin tools
+ * (the C++ editor's Rigging panel has its own). No weight math lives here: this class only
  * gathers positions, joint indices and triangle lists, calls one native op, and maps joint indices.
  *
  * <p><b>Spaces.</b> Skins are per part over the part's LOCAL vertices ({@link SkinStore}). Every op that
@@ -47,9 +47,6 @@ public final class SkinAuthoring {
 
     /** One joint the skin may reference: a part or a bone of the live model. */
     public record JointRef(String id, String name, boolean bone) {}
-
-    /** A ray/mesh hit in model space. */
-    public record Hit(String partId, Vector3f point, float distance) {}
 
     private final ModelPartManager parts;
     private final BoneStore bones;
@@ -173,22 +170,6 @@ public final class SkinAuthoring {
         }
         positionCache.put(partId, new CachedPositions(local.clone(), new Matrix4f(m), p));
         return p;
-    }
-
-    /**
-     * Changes whenever any visible part's model-space positions, visibility or the part list changed
-     * (overlays rebuild on it). Cheap: compares the cached arrays.
-     */
-    public long geometryStamp() {
-        long h = 1;
-        for (ModelPartDescriptor p : parts.getAllParts()) {
-            h = h * 31 + p.id().hashCode();
-            if (!p.visible()) continue;
-            h = h * 31 + System.identityHashCode(cachedModelPositions(p.id()));
-            PartMeshRebuilder.PartGeometry g = parts.getPartGeometry(p.id());
-            h = h * 31 + (g == null ? 0 : System.identityHashCode(g.indices()));
-        }
-        return h;
     }
 
     private record CachedPositions(float[] local, Matrix4f matrix, float[] positions) {}
@@ -463,33 +444,6 @@ public final class SkinAuthoring {
         int reg = partId.equals(jointId) ? skins.jointIndex(jointId) : skins.findJoint(jointId);
         if (reg < 0) return new float[n]; // never registered: no weighted vertex can carry it
         return s.jointWeights(reg, partJointOfVertex(partId));
-    }
-
-    // ---- picking ----------------------------------------------------------------------------------
-
-    /** Nearest visible-mesh hit of a MODEL-space ray, or null. */
-    public Hit raycast(Vector3f origin, Vector3f direction) {
-        com.openmason.engine.rendering.viewer.math.CoordinateSystem.Ray ray =
-                new com.openmason.engine.rendering.viewer.math.CoordinateSystem.Ray(origin, direction);
-        Hit best = null;
-        Vector3f a = new Vector3f(), b = new Vector3f(), c = new Vector3f();
-        for (ModelPartDescriptor part : parts.getAllParts()) {
-            if (!part.visible()) continue;
-            float[] pos = cachedModelPositions(part.id());
-            int[] tri = triangles(part.id());
-            for (int t = 0; t + 2 < tri.length; t += 3) {
-                int i0 = tri[t] * 3, i1 = tri[t + 1] * 3, i2 = tri[t + 2] * 3;
-                if (i0 + 2 >= pos.length || i1 + 2 >= pos.length || i2 + 2 >= pos.length) continue;
-                a.set(pos[i0], pos[i0 + 1], pos[i0 + 2]);
-                b.set(pos[i1], pos[i1 + 1], pos[i1 + 2]);
-                c.set(pos[i2], pos[i2 + 1], pos[i2 + 2]);
-                float d = com.openmason.engine.rendering.viewer.math.RaycastUtil.intersectRayTriangle(ray, a, b, c);
-                if (d < (best == null ? Float.POSITIVE_INFINITY : best.distance())) {
-                    best = new Hit(part.id(), new Vector3f(direction).mul(d).add(origin), d);
-                }
-            }
-        }
-        return best;
     }
 
     // ---- helpers ----------------------------------------------------------------------------------

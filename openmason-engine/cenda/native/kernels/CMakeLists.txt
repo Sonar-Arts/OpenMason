@@ -185,11 +185,17 @@ add_library(cenda_kernels SHARED
         src/model_edit/palette.cpp
         src/model_edit/shading.cpp
         src/model_edit/write_back.cpp
+        src/model_edit/skeleton.cpp
+        src/model_edit/weights.cpp
+        src/model_edit/vertex_data.cpp
+        src/model_edit/rigging.cpp
         src/model_edit/model.cpp
         src/model_edit/shapes.cpp
         src/model_edit/winding.cpp
         src/model_edit/topology.cpp
         src/model_edit/abi.cpp
+        src/model_edit/rig_files.cpp
+        src/model_edit/rig_abi.cpp
         src/tile_array/tile_array.cpp
         src/tile_array/texture.cpp
         src/debug_draw/buffer.cpp

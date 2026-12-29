@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 /**
  * Thread-safe facade over skin-weight authoring for the MCP skin tools. Every call marshals to the
  * main thread ({@link MainThreadExecutor}, same contract as {@link BoneEditingService}); every mutation
- * is one {@link SkinCommandHistory} step (undo domain {@code skin}, shared with the rigging pane). The
+ * is one {@link SkinCommandHistory} step (undo domain {@code skin}). The
  * weight math is native ({@link SkinAuthoring} -> {@code com.openmason.engine.rig.Skin}).
  *
  * <p>Parts and joints are addressed by id or name; a joint may be a bone or a part (bone names win

@@ -23,6 +23,23 @@ struct Matrix {
         return r;
     }
 
+    // From 16 plain numbers: what JOML finds out about them when it reads them (determineProperties).
+    static Matrix read(const float* v) {
+        Matrix r = of(v, 0);
+        const auto& a = r.m;
+        if (a[0][3] != 0.0f || a[1][3] != 0.0f) return r;
+        if (a[2][3] == 0.0f && a[3][3] == 1.0f) {
+            r.known = AFFINE;
+            bool still = true;
+            for (int c = 0; c < 3; ++c) {
+                for (int k = 0; k < 3; ++k) still = still && a[c][k] == (c == k ? 1.0f : 0.0f);
+            }
+            if (still) r.known |= TRANSLATION | ORTHONORMAL;
+            if (still && a[3][0] == 0.0f && a[3][1] == 0.0f && a[3][2] == 0.0f) r.known |= IDENTITY;
+        }
+        return r;
+    }
+
     bool knows(int32_t what) const { return (known & what) != 0; }
 
     // Same numbers (Matrix4f.equals).

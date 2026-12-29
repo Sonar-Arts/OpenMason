@@ -1,0 +1,50 @@
+open start.omo
+bone-add b-tail Tail part:0 = ok
+bone-set b-tail 00000000 3dcccccd 00000000 00000000 becccccd be99999a c1f00000 41200000 00000000 00000000 3d4ccccd bf000000
+bone-add b-tip * bone:b-tail = ok
+bone-rename b-tip TailTip
+bone-set b-tip 3d4ccccd 00000000 00000000 3dcccccd 3e4ccccd 00000000 00000000 42340000 41a00000 00000000 3e99999a bdcccccd
+bone-add b-loose Loose - = ok
+save bones-6.omo
+bone-parent b-loose bone:b-tip = ok
+bone-parent b-tail bone:b-loose = refused
+bone-parent b-tail bone:b-tail = refused
+bone-parent b-loose part:2 = ok
+bone-parent b-loose - = ok
+bone-set b-loose 3dcccccd be4ccccd 3e99999a bf800000 3f000000 3e800000 41a00000 c20c0000 42480000 3e4ccccd 3f333333 bdcccccd
+save bones-12.omo
+add cube flag Flag 3e99999a 3e4ccccd 3dcccccd 3d4ccccd 3dcccccd 00000000
+transform 7 3d4ccccd 3dcccccd 00000000 becccccd 3e99999a 3f19999a 41700000 41c80000 c2200000 3f99999a 3f4ccccd 3f8ccccd
+parent 7 2
+bone-bind b-loose 7 = ok
+transform 7 3d4ccccd 3dcccccd 00000000 00000000 3dcccccd 00000000 00000000 41c80000 c2200000 3f99999a 3f4ccccd 3f8ccccd
+bone-set b-loose 3dcccccd be4ccccd 3e99999a bf800000 3f000000 3e800000 41a00000 420c0000 c1200000 3e4ccccd 3f333333 bdcccccd
+save bones-18.omo
+bone-bind b-arm-r 3 = ok
+bone-set b-arm-r 00000000 00000000 00000000 3f000000 00000000 00000000 00000000 00000000 420c0000 3dcccccd bf333333 00000000
+transform 3 00000000 3ecccccd 00000000 3dcccccd 00000000 3d4ccccd 00000000 41200000 41700000 3f800000 3f800000 3f800000
+bone-bind b-arm-r 3 = refused
+bone-bind b-tip 6 = ok
+parent 7 -
+save bones-24.omo
+bone-parent b-head - = ok
+transform 0 00000000 00000000 00000000 3e4ccccd 3f333333 bdcccccd 00000000 41f00000 40a00000 3f800000 3f8ccccd 3f800000
+bone-bind b-leg-l 4 = ok
+transform 0 00000000 3e4ccccd 00000000 3e4ccccd 3f333333 bdcccccd 41200000 42480000 40a00000 3f800000 3f8ccccd 3f99999a
+parent 5 4
+bone-bind b-leg-r 5 = ok
+save bones-30.omo
+parent 7 5
+bone-delete b-spine = ok
+bone-delete b-arm-r = ok
+remove 0
+remove 4
+bone-parent b-leg-r part:0 = ok
+save bones-36.omo
+bone-parent b-tail - = ok
+bone-delete b-tail = ok
+parent 2 0
+bone-bind b-arm-l 1 = ok
+bone-add b-last * bone:b-arm-l = ok
+bone-delete b-spine = refused
+save bones-42.omo

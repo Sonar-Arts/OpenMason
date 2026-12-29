@@ -1,14 +1,8 @@
 package com.openmason.main.systems.viewport;
 
-import com.openmason.engine.modeling.parts.ModelPartDescriptor;
-import com.openmason.engine.modeling.parts.PartTransform;
 import imgui.type.ImBoolean;
 import imgui.type.ImFloat;
 import imgui.type.ImInt;
-
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 /**
  * Centralized viewport state management.
@@ -29,7 +23,6 @@ public class ViewportUIState
     private final ImBoolean unrenderedMode = new ImBoolean(false);
     private final ImBoolean showVertices = new ImBoolean(false);
     private final ImBoolean showGizmo = new ImBoolean(true);
-    private final ImBoolean showBones = new ImBoolean(false);
 
     // Window visibility state (legacy — kept for backward compat, superseded by ActiveToolPane)
     private final ImBoolean showCameraControls = new ImBoolean(false);
@@ -78,41 +71,12 @@ public class ViewportUIState
         NONE,
         CAMERA,
         RENDERING,
-        TRANSFORM,
-        ADD_PART,
-        PART_TRANSFORM,
-        ADD_BONE
+        TRANSFORM
     }
 
     private ActiveToolPane activeToolPane = ActiveToolPane.NONE;
 
-    /** Callback invoked when user confirms adding a part from the slideout. Args: (shapeName, partName) */
-    private BiConsumer<String, String> addPartCallback;
-
-    /** Callback invoked when user confirms adding a bone from the slideout. Args: (boneName, parentNodeId-or-null) */
-    private BiConsumer<String, String> addBoneCallback;
-
     public ActiveToolPane getActiveToolPane() { return activeToolPane; }
-
-    public void setAddPartCallback(BiConsumer<String, String> callback) { this.addPartCallback = callback; }
-    public BiConsumer<String, String> getAddPartCallback() { return addPartCallback; }
-
-    public void setAddBoneCallback(BiConsumer<String, String> callback) { this.addBoneCallback = callback; }
-    public BiConsumer<String, String> getAddBoneCallback() { return addBoneCallback; }
-
-    /** Supplier for the currently selected part (for the Part Transform slideout). */
-    private Supplier<ModelPartDescriptor> selectedPartSupplier;
-    /** Consumer to apply a transform change to the selected part. Args: (partId, newTransform) */
-    private BiConsumer<String, PartTransform> applyPartTransform;
-    /** Callback after a part transform change to invalidate viewport. */
-    private Runnable partTransformInvalidator;
-
-    public void setSelectedPartSupplier(Supplier<ModelPartDescriptor> supplier) { this.selectedPartSupplier = supplier; }
-    public Supplier<ModelPartDescriptor> getSelectedPartSupplier() { return selectedPartSupplier; }
-    public void setApplyPartTransform(BiConsumer<String, PartTransform> consumer) { this.applyPartTransform = consumer; }
-    public BiConsumer<String, PartTransform> getApplyPartTransform() { return applyPartTransform; }
-    public void setPartTransformInvalidator(Runnable invalidator) { this.partTransformInvalidator = invalidator; }
-    public Runnable getPartTransformInvalidator() { return partTransformInvalidator; }
 
     /**
      * Toggle a tool pane open/closed. Clicking the same pane closes it;
@@ -147,7 +111,6 @@ public class ViewportUIState
     public ImBoolean getUnrenderedMode() { return unrenderedMode; }
     public ImBoolean getShowVertices() { return showVertices; }
     public ImBoolean getShowGizmo() { return showGizmo; }
-    public ImBoolean getShowBones() { return showBones; }
 
     // Getters for window visibility (legacy)
     public ImBoolean getShowCameraControls() { return showCameraControls; }
@@ -254,10 +217,6 @@ public class ViewportUIState
 
     public void toggleGizmo() {
         showGizmo.set(!showGizmo.get());
-    }
-
-    public void toggleBones() {
-        showBones.set(!showBones.get());
     }
 
     public void toggleGridSnapping() {

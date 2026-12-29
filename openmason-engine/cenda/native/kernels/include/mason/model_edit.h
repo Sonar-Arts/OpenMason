@@ -4,6 +4,7 @@
  *   THE PARTS     named pieces with a transform, a parent and geometry of their own. Baked together they are the mesh.
  *   THE TEXTURES  which material and which rectangle of its texture each face shows, and the materials.
  *   THE SHADING   which faces are smooth, which edges sharp, and normals of its own (cenda/model_shading.h), part by part.
+ *   THE RIG       bones, sockets, weights, shape keys and vertex groups (mason/model_rig.h).
  *   THE DERIVED   the render mesh and the topology of the mesh (cenda/model_mesh.h), kept up to date by every edit.
  *
  * and every operation an editor makes on them. Drawing is the host's (mason/model_draw.h): it uploads the derived mesh
@@ -44,7 +45,7 @@
 extern "C" {
 #endif
 
-#define MED_ABI_VERSION 2
+#define MED_ABI_VERSION 3
 
 enum {
     MED_OK = 0,
@@ -69,7 +70,10 @@ enum {
     MED_STALE = 128,       /* vertices moved but the derived mesh could not follow; med_commit derives */
     MED_TEXTURES = 256,    /* face mappings changed */
     MED_BAKED = 512,       /* the parts were baked, or took on an edit: their ranges and geometry may be new */
-    MED_NORMALS = 1024     /* corner normals may be other ones: med_corner_normals */
+    MED_NORMALS = 1024,    /* corner normals may be other ones: med_corner_normals */
+    MED_BONES = 2048,      /* bones or sockets (mason/model_rig.h) */
+    MED_WEIGHTS = 4096,    /* weights */
+    MED_KEYS = 8192        /* shape keys, vertex groups, or which vertices they are about */
 };
 
 #define MED_MAX_SPANS 8
@@ -322,7 +326,7 @@ typedef struct med_part {
 
 /* Matrices are 16 floats, column by column, with JOML's property bits (which decide how it multiplies and inverts them). */
 
-/* World matrix of a parent that is no part. Returns its property bits, or a negative number for none. It may ask for
+/* World matrix of a parent that is neither a part nor a bone of the model. Returns its property bits, or a negative number for none. It may ask for
  * the matrices of parts the thing itself hangs from, and must not change the model. */
 typedef int32_t (*med_parent_fn)(void* user, const char* id, float out[16]);
 void med_set_parents(med_model* m, med_parent_fn parents, void* user);
@@ -417,11 +421,11 @@ int32_t med_palette_fill(med_model* m, const float base[16], int32_t base_proper
 
 /* ---- Snapshots -------------------------------------------------------------------------------------------------------- */
 
-/* The mesh, its textures, its shading and the parts. A snapshot shares what did not change with the model and with other snapshots. */
+/* The mesh, its textures, its shading, the parts and the rig. A snapshot shares what did not change with the model and with other snapshots. */
 med_snapshot* med_capture(med_model* m);
 void med_snapshot_destroy(med_snapshot* s);
 /* since NULL: back to `s`. Else `since` is what somebody went to from `s` (the other end of an undo step), and of the parts only what
- * differs between the two goes back: a part that was moved or added afterwards, without an undo step, stays so. */
+ * differs between the two goes back: a part that was moved or added afterwards, without an undo step, stays so. The rig always goes back whole. */
 int32_t med_restore(med_model* m, const med_snapshot* s, const med_snapshot* since, med_change* change);
 int32_t med_same_snapshot(const med_snapshot* a, const med_snapshot* b);
 

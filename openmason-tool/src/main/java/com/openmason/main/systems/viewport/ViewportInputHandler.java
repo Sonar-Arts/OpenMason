@@ -33,7 +33,6 @@ public class ViewportInputHandler {
     private final VertexInputController vertexController;
     private final FaceInputController faceController;
     private final BoxSelectController boxSelectController;
-    private final WeightPaintController weightPaintController = new WeightPaintController();
 
     // Last known viewport hover state, captured during handleInput (inside the viewport window's
     // Begin/End). Consulted by handleKeyboardInput, which runs outside the window where per-window
@@ -118,22 +117,6 @@ public class ViewportInputHandler {
     }
 
     /**
-     * Wire the weight-paint brush (rigging pane Skin section / Ctrl+Shift+P) to its state, the skin
-     * authoring facade, the skin undo history and the model transform.
-     */
-    public void setWeightPaint(com.openmason.main.systems.skeleton.WeightPaintState state,
-                               java.util.function.Supplier<com.openmason.main.systems.skeleton.SkinAuthoring> authoring,
-                               com.openmason.main.systems.skeleton.SkinCommandHistory history,
-                               TransformState transformState) {
-        weightPaintController.wire(state, authoring, history, transformState);
-    }
-
-    /** True while weight paint mode is on. */
-    public boolean isWeightPaintActive() {
-        return weightPaintController.isActive();
-    }
-
-    /**
      * Toggle box select on/off (B key).
      * Delegates to BoxSelectController.
      */
@@ -158,7 +141,7 @@ public class ViewportInputHandler {
     /**
      * Handle input for camera controls with priority-based routing.
      *
-     * Priority System: camera drag > weight paint > box select > vertex > face > gizmo > camera
+     * Priority System: camera drag > box select > vertex > face > gizmo > camera
      * - Vertex selection: Most precise selection
      * - Face selection: Surface selection
      * - Gizmo: General transformation tool
@@ -233,15 +216,6 @@ public class ViewportInputHandler {
         if (cameraController.isDragging()) {
             cameraController.handleInput(context);
             return; // Camera drag in progress, block all other controllers
-        }
-
-        // Priority 0: Weight paint (modal while on): a press on the mesh paints; anything else
-        // (press off the mesh, Alt+drag, wheel) goes straight to the camera, never to selection.
-        if (weightPaintController.isActive() || weightPaintController.isStroking()) {
-            if (!weightPaintController.handleInput(context)) {
-                cameraController.handleInput(context);
-            }
-            return;
         }
 
         // Priority 1: Box select (modal, consumes all input while armed/dragging)

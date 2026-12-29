@@ -434,7 +434,7 @@ void menus(const AppPaths& paths, Window& window) {
         }
         s.frames(3);
     };
-    constexpr const char *kBrowser = "Project Browser###model.browser", *kProperties = "Model Properties###model.properties", *kParts = "Parts###model.parts";
+    constexpr const char *kBrowser = "Project Browser###model.browser", *kProperties = "Model Properties###model.properties", *kRigging = "Rigging###model.rigging";
     const auto shows = [](const char* panel) {
         const ImGuiWindow* w = ImGui::FindWindowByName(panel);
         return w && w->WasActive;
@@ -449,11 +449,11 @@ void menus(const AppPaths& paths, Window& window) {
     CHECK(shows(kBrowser) && ImGui::FindWindowByName(kBrowser)->DockId == home);
 
     choose("View", {"Layout", "Full Screen Viewport"});
-    CHECK(!shows(kBrowser) && !shows(kProperties) && !shows(kParts) && !s.editor.models().shown().toolbar);
+    CHECK(!shows(kBrowser) && !shows(kProperties) && !shows(kRigging) && !s.editor.models().shown().toolbar);
     s.press("###shell", {"##MenuBar", "Show Toolbar"});
     CHECK(s.editor.models().shown().toolbar);
     choose("View", {"Layout", "Reset to Default"});
-    CHECK(shows(kBrowser) && shows(kProperties) && shows(kParts));
+    CHECK(shows(kBrowser) && shows(kProperties) && shows(kRigging));
     check_docked(s, *s.editor.workspaces().registry().find(MeshWorkspace::kId));
 
     choose("View", {"Layout", "Texturing Layout"});
@@ -2146,6 +2146,7 @@ void animations(const AppPaths& paths, Window& window) {
 }
 
 #include "editor_ui_mesh.inc"
+#include "editor_ui_rig.inc"
 
 // Somebody's panels from the Java editor: its own imgui.ini, as it was on 2026-12-28.
 void java_layout(const AppPaths& paths, Window& window) {
@@ -2162,14 +2163,14 @@ void java_layout(const AppPaths& paths, Window& window) {
         check_docked(s, *s.editor.workspaces().registry().find(workspace));
     };
     constexpr const char *kView = "Model Editor###model.view", *kProperties = "Model Properties###model.properties", *kFiles = "Project Browser###model.browser",
-                         *kParts = "Parts###model.parts";
+                         *kRigging = "Rigging###model.rigging";
     const auto java_model = [&] {
-        const ImGuiWindow *view = panel(kView), *left = panel(kProperties), *files = panel(kFiles), *right = panel(kParts);
+        const ImGuiWindow *view = panel(kView), *left = panel(kProperties), *files = panel(kFiles), *rigging = panel(kRigging);
         const ImVec2 all = ImGui::DockBuilderGetNode(Workspaces::dock_space_id(MeshWorkspace::kId))->Size;
-        // It was 3432 x 1274 there; the sides and the project's files keep their share.
-        CHECK(close_to(left->DockNode->Size.x, 455 * all.x / 3432) && close_to(right->DockNode->Size.x, 428 * all.x / 3432));
+        // It was 3432 x 1274 there; the side and the project's files keep their share. The panels at the right have no part here yet.
+        CHECK(close_to(left->DockNode->Size.x, 455 * all.x / 3432) && rigging->DockNode == left->DockNode);
         CHECK(close_to(files->DockNode->Size.y, 394 * all.y / 1274) && close_to(files->DockNode->Size.x, all.x));
-        CHECK(left->Pos.x < view->Pos.x && view->Pos.x < right->Pos.x && view->Pos.y < files->Pos.y && view->DockNode->IsCentralNode());
+        CHECK(left->Pos.x < view->Pos.x && view->Pos.y < files->Pos.y && view->DockNode->IsCentralNode());
     };
     {
         Session s(local, window);
@@ -2419,6 +2420,7 @@ int main(int argc, char** argv) {
         if (wanted("graphs")) graphs(paths, window);
         if (wanted("animations")) animations(paths, window);
         if (wanted("models")) models(paths, window);
+        if (wanted("rigging")) rigging(paths, window);
     } catch (const std::runtime_error& e) {
         const std::string_view why = e.what();
         if (!why.contains("OpenGL") && !why.contains("GLFW")) throw;

@@ -22,6 +22,28 @@ static void mesh_in(Session& s, OpenMesh& m, const char* panel, std::initializer
     s.frames(3);
 }
 
+// What the Rigging panel scrolls, not the lists in it.
+static ImGuiWindow* rig_window() {
+    for (ImGuiWindow* w : GImGui->Windows) {
+        const std::string_view name = w->Name;
+        if (w->WasActive && name.starts_with("Rigging###model.rigging/##rigging_content") && name.rfind('/') == name.find('/')) return w;
+    }
+    return nullptr;
+}
+
+// Wherever that is scrolled to.
+static void rig_press(Session& s, std::initializer_list<const char*> labels) {
+    ImGui::SetWindowFocus("Rigging###model.rigging");
+    s.frames(3);
+    const ImGuiWindow* const content = rig_window();
+    CHECK(content != nullptr);
+    if (!content) return;
+    ImGuiID at = content->ID;
+    for (const char* label : labels) at = ImHashStr(label, 0, at);
+    ImGui::ActivateItemByID(at);
+    s.frames(3);
+}
+
 // Ordinary ImGui popups have a generated window name; their open-popup entry has the window to press in.
 static void popup_press(Session& s, const char* label, int index = -1) {
     ImGuiWindow* p = GImGui->OpenPopupStack.Size > 0 ? GImGui->OpenPopupStack.back().Window : nullptr;
@@ -165,7 +187,7 @@ void models(const AppPaths& paths, Window& window) {
     mesh_clean(m);
 
     // 2. Add a cylinder in the pane over the view, then use the commands for undo and redo.
-    mesh_in(s, *m, "Parts###model.parts", {"+ Part"});
+    rig_press(s, {"+ Part"});
     CHECK(Session::window("##pane"));
     s.press("##pane", {"Cylinder"});
     s.press("##pane", {"Add Part"});
@@ -184,19 +206,7 @@ void models(const AppPaths& paths, Window& window) {
 
     // Choose the cylinder row again: redo restores the model, not the selection.
     const MeshState::Part row = m->state()->parts[1];
-    ImGui::SetWindowFocus("Parts###model.parts");
-    s.frames(3);
-    const ImGuiWindow* parts_panel = Session::window("Parts###model.parts");
-    CHECK(parts_panel != nullptr);
-    if (parts_panel) {
-        const void* const own = m;
-        ImGuiID at = ImHashData(&own, sizeof own, parts_panel->ID);
-        at = ImHashStr("part", 0, at);
-        at = ImHashStr(row.id.c_str(), 0, at);
-        at = ImHashStr(row.name.c_str(), 0, at);
-        ImGui::ActivateItemByID(at);
-        s.frames(3);
-    }
+    rig_press(s, {row.id.c_str(), row.name.c_str()});
     CHECK(m->chosen(cylinder));
 
     m->camera.set(9, 30, 30, 45);  // Keep the arrow and its drag inside the picture.
@@ -516,6 +526,11 @@ void models(const AppPaths& paths, Window& window) {
 
     // The properties have the Java editor's sections: Face Material only while faces are edited, Shading shut at first.
     const char* const properties = "##properties_content";
+    const auto front = [&] {  // "Rigging" is in the same place
+        ImGui::SetWindowFocus("Model Properties###model.properties");
+        s.frames(3);
+    };
+    front();
     mesh_mode(s, *m, MeshMode::none);
     const float without = Session::window(properties) ? Session::window(properties)->ContentSize.y : 0;
     mesh_mode(s, *m, MeshMode::faces);
@@ -578,6 +593,7 @@ void models(const AppPaths& paths, Window& window) {
     mesh_clean(m);
 
     // 10. Closing a workspace with an unsaved edit asks first; Cancel keeps it open.
+    front();
     mesh_in(s, *m, properties, {"Shade Smooth"});
     CHECK(m->unsaved());
     s.editor.workspaces().ask_to_close(MeshWorkspace::kId);

@@ -124,61 +124,6 @@ public class ImGuiComponents {
     }
 
     /**
-     * Renders a compact property panel header with bold-style text.
-     * Colours are pulled from the active theme.
-     */
-    public static void renderCompactSectionHeader(String title) {
-        imgui.ImVec2 cursorPos = ImGui.getCursorScreenPos();
-        float availableWidth = ImGui.getContentRegionAvailX();
-        imgui.ImVec2 textSize = ImGui.calcTextSize(title);
-
-        int borderColor = themeColorU32(ImGuiCol.HeaderActive);
-        int bgColor = themeColorShiftedU32(ImGuiCol.FrameBg, -0.15f);
-
-        float borderWidth = 2.0f;
-        float padding = 4.0f;
-        float height = textSize.y + padding * 2;
-        float maxWidth = 250.0f;
-        float boxWidth = Math.min(availableWidth, maxWidth);
-
-        imgui.ImDrawList drawList = ImGui.getWindowDrawList();
-
-        // Left accent bar
-        drawList.addRectFilled(
-                cursorPos.x,
-                cursorPos.y,
-                cursorPos.x + borderWidth,
-                cursorPos.y + height,
-                borderColor,
-                1.0f
-        );
-
-        // Background box
-        drawList.addRectFilled(
-                cursorPos.x + borderWidth,
-                cursorPos.y,
-                cursorPos.x + borderWidth + boxWidth,
-                cursorPos.y + height,
-                bgColor,
-                1.0f
-        );
-
-        // Bold text (double-pass)
-        float textX = cursorPos.x + borderWidth + padding;
-        float textY = cursorPos.y + padding;
-
-        ImGui.setCursorScreenPos(textX, textY);
-        ImGui.text(title);
-
-        ImGui.setCursorScreenPos(textX + 0.5f, textY);
-        ImGui.text(title);
-
-        // Reset cursor
-        ImGui.setCursorScreenPos(cursorPos.x, cursorPos.y + height);
-        ImGui.spacing();
-    }
-
-    /**
      * Renders a sub-header with emphasized bold-style text.
      */
     public static void renderSubHeader(String title) {

@@ -64,10 +64,6 @@ public class ViewMenuHandler {
             viewportOperations.toggleAxes(viewport);
         }
 
-        if (ImGui.menuItem("Show Bones", "", viewportState.getShowBones().get())) {
-            viewportState.toggleBones();
-        }
-
         if (ImGui.menuItem(label(ViewportKeybindActions.TOGGLE_UNRENDERED, "Unrendered Mode"),
                 shortcut(ViewportKeybindActions.TOGGLE_UNRENDERED), viewportState.getUnrenderedMode().get())) {
             viewportOperations.toggleUnrendered(viewport);
@@ -91,10 +87,6 @@ public class ViewMenuHandler {
 
         if (ImGui.menuItem("Assistant", "", uiState.getShowAssistantPane().get())) {
             uiState.toggleAssistantPane();
-        }
-
-        if (ImGui.menuItem("Rigging", "", uiState.getShowRiggingPane().get())) {
-            uiState.toggleRiggingPane();
         }
 
         if (ImGui.menuItem("Scene Viewer", "", uiState.getShowSceneViewer().get())) {

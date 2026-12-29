@@ -25,9 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * OpenMason #175 F2 through the editor's gizmo targets: a part or bone drag re-bakes nothing until release (the GPU
+ * OpenMason #175 F2 through the editor's gizmo target: a part drag re-bakes nothing until release (the GPU
  * palette draws it), the release bakes the same mesh as the old per-update rebuilds, a multi-part / group drag
- * moves all its parts in ONE update, and bone undo / redo still restores the baked mesh.
+ * moves all its parts in ONE update, and bone edits, their undo and redo bake the mesh they give.
  */
 class GizmoDragPaletteTest {
 
@@ -155,7 +155,7 @@ class GizmoDragPaletteTest {
     }
 
     @Test
-    void aBoneDragMovesItsChildPartsOnThePaletteAndUndoStillRestores() {
+    void aBoneEditBakesItsChildPartsAndUndoStillRestores() {
         assumeTrue(CendaRig.isAvailable(), "native rig unavailable");
         EditableModel model = new EditableModel();
         List<String> ids = build(model, 2);
@@ -165,25 +165,19 @@ class GizmoDragPaletteTest {
         bones.setBones(List.of(new OMOFormat.BoneEntry("b", "b", null, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)));
         pm.setPartParent(ids.get(1), "b");
         float[] restMesh = model.getAllMeshVertexPositions();
-        bones.setSelectedBoneId("b");
-        BoneTransformTarget target = new BoneTransformTarget(bones, new TransformState());
         BoneCommandHistory history = new BoneCommandHistory(bones);
         BoneSnapshot before = BoneSnapshot.capture(bones);
         long rebuilds = pm.getRebuildCount();
 
-        target.beginDrag();
-        for (int i = 1; i <= 8; i++) target.setRotation(0, 0, i * 10f);
-        assertEquals(rebuilds, pm.getRebuildCount(), "a bone drag re-bakes nothing");
-        assertTrue(model.isDisplayDeformed());
-        float[] shown = model.getDisplayedCornerPositions(new Matrix4f());
-        target.endDrag();
+        bones.editLocal("b", null, new Vector3f(0, 0, 80f));
         history.push(before, BoneSnapshot.capture(bones), "rotate bone");
         assertEquals(rebuilds + 1, pm.getRebuildCount());
-        assertArrayEquals(model.getAllMeshVertexPositions(), shown, 1e-5f, "release bakes what the drag showed");
+        float[] turned = model.getAllMeshVertexPositions();
+        assertFalse(java.util.Arrays.equals(restMesh, turned), "the bone carries its child part");
 
         assertTrue(history.undo());
         assertArrayEquals(restMesh, model.getAllMeshVertexPositions(), 1e-6f, "undo re-bakes the rest mesh");
         assertTrue(history.redo());
-        assertArrayEquals(shown, model.getAllMeshVertexPositions(), 1e-5f);
+        assertArrayEquals(turned, model.getAllMeshVertexPositions(), 1e-5f);
     }
 }

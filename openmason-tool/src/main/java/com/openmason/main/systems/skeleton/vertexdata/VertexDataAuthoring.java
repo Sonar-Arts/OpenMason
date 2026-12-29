@@ -26,7 +26,7 @@ import java.util.TreeSet;
 /**
  * The editor's shape keys (#171) and vertex groups (#172) of the live model: one {@link ShapeKeyStore}, one
  * {@link VertexGroupStore}, their shared {@link VertexDataHistory} (undo domain {@code morph}) and the
- * {@link VertexDataPreview}. Shared by the rigging pane's Shape Keys / Vertex Groups sections, the
+ * {@link VertexDataPreview}. Shared by the
  * {@code morph_*} / {@code vgroup_*} MCP tools and the .omo load / save. Marshalling only (Java feature freeze):
  *
  * <ul>

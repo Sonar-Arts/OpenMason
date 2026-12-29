@@ -2,7 +2,6 @@ package com.openmason.main.systems.layout;
 
 import com.openmason.main.systems.menus.panes.projectBrowser.ProjectBrowserImGui;
 import com.openmason.main.systems.menus.panes.propertyPane.PropertyPanelImGui;
-import com.openmason.main.systems.menus.panes.riggingPane.RiggingPaneImGui;
 import com.openmason.main.systems.scene.views.SceneInspectorImGui;
 import com.openmason.main.systems.scene.views.SceneOutlinerImGui;
 import com.openmason.main.systems.scene.views.SceneViewerMainView;
@@ -19,7 +18,7 @@ import imgui.type.ImInt;
  * +--------------+----------------------------------+------------------+
  * | Model        |  [Scene Viewer] [Model Editor]   | Scene Outliner   |
  * | Properties   |                                  +------------------+
- * | / Rigging    |        (central node)            | Scene Inspector  |
+ * |              |        (central node)            | Scene Inspector  |
  * +--------------+----------------------------------+------------------+
  * |  Project Browser                                                    |
  * +---------------------------------------------------------------------+
@@ -44,13 +43,16 @@ public final class MainLayoutBuilder {
      * v4 (2026-08-23): Assistant pane docked into the right-top stack. A new
      * docked window MUST bump this so existing imgui.ini users get a rebuild —
      * otherwise the pane opens floating (possibly off-window) on first load.
+     *
+     * <p>v5 (2026-12-28): the Rigging pane is gone (the C++ editor has it, #206); Model
+     * Properties has the left column to itself.
      */
-    public static final int LAYOUT_VERSION = 4;
+    public static final int LAYOUT_VERSION = 5;
 
     /** Every panel {@link #build} docks (the Scene workspace's {@code panelWindows()}). */
     public static final java.util.List<String> PANEL_WINDOWS = java.util.List.of(
             SceneViewerMainView.WINDOW_TITLE, ViewportMainView.WINDOW_TITLE, PropertyPanelImGui.WINDOW_TITLE,
-            RiggingPaneImGui.WINDOW_TITLE, SceneOutlinerImGui.WINDOW_TITLE,
+            SceneOutlinerImGui.WINDOW_TITLE,
             com.openmason.main.systems.assistant.ui.AssistantPaneImGui.WINDOW_TITLE,
             SceneInspectorImGui.WINDOW_TITLE, ProjectBrowserImGui.WINDOW_TITLE);
 
@@ -96,7 +98,6 @@ public final class MainLayoutBuilder {
         imgui.internal.ImGui.dockBuilderDockWindow(ViewportMainView.WINDOW_TITLE, center.get());
 
         imgui.internal.ImGui.dockBuilderDockWindow(PropertyPanelImGui.WINDOW_TITLE, left.get());
-        imgui.internal.ImGui.dockBuilderDockWindow(RiggingPaneImGui.WINDOW_TITLE, left.get());
         imgui.internal.ImGui.dockBuilderDockWindow(SceneOutlinerImGui.WINDOW_TITLE, rightTop.get());
         imgui.internal.ImGui.dockBuilderDockWindow(
                 com.openmason.main.systems.assistant.ui.AssistantPaneImGui.WINDOW_TITLE, rightTop.get());

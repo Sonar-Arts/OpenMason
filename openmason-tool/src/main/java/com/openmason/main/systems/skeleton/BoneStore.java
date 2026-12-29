@@ -86,7 +86,7 @@ public final class BoneStore {
 
     /**
      * Id of the bone the editor currently treats as "selected", or {@code null} when
-     * no bone is selected. Used by the gizmo system to target the joint location.
+     * no bone is selected (the MCP tools' {@code bone_select}).
      */
     private String selectedBoneId;
 
@@ -129,31 +129,11 @@ public final class BoneStore {
         }
     }
 
-    // Gizmo interaction hooks (OpenMason #175 F2): a bone drag defers the part manager's re-bake to its release.
-    private Runnable interactionBegin;
-    private Runnable interactionEnd;
-
-    /** Wire what a viewport bone drag opens / closes (the part manager's transform interaction). */
-    public void setInteractionHooks(Runnable begin, Runnable end) {
-        this.interactionBegin = begin;
-        this.interactionEnd = end;
-    }
-
-    /** A viewport (gizmo) drag of a bone starts: rest edits until {@link #endEditInteraction} re-bake once. */
-    public void beginEditInteraction() {
-        if (interactionBegin != null) interactionBegin.run();
-    }
-
-    /** The drag ends: the deferred re-bake runs now. */
-    public void endEditInteraction() {
-        if (interactionEnd != null) interactionEnd.run();
-    }
-
     /** Listeners told when the skeleton's CONTENT changes (not poses or selection, not a {@link #load}). */
     private final List<Runnable> editListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     /**
-     * Subscribe to edits of the skeleton itself: put, remove, replace, clear (gizmo, inspector, hierarchy, MCP,
+     * Subscribe to edits of the skeleton itself: put, remove, replace, clear (MCP,
      * undo/redo). The model state marks the model dirty from here (bones are saved in the .omo); a {@link #load}
      * does not fire it.
      */
@@ -390,7 +370,7 @@ public final class BoneStore {
     }
 
     /**
-     * A viewport (gizmo) edit of a bone's local position/rotation (null = unchanged): a REST edit.
+     * An edit of a bone's local position/rotation (null = unchanged): a REST edit.
      * (Animations are edited in the C++ editor, OM #204.)
      */
     public void editLocal(String boneId, Vector3f position, Vector3f rotation) {

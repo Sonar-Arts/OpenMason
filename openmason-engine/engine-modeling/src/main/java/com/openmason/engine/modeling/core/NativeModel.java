@@ -55,7 +55,7 @@ public final class NativeModel {
     private static final Logger logger = LoggerFactory.getLogger(NativeModel.class);
 
     /** Must equal {@code MED_ABI_VERSION} in model_edit.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 2;
+    static final int EXPECTED_ABI = 3;
 
     /** What an operation that does not apply returns. */
     public static final int NONE = -1;

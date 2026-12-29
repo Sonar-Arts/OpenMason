@@ -33,7 +33,6 @@ public final class RigWiring {
                         ? bones.getTailWorldTransform(nodeId)
                         : null);
         bones.setOnChange(parts::notifyExternalHierarchyChanged);
-        bones.setInteractionHooks(parts::beginTransformInteraction, parts::endTransformInteraction);
         bones.setOnPoseChange(() -> {
             parts.notifyExternalPoseChanged();
             if (!bones.isPoseActive()) parts.rebakeIfStale();

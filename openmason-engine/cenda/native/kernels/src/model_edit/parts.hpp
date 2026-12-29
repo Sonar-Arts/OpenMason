@@ -62,11 +62,23 @@ struct Part {
     bool same_as(const Part& o) const;
 };
 
+class Parts;
+
+// Where parents are that are no parts: the bones.
+class ParentFrames {
+public:
+    virtual ~ParentFrames() = default;
+    virtual std::optional<Matrix> parent_frame(const std::string& id, Parts& parts) = 0;  // none: it has no such parent
+};
+
 class Parts {
 public:
     const std::vector<Part>& all() const { return parts_; }
     int32_t count() const { return size32(parts_.size()); }
     const Part& at(int32_t part) const;
+    int32_t find(const std::string& id) const;  // -1: none
+
+    void set_bones(ParentFrames* bones) { bones_ = bones; }  // asked before the host
 
     void set_parents(med_parent_fn parents, void* user) {
         parents_ = parents;
@@ -91,6 +103,7 @@ public:
     bool attach(int32_t part, const char* parent);
     bool place(int32_t part, const Placement& placement);
     bool set_geometry(int32_t part, Geometry geometry);  // false when it is locked
+    bool set_positions(int32_t part, std::vector<float> positions);  // the same
     int32_t move_vertex(int32_t part, int32_t vertex, V3 to);
 
     struct Moved {
@@ -142,6 +155,7 @@ private:
 
     std::vector<Part> parts_;
     std::unordered_map<std::string, int32_t> by_id_;
+    ParentFrames* bones_ = nullptr;
     med_parent_fn parents_ = nullptr;
     void* user_ = nullptr;
     int32_t named_ = 0;

@@ -14,8 +14,8 @@ import java.util.Locale;
 
 /**
  * glTF 2.0 / Wavefront OBJ as an engine format (OpenMason #173): the native importer ({@link CendaImport}) turns
- * the file into an OMO, so imported models appear wherever the editor lists entity models (e.g. the Rigging pane's
- * Attachable Model dialog, through {@code EntityModelLoader}). Registered by the tool's core plugin with
+ * the file into an OMO, so imported models appear wherever the editor reads entity models
+ * (through {@code EntityModelLoader}). Registered by the tool's core plugin with
  * {@code Formats.register} - games load OMO, so the engine itself ships no importer codec.
  */
 public final class ImportedModelCodec implements FormatCodec<CendaImport.Result>, EntityModelImporter {

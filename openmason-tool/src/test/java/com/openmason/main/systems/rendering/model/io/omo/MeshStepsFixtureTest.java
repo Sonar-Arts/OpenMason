@@ -124,7 +124,7 @@ class MeshStepsFixtureTest {
         assertTrue(saves > 0, name + " has no save");
     }
 
-    private static String manifest(Path file) throws IOException {
+    static String manifest(Path file) throws IOException {
         try (OmoDocument document = OmoDocument.read(Files.readAllBytes(file))) {
             return document.manifest();
         }
@@ -516,7 +516,7 @@ class MeshStepsFixtureTest {
     // One step in both directions. The wildcard id is only used while recording; the recorded line
     // contains the id Java chose, and replay gives that same id to the native operation.
 
-    private static String applyLine(HeadlessOmo.Session session, String line, boolean recording) {
+    static String applyLine(HeadlessOmo.Session session, String line, boolean recording) {
         String[] t = line.split(" ");
         EditableModelAccess access = new EditableModelAccess(session);
         switch (t[0]) {
@@ -665,19 +665,19 @@ class MeshStepsFixtureTest {
         }
     }
 
-    private static ModelPartDescriptor part(HeadlessOmo.Session session, int place) {
+    static ModelPartDescriptor part(HeadlessOmo.Session session, int place) {
         List<ModelPartDescriptor> parts = session.model().getPartManager().getAllParts();
         assertTrue(place >= 0 && place < parts.size(), "part place " + place);
         return parts.get(place);
     }
 
-    private static int placeOf(HeadlessOmo.Session session, String id) {
+    static int placeOf(HeadlessOmo.Session session, String id) {
         List<ModelPartDescriptor> parts = session.model().getPartManager().getAllParts();
         for (int i = 0; i < parts.size(); i++) if (parts.get(i).id().equals(id)) return i;
         throw new AssertionError("no part " + id);
     }
 
-    private static List<Integer> faceIds(HeadlessOmo.Session session, int part) {
+    static List<Integer> faceIds(HeadlessOmo.Session session, int part) {
         MeshRange range = part(session, part).meshRange();
         assertNotNull(range, "part has no mesh range");
         List<Integer> out = new ArrayList<>();
@@ -688,16 +688,16 @@ class MeshStepsFixtureTest {
         return out;
     }
 
-    private static int firstFace(HeadlessOmo.Session session, int part) {
+    static int firstFace(HeadlessOmo.Session session, int part) {
         return faceIds(session, part).getFirst();
     }
 
-    private static int firstQuad(HeadlessOmo.Session session, int part) {
+    static int firstQuad(HeadlessOmo.Session session, int part) {
         for (int face : faceIds(session, part)) if (loop(session, face).length == 4) return face;
         throw new AssertionError("part has no quad");
     }
 
-    private static int[] loop(HeadlessOmo.Session session, int face) {
+    static int[] loop(HeadlessOmo.Session session, int face) {
         var topology = session.model().getTopology();
         assertNotNull(topology);
         var value = topology.getFace(face);
@@ -709,7 +709,7 @@ class MeshStepsFixtureTest {
         return new Vector3f(v[at], v[at + 1], v[at + 2]);
     }
 
-    private static int[] ints(String text) {
+    static int[] ints(String text) {
         if (text.isEmpty()) return new int[0];
         String[] values = text.split(",");
         int[] out = new int[values.length];
@@ -725,23 +725,23 @@ class MeshStepsFixtureTest {
         return out;
     }
 
-    private static float floatBit(String text) {
+    static float floatBit(String text) {
         return Float.intBitsToFloat((int) Long.parseLong(text, 16));
     }
 
-    private static String bits(float value) {
+    static String bits(float value) {
         return String.format(Locale.ROOT, "%08x", Float.floatToRawIntBits(value) & 0xffffffffL);
     }
 
-    private static String join(int[] values) {
+    static String join(int[] values) {
         return Arrays.stream(values).mapToObj(Integer::toString).reduce((a, b) -> a + "," + b).orElse("");
     }
 
-    private static String join(List<Integer> values) {
+    static String join(List<Integer> values) {
         return values.stream().map(String::valueOf).reduce((a, b) -> a + "," + b).orElse("");
     }
 
-    private static String joinBits(float[] values) {
+    static String joinBits(float[] values) {
         StringBuilder out = new StringBuilder();
         for (float value : values) {
             if (!out.isEmpty()) out.append(',');

@@ -19,15 +19,9 @@ namespace mason::editor {
 
 namespace {
 
-constexpr const char *kView = "Model Editor###model.view", *kParts = "Parts###model.parts", *kProperties = "Model Properties###model.properties",
+constexpr const char *kView = "Model Editor###model.view", *kRigging = "Rigging###model.rigging", *kProperties = "Model Properties###model.properties",
                      *kFiles = "Project Browser###model.browser";
 
-
-Vec3 at(const Mat4& m, const Vec3& p) {
-    Vec3 out{};
-    for (std::size_t r = 0; r < 3; ++r) out[r] = m[r] * p[0] + m[4 + r] * p[1] + m[8 + r] * p[2] + m[12 + r];
-    return out;
-}
 
 Transform transform_of(const std::array<float, 12>& p) { return {{p[3], p[4], p[5]}, {p[6], p[7], p[8]}, {p[9], p[10], p[11]}}; }
 
@@ -53,9 +47,44 @@ bool box_of(const OpenMesh& m, const std::function<bool(int face)>& wanted, Vec3
 
 void OpenMesh::choose_part(const std::string& id, bool more) {
     const bool was = chosen(id);
+    if (!more) bone.clear();
+    socket.clear();
     if (!more) parts.clear();
     else std::erase(parts, id);
     if (!more || !was) parts.push_back(id);
+}
+
+void OpenMesh::choose_bone(const std::string& id) {
+    choose_nothing();
+    bone = id;
+}
+
+void OpenMesh::choose_socket(const std::string& id) {
+    choose_nothing();
+    socket = id;
+}
+
+void OpenMesh::forget_gone() {
+    const auto s = state();
+    std::erase_if(parts, [&](const std::string& id) { return s->part(id) < 0; });
+    if (s->bone(bone) < 0) bone.clear();
+    if (s->socket(socket) < 0) socket.clear();
+    if (s->key(key) < 0) key.clear();
+    if (s->group(group) < 0) group.clear();
+    preview.keep(*s);
+    std::erase_if(tests, [&](const auto& test) { return s->socket(test.first) < 0; });
+}
+
+bool OpenMesh::attempt(const std::function<void()>& what) {
+    error.clear();
+    note.clear();
+    try {
+        what();
+        return true;
+    } catch (const std::exception& e) {
+        error = e.what();
+        return false;
+    }
 }
 
 std::vector<std::int32_t> OpenMesh::part_places() const {
@@ -171,18 +200,6 @@ void MeshWorkspace::restore_session(const ProjectSession& project) {
 
 // ---- Edits -------------------------------------------------------------------------------------------------------------------------
 
-bool MeshWorkspace::attempt(OpenMesh& m, const std::function<void()>& what) {
-    m.error.clear();
-    m.note.clear();
-    try {
-        what();
-        return true;
-    } catch (const std::exception& e) {
-        m.error = e.what();
-        return false;
-    }
-}
-
 bool MeshWorkspace::edit(OpenMesh& m, const std::string& label, const MeshDocument::What& what, const std::string& merge_key) {
     return attempt(m, [&] { m.edit(label, what, merge_key); });
 }
@@ -284,13 +301,16 @@ void MeshWorkspace::delete_chosen() {
 void MeshWorkspace::delete_parts() {
     OpenMesh* const m = active();
     if (!m || working() || m->parts.empty()) return;
-    std::vector<std::int32_t> places = m->part_places();
-    if (places.size() >= m->state()->parts.size()) {
-        m->error = "A model keeps at least one part";
+    remove_parts(*m, m->part_places());
+}
+
+void MeshWorkspace::remove_parts(OpenMesh& m, std::vector<std::int32_t> places) {
+    if (places.size() >= m.state()->parts.size()) {
+        m.error = "A model keeps at least one part";
         return;
     }
     std::ranges::sort(places, std::greater());
-    edit(*m, places.size() == 1 ? "Delete Part" : "Delete Parts", [&](MeshDocument::Edit& e) {
+    edit(m, places.size() == 1 ? "Delete Part" : "Delete Parts", [&](MeshDocument::Edit& e) {
         for (const std::int32_t p : places) e.check(med_part_remove(e.model(), p, e.change()));
     });
 }
@@ -305,7 +325,7 @@ void MeshWorkspace::choose_all() {
     OpenMesh* const m = active();
     if (!m || working()) return;
     if (m->selection.mode() != MeshMode::none) return m->selection.choose_all(*m);
-    m->parts.clear();
+    m->choose_nothing();
     for (const MeshState::Part& p : m->state()->parts) m->parts.push_back(p.id);
 }
 
@@ -330,18 +350,16 @@ void MeshWorkspace::build_layout(ImGuiID dock, ImVec2) {
     ImGuiID middle = dock;
     const ImGuiID files = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Down, 0.3f, nullptr, &middle);
     const ImGuiID left = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Left, 0.19f, nullptr, &middle);
-    const ImGuiID right = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Right, 0.22f, nullptr, &middle);
     ImGui::DockBuilderDockWindow(kProperties, left);
+    ImGui::DockBuilderDockWindow(kRigging, left);
     ImGui::DockBuilderDockWindow(kView, middle);
-    ImGui::DockBuilderDockWindow(kParts, right);
     ImGui::DockBuilderDockWindow(kFiles, files);
 }
 
-std::vector<std::string> MeshWorkspace::panels() const { return {kView, kParts, kProperties, kFiles}; }
+std::vector<std::string> MeshWorkspace::panels() const { return {kView, kProperties, kRigging, kFiles}; }
 
-// "Parts" had no panel of its own there: it stands where the scene's objects were listed.
 std::vector<JavaPanel> MeshWorkspace::java_panels() const {
-    return {{"Model Editor", kView}, {"Model Properties", kProperties}, {"Project Browser", kFiles}, {"Scene Outliner", kParts}};
+    return {{"Model Editor", kView}, {"Model Properties", kProperties}, {"Project Browser", kFiles}, {"Rigging", kRigging}};
 }
 
 std::string MeshWorkspace::tip(const std::string& text, const char* command) const {
@@ -378,9 +396,9 @@ void MeshWorkspace::draw_toolbar() {
 }
 
 void MeshWorkspace::toggle_view_alone() {
-    const bool show = !shown_.browser && !shown_.properties && !shows_parts_;
+    const bool show = !shown_.browser && !shown_.properties && !shows_rigging_;
     shown_ = {show, show, show};
-    shows_parts_ = show;
+    shows_rigging_ = show;
 }
 
 void MeshWorkspace::fit() {
@@ -400,10 +418,14 @@ void MeshWorkspace::toggle_gizmo() {
 }
 
 void MeshWorkspace::follow_choice(const OpenMesh& m) {
-    if (seen_ == &m && seen_parts_ == m.parts) return;
+    std::vector<std::string> choice = m.parts;
+    for (const std::string* one : {&m.bone, &m.socket}) {
+        if (!one->empty()) choice.push_back(*one);
+    }
+    if (seen_ == &m && seen_choice_ == choice) return;
     seen_ = &m;
-    seen_parts_ = m.parts;
-    if (gizmo_is_automatic() && !overridden_) shows_gizmo_ = !m.parts.empty();
+    if (gizmo_is_automatic() && !overridden_) shows_gizmo_ = !choice.empty();
+    seen_choice_ = std::move(choice);
     overridden_ = false;
 }
 
@@ -416,22 +438,21 @@ void MeshWorkspace::draw_panels(float seconds, bool shown) {
         m->camera.pan_sensitivity = static_cast<float>(preferences_.number(pref::kPanSensitivity, 1));
         m->camera.update(seconds);
         m->selection.follow(*m);
-        const auto s = m->state();
-        std::erase_if(m->parts, [&](const std::string& id) { return s->part(id) < 0; });
+        m->forget_gone();
     }
     // The first time, ImGui shows the last one drawn of those in one place.
-    const auto panel = [&](const char* name, void (MeshWorkspace::*draw)(OpenMesh&)) {
-        if (ImGui::Begin(name) && m) {
+    if (shown_.properties) draw_properties(m);
+    if (shows_rigging_) {
+        ImGui::SetNextWindowSizeConstraints({points(300), points(200)}, {points(500), points(800)});
+        if (ImGui::Begin(kRigging, nullptr, ImGuiWindowFlags_NoScrollbar) && m) {
             ImGui::PushID(m);  // so that what somebody types into belongs to this model
             ImGui::BeginDisabled(m->tool != nullptr);
-            (this->*draw)(*m);
+            draw_rigging(*m);
             ImGui::EndDisabled();
             ImGui::PopID();
         }
         ImGui::End();
-    };
-    if (shown_.properties) draw_properties(m);
-    if (shows_parts_) panel(kParts, &MeshWorkspace::draw_parts);
+    }
     if (shown_.browser) {
         if (ImGui::Begin(kFiles, &shown_.browser, ProjectBrowser::kPanelFlags)) browser_.draw();
         ImGui::End();
@@ -471,7 +492,7 @@ ImVec2 MeshWorkspace::on_screen(const Vec3& p) const {
     const OpenMesh* const m = active();
     if (!m || view_.size.x < 1 || view_.size.y < 1) return {};
     const Eye eye{m->camera.view(), m->camera.projection(view_.size.x / view_.size.y), view_.size.x, view_.size.y};
-    const auto on = on_picture(eye, at(m->placed(), p));
+    const auto on = on_picture(eye, transformed(m->placed(), p));
     return on ? ImVec2{view_.at.x + (*on)[0], view_.at.y + (*on)[1]} : ImVec2{};
 }
 
@@ -563,13 +584,20 @@ void MeshWorkspace::draw_pane(OpenMesh& m) {
     ImGui::SetCursorScreenPos(view_.at);
     ImGui::BeginChild("##pane", {width, view_.size.y}, ImGuiChildFlags_Borders);
     const Pane shown = pane_;
-    ImGui::TextUnformatted(shown == Pane::add_part ? "Add Part" : kPaneNames[static_cast<std::size_t>(shown) - 1]);
+    std::string title = "Part Transform";
+    if (shown == Pane::add_part) title = "Add Part";
+    else if (shown == Pane::add_bone) title = "Add Bone";
+    else if (shown != Pane::part_transform) title = kPaneNames[static_cast<std::size_t>(shown) - 1];
+    else if (!m.parts.empty() && m.state()->part(m.parts.back()) >= 0) title = m.state()->parts[static_cast<std::size_t>(m.state()->part(m.parts.back()))].name;
+    ImGui::TextUnformatted(title.c_str());
     draw_pane_close();
     ImGui::Separator();
     ImGui::Spacing();
     if (shown == Pane::camera) draw_camera_pane(m.camera);
     else if (shown == Pane::rendering) draw_rendering_pane();
     else if (shown == Pane::transform) draw_transform_pane();
+    else if (shown == Pane::part_transform) draw_part_transform_pane(m);
+    else if (shown == Pane::add_bone) draw_add_bone_pane(m);
     else draw_add_part_pane(m);
     ImGui::EndChild();
     ImGui::PopStyleVar(2);
@@ -689,14 +717,21 @@ void MeshWorkspace::draw_view(OpenMesh& m) {
     }
     if (!m.note.empty()) hint(m.note);
     place_gizmo(m);
-    const bool gizmo = shows_gizmo_ && m.selection.mode() == MeshMode::none && !m.tool;
+    // Bones and sockets are moved whatever is edited: one is put on a face, and then into place.
+    const bool gizmo = shows_gizmo_ && !m.tool && !m.brush.on() && (m.selection.mode() == MeshMode::none || !m.bone.empty() || !m.socket.empty());
     const ViewportPanel::Hold held = hold(m);
+    const bool brushing = work_brush(m);
     view_ = panel_.draw(m.camera, [&](int width, int height) {
         const MeshDocument::Changes changes = m.take_changes();
         if (!m.gpu) m.gpu = std::make_unique<EditModel>();
         if (!m.overlay) m.overlay = std::make_unique<MeshOverlay>();
         m.gpu->follow(m, changes);
         m.overlay->follow(m, changes);
+        m.gpu->show(m, m.preview);
+        if (m.brush.on() && !m.heat) m.heat = std::make_unique<WeightHeat>();
+        if (!m.brush.on()) m.heat.reset();
+        if (m.heat) m.heat->follow(m, changes, m.brush.joint);
+        mark_socketed(m);
         marks_.mode = m.selection.mode();
         marks_.edges = shows_edges_ || marks_.mode != MeshMode::none;
         marks_.chosen = m.selection.chosen();
@@ -705,14 +740,20 @@ void MeshWorkspace::draw_view(OpenMesh& m) {
         marks_.lines = m.tool ? m.tool->lines : std::vector<std::array<Vec3, 2>>{};
         marks_.points = m.tool ? m.tool->points : std::vector<Vec3>{};
         if (gizmo) draw_gizmo(gizmo_, panel_.viewport().shapes());
-        const Mat4 placed = m.placed();
-        Scene scene;
-        scene.placed = placed;
+        std::vector<Scene> scenes(1);
+        Scene& scene = scenes[0];
+        scene.placed = m.placed();
         scene.edited = m.gpu.get();
         scene.overlay = m.overlay.get();
         scene.marks = &marks_;
-        panel_.viewport().render(width, height, m.camera, {&scene, 1}, options_);
-    }, gizmo ? &held : nullptr, nullptr, nullptr, m.tool != nullptr || m.boxing);
+        scene.heat = m.heat.get();
+        if (m.brush.at) scene.brush = WeightHeat::Brush{*m.brush.at, m.brush.radius};
+        std::vector<RigCorner> rig;
+        if (shows_bones_) rig = rig_shapes(m, m.socket);
+        scene.rig = rig;
+        draw_tests(m, scenes);
+        panel_.viewport().render(width, height, m.camera, scenes, options_);
+    }, gizmo ? &held : nullptr, nullptr, nullptr, m.tool != nullptr || m.boxing || brushing);
     take_drop();
     finish_gizmo(m);
     draw_marks(m);
@@ -721,7 +762,74 @@ void MeshWorkspace::draw_view(OpenMesh& m) {
     if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) tools_press_ = m.tool || m.boxing;
     if (m.tool) work_tool(m);
     else if (m.boxing) work_box(m);
-    else work_mouse(m);
+    else if (!m.brush.on()) work_mouse(m);
+    else marks_.hovered = -1;
+}
+
+// A press on the mesh paints until the button is let go; beside it, or with Alt, the mouse turns the camera as always.
+bool MeshWorkspace::work_brush(OpenMesh& m) {
+    WeightBrush& brush = m.brush;
+    const bool down = ImGui::IsMouseDown(ImGuiMouseButton_Left);
+    if (!down) brush_orbits_ = false;
+    if (!brush.on() || m.tool || view_.size.x < 1) return false;
+    const ImVec2 mouse = ImGui::GetIO().MousePos;
+    const bool inside = mouse.x >= view_.at.x && mouse.y >= view_.at.y && mouse.x < view_.at.x + view_.size.x && mouse.y < view_.at.y + view_.size.y && !over_pane_ &&
+                        ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem);
+    const bool pressed = inside && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+    brush.at.reset();
+    if (m.gpu && (inside || brush.painting()) && !brush_orbits_) {
+        PickQuery query;
+        query.x = (mouse.x - view_.at.x) * view_.scale;
+        query.y = (mouse.y - view_.at.y) * view_.scale;
+        const std::optional<Picked> seen = pressed ? panel_.viewport().pick(query) : panel_.viewport().hover(query);
+        if (const auto back = inverse_affine(m.placed()); back && seen && seen->point) brush.at = transformed(*back, *seen->point);
+    }
+    attempt(m, [&] {
+        if (brush.painting() && !down) brush.release(m);
+        else if (brush.painting()) brush.move(m);
+        else if (pressed && brush.at && !ImGui::GetIO().KeyAlt && !m.busy()) brush.press(m);
+        else if (pressed) brush_orbits_ = true;
+    });
+    return brush.painting();
+}
+
+void MeshWorkspace::draw_tests(OpenMesh& m, std::vector<Scene>& into) {
+    const auto s = m.state();
+    for (const auto& [id, test] : m.tests) {
+        const int place = s->socket(id);
+        if (place < 0) continue;
+        if (!test->gpu) test->gpu = std::make_unique<GpuModel>(test->asset);
+        const auto& p = s->sockets[static_cast<std::size_t>(place)].placed;
+        Scene scene;
+        scene.asset = &test->asset;
+        scene.model = test->gpu.get();
+        // As the Java editor shows one whose faces have no material: it does not look for the model's own texture.
+        const auto& materials = test->asset.materials;
+        if (std::ranges::all_of(materials, [](const auto& of) { return of.first == kOwnTexture; })) scene.flat = {0.85f, 0.85f, 0.85f, 1};
+        scene.placed = product(m.placed(), matrix_of({{p[0], p[1], p[2]}, {p[3], p[4], p[5]}, {p[6], p[7], p[8]}}));
+        into.push_back(scene);
+    }
+}
+
+// The faces that have a socket in their middle, where "Add Socket" puts it.
+void MeshWorkspace::mark_socketed(const OpenMesh& m) {
+    constexpr float near = 0.01f;
+    if (m.selection.mode() != MeshMode::faces) return marks_.socketed.clear();
+    if (seen_ == &m && socketed_.first == m.revision()) {
+        marks_.socketed = socketed_.second;
+        return;
+    }
+    socketed_ = {m.revision(), {}};
+    const auto s = m.state();
+    const auto middles = m.derived<float>(CO_MESH_A_FACE_CENTROIDS);
+    for (const std::int32_t face : s->sockets.empty() ? std::span<const std::int32_t>() : m.derived<std::int32_t>(CO_MESH_A_FACE_IDS)) {
+        const float* const c = middles.data() + face * 3;
+        const bool has = std::ranges::any_of(s->sockets, [&](const MeshState::Socket& k) {
+            return std::hypot(k.placed[0] - c[0], k.placed[1] - c[1], k.placed[2] - c[2]) <= near;
+        });
+        if (has) socketed_.second.push_back(face);
+    }
+    marks_.socketed = socketed_.second;
 }
 
 void MeshWorkspace::work_tool(OpenMesh& m) {
@@ -789,7 +897,7 @@ void MeshWorkspace::work_mouse(OpenMesh& m) {
     marks_.hovered = id_of(under_);
     if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
         m.selection.clear();
-        m.parts.clear();
+        m.choose_nothing();
     }
     if (!view_.clicked || tools_press_ || working()) return;
     const ImGuiIO& io = ImGui::GetIO();
@@ -798,7 +906,7 @@ void MeshWorkspace::work_mouse(OpenMesh& m) {
         const auto s = m.state();
         const int part = hit.face ? s->part_of_face(hit.face.id) : -1;
         if (part >= 0) m.choose_part(s->parts[static_cast<std::size_t>(part)].id, io.KeyCtrl);
-        else if (!io.KeyCtrl) m.parts.clear();
+        else if (!io.KeyCtrl) m.choose_nothing();
         return;
     }
     if (io.KeyAlt) return m.selection.choose_loop(m, hit.edge.id, hit.face.id, io.KeyCtrl, true);
@@ -813,7 +921,8 @@ void MeshWorkspace::work_mouse(OpenMesh& m) {
 
 // ---- The gizmo ------------------------------------------------------------------------------------------------------------------------
 
-// It stands in the middle of the chosen parts, or of the whole model, and changes the active part's own transform, or the model's.
+// It stands in the middle of the chosen parts, or of the whole model, and changes the active part's own transform, or the model's. At a bone's head
+// and at a socket it changes those.
 void MeshWorkspace::place_gizmo(OpenMesh& m) {
     gizmo_.snap = {snaps_, snap_step_, 0, 0};
     const auto s = m.state();
@@ -828,11 +937,18 @@ void MeshWorkspace::place_gizmo(OpenMesh& m) {
         const auto& now = s->parts[static_cast<std::size_t>(places.back())].placed;
         for (std::size_t c = 0; c < 3; ++c) middle[c] += now[3 + c] - before_.position[c];
     }
+    if (const int k = s->socket(m.socket); k >= 0) {
+        std::copy_n(s->sockets[static_cast<std::size_t>(k)].placed.begin(), 3, middle.begin());
+    } else if (const int b = s->bone(m.bone); b >= 0) {
+        const Mat4 head = bone_frame(m, b, false);
+        middle = {head[12], head[13], head[14]};
+    }
     const Mat4 placed = m.placed();
-    gizmo_.place(at(placed, middle), Gizmo::size_for(at(placed, low), at(placed, high)));
+    gizmo_.place(transformed(placed, middle), Gizmo::size_for(transformed(placed, low), transformed(placed, high)));
 }
 
 ViewportPanel::Hold MeshWorkspace::hold(OpenMesh& m) {
+    if (!m.socket.empty() || !m.bone.empty()) return hold_rig(m);
     const auto now = [this, &m]() -> Transform {
         const auto places = m.part_places();
         if (places.empty()) {
@@ -890,9 +1006,55 @@ ViewportPanel::Hold MeshWorkspace::hold(OpenMesh& m) {
     return {gizmo_, now, set, [](const Transform&) {}};
 }
 
+ViewportPanel::Hold MeshWorkspace::hold_rig(OpenMesh& m) {
+    constexpr const char* labels[] = {"Move", "Turn", "Resize"};
+    const auto s = m.state();
+    if (const int place = s->socket(m.socket); place >= 0) {
+        const auto now = [&m]() -> Transform {
+            const auto t = m.state();
+            const auto& p = t->sockets[static_cast<std::size_t>(t->socket(m.socket))].placed;
+            return {{p[0], p[1], p[2]}, {p[3], p[4], p[5]}, {p[6], p[7], p[8]}};
+        };
+        const auto set = [this, &m, now, labels](const Transform& to) {
+            if (!m.busy() && to == now()) return;
+            attempt(m, [&] {
+                if (!m.busy()) m.begin(std::string(labels[static_cast<int>(gizmo_.mode)]) + " Socket");
+                const auto t = m.state();
+                MeshState::Socket k = t->sockets[static_cast<std::size_t>(t->socket(m.socket))];
+                for (std::size_t c = 0; c < 3; ++c) k.placed[c] = to.position[c], k.placed[3 + c] = to.rotation[c], k.placed[6 + c] = to.scale[c];
+                m.go_on([&](MeshDocument::Edit& e) { put_socket(e, k); });
+            });
+        };
+        return {gizmo_, now, set, [](const Transform&) {}};
+    }
+    const auto now = [&m]() -> Transform {
+        const auto t = m.state();
+        const int place = t->bone(m.bone);
+        if (place < 0) return {};
+        const auto& p = t->bones[static_cast<std::size_t>(place)].placed;
+        return {{p[3], p[4], p[5]}, {p[6], p[7], p[8]}, {1, 1, 1}};
+    };
+    const auto set = [this, &m, now, labels](const Transform& to) {
+        const Transform was = now();
+        // It has no size of its own.
+        if (m.state()->bone(m.bone) < 0 || (!m.busy() && to.position == was.position && to.rotation == was.rotation)) return;
+        attempt(m, [&] {
+            if (!m.busy()) {
+                m.begin(std::string(labels[static_cast<int>(gizmo_.mode)]) + " Bone");
+                m.go_on([](auto& e) { med_parts_hold(e.model()); });  // the parts that hang from it are baked when it is let go
+            }
+            const auto t = m.state();
+            MeshState::Bone b = t->bones[static_cast<std::size_t>(t->bone(m.bone))];
+            for (std::size_t c = 0; c < 3; ++c) b.placed[3 + c] = to.position[c], b.placed[6 + c] = to.rotation[c];
+            m.go_on([&](MeshDocument::Edit& e) { put_bone(e, b); });
+        });
+    };
+    return {gizmo_, now, set, [](const Transform&) {}};
+}
+
 // The drag ended in this frame, or was taken back.
 void MeshWorkspace::finish_gizmo(OpenMesh& m) {
-    if (!m.busy() || m.tool || gizmo_.dragging()) return;
+    if (!m.busy() || m.tool || m.brush.painting() || gizmo_.dragging()) return;
     attempt(m, [&] { m.end(); });
     grabbed_.clear();
 }

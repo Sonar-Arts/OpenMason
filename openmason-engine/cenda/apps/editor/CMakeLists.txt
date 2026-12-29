@@ -20,7 +20,7 @@ endforeach()
 foreach(_font JetBrainsMono-Regular.ttf JetBrainsMono-Medium.ttf JetBrainsMono-Bold.ttf)
     list(APPEND _embedded "/fonts/${_font}|${_tool}/masonFonts/${_font}")
 endforeach()
-foreach(_shader pick.vert pick_face.frag pick_edge.geom pick_edge.frag pick_vertex.frag mesh_line.vert mesh_point.vert mesh_face.vert mesh_mark.frag floor.vert floor.frag)
+foreach(_shader pick.vert pick_face.frag pick_edge.geom pick_edge.frag pick_vertex.frag mesh_line.vert mesh_point.vert mesh_face.vert mesh_mark.frag floor.vert floor.frag rig_mark.vert rig_mark.frag weight_heat.vert weight_heat.frag)
     list(APPEND _embedded "/shaders/editor/${_shader}|${CMAKE_CURRENT_SOURCE_DIR}/shaders/${_shader}")
 endforeach()
 foreach(_theme mason-spectrum-dark mason-spectrum-light)
@@ -56,9 +56,9 @@ add_library(mason_editor_core STATIC
         src/model/model_asset.cpp src/model/model_file.cpp src/model/scaffold.cpp src/model/pick_table.cpp
         src/model/character_document.cpp src/model/graph_document.cpp src/model/graph_preview.cpp
         src/model/animation_document.cpp src/model/animation_player.cpp src/model/animation_keys.cpp src/model/held_items.cpp
-        src/model/mesh_file.cpp src/model/mesh_document.cpp src/model/mesh_selection.cpp src/model/mesh_tools.cpp src/model/model_import.cpp
+        src/model/mesh_file.cpp src/model/mesh_document.cpp src/model/mesh_rig.cpp src/model/mesh_selection.cpp src/model/mesh_tools.cpp src/model/model_import.cpp
         src/view/camera.cpp src/view/gizmo.cpp src/view/point_drag.cpp src/view/character_shapes.cpp src/view/animation_shapes.cpp
-        src/view/canvas_view.cpp src/view/eyes.cpp)
+        src/view/canvas_view.cpp src/view/eyes.cpp src/view/rig_shapes.cpp)
 target_include_directories(mason_editor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_include_directories(mason_editor_core PRIVATE ${CMAKE_SOURCE_DIR}/libomformat/src)  # its JSON layout
 find_package(Threads REQUIRED)

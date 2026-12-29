@@ -22,8 +22,8 @@ import java.util.function.Supplier;
 /**
  * Thread-safe facade for the {@code morph_*} (shape keys, #171) and {@code vgroup_*} (vertex groups, #172) MCP
  * tools over the viewport's {@link VertexDataAuthoring}. Every call marshals to the main thread (the
- * {@link SkinEditingService} contract); every edit is one undo step of the {@code morph} domain, shared with the
- * rigging pane. Parts are addressed by id or name; vertex indices are part-local; deltas are MODEL space.
+ * {@link SkinEditingService} contract); every edit is one undo step of the {@code morph} domain.
+ * Parts are addressed by id or name; vertex indices are part-local; deltas are MODEL space.
  */
 public final class VertexDataEditingService {
 

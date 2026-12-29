@@ -424,13 +424,13 @@ void MeshWorkspace::draw_face_material(OpenMesh& m) {
         help("Revert to default material");
     }
 
-    // They wait for the texture editor (#208) and for sockets (#206).
+    // It waits for the texture editor (#208).
     ImGui::BeginDisabled();
     ImGui::Button("Edit Texture");
     ImGui::EndDisabled();
     tooltip_even_if_disabled("Texture editor bridge not configured");
-    ImGui::BeginDisabled();
-    ImGui::Button("Add Socket");
+    ImGui::BeginDisabled(faces.size() != 1);
+    if (ImGui::Button("Add Socket") && !working()) attempt(m, [&] { m.choose_socket(add_socket_on(m, faces.front())); });
     ImGui::EndDisabled();
     tooltip_even_if_disabled(faces.size() != 1 ? "Select exactly one face to place a socket on it"
                                                : "Create an attachment point at this face's center,\nfacing along the face normal. Other models attach to\n"

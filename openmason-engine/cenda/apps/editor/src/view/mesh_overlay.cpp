@@ -33,6 +33,8 @@ constexpr std::array<float, 4> kFaceSelectOutline{1.0f, 0.627f, 0.0f, 1.0f};
 constexpr std::array<float, 4> kFaceHoverOutline{1.0f, 0.78f, 0.3f, 1.0f};
 constexpr std::array<float, 4> kFaceDot{0.0f, 0.0f, 0.0f, 1.0f};
 constexpr std::array<float, 4> kFaceDotSelect{1.0f, 0.522f, 0.0f, 1.0f};
+constexpr std::array<float, 4> kSocketFill{0.35f, 0.80f, 0.95f, 0.18f};
+constexpr std::array<float, 4> kSocketDot{0.35f, 0.80f, 0.95f, 1.0f};
 constexpr std::array<float, 4> kTool{1.0f, 0.6f, 0.0f, 1.0f};
 constexpr std::size_t kMostDots = 5000;  // of more faces the dots would hide the model
 
@@ -718,6 +720,13 @@ void MeshOverlay::Gl::draw(const Mat4& view, const Mat4& projection, const Mat4&
     // Translucent fills never write depth.
     if (marks.mode == MeshMode::faces) {
         glDepthMask(GL_FALSE);
+        for (const std::int32_t face : marks.socketed) {
+            int first = 0, count = 0;
+            if (is_chosen(face) || face == hovered || !face_triangles(face, first, count)) continue;
+            FaceParams p = face_params(count, triangle_count_, kSocketFill);
+            p.first = first;
+            draw_face(p, mvp, BufferId::selection);
+        }
         if (selected_triangles_size > 0) {
             FaceParams p = face_params(selected_triangles_size, selected_triangles_size, kFaceSelectFill);
             p.selected_triangles = true;
@@ -776,6 +785,14 @@ void MeshOverlay::Gl::draw(const Mat4& view, const Mat4& projection, const Mat4&
         p.face = true;
         draw_point(p, mvp, BufferId::face_ids);
     }
+    for (const std::int32_t face : marks.socketed) {
+        if (marks.mode != MeshMode::faces || !valid_middle(face) || face_ids_.size() > kMostDots) continue;
+        PointParams p = point_params(1, 1, 5.0f, kSocketDot);
+        p.face = true;
+        p.single = true;
+        p.number = face;
+        draw_point(p, mvp, BufferId::selection);
+    }
     if (marks.mode == MeshMode::vertices && selected_size > 0) {
         PointParams p = point_params(selected_size, selected_size, vertex_size + 3.0f, kVertexSelect);
         draw_point(p, mvp, BufferId::selection);
@@ -818,7 +835,8 @@ void MeshOverlay::Gl::draw(const Mat4& view, const Mat4& projection, const Mat4&
             draw_line(p, mvp, width, height, BufferId::face_edges);
         }
         if (valid_middle(hovered)) {
-            const std::array<float, 4> dot = is_chosen(hovered) ? (hovered == active ? kActive : kFaceDotSelect) : kFaceDot;
+            const std::array<float, 4> dot = is_chosen(hovered) ? (hovered == active ? kActive : kFaceDotSelect)
+                                             : std::ranges::contains(marks.socketed, hovered) ? kSocketDot : kFaceDot;
             PointParams p = point_params(1, 1, 6.5f, dot);
             p.face = true;
             p.single = true;

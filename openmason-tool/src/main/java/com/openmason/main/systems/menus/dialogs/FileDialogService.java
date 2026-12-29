@@ -651,25 +651,4 @@ public class FileDialogService {
         }
         return canonicalDirectory;
     }
-
-    /**
-     * Show an open dialog for any attachable model asset — a bare {@code .omo} or any container a
-     * registered entity model importer reads (#88). Used by the rigging pane's "Test Model..." socket
-     * action.
-     */
-    public void showOpenAttachableModelDialog(OpenCallback callback) {
-        java.util.List<String> exts = com.openmason.engine.entity.model.EntityModelLoader.loadableExtensions();
-        String[] names = new String[exts.size() + 1];
-        String[] specs = new String[exts.size() + 1];
-        names[0] = "Attachable Model";
-        specs[0] = String.join(",", exts.stream().map(e -> e.substring(1)).toList());
-        for (int i = 0; i < exts.size(); i++) {
-            String spec = exts.get(i).substring(1);
-            com.openmason.engine.format.spi.FormatCodec<?> codec =
-                    com.openmason.engine.format.spi.Formats.forFileName("x" + exts.get(i)).orElse(null);
-            names[i + 1] = codec != null ? codec.displayName() : "Open Mason Object";
-            specs[i + 1] = spec;
-        }
-        showNFDOpenDialogMultiFilter("Opening model file...", names, specs, "Selected attachable model", callback);
-    }
 }

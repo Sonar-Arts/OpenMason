@@ -46,6 +46,52 @@ int MeshState::part_of_face(int face) const {
     return it == parts.end() ? -1 : static_cast<int>(it - parts.begin());
 }
 
+namespace {
+
+template <typename T>
+int place_of(const std::vector<T>& list, std::string_view key, std::string T::*field) {
+    const auto it = std::ranges::find_if(list, [&](const T& x) { return x.*field == key; });
+    return it == list.end() ? -1 : static_cast<int>(it - list.begin());
+}
+
+// Each group of three numbers of a record, one after the other.
+template <std::size_t N>
+std::array<float, N> threes(const float* const (&from)[N / 3]) {
+    std::array<float, N> out{};
+    for (std::size_t k = 0; k < N / 3; ++k) std::copy_n(from[k], 3, out.begin() + static_cast<std::ptrdiff_t>(k * 3));
+    return out;
+}
+
+void read_rig(const med_model* m, MeshState& s) {
+    for (std::int32_t i = 0; i < med_bone_count(m); ++i) {
+        co_bone b{};
+        if (med_bone_at(m, i, &b) != MED_OK) refused();
+        s.bones.push_back({text(b.id), text(b.name), text(b.parent_bone_id), threes<12>({b.origin, b.pos, b.rot, b.endpoint})});
+    }
+    for (std::int32_t i = 0; i < med_socket_count(m); ++i) {
+        co_attachment a{};
+        if (med_socket_at(m, i, &a) != MED_OK) refused();
+        s.sockets.push_back({text(a.id), text(a.name), text(a.parent_part_id), text(a.parent_part_name), threes<9>({a.pos, a.rot, a.scale})});
+    }
+    for (std::int32_t i = 0; i < med_key_count(m); ++i) {
+        med_key k{};
+        if (med_key_at(m, i, &k) != MED_OK) refused();
+        s.keys.push_back({text(k.name), k.value, k.low, k.high, k.rows, k.parts});
+    }
+    for (std::int32_t i = 0; i < med_group_count(m); ++i) {
+        med_group g{};
+        if (med_group_at(m, i, &g) != MED_OK) refused();
+        s.groups.push_back({text(g.name), g.rows});
+    }
+}
+
+}  // namespace
+
+int MeshState::bone(std::string_view id) const { return place_of(bones, id, &Bone::id); }
+int MeshState::socket(std::string_view id) const { return place_of(sockets, id, &Socket::id); }
+int MeshState::key(std::string_view name) const { return place_of(keys, name, &Key::name); }
+int MeshState::group(std::string_view name) const { return place_of(groups, name, &Group::name); }
+
 std::shared_ptr<const MeshState> MeshDocument::state() const {
     if (state_ && state_revision_ == revision_) return state_;
     auto s = std::make_shared<MeshState>();
@@ -53,14 +99,12 @@ std::shared_ptr<const MeshState> MeshDocument::state() const {
         med_part p{};
         med_geometry g{};
         if (med_part_at(model(), i, &p) != MED_OK || med_part_geometry(model(), i, &g) != MED_OK) refused();
-        MeshState::Part part{text(p.id), text(p.name), text(p.parent), p.visible != 0, p.locked != 0, {}, p.face_start, p.face_count, g.vertex_count, g.index_count / 3};
-        const float* const from[] = {p.origin, p.position, p.rotation, p.scale};
-        for (std::size_t k = 0; k < 4; ++k) std::copy_n(from[k], 3, part.placed.begin() + static_cast<std::ptrdiff_t>(k * 3));
+        MeshState::Part part{text(p.id), text(p.name), text(p.parent), p.visible != 0, p.locked != 0, {}, p.face_start, p.face_count, g.vertex_count, g.index_count / 3,
+                             std::max(0, med_weighted_vertices(model(), i))};
+        part.placed = threes<12>({p.origin, p.position, p.rotation, p.scale});
         s->parts.push_back(std::move(part));
     }
-    std::vector<co_bone> bones(static_cast<std::size_t>(std::max(0, co_doc_bones_get(file_.read.get(), nullptr, 0))));
-    co_doc_bones_get(file_.read.get(), bones.data(), static_cast<std::int32_t>(bones.size()));
-    for (const co_bone& b : bones) s->bones.push_back({text(b.id), text(b.name), text(b.parent_bone_id)});
+    read_rig(model(), *s);
     for (std::int32_t i = 0; i < med_material_count(model()); ++i) {
         med_material m{};
         if (med_material_at(model(), i, &m) != MED_OK || m.id == 0) continue;

@@ -6,10 +6,13 @@
 #include "view/camera.hpp"
 #include "view/mesh_overlay.hpp"
 #include "view/pick.hpp"
+#include "view/rig_marks.hpp"
+#include "view/weight_heat.hpp"
 
 #include "mason/debug_draw.h"
 #include "mason/lights.h"
 
+#include <array>
 #include <memory>
 
 namespace mason::editor {
@@ -51,10 +54,14 @@ struct Scene {
     const GpuPickTable* table = nullptr;  // for a model that can be picked
     const float* skin = nullptr;          // a pose of the caller's, 16 a joint, instead of the clip's
     std::span<const float> shapes{};      // the weights of its shape keys; empty = as the model says
+    std::optional<std::array<float, 4>> flat{};  // all of it in this colour, unlit
     // A model that is edited, instead of all this but `placed`, and what is marked on it.
     const EditModel* edited = nullptr;
     MeshOverlay* overlay = nullptr;
     const MeshMarks* marks = nullptr;
+    WeightHeat* heat = nullptr;                 // over it
+    std::optional<WeightHeat::Brush> brush{};
+    std::span<const RigCorner> rig{};           // its bones and sockets, over everything
 };
 
 class Viewport {
@@ -100,6 +107,7 @@ private:
     int width_ = 0, height_ = 0;
     Mat4 view_ = identity(), projection_ = identity();
     std::vector<Pickable> drawn_;
+    std::unique_ptr<RigMarks> rig_;   // made for the first bone
     std::unique_ptr<PickPass> pick_;  // made when somebody first asks
 };
 

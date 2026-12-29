@@ -1,0 +1,46 @@
+open start.omo
+socket-add s-root -
+socket-add s-arm 2
+socket-add s-hat 6
+transform 2 3d4ccccd 3ecccccd 00000000 bf333333 3f666666 3dcccccd 41200000 41a00000 c1f00000 3f800000 3f99999a 3f800000
+socket-add s-arm2 2
+socket-set s-root 3dcccccd 40000000 be99999a 41200000 41a00000 41f00000 3f800000 3f800000 3f800000
+save sockets-6.omo
+socket-rename s-arm Hand
+socket-set s-arm bf4ccccd 3ecccccd 3e19999a 00000000 42b40000 c2340000 3f000000 3fc00000 40000000
+socket-parent s-root 0
+socket-parent s-hat 6
+socket-face s-face0 110
+socket-face s-face1 111
+save sockets-12.omo
+socket-face s-face2 112
+socket-face s-face3 113
+socket-face s-face4 114
+socket-face s-face5 115
+socket-face s-straight 122
+socket-face s-again 111
+save sockets-18.omo
+socket-rename s-again SOCKET_FACE_112_2
+socket-face s-third 112
+socket-face s-ball 51
+socket-face s-cone 137
+socket-face s-round 13
+drag 118 3f666e48 3ec76e10 3d4cccce 456,469,477 3f666e48,3ec76e10,3d4cccce,3f666e48,3ec76e10,3d4cccce,3f666e48,3ec76e10,3d4cccce
+save sockets-24.omo
+socket-face s-bent0 116
+socket-face s-bent2 118
+socket-face s-bent4 120
+rename 2 Renamed
+socket-set s-arm2 bf4ccccd 3ecccccd 3e19999a 00000000 00000000 00000000 3f800000 3f800000 3f800000
+remove 2
+save sockets-30.omo
+socket-parent s-arm -
+socket-delete s-face3 = ok
+socket-parent s-face0 1
+socket-delete s-face3 = refused
+show 0 0
+socket-add s-hidden 0
+save sockets-36.omo
+socket-delete s-root = ok
+socket-add s-last -
+save sockets-38.omo

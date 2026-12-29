@@ -150,6 +150,7 @@ void Viewport::render(int width, int height, const Camera& camera, std::span<con
     for (const Scene& s : scenes) {
         // While a part is dragged its vertices are not where it shows.
         if (s.edited && s.overlay && s.marks && !s.edited->parts_moved()) s.overlay->draw(view, projection, s.placed, width_, height_, *s.marks);
+        if (s.edited && s.heat && !s.edited->parts_moved()) s.heat->draw(view, projection, s.placed, s.brush);
     }
     if (int lines = 0, models = 0; mdd_count(shapes_.get(), &lines, &models) == MDD_OK && lines + models > 0) {
         mdd_view v{};
@@ -157,6 +158,11 @@ void Viewport::render(int width, int height, const Camera& camera, std::span<con
         std::ranges::copy(projection, v.projection);
         check(mdd_draw(lines_.get(), shapes_.get(), &v, pass_.get()), "lines", mdd_last_error());
         mdd_advance(shapes_.get(), 0);
+    }
+    for (const Scene& s : scenes) {
+        if (s.rig.empty()) continue;
+        if (!rig_) rig_ = std::make_unique<RigMarks>();
+        rig_->draw(product(projection, product(view, s.placed)), s.rig);
     }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
@@ -182,6 +188,7 @@ PickPass::Picture Viewport::picture() {
         mix(p.joints.data(), p.joints.size() * sizeof(float));
         mix(p.parts.data(), p.parts.size() * sizeof(std::uint64_t));
         mix(p.placed.data(), sizeof p.placed);
+        mix(&p.mask, sizeof p.mask);
         mix(&p.version, sizeof p.version);
     }
     return {view_, projection_, width_, height_, drawn_, h};
@@ -294,7 +301,7 @@ void Viewport::draw_model(const Mat4& view, const Mat4& projection, const Scene&
     mmd_draw d = draw_of(scene, drawn);
     d.material_count = static_cast<int>(materials.size());
     d.materials = materials.data();
-    check(mmd_draw_lit(pass_.get(), &v, &d), "drawing", mmd_last_error());
+    check(scene.flat ? mmd_draw_flat(pass_.get(), &v, &d, scene.flat->data(), 0) : mmd_draw_lit(pass_.get(), &v, &d), "drawing", mmd_last_error());
     if (options.wireframe) {
         const mdd_style style{{0.95f, 0.65f, 0.25f, 0.8f}, 1, 0, 0, 0};
         const double origin[3] = {};

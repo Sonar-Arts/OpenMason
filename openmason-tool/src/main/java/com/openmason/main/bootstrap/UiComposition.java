@@ -240,12 +240,6 @@ public final class UiComposition {
                         }
                     }));
 
-            // Wire slideouts: rigging pane ↔ viewport tool pane (Add Part, Part Transform)
-            if (mainInterface.getRiggingPane() != null) {
-                mainInterface.getRiggingPane().wireSlideouts(
-                        viewportInterface.getViewportUIState(), mainInterface.getViewport3D());
-            }
-
             textureCreatorInterface = TextureCreatorImGui.createDefault();
             textureEditorWorkspace = new TextureEditorWorkspace(textureCreatorInterface);
             scriptingWindow = new ScriptingWindow(new com.openmason.main.systems.services.EditorServices(

@@ -1,0 +1,40 @@
+open start.omo
+skin-auto 2,3,4,5 b-spine,b-arm-l,b-arm-r,b-leg-l,b-leg-r 40000000 3ca3d70a 0 = 96
+group-add Grip 3f800000 2:0,1,2,8,11,13,19,20,21;3:0,1,8,13,20,21 = ok
+group-add Seam 3f000000 4:0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23;5:1,2,4,7,8,9,10,11,16,19,20,23 = ok
+key-begin = ok
+drag 110 bf01c67e 3f1676a3 bdcccccd 432,445,453 bf01c67e,3f1676a3,bdcccccd,bf01c67e,3f1676a3,bdcccccd,bf01c67e,3f1676a3,bdcccccd
+drag 124 3f17d31c 3fb4c4af 3e4ccccd 462,471,473 3f17d31c,3fb4c4af,3e4ccccd,3f17d31c,3fb4c4af,3e4ccccd,3f17d31c,3fb4c4af,3e4ccccd
+save reopen-6.omo
+drag 128 be4ccccd bdcccccd 00000000 482,491,499 be4ccccd,bdcccccd,00000000,be4ccccd,bdcccccd,00000000,be4ccccd,bdcccccd,00000000
+key-capture First = First 9
+socket-add s-one 2
+extrude 116 3e4ccccd
+save reopen-10.omo
+open reopen-10.omo
+subdivide 110 111 3e800000
+extrude 126 3dcccccd
+save reopen-12.omo
+group-assign Grip 3ecccccd 2:24 = 1
+skin-paint bf1b6018 3ec686df bdcccccd 3f000000 bone:b-arm-l add 3f19999a = 14
+save reopen-14.omo
+open reopen-14.omo
+skin-normalize 2,3,4,5 = 118
+skin-paint 3f4cd4ae 3ee107aa be99999a 3dcccccd bone:b-spine add 3ecccccd = 3
+extrude 116 3dcccccd
+transform 2 00000000 00000000 00000000 bf333333 3f4ccccd 00000000 00000000 00000000 c1700000 3f800000 3f800000 3f800000
+save reopen-18.omo
+subdivide 115 116 3f000000
+save reopen-19.omo
+open reopen-19.omo
+transform 1 00000000 00000000 00000000 00000000 3fd9999a 00000000 00000000 00000000 00000000 3f800000 3f800000 3f800000
+drag 148 3e99999a bf19999a bdcccccd 556,569,577 3e99999a,bf19999a,bdcccccd,3e99999a,bf19999a,bdcccccd,3e99999a,bf19999a,bdcccccd
+inset 140 3cf5c28f
+socket-delete s-one = ok
+socket-add s-two 3
+save reopen-24.omo
+key-begin = ok
+drag 113 bf17d31c 3f9b2b15 bdcccccd 435,445,453 bf17d31c,3f9b2b15,bdcccccd,bf17d31c,3f9b2b15,bdcccccd,bf17d31c,3f9b2b15,bdcccccd
+key-capture Third = Third 3
+bone-delete b-spine = ok
+save reopen-28.omo

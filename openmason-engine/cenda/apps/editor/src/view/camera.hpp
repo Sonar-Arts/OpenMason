@@ -3,6 +3,7 @@
 #pragma once
 
 #include <array>
+#include <optional>
 
 namespace mason::editor {
 
@@ -11,6 +12,8 @@ using Mat4 = std::array<float, 16>;  // column by column
 
 Mat4 identity();
 Mat4 product(const Mat4& a, const Mat4& b);  // b first, then a
+std::optional<Mat4> inverse_affine(const Mat4& m);  // of moves, turns and scales; none when one is by nothing
+Vec3 transformed(const Mat4& m, const Vec3& p);      // a point, by one of those
 Mat4 look_at(const Vec3& eye, const Vec3& target, const Vec3& up);
 Mat4 perspective(float fov_y, float aspect, float near_plane, float far_plane);
 

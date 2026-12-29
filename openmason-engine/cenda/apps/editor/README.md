@@ -55,8 +55,8 @@ Agreed on (2026-12-28), for the whole editor:
 - Turning the mouse wheel up moves closer. In the Java editor it moves away, half as fast.
 - "Open Model..." lists every file type the editor opens, and "Save Model" is named after what is in front ("Save Character").
 - The blank model is called "New Model", has no texture, and is unsaved only once it was edited. Java's is "Untitled Block", gray, and unsaved from the start.
-- The menus are Java's (`Editor::draw_file_menu` and its neighbours), entry for entry. Entries of parts that are not ported come with them: scenes #207, bones and "Rigging"
-  #206, textures #208, particles #209, UI #210; "Edit Stats Overlay", "Scripting Editor" and "Assistant" have no part here yet. Not in Java: "Parts" (its list was in "Rigging"), "Viewer" in Tools, and
+- The menus are Java's (`Editor::draw_file_menu` and its neighbours), entry for entry. Entries of parts that are not ported come with them: scenes #207,
+  textures #208, particles #209, UI #210; "Edit Stats Overlay", "Scripting Editor" and "Assistant" have no part here yet. Not in Java: "Viewer" in Tools, and
   "Load from Java Editor" in Layout. **A command goes into no menu by itself**: it has a key and a line in the preferences. Nothing stands in a menu greyed out for another workspace.
 
 ## An editing workspace
@@ -121,7 +121,7 @@ Different from the Java editor:
 ## Models
 
 `MeshDocument` (`model/mesh_document.hpp`) is an `.omo` as the engine edits it (`mason/model_edit.h`) with its undo history, without a window. The Model
-workspace (`app/mesh_workspace`, with `mesh_parts_panel` and `mesh_properties`) shows it; every tool is a command with a key to rebind (`model.*`).
+workspace (`app/mesh_workspace`, with `mesh_properties` and the Rigging panel) shows it; every tool is a command with a key to rebind (`model.*`).
 
 - **Edits** are `med_*` calls inside `edit()`: one step, all of it or nothing. A drag is `begin`, `go_on` each frame, then `end` or `cancel`. While a drag or a
   tool is open nothing else may edit (`busy()`, `MeshWorkspace::working()`).
@@ -130,22 +130,45 @@ workspace (`app/mesh_workspace`, with `mesh_parts_panel` and `mesh_properties`) 
 - **The tools** (`model/mesh_tools.hpp`) know no window: `MeshTool::Input` in, an open drag and lines to show out.
 - **The picture**: `EditModel` sends only what `take_changes()` names, so a drag costs what it moves. `MeshOverlay` draws lines, points and faces over it.
   On dense meshes short lines fade, and the dots of faces are left out.
-- **The file** (`model/mesh_file.hpp`) is written into a copy of the one that was read: bones, sockets and what this version does not know stay in it. Skin
-  weights, vertex groups and shape keys follow their vertices through edits. Saved unchanged, it keeps its bytes.
+- **The file** (`model/mesh_file.hpp`) is written into a copy of the one that was read: what this version does not know stays in it. Saved unchanged, it keeps its bytes.
 - **Import** (`model/model_import.hpp`, `app/import_dialog.hpp`): glTF and OBJ, on a thread. The model is new and unsaved; its clips go to `Animations/`.
 - **Different from the Java editor on purpose**: parts, materials and transforms can be undone; a cut of the knife happens whole or not at all; a hidden part
   keeps its geometry in the file; loops, rings and merging have keys; an `.omo` has no texture variants (the section did nothing).
 - **Toolbars** (`app/toolbar.hpp`) are the Java editor's, to the texts: files and camera above the panels, gizmo, camera and display above the picture, "Camera", "Rendering"
   and "Transform" as panels over its left edge, and labels in the picture. Only Tab changes what is edited: no buttons for it. The grid lies at height 0, wherever the
   model is. The gizmo shows while a part is chosen (Preferences > Model Editor > "Display Mode").
-- **"Model Properties"** (`app/mesh_properties.cpp`) is the Java panel as it was before #205. "Edit Texture" waits for #208 and "Add Socket" for #206; a PNG is refused as the
+- **"Model Properties"** (`app/mesh_properties.cpp`) is the Java panel as it was before #205. "Edit Texture" waits for #208; a PNG is refused as the
   model's texture, because the file keeps an OMT; a texture that came with the file is called `texture.omt`, not after a temporary file.
-- **"+ Part"** under the parts opens the Java editor's "Add Part" pane (`app/mesh_shapes.cpp`): always one block in size, a block and a half from the last. "+ Bone" and
-  "+ Socket" come with #206.
+- **"+ Part"** in "Rigging" opens the Java editor's "Add Part" pane (`app/mesh_shapes.cpp`): always one block in size, a block and a half from the last.
 - **The camera stays where it was when a model opens**, as in Java, and looks at the origin until it is moved: so a project shows the same in both editors. "Fit" keeps the distance.
 - **A blank model is there to begin with** (`create_default`), as in Java: at the start, and in a project that records none. Untouched it is no document: nobody is asked about
   it, a project does not record it, and the first model that opens takes its place.
-- "Edit Texture" comes with #208, bones and weights with #206.
+- "Edit Texture" comes with #208.
+
+### Rigging
+
+"Rigging" is the Java editor's pane (#206): one tree of parts, bones and sockets, the list of sockets, the inspector of the chosen bone or socket, "Skin", "Shape Keys" and
+"Vertex Groups" (`app/rigging_panel.cpp`, `rigging_skin.cpp`, `rigging_shapes.cpp`). Compared with pictures of the Java pane in 33 of its states, scrolled to the same place: at most 37 pixels differ, mostly 0 to 9.
+
+- **The model owns it.** Bones, sockets, weights, shape keys and vertex groups are in the engine's document (`mason/model_rig.h`, `med_bone_*` ... `med_group_*`), and so in its snapshots:
+  one history for all of them and the mesh, where the Java editor had four. `model/mesh_rig.hpp` has every edit without a window, one step each. When a vertex
+  gets another number, its rows go with it in the same edit.
+- **What only the picture shows** is no part of the model: the sliders of the keys and "Hide" (`ShapePreview`), a test model at a socket (`OpenMesh::tests`), "Show Bones" (`view/rig_shapes`).
+- **The brush** (`WeightBrush`, `view/weight_heat`): a stroke is one step, and a dab sends the weights it changed (some bytes; `WeightHeat::sent` counts them, `editor_ui_rigging` checks it).
+  Left-drag beside the mesh turns the camera.
+- **Checked against Java**: `tests/fixtures/editor/rigging` holds edits recorded from the last Java version (`RigStepsFixtureTest` in the tool). `editor_meshes` replays them and compares
+  the sections of the file bit for bit, with undo and redo. Never record them from here.
+
+Kept as Java has it: every click on a part opens or shuts its "Part Transform" pane; "Select" of a vertex group works only in vertex mode; a test model without materials is flat and light
+grey; a socket that is edited goes to the end of the list; parts that were merged or duplicated have no weights.
+
+Different from the Java editor:
+- One history, which the issue asks for. Undo and Redo in "Skin", "Shape Keys" and "Vertex Groups" act on all of it, and bones and sockets can be undone.
+- The numbers in the inspector follow the gizmo. In Java they stayed, and the next one that was changed threw the drag away.
+- The weights of a part stay when an edit of an opened file changes its number of vertices. Java lost them the first time.
+- In the list of sockets the whole row has the tooltip and the menu. In Java the name did not, and a socket of the root could not be chosen there: two widgets had one ID.
+- From the list of parts there was here before, after Java's own entries: Rename (also F2 or a double click), Merge, Show Only This, Show All, work on several parts, and "Pivot" in "Part Transform".
+- Nothing sets a pose of a bone: the Java editor kept one, but no control of it was left.
 
 ## Characters
 

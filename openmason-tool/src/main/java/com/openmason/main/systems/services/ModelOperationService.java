@@ -167,7 +167,6 @@ public class ModelOperationService {
                 viewport.getSkinStore().clear();
                 viewport.getSkinHistory().clear();
                 viewport.getAttachmentStore().clear();
-                viewport.getAttachmentPreviewStore().clearAll();
                 viewport.loadModel(currentEditableModel);
                 if (viewport.getModelRenderer() != null) {
                     viewport.getModelRenderer().getShading().clear();
@@ -671,8 +670,6 @@ public class ModelOperationService {
                     List<OMOFormat.AttachmentPointEntry> attachmentPoints =
                             omoDeserializer.getLastLoadedAttachmentPointEntries();
                     viewport.getAttachmentStore().load(attachmentPoints);
-                    // Socket test previews belong to the previous model's sockets
-                    viewport.getAttachmentPreviewStore().clearAll();
                     if (attachmentPoints != null && !attachmentPoints.isEmpty()) {
                         logger.info("Loaded {} attachment point entries", attachmentPoints.size());
                     }
