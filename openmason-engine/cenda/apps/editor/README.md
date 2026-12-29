@@ -29,6 +29,9 @@ only the core is built.
 - **An `.omp` keeps what this editor does not know**: it is changed in its JSON, never rebuilt.
 - **A workspace** derives from `Workspace`, is registered with `Workspaces`, and docks every panel it has in `build_layout`.
   Several in one place: `Workspaces::dock_tabs` keeps their order. Panels or places changed: raise its `layout_version`.
+- **Panels as they were in the Java editor** (`app/java_layout`): a workspace that names its Java panels in `java_panels` takes over somebody's arrangement of
+  them, once, when it has none yet or its `layout_version` went up; View > "Load Layout from Java Editor" does it again. It is read from that editor's
+  `openmason-tool/imgui.ini`, below the folder this one was started in or one above it, the latest first. "Reset Layout" gives the editor's own.
 - **On Linux it runs on X11** (XWayland), because a Wayland program may not place the windows panels are dragged into;
   `OPENMASON_WINDOW_SYSTEM` overrides. NVIDIA's threaded dispatch is off (`app/window.cpp` says why).
 - **A panel dragged out** gets a window without the desktop's title bar, as in Java: one the window manager moves cannot be docked
@@ -46,7 +49,6 @@ those look odd. Before writing one, read its Java view code and take the numbers
 
 Agreed on (2026-12-28), for the whole editor:
 - Turning the mouse wheel up moves closer. In the Java editor it moves away, half as fast.
-- The project panel has "New Model" and "Refresh" in a row of their own, also without a project: it is docked where it is narrow.
 - "Open Model..." lists every file type the editor opens, and "Save Model" is named after what is in front ("Save Character").
 - The blank model is called "New Model", has no texture, and is unsaved only once it was edited. Java's is "Untitled Block", gray, and unsaved from the start.
 - The File menu is Java's (`Editor::draw_file_menu`). It gets the four entries for scenes with the scene viewer (#207).
@@ -74,14 +76,17 @@ Agreed on (2026-12-28), for the whole editor:
   the pose a view shows, also from the eyes.
 - **Session.** `save_session` / `restore_session` with the fields of the Java editor (`ProjectFile::scene`, `session`, `model`). Give
   `WorkspaceInfo::session` the Java workspace's name. What a project says of workspaces that are not here yet stays.
-- **Thumbnails.** `ProjectBrowser::thumbnails().set_maker(type, ...)` for a file type with a picture of its own. UI documents have
-  none until their formats are native (#201).
+- **Thumbnails.** `ProjectBrowser::thumbnails().set_maker(type, ...)` for a file type with a picture of its own. Those of models and textures are the Java
+  editor's to the pixel (`model/asset_picture`); a game's containers are drawn. UI documents have none yet: they come with #210.
+- **Project browser.** The Java editor's, checked against pictures of it. Different: it lists every type the editor knows, in all folders (there models,
+  textures, scenes and UI documents, in fixed ones); the arrow of "Sort" is one (there a broken letter); the view is kept; its tab cannot be closed. The
+  viewer, which Java does not have, shows it with a second tab for the game's files.
 
 ## The project hub
 
 `Hub` (`app/hub.hpp`) is what shows without a project: the Java editor's home screen. Templates and projects are cards or rows of `app/cards.hpp`, which any
 page that offers things can use; they are ordinary ImGui items, sized with `points()`. The panel about what is chosen slides over the page, so that nothing
-under it moves. "Home" in the menu bar comes back here (`project.close`); the hub itself has no menu bar, as in Java, but the commands keep their keys.
+under it moves. The house at the right end of the menu bar comes back here (`project.close`); the hub itself has no menu bar, as in Java, but the commands keep their keys.
 Its measures are the Java hub's, checked against a picture of it.
 
 The editor is drawn at the same size on every display, as the Java one is, unless Preferences > Appearance > "Follow the display's scaling" is on.

@@ -1,8 +1,11 @@
 #include "app/thumbnails.hpp"
 
 #include "core/log.hpp"
+#include "model/asset_picture.hpp"
 #include "model/model_file.hpp"
 #include "view/gl.hpp"
+
+#include <imgui.h>
 
 #include <algorithm>
 #include <stdexcept>
@@ -20,33 +23,22 @@ fs::file_time_type written_at(const Asset& a) {
     return a.packed ? fs::file_time_type{} : fs::last_write_time(a.path, ec);
 }
 
-// Over a checker, so that what is empty looks empty.
-void over_checker(cenda::omformat::RgbaImage& image) {
-    const int square = std::max(1, std::max(image.width, image.height) / 8);
-    for (int y = 0; y < image.height; ++y) {
-        for (int x = 0; x < image.width; ++x) {
-            const int back = (x / square + y / square) % 2 ? 0x99 : 0xCC;
-            auto* p = &image.pixels[(static_cast<std::size_t>(y) * static_cast<std::size_t>(image.width) + static_cast<std::size_t>(x)) * 4];
-            const int alpha = p[3];
-            for (int c = 0; c < 3; ++c) p[c] = static_cast<std::uint8_t>((p[c] * alpha + back * (255 - alpha)) / 255);
-            p[3] = 255;
-        }
-    }
-}
-
 }  // namespace
 
 Thumbnails::Thumbnails(const Contributions& known, const GameTargets& targets) : known_(known), targets_(targets) {
-    set_maker("omt", [](const fs::path&, std::string bytes) -> Content {
-        cenda::omformat::RgbaImage image = load_texture(bytes);
-        if (image.width <= 0) return {};
-        over_checker(image);
-        return image;
-    });
+    set_maker("omo", [](const fs::path&, std::string bytes) -> Content { return model_picture(bytes); });
+    set_maker("omt", [](const fs::path&, std::string bytes) -> Content { return texture_picture(bytes); });
 }
 
 Thumbnails::~Thumbnails() {
-    for (const auto& [file, e] : entries_) glDeleteTextures(1, &e.picture.texture);
+    for (auto& [file, e] : entries_) free(e.picture);
+    for (auto& [frame, p] : retired_) free(p);
+}
+
+void Thumbnails::free(Picture& p) {
+    // A picture that is drawn at every size is there once.
+    const auto end = std::ranges::unique(p.textures).begin();
+    glDeleteTextures(static_cast<int>(end - p.textures.begin()), p.textures.data());
 }
 
 const Thumbnails::Picture* Thumbnails::of(const Asset& a) {
@@ -78,7 +70,14 @@ const Thumbnails::Picture* Thumbnails::of(const Asset& a) {
     return old;
 }
 
+void Thumbnails::retire(Picture p) { retired_.emplace_back(ImGui::GetFrameCount(), p); }
+
 void Thumbnails::update() {
+    std::erase_if(retired_, [now = ImGui::GetFrameCount()](auto& r) {
+        if (r.first == now) return false;
+        free(r.second);
+        return true;
+    });
     for (auto job = jobs_.begin(); job != jobs_.end(); ++job) {
         if (job->content.wait_for(std::chrono::seconds(0)) != std::future_status::ready) continue;
         Entry e{{}, job->written, Clock::now()};
@@ -106,16 +105,23 @@ Thumbnails::Picture Thumbnails::show(Content content) {
         ViewOptions options;
         options.grid = false;
         view_->render(kSize, kSize, camera, {&scene, 1}, options);
-        return {view_->copy(), kSize, kSize, true};
+        Picture p;
+        p.textures.fill(view_->copy());
+        p.upwards = true;
+        return p;
     }
-    if (const auto* image = std::get_if<cenda::omformat::RgbaImage>(&content)) return {upload_picture(*image), image->width, image->height, false};
+    if (const auto* image = std::get_if<cenda::omformat::RgbaImage>(&content); image && image->width > 0) {
+        Picture p;
+        for (std::size_t i = 0; i < kSizes.size(); ++i) p.textures[i] = upload_picture(framed_picture(*image, kSizes[i]));
+        return p;
+    }
     return {};
 }
 
 void Thumbnails::forget(const fs::path& file) {
     const auto it = entries_.find(file);
     if (it == entries_.end()) return;
-    glDeleteTextures(1, &it->second.picture.texture);
+    retire(it->second.picture);
     entries_.erase(it);
 }
 

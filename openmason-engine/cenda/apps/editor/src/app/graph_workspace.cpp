@@ -184,10 +184,10 @@ void GraphWorkspace::toggle_play() {
 void GraphWorkspace::build_layout(ImGuiID dock, ImVec2) {
     ImGuiID middle = dock, left_below = 0, right_below = 0;
     ImGuiID left = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Left, 0.22f, nullptr, &middle);
-    ImGuiID right = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Right, 0.34f, nullptr, &middle);
-    left = ImGui::DockBuilderSplitNode(left, ImGuiDir_Up, 0.5f, nullptr, &left_below);
-    right = ImGui::DockBuilderSplitNode(right, ImGuiDir_Up, 0.55f, nullptr, &right_below);
-    const ImGuiID below = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Down, 0.4f, nullptr, &middle);
+    ImGuiID right = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Right, 0.32f, nullptr, &middle);
+    left = ImGui::DockBuilderSplitNode(left, ImGuiDir_Up, 0.45f, nullptr, &left_below);
+    right = ImGui::DockBuilderSplitNode(right, ImGuiDir_Up, 0.5f, nullptr, &right_below);
+    const ImGuiID below = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Down, 0.38f, nullptr, &middle);
     ImGui::DockBuilderDockWindow(kParameters, left);
     ImGui::DockBuilderDockWindow(kInspector, left_below);
     ImGui::DockBuilderDockWindow(kGraph, middle);
@@ -199,6 +199,11 @@ void GraphWorkspace::build_layout(ImGuiID dock, ImVec2) {
 }
 
 std::vector<std::string> GraphWorkspace::panels() const { return {kGraph, kMachine, kBlend, kParameters, kInspector, kPreview, kDebugger, kProblems}; }
+
+std::vector<JavaPanel> GraphWorkspace::java_panels() const {
+    return {{"Anim Graph", kGraph}, {"State Machine", kMachine}, {"Blend Space", kBlend}, {"Graph Parameters", kParameters},
+            {"Graph Inspector", kInspector}, {"Graph Preview", kPreview}, {"Graph Debugger", kDebugger}, {"Graph Problems", kProblems}};
+}
 
 void GraphWorkspace::draw_toolbar() {
     draw_document_tabs(documents_, saving_);

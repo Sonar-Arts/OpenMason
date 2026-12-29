@@ -2,6 +2,7 @@
 
 #include "core/embedded.hpp"
 #include "core/log.hpp"
+#include "omformat/image.hpp"
 #include "view/gl.hpp"
 
 #include <imgui_impl_glfw.h>
@@ -173,6 +174,24 @@ void apply_theme(const Theme& theme, Density density) {
     }
     g_status = {theme.status.begin(), theme.status.end()};
     ImGui::GetStyle() = style;
+}
+
+unsigned load_icon(std::string_view name) {
+    const auto bytes = embedded_file(name);
+    cenda::omformat::RgbaImage image;
+    if (!bytes || !cenda::omformat::decode_image(std::as_bytes(std::span<const char>(bytes->data(), bytes->size())), image)) return 0;
+    unsigned texture = 0;
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image.width, image.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, image.pixels.data());
+    glGenerateMipmap(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, 0);
+    return texture;
 }
 
 ImFont* medium_font() { return g_medium; }

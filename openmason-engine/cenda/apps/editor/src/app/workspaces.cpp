@@ -1,5 +1,6 @@
 #include "app/workspaces.hpp"
 
+#include "app/java_layout.hpp"
 #include "app/ui.hpp"
 #include "core/log.hpp"
 
@@ -24,7 +25,7 @@ void Workspaces::show_first(ImGuiID node, const char* panel) {
     if (ImGuiDockNode* n = ImGui::DockBuilderGetNode(node)) n->SelectedTabId = ImHashStr("#TAB", 0, ImHashStr(panel));
 }
 
-void Workspaces::dock_tabs(ImGuiID node, std::initializer_list<const char*> panels) {
+void Workspaces::dock_tabs(ImGuiID node, std::span<const char* const> panels) {
     short order = 0;
     for (const char* panel : panels) {
         ImGui::DockBuilderDockWindow(panel, node);
@@ -91,21 +92,36 @@ void Workspaces::restore_session(const ProjectFile& project) {
     restored_front_ = active_;
 }
 
+bool Workspaces::load_java_layout(std::string_view id) {
+    const WorkspaceInfo* w = registry_.find(id);
+    if (!w || !JavaLayout::find(java_layouts_, w->workspace->java_panels())) return false;
+    as_in_java_.insert(w->id);
+    return true;
+}
+
 void Workspaces::place(WorkspaceInfo& w, ImGuiID dock, ImVec2 size) {
     const std::string key = std::string(pref::kLayoutPrefix) + w.id;
-    const auto build = [&] {
+    const auto build = [&](bool as_in_java) {
         ImGui::DockBuilderRemoveNode(dock);
         ImGui::DockBuilderAddNode(dock, ImGuiDockNodeFlags_DockSpace);
         ImGui::DockBuilderSetNodeSize(dock, size);
-        w.workspace->build_layout(dock, size);
+        const auto java = as_in_java ? JavaLayout::find(java_layouts_, w.workspace->java_panels()) : std::nullopt;
+        if (java) {
+            java->build(dock, size);
+            log_info("{}: the panels are where they were in the Java editor ({})", w.title, to_utf8(java->file()));
+        } else {
+            w.workspace->build_layout(dock, size);
+        }
         ImGui::DockBuilderFinish(dock);
         preferences_.set(key, w.layout_version);
         reset_.erase(w.id);
+        as_in_java_.erase(w.id);
     };
-    if (reset_.contains(w.id)) return build();
+    if (reset_.contains(w.id)) return build(false);
+    if (as_in_java_.contains(w.id)) return build(true);
     if (checked_.insert(w.id).second) {
         const ImGuiDockNode* saved = ImGui::DockBuilderGetNode(dock);
-        if (!saved || !saved->IsSplitNode() || preferences_.integer(key, 0) != w.layout_version) return build();
+        if (!saved || !saved->IsSplitNode() || preferences_.integer(key, 0) != w.layout_version) return build(true);
         unproven_.insert(w.id);
         return;
     }
@@ -116,7 +132,7 @@ void Workspaces::place(WorkspaceInfo& w, ImGuiID dock, ImVec2 size) {
         return;
     }
     unproven_.erase(w.id);
-    if (!holds_window(ImGui::DockBuilderGetNode(dock))) build();
+    if (!holds_window(ImGui::DockBuilderGetNode(dock))) build(true);
 }
 
 void Workspaces::draw_dock(WorkspaceInfo& w, float seconds) {

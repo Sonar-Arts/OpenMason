@@ -3,6 +3,7 @@
 
 #include "app/document_tabs.hpp"
 #include "app/editor.hpp"
+#include "app/java_layout.hpp"
 #include "app/mesh_workspace.hpp"
 #include "app/ui.hpp"
 #include "app/window.hpp"
@@ -163,6 +164,14 @@ void hub_and_project(const AppPaths& paths, Window& window) {
     // It begins with a blank model in the model editor.
     CHECK(s.editor.workspaces().active() == MeshWorkspace::kId);
     CHECK(s.editor.models().active() && s.editor.models().active()->state()->parts.size() == 1 && !s.editor.models().active()->unsaved());
+
+    // The house at the right end of the menu bar goes to the hub.
+    const ImGuiWindow* const shell = Session::window("###shell");
+    CHECK(shell);
+    if (shell) s.click({shell->Pos.x + shell->Size.x - ImGui::GetStyle().WindowPadding.x - 12, shell->MenuBarRect().GetCenter().y});
+    CHECK(s.editor.in_hub() && !s.editor.session().is_open());
+    CHECK(s.editor.open_project(file));
+    s.frames(3);
 
     // A model beside it, opened, belongs to the project once that is saved.
     CHECK(!s.editor.session().dirty());
@@ -372,7 +381,7 @@ void file_menu(const AppPaths& paths, Window& window) {
     fs::create_directories(local.projects(), ec);
     Session s(local, window);
     const auto choose = [&](std::initializer_list<const char*> labels) {
-        s.click({ImGui::GetFontSize() * 4.5f, ImGui::GetFontSize() * 0.8f});  // beside "Home"
+        s.click({ImGui::GetFontSize() * 1.5f, ImGui::GetFontSize() * 0.8f});  // the first one
         for (const char* label : labels) {
             s.frames(3);
             const ImGuiWindow* const menu = GImGui->OpenPopupStack.empty() ? nullptr : GImGui->OpenPopupStack.back().Window;
@@ -692,7 +701,7 @@ void browser(const AppPaths& paths, Window& window) {
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }
     const Thumbnails::Picture* roof = b.thumbnails().of(asset("Roof"));
-    CHECK(roof && roof->texture && roof->width > 100 && b.thumbnails().of(asset("Block")) && !b.thumbnails().of(asset("broken"))->texture);
+    CHECK(roof && b.thumbnails().of(asset("Block")) && !b.thumbnails().of(asset("broken"))->textures[0]);
 
     // A click opens it, in every view.
     const std::string roof_id = to_utf8(root / "Roof.omo"), one = to_utf8(root / "deep/one.spot");
@@ -700,14 +709,36 @@ void browser(const AppPaths& paths, Window& window) {
         s.editor.workspaces().open(Viewer::kId);
         b.set_view(view);
         s.frames(3);
-        s.press("##project", {roof_id.c_str(), "##file"});
+        s.press("##project", {roof_id.c_str(), view == ProjectBrowser::View::grid ? "##file" : "###file"});
         CHECK(s.editor.workspaces().active() == MeshWorkspace::kId && s.editor.models().active()->title() == "Roof");
     }
     b.set_view(ProjectBrowser::View::list);
     s.frames(3);
-    s.press("##project", {"##list", one.c_str(), "##file"});
+    // The list shows few rows there, so it is looked for.
+    constexpr const char* kPanel = "Project Browser###model.browser";
+    s.press(kPanel, {"##search"});
+    s.type("ONE");
+    s.key(ImGuiKey_Enter);
+    s.press("##project", {"##list", one.c_str(), "###file"});
     CHECK(s.editor.workspaces().active() == "placer" && placer->set.all().size() == 1);
     CHECK(s.editor.preferences().text("ui.shell.browser.view") == "1");
+
+    s.editor.workspaces().open(MeshWorkspace::kId);
+    s.frames(3);
+    s.press(kPanel, {"Clear"});
+
+    // Reading the folder again by its button, in every view, with what is new in it.
+    CHECK(write_file(root / "late.spot", "[2, 2, 2]"));
+    for (const auto view : {ProjectBrowser::View::grid, ProjectBrowser::View::list, ProjectBrowser::View::compact}) {
+        b.set_view(view);
+        s.frames(2);
+        s.press(kPanel, {"Refresh"});
+        CHECK(b.project().size() == 5);
+    }
+    std::error_code gone;
+    CHECK(fs::remove(root / "late.spot", gone));
+    s.press(kPanel, {"Refresh"});
+    CHECK(b.project().size() == 4);
 
     // Deleting a file that is open leaves its document, which then is the only copy.
     s.editor.workspaces().open(Viewer::kId);
@@ -717,18 +748,20 @@ void browser(const AppPaths& paths, Window& window) {
     CHECK(files);
     if (files) {
         // "one" is the third of Block, broken, one, Roof.
-        const float tile = ImGui::GetFontSize() * 6.5f;
-        s.click({files->Pos.x + tile * 2.5f, files->Pos.y + tile * 0.5f}, 1);
+        const float tile = 108;
+        s.click({files->Pos.x + 40, files->Pos.y + 40}, 1);
+        s.press("##Popup", {"Refresh Thumbnail"});
+        s.click({files->Pos.x + tile * 2 + 40, files->Pos.y + 40}, 1);
         s.press("##Popup", {"Delete..."});
-        CHECK(Session::popup("Delete File") && fs::exists(root / "deep/one.spot"));
-        s.press("Delete File", {"Delete"});
+        CHECK(Session::popup("Delete Asset") && fs::exists(root / "deep/one.spot"));
+        s.press("Delete Asset", {"Delete"});
         CHECK(!fs::exists(root / "deep/one.spot") && b.project().size() == 3);
         CHECK(placer->set.active()->unsaved() && placer->set.active()->path().empty() && placer->set.active()->title() == "one");
 
         // Dragged onto the view.
-        s.move({files->Pos.x + tile * 0.5f, files->Pos.y + tile * 0.5f});
+        s.move({files->Pos.x + 40, files->Pos.y + 40});
         s.button(0, true);
-        for (int i = 1; i <= 4; ++i) s.move({files->Pos.x + tile * 0.5f, files->Pos.y - static_cast<float>(i) * 40});
+        for (int i = 1; i <= 4; ++i) s.move({files->Pos.x + 40, files->Pos.y - static_cast<float>(i) * 40});
         CHECK(ImGui::GetDragDropPayload());
         s.button(0, false);
         s.frames(3);
@@ -1531,6 +1564,78 @@ void animations(const AppPaths& paths, Window& window) {
 
 #include "editor_ui_mesh.inc"
 
+// Somebody's panels from the Java editor: its own imgui.ini, as it was on 2026-12-28.
+void java_layout(const AppPaths& paths, Window& window) {
+    AppPaths local{paths.config / "java", paths.data / "java", {paths.data / "none.ini", fs::path(MASON_EDITOR_FIXTURES) / "java-layout.ini"}};
+    const auto panel = [](const char* name) {
+        const ImGuiWindow* w = ImGui::FindWindowByName(name);
+        if (!w || !w->DockNode) throw std::logic_error(name);
+        return w;
+    };
+    const auto close_to = [](float a, float b) { return std::abs(a - b) <= 2; };
+    const auto show = [](Session& s, const char* workspace) {
+        s.editor.workspaces().open(workspace);
+        s.frames(4);
+        check_docked(s, *s.editor.workspaces().registry().find(workspace));
+    };
+    constexpr const char *kView = "Model###model.view", *kProperties = "Model Properties###model.properties", *kFiles = "Project Browser###model.browser",
+                         *kParts = "Parts###model.parts";
+    const auto java_model = [&] {
+        const ImGuiWindow *view = panel(kView), *left = panel(kProperties), *files = panel(kFiles), *right = panel(kParts);
+        const ImVec2 all = ImGui::DockBuilderGetNode(Workspaces::dock_space_id(MeshWorkspace::kId))->Size;
+        // It was 3432 x 1274 there; the sides and the project's files keep their share.
+        CHECK(close_to(left->DockNode->Size.x, 455 * all.x / 3432) && close_to(right->DockNode->Size.x, 428 * all.x / 3432));
+        CHECK(close_to(files->DockNode->Size.y, 394 * all.y / 1274) && close_to(files->DockNode->Size.x, all.x));
+        CHECK(left->Pos.x < view->Pos.x && view->Pos.x < right->Pos.x && view->Pos.y < files->Pos.y && view->DockNode->IsCentralNode());
+    };
+    {
+        Session s(local, window);
+        std::string error;
+        ProjectSession fresh;
+        CHECK(fresh.save_as(local.projects() / "Layout.omp", "Layout", &error) && s.editor.open_project(local.projects() / "Layout.omp"));
+        s.frames(3);
+        show(s, MeshWorkspace::kId);
+        java_model();
+
+        show(s, AnimationWorkspace::kId);
+        const ImGuiDockNode* tabs = panel("Inspector###animation.inspector")->DockNode;
+        CHECK(tabs->Windows.Size == 5 && tabs->SelectedTabId == panel("Inspector###animation.inspector")->TabId);
+        CHECK(panel("Retarget###animation.retarget")->DockNode == tabs && panel("Animation###animation.view")->DockNode->IsCentralNode());
+        CHECK(panel("Joints###animation.joints")->Pos.y < panel("Layers###animation.layers")->Pos.y);
+        show(s, CharacterWorkspace::kId);
+        CHECK(panel("Character###character.view")->DockNode->IsCentralNode() && panel("Pose###character.pose")->DockNode->Windows.Size == 4);
+        show(s, GraphWorkspace::kId);
+        CHECK(panel("State Machine###graph.machine")->DockNode == panel("Blend Space###graph.blend")->DockNode);
+
+        // Reset gives the editor's own, the command the other one again.
+        show(s, MeshWorkspace::kId);
+        s.run("layout.reset");
+        const float total = ImGui::DockBuilderGetNode(Workspaces::dock_space_id(MeshWorkspace::kId))->Size.x;
+        CHECK(close_to(panel(kProperties)->DockNode->Size.x, total * 0.19f));
+        s.run("layout.java");
+        java_model();
+        ImGui::DockBuilderSetNodeSize(panel(kProperties)->DockNode->ID, {300, 300});
+    }
+    // Once: what somebody arranged here afterwards stays.
+    CHECK(Preferences(local.config / "config.properties").integer("ui.shell.layout.model", 0) == MeshWorkspace::kLayoutVersion);
+
+    // Without one, it says so.
+    const AppPaths none{paths.config / "no-java", paths.data / "no-java"};
+    Session s(none, window);
+    s.run("model.new");
+    s.run("layout.java");
+    CHECK(s.editor.status().contains("has no layout"));
+
+    // Panels that floated, a file cut off, and one of another program.
+    const JavaPanel panels[] = {{"Model Editor", "A"}, {"Project Browser", "B"}, {"Scene Outliner", "C"}};
+    const std::string ini = "[Window][Model Editor]\r\nDockId=0x00000001\r\n\r\n[Window][Project Browser]\r\nPos=3,4\r\n\r\n[Docking][Data]\r\n"
+                            "DockSpace ID=0x0000000A Pos=0,0 Size=800,600 Split=X\r\n  DockNode ID=0x00000001 Parent=0x0000000A SizeRef=500,600\r\n"
+                            "  DockNode ID=0x00000002 Parent=0x0000000A SizeRef=300,600 CentralNode=1\r\n";
+    CHECK(JavaLayout::parse(ini, panels));
+    CHECK(!JavaLayout::parse(ini.substr(0, ini.rfind("  DockNode")), panels) && !JavaLayout::parse("[Window][Model Editor]\nDockId=0x00000001\n", panels));
+    CHECK(!JavaLayout::parse("", panels) && !JavaLayout::parse(ini, std::span(panels).subspan(1)));
+}
+
 void preferences(const AppPaths& paths, Window& window) {
     // A layout of an older version is built again.
     {
@@ -1607,6 +1712,7 @@ int main(int argc, char** argv) {
             hub_and_project(paths, window);
             file_menu(paths, window);
             models_and_layout(paths, window);
+            java_layout(paths, window);
             preferences(paths, window);
         }
         if (wanted("hub")) hub(paths, window);

@@ -184,8 +184,8 @@ void CharacterWorkspace::build_layout(ImGuiID dock, ImVec2) {
     ImGuiID middle = dock, left_below = 0;
     ImGuiID left = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Left, 0.28f, nullptr, &middle);
     const ImGuiID right = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Right, 0.33f, nullptr, &middle);
-    left = ImGui::DockBuilderSplitNode(left, ImGuiDir_Up, 0.6f, nullptr, &left_below);
-    const ImGuiID below = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Down, 0.24f, nullptr, &middle);
+    left = ImGui::DockBuilderSplitNode(left, ImGuiDir_Up, 0.55f, nullptr, &left_below);
+    const ImGuiID below = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Down, 0.26f, nullptr, &middle);
     ImGui::DockBuilderDockWindow(kMapping, left);
     ImGui::DockBuilderDockWindow(kHierarchy, left_below);
     ImGui::DockBuilderDockWindow(kView, middle);
@@ -195,6 +195,11 @@ void CharacterWorkspace::build_layout(ImGuiID dock, ImVec2) {
 }
 
 std::vector<std::string> CharacterWorkspace::panels() const { return {kMapping, kHierarchy, kView, kPose, kChains, kSockets, kMetrics, kChecks}; }
+
+std::vector<JavaPanel> CharacterWorkspace::java_panels() const {
+    return {{"Character Viewport", kView}, {"Characterization", kMapping}, {"Character Hierarchy", kHierarchy}, {"Reference Pose", kPose},
+            {"Chains and Goals", kChains}, {"Character Sockets", kSockets}, {"Character Metrics", kMetrics}, {"Character Validation", kChecks}};
+}
 
 void CharacterWorkspace::draw_toolbar() {
     draw_document_tabs(documents_, saving_);

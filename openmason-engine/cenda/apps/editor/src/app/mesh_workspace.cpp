@@ -20,7 +20,7 @@ namespace mason::editor {
 namespace {
 
 constexpr const char *kView = "Model###model.view", *kParts = "Parts###model.parts", *kProperties = "Model Properties###model.properties",
-                     *kFiles = "Project###model.browser";
+                     *kFiles = "Project Browser###model.browser";
 
 
 Vec3 at(const Mat4& m, const Vec3& p) {
@@ -345,17 +345,21 @@ bool MeshWorkspace::keeps(const KeyChord& key) const { return panel_.keeps(key);
 
 void MeshWorkspace::build_layout(ImGuiID dock, ImVec2) {
     ImGuiID middle = dock;
-    const ImGuiID left = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Left, 0.2f, nullptr, &middle);
-    const ImGuiID right = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Right, 0.27f, nullptr, &middle);
-    ImGuiID parts = left;
-    const ImGuiID files = ImGui::DockBuilderSplitNode(parts, ImGuiDir_Down, 0.42f, nullptr, &parts);
-    ImGui::DockBuilderDockWindow(kParts, parts);
-    ImGui::DockBuilderDockWindow(kFiles, files);
+    const ImGuiID files = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Down, 0.3f, nullptr, &middle);
+    const ImGuiID left = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Left, 0.19f, nullptr, &middle);
+    const ImGuiID right = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Right, 0.22f, nullptr, &middle);
+    ImGui::DockBuilderDockWindow(kProperties, left);
     ImGui::DockBuilderDockWindow(kView, middle);
-    ImGui::DockBuilderDockWindow(kProperties, right);
+    ImGui::DockBuilderDockWindow(kParts, right);
+    ImGui::DockBuilderDockWindow(kFiles, files);
 }
 
 std::vector<std::string> MeshWorkspace::panels() const { return {kView, kParts, kProperties, kFiles}; }
+
+// "Parts" had no panel of its own there: it stands where the scene's objects were listed.
+std::vector<JavaPanel> MeshWorkspace::java_panels() const {
+    return {{"Model Editor", kView}, {"Model Properties", kProperties}, {"Project Browser", kFiles}, {"Scene Outliner", kParts}};
+}
 
 std::string MeshWorkspace::tip(const std::string& text, const char* command) const {
     const std::string key = key_of ? key_of(command) : "";
@@ -438,7 +442,7 @@ void MeshWorkspace::draw_panels(float seconds, bool shown) {
     };
     draw_properties(m);
     panel(kParts, &MeshWorkspace::draw_parts);
-    if (ImGui::Begin(kFiles)) browser_.draw();
+    if (ImGui::Begin(kFiles, nullptr, ProjectBrowser::kPanelFlags)) browser_.draw();
     ImGui::End();
     if (ImGui::Begin(kView, nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse)) {
         if (m) {

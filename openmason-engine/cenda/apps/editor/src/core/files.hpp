@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace mason::editor {
 
@@ -28,6 +29,7 @@ std::string lower(std::string_view s);
 struct AppPaths {
     fs::path config;  // ~/.openmason
     fs::path data;    // ~/.local/share/OpenMason, %APPDATA%\OpenMason, ~/Library/Application Support/OpenMason
+    std::vector<fs::path> java_layouts = {};  // where the Java editor may have kept its panels, see java_layouts_from
 
     static AppPaths of_system();
     fs::path projects() const { return data / "Projects"; }
@@ -36,6 +38,10 @@ struct AppPaths {
 };
 
 using Properties = std::map<std::string, std::string>;
+// The Java editor writes "openmason-tool/imgui.ini" below the folder it was started in: a checkout, or its openmason-tool. Those
+// that are there for `folder` and the folders above it, the one written last first.
+std::vector<fs::path> java_layouts_from(const fs::path& folder);
+
 Properties parse_properties(std::string_view text);
 std::string write_properties(const Properties& properties, std::string_view comment);
 

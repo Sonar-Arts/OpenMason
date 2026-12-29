@@ -152,9 +152,9 @@ void AnimationWorkspace::key_joint() {
 void AnimationWorkspace::build_layout(ImGuiID dock, ImVec2) {
     ImGuiID middle = dock, left_below = 0;
     ImGuiID left = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Left, 0.2f, nullptr, &middle);
-    const ImGuiID right = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Right, 0.34f, nullptr, &middle);
-    left = ImGui::DockBuilderSplitNode(left, ImGuiDir_Up, 0.5f, nullptr, &left_below);
-    const ImGuiID below = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Down, 0.36f, nullptr, &middle);
+    const ImGuiID right = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Right, 0.3f, nullptr, &middle);
+    left = ImGui::DockBuilderSplitNode(left, ImGuiDir_Up, 0.55f, nullptr, &left_below);
+    const ImGuiID below = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Down, 0.34f, nullptr, &middle);
     ImGui::DockBuilderDockWindow(kJoints, left);
     ImGui::DockBuilderDockWindow(kLayers, left_below);
     ImGui::DockBuilderDockWindow(kView, middle);
@@ -164,6 +164,11 @@ void AnimationWorkspace::build_layout(ImGuiID dock, ImVec2) {
 }
 
 std::vector<std::string> AnimationWorkspace::panels() const { return {kView, kTimeline, kJoints, kLayers, kInspector, kRig, kClip, kEvents, kRetarget}; }
+
+std::vector<JavaPanel> AnimationWorkspace::java_panels() const {
+    return {{"Animation Viewport", kView}, {"Animation Timeline", kTimeline}, {"Animation Joints", kJoints}, {"Animation Layers", kLayers},
+            {"Key Inspector", kInspector}, {"Control Rig", kRig}, {"Animation Clip", kClip}, {"Animation Events", kEvents}, {"Retarget", kRetarget}};
+}
 
 void AnimationWorkspace::draw_toolbar() {
     draw_document_tabs(documents_, saving_);

@@ -13,8 +13,14 @@
 #include <imgui.h>
 
 #include <set>
+#include <span>
 
 namespace mason::editor {
+
+// A panel of the Java editor by its window's title, and the one that took its place.
+struct JavaPanel {
+    const char *java, *panel;
+};
 
 class Workspace {
 public:
@@ -23,6 +29,9 @@ public:
     virtual void build_layout(ImGuiID dock_space, ImVec2 size) = 0;
     // The window names of all panels.
     virtual std::vector<std::string> panels() const = 0;
+    // Those that were in the Java editor too, the one in the middle first. Somebody's arrangement of them is taken over once,
+    // instead of build_layout, when there is none yet or that was an older version's.
+    virtual std::vector<JavaPanel> java_panels() const { return {}; }
     virtual void draw_toolbar() {}
     // Begins and ends every panel's window. shown: the workspace is on screen; if not, only what goes on without it.
     virtual void draw_panels(float seconds, bool shown) = 0;
@@ -60,7 +69,9 @@ struct WorkspaceInfo {
 
 class Workspaces {
 public:
-    explicit Workspaces(Preferences& preferences) : preferences_(preferences) {}
+    // java_layouts: files the Java editor may have kept its panels in, the best first.
+    explicit Workspaces(Preferences& preferences, std::vector<fs::path> java_layouts = {})
+        : preferences_(preferences), java_layouts_(std::move(java_layouts)) {}
 
     Registry<WorkspaceInfo>& registry() { return registry_; }
     Registry<FileOpener>& openers() { return openers_; }
@@ -76,6 +87,8 @@ public:
     bool is_open(std::string_view id) const { return open_.contains(std::string(id)); }
     const std::string& active() const { return active_; }  // "" = none
     void reset_layout(std::string_view id) { reset_.insert(std::string(id)); }
+    // Arranges it as it was in the Java editor. False when no arrangement of that is found.
+    bool load_java_layout(std::string_view id);
 
     // Tab strip, toolbar and dock space into the current window, the panels after it, and the workspaces that have a window
     // of their own.
@@ -90,16 +103,18 @@ public:
     // For build_layout: of the panels docked in this node, the one that shows.
     static void show_first(ImGuiID node, const char* panel);
     // For build_layout: docks these in one node, their tabs in this order, whatever order they are drawn in.
-    static void dock_tabs(ImGuiID node, std::initializer_list<const char*> panels);
+    static void dock_tabs(ImGuiID node, std::span<const char* const> panels);
+    static void dock_tabs(ImGuiID node, std::initializer_list<const char*> panels) { dock_tabs(node, std::span(panels.begin(), panels.size())); }
 
 private:
     void draw_dock(WorkspaceInfo& w, float seconds);
     void place(WorkspaceInfo& w, ImGuiID dock, ImVec2 size);
 
     Preferences& preferences_;
+    std::vector<fs::path> java_layouts_;
     Registry<WorkspaceInfo> registry_{"workspace"};
     Registry<FileOpener> openers_{"file opener"};
-    std::set<std::string> open_, detached_, reset_, checked_, unproven_;
+    std::set<std::string> open_, detached_, reset_, as_in_java_, checked_, unproven_;
     std::string active_, select_;
     std::string restored_front_;  // what restore_session brought to the front
 };

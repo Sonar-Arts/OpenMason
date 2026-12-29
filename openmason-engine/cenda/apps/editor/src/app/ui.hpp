@@ -32,6 +32,8 @@ private:
 void follow_display_scale(bool follow);
 void apply_theme(const Theme& theme, Density density);
 
+// A picture that is compiled in, as a texture to draw smaller. 0 when it cannot be read.
+unsigned load_icon(std::string_view name);
 ImFont* medium_font();  // a little heavier than the standard one
 ImFont* bold_font();
 

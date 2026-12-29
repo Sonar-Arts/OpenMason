@@ -1,16 +1,19 @@
 #include "app/editor.hpp"
 
+#include "app/cards.hpp"
 #include "app/ui.hpp"
 #include "app/window.hpp"
 #include "core/embedded.hpp"
 #include "core/log.hpp"
 #include "model/scaffold.hpp"
+#include "view/gl.hpp"
 #include "view/viewport.hpp"
 
 #include <GLFW/glfw3.h>
 
 #include <algorithm>
 #include <map>
+#include <utility>
 
 namespace mason::editor {
 
@@ -60,19 +63,13 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
       browser_(known_, targets_, session_, preferences_,
                {[this](const Asset& a) { open_path(a.path); }, [this](std::string_view type) { return workspaces_.opener_of(type) != nullptr; },
                 [this](const fs::path& p) {
-                    return std::ranges::any_of(workspaces_.registry().all(), [&](const WorkspaceInfo* w) {
-                        const DocumentSet* d = w->workspace->documents();
-                        return d && d->find(p);
-                    });
-                },
-                [this](const fs::path& p) {
                     for (const WorkspaceInfo* w : workspaces_.registry().all()) {
                         DocumentSet* d = w->workspace->documents();
                         if (Document* open = d ? d->find(p) : nullptr) open->lose_file();
                     }
                 },
                 [this] { keys_.run("model.new"); }}),
-      workspaces_(preferences_), viewer_(std::make_shared<Viewer>(known_, targets_, session_, preferences_, browser_)),
+      workspaces_(preferences_, paths.java_layouts), viewer_(std::make_shared<Viewer>(known_, targets_, session_, preferences_, browser_)),
       models_(std::make_shared<MeshWorkspace>(session_, preferences_, saving_, browser_)),
       import_(dialog_, [this] { return session_.is_open() ? session_.root() : fs::path(); }),
       characters_(std::make_shared<CharacterWorkspace>(known_, session_, preferences_, saving_)),
@@ -161,6 +158,7 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
 }
 
 Editor::~Editor() {
+    if (home_icon_) glDeleteTextures(1, &home_icon_);
     targets_.on_change = nullptr;
     plugins_.stopping();
     if (window_) {
@@ -281,6 +279,13 @@ void Editor::register_core() {
     in_animation("animation.delete", "Delete Chosen Keys", "Del", [this] { animations_->remove_chosen(); });
     command("View", "layout.reset", "Reset Layout", "", [this] { workspaces_.reset_layout(workspaces_.active()); },
             [this] { return !in_hub_ && !workspaces_.active().empty(); }, true);
+    command("View", "layout.java", "Load Layout from Java Editor", "", [this] {
+        const WorkspaceInfo* const w = workspaces_.registry().find(workspaces_.active());
+        say(workspaces_.load_java_layout(w->id) ? w->title + " arranged as in the Java editor" : "The Java editor has no layout for " + w->title);
+    }, [this] {
+        const WorkspaceInfo* const w = in_hub_ ? nullptr : workspaces_.registry().find(workspaces_.active());
+        return w && !w->workspace->java_panels().empty();
+    });
     command("Tools", "character.new", "New Character from Model...", "", [this] { new_character(); });
     command("Tools", "animation.new", "New Animation...", "", [this] { new_animation(); });
     command("Tools", "graph.new", "New Animation Graph", "", [this] {
@@ -546,8 +551,6 @@ void Editor::draw(float seconds) {
 
 void Editor::draw_menus() {
     if (!ImGui::BeginMenuBar()) return;
-    if (ImGui::MenuItem("Home")) keys_.run("project.close");
-    help("Close the project and go to the project hub");
     // The editor's own menus in their order, then those only plugins fill.
     std::vector<std::string> menus{"File", "Edit", "View", "Tools", "Help"};
     std::map<std::string, std::vector<const MenuEntry*>> of;
@@ -583,7 +586,25 @@ void Editor::draw_menus() {
         }
         ImGui::EndMenu();
     }
+    draw_home_button();
     ImGui::EndMenuBar();
+}
+
+// At the right end, as in the Java editor: a white picture in the colour of text.
+void Editor::draw_home_button() {
+    if (!std::exchange(home_tried_, true)) home_icon_ = load_icon("/icons/home-screen.png");
+    const float size = points(16), width = size + ImGui::GetStyle().FramePadding.x * 2;
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.f, ImGui::GetContentRegionAvail().x - width));
+    ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_HeaderActive);
+    ImGui::PushStyleColor(ImGuiCol_Button, {0, 0, 0, 0});
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, {accent.x, accent.y, accent.z, 0.4f});
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, {accent.x, accent.y, accent.z, 1});
+    const bool pressed = home_icon_ ? ImGui::ImageButton("##homeScreen", static_cast<ImTextureID>(home_icon_), {size, size}, {0, 0}, {1, 1}, {0, 0, 0, 0},
+                                                         ImGui::GetStyleColorVec4(ImGuiCol_Text))
+                                    : ImGui::Button("Home###homeScreen");
+    ImGui::PopStyleColor(3);
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Home Screen");
+    if (pressed) keys_.run("project.close");
 }
 
 // The Java editor's. "Model" is what is in front there; here that may be a character or an animation.

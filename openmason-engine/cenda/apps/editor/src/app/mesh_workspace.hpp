@@ -41,7 +41,7 @@ struct OpenMesh final : MeshDocument {
 class MeshWorkspace final : public Workspace {
 public:
     static constexpr const char* kId = "model";
-    static constexpr int kLayoutVersion = 1;
+    static constexpr int kLayoutVersion = 2;
 
     MeshWorkspace(ProjectSession& session, Preferences& preferences, SaveFlow& saving, ProjectBrowser& browser)
         : session_(session), preferences_(preferences), saving_(saving), browser_(browser) {}
@@ -91,6 +91,7 @@ public:
 
     void build_layout(ImGuiID dock_space, ImVec2 size) override;
     std::vector<std::string> panels() const override;
+    std::vector<JavaPanel> java_panels() const override;
     void draw_toolbar() override;
     void draw_panels(float seconds, bool shown) override;
     bool open_file(const fs::path& file, std::string* error) override;

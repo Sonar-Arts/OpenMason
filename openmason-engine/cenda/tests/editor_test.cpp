@@ -7,6 +7,7 @@
 #include "core/log.hpp"
 #include "core/project.hpp"
 #include "model/animation_keys.hpp"
+#include "model/asset_picture.hpp"
 #include "model/animation_player.hpp"
 #include "model/character_document.hpp"
 #include "model/graph_preview.hpp"
@@ -414,6 +415,41 @@ void assets() {
     CHECK(names(AssetOrder::type, false) == "A b deep/B c Scenes/s UI/x/y/a clip cow ");
     CHECK(names(AssetOrder::type, true) == "cow clip UI/x/y/a Scenes/s c deep/B b A ");
     CHECK(names(AssetOrder::name, false, "C") == "c clip cow " && names(AssetOrder::name, false, "zz").empty());
+}
+
+// The small pictures of the project browser, by the Java editor's rules (ThumbnailGL).
+void pictures() {
+    using cenda::omformat::RgbaImage;
+    const RgbaImage two{2, 1, {10, 20, 30, 255, 200, 100, 0, 0}};  // half of it is empty
+    const RgbaImage p = framed_picture(two, 32);
+    const auto at = [&](int x, int y) {
+        const unsigned char* c = &p.pixels[static_cast<std::size_t>(y * 32 + x) * 4];
+        return std::array<int, 4>{c[0], c[1], c[2], c[3]};
+    };
+    CHECK(p.width == 32 && p.height == 32 && at(0, 5) == (std::array{0x66, 0x66, 0x66, 255}) && at(31, 31) == at(0, 0));
+    CHECK(at(1, 1) == (std::array{10, 20, 30, 255}) && at(15, 30) == at(1, 1));
+    CHECK(at(16, 1) == (std::array{0xCC, 0xCC, 0xCC, 255}) && at(24, 1) == (std::array{0x99, 0x99, 0x99, 255}) && at(24, 8) == at(16, 1));
+    CHECK(framed_picture({}, 16).width == 0);
+}
+
+// Where the Java editor keeps its panels: below the folder it was started in, the latest first.
+void java_layouts() {
+    const TempFolder folder;
+    CHECK(java_layouts_from({}).empty());
+    const fs::path first = folder / "game/openmason-tool/imgui.ini", second = folder / "game/openmason-tool/openmason-tool/imgui.ini";
+    put(first, "x");
+    put(second, "x");
+    const auto now = fs::last_write_time(second);
+    fs::last_write_time(first, now - std::chrono::hours(1));
+    const auto found = [&](const fs::path& from) {
+        auto all = java_layouts_from(from);
+        std::erase_if(all, [&](const fs::path& p) { return !is_inside(p, folder.path()); });  // what lies above it is not ours
+        return all;
+    };
+    CHECK(found(folder / "game") == std::vector({normalized(second), normalized(first)}));
+    CHECK(found(folder / "game/openmason-tool") == found(folder / "game"));
+    fs::last_write_time(first, now + std::chrono::hours(1));
+    CHECK(found(folder / "game/deep/er").front() == normalized(first));
 }
 
 // The same mouse, the same transforms as the Java editor's gizmo.
@@ -1731,6 +1767,8 @@ int main(int argc, char** argv) {
         documents();
         native_histories();
         assets();
+        pictures();
+        java_layouts();
         gizmo();
         canvas();
         schemas();

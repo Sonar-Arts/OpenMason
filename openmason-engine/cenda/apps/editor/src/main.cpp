@@ -143,9 +143,10 @@ int run(const Options& o) {
     Window::Options w;
     {
         const Preferences p(paths.config / "config.properties");
-        w.width = std::max(640, p.integer(pref::kWindowWidth, w.width));
-        w.height = std::max(480, p.integer(pref::kWindowHeight, w.height));
-        w.maximized = p.flag(pref::kWindowMaximized, false);
+        // The first time, as large as the Java editor was.
+        w.width = std::max(640, p.integer(pref::kWindowWidth, p.integer("ui.last.window.width", w.width)));
+        w.height = std::max(480, p.integer(pref::kWindowHeight, p.integer("ui.last.window.height", w.height)));
+        w.maximized = p.flag(pref::kWindowMaximized, p.flag("ui.last.window.maximized", false));
         w.vsync = p.flag(pref::kVsync, true);
         w.display_scale = p.flag(pref::kDisplayScale, false);
     }

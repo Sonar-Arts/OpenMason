@@ -25,7 +25,7 @@ struct OpenCharacter final : CharacterDocument {
 class CharacterWorkspace final : public Workspace {
 public:
     static constexpr const char* kId = "character";
-    static constexpr int kLayoutVersion = 1;
+    static constexpr int kLayoutVersion = 2;
 
     CharacterWorkspace(const Contributions& known, const ProjectSession& session, const Preferences& preferences, SaveFlow& saving)
         : known_(known), session_(session), preferences_(preferences), saving_(saving) {}
@@ -41,6 +41,7 @@ public:
 
     void build_layout(ImGuiID dock_space, ImVec2 size) override;
     std::vector<std::string> panels() const override;
+    std::vector<JavaPanel> java_panels() const override;
     void draw_toolbar() override;
     void draw_panels(float seconds, bool shown) override;
     bool open_file(const fs::path& file, std::string* error) override;

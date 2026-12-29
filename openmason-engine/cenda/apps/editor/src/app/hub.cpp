@@ -4,7 +4,6 @@
 #include "app/ui.hpp"
 #include "core/desktop.hpp"
 #include "core/embedded.hpp"
-#include "omformat/image.hpp"
 #include "view/gl.hpp"
 
 #include <imgui_stdlib.h>
@@ -624,24 +623,7 @@ void Hub::draw_name_dialogs() {
 }
 
 void Hub::draw_logo(float size) {
-    if (!std::exchange(logo_tried_, true)) {
-        const auto bytes = embedded_file("/icons/logo.png");
-        if (!bytes) return;
-        cenda::omformat::RgbaImage image;
-        const auto input = std::as_bytes(std::span<const char>(bytes->data(), bytes->size()));
-        if (!cenda::omformat::decode_image(input, image)) return;
-
-        glGenTextures(1, &logo_);
-        glBindTexture(GL_TEXTURE_2D, logo_);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image.width, image.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, image.pixels.data());
-        glGenerateMipmap(GL_TEXTURE_2D);
-        glBindTexture(GL_TEXTURE_2D, 0);
-    }
+    if (!std::exchange(logo_tried_, true)) logo_ = load_icon("/icons/logo.png");
     if (logo_) ImGui::Image(static_cast<ImTextureID>(logo_), {size, size});
 }
 

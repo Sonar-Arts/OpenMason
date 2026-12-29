@@ -101,7 +101,27 @@ AppPaths AppPaths::of_system() {
     const fs::path xdg = environment("XDG_DATA_HOME");
     const fs::path data = xdg.empty() ? home / ".local" / "share" : xdg;
 #endif
-    return {home / ".openmason", data / "OpenMason"};
+    std::error_code ec;
+    return {home / ".openmason", data / "OpenMason", java_layouts_from(fs::current_path(ec))};
+}
+
+std::vector<fs::path> java_layouts_from(const fs::path& folder) {
+    std::vector<std::pair<fs::file_time_type, fs::path>> found;
+    if (folder.empty()) return {};
+    for (fs::path at = normalized(folder);; at = at.parent_path()) {
+        for (const char* below : {"openmason-tool/imgui.ini", "openmason-tool/openmason-tool/imgui.ini"}) {
+            const fs::path file = at / below;
+            std::error_code ec;
+            const auto written = fs::last_write_time(file, ec);
+            // From within openmason-tool the second is also the first of the folder above.
+            if (!ec && std::ranges::find(found, file, &decltype(found)::value_type::second) == found.end()) found.emplace_back(written, file);
+        }
+        if (at == at.parent_path()) break;
+    }
+    std::ranges::stable_sort(found, std::ranges::greater{}, &decltype(found)::value_type::first);
+    std::vector<fs::path> out;
+    for (auto& [written, file] : found) out.push_back(std::move(file));
+    return out;
 }
 
 namespace {

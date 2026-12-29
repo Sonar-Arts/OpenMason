@@ -14,7 +14,7 @@
 namespace mason::editor {
 
 namespace {
-constexpr const char *kFiles = "Project###viewer.browser", *kView = "Model###viewer.view", *kInspector = "Inspector###viewer.inspector",
+constexpr const char *kFiles = "Project Browser###viewer.browser", *kView = "Model###viewer.view", *kInspector = "Inspector###viewer.inspector",
                      *kLog = "Log###viewer.log";
 }
 
@@ -232,7 +232,7 @@ void Viewer::draw_panels(float seconds, bool shown) {
     ImGui::End();
     if (ImGui::Begin(kInspector)) draw_inspector();
     ImGui::End();
-    if (ImGui::Begin(kFiles)) browser_.draw();
+    if (ImGui::Begin(kFiles, nullptr, ProjectBrowser::kPanelFlags)) browser_.draw_with_game();
     ImGui::End();
 }
 

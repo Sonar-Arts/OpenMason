@@ -67,6 +67,7 @@ private:
     void apply_look();
     void apply_general();
     void draw_menus();
+    void draw_home_button();
     void draw_file_menu();
     void draw_target_menu();
     void draw_status();
@@ -104,7 +105,8 @@ private:
     Hub hub_;
     PreferencesWindow preferences_window_;
 
-    bool in_hub_ = true, quit_ = false, about_ = false;
+    bool in_hub_ = true, quit_ = false, about_ = false, home_tried_ = false;
+    unsigned home_icon_ = 0;  // 0 too when it cannot be read
     std::string status_, title_;
     double status_until_ = 0;
 };

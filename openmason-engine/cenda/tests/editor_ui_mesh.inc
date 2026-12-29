@@ -148,9 +148,9 @@ void models(const AppPaths& paths, Window& window) {
     CHECK(blank && blank->path().empty() && !blank->unsaved());
     s.run("project.save");
     CHECK(ProjectFile::parse(*read_file(project_file))->model().empty());
-    ImGui::SetWindowFocus("Project###model.browser");
+    ImGui::SetWindowFocus("Project Browser###model.browser");
     s.frames(3);
-    s.press("Project###model.browser", {"New Model"});
+    s.press("Project Browser###model.browser", {"New Model"});
     OpenMesh* m = w.active();
     CHECK(m != nullptr && m != blank && w.documents()->all().size() == 1);
     if (!m) return;
@@ -503,7 +503,7 @@ void models(const AppPaths& paths, Window& window) {
     mesh_clean(m);
 
     // 7. While something is being typed, command keys do not reach the workspace.
-    s.press("Project###model.browser", {"##search"});
+    s.press("Project Browser###model.browser", {"##search"});
     CHECK(ImGui::GetIO().WantTextInput);
     const int typed_faces = m->state()->faces;
     const std::string typed_label = m->history().undo_label();
@@ -617,14 +617,14 @@ void models(const AppPaths& paths, Window& window) {
     s.editor.browser().refresh();
     s.frames(4);
     const std::string file_name = to_utf8(file);
-    const ImGuiID file_id = Session::id("##project", {"##list", file_name.c_str(), "##file"});
+    const ImGuiID file_id = Session::id("##project", {"##list", file_name.c_str(), "###file"});
     const ImGuiWindow* files = Session::window("##project");
     CHECK(files != nullptr && file_id != 0);
     ImVec2 from{};
     bool found = false;
     if (files && file_id != 0) {
         for (float y = files->InnerRect.Min.y + 2; y < files->InnerRect.Max.y && !found; y += 4) {
-            const ImVec2 at{files->InnerRect.Min.x + 8, y};
+            const ImVec2 at{files->InnerRect.Min.x + 120, y};  // on its name
             s.move(at);
             if (GImGui->HoveredId == file_id) from = at, found = true;
         }

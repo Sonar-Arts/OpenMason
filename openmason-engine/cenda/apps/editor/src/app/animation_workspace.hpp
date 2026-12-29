@@ -48,7 +48,7 @@ struct OpenAnimation final : AnimationDocument {
 class AnimationWorkspace final : public Workspace {
 public:
     static constexpr const char* kId = "animation";
-    static constexpr int kLayoutVersion = 1;
+    static constexpr int kLayoutVersion = 2;
 
     AnimationWorkspace(const Contributions& known, const GameTargets& targets, const ProjectSession& session, const Preferences& preferences, SaveFlow& saving)
         : known_(known), session_(session), preferences_(preferences), saving_(saving), held_(known, targets) {}
@@ -81,6 +81,7 @@ public:
 
     void build_layout(ImGuiID dock_space, ImVec2 size) override;
     std::vector<std::string> panels() const override;
+    std::vector<JavaPanel> java_panels() const override;
     void draw_toolbar() override;
     void draw_panels(float seconds, bool shown) override;
     bool open_file(const fs::path& file, std::string* error) override;
