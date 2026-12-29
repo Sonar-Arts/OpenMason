@@ -149,6 +149,8 @@ private:
     } rows_;
     PointDrag points_;   // the target or pole that is dragged,
     Vec3 dragged_{};     // and where it is now
+    Vec3 grip_{};        // from the mouse to it
+    bool pulls_ = false;  // it was moved since it was pressed
     ImVec2 pressed_{};   // where the mouse went down in the view
     HeldView held_;
     bool mesh_ = true, skeleton_ = true, through_ = true;

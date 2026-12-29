@@ -340,26 +340,43 @@ void AnimationWorkspace::use_mouse(OpenAnimation& a, const Eye& eye, bool activa
         }
         if (points_.press(eye, x, y, targets) || points_.press(eye, x, y, poles)) {
             const DragPoint& taken = *points_.held();
-            dragged_ = taken.at;
             a.effector = taken.id.ends_with(kPole) ? taken.id.substr(0, taken.id.size() - kPole.size()) : taken.id;
-            a.player.playing = false;
+            pulls_ = false;
         }
     }
     if (points_.held()) {
-        if (ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
-            const Ray mouse = ray_at(eye, x, y);
-            // In the plane through it that faces the camera.
-            const Vec3 from = a.camera.position();
-            float slope = 0, away = 0;
-            for (std::size_t i = 0; i < 3; ++i) {
-                slope += mouse.direction[i] * (from[i] - dragged_[i]);
-                away += (dragged_[i] - mouse.origin[i]) * (from[i] - dragged_[i]);
+        // Pressing one chooses it, and no more. Only a drag moves it and makes a key: in the Java editor a click does too.
+        if (ImGui::IsMouseDragging(ImGuiMouseButton_Left, 3)) {
+            // Where the mouse is in the plane through the point that faces the camera.
+            const auto on_plane = [&](float at_x, float at_y) -> std::optional<Vec3> {
+                const Ray mouse = ray_at(eye, at_x, at_y);
+                const Vec3 from = a.camera.position();
+                float slope = 0, away = 0;
+                for (std::size_t i = 0; i < 3; ++i) {
+                    slope += mouse.direction[i] * (from[i] - dragged_[i]);
+                    away += (dragged_[i] - mouse.origin[i]) * (from[i] - dragged_[i]);
+                }
+                if (std::abs(slope) < 1e-6f) return std::nullopt;
+                Vec3 to{};
+                for (std::size_t i = 0; i < 3; ++i) to[i] = mouse.origin[i] + mouse.direction[i] * (away / slope);
+                return to;
+            };
+            if (!pulls_) {
+                pulls_ = true;
+                a.player.playing = false;
+                const AnimationHandle* const now = a.player.handle(a.effector);
+                const bool pole = points_.held()->id.ends_with(kPole);
+                if (!now || (pole && !now->pole)) return points_.release();
+                dragged_ = shown_at(a.player, pole ? *now->pole : now->target);
+                // It keeps its distance to the mouse.
+                const auto gripped = on_plane(pressed_.x - view_.at.x, pressed_.y - view_.at.y);
+                for (std::size_t i = 0; i < 3; ++i) grip_[i] = gripped ? dragged_[i] - (*gripped)[i] : 0;
             }
-            if (std::abs(slope) < 1e-6f) return;
-            Vec3 to{};
-            for (std::size_t i = 0; i < 3; ++i) to[i] = mouse.origin[i] + mouse.direction[i] * (away / slope);
-            move_handle(a, to);
-        } else {
+            if (auto to = on_plane(x, y)) {
+                for (std::size_t i = 0; i < 3; ++i) (*to)[i] += grip_[i];
+                move_handle(a, *to);
+            }
+        } else if (!ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
             points_.release();
             a.seal();
         }

@@ -1907,12 +1907,27 @@ void animations(const AppPaths& paths, Window& window) {
     const int until = steps();
     s.frames(2);
     const ImVec2 held = w.on_screen(was);
+    // A click only chooses it, and what plays goes on.
+    const auto playhead = a.player.time();
+    a.effector.clear();
+    s.click(held);
+    CHECK(!a.effector.empty() && steps() == until && target() == was);
+    a.player.playing = true;
+    s.click(held);
+    CHECK(a.player.playing && steps() == until);
+    a.player.playing = false;
+    a.player.seek(playhead);
+    s.frames(2);
     drag(held, {held.x + 14, held.y - 18});
     const ImVec2 there = w.on_screen(target());
     CHECK(target() != was && std::abs(there.x - held.x - 14) < 1.5f && std::abs(there.y - held.y + 18) < 1.5f);
     CHECK(steps() == until + 1 && a.history().undo_label().starts_with("move"));
     const auto end = point(wrist);
     CHECK(std::hypot(end.x - there.x, end.y - there.y) < 3);
+    // Taken beside its middle it does not jump to the mouse.
+    drag({there.x + 4, there.y + 4}, {there.x + 14, there.y + 4});
+    CHECK(std::abs(w.on_screen(target()).x - there.x - 10) < 1.5f && std::abs(w.on_screen(target()).y - there.y) < 1.5f);
+    s.run("edit.undo");
     // The pole, too.
     a.edit("Pole", {}, {operation("effector_key", {{"effector", a.effector}, {"time", a.player.time()}, {"pole", Array{0.5, 0.9, 0.5}}})});
     s.frames(3);

@@ -40,6 +40,8 @@ only the core is built.
 
 ## Ported screens match the Java editor
 
+**For now the editor keeps the Java editor's UI style** (OpenMason #8), for new things too: no screen gets a look of its own while the ports are going on.
+
 **Parity is expected. An improvement needs explicit permission, or has to be asked for.** A screen or workspace that is ported has the Java editor's controls, texts, measures, defaults and behaviour, also where
 those look odd. Before writing one, read its Java view code and take the numbers from there; afterwards compare the two side by side.
 
@@ -207,7 +209,8 @@ time; `model/animation_keys.hpp` has the rows of a timeline and the operations o
   timeline scrolls as one, ruler included. What goes wrong stands over the picture until somebody presses "ok".
 - **Mended**: the weight beside "Key weight" stays where it was set (there it jumps back, and only the layer's own weight can be keyed), "New curve" refuses a name that is taken (there
   it begins that curve anew), and "Add range (to end)" takes the payload along (there it leaves it out).
-- **Odd there, and so here**: a click on a target of the control rig keys it, without a drag; the right button opens the menu of the keys that are chosen and chooses none, and does so
+- **A click on a target of the control rig chooses it**, as in other editors; only a drag moves and keys it, and stops what plays. There the click keys it too, and the target jumps to the mouse.
+- **Odd there, and so here**: the right button opens the menu of the keys that are chosen and chooses none, and does so
   wherever a row would be, also below or above the panel's edge; joints that stand before their parent in the file are not indented.
 - **Different from the Java editor**, with the reason:
   - Several clips can be open, each with its own choices, camera and retarget source; the questions about unsaved ones are `SaveFlow`'s, the file dialogs this editor's own.
