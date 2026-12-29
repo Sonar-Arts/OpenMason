@@ -12,6 +12,7 @@
 #include <GLFW/glfw3.h>
 
 #include <algorithm>
+#include <array>
 #include <map>
 #include <utility>
 
@@ -196,17 +197,16 @@ void Editor::register_core() {
 
     register_model_commands();
 
-    int order = 0;
-    const auto command = [&](const char* menu, const char* id, const char* title, const char* key, std::function<void()> run,
-                             std::function<bool()> enabled = {}, bool separator = false, std::string_view context = kGlobalContext) {
-        const KeyChord chord = *key ? *KeyChord::parse(key) : KeyChord{};
-        known_.commands.add(kCoreId, {id, title, menu, std::string(context), chord, std::move(run), std::move(enabled)});
-        known_.menu_entries.add(kCoreId, {id, menu, id, order += 10, separator});
+    // Commands have keys, and names in the preferences. The menus are pieces of their own, the Java editor's: most commands are in none.
+    known_.menu_entries.add(kCoreId, {"core.file", "File", "", 0, false, [this] { draw_file_menu(); }});
+    known_.menu_entries.add(kCoreId, {"core.edit", "Edit", "", 0, false, [this] { draw_edit_menu(); }});
+    known_.menu_entries.add(kCoreId, {"core.view", "View", "", 0, false, [this] { draw_view_menu(); }});
+    const auto command = [&](const char* category, const char* id, const char* title, const char* key, std::function<void()> run,
+                             std::function<bool()> enabled = {}, std::string_view context = kGlobalContext) {
+        known_.commands.add(kCoreId, {id, title, category, std::string(context), *key ? *KeyChord::parse(key) : KeyChord{}, std::move(run), std::move(enabled)});
     };
-    // The File menu is one piece (draw_file_menu); its commands have keys, and names in the preferences.
-    known_.menu_entries.add(kCoreId, {"core.file", "File", "", order += 10, false, [this] { draw_file_menu(); }});
     const auto file = [&](const char* id, const char* title, const char* key, std::function<void()> run, std::function<bool()> enabled = {}) {
-        known_.commands.add(kCoreId, {id, title, "File", std::string(kGlobalContext), *key ? *KeyChord::parse(key) : KeyChord{}, std::move(run), std::move(enabled)});
+        command("File", id, title, key, std::move(run), std::move(enabled));
     };
     file("model.new", "New Model", "", [this] {
         in_hub_ = false;
@@ -249,27 +249,25 @@ void Editor::register_core() {
     };
     command("Edit", "edit.undo", "Undo", "Ctrl+Z", [this] { document()->history().undo(); }, can(&History::can_undo));
     command("Edit", "edit.redo", "Redo", "Ctrl+Y", [this] { document()->history().redo(); }, can(&History::can_redo));
-    command("Edit", "editor.preferences", "Preferences...", "Ctrl+,", [this] { preferences_window_.open(); }, {}, true);
-    known_.commands.find("edit.undo")->detail = [this] { return document() ? document()->history().undo_label() : ""; };
-    known_.commands.find("edit.redo")->detail = [this] { return document() ? document()->history().redo_label() : ""; };
+    command("Edit", "editor.preferences", "Preferences...", "Ctrl+,", [this] { preferences_window_.open(); });
     const auto model = [this] { return viewer_->file().has_value(); };
-    command("View", "viewer.frame", "Frame Model", "F", [this] { viewer_->frame_model(); }, model, false, Viewer::kId);
-    command("View", "viewer.reset", "Reset View", "Key 268", [this] { viewer_->camera().reset(); }, {}, false, Viewer::kId);
+    command("View", "viewer.frame", "Frame Model", "F", [this] { viewer_->frame_model(); }, model, Viewer::kId);
+    command("View", "viewer.reset", "Reset View", "Key 268", [this] { viewer_->camera().reset(); }, {}, Viewer::kId);
     command("View", "viewer.walk", "Orbit / First-Person Camera", "Numpad 5", [this] {
         Camera& camera = viewer_->camera();
         camera.set_mode(camera.mode() == Camera::Mode::walk ? Camera::Mode::orbit : Camera::Mode::walk);
         session_.mark_dirty();
-    }, {}, false, Viewer::kId);
-    command("View", "viewer.grid", "Toggle Grid", "Ctrl+G", [this] { viewer_->options().grid ^= true; }, {}, false, Viewer::kId);
-    command("View", "viewer.play", "Play / Pause", "Space", [this] { viewer_->toggle_play(); }, model, false, Viewer::kId);
-    command("View", "character.frame", "Frame Character", "F", [this] { characters_->frame(); }, [this] { return characters_->active() != nullptr; }, false,
+    }, {}, Viewer::kId);
+    command("View", "viewer.grid", "Toggle Grid", "Ctrl+G", [this] { viewer_->options().grid ^= true; }, {}, Viewer::kId);
+    command("View", "viewer.play", "Play / Pause", "Space", [this] { viewer_->toggle_play(); }, model, Viewer::kId);
+    command("View", "character.frame", "Frame Character", "F", [this] { characters_->frame(); }, [this] { return characters_->active() != nullptr; },
             CharacterWorkspace::kId);
     const auto graph = [this] { return graphs_->active() != nullptr; };
-    command("View", "graph.frame", "Frame Graph", "F", [this] { graphs_->frame(); }, graph, false, GraphWorkspace::kId);
-    command("View", "graph.play", "Play / Pause Preview", "Space", [this] { graphs_->toggle_play(); }, graph, false, GraphWorkspace::kId);
+    command("View", "graph.frame", "Frame Graph", "F", [this] { graphs_->frame(); }, graph, GraphWorkspace::kId);
+    command("View", "graph.play", "Play / Pause Preview", "Space", [this] { graphs_->toggle_play(); }, graph, GraphWorkspace::kId);
     const auto animation = [this] { return animations_->active() != nullptr; };
     const auto in_animation = [&](const char* id, const char* title, const char* key, std::function<void()> run) {
-        command("View", id, title, key, std::move(run), animation, false, AnimationWorkspace::kId);
+        command("View", id, title, key, std::move(run), animation, AnimationWorkspace::kId);
     };
     in_animation("animation.frame", "Frame Animation", "F", [this] { animations_->frame(); });
     in_animation("animation.play", "Play / Pause Animation", "Space", [this] { animations_->toggle_play(); });
@@ -278,7 +276,7 @@ void Editor::register_core() {
     in_animation("animation.key", "Key Chosen Joint", "K", [this] { animations_->key_joint(); });
     in_animation("animation.delete", "Delete Chosen Keys", "Del", [this] { animations_->remove_chosen(); });
     command("View", "layout.reset", "Reset Layout", "", [this] { workspaces_.reset_layout(workspaces_.active()); },
-            [this] { return !in_hub_ && !workspaces_.active().empty(); }, true);
+            [this] { return !in_hub_ && !workspaces_.active().empty(); });
     command("View", "layout.java", "Load Layout from Java Editor", "", [this] {
         const WorkspaceInfo* const w = workspaces_.registry().find(workspaces_.active());
         say(workspaces_.load_java_layout(w->id) ? w->title + " arranged as in the Java editor" : "The Java editor has no layout for " + w->title);
@@ -295,6 +293,20 @@ void Editor::register_core() {
     });
     command("Help", "editor.plugins", "Plugins...", "", [this] { preferences_window_.open("plugins"); });
     command("Help", "editor.about", "About Open Mason", "", [this] { about_ = true; });
+
+    // What the Tools menu opens, by the names it had there. The viewer is not in the Java editor, but once closed nothing else brings it back.
+    int order = 0;
+    for (const auto& [id, title, workspace] : std::initializer_list<std::array<const char*, 3>>{
+             {"animation.open", "Animation Editor", AnimationWorkspace::kId},
+             {"character.open", "Character Editor", CharacterWorkspace::kId},
+             {"graph.open", "Animation Graph Editor", GraphWorkspace::kId},
+             {"viewer.open", "Viewer", Viewer::kId}}) {
+        command("Tools", id, title, "", [this, workspace] {
+            in_hub_ = false;
+            workspaces_.open(workspace);
+        });
+        known_.menu_entries.add(kCoreId, {id, "Tools", id, order += 10});
+    }
 }
 
 fs::path Editor::folder() const { return session_.is_open() ? session_.root() : projects_.base(); }
@@ -310,9 +322,7 @@ std::vector<std::string> Editor::model_extensions() const {
 // The keys are the Java editor's (ViewportKeybindActions), but for snapping: Ctrl+Shift+S saves under another name here.
 void Editor::register_model_commands() {
     const auto open = [this] { return !in_hub_ && workspaces_.active() == MeshWorkspace::kId && models_->active() != nullptr; };
-    int order = 0;
     const auto add = [&](const char* id, const char* title, const char* key, std::function<void()> run) {
-        known_.menu_entries.add(kCoreId, {id, "Model", id, order += 10, false});
         known_.commands.add(kCoreId, {id, title, "Model", MeshWorkspace::kId, *key ? *KeyChord::parse(key) : KeyChord{}, std::move(run), open});
     };
     MeshWorkspace* const m = models_.get();
@@ -341,9 +351,9 @@ void Editor::register_model_commands() {
     add("model.gizmo_move", "Gizmo: Move", "", [m] { m->gizmo().mode = Gizmo::Mode::move; });
     add("model.gizmo_turn", "Gizmo: Turn", "", [m] { m->gizmo().mode = Gizmo::Mode::turn; });
     add("model.gizmo_scale", "Gizmo: Resize", "", [m] { m->gizmo().mode = Gizmo::Mode::scale; });
-    add("model.grid", "Toggle Grid", "Ctrl+G", [m] { m->options().grid ^= true; });
-    add("model.axes", "Toggle Axes", "Ctrl+Shift+A", [m] { m->options().axes ^= true; });
-    add("model.unrendered", "Toggle Textures", "Ctrl+W", [m] { m->options().unrendered ^= true; });
+    add("model.grid", "Show Grid", "Ctrl+G", [m] { m->options().grid ^= true; });
+    add("model.axes", "Show Axes", "Ctrl+Shift+A", [m] { m->options().axes ^= true; });
+    add("model.unrendered", "Unrendered Mode", "Ctrl+W", [m] { m->options().unrendered ^= true; });
 }
 
 void Editor::new_character() {
@@ -549,52 +559,111 @@ void Editor::draw(float seconds) {
     preferences_window_.draw();
 }
 
+// The Java editor's menus, entry for entry. What belongs to parts that are not here yet comes with them; nothing stands there greyed out
+// for another workspace.
 void Editor::draw_menus() {
-    if (!ImGui::BeginMenuBar()) return;
-    // The editor's own menus in their order, then those only plugins fill.
-    std::vector<std::string> menus{"File", "Edit", "View", "Tools", "Help"};
-    std::map<std::string, std::vector<const MenuEntry*>> of;
-    for (const MenuEntry* e : std::as_const(known_.menu_entries).all()) {
-        of[e->menu].push_back(e);
-        if (std::ranges::find(menus, e->menu) == menus.end()) menus.insert(menus.end() - 1, e->menu);
-    }
-    for (const std::string& menu : menus) {
-        auto& entries = of[menu];
-        if (entries.empty() || !ImGui::BeginMenu(menu.c_str())) continue;
-        std::ranges::stable_sort(entries, {}, &MenuEntry::order);
-        for (const MenuEntry* e : entries) {
-            if (e->draw) {
-                e->draw();
-                continue;
-            }
-            const Command* c = known_.commands.find(e->command);
-            if (!c) continue;
-            if (e->separator) ImGui::Separator();
-            const bool here = c->context == kGlobalContext || (!in_hub_ && c->context == workspaces_.active());
-            std::string title = c->title;
-            if (const std::string detail = c->detail ? c->detail() : ""; !detail.empty()) title += " " + detail;
-            if (ImGui::MenuItem((title + "###" + c->id).c_str(), keys_.label_of(c->id).c_str(), false, here && (!c->enabled || c->enabled()))) keys_.run(c->id);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {8, 4});
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {6, 4});
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, {6, 4});
+    if (ImGui::BeginMenuBar()) {
+        // The editor's own menus in their order, then those only plugins fill.
+        std::vector<std::string> menus{"File", "Edit", "View", "Tools"};
+        std::map<std::string, std::vector<const MenuEntry*>> of;
+        for (const MenuEntry* e : std::as_const(known_.menu_entries).all()) {
+            of[e->menu].push_back(e);
+            if (std::ranges::find(menus, e->menu) == menus.end()) menus.push_back(e->menu);
         }
-        if (menu == "View") {
-            ImGui::Separator();
-            for (const WorkspaceInfo* w : workspaces_.registry().all()) {
-                if (ImGui::MenuItem(w->title.c_str(), nullptr, workspaces_.is_open(w->id))) {
-                    if (workspaces_.is_open(w->id)) workspaces_.ask_to_close(w->id);
-                    else in_hub_ = false, workspaces_.open(w->id);
+        for (const std::string& menu : menus) {
+            auto& entries = of[menu];
+            if (entries.empty() || !ImGui::BeginMenu(menu.c_str())) continue;
+            std::ranges::stable_sort(entries, {}, &MenuEntry::order);
+            for (const MenuEntry* e : entries) {
+                if (e->draw) {
+                    e->draw();
+                    continue;
                 }
+                const Command* c = known_.commands.find(e->command);
+                if (!c || (c->context != kGlobalContext && c->context != workspaces_.active())) continue;
+                if (e->separator) ImGui::Separator();
+                if (ImGui::MenuItem((c->title + "###" + c->id).c_str(), keys_.label_of(c->id).c_str(), false, !c->enabled || c->enabled())) keys_.run(c->id);
             }
+            ImGui::EndMenu();
         }
-        ImGui::EndMenu();
+        if (ImGui::MenuItem("About")) keys_.run("editor.about");
+        draw_home_button();
+        ImGui::EndMenuBar();
     }
-    draw_home_button();
-    ImGui::EndMenuBar();
+    ImGui::PopStyleVar(3);
+}
+
+void Editor::draw_edit_menu() {
+    for (const char* id : {"edit.undo", "edit.redo"}) {
+        const Command& c = *known_.commands.find(id);
+        if (ImGui::MenuItem(c.title.c_str(), keys_.label_of(id).c_str(), false, c.enabled())) keys_.run(id);
+    }
+    ImGui::Separator();
+    if (ImGui::MenuItem("Preferences...")) keys_.run("editor.preferences");
+}
+
+// Of the model editor, whatever is in front, but of the viewer when that is.
+void Editor::draw_view_menu() {
+    const bool viewer = workspaces_.active() == Viewer::kId;
+    ViewOptions& options = viewer ? viewer_->options() : models_->options();
+    const auto item = [this](const char* title, const char* command, bool checked = false) {
+        return ImGui::MenuItem(title, command ? keys_.label_of(command).c_str() : "", checked);
+    };
+    if (item("Reset View", viewer ? "viewer.reset" : "model.reset")) viewer ? viewer_->camera().reset() : models_->reset_view();
+    if (item("Fit to View", viewer ? "viewer.frame" : "model.frame")) viewer ? viewer_->frame_model() : models_->fit();
+    ImGui::Separator();
+    if (item("Show Grid", viewer ? "viewer.grid" : "model.grid", options.grid)) options.grid ^= true;
+    if (item("Show Axes", viewer ? nullptr : "model.axes", options.axes)) options.axes ^= true;
+    if (item("Unrendered Mode", viewer ? nullptr : "model.unrendered", options.unrendered)) options.unrendered ^= true;
+    ImGui::Separator();
+    PanelState& shown = models_->shown();
+    if (item("Project Browser", nullptr, shown.browser)) shown.browser ^= true;
+    if (item("Model Properties", nullptr, shown.properties)) shown.properties ^= true;
+    if (item("Parts", nullptr, models_->shows_parts())) models_->shows_parts() ^= true;
+    if (item("Toolbar", nullptr, shown.toolbar)) shown.toolbar ^= true;
+    ImGui::Separator();
+    draw_layout_menu();
+}
+
+void Editor::draw_layout_menu() {
+    if (!ImGui::BeginMenu("Layout")) return;
+    const auto arrange = [this](bool lines, const char* done) {
+        models_->shown() = {};
+        models_->options().grid = models_->options().axes = lines;
+        models_->options().unrendered = false;
+        say(done);
+    };
+    if (ImGui::MenuItem("Modeling Layout")) arrange(true, "Modeling layout applied");
+    if (ImGui::MenuItem("Texturing Layout")) arrange(false, "Texturing layout applied");
+    if (ImGui::MenuItem("Full Screen Viewport")) {
+        models_->toggle_view_alone();
+        say("Full screen viewport mode toggled");
+    }
+    ImGui::Separator();
+    if (ImGui::MenuItem("Reset to Default")) {
+        models_->show_all_panels();
+        keys_.run("layout.reset");
+        say("Layout reset to default");
+    }
+    const WorkspaceInfo* const front = workspaces_.registry().find(workspaces_.active());
+    if (front && !front->workspace->java_panels().empty() && ImGui::MenuItem("Load from Java Editor")) keys_.run("layout.java");
+    ImGui::EndMenu();
 }
 
 // At the right end, as in the Java editor: a white picture in the colour of text.
 void Editor::draw_home_button() {
     if (!std::exchange(home_tried_, true)) home_icon_ = load_icon("/icons/home-screen.png");
     const float size = points(16), width = size + ImGui::GetStyle().FramePadding.x * 2;
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.f, ImGui::GetContentRegionAvail().x - width));
+    const bool toolbar = models_->shown().toolbar;
+    const float before = toolbar ? 0 : ImGui::CalcTextSize("Show Toolbar").x + ImGui::GetStyle().FramePadding.x * 2 + 8;
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.f, ImGui::GetContentRegionAvail().x - width - before));
+    if (!toolbar) {
+        if (ImGui::Button("Show Toolbar")) models_->shown().toolbar = true;
+        ImGui::SameLine(0, 8);
+    }
     ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_HeaderActive);
     ImGui::PushStyleColor(ImGuiCol_Button, {0, 0, 0, 0});
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, {accent.x, accent.y, accent.z, 0.4f});

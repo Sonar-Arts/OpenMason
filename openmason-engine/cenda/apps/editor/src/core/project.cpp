@@ -259,6 +259,19 @@ void ProjectFile::set_viewport(const ViewportState& s) {
     json_.set("viewport", std::move(v));
 }
 
+PanelState ProjectFile::panels() const {
+    const Value& v = json_["ui"];
+    return {v["showModelBrowser"].as_bool(true), v["showPropertyPanel"].as_bool(true), v["showToolbar"].as_bool(true)};
+}
+
+void ProjectFile::set_panels(const PanelState& p) {
+    Value v = json_["ui"];
+    v.set("showModelBrowser", p.browser);
+    v.set("showPropertyPanel", p.properties);
+    v.set("showToolbar", p.toolbar);
+    json_.set("ui", std::move(v));
+}
+
 std::optional<SceneState> ProjectFile::scene() const {
     const Value& v = json_["scene"];
     if (!v.object()) return std::nullopt;

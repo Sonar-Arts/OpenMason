@@ -69,6 +69,9 @@ private:
     void draw_menus();
     void draw_home_button();
     void draw_file_menu();
+    void draw_edit_menu();
+    void draw_view_menu();
+    void draw_layout_menu();
     void draw_target_menu();
     void draw_status();
     void draw_dialogs();

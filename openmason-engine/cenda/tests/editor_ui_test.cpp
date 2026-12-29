@@ -410,6 +410,62 @@ void file_menu(const AppPaths& paths, Window& window) {
     CHECK(!s.editor.session().dirty() && ProjectFile::parse(*read_file(file))->target({}) == "stonebreak");
 }
 
+// The other menus are the Java editor's too: nothing of another workspace in them, and the panels of the model editor to switch.
+void menus(const AppPaths& paths, Window& window) {
+    const AppPaths local{paths.config / "menus", paths.data / "menus"};
+    Session s(local, window);
+    std::string error;
+    ProjectSession fresh;
+    const fs::path project = local.projects() / "Menus.omp";
+    CHECK(fresh.save_as(project, "Menus", &error) && s.editor.open_project(project));
+    s.frames(4);
+    for (const MenuEntry* e : s.editor.known().menu_entries.all()) {
+        const Command* c = s.editor.known().commands.find(e->command);
+        CHECK(e->draw || (c && c->context == kGlobalContext));
+    }
+    const auto choose = [&](const char* menu, std::initializer_list<const char*> labels) {
+        s.press("###shell", {"##MenuBar", menu});
+        for (const char* label : labels) {
+            const ImGuiWindow* const open = GImGui->OpenPopupStack.empty() ? nullptr : GImGui->OpenPopupStack.back().Window;
+            CHECK(open != nullptr);
+            if (!open) return;
+            ImGui::ActivateItemByID(ImHashStr(label, 0, open->ID));
+            s.frames(3);
+        }
+        s.frames(3);
+    };
+    constexpr const char *kBrowser = "Project Browser###model.browser", *kProperties = "Model Properties###model.properties", *kParts = "Parts###model.parts";
+    const auto shows = [](const char* panel) {
+        const ImGuiWindow* w = ImGui::FindWindowByName(panel);
+        return w && w->WasActive;
+    };
+    const ImGuiID home = ImGui::FindWindowByName(kBrowser)->DockId;
+    CHECK(shows(kBrowser) && shows(kProperties));
+    choose("View", {"Project Browser"});
+    CHECK(!shows(kBrowser) && shows(kProperties));
+    s.run("project.save");
+    CHECK(!ProjectFile::parse(*read_file(project))->panels().browser && ProjectFile::parse(*read_file(project))->panels().properties);
+    choose("View", {"Project Browser"});
+    CHECK(shows(kBrowser) && ImGui::FindWindowByName(kBrowser)->DockId == home);
+
+    choose("View", {"Layout", "Full Screen Viewport"});
+    CHECK(!shows(kBrowser) && !shows(kProperties) && !shows(kParts) && !s.editor.models().shown().toolbar);
+    s.press("###shell", {"##MenuBar", "Show Toolbar"});
+    CHECK(s.editor.models().shown().toolbar);
+    choose("View", {"Layout", "Reset to Default"});
+    CHECK(shows(kBrowser) && shows(kProperties) && shows(kParts));
+    check_docked(s, *s.editor.workspaces().registry().find(MeshWorkspace::kId));
+
+    choose("View", {"Layout", "Texturing Layout"});
+    CHECK(!s.editor.models().options().grid && !s.editor.models().options().axes);
+    choose("View", {"Show Grid"});
+    CHECK(s.editor.models().options().grid);
+    choose("Tools", {"Animation Editor###animation.open"});
+    CHECK(s.editor.workspaces().active() == AnimationWorkspace::kId);
+    s.press("###shell", {"##MenuBar", "About"});
+    CHECK(Session::popup("About Open Mason"));
+}
+
 void models_and_layout(const AppPaths& paths, Window& window) {
     Session s(paths, window);
     const fs::path cow = fs::path(MASON_GAME_FIXTURES) / "sbe/Mobs/SB_Cow.sbe";
@@ -1711,6 +1767,7 @@ int main(int argc, char** argv) {
         if (wanted("shell")) {
             hub_and_project(paths, window);
             file_menu(paths, window);
+            menus(paths, window);
             models_and_layout(paths, window);
             java_layout(paths, window);
             preferences(paths, window);

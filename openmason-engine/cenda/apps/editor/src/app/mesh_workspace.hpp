@@ -75,6 +75,11 @@ public:
     void toggle_gizmo();
     bool working() const { return active() && (active()->busy() || active()->tool || active()->boxing); }  // then nothing else may edit
     ViewOptions& options() { return options_; }
+    // Which of its panels show; the project keeps all but the parts'.
+    PanelState& shown() { return shown_; }
+    bool& shows_parts() { return shows_parts_; }
+    void show_all_panels() { shown_ = {}, shows_parts_ = true; }
+    void toggle_view_alone();  // hides everything but the view, or shows it all again
     Gizmo& gizmo() { return gizmo_; }
     bool shows_gizmo() const { return shows_gizmo_; }
     bool& shows_edges() { return shows_edges_; }
@@ -153,6 +158,8 @@ private:
     ViewportPanel panel_;
     ViewportPanel::Result view_;
     ViewOptions options_;
+    PanelState shown_;
+    bool shows_parts_ = true;
     enum class Pane { none, camera, rendering, transform };
     Pane pane_ = Pane::none;  // over the left edge of the view
     static constexpr float kPaneWidth = 220;

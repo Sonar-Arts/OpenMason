@@ -30,8 +30,8 @@ only the core is built.
 - **A workspace** derives from `Workspace`, is registered with `Workspaces`, and docks every panel it has in `build_layout`.
   Several in one place: `Workspaces::dock_tabs` keeps their order. Panels or places changed: raise its `layout_version`.
 - **Panels as they were in the Java editor** (`app/java_layout`): a workspace that names its Java panels in `java_panels` takes over somebody's arrangement of
-  them, once, when it has none yet or its `layout_version` went up; View > "Load Layout from Java Editor" does it again. It is read from that editor's
-  `openmason-tool/imgui.ini`, below the folder this one was started in or one above it, the latest first. "Reset Layout" gives the editor's own.
+  them, once, when it has none yet or its `layout_version` went up; View > Layout > "Load from Java Editor" does it again. It is read from that editor's
+  `openmason-tool/imgui.ini`, below the folder this one was started in or one above it, the latest first. "Reset to Default" there gives the editor's own.
 - **On Linux it runs on X11** (XWayland), because a Wayland program may not place the windows panels are dragged into;
   `OPENMASON_WINDOW_SYSTEM` overrides. NVIDIA's threaded dispatch is off (`app/window.cpp` says why).
 - **A panel dragged out** gets a window without the desktop's title bar, as in Java: one the window manager moves cannot be docked
@@ -51,7 +51,9 @@ Agreed on (2026-12-28), for the whole editor:
 - Turning the mouse wheel up moves closer. In the Java editor it moves away, half as fast.
 - "Open Model..." lists every file type the editor opens, and "Save Model" is named after what is in front ("Save Character").
 - The blank model is called "New Model", has no texture, and is unsaved only once it was edited. Java's is "Untitled Block", gray, and unsaved from the start.
-- The File menu is Java's (`Editor::draw_file_menu`). It gets the four entries for scenes with the scene viewer (#207).
+- The menus are Java's (`Editor::draw_file_menu` and its neighbours), entry for entry. Entries of parts that are not ported come with them: scenes #207, bones and "Rigging"
+  #206, textures #208, particles #209, UI #210; "Edit Stats Overlay", "Scripting Editor" and "Assistant" have no part here yet. Not in Java: "Parts" (its list was in "Rigging"), "Viewer" in Tools, and
+  "Load from Java Editor" in Layout. **A command goes into no menu by itself**: it has a key and a line in the preferences. Nothing stands in a menu greyed out for another workspace.
 
 ## An editing workspace
 
@@ -79,7 +81,7 @@ Agreed on (2026-12-28), for the whole editor:
 - **Thumbnails.** `ProjectBrowser::thumbnails().set_maker(type, ...)` for a file type with a picture of its own. Those of models and textures are the Java
   editor's to the pixel (`model/asset_picture`); a game's containers are drawn. UI documents have none yet: they come with #210.
 - **Project browser.** The Java editor's, checked against pictures of it. Different: it lists every type the editor knows, in all folders (there models,
-  textures, scenes and UI documents, in fixed ones); the arrow of "Sort" is one (there a broken letter); the view is kept; its tab cannot be closed. The
+  textures, scenes and UI documents, in fixed ones); the arrow of "Sort" is one (there a broken letter); the view is kept. The
   viewer, which Java does not have, shows it with a second tab for the game's files.
 
 ## The project hub

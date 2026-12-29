@@ -24,6 +24,12 @@ struct ViewportState {
     friend bool operator==(const ViewportState&, const ViewportState&) = default;
 };
 
+// Which panels of the model editor show.
+struct PanelState {
+    bool browser = true, properties = true, toolbar = true;
+    friend bool operator==(const PanelState&, const PanelState&) = default;
+};
+
 // The scene that is open, and which of the Java editor's centre tabs is in front.
 struct SceneState {
     std::string file;  // as the project stores files; "" for none
@@ -63,6 +69,8 @@ public:
     void set_camera(const CameraState& c);
     ViewportState viewport() const;
     void set_viewport(const ViewportState& v);
+    PanelState panels() const;
+    void set_panels(const PanelState& p);
 
     // Nothing in a project from before they were recorded.
     std::optional<SceneState> scene() const;

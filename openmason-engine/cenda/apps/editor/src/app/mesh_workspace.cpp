@@ -143,6 +143,7 @@ void MeshWorkspace::save_session(ProjectSession& project) {
     view.snap = snaps_;
     view.snap_increment = snap_step_;
     f.set_viewport(view);
+    f.set_panels(shown_);
     stored_.grid = options_.grid;
     stored_.unrendered = options_.unrendered;
     const OpenMesh* m = active();
@@ -158,6 +159,7 @@ void MeshWorkspace::restore_session(const ProjectSession& project) {
     options_.grid = stored_.grid;
     options_.unrendered = stored_.unrendered;
     options_.axes = stored_.axes;
+    shown_ = project.file().panels();
     shows_gizmo_ = stored_.gizmo;
     snaps_ = stored_.snap;
     snap_step_ = stored_.snap_increment;
@@ -368,6 +370,7 @@ std::string MeshWorkspace::tip(const std::string& text, const char* command) con
 
 void MeshWorkspace::draw_toolbar() {
     draw_document_tabs(documents_, saving_);
+    if (!shown_.toolbar) return;
     OpenMesh* const m = active();
     Toolbar bar(Toolbar::Kind::workspace);
     if (bar.button("Open", tip("Open model file", "file.open")) && on_open) on_open();
@@ -391,6 +394,12 @@ void MeshWorkspace::draw_toolbar() {
     if (bar.button("+", "Zoom in") && m) m->camera.zoom(1);
     if (bar.button("-", "Zoom out") && m) m->camera.zoom(-1);
     if (m && !m->path().empty()) bar.text_at_the_right(to_utf8(m->path()));
+}
+
+void MeshWorkspace::toggle_view_alone() {
+    const bool show = !shown_.browser && !shown_.properties && !shows_parts_;
+    shown_ = {show, show, show};
+    shows_parts_ = show;
 }
 
 void MeshWorkspace::fit() {
@@ -440,10 +449,12 @@ void MeshWorkspace::draw_panels(float seconds, bool shown) {
         }
         ImGui::End();
     };
-    draw_properties(m);
-    panel(kParts, &MeshWorkspace::draw_parts);
-    if (ImGui::Begin(kFiles, nullptr, ProjectBrowser::kPanelFlags)) browser_.draw();
-    ImGui::End();
+    if (shown_.properties) draw_properties(m);
+    if (shows_parts_) panel(kParts, &MeshWorkspace::draw_parts);
+    if (shown_.browser) {
+        if (ImGui::Begin(kFiles, &shown_.browser, ProjectBrowser::kPanelFlags)) browser_.draw();
+        ImGui::End();
+    }
     if (ImGui::Begin(kView, nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse)) {
         if (m) {
             ImGui::PushID(m);
