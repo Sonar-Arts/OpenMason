@@ -12,8 +12,8 @@ using Color = std::array<float, 4>;
 
 constexpr Color kJoint{0.55f, 0.85f, 1, 0.9f}, kChosen{1, 0.75f, 0.2f, 1}, kTarget{1, 0.9f, 0.2f, 1}, kPole{0.3f, 0.9f, 0.9f, 1};
 
-Color faded(Color c, float by) {
-    c[3] *= by;
+Color with_alpha(Color c, float alpha) {
+    c[3] = alpha;
     return c;
 }
 
@@ -55,20 +55,22 @@ void draw_animation(const AnimationPlayer& player, const CharacterDocument& mode
     for (std::size_t i = 0; shapes.joints && i < joints.size(); ++i) {
         const Color& color = static_cast<int>(i) == shapes.joint ? kChosen : kJoint;
         const Point at = shown_at(player, std::to_array(joints[i].point));
-        if (known[i].bone) line(at, shown_at(player, std::to_array(joints[i].tail)), color);
-        // A part has no length: a line leads to it.
+        const Point tail = shown_at(player, std::to_array(joints[i].tail));
+        const float dx = tail[0] - at[0], dy = tail[1] - at[1], dz = tail[2] - at[2];
+        if (dx * dx + dy * dy + dz * dz > 1e-10f) line(at, tail, color);
+        // A line leads to a part, and to what is on one.
         if (const auto parent = static_cast<std::size_t>(known[i].parent); known[i].parent >= 0 && !(known[i].bone && known[parent].bone)) {
-            line(shown_at(player, std::to_array(joints[parent].point)), at, faded(color, 0.5f));
+            line(shown_at(player, std::to_array(joints[parent].point)), at, with_alpha(color, 0.45f));
         }
     }
-    for (const AnimationHandle& h : player.handles()) line(shown_at(player, h.end), shown_at(player, h.target), faded(kTarget, 0.35f + 0.65f * h.weight));
+    for (const AnimationHandle& h : player.handles()) line(shown_at(player, h.end), shown_at(player, h.target), with_alpha(kTarget, 0.35f + 0.65f * h.weight));
     for (std::size_t i = 0; shapes.joints && i < joints.size(); ++i) {
         const bool chosen = static_cast<int>(i) == shapes.joint;
         point(shown_at(player, std::to_array(joints[i].point)), chosen ? kChosen : kJoint, chosen ? 9 : 5);
     }
     for (const AnimationHandle& h : player.handles()) {
         const bool chosen = h.effector == shapes.effector;
-        point(shown_at(player, h.target), faded(kTarget, 0.35f + 0.65f * h.weight), chosen ? 14 : 10);
+        point(shown_at(player, h.target), with_alpha(kTarget, 0.35f + 0.65f * h.weight), chosen ? 14 : 10);
         if (h.pole) point(shown_at(player, *h.pole), kPole, chosen ? 10 : 7);
     }
 }

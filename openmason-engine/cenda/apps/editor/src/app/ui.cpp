@@ -1,5 +1,6 @@
 #include "app/ui.hpp"
 
+#include "app/cards.hpp"
 #include "core/embedded.hpp"
 #include "core/log.hpp"
 #include "omformat/image.hpp"
@@ -153,6 +154,8 @@ void apply_theme(const Theme& theme, Density density) {
         if (ImVec4* slot = set(name)) *slot = {c[0], c[1], c[2], c[3]};
         else log_warning("Theme {}: there is no colour {}", theme.id, name);
     }
+    // Newer than the Java editor's ImGui, where a box looks the same with its mark and without.
+    if (!theme.colors.contains("CheckboxSelectedBg")) style.Colors[ImGuiCol_CheckboxSelectedBg] = style.Colors[ImGuiCol_FrameBg];
     if (!theme.colors.contains("DockingPreview")) {
         style.Colors[ImGuiCol_DockingPreview] = style.Colors[ImGuiCol_HeaderActive];
         style.Colors[ImGuiCol_DockingPreview].w = 0.3f;
@@ -162,6 +165,7 @@ void apply_theme(const Theme& theme, Density density) {
         style.Colors[ImGuiCol_DockingEmptyBg] = {b.x * 0.88f, b.y * 0.88f, b.z * 0.88f, 1};
     }
     const float scale = kDensities[static_cast<int>(density)].scale;
+    style.FontScaleMain = scale;  // a density is a size of everything, of letters too
     for (const auto& [name, v] : theme.sizes) {
         const auto slot = std::ranges::find(kSizes, name, &SizeSlot::name);
         if (slot == std::end(kSizes) || (slot->two && v.size() != 2)) {
@@ -232,14 +236,16 @@ void help(const std::string& text) {
 namespace {
 // White or near black, whichever reads better on it.
 bool filled_button(const char* label, ImVec2 size, ImVec4 fill) {
-    const auto linear = [](float c) { return c <= 0.03928f ? c / 12.92f : std::pow((c + 0.055f) / 1.055f, 2.4f); };
-    const float luminance = 0.2126f * linear(fill.x) + 0.7152f * linear(fill.y) + 0.0722f * linear(fill.z);
-    const bool dark_text = (luminance + 0.05f) / 0.058f > 1.05f / (luminance + 0.05f);
-    const auto shade = [&](float f) { return ImVec4(std::min(1.f, fill.x * f), std::min(1.f, fill.y * f), std::min(1.f, fill.z * f), 1); };
+    const auto linear = [](float c) { return c <= 0.04045f ? c / 12.92f : std::pow((c + 0.055f) / 1.055f, 2.4f); };
+    const auto luminance = [&](ImVec4 c) { return 0.2126f * linear(c.x) + 0.7152f * linear(c.y) + 0.0722f * linear(c.z); };
+    constexpr ImVec4 dark{21 / 255.f, 23 / 255.f, 27 / 255.f, 1};
+    const float under = luminance(fill) + 0.05f;
+    const bool dark_text = under / (luminance(dark) + 0.05f) > 1.05f / under;
+    const auto lighter = [&](float f) { return ImVec4(fill.x + (1 - fill.x) * f, fill.y + (1 - fill.y) * f, fill.z + (1 - fill.z) * f, 1); };
     ImGui::PushStyleColor(ImGuiCol_Button, fill);
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, shade(1.12f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, shade(0.88f));
-    ImGui::PushStyleColor(ImGuiCol_Text, dark_text ? ImVec4(0.08f, 0.09f, 0.11f, 1) : ImVec4(1, 1, 1, 1));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, lighter(0.12f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, lighter(0.2f));
+    ImGui::PushStyleColor(ImGuiCol_Text, dark_text ? dark : ImVec4(1, 1, 1, 1));
     const bool pressed = ImGui::Button(label, size);
     ImGui::PopStyleColor(4);
     return pressed;
@@ -247,7 +253,7 @@ bool filled_button(const char* label, ImVec2 size, ImVec4 fill) {
 }  // namespace
 
 bool primary_button(const char* label, ImVec2 size) {
-    ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
+    ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_HeaderActive);
     accent.w = 1;
     return filled_button(label, size, accent);
 }
@@ -256,19 +262,52 @@ bool danger_button(const char* label, ImVec2 size) { return filled_button(label,
 bool begin_dialog(const char* title, float width) {
     const ImGuiViewport* v = ImGui::GetWindowViewport();
     ImGui::SetNextWindowPos({v->GetCenter().x, v->GetCenter().y}, ImGuiCond_Appearing, {0.5f, 0.5f});
-    ImGui::SetNextWindowSize({width * ImGui::GetStyle().FontScaleDpi, 0}, ImGuiCond_Appearing);
+    ImGui::SetNextWindowSizeConstraints({points(width), 0}, {10000, 10000});
     return ImGui::BeginPopupModal(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings);
 }
 void end_dialog() { ImGui::EndPopup(); }
 
-bool dialog_confirmed() {
-    return ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows | ImGuiFocusedFlags_NoPopupHierarchy) &&
-           (ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false));
+namespace {
+// Not while a list it opened has the keys.
+bool dialog_in_front() { return ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows | ImGuiFocusedFlags_NoPopupHierarchy); }
+}  // namespace
+
+bool dialog_confirmed(bool while_typing) {
+    if (!dialog_in_front() || ImGui::IsWindowAppearing() || (!while_typing && ImGui::GetIO().WantTextInput)) return false;
+    return ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false);
 }
-bool dialog_cancelled() {
-    return ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows | ImGuiFocusedFlags_NoPopupHierarchy) &&
-           ImGui::IsKeyPressed(ImGuiKey_Escape, false);
+bool dialog_cancelled() { return dialog_in_front() && ImGui::IsKeyPressed(ImGuiKey_Escape, false); }
+
+DialogButtons::DialogButtons() {
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
 }
+
+ImVec2 DialogButtons::next(const char* label) {
+    if (!std::exchange(first_, false)) ImGui::SameLine();
+    return {std::max(points(110), ImGui::CalcTextSize(label, nullptr, true).x + points(32)), points(26)};
+}
+
+bool DialogButtons::primary(const char* label, bool enabled, Enter enter) {
+    const ImVec2 size = next(label);
+    ImGui::BeginDisabled(!enabled);
+    const bool pressed = primary_button(label, size);
+    ImGui::EndDisabled();
+    return enabled && (pressed || (enter != Enter::off && dialog_confirmed(enter == Enter::while_typing)));
+}
+
+bool DialogButtons::danger(const char* label, bool enabled, Enter enter) {
+    const ImVec2 size = next(label);
+    ImGui::BeginDisabled(!enabled);
+    const bool pressed = danger_button(label, size);
+    ImGui::EndDisabled();
+    return enabled && (pressed || (enter != Enter::off && dialog_confirmed(enter == Enter::while_typing)));
+}
+
+bool DialogButtons::plain(const char* label) { return ImGui::Button(label, next(label)); }
+bool DialogButtons::cancel(const char* label) { return ImGui::Button(label, next(label)) || dialog_cancelled(); }
+bool DialogButtons::close() { return cancel("Close") || dialog_confirmed(); }
 
 RightClickGuard::RightClickGuard() {
     ImGuiIO& io = ImGui::GetIO();

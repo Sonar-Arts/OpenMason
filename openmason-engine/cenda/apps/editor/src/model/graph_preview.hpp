@@ -49,10 +49,12 @@ public:
     std::vector<std::string> model_clips() const;                             // those in the character's model
     // What came of the clip chosen for a slot: "" when all of it plays.
     std::string trouble(const std::string& slot) const;
+    int dropped(const std::string& slot) const;  // how many of its tracks the character has nothing for
 
     // Values stay until they are set again; until then the graph's own are used.
     void set(const std::string& parameter, const Number& value);
     Number value(const std::string& parameter) const;
+    Number given(const std::string& parameter) const;  // as it was set, or nothing: what the Java editor shows, also where the graph has a value of its own
     void fire(const std::string& trigger);
     bool travel(const std::string& machine, const std::string& state);  // false: no transitions lead there
 
@@ -94,6 +96,7 @@ private:
     std::map<std::string, Clip> model_clips_;
     std::map<std::string, FileClip> file_clips_;
     std::map<std::string, std::string> trouble_;
+    std::map<std::string, int> dropped_;
     std::map<std::string, Number> values_;
     std::map<std::string, std::string> states_;  // where each state machine was
     Handle<cg_graph, cg_graph_destroy> compiled_;

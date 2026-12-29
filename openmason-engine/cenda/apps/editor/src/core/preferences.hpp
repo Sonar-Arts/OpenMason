@@ -23,6 +23,7 @@ public:
     void set(std::string_view key, int value) { set(key, std::to_string(value)); }
     void set(std::string_view key, bool value) { set(key, std::string_view(value ? "true" : "false")); }
     void set_number(std::string_view key, double value);
+    void set_float(std::string_view key, float value);  // written as Java does: "3.0"
     void remove(std::string_view key);
 
     bool dirty() const { return !changed_.empty(); }
@@ -40,6 +41,7 @@ inline constexpr std::string_view kVsync = "performance.vsync.enabled";
 inline constexpr std::string_view kMouseSensitivity = "camera.mouse.sensitivity";
 inline constexpr std::string_view kPanSensitivity = "camera.pan.sensitivity";
 inline constexpr std::string_view kSnapStep = "viewport.grid.snapping.increment";
+inline constexpr std::string_view kVertexSize = "viewport.vertex.point.size";
 inline constexpr std::string_view kGizmoDisplay = "viewport.gizmo.display.mode";  // MANUAL_TOGGLE or AUTO_SHOW_ON_SELECT
 inline constexpr std::string_view kTheme = "ui.shell.theme";      // the Java editor keeps its own in Theme.ini
 inline constexpr std::string_view kDensity = "ui.shell.density";

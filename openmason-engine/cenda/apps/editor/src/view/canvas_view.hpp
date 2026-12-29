@@ -19,6 +19,7 @@ struct CanvasBox {
 
     double x = 0, y = 0, width = 0, height = 0;  // x, y: its corner
     int inputs = 0, outputs = 0;                 // pins, on its left and its right side
+    bool output_above = false;                   // its output is beside its title, not beside its first row
 
     static CanvasBox of(double x, double y, double width, int inputs, int outputs);  // as high as its pins need
     bool contains(CanvasPoint p) const;
@@ -59,6 +60,7 @@ public:
         friend bool operator==(const Pin&, const Pin&) = default;
     };
     Pin pin_at(std::span<const CanvasBox> boxes, CanvasPoint screen, double reach) const;
+    Pin pin_at(std::span<const CanvasBox> boxes, CanvasPoint screen, double reach, bool output) const;  // on one side
     std::vector<int> boxes_in(std::span<const CanvasBox> boxes, CanvasPoint corner, CanvasPoint other) const;
     int curve_at(std::span<const CanvasCurve> curves, CanvasPoint screen, double reach) const;  // the nearest
 

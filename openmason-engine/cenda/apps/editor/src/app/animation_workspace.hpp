@@ -2,13 +2,16 @@
 // over each other; clips of other characters are carried over; and what a game is to hear and read while it plays is put beside it.
 #pragma once
 
+#include "app/document_header.hpp"
 #include "app/held_view.hpp"
 #include "app/save_flow.hpp"
-#include "app/viewport_panel.hpp"
 #include "app/workspaces.hpp"
 #include "model/animation_keys.hpp"
 #include "model/animation_player.hpp"
 #include "view/animation_shapes.hpp"
+#include "view/eyes.hpp"
+#include "view/point_drag.hpp"
+#include "view/preview_camera.hpp"
 
 namespace mason::editor {
 
@@ -23,7 +26,7 @@ struct OpenAnimation final : AnimationDocument {
     std::string effector;       // "": none
     KeyChoice keys;
     AnimationPlayer player;
-    std::string error, note;  // of the last thing that was done
+    std::string error;        // stays until somebody has read it
     int easing = 0;           // of the next key
 
     // The keys that are dragged on the timeline.
@@ -32,7 +35,7 @@ struct OpenAnimation final : AnimationDocument {
         float from = 0, moved = 0;
     } drag;
 
-    Camera camera;
+    PreviewCamera camera;
     EyesView eyes;
     bool first_person = false;
     std::unique_ptr<GpuModel> gpu;
@@ -41,7 +44,6 @@ struct OpenAnimation final : AnimationDocument {
     fs::path source_character;
     std::string source_layer = "Retarget";
     bool source_shown = true;
-    Camera source_camera;
     std::unique_ptr<GpuModel> source_gpu;
 };
 
@@ -50,8 +52,8 @@ public:
     static constexpr const char* kId = "animation";
     static constexpr int kLayoutVersion = 2;
 
-    AnimationWorkspace(const Contributions& known, const GameTargets& targets, const ProjectSession& session, const Preferences& preferences, SaveFlow& saving)
-        : known_(known), session_(session), preferences_(preferences), saving_(saving), held_(known, targets) {}
+    AnimationWorkspace(const Contributions& known, const GameTargets& targets, const ProjectSession& session, SaveFlow& saving)
+        : known_(known), session_(session), saving_(saving), held_(known, targets) {}
 
     // A new clip for a model or a character. False with the reason.
     bool create(const fs::path& model, std::string* error);
@@ -67,17 +69,20 @@ public:
     void remove_chosen();  // keys
     HeldView& held() { return held_; }
 
-    // Somebody wants to pick a file: a model or a character, a character, a clip.
+    // Somebody wants to pick a file: a character or a model, a character, a clip.
     using Chosen = std::function<void(const fs::path&)>;
-    std::function<void(const std::string& why, Chosen)> pick_model;
+    std::function<void(Chosen)> pick_model;
     std::function<void(Chosen)> pick_character, pick_clip;
-    std::function<void()> on_new;  // somebody asks for a new clip: for which model?
+    enum class For { model, character };
+    std::function<void(For)> on_new;  // somebody asks for a new clip: for which one?
     std::function<void(const std::string&)> say;
 
     // Where a point of the model is on screen, after a frame.
     ImVec2 on_screen(const Vec3& p) const;
     // Where a time is in a row of the timeline, after a frame; the rows are those of key_rows.
     ImVec2 place_of(std::size_t row, float time) const;
+
+    HeaderActions header_actions;  // of the row above its panels
 
     void build_layout(ImGuiID dock_space, ImVec2 size) override;
     std::vector<std::string> panels() const override;
@@ -98,14 +103,22 @@ private:
 
     // animation_workspace.cpp
     void draw_view(OpenAnimation& a);
-    void draw_view_bar(OpenAnimation& a);
-    void move_handle(OpenAnimation& a, const DragPoint& point);
+    void draw_messages(OpenAnimation* a);
+    void draw_picture(OpenAnimation& a, const Lens& camera);
+    void draw_view_toggles(OpenAnimation& a);
+    void draw_held_choice();
+    void use_mouse(OpenAnimation& a, const Eye& eye, bool activated, bool deactivated, bool active, bool hovered);
+    void move_handle(OpenAnimation& a, const Vec3& to);
     void draw_retarget(OpenAnimation& a);
+    void draw_source(OpenAnimation& a);
     // animation_timeline.cpp
     void draw_timeline(OpenAnimation& a);
     void draw_transport(OpenAnimation& a, const AnimationState& s);
     void draw_rows(OpenAnimation& a, const AnimationState& s);
-    void draw_key_menu(OpenAnimation& a, const AnimationState& s);
+    void draw_row(const OpenAnimation& a, const KeyRow& row, float y) const;
+    void press_row(OpenAnimation& a, const KeyRow& row, float x);
+    void move_chosen(OpenAnimation& a, float offset);
+    void draw_key_menu(OpenAnimation& a);
     // animation_panels.cpp
     void draw_joints(OpenAnimation& a);
     void draw_inspector(OpenAnimation& a);
@@ -117,23 +130,31 @@ private:
     void draw_rig(OpenAnimation& a);
     void draw_effector(OpenAnimation& a, const AnimationState::Effector& e);
     void draw_clip(OpenAnimation& a);
+    void draw_clip_layer(OpenAnimation& a, const AnimationState& s);
     void draw_events(OpenAnimation& a);
     void draw_curve(OpenAnimation& a, const AnimationState& s, const AnimationState::Curve& c);
+    void draw_curve_key(OpenAnimation& a, const AnimationState::Curve& c);
 
     const Contributions& known_;
     const ProjectSession& session_;
-    const Preferences& preferences_;
     SaveFlow& saving_;
     DocumentSet documents_;
-    ViewportPanel panel_, source_panel_;
-    ViewportPanel::Result view_;
+    std::unique_ptr<Viewport> viewport_, source_viewport_;  // made when they first show
+    struct Shown {
+        ImVec2 at{}, size{};  // on screen
+    } view_;
     struct Rows {
         ImVec2 at{};  // the corner of the first one, where times begin
         float width = 1, height = 1, duration = 1;
     } rows_;
-    PointDrag points_;
+    PointDrag points_;   // the target or pole that is dragged,
+    Vec3 dragged_{};     // and where it is now
+    ImVec2 pressed_{};   // where the mouse went down in the view
     HeldView held_;
-    bool mesh_ = true, skeleton_ = true, through_ = true, grid_ = true;
+    bool mesh_ = true, skeleton_ = true, through_ = true;
+    bool was_shown_ = false;
+    int stepped_ = 0, repeated_ = 0;  // frames, by a key: in this frame, and while it is held
+    std::string error_, note_;        // of opening one
     std::string new_layer_, new_event_, payload_;
     float curve_value_ = 0;
 };

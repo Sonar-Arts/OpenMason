@@ -593,7 +593,7 @@ void Hub::draw_name_dialogs() {
         ImGui::BeginDisabled(!ready);
         const bool rename = primary_button("Rename", button);
         ImGui::EndDisabled();
-        if (ready && (rename || dialog_confirmed()) && projects_.rename(project_, new_name_, &dialog_error_)) close();
+        if (ready && (rename || dialog_confirmed(true)) && projects_.rename(project_, new_name_, &dialog_error_)) close();
         ImGui::SameLine();
         if (ImGui::Button("Cancel", button) || dialog_cancelled()) ImGui::CloseCurrentPopup();
         end_dialog();

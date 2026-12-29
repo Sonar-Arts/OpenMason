@@ -19,9 +19,10 @@ using Bytes = Handle<cc_bytes, cc_bytes_destroy>;
 
 // Why the engine refused, without the name of its function in front.
 [[noreturn]] void refused() {
-    std::string why = cc_last_error();
+    const std::string said = cc_last_error();
+    std::string why = said;
     if (const std::size_t colon = why.find(": "); why.starts_with("cc_") && colon != std::string::npos) why.erase(0, colon + 2);
-    throw std::runtime_error(why);
+    throw Refused(why, said);
 }
 
 int checked(int result) {
@@ -257,7 +258,7 @@ int CharacterDocument::edit(const std::string& label, const std::string& merge_k
 }
 
 int CharacterDocument::auto_map() {
-    return edit("Auto-Map", {}, [this](cc_char* c) {
+    return edit("auto-map", {}, [this](cc_char* c) {
         const Handle<cc_automap, cc_automap_destroy> m(cc_char_auto_map(c, rig(), profile()->native.get()));
         if (!m) refused();
         return cc_automap_count(m.get());
@@ -266,7 +267,7 @@ int CharacterDocument::auto_map() {
 
 CharacterDocument::Mirrored CharacterDocument::mirror(int from_side, std::uint32_t what) {
     Mirrored out;
-    edit("Mirror", {}, [&](cc_char* c) {
+    edit("mirror", {}, [&](cc_char* c) {
         std::int32_t written = 0;
         const Report r(cc_char_mirror(c, rig(), profile()->native.get(), from_side, what, &written));
         if (!r) refused();
@@ -282,23 +283,23 @@ CharacterDocument::Mirrored CharacterDocument::mirror(int from_side, std::uint32
 }
 
 void CharacterDocument::lock(bool locked) {
-    edit(locked ? "Lock" : "Unlock", {}, [&](cc_char* c) { return locked ? cc_char_lock(c, rig(), profile()->native.get()) : cc_char_unlock(c); });
+    edit(locked ? "lock" : "unlock", {}, [&](cc_char* c) { return locked ? cc_char_lock(c, rig(), profile()->native.get()) : cc_char_unlock(c); });
 }
 
 int CharacterDocument::fit_pose(const std::string& pose) {
-    return edit("Fit " + pose + "-Pose", {},
+    return edit("fit " + pose + "-pose", {},
                 [&](cc_char* c) { return cc_char_fit_reference_pose_named(c, rig(), profile()->native.get(), pose.c_str()); });
 }
 
 void CharacterDocument::clear_pose() {
-    edit("Clear Pose", {}, [s = state()](cc_char* c) {
+    edit("clear reference pose", {}, [s = state()](cc_char* c) {
         for (const CharacterState::Turned& t : s->pose) checked(cc_char_pose_set(c, t.joint.c_str(), nullptr));
         return 0;
     });
 }
 
 void CharacterDocument::compute_metrics() {
-    edit("Compute Metrics", {}, [this](cc_char* c) {
+    edit("compute metrics", {}, [this](cc_char* c) {
         cc_metrics m{};
         checked(cc_char_compute_metrics(c, rig(), low_.data(), high_.data(), &m));
         return cc_char_metrics_set(c, &m);
@@ -307,7 +308,7 @@ void CharacterDocument::compute_metrics() {
 
 void CharacterDocument::add_socket(const std::string& name, int joint) {
     const auto at = rest_point(joint);
-    edit("Add Socket", {}, [&](cc_char* c) {
+    edit("add socket", {}, [&](cc_char* c) {
         return cc_char_socket_set(c, name.c_str(), joints_[static_cast<std::size_t>(joint)].id.c_str(), at.data(), nullptr, nullptr);
     });
 }

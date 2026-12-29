@@ -45,22 +45,22 @@ std::vector<KeyRow> key_rows(const AnimationState& animation, int layer) {
     std::vector<KeyRow> rows;
     rows.push_back(KeyRow{KeyRow::Kind::notifies, "", "Notifies", -1, {}});
     for (const AnimationState::Notify& n : animation.notifies) rows.back().times.push_back(n.time);
-    rows.push_back(KeyRow{KeyRow::Kind::markers, "", "Sync Markers", -1, {}});
+    rows.push_back(KeyRow{KeyRow::Kind::markers, "", "Sync markers", -1, {}});
     for (const AnimationState::Marker& m : animation.markers) rows.back().times.push_back(m.time);
     for (const AnimationState::Effector& e : animation.effectors) {
-        rows.push_back(KeyRow{KeyRow::Kind::effector, e.name, e.name, -1, {}});
+        rows.push_back(KeyRow{KeyRow::Kind::effector, e.name, "IK " + e.name, -1, {}});
         for (const AnimationState::EffectorKey& k : e.keys) rows.back().times.push_back(k.time);
     }
     if (layer < 0 || static_cast<std::size_t>(layer) >= animation.layers.size()) return rows;
 
     const AnimationState::Layer& l = animation.layers[static_cast<std::size_t>(layer)];
     if (layer > 0) {
-        rows.push_back(KeyRow{KeyRow::Kind::weight, "", "Layer Weight", -1, {}});
+        rows.push_back(KeyRow{KeyRow::Kind::weight, "", "Layer weight", -1, {}});
         for (const AnimationState::Key& k : l.weights) rows.back().times.push_back(k.time);
     }
     for (const AnimationState::Track& track : l.tracks) rows.push_back(KeyRow{KeyRow::Kind::joint, track.target, track.label, track.joint, track.keys});
     for (const AnimationState::Curve& shape : l.shapes) {
-        rows.push_back(KeyRow{KeyRow::Kind::shape, shape.name, "Shape " + shape.name, -1, {}});
+        rows.push_back(KeyRow{KeyRow::Kind::shape, shape.name, "shape " + shape.name, -1, {}});
         for (const AnimationState::Key& k : shape.keys) rows.back().times.push_back(k.time);
     }
     return rows;

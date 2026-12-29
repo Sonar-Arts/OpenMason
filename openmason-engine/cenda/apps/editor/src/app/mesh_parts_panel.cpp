@@ -21,11 +21,6 @@ namespace mason::editor {
 namespace {
 
 constexpr const char* kPartPayload = "OPENMASON_PART_REPARENT";
-constexpr const char* kNewPartPopup = "New Part###new-part";
-constexpr const char* kShapeNames[] = {"Cube", "Pyramid", "Pane", "Sprite", "Cylinder", "Cone",
-                                       "Sphere", "Hemisphere", "Wedge", "Torus", "Cross"};
-static_assert(IM_ARRAYSIZE(kShapeNames) == MED_SHAPE_COUNT);
-
 template <typename Edit>
 void attach_part(OpenMesh& m, const Edit& edit_part, const std::string& id, const std::string& parent, const char* label) {
     const int place = m.state()->part(id);
@@ -132,12 +127,6 @@ enum class PartMenu { none, rename, duplicate, merge, detach, show_only, show_al
 
 void MeshWorkspace::draw_parts(OpenMesh& m) {
     const auto edit_part = [this, &m](const std::string& label, const MeshDocument::What& what) { return edit(m, label, what); };
-    if (primary_button("New Part")) ImGui::OpenPopup(kNewPartPopup);
-    if (ImGui::BeginPopup(kNewPartPopup)) {
-        draw_new_part(m);
-        ImGui::EndPopup();
-    }
-
     const auto s = m.state();
     if (!renaming_.empty() && s->part(renaming_) < 0) {
         renaming_.clear();
@@ -219,6 +208,19 @@ void MeshWorkspace::draw_parts(OpenMesh& m) {
         if (!done.contains(node)) draw_node(draw_node, node);
     }
 
+    // "+ Bone" and "+ Socket" stood beside it; they come with the rigging (#206).
+    ImGui::Spacing();
+    const ImVec4 accent = ImGui::GetStyleColorVec4(ImGuiCol_HeaderActive);
+    ImGui::PushStyleColor(ImGuiCol_Button, {accent.x, accent.y, accent.z, 0.2f});
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, {accent.x, accent.y, accent.z, 0.4f});
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, {accent.x, accent.y, accent.z, 0.55f});
+    ImGui::PushStyleColor(ImGuiCol_Text, {accent.x, accent.y, accent.z, 1});
+    if (ImGui::Button("+ Part", {(ImGui::GetContentRegionAvail().x - 2 * ImGui::GetStyle().ItemSpacing.x) / 3, 0})) {
+        pane_ = pane_ == Pane::add_part ? Pane::none : Pane::add_part;
+        shape_ = 0;
+        part_name_.clear();
+    }
+    ImGui::PopStyleColor(4);
     if (!m.parts.empty()) draw_transform(m, *m.state());
     // The remaining blank space is a drop target for a part with no parent.
     const ImVec2 room = ImGui::GetContentRegionAvail();
@@ -325,36 +327,6 @@ void MeshWorkspace::draw_part(OpenMesh& m, const MeshState& s, std::size_t part)
             break;
     }
     ImGui::PopID();
-}
-
-void MeshWorkspace::draw_new_part(OpenMesh& m) {
-    ImGui::SetNextItemWidth(ImGui::GetFontSize() * 9);
-    ImGui::Combo("Shape", &shape_, kShapeNames, IM_ARRAYSIZE(kShapeNames));
-    ImGui::SetNextItemWidth(ImGui::GetFontSize() * 14);
-    ImGui::DragFloat3("Size", size_.data(), 0.0625f, 0.0625f, 16.f, "%.4f");
-    const char* const shape_name = kShapeNames[shape_];
-    const std::string label = std::string("Add ") + shape_name;
-    if (!primary_button(label.c_str())) return;
-
-    std::string id;
-    std::int32_t added = MED_NONE;
-    const float offset = static_cast<float>(m.state()->parts.size()) * 1.5f;
-    const bool done = edit(m, label, [&](MeshDocument::Edit& e) {
-        id = e.new_id();
-        med_geometry geometry{};
-        const std::int32_t made = e.check(med_shape(shape_, size_.data(), &geometry));
-        if (made != MED_OK) return;
-        med_part part{};
-        part.id = id.c_str();
-        part.name = shape_name;
-        part.visible = 1;
-        part.scale[0] = part.scale[1] = part.scale[2] = 1.f;
-        part.position[0] = offset;
-        added = e.check(med_part_add(e.model(), &part, &geometry, e.change()));
-    });
-    if (!done || added < 0 || id.empty()) return;
-    m.choose_part(id, false);
-    ImGui::CloseCurrentPopup();
 }
 
 void MeshWorkspace::draw_transform(OpenMesh& m, const MeshState& s) {

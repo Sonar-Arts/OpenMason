@@ -11,6 +11,8 @@
 
 #include "cenda/character_edit.h"
 
+#include <stdexcept>
+
 namespace mason::editor {
 
 struct CharacterProfile {
@@ -69,6 +71,12 @@ struct CharacterState {
     int count(int severity) const;                             // of the issues
 };
 
+// The engine did not do it. what() says why, `said` with the name of its function in front, as the engine puts it.
+struct Refused : std::runtime_error {
+    Refused(const std::string& why, std::string all) : std::runtime_error(why), said(std::move(all)) {}
+    std::string said;
+};
+
 class CharacterDocument : public Document {
 public:
     static constexpr std::string_view kExtension = ".omchar", kDefaultProfile = "humanoid";
@@ -91,6 +99,8 @@ public:
     CharacterState::Vector rest_point(int joint) const;
 
     const ModelAsset& model() const { return model_; }
+    const CharacterState::Vector& low() const { return low_; }  // the box around it at rest
+    const CharacterState::Vector& high() const { return high_; }
     const fs::path& model_file() const { return model_file_; }      // "" when it lies in the .omchar
     const cc_char* definition() const { return character_.get(); }  // for the engine's functions; edits go through edit()
     const cr_rig* rig() const { return model_.rig.get(); }
@@ -99,7 +109,7 @@ public:
     std::shared_ptr<const CharacterState> state() const;
 
     // One step to undo, whatever `change` does; it returns what the engine's functions do. When that is an error, or it
-    // throws, nothing changes and std::runtime_error says why. Steps in a row with the same merge_key are one, until seal().
+    // throws, nothing changes and Refused says why. Steps in a row with the same merge_key are one, until seal().
     int edit(const std::string& label, const std::string& merge_key, const std::function<int(cc_char*)>& change);
     void seal() { cc_charedit_seal(session_.get()); }
 

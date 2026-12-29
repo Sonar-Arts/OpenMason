@@ -13,6 +13,7 @@ public:
 
     void hold(const std::string& item) { holding_ = item; }  // of HeldItems::list; "" = nothing
     const std::string& holding() const { return holding_; }
+    HeldItems& items() { return items_; }                    // for a list of the caller's
     const std::string& problem() const { return problem_; }  // why it does not show, after a picture; "" when it does
 
     // The list, on the line of the last widget. Nothing when the game has no items.

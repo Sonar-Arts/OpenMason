@@ -69,7 +69,7 @@ void GraphPreview::load_character() {
     try {
         character_ = std::make_shared<CharacterDocument>(find(seen_->character), project_, known_);
     } catch (const std::exception& e) {
-        character_problem_ = "Character " + seen_->character + ": " + e.what();
+        character_problem_ = "character " + seen_->character + ": " + e.what();
         return;
     }
     // Any archive with clips in it, whoever's it is.
@@ -124,6 +124,11 @@ std::string GraphPreview::trouble(const std::string& slot) const {
     return it == trouble_.end() ? "" : it->second;
 }
 
+int GraphPreview::dropped(const std::string& slot) const {
+    const auto it = dropped_.find(slot);
+    return it == dropped_.end() ? 0 : it->second;
+}
+
 // --- Following the document ---
 
 void GraphPreview::follow() {
@@ -165,10 +170,11 @@ void GraphPreview::build() {
     instance_.reset();
     compiled_.reset();
     trouble_.clear();
+    dropped_.clear();
     stepped_ = false;
-    problem_ = !seen_->valid                 ? "The graph has errors"
+    problem_ = !seen_->valid                 ? "the graph has errors (see Problems)"
                : !character_problem_.empty() ? character_problem_
-               : !character_                 ? "No character to play it on"
+               : !character_                 ? "no preview character"
                                              : "";
     if (!problem_.empty()) return;
     try {
@@ -183,6 +189,7 @@ void GraphPreview::build() {
             std::int32_t dropped = 0;
             const cm_clip* clip = clip_for(chosen->second, trouble_[slot]);
             if (clip) checked(cg_instance_bind_slot(instance_.get(), i, clip, &dropped));
+            dropped_[slot] = dropped;
             if (dropped > 0) trouble_[slot] = std::to_string(dropped) + " tracks are for roles the character does not have";
         }
         for (int i = 0; i < cg_graph_param_count(compiled_.get()); ++i) {
@@ -271,6 +278,11 @@ GraphPreview::Number GraphPreview::value(const std::string& parameter) const {
     if (const bool* b = own.boolean()) return {*b ? 1.f : 0.f, 0};
     if (const Array* a = own.array(); a && a->size() == 2) return {static_cast<float>((*a)[0].as_number(0)), static_cast<float>((*a)[1].as_number(0))};
     return {static_cast<float>(own.as_number(0)), 0};
+}
+
+GraphPreview::Number GraphPreview::given(const std::string& parameter) const {
+    const auto it = values_.find(parameter);
+    return it == values_.end() ? Number{} : it->second;
 }
 
 void GraphPreview::fire(const std::string& trigger) {

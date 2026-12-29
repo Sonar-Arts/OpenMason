@@ -7,12 +7,14 @@
 namespace mason::editor {
 
 CanvasBox CanvasBox::of(double x, double y, double width, int inputs, int outputs) {
-    return {x, y, std::max(kMinWidth, width), kHeader + std::max({1, inputs, outputs}) * kRow + kFooter, inputs, outputs};
+    return {x, y, std::max(kMinWidth, width), kHeader + std::max({1, inputs, outputs}) * kRow + kFooter, inputs, outputs, false};
 }
 
 bool CanvasBox::contains(CanvasPoint p) const { return p.x >= x && p.y >= y && p.x <= x + width && p.y <= y + height; }
 
-CanvasPoint CanvasBox::pin(bool output, int index) const { return {output ? x + width : x, y + kHeader + kRow * (index + 0.5)}; }
+CanvasPoint CanvasBox::pin(bool output, int index) const {
+    return {output ? x + width : x, output && output_above ? y + kHeader / 2 : y + kHeader + kRow * (index + 0.5)};
+}
 
 CanvasCurve CanvasCurve::between(CanvasPoint a, CanvasPoint b) {
     const double off = std::clamp(std::abs(b.x - a.x) * 0.5, 40.0, 220.0);
@@ -77,17 +79,20 @@ int CanvasView::box_at(std::span<const CanvasBox> boxes, CanvasPoint screen) con
     return -1;
 }
 
-CanvasView::Pin CanvasView::pin_at(std::span<const CanvasBox> boxes, CanvasPoint screen, double reach) const {
+CanvasView::Pin CanvasView::pin_at(std::span<const CanvasBox> boxes, CanvasPoint screen, double reach, bool output) const {
     const CanvasPoint p = to_canvas(screen);
     for (std::size_t i = boxes.size(); i-- > 0;) {
-        for (const bool output : {false, true}) {
-            for (int k = 0; k < (output ? boxes[i].outputs : boxes[i].inputs); ++k) {
-                const CanvasPoint at = boxes[i].pin(output, k);
-                if (std::hypot(p.x - at.x, p.y - at.y) <= reach / zoom_) return {static_cast<int>(i), output, k};
-            }
+        for (int k = 0; k < (output ? boxes[i].outputs : boxes[i].inputs); ++k) {
+            const CanvasPoint at = boxes[i].pin(output, k);
+            if (std::hypot(p.x - at.x, p.y - at.y) <= reach / zoom_) return {static_cast<int>(i), output, k};
         }
     }
     return {};
+}
+
+CanvasView::Pin CanvasView::pin_at(std::span<const CanvasBox> boxes, CanvasPoint screen, double reach) const {
+    const Pin in = pin_at(boxes, screen, reach, false), out = pin_at(boxes, screen, reach, true);
+    return out.box >= in.box ? out : in;
 }
 
 std::vector<int> CanvasView::boxes_in(std::span<const CanvasBox> boxes, CanvasPoint corner, CanvasPoint other) const {

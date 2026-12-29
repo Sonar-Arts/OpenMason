@@ -117,7 +117,7 @@ void GraphDocument::edit(const std::string& label, const std::string& merge_key,
 
 std::string GraphDocument::add_node(const std::string& type, double x, double y) {
     std::string id = fresh(type, [s = state()](const std::string& name) { return s->node(name) != nullptr; });
-    edit("Add " + id, {}, {operation("node", {{"id", id}, {"type", type}}), operation("position", {{"node", id}, {"x", x}, {"y", y}})});
+    edit("add " + type, {}, {operation("node", {{"id", id}, {"type", type}}), operation("position", {{"node", id}, {"x", x}, {"y", y}})});
     return id;
 }
 
@@ -126,7 +126,7 @@ std::string GraphDocument::add_state(const std::string& machine, bool conduit, d
     const GraphState::Machine* m = s->machine(machine);
     if (!m) throw std::runtime_error("no state machine " + machine);
     std::string name = fresh(conduit ? "conduit" : "state", [m](const std::string& n) { return m->state(n) != nullptr; });
-    edit("Add " + name, {}, {operation("state", {{"machine", machine}, {"name", name}, {"x", x}, {"y", y}}, conduit ? Object{{"conduit", true}} : Object{})});
+    edit(conduit ? "add conduit" : "add state", {}, {operation("state", {{"machine", machine}, {"name", name}, {"x", x}, {"y", y}}, conduit ? Object{{"conduit", true}} : Object{})});
     return name;
 }
 
@@ -135,7 +135,7 @@ void GraphDocument::set_preview(const std::string& character, const std::map<std
     for (const auto& [slot, clip] : clips) slots.emplace_back(slot, clip);
     if (!character.empty()) preview.emplace_back("character", character);
     preview.emplace_back("slots", std::move(slots));
-    edit("Preview", {}, {operation("editor", {{"key", "preview"}, {"value", std::move(preview)}})});
+    edit("preview setup", {}, {operation("editor", {{"key", "preview"}, {"value", std::move(preview)}})});
 }
 
 void GraphDocument::set_character(const std::string& path) { set_preview(path, state()->clips); }

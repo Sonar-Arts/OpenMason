@@ -46,12 +46,31 @@ void hint(const std::string& text);         // dim, wrapped
 void help(const std::string& text);         // a tooltip on the last item
 bool primary_button(const char* label, ImVec2 size = {});
 bool danger_button(const char* label, ImVec2 size = {});
-// A modal in the middle of the window it belongs to. Between begin (true) and end the content.
+// A modal in the middle of the window it belongs to, at least as wide (at the standard size) and as large as its content. Between
+// begin (true) and end the content.
 bool begin_dialog(const char* title, float width);
 void end_dialog();
-// Enter and Escape as the buttons of the dialog on top.
-bool dialog_confirmed();
+// Enter and Escape as the buttons of the dialog on top. Enter is not taken from a text field that is typed into, unless
+// while_typing, nor from whatever opened the dialog.
+bool dialog_confirmed(bool while_typing = false);
 bool dialog_cancelled();
+
+// The row of buttons that ends a dialog, below a line: what it is for on the left, "Cancel" last. All of one size, wider only for a long label.
+class DialogButtons {
+public:
+    enum class Enter { off, on, while_typing };  // whether it presses the button too
+
+    DialogButtons();
+    bool primary(const char* label, bool enabled = true, Enter enter = Enter::on);
+    bool danger(const char* label, bool enabled = true, Enter enter = Enter::on);  // it takes something away
+    bool plain(const char* label);
+    bool cancel(const char* label = "Cancel");  // Escape too
+    bool close();                               // the only one: Enter and Escape too
+
+private:
+    ImVec2 next(const char* label);
+    bool first_ = true;
+};
 
 // ImGui selects a tab on a right click. Around a tab bar whose tabs have menus: begin before it, menu after each tab, end
 // after it.

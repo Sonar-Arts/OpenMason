@@ -1,5 +1,6 @@
 #include "app/character_workspace.hpp"
 
+#include "app/cards.hpp"
 #include "app/document_tabs.hpp"
 #include "app/ui.hpp"
 #include "core/log.hpp"
@@ -18,11 +19,19 @@ namespace mason::editor {
 
 namespace {
 
-constexpr const char *kMapping = "Characterization###character.mapping", *kHierarchy = "Hierarchy###character.hierarchy", *kView = "Character###character.view",
-                     *kPose = "Pose###character.pose", *kChains = "Chains###character.chains",
-                     *kSockets = "Sockets###character.sockets", *kMetrics = "Metrics###character.metrics", *kChecks = "Validation###character.checks";
+constexpr const char *kMapping = "Characterization###character.mapping", *kHierarchy = "Character Hierarchy###character.hierarchy",
+                     *kView = "Character Viewport###character.view", *kPose = "Reference Pose###character.pose", *kChains = "Chains and Goals###character.chains",
+                     *kSockets = "Character Sockets###character.sockets", *kMetrics = "Character Metrics###character.metrics",
+                     *kChecks = "Character Validation###character.checks";
 constexpr const char* kFacings[] = {"-z", "+z", "-x", "+x"};
-constexpr float kFov = 45;
+
+// The Java editor has these as numbers, whatever the theme.
+constexpr ImVec4 kGood{0.35f, 0.85f, 0.45f, 1}, kBad{0.95f, 0.45f, 0.4f, 1}, kNotice{0.95f, 0.8f, 0.4f, 1}, kRemark{0.7f, 0.72f, 0.78f, 1};
+
+// Its camera, which is not the viewer's and does not follow the settings.
+constexpr float kFov = 45, kStartYaw = 200, kDegree = std::numbers::pi_v<float> / 180;
+constexpr float kStartPitch = 0.18f / kDegree, kMostPitch = 1.45f / kDegree, kTurn = 0.01f / kDegree;  // a pixel
+constexpr float kNearest = 0.2f, kFarthest = 80;
 
 template <typename T>
 T* chosen(std::vector<T>& list, int at) {
@@ -39,44 +48,50 @@ std::string joint_of(const OpenCharacter& c) {
     return j ? j->id : "";
 }
 
-std::string counted(int n, const char* what) { return std::format("{} {}{}", n, what, n == 1 ? "" : "s"); }
+// As Java writes a number: half of the last digit goes up, and there is a -0.
+std::string fixed(float v, int digits) {
+    const double scale = std::pow(10., digits);
+    return std::format("{:.{}f}", std::round(static_cast<double>(v) * scale) / scale, digits);
+}
+std::string degrees(const CharacterState::Vector& r) { return fixed(r[0], 1) + " " + fixed(r[1], 1) + " " + fixed(r[2], 1); }
 
-std::string degrees(const CharacterState::Vector& r) {
-    const auto tenth = [](float v) { return std::round(v * 10) / 10 + 0.f; };  // and no -0
-    return std::format("{:.1f} {:.1f} {:.1f}", tenth(r[0]), tenth(r[1]), tenth(r[2]));
+ImU32 packed(float r, float g, float b, float a = 1) { return ImGui::ColorConvertFloat4ToU32({r, g, b, a}); }
+
+// A tooltip on the last item, at once; none while it is disabled.
+void tip(const std::string& text) {
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", text.c_str());
 }
 
-ImU32 packed(const Color& c) { return ImGui::ColorConvertFloat4ToU32({c[0], c[1], c[2], c[3]}); }
+void colored(const ImVec4& color, const std::string& text) { ImGui::TextColored(color, "%s", text.c_str()); }
+void dim(const std::string& text) { ImGui::TextDisabled("%s", text.c_str()); }
+void line(const std::string& text) { ImGui::TextUnformatted(text.c_str()); }
 
-// The next button goes beside the last one, when it fits there.
-void beside(const char* label) {
-    const float end = ImGui::GetItemRectMax().x + ImGui::GetStyle().ItemSpacing.x + ImGui::CalcTextSize(label, nullptr, true).x + ImGui::GetStyle().FramePadding.x * 2;
-    if (end < ImGui::GetWindowPos().x + ImGui::GetContentRegionMax().x) ImGui::SameLine();
+std::string trimmed(const std::string& s) {
+    constexpr const char* blank = " \t";
+    const std::size_t first = s.find_first_not_of(blank);
+    return first == std::string::npos ? "" : s.substr(first, s.find_last_not_of(blank) - first + 1);
 }
 
 // A name to type and a button that adds it. True once: then it is in `added`.
 bool add_row(const char* id, const char* what, std::string& typed, bool possible, const char* button, std::string& added) {
-    ImGui::SetNextItemWidth(ImGui::GetFontSize() * 10);
+    ImGui::SetNextItemWidth(points(140));
     ImGui::InputTextWithHint(id, what, &typed);
     ImGui::SameLine();
-    const std::size_t first = typed.find_first_not_of(' ');
-    ImGui::BeginDisabled(!possible || first == std::string::npos);
+    added = trimmed(typed);
+    ImGui::BeginDisabled(!possible || added.empty());
     const bool pressed = ImGui::Button(button);
     ImGui::EndDisabled();
-    if (!pressed) return false;
-    added = typed.substr(first, typed.find_last_not_of(' ') - first + 1);
-    typed.clear();
-    return true;
+    if (pressed) typed.clear();
+    return pressed;
 }
 
 std::string describe(std::uint32_t role_state) {
     constexpr std::pair<std::uint32_t, const char*> names[] = {
-        {CC_ROLE_JOINT_MISSING, "The model has no such joint"}, {CC_ROLE_DUPLICATE, "Another role has the same joint"},
-        {CC_ROLE_HIERARCHY, "Not below the joint of its parent role"}, {CC_ROLE_SIDE_MISMATCH, "The joint is on the other side"},
-        {CC_ROLE_MIRROR_MISMATCH, "Not the mirror image of the other side's"}};
+        {CC_ROLE_MAPPED, "mapped"},       {CC_ROLE_REQUIRED, "required"},           {CC_ROLE_JOINT_MISSING, "joint_missing"},     {CC_ROLE_DUPLICATE, "duplicate"},
+        {CC_ROLE_HIERARCHY, "hierarchy"}, {CC_ROLE_SIDE_MISMATCH, "side_mismatch"}, {CC_ROLE_MIRROR_MISMATCH, "mirror_mismatch"}, {CC_ROLE_ERROR, "error"}};
     std::string out;
     for (const auto& [bit, name] : names) {
-        if (role_state & bit) out += std::string("\n") + name;
+        if (role_state & bit) out += std::string(out.empty() ? "" : ", ") + name;
     }
     return out;
 }
@@ -86,23 +101,48 @@ bool is_small(std::string_view role) {
            role == "jaw";
 }
 
+ImU32 slot_color(std::uint32_t state) {
+    if (state & CC_ROLE_ERROR) return packed(0.95f, 0.35f, 0.3f);
+    if (state & CC_ROLE_MIRROR_MISMATCH) return packed(0.95f, 0.8f, 0.3f);
+    return state & CC_ROLE_MAPPED ? packed(0.35f, 0.85f, 0.45f) : packed(0.38f, 0.4f, 0.46f);
+}
+
+// So that the whole character is in view, from where the camera looks.
+void look_at_all(OpenCharacter& c) {
+    Vec3 middle{};
+    float diagonal = 0;
+    for (std::size_t i = 0; i < 3; ++i) {
+        const float side = c.high()[i] - c.low()[i];
+        middle[i] = (c.low()[i] + c.high()[i]) / 2;
+        diagonal += side * side;
+    }
+    const float radius = std::max(0.2f, std::sqrt(diagonal) / 2);
+    c.camera.set_target(middle);
+    c.camera.set(std::max(0.5f, radius / std::tan(kFov * kDegree / 2) * 1.1f), c.camera.pitch(), c.camera.yaw(), kFov);
+}
+
 }  // namespace
 
 OpenCharacter::OpenCharacter(const fs::path& file, const fs::path& project, const Contributions& known) : CharacterDocument(file, project, known) {
-    camera.set(4, 10, 200, kFov);  // from the front, a little to its side
-    camera.frame(model().low, model().high);
-    camera.update(1);
+    camera.set(1, kStartPitch, kStartYaw, kFov);  // from the front, a little to its side
+    look_at_all(*this);
 }
 
 // --- Files ---
 
+bool CharacterWorkspace::failed(const char* doing, const fs::path& file, const std::string& why, std::string* error) {
+    (active() ? active()->error : error_) = std::format("Could not {} {}: {}", doing, to_utf8(file.filename()), why);
+    if (error) *error = why;
+    return false;
+}
+
 bool CharacterWorkspace::create(const fs::path& model, std::string* error) {
     try {
         documents_.add(std::make_shared<OpenCharacter>(model, fs::path(), known_));
+        error_.clear();
         return true;
     } catch (const std::exception& e) {
-        if (error) *error = e.what();
-        return false;
+        return failed("load", model, e.what(), error);
     }
 }
 
@@ -110,72 +150,67 @@ bool CharacterWorkspace::open_file(const fs::path& file, std::string* error) {
     if (const Document* open = documents_.find(file)) return documents_.activate(open), true;
     try {
         documents_.add(std::make_shared<OpenCharacter>(file, session_.is_open() ? session_.root() : fs::path(), known_));
+        error_.clear();
         return true;
     } catch (const std::exception& e) {
-        if (error) *error = e.what();
-        return false;
+        return failed("open", file, e.what(), error);
     }
 }
 
 // --- Edits ---
 
-bool CharacterWorkspace::attempt(OpenCharacter& c, const std::function<void()>& what) {
-    c.note.clear();
-    c.error.clear();
+bool CharacterWorkspace::attempt(OpenCharacter& c, const char* setter, const std::function<void()>& what) {
     try {
         what();
         return true;
+    } catch (const Refused& e) {
+        c.error = *setter ? std::string(setter) + ": " + e.said : e.said;
     } catch (const std::exception& e) {
         c.error = e.what();
-        return false;
     }
+    return false;
 }
 
-bool CharacterWorkspace::edit(OpenCharacter& c, const std::string& label, const std::string& merge_key, const std::function<int(cc_char*)>& change) {
-    return attempt(c, [&] { c.edit(label, merge_key, change); });
+bool CharacterWorkspace::edit(OpenCharacter& c, const char* setter, const std::string& label, const std::string& merge_key,
+                              const std::function<int(cc_char*)>& change) {
+    return attempt(c, setter, [&] { c.edit(label, merge_key, change); });
 }
 
 void CharacterWorkspace::mirror(OpenCharacter& c, int from_side, std::uint32_t what) {
-    attempt(c, [&] {
+    attempt(c, "mirror", [&] {
         const auto [written, skipped] = c.mirror(from_side, what);
         c.note = std::format("Mirror: {} written", written);
-        if (skipped > 0) c.note += std::format(", {} without a counterpart", skipped);
+        if (skipped > 0) c.note += std::format(", {} skipped (see Validation)", skipped);
     });
 }
 
 void CharacterWorkspace::click_joint(OpenCharacter& c, int joint) {
-    const CharacterDocument::Joint* j = chosen(c.joints(), joint);
-    if (!j) return;
+    const CharacterDocument::Joint* const j = chosen(c.joints(), joint);
     c.joint = joint;
     c.socket = -1;
     const auto s = c.state();
     const auto& roles = s->profile->roles;
-    if (const auto* role = chosen(roles, c.role); role && c.assigning) {
-        if (edit(c, "Map " + role->name, {}, [&](cc_char* d) { return cc_char_role_set(d, role->name.c_str(), j->id.c_str()); })) c.assigning = false;
+    if (const auto* role = chosen(roles, c.role); role && c.assigning && j) {
+        if (edit(c, "setRole", "set role " + role->name, {}, [&](cc_char* d) { return cc_char_role_set(d, role->name.c_str(), j->id.c_str()); })) {
+            c.assigning = false;
+        }
         return;
     }
     c.role = -1;
-    for (std::size_t r = 0; r < roles.size(); ++r) {
-        if (const std::string* mapped = s->joint_of(roles[r].name); mapped && *mapped == j->id) c.role = static_cast<int>(r);
+    for (const CharacterState::Role& r : s->roles) {
+        const auto slot = std::ranges::find(roles, r.name, &CharacterProfile::Role::name);
+        if (j && r.joint == j->id && slot != roles.end()) c.role = static_cast<int>(slot - roles.begin());
     }
 }
 
 void CharacterWorkspace::choose_subject(OpenCharacter& c, const std::string& subject) {
     const auto s = c.state();
-    const auto place = [&](const auto& list) {
-        const auto it = std::ranges::find_if(list, [&](const auto& e) { return e.name == subject; });
-        return it == list.end() ? -1 : static_cast<int>(it - list.begin());
-    };
-    if (const int role = place(s->profile->roles); role >= 0) {
-        c.role = role;
-        c.assigning = false;
+    const auto& roles = s->profile->roles;
+    if (const auto role = std::ranges::find(roles, subject, &CharacterProfile::Role::name); role != roles.end()) {
+        c.role = static_cast<int>(role - roles.begin());
         if (const std::string* joint = s->joint_of(subject)) c.joint = c.joint_index(*joint);
-    } else if (const int joint = c.joint_index(subject); joint >= 0) {
-        c.joint = joint;
-    } else if (const int chain = place(s->chains); chain >= 0) {
-        c.chain = chain;
-        ImGui::SetWindowFocus(kChains);
     }
+    if (const int joint = c.joint_index(subject); joint >= 0) c.joint = joint;
 }
 
 // --- Layout ---
@@ -203,39 +238,28 @@ std::vector<JavaPanel> CharacterWorkspace::java_panels() const {
 
 void CharacterWorkspace::draw_toolbar() {
     draw_document_tabs(documents_, saving_);
-    if (ImGui::Button("New from Model...") && on_new) on_new();
-    help("Make a character of a model");
-    ImGui::SameLine();
-    ImGui::BeginDisabled(!active());
-    if (ImGui::Button("Frame")) frame();
-    help("Look at the whole model");
-    ImGui::EndDisabled();
-    const auto toggle = [](const char* label, bool& on, const char* what) {
-        ImGui::SameLine();
-        ImGui::Checkbox(label, &on);
-        help(what);
-    };
-    toggle("Model", mesh_, "The model itself");
-    toggle("Joints", shapes_.bones, "Green: they have a role. Red: something is wrong with it");
-    toggle("Chains", shapes_.chains, "What animations of other characters are carried over by");
-    toggle("Sockets", shapes_.sockets, "Where things are held and worn");
-    toggle("Lines", shapes_.lines, "The height of the eyes and of the hips");
-    toggle("Capsule", shapes_.capsule, "The size the metrics give it");
-    toggle("X-Ray", shapes_.through, "Shows all this through the model");
-    toggle("Grid", grid_, "The ground under its feet, one line a block");
+    const OpenCharacter* const c = active();
+    DocumentHeader header(c, header_actions);
+    if (header.button("New from Model...", "Characterize a model (.omo, or any model container a plugin reads)") && on_new) on_new();
+    header.files();
+    header.history();
+    header.divide();
+    header.reset_layout();
+    if (!c) return header.about("No character open");
+    const auto s = c->state();
+    std::string name = s->name;
+    if (trimmed(name).empty()) name = c->path().empty() ? "character" : to_utf8(c->path().stem());
+    header.about(header_text(*c, name) + (s->locked ? "  [locked]" : ""));
 }
 
-void CharacterWorkspace::draw_panels(float seconds, bool shown) {
-    OpenCharacter* const c = active();
-    if (c) {
-        c->camera.mouse_sensitivity = static_cast<float>(preferences_.number(pref::kMouseSensitivity, 3));
-        c->camera.pan_sensitivity = static_cast<float>(preferences_.number(pref::kPanSensitivity, 1));
-        c->camera.update(seconds);
-    }
+void CharacterWorkspace::draw_panels(float, bool shown) {
+    const bool came = shown && !was_shown_;
+    was_shown_ = shown;
     if (!shown) return;
+    OpenCharacter* const c = active();
     // The first time, ImGui shows the last one drawn of those in one place: the pose.
-    const auto panel = [&](const char* name, void (CharacterWorkspace::*draw)(OpenCharacter&)) {
-        if (ImGui::Begin(name) && c) {
+    const auto panel = [&](const char* name, void (CharacterWorkspace::*draw)(OpenCharacter&), ImGuiWindowFlags flags = 0) {
+        if (ImGui::Begin(name, nullptr, flags) && c) {
             ImGui::PushID(c);  // so that what somebody types into belongs to this character
             (this->*draw)(*c);
             ImGui::PopID();
@@ -249,21 +273,37 @@ void CharacterWorkspace::draw_panels(float seconds, bool shown) {
     panel(kPose, &CharacterWorkspace::draw_pose);
     panel(kHierarchy, &CharacterWorkspace::draw_hierarchy);
     if (ImGui::Begin(kMapping)) {
+        draw_messages();
         if (c) {
             ImGui::PushID(c);
             draw_mapping(*c);
             ImGui::PopID();
         } else {
-            hint("No character is open. Make one from a model, or open a character file.");
+            draw_empty();
         }
     }
     ImGui::End();
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0, 0});
-    const bool view = ImGui::Begin(kView);
-    ImGui::PopStyleVar();
-    if (view && c) draw_view(*c);
-    ImGui::End();
+    panel(kView, &CharacterWorkspace::draw_view, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
     if (c && !ImGui::IsAnyItemActive()) c->seal();  // whatever was dragged was let go
+    if (came) ImGui::SetWindowFocus(kView);
+}
+
+void CharacterWorkspace::draw_messages() {
+    const auto message = [](std::string& text, const ImVec4& color, const char* button) {
+        if (text.empty()) return;
+        colored(color, text);
+        ImGui::SameLine();
+        if (ImGui::SmallButton(button)) text.clear();
+    };
+    OpenCharacter* const c = active();
+    message(c ? c->error : error_, kBad, "ok##err");
+    if (c) message(c->note, kNotice, "ok##note");
+}
+
+void CharacterWorkspace::draw_empty() {
+    ImGui::TextWrapped("No character is open. Characterize a model with New from Model..., or Open... an .omchar.");
+    ImGui::Spacing();
+    if (ImGui::Button("New from Model...##empty") && on_new) on_new();
 }
 
 // --- Characterization ---
@@ -271,98 +311,92 @@ void CharacterWorkspace::draw_panels(float seconds, bool shown) {
 void CharacterWorkspace::draw_mapping(OpenCharacter& c) {
     const auto s = c.state();
     const CharacterProfile& profile = *s->profile;
-    const float em = ImGui::GetFontSize();
-    if (!c.error.empty()) toned_text(Tone::error, c.error);
-    if (!c.note.empty()) hint(c.note);
-    if (!profile.problem.empty()) toned_text(Tone::warning, profile.problem);
-
     std::string name = s->name;
     ImGui::SetNextItemWidth(-1);
-    if (ImGui::InputTextWithHint("##name", "Name", &name)) edit(c, "Rename", "name", [&](cc_char* d) { return cc_char_set_string(d, CC_FIELD_NAME, name.c_str()); });
+    if (ImGui::InputTextWithHint("##charName", "Character name", &name)) {
+        edit(c, "set", "rename", "name", [&](cc_char* d) { return cc_char_set_string(d, CC_FIELD_NAME, name.c_str()); });
+    }
+    if (!profile.problem.empty()) colored(kNotice, profile.problem);
 
     ImGui::BeginDisabled(s->locked);
-    ImGui::SetNextItemWidth(em * 9);
+    ImGui::SetNextItemWidth(points(130));
     if (ImGui::BeginCombo("Profile", profile.id.c_str())) {
-        for (const std::string& id : c.profiles()) {
-            if (!ImGui::Selectable(id.c_str(), id == profile.id)) continue;
-            edit(c, "Profile", {}, [&](cc_char* d) { return cc_char_set_string(d, CC_FIELD_PROFILE, id.c_str()); });
+        for (int i = 0; i < cc_profile_builtin_count(); ++i) {
+            const char* const id = cc_profile_builtin_id(i);
+            if (!ImGui::Selectable(id, id == profile.id)) continue;
+            edit(c, "set", "profile", {}, [&](cc_char* d) { return cc_char_set_string(d, CC_FIELD_PROFILE, id); });
             c.role = -1;
         }
         ImGui::EndCombo();
     }
-    help("The roles there are");
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(em * 4);
+    ImGui::SetNextItemWidth(points(60));
     if (ImGui::BeginCombo("Facing", s->facing.c_str())) {
         for (const char* f : kFacings) {
-            if (ImGui::Selectable(f, s->facing == f)) edit(c, "Facing", {}, [&](cc_char* d) { return cc_char_set_string(d, CC_FIELD_FACING, f); });
+            if (ImGui::Selectable(f, s->facing == f)) edit(c, "set", "facing", {}, [&](cc_char* d) { return cc_char_set_string(d, CC_FIELD_FACING, f); });
         }
         ImGui::EndCombo();
     }
-    help("The way the model looks. Auto-Map finds it");
+    tip("The model's forward axis (auto-map detects it)");
     if (ImGui::Button("Auto-Map")) {
-        attempt(c, [&] {
+        attempt(c, "autoMap", [&] {
             const int mapped = c.auto_map();
-            c.note = std::format("Auto-Map: {}, facing {}", counted(mapped, "role"), c.state()->facing);
+            c.note = std::format("Auto-map: {} role(s), facing {}", mapped, c.state()->facing);
         });
     }
-    help("Gives the joints their roles by names and places. Left and right come from where they are");
-    beside("Mirror L>R");
+    tip("Map roles from the skeleton: names + positions (sides come from geometry)");
+    ImGui::SameLine();
     if (ImGui::Button("Mirror L>R")) mirror(c, CC_SIDE_LEFT, CC_MIRROR_ROLES);
-    help("The roles of the right side go to the joints opposite the left side's");
-    beside("Mirror R>L");
+    tip("Map the right side's roles to the joints mirroring the left side's");
+    ImGui::SameLine();
     if (ImGui::Button("Mirror R>L")) mirror(c, CC_SIDE_RIGHT, CC_MIRROR_ROLES);
-    help("The roles of the left side go to the joints opposite the right side's");
     ImGui::EndDisabled();
-    beside("Unlock");
-    if (ImGui::Button(s->locked ? "Unlock###lock" : "Lock###lock")) attempt(c, [&] { c.lock(!s->locked); });
-    help("A locked character keeps its roles, joints, reference pose, profile and facing. One with errors cannot be locked");
+    ImGui::SameLine();
+    if (ImGui::Button(s->locked ? "Unlock###lock" : "Lock###lock")) attempt(c, s->locked ? "unlock" : "", [&] { c.lock(!s->locked); });
+    tip("Lock freezes roles, skeleton, reference pose, profile and facing (refused while there are errors)");
 
     int mapped = 0, missing = 0;
     for (const std::uint32_t state : s->role_states) {
         if (state & CC_ROLE_MAPPED) ++mapped;
         else if (state & CC_ROLE_REQUIRED) ++missing;
     }
-    ImGui::Text("%d of %d roles mapped", mapped, static_cast<int>(profile.roles.size()));
+    line(std::format("{} of {} roles mapped", mapped, profile.roles.size()));
     if (missing > 0) {
         ImGui::SameLine();
-        ImGui::TextColored(tone(Tone::error), "%d required missing", missing);
+        colored(kBad, std::format("{} required missing", missing));
     }
+    draw_role(c, *c.state());
+    draw_body(c, *c.state());
+}
 
-    if (const auto* role = chosen(profile.roles, c.role)) {
-        const std::string* joint = s->joint_of(role->name);
-        ImGui::Text("%s: %s", role->name.c_str(), joint ? c.label(*joint).c_str() : "no joint");
-        ImGui::BeginDisabled(s->locked);
-        if (ImGui::SmallButton(c.assigning ? "Click a Joint...###assign" : "Assign###assign")) c.assigning = !c.assigning;
-        help("The joint clicked next, in the hierarchy or the view, gets this role");
-        ImGui::SameLine();
-        ImGui::BeginDisabled(!joint);
-        if (ImGui::SmallButton("Clear")) edit(c, "Clear " + role->name, {}, [&](cc_char* d) { return cc_char_role_set(d, role->name.c_str(), nullptr); });
-        ImGui::EndDisabled();
-        ImGui::EndDisabled();
-        ImGui::SameLine();
-        ImGui::BeginDisabled(!joint);
-        if (ImGui::SmallButton("Show Joint") && joint) c.joint = c.joint_index(*joint);
-        ImGui::EndDisabled();
-    } else {
-        ImGui::TextDisabled("No role is chosen");
-        ImGui::NewLine();
-    }
-    draw_body(c, *s);
+// The role that is chosen. Its buttons can be pressed on a locked character too; the engine then says no.
+void CharacterWorkspace::draw_role(OpenCharacter& c, const CharacterState& s) {
+    const auto* const role = chosen(s.profile->roles, c.role);
+    if (!role) return dim("Pick a slot, then a joint (hierarchy or viewport).");
+    const std::string* const joint = s.joint_of(role->name);
+    line(std::format("Role {}: {}", role->name, joint ? c.label(*joint) : "(unmapped)"));
+    ImGui::SameLine();
+    if (ImGui::SmallButton(c.assigning ? "Picking...###assign" : "Assign###assign")) c.assigning = !c.assigning;
+    tip("Then click a joint in the hierarchy or the viewport");
+    if (!joint) return;
+    ImGui::SameLine();
+    if (ImGui::SmallButton("Clear##role")) edit(c, "setRole", "clear role", {}, [&](cc_char* d) { return cc_char_role_set(d, role->name.c_str(), nullptr); });
+    ImGui::SameLine();
+    if (ImGui::SmallButton("Select joint##role")) c.joint = c.joint_index(*joint);
 }
 
 void CharacterWorkspace::draw_body(OpenCharacter& c, const CharacterState& s) {
     const auto& roles = s.profile->roles;
     const ImVec2 room = ImGui::GetContentRegionAvail();
-    const float size = std::max(ImGui::GetFontSize() * 12, std::min(room.x, room.y));
-    const ImVec2 corner = ImGui::GetCursorScreenPos(), at{corner.x + std::max(0.f, room.x - size) / 2, corner.y};
-    ImGui::InvisibleButton("##body", {std::max(room.x, 1.f), size});
+    const float size = std::max(points(160), std::min(room.x, room.y - points(4)));
+    const ImVec2 corner = ImGui::GetCursorScreenPos(), at{corner.x + (room.x - size) / 2, corner.y};
+    ImGui::InvisibleButton("##diagram", {std::max(room.x, 1.f), size});
     const bool hovered = ImGui::IsItemHovered(), clicked = ImGui::IsItemClicked();
     const auto place = [&](const CharacterProfile::Role& r) { return ImVec2{at.x + r.place[0] * size, at.y + r.place[1] * size}; };
     ImDrawList* const draw = ImGui::GetWindowDrawList();
-    draw->AddRectFilled(at, {at.x + size, at.y + size}, ImGui::GetColorU32(ImGuiCol_FrameBg), ImGui::GetStyle().FrameRounding);
+    draw->AddRectFilled(at, {at.x + size, at.y + size}, packed(0.1f, 0.11f, 0.14f), points(6));
     for (const auto& r : roles) {
-        if (const auto* parent = chosen(roles, r.parent)) draw->AddLine(place(r), place(*parent), ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.6f), 1.5f);
+        if (const auto* parent = chosen(roles, r.parent)) draw->AddLine(place(r), place(*parent), packed(0.4f, 0.42f, 0.48f), points(1.5f));
     }
     const ImVec2 mouse = ImGui::GetIO().MousePos;
     int under = -1;
@@ -370,24 +404,26 @@ void CharacterWorkspace::draw_body(OpenCharacter& c, const CharacterState& s) {
     for (std::size_t i = 0; i < roles.size(); ++i) {
         const std::uint32_t state = s.role_states[i];
         const ImVec2 p = place(roles[i]);
-        const float radius = size * (is_small(roles[i].name) ? 0.009f : 0.017f) + 2;
-        draw->AddCircleFilled(p, radius, packed(role_color(state)));
-        if (state & CC_ROLE_REQUIRED) draw->AddCircle(p, radius + 1.5f, ImGui::GetColorU32(ImGuiCol_Text, 0.8f), 0, 1.2f);
-        if (static_cast<int>(i) == c.role) draw->AddCircle(p, radius + 4, ImGui::GetColorU32(ImGuiCol_CheckMark), 0, 2.5f);
+        const float radius = size * (is_small(roles[i].name) ? 0.009f : 0.017f) + points(2);
+        draw->AddCircleFilled(p, radius, slot_color(state));
+        if (state & CC_ROLE_REQUIRED) draw->AddCircle(p, radius + points(1.5f), packed(0.9f, 0.9f, 0.95f, 0.8f), 0, points(1.2f));
+        if (static_cast<int>(i) == c.role) draw->AddCircle(p, radius + points(4), packed(0.3f, 0.75f, 1), 0, points(2.5f));
         const float away = std::hypot(mouse.x - p.x, mouse.y - p.y);
-        if (hovered && away < radius + 4 && (under < 0 || away < nearest)) {
+        if (away < radius + points(4) && (under < 0 || away < nearest)) {
             under = static_cast<int>(i);
             nearest = away;
         }
     }
-    const auto* role = chosen(roles, under);
+    const auto* const role = chosen(roles, under);
     if (!role) return;
-    const std::string* joint = s.joint_of(role->name);
-    ImGui::SetTooltip("%s%s\n%s%s", role->name.c_str(), role->required ? " (required)" : "", joint ? c.label(*joint).c_str() : "No joint",
-                      describe(s.role_states[static_cast<std::size_t>(under)]).c_str());
+    const std::string* const joint = s.joint_of(role->name);
+    if (hovered) {
+        ImGui::SetTooltip("%s%s\n%s\n%s", role->name.c_str(), role->required ? " (required)" : "", joint ? c.label(*joint).c_str() : "unmapped",
+                          describe(s.role_states[static_cast<std::size_t>(under)]).c_str());
+    }
     if (!clicked) return;
     c.role = under;
-    c.assigning = !s.locked;
+    c.assigning = true;
     if (joint) c.joint = c.joint_index(*joint);
 }
 
@@ -397,12 +433,12 @@ void CharacterWorkspace::draw_hierarchy(OpenCharacter& c) {
     const auto s = c.state();
     const auto& joints = c.joints();
     if (c.has_bones()) {
-        ImGui::Checkbox("Bones Only", &bones_only_);
-        help("Leaves out the model's parts. Roles go to its bones");
+        ImGui::Checkbox("Bones only", &bones_only_);
+        tip("Roles map bones when the model has them");
         ImGui::SameLine();
     }
     ImGui::SetNextItemWidth(-1);
-    ImGui::InputTextWithHint("##filter", "Filter", &filter_);
+    ImGui::InputTextWithHint("##jointFilter", "Filter", &filter_);
     const bool bones = c.has_bones() && bones_only_;
     std::map<std::string, std::string, std::less<>> roles;  // of each joint
     for (const auto& r : s->roles) {
@@ -425,17 +461,17 @@ void CharacterWorkspace::draw_hierarchy(OpenCharacter& c) {
     const auto row = [&](int j, ImGuiTreeNodeFlags flags) {
         const auto& joint = joints[static_cast<std::size_t>(j)];
         if (j == c.joint) flags |= ImGuiTreeNodeFlags_Selected;
-        const bool open = ImGui::TreeNodeEx(joint.id.c_str(), flags | ImGuiTreeNodeFlags_SpanAvailWidth, "%s%s", joint.label().c_str(), joint.bone ? "" : "  (part)");
+        const bool open = ImGui::TreeNodeEx(joint.id.c_str(), flags, "%s%s", joint.label().c_str(), joint.bone ? "" : "  (part)");
         const bool clicked = ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen();
         if (const auto it = roles.find(joint.id); it != roles.end()) {
             ImGui::SameLine();
-            ImGui::TextColored(tone(Tone::success), "%s", it->second.c_str());
+            colored(kGood, "[" + it->second + "]");
         }
         if (clicked) click_joint(c, j);
         return open;
     };
     ImGui::BeginChild("##joints");
-    const std::string wanted = lower(filter_);
+    const std::string wanted = lower(trimmed(filter_));
     if (!wanted.empty()) {
         for (std::size_t j = 0; j < joints.size(); ++j) {
             const auto it = roles.find(joints[j].id);
@@ -451,7 +487,7 @@ void CharacterWorkspace::draw_hierarchy(OpenCharacter& c) {
                 std::vector<int> children;
                 shown(below[static_cast<std::size_t>(j)], children);
                 const ImGuiTreeNodeFlags leaf = children.empty() ? ImGuiTreeNodeFlags_Leaf : 0;
-                if (!row(j, leaf | ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_DefaultOpen)) continue;
+                if (!row(j, leaf | ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth)) continue;
                 tree(children);
                 ImGui::TreePop();
             }
@@ -464,22 +500,29 @@ void CharacterWorkspace::draw_hierarchy(OpenCharacter& c) {
 // --- The view ---
 
 void CharacterWorkspace::frame() {
-    if (OpenCharacter* c = active()) c->camera.frame(c->model().low, c->model().high);
+    if (OpenCharacter* c = active()) look_at_all(*c);
 }
 
 ImVec2 CharacterWorkspace::on_screen(const Vec3& p) const {
     const OpenCharacter* const c = active();
-    if (!c || view_.size.x < 1 || view_.size.y < 1) return {};
-    const Mat4 v = c->camera.view(), m = c->camera.projection(view_.size.x / view_.size.y);
+    if (!c || size_.x < 1 || size_.y < 1) return {};
+    const Mat4 v = c->camera.view(), m = c->camera.projection(size_.x / size_.y);
     Vec3 e{};
     for (std::size_t r = 0; r < 3; ++r) e[r] = v[r] * p[0] + v[r + 4] * p[1] + v[r + 8] * p[2] + v[r + 12];
-    return {view_.at.x + view_.size.x * (m[0] * e[0] / -e[2] + 1) / 2, view_.at.y + view_.size.y * (1 - m[5] * e[1] / -e[2]) / 2};
+    return {at_.x + size_.x * (m[0] * e[0] / -e[2] + 1) / 2, at_.y + size_.y * (1 - m[5] * e[1] / -e[2]) / 2};
 }
 
 void CharacterWorkspace::draw_view(OpenCharacter& c) {
-    const auto s = c.state();
-    view_ = panel_.draw(c.camera, [&](int width, int height) {
-        Viewport& view = panel_.viewport();
+    const ImVec2 room = ImGui::GetContentRegionAvail();
+    at_ = ImGui::GetCursorScreenPos();
+    size_ = {std::max(room.x, 1.f), std::max(points(120), room.y - ImGui::GetFrameHeightWithSpacing() - points(4))};
+    try {
+        if (!viewport_) viewport_ = std::make_unique<Viewport>();
+    } catch (const std::exception& e) {
+        return ImGui::TextWrapped("Viewport unavailable: %s", e.what());
+    }
+    try {
+        const auto s = c.state();
         if (!c.gpu) c.gpu = std::make_unique<GpuModel>(c.model());
         Scene scene;
         scene.asset = &c.model();
@@ -489,29 +532,76 @@ void CharacterWorkspace::draw_view(OpenCharacter& c) {
         shapes.joint = c.joint;
         shapes.socket = c.socket;
         shapes.socket_size = std::max(0.04f, c.camera.distance() * 0.03f);
-        draw_character(c, *s, shapes, view.shapes());
+        draw_character(c, *s, shapes, viewport_->shapes());
         ViewOptions options;
-        options.grid = grid_;
+        options.preview = true;
+        options.grid = floor_;
         options.ground = c.model().low[1];
-        view.render(width, height, c.camera, {&scene, mesh_ ? 1u : 0u}, options);
-    });
-    if (!view_.clicked) return;
+        // A viewport only knows its own scale when panels may leave the main window.
+        const float own = ImGui::GetWindowViewport()->FramebufferScale.x, scale = own > 0 ? own : ImGui::GetIO().DisplayFramebufferScale.x;
+        const auto pixels = [&](float length) { return std::max(1, static_cast<int>(length * scale)); };
+        viewport_->render(pixels(size_.x), pixels(size_.y), c.camera, {&scene, mesh_ ? 1u : 0u}, options);
+    } catch (const std::exception& e) {
+        return ImGui::TextWrapped("Viewport: %s", e.what());
+    }
+    // GL's rows go upwards.
+    ImGui::GetWindowDrawList()->AddImage(static_cast<ImTextureID>(viewport_->texture()), at_, {at_.x + size_.x, at_.y + size_.y}, {0, 1}, {1, 0});
+    ImGui::InvisibleButton("##characterViewport", size_);
+    move_camera(c);
+    draw_toggles();
+}
+
+void CharacterWorkspace::move_camera(OpenCharacter& c) {
+    if (!ImGui::IsItemHovered() && !ImGui::IsItemActive()) return;
+    const ImGuiIO& io = ImGui::GetIO();
+    Camera& camera = c.camera;
+    const auto set = [&](float distance, float pitch, float yaw) { camera.set(distance, std::clamp(pitch, -kMostPitch, kMostPitch), yaw, kFov); };
+    if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left, 3)) {
+        set(camera.distance(), camera.pitch() + io.MouseDelta.y * kTurn, camera.yaw() - io.MouseDelta.x * kTurn);
+    } else if (ImGui::IsMouseDragging(ImGuiMouseButton_Middle) || ImGui::IsMouseDragging(ImGuiMouseButton_Right)) {
+        const float yaw = camera.yaw() * kDegree, step = camera.distance() * 0.0016f;
+        const Vec3 t = camera.target();
+        camera.set_target({t[0] - std::cos(yaw) * io.MouseDelta.x * step, t[1] + io.MouseDelta.y * step, t[2] + std::sin(yaw) * io.MouseDelta.x * step});
+    }
+    if (io.MouseWheel != 0) set(std::clamp(camera.distance() * std::pow(0.88f, io.MouseWheel), kNearest, kFarthest), camera.pitch(), camera.yaw());
+    if (ImGui::IsItemActivated()) pressed_ = io.MousePos;
+    const float dx = io.MousePos.x - pressed_.x, dy = io.MousePos.y - pressed_.y;
+    if (!ImGui::IsItemDeactivated() || dx * dx + dy * dy >= 9) return;
+
     constexpr float reach = 8;  // pixels
-    const float width = view_.size.x, height = view_.size.y;
-    const ImVec2 mouse{view_.mouse->x / view_.scale, view_.mouse->y / view_.scale};
-    const Ray ray = ray_at({c.camera.view(), c.camera.projection(width / height), width, height}, mouse.x, mouse.y);
-    const float spread = std::tan(c.camera.fov() * std::numbers::pi_v<float> / 360) * 2 / height * reach;
+    const Ray ray = ray_at({camera.view(), camera.projection(size_.x / size_.y), size_.x, size_.y}, io.MousePos.x - at_.x, io.MousePos.y - at_.y);
+    const float spread = std::tan(kFov * kDegree / 2) * 2 / size_.y * reach;
     std::int32_t index = -1;
+    const auto s = c.state();
     const cc_overlay* const o = s->overlay.get();
     switch (cc_overlay_pick(o, ray.origin.data(), ray.direction.data(), 0.004f, spread, 1, &index, nullptr)) {
         case CC_PICK_JOINT: return click_joint(c, index);
         case CC_PICK_SOCKET:
             c.socket = cc_overlay_sockets(o)[index].index;
             c.joint = -1;
-            return ImGui::SetWindowFocus(kSockets);
+            return;
         default:
             if (!c.assigning) c.joint = c.socket = -1;
     }
+}
+
+void CharacterWorkspace::draw_toggles() {
+    ImGui::Checkbox("Mesh", &mesh_);
+    ImGui::SameLine();
+    ImGui::Checkbox("Bones", &shapes_.bones);
+    ImGui::SameLine();
+    ImGui::Checkbox("Chains", &shapes_.chains);
+    ImGui::SameLine();
+    ImGui::Checkbox("Sockets", &shapes_.sockets);
+    ImGui::SameLine();
+    ImGui::Checkbox("Capsule", &shapes_.capsule);
+    ImGui::SameLine();
+    ImGui::Checkbox("Lines", &shapes_.lines);
+    ImGui::SameLine();
+    ImGui::Checkbox("X-ray", &shapes_.through);
+    tip("Overlay drawn through the mesh");
+    ImGui::SameLine();
+    ImGui::Checkbox("Floor", &floor_);
 }
 
 // --- Reference pose ---
@@ -519,43 +609,40 @@ void CharacterWorkspace::draw_view(OpenCharacter& c) {
 void CharacterWorkspace::draw_pose(OpenCharacter& c) {
     const auto s = c.state();
     ImGui::BeginDisabled(s->locked);
+    dim("Fit to the profile (rest normalization):");
     for (const std::string& pose : s->profile->poses) {
-        const std::string label = "Fit " + pose + "-Pose";
-        if (&pose != &s->profile->poses.front()) beside(label.c_str());
-        if (ImGui::Button(label.c_str())) {
-            attempt(c, [&] { c.note = std::format("{}-Pose: {} turned", pose, counted(c.fit_pose(pose), "joint")); });
+        if (ImGui::Button(("Fit " + pose + "-pose").c_str())) {
+            attempt(c, "fitReferencePose", [&] { c.note = std::format("Fit {}: {} joint(s) turned", pose, c.fit_pose(pose)); });
         }
-        help("Turns the joints until the character stands as its profile says");
+        ImGui::SameLine();
     }
-    beside("Clear");
-    ImGui::BeginDisabled(s->pose.empty());
-    if (ImGui::Button("Clear")) attempt(c, [&] { c.clear_pose(); });
-    help("Back to how the model is at rest");
-    ImGui::EndDisabled();
-
+    if (ImGui::Button("Clear")) attempt(c, "setPose", [&] { c.clear_pose(); });
+    tip("Back to the rest pose");
+    ImGui::Separator();
     if (const auto* joint = chosen(c.joints(), c.joint)) {
-        section(joint->label().c_str());
+        line("Joint " + joint->label());
         const auto turned = std::ranges::find(s->pose, joint->id, &CharacterState::Turned::joint);
         auto rotation = turned == s->pose.end() ? joint->rotation : turned->rotation;
-        ImGui::SetNextItemWidth(-ImGui::GetFontSize() * 5);
-        if (ImGui::DragFloat3("Rotation", rotation.data(), 0.25f, -360, 360, "%.2f")) {
-            edit(c, "Turn " + joint->label(), "pose:" + joint->id, [&](cc_char* d) { return cc_char_pose_set(d, joint->id.c_str(), rotation.data()); });
+        const auto set = [&](const std::string& what, const std::string& key, const float* to) {
+            edit(c, "setPose", what + " " + joint->label(), key, [&](cc_char* d) { return cc_char_pose_set(d, joint->id.c_str(), to); });
+        };
+        if (ImGui::DragFloat3("Rotation##pose", rotation.data(), 0.25f, -360, 360, "%.2f")) set("rotate", "pose:" + joint->id, rotation.data());
+        tip("Local Euler XYZ degrees (absolute, like an animation key)");
+        dim("rest " + degrees(joint->rotation));
+        if (turned != s->pose.end()) {
+            ImGui::SameLine();
+            if (ImGui::SmallButton("Reset joint")) set("reset", {}, nullptr);
         }
-        help("Degrees about its own X, Y and Z, as in an animation");
-        ImGui::TextDisabled("At rest %s", degrees(joint->rotation).c_str());
-        ImGui::SameLine();
-        ImGui::BeginDisabled(turned == s->pose.end());
-        if (ImGui::SmallButton("Reset")) {
-            edit(c, "Reset " + joint->label(), {}, [&](cc_char* d) { return cc_char_pose_set(d, joint->id.c_str(), nullptr); });
-        }
-        ImGui::EndDisabled();
+    } else {
+        dim("Select a joint to rotate it by hand.");
     }
     ImGui::EndDisabled();
-    section(std::format("Turned Joints ({})", s->pose.size()).c_str());
+    ImGui::Separator();
+    dim(std::format("{} posed joint(s)", s->pose.size()));
+    // The Java editor writes the angles too, but behind the mark after which nothing shows.
     for (const CharacterState::Turned& t : s->pose) {
         const int j = c.joint_index(t.joint);
-        const std::string row = std::format("{}  {}###{}", c.label(t.joint), degrees(t.rotation), t.joint);
-        if (ImGui::Selectable(row.c_str(), j >= 0 && j == c.joint)) c.joint = j;
+        if (ImGui::Selectable(std::format("{}##{}", c.label(t.joint), t.joint).c_str(), j == c.joint)) click_joint(c, j);
     }
 }
 
@@ -565,80 +652,76 @@ void CharacterWorkspace::draw_chains(OpenCharacter& c) {
     const auto s = c.state();
     const std::string joint = joint_of(c);
     const auto set = [&](const char* what, const CharacterState::Chain& k) {
-        return edit(c, what, {}, [&](cc_char* d) { return cc_char_chain_set(d, k.name.c_str(), k.start.c_str(), k.end.c_str(), k.goal.c_str()); });
+        return edit(c, "setChain", what, {}, [&](cc_char* d) { return cc_char_chain_set(d, k.name.c_str(), k.start.c_str(), k.end.c_str(), k.goal.c_str()); });
     };
-    section("Chains");
-    if (!s->chains.empty() && ImGui::BeginTable("##chains", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable)) {
+    dim("Retarget chains (start is an ancestor of end)");
+    if (ImGui::BeginTable("##chains", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable)) {
         for (const char* column : {"Chain", "Start", "End", "Goal"}) ImGui::TableSetupColumn(column);
         ImGui::TableHeadersRow();
         for (std::size_t i = 0; i < s->chains.size(); ++i) {
             const CharacterState::Chain& k = s->chains[i];
             const Color color = chain_color(i);
             ImGui::TableNextColumn();
-            ImGui::PushStyleColor(ImGuiCol_Text, packed(color));
-            if (ImGui::Selectable(k.name.c_str(), static_cast<int>(i) == c.chain, ImGuiSelectableFlags_SpanAllColumns)) c.chain = static_cast<int>(i);
+            ImGui::PushStyleColor(ImGuiCol_Text, packed(color[0], color[1], color[2]));
+            if (ImGui::Selectable(std::format("{}##c{}", k.name, i).c_str(), static_cast<int>(i) == c.chain, ImGuiSelectableFlags_SpanAllColumns)) {
+                c.chain = static_cast<int>(i);
+            }
             ImGui::PopStyleColor();
             for (const std::string& cell : {c.label(k.start), c.label(k.end), k.goal}) {
                 ImGui::TableNextColumn();
-                ImGui::TextUnformatted(cell.c_str());
+                line(cell);
             }
         }
         ImGui::EndTable();
     }
     if (const CharacterState::Chain* now = chosen(s->chains, c.chain)) {
         CharacterState::Chain k = *now;
-        ImGui::PushID("chain");
         ImGui::BeginDisabled(joint.empty());
-        if (ImGui::SmallButton("Start Here")) k.start = joint, set("Chain Start", k);
-        help("From the joint that is chosen");
+        if (ImGui::SmallButton("Start <- joint")) k.start = joint, set("chain start", k);
         ImGui::SameLine();
-        if (ImGui::SmallButton("End Here")) k.end = joint, set("Chain End", k);
-        help("To the joint that is chosen, somewhere below its start");
+        if (ImGui::SmallButton("End <- joint")) k.end = joint, set("chain end", k);
         ImGui::EndDisabled();
         ImGui::SameLine();
-        if (ImGui::SmallButton("Remove")) {
-            edit(c, "Remove Chain", {}, [&](cc_char* d) { return cc_char_chain_set(d, k.name.c_str(), nullptr, nullptr, nullptr); });
-            c.chain = -1;
-        }
-        ImGui::SetNextItemWidth(ImGui::GetFontSize() * 10);
-        if (ImGui::BeginCombo("Goal", k.goal.empty() ? "None" : k.goal.c_str())) {
-            if (ImGui::Selectable("None", k.goal.empty())) k.goal.clear(), set("Chain Goal", k);
+        ImGui::SetNextItemWidth(points(110));
+        if (ImGui::BeginCombo("Goal##chainGoal", trimmed(k.goal).empty() ? "(none)" : k.goal.c_str())) {
+            if (ImGui::Selectable("(none)")) k.goal.clear(), set("chain goal", k);
             for (const auto& g : s->goals) {
-                if (ImGui::Selectable(g.name.c_str(), g.name == k.goal)) k.goal = g.name, set("Chain Goal", k);
+                if (ImGui::Selectable(g.name.c_str())) k.goal = g.name, set("chain goal", k);
             }
             ImGui::EndCombo();
         }
-        ImGui::PopID();
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Remove##chain")) {
+            edit(c, "setChain", "remove chain", {}, [&](cc_char* d) { return cc_char_chain_set(d, k.name.c_str(), nullptr, nullptr, nullptr); });
+            c.chain = -1;
+        }
     }
-    if (std::string name; add_row("##chain", "Name", new_chain_, !joint.empty(), "Add Chain", name)) set("Add Chain", {name, joint, joint, ""});
-    help("Of the joint that is chosen alone, until it gets another end");
+    if (std::string name; add_row("##newChain", "chain name", new_chain_, !joint.empty(), "Add on joint##chain", name)) set("add chain", {name, joint, joint, ""});
+    tip("A one-joint chain on the selected joint; then set its end");
+    ImGui::Separator();
     draw_goals(c, *s, joint);
 }
 
 void CharacterWorkspace::draw_goals(OpenCharacter& c, const CharacterState& s, const std::string& joint) {
-    const auto set = [&](const char* what, const std::string& name) {
-        return edit(c, what, {}, [&](cc_char* d) { return cc_char_goal_set(d, name.c_str(), joint.c_str()); });
+    const auto set = [&](const char* what, const std::string& name, const char* to) {
+        return edit(c, "setIkGoal", what, {}, [&](cc_char* d) { return cc_char_goal_set(d, name.c_str(), to); });
     };
-    section("Goals");
+    dim("IK goals");
     for (std::size_t i = 0; i < s.goals.size(); ++i) {
         const auto& g = s.goals[i];
-        if (ImGui::Selectable(std::format("{}: {}###goal-{}", g.name, c.label(g.joint), g.name).c_str(), static_cast<int>(i) == c.goal)) c.goal = static_cast<int>(i);
+        if (ImGui::Selectable(std::format("{}  ->  {}##g{}", g.name, c.label(g.joint), i).c_str(), static_cast<int>(i) == c.goal)) c.goal = static_cast<int>(i);
     }
     if (const CharacterState::Goal* g = chosen(s.goals, c.goal)) {
-        ImGui::PushID("goal");
         ImGui::BeginDisabled(joint.empty());
-        if (ImGui::SmallButton("Move Here")) set("Goal Joint", g->name);
-        help("To the joint that is chosen");
+        if (ImGui::SmallButton("Joint <- selected##goal")) set("goal joint", g->name, joint.c_str());
         ImGui::EndDisabled();
         ImGui::SameLine();
-        if (ImGui::SmallButton("Remove")) {
-            edit(c, "Remove Goal", {}, [&](cc_char* d) { return cc_char_goal_set(d, g->name.c_str(), nullptr); });
+        if (ImGui::SmallButton("Remove##goal")) {
+            set("remove goal", g->name, nullptr);
             c.goal = -1;
         }
-        ImGui::PopID();
     }
-    if (std::string name; add_row("##goal", "Name", new_goal_, !joint.empty(), "Add Goal", name)) set("Add Goal", name);
-    help("On the joint that is chosen");
+    if (std::string name; add_row("##newGoal", "goal name", new_goal_, !joint.empty(), "Add on joint##goal", name)) set("add goal", name, joint.c_str());
 }
 
 // --- Sockets ---
@@ -646,98 +729,99 @@ void CharacterWorkspace::draw_goals(OpenCharacter& c, const CharacterState& s, c
 void CharacterWorkspace::draw_sockets(OpenCharacter& c) {
     const auto s = c.state();
     const std::string joint = joint_of(c);
-    section("Standard");
+    dim("Standard sockets (placed on their role's joint):");
+    // One row, also where it is wider than the panel.
     for (int i = 0; i < cc_char_standard_socket_count(); ++i) {
-        const std::string name = cc_char_standard_socket_name(i), role = cc_char_standard_socket_role(i);
-        if (i > 0) beside(name.c_str());
-        if (ImGui::Button(name.c_str())) edit(c, "Place " + name, {}, [&](cc_char* d) { return cc_char_place_standard_socket(d, c.rig(), name.c_str()); });
-        help("Puts it where it usually is, on the joint of " + role);
+        const std::string name = cc_char_standard_socket_name(i);
+        if (ImGui::SmallButton(name.c_str())) {
+            edit(c, "placeStandardSocket", "place " + name, {}, [&](cc_char* d) { return cc_char_place_standard_socket(d, c.rig(), name.c_str()); });
+        }
+        tip(std::format("On the {} role's joint", cc_char_standard_socket_role(i)));
+        ImGui::SameLine();
     }
-    if (ImGui::Button("Mirror L>R")) mirror(c, CC_SIDE_LEFT, CC_MIRROR_SOCKETS);
-    help("The sockets named for the left side, copied to the right");
-    beside("Mirror R>L");
-    if (ImGui::Button("Mirror R>L")) mirror(c, CC_SIDE_RIGHT, CC_MIRROR_SOCKETS);
-    help("The sockets named for the right side, copied to the left");
-
-    section(std::format("Sockets ({})###sockets", s->sockets.size()).c_str());
+    if (ImGui::SmallButton("Mirror L>R##sockets")) mirror(c, CC_SIDE_LEFT, CC_MIRROR_SOCKETS);
+    ImGui::SameLine();
+    if (ImGui::SmallButton("Mirror R>L##sockets")) mirror(c, CC_SIDE_RIGHT, CC_MIRROR_SOCKETS);
+    ImGui::Separator();
     for (std::size_t i = 0; i < s->sockets.size(); ++i) {
         const auto& k = s->sockets[i];
-        if (ImGui::Selectable(std::format("{}: {}###socket-{}", k.name, c.label(k.joint), k.name).c_str(), static_cast<int>(i) == c.socket)) c.socket = static_cast<int>(i);
+        if (ImGui::Selectable(std::format("{}  ->  {}##s{}", k.name, c.label(k.joint), i).c_str(), static_cast<int>(i) == c.socket)) c.socket = static_cast<int>(i);
     }
     if (const CharacterState::Socket* now = chosen(s->sockets, c.socket)) {
         CharacterState::Socket k = *now;
         const auto set = [&](const std::string& what, const std::string& key) {
-            return edit(c, what, key, [&](cc_char* d) {
+            return edit(c, "setSocket", what, key, [&](cc_char* d) {
                 return cc_char_socket_set(d, k.name.c_str(), k.joint.c_str(), k.position.data(), k.rotation.data(), k.scale.data());
             });
         };
-        section(k.name.c_str());
-        ImGui::PushItemWidth(-ImGui::GetFontSize() * 5);
+        ImGui::Separator();
+        line("Socket " + k.name);
         const std::string key = "socket:" + k.name;
-        if (ImGui::DragFloat3("Position", k.position.data(), 0.002f, -100, 100, "%.3f")) set("Move " + k.name, key);
-        help("In the model at rest. It moves with its joint");
-        if (ImGui::DragFloat3("Rotation", k.rotation.data(), 0.25f, -360, 360, "%.1f")) set("Turn " + k.name, key);
-        if (ImGui::DragFloat3("Scale", k.scale.data(), 0.005f, 0.001f, 100, "%.3f")) set("Scale " + k.name, key);
-        ImGui::PopItemWidth();
+        if (ImGui::DragFloat3("Position", k.position.data(), 0.002f, -100, 100, "%.3f")) set("move " + k.name, key);
+        tip("Rest model space (moves with the joint)");
+        if (ImGui::DragFloat3("Rotation##socket", k.rotation.data(), 0.25f, -360, 360, "%.1f")) set("rotate " + k.name, key);
+        if (ImGui::DragFloat3("Scale##socket", k.scale.data(), 0.005f, 0.001f, 100, "%.3f")) set("scale " + k.name, key);
         ImGui::BeginDisabled(joint.empty());
-        if (ImGui::SmallButton("Move Here")) k.joint = joint, set("Socket Joint", {});
-        help("To the joint that is chosen. Its place in the model stays");
+        if (ImGui::SmallButton("Joint <- selected##socket")) k.joint = joint, set("socket joint", {});
         ImGui::EndDisabled();
         ImGui::SameLine();
-        if (ImGui::SmallButton("Remove")) {
-            edit(c, "Remove Socket", {}, [&](cc_char* d) { return cc_char_socket_set(d, k.name.c_str(), nullptr, nullptr, nullptr, nullptr); });
+        if (ImGui::SmallButton("Remove##socket")) {
+            edit(c, "removeSocket", "remove socket", {}, [&](cc_char* d) { return cc_char_socket_set(d, k.name.c_str(), nullptr, nullptr, nullptr, nullptr); });
             c.socket = -1;
         }
     }
     ImGui::Separator();
-    if (std::string name; add_row("##socket", "Name", new_socket_, !joint.empty(), "Add Socket", name)) attempt(c, [&] { c.add_socket(name, c.joint); });
-    help("On the joint that is chosen");
+    if (std::string name; add_row("##newSocket", "socket name", new_socket_, !joint.empty(), "Add on joint##socket", name)) {
+        attempt(c, "setSocket", [&] { c.add_socket(name, c.joint); });
+    }
+    tip("A custom socket on the selected joint");
 }
 
 // --- Metrics ---
 
 void CharacterWorkspace::draw_metrics(OpenCharacter& c) {
+    if (ImGui::Button("Compute")) attempt(c, "computeMetrics", [&] { c.compute_metrics(); });
+    tip("Measure the reference pose (typed values are kept as overrides)");
     const auto s = c.state();
-    if (ImGui::Button("Compute")) attempt(c, [&] { c.compute_metrics(); });
-    help("Measures the reference pose. What is marked keeps its value");
     struct Row {
         const char* name;
         std::uint32_t bit;
         float cc_metrics::* value;
     };
-    constexpr Row rows[] = {{"Height", CC_METRIC_HEIGHT, &cc_metrics::height}, {"Eye Height", CC_METRIC_EYE_HEIGHT, &cc_metrics::eye_height},
-                            {"Width", CC_METRIC_WIDTH, &cc_metrics::width}, {"Hip Height", CC_METRIC_HIP_HEIGHT, &cc_metrics::hip_height}};
+    constexpr Row rows[] = {{"Height", CC_METRIC_HEIGHT, &cc_metrics::height}, {"Eye height", CC_METRIC_EYE_HEIGHT, &cc_metrics::eye_height},
+                            {"Width", CC_METRIC_WIDTH, &cc_metrics::width}, {"Hip height", CC_METRIC_HIP_HEIGHT, &cc_metrics::hip_height}};
     for (const Row& r : rows) {
         cc_metrics m = s->metrics;
-        const auto set = [&](const std::string& what, const std::string& key) { return edit(c, what, key, [&](cc_char* d) { return cc_char_metrics_set(d, &m); }); };
-        ImGui::PushID(r.name);
+        const auto set = [&](const std::string& what, const std::string& key) {
+            return edit(c, "setMetrics", what, key, [&](cc_char* d) { return cc_char_metrics_set(d, &m); });
+        };
         bool own = m.overridden & r.bit;
-        if (ImGui::Checkbox("##own", &own)) m.overridden ^= r.bit, set(std::string("Keep ") + r.name, {});
-        help("Compute leaves it as it is");
-        ImGui::PopID();
+        if (ImGui::Checkbox((std::string("##ov") + r.name).c_str(), &own)) m.overridden ^= r.bit, set("metric override", {});
+        tip("Overridden: Compute keeps the typed value");
         ImGui::SameLine();
-        ImGui::SetNextItemWidth(ImGui::GetFontSize() * 9);
-        if (ImGui::DragFloat(r.name, &(m.*r.value), 0.002f, 0, 1000, "%.3f")) m.overridden |= r.bit, set(std::string("Set ") + r.name, std::string("metric:") + r.name);
+        ImGui::SetNextItemWidth(points(120));
+        if (ImGui::DragFloat(r.name, &(m.*r.value), 0.002f, 0, 1000, "%.3f")) m.overridden |= r.bit, set("edit " + lower(r.name), std::string("metric:") + r.name);
     }
     const cc_overlay_capsule& capsule = *cc_overlay_get_capsule(s->overlay.get());
-    section("Capsule");
-    ImGui::TextDisabled("Radius %.3f, height %.3f", capsule.radius, capsule.height);
+    ImGui::Separator();
+    dim("Capsule preview: radius " + fixed(capsule.radius, 3) + ", height " + fixed(capsule.height, 3));
+    ImGui::Checkbox("Capsule", &shapes_.capsule);
+    ImGui::SameLine();
+    ImGui::Checkbox("Eye / hip lines", &shapes_.lines);
 }
 
 // --- Validation ---
 
 void CharacterWorkspace::draw_checks(OpenCharacter& c) {
     const auto s = c.state();
-    const int errors = s->count(CC_SEVERITY_ERROR), warnings = s->count(CC_SEVERITY_WARNING);
-    ImGui::TextColored(tone(errors ? Tone::error : Tone::success), "%s", errors ? counted(errors, "error").c_str() : "No errors");
+    if (const int errors = s->count(CC_SEVERITY_ERROR)) colored(kBad, std::format("{} error(s)", errors));
+    else colored(kGood, "No errors");
     ImGui::SameLine();
-    ImGui::TextDisabled("%s%s", counted(warnings, "warning").c_str(), s->locked ? ", locked" : "");
+    dim(std::format("{} warning(s){}", s->count(CC_SEVERITY_WARNING), s->locked ? "   mapping locked" : ""));
     for (std::size_t i = 0; i < s->issues.size(); ++i) {
         const CharacterState::Issue& issue = s->issues[i];
-        ImGui::PushStyleColor(ImGuiCol_Text, issue.severity == CC_SEVERITY_ERROR     ? tone(Tone::error)
-                                             : issue.severity == CC_SEVERITY_WARNING ? tone(Tone::warning)
-                                                                                     : ImGui::GetStyleColorVec4(ImGuiCol_Text));
-        const bool pressed = ImGui::Selectable(std::format("{}###issue-{}", issue.message, i).c_str());
+        ImGui::PushStyleColor(ImGuiCol_Text, issue.severity == CC_SEVERITY_ERROR ? kBad : issue.severity == CC_SEVERITY_WARNING ? kNotice : kRemark);
+        const bool pressed = ImGui::Selectable(std::format("{}##i{}", issue.message, i).c_str());
         ImGui::PopStyleColor();
         if (pressed) choose_subject(c, issue.subject);
     }

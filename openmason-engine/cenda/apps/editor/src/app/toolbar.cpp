@@ -55,6 +55,13 @@ bool Toolbar::button(const char* label, const std::string& tip, bool dim) {
     return pressed && !dim;
 }
 
+bool Toolbar::small_button(const char* label, const std::string& tip) {
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, {points(6), ImGui::GetStyle().FramePadding.y});
+    const bool pressed = button(label, tip);
+    ImGui::PopStyleVar();
+    return pressed;
+}
+
 bool Toolbar::toggle(const char* label, bool& on, const std::string& tip) {
     next();
     const bool pressed = flat_button(label, {}, on, {});
@@ -102,8 +109,9 @@ void Toolbar::line() {
     const float height = ImGui::GetFrameHeight(), inset = points(kind_ == Kind::view ? 2.f : 5.f);
     const ImVec4 color = kind_ == Kind::view ? with_alpha(ImGuiCol_Separator, 0.6f) : with_alpha(ImGuiCol_Border, 0.4f);
     ImGui::GetWindowDrawList()->AddLine({at.x, at.y + inset}, {at.x, at.y + height - inset}, ImGui::GetColorU32(color));
-    ImGui::Dummy({points(1), height});
+    ImGui::Dummy({points(kind_ == Kind::view ? 1.f : 2.f), height});
     ImGui::SameLine(0, points(kDividerGap));
+    first_ = true;
 }
 
 float Toolbar::width_of(std::span<const char* const> buttons) {

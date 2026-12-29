@@ -1,5 +1,6 @@
 #include "app/import_dialog.hpp"
 
+#include "app/cards.hpp"
 #include "app/ui.hpp"
 
 #include <algorithm>
@@ -54,8 +55,6 @@ void ImportDialog::close() {
     imported_.reset();
     saved_clips_.clear();
     error_.clear();
-    clip_error_.clear();
-    opened_ = false;
 }
 
 void ImportDialog::start(fs::path folder) {
@@ -80,14 +79,14 @@ void ImportDialog::start_import() {
     imported_.reset();
     saved_clips_.clear();
     error_.clear();
-    clip_error_.clear();
-    opened_ = false;
     {
         std::lock_guard lock(pending_mutex_);
         pending_ = Pending{};
     }
     phase_ = Phase::importing;
     popup_pending_ = true;
+    began_ = ImGui::GetTime();
+    if (say) say("Importing " + to_utf8(source_.filename()) + "...");
     const fs::path file = source_;
     const ImportOptions options = options_;
     worker_ = std::jthread([this, file, options]() {
@@ -122,7 +121,7 @@ bool ImportDialog::take_finished() {
     if (worker_.joinable()) worker_.join();
     imported_ = std::move(model);
     error_ = std::move(error);
-    if (!imported_ && error_.empty()) error_ = "Import failed: unknown error";
+    if (!imported_) error_ = "Import failed: " + (error_.empty() ? "unknown error" : error_);
     return true;
 }
 
@@ -151,14 +150,12 @@ void ImportDialog::draw_options() {
         popup_pending_ = false;
     }
     if (!begin_dialog(kOptions, kWidth)) return;
-    const float em = ImGui::GetFontSize();
     const std::string file = to_utf8(source_.filename());
     ImGui::TextWrapped("Import %s as a new, unsaved model.", file.c_str());
     ImGui::TextDisabled("%s", to_utf8(source_).c_str());
-    if (!error_.empty()) toned_text(Tone::error, error_);
     ImGui::Spacing();
 
-    ImGui::SetNextItemWidth(em * 8);
+    ImGui::SetNextItemWidth(points(120));
     ImGui::InputFloat("Unit scale", &options_.unit_scale, 0.1f, 1.f, "%.4f");
     if (options_.unit_scale <= 0.f) options_.unit_scale = 1.f;
     ImGui::Checkbox("Turn to Open Mason axes (-Z forward)", &options_.openmason_axes);
@@ -173,7 +170,7 @@ void ImportDialog::draw_options() {
         if (options_.max_texture == kTextureLimits[i]) texture = i;
     }
     options_.max_texture = kTextureLimits[texture];
-    ImGui::SetNextItemWidth(em * 8);
+    ImGui::SetNextItemWidth(points(120));
     if (ImGui::BeginCombo("Max texture size", kTextureLabels[texture])) {
         for (int i = 0; i < 6; ++i) {
             if (ImGui::Selectable(kTextureLabels[i], i == texture)) options_.max_texture = kTextureLimits[i];
@@ -181,27 +178,22 @@ void ImportDialog::draw_options() {
         ImGui::EndCombo();
     }
 
-    const fs::path project = project_ ? project_() : fs::path{};
-    const bool has_project = !project.empty();
-    ImGui::BeginDisabled(!has_project || !options_.animations);
-    ImGui::Checkbox("Save animation clips to the project (Animations/)", &options_.save_clips);
-    ImGui::EndDisabled();
-    if (!has_project && options_.animations) hint("No project is open: animation clips are not saved.");
+    const bool has_project = project_ && !project_().empty();
+    if (has_project) {
+        ImGui::BeginDisabled(!options_.animations);
+        ImGui::Checkbox("Save animation clips to the project (Animations/)", &options_.save_clips);
+        ImGui::EndDisabled();
+    } else if (options_.animations) {
+        ImGui::TextDisabled("No project is open: animation clips are not saved.");
+    }
 
-    ImGui::Spacing();
-    const bool confirmed = dialog_confirmed(), cancelled = dialog_cancelled();
-    if (primary_button("Import", {em * 8, 0}) || confirmed) {
-        start_import();
-        ImGui::CloseCurrentPopup();
-        end_dialog();
-        return;
-    }
-    ImGui::SameLine();
-    if (ImGui::Button("Cancel", {em * 8, 0}) || cancelled) {
-        close();
-        ImGui::CloseCurrentPopup();
-    }
+    DialogButtons buttons;
+    const bool start = buttons.primary("Import");
+    const bool cancel = buttons.cancel();
+    if (start || cancel) ImGui::CloseCurrentPopup();
     end_dialog();
+    if (start) start_import();
+    else if (cancel) close();
 }
 
 void ImportDialog::draw_importing() {
@@ -215,29 +207,36 @@ void ImportDialog::draw_importing() {
         popup_pending_ = true;
         ImGui::CloseCurrentPopup();
         end_dialog();
-        return;
+        return finish();
     }
-    ImGui::TextUnformatted("Converting...");
-    ImGui::TextDisabled("%s", to_utf8(source_.filename()).c_str());
+    ImGui::TextWrapped("Importing %s...", to_utf8(source_.filename()).c_str());
+    ImGui::TextDisabled("%.1f s", ImGui::GetTime() - began_);
     end_dialog();
 }
 
-void ImportDialog::open_model() {
-    if (!imported_ || opened_) return;
-    clip_error_.clear();
-    saved_clips_.clear();
-    if (options_.save_clips && options_.animations && !imported_->clips.empty()) {
-        const fs::path project = project_ ? project_() : fs::path{};
-        if (!project.empty()) {
-            try {
-                saved_clips_ = write_clips(*imported_, project / "Animations");
-            } catch (const std::exception& e) {
-                clip_error_ = "Animation clips not saved: " + std::string(e.what());
-            }
+// It opens by itself; the summary tells of it.
+void ImportDialog::finish() {
+    if (imported_ && on_done) {
+        std::string error;
+        if (!on_done(*imported_, source_, &error)) error_ = "Import failed: " + error;
+    }
+    const std::string file = to_utf8(source_.filename());
+    if (!error_.empty()) {
+        if (say) say(error_);
+        return;
+    }
+    const fs::path project = project_ ? project_() : fs::path{};
+    if (options_.save_clips && options_.animations && !imported_->clips.empty() && !project.empty()) {
+        try {
+            saved_clips_ = write_clips(*imported_, project / "Animations");
+        } catch (const std::exception& e) {
+            imported_->warnings.push_back("Animation clips not saved: " + std::string(e.what()));
         }
     }
-    opened_ = true;
-    if (on_done) on_done(*imported_, source_);
+    std::string text = "Imported " + file + " (" + summary(*imported_) + ")";
+    if (!imported_->warnings.empty()) text += ", " + std::to_string(imported_->warnings.size()) + " warning(s)";
+    if (!saved_clips_.empty()) text += ", " + std::to_string(saved_clips_.size()) + " clip(s) saved";
+    if (say) say(text + " - use Save As to keep it");
 }
 
 void ImportDialog::draw_summary() {
@@ -246,59 +245,34 @@ void ImportDialog::draw_summary() {
         popup_pending_ = false;
     }
     if (!begin_dialog(kSummary, kWidth)) return;
-    const float em = ImGui::GetFontSize();
-    const bool confirmed = dialog_confirmed(), cancelled = dialog_cancelled();
-    if (!imported_) {
-        toned_text(Tone::error, error_.empty() ? "Import failed." : error_);
-        if (ImGui::Button("Back", {em * 8, 0}) || confirmed || cancelled) {
-            phase_ = Phase::options;
-            popup_pending_ = true;
-            ImGui::CloseCurrentPopup();
-        } else {
-            ImGui::SameLine();
-            if (ImGui::Button("Close", {em * 8, 0})) {
-                close();
-                ImGui::CloseCurrentPopup();
-            }
-        }
-        end_dialog();
-        return;
+    if (error_.empty()) {
+        toned_text(Tone::success, "Imported " + to_utf8(source_.filename()) + ": " + summary(*imported_) + ".");
+        ImGui::TextWrapped("The model is open as an unsaved copy - use Save Model As to keep it.");
+    } else {
+        toned_text(Tone::error, error_);
     }
-
-    toned_text(Tone::success, "Imported " + to_utf8(source_.filename()) + ": " + summary(*imported_) + ".");
-    if (!imported_->clips.empty()) {
+    if (imported_ && !imported_->clips.empty()) {
         ImGui::Spacing();
         if (saved_clips_.empty()) {
-            ImGui::TextUnformatted("Animation clips:");
-            for (const Imported::Clip& clip : imported_->clips) ImGui::BulletText("%s", clip.name.c_str());
+            std::string names;
+            for (const Imported::Clip& clip : imported_->clips) names += (names.empty() ? "" : ", ") + clip.name;
+            ImGui::TextWrapped("%zu animation clip(s) were not saved: %s", imported_->clips.size(), names.c_str());
         } else {
-            ImGui::TextUnformatted("Saved animation clips:");
-            for (const fs::path& path : saved_clips_) {
-                const std::string name = to_utf8(path.filename());
-                ImGui::BulletText("%s", name.c_str());
-            }
+            ImGui::TextWrapped("Saved %zu animation clip(s):", saved_clips_.size());
+            for (const fs::path& path : saved_clips_) ImGui::BulletText("%s", to_utf8(path.filename()).c_str());
         }
     }
-    if (!clip_error_.empty()) toned_text(Tone::error, clip_error_);
-    if (!imported_->warnings.empty()) {
+    if (imported_ && !imported_->warnings.empty()) {
         ImGui::Spacing();
         toned_text(Tone::warning, std::to_string(imported_->warnings.size()) + " warning(s):");
-        const float rows = static_cast<float>(imported_->warnings.size());
-        const float height = std::min(180.f, rows * 22.f + 8.f);
-        if (ImGui::BeginChild("##importWarnings", {kWidth - 20.f, height}, ImGuiChildFlags_Borders)) {
+        const float height = std::min(180.f, static_cast<float>(imported_->warnings.size()) * 22.f + 8.f);
+        if (ImGui::BeginChild("##importWarnings", {points(kWidth - 20), points(height)}, ImGuiChildFlags_Borders)) {
             for (const std::string& warning : imported_->warnings) ImGui::TextWrapped("%s", warning.c_str());
         }
         ImGui::EndChild();
     }
-
-    ImGui::Spacing();
-    ImGui::BeginDisabled(opened_);
-    const bool open = primary_button("Open", {em * 8, 0}) || (!opened_ && confirmed);
-    ImGui::EndDisabled();
-    if (open) open_model();
-    ImGui::SameLine();
-    const bool finished = open && clip_error_.empty();  // else somebody has to read why the clips are missing
-    if (ImGui::Button("Close", {em * 8, 0}) || cancelled || finished || (opened_ && confirmed && !open)) {
+    DialogButtons buttons;
+    if (buttons.primary("Close")) {
         close();
         ImGui::CloseCurrentPopup();
     }

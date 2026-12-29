@@ -1,4 +1,4 @@
-// File > Import Model: file choice, native conversion options, progress and result.
+// File > Import Model: file choice, native conversion options, progress, and what came in once it is open. The Java editor's dialogs.
 #pragma once
 
 #include "app/file_dialog.hpp"
@@ -19,7 +19,9 @@ public:
 
     void start(fs::path folder);
     void draw();
-    std::function<void(const Imported&, const fs::path& source)> on_done;
+    // Opens it. False with the reason.
+    std::function<bool(const Imported&, const fs::path& source, std::string* error)> on_done;
+    std::function<void(const std::string&)> say;
 
 private:
     enum class Phase { closed, file, options, importing, summary };
@@ -34,7 +36,7 @@ private:
     void draw_options();
     void draw_importing();
     void draw_summary();
-    void open_model();
+    void finish();
     void close();
     void wait();
 
@@ -46,8 +48,8 @@ private:
     ImportOptions options_{};
     std::optional<Imported> imported_;
     std::vector<fs::path> saved_clips_;
-    std::string error_, clip_error_;
-    bool opened_ = false;
+    std::string error_;
+    double began_ = 0;
 
     std::jthread worker_;
     std::mutex pending_mutex_;

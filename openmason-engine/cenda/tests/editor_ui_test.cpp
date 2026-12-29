@@ -463,7 +463,7 @@ void menus(const AppPaths& paths, Window& window) {
     choose("Tools", {"Animation Editor###animation.open"});
     CHECK(s.editor.workspaces().active() == AnimationWorkspace::kId);
     s.press("###shell", {"##MenuBar", "About"});
-    CHECK(Session::popup("About Open Mason"));
+    CHECK(Session::popup("About Model Editor"));
 }
 
 void models_and_layout(const AppPaths& paths, Window& window) {
@@ -503,7 +503,7 @@ void models_and_layout(const AppPaths& paths, Window& window) {
     s.frames(3);
     CHECK(s.editor.workspaces().active() == Viewer::kId);
     ImGuiTabBar* bar = ImGui::TabBarFindByID(Session::id("##main", {"##workspaces"}));
-    CHECK(bar && bar->Tabs.Size == 3);  // Viewer, Model, Second
+    CHECK(bar && bar->Tabs.Size == 3);  // Model, Viewer, Second
     if (bar && bar->Tabs.Size == 3) {
         const ImGuiTabItem& tab = bar->Tabs[2];
         ImGuiIO& io = ImGui::GetIO();
@@ -518,10 +518,55 @@ void models_and_layout(const AppPaths& paths, Window& window) {
         s.frames(2);
         CHECK(s.editor.workspaces().active() == Viewer::kId);
         CHECK(ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel));
-        s.press("##Popup", {"Open in Own Window"});
-        const ImGuiWindow* own = ImGui::FindWindowByName("Second - Open Mason###own-second");
+        s.press("##Popup", {"Open in New Window"});
+        const ImGuiWindow* own = ImGui::FindWindowByName("Open Mason Toolset - Second###own-second");
         CHECK(own && own->Active && s.editor.workspaces().active() == Viewer::kId);
         CHECK(ImGui::FindWindowByName("Second") && ImGui::FindWindowByName("Second")->DockNode);
+
+        // Without a desktop the windows lie over the strip.
+        const auto aside = [&] {
+            for (ImGuiWindow* o : GImGui->Windows) {
+                if (!std::string_view(o->Name).starts_with("Open Mason Toolset - ")) continue;
+                ImGui::SetWindowPos(o, {300, 300});
+                ImGui::SetWindowSize(o, {500, 300});
+            }
+            s.frames(2);
+        };
+        aside();
+        bar = ImGui::TabBarFindByID(Session::id("##main", {"##workspaces"}));
+        // Its button at the right end of the strip: the menu docks it again, and it is in front then.
+        const ImGuiTabItem* out = nullptr;
+        for (const ImGuiTabItem& t : bar->Tabs) {
+            if (t.Flags & ImGuiTabItemFlags_Trailing) out = &t;
+        }
+        CHECK(out);
+        if (out) s.click({bar->BarRect.Min.x + out->Offset + 10, bar->BarRect.GetCenter().y}, 1);
+        s.press("##Popup", {"Dock Back into Main Window"});
+        CHECK(s.editor.workspaces().active() == "second");
+
+        // Dragged off the strip, a tab gets a window too. The last one stays.
+        const auto strip = [] { return ImGui::TabBarFindByID(Session::id("##main", {"##workspaces"})); };  // it moves when there are more
+        const auto tear = [&](int which) {
+            const ImGuiTabBar* const tabs = strip();
+            const ImVec2 at{tabs->BarRect.Min.x + tabs->Tabs[which].Offset + 10, tabs->BarRect.GetCenter().y};
+            s.click(at);  // chosen first: its panels take the focus when they appear, and with it the drag
+            s.button(0, true);
+            for (int i = 1; i <= 3; ++i) s.move({at.x, at.y + static_cast<float>(i) * 15});
+            s.button(0, false);
+            s.frames(3);
+            aside();
+        };
+        tear(2);
+        CHECK(ImGui::FindWindowByName("Open Mason Toolset - Second###own-second")->Active && s.editor.workspaces().active() != "second");
+        const auto attached = [&] { return std::ranges::count_if(strip()->Tabs, [](const ImGuiTabItem& t) { return !(t.Flags & ImGuiTabItemFlags_Trailing); }); };
+        while (attached() > 1) {
+            const auto then = attached();
+            tear(0);
+            CHECK(attached() == then - 1);
+            if (attached() == then) break;
+        }
+        tear(0);
+        CHECK(attached() == 1);
     }
 }
 
@@ -595,7 +640,7 @@ private:
 std::shared_ptr<Placer> add_placer(Session& s) {
     s.editor.contributions().file_types.add("test", {"spot", "Spot", ".spot"});
     const auto placer = std::make_shared<Placer>(s.editor);
-    s.editor.workspaces().registry().add("test", {"placer", "Placer", true, 1, placer, "PLACER"});
+    s.editor.workspaces().registry().add("test", {"placer", "Placer", true, 1, placer, "", "PLACER"});
     s.editor.workspaces().openers().add("test", {"spot", "placer"});
     return placer;
 }
@@ -716,13 +761,13 @@ void documents(const AppPaths& paths, Window& window) {
     // A tab: only its own document.
     s.editor.saving().before_closing({p.set.all()[1]}, [&] { p.set.close(p.set.all()[1].get()); });
     s.frames(3);
-    s.answer("Unsaved Changes", "Don't Save");
+    s.answer("Unsaved Spot", "Don't Save");
     CHECK(p.set.all().size() == 1 && read_file(b) == "[1, 2, 3]");
     // The project: Save, also what changed on disk, and only then does it close.
     change(b);
     CHECK(write_file(b, "[9]"));
     s.run("project.close");
-    s.answer("Unsaved Changes", "###save");
+    s.answer("Return to Home Screen", "Save");
     CHECK(Session::popup("Not Saved") && s.editor.session().is_open());
     s.answer("Not Saved", "Overwrite");
     CHECK(s.editor.in_hub() && !s.editor.session().is_open() && p.set.all().empty());
@@ -991,7 +1036,20 @@ void characters(const AppPaths& paths, Window& window) {
     s.key(ImGuiKey_Escape);
     CHECK(!w.create(root / "none.omo", &error) && !w.active());
     s.editor.workspaces().open(CharacterWorkspace::kId);
-    s.frames(3);  // without a character it draws too
+    s.frames(3);  // without a character it draws too: why there is none, and a button for one
+    const char *mapping = "Characterization###character.mapping", *hierarchy = "Character Hierarchy###character.hierarchy", *view = "Character Viewport###character.view",
+               *pose = "Reference Pose###character.pose", *chains = "Chains and Goals###character.chains", *sockets = "Character Sockets###character.sockets",
+               *metrics = "Character Metrics###character.metrics", *checks = "Character Validation###character.checks";
+    const auto without = [&](const char* label) {
+        const ImGuiWindow* p = Session::window(mapping);
+        CHECK(p);
+        if (p) ImGui::ActivateItemByID(ImHashStr(label, 0, p->ID));
+        s.frames(3);
+    };
+    without("ok##err");
+    without("New from Model...##empty");
+    CHECK(Session::popup("New Character from Model###file-dialog"));
+    s.key(ImGuiKey_Escape);
     CHECK(w.create(root / "Player.omo", &error) && w.create(root / "Player.omo", &error) && w.documents()->all().size() == 2);
     s.frames(4);
     OpenCharacter& c = *w.active();
@@ -1000,7 +1058,7 @@ void characters(const AppPaths& paths, Window& window) {
         const ImGuiWindow* p = ImGui::FindWindowByName(panel);
         return p && p->DockNode && p->DockNode->VisibleWindow == p;
     };
-    CHECK(selected("Pose###character.pose"));
+    CHECK(selected(pose));
 
     const auto in = [&](const char* panel, std::initializer_list<const char*> labels) {
         ImGui::SetWindowFocus(panel);
@@ -1014,15 +1072,28 @@ void characters(const AppPaths& paths, Window& window) {
         ImGui::ActivateItemByID(at);
         s.frames(3);
     };
-    const char *mapping = "Characterization###character.mapping", *pose = "Pose###character.pose", *chains = "Chains###character.chains",
-               *sockets = "Sockets###character.sockets", *metrics = "Metrics###character.metrics";
     in(mapping, {"Auto-Map"});
-    CHECK(c.state()->roles.size() == 33 && c.unsaved() && c.history().undo_label() == "Auto-Map" && c.note.contains("33") && c.error.empty());
+    CHECK(c.state()->roles.size() == 33 && c.unsaved() && c.history().undo_label() == "auto-map" && c.note == "Auto-map: 33 role(s), facing -z" && c.error.empty());
     CHECK(!w.documents()->all()[0]->unsaved());  // the other one of the same model
     s.key(ImGuiKey_Z, true);
     CHECK(c.state()->roles.empty() && !c.unsaved());
     s.key(ImGuiKey_Y, true);
     CHECK(c.state()->roles.size() == 33);
+    // The row above the panels does the same.
+    s.press("##main", {"Undo"});
+    CHECK(c.state()->roles.empty() && !c.unsaved());
+    s.press("##main", {"Redo"});
+    CHECK(c.state()->roles.size() == 33);
+    for (const auto& [button, asks] : {std::pair{"New from Model...", "New Character from Model###file-dialog"}, std::pair{"Open...", "Open Character###file-dialog"},
+                                       std::pair{"Save", "Save Player As###file-dialog"}, std::pair{"Save As...", "Save Player As###file-dialog"}}) {
+        s.press("##main", {button});
+        CHECK(Session::popup(asks));
+        s.key(ImGuiKey_Escape);
+    }
+    s.press("##main", {"Reset Layout"});
+    s.frames(3);
+    check_docked(s, *s.editor.workspaces().registry().find(CharacterWorkspace::kId));
+    CHECK(selected(pose));
 
     // A joint in the view: its point shows, a click chooses it and its role.
     const auto point = [&](const std::string& id) {
@@ -1032,10 +1103,13 @@ void characters(const AppPaths& paths, Window& window) {
     s.click(point(foot));
     CHECK(c.joint == c.joint_index(foot) && c.role >= 0 && c.state()->profile->roles[static_cast<std::size_t>(c.role)].name == "foot_l");
     // The role is taken from it and given to another, then to itself again.
-    in(mapping, {"Clear"});
+    in(mapping, {"Clear##role"});
     CHECK(!c.state()->joint_of("foot_l") && c.state()->count(CC_SEVERITY_ERROR) > 0);
     in(mapping, {"###lock"});
     CHECK(!c.state()->locked && !c.error.empty());
+    ImGui::ActivateItemByID(ImHashStr("ok##err", 0, Session::window(mapping)->ID));
+    s.frames(3);
+    CHECK(c.error.empty());
     in(mapping, {"###assign"});
     CHECK(c.assigning);
     s.click(point(foot));
@@ -1045,7 +1119,7 @@ void characters(const AppPaths& paths, Window& window) {
     const ImGuiWindow* body = Session::window(mapping);
     CHECK(body);
     if (body) {
-        const ImGuiID item = ImHashStr("##body", 0, [&] {
+        const ImGuiID item = ImHashStr("##diagram", 0, [&] {
             const void* const own = &c;
             return ImHashData(&own, sizeof own, body->ID);
         }());
@@ -1065,7 +1139,7 @@ void characters(const AppPaths& paths, Window& window) {
     }
 
     // Pose, sockets, chains, metrics, each by its panel.
-    in(pose, {"Fit T-Pose"});
+    in(pose, {"Fit T-pose"});
     CHECK(c.state()->pose.size() > 10);
     s.click(point(head));
     CHECK(c.joint == c.joint_index(head));
@@ -1073,13 +1147,13 @@ void characters(const AppPaths& paths, Window& window) {
     ImGui::SetWindowFocus(sockets);
     s.frames(3);
     in(sockets, {"grip_l"});
-    in(sockets, {"Mirror L>R"});
+    in(sockets, {"Mirror L>R##sockets"});
     CHECK(c.state()->sockets.size() == standard + 2);
     c.joint = c.joint_index(hand);
-    in(sockets, {"##socket"});
+    in(sockets, {"##newSocket"});
     s.type("strap");
     s.key(ImGuiKey_Enter);
-    in(sockets, {"Add Socket"});
+    in(sockets, {"Add on joint##socket"});
     CHECK(c.state()->sockets.size() == standard + 3 && c.state()->sockets.back().name == "strap" && c.state()->sockets.back().joint == hand);
     // It is drawn where a click finds it.
     const auto o = c.state();
@@ -1087,14 +1161,14 @@ void characters(const AppPaths& paths, Window& window) {
     s.click(w.on_screen({grip.matrix[12], grip.matrix[13], grip.matrix[14]}));
     CHECK(c.socket == grip.index || c.joint >= 0);
     c.joint = c.joint_index(head);
-    in(chains, {"##goal"});
+    in(chains, {"##newGoal"});
     s.type("look");
     s.key(ImGuiKey_Enter);
-    in(chains, {"Add Goal"});
+    in(chains, {"Add on joint##goal"});
     CHECK(c.state()->goals.back().name == "look" && c.state()->goals.back().joint == head);
     in(metrics, {"Compute"});
     CHECK(c.state()->metrics.height > 1.6f && c.state()->metrics.height < 2.2f && c.state()->metrics.overridden == 0);
-    in(metrics, {"Height", "##own"});
+    in(metrics, {"##ovHeight"});
     CHECK(c.state()->metrics.overridden == CC_METRIC_HEIGHT);
 
     // Dragging a value is one step.
@@ -1120,21 +1194,114 @@ void characters(const AppPaths& paths, Window& window) {
             const void* const own = &c;
             ImGuiID field = ImHashData(&own, sizeof own, p->ID);
             const int zero = 0;
-            field = ImHashData(&zero, sizeof zero, ImHashStr("Rotation", 0, field));
+            field = ImHashData(&zero, sizeof zero, ImHashStr("Rotation##pose", 0, field));
             if (GImGui->HoveredId != field) continue;
             s.button(0, true);
             for (int i = 1; i <= 5; ++i) s.move({at.x + static_cast<float>(i) * 12, at.y});
             s.button(0, false);
         }
-        CHECK(turned() != at_first && c.history().undo_label().starts_with("Turn"));
+        CHECK(turned() != at_first && c.history().undo_label().starts_with("rotate"));
         s.key(ImGuiKey_Z, true);
         CHECK(turned() == at_first && c.history().undo_label() == now);
     }
+
+    // The other buttons, each once. What needs a joint cannot be pressed without one.
+    in(pose, {"Reset joint"});
+    CHECK(turned() == 0 && c.history().undo_label().starts_with("reset"));
+    in(pose, {"Fit A-pose"});
+    CHECK(c.note.starts_with("Fit A: ") && c.state()->pose.size() > 10);
+    in(pose, {"Clear"});
+    CHECK(c.state()->pose.empty() && c.history().undo_label() == "clear reference pose");
+    in(chains, {"##newChain"});
+    s.type("nod");
+    s.key(ImGuiKey_Enter);
+    c.joint = -1;
+    s.frames(3);
+    const std::size_t chain_count = c.state()->chains.size();
+    in(chains, {"Add on joint##chain"});
+    CHECK(c.state()->chains.size() == chain_count);
+    c.joint = c.joint_index(head);
+    in(chains, {"Add on joint##chain"});
+    CHECK(c.state()->chains.size() == chain_count + 1 && c.state()->chains.back().name == "nod" && c.state()->chains.back().start == head);
+    c.chain = static_cast<int>(chain_count);
+    c.joint = c.joint_index(hand);
+    in(chains, {"Start <- joint"});
+    in(chains, {"End <- joint"});
+    CHECK(c.state()->chains.back().start == hand && c.state()->chains.back().end == hand);
+    in(chains, {"Remove##chain"});
+    CHECK(c.state()->chains.size() == chain_count && c.chain == -1);
+    c.goal = static_cast<int>(c.state()->goals.size()) - 1;
+    in(chains, {"Joint <- selected##goal"});
+    CHECK(c.state()->goals.back().joint == hand);
+    in(chains, {"Remove##goal"});
+    CHECK((c.state()->goals.empty() || c.state()->goals.back().name != "look") && c.goal == -1);
+    c.socket = static_cast<int>(c.state()->sockets.size()) - 1;
+    c.joint = c.joint_index(head);
+    in(sockets, {"Joint <- selected##socket"});
+    CHECK(c.state()->sockets.back().joint == head);
+    in(sockets, {"Remove##socket"});
+    CHECK(c.state()->sockets.size() == standard + 2 && c.socket == -1);
+    in(sockets, {"Mirror R>L##sockets"});
+    in(mapping, {"Mirror L>R"});
+    CHECK(c.note.starts_with("Mirror: "));
+    in(mapping, {"Mirror R>L"});
+    CHECK(c.note.starts_with("Mirror: "));
+    ImGui::ActivateItemByID(ImHashStr("ok##note", 0, Session::window(mapping)->ID));
+    s.frames(3);
+    CHECK(c.note.empty());
+    s.click(point(foot));
+    c.joint = -1;
+    in(mapping, {"Select joint##role"});
+    CHECK(c.joint == c.joint_index(foot));
+    in(hierarchy, {"Bones only"});
+    in(hierarchy, {"Bones only"});
+    in(checks, {});
+
+    // What shows is chosen under the picture, and twice in the metrics.
+    const auto shown = [&] {
+        s.frames(2);
+        return ImGui::FindWindowByName(view)->DrawList->VtxBuffer.Size;
+    };
+    for (const char* toggle : {"Mesh", "Bones", "Chains", "Sockets", "Capsule", "Lines", "X-ray", "Floor"}) {
+        const int with = shown();
+        in(view, {toggle});
+        CHECK(shown() < with);  // without its mark
+        in(view, {toggle});
+        CHECK(shown() == with);
+    }
+    const int with = shown();
+    in(metrics, {"Capsule"});
+    in(metrics, {"Eye / hip lines"});
+    CHECK(shown() < with);
+    in(metrics, {"Capsule"});
+    in(metrics, {"Eye / hip lines"});
+
+    // The mouse in the picture: the left button turns, the right one pans, the wheel moves closer when it is turned up.
+    const ImVec2 middle = ImGui::FindWindowByName(view)->Rect().GetCenter();
+    const float yaw = c.camera.yaw(), away = c.camera.distance();
+    const Vec3 target = c.camera.target();
+    s.move(middle);
+    s.button(0, true);
+    for (int i = 1; i <= 5; ++i) s.move({middle.x + static_cast<float>(i) * 10, middle.y});
+    s.button(0, false);
+    CHECK(c.camera.yaw() < yaw - 10 && c.camera.target() == target);
+    s.move(middle);
+    s.button(1, true);
+    for (int i = 1; i <= 5; ++i) s.move({middle.x, middle.y + static_cast<float>(i) * 10});
+    s.button(1, false);
+    CHECK(c.camera.target()[1] > target[1]);
+    ImGui::GetIO().AddMouseWheelEvent(0, 1);
+    s.frames(3);
+    CHECK(c.camera.distance() < away);
+    s.key(ImGuiKey_F);
+    CHECK(c.camera.target() == target && c.camera.distance() == away);
 
     // Locked, it refuses; saved, it opens again from the browser's list, and the project knows the workspace.
     in(mapping, {"###lock"});
     CHECK(c.state()->locked && c.error.empty());
     s.click(point(foot));
+    in(mapping, {"Clear##role"});
+    CHECK(c.state()->joint_of("foot_l") && c.error == "setRole: cc_char_role_set: the role mapping is locked (cc_char_unlock first)");
     s.key(ImGuiKey_S, true);
     CHECK(Session::popup("Save Player As###file-dialog"));
     s.key(ImGuiKey_Enter);
@@ -1168,9 +1335,9 @@ void graphs(const AppPaths& paths, Window& window) {
         const ImGuiWindow* p = ImGui::FindWindowByName(panel);
         return p && p->DockNode && p->DockNode->VisibleWindow == p;
     };
-    const char *canvas = "Graph###graph.canvas", *machine = "State Machine###graph.machine", *blend = "Blend Space###graph.blend",
-               *parameters = "Parameters###graph.parameters", *inspector = "Inspector###graph.inspector", *debugger = "Debugger###graph.debugger",
-               *problems = "Problems###graph.problems";
+    const char *canvas = "Anim Graph###graph.canvas", *machine = "State Machine###graph.machine", *blend = "Blend Space###graph.blend",
+               *parameters = "Graph Parameters###graph.parameters", *inspector = "Graph Inspector###graph.inspector", *debugger = "Graph Debugger###graph.debugger",
+               *problems = "Graph Problems###graph.problems", *preview = "Graph Preview###graph.preview";
     CHECK(front(machine) && front(debugger));
 
     const auto id_in = [&](const char* panel, std::initializer_list<const char*> labels) {
@@ -1212,47 +1379,82 @@ void graphs(const AppPaths& paths, Window& window) {
     };
 
     // Parameters and slots by their panel.
-    for (const char* slot : {"idle", "walk"}) {
-        in(parameters, {"##slot"});
+    for (const char* slot : {"idle", "walk", "spare"}) {
+        in(parameters, {"##newSlot"});
         s.type(slot);
-        s.key(ImGuiKey_Enter);
+        in(parameters, {"Add slot"});
     }
-    in(parameters, {"##parameter"});
-    s.type("speed");
-    in(parameters, {"Add###add-parameter"});
-    CHECK(g.state()->member("parameters", "speed")["type"].as_string() == "float" && g.state()->file["slots"].array()->size() == 2);
+    in(parameters, {"Add slot"});  // without a name there is none
+    for (const char* type : {"float", "int", "bool", "trigger", "vec2"}) {
+        in(parameters, {"##newParam"});
+        s.type(type == std::string_view("float") ? "speed" : (std::string("a_") + type).c_str());
+        in(parameters, {(std::string(type) + "##add").c_str()});
+    }
+    CHECK(g.state()->member("parameters", "speed")["type"].as_string() == "float" && g.state()->file["slots"].array()->size() == 3);
+    CHECK(g.state()->member("parameters", "a_vec2")["type"].as_string() == "vec2" && g.state()->file["parameters"].array()->size() == 5);
+    // Their rows: a value, another name, away with it.
+    in(parameters, {"pa_bool", "a_bool"});
+    CHECK(g.preview.value("a_bool")[0] == 1);
+    in(parameters, {"pa_trigger", "Fire a_trigger"});
+    in(parameters, {"pa_int", "rename"});
+    in(parameters, {"pa_int", "##rename"});
+    s.key(ImGuiKey_A, true);
+    s.type("kind");
+    in(parameters, {"pa_int", "OK"});
+    CHECK(g.state()->member("parameters", "kind")["type"].as_string() == "int" && g.history().undo_label() == "rename a_int");
+    in(parameters, {"sspare", "rename"});
+    in(parameters, {"sspare", "Cancel"});
+    in(parameters, {"sspare", "x"});
+    for (const char* row : {"pa_bool", "pa_trigger", "pa_vec2", "pkind"}) in(parameters, {row, "x"});
+    CHECK(g.state()->file["slots"].array()->size() == 2 && g.state()->file["parameters"].array()->size() == 1);
 
     // Nodes by the canvas's menu, where it was asked for.
     const ImGuiWindow* const area = ImGui::FindWindowByName(canvas);
     const auto on_canvas = [&](float x, float y) { return ImVec2{area->InnerRect.Min.x + x * area->InnerRect.GetWidth(), area->InnerRect.Min.y + y * area->InnerRect.GetHeight()}; };
     s.click(on_canvas(0.05f, 0.1f), 1);
-    menu("Clip");
+    menu("clip");
     CHECK(g.state()->nodes.size() == 1 && g.state()->root() == "clip1" && g.canvas.chosen_node() == "clip1");
+    // The first node is brought into view, large. The wheel makes room for more.
+    s.move(on_canvas(0.05f, 0.1f));
+    ImGui::GetIO().AddMouseWheelEvent(0, -5);
+    s.frames(2);
+    drag(g.canvas.place_of("clip1"), on_canvas(0.15f, 0.15f));
     s.click(on_canvas(0.05f, 0.5f), 1);
-    menu("Clip");
+    menu("clip");
     s.click(on_canvas(0.4f, 0.1f), 1);
-    menu("Blend 1D");
+    menu("blend1d");
     s.click(on_canvas(0.7f, 0.1f), 1);
-    menu("State Machine");
+    menu("stateMachine");
     CHECK(g.state()->nodes.size() == 4 && g.machine == "stateMachine1" && g.canvas.chosen_node() == "stateMachine1");
-    // Its name in the inspector, once somebody is done typing.
+    // Its name in the inspector, once somebody says so. One that is taken is refused, and it says why until that was read.
     s.click(g.canvas.place_of("clip2"));
     CHECK(g.canvas.chosen_node() == "clip2");
-    in(inspector, {"clip2", "Name"});
-    s.key(ImGuiKey_A, true);
-    s.type("stroll");
-    CHECK(g.state()->node("clip2"));
-    s.key(ImGuiKey_Enter);
+    const auto rename = [&](const char* to) {
+        in(inspector, {"rename##node"});
+        in(inspector, {"##rename"});
+        s.key(ImGuiKey_A, true);
+        s.type(to);
+        CHECK(g.state()->node("clip2"));
+        in(inspector, {"OK"});
+    };
+    rename("clip1");
+    CHECK(g.state()->node("clip2") && g.error.contains("clip1"));
+    in(canvas, {"ok##err"});
+    CHECK(g.error.empty());
+    rename("stroll");
     CHECK(g.state()->node("stroll") && g.canvas.chosen_node() == "stroll" && g.error.empty());
     g.edit("Slots", {}, {operation("node", {{"id", "clip1"}, {"slot", "idle"}}), operation("node", {{"id", "stroll"}, {"slot", "walk"}}), operation("node", {{"id", "blend1d1"}, {"param", "speed"}})});
     s.frames(2);
 
-    // Links from pin to pin, either way.
+    // Links from pin to pin; with Shift the other way too.
     drag(pin("clip1", true, 0), pin("blend1d1", false, 0));
+    ImGui::GetIO().AddKeyEvent(ImGuiMod_Shift, true);
     drag(pin("blend1d1", false, 1), pin("stroll", true, 0));
+    ImGui::GetIO().AddKeyEvent(ImGuiMod_Shift, false);
+    s.frames(1);
     drag(pin("blend1d1", true, 0), pin("stateMachine1", false, 0));
     CHECK(g.state()->node("blend1d1")->inputs.size() == 2 && g.state()->node("blend1d1")->inputs[1].child == "stroll");
-    CHECK(g.state()->machine("stateMachine1")->states.size() == 1 && g.history().undo_label() == "Link blend1d1");
+    CHECK(g.state()->machine("stateMachine1")->states.size() == 1 && g.history().undo_label() == "link blend1d1");
     // Taken away: a link that was clicked, then given back. A link to nowhere is none.
     const int linked = steps();
     drag(pin("clip1", true, 0), on_canvas(0.5f, 0.9f));
@@ -1277,7 +1479,7 @@ void graphs(const AppPaths& paths, Window& window) {
     drag(held, {held.x + 40, held.y + 20});
     const double by = g.state()->node("clip1")->x - were->node("clip1")->x;
     CHECK(by > 20 && std::abs(g.state()->node("stroll")->x - were->node("stroll")->x - by) < 0.2 && g.state()->node("blend1d1")->x == were->node("blend1d1")->x);
-    CHECK(steps() == linked + 1 && g.history().undo_label() == "Move 2 nodes");
+    CHECK(steps() == linked + 1 && g.history().undo_label() == "move 2 nodes");
     s.key(ImGuiKey_Z, true);
     CHECK(g.state()->node("clip1")->x == were->node("clip1")->x);
     s.click(g.canvas.place_of("clip1"));
@@ -1289,26 +1491,44 @@ void graphs(const AppPaths& paths, Window& window) {
     s.frames(2);
     CHECK(apart() > distance * 1.2f);
     s.run("graph.frame");
+    ImGui::GetIO().AddKeyEvent(ImGuiMod_Shift, true);
     drag(on_canvas(0.02f, 0.03f), on_canvas(0.98f, 0.97f));
+    ImGui::GetIO().AddKeyEvent(ImGuiMod_Shift, false);
+    s.frames(1);
     CHECK(g.canvas.chosen().size() == 4);
+    // The rest of its menu.
+    s.click(on_canvas(0.5f, 0.95f));
+    s.click(g.canvas.place_of("clip1"));
+    s.click(on_canvas(0.5f, 0.95f), 1);
+    menu("Make output: clip1");
+    CHECK(g.state()->root() == "clip1");
+    s.click(on_canvas(0.5f, 0.95f), 1);
+    menu("Auto layout");
+    CHECK(g.history().undo_label() == "layout");
+    s.click(on_canvas(0.5f, 0.95f), 1);
+    menu("Frame all");
+    s.click(on_canvas(0.5f, 0.95f));  // nothing: a node that is chosen comes before a state in the inspector
 
     // The machine: states by its menu, a transition by Shift and a drag, its condition in the inspector.
     ImGui::SetWindowFocus(machine);
     s.frames(3);
     const ImGuiWindow* const field = ImGui::FindWindowByName(machine);
-    s.click({field->InnerRect.Max.x - 90, field->InnerRect.Max.y - 40}, 1);
-    menu("Add State");
+    const ImVec2 corner{field->InnerRect.Max.x - 90, field->InnerRect.Max.y - 60};
+    s.click(corner, 1);
+    menu("Add state");
     CHECK(g.state()->machine("stateMachine1")->state("state1") && g.states.chosen_node() == "state1" && g.canvas.chosen().empty());
     ImGui::GetIO().AddKeyEvent(ImGuiMod_Shift, true);
     drag(g.states.place_of("blend1d1"), g.states.place_of("state1"));
     ImGui::GetIO().AddKeyEvent(ImGuiMod_Shift, false);
     s.frames(2);
+    const auto between = [&](const char* one, const char* other) {
+        const ImVec2 p = g.states.place_of(one), q = g.states.place_of(other);
+        const float x = q.x - p.x, y = q.y - p.y, off = 6 / std::hypot(x, y);  // its line is a little to its right
+        return ImVec2{(p.x + q.x) / 2 - y * off, (p.y + q.y) / 2 + x * off};
+    };
+    s.click(between("blend1d1", "state1"));
     CHECK(g.state()->machine("stateMachine1")->transitions.size() == 1 && g.states.chosen_link() == "0");
-    const int zero = 0;
-    ImGui::SetWindowFocus(inspector);
-    s.frames(3);
-    ImGui::ActivateItemByID(ImHashStr("+ Condition", 0, ImHashData(&zero, sizeof zero, id_in(inspector, {}))));
-    s.frames(3);
+    in(inspector, {"+ condition"});
     CHECK(g.state()->machine("stateMachine1")->transitions[0].label == "speed");
     CHECK(!g.state()->valid && !g.preview.running());
 
@@ -1316,13 +1536,19 @@ void graphs(const AppPaths& paths, Window& window) {
     const auto& all = g.state()->problems;
     const auto empty = std::ranges::find(all, "state:state1", &GraphState::Problem::subject);
     CHECK(empty != all.end());
-    in(problems, {("###problem-" + std::to_string(empty - all.begin())).c_str()});
+    const std::string line = "###problem-" + std::to_string(empty - all.begin());
+    in(problems, {line.c_str()});
+    CHECK(g.canvas.chosen_node() == "stateMachine1" && g.states.chosen_node().empty());
+    ImGui::GetIO().AddKeyEvent(ImGuiMod_Ctrl, true);  // with Ctrl its state too
+    in(problems, {line.c_str()});
+    ImGui::GetIO().AddKeyEvent(ImGuiMod_Ctrl, false);
+    s.frames(1);
     CHECK(g.canvas.chosen_node() == "stateMachine1" && g.states.chosen_node() == "state1");
 
     g.edit("Finish", {}, {operation("state", {{"machine", "stateMachine1"}, {"name", "state1"}, {"node", "clip1"}}), operation("graph", {{"root", "stateMachine1"}}),
                           operation("transition", {{"machine", "stateMachine1"}, {"index", 0}, {"conditions", Array{Object{{"param", "speed"}, {"op", ">"}, {"value", 4}}}}})});
     s.frames(2);
-    CHECK(g.state()->valid && g.preview.problem().contains("No character"));
+    CHECK(g.state()->valid && g.preview.problem().contains("no preview character"));
     g.set_character(to_utf8(fs::path(MASON_GAME_FIXTURES) / "sbe/Mobs/SB_Goblin.sbe"));
     g.set_clip("idle", "model:Idle");
     g.set_clip("walk", "model:Walking");
@@ -1337,7 +1563,7 @@ void graphs(const AppPaths& paths, Window& window) {
     const auto sample = [&](int i) { return g.state()->member("nodes", "blend1d1")["samples"].at_pointer("/" + std::to_string(i) + "/value").as_number(-1); };
     const auto across = [&](double v) {
         return ImVec2{space->InnerRect.Min.x + ImGui::GetStyle().WindowPadding.x + static_cast<float>((v - g.range[0]) / (g.range[2] - g.range[0])) * (space->InnerRect.GetWidth() - 2 * ImGui::GetStyle().WindowPadding.x),
-                      space->InnerRect.Min.y + 57};
+                      space->InnerRect.Min.y + 45};
     };
     const int until = steps();
     CHECK(sample(1) == 1);
@@ -1361,7 +1587,7 @@ void graphs(const AppPaths& paths, Window& window) {
     s.key(ImGuiKey_Space);
     s.frames(3);
     CHECK(g.playing && g.debug.time > 0 && g.debug.time < stood);
-    in("Preview###graph.preview", {"Eyes"});
+    in(preview, {"Eyes"});
     s.frames(3);
     CHECK(g.first_person && !g.eyes.problem().empty());  // this model has no roles
     // Something that cannot be held: the view says why.
@@ -1369,12 +1595,86 @@ void graphs(const AppPaths& paths, Window& window) {
     s.frames(2);
     CHECK(!w.held().problem().empty());
     w.held().hold({});
-    in("Preview###graph.preview", {"Character..."});
+    in(preview, {"Browse..."});
     CHECK(Session::popup("Character or Model###file-dialog"));
     s.key(ImGuiKey_Escape);
+    in(preview, {"slotidle", "file..."});
+    CHECK(Session::popup("Animation###file-dialog"));
+    s.key(ImGuiKey_Escape);
+    // A path that is typed counts when somebody says so. Without one there is no character.
+    const std::string character = g.state()->character;
+    in(preview, {"##character"});
+    s.key(ImGuiKey_A, true);
+    s.key(ImGuiKey_Delete);
+    in(preview, {"Set"});
+    CHECK(g.state()->character.empty() && !g.preview.running() && g.history().undo_label() == "preview setup");
+    s.key(ImGuiKey_Z, true);
+    CHECK(g.state()->character == character);
+    s.frames(3);
+
+    // The buttons of the inspector, for a node, a state and a transition.
+    s.click(g.canvas.place_of("stroll"));
+    in(inspector, {"Make output"});
+    CHECK(g.state()->root() == "stroll");
+    in(inspector, {"Delete node"});
+    CHECK(!g.state()->node("stroll") && g.canvas.chosen().empty());
+    s.key(ImGuiKey_Z, true);
+    s.key(ImGuiKey_Z, true);
+    CHECK(g.state()->node("stroll") && g.state()->root() == "stateMachine1");
+    ImGui::SetWindowFocus(machine);
+    s.frames(3);
+    s.click(g.states.place_of("state1"));
+    in(inspector, {"Conduit"});
+    CHECK(g.state()->machine("stateMachine1")->state("state1")->conduit);
+    s.key(ImGuiKey_Z, true);
+    in(inspector, {"Rename state"});
+    in(inspector, {"##renameState"});
+    s.key(ImGuiKey_A, true);
+    s.type("other");
+    in(inspector, {"OK"});
+    CHECK(g.state()->machine("stateMachine1")->state("other") && g.states.chosen_node() == "other");
+    s.click(corner, 1);
+    menu("Travel preview to other");
+    s.click(corner, 1);
+    menu("Make entry: other");
+    CHECK(g.state()->machine("stateMachine1")->entry == "other");
+    s.click(corner, 1);
+    menu("Add transition from any state to other");
+    CHECK(g.state()->machine("stateMachine1")->transitions.size() == 2 && g.state()->machine("stateMachine1")->transitions[1].from == "*");
+    s.click(corner, 1);
+    menu("Add conduit");
+    CHECK(g.state()->machine("stateMachine1")->state("conduit1") && g.states.chosen_node() == "other");
+    s.click(between("blend1d1", "other"));
+    CHECK(g.states.chosen_link() == "0");
+    in(inspector, {"Exit time"});
+    in(inspector, {"Can interrupt"});
+    const auto way = [&](const char* member) { return g.state()->member("nodes", "stateMachine1").at_pointer("/transitions/0/" + std::string(member)); };
+    CHECK(way("exitTime").as_number(0) == 1 && !way("canInterrupt").as_bool(true));
+    const int zero = 0;
+    ImGui::ActivateItemByID(ImHashStr("x", 0, ImHashData(&zero, sizeof zero, id_in(inspector, {}))));
+    s.frames(3);
+    CHECK(way("conditions").array() == nullptr || way("conditions").array()->empty());
+    in(inspector, {"Delete transition"});
+    CHECK(g.state()->machine("stateMachine1")->transitions.size() == 1 && g.states.chosen_link().empty());
+
+    // The row above the panels.
+    s.press("##main", {"Undo"});
+    CHECK(g.state()->machine("stateMachine1")->transitions.size() == 2);
+    s.press("##main", {"Redo"});
+    CHECK(g.state()->machine("stateMachine1")->transitions.size() == 1);
+    s.press("##main", {"Auto Layout"});
+    CHECK(g.history().undo_label() == "layout");
+    s.press("##main", {"Open..."});
+    CHECK(Session::popup("Open Animation Graph###file-dialog"));
+    s.key(ImGuiKey_Escape);
+    s.press("##main", {"Save As..."});
+    CHECK(Session::popup("Save New graph As###file-dialog"));
+    s.key(ImGuiKey_Escape);
+    s.press("##main", {"Reset Layout"});
+    check_docked(s, *s.editor.workspaces().registry().find(GraphWorkspace::kId));
 
     // Saved, and found again; the project knows the workspace.
-    s.key(ImGuiKey_S, true);
+    s.press("##main", {"Save"});
     CHECK(Session::popup("Save New graph As###file-dialog"));
     s.key(ImGuiKey_Enter);
     const fs::path file = root / "New graph.omanimgraph";
@@ -1382,8 +1682,8 @@ void graphs(const AppPaths& paths, Window& window) {
     s.run("project.save");
     CHECK(ProjectFile::parse(*read_file(root / "Moves.omp"))->session()->workspace == "ANIMGRAPH");
     CHECK(std::ranges::any_of(s.editor.browser().project(), [](const Asset& x) { return x.type == "omanimgraph"; }));
-    w.create();
-    s.frames(2);
+    s.press("##main", {"New"});
+    CHECK(w.active() != &g && w.active()->title() == "New graph" && w.active()->first_person);  // Eyes stays as it was
     CHECK(s.editor.open_path(file) && w.active() == &g && w.documents()->all().size() == 2);
     s.run("project.close");
     CHECK(w.documents()->all().empty());
@@ -1427,9 +1727,10 @@ void animations(const AppPaths& paths, Window& window) {
     s.frames(3);
     OpenAnimation& a = *w.active();
     check_docked(s, *s.editor.workspaces().registry().find(AnimationWorkspace::kId));
-    const char *timeline = "Timeline###animation.timeline", *layers = "Layers###animation.layers", *inspector = "Inspector###animation.inspector",
-               *rig = "Control Rig###animation.rig", *clip = "Clip###animation.clip", *events = "Events###animation.events",
-               *retarget = "Retarget###animation.retarget", *view = "Animation###animation.view";
+    const char *timeline = "Animation Timeline###animation.timeline", *layers = "Animation Layers###animation.layers",
+               *inspector = "Key Inspector###animation.inspector", *rig = "Control Rig###animation.rig", *clip = "Animation Clip###animation.clip",
+               *events = "Animation Events###animation.events", *retarget = "Retarget###animation.retarget", *view = "Animation Viewport###animation.view",
+               *joints = "Animation Joints###animation.joints";
     const ImGuiWindow* const shown = ImGui::FindWindowByName(inspector);
     CHECK(shown && shown->DockNode && shown->DockNode->VisibleWindow == shown);
     const auto in = [&](const char* panel, std::initializer_list<const char*> labels) {
@@ -1473,6 +1774,17 @@ void animations(const AppPaths& paths, Window& window) {
     s.key(ImGuiKey_RightArrow);
     CHECK(std::abs(a.player.time() - 1.f / 30) < 1e-5f);
     s.key(ImGuiKey_LeftArrow);
+    // One that stays down steps on.
+    ImGuiIO& io = ImGui::GetIO();
+    const float delay = std::exchange(io.KeyRepeatDelay, 1e-4f), rate = std::exchange(io.KeyRepeatRate, 1e-4f);
+    io.AddKeyEvent(ImGuiKey_RightArrow, true);
+    s.frames(10);
+    io.AddKeyEvent(ImGuiKey_RightArrow, false);
+    s.frames(2);
+    io.KeyRepeatDelay = delay;
+    io.KeyRepeatRate = rate;
+    CHECK(a.player.time() > 3.f / 30);
+    a.player.seek(0);
     s.key(ImGuiKey_Space);
     s.frames(5);
     CHECK(a.player.playing && a.player.time() > 0.05f);
@@ -1489,17 +1801,18 @@ void animations(const AppPaths& paths, Window& window) {
     CHECK(a.state()->layers[0].tracks[0].keys.size() == 2);
     const int before = steps();
     drag(w.place_of(row(KeyRow::Kind::joint), 0.5f), w.place_of(row(KeyRow::Kind::joint), 0.8f));
-    CHECK(std::abs(a.state()->layers[0].tracks[0].keys[1] - 0.8f) < 1e-4f && steps() == before + 1 && a.history().undo_label() == "Move Keys");
+    CHECK(std::abs(a.state()->layers[0].tracks[0].keys[1] - 0.8f) < 1e-4f && steps() == before + 1 && a.history().undo_label() == "move keys");
     CHECK(a.keys.times.size() == 1 && std::abs(*a.keys.times.begin() - 0.8f) < 1e-4f);
     s.key(ImGuiKey_Z, true);
     CHECK(std::abs(a.state()->layers[0].tracks[0].keys[1] - 0.5f) < 1e-5f);
-    // Its menu.
+    // Its menu is for the keys that are chosen; the right button chooses none.
+    s.click(w.place_of(row(KeyRow::Kind::joint), 0.5f));
     s.click(w.place_of(row(KeyRow::Kind::joint), 0.5f), 1);
     CHECK(GImGui->OpenPopupStack.Size == 1 && a.keys.times.size() == 1);
     if (GImGui->OpenPopupStack.Size == 1) {
-        ImGui::ActivateItemByID(ImHashStr("Ease In Out", 0, GImGui->OpenPopupStack.back().Window->ID));
+        ImGui::ActivateItemByID(ImHashStr("Easing EASE_IN_OUT", 0, GImGui->OpenPopupStack.back().Window->ID));
         s.frames(3);
-        CHECK(a.history().undo_label() == "Easing" && a.error.empty());
+        CHECK(a.history().undo_label() == "easing EASE_IN_OUT" && a.error.empty());
     }
     s.click(w.place_of(row(KeyRow::Kind::joint), 0));
     CHECK(a.keys.times == std::set<float>{0});
@@ -1509,18 +1822,18 @@ void animations(const AppPaths& paths, Window& window) {
     // Layers.
     in(layers, {"Add Additive"});
     CHECK(a.state()->layers.size() == 2 && a.state()->layers[1].additive && a.layer == 1);
-    in(layers, {"Add Chosen Joint"});
+    in(layers, {"Add selected joint (branch)"});
     CHECK(a.state()->layers[1].mask.size() == 1 && a.state()->layers[1].mask[0].joint == a.model().joints()[static_cast<std::size_t>(wrist)].id);
-    in(layers, {"Mesh Space"});
+    in(layers, {"Mesh space"});
     CHECK(a.state()->layers[1].mesh_space);
     in(layers, {"Add Override"});
-    in(layers, {"Down"});
+    in(layers, {"Move down"});
     CHECK(a.layer == 1 && !a.state()->layers[1].additive && a.state()->layers[2].additive);
-    in(layers, {"Delete Layer"});
+    in(layers, {"Delete layer"});
     CHECK(a.layer == 0 && a.state()->layers.size() == 2 && a.error.empty());
 
     // The control rig: a limb's target is dragged in the view, its end goes there, in one step.
-    in(rig, {"Add IK###add-ik"});
+    in(rig, {"Add limb IK ending at wrist_l"});
     CHECK(a.state()->effectors.size() == 1 && a.effector == a.state()->effectors[0].name && a.error.empty());
     in(rig, {"Match to IK"});
     CHECK(a.player.handle(a.effector) && a.player.handle(a.effector)->weight == 1);
@@ -1532,7 +1845,7 @@ void animations(const AppPaths& paths, Window& window) {
     drag(held, {held.x + 14, held.y - 18});
     const ImVec2 there = w.on_screen(target());
     CHECK(target() != was && std::abs(there.x - held.x - 14) < 1.5f && std::abs(there.y - held.y + 18) < 1.5f);
-    CHECK(steps() == until + 1 && a.history().undo_label().starts_with("Move"));
+    CHECK(steps() == until + 1 && a.history().undo_label().starts_with("move"));
     const auto end = point(wrist);
     CHECK(std::hypot(end.x - there.x, end.y - there.y) < 3);
     // The pole, too.
@@ -1541,42 +1854,44 @@ void animations(const AppPaths& paths, Window& window) {
     const ImVec2 pole = w.on_screen(*a.player.handle(a.effector)->pole);
     drag(pole, {pole.x - 12, pole.y - 10});
     CHECK((*a.player.handle(a.effector)->pole)[1] > 0.9f && target() != was);
-    in(timeline, {"FK Only"});
+    in(timeline, {"FK only"});
     CHECK(a.player.joints_only);
-    in(timeline, {"FK Only"});
+    in(timeline, {"FK only"});
 
     // What a game hears and reads, and how it plays the clip.
-    in(events, {"##event"});
+    in(events, {"##evName"});
     s.type("step");
-    in(events, {"##payload"});
+    in(events, {"##evPayload"});
     s.type("{\"foot\":");
-    in(events, {"Add Notify"});
+    in(events, {"Add notify at playhead"});
     CHECK(a.state()->notifies.empty() && a.error.contains("JSON"));
-    in(events, {"##payload"});
+    in(view, {"ok##animErr"});  // it stays until somebody has read it
+    CHECK(a.error.empty());
+    in(events, {"##evPayload"});
     s.key(ImGuiKey_A, true);
     s.type("{\"foot\": 1}");
-    in(events, {"Add Notify"});
-    CHECK(a.state()->notifies.size() == 1 && a.state()->notifies[0].name == "step" && a.state()->notifies[0].payload.contains("foot") && a.error.empty());
-    in(events, {"Add Marker"});
-    in(events, {"Add Curve"});
+    in(events, {"Add notify at playhead"});
+    CHECK(a.state()->notifies.size() == 1 && a.state()->notifies[0].name == "step" && a.state()->notifies[0].payload == "{\"foot\":1}" && a.error.empty());
+    in(events, {"Add marker at playhead"});
+    in(events, {"New curve"});
     CHECK(a.state()->markers.size() == 1 && a.state()->curves.size() == 1);
-    in(events, {"step", "Key"});
+    in(events, {"key##cstep"});
     if (GImGui->OpenPopupStack.Size == 1) {
-        ImGui::ActivateItemByID(ImHashStr("Set", 0, GImGui->OpenPopupStack.back().Window->ID));
+        ImGui::ActivateItemByID(ImHashStr("Key at playhead", 0, GImGui->OpenPopupStack.back().Window->ID));
         s.frames(3);
     }
     CHECK(a.state()->curves[0].keys.size() == 2);
     in(clip, {"Overlay"});
-    in(clip, {"Take from Chosen Joint"});
+    in(clip, {"Extract from selected joint (x, z, yaw)"});
     CHECK(a.state()->overlay && a.state()->root_axes.size() == 3 && a.error.empty());
-    in(timeline, {"In Place"});
+    in(timeline, {"In place"});
     CHECK(a.player.in_place);
-    in(timeline, {"In Place"});
-    in(clip, {"Loop"});
+    in(timeline, {"In place"});
+    in(clip, {"Loop##clip"});
     CHECK(a.state()->loop);
 
     // From its eyes, and with something in its hand.
-    in(view, {"Held"});
+    in(view, {"Held##animation"});
     CHECK(GImGui->OpenPopupStack.Size == 1);
     if (GImGui->OpenPopupStack.Size == 1) {
         ImGui::ActivateItemByID(ImHashStr("###stonebreak.held:SB_Sword", 0, GImGui->OpenPopupStack.back().Window->ID));
@@ -1589,15 +1904,126 @@ void animations(const AppPaths& paths, Window& window) {
     in(view, {"Eyes"});
     w.held().hold({});
 
+    // Every other button, as somebody would who tries them all; what they did is undone afterwards.
+    const int so_far = steps();
+    const auto has = [&](const char* panel, std::initializer_list<const char*> labels, const char* label) {
+        in(panel, labels);
+        CHECK(a.error.empty() && a.history().undo_label() == label);
+    };
+    const auto in_key_menu = [&](const char* item, const char* label) {
+        s.click(w.place_of(row(KeyRow::Kind::joint), a.state()->layers[0].tracks[0].keys[0]));
+        s.click(w.place_of(row(KeyRow::Kind::joint), 0.5f), 1);
+        CHECK(GImGui->OpenPopupStack.Size == 1);
+        if (GImGui->OpenPopupStack.Size != 1) return;
+        ImGui::ActivateItemByID(ImHashStr(item, 0, GImGui->OpenPopupStack.back().Window->ID));
+        s.frames(3);
+        CHECK(a.history().undo_label() == label && a.error.empty());
+    };
+    a.choose_joint(-1);
+    s.frames(2);
+    in(timeline, {"Key (K)"});
+    CHECK(a.error == "select a joint to key");
+    in(view, {"ok##animErr"});
+    const auto& known = a.model().joints();
+    std::string indent;  // as far as every joint stands behind the one above it, as in the Java editor
+    for (int j = wrist, up = 0; (up = known[static_cast<std::size_t>(j)].parent) >= 0 && up < j; j = up) indent += "  ";
+    in(joints, {(indent + "[b] wrist_l  *##j" + std::to_string(wrist)).c_str()});
+    CHECK(a.joint == wrist);
+    in(timeline, {">|"});
+    CHECK(a.player.time() == a.state()->duration);
+    in(timeline, {"<"});
+    CHECK(std::abs(a.player.time() - a.state()->duration + 1 / a.state()->fps) < 1e-5f);
+    in(timeline, {">"});
+    in(timeline, {"|<"});
+    CHECK(a.player.time() == 0);
+    in(timeline, {"###play"});
+    CHECK(a.player.playing);
+    in(timeline, {"###play"});
+    a.player.seek(0.3f);
+    has(timeline, {"Key (K)"}, "key wrist_l");
+    drag({w.place_of(0, 0).x, w.place_of(0, 0).y - 20}, {w.place_of(0, 0.2f).x, w.place_of(0, 0).y - 20});  // the ruler
+    CHECK(std::abs(a.player.time() - 0.2f) < 1e-5f);
+    has(inspector, {"Reset to rest"}, "rest key");
+    has(inspector, {"Delete key"}, "delete key");
+    in_key_menu("Delete selected keys", "delete keys");
+    in(inspector, {"Key"});
+    in_key_menu("Remove track", "remove track");
+    in(inspector, {"Key"});
+    has(layers, {"Add Override"}, "add layer Layer 2");
+    has(layers, {"##animLayers", "##mute2"}, "mute Layer 2");
+    has(layers, {"##animLayers", "##solo2"}, "solo Layer 2");
+    has(layers, {"Additive"}, "mode");
+    has(layers, {"Override"}, "mode");
+    has(layers, {"Passthrough"}, "passthrough");
+    has(layers, {"Key weight"}, "weight key");
+    has(layers, {"Add selected joint (branch)"}, "mask");
+    has(layers, {"x##mask0"}, "mask");
+    CHECK(a.state()->layers[2].mask.empty() && a.state()->layers[2].weights.size() == 1 && !a.state()->layers[2].passthrough);
+    has(layers, {"Move down"}, "reorder");
+    has(layers, {"Move up"}, "reorder");
+    CHECK(a.layer == 2);
+    has(layers, {"Delete layer"}, "delete layer Layer 2");
+    has(rig, {"Add look-at on wrist_l"}, "add look-at");
+    CHECK(a.effector == "Aim wrist_l" && a.state()->effectors.size() == 2);
+    has(rig, {"Delete effector"}, "delete effector Aim wrist_l");
+    in(rig, {"IK wrist_l  (twoBone, 1 keys)##effIK wrist_l"});
+    CHECK(a.effector == "IK wrist_l");
+    a.player.seek(a.state()->effectors[0].keys[0].time);
+    has(rig, {"Match to FK"}, "match IK wrist_l to FK");
+    has(rig, {"Delete key at playhead"}, "delete IK key");
+    has(clip, {"Add selected joint to mask"}, "overlay mask");
+    CHECK(a.state()->mask.size() == 1);
+    has(clip, {"Clear mask"}, "overlay mask");
+    CHECK(a.state()->mask.empty());
+    has(clip, {"Base clip"}, "clip layer");
+    has(clip, {"Off##rm"}, "root motion off");
+    has(clip, {"frame##addref"}, "additive frame");
+    has(clip, {"Use playhead as reference"}, "additive frame");
+    has(clip, {"character##addref"}, "additive character");
+    has(clip, {"none##addref"}, "additive none");
+    in(clip, {"Name##clip"});
+    s.key(ImGuiKey_A, true);
+    s.type("Waving");
+    s.key(ImGuiKey_Enter);
+    CHECK(a.state()->name == "Waving");
+    has(events, {"Add range (to end)"}, "add notify");
+    CHECK(a.state()->notifies.back().duration > 0 && a.state()->notifies.back().payload.empty());
+    a.player.seek(0);
+    in(events, {"go##n0"});
+    CHECK(a.player.time() == a.state()->notifies[0].time);
+    has(events, {"x##n1"}, "remove notify");
+    has(events, {"x##m0"}, "remove marker");
+    has(events, {"x##cstep"}, "remove curve");
+    for (const char* toggle : {"Mesh", "Skeleton", "X-ray"}) {
+        in(view, {toggle});
+        in(view, {toggle});
+    }
+    // The row above the panels.
+    const auto top = [&](const char* label) { s.press("##main", {label}); };
+    top("Undo");
+    const int undone = steps();
+    top("Redo");
+    CHECK(steps() == undone + 1 && !a.history().can_redo());
+    for (const auto& [button, dialog] : {std::pair{"New for Model...", "New Animation for a Model###file-dialog"}, std::pair{"New for Character...", "New Animation for a Character###file-dialog"},
+                                         std::pair{"Open...", "Open Animation###file-dialog"}, std::pair{"Save As...", "Save New Clip As###file-dialog"}}) {
+        top(button);
+        CHECK(Session::popup(dialog));
+        s.key(ImGuiKey_Escape);
+    }
+    top("Reset Layout");
+    while (steps() > so_far) a.history().undo();
+    a.layer = 0;
+    a.choose_joint(wrist);
+
     // Another character's clip.
-    in(retarget, {"Source Character..."});
+    in(retarget, {"Source character..."});
     CHECK(Session::popup("Source Character###file-dialog"));
     s.key(ImGuiKey_Escape);
     a.source_character = root / "Characters/goblin.omchar";
     a.source = std::make_unique<RetargetSource>(a.source_character, root / "Clips/Walking.omanim", root, s.editor.known());
     s.frames(3);
     CHECK(a.source_gpu);
-    in(retarget, {"Bake"});
+    in(retarget, {"Bake onto this character"});
     CHECK(a.state()->layers.back().name == "Retarget" && a.state()->layers.back().tracks.size() > 5 && a.error.empty());
 
     // Saved, and found again; the project knows the workspace.
@@ -1634,7 +2060,7 @@ void java_layout(const AppPaths& paths, Window& window) {
         s.frames(4);
         check_docked(s, *s.editor.workspaces().registry().find(workspace));
     };
-    constexpr const char *kView = "Model###model.view", *kProperties = "Model Properties###model.properties", *kFiles = "Project Browser###model.browser",
+    constexpr const char *kView = "Model Editor###model.view", *kProperties = "Model Properties###model.properties", *kFiles = "Project Browser###model.browser",
                          *kParts = "Parts###model.parts";
     const auto java_model = [&] {
         const ImGuiWindow *view = panel(kView), *left = panel(kProperties), *files = panel(kFiles), *right = panel(kParts);
@@ -1654,10 +2080,10 @@ void java_layout(const AppPaths& paths, Window& window) {
         java_model();
 
         show(s, AnimationWorkspace::kId);
-        const ImGuiDockNode* tabs = panel("Inspector###animation.inspector")->DockNode;
-        CHECK(tabs->Windows.Size == 5 && tabs->SelectedTabId == panel("Inspector###animation.inspector")->TabId);
-        CHECK(panel("Retarget###animation.retarget")->DockNode == tabs && panel("Animation###animation.view")->DockNode->IsCentralNode());
-        CHECK(panel("Joints###animation.joints")->Pos.y < panel("Layers###animation.layers")->Pos.y);
+        const ImGuiDockNode* tabs = panel("Key Inspector###animation.inspector")->DockNode;
+        CHECK(tabs->Windows.Size == 5 && tabs->SelectedTabId == panel("Key Inspector###animation.inspector")->TabId);
+        CHECK(panel("Retarget###animation.retarget")->DockNode == tabs && panel("Animation Viewport###animation.view")->DockNode->IsCentralNode());
+        CHECK(panel("Animation Joints###animation.joints")->Pos.y < panel("Animation Layers###animation.layers")->Pos.y);
         show(s, CharacterWorkspace::kId);
         CHECK(panel("Character###character.view")->DockNode->IsCentralNode() && panel("Pose###character.pose")->DockNode->Windows.Size == 4);
         show(s, GraphWorkspace::kId);
@@ -1710,19 +2136,116 @@ void preferences(const AppPaths& paths, Window& window) {
 
     s.key(ImGuiKey_Comma, true);
     CHECK(Session::popup("Preferences"));
-    s.press("##pages", {"Appearance"});
-    const ImVec4 dark = ImGui::GetStyle().Colors[ImGuiCol_WindowBg];
-    s.press("##page_", {"Mason Spectrum Light"});
-    CHECK(ImGui::GetStyle().Colors[ImGuiCol_WindowBg].x > dark.x + 0.5f);
-    s.press("##pages", {"Keyboard"});
-    s.press("##pages", {"Plugins"});
+    // What is changed on a page counts once it is applied.
+    const Preferences& kept = s.editor.preferences();
+    const auto page = [&](const char* id) { s.press("##Sidebar", {id}); };
+    const auto pick = [&](std::initializer_list<const char*> list, int item, const char* name) {
+        s.press("##Content", list);
+        popup_press(s, name, item);
+    };
+    page("Common##common");
+    const auto light = [] { return ImGui::GetStyle().Colors[ImGuiCol_WindowBg].x > 0.5f; };
+    pick({"common", "##Theme"}, 1, "Mason Spectrum Light");
+    CHECK(!light());
+    s.press("Preferences", {"Cancel"});
+    CHECK(!Session::popup("Preferences") && !light());
+    s.key(ImGuiKey_Comma, true);
+    pick({"common", "##Theme"}, 1, "Mason Spectrum Light");
+    pick({"common", "##UI Density"}, 2, "Comfortable");
+    s.press("Preferences", {"Apply"});
+    CHECK(Session::popup("Preferences") && light() && kept.text(pref::kDensity) == "comfortable" && ImGui::GetStyle().FontScaleMain == 1.2f);
+    s.press("##Content", {"common", "##VSync"});
+    s.press("##Content", {"common", "##Follow Display Scaling"});
+    s.press("##Content", {"common", "Reset to Defaults"});
+    s.press("Preferences", {"Apply"});
+    CHECK(!light() && kept.text(pref::kDensity) == "normal" && kept.flag(pref::kVsync, false) && !kept.flag(pref::kDisplayScale, true));
+
+    page("Model Editor##model_editor");
+    pick({"model_editor", "##Grid Snapping Increment"}, 2, "1/4 Block (0.25)");
+    pick({"model_editor", "##Display Mode"}, 0, "Manual Toggle");
+    s.press("Preferences", {"OK"});
+    CHECK(!Session::popup("Preferences") && kept.text(pref::kSnapStep) == "0.25" && kept.text(pref::kGizmoDisplay) == "MANUAL_TOGGLE");
+    // As the Java editor writes and reads them.
+    CHECK(kept.text(pref::kMouseSensitivity) == "3.0" && kept.text(pref::kPanSensitivity) == "1.0" && kept.text(pref::kVertexSize) == "5.0");
+    s.key(ImGuiKey_Comma, true);
+    s.press("##Content", {"model_editor", "Reset to Defaults"});
+    s.key(ImGuiKey_Escape);
+    CHECK(!Session::popup("Preferences") && kept.text(pref::kSnapStep) == "0.25");
+    s.key(ImGuiKey_Comma, true);
+    s.press("##Content", {"model_editor", "Reset to Defaults"});
+    s.press("Preferences", {"Apply"});
+    CHECK(kept.text(pref::kSnapStep) == "0.0625" && kept.text(pref::kGizmoDisplay) == "AUTO_SHOW_ON_SELECT");
+
+    page("Folders##folders");
+    s.press("##Content", {"folders", "##projectsFolder"});
+    s.key(ImGuiKey_A, true);
+    const fs::path elsewhere = paths.projects() / "Elsewhere";
+    s.type(to_utf8(elsewhere).c_str());
+    s.key(ImGuiKey_Escape);  // out of the field, not out of the window
+    CHECK(Session::popup("Preferences"));
+    s.press("##Content", {"folders", "Reset to Defaults"});
+    s.press("Preferences", {"Apply"});
+    CHECK(kept.text(pref::kProjectsFolder) == to_utf8(paths.projects()));
+
+    // Keys change at once; until they are applied, Cancel takes them back.
+    page("Keybinds##keybinds");
+    const auto key_of = [&](const char* command) { return kept.text(std::string(pref::kKeybindPrefix) + command); };
+    s.press("##Content", {"keybinds", "model.grab", "Rebind"});
+    CHECK(Session::popup("Capture Keybind##keyCapture"));
+    s.key(ImGuiKey_F11);  // nobody may have it
+    CHECK(Session::popup("Capture Keybind##keyCapture"));
+    s.key(ImGuiKey_Escape);
+    CHECK(!Session::popup("Capture Keybind##keyCapture") && Session::popup("Preferences") && key_of("model.grab").empty());
+    s.press("##Content", {"keybinds", "model.grab", "Rebind"});
+    s.key(ImGuiKey_Q);
+    CHECK(key_of("model.grab").empty());
+    s.answer("Capture Keybind##keyCapture", "Assign");
+    CHECK(key_of("model.grab") == "Q");
+    s.press("##Content", {"keybinds", "model.scale", "Rebind"});
+    s.key(ImGuiKey_Q);
+    s.key(ImGuiKey_Enter);
+    s.answer("Keybind Conflict##keybindConflict", "Cancel");
+    CHECK(key_of("model.scale").empty() && key_of("model.grab") == "Q");
+    s.press("##Content", {"keybinds", "model.scale", "Rebind"});
+    s.key(ImGuiKey_Q);
+    s.key(ImGuiKey_Enter);
+    s.answer("Keybind Conflict##keybindConflict", "Reassign");
+    CHECK(key_of("model.scale") == "Q" && key_of("model.grab") == "None");
+    s.press("##Content", {"keybinds", "model.grab", "Reset"});
+    CHECK(key_of("model.grab").empty());
+    s.press("Preferences", {"Cancel"});
+    CHECK(key_of("model.scale").empty() && key_of("model.grab").empty());
+    s.key(ImGuiKey_Comma, true);
+    s.press("##Content", {"keybinds", "model.grab", "Rebind"});
+    s.key(ImGuiKey_Q);
+    s.key(ImGuiKey_Enter);
+    s.press("Preferences", {"Apply"});
+    s.press("##Content", {"keybinds", "Reset to Defaults"});
+    CHECK(key_of("model.grab").empty());
+    s.press("Preferences", {"##TBClose"});
+    CHECK(!Session::popup("Preferences") && key_of("model.grab") == "Q");
+
+    s.run("editor.plugins");
+    CHECK(Session::window("##Content"));
+    // A game's folder: only one that is a checkout of it.
+    page("Stonebreak##page:stonebreak");
+    s.press("##Content", {"page:stonebreak", "resources", "##v"});
+    s.type("/nowhere");
+    s.press("Preferences", {"Apply"});
+    CHECK(s.editor.plugins().setting("stonebreak", "resources").empty());
+    s.press("##Content", {"page:stonebreak", "resources", "Clear"});
+    s.press("##Content", {"page:stonebreak", "resources", "Browse..."});
+    CHECK(Session::popup("Choose a Folder###file-dialog"));
+    s.key(ImGuiKey_Escape);
+    CHECK(!Session::popup("Choose a Folder###file-dialog"));
+
     // A page a plugin describes: typed into, applied, kept.
-    s.press("##pages", {"Hello"});
-    s.press("##page_", {"name", "##v"});
+    page("Hello##page:hello");
+    s.press("##Content", {"page:hello", "name", "##v"});
     s.key(ImGuiKey_A, true);
     s.type("you");
     s.key(ImGuiKey_Enter);
-    s.press("##page_", {"Apply"});
+    s.press("Preferences", {"OK"});
     CHECK(s.editor.plugins().setting("hello", "name") == "you");
     CHECK(read_file(paths.plugin_settings() / "hello.properties").value_or("").contains("name=you"));
 }

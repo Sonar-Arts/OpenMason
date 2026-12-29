@@ -54,7 +54,6 @@ public:
     OpenMesh* active() const { return static_cast<OpenMesh*>(documents_.active()); }
 
     // ---- Commands. Each does nothing when there is nothing for it to do.
-    void frame();
     void fit();         // the Java editor's: one direction, the distance stays
     void reset_view();
     void set_mode(MeshMode mode);
@@ -138,8 +137,11 @@ private:
     void draw_parts(OpenMesh& m);
     void start_rename(const std::string& id, const std::string& name) { renaming_ = id, name_ = name, rename_starts_ = true; }
     void draw_part(OpenMesh& m, const MeshState& s, std::size_t part);
-    void draw_new_part(OpenMesh& m);
     void draw_transform(OpenMesh& m, const MeshState& s);
+
+    // mesh_shapes.cpp
+    void draw_add_part_pane(OpenMesh& m);
+    void add_part(OpenMesh& m);
 
     // mesh_properties.cpp
     void draw_properties(OpenMesh* m);  // with its window
@@ -160,9 +162,8 @@ private:
     ViewOptions options_;
     PanelState shown_;
     bool shows_parts_ = true;
-    enum class Pane { none, camera, rendering, transform };
+    enum class Pane { none, camera, rendering, transform, add_part };
     Pane pane_ = Pane::none;  // over the left edge of the view
-    static constexpr float kPaneWidth = 220;
     bool over_pane_ = false;
     ViewportState stored_;  // as the project has them
     MeshMarks marks_;
@@ -175,14 +176,14 @@ private:
     const OpenMesh* seen_ = nullptr;
     std::vector<std::string> seen_parts_;
     bool overridden_ = false;  // by the key, until something else is chosen
-    std::string snap_setting_;
+    std::optional<std::string> snap_setting_;  // none: not looked at yet
     bool shows_gizmo_ = false, shows_edges_ = false, snaps_ = false;
     float snap_step_ = 0.5f;
     // What somebody is typing or choosing in the panels.
     std::string renaming_, name_;
     bool rename_starts_ = false;
-    int shape_ = 0;
-    std::array<float, 3> size_{1, 1, 1};
+    int shape_ = 0;  // for a new part, with its name
+    std::string part_name_;
     float smooth_angle_ = 30;
     bool shows_placement_ = true, shows_texture_ = true, shows_face_material_ = true, shows_shading_ = false;  // sections that are open
 };

@@ -23,7 +23,7 @@ static void mesh_in(Session& s, OpenMesh& m, const char* panel, std::initializer
 }
 
 // Ordinary ImGui popups have a generated window name; their open-popup entry has the window to press in.
-static void mesh_popup_press(Session& s, const char* label, int index = -1) {
+static void popup_press(Session& s, const char* label, int index = -1) {
     ImGuiWindow* p = GImGui->OpenPopupStack.Size > 0 ? GImGui->OpenPopupStack.back().Window : nullptr;
     CHECK(p != nullptr);
     if (!p) return;
@@ -34,7 +34,7 @@ static void mesh_popup_press(Session& s, const char* label, int index = -1) {
 }
 
 static void mesh_mode(Session& s, OpenMesh& m, MeshMode mode) {
-    ImGui::SetWindowFocus("Model###model.view");  // in a panel Tab goes to its next field
+    ImGui::SetWindowFocus("Model Editor###model.view");  // in a panel Tab goes to its next field
     s.frames(1);
     for (int i = 0; i < 4 && m.selection.mode() != mode; ++i) s.key(ImGuiKey_Tab);
     CHECK(m.selection.mode() == mode);
@@ -44,7 +44,7 @@ static void mesh_clear_parts(Session& s, MeshWorkspace& w) {
     OpenMesh* m = w.active();
     if (!m) return;
     if (m->selection.mode() != MeshMode::none) mesh_mode(s, *m, MeshMode::none);
-    const ImGuiWindow* view = Session::window("Model###model.view");
+    const ImGuiWindow* view = Session::window("Model Editor###model.view");
     if (view) {
         s.move({view->InnerRect.Max.x - 16, view->InnerRect.Max.y - 16});
         s.frames(2);
@@ -164,12 +164,12 @@ void models(const AppPaths& paths, Window& window) {
     s.frames(3);
     mesh_clean(m);
 
-    // 2. Add a cylinder through the popup, then use the commands for undo and redo.
-    mesh_in(s, *m, "Parts###model.parts", {"New Part"});
-    CHECK(GImGui->OpenPopupStack.Size > 0);
-    mesh_popup_press(s, "Shape");
-    mesh_popup_press(s, "Cylinder", MED_CYLINDER);
-    mesh_popup_press(s, "Add Cylinder");
+    // 2. Add a cylinder in the pane over the view, then use the commands for undo and redo.
+    mesh_in(s, *m, "Parts###model.parts", {"+ Part"});
+    CHECK(Session::window("##pane"));
+    s.press("##pane", {"Cylinder"});
+    s.press("##pane", {"Add Part"});
+    CHECK(!Session::window("##pane"));
     CHECK(m->state()->parts.size() == 2 && m->state()->parts[1].name == "Cylinder");
     if (m->state()->parts.size() != 2) {
         mesh_clean(m);
@@ -260,7 +260,7 @@ void models(const AppPaths& paths, Window& window) {
         CHECK(mesh_steps(*m) == escape_steps);
     }
     mesh_clear_parts(s, w);
-    w.frame();
+    w.reset_view();
     m->camera.set(4, 30, 30, 45);
     s.frames(3);
     mesh_clean(m);
@@ -354,7 +354,7 @@ void models(const AppPaths& paths, Window& window) {
     CHECK(!m->tool && mesh_position(*m, chosen) == stayed && mesh_steps(*m) == cancel_steps);
     s.frames(2);
 
-    mesh_in(s, *m, "Model###model.view", {"Snap"});
+    mesh_in(s, *m, "Model Editor###model.view", {"Snap"});
     const Vec3 snap_before = mesh_position(*m, chosen);
     s.move(w.on_screen(snap_before));
     s.key(ImGuiKey_G);
@@ -372,27 +372,27 @@ void models(const AppPaths& paths, Window& window) {
         CHECK(std::abs(amount - std::round(static_cast<double>(amount))) < 1e-3);
     }
     CHECK(snapped != snap_before && m->history().undo_label() == "Move Vertices");
-    mesh_in(s, *m, "Model###model.view", {"Snap"});
+    mesh_in(s, *m, "Model Editor###model.view", {"Snap"});
 
     // The panels over the view come and go with their buttons, and a click on one is none on the model.
-    mesh_in(s, *m, "Model###model.view", {"Transform"});
+    mesh_in(s, *m, "Model Editor###model.view", {"Transform"});
     CHECK(Session::window("##pane"));
     if (const ImGuiWindow* pane = Session::window("##pane")) {
         const auto was = m->selection.chosen();
         s.click({pane->Pos.x + pane->Size.x / 2, pane->Pos.y + pane->Size.y - 20});
         CHECK(m->selection.chosen() == was);
     }
-    mesh_in(s, *m, "Model###model.view", {"Transform"});
+    mesh_in(s, *m, "Model Editor###model.view", {"Transform"});
     s.frames(3);
     CHECK(!Session::window("##pane"));
-    mesh_in(s, *m, "Model###model.view", {"Rotate"});
+    mesh_in(s, *m, "Model Editor###model.view", {"Rotate"});
     CHECK(w.gizmo().mode == Gizmo::Mode::turn);
-    mesh_in(s, *m, "Model###model.view", {"Move"});
+    mesh_in(s, *m, "Model Editor###model.view", {"Move"});
     CHECK(w.gizmo().mode == Gizmo::Mode::move);
 
     // The Java editor's "Fit": one direction, at the distance there was.
     m->camera.set(9, 30, 30, 45);
-    mesh_in(s, *m, "Model###model.view", {"Fit"});
+    mesh_in(s, *m, "Model Editor###model.view", {"Fit"});
     CHECK(m->camera.yaw() == 45 && m->camera.pitch() == -30 && m->camera.distance() == 9);
     // The gizmo shows while a part is chosen; its key overrides that until something else is.
     const auto parts = m->parts;
@@ -410,7 +410,7 @@ void models(const AppPaths& paths, Window& window) {
 
     m->camera.set(9, 30, 30, 45);
     s.frames(3);
-    const ImGuiWindow* view_panel = Session::window("Model###model.view");
+    const ImGuiWindow* view_panel = Session::window("Model Editor###model.view");
     CHECK(view_panel != nullptr);
     if (view_panel) {
         const float bar = ImGui::GetFontSize() * 7;  // the toolbar's rows
@@ -582,15 +582,15 @@ void models(const AppPaths& paths, Window& window) {
     CHECK(m->unsaved());
     s.editor.workspaces().ask_to_close(MeshWorkspace::kId);
     s.frames(3);
-    CHECK(Session::popup("Unsaved Changes"));
-    s.answer("Unsaved Changes", "Cancel");
+    CHECK(Session::popup("Unsaved Model"));
+    s.answer("Unsaved Model", "Cancel");
     CHECK(s.editor.workspaces().is_open(MeshWorkspace::kId) && w.documents()->all().size() == 1 && m->unsaved());
     s.run("edit.undo");
     CHECK(!m->unsaved());
     mesh_clean(m);
 
     // 11. The Model grid is independent of the Viewer grid and survives later project saves.
-    mesh_in(s, *m, "Model###model.view", {"Grid"});
+    mesh_in(s, *m, "Model Editor###model.view", {"Grid"});
     CHECK(!w.options().grid && s.editor.viewer().options().grid);
     s.run("project.save");
     const auto grid_bytes = read_file(project_file);
@@ -630,7 +630,7 @@ void models(const AppPaths& paths, Window& window) {
         }
     }
     CHECK(found);
-    const ImGuiWindow* empty_view = Session::window("Model###model.view");
+    const ImGuiWindow* empty_view = Session::window("Model Editor###model.view");
     CHECK(empty_view != nullptr);
     if (found && empty_view) {
         const ImVec2 to = empty_view->InnerRect.GetCenter();
@@ -647,4 +647,37 @@ void models(const AppPaths& paths, Window& window) {
     m = w.active();
     CHECK(s.editor.workspaces().active() == MeshWorkspace::kId && m && m->path() == file && same_counts(*m));
     mesh_clean(m);
+
+    // 13. Import: options, the model opens by itself with its clips beside it, and a summary; one that cannot be read says why.
+    const fs::path fixtures = fs::path(MASON_EDITOR_FIXTURES).parent_path() / "import";
+    const auto import_file = [&](const char* name) {
+        s.run("model.import");
+        s.press("Import Model###file-dialog", {"##path"});
+        s.key(ImGuiKey_A, true);
+        s.type(to_utf8(fixtures / name).c_str());
+        s.key(ImGuiKey_Enter);
+        CHECK(Session::popup("Import Model##modelImportOptions"));
+    };
+    const auto finished = [&] {
+        for (int i = 0; i < 500 && !Session::popup("Import Finished##modelImportSummary"); ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            s.frames(1);
+        }
+        return Session::popup("Import Finished##modelImportSummary");
+    };
+    import_file("animation.gltf");
+    s.answer("Import Model##modelImportOptions", "Cancel");
+    CHECK(!Session::popup("Import Model##modelImportOptions") && w.active() == m);
+    import_file("animation.gltf");
+    s.press("Import Model##modelImportOptions", {"Vertex groups"});
+    s.answer("Import Model##modelImportOptions", "Import");
+    CHECK(finished() && w.active() != m && w.active()->unsaved() && w.active()->title() == "animation");
+    CHECK(fs::exists(project_file.parent_path() / "Animations") && s.editor.status().contains("clip(s) saved"));
+    s.answer("Import Finished##modelImportSummary", "Close");
+    const OpenMesh* const imported = w.active();
+    import_file("bad_json.gltf");
+    s.answer("Import Model##modelImportOptions", "Import");
+    CHECK(finished() && w.active() == imported && s.editor.status().starts_with("Import failed: "));
+    s.answer("Import Finished##modelImportSummary", "Close");
+    CHECK(!Session::popup("Import Finished##modelImportSummary"));
 }

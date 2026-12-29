@@ -40,6 +40,18 @@ std::vector<std::string> texts(const Value& v) {
     return out;
 }
 
+// JSON without the space between its parts.
+std::string on_one_line(const std::string& json) {
+    std::string out;
+    bool quoted = false, escaped = false;
+    for (const char c : json) {
+        if (quoted || !(c == ' ' || c == '\n' || c == '\t' || c == '\r')) out += c;
+        if (c == '"' && !escaped) quoted = !quoted;
+        escaped = quoted && c == '\\' && !escaped;
+    }
+    return out;
+}
+
 std::string text_of(const Bytes& b) {
     if (!b) refused();
     return {reinterpret_cast<const char*>(cc_bytes_data(b.get())), static_cast<std::size_t>(cc_bytes_size(b.get()))};
@@ -54,8 +66,8 @@ Clip read_clip(const std::string& bytes) {
 bool is_character(const fs::path& file) { return lower(to_utf8(file.extension())) == CharacterDocument::kExtension; }
 
 // The file a clip means: absolute, beside it, in the project; or, a name alone, a model of that name anywhere in the project.
-fs::path find_model(const std::string& reference, const fs::path& folder, const fs::path& project, const Contributions& known) {
-    if (reference.empty()) throw ModelWanted("It names no model");
+fs::path find_model(const std::string& reference, const std::string& clip, const fs::path& folder, const fs::path& project, const Contributions& known) {
+    if (reference.empty()) throw ModelWanted(clip + " names no model (modelRef): choose the model to animate");
     const fs::path named = from_utf8(reference);
     std::error_code ec;
     if (named.is_absolute() && fs::is_regular_file(named, ec)) return normalized(named);
@@ -70,7 +82,7 @@ fs::path find_model(const std::string& reference, const fs::path& folder, const 
             if (to_utf8(p.stem()) == reference && (is_character(p) || ModelFile::can_open(p, known)) && it->is_regular_file(ec)) found.push_back(p);
         }
     }
-    if (found.empty()) throw ModelWanted("Its model " + reference + " is not there");
+    if (found.empty()) throw ModelWanted("model '" + reference + "' of " + clip + " not found: choose the model to animate");
     return normalized(*std::ranges::min_element(found));
 }
 
@@ -99,7 +111,7 @@ AnimationDocument::AnimationDocument(const Source& source, const fs::path& model
         if (cm_clip_header_set(start.get(), &h) < 0 || cm_clip_set_string(start.get(), CM_FIELD_NAME, source.name.c_str()) < 0) refused();
     }
     own_model_ = model.empty();
-    model_path_ = own_model_ ? find_model(cm_clip_get_string(start.get(), CM_FIELD_MODEL_REF), folder_, project, known) : normalized(model);
+    model_path_ = own_model_ ? find_model(cm_clip_get_string(start.get(), CM_FIELD_MODEL_REF), source.file.empty() ? source.name : to_utf8(source.file.filename()), folder_, project, known) : normalized(model);
     try {
         model_ = std::make_shared<CharacterDocument>(model_path_, project, known);
     } catch (const std::exception& e) {
@@ -173,7 +185,7 @@ std::shared_ptr<const AnimationState> AnimationDocument::state() const {
         s->effectors.push_back(std::move(effector));
     }
     for (const Value& n : list_of(v["notifies"])) {
-        s->notifies.push_back({n["name"].as_string(), n.find("payload") ? write_json(n["payload"]) : "", number(n["time"]), number(n["duration"])});
+        s->notifies.push_back({n["name"].as_string(), n.find("payload") ? on_one_line(write_json(n["payload"])) : "", number(n["time"]), number(n["duration"])});
     }
     for (const Value& m : list_of(v["markers"])) s->markers.push_back({m["name"].as_string(), number(m["time"])});
     for (const Value& c : list_of(v["curves"])) s->curves.push_back({c["name"].as_string(), keys_of(c["keys"])});
@@ -208,7 +220,7 @@ void AnimationDocument::key(int layer, int joint, float time) {
     const Local v = layer_value(layer, joint, time);
     const auto& j = model_->joints().at(static_cast<std::size_t>(joint));
     const std::span all(v);
-    edit("Key " + j.label(), {},
+    edit("key " + j.label(), {},
          {operation("key", {{"layer", state()->layers.at(static_cast<std::size_t>(layer)).name}, {"joint", j.id}, {"time", time},
                             {"pos", list(all.first(3))}, {"rot", list(all.subspan(3, 3))}, {"scale", list(all.last(3))}})});
 }
@@ -221,7 +233,7 @@ std::string AnimationDocument::add_layer(const std::string& name, bool additive)
         if (!std::ranges::contains(s->layers, next, &AnimationState::Layer::name)) made = std::move(next);
     }
     if (std::ranges::contains(s->layers, made, &AnimationState::Layer::name)) throw std::runtime_error("There is a layer " + made);
-    edit("Add " + made, {}, {operation("layer", {{"name", made}, {"mode", additive ? "additive" : "override"}})});
+    edit("add layer " + made, {}, {operation("layer", {{"name", made}, {"mode", additive ? "additive" : "override"}})});
     return made;
 }
 
@@ -244,14 +256,14 @@ std::string AnimationDocument::add_limb(int end) {
     const auto& middle = joints[static_cast<std::size_t>(above(end))];
     const auto& upper = joints[static_cast<std::size_t>(above(above(end)))];
     const std::string name = "IK " + last.label();
-    edit("Add " + name, {}, {operation("effector", {{"name", name}, {"kind", "twoBone"}, {"upper", upper.id}, {"mid", middle.id}, {"end", last.id}})});
+    edit("add effector", {}, {operation("effector", {{"name", name}, {"kind", "twoBone"}, {"upper", upper.id}, {"mid", middle.id}, {"end", last.id}})});
     return name;
 }
 
 std::string AnimationDocument::add_look_at(int joint) {
     const auto& j = model_->joints().at(static_cast<std::size_t>(joint));
     const std::string name = "Aim " + j.label();
-    edit("Add " + name, {}, {operation("effector", {{"name", name}, {"kind", "aim"}, {"joints", Array{j.id}}, {"axis", Array{0, 0, -1}}})});
+    edit("add look-at", {}, {operation("effector", {{"name", name}, {"kind", "aim"}, {"joints", Array{j.id}}, {"axis", Array{0, 0, -1}}})});
     return name;
 }
 

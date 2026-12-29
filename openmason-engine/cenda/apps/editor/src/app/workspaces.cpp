@@ -7,6 +7,8 @@
 #include <imgui_internal.h>
 
 #include <algorithm>
+#include <cmath>
+#include <utility>
 
 namespace mason::editor {
 
@@ -146,25 +148,62 @@ void Workspaces::draw_dock(WorkspaceInfo& w, float seconds) {
     w.workspace->draw_panels(seconds, true);
 }
 
-void Workspaces::draw(float seconds) {
-    const std::string front_before = active_;
-    const std::set<std::string> detached_before = detached_;
-    std::string wanted_close;
+namespace {
+
+std::string own_window(const WorkspaceInfo& w) { return "Open Mason Toolset - " + w.title + "###own-" + w.id; }
+
+void cross(ImDrawList& draw, ImVec2 c, float r, ImU32 color) {
+    draw.AddLine({c.x - r, c.y - r}, {c.x + r, c.y + r}, color, 1.3f);
+    draw.AddLine({c.x + r, c.y - r}, {c.x - r, c.y + r}, color, 1.3f);
+}
+
+// A box with an arrow that leaves it: this lives in another window.
+void out_of_box(ImDrawList& draw, ImVec2 at, float s, ImU32 color) {
+    const auto line = [&](float x0, float y0, float x1, float y1) {
+        draw.AddLine({at.x + s * x0, at.y + s * y0}, {at.x + s * x1, at.y + s * y1}, color, 1.3f);
+    };
+    line(0.45f, 0.2f, 0, 0.2f), line(0, 0.2f, 0, 1), line(0, 1, 0.8f, 1), line(0.8f, 1, 0.8f, 0.55f);
+    line(0.4f, 0.6f, 1, 0), line(1, 0, 0.58f, 0), line(1, 0, 1, 0.42f);
+}
+
+}  // namespace
+
+WorkspaceInfo* Workspaces::draw_tabs(std::string& wanted_close) {
     WorkspaceInfo* front = nullptr;
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, {14, 5});
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemInnerSpacing, {2, 4});
+    const float close_width = std::exchange(ImGui::GetStyle().TabCloseButtonMinWidthUnselected, -1.f);  // always there
+    const auto close_item = [&](const WorkspaceInfo& w) {
+        if (!w.closable) return;
+        ImGui::Separator();
+        if (ImGui::MenuItem(("Close " + w.title).c_str())) wanted_close = w.id;
+    };
     {
         const RightClickGuard guard;
-        if (ImGui::BeginTabBar("##workspaces", ImGuiTabBarFlags_Reorderable | ImGuiTabBarFlags_FittingPolicyScroll)) {
+        if (ImGui::BeginTabBar("##workspaces", ImGuiTabBarFlags_FittingPolicyScroll)) {
+            const auto attached = std::ranges::count_if(open_, [&](const std::string& id) { return !detached_.contains(id); });
             for (WorkspaceInfo* w : registry_.all()) {
                 if (!open_.contains(w->id) || detached_.contains(w->id)) continue;
+                const bool can_detach = attached > 1;  // the main window keeps one
                 bool keep = true;
-                const ImGuiTabItemFlags flags = select_ == w->id ? ImGuiTabItemFlags_SetSelected : 0;
+                const ImGuiTabItemFlags flags = ImGuiTabItemFlags_NoReorder | (select_ == w->id ? ImGuiTabItemFlags_SetSelected : 0);
                 const bool selected = ImGui::BeginTabItem((w->title + "###" + w->id).c_str(), w->closable ? &keep : nullptr, flags);
+                if (ImGui::IsItemHovered() && !ImGui::IsMouseDragging(ImGuiMouseButton_Left) && !w->description.empty()) {
+                    ImGui::SetTooltip("%s", w->description.c_str());
+                }
+                if (can_detach && ImGui::IsItemActive() && std::abs(ImGui::GetMouseDragDelta(ImGuiMouseButton_Left).y) > 24) {
+                    torn_off_[w->id] = ImGui::GetMousePos();
+                    ImGui::ResetMouseDragDelta(ImGuiMouseButton_Left);
+                    detached_.insert(w->id);
+                }
                 const std::string popup = "##menu-" + w->id;
                 guard.menu(popup.c_str());
                 if (ImGui::BeginPopup(popup.c_str())) {
-                    if (ImGui::MenuItem("Open in Own Window")) detached_.insert(w->id);
-                    if (ImGui::MenuItem("Reset Layout")) reset_layout(w->id);
-                    if (w->closable && ImGui::MenuItem("Close")) keep = false;
+                    if (ImGui::MenuItem("Open in New Window", "", false, can_detach)) detached_.insert(w->id);
+                    if (!can_detach && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+                        ImGui::SetTooltip("The main window keeps at least one tab:\ndock another one back first");
+                    }
+                    close_item(*w);
                     ImGui::EndPopup();
                 }
                 if (selected) {
@@ -173,36 +212,97 @@ void Workspaces::draw(float seconds) {
                 }
                 if (!keep) wanted_close = w->id;
             }
+            for (WorkspaceInfo* w : registry_.all()) {
+                if (!open_.contains(w->id) || !detached_.contains(w->id)) continue;
+                draw_detached_tab(*w, wanted_close);
+                const std::string popup = "##out-menu-" + w->id;
+                guard.menu(popup.c_str());
+                if (ImGui::BeginPopup(popup.c_str())) {
+                    if (ImGui::MenuItem("Dock Back into Main Window")) detached_.erase(w->id), select_ = w->id;
+                    close_item(*w);
+                    ImGui::EndPopup();
+                }
+            }
             ImGui::EndTabBar();
         }
     }
-    select_.clear();
-    active_ = front ? front->id : "";
-    if (front) draw_dock(*front, seconds);
-    else hint("No workspace is open. The View menu lists them.");
+    ImGui::GetStyle().TabCloseButtonMinWidthUnselected = close_width;
+    ImGui::PopStyleVar(2);
+    return front;
+}
+
+void Workspaces::draw_detached_tab(WorkspaceInfo& w, std::string& wanted_close) {
+    // The spaces make room for the pictures.
+    const bool pressed = ImGui::TabItemButton((w.title + (w.closable ? "     " : "  ") + "###out-" + w.id).c_str(), ImGuiTabItemFlags_Trailing | ImGuiTabItemFlags_NoTooltip);
+    const ImVec2 low = ImGui::GetItemRectMin(), high = ImGui::GetItemRectMax();
+    const bool hovered = ImGui::IsItemHovered();
+    ImDrawList& draw = *ImGui::GetWindowDrawList();
+    const ImU32 text = ImGui::GetColorU32(ImGuiCol_Text);
+    float right = high.x - ImGui::GetStyle().FramePadding.x;
+    bool over_close = false;
+    if (w.closable) {
+        const float box = ImGui::GetFontSize();
+        const ImVec2 at{right - box, (low.y + high.y - box) / 2}, middle{at.x + box / 2, at.y + box / 2};
+        over_close = hovered && ImGui::IsMouseHoveringRect(at, {at.x + box, at.y + box});
+        if (over_close) draw.AddCircleFilled(middle, box / 2, ImGui::GetColorU32(ImGui::IsMouseDown(ImGuiMouseButton_Left) ? ImGuiCol_ButtonActive : ImGuiCol_ButtonHovered));
+        cross(draw, middle, box * 0.25f, text);
+        right = at.x - ImGui::GetStyle().ItemInnerSpacing.x;
+    }
+    const float size = ImGui::GetFontSize() * 0.72f;
+    out_of_box(draw, {right - size, (low.y + high.y - size) / 2}, size, text);
+    if (pressed) (over_close ? wanted_close : raise_) = w.id;
+    if (hovered) ImGui::SetTooltip("%s", (over_close ? "Close " + w.title : w.title + " is in its own window").c_str());
+}
+
+// Which the desktop's window manager decorates and moves.
+void Workspaces::draw_own_window(WorkspaceInfo& w, float seconds) {
+    ImGuiWindowClass own;
+    own.ViewportFlagsOverrideClear = ImGuiViewportFlags_NoDecoration | ImGuiViewportFlags_NoTaskBarIcon;
+    own.ViewportFlagsOverrideSet = ImGuiViewportFlags_NoAutoMerge;
+    constexpr ImVec2 kSize{1440, 900};
+    if (const auto torn = torn_off_.find(w.id); torn != torn_off_.end()) {
+        ImGui::SetNextWindowPos({torn->second.x - 120, torn->second.y - 16});
+        torn_off_.erase(torn);
+    } else {
+        const ImVec2 middle = ImGui::GetMainViewport()->GetCenter();
+        ImGui::SetNextWindowPos({middle.x - kSize.x / 2, middle.y - kSize.y / 2}, ImGuiCond_FirstUseEver);
+    }
+    ImGui::SetNextWindowSize(kSize, ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowClass(&own);
+    const bool raise = raise_ == w.id;
+    if (raise) raise_.clear(), ImGui::SetNextWindowFocus();
+    bool keep = true;
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {4, 2});
+    const bool visible = ImGui::Begin(own_window(w).c_str(), &keep,
+                                      ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+    ImGui::PopStyleVar();
+    if (ImGuiViewport* const v = ImGui::GetWindowViewport(); raise && v != ImGui::GetMainViewport() && v->PlatformWindowCreated) {
+        if (const auto focus = ImGui::GetPlatformIO().Platform_SetWindowFocus) focus(v);
+    }
+    if (visible) draw_dock(w, seconds);
+    else w.workspace->draw_panels(seconds, false);
+    ImGui::End();
+    if (!keep) {
+        detached_.erase(w.id);
+        if (w.closable) select_ = w.id;
+    }
+}
+
+void Workspaces::draw(float seconds) {
+    const std::string front_before = active_;
+    const std::set<std::string> detached_before = detached_;
+    std::string wanted_close;
+    const std::string asked = select_;
+    WorkspaceInfo* const front = draw_tabs(wanted_close);
+    if (select_ == asked) select_.clear();  // else a tab's menu chose one, for the next frame
+    active_ = front && !detached_.contains(front->id) ? front->id : "";
+    if (front && active_ == front->id) draw_dock(*front, seconds);
+    else if (!front) hint("No workspace is open. The Tools menu lists them.");
 
     for (WorkspaceInfo* w : registry_.all()) {
-        if (!open_.contains(w->id) || w == front) continue;
-        if (!detached_.contains(w->id)) {
-            w->workspace->draw_panels(seconds, false);
-            continue;
-        }
-        // A window the desktop's window manager decorates and moves.
-        ImGuiWindowClass own;
-        own.ViewportFlagsOverrideClear = ImGuiViewportFlags_NoDecoration | ImGuiViewportFlags_NoTaskBarIcon;
-        own.ViewportFlagsOverrideSet = ImGuiViewportFlags_NoAutoMerge;
-        ImGui::SetNextWindowClass(&own);
-        const ImVec2 main = ImGui::GetMainViewport()->Size;
-        ImGui::SetNextWindowSize({main.x * 0.7f, main.y * 0.7f}, ImGuiCond_FirstUseEver);
-        bool keep = true;
-        const bool visible = ImGui::Begin((w->title + " - Open Mason###own-" + w->id).c_str(), &keep, ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoCollapse);
-        if (visible) draw_dock(*w, seconds);
+        if (!open_.contains(w->id) || w->id == active_) continue;
+        if (detached_.contains(w->id)) draw_own_window(*w, seconds);
         else w->workspace->draw_panels(seconds, false);
-        ImGui::End();
-        if (!keep) {
-            detached_.erase(w->id);
-            select_ = w->id;
-        }
     }
     if (!wanted_close.empty()) ask_to_close(wanted_close);
     if (on_change && (active_ != front_before || detached_ != detached_before)) on_change();

@@ -31,12 +31,6 @@ public:
         const mdd_style s = style(color, pixels);
         mdd_points(into_, at, 1, &s);
     }
-    void circle(const Point& center, float radius, const Color& color) {
-        const double at[] = {center[0], center[1], center[2]};
-        constexpr float up[] = {0, 1, 0};
-        const mdd_style s = style(color, 1);
-        mdd_circle(into_, at, up, static_cast<double>(radius), &s);
-    }
 
 private:
     mdd_style style(const Color& c, float width) const { return {{c[0], c[1], c[2], c[3]}, width, 0, flags_, 0}; }
@@ -49,8 +43,15 @@ void draw_capsule(Pen& pen, const cc_overlay_capsule& c) {
     if (c.radius <= 0 || c.height <= 0) return;
     const float x = c.base[0], z = c.base[2], r = c.radius;
     const float low = c.base[1] + std::min(r, c.height / 2), high = c.base[1] + std::max(c.height - r, c.height / 2);
-    pen.circle({x, low, z}, r, kCapsule);
-    pen.circle({x, high, z}, r, kCapsule);
+    constexpr int sides = 32;  // of a rim
+    const auto rim = [&](int side, float height) -> Point {
+        const double a = std::numbers::pi * 2 * side / sides;
+        return {x + static_cast<float>(std::cos(a)) * r, height, z + static_cast<float>(std::sin(a)) * r};
+    };
+    for (int i = 0; i < sides; ++i) {
+        pen.line(rim(i, low), rim(i + 1, low), kCapsule);
+        pen.line(rim(i, high), rim(i + 1, high), kCapsule);
+    }
     constexpr int steps = 8;  // of the arc from the rim to a pole
     for (int side = 0; side < 4; ++side) {
         const float dx = side == 0 ? r : side == 2 ? -r : 0, dz = side == 1 ? r : side == 3 ? -r : 0;
@@ -66,7 +67,7 @@ void draw_capsule(Pen& pen, const cc_overlay_capsule& c) {
     }
 }
 
-void draw_socket(Pen& pen, const cc_overlay_socket& s, bool chosen, float size) {
+void draw_axes(Pen& pen, const cc_overlay_socket& s, float size) {
     const float* const m = s.matrix;
     const Point at{m[12], m[13], m[14]};
     for (std::size_t a = 0; a < 3; ++a) {
@@ -76,7 +77,6 @@ void draw_socket(Pen& pen, const cc_overlay_socket& s, bool chosen, float size) 
         const float k = size / length;
         pen.line(at, {at[0] + axis[0] * k, at[1] + axis[1] * k, at[2] + axis[2] * k}, kAxes[a]);
     }
-    pen.point(at, chosen ? kChosen : kSocket, chosen ? 11 : 8);
 }
 
 }  // namespace
@@ -106,16 +106,22 @@ void draw_character(const CharacterDocument& character, const CharacterState& st
     each_joint([&](const cc_overlay_joint& j, bool bone, const Color& color, bool) {
         if (bone) pen.line(std::to_array(j.point), std::to_array(j.tail), color);
     });
-    for (const cc_overlay_segment& s : std::span(cc_overlay_segments(o), static_cast<std::size_t>(cc_overlay_segment_count(o)))) {
-        const bool chain = s.kind == CC_OVERLAY_CHAIN;
-        if (chain ? !shapes.chains : !shapes.lines) continue;
-        pen.line(std::to_array(s.a), std::to_array(s.b),
-                 chain ? chain_color(static_cast<std::size_t>(std::max(0, s.index))) : s.kind == CC_OVERLAY_EYE_LINE ? kEyes : kHips);
+    const std::span segments(cc_overlay_segments(o), static_cast<std::size_t>(cc_overlay_segment_count(o)));
+    for (const cc_overlay_segment& s : segments) {
+        if (shapes.chains && s.kind == CC_OVERLAY_CHAIN) pen.line(std::to_array(s.a), std::to_array(s.b), chain_color(static_cast<std::size_t>(std::max(0, s.index))));
     }
+    for (const cc_overlay_segment& s : segments) {
+        if (shapes.lines && s.kind != CC_OVERLAY_CHAIN) pen.line(std::to_array(s.a), std::to_array(s.b), s.kind == CC_OVERLAY_EYE_LINE ? kEyes : kHips);
+    }
+    const std::span sockets(cc_overlay_sockets(o), shapes.sockets ? static_cast<std::size_t>(cc_overlay_socket_count(o)) : 0);
+    for (const cc_overlay_socket& s : sockets) draw_axes(pen, s, shapes.socket_size);
     if (shapes.capsule) draw_capsule(pen, *cc_overlay_get_capsule(o));
     each_joint([&](const cc_overlay_joint& j, bool, const Color& color, bool large) { pen.point(std::to_array(j.point), color, large ? 9 : 5); });
-    for (const cc_overlay_socket& s : std::span(cc_overlay_sockets(o), static_cast<std::size_t>(cc_overlay_socket_count(o)))) {
-        if (shapes.sockets) draw_socket(pen, s, s.index == shapes.socket, shapes.socket_size);
+    for (std::size_t i = 0; i < sockets.size(); ++i) {
+        // As in the Java editor by its place here, which is another one after a socket whose joint is not there.
+        const bool chosen = static_cast<int>(i) == shapes.socket;
+        const float* const m = sockets[i].matrix;
+        pen.point({m[12], m[13], m[14]}, chosen ? kChosen : kSocket, chosen ? 11 : 8);
     }
 }
 

@@ -12,6 +12,7 @@
 
 #include <imgui.h>
 
+#include <map>
 #include <set>
 #include <span>
 
@@ -64,6 +65,7 @@ struct WorkspaceInfo {
     bool closable = true;
     int layout_version = 1;
     std::shared_ptr<Workspace> workspace;
+    std::string description = {};  // the tooltip of its tab
     std::string session = {};  // its name in projects: that of the Java editor's workspace it stands for; "" = not recorded
 };
 
@@ -107,6 +109,11 @@ public:
     static void dock_tabs(ImGuiID node, std::initializer_list<const char*> panels) { dock_tabs(node, std::span(panels.begin(), panels.size())); }
 
 private:
+    // The strip of tabs, as in the Java editor: what is chosen comes to the front, a tab dragged off the strip or by its menu gets a
+    // window of its own, and leaves a button at the right end. Returns the one in front.
+    WorkspaceInfo* draw_tabs(std::string& wanted_close);
+    void draw_detached_tab(WorkspaceInfo& w, std::string& wanted_close);
+    void draw_own_window(WorkspaceInfo& w, float seconds);
     void draw_dock(WorkspaceInfo& w, float seconds);
     void place(WorkspaceInfo& w, ImGuiID dock, ImVec2 size);
 
@@ -115,7 +122,8 @@ private:
     Registry<WorkspaceInfo> registry_{"workspace"};
     Registry<FileOpener> openers_{"file opener"};
     std::set<std::string> open_, detached_, reset_, as_in_java_, checked_, unproven_;
-    std::string active_, select_;
+    std::string active_, select_, raise_;  // raise_: its window comes to the front
+    std::map<std::string, ImVec2> torn_off_;  // where a tab was let go
     std::string restored_front_;  // what restore_session brought to the front
 };
 

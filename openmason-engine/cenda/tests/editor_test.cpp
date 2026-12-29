@@ -856,12 +856,12 @@ void characters() {
             return cc_char_place_standard_socket(d, c.rig(), "no such socket");
         });
     }).contains("no such socket"));
-    CHECK(c.state()->goals.size() == before->goals.size() && c.history().undo_label() == "Fit T-Pose");
+    CHECK(c.state()->goals.size() == before->goals.size() && c.history().undo_label() == "fit T-pose");
     for (const float x : {1.f, 2.f, 3.f}) {
         const float to[] = {x, 0, 0};
         c.edit("Turn", "pose", [&](cc_char* d) { return cc_char_pose_set(d, c.joints().back().id.c_str(), to); });
     }
-    CHECK(c.history().undo() && c.history().undo_label() == "Fit T-Pose" && c.state()->pose.size() == before->pose.size());
+    CHECK(c.history().undo() && c.history().undo_label() == "fit T-pose" && c.state()->pose.size() == before->pose.size());
     CHECK(c.history().undo() && c.state()->pose.empty() && c.history().undo() && c.bytes() == untouched && !c.unsaved() && !c.history().can_undo());
     CHECK(c.history().redo() && c.state()->roles.size() == before->roles.size() && before->pose.size() > 1);
 

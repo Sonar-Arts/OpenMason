@@ -306,7 +306,7 @@ void Viewer::draw_inspector() {
             if (v.is_null()) continue;
             if (ImGui::CollapsingHeader(s->title.c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
                 ImGui::PushID(s->id.c_str());
-                SchemaEditor{true, {}}.draw(s->schema, v);
+                SchemaEditor{.read_only = true}.draw(s->schema, v);
                 for (const std::string& wrong : s->schema.check(v)) toned_text(Tone::warning, wrong);
                 ImGui::PopID();
             }

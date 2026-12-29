@@ -14,7 +14,7 @@ namespace mason::editor {
 
 namespace {
 
-constexpr Vec3 kBackground{0.2f, 0.2f, 0.3f};
+constexpr Vec3 kBackground{0.2f, 0.2f, 0.3f}, kPreviewBackground{0.07f, 0.08f, 0.11f};
 constexpr float kGrey = 0.53f;
 // The engine's texture units (model shaders 30 .. 39): shadow maps have their own, so that no two samplers of different
 // kinds share one.
@@ -73,6 +73,7 @@ Viewport::Viewport() {
     if (!lines_ || !shapes_) throw std::runtime_error(std::string("line shaders: ") + mdd_last_error());
 
     grid_ = build_program("grid", shader_source("/shaders/viewer/grid.vert"), "", shader_source("/shaders/viewer/grid.frag"));
+    floor_ = build_program("floor", shader_source("/shaders/editor/floor.vert"), "", shader_source("/shaders/editor/floor.frag"));
     constexpr float quad[] = {-1, -1, 0, 0, 0, 1, -1, 0, 1, 0, 1, 1, 0, 1, 1, -1, 1, 0, 0, 1};
     glGenVertexArrays(1, &quad_);
     glGenBuffers(1, &corners_);
@@ -94,6 +95,7 @@ Viewport::~Viewport() {
     glDeleteVertexArrays(1, &quad_);
     glDeleteBuffers(1, &corners_);
     glDeleteProgram(grid_);
+    glDeleteProgram(floor_);
 }
 
 void Viewport::resize(int width, int height) {
@@ -127,7 +129,8 @@ void Viewport::render(int width, int height, const Camera& camera, std::span<con
     glBindFramebuffer(GL_FRAMEBUFFER, frame_);
     glViewport(0, 0, width_, height_);
     glDisable(GL_SCISSOR_TEST);
-    glClearColor(kBackground[0], kBackground[1], kBackground[2], 1);
+    const Vec3& back = options.preview ? kPreviewBackground : kBackground;
+    glClearColor(back[0], back[1], back[2], 1);
     glDepthMask(GL_TRUE);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
@@ -136,7 +139,8 @@ void Viewport::render(int width, int height, const Camera& camera, std::span<con
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-    if (options.grid) draw_grid(view, projection, options.ground, options.axes);
+    if (options.grid && options.preview) draw_floor(view, projection, options.ground);
+    else if (options.grid) draw_grid(view, projection, options.ground, options.axes);
     drawn_.resize(scenes.size());
     for (std::size_t i = 0; i < scenes.size(); ++i) {
         drawn_[i] = {};
@@ -215,6 +219,19 @@ void Viewport::draw_grid(const Mat4& camera, const Mat4& projection, float heigh
     glDrawArrays(GL_TRIANGLE_FAN, 0, 4);
     glBindVertexArray(0);
     glUseProgram(0);
+}
+
+void Viewport::draw_floor(const Mat4& view, const Mat4& projection, float height) {
+    glDisable(GL_BLEND);
+    glUseProgram(floor_);
+    glUniformMatrix4fv(glGetUniformLocation(floor_, "u_viewProj"), 1, GL_FALSE, product(projection, view).data());
+    glUniform1f(glGetUniformLocation(floor_, "u_height"), height);
+    glUniform3f(glGetUniformLocation(floor_, "u_background"), kPreviewBackground[0], kPreviewBackground[1], kPreviewBackground[2]);
+    glBindVertexArray(quad_);  // the shader makes the corners itself
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    glBindVertexArray(0);
+    glUseProgram(0);
+    glEnable(GL_BLEND);
 }
 
 Pickable Viewport::posed(const Scene& scene, const std::vector<bool>* parts) const {

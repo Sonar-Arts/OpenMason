@@ -1,5 +1,7 @@
 #include "app/schema_editor.hpp"
 
+#include "app/cards.hpp"
+#include "app/preference_rows.hpp"
 #include "app/ui.hpp"
 
 #include <imgui_stdlib.h>
@@ -51,6 +53,10 @@ bool SchemaEditor::field(const std::string& name, const Schema& schema, Value& v
             changed = widget(schema, value);
             ImGui::TreePop();
         }
+    } else if (as_preferences) {
+        if (is_path(schema)) ImGui::SetNextItemWidth(-1);
+        else rows::begin(title, schema.description);
+        changed = widget(schema, value);
     } else {
         const float names = std::min(ImGui::GetFontSize() * 11, ImGui::GetContentRegionAvail().x * 0.45f);
         const float start = ImGui::GetCursorPosX();
@@ -102,19 +108,24 @@ bool SchemaEditor::widget(const Schema& schema, Value& value) const {
         }
         case Type::string: {
             std::string s = value.as_string();
-            const bool path = schema.format == "folder" || schema.format == "file";
-            const float button = ImGui::CalcTextSize("Browse...").x + ImGui::GetStyle().FramePadding.x * 2;
-            if (path && pick) ImGui::SetNextItemWidth(-button - ImGui::GetStyle().ItemSpacing.x);
+            const bool path = is_path(schema) && pick;
+            const float gap = ImGui::GetStyle().ItemSpacing.x, browse = as_preferences ? points(90) : ImGui::CalcTextSize("Browse...").x + ImGui::GetStyle().FramePadding.x * 2,
+                        clear = as_preferences ? points(60) : 0;
+            if (path) ImGui::SetNextItemWidth(std::max(points(as_preferences ? 120.f : 20.f), ImGui::GetContentRegionAvail().x - browse - gap - (clear > 0 ? clear + gap : 0)));
             bool changed = schema.format == "multiline" ? ImGui::InputTextMultiline("##v", &s, {-1, ImGui::GetFontSize() * 5})
-                                                        : ImGui::InputText("##v", &s);
+                                                        : ImGui::InputTextWithHint("##v", empty_path.c_str(), &s);
             // A picked path arrives in a later frame.
             static std::map<ImGuiID, std::shared_ptr<std::string>> picked;
             const ImGuiID id = ImGui::GetID("picked");
-            if (path && pick) {
+            if (path) {
                 ImGui::SameLine();
-                if (ImGui::Button("Browse...")) {
+                if (ImGui::Button("Browse...", {browse, 0})) {
                     const auto slot = picked[id] = std::make_shared<std::string>();
                     pick(schema.format == "folder", [slot](std::string p) { *slot = std::move(p); });
+                }
+                if (clear > 0) {
+                    ImGui::SameLine();
+                    if (ImGui::Button("Clear", {clear, 0})) s.clear(), changed = true;
                 }
                 if (const auto it = picked.find(id); it != picked.end() && !it->second->empty()) {
                     s = *it->second;

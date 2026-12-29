@@ -19,7 +19,7 @@ namespace mason::editor {
 
 namespace {
 
-constexpr const char *kView = "Model###model.view", *kParts = "Parts###model.parts", *kProperties = "Model Properties###model.properties",
+constexpr const char *kView = "Model Editor###model.view", *kParts = "Parts###model.parts", *kProperties = "Model Properties###model.properties",
                      *kFiles = "Project Browser###model.browser";
 
 
@@ -99,6 +99,7 @@ void MeshWorkspace::drop_default() {
 bool MeshWorkspace::create(const std::string& name, std::string_view omo, bool only_copy, std::string* error) {
     try {
         auto made = std::make_shared<OpenMesh>(name, omo);
+        if (const OpenMesh* before = active()) made->camera = before->camera;  // one looks on from where one was, as in the Java editor
         drop_default();
         documents_.add(std::move(made));
     } catch (const std::exception& e) {
@@ -106,8 +107,6 @@ bool MeshWorkspace::create(const std::string& name, std::string_view omo, bool o
         return false;
     }
     if (only_copy) active()->lose_file();
-    frame();
-    active()->camera.update(1);
     return true;
 }
 
@@ -115,6 +114,7 @@ bool MeshWorkspace::open_file(const fs::path& file, std::string* error) {
     if (const Document* open = documents_.find(file)) return documents_.activate(open), true;
     try {
         auto opened = std::make_shared<OpenMesh>(file);
+        if (const OpenMesh* before = active()) opened->camera = before->camera;
         drop_default();
         documents_.add(std::move(opened));
     } catch (const std::exception& e) {
@@ -126,8 +126,6 @@ bool MeshWorkspace::open_file(const fs::path& file, std::string* error) {
         m.error = "These parts of the file cannot be read, and a save leaves them out:";
         for (const std::string& name : m.file().lost) m.error += " " + name;
     }
-    frame();
-    m.camera.update(1);
     session_.mark_dirty();  // the project remembers it
     return true;
 }
@@ -187,23 +185,6 @@ bool MeshWorkspace::attempt(OpenMesh& m, const std::function<void()>& what) {
 
 bool MeshWorkspace::edit(OpenMesh& m, const std::string& label, const MeshDocument::What& what, const std::string& merge_key) {
     return attempt(m, [&] { m.edit(label, what, merge_key); });
-}
-
-void MeshWorkspace::frame() {
-    OpenMesh* const m = active();
-    if (!m) return;
-    Vec3 low{}, high{};
-    const auto s = m->state();
-    const auto chosen = [&](int face) {
-        if (m->selection.mode() == MeshMode::faces && !m->selection.empty()) return m->selection.has(face);
-        if (m->parts.empty()) return true;
-        const int p = s->part_of_face(face);
-        return p >= 0 && m->chosen(s->parts[static_cast<std::size_t>(p)].id);
-    };
-    if (!box_of(*m, chosen, low, high) && !box_of(*m, [](int) { return true; }, low, high)) return;
-    const Mat4 placed = m->placed();
-    const Vec3 a = at(placed, low), b = at(placed, high);
-    m->camera.frame({std::min(a[0], b[0]), std::min(a[1], b[1]), std::min(a[2], b[2])}, {std::max(a[0], b[0]), std::max(a[1], b[1]), std::max(a[2], b[2])});
 }
 
 void MeshWorkspace::set_mode(MeshMode mode) {
@@ -391,8 +372,8 @@ void MeshWorkspace::draw_toolbar() {
     // It has never done more than say so.
     if (bar.button("Fit", tip("Fit model in view", "model.frame")) && say) say("Fitted to view");
     bar.divide();
-    if (bar.button("+", "Zoom in") && m) m->camera.zoom(1);
-    if (bar.button("-", "Zoom out") && m) m->camera.zoom(-1);
+    if (bar.small_button("+", "Zoom in") && m) m->camera.zoom(1);
+    if (bar.small_button("-", "Zoom out") && m) m->camera.zoom(-1);
     if (m && !m->path().empty()) bar.text_at_the_right(to_utf8(m->path()));
 }
 
@@ -510,7 +491,7 @@ struct Look {
 };
 constexpr std::array<const char*, 7> kLookNames{"Perspective", "Orthographic", "Front", "Side", "Top", "Bottom", "Isometric"};
 constexpr std::array<std::optional<Look>, 7> kLooks{{{}, {}, Look{0, 0}, Look{90, 0}, Look{0, -90}, Look{0, 90}, Look{45, -30}}};
-constexpr std::array<const char*, 3> kPaneNames{"Camera", "Rendering", "Transform"};
+constexpr std::array<const char*, 3> kPaneNames{"Camera", "Rendering", "Transform"};  // the ones with a button
 constexpr std::array<const char*, 2> kRenderModes{"Textured", "Unrendered"};
 
 // Between -180 and 180.
@@ -573,26 +554,28 @@ void MeshWorkspace::draw_marks(OpenMesh& m) {
 void MeshWorkspace::draw_pane(OpenMesh& m) {
     over_pane_ = false;
     if (pane_ == Pane::none) return;
+    const float width = points(pane_ == Pane::add_part ? 280.f : 220.f);
     ImVec4 back = ImGui::GetStyleColorVec4(ImGuiCol_WindowBg);
     back.w = 0.96f;
     ImGui::PushStyleColor(ImGuiCol_ChildBg, back);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {points(10), points(8)});
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {points(6), points(5)});
     ImGui::SetCursorScreenPos(view_.at);
-    ImGui::BeginChild("##pane", {points(kPaneWidth), view_.size.y}, ImGuiChildFlags_Borders);
+    ImGui::BeginChild("##pane", {width, view_.size.y}, ImGuiChildFlags_Borders);
     const Pane shown = pane_;
-    ImGui::TextUnformatted(kPaneNames[static_cast<std::size_t>(shown) - 1]);
+    ImGui::TextUnformatted(shown == Pane::add_part ? "Add Part" : kPaneNames[static_cast<std::size_t>(shown) - 1]);
     draw_pane_close();
     ImGui::Separator();
     ImGui::Spacing();
     if (shown == Pane::camera) draw_camera_pane(m.camera);
     else if (shown == Pane::rendering) draw_rendering_pane();
-    else draw_transform_pane();
+    else if (shown == Pane::transform) draw_transform_pane();
+    else draw_add_part_pane(m);
     ImGui::EndChild();
     ImGui::PopStyleVar(2);
     ImGui::PopStyleColor();
     const ImVec2 mouse = ImGui::GetIO().MousePos;
-    over_pane_ = mouse.x >= view_.at.x && mouse.x < view_.at.x + points(kPaneWidth) && mouse.y >= view_.at.y && mouse.y < view_.at.y + view_.size.y;
+    over_pane_ = mouse.x >= view_.at.x && mouse.x < view_.at.x + width && mouse.y >= view_.at.y && mouse.y < view_.at.y + view_.size.y;
 }
 
 void MeshWorkspace::draw_pane_close() {
@@ -694,7 +677,7 @@ void MeshWorkspace::draw_view(OpenMesh& m) {
     follow_choice(m);
     // Chosen in the preferences, for the project that is open too.
     if (const std::string setting = preferences_.text(pref::kSnapStep); setting != snap_setting_) {
-        if (!std::exchange(snap_setting_, setting).empty() || !session_.is_open()) snap_step_ = static_cast<float>(preferences_.number(pref::kSnapStep, 0.5));
+        if (std::exchange(snap_setting_, setting) || !session_.is_open()) snap_step_ = static_cast<float>(preferences_.number(pref::kSnapStep, 0.5));
     }
     const auto shown = [this] { return std::tuple(options_.grid, options_.unrendered, options_.axes, shows_gizmo_, snaps_, snap_step_); };
     const auto before = shown();
@@ -718,6 +701,7 @@ void MeshWorkspace::draw_view(OpenMesh& m) {
         marks_.edges = shows_edges_ || marks_.mode != MeshMode::none;
         marks_.chosen = m.selection.chosen();
         marks_.version = m.selection.version();
+        marks_.vertex_size = static_cast<float>(preferences_.number(pref::kVertexSize, 5));
         marks_.lines = m.tool ? m.tool->lines : std::vector<std::array<Vec3, 2>>{};
         marks_.points = m.tool ? m.tool->points : std::vector<Vec3>{};
         if (gizmo) draw_gizmo(gizmo_, panel_.viewport().shapes());

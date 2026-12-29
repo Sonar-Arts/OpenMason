@@ -17,8 +17,10 @@ public:
 
     void save(std::vector<std::shared_ptr<Savable>> what);
     void save_as(std::shared_ptr<Savable> what);
+    // What closes: documents alone, or the project and all there is, for the hub or for something else.
+    enum class Leaving { documents, project, for_the_hub };
     // Runs `then` at once when none of them is unsaved, else after somebody chose to save them or to let them go.
-    void before_closing(const std::vector<std::shared_ptr<Savable>>& what, std::function<void()> then);
+    void before_closing(const std::vector<std::shared_ptr<Savable>>& what, std::function<void()> then, Leaving leaving = Leaving::documents);
 
     void draw();  // its dialogs; once a frame, from the outermost window
     std::function<void(const Savable&)> on_saved;
@@ -28,13 +30,16 @@ private:
     bool settle(SaveResult r);  // of the first in the queue. True: on to the next.
     void ask_where();
     void stop();
+    void draw_unsaved();
+    void draw_trouble();
 
     FileDialog& dialog_;
     const Contributions& known_;
     std::function<fs::path()> folder_;
     std::vector<std::shared_ptr<Savable>> queue_;
     std::function<void()> then_;
-    std::string error_;
+    Leaving leaving_ = Leaving::documents;
+    std::string error_, unsaved_title_;
     SaveResult trouble_ = SaveResult::saved;
     bool ask_ = false, ask_trouble_ = false;
 };

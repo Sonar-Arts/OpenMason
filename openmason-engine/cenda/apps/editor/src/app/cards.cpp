@@ -246,6 +246,19 @@ void draw_lines(ImDrawList* draw, ImFont* font, float size, float x, float top, 
     }
 }
 
+// Java's painter puts every letter a whole number of pixels after the last.
+void draw_whole_steps(ImDrawList* draw, ImFont* font, float size, float x, float cy, float end, ImU32 color, std::string_view text) {
+    const float y = std::round(cy - font_height(font, size) * 0.5f);
+    for (std::size_t at = 0; at < text.size();) {
+        const std::string_view letter = text.substr(at, utf8_next(text, at));
+        const float step = std::floor(text_width(font, size, letter) + 0.5f);
+        if (x + step > end) return;
+        draw->AddText(font, size, {x, y}, color, letter.data(), letter.data() + letter.size());
+        x += step;
+        at += letter.size();
+    }
+}
+
 std::string ascii_upper(std::string_view text) {
     std::string out(text);
     for (char& c : out) {
@@ -465,16 +478,16 @@ bool foldout(const char* title, bool& open) {
     };
     const ImVec2 chevron[]{at(-3.f, -4.f), at(3.f, 0.f), at(-3.f, 4.f)};
     draw->AddPolyline(chevron, 3, u32(mix(palette.dim, palette.text, std::max(motion.hover, turned * 0.5f))), ImDrawFlags_None, points(1.6f));
-    draw_ellipsized(draw, medium_font(), letters(13.f), item.min.x + points(26.f), cy, item.max.x - item.min.x - points(26.f), false,
+    draw_ellipsized(draw, bold_font(), letters(13.f), item.min.x + points(26.f), cy, item.max.x - item.min.x - points(26.f), false,
                     u32(palette.text), title);
     draw->AddRectFilled({item.min.x, item.max.y - points(1.f)}, item.max, quiet(palette.separator));
     focus_of(item, points(5.f));
     return open;
 }
 
-bool nav_row(const char* label, bool selected) {
+bool nav_row(const char* label, bool selected, float at_height) {
     const float width = ImGui::GetContentRegionAvail().x;
-    const Item item = invisible_item(label, {width, points(38.f)});
+    const Item item = invisible_item(label, {width, points(at_height)});
     const CardUse use = use_of(item);
     if (!item.visible) return use.clicked;
     const Motion motion = motion_of(label, item, selected);
@@ -495,9 +508,8 @@ bool nav_row(const char* label, bool selected) {
     std::string_view shown(label);
     if (const std::size_t hash = shown.find("##"); hash != std::string_view::npos) shown = shown.substr(0, hash);
     ImFont* font = motion.selected > 0.5f ? bold_font() : ImGui::GetFont();
-    draw_ellipsized(draw, font, letters(14.f), item.min.x + points(16.f), item.min.y + height * 0.5f,
-                    std::max(0.f, (item.max.x - item.min.x) - points(32.f)), false,
-                    u32(mix(palette.dim, palette.text, active)), shown);
+    draw_whole_steps(draw, font, letters(14.f), item.min.x + points(16.f), item.min.y + height * 0.5f, item.max.x - points(16.f),
+                     u32(mix(palette.dim, palette.text, active)), shown);
     focus_of(item, points(6.f));
     return use.clicked;
 }

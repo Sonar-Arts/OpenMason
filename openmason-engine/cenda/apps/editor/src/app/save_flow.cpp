@@ -8,7 +8,7 @@
 namespace mason::editor {
 
 namespace {
-constexpr const char *kUnsaved = "Unsaved Changes", *kTrouble = "Not Saved";
+constexpr const char* kTrouble = "Not Saved";
 }
 
 void SaveFlow::stop() {
@@ -28,7 +28,7 @@ void SaveFlow::save_as(std::shared_ptr<Savable> what) {
     ask_where();
 }
 
-void SaveFlow::before_closing(const std::vector<std::shared_ptr<Savable>>& what, std::function<void()> then) {
+void SaveFlow::before_closing(const std::vector<std::shared_ptr<Savable>>& what, std::function<void()> then, Leaving leaving) {
     stop();
     for (const auto& s : what) {
         if (s->unsaved()) queue_.push_back(s);
@@ -36,6 +36,9 @@ void SaveFlow::before_closing(const std::vector<std::shared_ptr<Savable>>& what,
     if (queue_.empty()) return then();
     then_ = std::move(then);
     ask_ = true;
+    leaving_ = leaving;
+    const FileType* const one = leaving == Leaving::documents && queue_.size() == 1 ? known_.file_types.find(queue_.front()->type()) : nullptr;
+    unsaved_title_ = leaving == Leaving::for_the_hub ? "Return to Home Screen" : one ? "Unsaved " + one->name : "Unsaved Changes";
 }
 
 void SaveFlow::go_on() {
@@ -74,63 +77,81 @@ void SaveFlow::ask_where() {
 }
 
 void SaveFlow::draw() {
-    const float em = ImGui::GetFontSize();
-    if (std::exchange(ask_, false)) ImGui::OpenPopup(kUnsaved);
+    if (std::exchange(ask_, false)) ImGui::OpenPopup(unsaved_title_.c_str());
     if (std::exchange(ask_trouble_, false)) ImGui::OpenPopup(kTrouble);
-    if (begin_dialog(kUnsaved, 460)) {
-        if (queue_.size() == 1) {
-            ImGui::TextWrapped("%s has changes that are not saved.", queue_.front()->title().c_str());
-        } else {
-            ImGui::TextUnformatted("These have changes that are not saved:");
-            for (const auto& s : queue_) {
-                const FileType* t = known_.file_types.find(s->type());
-                ImGui::BulletText("%s%s", s->title().c_str(), t ? (" (" + t->name + ")").c_str() : "");
-            }
-        }
-        ImGui::Spacing();
-        if (primary_button(queue_.size() > 1 ? "Save All###save" : "Save###save", {em * 7, 0}) || dialog_confirmed()) {
-            ImGui::CloseCurrentPopup();
-            go_on();
-        }
-        ImGui::SameLine();
-        if (ImGui::Button("Don't Save", {em * 7, 0})) {
-            ImGui::CloseCurrentPopup();
-            queue_.clear();
-            if (const auto then = std::exchange(then_, nullptr)) then();
-        }
-        ImGui::SameLine();
-        if (ImGui::Button("Cancel", {em * 7, 0}) || dialog_cancelled()) {
-            stop();
-            ImGui::CloseCurrentPopup();
-        }
-        end_dialog();
+    draw_unsaved();
+    draw_trouble();
+}
+
+// The Java editor's questions: one about the project, whatever in it is unsaved, and one about a document. Only here several can be
+// open, so what is unsaved besides the project is listed.
+void SaveFlow::draw_unsaved() {
+    if (unsaved_title_.empty()) return;
+    const bool documents = leaving_ == Leaving::documents;
+    if (!begin_dialog(unsaved_title_.c_str(), documents ? 380 : 420)) return;
+    if (queue_.empty()) {
+        ImGui::CloseCurrentPopup();
+        return end_dialog();
     }
-    if (begin_dialog(kTrouble, 480)) {
-        if (queue_.empty()) {
-            ImGui::CloseCurrentPopup();
-            return end_dialog();
+    const auto type_of = [&](const Savable& s) { return known_.file_types.find(s.type()); };
+    const auto list = [&] {
+        for (const auto& s : queue_) {
+            const FileType* t = type_of(*s);
+            ImGui::BulletText("%s%s", s->title().c_str(), t ? (" (" + t->name + ")").c_str() : "");
         }
-        const bool changed = trouble_ == SaveResult::changed;
-        ImGui::TextWrapped("%s", queue_.front()->title().c_str());
-        toned_text(changed ? Tone::warning : Tone::error, error_);
-        if (changed) hint("Overwrite puts what is open here in its place. Save As keeps both.");
+    };
+    if (documents && queue_.size() == 1) {
+        const FileType* t = type_of(*queue_.front());
+        ImGui::TextWrapped("The %s '%s' has unsaved changes. Save them first?", t ? lower(t->name).c_str() : "document", queue_.front()->title().c_str());
+    } else if (documents) {
+        ImGui::TextWrapped("These have unsaved changes. Save them first?");
+        list();
+    } else {
+        ImGui::TextWrapped("Do you want to save your project before %s?", leaving_ == Leaving::for_the_hub ? "returning to the Home Screen" : "closing");
+        if (queue_.size() > 1 || queue_.front()->type() != "omp") ImGui::Spacing(), list();
         ImGui::Spacing();
-        if (changed ? danger_button("Overwrite", {em * 8, 0}) : ImGui::Button("Try Again", {em * 8, 0})) {
-            ImGui::CloseCurrentPopup();
-            error_.clear();
-            if (settle(queue_.front()->save(changed, &error_))) go_on();
-        }
-        ImGui::SameLine();
-        if (ImGui::Button("Save As...", {em * 8, 0})) {
-            ImGui::CloseCurrentPopup();
-            ask_where();
-        }
-        ImGui::SameLine();
-        if (ImGui::Button("Cancel", {em * 7, 0}) || dialog_cancelled()) {
-            stop();
-            ImGui::CloseCurrentPopup();
-        }
-        end_dialog();
+        ImGui::TextWrapped("Any unsaved changes will be lost.");
+    }
+    DialogButtons buttons;
+    const bool save = buttons.primary("Save");
+    const bool drop = documents ? buttons.danger("Don't Save", true, DialogButtons::Enter::off) : buttons.plain("Don't Save");
+    const bool cancel = buttons.cancel();
+    if (save || drop || cancel) ImGui::CloseCurrentPopup();
+    end_dialog();
+    if (save) {
+        go_on();
+    } else if (drop) {
+        queue_.clear();
+        if (const auto then = std::exchange(then_, nullptr)) then();
+    } else if (cancel) {
+        stop();
+    }
+}
+
+// A file that could not be written, or that somebody else wrote meanwhile. The Java editor does not look.
+void SaveFlow::draw_trouble() {
+    if (!begin_dialog(kTrouble, 420)) return;
+    if (queue_.empty()) {
+        ImGui::CloseCurrentPopup();
+        return end_dialog();
+    }
+    const bool changed = trouble_ == SaveResult::changed;
+    ImGui::TextWrapped("%s", queue_.front()->title().c_str());
+    toned_text(changed ? Tone::warning : Tone::error, error_);
+    if (changed) hint("Overwrite puts what is open here in its place. Save As keeps both.");
+    DialogButtons buttons;
+    const bool again = changed ? buttons.danger("Overwrite", true, DialogButtons::Enter::off) : buttons.primary("Try Again");
+    const bool elsewhere = buttons.plain("Save As...");
+    const bool cancel = buttons.cancel();
+    if (again || elsewhere || cancel) ImGui::CloseCurrentPopup();
+    end_dialog();
+    if (again) {
+        error_.clear();
+        if (settle(queue_.front()->save(changed, &error_))) go_on();
+    } else if (elsewhere) {
+        ask_where();
+    } else if (cancel) {
+        stop();
     }
 }
 

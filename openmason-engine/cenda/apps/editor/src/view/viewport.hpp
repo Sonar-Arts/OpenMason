@@ -32,6 +32,7 @@ private:
 struct ViewOptions {
     bool grid = true;
     bool axes = true;  // X and Z of the grid in colours
+    bool preview = false;  // as the characters, graphs and animations show a model: a dark floor instead of the grid, on a dark background
     bool unrendered = false;  // plain grey, to judge the shape
     bool wireframe = false;
     float ground = 0;  // the height the grid lies at
@@ -84,6 +85,7 @@ public:
 private:
     void resize(int width, int height);
     void draw_grid(const Mat4& view, const Mat4& projection, float height, bool axes);
+    void draw_floor(const Mat4& view, const Mat4& projection, float height);
     void draw_model(const Mat4& view, const Mat4& projection, const Scene& scene, const ViewOptions& options, Pickable& drawn);
     Pickable posed(const Scene& scene, const std::vector<bool>* parts) const;
     static mmd_draw draw_of(const Scene& scene, const Pickable& p);  // borrows from both
@@ -93,7 +95,7 @@ private:
     Handle<mlt_lights, mlt_lights_destroy> lights_;
     Handle<mdd_pass, mdd_pass_destroy> lines_;
     Handle<mdd_buffer, mdd_buffer_destroy> shapes_;
-    unsigned grid_ = 0, quad_ = 0, corners_ = 0;
+    unsigned grid_ = 0, floor_ = 0, quad_ = 0, corners_ = 0;
     unsigned frame_ = 0, color_ = 0, depth_ = 0;
     int width_ = 0, height_ = 0;
     Mat4 view_ = identity(), projection_ = identity();

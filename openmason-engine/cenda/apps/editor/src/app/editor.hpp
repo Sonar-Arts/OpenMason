@@ -61,7 +61,7 @@ private:
     void create_project(const std::string& name, const fs::path& folder, const ProjectTemplate& t, const std::string& target);
     void close_project();
     void new_character();  // of a model somebody picks
-    void new_animation();  // the same
+    void new_animation(std::string title, std::vector<std::string> extensions);  // asks for a file of these types
     std::vector<std::string> model_extensions() const;
     fs::path folder() const;  // where dialogs begin
     void apply_look();
@@ -75,12 +75,13 @@ private:
     void draw_target_menu();
     void draw_status();
     void draw_dialogs();
+    void draw_about();
     void say(std::string text);
     // Everything that is open: the project, and the documents of the workspaces.
     std::vector<std::shared_ptr<Savable>> all_open() const;
     std::shared_ptr<Savable> active();  // what Save saves; may be null
     // Runs it at once, or after everything unsaved was dealt with.
-    void after_saving(std::function<void()> then);
+    void after_saving(std::function<void()> then, SaveFlow::Leaving leaving = SaveFlow::Leaving::project);
     void title();
 
     class OpenProject;  // the project as something to save
@@ -109,7 +110,7 @@ private:
     PreferencesWindow preferences_window_;
 
     bool in_hub_ = true, quit_ = false, about_ = false, home_tried_ = false;
-    unsigned home_icon_ = 0;  // 0 too when it cannot be read
+    unsigned home_icon_ = 0, logo_ = 0;  // 0 too when it cannot be read
     std::string status_, title_;
     double status_until_ = 0;
 };

@@ -45,6 +45,13 @@ void Preferences::set_number(std::string_view key, double value) {
     set(key, std::string_view(buf, std::to_chars(buf, buf + sizeof buf, value).ptr));
 }
 
+void Preferences::set_float(std::string_view key, float value) {
+    char buf[32];
+    std::string text(buf, std::to_chars(buf, buf + sizeof buf, value).ptr);
+    if (text.find_first_of(".en") == std::string::npos) text += ".0";
+    set(key, text);
+}
+
 void Preferences::remove(std::string_view key) {
     const std::string k(key);
     if (values_.erase(k)) changed_.insert(k);

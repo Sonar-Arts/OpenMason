@@ -18,6 +18,7 @@ public:
     Toolbar& operator=(const Toolbar&) = delete;
 
     bool button(const char* label, const std::string& tip, bool dim = false);  // dim: it does nothing now
+    bool small_button(const char* label, const std::string& tip);  // for a sign
     bool toggle(const char* label, bool& on, const std::string& tip);  // true when it was pressed
     // One of several, side by side. Returns the one that is pressed, or -1.
     int choice(std::span<const char* const> labels, int now, std::span<const std::string> tips);

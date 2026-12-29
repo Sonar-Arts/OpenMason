@@ -1,6 +1,7 @@
 // The timeline of the Animation workspace: the transport, and the keys of the chosen layer row by row.
 #include "app/animation_workspace.hpp"
 
+#include "app/cards.hpp"
 #include "app/ui.hpp"
 
 #include <algorithm>
@@ -15,278 +16,207 @@ namespace mason::editor {
 
 namespace {
 
-// The next button goes beside the last one, when it fits there.
-void beside(const char* label) {
-    const float end = ImGui::GetItemRectMax().x + ImGui::GetStyle().ItemSpacing.x + ImGui::CalcTextSize(label, nullptr, true).x + ImGui::GetStyle().FramePadding.x * 2;
-    if (end < ImGui::GetWindowPos().x + ImGui::GetContentRegionMax().x) ImGui::SameLine();
+// As the Java editor's: on the last item, at once.
+void tip(const char* text) {
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", text);
 }
+
+constexpr ImU32 kKey = 0xFFE0E0E0, kOtherKey = 0xFFB0B0B0, kChosenKey = 0xFF40C8FF, kPlayhead = 0xFF4060FF;
 
 }  // namespace
 
 void AnimationWorkspace::draw_timeline(OpenAnimation& a) {
-    const State s = a.state();
-    draw_transport(a, *s);
-    draw_rows(a, *s);
+    draw_transport(a, *a.state());
+    draw_rows(a, *a.state());
 }
 
 void AnimationWorkspace::draw_transport(OpenAnimation& a, const AnimationState& s) {
-    if (ImGui::Button("|<")) {
+    const auto stand_at = [&](float time) {
         a.player.playing = false;
-        a.player.seek(0.f);
-    }
+        a.player.seek(time);
+    };
+    if (ImGui::Button("|<")) stand_at(0);
     ImGui::SameLine();
     if (ImGui::Button(a.player.playing ? "Pause###play" : "Play###play")) toggle_play();
+    tip("Space");
     ImGui::SameLine();
-    ImGui::PushItemFlag(ImGuiItemFlags_ButtonRepeat, true);
     if (ImGui::Button("<")) a.player.step(-1);
     ImGui::SameLine();
     if (ImGui::Button(">")) a.player.step(1);
-    ImGui::PopItemFlag();
     ImGui::SameLine();
-    if (ImGui::Button(">|")) {
-        a.player.playing = false;
-        a.player.seek(s.duration);
-    }
+    if (ImGui::Button(">|")) stand_at(s.duration);
     ImGui::SameLine();
+    ImGui::SetNextItemWidth(points(110));
     float time = a.player.time();
-    ImGui::SetNextItemWidth(ImGui::GetFontSize() * 7.f);
-    if (ImGui::DragFloat("##time", &time, 0.005f, 0.f, s.duration, "%.3f s")) {
-        a.player.playing = false;
-        a.player.seek(time);
-    }
-    time = a.player.time();
+    if (ImGui::DragFloat("##animTime", &time, 0.005f, 0.f, s.duration, "t %.3f s")) stand_at(time);
     ImGui::SameLine();
-    const std::string frame = std::format("frame {} / {}", std::lround(time * s.fps), std::lround(s.duration * s.fps));
-    ImGui::TextDisabled("%s", frame.c_str());
-    beside("Key");
-    if (ImGui::Button("Key")) key_joint();
-    help("Keys the chosen joint on the chosen layer, where it is now (K)");
-    beside("FK Only");
-    ImGui::Checkbox("FK Only", &a.player.joints_only);
-    help("The layers without the control rig. What is baked has it");
+    ImGui::TextDisabled("frame %ld / %ld", std::lround(a.player.time() * s.fps), std::lround(s.duration * s.fps));
+    ImGui::SameLine();
+    if (ImGui::Button("Key (K)")) key_joint();
+    tip("Key the selected joint on the selected layer at the playhead");
+    ImGui::SameLine();
+    ImGui::Checkbox("FK only", &a.player.joints_only);
+    tip("Show the layers without the control rig (the baked result includes it)");
     if (!s.root_joint.empty()) {
-        beside("In Place");
-        ImGui::Checkbox("In Place", &a.player.in_place);
-        help("Without the way of the root motion");
+        ImGui::SameLine();
+        ImGui::Checkbox("In place", &a.player.in_place);
+        tip("Root motion preview: in place (travel removed) or extracted (the character moves)");
     }
     ImGui::SameLine();
-    const std::string layer = std::format("Layer {}", a.layer_name(s));
-    ImGui::TextDisabled("%s", layer.c_str());
+    ImGui::TextDisabled("| layer %s", a.layer_name(s).c_str());
 }
 
 void AnimationWorkspace::draw_rows(OpenAnimation& a, const AnimationState& s) {
-    a.layer_name(s);
-    const auto rows = key_rows(s, a.layer);
-    const float names_column = ImGui::GetFontSize() * 12.f;
-    const float row_height = ImGui::GetTextLineHeight() + 4.f;
-    const float ruler_height = row_height;
-    if (!ImGui::BeginChild("##rows", ImVec2{}, true)) {
+    const float names = points(170), row_height = points(18), ruler = points(18);
+    const ImVec2 room = ImGui::GetContentRegionAvail();
+    if (!ImGui::BeginChild("##dopeSheet", {room.x, std::max(row_height * 3, room.y)}, ImGuiChildFlags_Borders)) {
         ImGui::EndChild();
         return;
     }
+    ImDrawList* const draw = ImGui::GetWindowDrawList();
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const float left = at.x + names, width = std::max(points(40), ImGui::GetContentRegionAvail().x - names - points(8)), duration = std::max(1e-3f, s.duration);
+    rows_ = {{left, at.y + ruler + points(2)}, width, row_height, duration};
+    const ImVec2 mouse = ImGui::GetIO().MousePos;
+    const auto time_at = [&](float x) { return (x - left) / width * duration; };
 
-    const ImVec2 outer = ImGui::GetCursorScreenPos();
-    const float left = outer.x;
-    const float available = ImGui::GetContentRegionAvail().x;
-    const float track_x = left + names_column;
-    const float track_width = std::max(40.f, available - names_column - 8.f);
-    rows_.at = {track_x, outer.y + ruler_height};
-    rows_.width = track_width;
-    rows_.height = row_height;
-    rows_.duration = std::max(1e-3f, s.duration);
-    const auto time_at = [&](float x) { return (x - rows_.at.x) / rows_.width * rows_.duration; };
-
-    ImDrawList* const outer_draw = ImGui::GetWindowDrawList();
-    outer_draw->AddRectFilled({track_x, outer.y}, {track_x + track_width, outer.y + ruler_height}, ImGui::GetColorU32(ImGuiCol_FrameBg));
-    const long frames = std::lround(rows_.duration * s.fps);
-    const long step = std::max(1L, static_cast<long>(std::ceil(static_cast<float>(frames) / (track_width / 40.f))));
+    draw->AddRectFilled({left, at.y}, {left + width, at.y + ruler}, ImGui::GetColorU32(ImGuiCol_FrameBg));
+    const long frames = std::lround(duration * s.fps), step = std::max(1L, static_cast<long>(std::ceil(static_cast<float>(frames) / (width / points(40)))));
     for (long f = 0; f <= frames; f += step) {
-        const float share = frames > 0 ? static_cast<float>(f) / static_cast<float>(frames) : 0.f;
-        const float x = track_x + share * track_width;
-        outer_draw->AddLine({x, outer.y + ruler_height - 6.f}, {x, outer.y + ruler_height}, ImGui::GetColorU32(ImGuiCol_TextDisabled));
-        const std::string number = std::to_string(f);
-        const float end = track_x + track_width + 8.f - ImGui::CalcTextSize(number.c_str()).x;
-        outer_draw->AddText({std::min(x + 2.f, end), outer.y + 1.f}, ImGui::GetColorU32(ImGuiCol_TextDisabled), number.c_str());
+        const float x = left + static_cast<float>(f) / static_cast<float>(std::max(1L, frames)) * width;
+        draw->AddLine({x, at.y + ruler - points(6)}, {x, at.y + ruler}, ImGui::GetColorU32(ImGuiCol_TextDisabled));
+        draw->AddText({x + points(2), at.y + points(1)}, ImGui::GetColorU32(ImGuiCol_TextDisabled), std::to_string(f).c_str());
     }
-    ImGui::SetCursorScreenPos({track_x, outer.y});
-    ImGui::InvisibleButton("##ruler", {track_width, ruler_height});
-    if (ImGui::IsItemActive()) {
+    ImGui::SetCursorScreenPos({left, at.y});
+    ImGui::InvisibleButton("##ruler", {width, ruler});
+    if (ImGui::IsItemActive() && ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
         a.player.playing = false;
-        a.player.seek_frame(time_at(ImGui::GetIO().MousePos.x));
+        a.player.seek_frame(time_at(mouse.x));
     }
-    const float playhead_x = rows_.at.x + a.player.time() / rows_.duration * rows_.width;
-    outer_draw->AddLine({playhead_x, outer.y}, {playhead_x, outer.y + ruler_height}, ImGui::GetColorU32(tone(Tone::error)), 2.f);
 
-    ImGui::SetCursorScreenPos({left, outer.y + ruler_height});
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2{0, 0});
-    const bool keys_visible = ImGui::BeginChild("##keys", ImVec2{}, false);
-    if (keys_visible) {
-        ImDrawList* const draw = ImGui::GetWindowDrawList();
-        const ImVec2 origin = ImGui::GetCursorScreenPos();
-        rows_.at = {track_x, origin.y};
-        const ImVec2 mouse = ImGui::GetIO().MousePos;
-        bool open_menu = false;
-        const auto hit_key = [&](const KeyRow& row) -> std::optional<float> {
-            std::optional<float> hit;
-            float nearest = 6.f;  // also beside the first and the last frame
-            for (const float time : row.times) {
-                const float distance = std::abs(track_x + time / rows_.duration * rows_.width - mouse.x);
-                if (distance <= nearest) {
-                    nearest = distance;
-                    hit = time;
-                }
-            }
-            return hit;
-        };
-        const auto select_row = [&](const KeyRow& row) {
-            a.keys.choose(row);
-            if (row.kind == KeyRow::Kind::joint && row.joint >= 0) a.joint = row.joint;
-            if (row.kind == KeyRow::Kind::effector) a.effector = row.target;
-        };
-        const auto select_key = [&](const KeyRow& row, float time) {
-            if (!a.keys.is(row) || !ImGui::GetIO().KeyShift) a.keys.choose(row);
-            a.keys.times.insert(time);
-            if (row.kind == KeyRow::Kind::joint && row.joint >= 0) a.joint = row.joint;
-            if (row.kind == KeyRow::Kind::effector) a.effector = row.target;
-        };
-
-        for (std::size_t i = 0; i < rows.size(); ++i) {
-            const KeyRow& row = rows[i];
-            ImGui::PushID(static_cast<int>(i));
-            const float y = origin.y + static_cast<float>(i) * row_height;
-            const bool joint_row = row.kind == KeyRow::Kind::joint;
-            const bool shape_row = row.kind == KeyRow::Kind::shape;
-            const bool header = a.keys.is(row) || (joint_row && row.joint >= 0 && row.joint == a.joint);
-            if (header) draw->AddRectFilled({left, y}, {track_x + track_width, y + row_height}, ImGui::GetColorU32(ImGuiCol_Header));
-            const bool plain = joint_row || shape_row;
-            draw->PushClipRect({left, y}, {track_x, y + row_height}, true);
-            draw->AddText({left + (plain ? 10.f : 2.f), y + 2.f}, ImGui::GetColorU32(plain ? ImGuiCol_Text : ImGuiCol_TextDisabled), row.label.c_str());
-            draw->PopClipRect();
-            draw->AddLine({track_x, y + row_height}, {track_x + track_width, y + row_height}, ImGui::GetColorU32(ImGuiCol_Separator));
-            for (const float time : row.times) {
-                const float x = track_x + time / rows_.duration * track_width;
-                const float middle = y + row_height * 0.5f;
-                const bool chosen = a.keys.is(row) && a.keys.times.contains(time);
-                const bool dim = !joint_row && !shape_row;
-                draw->AddQuadFilled({x, middle - 5.f}, {x + 5.f, middle}, {x, middle + 5.f}, {x - 5.f, middle},
-                                    ImGui::GetColorU32(chosen ? ImGuiCol_CheckMark : ImGuiCol_Text, dim ? 0.7f : 1.f));
-            }
-            ImGui::SetCursorScreenPos({left, y});
-            ImGui::InvisibleButton("##row", {names_column + track_width, row_height}, ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight);
-            if (ImGui::IsItemActivated() && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-                a.drag.keys = false;
-                a.drag.playhead = false;
-                if (const auto hit = hit_key(row)) {
-                    select_key(row, *hit);
-                    if (row.can_move()) {
-                        a.drag.keys = true;
-                        a.drag.from = time_at(mouse.x);
-                        a.drag.moved = 0.f;
-                    }
-                } else if (mouse.x < track_x) {
-                    select_row(row);
-                } else {
-                    a.keys.choose(row);
-                    a.drag.playhead = true;
-                }
-            }
-            if (ImGui::IsItemHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
-                const auto hit = hit_key(row);
-                if (hit) {
-                    if (!a.keys.is(row) || !a.keys.times.contains(*hit)) select_key(row, *hit);
-                } else if (!a.keys.is(row)) {
-                    a.keys.choose(row);
-                }
-                if (joint_row || shape_row) open_menu = true;
-            }
-            ImGui::PopID();
-        }
-
-        if (a.drag.keys) {
-            if (ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
-                const float offset = std::round((time_at(mouse.x) - a.drag.from) * s.fps) / s.fps;
-                if (offset != a.drag.moved) {
-                    const float difference = offset - a.drag.moved;
-                    const std::set<float> old = a.keys.times;
-                    Array operations = move_keys(s, a.layer, a.keys, difference);
-                    if (operations.empty()) {
-                        a.drag.keys = false;
-                    } else if (!edit(a, "Move Keys", "move:" + a.keys.target, std::move(operations))) {
-                        a.drag.keys = false;
-                    } else {
-                        const State now = a.state();
-                        a.layer_name(*now);
-                        const auto changed = key_rows(*now, a.layer);
-                        const auto same = std::ranges::find_if(changed, [&](const KeyRow& row) { return a.keys.is(row); });
-                        if (same != changed.end()) {
-                            std::set<float> moved;
-                            for (const float time : old) {
-                                if (same->times.empty()) break;
-                                const float wanted = std::max(0.f, time + difference);
-                                float nearest = same->times.front();
-                                for (const float candidate : same->times) {
-                                    if (std::abs(candidate - wanted) < std::abs(nearest - wanted)) nearest = candidate;
-                                }
-                                moved.insert(nearest);
-                            }
-                            a.keys.times = std::move(moved);
-                        }
-                        a.drag.moved = offset;
-                    }
-                }
-            } else {
-                a.drag.keys = false;
-                a.seal();
-            }
-        } else if (a.drag.playhead) {
-            if (ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
-                a.player.playing = false;
-                a.player.seek_frame(time_at(mouse.x));
-            } else {
-                a.drag.playhead = false;
-            }
-        }
-
-        ImGui::SetCursorScreenPos({left, origin.y + static_cast<float>(rows.size()) * row_height});
-        ImGui::Dummy(ImVec2{1.f, 1.f});
-        const float row_playhead_x = rows_.at.x + a.player.time() / rows_.duration * rows_.width;
-        draw->AddLine({row_playhead_x, origin.y}, {row_playhead_x, origin.y + static_cast<float>(rows.size()) * row_height}, ImGui::GetColorU32(tone(Tone::error)), 2.f);
-        if (open_menu) ImGui::OpenPopup("##key-menu");
-        draw_key_menu(a, s);
+    const auto rows = key_rows(s, a.layer);
+    float y = rows_.at.y;
+    bool menu = false;
+    for (std::size_t i = 0; i < rows.size(); ++i, y += row_height) {
+        draw_row(a, rows[i], y);
+        const bool over = mouse.y >= y && mouse.y < y + row_height && mouse.x >= at.x && mouse.x < left + width;
+        menu |= over && (rows[i].kind == KeyRow::Kind::joint || rows[i].kind == KeyRow::Kind::shape);
+        ImGui::PushID(static_cast<int>(i));
+        ImGui::SetCursorScreenPos({at.x, y});
+        ImGui::InvisibleButton("##row", {names + width, row_height});
+        if (ImGui::IsItemActivated() && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) press_row(a, rows[i], mouse.x);
+        ImGui::PopID();
     }
+    const float playhead = left + a.player.time() / duration * width;
+    draw->AddLine({playhead, at.y}, {playhead, y}, kPlayhead, 2);
+
+    if (a.drag.keys) {
+        if (ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
+            const float moved = std::round((time_at(mouse.x) - a.drag.from) * s.fps) / s.fps;
+            if (moved != a.drag.moved) {
+                move_chosen(a, moved - a.drag.moved);
+                a.drag.moved = moved;
+            }
+        } else {
+            a.drag.keys = false;
+            a.seal();
+        }
+    } else if (a.drag.playhead) {
+        if (ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
+            a.player.playing = false;
+            a.player.seek_frame(time_at(mouse.x));
+        } else {
+            a.drag.playhead = false;
+        }
+    }
+    if (menu && ImGui::IsMouseClicked(ImGuiMouseButton_Right)) ImGui::OpenPopup("##keyMenu");
+    draw_key_menu(a);
+    ImGui::SetCursorScreenPos({at.x, y + points(4)});
+    ImGui::Dummy({1, 1});
     ImGui::EndChild();
-    ImGui::PopStyleVar();
-    ImGui::EndChild();
+}
+
+void AnimationWorkspace::draw_row(const OpenAnimation& a, const KeyRow& row, float y) const {
+    ImDrawList* const draw = ImGui::GetWindowDrawList();
+    const float x0 = rows_.at.x - points(170), end = rows_.at.x + rows_.width, below = y + rows_.height, middle = y + rows_.height / 2, half = points(5);
+    const bool plain = row.kind == KeyRow::Kind::joint || row.kind == KeyRow::Kind::shape;
+    const bool joint = row.kind == KeyRow::Kind::joint && a.joint >= 0 && row.target == a.model().joints()[static_cast<std::size_t>(a.joint)].id;
+    if (a.keys.is(row) || joint) draw->AddRectFilled({x0, y}, {end, below}, ImGui::GetColorU32(ImGuiCol_Header));
+    draw->AddText({x0 + points(plain ? 10 : 2), y + points(2)}, ImGui::GetColorU32(plain ? ImGuiCol_Text : ImGuiCol_TextDisabled), row.label.c_str());
+    draw->AddLine({rows_.at.x, below}, {end, below}, ImGui::GetColorU32(ImGuiCol_Separator));
+    for (const float time : row.times) {
+        const float x = rows_.at.x + time / rows_.duration * rows_.width;
+        const bool chosen = a.keys.is(row) && a.keys.times.contains(time);
+        draw->AddQuadFilled({x, middle - half}, {x + half, middle}, {x, middle + half}, {x - half, middle}, chosen ? kChosenKey : plain ? kKey : kOtherKey);
+    }
+}
+
+// Its name chooses it, a key that key, and between the keys the playhead comes along.
+void AnimationWorkspace::press_row(OpenAnimation& a, const KeyRow& row, float x) {
+    const auto choose_target = [&] {
+        if (row.kind == KeyRow::Kind::joint && row.joint >= 0) a.joint = row.joint;
+        if (row.kind == KeyRow::Kind::effector) a.effector = row.target;
+    };
+    if (x < rows_.at.x) {
+        choose_target();
+        return a.keys.choose(row);
+    }
+    std::optional<float> hit;
+    for (const float time : row.times) {
+        if (std::abs(rows_.at.x + time / rows_.duration * rows_.width - x) <= points(6)) hit = time;
+    }
+    if (!hit) {
+        a.keys.choose(row);
+        a.drag.playhead = true;
+        return;
+    }
+    if (!a.keys.is(row) || !ImGui::GetIO().KeyShift) a.keys.choose(row);
+    a.keys.times.insert(*hit);
+    choose_target();
+    a.drag = {row.can_move(), false, (x - rows_.at.x) / rows_.width * rows_.duration, 0};
+}
+
+void AnimationWorkspace::move_chosen(OpenAnimation& a, float offset) {
+    const State s = a.state();
+    Array operations = move_keys(*s, a.layer, a.keys, offset);
+    if (operations.empty() || !edit(a, "move keys", std::format("move:{}:{}", static_cast<int>(*a.keys.row), a.keys.target), std::move(operations))) {
+        a.drag.keys = false;
+        return;
+    }
+    // They stay chosen where they are now, which the engine says.
+    const State now = a.state();
+    const auto rows = key_rows(*now, a.layer);
+    const auto row = std::ranges::find_if(rows, [&](const KeyRow& r) { return a.keys.is(r); });
+    std::set<float> moved;
+    for (const float time : a.keys.times) {
+        if (row == rows.end() || row->times.empty()) break;
+        const float wanted = std::max(0.f, time + offset);
+        moved.insert(*std::ranges::min_element(row->times, {}, [&](float t) { return std::abs(t - wanted); }));
+    }
+    a.keys.times = std::move(moved);
 }
 
 ImVec2 AnimationWorkspace::place_of(std::size_t row, float time) const {
     return {rows_.at.x + time / rows_.duration * rows_.width, rows_.at.y + (static_cast<float>(row) + 0.5f) * rows_.height};
 }
 
-void AnimationWorkspace::draw_key_menu(OpenAnimation& a, const AnimationState& s) {
-    if (!ImGui::BeginPopup("##key-menu")) return;
-    const bool has_times = !a.keys.times.empty();
-    ImGui::BeginDisabled(!has_times);
-    if (ImGui::MenuItem("Delete Keys")) remove_chosen();
-    ImGui::EndDisabled();
+void AnimationWorkspace::draw_key_menu(OpenAnimation& a) {
+    if (!ImGui::BeginPopup("##keyMenu")) return;
+    if (ImGui::MenuItem("Delete selected keys")) remove_chosen();
+    const State s = a.state();
+    const auto remove = [&](const char* item, const char* label) {
+        if (!ImGui::MenuItem(item)) return;
+        if (Array operations = remove_track(*s, a.layer, a.keys); !operations.empty()) edit(a, label, {}, std::move(operations));
+        a.keys.clear();
+    };
     if (a.keys.row == KeyRow::Kind::joint) {
-        ImGui::Separator();
-        constexpr const char* labels[] = {"Linear", "Ease In", "Ease Out", "Ease In Out", "Step"};
-        for (std::size_t i = 0; i < std::size(labels); ++i) {
-            ImGui::BeginDisabled(!has_times);
-            if (ImGui::MenuItem(labels[i])) {
-                Array operations = ease_keys(s, a.layer, a.keys, kEasings[i]);
-                if (!operations.empty()) edit(a, "Easing", {}, std::move(operations));
-            }
-            ImGui::EndDisabled();
+        for (const char* const easing : kEasings) {
+            if (!ImGui::MenuItem((std::string("Easing ") + easing).c_str())) continue;
+            if (Array operations = ease_keys(*s, a.layer, a.keys, easing); !operations.empty()) edit(a, std::string("easing ") + easing, {}, std::move(operations));
         }
-    }
-    if (a.keys.row == KeyRow::Kind::joint || a.keys.row == KeyRow::Kind::shape) {
-        ImGui::Separator();
-        if (ImGui::MenuItem("Remove Track")) {
-            Array operations = remove_track(s, a.layer, a.keys);
-            if (!operations.empty() && edit(a, "Remove Track", {}, std::move(operations))) a.keys.clear();
-        }
+        remove("Remove track", "remove track");
+    } else if (a.keys.row == KeyRow::Kind::shape) {
+        remove("Remove shape key track", "remove shape key track");
     }
     ImGui::EndPopup();
 }
@@ -297,7 +227,12 @@ void AnimationWorkspace::remove_chosen() {
     const State s = a->state();
     a->layer_name(*s);
     Array operations = remove_keys(*s, a->layer, a->keys);
-    if (!operations.empty() && edit(*a, "Delete Keys", {}, std::move(operations))) a->keys.times.clear();
+    const char* const label = a->keys.row == KeyRow::Kind::effector ? "delete effector keys"
+                              : a->keys.row == KeyRow::Kind::shape  ? "delete shape key keys"
+                              : a->keys.row == KeyRow::Kind::weight ? "delete weight keys"
+                                                                    : "delete keys";
+    if (!operations.empty()) edit(*a, label, {}, std::move(operations));
+    a->keys.times.clear();
 }
 
 }  // namespace mason::editor

@@ -31,7 +31,7 @@ CardUse card(const char* id, ImVec2 size, const CardText& text, bool selected);
 CardUse list_row(const char* id, ImVec2 size, const CardText& text, bool selected);
 
 // An entry of a sidebar, as wide as there is room. The label is its id.
-bool nav_row(const char* label, bool selected);
+bool nav_row(const char* label, bool selected, float height = 38);
 // A value and what pressing it does, at the right: "~/Projects      Change".
 bool value_row(const char* id, const std::string& value, const char* action);
 

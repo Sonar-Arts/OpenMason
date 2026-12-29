@@ -73,7 +73,7 @@ Agreed on (2026-12-28), for the whole editor:
 - **Gizmo.** The Java editor's to the last bit, with two differences: its middle scale box works (there it moves nothing), and turns and
   scales can be snapped. `gizmo_drags.txt` is recorded from Java (`GizmoDragFixtureTest`), never from here.
 - **Points to drag.** `ViewportPanel::Points` (`view/point_drag.hpp`): the mouse takes hold of the nearest one and moves it in the plane that
-  faces the camera. For targets of a rig; for an object with a transform take the gizmo.
+  faces the camera. For an object with a transform take the gizmo. Animations handle the mouse themselves and only use `PointDrag` to take hold.
 - **Something in a hand.** `HeldView` (`app/held_view.hpp`): the items of the active game, as its plugin's manifest describes them (`heldItems`), on
   the pose a view shows, also from the eyes.
 - **Session.** `save_session` / `restore_session` with the fields of the Java editor (`ProjectFile::scene`, `session`, `model`). Give
@@ -91,9 +91,27 @@ page that offers things can use; they are ordinary ImGui items, sized with `poin
 under it moves. The house at the right end of the menu bar comes back here (`project.close`); the hub itself has no menu bar, as in Java, but the commands keep their keys.
 Its measures are the Java hub's, checked against a picture of it.
 
-The editor is drawn at the same size on every display, as the Java one is, unless Preferences > Appearance > "Follow the display's scaling" is on.
+The editor is drawn at the same size on every display, as the Java one is, unless Preferences > Common > "Follow Display Scaling" is on.
 
 Different from the Java editor, agreed on: a new project does not write over one that is there. The Java hub stays as long as the Java editor starts with it (#10).
+
+## Preferences and dialogs
+
+`PreferencesWindow` (`app/preferences_window`) is the Java editor's, checked against pictures of it: outside the sidebar's letters they are the same to the pixel. What is
+changed counts with OK or Apply (`Values`), keys at once; Cancel, the cross and Escape take back both. `app/preference_rows` has its rows: use them for a new page or setting.
+A plugin's page is made from its schema: a folder gets a section of its own, with where the game's resources are when the target reads it; everything else is a row.
+Numbers are written as Java does ("3.0"). The projects folder and the size of vertices are really shared: the Java editor keeps the camera, the grid step, the gizmo, theme, density and
+keys in files of its own.
+
+Dialogs: `begin_dialog`, then the content, then `DialogButtons` (`app/ui.hpp`), which has the Java editor's sizes, order and keys.
+
+Different from the Java editor:
+- No pages "Texture Editor" (#208) and "Assistant": nothing here reads them yet. "Common" has a section "Display" more: display scaling (agreed on) and VSync.
+- Keybinds: one section a workspace, and "Global" for what works in all of them, such as Undo, Open and Save. J, F and X can be chosen here, so they are not among the fixed controls. Every key
+  can be captured, arrows too. "Reassign" leaves the other command without a key, as its text says; there it went back to its default, and both had the same one.
+- "Plugins" says what plugins can add here and how they are found.
+- Unsaved work: several documents can be open, so those are listed; "Not Saved" (`SaveFlow`) has no Java counterpart.
+- Import does not replace the open model, so there is no warning about it.
 
 ## Models
 
@@ -114,9 +132,12 @@ workspace (`app/mesh_workspace`, with `mesh_parts_panel` and `mesh_properties`) 
   keeps its geometry in the file; loops, rings and merging have keys; an `.omo` has no texture variants (the section did nothing).
 - **Toolbars** (`app/toolbar.hpp`) are the Java editor's, to the texts: files and camera above the panels, gizmo, camera and display above the picture, "Camera", "Rendering"
   and "Transform" as panels over its left edge, and labels in the picture. Only Tab changes what is edited: no buttons for it. The grid lies at height 0, wherever the
-  model is. The gizmo shows while a part is chosen (Preferences > General > "Gizmo Display Mode").
+  model is. The gizmo shows while a part is chosen (Preferences > Model Editor > "Display Mode").
 - **"Model Properties"** (`app/mesh_properties.cpp`) is the Java panel as it was before #205. "Edit Texture" waits for #208 and "Add Socket" for #206; a PNG is refused as the
   model's texture, because the file keeps an OMT; a texture that came with the file is called `texture.omt`, not after a temporary file.
+- **"+ Part"** under the parts opens the Java editor's "Add Part" pane (`app/mesh_shapes.cpp`): always one block in size, a block and a half from the last. "+ Bone" and
+  "+ Socket" come with #206.
+- **The camera stays where it was when a model opens**, as in Java, and looks at the origin until it is moved: so a project shows the same in both editors. "Fit" keeps the distance.
 - **A blank model is there to begin with** (`create_default`), as in Java: at the start, and in a project that records none. Untouched it is no document: nobody is asked about
   it, a project does not record it, and the first model that opens takes its place.
 - "Edit Texture" comes with #208, bones and weights with #206.
@@ -129,6 +150,11 @@ with a model instead, it is a new character for that. Animations and graphs load
 - **Edits** are the engine's `cc_char_*` setters inside `edit()`: one step to undo, and none when one of them is refused.
 - **`state()`** is everything a view asks each frame, worked out once an edit. Keep the pointer while drawing: it does not change.
 - **A pose of your own**: `Scene::skin` (here the overlay's, the reference pose). `draw_character` adds joints, chains and sockets.
+- **The workspace is the Java editor's**, panel for panel, checked side by side: controls, texts, numbers of its colours and sizes, names of the undo steps, and its own
+  camera, which does not follow the mouse settings (left turns, middle and right pan). What the engine refuses is shown whole, with the Java setter in front (`Refused::said`).
+  The buttons of a role can be pressed on a locked character too, and the engine says no, as there.
+- **Different from the Java editor**: several characters can be open, each with its own choice, messages and camera; questions about unsaved changes and failed saves are
+  `SaveFlow`'s. Without a control, as Java has none: "Frame Character" (F), and an `.omprofile` beside the file, which a character can name but the list does not offer.
 - **The model's path** is written relative to the file while at most two folders up lead there. That is no edit.
 - **Parity**: `tests/fixtures/editor/characters` was written by the Java editor (`CharacterStepsFixtureTest`), and the same steps give the
   same bytes here. Never record it from here.
@@ -148,6 +174,16 @@ with a model instead, it is a new character for that. Animations and graphs load
   `ViewOptions::lens` draws through it, and `ViewportPanel::draw` turns it with the mouse.
 - **Parity**: `tests/fixtures/editor/graphs` was written by the Java editor (`GraphStepsFixtureTest`): the same steps give the same bytes,
   and played on the goblin the same numbers. Never record it from here.
+- **The panels** are `AnimGraphWorkspace`, `AnimGraphCanvas` and `AnimGraphPanels`, function by function; the canvases were compared with pictures of them and are the
+  same to the pixel. Some of it looks odd and is meant to: a parameter that was not touched shows 0 or off, also where the graph's own value plays; while a
+  node is chosen the inspector shows it, whatever is chosen in the machine; the line under the states is cut; what the engine refused stays until "ok".
+- **Different from there**: a sample of a blend space stays under the mouse while it is dragged (there the range grows along, faster the more frames there are, and a quick
+  move loses it); what is chosen in a machine is forgotten when another one is shown; the canvas is brought into view for the size its panel ends up with (there a
+  panel that just opened may keep the zoom of its first frame). Java's wheel moves closer in this preview, so that is no difference here.
+- **Without a control**, because the Java editor has none: Ctrl or Shift chooses several nodes or states, one by one or with a frame, and links from an input; Ctrl on a
+  problem also shows its node and chooses its state; F brings everything into view, Space plays and pauses.
+- **Not to be edited here**, as there: masks, a clip's start, a blend by two parameters, a layer's reference, space and view, the graph's name, profile and notify threshold. The engine's
+  operations know them all, and they stay in the file.
 
 ## Animations
 
@@ -161,17 +197,30 @@ time; `model/animation_keys.hpp` has the rows of a timeline and the operations o
 - **Saved unchanged, the file keeps its bytes.** Edited, it names its model relative to itself while the two are close. That is no edit.
 - **A clip of an asset** (#211): `AnimationWorkspace::open_clip` takes its bytes and a model to fall back to, `active()->clip()` gives them back, the same ones
   when nothing was edited.
-- **Parity**: `tests/fixtures/editor/animations` was written by the Java editor (`AnimationStepsFixtureTest`): the same steps give the same bytes, and pose the
-  goblin the same. Never record it from here. Four intended differences: poles can be dragged too; IK for a bone takes the two bones above it and not the parts
-  between them, which gave limbs that do not bend; naming the model at a save is no undo step; and a clip whose model is not there asks for it, where the Java
-  editor first tried the scene's.
+- **Parity of the file**: `tests/fixtures/editor/animations` was written by the Java editor (`AnimationStepsFixtureTest`): the same steps give the
+  same bytes, and pose the goblin the same. Never record it from here.
+- **The screen is the Java editor's** (`AnimationWorkspace`, `AnimationPanels`, `AnimationViewport`): the row above the panels, the nine panels with their titles, texts and
+  tooltips, the picture and the row under it, the labels of the steps to undo. The picture's camera is `view/preview_camera.hpp`: its own speeds, which no preference changes. The
+  timeline scrolls as one, ruler included. What goes wrong stands over the picture until somebody presses "ok".
+- **Odd there, and so here**: the slider beside "Key weight" jumps back to the layer's weight, which is what gets keyed; "New curve" with a name that is taken begins that
+  curve anew; "Add range (to end)" leaves the payload out; a click on a target of the control rig keys it, without a drag; the right button opens the menu of the keys that are
+  chosen and chooses none, and does so wherever a row would be, also below or above the panel's edge; joints that stand before their parent in the file are not indented.
+- **Different from the Java editor**, with the reason:
+  - Several clips can be open, each with its own choices, camera and retarget source; the questions about unsaved ones are `SaveFlow`'s, the file dialogs this editor's own.
+  - A clip whose model is not there asks for it, where the Java editor first tried the scene's. Naming the model at a save is no undo step.
+  - IK for a bone takes the two bones above it and not the parts between them, which gave limbs that do not bend; the button shows when there are two.
+  - A layer's name that is taken is refused; there it changed the mode of the layer that has it.
+  - Poles can be dragged in the picture, too, where no target is near. `animation.frame` (F) looks at the whole model. Neither has a control.
+  - The space bar after a click into the picture or the timeline only plays; there it pressed what was clicked once more.
+  - The words of the parser about a payload that is no JSON, and of `held_at` about an item that cannot be held, are this editor's.
 
 ## A canvas of nodes
 
 `NodeCanvas` (`app/node_canvas.hpp`) is for every graph (particles #209, UI graphs #210). It takes a `Picture` each frame and tells what
 somebody did: moved, linked, chose, opened, asked for a menu or to remove. It changes nothing itself, so all of that becomes operations
-of whatever document it shows. With `Style::pins` links run between pins, with `Style::arrows` from node to node, as between
-states. Links have ids of the caller's: when removing one renumbers the others, choose nothing after it. Its geometry is
+of whatever document it shows. With `Style::Links::pins` links run between pins, with `arrows` from node to node, as between
+states. The colours and widths are in `Style` too, at first those of the animation graphs: take the ones of the Java canvas that is ported. Links have ids of
+the caller's: when removing one renumbers the others, choose nothing after it. Its geometry is
 `view/canvas_view.hpp`, without a window. Comment frames of the UI graphs are not in it yet (#210).
 
 Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs` and `editor_animations` need no window and
