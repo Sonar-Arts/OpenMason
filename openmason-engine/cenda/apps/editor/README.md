@@ -289,4 +289,5 @@ the caller's: when removing one renumbers the others, choose nothing after it. I
 
 Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs`, `editor_animations`, `editor_meshes` and `editor_scenes` need no window and
 run everywhere; `editor_ui_*` (shell, hub, documents, browser, picking, characters, graphs, animations, models, rigging, scenes) work the real windows without a desktop and are skipped where there
-is no OpenGL.
+is no OpenGL. Six of them (shell, characters, graphs, animations, models, rigging) are too slow for CI, which draws without a GPU: they are labelled `data`, and
+`ctest --preset release-data -R editor_ui` runs them.

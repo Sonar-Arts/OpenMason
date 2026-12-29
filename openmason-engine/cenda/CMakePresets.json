@@ -51,8 +51,13 @@
     { "name": "asan", "configurePreset": "asan", "configuration": "Debug" }
   ],
   "testPresets": [
-    { "name": "debug", "configurePreset": "debug", "configuration": "Debug", "output": { "outputOnFailure": true } },
-    { "name": "release", "configurePreset": "release", "configuration": "Release", "output": { "outputOnFailure": true } },
-    { "name": "asan", "configurePreset": "asan", "configuration": "Debug", "output": { "outputOnFailure": true } }
+    { "name": "debug", "configurePreset": "debug", "configuration": "Debug",
+      "filter": { "exclude": { "label": "^data$" } }, "output": { "outputOnFailure": true } },
+    { "name": "release", "configurePreset": "release", "configuration": "Release",
+      "filter": { "exclude": { "label": "^data$" } }, "output": { "outputOnFailure": true } },
+    { "name": "asan", "configurePreset": "asan", "configuration": "Debug",
+      "filter": { "exclude": { "label": "^data$" } }, "output": { "outputOnFailure": true } },
+    { "name": "release-data", "displayName": "Only the data-intensive tests, which the others leave out", "configurePreset": "release", "configuration": "Release",
+      "filter": { "include": { "label": "^data$" } }, "output": { "outputOnFailure": true } }
   ]
 }

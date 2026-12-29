@@ -180,7 +180,8 @@ if(CENDA_BUILD_KERNELS)
         target_compile_options(voxel_mesh_diff PRIVATE -ffp-contract=off)
     endif()
     add_test(NAME voxel_mesh_diff COMMAND voxel_mesh_diff)
-    set_tests_properties(voxel_mesh_diff PROPERTIES TIMEOUT 900)
+    # Data-intensive, 3 minutes on CI: left out of the ordinary presets. When the mesher changes: ctest --preset release-data
+    set_tests_properties(voxel_mesh_diff PROPERTIES TIMEOUT 900 LABELS data)
     if(WIN32)
         set_tests_properties(voxel_mesh_diff PROPERTIES
                 ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
@@ -328,11 +329,15 @@ if(TARGET mason_editor_app)
             MASON_GAME_FIXTURES="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources")
     foreach(_part shell hub documents browser picking characters graphs animations models rigging scenes)
         add_test(NAME editor_ui_${_part} COMMAND editor_ui ${_part})
-        # The ARM runner draws them in software, four at a time: up to 90 s (2026-12-29).
-        set_tests_properties(editor_ui_${_part} PROPERTIES TIMEOUT 240 SKIP_RETURN_CODE 77)
+        set_tests_properties(editor_ui_${_part} PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
         if(WIN32)
             set_tests_properties(editor_ui_${_part} PROPERTIES
                     ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
         endif()
+    endforeach()
+    # They draw the whole editor for every step, over a minute each where there is no GPU: left out of the ordinary presets
+    # and so of CI. When the editor's windows change: ctest --preset release-data -R editor_ui
+    foreach(_part shell characters graphs animations models rigging)
+        set_tests_properties(editor_ui_${_part} PROPERTIES LABELS data)
     endforeach()
 endif()
