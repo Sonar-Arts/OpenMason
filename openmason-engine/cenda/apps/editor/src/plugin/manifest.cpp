@@ -271,6 +271,13 @@ const std::pair<std::string_view, Handler> kKinds[] = {
          if (s.pointers.empty()) throw std::invalid_argument(f.at("pointer") + " is missing");
          s.schema = schema(f, *files.own);
          if (!into.file_types.find(s.file_type)) throw std::invalid_argument("no file type " + s.file_type);
+         // What a game keeps in an .omfx is an extension of its own.
+         constexpr std::string_view extensions = "/extensions/";
+         if (s.file_type == "omfx" && !std::ranges::all_of(s.pointers, [&](const std::string& p) {
+                 return p.starts_with(extensions) && p.size() > extensions.size() && p.find('/', extensions.size()) == std::string::npos;
+             })) {
+             throw std::invalid_argument(f.at("pointer") + " must be /extensions/<key> for omfx");
+         }
          into.asset_sections.add(owner, std::move(s));
      }},
     {"heldItems",
@@ -300,6 +307,30 @@ const std::pair<std::string_view, Handler> kKinds[] = {
          if (s.grip.empty() && s.defaults.empty()) throw std::invalid_argument(f.at("grip") + " is missing");
          into.held_items.add(owner, std::move(s));
      }},
+    {"fxContainers",
+     [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
+         FxContainer c;
+         c.id = f.required("id");
+         c.title = f.required("title");
+         c.name = f.text("name", c.title);
+         c.extension = lower(f.required("extension"));
+         if (!c.extension.starts_with('.')) throw std::invalid_argument(f.at("extension") + " must begin with a dot");
+         c.target = f.text("target");
+         c.folder = lower(f.text("folder"));
+         c.self_contained = f.flag("selfContained", false);
+         const Value* manifest = f.field("manifest");
+         if (!manifest || !manifest->object() || manifest->object()->empty()) throw std::invalid_argument(f.at("manifest") + " must be an object with fields");
+         for (const auto& [key, v] : *manifest->object()) {
+             const std::string where = f.at("manifest") + "/" + key;
+             if (key == "extensions") throw std::invalid_argument(where + " comes from the FX itself");
+             if (!v.string() && !v.is_number() && !v.boolean()) throw std::invalid_argument(where + " must be a text, a number, true or false");
+             if (v.string() && v.string()->starts_with('$') && std::ranges::find(FxContainer::kWords, *v.string()) == std::end(FxContainer::kWords)) {
+                 throw std::invalid_argument(where + ": nothing is called " + *v.string());
+             }
+         }
+         c.manifest = *manifest->object();
+         into.fx_containers.add(owner, std::move(c));
+     }},
 };
 
 }  // namespace
@@ -322,7 +353,7 @@ void Contributions::add_core_file_types() {
              FileType{"omanim", "Animation", ".omanim", 6},
              FileType{"omanimgraph", "Animation Graph", ".omanimgraph", 5},
              FileType{"omchar", "Character", ".omchar", 4},
-             FileType{"omfx", "Particle Library", ".omfx", 0, false},
+             FileType{"omfx", "Particle Library", ".omfx", 0, false, "FX"},
          }) {
         file_types.add(kCoreId, t);
     }
@@ -340,6 +371,7 @@ void Contributions::remove_owner(std::string_view owner) {
     asset_sections.remove_owner(owner);
     held_items.remove_owner(owner);
     texture_actions.remove_owner(owner);
+    fx_containers.remove_owner(owner);
 }
 
 std::optional<ApiVersion> ApiVersion::parse(std::string_view text) {

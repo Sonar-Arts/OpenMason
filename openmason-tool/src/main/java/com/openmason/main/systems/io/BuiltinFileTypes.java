@@ -48,7 +48,7 @@ public final class BuiltinFileTypes {
 
     // ── openmason.particles ─────────────────────────────────────────────────
 
-    /** Particle effect libraries (engine {@code ParticleLibrary} JSON), edited in Tools -> Particle Editor. */
+    /** FX systems (engine {@code OmfxDocument}; version 1: effect libraries), edited in the C++ editor. */
     public static final FileType OMFX = FileType.of("omfx", "Particle Library", ".omfx")
             .withSave("project", "Particles", "particles");
 

@@ -17,6 +17,7 @@ struct FileType {
     std::string extension;  // ".sbe"
     int order = 100;        // among the types in the project browser
     bool browse = true;     // whether that lists it
+    std::string document = {};  // what an open one is called where that is not its name: "FX", an "FX document"
 };
 
 // How to find the models in a game's own container: a ZIP with a JSON manifest that names .omo models and .omanim clips.
@@ -100,6 +101,21 @@ struct TextureAction {
     bool needs_texture = true;   // it can be chosen only while a texture with a file is open
 };
 
+// A game's own container for FX: a ZIP of a JSON manifest and what an .omfx has besides its own. "Export FX" writes them, and
+// those the game has are among the FX assets can use.
+struct FxContainer {
+    std::string id;
+    std::string title;      // in the list of formats: "Stonebreak FX (.sbfx)"
+    std::string name;       // of such a file: "Stonebreak FX"
+    std::string extension;  // ".sbfx"
+    std::string target;     // the game it belongs to; "" = any
+    std::string folder;     // of the target's: "sbfx". Files are deployed there; "" = only exported
+    bool self_contained = false;  // every picture must lie in it
+    // Its fields in their order: a text, a number, true or false. A text that begins with '$' is one of these words:
+    static constexpr std::string_view kWords[] = {"$id", "$objectId", "$author", "$format", "$formatVersion", "$checksum"};
+    std::vector<std::pair<std::string, Value>> manifest;
+};
+
 struct Contributions {
     Registry<Command> commands{"command"};
     Registry<MenuEntry> menu_entries{"menu entry"};
@@ -112,6 +128,7 @@ struct Contributions {
     Registry<AssetSection> asset_sections{"asset section"};
     Registry<HeldItemSource> held_items{"held item source"};
     Registry<TextureAction> texture_actions{"texture action"};
+    Registry<FxContainer> fx_containers{"FX container"};
 
     // By the extension; null for a file nobody knows.
     const FileType* type_of(const fs::path& file) const;

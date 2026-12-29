@@ -8,7 +8,7 @@ import static org.lwjgl.opengl.GL33C.*;
 
 /**
  * The preview floor: a 40 × 40 block grid that fades into the clear colour, drawn opaque with depth so particles sort
- * and soft-fade against it. Shared by the Particle Editor preview and the MCP {@code fx_capture} renderer (floor at
+ * and soft-fade against it. Shared by the MCP {@code fx_capture} renderer (floor at
  * y = 0, where particles collide) and by the model previews (Animation, Anim Graph, Character), which seat it under
  * the model's rest pose ({@link #seatHeight}) like Unreal's "Auto Align Floor to Mesh": a block model centred on its
  * origin stands on the floor instead of being cut in half by it, while the model keeps its authored coordinates.

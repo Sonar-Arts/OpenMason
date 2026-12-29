@@ -1,7 +1,7 @@
 # Plugins for the C++ editor
 
 A plugin is data first: a manifest, JSON schemas, and only where that is not enough a script. This is the contract of
-OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.2**.
+OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.3**.
 
 ## Where a plugin lies
 
@@ -50,6 +50,7 @@ Each is a list. Ids are unique within a kind, over all plugins.
 | `preferencePages` | `id`*, `title`*, `schema`*, `order`, `file` (in the plugin settings folder) |
 | `assetSections` | `id`*, `title`*, `fileType`*, `pointer`*, `schema`*, `order` |
 | `textureActions` (1.2) | `command`*, `id`, `order`, `separator`, `needsTexture` (true) |
+| `fxContainers` (1.3) | `id`*, `title`*, `extension`*, `manifest`*, `name`, `target`, `folder`, `selfContained` (false) |
 | `heldItems` (1.1) | `id`*, `title`*, `folder`*, `grip`, `frame`, `defaults` `{file*, grips*}` |
 
 **File types** are listed in the project browser. The ids and extensions of Open Mason's own are taken: `omp`, `omo`, `omt`,
@@ -79,6 +80,28 @@ the frame the game holds things in (degrees, about X, then Y, then Z; `scale` is
 item's manifest; the first that is there counts. An item without one gets its grip from `defaults`: `file` is a JSON file in the
 resources, and of `grips`, `{when, grip}`, the first counts whose `when` (pointers into the item's manifest, one of which must be
 there; none = always) fits. `frame` `{position, rotation, scale}` is where an item's model lies in the frame that is held.
+
+**FX containers** (1.3) are a game's own files for FX: a ZIP of a JSON manifest and everything an `.omfx` has besides its own
+`manifest.json`, so the game reads what the engine's runtime reads. "Export FX" in the Particles workspace lists them by `title`; `name` is what
+one such file is called ("My Game FX"), else the title. With `folder`, a key of the target's `folders`, files are also deployed: right into the
+resources, while `target` is the active game (without one: any game). The FX found in that folder are known to the assets that use FX.
+`selfContained` refuses an FX whose pictures do not all lie in it.
+
+`manifest` has the fields of the container's `manifest.json` in their order: texts, numbers, true or false. A text that begins with `$` is filled in:
+
+| | |
+|---|---|
+| `$id` | the FX's id |
+| `$objectId` | the id the game knows it by: `$id` when that has a namespace, else `<the target's namespace>:<id>`, in lower case and with `_` for anything but a letter or digit |
+| `$author` | who made it |
+| `$format`, `$formatVersion` | of the rest: "openmason.fx", 2 |
+| `$checksum` | SHA-256 in lower-case hex over the other entries, sorted by name: the name, a zero byte, the length in 8 bytes (highest first), the content |
+
+Then come the manifest fields of the `.omfx` that are not the format's, and its `extensions`, word for word. When a container is read, the fields without
+a `$` must say what they say here, and the checksum must be right.
+
+What a game wants to know about an FX besides goes into those extensions: an asset section with `"fileType": "omfx"` and the pointer
+`/extensions/<key>` is a tab in the "Export FX" window.
 
 **Schemas** are given in place or as a file name. Understood of JSON Schema 2020-12: `type` (one, or one with `"null"`),
 `title`, `description`, `default`, `enum`, `minimum`, `maximum`, `properties`, `required`, `items`, and `format`:

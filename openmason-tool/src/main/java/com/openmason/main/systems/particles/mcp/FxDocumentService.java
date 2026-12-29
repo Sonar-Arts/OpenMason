@@ -41,7 +41,7 @@ import java.util.Set;
  * format's own editable {@code system.json} view ({@link OmfxCodec#toSystemJson}/{@link OmfxCodec#withSystemJson}),
  * so an agent reads and writes exactly the file's JSON and every edit passes the file reader's validation
  * (all-or-nothing: a rejected edit changes nothing). Undo/redo per document. GL-free and editor-free: these are
- * the agent's own documents (the Particles tab edits the same v2 files the same way, OM #104); files go through the
+ * the agent's own documents (the C++ editor edits the same v2 files the same way, OM #209); files go through the
  * {@link AssetWriteService} sandbox. Thread-safe (one lock; saves wait on the main thread outside it).
  */
 public final class FxDocumentService {

@@ -374,13 +374,6 @@ public class FileDialogService {
     }
 
     /**
-     * Show open PNG dialog using native file dialog.
-     */
-    public void showOpenPNGDialog(OpenCallback callback) {
-        showOpenDialog(StartIn.LAST_USED, callback, com.openmason.main.systems.io.BuiltinFileTypes.PNG);
-    }
-
-    /**
      * Callback interface for open operations.
      */
     public interface OpenCallback {

@@ -19,8 +19,8 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
- * Exports FX systems through the registered {@link FxExportTarget}s (#102): the one place the Particles tab and the
- * {@code fx_export} MCP tool turn a document into a game's file. GL- and ImGui-free.
+ * Exports FX systems through the registered {@link FxExportTarget}s (#102): where the
+ * {@code fx_export} MCP tool turns a document into a game's file. GL- and ImGui-free.
  *
  * <p>A {@link Plan} is the checked, exported bytes; it is then written where the user picks ({@link #writeTo}) or
  * deployed into the active game target's checkout ({@link #deploy}) when the target's file type saves there.

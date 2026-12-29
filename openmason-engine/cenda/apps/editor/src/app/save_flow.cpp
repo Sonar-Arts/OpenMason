@@ -38,7 +38,7 @@ void SaveFlow::before_closing(const std::vector<std::shared_ptr<Savable>>& what,
     ask_ = true;
     leaving_ = leaving;
     const FileType* const one = leaving == Leaving::documents && queue_.size() == 1 ? known_.file_types.find(queue_.front()->type()) : nullptr;
-    unsaved_title_ = leaving == Leaving::for_the_hub ? "Return to Home Screen" : one ? "Unsaved " + one->name : "Unsaved Changes";
+    unsaved_title_ = leaving == Leaving::for_the_hub ? "Return to Home Screen" : one ? "Unsaved " + (one->document.empty() ? one->name : one->document) : "Unsaved Changes";
 }
 
 void SaveFlow::go_on() {
@@ -102,7 +102,8 @@ void SaveFlow::draw_unsaved() {
     };
     if (documents && queue_.size() == 1) {
         const FileType* t = type_of(*queue_.front());
-        ImGui::TextWrapped("The %s '%s' has unsaved changes. Save them first?", t ? lower(t->name).c_str() : "document", queue_.front()->title().c_str());
+        const std::string what = !t ? "document" : t->document.empty() ? lower(t->name) : t->document + " document";
+        ImGui::TextWrapped("The %s '%s' has unsaved changes. Save them first?", what.c_str(), queue_.front()->title().c_str());
     } else if (documents) {
         ImGui::TextWrapped("These have unsaved changes. Save them first?");
         list();

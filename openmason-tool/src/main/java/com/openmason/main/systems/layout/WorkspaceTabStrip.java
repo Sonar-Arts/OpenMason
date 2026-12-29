@@ -15,8 +15,7 @@ import java.util.Map;
 
 /**
  * The main window's workspace tabs (Unity-style document tabs), one per registered workspace in
- * registration order: {@code Scene}, {@code UI}, while the Particle Editor is open {@code Particles},
- * then any plugin's, at the top of the main window above the front
+ * registration order: {@code Scene}, {@code UI}, then any plugin's, at the top of the main window above the front
  * workspace's toolbar. Closable tabs carry a close button.
  *
  * <p>Dragging a tab off the strip, or its context menu, pops it out into its own window, as long

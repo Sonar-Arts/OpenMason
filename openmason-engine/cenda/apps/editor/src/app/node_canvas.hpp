@@ -23,10 +23,11 @@ public:
     struct Pin {
         std::string label;
         bool faint = false;  // of an input that is not there yet
+        bool open = false;   // nothing is linked to it, and something has to be (Style::zoomed)
     };
     struct Node {
         std::string id, title;
-        std::string note;  // the second line of a node without pins
+        std::string note;  // the second line of a node without pins; with Style::zoomed what stands beside its output, or below without one
         double x = 0, y = 0, width = 190;
         double height = 0;  // 0: as its pins need. Else it has none, and is all one colour
         ImVec4 color{0.35f, 0.35f, 0.38f, 1};  // of the title, or of all of it
@@ -60,6 +61,14 @@ public:
         double margin = 40;      // around everything, when all of it is brought into view
         double readable = 0.45;  // zoomed out further, nodes with pins have no texts
         double labelled = 0.6;   // and arrows none
+
+        // The look of the FX graph: texts, pins and links become smaller and larger with the nodes, a link is pulled off the input it
+        // leads to, and the whole stays in view while the canvas changes its size, until somebody moves something.
+        bool zoomed = false;
+        double most = 1.2;    // zoomed in no further to bring everything into view
+        double least = 0;     // and out no further: then its upper left corner shows
+        double wheel = 1.12;  // a notch
+        ImVec4 hot{1, 0.85f, 0.35f, 1}, open{0.95f, 0.45f, 0.4f, 1};  // pins the mouse is on, and Pin::open
     };
     struct Picture {
         std::vector<Node> nodes;
@@ -75,14 +84,16 @@ public:
     struct Done {
         std::vector<std::pair<std::string, CanvasPoint>> moved;  // where these are now. It goes on until the mouse is let go
         std::optional<NewLink> linked;
+        std::string pulled;                // the link that was just pulled off (Style::zoomed). It may be linked anew at the end
         std::string opened;                // a double click on it
         std::optional<CanvasPoint> menu;  // for this place, or for what is chosen
+        std::string under;                 // the node the mouse is on
         bool chose = false;                // something else, or nothing
         bool remove = false;
     };
     Done draw(const char* id, const Picture& picture, ImVec2 size);
 
-    void frame() { framed_ = false; }                    // everything into view, as soon as there is something
+    void frame() { framed_ = moved_ = false; }                    // everything into view, as soon as there is something
     void show(const std::string& node) { show_ = node; }  // into the middle, when it is out of view
     void choose(const std::string& node);                 // "" = nothing
     const std::set<std::string>& chosen() const { return nodes_; }
@@ -112,11 +123,13 @@ private:
     void draw_arrow(ImDrawList* draw, const Picture& p, const Link& l) const;
     void draw_node(ImDrawList* draw, const Node& n, const CanvasBox& b, const Style& style) const;
     void draw_pins(ImDrawList* draw, const Node& n, int at, const Style& style, const Under& hot) const;
+    void draw_zoomed_curve(ImDrawList* draw, CanvasPoint from, CanvasPoint to, const ImVec4& color, float width) const;  // points of the canvas
+    void draw_zoomed_node(ImDrawList* draw, const Node& n, int at, const Style& style, const Under& hot) const;
     void press(const Picture& p, const Under& at, Done& done);
     void release(const Picture& p, const Under& at, Done& done);
 
     CanvasView view_;
-    bool framed_ = false;
+    bool framed_ = false, moved_ = false;  // moved_: by somebody
     ImVec2 framed_for_{};  // the canvas's size then, while it may still change: a panel that just opened gets its own in the next frame
     std::set<std::string> nodes_, before_;  // before_: what was chosen when an area was begun
     std::string link_, only_, show_;

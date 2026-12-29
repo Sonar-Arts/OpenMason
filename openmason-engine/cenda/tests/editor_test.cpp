@@ -630,7 +630,7 @@ void broken_plugins() {
     plugin("l-good", R"(, "logic": "logic.lua", "contributes": {"fileTypes": [{"id": "x", "name": "X", "extension": ".x"}]})",
            "assert(io == nil and os == nil and require == nil)\n"
            "local ok, why = pcall(mason.no.such)\nassert(not ok and why:find('no.such'))\n"
-           "assert(mason.editor.info().api == '1.2' and mason.texture.current() == nil)\n"
+           "assert(mason.editor.info().api == '1.3' and mason.texture.current() == nil)\n"
            "mason.on('boom', function() error('boom') end)\nmason.on('big', function(p) assert(#p.text == 100000) end)");
     plugin("p-texture", R"(, "contributes": {"textureActions": [{"command": "nobody.has"}]})");
     plugin("q-texture", R"(, "logic": "logic.lua", "contributes": {"commands": [{"id": "q.pack", "title": "Pack"}],

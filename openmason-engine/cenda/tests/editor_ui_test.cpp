@@ -119,10 +119,11 @@ public:
     // Two clicks are one however long the frames between them take: on a busy runner, longer than ImGui waits by default.
     void double_click(ImVec2 at) {
         ImGuiIO& io = ImGui::GetIO();
-        const float wait = std::exchange(io.MouseDoubleClickTime, 60.f);
+        const float wait = std::exchange(io.MouseDoubleClickTime, 60.f), single = std::exchange(io.MouseSingleClickDelay, 61.f);  // ImGui wants that one longer
         click(at);
         click(at);
         io.MouseDoubleClickTime = wait;
+        io.MouseSingleClickDelay = single;
     }
     // Presses a button of a dialog and waits for what comes after it.
     void answer(const char* dialog, const char* choice) {
@@ -663,7 +664,7 @@ void documents(const AppPaths& paths, Window& window) {
     ProjectSession fresh;
     CHECK(fresh.save_as(root / "Spots.omp", "Spots", &error));
     // What the Java editor had in front and in a window of its own, and this one does not have.
-    fresh.file().set_session({"UI", {"UI/a.omui"}, "UI/a.omui", {"PARTICLES"}, {}});
+    fresh.file().set_session({"UI", {"UI/a.omui"}, "UI/a.omui", {"SCRIPTING"}, {}});
     CHECK(fresh.save(false, &error) == SaveResult::saved);
     CHECK(write_file(a, "[0, 0, 0]") && write_file(b, "[1, 2, 3]") && write_file(root / "broken.spot", "{}"));
     CHECK(s.editor.open_project(root / "Spots.omp"));
@@ -677,14 +678,14 @@ void documents(const AppPaths& paths, Window& window) {
     s.frames(4);
     CHECK(s.editor.document()->path() == a);  // the tabs follow
     CHECK(!s.editor.open_path(root / "broken.spot") && s.editor.status().contains("no spot") && p.set.all().size() == 2);
-    CHECK(!s.editor.open_path(root / "t.omfx") && s.editor.status().contains("nothing opens .omfx"));
+    CHECK(!s.editor.open_path(root / "t.omui") && s.editor.status().contains("nothing opens .omui"));
     check_docked(s, *s.editor.workspaces().registry().find("placer"));
 
     // Another workspace in front belongs to the project; the others it names stay.
     CHECK(s.editor.session().dirty());
     s.run("project.save");
     const SessionState now = *ProjectFile::parse(*read_file(root / "Spots.omp"))->session();
-    CHECK(now.workspace == "PLACER" && now.detached == std::vector<std::string>{"PARTICLES"} && now.documents.size() == 1);
+    CHECK(now.workspace == "PLACER" && now.detached == std::vector<std::string>{"SCRIPTING"} && now.documents.size() == 1);
 
     // The gizmo: a drag moves along its axis, is one step to undo, and Escape takes it back.
     const auto drag = [&](bool escape) {
@@ -2159,6 +2160,7 @@ void animations(const AppPaths& paths, Window& window) {
 #include "editor_ui_rig.inc"
 #include "editor_ui_scene.inc"
 #include "editor_ui_texture.inc"
+#include "editor_ui_fx.inc"
 
 // Somebody's panels from the Java editor: its own imgui.ini, as it was on 2026-12-28.
 void java_layout(const AppPaths& paths, Window& window) {
@@ -2438,6 +2440,7 @@ int main(int argc, char** argv) {
         if (wanted("texture_panels")) texture_panels(paths, window);
         if (wanted("texture_color")) texture_color(paths, window);
         if (wanted("texture_faces")) texture_faces(paths, window);
+        if (wanted("particles")) particles(paths, window);
     } catch (const std::runtime_error& e) {
         const std::string_view why = e.what();
         if (!why.contains("OpenGL") && !why.contains("GLFW")) throw;

@@ -401,7 +401,7 @@ std::string PreferencesWindow::adds(std::string_view owner) const {
     };
     const Contributions& k = e_.known;
     count(e_.workspaces);
-    count(k.menu_entries), count(k.commands), count(k.file_types), count(k.containers), count(k.preference_pages), count(k.asset_sections), count(k.held_items);
+    count(k.menu_entries), count(k.commands), count(k.file_types), count(k.containers), count(k.preference_pages), count(k.asset_sections), count(k.held_items), count(k.fx_containers);
     count(k.templates), count(k.targets), count(k.themes);
     return out.empty() ? "-" : out;
 }

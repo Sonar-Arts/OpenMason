@@ -257,7 +257,7 @@ class PluginModuleAcceptanceTest {
                 .map(com.openmason.api.fx.FxExportTarget::id).toList());
         assertEquals("hello", registries.fxExporters().ownerOf("hello.fx").orElseThrow());
 
-        // the Export FX window over the editor's registries, a project targeting the plugin's game
+        // the export service over the editor's registries, a project targeting the plugin's game
         com.openmason.main.systems.particles.export.FxExportService.setSource(registries.fxExporters()::all);
         try {
             Path game = Files.createDirectories(project.resolve("game"));
@@ -266,13 +266,11 @@ class PluginModuleAcceptanceTest {
                     .folders(com.openmason.api.target.AssetFolders.builder().base("hellofx", "fx").build()).build();
             var service = new com.openmason.main.systems.particles.export.FxExportService(
                     com.openmason.main.systems.io.WriteRoots.forTarget(project, helloGame, project.resolve("exports")));
-            var window = new com.openmason.main.systems.particles.export.FxExportController(service);
-            window.open(com.openmason.engine.rendering.particles.omfx.OmfxDocument.of(
-                    com.openmason.engine.rendering.particles.FxPresets.EXPLOSION), List.of());
-            assertEquals("hello.fx", window.target().id(), "listed and preselected");
-            window.deploy();
-            assertEquals("HELLOFX explosion x4", Files.readString(game.resolve("fx/explosion.hellofx")),
-                    () -> window.message());
+            var target = com.openmason.main.systems.particles.export.FxExportService.find("hello.fx").orElseThrow();
+            var plan = service.plan(target, com.openmason.engine.rendering.particles.omfx.OmfxDocument.of(
+                    com.openmason.engine.rendering.particles.FxPresets.EXPLOSION));
+            assertTrue(service.deploy(plan, false).written());
+            assertEquals("HELLOFX explosion x4", Files.readString(game.resolve("fx/explosion.hellofx")));
         } finally {
             com.openmason.main.systems.particles.export.FxExportService.setSource(null);
         }

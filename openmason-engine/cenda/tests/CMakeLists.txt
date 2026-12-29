@@ -333,6 +333,32 @@ if(TARGET mason_editor_core)
     endif()
 endif()
 
+# Exporting its FX (#209), also without a window.
+if(TARGET mason_editor_core)
+    add_executable(editor_fx_export editor_fx_export_test.cpp)
+    target_link_libraries(editor_fx_export PRIVATE mason_editor_core cenda_warnings)
+    target_compile_definitions(editor_fx_export PRIVATE MASON_EDITOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/editor")
+    add_test(NAME editor_fx_export COMMAND editor_fx_export)
+    set_tests_properties(editor_fx_export PROPERTIES TIMEOUT 120)
+    if(WIN32)
+        set_tests_properties(editor_fx_export PROPERTIES
+                ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
+    endif()
+endif()
+
+# Its FX documents (#209), also without a window.
+if(TARGET mason_editor_core)
+    add_executable(editor_fx editor_fx_test.cpp)
+    target_link_libraries(editor_fx PRIVATE mason_editor_core cenda_warnings)
+    target_compile_definitions(editor_fx PRIVATE MASON_EDITOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/editor")
+    add_test(NAME editor_fx COMMAND editor_fx)
+    set_tests_properties(editor_fx PROPERTIES TIMEOUT 120)
+    if(WIN32)
+        set_tests_properties(editor_fx PROPERTIES
+                ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
+    endif()
+endif()
+
 # The same with its windows, worked without a desktop. Skipped where there is no OpenGL.
 if(TARGET mason_editor_app)
     add_executable(editor_ui editor_ui_test.cpp)
@@ -340,7 +366,7 @@ if(TARGET mason_editor_app)
     target_compile_definitions(editor_ui PRIVATE
             MASON_EDITOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/editor"
             MASON_GAME_FIXTURES="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources")
-    foreach(_part shell hub documents browser picking characters graphs animations models rigging scenes textures texture_panels texture_color texture_faces)
+    foreach(_part shell hub documents browser picking characters graphs animations models rigging scenes textures texture_panels texture_color texture_faces particles)
         add_test(NAME editor_ui_${_part} COMMAND editor_ui ${_part})
         set_tests_properties(editor_ui_${_part} PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
         if(WIN32)
@@ -350,7 +376,7 @@ if(TARGET mason_editor_app)
     endforeach()
     # They draw the whole editor for every step, over a minute each where there is no GPU (those of the Texture Editor some ten
     # seconds; what they paint is in editor_textures): left out of the ordinary presets and so of CI. When the editor's windows change: ctest --preset release-data -R editor_ui
-    foreach(_part shell characters graphs animations models rigging textures texture_panels texture_color texture_faces)
+    foreach(_part shell characters graphs animations models rigging textures texture_panels texture_color texture_faces particles)
         set_tests_properties(editor_ui_${_part} PROPERTIES LABELS data)
     endforeach()
 endif()

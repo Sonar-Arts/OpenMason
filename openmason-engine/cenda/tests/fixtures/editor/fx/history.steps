@@ -1,0 +1,823 @@
+# 200 steps can be undone, not one more.
+new smoke
+= ca5c099bd50482e8 .
+emitterfield smoke burst 1
+= bc6306f2ade653b9 *u.
+emitterfield smoke delay 2.0
+= 554b57a0d188a04b *u.
+emitterfield smoke burst 3
+= 223a89c20092be7d *u.
+emitterfield smoke delay 4.0
+= 17dc1380dc8ca4d3 *u.
+emitterfield smoke burst 5
+= 8f4dab468dad4521 *u.
+emitterfield smoke delay 6.0
+= cd24ee0de6f103eb *u.
+emitterfield smoke burst 7
+= 3bfd4b143d41479d *u.
+emitterfield smoke delay 8.0
+= 59b0242350622a43 *u.
+emitterfield smoke burst 9
+= 5f23e82ee4edab09 *u.
+emitterfield smoke delay 10.0
+= ada5a2ed0fb171f6 *u.
+emitterfield smoke burst 11
+= 3095fa60d16caf37 *u.
+emitterfield smoke delay 12.0
+= 58d15a11bc84bb71 *u.
+emitterfield smoke burst 13
+= 0dec7addacdb031f *u.
+emitterfield smoke delay 14.0
+= 7c2c4efca3d4400d *u.
+emitterfield smoke burst 15
+= b76cd67f43259477 *u.
+emitterfield smoke delay 16.0
+= aa11e67a1a786281 *u.
+emitterfield smoke burst 17
+= b9fca24965136daf *u.
+emitterfield smoke delay 18.0
+= e5072c1d139dfef5 *u.
+emitterfield smoke burst 19
+= 41f1aaee925cba17 *u.
+emitterfield smoke delay 20.0
+= a24527ae99b3dea4 *u.
+emitterfield smoke burst 21
+= 3af7eb4d631c4361 *u.
+emitterfield smoke delay 22.0
+= 6a9ade9935dde5df *u.
+emitterfield smoke burst 23
+= ad7e3b1ccf6a6931 *u.
+emitterfield smoke delay 24.0
+= dcd0c668f1ddca03 *u.
+emitterfield smoke burst 25
+= b73df9625fab4bd1 *u.
+emitterfield smoke delay 26.0
+= fb47b7c5926281ef *u.
+emitterfield smoke burst 27
+= 553bcb65683781c1 *u.
+emitterfield smoke delay 28.0
+= fb782348d25eceab *u.
+emitterfield smoke burst 29
+= 1022f79cf1636361 *u.
+emitterfield smoke delay 30.0
+= c3d6c4ae651795dc *u.
+emitterfield smoke burst 31
+= d306b026fec5cf23 *u.
+emitterfield smoke delay 32.0
+= f9554cf0d6501e05 *u.
+emitterfield smoke burst 33
+= ecf58ca3ae572bf3 *u.
+emitterfield smoke delay 34.0
+= c1904a2405670a39 *u.
+emitterfield smoke burst 35
+= b218f75cb5855e0b *u.
+emitterfield smoke delay 36.0
+= 59eda789f693a77d *u.
+emitterfield smoke burst 37
+= 8cfe7568c789894b *u.
+emitterfield smoke delay 38.0
+= 9b599f9a544def09 *u.
+emitterfield smoke burst 39
+= 95e5db8ebfc26e43 *u.
+emitterfield smoke delay 40.0
+= 88f10722426dd5d0 *u.
+emitterfield smoke burst 41
+= f31ae02e2dbccd39 *u.
+emitterfield smoke delay 42.0
+= c11fde919e3d66d7 *u.
+emitterfield smoke burst 43
+= 5449305cb5220b69 *u.
+emitterfield smoke delay 44.0
+= 7af71d5f8a84b2b3 *u.
+emitterfield smoke burst 45
+= 19c5ac2d1dad7c81 *u.
+emitterfield smoke delay 46.0
+= 0fae48a5486c2bef *u.
+emitterfield smoke burst 47
+= 69a25c451e412bc1 *u.
+emitterfield smoke delay 48.0
+= 673d2a91e3599713 *u.
+emitterfield smoke burst 49
+= 7c178ed7c9a68f59 *u.
+emitterfield smoke delay 50.0
+= c8abf115dc41c8b0 *u.
+emitterfield smoke burst 51
+= b2b97b24e926fff7 *u.
+emitterfield smoke delay 52.0
+= df06bf3c582bbe29 *u.
+emitterfield smoke burst 53
+= a46a1b792c8bf197 *u.
+emitterfield smoke delay 54.0
+= 1bbe63a9805f6ebd *u.
+emitterfield smoke burst 55
+= c736f87a10be3227 *u.
+emitterfield smoke delay 56.0
+= 06870df525269879 *u.
+emitterfield smoke burst 57
+= 0b1de11dedbe54e7 *u.
+emitterfield smoke delay 58.0
+= f0f4e06e0d7d3ba5 *u.
+emitterfield smoke burst 59
+= e8a0b23ceb8a8ec7 *u.
+emitterfield smoke delay 60.0
+= 9a1bd1dda2b049cc *u.
+emitterfield smoke burst 61
+= bbefbd7fc2757e39 *u.
+emitterfield smoke delay 62.0
+= c05a900dd8085eef *u.
+emitterfield smoke burst 63
+= 1a4ea3adaddd5ec1 *u.
+emitterfield smoke delay 64.0
+= 8fc4be78d4aa287b *u.
+emitterfield smoke burst 65
+= a84d353634c36e69 *u.
+emitterfield smoke delay 66.0
+= 3fffc116e7ec14af *u.
+emitterfield smoke burst 67
+= 301505479d510981 *u.
+emitterfield smoke delay 68.0
+= b3b4f446d3d1aa73 *u.
+emitterfield smoke burst 69
+= 42eac4c60b139639 *u.
+emitterfield smoke delay 70.0
+= 37ad063e5d8a28a4 *u.
+emitterfield smoke burst 71
+= dce74d2a9c8c1d1b *u.
+emitterfield smoke delay 72.0
+= 2128c84e63917825 *u.
+emitterfield smoke burst 73
+= 533175eab9a5cc93 *u.
+emitterfield smoke delay 74.0
+= 6101525470a88c91 *u.
+emitterfield smoke burst 75
+= c1d3abf252e09ec3 *u.
+emitterfield smoke delay 76.0
+= 60c49c14bc9215cd *u.
+emitterfield smoke burst 77
+= d5fd4de80f5429db *u.
+emitterfield smoke delay 78.0
+= 1bdef08b321e5b71 *u.
+emitterfield smoke burst 79
+= ef593e6b487f9ffb *u.
+emitterfield smoke delay 80.0
+= 8c34107e6f6c4f30 *u.
+emitterfield smoke burst 81
+= 4a076d46c9b7e0b1 *u.
+emitterfield smoke delay 82.0
+= ac8841b2478d8ec7 *u.
+emitterfield smoke burst 83
+= fbbf81c5a5e18859 *u.
+emitterfield smoke delay 84.0
+= bfdb8eeb0156d6cb *u.
+emitterfield smoke burst 85
+= 6cedc1097db4dcf9 *u.
+emitterfield smoke delay 86.0
+= 581bed24e54ef75f *u.
+emitterfield smoke burst 87
+= 9aff49a87edb7ab1 *u.
+emitterfield smoke delay 88.0
+= fb511ff2b2d20d0b *u.
+emitterfield smoke burst 89
+= 4536a301ed05a541 *u.
+emitterfield smoke delay 90.0
+= b772ffe1d8297230 *u.
+emitterfield smoke burst 91
+= a18089f0e50ea977 *u.
+emitterfield smoke delay 92.0
+= e461f61989efbda1 *u.
+emitterfield smoke burst 93
+= 52617889886f7c4f *u.
+emitterfield smoke delay 94.0
+= 36aa4bd003ca817d *u.
+emitterfield smoke burst 95
+= 1b641ef619b625e7 *u.
+emitterfield smoke delay 96.0
+= f0ca1c4d51395531 *u.
+emitterfield smoke burst 97
+= ade6bfc9b7acd1df *u.
+emitterfield smoke delay 98.0
+= 101596a5d92dd015 *u.
+emitterfield smoke burst 99
+= fa8abe9291458a37 *u.
+emitterfield smoke delay 100.0
+= 45195f1051f94ca9 *u.
+emitterfield smoke burst 101
+= 61e7e1ddb78867dd *u.
+emitterfield smoke delay 102.0
+= bc25cda9a3e2790f *u.
+emitterfield smoke burst 103
+= 58285ca5c5e46f61 *u.
+emitterfield smoke delay 104.0
+= 995e81ad5d207c87 *u.
+emitterfield smoke burst 105
+= ebc9fe9ea260de1d *u.
+emitterfield smoke delay 106.0
+= fe71594791dadac7 *u.
+emitterfield smoke burst 107
+= 4da8995af02ed459 *u.
+emitterfield smoke delay 108.0
+= c64bab8337812aaf *u.
+emitterfield smoke burst 109
+= 9f6612105a16857d *u.
+emitterfield smoke delay 110.0
+= 14542cf1af960dba *u.
+emitterfield smoke burst 111
+= a652c4bbbaf6d899 *u.
+emitterfield smoke delay 112.0
+= 03eaae9cfd8df5b7 *u.
+emitterfield smoke burst 113
+= 40dc305b238718c9 *u.
+emitterfield smoke delay 114.0
+= 85c94f12a306ba13 *u.
+emitterfield smoke burst 115
+= cdb4759173f41c61 *u.
+emitterfield smoke delay 116.0
+= 01eeeff51a7cc87f *u.
+emitterfield smoke burst 117
+= 2150774f75467551 *u.
+emitterfield smoke delay 118.0
+= 3cb79055aa8f7e93 *u.
+emitterfield smoke burst 119
+= 5191f49b90dc76d9 *u.
+emitterfield smoke delay 120.0
+= 6a43143039738660 *u.
+emitterfield smoke burst 121
+= 5d3905807582181d *u.
+emitterfield smoke delay 122.0
+= ea57f46b5cddc79f *u.
+emitterfield smoke burst 123
+= 353cd39f6c877ff1 *u.
+emitterfield smoke delay 124.0
+= 750f0cce8768a537 *u.
+emitterfield smoke burst 125
+= 18fd4238e2f8f3cd *u.
+emitterfield smoke delay 126.0
+= 82117b98b1cbeea7 *u.
+emitterfield smoke burst 127
+= 104432d304734a39 *u.
+emitterfield smoke delay 128.0
+= ec545abf7d7230ff *u.
+emitterfield smoke burst 129
+= 5881f6082112164d *u.
+emitterfield smoke delay 130.0
+= 20d1497f6bc7bfd2 *u.
+emitterfield smoke burst 131
+= c2f0ac9a75c6c801 *u.
+emitterfield smoke delay 132.0
+= 8adcb5aa192a8d67 *u.
+emitterfield smoke burst 133
+= 8645e2815092d0f9 *u.
+emitterfield smoke delay 134.0
+= 79a2613bb55ca1d3 *u.
+emitterfield smoke burst 135
+= f113f901667d4221 *u.
+emitterfield smoke delay 136.0
+= e38405254d824707 *u.
+emitterfield smoke burst 137
+= 87bf8301070c8399 *u.
+emitterfield smoke delay 138.0
+= 661d078474d6e50b *u.
+emitterfield smoke burst 139
+= b0028a93af0a7d41 *u.
+emitterfield smoke delay 140.0
+= 9fc7df2152e2ce44 *u.
+emitterfield smoke burst 141
+= 86aa3c7abf713315 *u.
+emitterfield smoke delay 142.0
+= 7771a39162c51297 *u.
+emitterfield smoke burst 143
+= b20e47548e64df29 *u.
+emitterfield smoke delay 144.0
+= 364a7d7f792975df *u.
+emitterfield smoke burst 145
+= ba6a0a2f0b8087f5 *u.
+emitterfield smoke delay 146.0
+= 9e57fd18943cf44f *u.
+emitterfield smoke burst 147
+= 30587aa895bd35a1 *u.
+emitterfield smoke delay 148.0
+= 091e79bcee9baa17 *u.
+emitterfield smoke burst 149
+= ac33faeb6fdceef5 *u.
+emitterfield smoke delay 150.0
+= e005268da91a185a *u.
+emitterfield smoke burst 151
+= 4af74387fa2b22b9 *u.
+emitterfield smoke delay 152.0
+= a50d891d5ed677cf *u.
+emitterfield smoke burst 153
+= 370e06ad6056b921 *u.
+emitterfield smoke delay 154.0
+= 2792ff4225eb4523 *u.
+emitterfield smoke burst 155
+= 03319aca1ba929f1 *u.
+emitterfield smoke delay 156.0
+= fb9f571485a29697 *u.
+emitterfield smoke burst 157
+= 363bfad7b1426329 *u.
+emitterfield smoke delay 158.0
+= 27d57b25cdd07ec3 *u.
+emitterfield smoke burst 159
+= 2d493f31625bff89 *u.
+emitterfield smoke delay 160.0
+= 5ef017971fb44878 *u.
+emitterfield smoke burst 161
+= b21ba269ff45b365 *u.
+emitterfield smoke delay 162.0
+= ffd9caeb1b8b8517 *u.
+emitterfield smoke burst 163
+= 3a766eae472b51a9 *u.
+emitterfield smoke delay 164.0
+= 38b93595c9a9e2ff *u.
+emitterfield smoke burst 165
+= 1683738759a1bf95 *u.
+emitterfield smoke delay 166.0
+= 3b113125fbf7563f *u.
+emitterfield smoke burst 167
+= fda122a192680c11 *u.
+emitterfield smoke delay 168.0
+= c03fe73de283de57 *u.
+emitterfield smoke burst 169
+= 1e67bc864f4e1b35 *u.
+emitterfield smoke delay 170.0
+= 6902e064811883b2 *u.
+emitterfield smoke burst 171
+= 293bc8035ef65f61 *u.
+emitterfield smoke delay 172.0
+= cef8f4329517cd1f *u.
+emitterfield smoke burst 173
+= 19ddd366a4c18571 *u.
+emitterfield smoke delay 174.0
+= 4ac3bebc9200aa93 *u.
+emitterfield smoke burst 175
+= 92aee53b62ee0ce1 *u.
+emitterfield smoke delay 176.0
+= ddebf319b044fc6f *u.
+emitterfield smoke burst 177
+= 37e006b98619fc41 *u.
+emitterfield smoke delay 178.0
+= a80339d7bc4e754b *u.
+emitterfield smoke burst 179
+= 8bed499c7e282d81 *u.
+emitterfield smoke delay 180.0
+= 2dea5cc480b4bb14 *u.
+emitterfield smoke burst 181
+= d1a7542432b27fcd *u.
+emitterfield smoke delay 182.0
+= 944ab18d1f246bcf *u.
+emitterfield smoke burst 183
+= 264b2f1d20a4ad21 *u.
+emitterfield smoke delay 184.0
+= eee0563c563eccf7 *u.
+emitterfield smoke burst 185
+= b39fceb9b6ed788d *u.
+emitterfield smoke delay 186.0
+= d1991a34036b5887 *u.
+emitterfield smoke burst 187
+= 75d4980fbcf59519 *u.
+emitterfield smoke delay 188.0
+= cfd63d8c327eb63f *u.
+emitterfield smoke burst 189
+= 0bcd53f7d4d4cb8d *u.
+emitterfield smoke delay 190.0
+= 587841968fa75d8a *u.
+emitterfield smoke burst 191
+= 0ca914fb7e81d7a9 *u.
+emitterfield smoke delay 192.0
+= 609ba96112c35027 *u.
+emitterfield smoke burst 193
+= eece609b656aabb9 *u.
+emitterfield smoke delay 194.0
+= 030112589b0d8473 *u.
+emitterfield smoke burst 195
+= cca5131fbca15c41 *u.
+emitterfield smoke delay 196.0
+= 1f33bd617986b88f *u.
+emitterfield smoke burst 197
+= bb364c5d9b88aee1 *u.
+emitterfield smoke delay 198.0
+= 5cca40836c370c83 *u.
+emitterfield smoke burst 199
+= 1d06d3beed439b49 *u.
+emitterfield smoke delay 200.0
+= 31a7887b2dc5c291 *u.
+emitterfield smoke burst 201
+= af14806943b1f5ad *u.
+emitterfield smoke delay 202.0
+= 0e32dd082253ade7 *u.
+emitterfield smoke burst 203
+= 099c09df59bbf179 *u.
+emitterfield smoke delay 204.0
+= a278e91da5d16977 *u.
+emitterfield smoke burst 205
+= 6738619b0680150d *u.
+undo
+= a278e91da5d16977 *ur.
+undo
+= 099c09df59bbf179 *ur.
+undo
+= 0e32dd082253ade7 *ur.
+undo
+= af14806943b1f5ad *ur.
+undo
+= 31a7887b2dc5c291 *ur.
+undo
+= 1d06d3beed439b49 *ur.
+undo
+= 5cca40836c370c83 *ur.
+undo
+= bb364c5d9b88aee1 *ur.
+undo
+= 1f33bd617986b88f *ur.
+undo
+= cca5131fbca15c41 *ur.
+undo
+= 030112589b0d8473 *ur.
+undo
+= eece609b656aabb9 *ur.
+undo
+= 609ba96112c35027 *ur.
+undo
+= 0ca914fb7e81d7a9 *ur.
+undo
+= 587841968fa75d8a *ur.
+undo
+= 0bcd53f7d4d4cb8d *ur.
+undo
+= cfd63d8c327eb63f *ur.
+undo
+= 75d4980fbcf59519 *ur.
+undo
+= d1991a34036b5887 *ur.
+undo
+= b39fceb9b6ed788d *ur.
+undo
+= eee0563c563eccf7 *ur.
+undo
+= 264b2f1d20a4ad21 *ur.
+undo
+= 944ab18d1f246bcf *ur.
+undo
+= d1a7542432b27fcd *ur.
+undo
+= 2dea5cc480b4bb14 *ur.
+undo
+= 8bed499c7e282d81 *ur.
+undo
+= a80339d7bc4e754b *ur.
+undo
+= 37e006b98619fc41 *ur.
+undo
+= ddebf319b044fc6f *ur.
+undo
+= 92aee53b62ee0ce1 *ur.
+undo
+= 4ac3bebc9200aa93 *ur.
+undo
+= 19ddd366a4c18571 *ur.
+undo
+= cef8f4329517cd1f *ur.
+undo
+= 293bc8035ef65f61 *ur.
+undo
+= 6902e064811883b2 *ur.
+undo
+= 1e67bc864f4e1b35 *ur.
+undo
+= c03fe73de283de57 *ur.
+undo
+= fda122a192680c11 *ur.
+undo
+= 3b113125fbf7563f *ur.
+undo
+= 1683738759a1bf95 *ur.
+undo
+= 38b93595c9a9e2ff *ur.
+undo
+= 3a766eae472b51a9 *ur.
+undo
+= ffd9caeb1b8b8517 *ur.
+undo
+= b21ba269ff45b365 *ur.
+undo
+= 5ef017971fb44878 *ur.
+undo
+= 2d493f31625bff89 *ur.
+undo
+= 27d57b25cdd07ec3 *ur.
+undo
+= 363bfad7b1426329 *ur.
+undo
+= fb9f571485a29697 *ur.
+undo
+= 03319aca1ba929f1 *ur.
+undo
+= 2792ff4225eb4523 *ur.
+undo
+= 370e06ad6056b921 *ur.
+undo
+= a50d891d5ed677cf *ur.
+undo
+= 4af74387fa2b22b9 *ur.
+undo
+= e005268da91a185a *ur.
+undo
+= ac33faeb6fdceef5 *ur.
+undo
+= 091e79bcee9baa17 *ur.
+undo
+= 30587aa895bd35a1 *ur.
+undo
+= 9e57fd18943cf44f *ur.
+undo
+= ba6a0a2f0b8087f5 *ur.
+undo
+= 364a7d7f792975df *ur.
+undo
+= b20e47548e64df29 *ur.
+undo
+= 7771a39162c51297 *ur.
+undo
+= 86aa3c7abf713315 *ur.
+undo
+= 9fc7df2152e2ce44 *ur.
+undo
+= b0028a93af0a7d41 *ur.
+undo
+= 661d078474d6e50b *ur.
+undo
+= 87bf8301070c8399 *ur.
+undo
+= e38405254d824707 *ur.
+undo
+= f113f901667d4221 *ur.
+undo
+= 79a2613bb55ca1d3 *ur.
+undo
+= 8645e2815092d0f9 *ur.
+undo
+= 8adcb5aa192a8d67 *ur.
+undo
+= c2f0ac9a75c6c801 *ur.
+undo
+= 20d1497f6bc7bfd2 *ur.
+undo
+= 5881f6082112164d *ur.
+undo
+= ec545abf7d7230ff *ur.
+undo
+= 104432d304734a39 *ur.
+undo
+= 82117b98b1cbeea7 *ur.
+undo
+= 18fd4238e2f8f3cd *ur.
+undo
+= 750f0cce8768a537 *ur.
+undo
+= 353cd39f6c877ff1 *ur.
+undo
+= ea57f46b5cddc79f *ur.
+undo
+= 5d3905807582181d *ur.
+undo
+= 6a43143039738660 *ur.
+undo
+= 5191f49b90dc76d9 *ur.
+undo
+= 3cb79055aa8f7e93 *ur.
+undo
+= 2150774f75467551 *ur.
+undo
+= 01eeeff51a7cc87f *ur.
+undo
+= cdb4759173f41c61 *ur.
+undo
+= 85c94f12a306ba13 *ur.
+undo
+= 40dc305b238718c9 *ur.
+undo
+= 03eaae9cfd8df5b7 *ur.
+undo
+= a652c4bbbaf6d899 *ur.
+undo
+= 14542cf1af960dba *ur.
+undo
+= 9f6612105a16857d *ur.
+undo
+= c64bab8337812aaf *ur.
+undo
+= 4da8995af02ed459 *ur.
+undo
+= fe71594791dadac7 *ur.
+undo
+= ebc9fe9ea260de1d *ur.
+undo
+= 995e81ad5d207c87 *ur.
+undo
+= 58285ca5c5e46f61 *ur.
+undo
+= bc25cda9a3e2790f *ur.
+undo
+= 61e7e1ddb78867dd *ur.
+undo
+= 45195f1051f94ca9 *ur.
+undo
+= fa8abe9291458a37 *ur.
+undo
+= 101596a5d92dd015 *ur.
+undo
+= ade6bfc9b7acd1df *ur.
+undo
+= f0ca1c4d51395531 *ur.
+undo
+= 1b641ef619b625e7 *ur.
+undo
+= 36aa4bd003ca817d *ur.
+undo
+= 52617889886f7c4f *ur.
+undo
+= e461f61989efbda1 *ur.
+undo
+= a18089f0e50ea977 *ur.
+undo
+= b772ffe1d8297230 *ur.
+undo
+= 4536a301ed05a541 *ur.
+undo
+= fb511ff2b2d20d0b *ur.
+undo
+= 9aff49a87edb7ab1 *ur.
+undo
+= 581bed24e54ef75f *ur.
+undo
+= 6cedc1097db4dcf9 *ur.
+undo
+= bfdb8eeb0156d6cb *ur.
+undo
+= fbbf81c5a5e18859 *ur.
+undo
+= ac8841b2478d8ec7 *ur.
+undo
+= 4a076d46c9b7e0b1 *ur.
+undo
+= 8c34107e6f6c4f30 *ur.
+undo
+= ef593e6b487f9ffb *ur.
+undo
+= 1bdef08b321e5b71 *ur.
+undo
+= d5fd4de80f5429db *ur.
+undo
+= 60c49c14bc9215cd *ur.
+undo
+= c1d3abf252e09ec3 *ur.
+undo
+= 6101525470a88c91 *ur.
+undo
+= 533175eab9a5cc93 *ur.
+undo
+= 2128c84e63917825 *ur.
+undo
+= dce74d2a9c8c1d1b *ur.
+undo
+= 37ad063e5d8a28a4 *ur.
+undo
+= 42eac4c60b139639 *ur.
+undo
+= b3b4f446d3d1aa73 *ur.
+undo
+= 301505479d510981 *ur.
+undo
+= 3fffc116e7ec14af *ur.
+undo
+= a84d353634c36e69 *ur.
+undo
+= 8fc4be78d4aa287b *ur.
+undo
+= 1a4ea3adaddd5ec1 *ur.
+undo
+= c05a900dd8085eef *ur.
+undo
+= bbefbd7fc2757e39 *ur.
+undo
+= 9a1bd1dda2b049cc *ur.
+undo
+= e8a0b23ceb8a8ec7 *ur.
+undo
+= f0f4e06e0d7d3ba5 *ur.
+undo
+= 0b1de11dedbe54e7 *ur.
+undo
+= 06870df525269879 *ur.
+undo
+= c736f87a10be3227 *ur.
+undo
+= 1bbe63a9805f6ebd *ur.
+undo
+= a46a1b792c8bf197 *ur.
+undo
+= df06bf3c582bbe29 *ur.
+undo
+= b2b97b24e926fff7 *ur.
+undo
+= c8abf115dc41c8b0 *ur.
+undo
+= 7c178ed7c9a68f59 *ur.
+undo
+= 673d2a91e3599713 *ur.
+undo
+= 69a25c451e412bc1 *ur.
+undo
+= 0fae48a5486c2bef *ur.
+undo
+= 19c5ac2d1dad7c81 *ur.
+undo
+= 7af71d5f8a84b2b3 *ur.
+undo
+= 5449305cb5220b69 *ur.
+undo
+= c11fde919e3d66d7 *ur.
+undo
+= f31ae02e2dbccd39 *ur.
+undo
+= 88f10722426dd5d0 *ur.
+undo
+= 95e5db8ebfc26e43 *ur.
+undo
+= 9b599f9a544def09 *ur.
+undo
+= 8cfe7568c789894b *ur.
+undo
+= 59eda789f693a77d *ur.
+undo
+= b218f75cb5855e0b *ur.
+undo
+= c1904a2405670a39 *ur.
+undo
+= ecf58ca3ae572bf3 *ur.
+undo
+= f9554cf0d6501e05 *ur.
+undo
+= d306b026fec5cf23 *ur.
+undo
+= c3d6c4ae651795dc *ur.
+undo
+= 1022f79cf1636361 *ur.
+undo
+= fb782348d25eceab *ur.
+undo
+= 553bcb65683781c1 *ur.
+undo
+= fb47b7c5926281ef *ur.
+undo
+= b73df9625fab4bd1 *ur.
+undo
+= dcd0c668f1ddca03 *ur.
+undo
+= ad7e3b1ccf6a6931 *ur.
+undo
+= 6a9ade9935dde5df *ur.
+undo
+= 3af7eb4d631c4361 *ur.
+undo
+= a24527ae99b3dea4 *ur.
+undo
+= 41f1aaee925cba17 *ur.
+undo
+= e5072c1d139dfef5 *ur.
+undo
+= b9fca24965136daf *ur.
+undo
+= aa11e67a1a786281 *ur.
+undo
+= b76cd67f43259477 *ur.
+undo
+= 7c2c4efca3d4400d *ur.
+undo
+= 0dec7addacdb031f *ur.
+undo
+= 58d15a11bc84bb71 *ur.
+undo
+= 3095fa60d16caf37 *ur.
+undo
+= ada5a2ed0fb171f6 *ur.
+undo
+= 5f23e82ee4edab09 *ur.
+undo
+= 59b0242350622a43 *ur.
+undo
+= 3bfd4b143d41479d *ur.
+undo
+= cd24ee0de6f103eb *ur.
+undo
+= 8f4dab468dad4521 *r.
+undo
+= 8f4dab468dad4521 *r.
+undo
+= 8f4dab468dad4521 *r.
+redo
+= cd24ee0de6f103eb *ur.
+redo
+= 3bfd4b143d41479d *ur.
+redo
+= 59b0242350622a43 *ur.

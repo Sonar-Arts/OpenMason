@@ -6,8 +6,8 @@ import java.util.Objects;
 
 /**
  * A container FX systems can be exported to, contributed through {@code PluginContext.fxExporters()} (#102, the
- * FX side of #88: game formats come from game plugins). The Particles workspace and the {@code fx_export} MCP tool
- * list every registered target.
+ * FX side of #88: game formats come from game plugins). The {@code fx_export} MCP tool lists
+ * every registered target. The C++ editor's "Export FX" reads the plugin's manifest instead ({@code fxContainers}).
  *
  * <p>Where files go comes from {@link #fileType}'s save rule: a rule into the {@code target} root with an asset
  * folder key ({@code withSave("target", "mygamefx", "fx")}, the game target mapping {@code mygamefx} to its folder) makes the
@@ -15,7 +15,7 @@ import java.util.Objects;
  * Any other rule is an ordinary export ({@code project}/{@code exports} roots, or a file the user picks).
  *
  * @param id           unique id ({@code <plugin>.<format>})
- * @param displayName  name shown in the Export FX window ("My Game FX (.mgfx)")
+ * @param displayName  name shown for the format ("My Game FX (.mgfx)")
  * @param fileType     the container's file type (extension, save rule); needs a save rule
  * @param gameTargetId the game target the container belongs to (deploy only while it is active), or null for any
  * @param exporter     writes the file

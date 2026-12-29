@@ -11,7 +11,7 @@ namespace {
 
 constexpr double kGrid = 40;                                        // of the canvas
 constexpr double kInputReach = 8, kOutputReach = 9, kLinkReach = 5;  // pixels
-constexpr double kMostFramed = 1.25, kMostZoom = 1.2;
+constexpr double kMostFramed = 1.25;
 constexpr CanvasPoint kAnywhere{-180, -120};  // where an arrow from anywhere begins, from where it leads
 
 using Links = NodeCanvas::Style::Links;
@@ -68,29 +68,41 @@ NodeCanvas::Under NodeCanvas::under(const Picture& p, CanvasPoint mouse) const {
     Under u;
     const bool arrows = p.style.links == Links::arrows;
     if (!arrows) {
-        u.input = view_.pin_at(boxes_, mouse, pixels(kInputReach), false);
+        u.input = view_.pin_at(boxes_, mouse, pixels(p.style.zoomed ? kOutputReach : kInputReach), false);
         u.output = view_.pin_at(boxes_, mouse, pixels(kOutputReach), true);
     }
     u.box = view_.box_at(boxes_, mouse);
     // Of curves the first in the list, of arrows the last.
     for (std::size_t i = 0; i < p.links.size() && (arrows || u.link < 0); ++i) {
         const auto [a, b] = ends(p, p.links[i]);
-        if ((arrows ? distance_to_line(mouse, a, b) : CanvasCurve::between(a, b).distance(mouse)) < pixels(kLinkReach)) u.link = static_cast<int>(i);
+        const double away = arrows           ? distance_to_line(mouse, a, b)
+                            : p.style.zoomed ? CanvasCurve::between(view_.to_canvas(a), view_.to_canvas(b)).distance(view_.to_canvas(mouse)) * view_.zoom()
+                                             : CanvasCurve::between(a, b).distance(mouse);
+        if (away < pixels(kLinkReach)) u.link = static_cast<int>(i);
     }
     return u;
 }
 
 void NodeCanvas::bring_into_view(const Picture& p, ImVec2 size) {
     const auto width = static_cast<double>(size.x), height = static_cast<double>(size.y);
+    const Style& style = p.style;
+    if (style.zoomed && !moved_ && (std::abs(size.x - framed_for_.x) > 1 || std::abs(size.y - framed_for_.y) > 1)) framed_ = false;
     const bool settled = framed_for_.x == size.x && framed_for_.y == size.y;
-    if (!boxes_.empty() && (!framed_ || (framed_for_.x > 0 && !settled))) {
+    if (!boxes_.empty() && (!framed_ || (!style.zoomed && framed_for_.x > 0 && !settled))) {
         const std::span<const CanvasBox> shown = p.whole ? std::span(&*p.whole, 1) : std::span<const CanvasBox>(boxes_);
-        view_.frame(shown, width, height, pixels(kMostFramed), pixels(p.style.margin));
+        view_.frame(shown, width, height, pixels(kMostFramed), pixels(style.margin));
         // As the Java editor: a graph this small ends up a little beside the middle.
-        if (view_.zoom() > pixels(kMostZoom)) view_.set_zoom(pixels(kMostZoom));
+        if (view_.zoom() > pixels(style.most)) view_.set_zoom(pixels(style.most));
+        if (view_.zoom() < pixels(style.least)) {
+            CanvasPoint low{boxes_.front().x, boxes_.front().y};
+            for (const CanvasBox& b : boxes_) low = {std::min(low.x, b.x), std::min(low.y, b.y)};
+            view_.set_zoom(pixels(style.least));
+            const CanvasPoint at = view_.to_screen(low);
+            view_.pan(pixels(24) - at.x, pixels(24) - at.y);
+        }
         framed_ = true;
         framed_for_ = size;
-    } else if (settled) {
+    } else if (settled && !style.zoomed) {
         framed_for_ = {};  // from here on it stays as it is
     }
     if (const auto it = index_.find(std::exchange(show_, {})); it != index_.end()) {
@@ -125,6 +137,11 @@ void NodeCanvas::draw_curve(ImDrawList* draw, const Picture& p, const Link& l) c
     const float bend = std::max(points(40), std::abs(b.x - a.x) * 0.5f);
     const ImU32 color = chosen ? packed(p.style.chosen) : l.live > 0 ? packed(p.style.live_link, std::min(1.f, 0.5f + 0.5f * l.live)) : packed(p.style.link);
     draw->AddBezierCubic(a, {a.x + bend, a.y}, {b.x - bend, b.y}, b, color, points(chosen ? 3 : p.style.link_width));
+}
+
+void NodeCanvas::draw_zoomed_curve(ImDrawList* draw, CanvasPoint from, CanvasPoint to, const ImVec4& color, float width) const {
+    const CanvasCurve c = CanvasCurve::between(from, to);
+    draw->AddBezierCubic(on_screen(c.points[0]), on_screen(c.points[1]), on_screen(c.points[2]), on_screen(c.points[3]), packed(color), points(width));
 }
 
 void NodeCanvas::draw_arrow(ImDrawList* draw, const Picture& p, const Link& l) const {
@@ -176,6 +193,35 @@ void NodeCanvas::draw_pins(ImDrawList* draw, const Node& n, int at, const Style&
     }
 }
 
+void NodeCanvas::draw_zoomed_node(ImDrawList* draw, const Node& n, int at, const Style& style, const Under& hot) const {
+    const CanvasBox& b = boxes_[at_index(at)];
+    const ImVec2 low = on_screen({b.x, b.y}), high = on_screen({b.x + b.width, b.y + b.height});
+    const auto zoom = static_cast<float>(view_.zoom()), size = std::min(1.f, zoom / points(1));  // of the letters, never larger than usual
+    const float head = static_cast<float>(CanvasBox::kHeader) * zoom, pin = 6 * zoom, rounding = points(5);
+    const bool chosen = nodes_.contains(n.id);
+    draw->AddRectFilled(low, high, packed(style.node), rounding);
+    draw->AddRectFilled(low, {high.x, low.y + head}, packed(n.color), rounding);
+    draw->AddRect(low, high, packed(n.wrong ? style.wrong : chosen ? style.chosen : style.edge), rounding, 0, points(n.wrong || chosen ? 2 : 1));
+    const auto text = [&](ImVec2 place, const ImVec4& color, const std::string& s) {
+        if (view_.zoom() < pixels(style.readable)) return;
+        draw->AddText(ImGui::GetFont(), std::max(1.f, std::round(ImGui::GetFontSize() * size)), place, packed(color), s.c_str());
+    };
+    text({low.x + points(6), low.y + points(5)}, style.title, n.title);
+    for (int i = 0; i < b.inputs; ++i) {
+        const ImVec2 p = on_screen(b.pin(false, i));
+        const Pin& input = n.inputs[at_index(i)];
+        draw->AddCircleFilled(p, pin, packed(hot.input == CanvasView::Pin{at, false, i} ? style.hot : input.open ? style.open : style.input));
+        text({p.x + points(9), p.y - points(7) * size}, style.label, input.label);
+    }
+    if (n.outputs.empty()) {
+        if (!n.note.empty()) text({low.x + points(6), low.y + head + 26 * zoom}, style.label, n.note);
+        return;
+    }
+    const ImVec2 p = on_screen(b.pin(true, 0));
+    draw->AddCircleFilled(p, pin, packed(hot.output.box == at ? style.hot : style.output));
+    if (!n.note.empty()) text({p.x - points(9) - ImGui::CalcTextSize(n.note.c_str()).x * size, p.y - points(7) * size}, style.label, n.note);
+}
+
 // --- The mouse ---
 
 void NodeCanvas::press(const Picture& p, const Under& at, Done& done) {
@@ -185,6 +231,14 @@ void NodeCanvas::press(const Picture& p, const Under& at, Done& done) {
     if (at.output.box >= 0 || (more && at.input.box >= 0)) {
         drag_ = Drag::link;
         link_from_ = at.output.box >= 0 ? at.output : at.input;
+        return;
+    }
+    if (p.style.zoomed && at.input.box >= 0) {
+        const auto link = std::ranges::find_if(p.links, [&](const Link& l) { return l.to == at.input.box && l.input == at.input.index; });
+        if (link == p.links.end()) return;
+        done.pulled = link->id;
+        drag_ = Drag::link;
+        link_from_ = {link->from, true, link->output};
         return;
     }
     if (at.box >= 0) {
@@ -204,6 +258,7 @@ void NodeCanvas::press(const Picture& p, const Under& at, Done& done) {
         nodes_.insert(id);
         only_ = id;
         drag_ = Drag::nodes;
+        moved_ = true;
         started_.clear();
         for (const Node& n : p.nodes) {
             if (nodes_.contains(n.id)) started_[n.id] = {n.x, n.y};
@@ -253,10 +308,15 @@ NodeCanvas::Done NodeCanvas::draw(const char* id, const Picture& p, ImVec2 size)
     // The mouse moves the canvas first, so that the picture follows it at once.
     if (hovered && drag_ == Drag::none && (ImGui::IsMouseDragging(ImGuiMouseButton_Middle) || ImGui::IsMouseDragging(ImGuiMouseButton_Right, 4))) {
         view_.pan(static_cast<double>(io.MouseDelta.x), static_cast<double>(io.MouseDelta.y));
+        moved_ = true;
     }
     const CanvasPoint mouse = from_mouse();
-    if (hovered && io.MouseWheel != 0) view_.zoom_about(mouse, std::pow(1.12, static_cast<double>(io.MouseWheel)));
+    if (hovered && io.MouseWheel != 0) {
+        view_.zoom_about(mouse, std::pow(p.style.wheel, static_cast<double>(io.MouseWheel)));
+        moved_ = true;
+    }
     const Under at = hovered ? under(p, mouse) : Under{};
+    if (at.box >= 0) done.under = p.nodes[at_index(at.box)].id;
 
     if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) press(p, at, done);
     if (hovered && at.box >= 0 && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) done.opened = p.nodes[at_index(at.box)].id;
@@ -279,14 +339,28 @@ NodeCanvas::Done NodeCanvas::draw(const char* id, const Picture& p, ImVec2 size)
     draw->PushClipRect(origin_, end, true);
     draw->AddRectFilled(origin_, end, packed(p.style.ground));
     draw_grid(draw, size, p.style);
-    for (const Link& l : p.links) arrows ? draw_arrow(draw, p, l) : draw_curve(draw, p, l);
-    for (std::size_t i = 0; i < p.nodes.size(); ++i) {
-        draw_node(draw, p.nodes[i], boxes_[i], p.style);
-        draw_pins(draw, p.nodes[i], static_cast<int>(i), p.style, at);
+    const auto pin = [&](const CanvasView::Pin& at_pin) { return boxes_[at_index(at_pin.box)].pin(at_pin.output, at_pin.index); };
+    const bool linking = drag_ == Drag::link && at_index(link_from_.box) < boxes_.size();
+    if (p.style.zoomed) {
+        for (const Link& l : p.links) {
+            const bool chosen = l.id == link_;
+            draw_zoomed_curve(draw, pin({l.from, true, l.output}), pin({l.to, false, l.input}), chosen ? p.style.chosen : p.style.link, chosen ? 3 : p.style.link_width);
+        }
+        if (linking) {
+            const CanvasPoint fixed = pin(link_from_), free = view_.to_canvas(mouse);
+            draw_zoomed_curve(draw, link_from_.output ? fixed : free, link_from_.output ? free : fixed, p.style.marked, 2);
+        }
+        for (std::size_t i = 0; i < p.nodes.size(); ++i) draw_zoomed_node(draw, p.nodes[i], static_cast<int>(i), p.style, at);
+    } else {
+        for (const Link& l : p.links) arrows ? draw_arrow(draw, p, l) : draw_curve(draw, p, l);
+        for (std::size_t i = 0; i < p.nodes.size(); ++i) {
+            draw_node(draw, p.nodes[i], boxes_[i], p.style);
+            draw_pins(draw, p.nodes[i], static_cast<int>(i), p.style, at);
+        }
     }
-    if (drag_ == Drag::link && at_index(link_from_.box) < boxes_.size()) {
+    if (linking && !p.style.zoomed) {
         const CanvasBox& b = boxes_[at_index(link_from_.box)];
-        draw->AddLine(on_screen(arrows ? b.middle() : b.pin(link_from_.output, link_from_.index)), io.MousePos, packed(p.style.marked), points(2));
+        draw->AddLine(on_screen(arrows ? b.middle() : pin(link_from_)), io.MousePos, packed(p.style.marked), points(2));
     }
     if (drag_ == Drag::area) {
         const ImVec2 from{origin_.x + static_cast<float>(pressed_.x), origin_.y + static_cast<float>(pressed_.y)};

@@ -27,7 +27,7 @@ import static org.lwjgl.opengl.GL33C.*;
 /**
  * Renders an FX document the way the engine draws it in a game: the system is simulated headlessly
  * ({@link FxSimulation}, same options as {@code fx_simulate}), then its particles at the end of the run are drawn by
- * the engine {@link ParticleRenderer} into an offscreen target over the Particle Editor's floor grid and read back
+ * the engine {@link ParticleRenderer} into an offscreen target over the previews' floor grid and read back
  * as a PNG. The camera frames the live particles unless the caller places it. Needs the editor's GL context (the
  * draw runs on the main thread); nothing on screen changes.
  */

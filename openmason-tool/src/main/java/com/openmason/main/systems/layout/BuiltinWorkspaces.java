@@ -12,9 +12,6 @@ public final class BuiltinWorkspaces {
     /** The UI workspace: game UI screens and components. */
     public static final String UI = "UI";
 
-    /** The Particle Editor: closable, present while it is open. */
-    public static final String PARTICLES = "PARTICLES";
-
     private BuiltinWorkspaces() {
     }
 }

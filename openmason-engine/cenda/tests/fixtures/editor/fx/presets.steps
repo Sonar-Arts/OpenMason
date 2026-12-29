@@ -1,0 +1,143 @@
+# What a new document is made of: every preset, and each effect as one more emitter.
+new campfire
+= 0d4a968c1e05dcb4 .
+new explosion
+= f6a9eb62d2e23666 .
+new firework
+= 394873941d3ae84d .
+new smoke
+= ca5c099bd50482e8 .
+new fire
+= 0441bc7d828430fc .
+new flame
+= 410df4e9b52b0976 .
+new embers
+= 5978eb4d9e1f1230 .
+new sparks
+= 10878779264cd991 .
+new debris
+= 3f345ea415cd23a9 .
+new dust
+= 30bafa0b8dce299e .
+new ripple
+= 67533cbd26c14dda .
+new rain-splash
+= 72dfeb837bb99dc1 .
+new rain
+= f31f95caea76e669 .
+new splash
+= a0ff2b51717d8128 .
+new snow
+= 2cea6dec034275ed .
+new magic
+= 6d2bef4c987b747b .
+new explosion
+= f6a9eb62d2e23666 .
+new firework-trail
+= fff060c5130c520e .
+new firework-burst
+= 74c3eb5395edfb0b .
+new firework-rocket
+= 74c3eb5395edfb0b . ! no preset 'firework-rocket' (known: [campfire, explosion, firework, smoke, fire, flame, embers, sparks, debris, dust, ripple, rain-splash, rain, splash, snow, magic, explosion, firework-trail, firework-burst, firework])
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter smoke
+= 8e792db78611de3f *u. -> smoke-2
+dupemitter smoke
+= 5801a409b2b2928b *u. -> smoke-3
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter fire
+= f03b37b89ac05e78 *u. -> fire-2
+dupemitter fire
+= 40e5b64be526b2b3 *u. -> fire-3
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter flame
+= 2c45ca6a69799150 *u. -> flame
+dupemitter flame
+= 6da5e039b8ac6779 *u. -> flame-2
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter embers
+= 9d030648aa8615e0 *u. -> embers-2
+dupemitter embers
+= c05a5680aa42711d *u. -> embers-3
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter sparks
+= 4fee332cf2a8242a *u. -> sparks
+dupemitter sparks
+= f84d930f7632411b *u. -> sparks-2
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter debris
+= 2a04ffe11ded8111 *u. -> debris
+dupemitter debris
+= c9a1e771d1ff1287 *u. -> debris-2
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter dust
+= 05eba08b08b763a9 *u. -> dust
+dupemitter dust
+= 1a63b3c0ae318da3 *u. -> dust-2
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter ripple
+= e61df09c3ebc8a37 *u. -> ripple
+dupemitter ripple
+= 4db48d2c9e7065b3 *u. -> ripple-2
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter rain-splash
+= 35393636d7123be8 *u. -> rain-splash
+dupemitter rain-splash
+= 4c1a0334dc07dda1 *u. -> rain-splash-2
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter rain
+= 623397943da140e4 *u. -> rain
+dupemitter rain
+= af236e3fe60456c2 *u. -> rain-2
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter splash
+= 9284337c9daac78e *u. -> splash
+dupemitter splash
+= 47afc8e2c50458ff *u. -> splash-2
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter snow
+= cb50817cc2e209eb *u. -> snow
+dupemitter snow
+= 515a32dc5005215f *u. -> snow-2
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter magic
+= 83b9a34e3a47f5af *u. -> magic
+dupemitter magic
+= 791652c863a1814f *u. -> magic-2
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter explosion
+= 564685d27b554afb *u. -> explosion
+dupemitter explosion
+= a78ff983bd27cd9b *u. -> explosion-2
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter firework-trail
+= 5314870842d5ebad *u. -> firework-trail
+dupemitter firework-trail
+= a0622281304b8e63 *u. -> firework-trail-2
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter firework-burst
+= cc8f92e8ff6833f0 *u. -> firework-burst
+dupemitter firework-burst
+= 5375891fbee2b78d *u. -> firework-burst-2
+new campfire
+= 0d4a968c1e05dcb4 .
+addemitter firework-rocket
+= 0d4a968c1e05dcb4 . ! no preset 'firework-rocket' (known: [campfire, explosion, firework, smoke, fire, flame, embers, sparks, debris, dust, ripple, rain-splash, rain, splash, snow, magic, explosion, firework-trail, firework-burst, firework])
+dupemitter firework-rocket
+= 0d4a968c1e05dcb4 . ! no emitter 'firework-rocket'

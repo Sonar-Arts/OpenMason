@@ -1,0 +1,300 @@
+# Effects: every field, wrong values, other names, and the modules of every stage.
+new campfire
+= 0d4a968c1e05dcb4 .
+effect e fire rate 12.5
+= 2a304aba6609b526 *u.
+effect e fire rate 0
+= ba5728f6bd0cc786 *u.
+effect e fire rate -1
+= ba5728f6bd0cc786 *u. ! fire: rate must be finite and >= 0
+effect - fire lifetime 0.25 0.75
+= 55ec0c8297dad1a7 *u.
+effect - fire lifetime 2 1
+= 55ec0c8297dad1a7 *u. ! range max < min: 2.0..1.0
+effect - fire lifetime 0 0
+= 55ec0c8297dad1a7 *u. ! fire: lifetime must be > 0
+effect - fire shape sphere 0.5 0.5 0.5 0.5
+= 9892886306267951 *u.
+effect - fire shape box 0.5 1 2 3
+= 01d6c612d85e54a2 *u.
+effect - fire shape disc 1.5 1 2 3
+= e0e245919bd5b9f3 *u.
+effect - fire shape point 0 0 0 0
+= 27ca28fbde9f7594 *u.
+effect - fire shape sphere -1 0 0 0
+= 27ca28fbde9f7594 *u. ! fire: shape extents must be >= 0
+effect - fire speed 1 3
+= 6b7cf909314868b9 *u.
+effect - fire direction 0 0 1
+= 2d0e4f9501273d33 *u.
+effect - fire direction 0 0 0
+= 942d13c300609f1e *u.
+effect - fire spread 180
+= 36d56c1efbefacc6 *u.
+effect - fire spread 181
+= 36d56c1efbefacc6 *u. ! fire: spread must be in [0, 180] degrees
+effect - fire gravity 0 -9.81 0.1
+= 674916da59c9400d *u.
+effect - fire drag 0.33
+= a31aebd10857d952 *u.
+effect - fire drag -0.1
+= a31aebd10857d952 *u. ! fire: drag must be >= 0
+effect - fire wind -2
+= d434145bf673bb10 *u.
+effect - fire startSize 0.1 0.2
+= 5dea556e0d6d7f12 *u.
+effect - fire endSize 0 0.05
+= 963c90c971c74f52 *u.
+effect - fire sizeKeys [[0,1],[0.5,2.5],[1,0]]
+= 35a018716620a867 *u.
+effect - fire sizeKeys [[0.5,1],[0.25,2]]
+= 35a018716620a867 *u. ! fire: sizeKeys must be in ascending t order
+effect - fire sizeKeys [[0,1],[2,1]]
+= 35a018716620a867 *u. ! size key t must be in [0, 1]: 2.0
+effect - fire sizeKeys [[0,1],[0.1,1],[0.2,1],[0.3,1],[0.4,1],[0.5,1],[0.6,1],[0.7,1],[0.8,1]]
+= 35a018716620a867 *u. ! fire: at most 8 sizeKeys
+effect - fire sizeKeys []
+= c8cc18ade6ac7997 *u.
+effect - fire colors #11223344 #AABBCCDD
+= 9fb821b99f013977 *u.
+effect - fire colorKeys [[0,"#FF0000FF"],[0.3,"#00FF00FF"],[1,"#0000FF00"]]
+= e0f55d0472272ddd *u.
+effect - fire colorKeys [[-0.1,"#FF0000FF"]]
+= e0f55d0472272ddd *u. ! colour key t must be in [0, 1]: -0.1
+effect - fire colorKeys []
+= e60b2fb6b6348454 *u.
+effect - fire colorJitter 0.2
+= 982efdc8eb86553a *u.
+effect - fire colorJitter 1.2
+= 982efdc8eb86553a *u. ! fire: colorJitter must be in [0, 1], was 1.2
+effect - fire fade 0.1 0.9
+= af56abbe1ad177d3 *u.
+effect - fire fade -0.1 0.9
+= af56abbe1ad177d3 *u. ! fire: fadeIn must be in [0, 1], was -0.1
+effect - fire additive 0.5
+= 0b6ec6d82d7d6033 *u.
+effect - fire additive 1.5
+= 0b6ec6d82d7d6033 *u. ! fire: additive must be in [0, 1], was 1.5
+effect - fire emissive 1
+= 0b6ec6d82d7d6033 *u.
+effect - fire softness 0.4
+= 1943cf707117a2d2 *u.
+effect - fire orientation velocity ; stretch 0.03
+= 92362a3a12b2674d *u.
+effect - fire orientation axis_y
+= 6c46c48ec37d9ce3 *u.
+effect - fire orientation flat
+= 7d5985e59f9391dd *u.
+effect - fire stretch -1
+= 7d5985e59f9391dd *u. ! fire: softness, stretch and lodDistance must be >= 0
+effect - fire rotation -90 90
+= c58ed742aa28d627 *u.
+effect - fire spin -7200 7200
+= cfebe33943d7445b *u.
+effect - fire sprite square
+= 89d618356d369eca *u.
+effect - fire sprite texture
+= 89d618356d369eca *u. ! fire: a texture sprite needs at least one texture
+effect - fire sprite texture ; textures ["puff"]
+= 50bf754214fb7871 *u.
+effect - fire textures ["puff","leaf.png","puff 2"] ; animate 1
+= 4a53aa96d6215e56 *u.
+effect - fire textures [""]
+= 4a53aa96d6215e56 *u. ! fire: blank texture name
+effect - fire sprite soft_disc
+= 61e5e88755a7d591 *u.
+effect - fire collides 1 0.5 0.25
+= 2c93f664acb09444 *u.
+effect - fire collides 0 0.5 0.25
+= 4b29d02fa79647fd *u.
+effect - fire collides 1 1.5 0.25
+= 4b29d02fa79647fd *u. ! fire: bounce must be in [0, 1], was 1.5
+effect - fire subEmitters [["smoke","death",3,0,0.5],["embers","trail",1,20,0]]
+= cdfbc6b4938b39ad *u.
+effect - fire subEmitters [["smoke","death",0,0,0]]
+= cdfbc6b4938b39ad *u. ! sub-emitter needs count >= 1
+effect - fire subEmitters [["smoke","trail",1,0,0]]
+= cdfbc6b4938b39ad *u. ! sub-emitter needs a positive rate
+effect - fire subEmitters [["nothing","death",1,0,0]]
+= cdfbc6b4938b39ad *u. ! system.json: bad particle effect 'fire': sub-emitter effect 'nothing' is not defined
+effect - fire subEmitters [["fire","death",1,0,0]]
+= cdfbc6b4938b39ad *u. ! system.json: bad particle effect 'fire': sub-emitter cycle: fire -> fire
+effect - fire subEmitters [["smoke","birth",1,0,0],["smoke","birth",1,0,0],["smoke","birth",1,0,0],["smoke","birth",1,0,0],["smoke","birth",1,0,0]]
+= cdfbc6b4938b39ad *u. ! fire: at most 4 sub-emitters
+effect - fire subEmitters []
+= 4b29d02fa79647fd *u.
+effect - fire maxLive 500
+= f560c7db57d26040 *u.
+effect - fire maxLive -1
+= f560c7db57d26040 *u. ! fire: maxLive must be >= 0
+effect - fire priority critical
+= 309155a5cbac6dbe *u.
+effect - fire lodDistance 48.5
+= c19b2720c764db5b *u.
+effect - fire simulation gpu
+= 9b75d5fefb758f90 *u.
+effect - fire rate 3 ; drag 0.1 ; spread 7
+= fd40e37b61f620b4 *u.
+effect k fire rate 4
+= 67f758011cd851b1 *u.
+effect k fire rate 5
+= 77cb699b2f81f85a *u.
+effect k smoke rate 6
+= 6933859fc4839315 *u.
+effect k2 smoke rate 7
+= aee9880ca370ad5e *u.
+undo
+= 6933859fc4839315 *ur.
+undo
+= fd40e37b61f620b4 *ur.
+undo
+= 9b75d5fefb758f90 *ur.
+effect - gone rate 1
+= 9b75d5fefb758f90 *ur. ! (no such effect)
+effect - fire name "bonfire"
+= f8f16d781da00940 *u.
+effect - bonfire name smoke
+= f8f16d781da00940 *u. ! an effect 'smoke' already exists
+effect - bonfire name " "
+= f8f16d781da00940 *u. ! effect name is blank
+effect - bonfire rate 5
+= 4d3f6c98f6a9acff *u.
+undo
+= f8f16d781da00940 *ur.
+redo
+= 4d3f6c98f6a9acff *u.
+save saved-effects.omfx
+= 4d3f6c98f6a9acff u.
+open saved-effects.omfx
+= 4d3f6c98f6a9acff .
+effect - bonfire rate 5
+= 4d3f6c98f6a9acff .
+effect - bonfire rate 6
+= 2eeab6f04d943b86 *u.
+new firework
+= 394873941d3ae84d .
+effect - firework-trail drag 3
+= 6de84ff512370602 *u.
+effect - firework-trail name glitter
+= ec218af200769bf8 *u.
+effect - firework-rocket subEmitters []
+= 8dd62b5db15678ed *u.
+undo
+= ec218af200769bf8 *ur.
+undo
+= 6de84ff512370602 *ur.
+# The modules of a stage
+new smoke
+= ca5c099bd50482e8 .
+addmodule smoke particle_update 1 curl 2 0.5 0.5
+= 49e1f2f08071d0a8 *u.
+addmodule smoke particle_update 1 attractor 0 1 0 4
+= 8af87a01de3903a3 *u.
+addmodule smoke particle_update -5 curl 1 1 1
+= 8af87a01de3903a3 *u. ! system.json: bad particle effect 'smoke': smoke: built-in 'lifetime' must come first in PARTICLE_UPDATE
+addmodule smoke particle_update 99 curl 1 1 1
+= 611ead4cf95ef037 *u.
+movemodule smoke particle_update 1 1
+= d8eb96741bd1b77d *u.
+movemodule smoke particle_update 1 -1
+= d8eb96741bd1b77d *u. ! system.json: bad particle effect 'smoke': smoke: built-in 'lifetime' must come first in PARTICLE_UPDATE
+movemodule smoke particle_update 2 99
+= 920d42848f03ac95 *u.
+movemodule smoke particle_update 2 -99
+= 920d42848f03ac95 *u. ! system.json: bad particle effect 'smoke': smoke: built-in 'lifetime' must come first in PARTICLE_UPDATE
+movemodule smoke particle_update 0 -1
+= 920d42848f03ac95 *u.
+movemodule smoke particle_update 42 1
+= 920d42848f03ac95 *u. ! (no such module)
+removemodule smoke particle_update 0
+= 920d42848f03ac95 *u. ! system.json: bad particle effect 'smoke': smoke: PARTICLE_UPDATE must start with the built-in 'lifetime'
+removemodule smoke particle_update 1
+= b7ac547072ab0aca *u.
+removemodule smoke particle_update 1
+= a676ae4bc7c99e8c *u.
+removemodule smoke particle_update 1
+= 3e8e92fe42f4962e *u.
+removemodule smoke particle_update 1
+= 90842f2bb21afd64 *u.
+removemodule smoke particle_update 1
+= 5a4c746edf9c166c *u.
+removemodule smoke particle_update 1
+= 1d57fed8dd24b168 *u.
+addmodule smoke particle_update 1 builtin move
+= 1c25a85eb4d4cdaa *u.
+addmodule smoke particle_update 1 builtin move
+= 1c25a85eb4d4cdaa *u. ! system.json: bad particle effect 'smoke': smoke: built-in 'move' listed twice in PARTICLE_UPDATE
+addmodule smoke particle_update 1 builtin forces
+= 362a71337e889dcc *u.
+addmodule smoke particle_update 0 builtin lifetime
+= 362a71337e889dcc *u. ! system.json: bad particle effect 'smoke': smoke: built-in 'lifetime' listed twice in PARTICLE_UPDATE
+addmodule smoke particle_update 3 builtin spin
+= da7e1eb73af51faa *u.
+addmodule smoke particle_update 4 builtin trail
+= 4dc1204afa20056a *u.
+addmodule smoke particle_update 4 builtin rate
+= 4dc1204afa20056a *u. ! system.json: bad particle effect 'smoke': smoke: built-in 'rate' is in the wrong stage
+addmodule smoke particle_update 4 builtin nothing
+= 4dc1204afa20056a *u. ! system.json: bad particle effect 'smoke': smoke: unknown built-in module 'nothing'
+addmodule smoke emitter_update 1 pulse 1
+= 3e385395e01143e6 *u.
+addmodule smoke emitter_update 0 pulse 0.25
+= 6458628c97dd4168 *u.
+addmodule smoke emitter_update 0 curl 1 1 1
+= 6458628c97dd4168 *u. ! system.json: bad particle effect 'smoke': smoke: EMITTER_UPDATE node 'curl noise velocity.p': EMITTER_UPDATE has spawnRate and emitterAge, not 'position'
+removemodule smoke emitter_update 1
+= 14219bd999ef681a *u.
+addmodule smoke emitter_update 1 builtin rate
+= 6458628c97dd4168 *u.
+removemodule smoke emitter_update 0
+= 3e385395e01143e6 *u.
+removemodule smoke emitter_update 0
+= cab24b6e60913d98 *u.
+addmodule smoke particle_spawn 1 empty custom
+= 9ab0c7c2779ca4ee *u.
+addmodule smoke particle_spawn 0 empty custom-2
+= 9ab0c7c2779ca4ee *u. ! system.json: bad particle effect 'smoke': smoke: built-in 'initialize' must come first in PARTICLE_SPAWN
+removemodule smoke particle_spawn 0
+= 9ab0c7c2779ca4ee *u. ! system.json: bad particle effect 'smoke': smoke: PARTICLE_SPAWN must start with the built-in 'initialize'
+addmodule smoke particle_spawn 0 builtin initialize
+= 9ab0c7c2779ca4ee *u. ! system.json: bad particle effect 'smoke': smoke: built-in 'initialize' listed twice in PARTICLE_SPAWN
+addmodule smoke emitter_spawn 0 empty custom
+= 9ab0c7c2779ca4ee *u. ! system.json: bad particle effect 'smoke': smoke: EMITTER_SPAWN modules are not supported by the CPU backend (events run as sub-emitters / FX handlers, render settings are effect fields)
+addmodule smoke event 0 empty custom
+= 9ab0c7c2779ca4ee *u. ! system.json: bad particle effect 'smoke': smoke: EVENT modules are not supported by the CPU backend (events run as sub-emitters / FX handlers, render settings are effect fields)
+addmodule smoke render 0 empty custom
+= 9ab0c7c2779ca4ee *u. ! system.json: bad particle effect 'smoke': smoke: RENDER modules are not supported by the CPU backend (events run as sub-emitters / FX handlers, render settings are effect fields)
+addmodule gone particle_update 0 empty custom
+= 9ab0c7c2779ca4ee *u. ! no effect 'gone'
+addmodule smoke particle_update 1 {"name":"boost","nodes":[{"id":"v","op":"read","attribute":"velocity"},{"id":"k","op":"const","values":[1.01]},{"id":"m","op":"mul","in":["v","k"]},{"id":"o","op":"write","in":["m"],"attribute":"velocity"}]}
+= 0755cf95f9039d46 *u.
+addmodule smoke particle_update 1 {"name":"wrong","nodes":[{"id":"k","op":"const","values":[1.0]},{"id":"o","op":"write","in":["k"],"attribute":"velocity"}]}
+= 0755cf95f9039d46 *u. ! system.json: bad particle effect 'smoke': smoke: PARTICLE_UPDATE node 'wrong.o': writes a FLOAT to VEC3 attribute 'velocity'
+addmodule smoke particle_update 1 {"name":"unknown","nodes":[{"id":"o","op":"read","attribute":"heat"}]}
+= 0755cf95f9039d46 *u. ! system.json: bad particle effect 'smoke': smoke: PARTICLE_UPDATE node 'unknown.o': unknown attribute 'heat' (declare custom attributes on the graph)
+attributes smoke [["heat","float",[0.5]]]
+= a9a9b561d898b371 *u.
+addmodule smoke particle_update 1 {"name":"known","nodes":[{"id":"o","op":"read","attribute":"heat"}]}
+= bf6591946648d471 *u.
+attributes smoke [["heat","float",[0.5]],["swirl","vec3",[1,2,3]]]
+= 69b7c30e216902ef *u.
+attributes smoke [["heat","float",[0.75]],["swirl","vec3",[1,2,-3]]]
+= c0ab597c85d92cdf *u.
+attributes smoke [["heat","float",[0.5]],["heat","vec3",[1,2,3]]]
+= c0ab597c85d92cdf *u. ! attribute 'heat' declared twice
+attributes smoke [["position","float",[0.5]]]
+= c0ab597c85d92cdf *u. ! system.json: bad particle effect 'smoke': smoke: PARTICLE_UPDATE node 'known.o': unknown attribute 'heat' (declare custom attributes on the graph)
+attributes smoke [["","float",[0.5]]]
+= c0ab597c85d92cdf *u. ! attribute name must be non-blank and dot-free: ''
+attributes smoke [["cold","float",[1,2]]]
+= c0ab597c85d92cdf *u. ! attribute 'cold': FLOAT needs 1 default values
+attributes smoke []
+= c0ab597c85d92cdf *u. ! system.json: bad particle effect 'smoke': smoke: PARTICLE_UPDATE node 'known.o': unknown attribute 'heat' (declare custom attributes on the graph)
+undo
+= 69b7c30e216902ef *ur.
+undo
+= bf6591946648d471 *ur.
+save saved-modules.omfx
+= bf6591946648d471 ur.
+open saved-modules.omfx
+= bf6591946648d471 .

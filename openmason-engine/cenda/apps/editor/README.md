@@ -3,7 +3,7 @@
 The shell of OpenMason #7: window, docking, project hub, preferences, plugin host, and the first workspace, a model viewer; and
 what every editing workspace needs (#199): documents, undo, saving, picking, gizmos, the project browser. Workspaces
 are ported one by one (#8), and the Java editor (`openmason-tool`) loses each that is here: so far Character (#202), Animation Graph (#203),
-Animation (#204), the mesh tools (#205), Rigging (#206), the scene viewer (#207) and the Texture Editor (#208). It stays the one to work with for the others. Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
+Animation (#204), the mesh tools (#205), Rigging (#206), the scene viewer (#207), the Texture Editor (#208) and Particles (#209). It stays the one to work with for the others. Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
 
 ```
 cmake --preset editor && cmake --build --preset editor --parallel
@@ -21,8 +21,9 @@ only the core is built.
 | `src/plugin` | manifest, schemas, file types, game targets, their files, script logic, the host ([contract](../../../docs/plugins.md)) | core |
 | `src/model` | `.omo` and containers to something drawable, models being edited and the tools for them, characters, animations, animation graphs and how they play, what a game has to hold, a template's models, the engine's own histories | core, plugin, the engine |
 | `src/paint` | a texture being painted: pixels, masks, layers, selections, the tools and what they move, noise, palettes, `.omt` documents | core, the engine |
+| `src/fx` | an FX system being edited: `.omfx` documents, graphs of modules, the timeline, how it plays, presets, games' containers and what is exported, the FX a project knows | core, plugin, the engine |
 | `src/view` | camera, viewport (the engine's own passes and shaders), a model being edited and its marks, picking, gizmo, points to drag, a character's joints and sockets, its own eyes, the geometry of a canvas | model, OpenGL |
-| `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, models, import, node canvas, characters, graphs, animations, textures, preferences | everything |
+| `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, models, import, node canvas, characters, graphs, animations, textures, particles, preferences | everything |
 
 - **The picture is the engine's.** The viewer draws through `mmd_*` with the shaders in `engine-core`, and loads models by
   `EntityModelLoader`'s rules. `EditorShellParityGlTest` (openmason-tool, `-Dopenmason.editor.parity=true`) holds it to the
@@ -57,7 +58,7 @@ Agreed on (2026-12-28), for the whole editor:
 - "Open Model..." lists every file type the editor opens, and "Save Model" is named after what is in front ("Save Character").
 - The blank model is called "New Model", has no texture, and is unsaved only once it was edited. Java's is "Untitled Block", gray, and unsaved from the start.
 - The menus are Java's (`Editor::draw_file_menu` and its neighbours), entry for entry. Entries of parts that are not ported come with them:
-  particles #209, UI #210; "Edit Stats Overlay", "Scripting Editor" and "Assistant" have no part here yet. Not in Java: "Viewer" in Tools, and
+  UI #210; "Edit Stats Overlay", "Scripting Editor" and "Assistant" have no part here yet. Not in Java: "Viewer" in Tools, and
   "Load from Java Editor" in Layout. **A command goes into no menu by itself**: it has a key and a line in the preferences. Nothing stands in a menu greyed out for another workspace.
 
 ## An editing workspace
@@ -319,16 +320,49 @@ Different from the Java editor:
 - A noise preview belongs to the texture it was started on, and ends when another one comes to the front.
 - Symmetry has no radial mode, though the Java editor's description names one: the program had none.
 
+## Particles
+
+`fx/` is an FX system without a window, for #9's `fx_*` tools, too. `FxDocument` is an `.omfx` with its undo history; `Player` plays it as a game would, on the engine's runtime
+(`mason/particles.h`), and `FxView` draws that. The workspace (`app/fx_workspace`) has the Java editor's six panels, function by function: "FX System" with the timeline, "FX Parameters"
+and "FX Sprites" (`fx_panels`), "Emitter Stack" (`fx_stack`), "FX Graph" (`fx_graph`) and "FX Preview".
+
+- **Edits** go through the system's JSON and the engine's strict reader, as the Java editor's did: done whole or not at all, one step each, and names stay what refers to things. What is refused
+  stands in "FX System" in the reader's words until somebody presses "ok". What one frame changes in an effect is one edit; `seal()` ends a drag.
+- **The graph is a draft** (`GraphDraft`): it may have open inputs and circles, and is part of the steps. The module in the document follows whenever the draft compiles. Where nodes lie is kept in the archive
+  (`editor/graph-layout.json`).
+- **The preview follows without beginning anew**: `Player::show` exchanges the effects that changed and goes on as the new system. Mute, solo, the parameters' "preview" values and the row below the picture
+  are no part of the document. Whoever draws a `Player` keeps `particles()` until the next picture: the renderer knows a system by its address.
+- **Files**: version 2 opens; of version 1, a library, one effect is chosen and becomes a new document. Pictures lie in the document, or are files beside it.
+- **"Export FX..."** (`app/fx_export_window`, rules in `fx/fx_export`): `.omfx`, or a game's own container, which its plugin describes (`fxContainers`, contract 1.3). With a `folder` it is deployed into
+  the game's resources; something else that is there is only replaced when somebody says so. `assetSections` for `omfx` are tabs there: what a game keeps in an FX.
+- **`FxCatalog`** is what a binding's FX can be (#211): the project's files, the active game's containers, the presets.
+- **Parity**: `tests/fixtures/editor/fx` was recorded from the Java editor (`FxStepsFixtureTest`): some 1500 edits with a digest of the document, the draft and the history after each, and 124 stretches of
+  playing with every particle's place; `editor_fx` replays them bit for bit (the playing on x86-64 Linux: `sin` differs elsewhere). `export/` has what Stonebreak's exporter made. Never record them from here.
+- **Pictures**: the preview is the Java editor's to the last pixel (still particles; orbit, zoom, hard, framed), the panels but for 9 to 80 pixels at edges of letters. The same forty drags and clicks
+  in both editors saved the same file.
+
+Kept as Java has it, though it looks odd: a link of the wrong type shows the problem, and the draft goes back to what is in the document; another name for an effect closes its open graph; the trigger of a cue
+that names an emitter cannot be changed field by field; the last two texts of "FX Parameters" are cut at the panel's edge.
+
+Different from the Java editor:
+- Several systems can be open, each with its choice, preview and graph; a new one takes over how the last was looked at. A preset nobody has touched makes room for the next, as there every one did.
+- Questions about unsaved ones, failed saves and the file dialogs are this editor's own. "Embed PNG / OMT..." and "Browse..." offer both types; Java's dialog knew only PNG, and an OMT had to be dropped.
+- Undoing back to what was saved is no unsaved change. A file that was not edited keeps its bytes.
+- The graph can have several nodes chosen, and links chosen and deleted, as every canvas here.
+- Undo and Redo have the keys of the whole editor; Ctrl+Shift+Z is not a second one for Redo.
+- An exported container has the same entries as Java's, but is packed by another library. An FX whose id has a dot cannot be exported in either; here the window says why.
+
 ## A canvas of nodes
 
 `NodeCanvas` (`app/node_canvas.hpp`) is for every graph (particles #209, UI graphs #210). It takes a `Picture` each frame and tells what
 somebody did: moved, linked, chose, opened, asked for a menu or to remove. It changes nothing itself, so all of that becomes operations
-of whatever document it shows. With `Style::Links::pins` links run between pins, with `arrows` from node to node, as between
+of whatever document it shows. `Style::zoomed` is the look of the FX graph: letters, pins and links shrink with the nodes, a link is pulled off the input it leads to, and all of it
+stays in view until somebody moves something; the Java UI graphs (#210) look like that, too. With `Style::Links::pins` links run between pins, with `arrows` from node to node, as between
 states. The colours and widths are in `Style` too, at first those of the animation graphs: take the ones of the Java canvas that is ported. Links have ids of
 the caller's: when removing one renumbers the others, choose nothing after it. Its geometry is
 `view/canvas_view.hpp`, without a window. Comment frames of the UI graphs are not in it yet (#210).
 
-Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs`, `editor_animations`, `editor_meshes`, `editor_scenes` and `editor_textures` need no window and
-run everywhere; `editor_ui_*` (shell, hub, documents, browser, picking, characters, graphs, animations, models, rigging, scenes, textures, texture_panels, texture_color, texture_faces) work the real windows without a desktop and are skipped where there
-is no OpenGL. Ten of them (shell, characters, graphs, animations, models, rigging and the four of textures) are too slow for CI, which draws without a GPU: they are labelled `data`, and
+Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs`, `editor_animations`, `editor_meshes`, `editor_scenes`, `editor_textures`, `editor_fx` and `editor_fx_export` need no window and
+run everywhere; `editor_ui_*` (shell, hub, documents, browser, picking, characters, graphs, animations, models, rigging, scenes, textures, texture_panels, texture_color, texture_faces, particles) work the real windows without a desktop and are skipped where there
+is no OpenGL. Eleven of them (shell, characters, graphs, animations, models, rigging, the four of textures and particles) are too slow for CI, which draws without a GPU: they are labelled `data`, and
 `ctest --preset release-data -R editor_ui` runs them.

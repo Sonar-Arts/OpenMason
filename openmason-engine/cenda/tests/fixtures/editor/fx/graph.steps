@@ -1,0 +1,320 @@
+# The graph of a custom module: what is not finished stays a draft, what does not compile falls back.
+new smoke
+= ca5c099bd50482e8 .
+graph smoke particle_update 0
+= ca5c099bd50482e8 . ! 'lifetime' is built in: its settings are fields, not a graph
+graph smoke particle_update 9
+= ca5c099bd50482e8 . ! (no such module)
+graph gone particle_update 0
+= ca5c099bd50482e8 . ! no effect 'gone'
+addmodule smoke particle_update 1 curl 2 0.5 0.5
+= 49e1f2f08071d0a8 *u.
+graph smoke particle_update 1
+= 49e1f2f08071d0a8 *u. [smoke/particle_update/1 15 6c7ee782dd4d781a]
+g move:c move c 1 1
+= 49e1f2f08071d0a8 *u. [smoke/particle_update/1 15 6c7ee782dd4d781a] ! no node 'c'
+g move:p move p 100 50
+= 87b7597b69bdc537 *u. [smoke/particle_update/1 15 0a94286e13b0f68a]
+g move:p move p 110.5 50.5
+= 79697af9f1c220d2 *u. [smoke/particle_update/1 15 e098a6a15a05d985]
+g move:p move p 119.5 -50.5
+= c3a0f236d087cf58 *u. [smoke/particle_update/1 15 5f533b2c821f4cc3]
+g move:k move k 7 8
+= d589cdc453548738 *u. [smoke/particle_update/1 15 b0f6070d5b0be3b9]
+undo
+= c3a0f236d087cf58 *ur. [smoke/particle_update/1 15 5f533b2c821f4cc3]
+undo
+= 49e1f2f08071d0a8 *ur. [smoke/particle_update/1 15 6c7ee782dd4d781a]
+redo
+= c3a0f236d087cf58 *ur. [smoke/particle_update/1 15 5f533b2c821f4cc3]
+g - unlink out 0
+= c3a0f236d087cf58 *u. [smoke/particle_update/1 15 f00520bd3186da4f] {out: input 1 is not connected}
+undo
+= c3a0f236d087cf58 *ur. [smoke/particle_update/1 15 5f533b2c821f4cc3]
+redo
+= c3a0f236d087cf58 *u. [smoke/particle_update/1 15 f00520bd3186da4f] {out: input 1 is not connected}
+g - link freq out 0
+= c3a0f236d087cf58 *u. [smoke/particle_update/1 15 5f533b2c821f4cc3] {out: writes a FLOAT to VEC3 attribute 'velocity'}
+g - link v2 out 0
+= c3a0f236d087cf58 *u. [smoke/particle_update/1 15 5f533b2c821f4cc3]
+g - link gone out 0
+= c3a0f236d087cf58 *u. [smoke/particle_update/1 15 5f533b2c821f4cc3] ! no node 'gone'
+g - link out out 0
+= c3a0f236d087cf58 *u. [smoke/particle_update/1 15 5f533b2c821f4cc3] ! a node cannot read itself
+g - link out p 0
+= c3a0f236d087cf58 *u. [smoke/particle_update/1 15 5f533b2c821f4cc3] ! 'out' writes an attribute and has no output
+g - link out v2 0
+= c3a0f236d087cf58 *u. [smoke/particle_update/1 15 5f533b2c821f4cc3] ! 'out' writes an attribute and has no output
+g - link v2 out 1
+= c3a0f236d087cf58 *u. [smoke/particle_update/1 15 5f533b2c821f4cc3] ! 'out' has no input 1
+g - link v2 gone 0
+= c3a0f236d087cf58 *u. [smoke/particle_update/1 15 5f533b2c821f4cc3] ! no node 'gone'
+g - unlink out 5
+= c3a0f236d087cf58 *u. [smoke/particle_update/1 15 5f533b2c821f4cc3]
+g - unlink gone 0
+= c3a0f236d087cf58 *u. [smoke/particle_update/1 15 5f533b2c821f4cc3] ! no node 'gone'
+g - add const 0 0 ; values const [3] ; link const kdt 0
+= 629dbabafff299e8 *u. [smoke/particle_update/1 16 2739c7c32b9ee371]
+undo
+= c3a0f236d087cf58 *ur. [smoke/particle_update/1 15 5f533b2c821f4cc3]
+undo
+= c3a0f236d087cf58 *ur. [smoke/particle_update/1 15 f00520bd3186da4f] {out: input 1 is not connected}
+undo
+= c3a0f236d087cf58 *ur. [smoke/particle_update/1 15 5f533b2c821f4cc3]
+g - values k [2.5]
+= 9d3bc12ce04c0a03 *u. [smoke/particle_update/1 15 92912df38913fca3]
+g values:k values k [2.75]
+= fa978d8934be787a *u. [smoke/particle_update/1 15 43771720ab5d7e13]
+g values:k values k [3]
+= 493133c3ae9f0e23 *u. [smoke/particle_update/1 15 f463dfab85afaf03]
+g - values k [1,2]
+= 493133c3ae9f0e23 *u. [smoke/particle_update/1 15 99b8d48bf18f7bf8] {k: const takes 1 or 3 values}
+g - values k [1,2,3]
+= c3a2c0538c6bc766 *u. [smoke/particle_update/1 15 dd961dc1764db408]
+g - values k []
+= c3a2c0538c6bc766 *u. [smoke/particle_update/1 15 097984bb52c99da3] {k: const takes 1 or 3 values}
+undo
+= c3a2c0538c6bc766 *ur. [smoke/particle_update/1 15 dd961dc1764db408]
+g - attribute p velocity
+= 11dcaf4dbae472de *u. [smoke/particle_update/1 15 96ff697847ce3a64]
+g - attribute p "  "
+= 11dcaf4dbae472de *u. [smoke/particle_update/1 15 cc062c99085394db] {p: read needs an attribute}
+g - attribute p nothing
+= 11dcaf4dbae472de *u. [smoke/particle_update/1 15 96ff697847ce3a64] {p: unknown attribute 'nothing' (declare custom attributes on the graph)}
+g - attribute out "  velocity "
+= 11dcaf4dbae472de *u. [smoke/particle_update/1 15 96ff697847ce3a64]
+undo
+= 11dcaf4dbae472de *ur. [smoke/particle_update/1 15 cc062c99085394db] {p: read needs an attribute}
+g - attribute p position
+= c3a2c0538c6bc766 *u. [smoke/particle_update/1 15 dd961dc1764db408]
+g - rename k strength
+= 5608d8d8b6da4144 *u. [smoke/particle_update/1 15 7805f11cd097ba50]
+g - rename strength dt
+= 5608d8d8b6da4144 *u. [smoke/particle_update/1 15 7805f11cd097ba50] ! node 'dt' already exists
+g - rename strength "  "
+= 5608d8d8b6da4144 *u. [smoke/particle_update/1 15 7805f11cd097ba50] ! a node id cannot be empty
+g - rename gone k
+= 5608d8d8b6da4144 *u. [smoke/particle_update/1 15 7805f11cd097ba50]
+g - rename strength " str ength "
+= ab9c55da07b0f638 *u. [smoke/particle_update/1 15 a7493230b763afdc]
+g - op curl noise
+= 7a3d3d76284b93ea *u. [smoke/particle_update/1 15 18cfa6939c48967e]
+g - op curl curl
+= ab9c55da07b0f638 *u. [smoke/particle_update/1 15 a7493230b763afdc]
+g - op sample sub
+= 7277f0417bab09b3 *u. [smoke/particle_update/1 15 07607e27e34f232d]
+g - op sample lerp
+= 7277f0417bab09b3 *u. [smoke/particle_update/1 15 cca0878f136f70d0] {sample: input 3 is not connected}
+g - op sample add
+= ab9c55da07b0f638 *u. [smoke/particle_update/1 15 a7493230b763afdc]
+g - op dt wind
+= ad94264bec941df2 *u. [smoke/particle_update/1 15 14a0cbaa1be28362]
+g - op dt collide
+= ad94264bec941df2 *u. [smoke/particle_update/1 15 14a0cbaa1be28362] ! collide is only used by built-in modules
+g - op gone add
+= ad94264bec941df2 *u. [smoke/particle_update/1 15 14a0cbaa1be28362] ! no node 'gone'
+undo
+= ab9c55da07b0f638 *ur. [smoke/particle_update/1 15 a7493230b763afdc]
+undo
+= 7277f0417bab09b3 *ur. [smoke/particle_update/1 15 cca0878f136f70d0] {sample: input 3 is not connected}
+undo
+= 7277f0417bab09b3 *ur. [smoke/particle_update/1 15 07607e27e34f232d]
+g - remove curl
+= 7277f0417bab09b3 *u. [smoke/particle_update/1 14 8f3104857b51631e] {dv: input 1 is not connected}
+undo
+= 7277f0417bab09b3 *ur. [smoke/particle_update/1 15 07607e27e34f232d]
+g - remove gone
+= 7277f0417bab09b3 *ur. [smoke/particle_update/1 15 07607e27e34f232d]
+g - remove out
+= 7953ef7f8be7fa51 *u. [smoke/particle_update/1 14 35ea8aa9e628f556]
+g - remove age
+= 7953ef7f8be7fa51 *u. [smoke/particle_update/1 13 41726a708963ec37] {scroll: input 2 is not connected}
+closegraph
+= 7953ef7f8be7fa51 *u.
+undo
+= 7953ef7f8be7fa51 *ur. [smoke/particle_update/1 14 35ea8aa9e628f556]
+redo
+= 7953ef7f8be7fa51 *u.
+graph smoke particle_update 1
+= 7953ef7f8be7fa51 *u. [smoke/particle_update/1 14 bdd321833f8cf2a5]
+# Circles
+g - add neg 0 200 ; add abs 200 200 ; link neg abs 0 ; link abs neg 0
+= 7953ef7f8be7fa51 *u. [smoke/particle_update/1 16 dc02949ad65ddf58] {abs: is part of a cycle} {neg: is part of a cycle}
+g - unlink neg 0
+= 7953ef7f8be7fa51 *u. [smoke/particle_update/1 16 97c5845d5d8a32a2] {neg: input 1 is not connected}
+g - link v neg 0
+= c723b49e93f44c35 *u. [smoke/particle_update/1 16 336e88b834b5d9fe]
+g - add floor 10 10 ; add exp 10 20
+= c723b49e93f44c35 *u. [smoke/particle_update/1 18 189c3d22fbc2b90a] {exp: input 1 is not connected} {floor: input 1 is not connected}
+g - add trail 0 0
+= c723b49e93f44c35 *u. [smoke/particle_update/1 18 189c3d22fbc2b90a] {exp: input 1 is not connected} {floor: input 1 is not connected} ! trail is only used by built-in modules
+undo
+= c723b49e93f44c35 *ur. [smoke/particle_update/1 16 336e88b834b5d9fe]
+undo
+= 7953ef7f8be7fa51 *ur. [smoke/particle_update/1 16 97c5845d5d8a32a2] {neg: input 1 is not connected}
+# Every operator
+addmodule smoke particle_update 1 empty all
+= b7425f968785afb8 *u. [smoke/particle_update/1 1 92b9aa9c4ae318e8]
+graph smoke particle_update 1
+= b7425f968785afb8 *u. [smoke/particle_update/1 1 92b9aa9c4ae318e8]
+g - add read 0 0 ; attribute read velocity
+= c8e3f938ee237e0a *u. [smoke/particle_update/1 2 d0092d811fe162d3]
+g - add wind 0 1 ; add random 0 2 ; add const 0 3 ; add const 0 4 ; values const-2 [1,2,3]
+= 8eb68b90e7a8c80d *u. [smoke/particle_update/1 6 f1b2b455db5b65da]
+g - add add 1 0 ; link read add 0 ; link wind add 1
+= bbd4e2034cd0fd58 *u. [smoke/particle_update/1 7 de679c094277d9b9]
+g - add sub 1 1 ; link add sub 0 ; link const sub 1
+= 270442d60f4396f9 *u. [smoke/particle_update/1 8 5182868063fb62df]
+g - add mul 1 2 ; link sub mul 0 ; link random mul 1
+= c0a810f065dc5720 *u. [smoke/particle_update/1 9 927cb6790b94f2b9]
+g - add div 1 3 ; link mul div 0 ; link const-2 div 1
+= b3f91efcb300cdf0 *u. [smoke/particle_update/1 10 bd29e277088b4584]
+g - add min 1 4 ; link div min 0 ; link const-2 min 1
+= b264867f1d0f4e65 *u. [smoke/particle_update/1 11 53a448ae83f0daa8]
+g - add max 1 5 ; link min max 0 ; link const max 1
+= 3b57c7392792a4ab *u. [smoke/particle_update/1 12 46e1bd6290b423c4]
+g - add neg 1 6 ; link max neg 0
+= 5e68a3a5e0c3ad9f *u. [smoke/particle_update/1 13 a8ce92cd6e463837]
+g - add abs 1 7 ; link neg abs 0
+= 36b4bc96a529b482 *u. [smoke/particle_update/1 14 e9c5530e5004deea]
+g - add sqrt 1 8 ; link abs sqrt 0
+= 1c825b62eb13f7e0 *u. [smoke/particle_update/1 15 545fb24940ab64ec]
+g - add floor 1 9 ; link sqrt floor 0
+= 39f5c729ede0b67d *u. [smoke/particle_update/1 16 7bb5a175825cd708]
+g - add sin 1 10 ; link floor sin 0
+= cfceb82e70f12e12 *u. [smoke/particle_update/1 17 9a699a37fc7db700]
+g - add cos 1 11 ; link sin cos 0
+= a01bb13e238249a5 *u. [smoke/particle_update/1 18 52f9f7d45d41ed20]
+g - add exp 1 12 ; link cos exp 0
+= 9480b7f29da59170 *u. [smoke/particle_update/1 19 9c2fa1fa57e9f223]
+g - add lerp 1 13 ; link exp lerp 0 ; link read lerp 1 ; link random lerp 2
+= b59e38ea13858d5d *u. [smoke/particle_update/1 20 0d2f131ff2986185]
+g - add clamp 1 14 ; link lerp clamp 0 ; link const clamp 1 ; link const-2 clamp 2
+= 82311059552ad21f *u. [smoke/particle_update/1 21 000b7227a3e3cef9]
+g - add x 1 15 ; link clamp x 0
+= 795a510c79a09aa2 *u. [smoke/particle_update/1 22 da26e37c42f28f2c]
+g - add y 1 16 ; link clamp y 0
+= e22f258f6da87741 *u. [smoke/particle_update/1 23 418cfab01e79f2ab]
+g - add z 1 17 ; link clamp z 0
+= c33e2806acf94fac *u. [smoke/particle_update/1 24 6f00e372d9f752a2]
+g - add vec3 1 18 ; link x vec3 0 ; link y vec3 1 ; link z vec3 2
+= a92e9a23442bf7b7 *u. [smoke/particle_update/1 25 f3cfc1cbdef82fc1]
+g - add dot 1 19 ; link vec3 dot 0 ; link read dot 1
+= fe229281105db2d7 *u. [smoke/particle_update/1 26 d4f58bb926eeede6]
+g - add cross 1 20 ; link vec3 cross 0 ; link read cross 1
+= f3104e437b4a9afe *u. [smoke/particle_update/1 27 737e9f7830e70fd3]
+g - add length 1 21 ; link cross length 0
+= 124da8134cf8f85f *u. [smoke/particle_update/1 28 9657fdfabd047103]
+g - add normalize 1 22 ; link cross normalize 0
+= 3459d985cbabb962 *u. [smoke/particle_update/1 29 316447aa78a77d83]
+g - add curve 1 23 ; link dot curve 0
+= f7ec26dba933d701 *u. [smoke/particle_update/1 30 25d4eb882b33eabe]
+g - values curve [0,0,0.5,2,1,1]
+= b172ff8e2457ec72 *u. [smoke/particle_update/1 30 5c38fa72f1b9ad4f]
+g - values curve [0,0,0.5]
+= b172ff8e2457ec72 *u. [smoke/particle_update/1 30 01c6f9afbd7b542f] {curve: curve takes t, v pairs}
+g - values curve [0.5,0,0.25,2]
+= b172ff8e2457ec72 *u. [smoke/particle_update/1 30 190f168c123a0771] {curve: curve keys must ascend in t}
+g - values curve [0.25,0,0.5,2]
+= 1c6816c06249fbfd *u. [smoke/particle_update/1 30 bcc485bf41a1d1d1]
+g - add noise 1 24 ; link vec3 noise 0
+= f6599ce8d05486c2 *u. [smoke/particle_update/1 31 833cc6bf5e78a386]
+g - add curl 1 25 ; link normalize curl 0
+= c5d6c84f11d4ba0c *u. [smoke/particle_update/1 32 853fd27609c3a085]
+g - add write 2 0 ; link curl write 0
+= a399e99b8119d1a9 *u. [smoke/particle_update/1 33 3107113358dc632e]
+g - add write 2 1 ; attribute write-2 startSize ; link curve write-2 0
+= 2b00cc1f4f01cec2 *u. [smoke/particle_update/1 34 fcd988a12cb622a2]
+g - link curl write-2 0
+= 2b00cc1f4f01cec2 *u. [smoke/particle_update/1 34 fcd988a12cb622a2] {write-2: writes a VEC3 to FLOAT attribute 'startSize'}
+g - op length sqrt
+= af69213e38384218 *u. [smoke/particle_update/1 34 c437ed91d1907684]
+g - op x length
+= 8c33b8812b4e9c90 *u. [smoke/particle_update/1 34 3861ab7113d965e2]
+# What happens around an open graph
+movemodule smoke particle_update 1 1
+= 1ceaa454e6c8e7b2 *u. [smoke/particle_update/1 14 bdd321833f8cf2a5]
+undo
+= 8c33b8812b4e9c90 *ur. [smoke/particle_update/1 34 3861ab7113d965e2]
+movemodule smoke particle_update 0 1
+= 8c33b8812b4e9c90 *ur. [smoke/particle_update/1 34 3861ab7113d965e2] ! system.json: bad particle effect 'smoke': smoke: built-in 'lifetime' must come first in PARTICLE_UPDATE
+addmodule smoke particle_update 1 empty other
+= 5ec2ef8a4c0ecc3e *u. [smoke/particle_update/1 1 34b6f449c500e6c1]
+undo
+= 8c33b8812b4e9c90 *ur. [smoke/particle_update/1 34 3861ab7113d965e2]
+removemodule smoke particle_update 1
+= 50edee647146abbe *u. [smoke/particle_update/1 14 bdd321833f8cf2a5]
+undo
+= 8c33b8812b4e9c90 *ur. [smoke/particle_update/1 34 3861ab7113d965e2]
+graph smoke particle_update 1
+= 8c33b8812b4e9c90 *ur. [smoke/particle_update/1 34 3861ab7113d965e2]
+effect - smoke rate 9
+= 98f1aac2292792ae *u. [smoke/particle_update/1 34 3861ab7113d965e2]
+effect - smoke name fumes
+= d5f92c791eb03318 *u.
+undo
+= 98f1aac2292792ae *ur. [smoke/particle_update/1 34 3861ab7113d965e2]
+graph smoke particle_update 1
+= 98f1aac2292792ae *ur. [smoke/particle_update/1 34 3861ab7113d965e2]
+g move:read move read 30 40
+= d09ed4791cd68657 *u. [smoke/particle_update/1 34 a1a248d010b759ed]
+effect - smoke rate 10
+= 095eadd94f4399d5 *u. [smoke/particle_update/1 34 a1a248d010b759ed]
+g move:read move read 31 41
+= 62874c830f4b78a5 *u. [smoke/particle_update/1 34 676cfcfc1f6a3111]
+save saved-graph.omfx
+= 62874c830f4b78a5 u. [smoke/particle_update/1 34 676cfcfc1f6a3111]
+g move:read move read 32 42
+= 7691c761b5410225 *u. [smoke/particle_update/1 34 d75630cb2dc58faa]
+undo
+= 62874c830f4b78a5 *ur. [smoke/particle_update/1 34 676cfcfc1f6a3111]
+open saved-graph.omfx
+= 62874c830f4b78a5 .
+graph smoke particle_update 1
+= 62874c830f4b78a5 . [smoke/particle_update/1 34 676cfcfc1f6a3111]
+undo
+= 62874c830f4b78a5 . [smoke/particle_update/1 34 676cfcfc1f6a3111]
+attributes smoke [["heat","float",[0.5]]]
+= 76016279a425821e *u. [smoke/particle_update/1 34 676cfcfc1f6a3111]
+g - attribute read heat
+= 76016279a425821e *u. [smoke/particle_update/1 34 676cfcfc1f6a3111] {dot: dot takes [VEC3, VEC3], got [VEC3, FLOAT]}
+g - attribute read velocity
+= 76016279a425821e *u. [smoke/particle_update/1 34 676cfcfc1f6a3111]
+g - add read 5 5 ; attribute read-2 heat ; add write 6 5 ; attribute write-3 heat ; link read-2 write-3 0
+= 8fb9c377b9cbc4b4 *u. [smoke/particle_update/1 36 a8d69a4ff232a21b]
+attributes smoke []
+= 8fb9c377b9cbc4b4 *u. [smoke/particle_update/1 36 a8d69a4ff232a21b] ! system.json: bad particle effect 'smoke': smoke: PARTICLE_UPDATE node 'all.read-2': unknown attribute 'heat' (declare custom attributes on the graph)
+new smoke
+= ca5c099bd50482e8 .
+addmodule smoke emitter_update 1 pulse 1
+= 2a50ea7a16304d2c *u.
+graph smoke emitter_update 1
+= 2a50ea7a16304d2c *u. [smoke/emitter_update/1 10 2b43bfc7e9f78f94]
+g - op s cos
+= c6e2616ea2a1f963 *u. [smoke/emitter_update/1 10 550891d748d8e5a3]
+g - attribute rate spawnRate
+= c6e2616ea2a1f963 *u. [smoke/emitter_update/1 10 550891d748d8e5a3]
+g - attribute rate position
+= c6e2616ea2a1f963 *u. [smoke/emitter_update/1 10 550891d748d8e5a3] {rate: EMITTER_UPDATE has spawnRate and emitterAge, not 'position'}
+g - add random 0 0 ; link random m 0
+= c29251be2775ad1e *u. [smoke/emitter_update/1 11 cee18db667881a87]
+new smoke
+= ca5c099bd50482e8 .
+addmodule smoke particle_spawn 1 empty begin
+= 02e38240f5b8be3e *u.
+graph smoke particle_spawn 1
+= 02e38240f5b8be3e *u. [smoke/particle_spawn/1 1 9a90362860c2b1aa]
+g - add random 0 0 ; add write 1 0 ; attribute write startSize ; link random write 0
+= 854eb283fb91edea *u. [smoke/particle_spawn/1 3 941582718e1cfeb5]
+g - rename write "wri|te"
+= 67ec1fd220774dd0 *u. [smoke/particle_spawn/1 3 6c6851267fa5511d]
+g - rename random "a.b"
+= 2405fb1947a58b26 *u. [smoke/particle_spawn/1 3 e0522dbd8257dfdd]
+closegraph
+= 2405fb1947a58b26 *u.
+undo
+= 67ec1fd220774dd0 *ur. [smoke/particle_spawn/1 3 6c6851267fa5511d]
+undo
+= 854eb283fb91edea *ur. [smoke/particle_spawn/1 3 941582718e1cfeb5]
+undo
+= 02e38240f5b8be3e *ur. [smoke/particle_spawn/1 1 9a90362860c2b1aa]

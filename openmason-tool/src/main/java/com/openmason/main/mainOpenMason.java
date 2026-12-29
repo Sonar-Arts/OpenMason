@@ -165,7 +165,6 @@ public class mainOpenMason {
             MainThreadExecutor.drain();
             if (++frame == 3) {
                 devOpenUiEditor();
-                devOpenParticleEditor();
             }
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -435,31 +434,6 @@ public class mainOpenMason {
     /**
      * Transition to main interface from home screen.
      */
-    /**
-     * Dev hook for live runs: {@code -Dopenmason.particles.editor=<preset | file.omfx>} opens the FX editor on a
-     * new document from that preset (FX system or effect) or on that file.
-     */
-    private void devOpenParticleEditor() {
-        String spec = System.getProperty("openmason.particles.editor");
-        var found = registries.services().find(com.openmason.main.systems.particles.ParticleEditorWorkspace.class);
-        if (spec == null || mainInterface == null || found.isEmpty()) {
-            return;
-        }
-        transitionToMainInterface();
-        var editor = found.get();
-        editor.show();
-        if (spec.endsWith(".omfx")) {
-            editor.openFile(java.nio.file.Path.of(spec));
-        } else if (!spec.isBlank() && !"true".equals(spec)) {
-            editor.newFromPreset(spec.trim());
-        }
-        // -Dopenmason.particles.graph=<effect>:<stage>:<index> also opens that custom module in the FX Graph.
-        String graph = System.getProperty("openmason.particles.graph");
-        if (graph != null && !graph.isBlank()) {
-            editor.openGraph(graph.trim());
-        }
-    }
-
     /**
      * Dev hook for live runs: {@code -Dopenmason.uieditor=<project.omp>[,<document.omui|.sbui>]}
      * opens the project, brings the UI Editor workspace to the front and opens the document.

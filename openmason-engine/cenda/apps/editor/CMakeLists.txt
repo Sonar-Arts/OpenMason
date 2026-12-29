@@ -14,7 +14,8 @@ foreach(_shader
         model/lit.vert model/lit.frag model/flat.vert model/flat.frag model/skin.glsl model/normal.glsl model/morph.glsl
         model/shading_normal.glsl shadow/csm_uniforms.glsl shadow/csm_functions.glsl shadow/point_shadow.glsl
         shadow/indirect_light.glsl lighting/point_lights.glsl lighting/light_block.glsl lighting/far_lights.glsl
-        atmosphere/fog.glsl postfx/tone_curve.glsl sky/painted_horizon.glsl debug/lines.vert debug/lines.frag viewer/grid.vert viewer/grid.frag)
+        atmosphere/fog.glsl postfx/tone_curve.glsl sky/painted_horizon.glsl debug/lines.vert debug/lines.frag viewer/grid.vert viewer/grid.frag
+        particles/particle.vert particles/particle.frag)
     list(APPEND _embedded "/shaders/${_shader}|${_engine}/shaders/${_shader}")
 endforeach()
 foreach(_font JetBrainsMono-Regular.ttf JetBrainsMono-Medium.ttf JetBrainsMono-Bold.ttf)
@@ -62,6 +63,8 @@ add_library(mason_editor_core STATIC
         src/model/scene_document.cpp
         src/paint/pixels.cpp src/paint/layers.cpp src/paint/symmetry.cpp src/paint/transform.cpp src/paint/tools.cpp src/paint/noise.cpp
         src/paint/palette.cpp src/paint/texture_document.cpp src/paint/painter.cpp
+        src/fx/names.cpp src/fx/presets.cpp src/fx/graph_draft.cpp src/fx/timeline.cpp src/fx/sprite_files.cpp src/fx/fx_document.cpp src/fx/fresh_entries.cpp src/fx/player.cpp
+        src/fx/fx_container.cpp src/fx/fx_export.cpp src/fx/fx_catalog.cpp
         src/view/camera.cpp src/view/gizmo.cpp src/view/point_drag.cpp src/view/character_shapes.cpp src/view/animation_shapes.cpp
         src/view/canvas_view.cpp src/view/eyes.cpp src/view/rig_shapes.cpp src/view/scene_space.cpp)
 target_include_directories(mason_editor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)

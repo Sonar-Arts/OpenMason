@@ -1,0 +1,249 @@
+# Preview: how a system plays while it is edited. An answer is the clock, the particles, what was dropped, the digest of all positions, and what the game was told.
+new campfire
+= 0000000000000000 live 0 dropped 0 at cbf29ce484222325 []
+step 0.0166667 30
+= 3fe000020c000000 live 30 dropped 0 at dde2188c93072464 [0.00s sound fire-ignite]
+step 0.0166667 60
+= 3ff8000312000000 live 52 dropped 0 at 0916f1ada45a59e6 [0.00s sound fire-ignite]
+effect - fire rate 200 ; gravity 0 -4 0
+= 3ff8000312000000 live 52 dropped 0 at 0916f1ada45a59e6 [0.00s sound fire-ignite]
+step 0.0166667 30
+= 400000020c000000 live 127 dropped 0 at 256834c922979c9a [0.00s sound fire-ignite]
+emitterfield smoke delay 0.1
+= 400000020c000000 live 127 dropped 0 at 256834c922979c9a [0.00s sound fire-ignite]
+step 0.0166667 30
+= 400400028f000000 live 155 dropped 0 at 8b8524a03daffb71 [0.00s sound fire-ignite]
+mute fire 1
+= 400400028f000000 live 155 dropped 0 at 8b8524a03daffb71 [0.00s sound fire-ignite]
+step 0.0166667 40
+= 4009555893000000 live 47 dropped 0 at 02d163b691a74260 [0.00s sound fire-ignite]
+mute fire 0
+= 4009555893000000 live 47 dropped 0 at 02d163b691a74260 [0.00s sound fire-ignite]
+solo embers 1
+= 4009555893000000 live 47 dropped 0 at 02d163b691a74260 [0.00s sound fire-ignite]
+step 0.0166667 40
+= 400eaaae97000000 live 32 dropped 0 at 2dc0a735369a3726 [0.00s sound fire-ignite]
+solo smoke 1
+= 400eaaae97000000 live 32 dropped 0 at 2dc0a735369a3726 [0.00s sound fire-ignite]
+step 0.0166667 20
+= 4010aaaccc800000 live 30 dropped 0 at 95e8202d97bcd8eb [0.00s sound fire-ignite]
+solo embers 0
+= 4010aaaccc800000 live 30 dropped 0 at 95e8202d97bcd8eb [0.00s sound fire-ignite]
+solo smoke 0
+= 4010aaaccc800000 live 30 dropped 0 at 95e8202d97bcd8eb [0.00s sound fire-ignite]
+step 0.0166667 20
+= 401200024d800000 live 99 dropped 0 at f02be79360308e86 [0.00s sound fire-ignite]
+set intensity [3,0,0,0]
+= 401200024d800000 live 99 dropped 0 at f02be79360308e86 [0.00s sound fire-ignite]
+step 0.0166667 30
+= 401400028f000000 live 380 dropped 0 at aeb1532ef3cc75fd [0.00s sound fire-ignite]
+set tint [0.2,0.4,0.6,1]
+= 401400028f000000 live 380 dropped 0 at aeb1532ef3cc75fd [0.00s sound fire-ignite]
+step 0.0166667 10
+= 4014aaad4f800000 live 432 dropped 0 at 8c5890bd8d801499 [0.00s sound fire-ignite]
+dupemitter fire
+= 4014aaad4f800000 live 432 dropped 0 at 8c5890bd8d801499 [0.00s sound fire-ignite] -> fire-2
+step 0.0166667 30
+= 4016aaad91000000 live 778 dropped 0 at feebdf3850fb5184 [0.00s sound fire-ignite]
+effect - fire-2 name blaze
+= 4016aaad91000000 live 778 dropped 0 at feebdf3850fb5184 [0.00s sound fire-ignite]
+step 0.0166667 30
+= 4018aaadd2800000 live 890 dropped 0 at 7ebe8dec4a94e3af [0.00s sound fire-ignite]
+undo
+= 4018aaadd2800000 live 890 dropped 0 at 7ebe8dec4a94e3af [0.00s sound fire-ignite]
+step 0.0166667 30
+= 401aaaae14000000 live 909 dropped 0 at 0cb4a28bb28139f6 [0.00s sound fire-ignite]
+removeemitter embers
+= 401aaaae14000000 live 909 dropped 0 at 0cb4a28bb28139f6 [0.00s sound fire-ignite] -> 0
+step 0.0166667 30
+= 401caaae55800000 live 904 dropped 0 at 39f777a1fe85e0a0 [0.00s sound fire-ignite]
+undo
+= 401caaae55800000 live 904 dropped 0 at 39f777a1fe85e0a0 [0.00s sound fire-ignite]
+step 0.0166667 30
+= 401eaaae97000000 live 910 dropped 0 at 804d7ff811fd2a49 [0.00s sound fire-ignite]
+addmodule smoke particle_update 1 curl 2 0.5 0.5
+= 401eaaae97000000 live 910 dropped 0 at 804d7ff811fd2a49 [0.00s sound fire-ignite]
+step 0.0166667 60
+= 402155578d000000 live 934 dropped 0 at 5eb055668663c475 [0.00s sound fire-ignite]
+resetparams
+= 0000000000000000 live 0 dropped 0 at cbf29ce484222325 [0.00s sound fire-ignite]
+step 0.0166667 30
+= 3fe000020c000000 live 204 dropped 0 at 9c1755e793377717 [0.00s sound fire-ignite, 0.00s sound fire-ignite]
+speed 0.3
+= 3fe000020c000000 live 204 dropped 0 at 9c1755e793377717 [0.00s sound fire-ignite, 0.00s sound fire-ignite]
+step 0.0166667 30
+= 3fe4cccf7c000000 live 248 dropped 0 at 6bc834d2f35fd849 [0.00s sound fire-ignite, 0.00s sound fire-ignite]
+speed 2
+= 3fe4cccf7c000000 live 248 dropped 0 at 6bc834d2f35fd849 [0.00s sound fire-ignite, 0.00s sound fire-ignite]
+step 0.0166667 30
+= 3ffa6669ca000000 live 297 dropped 0 at b0bddfde12904d11 [0.00s sound fire-ignite, 0.00s sound fire-ignite]
+step 1 3
+= 40033334e5000000 live 307 dropped 0 at bf94fb4a7e96be97 [0.00s sound fire-ignite, 0.00s sound fire-ignite]
+speed 1
+= 40033334e5000000 live 307 dropped 0 at bf94fb4a7e96be97 [0.00s sound fire-ignite, 0.00s sound fire-ignite]
+wind 3
+= 40033334e5000000 live 307 dropped 0 at bf94fb4a7e96be97 [0.00s sound fire-ignite, 0.00s sound fire-ignite]
+step 0.0166667 60
+= 400b3335eb000000 live 311 dropped 0 at 84b39ae97cd82a06 [0.00s sound fire-ignite, 0.00s sound fire-ignite]
+playing? 0
+= 400b3335eb000000 live 311 dropped 0 at 84b39ae97cd82a06 [0.00s sound fire-ignite, 0.00s sound fire-ignite]
+step 0.0166667 10
+= 400b3335eb000000 live 311 dropped 0 at 84b39ae97cd82a06 [0.00s sound fire-ignite, 0.00s sound fire-ignite]
+playing? 1
+= 400b3335eb000000 live 311 dropped 0 at 84b39ae97cd82a06 [0.00s sound fire-ignite, 0.00s sound fire-ignite]
+floor 0
+= 0000000000000000 live 0 dropped 0 at cbf29ce484222325 [0.00s sound fire-ignite, 0.00s sound fire-ignite]
+step 0.0166667 90
+= 3ff8000312000000 live 298 dropped 0 at 8dbf2bc67ede9b65 [0.00s sound fire-ignite, 0.00s sound fire-ignite, 0.00s sound fire-ignite]
+floor 1
+= 0000000000000000 live 0 dropped 0 at cbf29ce484222325 [0.00s sound fire-ignite, 0.00s sound fire-ignite, 0.00s sound fire-ignite]
+step 0.0166667 60
+= 3ff000020c000000 live 282 dropped 0 at 2c9bffb476ec4124 [0.00s sound fire-ignite, 0.00s sound fire-ignite, 0.00s sound fire-ignite, 0.00s sound fire-ignite]
+restart
+= 0000000000000000 live 0 dropped 0 at cbf29ce484222325 [0.00s sound fire-ignite, 0.00s sound fire-ignite, 0.00s sound fire-ignite, 0.00s sound fire-ignite]
+step 0.0333333 15
+= 3fdffffe00000000 live 201 dropped 0 at 67d90005b958c79f [0.00s sound fire-ignite, 0.00s sound fire-ignite, 0.00s sound fire-ignite, 0.00s sound fire-ignite, 0.00s sound fire-ignite]
+new explosion
+= 0000000000000000 live 0 dropped 0 at cbf29ce484222325 [0.00s sound fire-ignite, 0.00s sound fire-ignite, 0.00s sound fire-ignite, 0.00s sound fire-ignite, 0.00s sound fire-ignite]
+step 0.0166667 20
+= 3fd5555810000000 live 202 dropped 0 at f437d26f17e96cd8 [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land]
+step 0.0166667 20
+= 3fe5555810000000 live 197 dropped 0 at a3a0e59b22f5219f [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land]
+step 0.0166667 20
+= 3ff000020c000000 live 125 dropped 0 at 8dd65222e84ec2b3 [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land]
+step 0.0166667 20
+= 3ff5555810000000 live 31 dropped 0 at 0dfd069d2d3703c9 [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land]
+step 0.0166667 20
+= 3ffaaaae14000000 live 24 dropped 0 at 74031efdf7229bbe [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land]
+step 0.0166667 20
+= 400000020c000000 live 24 dropped 0 at 24f309d464019f4e [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land]
+step 0.0166667 20
+= 4002aaad0e000000 live 24 dropped 0 at c85507250bd7c1b0 [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land]
+step 0.0166667 20
+= 4005555810000000 live 23 dropped 0 at 5eaac563abf3dbd8 [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land]
+raise shockwave
+= 4005555810000000 live 23 dropped 0 at 5eaac563abf3dbd8 [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land] -> true
+step 0.0166667 5
+= 40060002d0800000 live 62 dropped 0 at 59eeac19c217833f [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land]
+step 0.0166667 30
+= 400a000353800000 live 53 dropped 0 at 38d9996a05f0f04c [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land]
+raise nothing
+= 400a000353800000 live 53 dropped 0 at 38d9996a05f0f04c [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land] -> false
+step 0.0166667 60
+= 401100022cc00000 live 0 dropped 0 at cbf29ce484222325 [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land, 0.00s sound debris-hit, 0.00s event debris-land]
+step 0.0166667 60
+= 3fe2222474000000 live 206 dropped 0 at 4e368a6ef94d6d7f [0.27s sound debris-hit, 0.27s event debris-land, 0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land]
+step 0.0166667 60
+= 3ff9111446000000 live 24 dropped 0 at 94bec99f57a667eb [0.27s sound debris-hit, 0.27s event debris-land, 0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land]
+step 0.0166667 60
+= 4004888b29000000 live 24 dropped 0 at 906f80154103292e [0.27s sound debris-hit, 0.27s event debris-land, 0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land]
+step 0.0166667 120
+= 401244469a800000 live 0 dropped 0 at cbf29ce484222325 [0.27s sound debris-hit, 0.27s event debris-land, 0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.15s sound debris-hit, 0.15s event debris-land]
+step 0.0166667 120
+= 3ffcccd07c000000 live 24 dropped 0 at 6378ce8b8943f8a6 [0.27s sound debris-hit, 0.27s event debris-land, 0.23s sound debris-hit, 0.23s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land]
+step 0.0166667 120
+= 400e666a4a000000 live 5 dropped 0 at 4303807303f88d6c [0.27s sound debris-hit, 0.27s event debris-land, 0.23s sound debris-hit, 0.23s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land]
+step 0.0166667 120
+= 3fee666a4a000000 live 135 dropped 0 at 16d61e214c4e5f3c [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land]
+set scale [2,0,0,0]
+= 3fee666a4a000000 live 135 dropped 0 at 16d61e214c4e5f3c [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land]
+step 0.0166667 60
+= 3fff333731000000 live 24 dropped 0 at 180d82f6468af283 [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land]
+loop 0
+= 3fff333731000000 live 24 dropped 0 at 180d82f6468af283 [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land]
+step 0.0166667 400
+= 40213bbdf0200000 live 0 dropped 0 at cbf29ce484222325 [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land]
+step 0.0166667 100
+= 40249113b2a00000 live 0 dropped 0 at cbf29ce484222325 [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land]
+loop 1
+= 40249113b2a00000 live 0 dropped 0 at cbf29ce484222325 [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land]
+step 0.0166667 30
+= 40259113d3600000 live 0 dropped 0 at cbf29ce484222325 [0.23s sound debris-hit, 0.23s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.17s sound debris-hit, 0.17s event debris-land]
+step 0.0166667 30
+= 3fd9999ce0000000 live 202 dropped 0 at b8f9210157d6e019 [0.33s sound debris-hit, 0.33s event debris-land, 0.32s sound debris-hit, 0.32s event debris-land, 0.30s sound debris-hit, 0.30s event debris-land, 0.27s sound debris-hit, 0.27s event debris-land, 0.25s sound debris-hit, 0.25s event debris-land, 0.25s sound debris-hit, 0.25s event debris-land]
+effect - debris collides 1 0.9 0.9
+= 3fd9999ce0000000 live 202 dropped 0 at b8f9210157d6e019 [0.33s sound debris-hit, 0.33s event debris-land, 0.32s sound debris-hit, 0.32s event debris-land, 0.30s sound debris-hit, 0.30s event debris-land, 0.27s sound debris-hit, 0.27s event debris-land, 0.25s sound debris-hit, 0.25s event debris-land, 0.25s sound debris-hit, 0.25s event debris-land]
+step 0.0166667 90
+= 3ffe666a4a000000 live 29 dropped 0 at 467eeb221c5873ea [1.18s sound debris-hit, 1.18s event debris-land, 1.02s sound debris-hit, 1.02s event debris-land, 0.43s sound debris-hit, 0.43s event debris-land, 0.33s sound debris-hit, 0.33s event debris-land, 0.32s sound debris-hit, 0.32s event debris-land, 0.30s sound debris-hit, 0.30s event debris-land]
+entry cues {"trigger":"play","emitter":null,"sound":"woosh","volume":1.0}
+= 3ffe666a4a000000 live 29 dropped 0 at 467eeb221c5873ea [1.18s sound debris-hit, 1.18s event debris-land, 1.02s sound debris-hit, 1.02s event debris-land, 0.43s sound debris-hit, 0.43s event debris-land, 0.33s sound debris-hit, 0.33s event debris-land, 0.32s sound debris-hit, 0.32s event debris-land, 0.30s sound debris-hit, 0.30s event debris-land]
+step 0.0166667 60
+= 400733362b000000 live 19 dropped 0 at d12f7f306cbef7fb [1.18s sound debris-hit, 1.18s event debris-land, 1.02s sound debris-hit, 1.02s event debris-land, 0.43s sound debris-hit, 0.43s event debris-land, 0.33s sound debris-hit, 0.33s event debris-land, 0.32s sound debris-hit, 0.32s event debris-land, 0.30s sound debris-hit, 0.30s event debris-land]
+entry events {"trigger":"death","source":"sparks","spawnInto":null,"count":0,"inherit":0.0,"chance":0.3,"forward":"gone","sound":"tick"}
+= 400733362b000000 live 19 dropped 0 at d12f7f306cbef7fb [1.18s sound debris-hit, 1.18s event debris-land, 1.02s sound debris-hit, 1.02s event debris-land, 0.43s sound debris-hit, 0.43s event debris-land, 0.33s sound debris-hit, 0.33s event debris-land, 0.32s sound debris-hit, 0.32s event debris-land, 0.30s sound debris-hit, 0.30s event debris-land]
+step 0.0166667 200
+= 3ff8888bac000000 live 107 dropped 0 at ddce7b15258bcf5f [1.28s sound debris-hit, 1.28s event debris-land, 1.28s sound tick, 1.28s event gone, 1.27s sound tick, 1.27s event gone, 1.15s sound tick, 1.15s event gone, 1.13s sound tick, 1.13s event gone, 1.13s sound tick, 1.13s event gone]
+step 0.0166667 200
+= 3fd2222474000000 live 344 dropped 0 at baacb544d4b85c58 [0.22s sound debris-hit, 0.22s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.13s sound debris-hit, 0.13s event debris-land, 0.10s sound debris-hit, 0.10s event debris-land]
+new firework
+= 0000000000000000 live 0 dropped 0 at cbf29ce484222325 [0.22s sound debris-hit, 0.22s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.13s sound debris-hit, 0.13s event debris-land, 0.10s sound debris-hit, 0.10s event debris-land]
+step 0.0166667 40
+= 3fe5555810000000 live 36 dropped 0 at 919630dc45d847cf [0.00s sound firework-launch, 0.22s sound debris-hit, 0.22s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.13s sound debris-hit, 0.13s event debris-land, 0.10s sound debris-hit]
+step 0.0166667 40
+= 3ff5555810000000 live 137 dropped 0 at 75021cd31fe3e26a [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 0.22s sound debris-hit, 0.22s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.13s sound debris-hit]
+step 0.0166667 40
+= 400000020c000000 live 120 dropped 0 at f66543e4518ee050 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 0.22s sound debris-hit, 0.22s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.13s sound debris-hit]
+step 0.0166667 40
+= 4005555810000000 live 0 dropped 0 at cbf29ce484222325 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 0.22s sound debris-hit, 0.22s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land, 0.13s sound debris-hit]
+step 0.0166667 40
+= 3fcddde1b0000000 live 20 dropped 0 at 9ec2c30684b6d25f [0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 0.22s sound debris-hit, 0.22s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land]
+step 0.0166667 40
+= 3fecccd07c000000 live 50 dropped 0 at 9b64b88648e05605 [0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 0.22s sound debris-hit, 0.22s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land, 0.18s sound debris-hit, 0.18s event debris-land]
+step 0.0166667 40
+= 3ff9111446000000 live 122 dropped 0 at be4558566c6b10ec [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 0.22s sound debris-hit, 0.22s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land]
+step 0.0166667 40
+= 4001dde027000000 live 66 dropped 0 at a951bf3617f072a7 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 0.22s sound debris-hit, 0.22s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land]
+effect - firework-trail rate 0 ; drag 4 ; lifetime 1 2
+= 4001dde027000000 live 66 dropped 0 at a951bf3617f072a7 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 0.22s sound debris-hit, 0.22s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land]
+step 0.0166667 40
+= 400733362b000000 live 0 dropped 0 at cbf29ce484222325 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 0.22s sound debris-hit, 0.22s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land]
+effect - firework-trail name glitter
+= 400733362b000000 live 0 dropped 0 at cbf29ce484222325 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 0.22s sound debris-hit, 0.22s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.20s sound debris-hit, 0.20s event debris-land]
+step 0.0166667 60
+= 3fe9999ce0000000 live 73 dropped 0 at e463f5d43a5f7512 [0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 0.22s sound debris-hit, 0.22s event debris-land, 0.22s sound debris-hit, 0.22s event debris-land, 0.20s sound debris-hit]
+step 0.0166667 200
+= 3fe0888aa6000000 live 45 dropped 0 at c63211b74429ff60 [0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 0.22s sound debris-hit, 0.22s event debris-land]
+undo
+= 3fe0888aa6000000 live 45 dropped 0 at c63211b74429ff60 [0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 0.22s sound debris-hit, 0.22s event debris-land]
+step 0.0166667 60
+= 3ff844475f000000 live 207 dropped 0 at ef96b9517aead7d2 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+step 0.0166667 60
+= 40042224b5800000 live 19 dropped 0 at a44cd8ae43e327f7 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+set color [0,1,0,1]
+= 40042224b5800000 live 19 dropped 0 at a44cd8ae43e327f7 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+step 0.0166667 60
+= 400c2225bb800000 live 0 dropped 0 at cbf29ce484222325 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+addemitter rain
+= 400c2225bb800000 live 0 dropped 0 at cbf29ce484222325 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch] -> rain
+step 0.0166667 60
+= 4012111360c00000 live 2081 dropped 0 at af9fe92684f2a0a8 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+effect - rain simulation gpu
+= 4012111360c00000 live 2081 dropped 0 at af9fe92684f2a0a8 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+step 0.0166667 60
+= 40161113e3c00000 live 2547 dropped 0 at 83409fa5d99df32b [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+effect - rain lodDistance 2
+= 40161113e3c00000 live 2547 dropped 0 at 83409fa5d99df32b [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+step 0.0166667 60
+= 401a111466c00000 live 450 dropped 0 at 671a0435a6982f0f [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+new smoke
+= 0000000000000000 live 0 dropped 0 at cbf29ce484222325 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+addemitter snow
+= 0000000000000000 live 0 dropped 0 at cbf29ce484222325 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch] -> snow
+emitterfield snow duration 0.5
+= 0000000000000000 live 0 dropped 0 at cbf29ce484222325 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+emitterfield snow loops 3
+= 0000000000000000 live 0 dropped 0 at cbf29ce484222325 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+emitterfield snow interval 0.2
+= 0000000000000000 live 0 dropped 0 at cbf29ce484222325 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+step 0.05 40
+= 4000000004000000 live 199 dropped 0 at 1b29ecaa484810aa [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+effect - snow subEmitters [["snow","death",1,0,0.5]]
+= 4000000004000000 live 199 dropped 0 at 1b29ecaa484810aa [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch] ! system.json: bad particle effect 'snow': sub-emitter cycle: snow -> snow
+step 0.05 100
+= 401c000007000000 live 208 dropped 0 at 86fc43efd19c65c2 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+emitterfield smoke duration 0.5
+= 401c000007000000 live 208 dropped 0 at 86fc43efd19c65c2 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+step 0.05 60
+= 4024000005000000 live 181 dropped 0 at a51802dc81b2f678 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]
+step 0.05 60
+= 402a000006800000 live 179 dropped 0 at 3ddf2a96df60f824 [1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch, 1.08s sound firework-boom, 1.08s event boom, 0.00s sound firework-launch]

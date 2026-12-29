@@ -1,0 +1,232 @@
+# Emitters of an FX document: made, doubled, removed, called something else, moved, and every field of one.
+new campfire
+= 0d4a968c1e05dcb4 .
+new nope
+= 0d4a968c1e05dcb4 . ! no preset 'nope' (known: [campfire, explosion, firework, smoke, fire, flame, embers, sparks, debris, dust, ripple, rain-splash, rain, splash, snow, magic, explosion, firework-trail, firework-burst, firework])
+addemitter sparks
+= 4fee332cf2a8242a *u. -> sparks
+addemitter sparks
+= f84d930f7632411b *u. -> sparks-2
+addemitter fire
+= fff68ae575341701 *u. -> fire-2
+addemitter firework
+= 08feff5a19b91565 *u. -> firework
+addemitter firework-rocket
+= 08feff5a19b91565 *u. ! no preset 'firework-rocket' (known: [campfire, explosion, firework, smoke, fire, flame, embers, sparks, debris, dust, ripple, rain-splash, rain, splash, snow, magic, explosion, firework-trail, firework-burst, firework])
+addemitter nope
+= 08feff5a19b91565 *u. ! no preset 'nope' (known: [campfire, explosion, firework, smoke, fire, flame, embers, sparks, debris, dust, ripple, rain-splash, rain, splash, snow, magic, explosion, firework-trail, firework-burst, firework])
+dupemitter fire
+= 2448b3e0b9125904 *u. -> fire-3
+dupemitter fire
+= 5c71b8ca491cb3a4 *u. -> fire-4
+dupemitter fire-2
+= f3dbe5c9412e8f05 *u. -> fire-2-2
+dupemitter gone
+= f3dbe5c9412e8f05 *u. ! no emitter 'gone'
+moveemitter sparks -10
+= 49e794670cfe3501 *u.
+moveemitter sparks 1
+= 9502ff5962ff1459 *u.
+moveemitter sparks 99
+= 7146e4dca8321095 *u.
+moveemitter sparks 0
+= 7146e4dca8321095 *u.
+moveemitter gone 1
+= 7146e4dca8321095 *u.
+playing fire
+= 7146e4dca8321095 *u. -> [fire]
+playing nothing
+= 7146e4dca8321095 *u. -> []
+undo
+= 9502ff5962ff1459 *ur.
+undo
+= 49e794670cfe3501 *ur.
+undo
+= f3dbe5c9412e8f05 *ur.
+redo
+= 49e794670cfe3501 *ur.
+redo
+= 9502ff5962ff1459 *ur.
+redo
+= 7146e4dca8321095 *u.
+redo
+= 7146e4dca8321095 *u.
+renameemitter fire flames
+= 6af31d2c556467c9 *u.
+renameemitter flames "  hot flames "
+= 6a336f8a8dc88e6d *u.
+renameemitter "hot flames" smoke
+= 6a336f8a8dc88e6d *u. ! an emitter 'smoke' already exists
+renameemitter "hot flames" "  "
+= 6a336f8a8dc88e6d *u. ! an emitter name cannot be empty
+renameemitter gone there
+= 6a336f8a8dc88e6d *u. ! no emitter 'gone'
+renameemitter "hot flames" "hot flames"
+= 6a336f8a8dc88e6d *u.
+renameemitter "hot flames" "f\"lämes"
+= 0d2acb984df7175b *u.
+removeemitter "f\"lämes"
+= 78d80ad625ee0f8e *u. -> 1
+removeemitter gone
+= 78d80ad625ee0f8e *u. ! no emitter 'gone'
+undo
+= 0d2acb984df7175b *ur.
+new campfire
+= 0d4a968c1e05dcb4 .
+removeemitter fire
+= 17ca6f1b4bb70785 *u. -> 1
+removeemitter embers
+= db87e1aeec56e82e *u. -> 0
+removeemitter smoke
+= db87e1aeec56e82e *u. ! a system needs at least one emitter
+undo
+= 17ca6f1b4bb70785 *ur.
+undo
+= 0d4a968c1e05dcb4 *r.
+undo
+= 0d4a968c1e05dcb4 *r.
+new explosion
+= f6a9eb62d2e23666 .
+removeemitter debris
+= 6fca4957b12b2d05 *u. -> 3
+removeemitter flash
+= 6fca4957b12b2d05 *u. ! no emitter 'flash'
+undo
+= f6a9eb62d2e23666 *r.
+renameemitter debris rubble
+= 75f90461decd83e6 *u.
+renameemitter dust ash
+= ddaffd81686d3b0c *u.
+new firework
+= 394873941d3ae84d .
+renameemitter rocket Rocket
+= af8d4991d5dafacd *u.
+renameemitter stars boom
+= e97f21cebbec2c73 *u.
+removeemitter boom
+= f212828494cb53bc *u. -> 2
+dupemitter Rocket
+= 55470f0c0226b436 *u. -> Rocket-2
+new campfire
+= 0d4a968c1e05dcb4 .
+emitterfield fire delay 0.5
+= 2dcf4cc747809f15 *u.
+emitterfield fire delay 0.30000001192092896
+= 277b8f5a780eeb7b *u.
+emitterfield fire delay -1.0
+= 277b8f5a780eeb7b *u. ! system.json: emitter 'fire': fire: delay and interval must be finite and >= 0
+emitterfield fire delay "\"soon\""
+= 277b8f5a780eeb7b *u. ! system.json: emitter 'fire': 'delay' must be a number
+emitterfield fire duration 1.5
+= f8fb8a2e769591b2 *u.
+emitterfield fire duration "\"forever\""
+= 277b8f5a780eeb7b *u.
+emitterfield fire duration "\"never\""
+= 277b8f5a780eeb7b *u. ! system.json: emitter 'fire': 'duration' must be a number or "forever"
+emitterfield fire duration 2.0
+= 5130746b6cbcc024 *u.
+emitterfield fire loops 3
+= 1419007d6aa87612 *u.
+emitterfield fire loops 0
+= 07e55d5f2a0623cf *u.
+emitterfield fire loops -1
+= 07e55d5f2a0623cf *u. ! system.json: emitter 'fire': fire: loops and burst must be >= 0
+emitterfield fire loops 1.5
+= 07e55d5f2a0623cf *u. ! system.json: emitter 'fire': 'loops' must be an integer
+emitterfield fire interval 0.25
+= 6f3ef02b46c55e84 *u.
+emitterfield fire interval -0.25
+= 6f3ef02b46c55e84 *u. ! system.json: emitter 'fire': fire: delay and interval must be finite and >= 0
+emitterfield fire burst 40
+= 629835787cb636b4 *u.
+emitterfield fire burst -2
+= 629835787cb636b4 *u. ! system.json: emitter 'fire': fire: loops and burst must be >= 0
+emitterfield fire rateScale 0.0
+= 18410a95c09c6453 *u.
+emitterfield fire rateScale -0.0
+= 1a50014293919dbe *u.
+emitterfield fire rateScale 2.5
+= 029cab67dc63d3c2 *u.
+emitterfield fire rateScale -2.5
+= 029cab67dc63d3c2 *u. ! system.json: emitter 'fire': fire: scales must be finite and >= 0
+emitterfield fire sizeScale 0.1
+= d33f07d7980f3186 *u.
+emitterfield fire speedScale 1000.0
+= da319a372e6ce9b8 *u.
+emitterfield fire offset [1.0,-0.5,0.25]
+= 881b7ec73dacde00 *u.
+emitterfield fire offset [1.0,-0.5]
+= 881b7ec73dacde00 *u. ! system.json: emitter 'fire': 'offset' must be an array of 3 numbers
+emitterfield fire tint "\"#FF800040\""
+= 0fb701de9f35e8fc *u.
+emitterfield fire tint "\"#ff8000\""
+= dabed6ba6189e1e8 *u.
+emitterfield fire tint "\"orange\""
+= dabed6ba6189e1e8 *u. ! system.json: emitter 'fire': colour must be hex: 'orange'
+emitterfield fire direction [0,1,0]
+= de4f73c031ba749c *u.
+emitterfield fire direction [0.5,0.25,-1.0]
+= c9b279462b60ffd7 *u.
+emitterfield fire direction [0,0,0]
+= a62f01d586d7203f *u.
+emitterfield fire direction null
+= dabed6ba6189e1e8 *u.
+emitterfield fire effect "\"smoke\""
+= 918f0fc27bf8feaf *u.
+emitterfield fire effect "\"nothing\""
+= 918f0fc27bf8feaf *u. ! system.json: emitter 'fire' plays effect 'nothing', which is not in 'effects'
+emitterfield fire name "\"smoke\""
+= 918f0fc27bf8feaf *u. ! system.json: campfire: duplicate emitter 'smoke'
+emitterfield gone delay 1.0
+= 918f0fc27bf8feaf *u. ! no emitter 'gone'
+# Steps with the same key are one until something else happens or they are sealed.
+new smoke
+= ca5c099bd50482e8 .
+emitterfield smoke delay 1.0
+= e4a5d3f0f4598d25 *u.
+emitterfield smoke delay 2.0
+= b50694898c57a6c2 *u.
+emitterfield smoke delay 3.0
+= 5513e70346e2d647 *u.
+emitterfield smoke burst 3
+= 0fe8bf61056f8b88 *u.
+emitterfield smoke delay 4.0
+= 17dc1380dc8ca4d3 *u.
+emitterfield smoke delay 4.0
+= 17dc1380dc8ca4d3 *u.
+seal
+= 17dc1380dc8ca4d3 *u.
+emitterfield smoke delay 5.0
+= c23d58afe13ccbe6 *u.
+emitterfield smoke delay -5.0
+= c23d58afe13ccbe6 *u. ! system.json: emitter 'smoke': smoke: delay and interval must be finite and >= 0
+emitterfield smoke delay 6.0
+= 8dcd4bfeb18b2299 *u.
+undo
+= 17dc1380dc8ca4d3 *ur.
+undo
+= 0fe8bf61056f8b88 *ur.
+emitterfield smoke delay 7.0
+= 5788d99f79d45d14 *u.
+undo
+= 0fe8bf61056f8b88 *ur.
+undo
+= 5513e70346e2d647 *ur.
+undo
+= ca5c099bd50482e8 *r.
+undo
+= ca5c099bd50482e8 *r.
+redo
+= 5513e70346e2d647 *ur.
+emitterfield smoke delay 8.0
+= e10e482d70f53160 *u.
+redo
+= e10e482d70f53160 *u.
+save saved-emitters.omfx
+= e10e482d70f53160 u.
+emitterfield smoke delay 9.0
+= 287b25e861576b1d *u.
+undo
+= e10e482d70f53160 *ur.
+undo
+= 5513e70346e2d647 *ur.

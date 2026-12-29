@@ -1,0 +1,33 @@
+# Files of others: what this editor does not know stays in them, a layout that cannot be read only costs the places.
+open foreign.omfx
+= 54501b02245ce140 .
+save saved-foreign.omfx
+= 54501b02245ce140 .
+graph smoke particle_update 1
+= 54501b02245ce140 . [smoke/particle_update/1 34 676cfcfc1f6a3111]
+g move:read move read 1.5 -1.5
+= ebd64dd2ee77abc1 *u. [smoke/particle_update/1 34 6314a2bae6766052]
+g move:read move read 2.5 -2.5
+= e4202c9bcb3d325b *u. [smoke/particle_update/1 34 e8733b2a664435a2]
+effect - smoke rate 1
+= 7752006080bc526f *u. [smoke/particle_update/1 34 e8733b2a664435a2]
+sprite leaf leaf.png
+= 8e10457a0e49f1d3 *u. [smoke/particle_update/1 34 e8733b2a664435a2]
+removeentry cues 0
+= 3665f23e79e191c2 *u. [smoke/particle_update/1 34 e8733b2a664435a2]
+save saved-foreign-edited.omfx
+= 3665f23e79e191c2 u. [smoke/particle_update/1 34 e8733b2a664435a2]
+undo
+= 8e10457a0e49f1d3 *ur. [smoke/particle_update/1 34 e8733b2a664435a2]
+undo
+= 7752006080bc526f *ur. [smoke/particle_update/1 34 e8733b2a664435a2]
+undo
+= e4202c9bcb3d325b *ur. [smoke/particle_update/1 34 e8733b2a664435a2]
+open layout-broken.omfx
+= 1465cd8263eb35ca .
+graph smoke particle_update 1
+= 1465cd8263eb35ca . [smoke/particle_update/1 34 bd56547e1bd75fdd]
+g - move read 5 6
+= 5bdc5542725ee3a5 *u. [smoke/particle_update/1 34 1da905d351c9e843]
+undo
+= 1465cd8263eb35ca *r. [smoke/particle_update/1 34 bd56547e1bd75fdd]

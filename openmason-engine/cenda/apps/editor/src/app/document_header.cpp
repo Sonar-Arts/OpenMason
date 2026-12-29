@@ -35,8 +35,9 @@ void DocumentHeader::files() {
 
 void DocumentHeader::history() {
     const bool undo = front_ && front_->history().can_undo(), redo = front_ && front_->history().can_redo();
-    if (button("Undo", undo ? "Undo " + front_->history().undo_label() : "", undo)) actions_.run("edit.undo");
-    if (button("Redo", redo ? "Redo " + front_->history().redo_label() : "", redo)) actions_.run("edit.redo");
+    const auto tip = [](const char* what, const std::string& label) { return label.empty() ? "" : what + label; };
+    if (button("Undo", undo ? tip("Undo ", front_->history().undo_label()) : "", undo)) actions_.run("edit.undo");
+    if (button("Redo", redo ? tip("Redo ", front_->history().redo_label()) : "", redo)) actions_.run("edit.redo");
 }
 
 void DocumentHeader::reset_layout() {

@@ -1,0 +1,851 @@
+# Written by a random generator with a fixed seed: steps in any order, refused ones among them.
+new campfire
+= 0d4a968c1e05dcb4 .
+removemodule fire emitter_update 4
+= 0d4a968c1e05dcb4 . ! (no such module)
+emitterfield smoke speedScale 0.049
+= 80856961b2832394 *u.
+removeemitter fire-2
+= 80856961b2832394 *u. ! no emitter 'fire-2'
+undo
+= 0d4a968c1e05dcb4 *r.
+emitterfield sparks duration 0.018
+= 0d4a968c1e05dcb4 *r. ! no emitter 'sparks'
+addmodule debris emitter_update 0 attractor 0 1 0 4
+= 0d4a968c1e05dcb4 *r. ! no effect 'debris'
+moveemitter magic 2
+= 0d4a968c1e05dcb4 *r.
+emitterfield sparks delay 2.734
+= 0d4a968c1e05dcb4 *r. ! no emitter 'sparks'
+movemodule y particle_update 4 2
+= 0d4a968c1e05dcb4 *r. ! no effect 'y'
+addemitter explosion
+= 564685d27b554afb *u. -> explosion
+param - - heat vector [0.243,0.5,0.25,1]
+= 1eddd9a1e0768823 *u.
+effect - firework-trail rate 42.7
+= 1eddd9a1e0768823 *u. ! (no such effect)
+dupemitter magic
+= 1eddd9a1e0768823 *u. ! no emitter 'magic'
+emitterfield sparks interval 0.478
+= 1eddd9a1e0768823 *u. ! no emitter 'sparks'
+removemodule smoke emitter_update 0
+= 99d3328689b3e058 *u.
+entry bindings {"parameter":"b","target":"tint","emitter":"debris"}
+= 99d3328689b3e058 *u. ! system.json: campfire: binding names unknown parameter 'b'
+emitterfield rain speedScale -0.107
+= 99d3328689b3e058 *u. ! no emitter 'rain'
+undo
+= 1eddd9a1e0768823 *ur.
+g b move p -3.8 154
+= 1eddd9a1e0768823 *ur. ! no graph is open
+moveemitter fire -1
+= 1eddd9a1e0768823 *ur.
+entry bindings {"parameter":"b","target":"size","emitter":"x"}
+= 1eddd9a1e0768823 *ur. ! system.json: campfire: binding names unknown parameter 'b'
+emitterfield sparks interval 1.223
+= 1eddd9a1e0768823 *ur. ! no emitter 'sparks'
+entryfield bindings 1 scale 0.64
+= 83c7de9d5b60c1a4 *u.
+g - unlink out 1
+= 83c7de9d5b60c1a4 *u. ! no graph is open
+g - add sin -60 256
+= 83c7de9d5b60c1a4 *u. ! no graph is open
+g a op dv mul ; remove write
+= 83c7de9d5b60c1a4 *u. ! no graph is open
+emitterfield embers duration 0.709
+= 60da841509100117 *u.
+undo
+= 83c7de9d5b60c1a4 *ur.
+emitterfield fire delay 0.048
+= 28dee284cb9e7058 *u.
+emitterfield debris sizeScale 1.677
+= 28dee284cb9e7058 *u. ! no emitter 'debris'
+moveemitter embers 0
+= 28dee284cb9e7058 *u.
+g - add dt -194 -57
+= 28dee284cb9e7058 *u. ! no graph is open
+addemitter debris
+= d2e0facb0e8b6a99 *u. -> debris
+graph rain particle_update 0
+= d2e0facb0e8b6a99 *u. ! no effect 'rain'
+effect - y fade 0.0474 0.071
+= d2e0facb0e8b6a99 *u. ! (no such effect)
+g a link v2 p 0
+= d2e0facb0e8b6a99 *u. ! no graph is open
+dupemitter embers
+= 518c69a99eb3ad51 *u. -> embers-2
+g b op v2 write ; unlink const 0
+= 518c69a99eb3ad51 *u. ! no graph is open
+emitterfield fire-2 sizeScale 0.577
+= 518c69a99eb3ad51 *u. ! no emitter 'fire-2'
+renameemitter smoke debris
+= 518c69a99eb3ad51 *u. ! an emitter 'debris' already exists
+movemodule smoke particle_update 2 0
+= 518c69a99eb3ad51 *u.
+seal
+= 518c69a99eb3ad51 *u.
+g - link out neg 2
+= 518c69a99eb3ad51 *u. ! no graph is open
+effect - sparks drag 4.75
+= 518c69a99eb3ad51 *u. ! (no such effect)
+redo
+= 518c69a99eb3ad51 *u.
+addmodule fire-2 particle_spawn 1 pulse 2
+= 518c69a99eb3ad51 *u. ! no effect 'fire-2'
+effect a y speed 0.131 1.38
+= 518c69a99eb3ad51 *u. ! (no such effect)
+effect b magic priority ambient
+= 518c69a99eb3ad51 *u. ! (no such effect)
+redo
+= 518c69a99eb3ad51 *u.
+g - link v dt 0 ; op dv noise
+= 518c69a99eb3ad51 *u. ! no graph is open
+addemitter rain
+= 353d9cbc812d4edb *u. -> rain
+g a move v -275 -123 ; add noise 295 256
+= 353d9cbc812d4edb *u. ! no graph is open
+removemodule fire-2 particle_spawn 0
+= 353d9cbc812d4edb *u. ! no effect 'fire-2'
+removeemitter fire
+= a90a9bf021ff0a3a *u. -> 1
+emitterfield smoke interval 0.632
+= b0645ddfe3d597cd *u.
+effect - magic maxLive 282
+= b0645ddfe3d597cd *u. ! (no such effect)
+moveemitter x -2
+= b0645ddfe3d597cd *u.
+removemodule fire-2 particle_update 1
+= b0645ddfe3d597cd *u. ! no effect 'fire-2'
+renameemitter sparks fire-2
+= b0645ddfe3d597cd *u. ! no emitter 'sparks'
+graph fire particle_update 4
+= b0645ddfe3d597cd *u. ! no effect 'fire'
+entryfield bindings 1 scale -0.07
+= d878a74b64215e5b *u.
+seal
+= d878a74b64215e5b *u.
+addemitter rain
+= 640369ca8249c88d *u. -> rain-2
+g b unlink const 1
+= 640369ca8249c88d *u. ! no graph is open
+effect - debris lodDistance 80.3
+= a7d656b9c9e38c24 *u.
+effect b embers speed 0.0822 1.69
+= b6b2fd321053118f *u.
+undo
+= a7d656b9c9e38c24 *ur.
+g - link const const 0 ; add add 196 77
+= a7d656b9c9e38c24 *ur. ! no graph is open
+g - move write -2.93 -185 ; op dv vec3
+= a7d656b9c9e38c24 *ur. ! no graph is open
+redo
+= b6b2fd321053118f *u.
+undo
+= a7d656b9c9e38c24 *ur.
+emitterfield x rateScale 0.668
+= a7d656b9c9e38c24 *ur. ! no emitter 'x'
+g - add random 85 -30
+= a7d656b9c9e38c24 *ur. ! no graph is open
+effect - y rate 6.48
+= a7d656b9c9e38c24 *ur. ! (no such effect)
+addmodule embers particle_update 5 curl 2 0.5 0.5
+= d4a9381e05cee35c *u.
+entryfield bindings 3 scale 0.95
+= d4a9381e05cee35c *u. ! (no such entry)
+undo
+= a7d656b9c9e38c24 *ur.
+renameemitter smoke x
+= a3ebb13da0e4974f *u.
+param b - heat float [0.0569,0.5,0.25,1]
+= a3ebb13da0e4974f *u. ! a parameter 'heat' already exists
+g a attribute v age ; link v neg 2
+= a3ebb13da0e4974f *u. ! no graph is open
+addemitter explosion
+= 658e145a718af751 *u. -> explosion-2
+renameemitter debris fire-2
+= 146a4b7ed299c739 *u.
+effect - smoke maxLive 337
+= 72f9221cf46b4782 *u.
+addmodule rain particle_spawn 1 pulse 2
+= 72f9221cf46b4782 *u. ! system.json: bad particle effect 'rain': rain: PARTICLE_SPAWN node 'pulsing rate.age': unknown attribute 'emitterAge' (declare custom attributes on the graph)
+entryfield bindings 0 scale -0.42
+= f4457bb6ba35f464 *u.
+addemitter embers
+= bae194dab1efc0ab *u. -> embers-3
+entryfield bindings 3 scale 1.02
+= bae194dab1efc0ab *u. ! (no such entry)
+undo
+= f4457bb6ba35f464 *ur.
+dupemitter embers
+= dde3b259bd18961f *u. -> embers-3
+entry bindings {"parameter":"a","target":"offset","emitter":"fire"}
+= dde3b259bd18961f *u. ! system.json: campfire: binding names unknown parameter 'a'
+g b link k add 1
+= dde3b259bd18961f *u. ! no graph is open
+emitterfield smoke sizeScale 2.107
+= dde3b259bd18961f *u. ! no emitter 'smoke'
+removemodule firework-trail particle_update 1
+= dde3b259bd18961f *u. ! no effect 'firework-trail'
+graph fire particle_update 2
+= dde3b259bd18961f *u. ! no effect 'fire'
+entry bindings {"parameter":"a","target":"tint","emitter":"smoke"}
+= dde3b259bd18961f *u. ! system.json: campfire: binding names unknown parameter 'a'
+emitterfield fire-2 sizeScale 0.038
+= a866c1c5aced9533 *u.
+renameemitter smoke smoke
+= a866c1c5aced9533 *u.
+removemodule magic particle_update 0
+= a866c1c5aced9533 *u. ! no effect 'magic'
+emitterfield magic duration 1.07
+= a866c1c5aced9533 *u. ! no emitter 'magic'
+g b remove k
+= a866c1c5aced9533 *u. ! no graph is open
+emitterfield smoke sizeScale 2.178
+= a866c1c5aced9533 *u. ! no emitter 'smoke'
+addemitter firework
+= 092c1a921bd0d5bd *u. -> firework
+param - - heat color [0.783,0.5,0.25,1]
+= 092c1a921bd0d5bd *u. ! a parameter 'heat' already exists
+graph fire-2 particle_update 4
+= 092c1a921bd0d5bd *u. ! no effect 'fire-2'
+new rain
+= f31f95caea76e669 .
+g a rename v2 v2
+= f31f95caea76e669 . ! no graph is open
+emitterfield fire rateScale 2.928
+= f31f95caea76e669 . ! no emitter 'fire'
+redo
+= f31f95caea76e669 .
+dupemitter debris
+= f31f95caea76e669 . ! no emitter 'debris'
+effect - magic colors #279850B1 #F221E06C
+= f31f95caea76e669 . ! (no such effect)
+emitterfield smoke duration 2.906
+= f31f95caea76e669 . ! no emitter 'smoke'
+g - op read noise
+= f31f95caea76e669 . ! no graph is open
+undo
+= f31f95caea76e669 .
+removeemitter rain
+= f31f95caea76e669 . ! a system needs at least one emitter
+redo
+= f31f95caea76e669 .
+addemitter fire
+= 00e43ae5fca4a5d8 *u. -> fire
+entryfield bindings 2 scale -0.32
+= 00e43ae5fca4a5d8 *u. ! (no such entry)
+renameemitter flash smoke
+= 00e43ae5fca4a5d8 *u. ! no emitter 'flash'
+effect a magic collides 0 0.248 0.677
+= 00e43ae5fca4a5d8 *u. ! (no such effect)
+redo
+= 00e43ae5fca4a5d8 *u.
+renameemitter smoke sparks
+= 00e43ae5fca4a5d8 *u. ! no emitter 'smoke'
+dupemitter x
+= 00e43ae5fca4a5d8 *u. ! no emitter 'x'
+removeemitter fire
+= f31f95caea76e669 *u. -> 0
+removeemitter embers
+= f31f95caea76e669 *u. ! no emitter 'embers'
+emitterfield embers sizeScale 0.631
+= f31f95caea76e669 *u. ! no emitter 'embers'
+g - rename mul read ; remove dv
+= f31f95caea76e669 *u. ! no graph is open
+param a - b color [0.0071,0.5,0.25,1]
+= 6dd2b597527b9bb7 *u.
+entryfield bindings 3 scale -0.37
+= 6dd2b597527b9bb7 *u. ! (no such entry)
+removeemitter rain
+= 6dd2b597527b9bb7 *u. ! a system needs at least one emitter
+renameemitter debris x
+= 6dd2b597527b9bb7 *u. ! no emitter 'debris'
+addemitter campfire
+= 6dd2b597527b9bb7 *u. ! no preset 'campfire' (known: [campfire, explosion, firework, smoke, fire, flame, embers, sparks, debris, dust, ripple, rain-splash, rain, splash, snow, magic, explosion, firework-trail, firework-burst, firework])
+renameemitter flash x
+= 6dd2b597527b9bb7 *u. ! no emitter 'flash'
+renameemitter fire embers
+= 6dd2b597527b9bb7 *u. ! no emitter 'fire'
+g - link v2 dv 0
+= 6dd2b597527b9bb7 *u. ! no graph is open
+removemodule fire particle_spawn 2
+= 6dd2b597527b9bb7 *u. ! no effect 'fire'
+addmodule y particle_update 0 builtin forces
+= 6dd2b597527b9bb7 *u. ! no effect 'y'
+removeparam heat
+= 6dd2b597527b9bb7 *u. ! no parameter 'heat'
+undo
+= f31f95caea76e669 *ur.
+renameemitter sparks sparks
+= f31f95caea76e669 *ur.
+addemitter magic
+= 094e01422d748dbc *u. -> magic
+renameemitter flash x
+= 094e01422d748dbc *u. ! no emitter 'flash'
+param a - a float [0.0782,0.5,0.25,1]
+= 0f768dfb2b349484 *u.
+renameemitter debris rain
+= 0f768dfb2b349484 *u. ! an emitter 'rain' already exists
+movemodule firework-trail particle_spawn 1 -2
+= 0f768dfb2b349484 *u. ! no effect 'firework-trail'
+effect - smoke priority critical
+= 0f768dfb2b349484 *u. ! (no such effect)
+moveemitter magic 2
+= 0f768dfb2b349484 *u.
+renameemitter embers embers
+= 0f768dfb2b349484 *u.
+effect b smoke maxLive 278
+= 0f768dfb2b349484 *u. ! (no such effect)
+emitterfield smoke interval 1.936
+= 0f768dfb2b349484 *u. ! no emitter 'smoke'
+renameemitter debris embers
+= 0f768dfb2b349484 *u. ! no emitter 'debris'
+undo
+= 094e01422d748dbc *ur.
+emitterfield fire-2 rateScale 1.864
+= 094e01422d748dbc *ur. ! no emitter 'fire-2'
+moveemitter magic -3
+= 752af624d70d8dd6 *u.
+effect - sparks rate 26.4
+= 752af624d70d8dd6 *u. ! (no such effect)
+g - link neg p 2
+= 752af624d70d8dd6 *u. ! no graph is open
+moveemitter sparks -2
+= 752af624d70d8dd6 *u.
+effect - sparks name fire-2
+= 752af624d70d8dd6 *u. ! (no such effect)
+redo
+= 752af624d70d8dd6 *u.
+removemodule smoke particle_update 1
+= 752af624d70d8dd6 *u. ! no effect 'smoke'
+g - op v2 add
+= 752af624d70d8dd6 *u. ! no graph is open
+removemodule smoke emitter_update 5
+= 752af624d70d8dd6 *u. ! no effect 'smoke'
+dupemitter rain
+= 0c5c448120988e46 *u. -> rain-2
+emitterfield smoke sizeScale 0.916
+= 0c5c448120988e46 *u. ! no emitter 'smoke'
+entry bindings {"parameter":"a","target":"volume","emitter":"embers"}
+= 0c5c448120988e46 *u. ! system.json: binding of 'a': VOLUME is system-wide: a binding to it names no emitter
+effect a y lodDistance 64.3
+= 0c5c448120988e46 *u. ! (no such effect)
+effect - fire shape sphere 1.41 1.83 0.933 1.72
+= 0c5c448120988e46 *u. ! (no such effect)
+addmodule smoke emitter_update 1 pulse 2
+= 0c5c448120988e46 *u. ! no effect 'smoke'
+renameemitter fire-2 magic
+= 0c5c448120988e46 *u. ! an emitter 'magic' already exists
+removeemitter fire
+= 0c5c448120988e46 *u. ! no emitter 'fire'
+g - remove dv
+= 0c5c448120988e46 *u. ! no graph is open
+undo
+= 752af624d70d8dd6 *ur.
+addmodule smoke emitter_update 6 builtin forces
+= 752af624d70d8dd6 *ur. ! no effect 'smoke'
+addmodule sparks particle_update 2 builtin forces
+= 752af624d70d8dd6 *ur. ! no effect 'sparks'
+entryfield bindings 3 scale 1.23
+= 752af624d70d8dd6 *ur. ! (no such entry)
+addemitter debris
+= 2d334348a0862679 *u. -> debris
+redo
+= 2d334348a0862679 *u.
+effect - fire-2 spread 158
+= 2d334348a0862679 *u. ! (no such effect)
+g - rename k out
+= 2d334348a0862679 *u. ! no graph is open
+addemitter smoke
+= bb9da0d3284443bf *u. -> smoke
+removeemitter rain
+= 3cdd7e928c66bc03 *u. -> 0
+removeemitter flash
+= 3cdd7e928c66bc03 *u. ! no emitter 'flash'
+addmodule fire particle_spawn 6 builtin spin
+= 3cdd7e928c66bc03 *u. ! no effect 'fire'
+addemitter sparks
+= 8de6481e741b5d31 *u. -> sparks
+renameemitter magic smoke
+= 8de6481e741b5d31 *u. ! an emitter 'smoke' already exists
+addemitter sparks
+= 411cd99701f33aa2 *u. -> sparks-2
+redo
+= 411cd99701f33aa2 *u.
+renameemitter x smoke
+= 411cd99701f33aa2 *u. ! an emitter 'smoke' already exists
+undo
+= 8de6481e741b5d31 *ur.
+graph embers emitter_update 3
+= 8de6481e741b5d31 *ur. ! no effect 'embers'
+addmodule debris emitter_update 5 curl 2 0.5 0.5
+= 8de6481e741b5d31 *ur. ! system.json: bad particle effect 'debris': debris: EMITTER_UPDATE node 'curl noise velocity.p': EMITTER_UPDATE has spawnRate and emitterAge, not 'position'
+addmodule fire-2 emitter_update 6 attractor 0 1 0 4
+= 8de6481e741b5d31 *ur. ! no effect 'fire-2'
+undo
+= 3cdd7e928c66bc03 *ur.
+g - move v2 68.7 -81.7
+= 3cdd7e928c66bc03 *ur. ! no graph is open
+effect - fire drag 1.14
+= 3cdd7e928c66bc03 *ur. ! (no such effect)
+entry bindings {"parameter":"a","target":"size","emitter":"embers"}
+= 3cdd7e928c66bc03 *ur. ! system.json: rain: binding names unknown parameter 'a'
+addmodule rain particle_spawn 5 empty m
+= 3cdd7e928c66bc03 *ur. ! no effect 'rain'
+entryfield bindings 2 scale -0.14
+= 3cdd7e928c66bc03 *ur. ! (no such entry)
+effect a fire speed 0.471 1.29
+= 3cdd7e928c66bc03 *ur. ! (no such effect)
+undo
+= bb9da0d3284443bf *ur.
+addmodule fire particle_update 1 attractor 0 1 0 4
+= bb9da0d3284443bf *ur. ! no effect 'fire'
+addmodule y particle_update 6 pulse 2
+= bb9da0d3284443bf *ur. ! no effect 'y'
+entry bindings {"parameter":"b","target":"volume","emitter":"flash"}
+= bb9da0d3284443bf *ur. ! system.json: binding of 'b': VOLUME is system-wide: a binding to it names no emitter
+effect - magic spread 116
+= bcb774afdcc02608 *u.
+moveemitter sparks 2
+= bcb774afdcc02608 *u.
+g b rename v p ; link p v 1
+= bcb774afdcc02608 *u. ! no graph is open
+movemodule firework-trail emitter_update 0 0
+= bcb774afdcc02608 *u. ! no effect 'firework-trail'
+redo
+= bcb774afdcc02608 *u.
+entry bindings {"parameter":"a","target":"tint","emitter":"rain"}
+= bcb774afdcc02608 *u. ! system.json: rain: binding names unknown parameter 'a'
+param b - b vector [0.701,0.5,0.25,1]
+= 8d7b222d376bd589 *u.
+renameemitter sparks fire-2
+= 8d7b222d376bd589 *u. ! no emitter 'sparks'
+new magic
+= 6d2bef4c987b747b .
+emitterfield fire sizeScale 1.263
+= 6d2bef4c987b747b . ! no emitter 'fire'
+renameemitter flash embers
+= 6d2bef4c987b747b . ! no emitter 'flash'
+dupemitter debris
+= 6d2bef4c987b747b . ! no emitter 'debris'
+dupemitter x
+= 6d2bef4c987b747b . ! no emitter 'x'
+addemitter fire
+= 184f7773445d98b2 *u. -> fire
+emitterfield fire rateScale 0.396
+= 534875c2ad28f697 *u.
+g a remove dv
+= 534875c2ad28f697 *u. ! no graph is open
+effect - y fade 0.411 0.771
+= 534875c2ad28f697 *u. ! (no such effect)
+param a - heat color [0.945,0.5,0.25,1]
+= 994e54af90f01da7 *u.
+graph fire-2 particle_spawn 0
+= 994e54af90f01da7 *u. ! no effect 'fire-2'
+removemodule firework-trail particle_update 0
+= 994e54af90f01da7 *u. ! no effect 'firework-trail'
+entryfield bindings 0 scale 2.47
+= 994e54af90f01da7 *u. ! (no such entry)
+addemitter smoke
+= 88306daa23b92ef3 *u. -> smoke
+g - link k mul 0
+= 88306daa23b92ef3 *u. ! no graph is open
+g - link out v2 0 ; link v dt 1
+= 88306daa23b92ef3 *u. ! no graph is open
+graph sparks particle_spawn 3
+= 88306daa23b92ef3 *u. ! no effect 'sparks'
+g - move write 282 226 ; rename dt add
+= 88306daa23b92ef3 *u. ! no graph is open
+removemodule smoke particle_spawn 4
+= 88306daa23b92ef3 *u. ! (no such module)
+effect b fire maxLive 104
+= ff74e0b4ce9b5880 *u.
+moveemitter debris -1
+= ff74e0b4ce9b5880 *u.
+graph firework-trail emitter_update 1
+= ff74e0b4ce9b5880 *u. ! no effect 'firework-trail'
+addemitter nothing
+= ff74e0b4ce9b5880 *u. ! no preset 'nothing' (known: [campfire, explosion, firework, smoke, fire, flame, embers, sparks, debris, dust, ripple, rain-splash, rain, splash, snow, magic, explosion, firework-trail, firework-burst, firework])
+renameemitter smoke fire-2
+= 22f54705c0a320e0 *u.
+g - link v const 0 ; rename write mul
+= 22f54705c0a320e0 *u. ! no graph is open
+param b - heat vector [0.814,0.5,0.25,1]
+= 22f54705c0a320e0 *u. ! a parameter 'heat' already exists
+removeparam intensity
+= 22f54705c0a320e0 *u. ! no parameter 'intensity'
+addmodule rain particle_spawn 6 builtin spin
+= 22f54705c0a320e0 *u. ! no effect 'rain'
+addmodule rain particle_spawn 0 curl 2 0.5 0.5
+= 22f54705c0a320e0 *u. ! no effect 'rain'
+g - attribute v position ; add write 144 -157
+= 22f54705c0a320e0 *u. ! no graph is open
+param b - heat color [0.0599,0.5,0.25,1]
+= 22f54705c0a320e0 *u. ! a parameter 'heat' already exists
+effect a fire-2 priority normal
+= 22f54705c0a320e0 *u. ! (no such effect)
+removeparam intensity
+= 22f54705c0a320e0 *u. ! no parameter 'intensity'
+addemitter rain
+= 696f649e94cb871e *u. -> rain
+moveemitter flash 2
+= 696f649e94cb871e *u.
+moveemitter embers -1
+= 696f649e94cb871e *u.
+effect - firework-trail fade 0.767 0.0469
+= 696f649e94cb871e *u. ! (no such effect)
+removeparam b
+= 696f649e94cb871e *u. ! no parameter 'b'
+emitterfield flash duration 1.016
+= 696f649e94cb871e *u. ! no emitter 'flash'
+g b rename k mul ; link out v 0
+= 696f649e94cb871e *u. ! no graph is open
+graph fire emitter_update 3
+= 696f649e94cb871e *u. ! (no such module)
+addemitter magic
+= e95f31589566db18 *u. -> magic-2
+removemodule embers emitter_update 4
+= e95f31589566db18 *u. ! no effect 'embers'
+emitterfield sparks interval 1.48
+= e95f31589566db18 *u. ! no emitter 'sparks'
+removeemitter debris
+= e95f31589566db18 *u. ! no emitter 'debris'
+g - link dt read 0 ; link mul k 0
+= e95f31589566db18 *u. ! no graph is open
+entry bindings {"parameter":"heat","target":"rate","emitter":"sparks"}
+= e95f31589566db18 *u. ! system.json: magic: RATE takes a FLOAT parameter, 'heat' is COLOR
+movemodule debris particle_update 4 1
+= e95f31589566db18 *u. ! no effect 'debris'
+effect b magic colors #5860B838 #CAE453E1
+= 40a83e44427f432c *u.
+removemodule fire particle_update 2
+= 34d539bd230a2c6f *u.
+dupemitter sparks
+= 34d539bd230a2c6f *u. ! no emitter 'sparks'
+moveemitter embers -1
+= 34d539bd230a2c6f *u.
+addmodule sparks particle_spawn 2 builtin forces
+= 34d539bd230a2c6f *u. ! no effect 'sparks'
+entry bindings {"parameter":"heat","target":"volume","emitter":"x"}
+= 34d539bd230a2c6f *u. ! system.json: binding of 'heat': VOLUME is system-wide: a binding to it names no emitter
+graph fire-2 particle_spawn 3
+= 34d539bd230a2c6f *u. ! no effect 'fire-2'
+g a add random 83 -57 ; move mul 212 117
+= 34d539bd230a2c6f *u. ! no graph is open
+addmodule fire particle_spawn 3 builtin spin
+= 34d539bd230a2c6f *u. ! system.json: bad particle effect 'fire': fire: built-in 'spin' is in the wrong stage
+addmodule sparks particle_update 3 curl 2 0.5 0.5
+= 34d539bd230a2c6f *u. ! no effect 'sparks'
+graph magic emitter_update 1
+= 34d539bd230a2c6f *u. ! (no such module)
+undo
+= 40a83e44427f432c *ur.
+renameemitter fire magic
+= 40a83e44427f432c *ur. ! an emitter 'magic' already exists
+removeemitter fire
+= 351ebb5f8d00f7bf *u. -> 0
+addmodule fire-2 particle_update 5 curl 2 0.5 0.5
+= 351ebb5f8d00f7bf *u. ! no effect 'fire-2'
+dupemitter embers
+= 351ebb5f8d00f7bf *u. ! no emitter 'embers'
+moveemitter magic 1
+= b659ca11211b819b *u.
+seal
+= b659ca11211b819b *u.
+effect a y rate 37.2
+= b659ca11211b819b *u. ! (no such effect)
+emitterfield fire-2 duration 0.234
+= 2d76a6c7ef55f44d *u.
+emitterfield embers interval 0.557
+= 2d76a6c7ef55f44d *u. ! no emitter 'embers'
+effect - y orientation axis_y
+= 2d76a6c7ef55f44d *u. ! (no such effect)
+dupemitter x
+= 2d76a6c7ef55f44d *u. ! no emitter 'x'
+addemitter smoke
+= 08ad20260f049f0c *u. -> smoke-2
+entryfield bindings 3 scale 2.27
+= 08ad20260f049f0c *u. ! (no such entry)
+dupemitter sparks
+= 08ad20260f049f0c *u. ! no emitter 'sparks'
+dupemitter fire-2
+= 70046e769ed39fc1 *u. -> fire-2-2
+emitterfield sparks speedScale 1.411
+= 70046e769ed39fc1 *u. ! no emitter 'sparks'
+emitterfield x rateScale 0.543
+= 70046e769ed39fc1 *u. ! no emitter 'x'
+undo
+= 08ad20260f049f0c *ur.
+entry bindings {"parameter":"b","target":"offset","emitter":"rain"}
+= 08ad20260f049f0c *ur. ! system.json: magic: binding names unknown parameter 'b'
+moveemitter smoke -3
+= 08ad20260f049f0c *ur.
+undo
+= 2d76a6c7ef55f44d *ur.
+g a op v2 sin
+= 2d76a6c7ef55f44d *ur. ! no graph is open
+addemitter fire
+= 0b680d13efb42b8a *u. -> fire
+removeparam heat
+= 94ffe86a2e9cb9b8 *u. -> 0
+renameemitter x fire-2
+= 94ffe86a2e9cb9b8 *u. ! an emitter 'fire-2' already exists
+removemodule y particle_update 1
+= 94ffe86a2e9cb9b8 *u. ! no effect 'y'
+addemitter nothing
+= 94ffe86a2e9cb9b8 *u. ! no preset 'nothing' (known: [campfire, explosion, firework, smoke, fire, flame, embers, sparks, debris, dust, ripple, rain-splash, rain, splash, snow, magic, explosion, firework-trail, firework-burst, firework])
+graph embers particle_spawn 2
+= 94ffe86a2e9cb9b8 *u. ! no effect 'embers'
+removemodule fire-2 particle_update 5
+= 94ffe86a2e9cb9b8 *u. ! no effect 'fire-2'
+dupemitter debris
+= 94ffe86a2e9cb9b8 *u. ! no emitter 'debris'
+addmodule firework-trail emitter_update 1 empty m
+= 94ffe86a2e9cb9b8 *u. ! no effect 'firework-trail'
+effect - y speed 0.395 2
+= 94ffe86a2e9cb9b8 *u. ! (no such effect)
+entry bindings {"parameter":"a","target":"tint","emitter":"fire"}
+= 94ffe86a2e9cb9b8 *u. ! system.json: magic: binding names unknown parameter 'a'
+g b unlink const 2 ; attribute out age
+= 94ffe86a2e9cb9b8 *u. ! no graph is open
+effect b debris sizeKeys [[0,1.79],[0.882,1.35]]
+= 94ffe86a2e9cb9b8 *u. ! (no such effect)
+undo
+= 0b680d13efb42b8a *ur.
+removeemitter x
+= 0b680d13efb42b8a *ur. ! no emitter 'x'
+graph embers particle_update 0
+= 0b680d13efb42b8a *ur. ! no effect 'embers'
+removemodule firework-trail particle_spawn 1
+= 0b680d13efb42b8a *ur. ! no effect 'firework-trail'
+g - op p vec3
+= 0b680d13efb42b8a *ur. ! no graph is open
+entry bindings {"parameter":"a","target":"rate","emitter":"x"}
+= 0b680d13efb42b8a *ur. ! system.json: magic: binding names unknown parameter 'a'
+addmodule debris emitter_update 4 pulse 2
+= 0b680d13efb42b8a *ur. ! no effect 'debris'
+removeemitter x
+= 0b680d13efb42b8a *ur. ! no emitter 'x'
+effect - smoke collides 0 0.537 0.818
+= cf65ab5fa3018102 *u.
+moveemitter magic 2
+= 64bce7d1f7cf169a *u.
+redo
+= 64bce7d1f7cf169a *u.
+new fire
+= 0441bc7d828430fc .
+addmodule fire particle_update 5 empty m
+= b0d5ce21ae029bc8 *u.
+moveemitter rain 0
+= b0d5ce21ae029bc8 *u.
+addmodule y particle_spawn 0 attractor 0 1 0 4
+= b0d5ce21ae029bc8 *u. ! no effect 'y'
+entryfield bindings 1 scale -0.94
+= b0d5ce21ae029bc8 *u. ! (no such entry)
+addmodule debris particle_spawn 0 pulse 2
+= b0d5ce21ae029bc8 *u. ! no effect 'debris'
+undo
+= 0441bc7d828430fc *r.
+renameemitter fire-2 fire
+= 0441bc7d828430fc *r. ! an emitter 'fire' already exists
+entry bindings {"parameter":"b","target":"rate","emitter":"x"}
+= 0441bc7d828430fc *r. ! system.json: fire: binding names unknown parameter 'b'
+dupemitter sparks
+= 0441bc7d828430fc *r. ! no emitter 'sparks'
+removeparam b
+= 0441bc7d828430fc *r. ! no parameter 'b'
+undo
+= 0441bc7d828430fc *r.
+emitterfield smoke interval 1.242
+= 0441bc7d828430fc *r. ! no emitter 'smoke'
+emitterfield fire speedScale 1.066
+= d40e0a70558ea5d4 *u.
+addemitter fire
+= 1127aee0f2ff14ee *u. -> fire-2
+effect - sparks lodDistance 3.04
+= 1127aee0f2ff14ee *u. ! (no such effect)
+addmodule fire-2 emitter_update 1 builtin forces
+= 1127aee0f2ff14ee *u. ! system.json: bad particle effect 'fire-2': fire-2: built-in 'forces' is in the wrong stage
+redo
+= 1127aee0f2ff14ee *u.
+addmodule fire emitter_update 2 builtin spin
+= 1127aee0f2ff14ee *u. ! system.json: bad particle effect 'fire': fire: built-in 'spin' is in the wrong stage
+seal
+= 1127aee0f2ff14ee *u.
+undo
+= d40e0a70558ea5d4 *ur.
+removemodule y particle_spawn 4
+= d40e0a70558ea5d4 *ur. ! no effect 'y'
+g - rename v dv
+= d40e0a70558ea5d4 *ur. ! no graph is open
+g - add sin 184 116 ; link k dv 0
+= d40e0a70558ea5d4 *ur. ! no graph is open
+undo
+= 0441bc7d828430fc *r.
+graph fire-2 particle_spawn 4
+= 0441bc7d828430fc *r. ! no effect 'fire-2'
+movemodule debris particle_spawn 0 1
+= 0441bc7d828430fc *r. ! no effect 'debris'
+graph magic particle_spawn 0
+= 0441bc7d828430fc *r. ! no effect 'magic'
+addmodule smoke particle_update 5 builtin spin
+= 0441bc7d828430fc *r. ! no effect 'smoke'
+removeemitter fire
+= 0441bc7d828430fc *r. ! a system needs at least one emitter
+param b - a vector [0.605,0.5,0.25,1]
+= 44dfa31b68d65849 *u.
+g - move neg 210 252
+= 44dfa31b68d65849 *u. ! no graph is open
+emitterfield x interval 2.884
+= 44dfa31b68d65849 *u. ! no emitter 'x'
+emitterfield fire rateScale 0.051
+= 724f521490ea4910 *u.
+redo
+= 724f521490ea4910 *u.
+g - op write neg
+= 724f521490ea4910 *u. ! no graph is open
+effect - rain shape sphere 0.092 1.37 0.272 1.06
+= 724f521490ea4910 *u. ! (no such effect)
+removeparam b
+= 724f521490ea4910 *u. ! no parameter 'b'
+redo
+= 724f521490ea4910 *u.
+emitterfield embers duration 1.596
+= 724f521490ea4910 *u. ! no emitter 'embers'
+renameemitter embers fire
+= 724f521490ea4910 *u. ! an emitter 'fire' already exists
+undo
+= 44dfa31b68d65849 *ur.
+emitterfield sparks rateScale 0.418
+= 44dfa31b68d65849 *ur. ! no emitter 'sparks'
+undo
+= 0441bc7d828430fc *r.
+moveemitter fire 2
+= 0441bc7d828430fc *r.
+addmodule debris emitter_update 3 builtin spin
+= 0441bc7d828430fc *r. ! no effect 'debris'
+entry bindings {"parameter":"b","target":"size","emitter":"embers"}
+= 0441bc7d828430fc *r. ! system.json: fire: binding names unknown parameter 'b'
+g - link p add 2
+= 0441bc7d828430fc *r. ! no graph is open
+graph firework-trail particle_update 4
+= 0441bc7d828430fc *r. ! no effect 'firework-trail'
+g - link v2 read 0 ; move p -212 -116
+= 0441bc7d828430fc *r. ! no graph is open
+addemitter campfire
+= 0441bc7d828430fc *r. ! no preset 'campfire' (known: [campfire, explosion, firework, smoke, fire, flame, embers, sparks, debris, dust, ripple, rain-splash, rain, splash, snow, magic, explosion, firework-trail, firework-burst, firework])
+emitterfield embers delay 1.273
+= 0441bc7d828430fc *r. ! no emitter 'embers'
+addmodule smoke emitter_update 2 builtin spin
+= 0441bc7d828430fc *r. ! no effect 'smoke'
+graph magic particle_spawn 3
+= 0441bc7d828430fc *r. ! no effect 'magic'
+addemitter embers
+= 08d46b1bf975f39b *u. -> embers
+param b - b color [0.348,0.5,0.25,1]
+= 8329805656dbfdee *u.
+graph smoke particle_update 1
+= 8329805656dbfdee *u. ! no effect 'smoke'
+addmodule magic particle_update 6 attractor 0 1 0 4
+= 8329805656dbfdee *u. ! no effect 'magic'
+renameemitter fire-2 flash
+= 8329805656dbfdee *u. ! no emitter 'fire-2'
+g - values k [-2.05] ; add write 38 -269
+= 8329805656dbfdee *u. ! no graph is open
+g - values k [-2.71] ; attribute read age
+= 8329805656dbfdee *u. ! no graph is open
+addemitter sparks
+= dab4578b0bc3cf04 *u. -> sparks
+dupemitter fire-2
+= dab4578b0bc3cf04 *u. ! no emitter 'fire-2'
+effect - embers orientation camera
+= dab4578b0bc3cf04 *u.
+entry bindings {"parameter":"heat","target":"offset","emitter":"magic"}
+= dab4578b0bc3cf04 *u. ! system.json: fire: binding names unknown parameter 'heat'
+addemitter explosion
+= 6ad79090c6aee38a *u. -> explosion
+removemodule fire particle_update 5
+= 6ad79090c6aee38a *u. ! (no such module)
+seal
+= 6ad79090c6aee38a *u.
+renameemitter smoke rain
+= 6ad79090c6aee38a *u. ! no emitter 'smoke'
+addmodule fire-2 particle_update 4 builtin spin
+= 6ad79090c6aee38a *u. ! no effect 'fire-2'
+emitterfield magic interval 2.938
+= 6ad79090c6aee38a *u. ! no emitter 'magic'
+g a unlink dt 1 ; remove v2
+= 6ad79090c6aee38a *u. ! no graph is open
+undo
+= dab4578b0bc3cf04 *ur.
+undo
+= 8329805656dbfdee *ur.
+renameemitter x rain
+= 8329805656dbfdee *ur. ! no emitter 'x'
+effect b fire-2 rate 70.7
+= 8329805656dbfdee *ur. ! (no such effect)
+entry bindings {"parameter":"heat","target":"offset","emitter":"fire-2"}
+= 8329805656dbfdee *ur. ! system.json: fire: binding names unknown parameter 'heat'
+addmodule sparks emitter_update 0 empty m
+= 8329805656dbfdee *ur. ! no effect 'sparks'
+entry bindings {"parameter":"heat","target":"volume","emitter":"x"}
+= 8329805656dbfdee *ur. ! system.json: binding of 'heat': VOLUME is system-wide: a binding to it names no emitter
+movemodule fire particle_spawn 3 -1
+= 8329805656dbfdee *ur. ! (no such module)
+effect - y speed 0.98 1.09
+= 8329805656dbfdee *ur. ! (no such effect)
+removeemitter debris
+= 8329805656dbfdee *ur. ! no emitter 'debris'
+effect b y maxLive 163
+= 8329805656dbfdee *ur. ! (no such effect)
+renameemitter rain rain
+= 8329805656dbfdee *ur.
+addmodule debris emitter_update 3 curl 2 0.5 0.5
+= 8329805656dbfdee *ur. ! no effect 'debris'
+addmodule debris particle_update 5 builtin spin
+= 8329805656dbfdee *ur. ! no effect 'debris'
+effect b y orientation camera
+= 8329805656dbfdee *ur. ! (no such effect)
+effect b fire shape disc 1.75 1.18 0.111 0.862
+= 90bb4f694d33f3ae *u.
+addmodule sparks particle_spawn 3 builtin spin
+= 90bb4f694d33f3ae *u. ! no effect 'sparks'
+removemodule embers particle_update 0
+= 90bb4f694d33f3ae *u. ! system.json: bad particle effect 'embers': embers: PARTICLE_UPDATE must start with the built-in 'lifetime'
+effect - debris collides 0 0.243 0.466
+= 90bb4f694d33f3ae *u. ! (no such effect)
+effect - fire speed 0.117 3.23
+= d70dbaa976565e08 *u.
+entry bindings {"parameter":"b","target":"rate","emitter":"rain"}
+= d70dbaa976565e08 *u. ! system.json: fire: RATE takes a FLOAT parameter, 'b' is COLOR
+g b remove p
+= d70dbaa976565e08 *u. ! no graph is open
+addemitter explosion
+= 6089833fc38daaee *u. -> explosion
+redo
+= 6089833fc38daaee *u.
+removemodule smoke emitter_update 1
+= 6089833fc38daaee *u. ! (no such module)
+effect - firework-trail lodDistance 60.2
+= 6089833fc38daaee *u. ! (no such effect)
+effect - y gravity -0.39 8.54 2.2
+= 6089833fc38daaee *u. ! (no such effect)
+g - remove const ; values k [-1.18]
+= 6089833fc38daaee *u. ! no graph is open
+param - - heat vector [0.563,0.5,0.25,1]
+= a2757c95eb38d4b1 *u.
+param - - b color [0.169,0.5,0.25,1]
+= a2757c95eb38d4b1 *u. ! a parameter 'b' already exists
+removemodule magic particle_update 3
+= a2757c95eb38d4b1 *u. ! no effect 'magic'
+entryfield bindings 1 scale 0.79
+= a2757c95eb38d4b1 *u. ! (no such entry)
+undo
+= 6089833fc38daaee *ur.
+removeparam tint
+= 6089833fc38daaee *ur. ! no parameter 'tint'
+new explosion
+= f6a9eb62d2e23666 .
+emitterfield rain interval 1.826
+= f6a9eb62d2e23666 . ! no emitter 'rain'

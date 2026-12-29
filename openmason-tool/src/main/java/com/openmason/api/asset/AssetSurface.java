@@ -21,7 +21,8 @@ import java.util.Objects;
 public final class AssetSurface<M> {
 
     /**
-     * The Export FX window (#102): the FX system being exported, as its {@code .omfx} v2 document. Sections keep
+     * Exporting FX (#102): the FX system being exported, as its {@code .omfx} v2 document. Its window is the C++ editor's
+     * (#209, {@code assetSections} for {@code omfx} in a plugin's manifest), so this tool shows no section for it. Sections keep
      * their game data in the document's manifest extensions ({@code OmfxDocument.withExtensions}) under their own
      * namespace; the game's {@code FxExporter} reads it back from there.
      */

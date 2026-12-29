@@ -1,9 +1,6 @@
 package com.openmason.main.systems.particles.export;
 
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.openmason.api.asset.AssetEditorSection;
-import com.openmason.api.asset.AssetSectionContribution;
-import com.openmason.api.asset.AssetSurface;
 import com.openmason.api.files.FileType;
 import com.openmason.api.fx.FxExportInput;
 import com.openmason.api.fx.FxExportTarget;
@@ -19,7 +16,6 @@ import com.openmason.engine.rendering.particles.ParticleLibrary;
 import com.openmason.engine.rendering.particles.omfx.OmfxDocument;
 import com.openmason.engine.rendering.particles.omfx.OmfxSprite;
 import com.openmason.main.systems.io.WriteRoots;
-import com.openmason.main.systems.menus.dialogs.AssetSectionSet;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,8 +34,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * #102: a test game contributes an FX container; the export service and the Export FX window's controller list
- * it, hand it the checked system, and write its bytes to a file or into the game target's checkout.
+ * #102: a test game contributes an FX container; the export service lists
+ * it, hands it the checked system, and writes its bytes to a file or into the game target's checkout.
  */
 class FxExportServiceTest {
 
@@ -81,7 +77,6 @@ class FxExportServiceTest {
     @AfterEach
     void tearDown() {
         FxExportService.setSource(null);
-        AssetSectionSet.setSource(null);
     }
 
     private static final FxExportTarget OMFX = new FxExportTarget("openmason.omfx", "Open Mason FX (.omfx v2)",
@@ -153,68 +148,17 @@ class FxExportServiceTest {
     }
 
     @Test
-    void theWindowListsTargetsPrefersTheGameFormatAndPassesSectionDataToTheContainer() throws Exception {
-        // a plugin section on the Export FX surface writes its game data into the document's extensions
-        AssetSectionSet.setSource(() -> List.of(new AssetSectionContribution<>("testgame.fx.data",
-                AssetSurface.FX_EXPORT, 100, host -> new AssetEditorSection<OmfxDocument>() {
-            String loadedFor;
+    void gameDataInTheExtensionsReachesTheContainerAndTheNeutralSource() throws Exception {
+        OmfxDocument plain = OmfxDocument.of(FxSystem.of(ParticleLibrary.Presets.SPARKS, 60));
+        OmfxDocument doc = plain.withExtensions(plain.extensions().withTree("testgame:fx",
+                JsonNodeFactory.instance.objectNode().put("kind", "hit")));
+        FxExportService svc = service(testGame);
+        assertEquals("TESTFX sparks 1 [] {\"kind\":\"hit\"}",
+                new String(svc.plan(testFx, doc).bytes(), StandardCharsets.UTF_8));
 
-            @Override
-            public String title() {
-                return "Game Data";
-            }
-
-            @Override
-            public void load(OmfxDocument manifest) {
-                loadedFor = host.objectId() + "/" + host.objectType();
-            }
-
-            @Override
-            public void render() {
-            }
-
-            @Override
-            public OmfxDocument write(OmfxDocument manifest) {
-                return manifest.withExtensions(manifest.extensions().withTree("testgame:fx",
-                        JsonNodeFactory.instance.objectNode().put("loadedFor", loadedFor)));
-            }
-        })));
-
-        FxExportController c = new FxExportController(service(testGame));
-        c.open(OmfxDocument.of(FxSystem.of(ParticleLibrary.Presets.SPARKS, 60)), List.of());
-        assertEquals(List.of("openmason.omfx", "testgame.tfx"), c.targets().stream().map(FxExportTarget::id).toList());
-        assertEquals("testgame.tfx", c.target().id(), "the deployable game format is preselected");
-        assertEquals(List.of("Export", "Game Data"),
-                c.sections().tabs(List.of(new AssetSectionSet.Tab("export", "Export", 0, null))).stream()
-                        .map(AssetSectionSet.Tab::label).toList());
-
-        c.deploy();
-        assertFalse(c.failed(), c.message());
-        assertEquals("TESTFX sparks 1 [] {\"loadedFor\":\"sparks/fx\"}",
-                Files.readString(game.resolve("assets/fx/sparks.tfx")));
-
-        Files.writeString(game.resolve("assets/fx/sparks.tfx"), "changed in the game");
-        c.deploy();
-        assertTrue(c.hasConflict());
-        c.resolveConflict(false);
-        assertEquals("changed in the game", Files.readString(game.resolve("assets/fx/sparks.tfx")));
-        assertTrue(c.message().contains("kept the game's"));
-        c.deploy();
-        c.resolveConflict(true);
-        assertTrue(Files.readString(game.resolve("assets/fx/sparks.tfx")).startsWith("TESTFX"));
-
-        c.select(0);
-        Path out = tmp.resolve("picked/sparks.omfx");
-        c.exportTo(out);
-        assertFalse(c.failed(), c.message());
+        Path out = svc.writeTo(svc.plan(OMFX, doc), tmp.resolve("picked/sparks.omfx"));
         OmfxDocument written = com.openmason.engine.rendering.particles.omfx.OmfxCodec.read(out);
-        assertEquals("{\"loadedFor\":\"sparks/fx\"}", written.extensions().tree("testgame:fx").orElseThrow()
-                .toString(), "the neutral source keeps the game data too");
-
-        c.open(OmfxDocument.of(FxPresets.CAMPFIRE), List.of());
-        c.deploy();
-        assertTrue(c.failed());
-        assertTrue(c.message().contains("cannot carry this system: lights are not supported"), c.message());
+        assertEquals("{\"kind\":\"hit\"}", written.extensions().tree("testgame:fx").orElseThrow().toString());
     }
 
     private static byte[] png() throws IOException {

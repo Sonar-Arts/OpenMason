@@ -1,0 +1,8 @@
+{
+  "format": "openmason.particles", "version": 1,
+  "effects": [
+    { "name": "glow", "additive": 1, "rate": 20, "sprite": "texture", "textures": ["dot.png"] },
+    { "name": "puff", "rate": 0, "lifetime": [0.5, 1.5], "sprite": "texture", "textures": ["leaf.png", "gone.png"], "animate": true },
+    { "name": "rocket", "rate": 0, "gravity": [0, -9, 0], "subEmitters": [ { "effect": "glow", "trigger": "trail", "rate": 30 }, { "effect": "puff", "trigger": "death", "count": 12, "inherit": 0.25 } ] }
+  ]
+}

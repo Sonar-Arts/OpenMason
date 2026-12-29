@@ -1,6 +1,5 @@
 package com.openmason.main.platform;
 
-import com.openmason.main.systems.services.drop.ViewportDropCallbackManager;
 import imgui.ImGui;
 import imgui.ImGuiIO;
 import imgui.flag.ImGuiConfigFlags;
@@ -116,10 +115,6 @@ public final class ImGuiBackend {
         if (ImGui.getIO().hasConfigFlags(ImGuiConfigFlags.ViewportsEnable)) {
             long backupContext = glfwGetCurrentContext();
             ImGui.updatePlatformWindows();
-
-            // Register drop callbacks on any new platform windows (for floating ImGui windows)
-            ViewportDropCallbackManager.updateDropCallbacks();
-
             ImGui.renderPlatformWindowsDefault();
             glfwMakeContextCurrent(backupContext);
         }

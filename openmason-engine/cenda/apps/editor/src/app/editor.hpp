@@ -5,6 +5,7 @@
 #include "app/character_workspace.hpp"
 #include "app/face_editing.hpp"
 #include "app/file_dialog.hpp"
+#include "app/fx_workspace.hpp"
 #include "app/graph_workspace.hpp"
 #include "app/hub.hpp"
 #include "app/import_dialog.hpp"
@@ -37,7 +38,7 @@ public:
     bool open_project(const fs::path& file);
     // An .omp opens as a project, anything else in the workspace registered for its type.
     bool open_path(const fs::path& file);
-    // From the desktop. The Texture Editor takes pictures and textures into what is open there.
+    // From the desktop. The Texture Editor and the Particles workspace take pictures into what is open there.
     void drop(const std::vector<fs::path>& files);
     // Of the workspace in front; null when it edits nothing.
     Document* document();
@@ -49,6 +50,7 @@ public:
     GraphWorkspace& graphs() { return *graphs_; }
     AnimationWorkspace& animations() { return *animations_; }
     TextureWorkspace& textures() { return *textures_; }
+    FxWorkspace& particles() { return *particles_; }
     FaceEditing& faces() { return faces_; }
     Workspaces& workspaces() { return workspaces_; }
     ProjectBrowser& browser() { return browser_; }
@@ -117,6 +119,7 @@ private:
     std::shared_ptr<GraphWorkspace> graphs_;
     std::shared_ptr<AnimationWorkspace> animations_;
     std::shared_ptr<TextureWorkspace> textures_;
+    std::shared_ptr<FxWorkspace> particles_;
     FaceEditing faces_;
     Hub hub_;
     PreferencesWindow preferences_window_;

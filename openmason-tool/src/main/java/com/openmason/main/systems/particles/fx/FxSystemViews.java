@@ -10,8 +10,8 @@ import java.util.List;
 
 /**
  * Helpers over the editable system view of an {@code .omfx} document ({@code OmfxCodec.toSystemJson}): the JSON
- * both the FX editor (OM #104) and the {@code fx_*} MCP tools edit, so a person and an agent change a document the
- * same way. Effects, emitters and parameters are referenced by name everywhere in the view, which is what makes
+ * the {@code fx_*} MCP tools edit, as the C++ editor's Particles workspace does, so a person and an agent change a
+ * document the same way. Effects, emitters and parameters are referenced by name everywhere in the view, which is what makes
  * renames and live re-reads simple.
  */
 public final class FxSystemViews {

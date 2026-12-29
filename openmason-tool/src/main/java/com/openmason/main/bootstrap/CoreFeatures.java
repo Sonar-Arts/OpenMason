@@ -21,9 +21,7 @@ import com.openmason.main.systems.io.BuiltinFileTypes;
 import com.openmason.main.systems.layout.BuiltinWorkspaces;
 import com.openmason.main.systems.layout.MainLayoutBuilder;
 import com.openmason.main.systems.layout.SceneWorkspaceDock;
-import com.openmason.main.systems.layout.WorkspaceLayouts;
 import com.openmason.main.systems.layout.WorkspaceState;
-import com.openmason.main.systems.menus.dialogs.FileDialogService;
 import com.openmason.main.systems.services.StatusService;
 import com.openmason.main.systems.mcp.BuiltinKnowledge;
 import com.openmason.main.systems.mcp.BuiltinMcpTools;
@@ -31,7 +29,6 @@ import com.openmason.main.systems.mcp.KnowledgeBase;
 import com.openmason.main.systems.menus.EditMenuHandler;
 import com.openmason.main.systems.menus.FileMenuHandler;
 import com.openmason.main.systems.menus.ViewMenuHandler;
-import com.openmason.main.systems.particles.ParticleEditorWorkspace;
 import com.openmason.main.systems.menus.mainHub.services.TemplateService;
 import com.openmason.main.systems.menus.preferences.PreferencesPageRenderer;
 import com.openmason.main.systems.menus.preferences.PreferencesWindow;
@@ -299,48 +296,19 @@ public final class CoreFeatures {
      * tools, and the {@code scripting} topic (the Python {@code om} cheatsheet).
      */
     /**
-     * The Particle Editor: Tools -> Particle Editor and the .omfx particle-library file type (opened in the
-     * editor window). Effects are engine {@code ParticleEffect}s, previewed by the engine particle renderer.
+     * Particle FX (.omfx): the file type, the {@code fx_*} MCP tools, which work on documents of their own, and the {@code particles}
+     * topic. The FX editor is the C++ editor's (OM #209).
      */
     private static void particles(PluginContext context) {
-        ServiceRegistry services = context.services();
-        WorkspaceState workspaces = services.require(WorkspaceState.class);
-        WorkspaceLayouts layouts = services.require(WorkspaceLayouts.class);
-        ParticleEditorWorkspace editor = new ParticleEditorWorkspace(services.require(FileDialogService.class),
-                services.require(StatusService.class), workspaces);
-        services.publish(ParticleEditorWorkspace.class, editor);
-
-        // A closable workspace tab: exists while open, ends only on the user's close
-        // (its guard asks about unsaved changes), can pop out into its own window.
-        context.workspaces().register(WorkspaceDescriptor.builder(BuiltinWorkspaces.PARTICLES, "Particles")
-                .description("FX Editor: author .omfx FX systems (emitters, module stacks, graphs) with a live preview")
-                .closable(true)
-                .minSize(900f, 560f)
-                .layoutVersion(ParticleEditorWorkspace.LAYOUT_VERSION)
-                .dockspaceName(MainDockLayout.PARTICLES_DOCKSPACE_ID)
-                .dock(editor)
-                .build());
-        editor.setResetLayoutAction(() -> layouts.requestReset(BuiltinWorkspaces.PARTICLES));
-
-        context.menuEntries().register(MenuItem.of("particles.tools.open", TopMenu.TOOLS, 140, "Particle Editor",
-                editor::show));
         context.fileTypes().register(BuiltinFileTypes.OMFX);
-        context.fileOpeners().register(new FileOpener(BuiltinFileTypes.OMFX.id(), editor::openFile));
-        // The neutral source format is itself an export target (#102): Export works without a game plugin, and the
+        // The neutral source format is itself an export target (#102): fx_export works without a game plugin, and the
         // plugin point is exercised by the core. Game plugins add their shipped containers the same way.
         context.fxExporters().register(new com.openmason.api.fx.FxExportTarget("openmason.omfx",
                 "Open Mason FX (.omfx v2)", BuiltinFileTypes.OMFX, null,
                 in -> com.openmason.engine.rendering.particles.omfx.OmfxCodec.write(in.document())));
-        // Agents author FX systems (.omfx v2) headlessly through the same JSON view the tab edits (OM #104).
+        // Agents author FX systems (.omfx v2) through the engine's JSON view, without a window.
         context.mcpTools().register(BuiltinMcpTools.PARTICLES);
         context.guideTopics().register(BuiltinKnowledge.topic("particles"));
-        // The preview's GL resources go while GL still exists.
-        context.lifecycle().register(new LifecycleListener() {
-            @Override
-            public void shuttingDown() {
-                editor.cleanup();
-            }
-        });
     }
 
     /**

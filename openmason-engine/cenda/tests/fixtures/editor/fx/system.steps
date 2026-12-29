@@ -1,0 +1,255 @@
+# Parameters, bindings, events, cues, the light, and pictures.
+new campfire
+= 0d4a968c1e05dcb4 .
+param - - heat float [0.5,0,0,0]
+= dc162747d94be78b *u.
+param - - push vector [0,1,0,0]
+= 150114db0d3bf5af *u.
+param - - glow color [1,0.5,0.25,1]
+= c014c8c35a38becd *u.
+param - - heat float [1,0,0,0]
+= c014c8c35a38becd *u. ! a parameter 'heat' already exists
+param - - " " float [1,0,0,0]
+= c014c8c35a38becd *u. ! parameter name is blank
+param param:heat heat heat float [0.6,0,0,0]
+= ed59162d21de7a04 *u.
+param param:heat heat heat float [0.7,0,0,0]
+= 99ff350ee033d527 *u.
+param - heat warmth float [0.7,0,0,0]
+= 46922d4b83f569dc *u.
+param - warmth tint float [0.7,0,0,0]
+= 46922d4b83f569dc *u. ! a parameter 'tint' already exists
+param - intensity power float [1.5,0,0,0]
+= 242aa0dfcda11f35 *u.
+param - power power vector [1,2,3,0]
+= 242aa0dfcda11f35 *u. ! system.json: campfire: RATE takes a FLOAT parameter, 'power' is VECTOR
+param - tint tint color [0.1,0.2,0.3,0.4]
+= 73b8bf7c2644c045 *u.
+removeparam power
+= dcb894b0a7ffecee *u. -> 2
+removeparam power
+= dcb894b0a7ffecee *u. ! no parameter 'power'
+removeparam tint
+= 9b085b5a26c27726 *u. -> 1
+undo
+= dcb894b0a7ffecee *ur.
+undo
+= 73b8bf7c2644c045 *ur.
+entry bindings {"parameter":"power","target":"size","emitter":"fire","scale":2.0,"bias":-0.5}
+= 5230c69e04fa78cc *u.
+entry bindings {"parameter":"power","target":"size"}
+= 3fe03a1a7f9ef259 *u.
+entry bindings {"parameter":"gone","target":"size"}
+= 3fe03a1a7f9ef259 *u. ! system.json: campfire: binding names unknown parameter 'gone'
+entry bindings {"parameter":"power","target":"tint"}
+= 3fe03a1a7f9ef259 *u. ! system.json: campfire: TINT takes a COLOR parameter, 'power' is FLOAT
+entry bindings {"parameter":"push","target":"direction"}
+= a917e19066724095 *u.
+entryfield bindings 0 scale 0.25
+= bf231acc0925ccaf *u.
+entryfield bindings 0 scale 0.5
+= 7d2e7ed555f4ba75 *u.
+entryfield bindings 0 bias 1.0
+= f6b516dc61320d7c *u.
+entryfield bindings 0 target "\"rate\""
+= f6b516dc61320d7c *u.
+entryfield bindings 0 target "\"loudness\""
+= f6b516dc61320d7c *u. ! system.json: binding of 'power': unknown Target 'loudness' (one of rate, burst, size, speed, tint, direction, offset, light_intensity, light_color, volume)
+entryfield bindings 0 emitter "\"smoke\""
+= ade76247ffed4614 *u.
+entryfield bindings 0 emitter "\"gone\""
+= ade76247ffed4614 *u. ! system.json: campfire: binding names unknown emitter 'gone'
+entryfield bindings 0 emitter null
+= f6b516dc61320d7c *u.
+entryfield bindings 0 parameter "\"push\""
+= f6b516dc61320d7c *u. ! system.json: campfire: RATE takes a FLOAT parameter, 'push' is VECTOR
+entryfield bindings 77 scale 1.0
+= f6b516dc61320d7c *u. ! (no such entry)
+removeentry bindings 0
+= bba093a4094f6c07 *u.
+removeentry bindings 77
+= bba093a4094f6c07 *u. ! (no such entry)
+undo
+= f6b516dc61320d7c *ur.
+undo
+= f6b516dc61320d7c *ur.
+entry events {"trigger":"death","source":"embers","spawnInto":null,"count":0,"inherit":0.0,"chance":1.0,"forward":"event","sound":null}
+= 0a74230e5ea91ce9 *u.
+entry events {"trigger":"custom","source":"boom","spawnInto":"smoke","count":5,"inherit":0.5,"chance":0.5,"forward":"boomed","sound":"boom"}
+= 8ed4cbac92f3fe4a *u.
+entryfield events 0 trigger "\"collision\""
+= bdd390f29d3c93b8 *u.
+entryfield events 0 trigger "\"trail\""
+= bdd390f29d3c93b8 *u. ! system.json: event on 'embers': unknown Trigger 'trail' (one of death, collision, custom)
+entryfield events 0 source "\"gone\""
+= bdd390f29d3c93b8 *u. ! system.json: campfire: event handler listens to unknown emitter 'gone'
+entryfield events 0 source "\"fire\""
+= d09c1684c8d859f4 *u.
+entryfield events 0 spawnInto "\"smoke\""
+= 4532771491a90612 *u.
+entryfield events 0 count 3
+= b0b96bc64fd2f925 *u.
+entryfield events 0 count -3
+= b0b96bc64fd2f925 *u. ! system.json: event on 'fire': event handler count must be >= 0
+entryfield events 0 chance 0.1
+= bfb86c71a4000151 *u.
+entryfield events 0 chance 1.1
+= bfb86c71a4000151 *u. ! system.json: event on 'fire': event handler chance must be in [0, 1] and inherit finite
+entryfield events 0 inherit -0.5
+= 4b8c5723ee739a4f *u.
+entryfield events 0 forward null
+= 052cf7e4b6ab0890 *u.
+entryfield events 0 sound "\"crackle\""
+= 6f2172ad8e7000da *u.
+entryfield events 1 source "\"bang\""
+= 66d8ef0ae8a2a735 *u.
+renameemitter fire bang
+= 340f0e8439839fb5 *u.
+renameemitter smoke ash
+= adc93f6e8df574aa *u.
+removeemitter bang
+= b0068c017692fd58 *u. -> 3
+removeemitter ash
+= 6e38e90f2ea7a674 *u. -> 1
+undo
+= b0068c017692fd58 *ur.
+undo
+= adc93f6e8df574aa *ur.
+undo
+= 340f0e8439839fb5 *ur.
+undo
+= 66d8ef0ae8a2a735 *ur.
+removeentry events 0
+= 84c51d147c332b42 *u.
+entry cues {"trigger":"play","emitter":null,"sound":"sound","volume":1.0}
+= ffa6ad5d10dca752 *u.
+entryfield cues 1 trigger "\"emitter_start\""
+= ffa6ad5d10dca752 *u. ! system.json: cue 'fire-out': only an EMITTER_START cue names an emitter
+entryfield cues 1 emitter "\"embers\""
+= ffa6ad5d10dca752 *u. ! system.json: cue 'fire-out': only an EMITTER_START cue names an emitter
+entryfield cues 1 trigger "\"emitter_start\""
+= ffa6ad5d10dca752 *u. ! system.json: cue 'fire-out': only an EMITTER_START cue names an emitter
+entryfield cues 1 sound "\"woosh\""
+= e5cc5f2d9f74575b *u.
+entryfield cues 1 sound null
+= e5cc5f2d9f74575b *u. ! system.json: cue: 'sound' must be a non-blank string
+entryfield cues 1 volume 0.3
+= 8a9a24d9fb5d397d *u.
+entryfield cues 1 volume -0.3
+= 8a9a24d9fb5d397d *u. ! system.json: cue 'woosh': sound cue volume must be finite and > 0
+entryfield cues 1 trigger "\"stop\""
+= 8a9a24d9fb5d397d *u.
+entry cues {"trigger":"emitter_start","emitter":"embers","sound":"start","volume":0.5}
+= e1adfdf5c92a0db4 *u.
+entryfield cues 2 emitter "\"smoke\""
+= e1adfdf5c92a0db4 *u. ! system.json: cue 'sound': only an EMITTER_START cue names an emitter
+undo
+= 8a9a24d9fb5d397d *ur.
+entryfield cues 2 emitter "\"coals\""
+= 8a9a24d9fb5d397d *ur. ! system.json: cue 'sound': only an EMITTER_START cue names an emitter
+entryfield cues 2 volume 0.25
+= 0a944770b54af96d *u.
+renameemitter embers coals
+= bbcb52220b467c8d *u.
+removeemitter coals
+= 89b563d67661fc68 *u. -> 0
+light - null
+= 89b563d67661fc68 *u. ! system.json: campfire: LIGHT_INTENSITY binding but the system has no light
+light - {"color":"#FFC080FF","intensity":1.0,"radius":8.0}
+= 52bdf93d787e1668 *u.
+light light:color {"color":"#00FF00FF","intensity":1.0,"radius":8.0}
+= 1d91254be608f0a3 *u.
+light light:color {"color":"#00FFFFFF","intensity":1.0,"radius":8.0}
+= bb8fb777398400a7 *u.
+light light:radius {"color":"#00FFFFFF","intensity":1.0,"radius":0.0}
+= ad7938058277542f *u.
+light light:keys {"color":"#00FFFFFF","intensity":1.0,"radius":4.0,"keys":[[0,1],[0.5,0]],"loopKeys":true,"flicker":0.2,"flickerHz":8,"offset":[0,1,0]}
+= 79a69a38f4a9507f *u.
+light light:keys {"color":"#00FFFFFF","intensity":1.0,"radius":4.0,"keys":[[0.5,1],[0,0]]}
+= 79a69a38f4a9507f *u. ! system.json: light: light keys must be in ascending time order
+undo
+= ad7938058277542f *ur.
+undo
+= bb8fb777398400a7 *ur.
+undo
+= 52bdf93d787e1668 *ur.
+undo
+= 89b563d67661fc68 *ur.
+redo
+= 52bdf93d787e1668 *ur.
+save saved-system.omfx
+= 52bdf93d787e1668 ur.
+open saved-system.omfx
+= 52bdf93d787e1668 .
+new explosion
+= f6a9eb62d2e23666 .
+removeentry bindings 0
+= 532b7a298b7f6fe6 *u.
+removeentry events 0
+= c7de28241b9519b5 *u.
+removeentry cues 0
+= fe0715d2398e7f8d *u.
+light - null
+= fe0715d2398e7f8d *u. ! system.json: explosion: LIGHT_INTENSITY binding but the system has no light
+# Pictures
+new smoke
+= ca5c099bd50482e8 .
+sprite puff leaf.png
+= daa093eb94726555 *u.
+sprite puff dot.png
+= b6d9c04e4867d61a *u.
+sprite " painted " puff.omt
+= 4b9999ddff8391fe *u.
+sprite bad broken.png
+= 4b9999ddff8391fe *u. ! sprite 'bad': not a readable image
+sprite bad broken.omt
+= 4b9999ddff8391fe *u. ! not a zip archive: failed finding central directory
+sprite " " leaf.png
+= 4b9999ddff8391fe *u. ! a sprite needs a name
+users puff
+= 4b9999ddff8391fe *u. -> [] []
+effect - smoke sprite texture ; textures ["puff","painted","beside.png","painted"]
+= 6ed1bd800bd5626d *u.
+users puff
+= 6ed1bd800bd5626d *u. -> [smoke] [beside.png]
+users painted
+= 6ed1bd800bd5626d *u. -> [smoke] [beside.png]
+users beside.png
+= 6ed1bd800bd5626d *u. -> [smoke] [beside.png]
+removesprite painted
+= 73a78d5368bcd6fd *u.
+removesprite gone
+= 73a78d5368bcd6fd *u.
+users painted
+= 73a78d5368bcd6fd *u. -> [smoke] [painted, beside.png]
+undo
+= 6ed1bd800bd5626d *ur.
+save saved-sprites.omfx
+= 6ed1bd800bd5626d ur.
+open saved-sprites.omfx
+= 6ed1bd800bd5626d .
+removesprite puff
+= ffa6b127d15a508d *u.
+# Files
+open library.omfx
+= ffa6b127d15a508d *u. ! library.omfx is a v1 particle library, not an FX document
+open broken.omfx
+= ffa6b127d15a508d *u. ! broken.omfx is a v1 particle library, not an FX document
+open broken-zip.omfx
+= ffa6b127d15a508d *u. ! damaged .omfx archive: not a zip archive: not a ZIP archive
+migrate library.omfx glow
+= 61be416ea34039c2 . -> glow, puff, rocket; texture 'gone.png' was not found; it stays a name for the host to resolve
+migrate library.omfx puff
+= 6fdaa209323c438d . -> glow, puff, rocket; texture 'gone.png' was not found; it stays a name for the host to resolve
+migrate library.omfx rocket
+= 595fb2e039bc12ab . -> glow, puff, rocket; texture 'gone.png' was not found; it stays a name for the host to resolve
+effect - rocket drag 1
+= 5621ed80ad70a44e *u.
+save saved-migrated.omfx
+= 5621ed80ad70a44e u.
+open saved-migrated.omfx
+= 5621ed80ad70a44e .
+migrate library-bad.omfx glow
+= 5621ed80ad70a44e . ! bad particle effect 'glow': glow: rate must be finite and >= 0
+migrate broken.omfx glow
+= 5621ed80ad70a44e . ! not a particle library: not valid JSON: unexpected character, expected a JSON value at byte 0

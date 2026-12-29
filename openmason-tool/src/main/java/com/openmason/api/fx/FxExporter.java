@@ -6,8 +6,8 @@ import java.util.List;
 /**
  * Turns an FX system into a game's own container (#102), whatever format the game ships. Engine and editor
  * stay game-neutral — they hand over the checked source ({@link FxExportInput}) and write the returned bytes where
- * the {@link FxExportTarget}'s file type says. Runs on the thread that exports (the UI thread for the Particles tab,
- * an MCP worker for agents); must not touch GL.
+ * the {@link FxExportTarget}'s file type says. Runs on the thread that exports (an MCP worker);
+ * must not touch GL.
  */
 @FunctionalInterface
 public interface FxExporter {

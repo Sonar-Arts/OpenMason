@@ -78,7 +78,8 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
       characters_(std::make_shared<CharacterWorkspace>(known_, session_, saving_)),
       graphs_(std::make_shared<GraphWorkspace>(known_, targets_, session_, preferences_, saving_)),
       animations_(std::make_shared<AnimationWorkspace>(known_, targets_, session_, saving_)),
-      textures_(std::make_shared<TextureWorkspace>(preferences_, saving_, dialog_)), faces_(*models_, *textures_, saving_, [this] { open_textures(); }),
+      textures_(std::make_shared<TextureWorkspace>(preferences_, saving_, dialog_)),
+      particles_(std::make_shared<FxWorkspace>(known_, targets_, saving_, dialog_, [this] { return folder(); })), faces_(*models_, *textures_, saving_, [this] { open_textures(); }),
       hub_(projects_, known_, dialog_,
            {[this](const fs::path& p) { open_path(p); },
             [this](const std::string& n, const fs::path& f, const ProjectTemplate& t, const std::string& g) { create_project(n, f, t, g); },
@@ -154,6 +155,8 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
     characters_->header_actions = header("Open Character", CharacterDocument::kExtension);
     graphs_->header_actions = header("Open Animation Graph", GraphDocument::kExtension);
     animations_->header_actions = header("Open Animation", AnimationDocument::kExtension);
+    particles_->header_actions = header("Open FX", fx::FxDocument::kExtension);
+    particles_->open_path = [this](const fs::path& p) { return open_path(p); };
     const auto pick_model = [this](std::string title, std::function<void(const fs::path&)> chosen) {
         auto extensions = model_extensions();
         extensions.emplace_back(CharacterDocument::kExtension);
@@ -254,6 +257,8 @@ void Editor::register_core() {
               "Character: characterize a model into an .omchar (roles, reference pose, chains, sockets, metrics)", "omchar");
     add_workspace(GraphWorkspace::kId, "Animation Graph", true, GraphWorkspace::kLayoutVersion, graphs_, "ANIMGRAPH",
               "Animation Graph: state machines, blend spaces and layers with a live preview and debugger", "omanimgraph");
+    add_workspace(FxWorkspace::kId, "Particles", true, FxWorkspace::kLayoutVersion, particles_, "PARTICLES",
+              "FX Editor: author .omfx FX systems (emitters, module stacks, graphs) with a live preview", "omfx");
     add_workspace(Viewer::kId, "Viewer", true, Viewer::kLayoutVersion, viewer_, "", "Viewer: look at the project's models and the game's", "");
     workspaces_.open(Viewer::kId);
     workspaces_.open(MeshWorkspace::kId);
@@ -392,6 +397,7 @@ void Editor::register_core() {
              {"animation.open", "Animation Editor", AnimationWorkspace::kId},
              {"character.open", "Character Editor", CharacterWorkspace::kId},
              {"graph.open", "Animation Graph Editor", GraphWorkspace::kId},
+             {"particles.open", "Particle Editor", FxWorkspace::kId},
              {"viewer.open", "Viewer", Viewer::kId}}) {
         command("Tools", id, title, "", [this, workspace] {
             in_hub_ = false;
@@ -529,6 +535,7 @@ void Editor::open_textures() {
 
 void Editor::drop(const std::vector<fs::path>& files) {
     if (!in_hub_ && workspaces_.active() == TextureWorkspace::kId) return textures_->drop(files);
+    if (!in_hub_ && workspaces_.active() == FxWorkspace::kId) return particles_->drop(files);
     for (const fs::path& f : files) open_path(f);
 }
 

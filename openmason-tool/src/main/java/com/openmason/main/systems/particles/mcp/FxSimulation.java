@@ -30,7 +30,7 @@ public final class FxSimulation {
 
     /** Most simulated seconds per call. */
     static final float MAX_SECONDS = 120f;
-    /** Particle budget of the simulated system (the Particle Editor preview's). */
+    /** Particle budget of the simulated system (as in the FX editor's preview). */
     static final int BUDGET = 60_000;
     static final float DT = 1f / 60f;
 

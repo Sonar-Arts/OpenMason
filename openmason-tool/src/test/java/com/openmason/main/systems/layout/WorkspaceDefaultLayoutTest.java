@@ -1,10 +1,7 @@
 package com.openmason.main.systems.layout;
 
-import com.openmason.api.Contributions;
 import com.openmason.api.workspace.WorkspaceDescriptor;
 import com.openmason.api.workspace.WorkspaceDock;
-import com.openmason.main.systems.particles.ParticleEditorWorkspace;
-import com.openmason.main.systems.services.StatusService;
 import com.openmason.main.systems.uiEditor.view.UiWorkspaceLayout;
 import imgui.ImGui;
 import imgui.ImGuiIO;
@@ -108,17 +105,6 @@ class WorkspaceDefaultLayoutTest {
         }
     }
 
-    private static ParticleEditorWorkspace particles() {
-        Contributions<WorkspaceDescriptor> workspaces = WorkspaceFixtures.builtins();
-        return new ParticleEditorWorkspace(null, new StatusService(), new WorkspaceState(workspaces));
-    }
-
-    @Test
-    void theParticlesLayoutDocksEveryPanel() {
-        ParticleEditorWorkspace fx = particles();
-        assertDocksEveryPanel("Particles", fx.panelWindows(), fx);
-    }
-
     @Test
     void theSceneLayoutDocksEveryPanel() {
         MainLayoutBuilder builder = new MainLayoutBuilder();
@@ -150,7 +136,7 @@ class WorkspaceDefaultLayoutTest {
     void aStaleArrangementHoldingNoneOfThePanelsIsReplacedByTheDefault() {
         Map<String, Integer> roots = staleArrangement(store -> new WorkspaceLayouts(store)); // production predicates
         int dockspace = roots.get("##dockspace");
-        for (String panel : particles().panelWindows()) {
+        for (String panel : UiWorkspaceLayout.PANEL_WINDOWS) {
             assertEquals(dockspace, roots.get(panel), "'" + panel + "' is docked, not left floating");
         }
         assertTrue(WorkspaceLayouts.holdsDockedWindow(dockspace));
@@ -160,19 +146,28 @@ class WorkspaceDefaultLayoutTest {
     void controlTheVersionRulesAloneLeaveThePanelsFloating() {
         Map<String, Integer> roots = staleArrangement(
                 store -> new WorkspaceLayouts(store, WorkspaceLayouts::isSplitDockspace));
-        for (String panel : particles().panelWindows()) {
+        for (String panel : UiWorkspaceLayout.PANEL_WINDOWS) {
             assertEquals(0, roots.get(panel), "the bug this guards against: '" + panel + "' floats");
         }
     }
 
     /**
-     * The Particles workspace meets a split arrangement an older version saved (its windows are never submitted
+     * The UI workspace's layout meets a split arrangement an older version saved (its windows are never submitted
      * again) while its version record already says current; returns where its panels end up after a few frames.
      */
     private Map<String, Integer> staleArrangement(java.util.function.Function<CurrentStore, WorkspaceLayouts> gate) {
-        ParticleEditorWorkspace fx = particles();
-        WorkspaceDescriptor ws = WorkspaceDescriptor.builder(ParticleEditorWorkspace.ID, "Particles")
-                .closable(true).layoutVersion(ParticleEditorWorkspace.LAYOUT_VERSION).dock(fx).build();
+        WorkspaceDock ui = new WorkspaceDock() {
+            @Override
+            public void buildDefaultLayout(int dockspaceId, float width, float height) {
+                new UiWorkspaceLayout().build(dockspaceId, width, height);
+            }
+
+            @Override
+            public List<String> panelWindows() {
+                return UiWorkspaceLayout.PANEL_WINDOWS;
+            }
+        };
+        WorkspaceDescriptor ws = WorkspaceDescriptor.builder(BuiltinWorkspaces.UI, "UI").layoutVersion(2).dock(ui).build();
         CurrentStore store = new CurrentStore();
         store.store(ws.id(), ws.layoutVersion());
         WorkspaceLayouts layouts = gate.apply(store);
@@ -184,14 +179,14 @@ class WorkspaceDefaultLayoutTest {
             imgui.internal.ImGui.dockBuilderSetNodeSize(id, W, H);
             ImInt left = new ImInt(), right = new ImInt();
             imgui.internal.ImGui.dockBuilderSplitNode(id, ImGuiDir.Left, 0.3f, left, right);
-            imgui.internal.ImGui.dockBuilderDockWindow("Particle Effects", left.get());
-            imgui.internal.ImGui.dockBuilderDockWindow("Particle Preview", right.get());
+            imgui.internal.ImGui.dockBuilderDockWindow("Old Panel", left.get());
+            imgui.internal.ImGui.dockBuilderDockWindow("Other Old Panel", right.get());
             imgui.internal.ImGui.dockBuilderFinish(id);
         });
 
         Map<String, Integer> roots = Map.of();
         for (int i = 0; i < 4; i++) {
-            roots = frame(fx.panelWindows(), id -> layouts.applyIfNeeded(ws, id, W, H));
+            roots = frame(ui.panelWindows(), id -> layouts.applyIfNeeded(ws, id, W, H));
         }
         return roots;
     }
