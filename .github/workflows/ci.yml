@@ -1,11 +1,11 @@
-# Open Mason CI: the tests a change affects on Linux, plus a per-platform job that builds the Cenda native
-# library (kernels + the mandatory Lua and Yoga UI hosts), runs its native tests, proves the Java side
-# loads it through the ABI handshake, runs the UI scripting suites against it, and packages the jars.
+# Open Mason CI. One job per platform builds everything native once (libraries, native tests, the C++ editor), runs the native tests,
+# proves the Java side loads the libraries through the ABI handshake, runs the UI scripting suites against them, and packages the
+# jars. The Linux one also runs the Java tests a change affects. Compiled files are kept between runs (compiler-cache).
 #
 # UI scripting and layout have no Java fallback, so a platform that cannot build or load the library
 # turns its job red (the UI suites fail, never skip, without it), and the packaging check refuses an
 # engine-core jar that comes out without natives/<platform>/. Publishing is publish.yml: on a
-# push to main, the `publish` job below calls it once every other job passed.
+# push to main, the `publish` job below calls it once every other job passed, and it ships the libraries built and tested here.
 name: ci
 
 on:
@@ -27,81 +27,6 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  test:
-    name: tests (Linux)
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: ./.github/actions/native-toolchain
-
-      - uses: ./.github/actions/cenda-deps-cache
-
-      - name: Skia system libraries
-        # MasonPaint links freetype, GL and EGL (the Skia it embeds is Skija's build), and libskija.so needs
-        # them plus fontconfig at run time, even for CPU raster surfaces. The bare runner has no GL or EGL.
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libfontconfig1 libfreetype6
-
-      - name: Window system headers
-        # What GLFW needs to build the platform layer (cenda/native/platform).
-        run: sudo apt-get install -y -q --no-install-recommends xorg-dev libwayland-dev libxkbcommon-dev
-
-      - name: Configure Cenda (release)
-        uses: ./.github/actions/cenda-configure
-        with:
-          options: -DBUILD_TESTING=OFF
-
-      - name: Build Cenda
-        working-directory: openmason-engine/cenda
-        # With a number: Make otherwise starts every compiler at once, and the runner is out of memory.
-        run: cmake --build --preset release --parallel 4
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "25"
-          cache: maven
-
-      - name: Restore the test-impact records
-        # What each test class used when it last passed (Testing/impact.py): the newest from this branch, else
-        # from main. Without them every test runs once.
-        uses: actions/cache/restore@v6
-        with:
-          path: |
-            ~/.local/state/openmason-tests/impact
-            !~/.local/state/openmason-tests/impact/records
-          key: test-impact-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: test-impact-${{ runner.os }}-
-
-      - name: Test harness (what the change affects)
-        # Same runner as local development; --report writes the Markdown summary even on a build failure.
-        # Data-intensive and slow tests never run here: the runner refuses --data and --slow on CI.
-        run: Testing/run-tests.sh affected --report "${{ runner.temp }}/test-report.md"
-
-      - name: Keep the test-impact records
-        # Also after a failure: the classes that passed need not run again, the red ones have no record.
-        if: always()
-        uses: actions/cache/save@v6
-        with:
-          path: |
-            ~/.local/state/openmason-tests/impact
-            !~/.local/state/openmason-tests/impact/records
-          key: test-impact-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-
-      - name: Test summary
-        if: always()
-        run: cat "${{ runner.temp }}/test-report.md" >> "$GITHUB_STEP_SUMMARY" || true
-
-      - name: Upload test reports on failure
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: surefire-linux
-          path: |
-            openmason-engine/*/target/surefire-reports/
-            openmason-engine/samples/*/target/surefire-reports/
-
   platform:
     name: natives + package (${{ matrix.os }})
     strategy:
@@ -122,8 +47,12 @@ jobs:
 
       - uses: ./.github/actions/cenda-deps-cache
 
+      - uses: ./.github/actions/compiler-cache
+        id: compiler-cache
+
       - name: Skia system libraries (Linux)
-        # Needed to LINK MasonPaint (freetype, GL, EGL) and to run Skija (those plus fontconfig).
+        # Needed to LINK MasonPaint (the Skia it embeds is Skija's build: freetype, GL, EGL) and to run Skija (those plus
+        # fontconfig), even for CPU raster surfaces. The bare runner has no GL or EGL.
         if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libfontconfig1 libfreetype6
 
@@ -142,6 +71,20 @@ jobs:
         working-directory: openmason-engine/cenda
         # With a number: Make otherwise starts every compiler at once, and the runner is out of memory.
         run: cmake --build --preset release --parallel 4
+
+      - name: What the compiler cache saved
+        # Then without what no build has used for a day: this one used all it needs.
+        run: |
+          ccache --show-stats
+          ccache --evict-older-than 1d > /dev/null
+
+      - name: Keep the compiler cache
+        # Also when the build failed: what did compile need not be compiled again.
+        if: always() && github.ref == 'refs/heads/main' && steps.compiler-cache.outputs.key != '' && steps.compiler-cache.outputs.fresh != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ${{ steps.compiler-cache.outputs.key }}
 
       - name: Native tests
         working-directory: openmason-engine/cenda
@@ -179,8 +122,6 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-          # Not the key of the `tests (Linux)` job: that one never packages, finishes first and would save a
-          # cache without the packaging plugins, which this job would then download on every run.
           # publish.yml's deploy job uses the same paths, so it restores this cache.
           cache-dependency-path: |
             **/pom.xml
@@ -191,6 +132,38 @@ jobs:
           mvn -B -q -ntp -pl openmason-engine/engine-core,openmason-engine/engine-ui -am test
           -Dtest='CendaKernelsTest,NetworkTest,SoundSystemTest,InputBindingTest,FixedStepTest,WindowBindingTest,CendaLua*Test,CendaFlexTest,UiNativeHealthTest,Script*Test,MinigameBenchmarkTest'
           -Dsurefire.failIfNoSpecifiedTests=false -DexcludedGroups=slow,data
+
+      - name: Restore the test-impact records
+        if: matrix.os == 'ubuntu-latest'
+        # What each test class used when it last passed (Testing/impact.py): the newest from this branch, else
+        # from main. Without them every test runs once.
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.local/state/openmason-tests/impact
+            !~/.local/state/openmason-tests/impact/records
+          key: test-impact-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: test-impact-${{ runner.os }}-
+
+      - name: Test harness (what the change affects)
+        if: matrix.os == 'ubuntu-latest'
+        # Same runner as local development; --report writes the Markdown summary even on a build failure.
+        # Data-intensive and slow tests never run here: the runner refuses --data and --slow on CI.
+        run: Testing/run-tests.sh affected --report "${{ runner.temp }}/test-report.md"
+
+      - name: Keep the test-impact records
+        # Also after a failure: the classes that passed need not run again, the red ones have no record.
+        if: always() && matrix.os == 'ubuntu-latest'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.local/state/openmason-tests/impact
+            !~/.local/state/openmason-tests/impact/records
+          key: test-impact-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Test summary
+        if: always() && matrix.os == 'ubuntu-latest'
+        run: cat "${{ runner.temp }}/test-report.md" >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Package (engine, Cenda SDK)
         # -DskipTests still compiles the test sources, so broken tests fail the build.
@@ -266,15 +239,33 @@ jobs:
         with:
           name: surefire-${{ matrix.os }}
           path: |
-            openmason-engine/engine-core/target/surefire-reports/
-            openmason-engine/engine-ui/target/surefire-reports/
+            openmason-engine/*/target/surefire-reports/
+            openmason-engine/samples/*/target/surefire-reports/
+
+      - name: Libraries for publish.yml
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: ./.github/actions/stage-natives
+
+  # The Java tests run in the ubuntu-latest job above. main's ruleset still requires a check of this name, which has to report on every
+  # pull request; take the job out together with that entry.
+  test:
+    name: tests (Linux)
+    needs: platform
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The platform jobs passed
+        run: '[[ "${{ needs.platform.result }}" == success ]]'
 
   # Snapshot publish (publish.yml) for a push to main of this repo, only after every job above passed.
   # Pushes come from people with write access, never forks, and the build is this push's own commit.
   publish:
-    needs: [test, platform]
+    needs: platform
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write   # publish.yml's GitHub Release step (tags only; granted for the reusable workflow)
       packages: write   # GitHub Packages
     uses: ./.github/workflows/publish.yml
+    with:
+      prebuilt: true
