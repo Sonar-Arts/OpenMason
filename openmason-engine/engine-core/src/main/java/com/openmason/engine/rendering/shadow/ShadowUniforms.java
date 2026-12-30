@@ -4,7 +4,7 @@ import com.openmason.engine.rendering.shaders.ShaderProgram;
 import org.joml.Vector3f;
 
 /**
- * Applies the {@link ShadowGlsl} uniform block to a shader. Uses the tolerant
+ * Applies the {@code shaders/shadow/csm_uniforms.glsl} uniform block to a shader. Uses the tolerant
  * auto-registering setters so shaders that declare but never call the shadow
  * functions (uniforms optimized out) don't crash.
  *

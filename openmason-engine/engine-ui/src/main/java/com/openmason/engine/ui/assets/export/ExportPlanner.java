@@ -20,7 +20,7 @@ import java.util.Map;
  * unlisted references), a required dependency nothing provides, a component needing a shared
  * dependency the table lacks, recursive composition, a collected-entry name collision, a
  * font or sound that would be redistributed without licence provenance, and a sprite reference
- * to a missing or invalid region ({@link SpriteChecks}, #294).
+ * to a missing or invalid region (#294).
  */
 public final class ExportPlanner {
 

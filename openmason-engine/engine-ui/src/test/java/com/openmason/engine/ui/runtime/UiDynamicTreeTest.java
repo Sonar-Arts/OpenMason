@@ -2,7 +2,6 @@ package com.openmason.engine.ui.runtime;
 
 import com.openmason.engine.ui.paint.MasonPaint;
 import com.openmason.engine.format.omui.OmuiArchive;
-import com.openmason.engine.format.omui.UiSamples;
 import com.openmason.engine.format.omui.UiValue;
 import com.openmason.engine.format.omui.ValueType;
 import com.openmason.engine.ui.runtime.UiRuntimeDiagnostic.Code;
@@ -239,67 +238,4 @@ class UiDynamicTreeTest {
     }
 
     // ── references ──────────────────────────────────────────────────────────
-
-    @Test
-    void renameAndReparentKeepEveryIdentityReferenceResolving() throws Exception {
-        OmuiArchive pause = UiSamples.pauseMenu();
-        UiRuntimeContext ctx = UiRuntimeContext.basic().withSource(UiDocumentSource.of(
-            Map.of(UiSamples.BUTTON_ID, UiSamples.stoneButton()), Map.of(UiSamples.THEME_ID, sheet("stone"))));
-        List<UiReferences.Reference> refs = UiReferences.identityReferences(pause);
-        assertTrue(refs.stream().anyMatch(r -> r.kind() == UiReferences.Kind.CLIP_TRACK && r.targetKey().equals("panel")));
-        assertTrue(refs.stream().anyMatch(r -> r.kind() == UiReferences.Kind.GRAPH_TARGET && r.targetKey().equals("resume")));
-        assertTrue(refs.stream().anyMatch(r -> r.kind() == UiReferences.Kind.OVERRIDE && r.targetKey().equals("quit/button")));
-
-        // Rename the panel and the resume button, and move resume into a new group box.
-        var root = pause.document().root();
-        var panel = root.children().getFirst();
-        var resume = panel.children().get(1);
-        var renamedResume = new com.openmason.engine.format.omui.UiNode(resume.id(), "continueButton", resume.type(),
-            resume.typeVersion(), resume.classes(), resume.props(), resume.style(), resume.dataSource(), resume.bindings(),
-            resume.instance(), resume.children(), resume.unknown());
-        var group = com.openmason.engine.format.omui.UiNode.of("group", "Box", List.of(renamedResume));
-        List<com.openmason.engine.format.omui.UiNode> kids = new java.util.ArrayList<>(panel.children());
-        kids.set(1, group);
-        var renamedPanel = new com.openmason.engine.format.omui.UiNode(panel.id(), "mainPanel", panel.type(),
-            panel.typeVersion(), panel.classes(), panel.props(), panel.style(), panel.dataSource(), panel.bindings(),
-            panel.instance(), kids, panel.unknown());
-        OmuiArchive edited = pause.withDocument(new com.openmason.engine.format.omui.UiDocument(
-            root.withChildren(List.of(renamedPanel)), pause.document().styleSheets(), pause.document().codeBehind(),
-            pause.document().component(), pause.document().unknown()));
-
-        Map<OmuiArchive, String> parentOfResume = new java.util.LinkedHashMap<>();
-        parentOfResume.put(pause, "panel");
-        parentOfResume.put(edited, "group");
-        parentOfResume.forEach((doc, parent) -> {
-            UiDocumentInstance ui = UiDocumentInstance.instantiate(doc, ctx);
-            ui.resolveStyles();
-            assertEquals(List.of(), UiReferences.unresolved(ui), "every clip, graph and override reference resolves");
-            assertEquals("Resume Game", ui.find("resume/label").text("text"), "bindings follow the node");
-            assertEquals(parent, ui.find("resume").parent().key(), "same key, new parent");
-        });
-
-        UiReferences.RenameImpact impact = UiReferences.renameImpact(pause, "panel", "mainPanel");
-        assertEquals("panel", impact.oldName());
-        assertEquals(List.of("pause#rules/1"), impact.ruleChanges(), "#panel > Label.title is the one rule naming it");
-        assertEquals("#mainPanel > Label.title", impact.rewrittenSheets().get("pause").rules().get(1).selector());
-        UiReferences.RenameImpact scripts = UiReferences.renameImpact(pause, "resume", "continueButton");
-        assertEquals(1, scripts.scriptMentions().size(), "Lua ui.q(\"#resume\") is reported, never rewritten");
-        assertTrue(scripts.scriptMentions().getFirst().startsWith("pause:"));
-        assertTrue(scripts.rewrittenSheets().isEmpty());
-    }
-
-    @Test
-    void unresolvedReferencesAreReported() throws Exception {
-        OmuiArchive pause = UiSamples.pauseMenu();
-        var root = pause.document().root();
-        var panel = root.children().getFirst();
-        var noPanel = root.withChildren(List.of(com.openmason.engine.format.omui.UiNode.of("other", "Box", panel.children())));
-        OmuiArchive broken = pause.withDocument(new com.openmason.engine.format.omui.UiDocument(noPanel,
-            pause.document().styleSheets(), pause.document().codeBehind(), null, Map.of()));
-        UiDocumentInstance ui = UiDocumentInstance.instantiate(broken, UiRuntimeContext.basic().withSource(
-            UiDocumentSource.of(Map.of(UiSamples.BUTTON_ID, UiSamples.stoneButton()), Map.of())));
-        assertTrue(UiReferences.unresolved(ui).stream().anyMatch(d -> d.element().equals("panel")),
-            "the open clip animates a node that no longer exists");
-        assertTrue(UiReferences.unresolved(ui).stream().allMatch(d -> d.code() == Code.OVERRIDE_TARGET_MISSING));
-    }
 }

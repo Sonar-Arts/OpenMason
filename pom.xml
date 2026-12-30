@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Open Mason: the game-agnostic engine (engine-core, engine-ui, engine-voxel, engine-modeling) and the editor tool.
+<!-- Open Mason: the game-agnostic engine (engine-core, engine-ui, engine-voxel, engine-platform) as Java
+     modules over its native core. The editor is C++ (openmason-engine/cenda/apps/editor) and no part of this build.
      Moved out of the Stonebreak monorepo with its history (Stonebreak #388, epic #390 P7).
 
      Versioning (Maven "CI friendly" versions): the version is ${revision}, 0.1.0-SNAPSHOT by default.
@@ -17,7 +18,7 @@
     <packaging>pom</packaging>
 
     <name>Open Mason</name>
-    <description>Game-agnostic voxel engine and asset editor</description>
+    <description>Game-agnostic voxel engine</description>
     <url>https://github.com/Sonar-Arts/OpenMason</url>
 
     <licenses>
@@ -49,8 +50,7 @@
     </distributionManagement>
 
     <modules>
-        <module>openmason-engine</module> <!-- aggregator: engine-core, engine-ui, engine-voxel, engine-modeling, cenda (glue + native SDK), samples -->
-        <module>openmason-tool</module>
+        <module>openmason-engine</module> <!-- aggregator: engine-core, engine-ui, engine-voxel, engine-platform, cenda (glue + native SDK), samples -->
     </modules>
 
     <properties>

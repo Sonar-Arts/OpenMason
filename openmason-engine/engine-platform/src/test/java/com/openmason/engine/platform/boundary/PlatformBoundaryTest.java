@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The platform layer stays game-agnostic (#96): no compiled class refers to the game, the Open Mason
- * tool, the voxel or modeling modules, and none carries Stonebreak content (titles, app ids, its
+ * tool, the voxel module, and none carries Stonebreak content (titles, app ids, its
  * {@code Settings}). Scans bytecode, so reflection strings count and comments do not. The legacy
  * {@code stonebreak.<key>} property spellings are read through {@code EngineProperties}, which builds
  * them at runtime, so they never appear here as constants.
@@ -25,8 +25,7 @@ class PlatformBoundaryTest {
     private static final List<String> FORBIDDEN = List.of(
             "com/stonebreak/", "com.stonebreak.",
             "com/openmason/main/", "com.openmason.main.",
-            "com/openmason/engine/voxel/", "com.openmason.engine.voxel.",
-            "com/openmason/engine/modeling/", "com.openmason.engine.modeling.");
+            "com/openmason/engine/voxel/", "com.openmason.engine.voxel.");
 
     @Test
     void platformClassesNeverReferenceTheGameTheToolOrOtherModules() throws Exception {

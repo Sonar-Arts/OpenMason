@@ -13,7 +13,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static com.openmason.engine.ui.runtime.UiDocs.box;
 import static com.openmason.engine.ui.runtime.UiDocs.label;
@@ -105,12 +107,30 @@ final class ScriptSamples {
             .style("justify-content", "center").style("picking-mode", "ignore").kids(panel);
         OmuiArchive doc = UiDocs.declare(screen(GRAPH_PAUSE_ID, root), List.of(), "stonebreak:network.resync@1",
             "stonebreak:screen.pause@1", "stonebreak:session@1");
-        // Laid out the way the editor's Arrange would, so the sample opens readable in the graph window.
-        com.openmason.engine.ui.graph.edit.GraphEditor layout = com.openmason.engine.ui.graph.edit.GraphEditor.open(
-            doc.withGraph(pauseGraph()), "pause", com.openmason.engine.ui.runtime.UiDocumentSource.EMPTY);
-        layout.arrange("");
-        layout.arrange("display_if");
-        return layout.document().withEditorEntry("editor/fixtures.json", UiBytes.utf8(PAUSE_FIXTURE));
+        return doc.withGraph(arranged(pauseGraph())).withEditorEntry("editor/fixtures.json", UiBytes.utf8(PAUSE_FIXTURE));
+    }
+
+    /** Where the graph's nodes lie in the editor: "id x y". Tidied up there once, so that the sample opens readable. */
+    private static final String PAUSE_LAYOUT = """
+        audited 1260 1275, busy 280 600, count 1120 750, fade_in 840 1800, fade_out 280 300,
+        focus_resume 1680 1800, green 1680 600, hide 280 1800, lower 560 1800, on_quit 0 0, on_resume 0 300,
+        on_resync 0 600, online_changed 0 1500, online_now 1260 2025, opened 0 1800, quit 280 0, red 1400 600,
+        report 1260 975, resume 560 300, resync 560 600, show_fail 1120 600, show_ok 1400 750,
+        show_resync 1400 1800, slide_in 1120 1800, total 1260 1125, track_resync 280 1500, why 980 975,
+        worked 840 600""";
+    private static final String DISPLAY_IF_LAYOUT = "entry 0 0, pick 0 300, result 280 300";
+
+    private static UiGraph arranged(UiGraph g) {
+        List<UiGraph.GraphFunction> functions = g.functions().stream().map(f -> new UiGraph.GraphFunction(f.id(), f.inputs(),
+            f.outputs(), at(f.nodes(), DISPLAY_IF_LAYOUT), f.edges(), f.unknown())).toList();
+        return new UiGraph(g.id(), g.variables(), at(g.nodes(), PAUSE_LAYOUT), g.edges(), functions, g.unknown());
+    }
+
+    private static List<UiGraph.GraphNode> at(List<UiGraph.GraphNode> nodes, String layout) {
+        Map<String, String[]> places = new HashMap<>();
+        for (String place : layout.strip().split(",\\s*")) places.put(place.split(" ")[0], place.split(" "));
+        return nodes.stream().map(n -> new UiGraph.GraphNode(n.id(), n.kind(), n.kindVersion(),
+            Double.parseDouble(places.get(n.id())[1]), Double.parseDouble(places.get(n.id())[2]), n.inputs(), n.props(), n.unknown())).toList();
     }
 
     static UiGraph pauseGraph() {

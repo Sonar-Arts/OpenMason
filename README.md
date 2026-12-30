@@ -9,10 +9,15 @@ Open Mason is a game-agnostic engine and toolset, developed in tandem with [Ston
 
 ## Running Open Mason
 
-Currently, no builds of Open Mason are available due to how early on the project we are. However, the easiest and currently recommended way to run it is by following the below instructions:
+There is no release yet. Every commit that passes CI has the editor packaged for Linux and Windows among the artifacts of its [CI run](https://github.com/Sonar-Arts/OpenMason/actions/workflows/ci.yml) (you need to be signed in to GitHub to download them).
 
-1. Download Intellij IDEA Community Edition here: [IntelliJ IDEA Download Page](https://www.jetbrains.com/idea/download/?section=windows)
-2. Clone the repo through [git](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) or IDEA's git [integration](https://www.jetbrains.com/help/idea/using-git-integration.html)
-3. Build the native library with `openmason-engine/cenda/setup-cenda.sh`, then build using Maven and run through the IDE.
+To build it yourself you need a C++23 compiler, CMake 3.25 or newer and Git; on Linux also `xorg-dev libwayland-dev libxkbcommon-dev libfreetype-dev libegl-dev libgl-dev`:
+
+```
+cd openmason-engine/cenda
+apps/editor/run.sh
+```
+
+It builds what changed, then starts the editor. The Java engine modules are for games on Open Mason; the editor does not need them.
 
 Engine artifacts are published to [GitHub Packages](https://github.com/orgs/Sonar-Arts/packages?repo_name=OpenMason).

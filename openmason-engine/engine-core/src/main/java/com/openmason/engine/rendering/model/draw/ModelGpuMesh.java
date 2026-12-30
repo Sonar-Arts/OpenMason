@@ -118,7 +118,7 @@ public final class ModelGpuMesh implements AutoCloseable {
         return has(HAS_MORPH_NORMALS);
     }
 
-    /** True when some vertices need the skinned normal rings ({@link ModelNormalGlsl}, OpenMason #180). */
+    /** True when some vertices need the skinned normal rings ({@code shaders/model/normal.glsl}, OpenMason #180). */
     public boolean hasNormalRings() {
         return has(HAS_RINGS);
     }
@@ -128,7 +128,7 @@ public final class ModelGpuMesh implements AutoCloseable {
         return texture(INFLUENCES);
     }
 
-    /** The shape keys' record buffer texture ({@link ModelMorphGlsl#DELTAS_UNIT}); 0 without morphs. */
+    /** The shape keys' record buffer texture ({@code shaders/model/morph.glsl}); 0 without morphs. */
     public int morphRecordTexture() {
         return texture(RECORDS);
     }
@@ -197,7 +197,7 @@ public final class ModelGpuMesh implements AutoCloseable {
     }
 
     /**
-     * Per-vertex octahedral normals (2 x int16 a vertex, {@link ModelNormalGlsl}; {@link ModelNormalGlsl#FLAT} marks a
+     * Per-vertex octahedral normals (2 x int16 a vertex, {@code shaders/model/normal.glsl}; its "flat" value marks a
      * flat-shaded corner). Null (or empty) removes them: every corner then shades flat.
      */
     public void updateNormals(short[] octNormals) {

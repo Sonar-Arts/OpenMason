@@ -46,10 +46,8 @@ STATE_NAME = "openmason-tests"
 MODULES = ["openmason-engine/engine-core",
            "openmason-engine/engine-ui",
            "openmason-engine/engine-voxel",
-           "openmason-engine/engine-modeling",
            "openmason-engine/engine-platform",
-           "openmason-engine/samples/core-consumer",
-           "openmason-tool"]
+           "openmason-engine/samples/core-consumer"]
 # Where the native libraries the tests load were built: {CMake target: folders to look in, first match wins}.
 NATIVE_BUILDS = {
     "cenda_kernels": [ROOT / "openmason-engine/cenda/build/release/native/kernels"],

@@ -4,7 +4,7 @@
 #
 # UI scripting and layout have no Java fallback, so a platform that cannot build or load the library
 # turns its job red (the UI suites fail, never skip, without it), and the packaging check refuses an
-# engine-core or tool jar that comes out without natives/<platform>/. Publishing is publish.yml: on a
+# engine-core jar that comes out without natives/<platform>/. Publishing is publish.yml: on a
 # push to main, the `publish` job below calls it once every other job passed.
 name: ci
 
@@ -97,7 +97,6 @@ jobs:
           path: |
             openmason-engine/*/target/surefire-reports/
             openmason-engine/samples/*/target/surefire-reports/
-            openmason-tool/target/surefire-reports/
 
   platform:
     name: natives + package (${{ matrix.os }})
@@ -130,10 +129,10 @@ jobs:
         run: sudo apt-get install -y -q --no-install-recommends xorg-dev libwayland-dev libxkbcommon-dev
 
       - name: Configure Cenda (release)
-        # The editor program is built on Linux; its core and that core's tests everywhere.
+        # With the editor program, on every platform: people install it from here (publish.yml).
         uses: ./.github/actions/cenda-configure
         with:
-          options: -DMASON_BUILD_EDITOR=${{ runner.os == 'Linux' && 'ON' || 'OFF' }}
+          options: -DMASON_BUILD_EDITOR=ON -DMASON_HTTPS=OFF
 
       - name: Build Cenda
         working-directory: openmason-engine/cenda
@@ -145,6 +144,31 @@ jobs:
         timeout-minutes: 10
         # Independent processes, run side by side (the runners have 3 to 4 cores).
         run: ctest --preset release --parallel 4
+
+      - name: Package the editor
+        working-directory: openmason-engine/cenda
+        run: |
+          cpack --preset release-editor -B "$RUNNER_TEMP/editor"
+          rm -rf "$RUNNER_TEMP/editor/_CPack_Packages"
+          ls -la "$RUNNER_TEMP/editor"
+
+      - name: The packaged editor starts
+        # What it says about itself needs no window; that it answers proves the libraries beside it are found.
+        run: |
+          mkdir "$RUNNER_TEMP/unpacked" && cd "$RUNNER_TEMP/unpacked"
+          case "${{ runner.os }}" in
+            Linux) tar xzf "$RUNNER_TEMP"/editor/*.tar.gz && ./*/bin/openmason --help ;;
+            Windows) 7z x -bso0 "$RUNNER_TEMP"/editor/*.zip && ./*/openmason.exe --help ;;
+          esac
+
+      - uses: actions/upload-artifact@v7
+        # To try a commit's editor without building it.
+        with:
+          name: editor-${{ matrix.os }}
+          path: ${{ runner.temp }}/editor/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
 
       - uses: actions/setup-java@v6
         with:
@@ -161,10 +185,10 @@ jobs:
       - name: Java handshake + UI scripting suites
         run: >
           mvn -B -q -ntp -pl openmason-engine/engine-core,openmason-engine/engine-ui -am test
-          -Dtest='CendaKernelsTest,CendaLua*Test,CendaFlexTest,UiNativeHealthTest,Script*Test,MinigameBenchmarkTest,UiApiSurfaceTest,MasonPaintSpikeTest'
+          -Dtest='CendaKernelsTest,CendaLua*Test,CendaFlexTest,UiNativeHealthTest,Script*Test,MinigameBenchmarkTest'
           -Dsurefire.failIfNoSpecifiedTests=false -DexcludedGroups=slow,data
 
-      - name: Package (engine, Cenda SDK, tool)
+      - name: Package (engine, Cenda SDK)
         # -DskipTests still compiles the test sources, so broken tests fail the build.
         run: mvn -B -ntp package -DskipTests
 
@@ -176,7 +200,7 @@ jobs:
         uses: ./.github/actions/maven-deploy-plugins
 
       - name: Verify natives are packaged
-        # engine-core's copy-resources step skips a missing library silently (tool-only local builds),
+        # engine-core's copy-resources step skips a missing library silently (Java-only local builds),
         # so check every jar that ships it. The platform dir must match NativeLibraryExtractor's.
         run: |
           case "${{ runner.os }}" in
@@ -191,8 +215,7 @@ jobs:
           esac
           entry="natives/$os-$arch/$lib"
           status=0
-          for jar in openmason-engine/engine-core/target/openmason-engine-core-*.jar \
-                     openmason-tool/target/openmason-tool-*-shaded.jar; do
+          for jar in openmason-engine/engine-core/target/openmason-engine-core-*.jar; do
             case "$jar" in *-sources.jar) continue ;; esac
             if [[ ! -f "$jar" ]]; then
               echo "::error::expected jar not found: $jar"; status=1
@@ -202,10 +225,9 @@ jobs:
               echo "::error::$jar is missing $entry"; status=1
             fi
           done
-          # MasonPaint (Skia) ships in engine-ui, and with it in the tool.
+          # MasonPaint (Skia) ships in engine-ui.
           entry="natives/$os-$arch/$paint"
-          for jar in openmason-engine/engine-ui/target/openmason-engine-ui-*.jar \
-                     openmason-tool/target/openmason-tool-*-shaded.jar; do
+          for jar in openmason-engine/engine-ui/target/openmason-engine-ui-*.jar; do
             case "$jar" in *-sources.jar) continue ;; esac
             if [[ ! -f "$jar" ]]; then
               echo "::error::expected jar not found: $jar"; status=1

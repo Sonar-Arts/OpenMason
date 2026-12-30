@@ -24,7 +24,7 @@ import java.util.TreeMap;
 /**
  * One {@code .omfx} v2 document (OM #101): the engine-owned, game-neutral source of an FX system — what the editor
  * opens and saves, and what game plugins export their shipped containers from (#102). Read and written by
- * {@link OmfxCodec}; v1 particle libraries become documents through {@link OmfxMigration}.
+ * {@link OmfxCodec}; v1 particle libraries become documents in the editor.
  *
  * <p>The document is self-contained: the system's sprites ({@link #sprites}) and embedded sound samples
  * ({@link #soundFiles}) travel inside it, and game data rides along untouched — namespaced manifest

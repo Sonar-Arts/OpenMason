@@ -274,7 +274,7 @@ public final class CharacterDefinition implements AutoCloseable {
         setString(CendaCharacter.FIELD_MODEL_REF, modelRef);
     }
 
-    /** The appearance section as minified JSON ("" = none): its slots, resolved by {@link Appearance} (#162). */
+    /** The appearance section as minified JSON ("" = none): its slots, resolved natively (#162). */
     public String appearanceJson() {
         return getString(CendaCharacter.FIELD_APPEARANCE);
     }
@@ -952,7 +952,7 @@ public final class CharacterDefinition implements AutoCloseable {
     public static final int MIRROR_SOCKETS = 1 << 2;
 
     /**
-     * The {@link CharacterOverlay}{@code .ROLE_*} state bits of every profile role (in profile order), from
+     * The {@code ROLE_*} state bits ({@code cc_*}) of every profile role (in profile order), from
      * {@link #validate}; rig may be null (no geometry checks).
      */
     public int[] roleStates(Rig rig, CharacterProfile profile) {

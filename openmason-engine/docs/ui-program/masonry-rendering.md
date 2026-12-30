@@ -129,21 +129,16 @@ the texture stays the caller's, and the raster read-back.
   not depend on the target. At non-integer scales, framebuffers of different heights round texel-boundary ties
   differently (#283).
 
-## 6. Editor preview (`openmason-tool` `systems/uiPreview`)
+## 6. Editor preview (`cenda/apps/editor` `src/view/ui_surface`)
 
-`MasonryPreview` paints a frame and shows it as an ImGui image with an invisible button over it. It has two paths:
-- **GPU**: `GpuMasonryBackend` draws into an `OffscreenFramebuffer`. The output is pixel-identical to the game
-  window, and state is restored around the paint.
-- **Raster** (the panel default): `RasterMasonryBackend` plus `RasterTextureUpload` via `glTexSubImage2D`.
-  Use it when the window may be popped out: Mesa/XWayland flickers FBO-rendered textures sampled from a shared
-  context, but not uploaded ones.
+Two paths:
+- **GPU**: drawn into an offscreen framebuffer. The output is pixel-identical to the game window, and state is restored around the paint.
+- **Raster** (the panel default): painted on the CPU and uploaded. Use it when the window may be popped out: Mesa/XWayland flickers
+  FBO-rendered textures sampled from a shared context, but not uploaded ones.
 
-The painter fills an opaque backdrop first, so ImGui's straight-alpha blend shows the premultiplied frame
-unchanged. A transparent preview would need `(ONE, ONE_MINUS_SRC_ALPHA)`; #283 measured the default blend
-darkening translucent edges by up to 40 levels.
-
-Since #210 only the pictures the `ui_*` tools take go through it. The canvas of the editor is C++: `cenda/apps/editor`
-`src/view/ui_surface`, with the same two paths. Pointer input is converted apart from drawing (`PreviewInput`, `uidoc/stage.hpp`).
+The painter fills an opaque backdrop first, so ImGui's straight-alpha blend shows the premultiplied frame unchanged. A transparent
+preview would need `(ONE, ONE_MINUS_SRC_ALPHA)`; #283 measured the default blend darkening translucent edges by up to 40 levels.
+Pointer input is converted apart from drawing (`uidoc/stage.hpp`).
 
 ## 7. Evidence
 

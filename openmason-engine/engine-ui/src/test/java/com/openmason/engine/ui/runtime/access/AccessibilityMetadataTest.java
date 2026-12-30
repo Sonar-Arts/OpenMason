@@ -14,20 +14,11 @@ import com.openmason.engine.format.sbui.SbuiArchive;
 import com.openmason.engine.format.sbui.SbuiExporter;
 import com.openmason.engine.format.sbui.SbuiReader;
 import com.openmason.engine.format.sbui.SbuiWriter;
-import com.openmason.engine.ui.runtime.UiDocs;
-import com.openmason.engine.ui.runtime.UiDocumentInstance;
-import com.openmason.engine.ui.runtime.UiElement;
-import com.openmason.engine.ui.runtime.UiMetrics;
-import com.openmason.engine.ui.runtime.UiRuntimeContext;
-import com.openmason.engine.ui.runtime.input.InputDevice;
-import com.openmason.engine.ui.runtime.input.UiActionMap;
-import com.openmason.engine.ui.runtime.input.UiInputRouter;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static com.openmason.engine.ui.runtime.UiDocs.box;
 import static com.openmason.engine.ui.runtime.UiDocs.label;
@@ -36,7 +27,6 @@ import static com.openmason.engine.ui.runtime.UiDocs.rule;
 import static com.openmason.engine.ui.runtime.UiDocs.screen;
 import static com.openmason.engine.ui.runtime.UiDocs.sheet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -104,73 +94,5 @@ class AccessibilityMetadataTest {
         assertEquals(UiValue.of("Rename world"), dialog.props().get("accessibleName"));
         assertEquals(UiValue.of("modal"), dialog.props().get("focusScope"));
         assertEquals(doc.document().root(), read.source().document().root(), "the game reads what the editor wrote");
-    }
-
-    @Test
-    void theTreeExposesRolesNamesValuesAndStates() {
-        try (UiDocumentInstance ui = UiDocumentInstance.instantiate(dialog(true),
-            UiRuntimeContext.basic().withMeasurer(UiDocs.FIXED_TEXT))) {
-            ui.setMetrics(UiMetrics.of(400, 300, 1));
-            ui.update();
-            UiInputRouter router = new UiInputRouter(ui);
-            router.sync();
-            ui.update();
-            AccessibleNode root = AccessibilityTree.snapshot(ui, InputDevice.KEYBOARD);
-            AccessibleNode dialog = find(root, "dialog");
-            assertEquals("dialog", dialog.role());
-            assertEquals("Rename world", dialog.name());
-            assertTrue(dialog.states().contains("modal"));
-            AccessibleNode name = find(root, "name");
-            assertEquals("text-field", name.role());
-            assertEquals("World name", name.name(), "a field without a name is named by its placeholder");
-            assertEquals("Letters and digits only", name.description());
-            assertTrue(name.states().contains("status:warning"), "status is a state, not only a colour");
-            assertTrue(name.states().contains("focused"), "the modal focused its first field");
-            AccessibleNode save = find(root, "save");
-            assertEquals("Save world", save.name(), "a button is named by its labels");
-            assertEquals(List.of("Enter: Save"), save.hints());
-            assertEquals("*******", find(root, "pw").value(), "passwords are masked in the tree too");
-            assertTrue(findOrNull(root, "art") == null, "role none without a name is transparent");
-            assertEquals("text", find(root, "title").role());
-        }
-    }
-
-    @Test
-    void invalidAndDisabledAreExposed() {
-        try (UiDocumentInstance ui = UiDocumentInstance.instantiate(dialog(true),
-            UiRuntimeContext.basic().withMeasurer(UiDocs.FIXED_TEXT))) {
-            ui.setMetrics(UiMetrics.of(400, 300, 1));
-            ui.update();
-            UiElement save = ui.find("save");
-            save.setEnabled(false);
-            ui.find("name").setState(UiElement.INVALID, true);
-            ui.update();
-            AccessibleNode root = AccessibilityTree.snapshot(ui, InputDevice.KEYBOARD);
-            assertTrue(find(root, "save").states().contains("disabled"));
-            assertTrue(find(root, "name").states().contains("invalid"));
-            assertFalse(find(root, "save").states().contains("focused"));
-            assertEquals(Set.of("focusable", "disabled"), find(root, "save").states());
-        }
-    }
-
-    private static AccessibleNode find(AccessibleNode n, String key) {
-        AccessibleNode f = findOrNull(n, key);
-        if (f == null) {
-            throw new AssertionError("no node " + key);
-        }
-        return f;
-    }
-
-    private static AccessibleNode findOrNull(AccessibleNode n, String key) {
-        if (n.key().equals(key)) {
-            return n;
-        }
-        for (AccessibleNode c : n.children()) {
-            AccessibleNode f = findOrNull(c, key);
-            if (f != null) {
-                return f;
-            }
-        }
-        return null;
     }
 }

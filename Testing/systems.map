@@ -14,7 +14,6 @@ formats	openmason-engine/engine-core	com/openmason/engine/format/**/*Test
 formats	openmason-engine/engine-ui	com/openmason/engine/format/**/*Test
 networking	openmason-engine/engine-core	com/openmason/engine/net/**/*Test
 networking	openmason-engine/engine-voxel	com/openmason/engine/net/**/*Test,com/openmason/engine/voxel/net/**/*Test
-mesh-editing	openmason-engine/engine-modeling	com/openmason/engine/modeling/**/*Test,!com/openmason/engine/modeling/boundary/**/*Test
 mesh-editing	openmason-engine/engine-core	com/openmason/engine/rendering/model/*Test
 model-draw	openmason-engine/engine-core	com/openmason/engine/rendering/model/draw/**/*Test
 debug-draw	openmason-engine/engine-core	com/openmason/engine/rendering/debug/**/*Test
@@ -22,7 +21,6 @@ rig	openmason-engine/engine-core	com/openmason/engine/rig/**/*Test
 character	openmason-engine/engine-core	com/openmason/engine/character/**/*Test
 anim-clips	openmason-engine/engine-core	com/openmason/engine/anim/**/*Test
 anim-graph	openmason-engine/engine-core	com/openmason/engine/animgraph/**/*Test
-viewer	openmason-engine/engine-modeling	com/openmason/engine/rendering/viewer/**/*Test
 cco	openmason-engine/engine-voxel	com/openmason/engine/voxel/cco/**/*Test
 mms	openmason-engine/engine-voxel	com/openmason/engine/voxel/mms/**/*Test
 terrain	openmason-engine/engine-voxel	com/openmason/engine/voxel/terrain/**/*Test
@@ -56,19 +54,7 @@ platform	openmason-engine/engine-platform	com/openmason/engine/platform/**/*Test
 boundaries	openmason-engine/engine-core	com/openmason/engine/boundary/**/*Test
 boundaries	openmason-engine/engine-ui	com/openmason/engine/ui/boundary/**/*Test
 boundaries	openmason-engine/engine-voxel	com/openmason/engine/voxel/boundary/**/*Test
-boundaries	openmason-engine/engine-modeling	com/openmason/engine/modeling/boundary/**/*Test
 boundaries	openmason-engine/engine-platform	com/openmason/engine/platform/boundary/**/*Test
 boundaries	openmason-engine/samples/core-consumer	com/openmason/samples/**/*Test
 
 
-# ---- tool ----
-mcp	openmason-engine/engine-core	com/openmason/engine/toolcatalog/**/*Test
-tool-io	openmason-tool	com/openmason/main/systems/io/**/*Test
-tool-services	openmason-tool	com/openmason/main/systems/services/**/*Test
-tool-ui	openmason-tool	com/openmason/main/systems/menus/dialogs/**/*Test,com/openmason/main/systems/menus/textureCreator/**/*Test,com/openmason/main/systems/menus/panes/**/*Test,com/openmason/main/systems/mortar/**/*Test,com/openmason/main/systems/themes/**/*Test,com/openmason/main/systems/menus/preferences/**/*Test,com/openmason/main/systems/uiPreview/**/*Test,com/openmason/main/systems/layout/**/*Test
-viewport	openmason-tool	com/openmason/main/systems/viewport/**/*Test
-projects	openmason-tool	com/openmason/main/systems/project/**/*Test
-tool-model	openmason-tool	com/openmason/main/systems/skeleton/**/*Test,com/openmason/main/systems/rendering/**/*Test
-boundaries	openmason-tool	com/openmason/main/boundary/**/*Test
-plugins	openmason-tool	com/openmason/main/plugins/**/*Test,com/openmason/api/**/*Test,com/openmason/main/systems/target/**/*Test
-editor-shell	openmason-tool	com/openmason/main/shell/**/*Test

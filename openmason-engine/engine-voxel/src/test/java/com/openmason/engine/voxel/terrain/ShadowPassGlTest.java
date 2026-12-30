@@ -5,7 +5,6 @@ import com.openmason.engine.rendering.RenderOrigin;
 import com.openmason.engine.rendering.lighting.MasonLights;
 import com.openmason.engine.rendering.model.draw.JointPaletteTexture;
 import com.openmason.engine.rendering.model.draw.ModelGpuMesh;
-import com.openmason.engine.rendering.model.draw.ModelMorphGlsl;
 import com.openmason.engine.rendering.model.draw.ModelSkinGlsl;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import com.openmason.engine.rendering.shadow.ShadowCascade;
@@ -112,7 +111,10 @@ class ShadowPassGlTest {
         modelShader.bind();
         modelShader.setInt("u_jointPalette", JointPaletteTexture.DEFAULT_UNIT);
         modelShader.setInt("u_skinInfluences", ModelSkinGlsl.INFLUENCES_UNIT);
-        ModelMorphGlsl.bindSamplerUnits(modelShader);
+        // shaders/model/morph.glsl: samplers of different types must not share a unit
+        modelShader.setInt("u_morphDeltas", 33);
+        modelShader.setInt("u_morphNormalDeltas", 34);
+        modelShader.setInt("u_morphWeights", 35);
         modelShader.setBool("u_skinned", true);
         modelShader.unbind();
     }

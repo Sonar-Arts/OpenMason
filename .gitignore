@@ -44,10 +44,7 @@ CLAUDE.md
 AGENTS.md
 .claude/
 
-# Open Mason per-user state, written CWD-relative as openmason-tool/<file> when the tool runs from
-# source (PreferencesManager, ImGuiBackend, ThemeManager). Match at any depth: launching from
-# openmason-tool/ itself writes openmason-tool/openmason-tool/<file>.
+# What the Java editor (gone since #10) kept of its user's windows, in the folder it was started in: "Load Layout from
+# Java Editor" of the C++ one reads it.
 imgui.ini
-Theme.ini
-**/openmason-tool/preferences.properties
-openmason-tool/src/test/resources/test-config.properties
+openmason-tool/

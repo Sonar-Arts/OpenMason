@@ -4,7 +4,7 @@ package com.openmason.engine.rendering.shadow;
  * Tunables for the cascaded sun-shadow system.
  *
  * <p>The cascade count is fixed at {@link #CASCADE_COUNT} because the GLSL sampling
- * snippet ({@link ShadowGlsl}) hard-codes its uniform array sizes and selection
+ * snippet ({@code shaders/shadow/}) hard-codes its uniform array sizes and selection
  * logic to three cascades. Everything else — map resolution, shadow distance,
  * split placement, strength, PCF radius — is data. The {@link #low}, {@link #medium}
  * and {@link #high} presets bundle the resolution/filter trade-offs into the
@@ -12,7 +12,7 @@ package com.openmason.engine.rendering.shadow;
  */
 public final class ShadowSettings {
 
-    /** Number of cascades. Must match the arrays and selection logic in {@link ShadowGlsl}. */
+    /** Number of cascades. Must match the arrays and selection logic in {@code shaders/shadow/csm_functions.glsl}. */
     public static final int CASCADE_COUNT = 3;
 
     private final int resolution;

@@ -32,7 +32,7 @@ import java.util.Map;
  *                   ({@link com.openmason.engine.rig.RigPoser}); never null
  * @param normals    corner normals (OpenMason #169), 2 octahedral snorm16 values per vertex
  *                   ({@code model_shading.h}); the pair {@code (-32768, -32768)}
- *                   ({@link com.openmason.engine.rendering.model.draw.ModelNormalGlsl#FLAT}) marks a flat-shaded
+ *                   ({@code shaders/model/normal.glsl}) marks a flat-shaded
  *                   corner, lit with its drawn face's exact normal. Null = every corner flat (a model without
  *                   smooth faces or custom normals: every OMO before 1.9)
  * @param maskPlan   the vertex-group mask plan (OMO 1.9 {@code vertexGroups}, OpenMason #172), or null when the model

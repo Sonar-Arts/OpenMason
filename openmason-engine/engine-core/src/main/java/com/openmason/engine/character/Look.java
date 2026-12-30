@@ -11,7 +11,7 @@ import java.util.List;
  * A character appearance record ({@code cc_look}, OpenMason #162; Roblox's HumanoidDescription as data): slot
  * name -> value, saved with a player as JSON and replicated as compact binary. Unknown slots and value types
  * survive every round trip; {@link #diff} / {@link #apply} replicate only what changed. Resolve one against a
- * character with {@link Appearance#resolve}. Not thread-safe.
+ * character with {@code cap_*} (#162). Not thread-safe.
  */
 public final class Look implements AutoCloseable {
 

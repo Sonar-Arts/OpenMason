@@ -23,9 +23,7 @@ class CoreConsumerTest {
     void neitherTheUiNorTheVoxelModuleNorSkijaIsReachable() {
         // Class lookups, not ModuleLayer queries: they hold on the module path and the class path alike.
         for (String cls : new String[]{"com.openmason.engine.ui.runtime.UiDocumentInstance",
-                "com.openmason.engine.voxel.cco.data.CcoBlockStorage", "io.github.humbleui.skija.Canvas",
-                "com.openmason.engine.modeling.EditableModel",
-                "com.openmason.engine.rendering.viewer.ModelViewer"}) {
+                "com.openmason.engine.voxel.cco.data.CcoBlockStorage", "io.github.humbleui.skija.Canvas"}) {
             assertThrows(ClassNotFoundException.class, () -> Class.forName(cls),
                 cls + " leaked into a core-only consumer");
         }

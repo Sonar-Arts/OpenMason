@@ -8,7 +8,6 @@ option(MASON_BUILD_EDITOR "Build the C++ editor (needs GLFW's platform headers)"
 
 # --- Files compiled in: name|path ---
 set(_engine ${CMAKE_SOURCE_DIR}/../engine-core/src/main/resources)
-set(_tool ${CMAKE_SOURCE_DIR}/../../openmason-tool/src/main/resources)
 set(_embedded "")
 foreach(_shader
         model/lit.vert model/lit.frag model/flat.vert model/flat.frag model/skin.glsl model/normal.glsl model/morph.glsl
@@ -19,7 +18,7 @@ foreach(_shader
     list(APPEND _embedded "/shaders/${_shader}|${_engine}/shaders/${_shader}")
 endforeach()
 foreach(_font JetBrainsMono-Regular.ttf JetBrainsMono-Medium.ttf JetBrainsMono-Bold.ttf)
-    list(APPEND _embedded "/fonts/${_font}|${_tool}/masonFonts/${_font}")
+    list(APPEND _embedded "/fonts/${_font}|${CMAKE_CURRENT_SOURCE_DIR}/fonts/${_font}")
 endforeach()
 foreach(_shader pick.vert pick_face.frag pick_edge.geom pick_edge.frag pick_vertex.frag mesh_line.vert mesh_point.vert mesh_face.vert mesh_mark.frag floor.vert floor.frag rig_mark.vert rig_mark.frag weight_heat.vert weight_heat.frag)
     list(APPEND _embedded "/shaders/editor/${_shader}|${CMAKE_CURRENT_SOURCE_DIR}/shaders/${_shader}")

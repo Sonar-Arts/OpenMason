@@ -13,10 +13,6 @@ import com.openmason.engine.format.omui.UiManifest;
 import com.openmason.engine.format.omui.UiNode;
 import com.openmason.engine.format.omui.UiSamples;
 import com.openmason.engine.format.omui.UiValue;
-import com.openmason.engine.format.sbui.SbuiArchive;
-import com.openmason.engine.ui.assets.edit.AssetEdit;
-import com.openmason.engine.ui.assets.edit.ProjectWrite;
-import com.openmason.engine.ui.assets.edit.SbuiProjectImport;
 import com.openmason.engine.ui.assets.export.ExportMode;
 import com.openmason.engine.ui.assets.export.ExportPlan;
 import com.openmason.engine.ui.assets.export.ExportPlanner;
@@ -182,42 +178,6 @@ class AssetHardeningTest {
     }
 
     @Test
-    void undoOfAMultiFileEditIsAllOrNothing() throws Exception {
-        ProjectFolder folder = new ProjectFolder(tmp);
-        OmuiArchive before = UiSamples.stoneButton();
-        AssetEdit edit = new AssetEdit("import", before, before, List.of(
-                new ProjectWrite("UI/a.png", null, bytes("a")),
-                new ProjectWrite("UI/b.png", null, bytes("b")),
-                new ProjectWrite("UI/c.png", null, bytes("c"))), List.of());
-        edit.apply(folder);
-        folder.write("UI/a.png", bytes("the author edited a"));
-
-        assertThrows(IOException.class, () -> edit.undo(folder));
-
-        assertEquals(bytes("b"), folder.read("UI/b.png"), "nothing was reverted: the document still points at b");
-        assertEquals(bytes("c"), folder.read("UI/c.png"));
-        assertEquals(bytes("the author edited a"), folder.read("UI/a.png"));
-
-        folder.write("UI/a.png", bytes("a"));
-        edit.undo(folder);
-        assertNull(folder.read("UI/a.png"));
-        assertNull(folder.read("UI/c.png"));
-    }
-
-    @Test
-    void applyChecksEveryFileBeforeWritingAny() throws Exception {
-        ProjectFolder folder = new ProjectFolder(tmp);
-        folder.write("UI/c.png", bytes("someone else's"));
-        OmuiArchive doc = UiSamples.stoneButton();
-        AssetEdit edit = new AssetEdit("extract", doc, doc, List.of(
-                new ProjectWrite("UI/a.png", null, bytes("a")),
-                new ProjectWrite("UI/c.png", null, bytes("c"))), List.of());
-
-        assertThrows(IOException.class, () -> edit.apply(folder));
-        assertNull(folder.read("UI/a.png"), "refused before touching anything");
-    }
-
-    @Test
     void projectFolderRefusesSymlinksLeadingOutside() throws Exception {
         Path outside = Files.createDirectories(tmp.resolve("outside"));
         Files.writeString(outside.resolve("secret.txt"), "secret");
@@ -236,30 +196,6 @@ class AssetHardeningTest {
 
         folder.write("inside/ok.png", bytes("ok"));
         assertEquals(bytes("ok"), folder.read("inside/ok.png"));
-    }
-
-    @Test
-    void importedRowsLandUnderTheUiFolderWhateverTheirHint() throws Exception {
-        UiBytes theme = UiBytes.copyOf(UiSamples.THEME_BYTES);
-        OmuiArchive doc = withRow(UiSamples.pauseMenu(), UiDependency.shared(UiSamples.THEME_ID,
-                UiDependency.Kind.STYLESHEET, theme.sha256(), theme.size(), "settings/project.json"));
-        Path p = tmp.resolve("src");
-        ProjectAssetSource source = pauseProject(p);
-        source.folder().write("settings/project.json", theme);
-        var result = com.openmason.engine.ui.assets.export.UiExportService.export(doc, List.of(source),
-                ExportPlanner.Request.of(ExportMode.COLLECT_ALL), null, List.of());
-        Path out = tmp.resolve("pause.sbui");
-        com.openmason.engine.ui.assets.export.UiExportService.save(result, out);
-        SbuiArchive sbui = com.openmason.engine.format.sbui.SbuiReader.read(out,
-                com.openmason.engine.format.sbui.SbuiReader.Options.EDITOR).archive();
-
-        ProjectAssetSource fresh = new ProjectAssetSource(new ProjectFolder(tmp.resolve("dst")), "UI/");
-        SbuiProjectImport.Result r = SbuiProjectImport.importIntoProject(sbui, fresh);
-
-        assertFalse(r.edit().writes().isEmpty());
-        for (ProjectWrite w : r.edit().writes()) {
-            assertTrue(w.path().startsWith("UI/"), w.path());
-        }
     }
 
     @Test

@@ -14,7 +14,6 @@ import com.openmason.engine.voxel.cco.core.CcoChunkData;
  *   <li>Custom rules — partial occlusion, transparency-aware, etc.</li>
  * </ul>
  *
- * @see com.openmason.engine.voxel.mms.mmsIntegration.MmsFaceCullingService
  */
 public interface StampCullingPolicy {
 

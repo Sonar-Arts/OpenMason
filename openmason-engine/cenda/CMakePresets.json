@@ -50,6 +50,10 @@
     { "name": "editor", "configurePreset": "editor", "configuration": "Release" },
     { "name": "asan", "configurePreset": "asan", "configuration": "Debug" }
   ],
+  "packagePresets": [
+    { "name": "editor", "displayName": "The editor to install (apps/editor/package.cmake)", "configurePreset": "editor", "configurations": ["Release"] },
+    { "name": "release-editor", "displayName": "The same, configured with the release preset and MASON_BUILD_EDITOR=ON (CI)", "configurePreset": "release", "configurations": ["Release"] }
+  ],
   "testPresets": [
     { "name": "debug", "configurePreset": "debug", "configuration": "Debug",
       "filter": { "exclude": { "label": "^data$" } }, "output": { "outputOnFailure": true } },

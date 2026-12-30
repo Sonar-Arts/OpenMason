@@ -347,8 +347,7 @@ class SpritePaintTest {
         byte[] hidden = omt(5, 3, new Layer("off", false, 1f, png(5, 3, (x, y) -> 0xFFFFFFFF)));
         MTexture empty = MTexture.decode("h", hidden);
         assertNotNull(empty, "a texture with nothing visible is transparent, not missing");
-        assertArrayEquals(com.openmason.engine.ui.assets.TextureSizes.of(hidden), new int[]{empty.width(), empty.height()},
-                "runtime decode and headless size checks agree");
+        assertArrayEquals(new int[]{5, 3}, new int[]{empty.width(), empty.height()});
         empty.close();
     }
 

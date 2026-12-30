@@ -11,7 +11,7 @@ import java.nio.ByteBuffer;
 /**
  * The GPU byte layout of one packed MMS vertex — the single seam every
  * producer ({@link MmsMeshBuilder#build()}, {@link MmsMeshData#toPacked}),
- * decoder ({@link MmsMeshData} getters, {@link MmsMeshValidator}) and GL
+ * decoder ({@link MmsMeshData} getters) and GL
  * binder ({@link MmsRenderableHandle#setupVertexAttributes()},
  * {@code MmsChunkRegion.rebuildVao}) goes through, so a format is selected in
  * exactly one place: {@code -Dopenmason.mesh.vertexformat=legacy40|compact20}.

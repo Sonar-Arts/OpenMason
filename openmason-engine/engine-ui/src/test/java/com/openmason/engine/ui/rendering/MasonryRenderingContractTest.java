@@ -53,15 +53,6 @@ class MasonryRenderingContractTest {
     }
 
     @Test
-    void pointerMappingInvertsTheDisplayTransform() {
-        PreviewMapping m = new PreviewMapping(100, 40, 1.5f);
-        assertEquals(20f, m.canvasX(130f), 1e-6);
-        assertEquals(10f, m.canvasY(55f), 1e-6, "no Y inversion: the shown image is top-down");
-        assertEquals(130f, m.screenX(m.canvasX(130f)), 1e-4);
-        assertThrows(IllegalArgumentException.class, () -> new PreviewMapping(0, 0, 0));
-    }
-
-    @Test
     void rasterPixelsAreTopDownPremultipliedWhateverTheByteOrder() {
         RasterMasonryBackend raster = new RasterMasonryBackend(8, 8, FONT, false);
         try (Paint p = new Paint()) {

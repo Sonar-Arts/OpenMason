@@ -192,15 +192,4 @@ class UiAnimationLifecycleTest {
         assertEquals(1, num(ui, "lamp", "opacity"), 1e-9, "no orphaned held value");
         assertEquals(0, ui.animator().channelCount());
     }
-
-    @Test
-    void colourMixingFormatsHexExactlyLikeTheOldFormatter() {
-        java.util.Random r = new java.util.Random(7);
-        for (int i = 0; i < 2000; i++) {
-            int argb = r.nextInt();
-            String expected = String.format("#%02X%02X%02X%02X", (argb >>> 16) & 0xFF, (argb >>> 8) & 0xFF,
-                argb & 0xFF, argb >>> 24);
-            assertEquals(UiValue.of(expected), AnimProperty.hex(argb));
-        }
-    }
 }

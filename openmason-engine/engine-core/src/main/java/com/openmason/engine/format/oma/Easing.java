@@ -6,7 +6,7 @@ import java.util.Locale;
  * Interpolation curves applied between two adjacent keyframes.
  *
  * <p>Canonical easing math for the OMANIM animation system, shared by the engine
- * sampler ({@link AnimSampler}, which drives the Stonebreak game runtime) and the
+ * sampler (which drives games) and the
  * Open Mason tool preview, so a clip eases identically in the editor and in game.
  *
  * <p>A keyframe's easing governs the segment leading <em>into the next</em>

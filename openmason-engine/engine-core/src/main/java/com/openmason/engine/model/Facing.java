@@ -74,8 +74,8 @@ public enum Facing {
     }
 
     /**
-     * The facing of a viewer with this camera yaw (degrees), in the first-person camera convention (engine-modeling
-     * {@code FirstPersonCameraController.getDirection}, Stonebreak's camera): horizontal front =
+     * The facing of a viewer with this camera yaw (degrees), in the first-person camera convention (the editor's
+     * and Stonebreak's): horizontal front =
      * {@code (cos yaw, sin yaw)} on (x, z), so 0 is +X (EAST) and 90 is +Z (SOUTH). NOT the model yaw
      * ({@link #yawDegrees}) and not the editor's orbit cameras (eye = (sin yaw, cos yaw)).
      */

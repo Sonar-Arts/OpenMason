@@ -35,7 +35,13 @@ endif()
 
 add_executable(openmason src/main.cpp)
 target_link_libraries(openmason PRIVATE mason_editor_app cenda_warnings)
+if(APPLE)
+    set_target_properties(openmason PROPERTIES MACOSX_BUNDLE ON OUTPUT_NAME "Open Mason"
+            MACOSX_BUNDLE_BUNDLE_NAME "Open Mason" MACOSX_BUNDLE_GUI_IDENTIFIER com.openmason.editor)
+endif()
 if(WIN32)
+    enable_language(RC)
+    target_sources(openmason PRIVATE package/openmason.rc)
     # No rpath there: the engine's libraries lie beside the program.
     add_custom_command(TARGET openmason POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:cenda_kernels> $<TARGET_FILE_DIR:openmason>)
@@ -44,3 +50,5 @@ if(WIN32)
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:mason_paint> $<TARGET_FILE_DIR:openmason>)
     endif()
 endif()
+
+include(package.cmake)

@@ -37,16 +37,11 @@ class VoxelBoundaryTest {
             "com/openmason/engine/voxel/", "com.openmason.engine.voxel.",
             "com/openmason/engine/net/replication/", "com.openmason.engine.net.replication.");
 
-    /** Package prefixes owned by the modeling module ({@code openmason.engine.modeling}, #91). */
-    static final List<String> MODELING = List.of(
-            "com/openmason/engine/modeling/", "com.openmason.engine.modeling.",
-            "com/openmason/engine/rendering/viewer/", "com.openmason.engine.rendering.viewer.");
-
     @Test
     void engineVoxelNeverReferencesTheGameTheToolOrTheUiModule() throws Exception {
         Path classes = Path.of(com.openmason.engine.voxel.cco.data.CcoBlockStorage.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         assertTrue(Files.isDirectory(classes), "expected the module's compiled classes directory, got " + classes);
-        List<String> forbidden = Stream.of(NOT_ENGINE, UI, MODELING).flatMap(List::stream).toList();
+        List<String> forbidden = Stream.of(NOT_ENGINE, UI).flatMap(List::stream).toList();
         List<String> offenders;
         try (Stream<Path> files = Files.walk(classes)) {
             offenders = files.filter(p -> p.toString().endsWith(".class"))

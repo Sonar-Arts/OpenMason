@@ -118,7 +118,7 @@ public final class MPainter {
     }
 
     /**
-     * The search field's well ({@link MSearchField}, #301): a recessed rounded fill (radius 3, lighter
+     * The search field's well (#301): a recessed rounded fill (radius 3, lighter
      * when active) and a rim (slider blue 1.5 px when active, near-black 1 px otherwise).
      */
     public static void searchWell(Canvas canvas, float x, float y, float w, float h, boolean active) {

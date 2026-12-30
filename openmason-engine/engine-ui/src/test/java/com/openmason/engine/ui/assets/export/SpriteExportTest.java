@@ -18,9 +18,6 @@ import com.openmason.engine.ui.assets.ProjectFolder;
 import com.openmason.engine.ui.assets.Resolution;
 import com.openmason.engine.ui.assets.SpriteFixtures;
 import com.openmason.engine.ui.assets.UiAssetFixtures;
-import com.openmason.engine.ui.assets.edit.AssetEdit;
-import com.openmason.engine.ui.assets.edit.EmbedOperations;
-import com.openmason.engine.ui.assets.edit.SbuiProjectImport;
 import com.openmason.engine.ui.masonry.textures.MTextureCache;
 import com.openmason.engine.ui.runtime.paint.ResolvedUiAssets;
 import com.openmason.engine.ui.runtime.paint.UiImage;
@@ -147,62 +144,5 @@ class SpriteExportTest {
                 ExportPlanner.Request.of(ExportMode.SHARED));
         assertTrue(blocked.blocked());
         assertTrue(blocked.diagnostics().stream().anyMatch(d -> d.isError() && d.message().contains("requires no texture")));
-    }
-
-    @Test
-    void importRemapKeepsTheSheetBoundToItsTexture() throws Exception {
-        byte[] tex = frameTexture();
-        byte[] sheet = sheetBytes(frameSheet());
-        SbuiArchive sbui = UiExportService.export(doc(tex, sheet, SHEET_ID + "#panel"),
-                List.of(project("authoring", tex, sheet)), ExportPlanner.Request.of(ExportMode.COLLECT_ALL), null,
-                List.of()).sbui();
-
-        // The target project already has a different texture under the same id.
-        ProjectFolder folder = new ProjectFolder(tmp.resolve("target"));
-        folder.write(TEXTURE_HINT, UiBytes.copyOf(omt(4, 4, new Layer("x", true, 1f, png(4, 4, (x, y) -> 0xFF000000)))));
-        ProjectAssetSource target = new ProjectAssetSource(folder, "UI/");
-        SbuiProjectImport.Result imported = SbuiProjectImport.importIntoProject(sbui, target);
-        OmuiArchive doc = imported.edit().apply(folder);
-        assertEquals(TEXTURE_ID + "-imported", imported.remapped().get(TEXTURE_ID));
-        assertEquals(List.of(TEXTURE_ID + "-imported"), doc.dependencies().find(SHEET_ID).requires());
-
-        ResolvedUiAssets editor = new ResolvedUiAssets(AssetResolver.forDocument(doc, List.of(target)), List.of(target),
-                new MTextureCache());
-        UiImage.Region panel = (UiImage.Region) editor.image(SHEET_ID + "#panel");
-        assertNotNull(panel, editor.spriteDiagnostics()::toString);
-        assertEquals(12, panel.texture().width(), "bound to the imported 12x12 texture, not the project's 4x4");
-        ExportPlan replan = ExportPlanner.plan(doc, List.of(target), ExportPlanner.Request.of(ExportMode.SHARED));
-        assertTrue(replan.diagnostics().stream().noneMatch(UiDiagnostic::isError), replan.diagnostics()::toString);
-    }
-
-    @Test
-    void embeddedSnapshotsStayStableUntilRefreshedWhileSharedOnesPropagate() throws Exception {
-        byte[] tex = frameTexture();
-        byte[] sheet = sheetBytes(frameSheet());
-        ProjectAssetSource p = project("p", tex, sheet);
-        OmuiArchive shared = doc(tex, sheet, SHEET_ID + "#panel");
-        AssetEdit embed = EmbedOperations.embed(shared, SHEET_ID, List.of(p));
-        OmuiArchive embedded = embed.after();
-        assertEquals(UiDependency.Mode.EMBEDDED, embedded.dependencies().find(SHEET_ID).mode());
-        assertEquals(UiDependency.Mode.EMBEDDED, embedded.dependencies().find(TEXTURE_ID).mode(),
-                "embedding a sheet snapshots the texture it requires");
-
-        // The Texture Editor saves a repainted texture over the shared file.
-        byte[] repainted = omt(12, 12, new Layer("base", true, 1f, png(12, 12, (x, y) -> 0xFF00FFFF)));
-        p.folder().write(TEXTURE_HINT, UiBytes.copyOf(repainted));
-
-        UiImage.Region fromShared = (UiImage.Region) new ResolvedUiAssets(AssetResolver.forDocument(shared, List.of(p)),
-                List.of(p), new MTextureCache()).image(SHEET_ID + "#panel");
-        UiImage.Region fromSnapshot = (UiImage.Region) new ResolvedUiAssets(
-                AssetResolver.forDocument(embedded, List.of(p)), List.of(p), new MTextureCache()).image(SHEET_ID + "#panel");
-        assertNotEquals(fromShared.texture().resourcePath(), fromSnapshot.texture().resourcePath(),
-                "the shared reference sees the save, the snapshot does not");
-        assertEquals("ui:" + UiBytes.copyOf(tex).sha256(), fromSnapshot.texture().resourcePath());
-
-        OmuiArchive refreshed = EmbedOperations.refresh(embedded, SHEET_ID, List.of(p)).after();
-        UiImage.Region after = (UiImage.Region) new ResolvedUiAssets(AssetResolver.forDocument(refreshed, List.of()),
-                List.of(), new MTextureCache()).image(SHEET_ID + "#panel");
-        assertEquals("ui:" + UiBytes.copyOf(repainted).sha256(), after.texture().resourcePath(),
-                "an explicit refresh picks the save up, texture included");
     }
 }

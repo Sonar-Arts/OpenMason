@@ -145,8 +145,7 @@ public class MmsCuboidGenerator implements MmsGeometryService {
 
     /**
      * The in-plane axis (0=x, 1=y, 2=z) a merged quad's width spans:
-     * x for the ±Y and ±Z faces, z for the ±X faces. Matches the
-     * {@code MmsGreedyMesher} run-extension axes.
+     * x for the ±Y and ±Z faces, z for the ±X faces.
      */
     public static int uAxis(int face) {
         return face >= 4 ? 2 : 0;

@@ -11,13 +11,8 @@ In the plugins folder (`~/.local/share/OpenMason/plugins`, `%APPDATA%\OpenMason\
 - a folder with a `plugin.json`,
 - a `.zip` or `.jar` with a `plugin.json` at its top or at `META-INF/openmason/plugin.json`.
 
-The second place lets one jar serve both editors: the Java editor finds its classes, the C++ editor its manifest.
-Stonebreak's drop-in does that. Files the manifest names are looked for beside it.
-
-The Java editor's own API (`com.openmason.api`) lost what drew in its asset windows with #211: `AssetEditorSection`, `AssetSectionContribution`, `AssetSectionHost`, `AssetSurface`,
-`AssetWindow`, `TextureAction`, `TextureSource`, `PluginContext.assetSections()`, those parts of `AssetFormatContribution`, and the exported packages `menus.dialogs`, `mortar.*` and
-`skija`. "Asset containers" and "Asset forms" below take their place. An asset kind still registers its file type, codec, opener, menu entries, viewport content and templates there.
-With #9 it lost `api.mcp`, `api.knowledge`, `PluginContext.mcpTools()`, `guideTopics()` and `knowledgePacks()`, and the packages `main.systems.{mcp,scripting,particles}`: `agentTools`, `guides` and `knowledge` below take their place.
+Files the manifest names are looked for beside it, then from the top. A jar may carry a copy of the game's resources, which is read (`packaged` below) while no
+checkout is chosen; Stonebreak's drop-in does that. No code of a jar is run: the Java editor's plugin API (`com.openmason.api`) went with it (#10).
 
 ## plugin.json
 

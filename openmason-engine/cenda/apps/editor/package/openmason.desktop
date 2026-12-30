@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Open Mason
+Comment=Models, textures, animations and screens for voxel games
+Exec=openmason %f
+Icon=openmason
+Terminal=false
+Categories=Graphics;3DGraphics;Development;
+StartupWMClass=openmason

@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # Root reactor covers the engine modules (openmason-engine/*) and openmason-tool
+  # Root reactor covers the engine modules (openmason-engine/*)
   - package-ecosystem: "maven"
     directory: "/"
     schedule:

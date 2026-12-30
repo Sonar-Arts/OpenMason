@@ -3,7 +3,6 @@ package com.openmason.engine.ui.masonry;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -80,73 +79,5 @@ class MPanelWidgetsRenderTest {
 
     // ── MStatPanel ───────────────────────────────────────────────────────────
 
-    @Test
-    void measuredHeightIsExactlyWhatRenderDrawsAndReturns() {
-        // Constants from the panel: padding 10, title 16 + gap 8, row 16, bar 7 + gap 8.
-        assertEquals(44f, new MStatPanel("Stats").measureHeight(), 1e-4f);
-        assertEquals(76f, new MStatPanel("Stats").row("a", "1").row("b", "2").measureHeight(), 1e-4f);
-        assertEquals(59f, new MStatPanel("Stats").usageBar(1, 2).measureHeight(), 1e-4f);
-
-        RasterUiFixture fx = new RasterUiFixture(W, H);
-        MStatPanel panel = new MStatPanel("Stats").row("STR", "18");
-        float drawn = panel.render(fx.ui, 10, 10, 160);
-
-        assertEquals(panel.measureHeight(), drawn, 1e-4f,
-                "callers stack panels off this return value");
-        assertTrue(fx.countPainted(20, 15, 160, (int) (10 + drawn) - 5) > 2000,
-                "the panel chrome covers its measured area");
-        assertEquals(0, fx.countPainted(0, (int) (10 + drawn) + 10, W, H),
-                "nothing paints below the measured height (past the drop shadow)");
-    }
-
-    @Test
-    void theUsageBarChangesColorWithPressure() {
-        int green = 0xFF50C878, amber = 0xFFE6BE3C, red = 0xFFDC5050;
-        // Bar row sits at y+38..y+45 for a panel at y=10; fill starts at x+10.
-        RasterUiFixture ok = new RasterUiFixture(W, H);
-        RasterUiFixture warn = new RasterUiFixture(W, H);
-        RasterUiFixture crit = new RasterUiFixture(W, H);
-        new MStatPanel("Memory").usageBar(50, 100).render(ok.ui, 10, 10, 160);
-        new MStatPanel("Memory").usageBar(70, 100).render(warn.ui, 10, 10, 160);
-        new MStatPanel("Memory").usageBar(90, 100).render(crit.ui, 10, 10, 160);
-
-        assertTrue(ok.countExactly(green, 25, 50, 60, 54) > 10, "healthy usage reads green");
-        assertTrue(warn.countExactly(amber, 25, 50, 60, 54) > 10, "pressure reads amber");
-        assertTrue(crit.countExactly(red, 25, 50, 60, 54) > 10, "near-full reads red");
-        assertEquals(0, ok.countExactly(green, 130, 50, 155, 54),
-                "a half bar's fill stops at half");
-    }
-
     // ── MTooltip ─────────────────────────────────────────────────────────────
-
-    @Test
-    void aTooltipDrawsItsBoxAtTheAnchorAndClampsOnScreen() {
-        MasonryEnvironment.installUiScale(() -> 1.0f); // tooltip geometry scales with the user setting
-        try {
-            RasterUiFixture anchored = new RasterUiFixture(W, H);
-            MTooltip.draw(anchored.ui, "Stone", 40, 30, W, H);
-            assertTrue(anchored.countPainted(42, 32, 100, 60) > 400,
-                    "the stone box appears at the anchor");
-            assertEquals(0, anchored.countPainted(0, 0, W, 20), "nothing above it");
-
-            RasterUiFixture clamped = new RasterUiFixture(W, H);
-            MTooltip.draw(clamped.ui, "Stone", -100, -100, W, H);
-            assertEquals(0, clamped.countPainted(0, 0, W, 7),
-                    "an off-screen anchor is pulled back inside the margin");
-            assertEquals(0, clamped.countPainted(0, 0, 7, H));
-            assertTrue(clamped.countPainted(9, 9, 90, 45) > 400,
-                    "and the box lands at the screen corner instead");
-        } finally {
-            MasonryEnvironment.reset();
-        }
-    }
-
-    @Test
-    void aTooltipWithNothingToSayDrawsNothing() {
-        RasterUiFixture fx = new RasterUiFixture(W, H);
-        MTooltip.draw(fx.ui, "", 40, 30, W, H);
-        MTooltip.draw(fx.ui, null, 40, 30, W, H);
-
-        assertEquals(0, fx.countPainted(0, 0, W, H));
-    }
 }

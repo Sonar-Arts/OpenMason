@@ -121,7 +121,7 @@ public final class AnimGraph implements AutoCloseable {
         this.targets = Collections.unmodifiableList(ts);
     }
 
-    /** Takes ownership of a compiled {@code cg_graph*} (from {@link AnimGraphDocument#compile()}). */
+    /** Takes ownership of a compiled {@code cg_graph*}. */
     static AnimGraph adopt(MemorySegment handle) {
         try {
             return new AnimGraph(handle);

@@ -92,29 +92,6 @@ class MWidgetRenderTest {
     }
 
     @Test
-    void aFocusedSearchFieldLooksFocused() {
-        RasterUiFixture idle = new RasterUiFixture(W, H);
-        RasterUiFixture focused = new RasterUiFixture(W, H);
-        new MSearchField().placeholder("Search...").bounds(16, 24, 160, 24).render(idle.ui);
-        new MSearchField().placeholder("Search...").active(true).bounds(16, 24, 160, 24).render(focused.ui);
-
-        assertTrue(idle.diff(focused, 16, 24, 176, 48) > 30,
-                "focus flips the fill and border — it must read at a glance");
-    }
-
-    @Test
-    void anEmptySearchFieldShowsItsPlaceholder() {
-        RasterUiFixture bare = new RasterUiFixture(W, H);
-        RasterUiFixture hinted = new RasterUiFixture(W, H);
-        // The default placeholder is already "Search...", so the contrast case must clear it.
-        new MSearchField().placeholder("").bounds(16, 24, 160, 24).render(bare.ui);
-        new MSearchField().placeholder("Search...").bounds(16, 24, 160, 24).render(hinted.ui);
-
-        assertTrue(bare.diff(hinted, 20, 28, 120, 44) > 10,
-                "placeholder glyphs must actually appear in the text area");
-    }
-
-    @Test
     void anOpenDropdownDrawsItsListAsAnOverlay() {
         RasterUiFixture closed = new RasterUiFixture(W, H);
         RasterUiFixture open = new RasterUiFixture(W, H);

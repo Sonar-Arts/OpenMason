@@ -3,8 +3,6 @@ package com.openmason.engine.ui.assets.export;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.OmuiReader;
 import com.openmason.engine.format.omui.OmuiWriter;
-import com.openmason.engine.format.omui.UiBytes;
-import com.openmason.engine.format.omui.UiDependency;
 import com.openmason.engine.format.omui.UiDependency.Mode;
 import com.openmason.engine.format.omui.UiHostProfile;
 import com.openmason.engine.format.omui.UiSamples;
@@ -20,7 +18,6 @@ import com.openmason.engine.ui.assets.ProjectAssetSource;
 import com.openmason.engine.ui.assets.ProjectFolder;
 import com.openmason.engine.ui.assets.Resolution;
 import com.openmason.engine.ui.assets.ResourceOpener;
-import com.openmason.engine.ui.assets.edit.SbuiProjectImport;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -71,18 +68,6 @@ class FreshProjectRoundTripTest {
         r.assets().values().forEach(a -> assertEquals(AssetOrigin.DOCUMENT, a.origin(), a.id()));
         assertEquals(pause.document(), portable.document(), "source stays editable and unchanged");
         assertEquals(portable, OmuiReader.read(OmuiWriter.write(portable)).archive());
-
-        // Project import: collected assets become shared project files in the clean project.
-        SbuiProjectImport.Result imported = SbuiProjectImport.importIntoProject(sbui, clean);
-        OmuiArchive doc = imported.edit().apply(clean.folder());
-        assertTrue(imported.remapped().isEmpty());
-        Resolution viaProject = AssetResolver.forDocument(doc, List.of(clean)).resolveAll();
-        assertTrue(viaProject.complete(), viaProject.diagnostics()::toString);
-        assertEquals(AssetOrigin.PROJECT, viaProject.get(UiSamples.PANEL_TEXTURE_ID).origin());
-        // the SBUI's hint lies outside UI/, so the import places the copy by convention instead
-        assertNull(clean.folder().read(PANEL_HINT));
-        assertEquals(UiBytes.copyOf(UiSamples.PANEL_TEXTURE_BYTES), clean.folder().read(
-                clean.conventionPath(UiSamples.PANEL_TEXTURE_ID, UiDependency.Kind.TEXTURE, PANEL_HINT)));
     }
 
     @Test
@@ -125,31 +110,5 @@ class FreshProjectRoundTripTest {
         assertTrue(c.host().stream().anyMatch(d -> d.isError() && d.message().contains("stonebreak:screen.pause")));
         assertTrue(c.host().stream().anyMatch(d -> !d.isError() && d.message().contains("network.resync")),
                 "optional contract degrades with a warning");
-    }
-
-    @Test
-    void importIntoAProjectWithConflictingIdsRemapsInsteadOfOverwriting() throws Exception {
-        ProjectAssetSource source = pauseProject(tmp.resolve("authoring"));
-        SbuiArchive sbui = UiExportService.export(UiSamples.pauseMenu(), List.of(source),
-                ExportPlanner.Request.of(ExportMode.COLLECT_ALL), null, List.of()).sbui();
-
-        ProjectAssetSource target = pauseProject(tmp.resolve("target"));
-        UiBytes theirs = bytes("the target project's own panel");
-        target.folder().write(PANEL_HINT, theirs);
-
-        SbuiProjectImport.Result imported = SbuiProjectImport.importIntoProject(sbui, target);
-        OmuiArchive doc = imported.edit().apply(target.folder());
-
-        assertEquals(Map.of(UiSamples.PANEL_TEXTURE_ID, UiSamples.PANEL_TEXTURE_ID + "-imported"), imported.remapped());
-        assertEquals(theirs, target.folder().read(PANEL_HINT), "existing project asset untouched");
-        Resolution r = AssetResolver.forDocument(doc, List.of(target)).resolveAll();
-        assertTrue(r.complete(), r.diagnostics()::toString);
-        assertEquals(UiBytes.copyOf(UiSamples.PANEL_TEXTURE_BYTES), r.get(UiSamples.PANEL_TEXTURE_ID + "-imported").bytes());
-        assertNull(doc.dependencies().find(UiSamples.PANEL_TEXTURE_ID));
-        // Identical theme and script were reused, not duplicated.
-        assertEquals(1, imported.edit().writes().size());
-
-        imported.edit().undo(target.folder());
-        assertNull(target.folder().read(r.get(UiSamples.PANEL_TEXTURE_ID + "-imported").location()));
     }
 }

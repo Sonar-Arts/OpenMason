@@ -53,7 +53,7 @@ import java.nio.file.StandardCopyOption;
  * reproduces the document exactly; writing is deterministic (fixed entry order and timestamps).
  *
  * <p>Malformed documents fail with an {@link IOException} saying what and where. Version 1 {@code .omfx} files
- * (plain {@code openmason.particles} JSON) are read by {@link OmfxMigration}.
+ * (plain {@code openmason.particles} JSON) are opened by the editor.
  */
 public final class OmfxCodec {
 

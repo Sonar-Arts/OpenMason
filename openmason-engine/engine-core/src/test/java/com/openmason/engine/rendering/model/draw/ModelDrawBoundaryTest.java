@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * #90: the engine model renderer stays game-agnostic and format-neutral. No
  * compiled class in {@code rendering.model.draw} may refer to a game, the Open
- * Mason tool, the modeling module, or the SBE <em>file format</em> types (it
+ * Mason tool, or the SBE <em>file format</em> types (it
  * consumes the runtime {@code entity.model} model, which survived SBE moving to a
  * plugin). Scans bytecode, so fully-qualified names and reflection strings count.
  */
@@ -25,11 +25,10 @@ class ModelDrawBoundaryTest {
     private static final List<String> FORBIDDEN = List.of(
             "com/stonebreak/", "com.stonebreak.",
             "com/openmason/main/", "com.openmason.main.",
-            "com/openmason/engine/modeling/", "com.openmason.engine.modeling.",
             "com/openmason/engine/format/sbe/", "com.openmason.engine.format.sbe.");
 
     @Test
-    void drawPackageReferencesNoGameToolModelingOrSbeFormatType() throws Exception {
+    void drawPackageReferencesNoGameToolOrSbeFormatType() throws Exception {
         Path root = Path.of(ModelRenderer.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         Path pkg = root.resolve("com/openmason/engine/rendering/model/draw");
         assertTrue(Files.isDirectory(pkg), "expected compiled classes at " + pkg);

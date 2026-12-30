@@ -234,12 +234,6 @@ check_abi "replication" "$HERE/native/kernels/include/mason/replication.h" MRP_A
 # Settings (mst_*, #138: typed values with defaults and ranges, the JSON file, what changed).
 check_abi "settings" "$HERE/native/kernels/include/mason/settings.h" MST_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/settings/SettingsStore.java"
-# Scene files (msn_*, #207: the .omsc codec).
-check_abi "scene files" "$HERE/native/kernels/include/mason/scene_file.h" MSN_ABI_VERSION \
-  "$HERE/../engine-core/src/main/java/com/openmason/engine/format/omsc/NativeScene.java"
-# The tool catalog (ct_*, #176: which tools the MCP server lists per session).
-check_abi "tool catalog" "$HERE/native/kernels/include/cenda/tool_catalog.h" CT_ABI_VERSION \
-  "$HERE/../engine-core/src/main/java/com/openmason/engine/toolcatalog/CendaToolCatalog.java"
 # Compute kernels (mcp_*), the VRAM policy (mvr_*), GPU culling (mcl_*) and the GPU particles' kernels (mpg_*).
 check_abi "compute kernels" "$HERE/native/kernels/include/mason/compute.h" MCP_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/compute/ComputeKernel.java"
@@ -259,9 +253,6 @@ check_abi "model drawing" "$HERE/native/kernels/include/mason/model_draw.h" MMD_
 # Model loading (mml_*, #196: from an .omo document to a model ready to draw).
 check_abi "model loading" "$HERE/native/kernels/include/mason/model_load.h" MML_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/entity/model/NativeModelLoad.java"
-# Model editing (med_*, #6: the editor's mesh, parts, face textures, edits, snapshots).
-check_abi "model editing" "$HERE/native/kernels/include/mason/model_edit.h" MED_ABI_VERSION \
-  "$HERE/../engine-modeling/src/main/java/com/openmason/engine/modeling/core/NativeModel.java"
 # Debug draw (mdd_*, #188: lines, boxes, spheres, frusta and wire models).
 check_abi "debug draw" "$HERE/native/kernels/include/mason/debug_draw.h" MDD_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/debug/DebugDraw.java"

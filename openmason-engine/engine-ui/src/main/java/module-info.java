@@ -18,13 +18,11 @@ module openmason.engine.ui {
     exports com.openmason.engine.format.sbui;
     exports com.openmason.engine.format.uiarchive;
     exports com.openmason.engine.ui.assets;
-    exports com.openmason.engine.ui.assets.edit;
     exports com.openmason.engine.ui.assets.export;
     exports com.openmason.engine.ui.data;
     exports com.openmason.engine.ui.diag;
     exports com.openmason.engine.ui.fidelity;
     exports com.openmason.engine.ui.graph;
-    exports com.openmason.engine.ui.graph.edit;
     exports com.openmason.engine.ui.hosting;
     exports com.openmason.engine.ui.l10n;
     exports com.openmason.engine.ui.masonry;
@@ -32,7 +30,6 @@ module openmason.engine.ui {
     exports com.openmason.engine.ui.paint;
     exports com.openmason.engine.ui.rendering;
     exports com.openmason.engine.ui.runtime;
-    exports com.openmason.engine.ui.runtime.access;
     exports com.openmason.engine.ui.runtime.anim;
     exports com.openmason.engine.ui.runtime.binding;
     exports com.openmason.engine.ui.runtime.input;

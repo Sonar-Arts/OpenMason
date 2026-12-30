@@ -11,23 +11,12 @@ module openmason.engine.voxel {
 
     requires java.logging;
 
-    exports com.openmason.engine.net.replication;
     exports com.openmason.engine.voxel;
-    exports com.openmason.engine.voxel.cco.buffers;
-    exports com.openmason.engine.voxel.cco.coordinates;
     exports com.openmason.engine.voxel.cco.core;
     exports com.openmason.engine.voxel.cco.data;
-    exports com.openmason.engine.voxel.cco.data.palette;
-    exports com.openmason.engine.voxel.cco.operations;
-    exports com.openmason.engine.voxel.cco.performance;
-    exports com.openmason.engine.voxel.cco.state;
     exports com.openmason.engine.voxel.lighting;
     exports com.openmason.engine.voxel.mms.mmsCore;
     exports com.openmason.engine.voxel.mms.mmsGeometry;
-    exports com.openmason.engine.voxel.mms.mmsIntegration;
-    exports com.openmason.engine.voxel.mms.mmsMetrics;
-    exports com.openmason.engine.voxel.mms.mmsTexturing;
-    exports com.openmason.engine.voxel.net;
     exports com.openmason.engine.voxel.stamp;
     exports com.openmason.engine.voxel.stamp.render;
     exports com.openmason.engine.voxel.terrain;

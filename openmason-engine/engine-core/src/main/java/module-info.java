@@ -1,9 +1,8 @@
 /**
  * Open Mason engine core (#387): file formats, rendering (GL, shaders, shadows, sky, postfx), audio,
  * the networking core, VRAM policy, diagnostics, utilities and the generic Cenda native kernels (noise, zstd, the
- * library locator). Depends on no other engine module: the UI runtime ({@code openmason.engine.ui}), the voxel
- * stack ({@code openmason.engine.voxel}) and the modeling stack ({@code openmason.engine.modeling}, EditableModel + model
- * viewer, #91) build on it.
+ * library locator). Depends on no other engine module: the UI runtime ({@code openmason.engine.ui}) and the voxel
+ * stack ({@code openmason.engine.voxel}) build on it.
  */
 module openmason.engine.core {
 
@@ -54,7 +53,6 @@ module openmason.engine.core {
     exports com.openmason.engine.format.mesh;
     exports com.openmason.engine.format.oma;
     exports com.openmason.engine.format.omo;
-    exports com.openmason.engine.format.omsc;
     exports com.openmason.engine.format.omt;
     exports com.openmason.engine.format.sound;
     exports com.openmason.engine.format.spi;
@@ -72,8 +70,6 @@ module openmason.engine.core {
     exports com.openmason.engine.rendering;
     exports com.openmason.engine.replication;
     exports com.openmason.engine.settings;
-    exports com.openmason.engine.toolcatalog;
-    exports com.openmason.engine.rendering.api;
     exports com.openmason.engine.rendering.blockdisplay;
     exports com.openmason.engine.rendering.compute;
     exports com.openmason.engine.rendering.debug;

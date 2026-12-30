@@ -4,7 +4,6 @@ import com.openmason.engine.format.omui.io.NativeAuthor;
 import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.OmuiFormat;
 import com.openmason.engine.format.omui.UiBytes;
-import com.openmason.engine.format.omui.OmuiValidator;
 import com.openmason.engine.format.omui.UiDependency;
 import com.openmason.engine.format.omui.UiDiagnostics;
 import com.openmason.engine.format.omui.UiFormatException;

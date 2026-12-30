@@ -5,8 +5,9 @@ result**: documents run in the native runtime the game uses, with the game's fon
 plugin describes (`uiHosts`, [plugins.md](../plugins.md)).
 
 Code: `openmason-engine/cenda/apps/editor`; its README, "UI documents", says how it differs from the Java editor. This file
-has the rules. It names Java classes where the rule was first written down: those of the views are gone, the ones without a
-window stay in `openmason-tool` (`systems/uiEditor`) for the `ui_*` tools until they move, too (#9).
+has the rules. This file and its neighbours name Java classes where a rule was first written down. Those only the editor used are gone (#10):
+`AssetEdit` and the operations beside it, `SbuiProjectImport`, `GraphEditor`, `UiReferences`, `UiApiStubs`, `AccessibilityTree`, `SpriteSlices`,
+`SpriteFrames`. The rules hold; they are carried out in `cenda/native/ui_author`, `cenda/native/ui` and the editor's `src/uidoc`.
 
 ## Layers
 

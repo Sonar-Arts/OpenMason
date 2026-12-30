@@ -10,8 +10,6 @@ import com.openmason.engine.format.omui.UiSpriteSheet.Skin;
 import com.openmason.engine.format.omui.UiSpriteSheet.Slice;
 import com.openmason.engine.format.omui.UiSpriteSheet.Sprite;
 import com.openmason.engine.format.omui.io.SpriteSheetCodec;
-import com.openmason.engine.ui.assets.DependencyRefs;
-import com.openmason.engine.ui.assets.edit.RelinkOperations;
 import com.openmason.engine.ui.assets.SpriteFixtures;
 import org.junit.jupiter.api.Test;
 
@@ -177,20 +175,5 @@ class UiSpriteSheetTest {
                 UiValue.of(SpriteFixtures.SHEET_ID + "#panel"), Map.of())), List.of(), List.of(), List.of(), Map.of());
         OmuiArchive withGraph = doc.withGraph(graph);
         assertTrue(UiFeatures.used(withGraph).contains(UiFeatures.SPRITES), "graph variable defaults count");
-    }
-
-    @Test
-    void renamingASheetRewritesItsSpriteReferences() throws Exception {
-        byte[] tex = SpriteFixtures.frameTexture();
-        byte[] sheet = SpriteFixtures.sheetBytes(SpriteFixtures.frameSheet());
-        OmuiArchive doc = SpriteFixtures.screen("t:ui/s", SpriteFixtures.sharedRows(tex, sheet),
-                SpriteFixtures.SHEET_ID + "#panel", 40, 20);
-        assertEquals(java.util.Set.of(SpriteFixtures.SHEET_ID, SpriteFixtures.TEXTURE_ID),
-                DependencyRefs.reachable(doc, DependencyRefs.referenced(doc)), "the reference keeps both rows in use");
-
-        OmuiArchive renamed = RelinkOperations.rename(doc, SpriteFixtures.SHEET_ID, "t:ui/sprites/renamed").after();
-        UiValue bg = renamed.document().root().children().getFirst().style().get("background-image");
-        assertEquals(UiValue.of("t:ui/sprites/renamed#panel"), bg);
-        assertTrue(DependencyRefs.referenced(renamed).contains("t:ui/sprites/renamed"));
     }
 }

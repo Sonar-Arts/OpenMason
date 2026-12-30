@@ -1,18 +1,11 @@
 package com.openmason.engine.ui.runtime.input;
 
-import com.openmason.engine.format.omui.OmuiArchive;
-import com.openmason.engine.format.omui.UiFeatures;
 import com.openmason.engine.ui.masonry.MKeys;
-import com.openmason.engine.ui.runtime.access.AccessibilityTree;
-import com.openmason.engine.ui.runtime.access.AccessibleNode;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
 
-import static com.openmason.engine.ui.runtime.UiDocs.box;
-import static com.openmason.engine.ui.runtime.UiDocs.node;
-import static com.openmason.engine.ui.runtime.UiDocs.screen;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -47,27 +40,5 @@ class ActionMapTest {
         assertEquals(UiAction.SUBMIT, read.actionForKey(69, 0));
         assertEquals(UiActionMap.defaults().keys(UiAction.CANCEL), read.keys(UiAction.CANCEL),
             "actions missing from an older file keep their defaults");
-    }
-
-    @Test
-    void hintsShowTheCurrentBindingForTheCurrentDevice() {
-        OmuiArchive doc = InputRig.withFeatures(screen("t:ui/hints", box("root").kids(
-            node("ok", "Button").prop("actionHints", com.openmason.engine.format.omui.UiValue.Obj.sorted(Map.of(
-                "ui.submit", com.openmason.engine.format.omui.UiValue.of("Select"),
-                "ui.cancel", com.openmason.engine.format.omui.UiValue.of("Back"),
-                "ui.nonsense", com.openmason.engine.format.omui.UiValue.of("ignored")))))), UiFeatures.INPUT);
-        try (InputRig r = new InputRig(doc)) {
-            assertEquals(List.of("Esc: Back", "Enter: Select"), hints(r, InputDevice.KEYBOARD));
-            assertEquals("A: Select", hints(r, InputDevice.GAMEPAD).get(1));
-            r.router.setActionMap(UiActionMap.defaults().withKeys(UiAction.SUBMIT,
-                List.of(com.openmason.engine.input.KeyChord.exact(69, MKeys.MOD_SHIFT))));
-            assertEquals("Shift+E: Select", hints(r, InputDevice.KEYBOARD).get(1),
-                "a remap changes the hint without touching the document");
-        }
-    }
-
-    private static List<String> hints(InputRig r, InputDevice device) {
-        AccessibleNode n = AccessibilityTree.snapshot(r.ui, device);
-        return n.hints().isEmpty() ? n.children().getFirst().hints() : n.hints();
     }
 }

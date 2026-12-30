@@ -3,17 +3,20 @@
 The shell of OpenMason #7: window, docking, project hub, preferences, plugin host, and the first workspace, a model viewer; and
 what every editing workspace needs (#199): documents, undo, saving, picking, gizmos, the project browser. Workspaces
 were ported one by one (#8), and the Java editor (`openmason-tool`) lost each that is here: Character (#202), Animation Graph (#203),
-Animation (#204), the mesh tools (#205), Rigging (#206), the scene viewer (#207), the Texture Editor (#208), Particles (#209), the UI workspace (#210), the asset containers of games (#211), and the MCP server, scripting and assistant (#9). What is left of it is the hub and the model view (#10). Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
+Animation (#204), the mesh tools (#205), Rigging (#206), the scene viewer (#207), the Texture Editor (#208), Particles (#209), the UI workspace (#210), the asset containers of games (#211), and the MCP server, scripting and assistant (#9). It is gone since #10; where this file compares with it, its last source is in the parent of the commit that removed `openmason-tool`. Projects, the plugins folder, plugin settings and `~/.openmason/config.properties` are still the ones it used.
 
 ```
 cmake --preset editor && cmake --build --preset editor --parallel $(./build-jobs.sh)
 build/release/apps/editor/openmason [project.omp | model]        # --help lists the rest
 ```
 
-`apps/editor/run.sh` does all of it, and so does the IntelliJ run configuration **Open Mason**. **Open Mason (Java)** starts what is left of the old editor.
+`apps/editor/run.sh` does all of it, and so does the IntelliJ run configuration **Open Mason**.
 
 GLFW needs the X11 and Wayland development files on Linux (`xorg-dev libwayland-dev libxkbcommon-dev`). Without the preset
 only the core is built.
+
+**To install it** (`package.cmake`): `cpack --preset editor` makes a `.tar.gz` and, where `dpkg-shlibdeps` is, a `.deb` on Linux, a `.zip` and an installer on Windows, a `.dmg` on macOS.
+The program has its resources in it; beside it lie only the engine's two libraries. CI packages it for every commit (artifacts `editor-*`), and a release has the packages of every platform.
 
 | Folder | What | Knows |
 |---|---|---|
@@ -29,8 +32,8 @@ only the core is built.
 | `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, models, import, node canvas, characters, graphs, animations, textures, particles, preferences; `app/uidoc` the panels of the UI workspace | everything |
 
 - **The picture is the engine's.** The viewer draws through `mmd_*` with the shaders in `engine-core`, and models are loaded by
-  the engine (`mason/model_load.h`), as for a game. `EditorShellParityGlTest` (openmason-tool, `-Dopenmason.editor.parity=true`) holds it to the
-  engine's renderer, pixel for pixel.
+  the engine (`mason/model_load.h`), as for a game.
+  Compared with the Java renderer while there was one, pixel for pixel.
 - **An `.omp` keeps what this editor does not know**: it is changed in its JSON, never rebuilt.
 - **A workspace** derives from `Workspace`, is registered with `Workspaces`, and docks every panel it has in `build_layout`.
   Several in one place: `Workspaces::dock_tabs` keeps their order. Panels or places changed: raise its `layout_version`.
@@ -60,8 +63,8 @@ Agreed on (2026-12-28), for the whole editor:
 - Turning the mouse wheel up moves closer. In the Java editor it moves away, half as fast.
 - "Open Model..." lists every file type the editor opens, and "Save Model" is named after what is in front ("Save Character").
 - The blank model is called "New Model", has no texture, and is unsaved only once it was edited. Java's is "Untitled Block", gray, and unsaved from the start.
-- The menus are Java's (`Editor::draw_file_menu` and its neighbours), entry for entry. Entries of parts that are not ported come with them:
-  "Edit Stats Overlay" has no part here yet. Not in Java: "Viewer" in Tools, and
+- The menus are Java's (`Editor::draw_file_menu` and its neighbours), entry for entry. Without "Edit Stats Overlay", which measured
+  the Java overlays (agreed on in #10). Not in Java: "Viewer" in Tools, and
   "Load from Java Editor" in Layout. **A command goes into no menu by itself**: it has a key and a line in the preferences. Nothing stands in a menu greyed out for another workspace.
 
 ## An editing workspace
@@ -106,7 +109,7 @@ Its measures are the Java hub's, checked against a picture of it.
 
 The editor is drawn at the same size on every display, as the Java one is, unless Preferences > Common > "Follow Display Scaling" is on.
 
-Different from the Java editor, agreed on: a new project does not write over one that is there. The Java hub stays as long as the Java editor starts with it (#10).
+Different from the Java editor, agreed on: a new project does not write over one that is there.
 
 ## Preferences and dialogs
 

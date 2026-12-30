@@ -7,7 +7,7 @@ import java.util.Objects;
 
 /**
  * The FX graph IR — the source of truth for an effect's behaviour (OM #99): custom attributes plus a module stack
- * per {@link FxStageKind}. Versioned, serialisable ({@link FxGraphJson}) and backend-neutral: the CPU backend
+ * per {@link FxStageKind}. Versioned, serialisable and backend-neutral: the CPU backend
  * compiles it to a batch program today, a GPU backend can compile the same IR later.
  *
  * <p>A stage the graph leaves out runs its default stack ({@link #defaultStack}); a stage it lists runs exactly the
