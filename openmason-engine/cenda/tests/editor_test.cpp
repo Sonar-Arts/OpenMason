@@ -24,6 +24,8 @@
 #include "plugin/host.hpp"
 #include "view/gizmo.hpp"
 
+#include "omformat/zip_archive.hpp"
+
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -630,7 +632,7 @@ void broken_plugins() {
     plugin("l-good", R"(, "logic": "logic.lua", "contributes": {"fileTypes": [{"id": "x", "name": "X", "extension": ".x"}]})",
            "assert(io == nil and os == nil and require == nil)\n"
            "local ok, why = pcall(mason.no.such)\nassert(not ok and why:find('no.such'))\n"
-           "assert(mason.editor.info().api == '1.7' and mason.texture.current() == nil)\n"
+           "assert(mason.editor.info().api == '1.8' and mason.texture.current() == nil)\n"
            "mason.on('boom', function() error('boom') end)\nmason.on('big', function(p) assert(#p.text == 100000) end)");
     plugin("p-texture", R"(, "contributes": {"textureActions": [{"command": "nobody.has"}]})");
     plugin("q-texture", R"(, "logic": "logic.lua", "contributes": {"commands": [{"id": "q.pack", "title": "Pack"}],
@@ -812,7 +814,7 @@ void models(const fs::path& game) {
     }
     std::printf("models: %d files, %d sections, %d clips, %d smooth, %d skinned\n", files.load(), sections.load(), clips.load(), smooth.load(), skinned.load());
     CHECK(files > 50 && clips > 20);
-    CHECK(!refusal([] { load_model("nonsense", Bare::yes); }).empty() && !refusal([] { load_clip("nonsense"); }).empty());
+    CHECK(!refusal([] { load_model("nonsense", Bare::yes); }).empty() && !refusal([] { load_clip("nonsense", nullptr); }).empty());
     CHECK(refusal([&] { ModelFile::open("a.xyz", "", e.known); }).contains("no plugin"));
 
     // A new project's models, from shapes and from the game.
@@ -2010,6 +2012,66 @@ void point_drag() {
     CHECK(!d.held() && !on_picture(eye, {eye.view[2] * 50, eye.view[6] * 50, eye.view[10] * 50}));
 }
 
+// A clip that addresses roles, in a container with a character and in one without (#198).
+void role_clips(const fs::path& project, const Contributions& known) {
+    std::string error;
+    const CharacterDocument goblin(project / "Characters/goblin.omchar", project, known);
+    const Handle<cm_clip, cm_clip_destroy> joints(cm_clip_create());
+    const cm_header header{30, 1, 1, 0, 0, 0, 0};
+    CHECK(cm_clip_header_set(joints.get(), &header) == CM_OK);
+    cr_key keys[2]{};
+    keys[1].time = 1;
+    for (cr_key& k : keys) std::ranges::fill(k.scale, 1.f);
+    for (const char* role : {"head", "upper_arm_l", "upper_leg_r"}) {
+        const std::string* const joint = goblin.state()->joint_of(role);
+        CHECK(joint);
+        keys[1].rot_deg[0] += 30;
+        if (joint) cm_clip_track_set(joints.get(), joint->c_str(), goblin.label(*joint).c_str(), nullptr, 1, keys, 2);
+    }
+    const Handle<cm_clip, cm_clip_destroy> roles(cm_clip_to_roles(joints.get(), goblin.definition()));
+    CHECK(cm_clip_track_set(roles.get(), nullptr, nullptr, "tail", 0, keys, 2) == 3);
+    const auto bytes_of = [](const cm_clip* c) {
+        const Handle<cc_bytes, cc_bytes_destroy> b(cm_clip_write(c));
+        return std::string(reinterpret_cast<const char*>(cc_bytes_data(b.get())), static_cast<std::size_t>(cc_bytes_size(b.get())));
+    };
+    const std::string clip = bytes_of(roles.get());
+
+    const auto game = open_archive(kGame / "sbe/Mobs/SB_Goblin.sbe", &error);
+    const auto with = [&](const std::optional<std::string>& character) {
+        Value manifest = *parse_json(*game->read("manifest.json"));
+        std::vector<cenda::omformat::ZipEntry> entries;
+        const auto add = [&](const std::string& name, const std::string& data) {
+            const auto bytes = std::as_bytes(std::span(data));
+            entries.push_back({name, {bytes.begin(), bytes.end()}, false});
+        };
+        if (character) manifest.set("character", Object{{"file", "character.omchar"}});
+        add("manifest.json", write_json(manifest));
+        if (character) add("character.omchar", *character);
+        for (const std::string& entry : game->list("")) {
+            if (entry != "manifest.json") add(entry, entry.ends_with("Walking/clip.omanim") ? clip : *game->read(entry));
+        }
+        const auto zip = cenda::omformat::write_zip(entries);
+        return ModelFile::open("Goblin.sbe", {reinterpret_cast<const char*>(zip.data()), zip.size()}, known);
+    };
+    const auto pose = [](const ModelAsset& model, const cr_clip* c) {
+        std::vector<float> world(static_cast<std::size_t>(model.joint_count()) * 16);
+        CHECK(cr_rig_pose(model.rig.get(), c, 0.3f, nullptr, 0, nullptr, 0, nullptr, nullptr, world.data(), nullptr) == CR_OK);
+        return world;
+    };
+    // The same as the clip it was made from, but for the role nobody has.
+    const ModelFile whole = with(read_file(project / "Characters/goblin.omchar"));
+    const ModelAsset model = whole.model({}, "Walking");
+    const ModelClip played = whole.clip("Walking"), was = load_clip(bytes_of(joints.get()), nullptr);
+    CHECK(pose(model, played.clip.get()) == pose(model, was.clip.get()) && pose(model, played.clip.get()) != pose(model, nullptr));
+    CHECK(played.left_out == std::vector<std::string>{"tail"} && was.left_out.empty() && whole.left_out(was).empty());
+    CHECK(whole.left_out(played) == "tracks left out for the roles tail: the character does not map them");
+    // Without a character, or with one that is broken, all of them are named, and the model shows.
+    const ModelFile none = with(std::nullopt), broken = with("nonsense");
+    const ModelClip still = none.clip("Walking");
+    CHECK(still.left_out == (std::vector<std::string>{"head", "upper_arm_l", "upper_leg_r", "tail"}) && none.left_out(still).ends_with(": the file has no character"));
+    CHECK(broken.model({}, {}).vertex_count() > 0 && broken.left_out(broken.clip("Walking")).contains("character.omchar cannot be read"));
+}
+
 void animations() {
     const TempFolder folder;
     Editor e(folder / "settings");
@@ -2022,6 +2084,7 @@ void animations() {
     CHECK(player.save_as(project / "Characters/player.omchar", &error) == SaveResult::saved);
     animation_steps(project, e.known);
     animation_document(project, e.known);
+    role_clips(project, e.known);
     held_items(e, project);
     held_by_player(e, project);
     point_drag();

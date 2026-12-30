@@ -27,6 +27,8 @@ public:
     // "" = the default / none. A state without a model of its own shows the variant's.
     ModelAsset model(std::string_view variant, std::string_view state) const;
     ModelClip clip(std::string_view state) const;
+    // Which of its tracks the clip does without, and why; "" = none.
+    std::string left_out(const ModelClip& clip) const;
 
 private:
     struct Entry {
@@ -38,6 +40,8 @@ private:
     std::shared_ptr<PluginSource> archive_;  // of a container
     Value manifest_;
     std::string model_;
+    Handle<cc_char, cc_char_destroy> character_;  // or null, then
+    std::string no_character_;                    // why
     std::vector<std::string> variant_names_, state_names_;
     std::map<std::string, Entry, std::less<>> variants_, states_;
 };

@@ -1,7 +1,7 @@
 # Plugins for the C++ editor
 
 A plugin is data first: a manifest, JSON schemas, and only where that is not enough a script. This is the contract of
-OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.7**.
+OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.8**.
 
 ## Where a plugin lies
 
@@ -46,7 +46,7 @@ Each is a list. Ids are unique within a kind, over all plugins.
 | Kind | Fields (* = required) |
 |---|---|
 | `fileTypes` | `id`*, `name`*, `extension`*, `save` (1.7) `{root*, name*, folder}` |
-| `modelContainers` | `fileType`*, `manifest` ("manifest.json"), `objectId`, `title`, `model`, `variants`, `states` |
+| `modelContainers` | `fileType`*, `manifest` ("manifest.json"), `objectId`, `title`, `model`, `character` (1.8), `variants`, `states` |
 | `gameTargets` | `id`*, `name`, `namespace`, `filePrefix`, `folders`, `writable`, `confirmWrites`, `legacyDefault`, `uiContent`, `resources` |
 | `projectTemplates` | `id`*, `name`*, `description`, `category`, `target`, `facts`, `models`, `open` |
 | `themes` | `file`*: a theme as in `cenda/apps/editor/themes` |
@@ -78,6 +78,8 @@ open there, say. One that needs a texture can be chosen while a texture with a f
 pointer into that manifest, any other is the name of an entry. `variants` and `states` are
 `{list, name, model, clip}`: `list` points to an array, the others into one of its elements. `model` and `clip` may be
 lists; the first that names an entry that exists is taken. A state without a model of its own shows the file's.
+`character` (1.8), written like `model`, is the entry of an `.omchar`: tracks of a clip that address a role (`role:<name>`) move the joint it
+maps to that role. The viewer says which tracks it leaves out because there is no character or the role is not mapped.
 
 **Game targets**: `folders` maps a file type, or `type.subtype`, to a folder in the game's resources. `resources` says where
 those are; the first that is found counts:

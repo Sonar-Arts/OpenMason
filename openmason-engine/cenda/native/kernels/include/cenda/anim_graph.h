@@ -195,7 +195,10 @@ enum {
 int32_t cg_instance_set_root_motion(cg_instance* inst, int32_t mode);
 
 /* Travel (Godot): walk the shortest chain of transitions from the current state to `state`, one transition per
- * frame, ignoring their conditions. CG_ERR_STATE when no chain exists. */
+ * frame, ignoring their conditions. CG_ERR_STATE when no chain exists. A machine the last evaluate did not reach (none
+ * was made yet, or it lies in a state that is not playing) keeps the request until it becomes active and then goes from
+ * its entry state, so the chain must begin there. The newest request counts; cg_instance_reset drops it, and so does
+ * leaving an active machine before it arrived. */
 int32_t cg_instance_travel(cg_instance* inst, int32_t machine_node, int32_t state);
 /* The machine's current state (the target of a running transition), the state it came from (-1 = none) and the
  * running blend's progress (1 = settled). */

@@ -359,6 +359,93 @@ void test_state_machine() {
     cr_rig_destroy(rig);
 }
 
+// #213: travel asked of a machine that is not active waits until it is, and begins at its entry state.
+void test_travel_before_active() {
+    // "in" plays only while "on" holds. Its transitions never fire by themselves, so that every move is travel's.
+    const std::string chain = R"("states": [{"name": "s0", "node": "a"}, {"name": "s1", "node": "b"}, {"name": "s2", "node": "c"}, {"name": "alone", "node": "d"}],
+      "entry": "s0", "transitions": [
+        {"from": "s0", "to": "s1", "conditions": [{"param": "never"}], "blend": 0},
+        {"from": "s1", "to": "s2", "conditions": [{"param": "never"}], "blend": 0},
+        {"from": "s2", "to": "s0", "conditions": [{"param": "never"}], "blend": 0}]})";
+    cr_rig* rig = make_rig();
+    cg_graph* g = graph(R"({"format": "omanimgraph", "version": "1.0", "root": "out", "slots": ["x"],
+      "parameters": [{"name": "on", "type": "bool"}, {"name": "never", "type": "trigger"}],
+      "nodes": [{"id": "a", "type": "clip", "slot": "x"}, {"id": "b", "type": "clip", "slot": "x"},
+        {"id": "c", "type": "clip", "slot": "x"}, {"id": "d", "type": "clip", "slot": "x"}, {"id": "off", "type": "clip", "slot": "x"},
+        {"id": "in", "type": "stateMachine", )" + chain + R"(,
+        {"id": "out", "type": "stateMachine", "entry": "off", "states": [{"name": "off", "node": "off"}, {"name": "on", "node": "in"}],
+         "transitions": [{"from": "off", "to": "on", "conditions": [{"param": "on"}], "blend": 0},
+                         {"from": "on", "to": "off", "conditions": [{"param": "on", "op": "==", "value": false}], "blend": 0}]}]})");
+    const int32_t out = cg_graph_node_find(g, "out"), in = cg_graph_node_find(g, "in"), on = cg_graph_param_find(g, "on");
+    const auto fresh = [&] { return cg_instance_create(g, rig, nullptr, nullptr); };
+    const auto at = [&](cg_instance* inst, int32_t machine) {
+        int32_t s = -1;
+        CHECK(cg_instance_state(inst, machine, &s, nullptr, nullptr) == CG_OK);
+        return s;
+    };
+    const float dt = 1.f / 60.f;
+
+    // Before the first evaluate, the root's machine: it goes with that one.
+    cg_instance* inst = fresh();
+    cg_instance_set_bool(inst, on, 1);
+    CHECK(cg_instance_travel(inst, out, 1) == CG_OK && at(inst, out) == 0);
+    // And one within its state, asked before that plays: two transitions, one an evaluate.
+    CHECK(cg_instance_travel(inst, in, 2) == CG_OK);
+    CHECK(cg_instance_travel(inst, in, 3) == CG_ERR_STATE);  // the newest counts, also when it is refused
+    CHECK(cg_instance_travel(inst, in, 2) == CG_OK);
+    eval(inst, dt);
+    CHECK(at(inst, out) == 1 && at(inst, in) == 1);
+    eval(inst, dt);
+    CHECK(at(inst, in) == 2);
+    eval(inst, dt);
+    CHECK(at(inst, in) == 2);
+
+    // It stops playing in s2. Then travel counts from the entry, not from there: s0 is where it begins, s1 one step on.
+    cg_instance_set_bool(inst, on, 0);
+    for (int i = 0; i < 3; ++i) eval(inst, dt);
+    CHECK(at(inst, out) == 0 && cg_instance_travel(inst, in, 1) == CG_OK);
+    for (int i = 0; i < 3; ++i) eval(inst, dt);  // it waits
+    cg_instance_set_bool(inst, on, 1);
+    eval(inst, dt);
+    CHECK(at(inst, in) == 1);
+    // Asked for while it played, and left on the way: dropped when it is entered again.
+    CHECK(cg_instance_travel(inst, in, 0) == CG_OK);  // over s2
+    eval(inst, dt);
+    CHECK(at(inst, in) == 2);
+    cg_instance_set_bool(inst, on, 0);
+    for (int i = 0; i < 2; ++i) eval(inst, dt);
+    cg_instance_set_bool(inst, on, 1);
+    for (int i = 0; i < 4; ++i) {
+        eval(inst, dt);
+        CHECK(at(inst, in) == 0);
+    }
+    // A request that was carried out is not made again.
+    cg_instance_set_bool(inst, on, 0);
+    eval(inst, dt);
+    CHECK(cg_instance_travel(inst, in, 1) == CG_OK);
+    cg_instance_set_bool(inst, on, 1);
+    eval(inst, dt);
+    CHECK(at(inst, in) == 1);
+    cg_instance_set_bool(inst, on, 0);
+    eval(inst, dt);
+    cg_instance_set_bool(inst, on, 1);
+    for (int i = 0; i < 3; ++i) eval(inst, dt);
+    CHECK(at(inst, in) == 0);
+    // To the entry: nothing to do, and an earlier request is off. A reset drops one too.
+    cg_instance_destroy(inst);
+    inst = fresh();
+    CHECK(cg_instance_travel(inst, in, 2) == CG_OK && cg_instance_travel(inst, in, 0) == CG_OK && cg_instance_travel(inst, out, 1) == CG_OK);
+    CHECK(cg_instance_reset(inst) == CG_OK);
+    eval(inst, dt);
+    CHECK(at(inst, out) == 0);
+    cg_instance_set_bool(inst, on, 1);
+    for (int i = 0; i < 3; ++i) eval(inst, dt);
+    CHECK(at(inst, out) == 1 && at(inst, in) == 0);
+    cg_instance_destroy(inst);
+    cg_graph_destroy(g);
+    cr_rig_destroy(rig);
+}
+
 // Stonebreak #460: a montage overrides its slot outright. A joint the montage clip does not key rests (as the clip
 // poses alone) instead of showing the source pose underneath; a masked montage keeps the source outside its mask.
 void test_montage_overrides() {
@@ -1136,6 +1223,7 @@ int main() {
     test_sync_join();
     test_blend_spaces();
     test_state_machine();
+    test_travel_before_active();
     test_montages();
     test_montage_overrides();
     test_layers();

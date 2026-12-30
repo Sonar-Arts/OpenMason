@@ -53,6 +53,13 @@ ModelFile ModelFile::open(const fs::path& name, std::string bytes, const Contrib
         return {};
     };
     f.model_ = first(f.manifest_, c->model);
+    // One that cannot be read is no reason not to show the model.
+    f.no_character_ = "the file has no character";
+    if (const std::string where = first(f.manifest_, c->character); !where.empty()) {
+        const std::string character = f.archive_->read(where).value_or("");
+        f.character_.reset(cc_char_read(reinterpret_cast<const std::uint8_t*>(character.data()), static_cast<std::int64_t>(character.size()), nullptr));
+        if (!f.character_) f.no_character_ = where + " cannot be read: " + cc_last_error();
+    }
     const auto read_list = [&](const ModelContainer::List& l, std::vector<std::string>& names, auto& into) {
         const Array* list = l.list.empty() ? nullptr : f.manifest_.at_pointer(l.list).array();
         for (const Value& e : list ? *list : Array{}) {
@@ -93,7 +100,14 @@ ModelClip ModelFile::clip(std::string_view state) const {
     const auto it = states_.find(state);
     const auto bytes = it == states_.end() || it->second.clip.empty() ? std::nullopt : archive_->read(it->second.clip);
     if (!bytes) throw std::runtime_error("the state has no clip");
-    return load_clip(*bytes);
+    return load_clip(*bytes, character_.get());
+}
+
+std::string ModelFile::left_out(const ModelClip& clip) const {
+    if (clip.left_out.empty()) return {};
+    std::string roles;
+    for (const std::string& r : clip.left_out) roles += (roles.empty() ? "" : ", ") + r;
+    return "tracks left out for the roles " + roles + ": " + (character_ ? "the character does not map them" : no_character_);
 }
 
 }  // namespace mason::editor

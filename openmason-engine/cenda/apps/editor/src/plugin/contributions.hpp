@@ -31,6 +31,7 @@ struct ModelContainer {
     std::string manifest = "manifest.json";
     std::string object_id, title;    // pointers
     std::vector<std::string> model;  // the first one that names an entry there is
+    std::vector<std::string> character;  // the same for an .omchar, whose roles its clips may address
     struct List {
         std::string list;              // pointer to an array; "" = none
         std::string name;               // a pointer into one of its elements, as these are:

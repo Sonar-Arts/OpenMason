@@ -4,6 +4,7 @@
 
 #include "model/handle.hpp"
 
+#include "cenda/character.h"
 #include "cenda/model_mask.h"
 #include "cenda/rig.h"
 #include "mason/model_draw.h"
@@ -82,7 +83,9 @@ struct ModelClip {
     Handle<cr_clip, cr_clip_destroy> clip;
     float duration = 0;
     bool loop = false;
+    std::vector<std::string> left_out;  // the roles whose tracks nothing plays, in the clip's order
 };
-ModelClip load_clip(std::string_view omanim);
+// Tracks for a character's roles move the joints `character` has for them; without one (null) they are left out.
+ModelClip load_clip(std::string_view omanim, const cc_char* character);
 
 }  // namespace mason::editor

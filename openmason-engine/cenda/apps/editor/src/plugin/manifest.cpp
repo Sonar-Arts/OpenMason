@@ -279,6 +279,7 @@ const std::pair<std::string_view, Handler> kKinds[] = {
          c.object_id = f.text("objectId");
          c.title = f.text("title");
          c.model = f.texts("model");
+         c.character = f.texts("character");
          c.variants = container_list(f, "variants");
          c.states = container_list(f, "states");
          if (!into.file_types.find(c.id)) throw std::invalid_argument("no file type " + c.id);

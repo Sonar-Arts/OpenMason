@@ -379,7 +379,10 @@ public final class AnimGraphInstance implements AutoCloseable {
         }
     }
 
-    /** Walks the shortest transition chain to {@code state}, one transition a frame; throws when none leads there. */
+    /**
+     * Walks the shortest transition chain to {@code state}, one transition a frame; throws when none leads there. A machine that is
+     * not active yet goes when it becomes so, from its entry state.
+     */
     public void travel(int machineNode, int stateIndex) {
         try {
             CendaAnimGraph.check((int) CendaAnimGraph.TRAVEL.invokeExact(handle(), machineNode, stateIndex), "travel");

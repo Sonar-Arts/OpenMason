@@ -202,6 +202,7 @@ struct MachineRt {
     float state_time = 0.f;
     std::vector<int> path;  // travel: transition indices
     size_t path_at = 0;
+    bool path_waits = false;  // asked for while the machine was not active: it begins at the entry state
     cr_inertia* inertia = nullptr;
 };
 
@@ -665,6 +666,7 @@ void machine_reset(cg_instance& inst, const CNode& c) {
     m.state_time = 0.f;
     m.path.clear();
     m.path_at = 0;
+    m.path_waits = false;
     if (m.inertia != nullptr) cr_inertia_reset(m.inertia);
 }
 
@@ -711,7 +713,11 @@ void take(cg_instance& /*inst*/, const CNode& c, MachineRt& m, const CTrans& fir
 void machine_step(cg_instance& inst, const CNode& c, bool fresh, float dt) {
     MachineRt& m = inst.machines[static_cast<size_t>(c.machine)];
     if (fresh) {
+        // A travel request that waited for this survives the reset; what is left of one from an earlier activation does not.
+        std::vector<int> waited;
+        if (m.path_waits) waited.swap(m.path);
         machine_reset(inst, c);
+        if (!waited.empty()) m.path.swap(waited);
     } else {
         m.state_time += dt;
         if (m.fading) {
@@ -2119,13 +2125,16 @@ int32_t cg_instance_travel(cg_instance* inst, int32_t node, int32_t state) {
     MachineRt& m = inst->machines[static_cast<size_t>(c->machine)];
     m.path.clear();
     m.path_at = 0;
-    if (state == m.current) return CG_OK;
+    // A machine that is not active begins at its entry state when it becomes so (machine_step), wherever it was before.
+    m.path_waits = !inst->rt[static_cast<size_t>(node)].active;
+    const int start = m.path_waits ? c->entry : m.current;
+    if (state == start) return CG_OK;
     // BFS over states; edges = transitions (any-state ones from everywhere).
     const size_t ns = c->states.size();
     std::vector<int> via(ns, -1), from(ns, -1);
     std::vector<uint8_t> seen(ns, 0);
-    std::deque<int> q{m.current};
-    seen[static_cast<size_t>(m.current)] = 1;
+    std::deque<int> q{start};
+    seen[static_cast<size_t>(start)] = 1;
     while (!q.empty() && !seen[static_cast<size_t>(state)]) {
         const int s = q.front();
         q.pop_front();
@@ -2139,7 +2148,7 @@ int32_t cg_instance_travel(cg_instance* inst, int32_t node, int32_t state) {
         }
     }
     if (!seen[static_cast<size_t>(state)]) return fail(CG_ERR_STATE, "cg_instance_travel: no transitions lead there");
-    for (int s = state; s != m.current; s = from[static_cast<size_t>(s)]) m.path.push_back(via[static_cast<size_t>(s)]);
+    for (int s = state; s != start; s = from[static_cast<size_t>(s)]) m.path.push_back(via[static_cast<size_t>(s)]);
     std::reverse(m.path.begin(), m.path.end());
     return CG_OK;
 }

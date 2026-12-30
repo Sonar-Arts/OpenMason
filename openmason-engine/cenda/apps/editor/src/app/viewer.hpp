@@ -66,6 +66,7 @@ private:
 
     std::optional<ModelFile> file_;
     std::string variant_, state_, message_;
+    std::string left_out_;  // what the clip does without
     std::optional<ModelAsset> asset_;
     std::optional<ModelClip> clip_;
     std::unique_ptr<GpuModel> model_;

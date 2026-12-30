@@ -158,7 +158,8 @@ void GraphPreview::remember_states() {
     if (!instance_) return;
     states_.clear();
     for (const GraphDebug::Node& n : debug().nodes) {
-        if (!n.state.empty()) states_[n.id] = n.state;
+        // One that does not play begins at its entry when it does.
+        if (n.active && !n.state.empty()) states_[n.id] = n.state;
     }
 }
 
@@ -230,17 +231,18 @@ std::optional<GraphDebug> GraphPreview::rehearse(const std::vector<std::string>&
 }
 
 void GraphPreview::return_to_states() {
-    // A machine begins at its entry when it first counts, so it can only leave from there after a step; one within a state of
-    // another counts once that got there.
+    std::map<std::string, std::string> on_the_way;
+    for (const auto& [machine, state] : states_) {
+        if (travel(machine, state)) on_the_way[machine] = state;
+    }
+    // They go one transition a step. One within a state of another plays once that got there, which a blend can put off until
+    // time passes: it goes then.
     constexpr int most = 16;
-    bool on_the_way = !states_.empty();
-    for (int i = 0; i < most && on_the_way && evaluate(0); ++i) {
-        on_the_way = false;
+    bool moving = !states_.empty();
+    for (int i = 0; i < most && moving && evaluate(0); ++i) {
         const GraphDebug now = debug();
-        for (const auto& [machine, state] : states_) {
-            const GraphDebug::Node* const n = now.node(machine);
-            if (n && n->active && n->state != state && travel(machine, state)) on_the_way = true;
-        }
+        std::erase_if(on_the_way, [&](const auto& m) { return now.node(m.first)->active && now.node(m.first)->state == m.second; });
+        moving = std::ranges::any_of(on_the_way, [&](const auto& m) { return now.node(m.first)->active; });
     }
 }
 

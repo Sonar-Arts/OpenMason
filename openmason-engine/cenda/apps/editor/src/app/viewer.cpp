@@ -40,6 +40,7 @@ bool Viewer::open(const fs::path& file) {
         variant_.clear();
         state_.clear();
         clip_.reset();
+        left_out_.clear();
         time_ = 0;
         model_.reset();
         table_.reset();
@@ -61,6 +62,7 @@ void Viewer::close() {
     file_.reset();
     asset_.reset();
     clip_.reset();
+    left_out_.clear();
     model_.reset();
     table_.reset();
     selected_ = -1;
@@ -140,9 +142,14 @@ bool Viewer::show_state(const std::string& state) {
     const bool other_model = file_->has_model(state) || file_->has_model(state_);
     state_ = state;
     clip_.reset();
+    left_out_.clear();
     time_ = 0;
     try {
-        if (file_->has_clip(state)) clip_ = file_->clip(state);
+        if (file_->has_clip(state)) {
+            clip_ = file_->clip(state);
+            left_out_ = file_->left_out(*clip_);
+            if (!left_out_.empty()) log_warning("{}, {}: {}", file_->title(), state, left_out_);
+        }
     } catch (const std::exception& e) {
         message_ = state + ": " + e.what();
         log_error("{}", message_);
@@ -294,6 +301,7 @@ void Viewer::draw_inspector() {
         ImGui::SameLine();
         ImGui::SetNextItemWidth(-1);
         if (ImGui::SliderFloat("##time", &time_, 0, clip_->duration, "%.2f s")) playing_ = false;
+        if (!left_out_.empty()) toned_text(Tone::warning, state_ + ": " + left_out_);
     }
     std::vector<const AssetSection*> sections;
     for (const AssetSection* s : known_.asset_sections.all()) {

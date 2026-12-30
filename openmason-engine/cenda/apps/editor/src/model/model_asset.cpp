@@ -15,6 +15,15 @@ namespace {
 
 std::string text(const char* s) { return s ? s : ""; }
 
+// What a character calls one of its joints; its id when it has no name for it.
+const char* joint_name(const cc_char& character, const char* joint) {
+    for (std::int32_t i = 0; i < cc_char_joint_count(&character); ++i) {
+        const char *id = nullptr, *name = nullptr;
+        if (cc_char_joint_get(&character, i, &id, &name, nullptr, nullptr) == CC_OK && std::string_view(id) == joint) return name && *name ? name : joint;
+    }
+    return joint;
+}
+
 }  // namespace
 
 ModelAsset load_model(std::string_view omo, Bare bare) {
@@ -75,31 +84,39 @@ cenda::omformat::RgbaImage load_texture(std::string_view omt) {
     }
 }
 
-ModelClip load_clip(std::string_view omanim) {
+ModelClip load_clip(std::string_view omanim, const cc_char* character) {
     namespace om = cenda::omformat::omanim;
     const om::Clip clip = om::read(std::as_bytes(std::span(omanim)));
     std::vector<cr_track_desc> tracks;
     std::vector<cr_key> keys;
     std::vector<const char*> ids, names, mask;
+    ModelClip out;
     for (const om::Track& t : clip.tracks) {
-        if (!t.role.empty()) continue;  // addresses a character's role, which only a character can resolve
+        const char *id = t.part_id.c_str(), *name = t.part_name.c_str();
+        if (!t.role.empty()) {
+            id = character ? cc_char_role_joint(character, t.role.c_str()) : nullptr;
+            if (!id) {
+                out.left_out.push_back(t.role);
+                continue;
+            }
+            name = joint_name(*character, id);
+        }
         tracks.push_back({static_cast<std::int32_t>(keys.size()), static_cast<std::int32_t>(t.keys.size())});
-        ids.push_back(t.part_id.c_str());
-        names.push_back(t.part_name.c_str());
+        ids.push_back(id);
+        names.push_back(name);
         for (const om::Key& k : t.keys) {
-            cr_key out{};
-            out.time = k.time;
-            std::ranges::copy(k.pos, out.pos);
-            std::ranges::copy(k.rot, out.rot_deg);
-            std::ranges::copy(k.scale, out.scale);
-            out.easing = static_cast<std::int32_t>(k.easing);
-            keys.push_back(out);
+            cr_key key{};
+            key.time = k.time;
+            std::ranges::copy(k.pos, key.pos);
+            std::ranges::copy(k.rot, key.rot_deg);
+            std::ranges::copy(k.scale, key.scale);
+            key.easing = static_cast<std::int32_t>(k.easing);
+            keys.push_back(key);
         }
     }
     for (const std::string& m : clip.layer.mask_parts) mask.push_back(m.c_str());
     const cr_clip_desc desc{clip.duration, clip.loop, clip.layer.type == "OVERLAY" ? CR_LAYER_OVERLAY : CR_LAYER_BASE,
                             clip.layer.priority, clip.layer.fade_in, clip.layer.fade_out};
-    ModelClip out;
     out.clip.reset(cr_clip_create(&desc, tracks.data(), static_cast<std::int32_t>(tracks.size()), keys.data(),
                                   static_cast<std::int32_t>(keys.size()), ids.data(), names.data(), mask.data(),
                                   static_cast<std::int32_t>(mask.size())));
