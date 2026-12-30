@@ -220,7 +220,8 @@ private:
         std::optional<uidoc::Running> running;
         if (screen) running = {screen->serial(), screen->diagnostics(), [screen](const std::string& key) { return static_cast<bool>(screen->find(key)); }};
         static constexpr std::string_view kSeverities[] = {"error", "warning", "info"}, kSources[] = {"format", "assets", "runtime", "references", "script", "preview"};
-        for (const uidoc::Trouble& t : uidoc::Diagnostics(ui_.documents().project()).of(d.shared_archive(), running ? &*running : nullptr)) {
+        uidoc::Diagnostics all(ui_.documents().project());  // has a name: what of() gives lies in it
+        for (const uidoc::Trouble& t : all.of(d.shared_archive(), running ? &*running : nullptr)) {
             add(kSeverities[static_cast<std::size_t>(t.severity)], kSources[static_cast<std::size_t>(t.source)], t.element, t.message,
                 t.line > 0 ? t.script + ":" + std::to_string(t.line) : t.detail);
         }
