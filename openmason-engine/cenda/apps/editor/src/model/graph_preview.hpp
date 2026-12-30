@@ -32,11 +32,9 @@ class GraphPreview {
 public:
     using Number = std::array<float, 2>;  // of a vec2 both, else the first; a bool is 0 or 1
 
-    // project: where the files may lie that the graph names, beside its own folder. "" = none.
-    GraphPreview(const GraphDocument& graph, fs::path project, const Contributions& known)
-        : graph_(graph), project_(std::move(project)), known_(known) {}
+    GraphPreview(const GraphDocument& graph, const Contributions& known) : graph_(graph), known_(known) {}
 
-    // Takes over what changed in the document. The others do not look for changes themselves.
+    // Takes over what changed in the document, or that it belongs to another project. The others do not look for changes themselves.
     void follow();
     // Back to the entry states, and looks at the files again.
     void restart();
@@ -78,7 +76,6 @@ private:
         std::string problem;
     };
 
-    fs::path find(const std::string& reference) const;
     void load_character();
     void build();
     const cm_clip* clip_for(const std::string& source, std::string& problem);
@@ -88,8 +85,8 @@ private:
     bool evaluate(float seconds);
 
     const GraphDocument& graph_;
-    fs::path project_;
     const Contributions& known_;
+    fs::path project_;  // the document's, when it was last looked at
     std::shared_ptr<const GraphState> seen_;
     std::string problem_, character_problem_;
     std::shared_ptr<CharacterDocument> character_;

@@ -69,12 +69,13 @@ public:
 
 private:
     using State = std::shared_ptr<const GraphState>;
+    fs::path project() const { return session_.is_open() ? session_.root() : fs::path(); }
     void add(std::shared_ptr<OpenGraph> g);  // seen as the one before it
     // Does it; what the engine refuses becomes the graph's message.
     static bool attempt(OpenGraph& g, const std::function<void()>& what);
     static bool edit(OpenGraph& g, const std::string& label, const std::string& merge_key, Array operations);
     // For a dialog that answers when the graph may be closed.
-    Chosen later(const OpenGraph& g, std::function<void(OpenGraph&, const std::string& path)> what) const;
+    Chosen later(const OpenGraph& g, std::function<void(OpenGraph&, const fs::path& file)> what) const;
 
     // graph_workspace.cpp
     void draw_graph(OpenGraph& g);

@@ -132,7 +132,7 @@ void bring_into_view(Camera& camera, const Vec3& low, const Vec3& high) {
 
 }  // namespace
 
-OpenGraph::OpenGraph(const fs::path& file, const fs::path& project, const Contributions& known) : GraphDocument(file), preview(*this, project, known) {
+OpenGraph::OpenGraph(const fs::path& file, const fs::path& project, const Contributions& known) : GraphDocument(file, project), preview(*this, known) {
     camera.set(3.5f, kPitch, kYaw, kFov);
     camera.set_target({0, 0.9f, 0});
     const auto s = state();
@@ -164,12 +164,12 @@ void GraphWorkspace::add(std::shared_ptr<OpenGraph> g) {
     documents_.add(std::move(g));
 }
 
-void GraphWorkspace::create() { add(std::make_shared<OpenGraph>(fs::path(), session_.is_open() ? session_.root() : fs::path(), known_)); }
+void GraphWorkspace::create() { add(std::make_shared<OpenGraph>(fs::path(), project(), known_)); }
 
 bool GraphWorkspace::open_file(const fs::path& file, std::string* error) {
     if (const Document* open = documents_.find(file)) return documents_.activate(open), true;
     try {
-        add(std::make_shared<OpenGraph>(file, session_.is_open() ? session_.root() : fs::path(), known_));
+        add(std::make_shared<OpenGraph>(file, project(), known_));
         return true;
     } catch (const std::exception& e) {
         if (error) *error = e.what();
@@ -177,11 +177,11 @@ bool GraphWorkspace::open_file(const fs::path& file, std::string* error) {
     }
 }
 
-GraphWorkspace::Chosen GraphWorkspace::later(const OpenGraph& g, std::function<void(OpenGraph&, const std::string&)> what) const {
+GraphWorkspace::Chosen GraphWorkspace::later(const OpenGraph& g, std::function<void(OpenGraph&, const fs::path&)> what) const {
     const auto& all = documents_.all();
     const auto it = std::ranges::find(all, &g, &std::shared_ptr<Document>::get);
     return [open = std::weak_ptr<Document>(it == all.end() ? nullptr : *it), what = std::move(what)](const fs::path& p) {
-        if (const auto still = open.lock()) attempt(static_cast<OpenGraph&>(*still), [&] { what(static_cast<OpenGraph&>(*still), to_utf8(p)); });
+        if (const auto still = open.lock()) attempt(static_cast<OpenGraph&>(*still), [&] { what(static_cast<OpenGraph&>(*still), p); });
     };
 }
 
@@ -263,6 +263,7 @@ void GraphWorkspace::draw_panels(float seconds, bool shown) {
     if (!shown) return;
     const bool first = std::exchange(shown_in_, ImGui::GetFrameCount()) != ImGui::GetFrameCount() - 1;
     if (g) {
+        if (const fs::path folder = project(); g->project() != folder) g->set_project(folder);
         g->preview.follow();
         if (g->playing) g->preview.step(seconds * g->speed);
         g->debug = g->preview.debug();

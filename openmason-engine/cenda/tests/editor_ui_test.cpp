@@ -2506,6 +2506,18 @@ void held(const AppPaths& paths, Window& window) {
     s.frames(3);
     CHECK(g.preview.running());
     works("Graph Preview###graph.preview", &g, graphs.held(), "Held##animgraph");
+
+    // A clip chosen in the dialog is written from the project's folder.
+    CHECK(g.save_as(root / "AnimGraphs/strikes.omanimgraph", &error) == SaveResult::saved);
+    g.set_clip("strike", "");
+    graphs.pick_clip = [&](const GraphWorkspace::Chosen& chosen) { chosen(root / "Clips/strike.omanim"); };
+    const ImGuiWindow* const panel = Session::window("Graph Preview###graph.preview");
+    const void* const own = &g;
+    ImGuiID button = panel ? ImHashData(&own, sizeof own, panel->ID) : 0;
+    for (const char* label : {"slotstrike", "file..."}) button = ImHashStr(label, 0, button);
+    ImGui::ActivateItemByID(button);
+    s.frames(3);
+    CHECK(g.state()->clips.contains("strike") && g.state()->clips.at("strike") == "file:Clips/strike.omanim" && g.preview.running());
 }
 
 int main(int argc, char** argv) {

@@ -11,6 +11,7 @@
 #include "cenda/anim_graph_edit.h"
 
 #include <map>
+#include <set>
 
 namespace mason::editor {
 
@@ -67,8 +68,11 @@ class GraphDocument : public Document {
 public:
     static constexpr std::string_view kExtension = ".omanimgraph";
 
-    // Opens a file; "" starts an empty graph. Throws std::runtime_error.
-    explicit GraphDocument(const fs::path& file);
+    // Opens a file; "" starts an empty graph. project: the folder of the project it belongs to, "" = none. Throws std::runtime_error.
+    explicit GraphDocument(const fs::path& file, const fs::path& project = {});
+
+    const fs::path& project() const { return project_; }
+    void set_project(const fs::path& folder);
 
     // Never null. It stays as it is when the graph changes; the next call then gives another one.
     std::shared_ptr<const GraphState> state() const;
@@ -84,18 +88,30 @@ public:
     void set_character(const std::string& path);                       // "" takes it away
     void set_clip(const std::string& slot, const std::string& source);  // as GraphState::clips; "" takes it away
 
+    // The file a preview path stands for: beside the graph, else in the project.
+    fs::path file_of(const std::string& reference) const;
+    // How a chosen file is written, so that it is found again when the folders are moved: from the project's folder, or from the
+    // graph while at most two folders up lead there, else whole. Also whole until the graph has a file; the first save settles it.
+    std::string reference_to(const fs::path& file) const;
+
     Handle<cg_graph, cg_graph_destroy> compile() const;  // null while it has errors
 
     std::string title() const override;
     std::string_view type() const override { return "omanimgraph"; }
     // As it was read, to the byte, while nothing in it differs from that.
     std::string bytes() const override;
+    SaveResult save_as(const fs::path& file, std::string* error) override;
 
 private:
     void set_preview(const std::string& character, const std::map<std::string, std::string>& clips);
+    std::string text() const;  // the graph as the engine writes it, with the settled paths
 
     Handle<cg_doc, cg_doc_destroy> doc_;
     std::string read_, read_as_;  // the file, and how the engine writes the same graph
+    fs::path project_, folder_;   // folder_: of its file, or the one it is being saved to
+    // Whole paths from before the first save, and what became of them then. The steps to undo still have the whole ones.
+    std::set<std::string> unsettled_;
+    std::map<std::string, std::string> settled_;
 
     mutable std::shared_ptr<const GraphState> state_;
     mutable std::int64_t revision_ = 0;

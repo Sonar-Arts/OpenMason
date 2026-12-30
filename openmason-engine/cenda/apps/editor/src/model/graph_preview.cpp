@@ -51,13 +51,6 @@ const GraphDebug::Node* GraphDebug::node(std::string_view id) const {
 
 // --- Files ---
 
-fs::path GraphPreview::find(const std::string& reference) const {
-    const fs::path named = from_utf8(reference), beside = graph_.path().empty() ? fs::path() : graph_.path().parent_path() / named;
-    std::error_code ec;
-    if (named.is_absolute() || (!beside.empty() && fs::exists(beside, ec))) return named.is_absolute() ? named : beside;
-    return project_.empty() ? named : project_ / named;
-}
-
 void GraphPreview::load_character() {
     instance_.reset();
     character_.reset();
@@ -67,7 +60,7 @@ void GraphPreview::load_character() {
     character_problem_.clear();
     if (seen_->character.empty()) return;
     try {
-        character_ = std::make_shared<CharacterDocument>(find(seen_->character), project_, known_);
+        character_ = std::make_shared<CharacterDocument>(graph_.file_of(seen_->character), project_, known_);
     } catch (const std::exception& e) {
         character_problem_ = "character " + seen_->character + ": " + e.what();
         return;
@@ -93,7 +86,7 @@ const cm_clip* GraphPreview::clip_for(const std::string& source, std::string& pr
         if (it != model_clips_.end()) return it->second.get();
         problem = "The model has no such clip";
     } else if (source.starts_with(kInFile)) {
-        const fs::path file = find(source.substr(kInFile.size()));
+        const fs::path file = graph_.file_of(source.substr(kInFile.size()));
         std::error_code ec;
         const auto written = fs::last_write_time(file, ec);
         FileClip& known = file_clips_[to_utf8(file)];
@@ -133,14 +126,16 @@ int GraphPreview::dropped(const std::string& slot) const {
 
 void GraphPreview::follow() {
     const auto now = graph_.state();
-    if (now == seen_) return;
+    const bool moved = project_ != graph_.project();
+    if (now == seen_ && !moved) return;
+    project_ = graph_.project();
     const auto before = std::exchange(seen_, now);
     const auto plays = [](const GraphState& s) {
         Value v = s.file;
         v.erase("editor");  // where things lie on the canvas
         return v;
     };
-    const bool other = !before || before->character != now->character;
+    const bool other = !before || moved || before->character != now->character;
     if (!other && before->clips == now->clips && plays(*before) == plays(*now)) return;
     remember_states();
     if (other) load_character();
@@ -153,6 +148,7 @@ void GraphPreview::restart() {
     heard_.clear();
     instance_.reset();
     seen_ = graph_.state();
+    project_ = graph_.project();
     if (!character_problem_.empty()) load_character();
     build();
 }

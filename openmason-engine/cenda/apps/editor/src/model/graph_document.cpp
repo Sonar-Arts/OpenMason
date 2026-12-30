@@ -11,6 +11,8 @@ namespace mason::editor {
 namespace {
 
 constexpr const char *kNewName = "New graph", *kNewProfile = "humanoid";
+constexpr std::string_view kInFile = "file:";
+constexpr int kMostFoldersUp = 2;
 
 const Value kNothing;
 
@@ -24,6 +26,34 @@ Value parsed(const char* json) {
     auto v = parse_json(json, &error);
     if (!v) throw std::runtime_error(error);
     return std::move(*v);
+}
+
+struct Preview {
+    std::string character;
+    std::map<std::string, std::string> clips;
+    bool operator==(const Preview&) const = default;
+};
+
+Preview preview_of(const Value& file) {
+    const Value& v = file["editor"]["preview"];
+    Preview p{v["character"].as_string(), {}};
+    if (const Object* slots = v["slots"].object()) {
+        for (const auto& [slot, clip] : *slots) p.clips[slot] = clip.as_string();
+    }
+    return p;
+}
+
+Array operations_for(const Preview& p) {
+    Object slots, preview;
+    for (const auto& [slot, clip] : p.clips) slots.emplace_back(slot, clip);
+    if (!p.character.empty()) preview.emplace_back("character", p.character);
+    preview.emplace_back("slots", std::move(slots));
+    return {operation("editor", {{"key", "preview"}, {"value", std::move(preview)}})};
+}
+
+void apply(cg_doc* d, const std::string& label, const std::string& merge_key, Array operations) {
+    const std::string json = write_json(std::move(operations));
+    if (cg_doc_apply(d, json.data(), static_cast<std::int64_t>(json.size()), label.c_str(), merge_key.c_str()) < 0) throw std::runtime_error(cg_last_error());
 }
 
 // The first of base1, base2, ... that is not taken.
@@ -59,11 +89,13 @@ Value operation(const char* what, Object members, Object more) {
     return members;
 }
 
-GraphDocument::GraphDocument(const fs::path& file) : Document(kNewName) {
+GraphDocument::GraphDocument(const fs::path& file, const fs::path& project) : Document(kNewName) {
+    set_project(project);
     if (file.empty()) {
         doc_.reset(cg_doc_create(kNewName, kNewProfile));
     } else {
         read_ = read(file);
+        folder_ = normalized(file).parent_path();
         doc_.reset(cg_doc_read(read_.data(), static_cast<std::int64_t>(read_.size()), nullptr));
     }
     if (!doc_) throw std::runtime_error(cg_last_error());
@@ -75,7 +107,7 @@ std::shared_ptr<const GraphState> GraphDocument::state() const {
     const std::int64_t revision = cg_doc_revision(doc_.get());
     if (state_ && revision == revision_) return state_;
     auto s = std::make_shared<GraphState>();
-    s->file = parsed(cg_doc_json(doc_.get()));
+    s->file = parsed(text().c_str());
     const Value view = parsed(cg_doc_view(doc_.get()));
     for (const Value& n : list_of(view["nodes"])) {
         GraphState::Node node{n["id"].as_string(), n["type"].as_string(), n["title"].as_string(), n["x"].as_number(0), n["y"].as_number(0), {},
@@ -99,20 +131,15 @@ std::shared_ptr<const GraphState> GraphDocument::state() const {
         s->problems.push_back({p["severity"].as_string(), p["node"].as_string(), p["subject"].as_string(), p["message"].as_string()});
     }
     s->valid = cg_doc_valid(doc_.get()) > 0;
-    const Value& preview = view["preview"];
-    s->character = preview["character"].as_string();
-    if (const Object* slots = preview["slots"].object()) {
-        for (const auto& [slot, clip] : *slots) s->clips[slot] = clip.as_string();
-    }
+    Preview preview = preview_of(s->file);
+    s->character = std::move(preview.character);
+    s->clips = std::move(preview.clips);
     revision_ = revision;
     return state_ = std::move(s);
 }
 
 void GraphDocument::edit(const std::string& label, const std::string& merge_key, Array operations) {
-    const std::string json = write_json(std::move(operations));
-    if (cg_doc_apply(doc_.get(), json.data(), static_cast<std::int64_t>(json.size()), label.c_str(), merge_key.c_str()) < 0) {
-        throw std::runtime_error(cg_last_error());
-    }
+    apply(doc_.get(), label, merge_key, std::move(operations));
 }
 
 std::string GraphDocument::add_node(const std::string& type, double x, double y) {
@@ -131,11 +158,17 @@ std::string GraphDocument::add_state(const std::string& machine, bool conduit, d
 }
 
 void GraphDocument::set_preview(const std::string& character, const std::map<std::string, std::string>& clips) {
-    Object slots, preview;
-    for (const auto& [slot, clip] : clips) slots.emplace_back(slot, clip);
-    if (!character.empty()) preview.emplace_back("character", character);
-    preview.emplace_back("slots", std::move(slots));
-    edit("preview setup", {}, {operation("editor", {{"key", "preview"}, {"value", std::move(preview)}})});
+    // Settled, it is what it was: no step.
+    if (const auto s = state(); !settled_.empty() && character == s->character && clips == s->clips) return;
+    edit("preview setup", {}, operations_for({character, clips}));
+    if (!folder_.empty()) return;
+    const auto remember = [this](const std::string& path) {
+        if (from_utf8(path).is_absolute()) unsettled_.insert(path);
+    };
+    remember(character);
+    for (const auto& [slot, clip] : clips) {
+        if (clip.starts_with(kInFile)) remember(clip.substr(kInFile.size()));
+    }
 }
 
 void GraphDocument::set_character(const std::string& path) { set_preview(path, state()->clips); }
@@ -147,6 +180,66 @@ void GraphDocument::set_clip(const std::string& slot, const std::string& source)
     set_preview(state()->character, clips);
 }
 
+// --- The files of the preview ---
+
+void GraphDocument::set_project(const fs::path& folder) { project_ = folder.empty() ? fs::path() : normalized(folder); }
+
+fs::path GraphDocument::file_of(const std::string& reference) const {
+    const fs::path named = from_utf8(reference);
+    if (named.is_absolute()) return named;
+    std::error_code ec;
+    if (const fs::path beside = folder_ / named; !folder_.empty() && fs::exists(beside, ec)) return beside;
+    return project_.empty() ? named : project_ / named;
+}
+
+std::string GraphDocument::reference_to(const fs::path& file) const {
+    const fs::path whole = normalized(file);
+    if (folder_.empty()) return to_utf8(whole);
+    const bool in_project = !project_.empty() && is_inside(whole, project_);
+    if (in_project) {
+        // What lies beside the graph is found first: another file there may have the same path.
+        std::string named = with_slashes(whole.lexically_relative(project_));
+        std::error_code ec;
+        if (const fs::path found = file_of(named); normalized(found) == whole || fs::equivalent(found, whole, ec)) return named;
+    }
+    const fs::path relative = whole.lexically_relative(folder_);
+    const bool together = in_project && is_inside(folder_, project_);  // however far apart, they move with the project
+    if (relative.empty() || (!together && std::ranges::count(relative, fs::path("..")) > kMostFoldersUp)) return to_utf8(whole);
+    return with_slashes(relative);
+}
+
+std::string GraphDocument::text() const {
+    std::string now = cg_doc_json(doc_.get());
+    if (settled_.empty()) return now;
+    const Preview before = preview_of(parsed(now.c_str()));
+    Preview p = before;
+    if (const auto it = settled_.find(p.character); it != settled_.end()) p.character = it->second;
+    for (auto& [slot, clip] : p.clips) {
+        if (!clip.starts_with(kInFile)) continue;
+        if (const auto it = settled_.find(clip.substr(kInFile.size())); it != settled_.end()) clip = std::string(kInFile) + it->second;
+    }
+    if (p == before) return now;
+    const Handle<cg_doc, cg_doc_destroy> copy(cg_doc_read(now.data(), static_cast<std::int64_t>(now.size()), nullptr));
+    if (!copy) throw std::runtime_error(cg_last_error());
+    apply(copy.get(), {}, {}, operations_for(p));
+    return cg_doc_json(copy.get());
+}
+
+SaveResult GraphDocument::save_as(const fs::path& file, std::string* error) {
+    const bool first = folder_.empty();
+    const fs::path before = std::exchange(folder_, normalized(file).parent_path());
+    if (first) {
+        for (const std::string& path : unsettled_) settled_[path] = reference_to(from_utf8(path));
+    }
+    const SaveResult r = Document::save_as(file, error);
+    if (r != SaveResult::saved) {
+        folder_ = before;
+        if (first) settled_.clear();
+    }
+    if (first) state_.reset();
+    return r;
+}
+
 Handle<cg_graph, cg_graph_destroy> GraphDocument::compile() const { return Handle<cg_graph, cg_graph_destroy>(cg_doc_compile(doc_.get())); }
 
 std::string GraphDocument::title() const {
@@ -155,7 +248,7 @@ std::string GraphDocument::title() const {
 }
 
 std::string GraphDocument::bytes() const {
-    std::string now = cg_doc_json(doc_.get());
+    std::string now = text();
     return !read_as_.empty() && now == read_as_ ? read_ : now;
 }
 

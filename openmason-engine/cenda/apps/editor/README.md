@@ -297,7 +297,10 @@ with a model instead, it is a new character for that. Animations and graphs load
 - **Saved unchanged, the file keeps its bytes**, also one that was not written by an editor. A graph with errors can be saved too.
 - **The preview follows the document**: `follow()` once a frame. An edit that changes how it plays builds it again, with the same values
   and in the same states; moving a node does not. What the character and the clips are is in the graph (`editor.preview`): paths
-  beside the file, in the project, or whole.
+  beside the file, in the project, or whole. `file_of()` finds the file of one.
+- **A file chosen in a dialog** is written by `reference_to()`: from the project's folder when it lies in there, else from the graph while at
+  most two folders up lead there, else whole. In a graph without a file it is whole until the first save, which settles it; that is no step to
+  undo. Paths that are typed, or already in a file, stay as they are until somebody chooses again, also when the graph is saved elsewhere.
 - **`debug()`** is what the engine did in the last step, and no more: `editor_graphs` compares it with the engine alone.
 - **Eyes** (`view/eyes.hpp`): a pose from the character's own eyes, for any view that has one to pose again (graphs, animations).
   `ViewOptions::lens` draws through it, and `ViewportPanel::draw` turns it with the mouse.
@@ -306,7 +309,8 @@ with a model instead, it is a new character for that. Animations and graphs load
 - **The panels** are `AnimGraphWorkspace`, `AnimGraphCanvas` and `AnimGraphPanels`, function by function; the canvases were compared with pictures of them and are the
   same to the pixel. Some of it looks odd and is meant to: a parameter that was not touched shows 0 or off, also where the graph's own value plays; while a
   node is chosen the inspector shows it, whatever is chosen in the machine; the line under the states is cut; what the engine refused stays until "ok".
-- **Different from there**: a sample of a blend space stays under the mouse while it is dragged (there the range grows along, faster the more frames there are, and a quick
+- **Different from there**: the dialogs write relative paths (above, #215), there always whole ones, which are lost on another computer; both editors read both; a
+  graph that is open when the project changes looks in the new one; a sample of a blend space stays under the mouse while it is dragged (there the range grows along, faster the more frames there are, and a quick
   move loses it); what is chosen in a machine is forgotten when another one is shown; the canvas is brought into view for the size its panel ends up with (there a
   panel that just opened may keep the zoom of its first frame). Java's wheel moves closer in this preview, so that is no difference here.
 - **Without a control**, because the Java editor has none: Ctrl or Shift chooses several nodes or states, one by one or with a frame, and links from an input; Ctrl on a

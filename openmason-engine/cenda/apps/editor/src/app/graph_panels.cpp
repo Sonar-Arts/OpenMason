@@ -547,7 +547,7 @@ void GraphWorkspace::draw_setup(OpenGraph& g) {
     ImGui::SameLine();
     if (ImGui::Button("Set")) attempt(g, [&] { g.set_character(trimmed(character_)); });
     ImGui::SameLine();
-    if (ImGui::Button("Browse...") && pick_character) pick_character(later(g, [](OpenGraph& o, const std::string& p) { o.set_character(p); }));
+    if (ImGui::Button("Browse...") && pick_character) pick_character(later(g, [](OpenGraph& o, const fs::path& p) { o.set_character(o.reference_to(p)); }));
     const auto clips = g.preview.model_clips();
     for (const std::string& slot : names(*s, "slots")) {
         ImGui::PushID(("slot" + slot).c_str());
@@ -563,7 +563,7 @@ void GraphWorkspace::draw_setup(OpenGraph& g) {
             ImGui::EndCombo();
         }
         ImGui::SameLine();
-        if (ImGui::SmallButton("file...") && pick_clip) pick_clip(later(g, [slot](OpenGraph& o, const std::string& p) { o.set_clip(slot, "file:" + p); }));
+        if (ImGui::SmallButton("file...") && pick_clip) pick_clip(later(g, [slot](OpenGraph& o, const fs::path& p) { o.set_clip(slot, "file:" + o.reference_to(p)); }));
         if (const int dropped = g.preview.dropped(slot); dropped > 0) {
             ImGui::SameLine();
             ImGui::TextColored(kWarning, "%d track(s) dropped", dropped);

@@ -986,7 +986,7 @@ void put_goblin(const fs::path& project, const Contributions& known) {
 
 // The steps of GraphStepsFixtureTest (openmason-tool), which recorded the files from the Java editor.
 void graph_steps(const fs::path& project, const Contributions& known) {
-    GraphDocument g{fs::path()};
+    GraphDocument g(fs::path(), project);
     std::string error;
     const auto same = [&](const char* step) {
         const std::string name = std::string(step) + ".omanimgraph";
@@ -1074,7 +1074,7 @@ void graph_steps(const fs::path& project, const Contributions& known) {
 
     // Played, the debugger says what the Java editor's said.
     const Value recorded = *parse_json(*read_file(kFixtures / "graphs/debug.json"));
-    GraphPreview p(g, project, known);
+    GraphPreview p(g, known);
     p.follow();
     CHECK(p.running() && p.problem().empty() && p.trouble("idle").empty());
     const auto steps = [&](int n, float seconds) {
@@ -1112,8 +1112,8 @@ void graph_steps(const fs::path& project, const Contributions& known) {
 // The debugger's numbers and the pose, against the engine alone: no document, no preview.
 void graph_without_editor(const fs::path& project, const Contributions& known) {
     const fs::path file = project / "AnimGraphs/preview.omanimgraph";
-    const GraphDocument g(file);
-    GraphPreview p(g, project, known);
+    const GraphDocument g(file, project);
+    GraphPreview p(g, known);
     p.follow();
     p.set("speed", {2.5f, 0});
     p.restart();
@@ -1153,12 +1153,89 @@ void graph_without_editor(const fs::path& project, const Contributions& known) {
     CHECK(same && leapt);
 }
 
+// Files chosen in a dialog are written so that they are found again elsewhere.
+void graph_references(const fs::path& folder, const Contributions& known) {
+    const fs::path project = folder / "Game", graphs = project / "AnimGraphs";
+    const auto whole = [](const fs::path& p) { return to_utf8(normalized(p)); };
+    std::string error;
+    // In the project from its folder, however deep the graph lies; outside from the graph, at most two folders up.
+    put(folder / "Shared/far.omanim", "");
+    GraphDocument placed(fs::path(), project);
+    CHECK(placed.save_as(graphs / "Deep/Er/placed.omanimgraph", &error) == SaveResult::saved);
+    CHECK(placed.reference_to(project / "Clips/Idle.omanim") == "Clips/Idle.omanim" && placed.reference_to(graphs / "Deep/a.omanim") == "AnimGraphs/Deep/a.omanim");
+    CHECK(placed.reference_to(folder / "Shared/far.omanim") == whole(folder / "Shared/far.omanim"));
+    GraphDocument near(fs::path(), project);
+    CHECK(near.save_as(graphs / "near.omanimgraph", &error) == SaveResult::saved && near.reference_to(folder / "Shared/far.omanim") == "../../Shared/far.omanim");
+    CHECK(normalized(near.file_of("../../Shared/far.omanim")) == normalized(folder / "Shared/far.omanim"));
+    near.set_project({});
+    CHECK(near.reference_to(project / "Clips/Idle.omanim") == "../Clips/Idle.omanim");
+    near.set_project(project);
+    // Another file beside the graph has the path the chosen one has in the project.
+    put(graphs / "Deep/Er/Clips/Idle.omanim", "");
+    CHECK(placed.reference_to(project / "Clips/Idle.omanim") == "../../../Clips/Idle.omanim");
+    CHECK(normalized(placed.file_of("../../../Clips/Idle.omanim")) == normalized(project / "Clips/Idle.omanim"));
+    fs::remove_all(graphs / "Deep");
+
+    // Without a file the paths are whole; the first save settles them, also those of the steps to undo, and is no step itself.
+    GraphDocument g(fs::path(), project);
+    g.edit("Make", {}, {operation("slot", {{"name", "idle"}}), operation("node", {{"id", "body"}, {"type", "clip"}, {"slot", "idle"}}), operation("graph", {{"root", "body"}})});
+    g.set_character(g.reference_to(project / "Characters/goblin.omchar"));
+    g.set_clip("idle", "file:" + g.reference_to(project / "Clips/Walking.omanim"));
+    g.set_clip("idle", "file:" + g.reference_to(project / "Clips/Idle.omanim"));
+    CHECK(g.state()->character == whole(project / "Characters/goblin.omchar"));
+    GraphPreview p(g, known);
+    p.follow();
+    CHECK(p.running() && p.trouble("idle").empty());
+    put(folder / "file", "");
+    CHECK(g.save_as(folder / "file/none.omanimgraph", &error) != SaveResult::saved && g.state()->character == whole(project / "Characters/goblin.omchar"));
+    CHECK(g.save_as(graphs / "chosen.omanimgraph", &error) == SaveResult::saved && !g.unsaved() && g.history().undo_label() == "preview setup");
+    const std::string saved = *read_file(g.path());
+    CHECK(g.state()->character == "Characters/goblin.omchar" && g.state()->clips.at("idle") == "file:Clips/Idle.omanim" && saved == g.bytes());
+    CHECK(!saved.contains(to_utf8(folder.filename())) && GraphDocument(g.path()).state()->file == g.state()->file);
+    p.follow();
+    CHECK(p.running() && p.trouble("idle").empty());
+    CHECK(g.history().undo() && g.state()->clips.at("idle") == "file:Clips/Walking.omanim" && g.save(false, &error) == SaveResult::saved);
+    CHECK(!read_file(g.path())->contains(to_utf8(folder.filename())));
+    CHECK(g.history().redo() && g.save(false, &error) == SaveResult::saved && read_file(g.path()) == saved);
+    g.set_character(g.state()->character);
+    CHECK(!g.unsaved());  // the same again is no step
+
+    // The project elsewhere: it still plays, and there is nothing left where it was.
+    const fs::path moved = folder / "Elsewhere/Copy";
+    fs::create_directories(moved.parent_path());
+    fs::rename(project, moved);
+    const GraphDocument there(moved / "AnimGraphs/chosen.omanimgraph", moved);
+    GraphPreview plays(there, known);
+    plays.follow();
+    CHECK(plays.running() && plays.trouble("idle").empty() && plays.step(0.1f));
+    fs::rename(moved, project);
+
+    // Whole paths that were in a file stay, saved elsewhere too, until somebody chooses again.
+    GraphDocument old(g.path(), project);
+    old.set_character(whole(project / "Characters/goblin.omchar"));
+    CHECK(old.save(false, &error) == SaveResult::saved);
+    GraphDocument again(old.path(), project);
+    CHECK(again.save_as(graphs / "again.omanimgraph", &error) == SaveResult::saved && again.state()->character == whole(project / "Characters/goblin.omchar"));
+    again.set_character(again.reference_to(project / "Characters/goblin.omchar"));
+    CHECK(again.state()->character == "Characters/goblin.omchar");
+    // A graph from before there was a project finds its files when there is one.
+    GraphDocument early{fs::path()};
+    early.set_character("Characters/goblin.omchar");
+    GraphPreview finds(early, known);
+    finds.follow();
+    CHECK(!finds.character());
+    early.set_project(project);
+    finds.follow();
+    CHECK(finds.character());
+}
+
 void graphs() {
     const TempFolder folder;
     Editor e(folder / "settings");
     e.host.load({kFixtures / "plugins"});
     const fs::path project = folder / "Game";
     put_goblin(project, e.known);
+    graph_references(folder.path(), e.known);
     graph_steps(project, e.known);
     graph_without_editor(project, e.known);
 
@@ -1180,8 +1257,8 @@ void graphs() {
 
     // The preview follows the graph: it goes on in its state with its values, waits while there are errors, and does not mind the
     // canvas.
-    GraphDocument g(project / "AnimGraphs/preview.omanimgraph");
-    GraphPreview p(g, project, e.known);
+    GraphDocument g(project / "AnimGraphs/preview.omanimgraph", project);
+    GraphPreview p(g, e.known);
     p.follow();
     p.set("speed", {2, 0});
     for (int i = 0; i < 30; ++i) p.step(1.f / 60);
@@ -1245,7 +1322,7 @@ void first_person() {
     Editor e(folder / "settings");
     e.host.load({kFixtures / "plugins"});
     put_goblin(folder.path(), e.known);
-    GraphDocument g{fs::path()};
+    GraphDocument g(fs::path(), folder.path());
     g.edit("Make", {}, {operation("param", {{"name", "own"}, {"type", "float"}}), operation("slot", {{"name", "idle"}}), operation("slot", {{"name", "stab"}}),
                         operation("node", {{"id", "body"}, {"type", "clip"}, {"slot", "idle"}}), operation("node", {{"id", "arms"}, {"type", "clip"}, {"slot", "stab"}}),
                         operation("node", {{"id", "all"}, {"type", "layer"}, {"base", "body"},
@@ -1254,7 +1331,7 @@ void first_person() {
     g.set_character("Characters/goblin.omchar");
     g.set_clip("idle", "file:Clips/Idle.omanim");
     g.set_clip("stab", "file:Clips/Stab.omanim");
-    GraphPreview p(g, folder.path(), e.known);
+    GraphPreview p(g, e.known);
     p.follow();
     CHECK(p.running());
     const Mat4 still = identity();
