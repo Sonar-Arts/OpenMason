@@ -229,8 +229,8 @@ void test_stream() {
 
 void test_context() {
     const auto entry = [](const char* role, std::size_t letters) { return Entry{.role = role, .content = std::string(letters, 'x')}; };
-    std::vector<Entry> small{entry("system", 400), entry("user", 400), entry("assistant", 400)};
-    CHECK(!fit(small, 100'000, 4'000) && small.size() == 3);
+    std::vector<Entry> fits_already{entry("system", 400), entry("user", 400), entry("assistant", 400)};
+    CHECK(!fit(fits_already, 100'000, 4'000) && fits_already.size() == 3);
 
     std::vector<Entry> results{entry("system", 1'000)};
     for (int i = 0; i < 30; ++i) results.push_back(entry("user", 2'000)), results.push_back(entry("tool", 20'000));
