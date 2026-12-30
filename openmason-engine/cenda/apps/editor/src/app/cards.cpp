@@ -1,11 +1,12 @@
 #include "app/cards.hpp"
 
+#include "app/painted_text.hpp"
+
 #include <imgui_internal.h>
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <limits>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -33,9 +34,7 @@ float eased(ImGuiID id, float target, float first, float rate) {
 
 namespace {
 
-constexpr float kMaxTextWidth = std::numeric_limits<float>::max();
 constexpr char kEllipsis[] = "...";
-constexpr float kFontHeight = 1.32f;  // of the editor's font, for letters of size 1
 
 // The size of letters, as Java's painter counts it. ImGui's is the height of the whole line.
 float letters(float size) { return points(size * kFontHeight); }
@@ -112,27 +111,7 @@ Palette capture_palette() {
 
 std::string_view view(const std::string& text) { return {text.data(), text.size()}; }
 
-float text_width(ImFont* font, float size, std::string_view text) {
-    if (text.empty()) return 0.f;
-    return font->CalcTextSizeA(size, kMaxTextWidth, 0.f, text.data(), text.data() + text.size()).x;
-}
-
-float font_height(ImFont* font, float size) { return font->CalcTextSizeA(size, kMaxTextWidth, 0.f, "Ag").y; }
 float line_height(float size) { return size * 1.35f / kFontHeight; }
-
-std::size_t utf8_next(std::string_view text, std::size_t at) {
-    if (at >= text.size()) return 0;
-    const auto c = static_cast<unsigned char>(text[at]);
-    std::size_t n = 1;
-    if ((c & 0xe0) == 0xc0) n = 2;
-    else if ((c & 0xf0) == 0xe0) n = 3;
-    else if ((c & 0xf8) == 0xf0) n = 4;
-    if (at + n > text.size()) return 1;
-    for (std::size_t i = 1; i < n; ++i) {
-        if ((static_cast<unsigned char>(text[at + i]) & 0xc0) != 0x80) return 1;
-    }
-    return n;
-}
 
 bool ascii_space(char c) { return c == ' ' || (c >= '\t' && c <= '\r'); }
 

@@ -155,25 +155,6 @@ public final class GameTargets {
         return specific != null ? specific : existingFolder(t.get().folders().folder(fileType));
     }
 
-    /** {@link #folderFor} as a string (what the file dialogs take), or null. */
-    public String folderPathFor(String fileType, String subtype) {
-        Path p = folderFor(fileType, subtype);
-        return p == null ? null : p.toString();
-    }
-
-    /** True when {@code dir} is inside the active target's resource tree. */
-    public boolean isInsideResources(String dir) {
-        Path root = resourcesRoot();
-        if (root == null || dir == null) {
-            return false;
-        }
-        try {
-            return Path.of(dir).toAbsolutePath().normalize().startsWith(root.normalize());
-        } catch (RuntimeException e) {
-            return false;
-        }
-    }
-
     /** The namespace new ids use: the active target's, else {@link #FALLBACK_NAMESPACE}. */
     public String namespace() {
         return active().map(GameTarget::defaultNamespace).orElse(FALLBACK_NAMESPACE);

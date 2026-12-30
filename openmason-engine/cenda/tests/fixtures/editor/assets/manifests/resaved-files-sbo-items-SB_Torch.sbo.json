@@ -1,0 +1,64 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:torch",
+  "objectName" : "Torch",
+  "objectType" : "item",
+  "objectPack" : "Stonebreak Tools",
+  "checksum" : "6eaf7cbe109aa1a4c524cafd8fdb3017d8bbe6fe54ceccbf8f8ba9b8c969e4c3",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Sonar Arts",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-08-22T22:31:30.220968078Z",
+  "omoFile" : null,
+  "textureFile" : "texture.omt",
+  "meshFile" : "mesh.omo",
+  "meshChecksum" : "2ad9213c4e960d54cbb0a44ef128f1c7dc46811dfd698810d016ba11b09dc7c0",
+  "rendering" : {
+    "renderLayer" : "CUTOUT",
+    "transparent" : true
+  },
+  "states" : null,
+  "defaultState" : null,
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 1028,
+        "hardness" : 0.0,
+        "solid" : false,
+        "breakable" : true,
+        "atlasX" : -1,
+        "atlasY" : -1,
+        "flower" : false,
+        "stackable" : false,
+        "maxStackSize" : 64,
+        "category" : "TOOLS",
+        "placeable" : false
+      },
+      "recipes" : {
+        "assembly" : [ {
+          "ingredients" : [ {
+            "item" : "stonebreak:coal_chunk",
+            "count" : 1
+          }, {
+            "item" : "stonebreak:stick",
+            "count" : 1
+          } ],
+          "outputCount" : 4
+        } ]
+      },
+      "held" : {
+        "socket" : "grip_r",
+        "position" : [ -0.0642, 0.01501, -0.05571 ],
+        "rotation" : [ 102.603, 111.888, -137.089 ],
+        "scale" : 0.28,
+        "points" : {
+          "flame" : {
+            "position" : [ 0.08838838, 0.08838838, -0.0275 ],
+            "rotation" : [ 0.0, 180.0, 0.0 ]
+          }
+        }
+      }
+    }
+  }
+}

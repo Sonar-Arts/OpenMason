@@ -1,0 +1,81 @@
+{
+  "version" : "1.7",
+  "objectId" : "stonebreak:cow",
+  "objectName" : "Cow 2",
+  "entityType" : "vehicle",
+  "objectPack" : "Stonebreak_animals",
+  "checksum" : "c90b04c8b83c72ebade7ec6a95b05a065bf9b970777b4f1b34f88628ece69f78",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Sonar Arts",
+  "description" : null,
+  "createdAt" : "2026-05-16T22:52:39.149028500Z",
+  "omoFile" : "model.omo",
+  "states" : [ {
+    "name" : "Idle",
+    "model" : null,
+    "animation" : null
+  }, {
+    "name" : "Walking",
+    "model" : {
+      "file" : "states/Walking/model.omo",
+      "checksum" : "3a75976e69fc8c4f9adffdcb37a6af3fb448feb0aec7a94f5480016401d1d84a"
+    },
+    "animation" : {
+      "file" : "states/Walking/clip.omanim",
+      "checksum" : "7136e1dd288b32f010aab8d74eff534c9f5aec7414e0dc6fa8208636304045d5",
+      "clipName" : "Cow_Walking",
+      "duration" : 2.0944,
+      "fps" : 30.0,
+      "loop" : true,
+      "requiredParts" : [ "b2d095bb-b410-4098-9be0-8c6db263adff", "a78f8ca0-6833-4daf-84eb-c0bb0a5757e2", "f4b92400-fc47-4f70-ae58-cbc74f5a75cb", "9c6d937f-a03c-41f8-af7b-a7cd99acfe8a", "6cf7f0fb-5676-4809-8a73-d7376b817745", "73247191-9254-4e1d-b631-2d3ab64ef155", "38cd6a15-1353-4b11-b088-d398ec59df2a", "07d1e301-f3a2-40ab-82b8-febbd7158742", "94f8e671-b393-4aa1-9f9e-acd4ae782ebb" ]
+    }
+  }, {
+    "name" : "Kick",
+    "model" : {
+      "file" : "states/Kick/model.omo",
+      "checksum" : "c90b04c8b83c72ebade7ec6a95b05a065bf9b970777b4f1b34f88628ece69f78"
+    },
+    "animation" : {
+      "file" : "states/Kick/clip.omanim",
+      "checksum" : "6edd38dbb009eebaee84568575bff9ede93e0afe1a8cb9e0a086da8ed964637a",
+      "clipName" : "Door_Open",
+      "duration" : 0.6,
+      "fps" : 30.0,
+      "loop" : false,
+      "requiredParts" : [ "15153d29-ebe4-4a2b-8dcf-4f4ad79b6fdb" ]
+    }
+  } ],
+  "variants" : [ {
+    "name" : "Angus",
+    "model" : null
+  }, {
+    "name" : "Door",
+    "model" : {
+      "file" : "variants/Door/model.omo",
+      "checksum" : "0616f69e5241a7119e152f29399c2e2d13b646e0f3bf691f2fb522833dcb255c"
+    }
+  } ],
+  "sounds" : [ {
+    "event" : "ambient",
+    "file" : null,
+    "checksum" : null,
+    "resource" : "/sounds/moo.wav",
+    "volume" : 1.0,
+    "pitchMin" : 0.9,
+    "pitchMax" : 1.1,
+    "variation" : true
+  }, {
+    "event" : "ambient",
+    "file" : "sounds/ambient_0.WAV",
+    "checksum" : "cba647b9d05f7d9769190c5edb8c69e1d6ec753a222e907a9ee581aadf53248f",
+    "resource" : null,
+    "volume" : 1.0,
+    "pitchMin" : 0.9,
+    "pitchMax" : 1.1,
+    "variation" : true
+  } ],
+  "fx" : [ {
+    "event" : "hurt",
+    "fx" : "stonebreak:blood"
+  } ]
+}

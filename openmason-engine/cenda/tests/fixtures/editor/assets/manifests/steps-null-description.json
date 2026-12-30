@@ -1,0 +1,38 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:fine_sword",
+  "objectName" : "Finer Sword",
+  "objectType" : "item",
+  "objectPack" : "default",
+  "checksum" : "f6af1d7cc8301bce368cd2025225542225e59a7b1802c52d235678b0b319bb6e",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Recorder",
+  "description" : "null",
+  "createdAt" : "2026-01-01T00:00:00Z",
+  "omoFile" : null,
+  "textureFile" : "texture.omt",
+  "rendering" : {
+    "renderLayer" : "CUTOUT",
+    "transparent" : true
+  },
+  "states" : null,
+  "defaultState" : null,
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 1001,
+        "hardness" : 0.0,
+        "solid" : false,
+        "breakable" : true,
+        "atlasX" : -1,
+        "atlasY" : -1,
+        "flower" : false,
+        "stackable" : false,
+        "maxStackSize" : 64,
+        "category" : "TOOLS",
+        "placeable" : false
+      }
+    }
+  }
+}

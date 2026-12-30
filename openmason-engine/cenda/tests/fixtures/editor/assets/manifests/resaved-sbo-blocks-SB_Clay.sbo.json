@@ -1,0 +1,57 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:clay",
+  "objectName" : "Clay",
+  "objectType" : "block",
+  "objectPack" : "Stonebreak_Nature",
+  "checksum" : "71147d0884e5b2c5a0677040c858c04332177dfa539e70290dd01f38b5991493",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Sonar Arts",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-04-12T16:30:04.486059800Z",
+  "omoFile" : "model.omo",
+  "textureFile" : null,
+  "rendering" : {
+    "renderLayer" : "OPAQUE",
+    "transparent" : false
+  },
+  "states" : null,
+  "defaultState" : null,
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 31,
+        "hardness" : 2.0,
+        "solid" : true,
+        "breakable" : true,
+        "atlasX" : 0,
+        "atlasY" : 4,
+        "flower" : false,
+        "stackable" : false,
+        "maxStackSize" : 64,
+        "category" : "BLOCKS",
+        "placeable" : true,
+        "material" : "clay"
+      },
+      "recipes" : {
+        "assembly" : [ {
+          "ingredients" : [ {
+            "item" : "stonebreak:clay_chunk",
+            "count" : 4
+          } ],
+          "outputCount" : 1
+        } ]
+      },
+      "drops" : {
+        "default" : [ {
+          "objectId" : "stonebreak:clay_chunk",
+          "min" : 3,
+          "max" : 4,
+          "chance" : 1.0
+        } ],
+        "byTool" : [ ]
+      }
+    }
+  }
+}

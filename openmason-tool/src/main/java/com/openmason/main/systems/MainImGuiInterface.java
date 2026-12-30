@@ -667,16 +667,10 @@ public class MainImGuiInterface implements ProjectBrowserListener {
         return scriptingPresenter;
     }
 
-    /** The open textures of the {@code tex_*} tools; an asset kind's texture export reads the saved .OMT among them (#88). */
+    /** The open textures of the {@code tex_*} tools. */
     public void setTextureSession(TextureSession textureSession) {
         this.textureSession = textureSession;
         services.put(TextureSession.class, textureSession);
-        // Only project files, never PNG-backed sessions.
-        com.openmason.api.asset.TextureSource textureSource = () -> {
-            var state = textureSession.getState();
-            return state.isProjectFile() && state.hasFilePath() ? state.getCurrentFilePath() : null;
-        };
-        services.put(com.openmason.api.asset.TextureSource.class, textureSource);
     }
 
     /**
@@ -813,18 +807,8 @@ public class MainImGuiInterface implements ProjectBrowserListener {
         if (propertyPanelImGui != null) {
             propertyPanelImGui.dispose();
         }
-        // Every asset kind's windows (#88), core or plugin, closed once through their contribution.
-        for (com.openmason.api.asset.AssetWindow window : registries.assetWindows()) {
-            try {
-                window.close().run();
-            } catch (RuntimeException e) {
-                logger.warn("Closing {} failed", window.title(), e);
-            }
-        }
         if (preferencesWindow != null) {
             preferencesWindow.close();
         }
-        // Audio audition engine (native mixer, lazily started by the Sounds tabs).
-        com.openmason.main.systems.menus.dialogs.SoundPreviewService.shutdown();
     }
 }

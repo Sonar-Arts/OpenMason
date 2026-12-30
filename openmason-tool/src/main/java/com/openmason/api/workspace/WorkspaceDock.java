@@ -26,7 +26,7 @@ public interface WorkspaceDock {
      * <p><b>Required for every editor:</b> every window {@link #renderPanels} submits must be docked
      * here (one {@code dockBuilderDockWindow} per {@link #panelWindows()} entry). A panel the default
      * layout does not place opens floating at ImGui's default spot, which reads as a broken editor.
-     * Only transient dialogs (modals, an export window) may float.
+     * Only transient dialogs (modals) may float.
      */
     void buildDefaultLayout(int dockspaceId, float width, float height);
 

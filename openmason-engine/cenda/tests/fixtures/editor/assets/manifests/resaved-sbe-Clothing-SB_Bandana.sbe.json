@@ -1,0 +1,40 @@
+{
+  "version" : "1.7",
+  "objectId" : "stonebreak:bandana",
+  "objectName" : "Bandana",
+  "entityType" : "other",
+  "objectPack" : "Clothing",
+  "checksum" : "e1b660fa4242cc09a1864715a47c6e48b32d3aeae0918ceabb0f98d7c2b8046b",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Buckleto",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-10-04T20:51:34.404420760Z",
+  "omoFile" : "model.omo",
+  "states" : [ ],
+  "variants" : [ {
+    "name" : "Red",
+    "model" : {
+      "file" : "variants/Red/model.omo",
+      "checksum" : "a3d29bcd1b6fc1083bbeb6e23c7a52cfe02e989164b49180b1dda8ebc9c922cd"
+    }
+  }, {
+    "name" : "Blue",
+    "model" : {
+      "file" : "variants/Blue/model.omo",
+      "checksum" : "e8fee03999f40d5f0131ba40af015a1f55eb2e207cd469876df388fb6f9b1007"
+    }
+  }, {
+    "name" : "Green",
+    "model" : {
+      "file" : "variants/Green/model.omo",
+      "checksum" : "63b0a92987364e6802c0efc48e823bfb6c77a149f0e78327470a3dff5da1b3cb"
+    }
+  }, {
+    "name" : "Black",
+    "model" : {
+      "file" : "variants/Black/model.omo",
+      "checksum" : "e1b660fa4242cc09a1864715a47c6e48b32d3aeae0918ceabb0f98d7c2b8046b"
+    }
+  } ],
+  "sounds" : null
+}

@@ -1,0 +1,66 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:furnace",
+  "objectName" : "Furnace",
+  "objectType" : "block",
+  "objectPack" : "Stonebreak_crafting",
+  "checksum" : "c90b04c8b83c72ebade7ec6a95b05a065bf9b970777b4f1b34f88628ece69f78",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Sonar Arts",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-05-19T02:55:38.637951Z",
+  "omoFile" : "model.omo",
+  "textureFile" : null,
+  "rendering" : {
+    "renderLayer" : "OPAQUE",
+    "transparent" : false
+  },
+  "states" : [ {
+    "name" : "Unlit",
+    "file" : "states/Unlit/model.omo",
+    "model" : true,
+    "checksum" : "c90b04c8b83c72ebade7ec6a95b05a065bf9b970777b4f1b34f88628ece69f78",
+    "animation" : null
+  }, {
+    "name" : "Lit",
+    "file" : "states/Lit/model.omo",
+    "model" : true,
+    "checksum" : "5723e5ad67145601939ee7db877dc3570ef4008864e78d8ed00a0d9e5a0ff860",
+    "animation" : null
+  } ],
+  "defaultState" : "Unlit",
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 36,
+        "hardness" : 1.0,
+        "solid" : true,
+        "breakable" : true,
+        "atlasX" : 1,
+        "atlasY" : 0,
+        "flower" : false,
+        "stackable" : true,
+        "maxStackSize" : 64,
+        "category" : "BLOCKS",
+        "placeable" : true,
+        "material" : "stone"
+      },
+      "recipes" : {
+        "assembly" : [ {
+          "ingredients" : [ {
+            "item" : "stonebreak:clay",
+            "count" : 2
+          }, {
+            "item" : "stonebreak:cobblestone",
+            "count" : 6
+          }, {
+            "item" : "stonebreak:gravel",
+            "count" : 1
+          } ],
+          "outputCount" : 1
+        } ]
+      }
+    }
+  }
+}

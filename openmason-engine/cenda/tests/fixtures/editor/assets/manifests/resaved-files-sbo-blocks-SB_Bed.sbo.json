@@ -1,0 +1,61 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:bed",
+  "objectName" : "Bed",
+  "objectType" : "block",
+  "objectPack" : "Stonebreak_crafting",
+  "checksum" : "c438930f0cbae557a67334acb37d6f9a44099189f1932b3444322f91ec2ec09a",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Sonar Arts",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-12-06T07:28:53.663822316Z",
+  "omoFile" : "model.omo",
+  "textureFile" : null,
+  "rendering" : {
+    "renderLayer" : "CUTOUT",
+    "transparent" : true
+  },
+  "states" : null,
+  "defaultState" : null,
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 71,
+        "hardness" : 1.0,
+        "solid" : false,
+        "breakable" : true,
+        "atlasX" : -1,
+        "atlasY" : -1,
+        "flower" : false,
+        "stackable" : true,
+        "maxStackSize" : 64,
+        "category" : "BLOCKS",
+        "placeable" : true,
+        "material" : "wood",
+        "facing" : true
+      },
+      "recipes" : {
+        "assembly" : [ {
+          "ingredients" : [ {
+            "item" : "stonebreak:wool",
+            "count" : 3
+          }, {
+            "item" : "#stonebreak:wooden_planks",
+            "count" : 3
+          } ],
+          "outputCount" : 1
+        } ]
+      },
+      "drops" : {
+        "default" : [ {
+          "objectId" : "stonebreak:bed",
+          "min" : 1,
+          "max" : 1,
+          "chance" : 1.0
+        } ],
+        "byTool" : [ ]
+      }
+    }
+  }
+}

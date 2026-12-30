@@ -2,6 +2,7 @@
 #pragma once
 
 #include "app/animation_workspace.hpp"
+#include "app/asset/asset_editors.hpp"
 #include "app/character_workspace.hpp"
 #include "app/face_editing.hpp"
 #include "app/file_dialog.hpp"
@@ -38,8 +39,10 @@ public:
     void ask_to_quit();
 
     bool open_project(const fs::path& file);
-    // An .omp opens as a project, anything else in the workspace registered for its type.
+    // An .omp opens as a project, a game's asset in its window, anything else in the workspace registered for its type.
     bool open_path(const fs::path& file);
+    // The same, but an asset shows its model in the viewer.
+    bool look_at(const fs::path& file);
     // From the desktop. The Texture Editor and the Particles workspace take pictures into what is open there.
     void drop(const std::vector<fs::path>& files);
     // Of the workspace in front; null when it edits nothing.
@@ -54,6 +57,7 @@ public:
     TextureWorkspace& textures() { return *textures_; }
     FxWorkspace& particles() { return *particles_; }
     UiWorkspace& ui_documents() { return *uis_; }
+    AssetEditors& assets() { return *assets_; }
     FaceEditing& faces() { return faces_; }
     Workspaces& workspaces() { return workspaces_; }
     ProjectBrowser& browser() { return browser_; }
@@ -72,6 +76,13 @@ private:
     void register_texture_commands();
     void register_ui_commands();
     void wire_ui_documents();
+    AssetEditors::Around around_assets();
+    void register_asset_commands();
+    // A model or a texture that is about to be exported: saved. Its file; "" while there is none, or somebody is being asked.
+    std::string saved_file(DocumentSet& documents);
+    bool opens(std::string_view type) const;  // a file of this type
+    bool is_texture_container(std::string_view extension) const;
+    std::vector<TextureWorkspace::PluginEntry> texture_entries();
     void create_project(const std::string& name, const fs::path& folder, const ProjectTemplate& t, const std::string& target);
     void close_project();
     void open_textures();  // brings the Texture Editor to the front
@@ -131,6 +142,7 @@ private:
     std::shared_ptr<TextureWorkspace> textures_;
     std::shared_ptr<FxWorkspace> particles_;
     std::shared_ptr<UiWorkspace> uis_;
+    std::unique_ptr<AssetEditors> assets_;
     FaceEditing faces_;
     Hub hub_;
     PreferencesWindow preferences_window_;

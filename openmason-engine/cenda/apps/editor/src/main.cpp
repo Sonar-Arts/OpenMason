@@ -25,7 +25,9 @@ constexpr const char* kHelp = R"(openmason [file]            an .omp project or 
   --screenshot <file.png>   draws the window for some frames, writes a picture of it and quits
   --frames <n>              how many (30)
 
-  --with <file>             opens this too, a document of the project say; may be there several times
+  --with <file>             opens this too, a document of the project or a game's asset say; may be there several times
+  --export <file type>      shows the export of the model that is open into this type of file, by its id
+  --tab <title>             shows this tab of the asset or the export
   --select <key>[,<key>]    chooses these elements of the UI document in front
   --preview                 and runs it
   --sprites <sheet>  --timeline <clip>[@<seconds>]
@@ -45,7 +47,8 @@ OPENMASON_WINDOW_SYSTEM (auto, any, x11, wayland, headless)
 struct Options {
     fs::path file, screenshot, render, config, data;
     std::vector<fs::path> with;
-    std::string variant, state, select, sprites, timeline;
+    std::string variant, state, select, sprites, timeline, exported, tab;
+    bool viewed() const { return !variant.empty() || !state.empty() || time >= 0 || !camera.empty() || !target.empty() || edges; }  // it says how to show a model
     float time = -1;
     int frames = 30, width = 800, height = 600;
     std::vector<float> camera, target;
@@ -83,6 +86,8 @@ bool parse(int argc, char** argv, Options& o) {
         else if (a == "--state") o.state = next();
         else if (a == "--with") o.with.push_back(from_utf8(next()));
         else if (a == "--select") o.select = next();
+        else if (a == "--export") o.exported = next();
+        else if (a == "--tab") o.tab = next();
         else if (a == "--sprites") o.sprites = next();
         else if (a == "--timeline") o.timeline = next();
         else if (a == "--preview") o.preview = true;
@@ -118,7 +123,6 @@ void show(Editor& editor, const Options& o) {
 }
 
 void show_ui(Editor& editor, const Options& o) {
-    for (const fs::path& f : o.with) editor.open_path(f);
     UiWorkspace& ui = editor.ui_documents();
     if (o.pop_out) editor.workspaces().detach(UiWorkspace::kId);
     uiwork::Shared& shared = ui.shared();
@@ -135,6 +139,18 @@ void show_ui(Editor& editor, const Options& o) {
     if (o.preview) ui.toggle_preview();
 }
 
+void show_assets(Editor& editor, const Options& o) {
+    AssetEditors& assets = editor.assets();
+    if (!o.exported.empty()) {
+        assets.show_export(o.exported, true);
+        if (!assets.exporting(o.exported)) throw std::runtime_error("no export into " + o.exported + ": " + editor.status());
+    }
+    if (o.tab.empty()) return;
+    for (const AssetContainer* const c : editor.known().asset_containers.all()) {
+        if (o.exported.empty() || c->id == o.exported) assets.show_tab(c->id, o.tab);
+    }
+}
+
 void save_png(const fs::path& file, int width, int height, const unsigned char* rgb) {
     std::string error;
     if (!write_file(file, encode_png(width, height, 3, rgb), &error)) throw std::runtime_error(error);
@@ -142,7 +158,7 @@ void save_png(const fs::path& file, int width, int height, const unsigned char* 
 }
 
 void render(Editor& editor, const Options& o) {
-    if (o.file.empty() || !editor.open_path(o.file) || !editor.viewer().file()) throw std::runtime_error("nothing to draw");
+    if (o.file.empty() || !editor.look_at(o.file) || !editor.viewer().file()) throw std::runtime_error("nothing to draw");
     show(editor, o);
     ViewOptions& options = editor.viewer().options();
     options.grid = o.grid;
@@ -201,10 +217,12 @@ int run(const Options& o) {
         dropped_on->drop(all);
     });
     if (!o.file.empty()) {
-        editor.open_path(o.file);
+        o.viewed() ? editor.look_at(o.file) : editor.open_path(o.file);
         show(editor, o);
     }
+    for (const fs::path& f : o.with) editor.open_path(f);
     show_ui(editor, o);
+    show_assets(editor, o);
 
     double last = glfwGetTime();
     for (int frame = 0; !editor.wants_to_quit(); ++frame) {

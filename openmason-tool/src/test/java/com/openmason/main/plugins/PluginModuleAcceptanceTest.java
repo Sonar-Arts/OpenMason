@@ -67,8 +67,6 @@ class PluginModuleAcceptanceTest {
             import com.openmason.api.OpenMasonPlugin;
             import com.openmason.api.PluginContext;
             import com.openmason.api.asset.AssetFormatContribution;
-            import com.openmason.api.asset.AssetSurface;
-            import com.openmason.api.asset.AssetWindow;
             import com.openmason.api.files.FileOpener;
             import com.openmason.api.files.FileType;
             import com.openmason.api.fx.FxExportTarget;
@@ -84,9 +82,6 @@ class PluginModuleAcceptanceTest {
             import com.openmason.main.systems.menus.textureCreator.keyboard.ShortcutKey;
 
             public final class HelloPlugin implements OpenMasonPlugin {
-                public static final AssetSurface<String> CARD_EDITOR =
-                        AssetSurface.of("hellocard.editor", "Hello Card Editor", String.class);
-
                 /** A game format the engine does not know: read by the plugin's own codec. */
                 public static final class CardCodec implements com.openmason.engine.format.spi.FormatCodec<String> {
                     @Override public String id() { return "hellocard"; }
@@ -130,9 +125,6 @@ class PluginModuleAcceptanceTest {
                                     FileType.of("hellocard", "Hello Card", ".hellocard").withBrowse(".HELLOCARD", 51, ""))
                             .opener(path -> greet(c, "card " + path.getFileName()))
                             .codec(new CardCodec())
-                            .surface(CARD_EDITOR)
-                            .window(AssetWindow.of("hellocard.editor", "Hello Card Editor",
-                                    () -> greet(c, "render card"), () -> greet(c, "close card")))
                             .menuEntry(MenuItem.of("hello.tools.card", TopMenu.TOOLS, 910, "Hello Card Editor...",
                                     () -> greet(c, "card menu")))
                             .build());
@@ -303,13 +295,12 @@ class PluginModuleAcceptanceTest {
     }
 
     @Test
-    void itsAssetKindBringsFormatSurfaceWindowAndMenu() throws Exception {
+    void itsAssetKindBringsFormatAndMenu() throws Exception {
         loadPlugin();
         assertEquals(List.of("hellocard"), registries.assetFormats().all().stream()
                 .map(com.openmason.api.asset.AssetFormatContribution::id).toList());
         assertEquals("hello", registries.fileTypes().ownerOf("hellocard").orElseThrow());
         assertEquals("hello", registries.menuEntries().ownerOf("hello.tools.card").orElseThrow());
-        assertTrue(registries.assetSurfaces().stream().anyMatch(s -> s.id().equals("hellocard.editor")));
 
         // The engine reads the plugin's format through its registry, not by name (#88).
         Path card = project.resolve("ace.hellocard");
@@ -318,9 +309,8 @@ class PluginModuleAcceptanceTest {
         assertEquals("hellocard", codec.id());
         assertEquals("ace of spades", codec.read(card));
 
-        registries.assetWindows().forEach(w -> w.render().run());
         FileTypeService files = new FileTypeService(registries.fileTypes(), registries.fileOpeners());
         assertTrue(files.open(card));
-        assertEquals("render card;card ace.hellocard;", greetings.toString());
+        assertEquals("card ace.hellocard;", greetings.toString());
     }
 }

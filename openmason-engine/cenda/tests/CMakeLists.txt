@@ -365,9 +365,9 @@ if(TARGET mason_paint)
     list(APPEND _editor_libraries "PATH=path_list_prepend:$<TARGET_FILE_DIR:mason_paint>")
 endif()
 
-# Its UI documents (#210), also without a window: one test a file, editor_uidoc_<what>_test.cpp.
+# Its UI documents (#210) and a game's asset containers (#211), also without a window: one test a file, editor_uidoc_<what>_test.cpp and editor_asset_<what>_test.cpp.
 if(TARGET mason_editor_core)
-    file(GLOB _uidoc_tests CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/editor_uidoc_*_test.cpp)
+    file(GLOB _uidoc_tests CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/editor_uidoc_*_test.cpp ${CMAKE_CURRENT_SOURCE_DIR}/editor_asset_*_test.cpp)
     foreach(_file IN LISTS _uidoc_tests)
         get_filename_component(_test ${_file} NAME_WE)
         string(REGEX REPLACE "_test$" "" _test ${_test})
@@ -383,6 +383,13 @@ if(TARGET mason_editor_core)
                     ENVIRONMENT_MODIFICATION "${_editor_libraries}")
         endif()
     endforeach()
+    # Every file of the game there is a copy of, saved again: data-intensive, not on CI.
+    add_test(NAME editor_asset_every_file COMMAND editor_asset_replay every_file)
+    set_tests_properties(editor_asset_every_file PROPERTIES TIMEOUT 120 LABELS data)
+    if(WIN32)
+        set_tests_properties(editor_asset_every_file PROPERTIES
+                ENVIRONMENT_MODIFICATION "${_editor_libraries}")
+    endif()
 endif()
 
 # The same with its windows, worked without a desktop. Skipped where there is no OpenGL.
@@ -393,7 +400,7 @@ if(TARGET mason_editor_app)
             MASON_EDITOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/editor"
             MASON_GAME_FIXTURES="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources"
             UI_DOCUMENTS="${CMAKE_SOURCE_DIR}/../engine-ui/src/test/resources/ui")
-    foreach(_part shell hub documents browser picking characters graphs animations models rigging scenes textures texture_panels texture_color texture_faces particles uidoc_surface uidoc_canvas uidoc_details uidoc_shell uidoc_graphs uidoc_sprites uidoc_styles uidoc_script uidoc_timeline uidoc_typing uidoc_tree)
+    foreach(_part shell hub documents browser picking characters graphs animations models rigging scenes textures texture_panels texture_color texture_faces particles uidoc_surface uidoc_canvas uidoc_details uidoc_shell uidoc_graphs uidoc_sprites uidoc_styles uidoc_script uidoc_timeline uidoc_typing uidoc_tree asset_forms asset_editors asset_export)
         add_test(NAME editor_ui_${_part} COMMAND editor_ui ${_part})
         set_tests_properties(editor_ui_${_part} PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
         if(WIN32)
@@ -403,7 +410,7 @@ if(TARGET mason_editor_app)
     endforeach()
     # They draw the whole editor for every step, over a minute each where there is no GPU (those of the Texture Editor some ten
     # seconds; what they paint is in editor_textures): left out of the ordinary presets and so of CI. When the editor's windows change: ctest --preset release-data -R editor_ui
-    foreach(_part shell characters graphs animations models rigging textures texture_panels texture_color texture_faces particles uidoc_canvas uidoc_details uidoc_shell uidoc_graphs uidoc_sprites uidoc_styles uidoc_script uidoc_timeline uidoc_typing uidoc_tree)
+    foreach(_part shell characters graphs animations models rigging textures texture_panels texture_color texture_faces particles uidoc_canvas uidoc_details uidoc_shell uidoc_graphs uidoc_sprites uidoc_styles uidoc_script uidoc_timeline uidoc_typing uidoc_tree asset_forms asset_editors asset_export)
         set_tests_properties(editor_ui_${_part} PROPERTIES LABELS data)
     endforeach()
 endif()

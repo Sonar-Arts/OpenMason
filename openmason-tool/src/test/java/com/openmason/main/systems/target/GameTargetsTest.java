@@ -145,8 +145,6 @@ class GameTargetsTest {
         assertEquals(root.resolve("sbe/Mobs"), targets.folderFor("sbe", "Mob"));
         assertEquals(root.resolve("sbe"), targets.folderFor("sbe", "NPC"));
 
-        assertTrue(targets.isInsideResources(root.resolve("sbo/items").toString()));
-        assertFalse(targets.isInsideResources(System.getProperty("java.io.tmpdir")));
         assertEquals("SB_Oak_Door.sbo", targets.suggestedFileName("oak door", "sbo", "object.sbo"));
     }
 

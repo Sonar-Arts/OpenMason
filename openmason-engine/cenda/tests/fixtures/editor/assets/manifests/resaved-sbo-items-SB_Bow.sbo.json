@@ -1,0 +1,68 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:bow",
+  "objectName" : "Bow",
+  "objectType" : "item",
+  "objectPack" : "default",
+  "checksum" : "c12048a0052381692cedece7adcf264a30d01077036da5fece0bec539c334dc8",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Johnny-SonarArts",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-05-21T22:19:25.139965100Z",
+  "omoFile" : null,
+  "textureFile" : "texture.omt",
+  "rendering" : {
+    "renderLayer" : "CUTOUT",
+    "transparent" : true
+  },
+  "states" : [ {
+    "name" : "bow",
+    "file" : "states/bow/texture.omt",
+    "model" : false,
+    "checksum" : "c12048a0052381692cedece7adcf264a30d01077036da5fece0bec539c334dc8",
+    "animation" : null
+  }, {
+    "name" : "bow1",
+    "file" : "states/bow1/texture.omt",
+    "model" : false,
+    "checksum" : "6259a2e632ed8981b3a089c6e0241efd9319e4fdcb32325abb284dac01351de7",
+    "animation" : null
+  }, {
+    "name" : "bow2",
+    "file" : "states/bow2/texture.omt",
+    "model" : false,
+    "checksum" : "212f1a44afaa751e83280e78704dafa857e299fe3110da8b14ca48b428add03e",
+    "animation" : null
+  }, {
+    "name" : "bow3",
+    "file" : "states/bow3/texture.omt",
+    "model" : false,
+    "checksum" : "c48643e316203247faa41ffb6a8dfbf50647d91bf8f2c17b5f37243ca5f1fcc2",
+    "animation" : null
+  }, {
+    "name" : "bow4",
+    "file" : "states/bow4/texture.omt",
+    "model" : false,
+    "checksum" : "2d164004b8a9320f4e99952358a2706901a88465b25d09c57fc92c412f7e8532",
+    "animation" : null
+  } ],
+  "defaultState" : "bow",
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 1022,
+        "hardness" : 0.0,
+        "solid" : false,
+        "breakable" : true,
+        "atlasX" : -1,
+        "atlasY" : -1,
+        "flower" : false,
+        "stackable" : false,
+        "maxStackSize" : 1,
+        "category" : "TOOLS",
+        "placeable" : false
+      }
+    }
+  }
+}

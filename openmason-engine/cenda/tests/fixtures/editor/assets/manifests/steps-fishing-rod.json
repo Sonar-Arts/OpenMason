@@ -1,0 +1,52 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:fishing_rod",
+  "objectName" : "Fishing_rod",
+  "objectType" : "item",
+  "objectPack" : "default",
+  "checksum" : "23e0a552f6f35350cc5050b91de05238c4373129cfaf44944910bd52f45ff14c",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Johnny-SonarArts",
+  "description" : "Fishing Rod",
+  "createdAt" : "2026-05-15T18:19:56.754141800Z",
+  "omoFile" : null,
+  "textureFile" : "texture.omt",
+  "meshFile" : "mesh.omo",
+  "meshChecksum" : "a470804740a7badb5e725efb33def34aaefc19d612d35654c2ee5c8850dd917a",
+  "rendering" : {
+    "renderLayer" : "CUTOUT",
+    "transparent" : true
+  },
+  "states" : null,
+  "defaultState" : null,
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 1018,
+        "hardness" : 0.0,
+        "solid" : false,
+        "breakable" : true,
+        "atlasX" : 1,
+        "atlasY" : 1,
+        "flower" : false,
+        "stackable" : false,
+        "maxStackSize" : 1,
+        "category" : "TOOLS",
+        "placeable" : false
+      },
+      "held" : {
+        "socket" : "grip_r",
+        "position" : [ 0.0, 0.247, -0.247 ],
+        "rotation" : [ -45.0, 90.0, 0.0 ],
+        "scale" : 0.7,
+        "points" : {
+          "tip" : {
+            "position" : [ -0.044194102, 0.5745243, -0.009687499 ],
+            "rotation" : [ 0.0, 180.0, 0.0 ]
+          }
+        }
+      }
+    }
+  }
+}

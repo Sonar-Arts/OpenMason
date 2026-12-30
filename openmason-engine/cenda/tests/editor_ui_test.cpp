@@ -1,6 +1,10 @@
 // The C++ editor with its windows (apps/editor, OpenMason #7), worked like somebody would, without a desktop: GLFW's null
 // platform. Exit code 77 (skipped) where the machine has no OpenGL 3.3 to offer there.
 
+#include "app/asset/form_ui.hpp"
+#include "app/asset/object_picker.hpp"
+#include "app/asset/sound_preview.hpp"
+#include "app/cards.hpp"
 #include "app/document_tabs.hpp"
 #include "app/editor.hpp"
 #include "app/java_layout.hpp"
@@ -13,6 +17,8 @@
 #include "app/uidoc/ui_thumbnails.hpp"
 #include "app/uidoc/value_fields.hpp"
 #include "app/window.hpp"
+#include "asset/container.hpp"
+#include "editor_asset_small_game.hpp"
 #include "json.hpp"
 #include "app/uidoc/graph_window.hpp"
 #include "app/uidoc/sprites_panel.hpp"
@@ -41,6 +47,7 @@
 #include <cstring>
 #include <stdexcept>
 #include <thread>
+#include <variant>
 
 using namespace mason::editor;
 
@@ -103,6 +110,7 @@ public:
     }
     void press(std::string_view in, std::initializer_list<const char*> labels) {
         const ImGuiID item = id(in, labels);
+        if (!item) std::fprintf(stderr, "no window %.*s\n", static_cast<int>(in.size()), in.data());
         CHECK(item != 0);
         ImGui::ActivateItemByID(item);
         frames(3);
@@ -500,7 +508,7 @@ void menus(const AppPaths& paths, Window& window) {
 void models_and_layout(const AppPaths& paths, Window& window) {
     Session s(paths, window);
     const fs::path cow = fs::path(MASON_GAME_FIXTURES) / "sbe/Mobs/SB_Cow.sbe";
-    CHECK(s.editor.open_path(cow));
+    CHECK(s.editor.look_at(cow));
     s.frames(3);
     Viewer& v = s.editor.viewer();
     CHECK(v.file() && v.file()->object_id() == "stonebreak:cow" && v.show_state("Walking"));
@@ -2190,6 +2198,8 @@ void animations(const AppPaths& paths, Window& window) {
 #include "editor_ui_uidoc_details.inc"
 #include "editor_ui_uidoc_shell.inc"
 #include "editor_ui_uidoc_graphs.inc"
+#include "editor_ui_assets.inc"
+#include "editor_ui_assets_forms.inc"
 
 // Somebody's panels from the Java editor: its own imgui.ini, as it was on 2026-12-28.
 void java_layout(const AppPaths& paths, Window& window) {
@@ -2481,6 +2491,9 @@ int main(int argc, char** argv) {
         if (wanted("uidoc_graphs")) uidoc_graphs(paths, window);
         if (wanted("uidoc_sprites")) uidoc_sprites(paths, window);
         if (wanted("uidoc_tree")) uidoc_tree(paths, window);
+        if (wanted("asset_forms")) asset_forms(paths, window);
+        if (wanted("asset_editors")) asset_editors(paths, window);
+        if (wanted("asset_export")) asset_export(paths, window);
     } catch (const std::runtime_error& e) {
         const std::string_view why = e.what();
         if (!why.contains("OpenGL") && !why.contains("GLFW")) throw;

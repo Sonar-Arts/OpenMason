@@ -2,7 +2,6 @@ package com.openmason.main.systems.menus.dialogs;
 
 import com.openmason.main.systems.io.BuiltinFileTypes;
 import com.openmason.main.systems.services.StatusService;
-import com.openmason.main.systems.target.GameTargets;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.util.nfd.NFDFilterItem;
@@ -91,32 +90,6 @@ public class FileDialogService {
         filters.get(index)
                 .name(stack.UTF8(name))
                 .spec(stack.UTF8(spec));
-    }
-
-    /**
-     * Generic open dialog implementation to reduce code duplication.
-     */
-    private void showNFDOpenDialog(String statusMessage, String filterName, String filterSpec,
-                                   String logPrefix, OpenCallback callback) {
-        showNFDOpenDialogMultiFilter(statusMessage, new String[]{filterName}, new String[]{filterSpec}, null, logPrefix, callback);
-    }
-
-    /**
-     * Generic open dialog with an optional preferred starting directory that
-     * takes precedence over the per-type last-used directory.
-     */
-    private void showNFDOpenDialog(String statusMessage, String filterName, String filterSpec,
-                                   String preferredDirectory, String logPrefix, OpenCallback callback) {
-        showNFDOpenDialogMultiFilter(statusMessage, new String[]{filterName}, new String[]{filterSpec},
-                preferredDirectory, logPrefix, callback);
-    }
-
-    /**
-     * Generic open dialog with multiple filter support.
-     */
-    private void showNFDOpenDialogMultiFilter(String statusMessage, String[] filterNames, String[] filterSpecs,
-                                              String logPrefix, OpenCallback callback) {
-        showNFDOpenDialogMultiFilter(statusMessage, filterNames, filterSpecs, null, logPrefix, callback);
     }
 
     /**
@@ -381,30 +354,11 @@ public class FileDialogService {
     }
 
     /**
-     * Show open audio-sample dialog. Used by the SBO/SBE editors' Sounds sections to pick samples
-     * to embed; the engine's native decoders read WAV, FLAC, MP3 and Ogg Vorbis.
-     */
-    public void showOpenAudioDialog(OpenCallback callback) {
-        showNFDOpenDialog("Opening audio sample...", "Audio (WAV, Ogg, FLAC, MP3)", "wav,ogg,flac,mp3",
-                "Selected audio file", callback);
-    }
-
-    /**
      * Show open OMT (Open Mason Texture) dialog using native file dialog.
      * @param callback callback to receive selected file path
      */
     public void showOpenOMTDialog(OpenCallback callback) {
         showOpenDialog(StartIn.LAST_USED, callback, com.openmason.main.systems.io.BuiltinFileTypes.OMT);
-    }
-
-    /**
-     * Like {@link #showOpenOMTDialog(OpenCallback)}, but starts in the open
-     * project's root (where the .OMP lives) when a project is loaded. Used by
-     * the SBO editor/export screens so texture replacements default to the
-     * assets that belong to the object's project.
-     */
-    public void showOpenOMTInProjectDialog(OpenCallback callback) {
-        showOpenDialog(StartIn.PROJECT, callback, com.openmason.main.systems.io.BuiltinFileTypes.OMT);
     }
 
     /**
@@ -423,15 +377,6 @@ public class FileDialogService {
      */
     public void showOpenOMODialog(OpenCallback callback) {
         showOpenDialog(StartIn.LAST_USED, callback, com.openmason.main.systems.io.BuiltinFileTypes.OMO);
-    }
-
-    /**
-     * Like {@link #showOpenOMODialog(OpenCallback)}, but starts in the open
-     * project's root (where the .OMP lives) when a project is loaded. Only
-     * plugins call it: Stonebreak's SBO and SBE editors and export windows.
-     */
-    public void showOpenOMOInProjectDialog(OpenCallback callback) {
-        showOpenDialog(StartIn.PROJECT, callback, com.openmason.main.systems.io.BuiltinFileTypes.OMO);
     }
 
     /**
@@ -503,68 +448,5 @@ public class FileDialogService {
             logger.error("Error showing folder dialog", e);
             statusService.updateStatus("Error: " + e.getMessage());
         }
-    }
-
-    /**
-     * Show open OMA (Open Mason Animation) dialog using native file dialog.
-     * Starts in the open project's root when a project is loaded (matching
-     * the OMO/OMT dialogs), so animation files default to project assets.
-     * @param callback callback to receive selected file path
-     */
-    public void showOpenOMADialog(OpenCallback callback) {
-        showOpenDialog(StartIn.PROJECT, callback, com.openmason.main.systems.io.BuiltinFileTypes.OMANIM);
-    }
-
-    /**
-     * Alias of {@link #showOpenOMADialog(OpenCallback)}, kept for the SBE
-     * editor call site from before the plain OMA dialog was project-rooted.
-     */
-    public void showOpenOMAInProjectDialog(OpenCallback callback) {
-        showOpenOMADialog(callback);
-    }
-
-    /**
-     * Show save OMA (Open Mason Animation) dialog using native file dialog.
-     * Starts in the open project's root when a project is loaded.
-     * @param callback callback to receive selected file path
-     */
-    public void showSaveOMADialog(SaveOMACallback callback) {
-        showSaveDialog(com.openmason.main.systems.io.BuiltinFileTypes.OMANIM, "animation.omanim", null, callback::onSave);
-    }
-
-    /**
-     * Callback interface for OMA save operations.
-     */
-    public interface SaveOMACallback {
-        void onSave(String filePath);
-    }
-
-    /**
-     * Open dialog for a game asset kind that lives in the active game target's tree (#88: the kind
-     * is a plugin's): starts in the last folder used for the type while it lies inside the target's
-     * resources, otherwise in the target's folder for {@code subtype}.
-     *
-     * @param subtype the target's per-manifest-type folder ({@code "block"}), or null for the type's base folder
-     */
-    public void showOpenTargetAssetDialog(com.openmason.api.files.FileType type, String subtype, OpenCallback callback) {
-        showOpenDialog(repoDirectoryFor(type.filterSpec(), targetFolder(type, subtype)), callback, type);
-    }
-
-    /** The active game target's folder for {@code type} assets of manifest type {@code subtype}, or null. */
-    public static String targetFolder(com.openmason.api.files.FileType type, String subtype) {
-        return GameTargets.shared().folderPathFor(type.id(), subtype);
-    }
-
-    /**
-     * Repo-routed starting directory for a file type: the last directory used
-     * for that type if it is inside the game target's resource tree, else the given
-     * canonical folder (may be null → NFD default).
-     */
-    private String repoDirectoryFor(String filterSpec, String canonicalDirectory) {
-        String last = resolveDefaultDirectory(new String[]{filterSpec});
-        if (last != null && GameTargets.shared().isInsideResources(last)) {
-            return last;
-        }
-        return canonicalDirectory;
     }
 }

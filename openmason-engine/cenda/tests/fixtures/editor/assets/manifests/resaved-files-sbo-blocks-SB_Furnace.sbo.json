@@ -1,0 +1,84 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:furnace",
+  "objectName" : "Furnace",
+  "objectType" : "block",
+  "objectPack" : "Stonebreak_crafting",
+  "checksum" : "bd803b4e6e84da77beea5ca8a64ffb2b13c739b565ef1d0addf8021aae6bcd6a",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Sonar Arts",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-05-19T02:55:38.637951Z",
+  "omoFile" : "model.omo",
+  "textureFile" : null,
+  "rendering" : {
+    "renderLayer" : "OPAQUE",
+    "transparent" : false
+  },
+  "states" : [ {
+    "name" : "Unlit",
+    "file" : "states/Unlit/model.omo",
+    "model" : true,
+    "checksum" : "bd803b4e6e84da77beea5ca8a64ffb2b13c739b565ef1d0addf8021aae6bcd6a",
+    "animation" : null
+  }, {
+    "name" : "Lit",
+    "file" : "states/Lit/model.omo",
+    "model" : true,
+    "checksum" : "95ba3c8ab5675dae8fa8d572b5f5b552593188565ff8cf35c7ba38efbac85066",
+    "animation" : null
+  } ],
+  "defaultState" : "Unlit",
+  "sounds" : null,
+  "fx" : [ {
+    "event" : "ambient",
+    "fx" : "stonebreak:furnace_smoke",
+    "offset" : [ 0.0, 0.5, -0.65 ]
+  } ],
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 36,
+        "hardness" : 1.0,
+        "solid" : true,
+        "breakable" : true,
+        "atlasX" : 1,
+        "atlasY" : 0,
+        "flower" : false,
+        "stackable" : true,
+        "maxStackSize" : 64,
+        "category" : "BLOCKS",
+        "placeable" : true,
+        "material" : "stone",
+        "facing" : true
+      },
+      "recipes" : {
+        "assembly" : [ {
+          "ingredients" : [ {
+            "item" : "stonebreak:clay",
+            "count" : 2
+          }, {
+            "item" : "#stonebreak:cobblestone",
+            "count" : 6
+          }, {
+            "item" : "stonebreak:gravel",
+            "count" : 1
+          } ],
+          "outputCount" : 1
+        } ]
+      },
+      "fuelTable" : {
+        "entries" : [ {
+          "ingredient" : "#stonebreak:logs",
+          "burnTicks" : 300
+        }, {
+          "ingredient" : "#stonebreak:wooden_planks",
+          "burnTicks" : 300
+        }, {
+          "ingredient" : "stonebreak:stick",
+          "burnTicks" : 100
+        } ]
+      }
+    }
+  }
+}

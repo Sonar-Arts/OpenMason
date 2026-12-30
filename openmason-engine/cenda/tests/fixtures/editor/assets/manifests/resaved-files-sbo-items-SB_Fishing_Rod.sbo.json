@@ -1,0 +1,68 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:fishing_rod",
+  "objectName" : "Fishing_rod",
+  "objectType" : "item",
+  "objectPack" : "default",
+  "checksum" : "23e0a552f6f35350cc5050b91de05238c4373129cfaf44944910bd52f45ff14c",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Johnny-SonarArts",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-05-15T18:19:56.754141800Z",
+  "omoFile" : null,
+  "textureFile" : "texture.omt",
+  "meshFile" : "mesh.omo",
+  "meshChecksum" : "a470804740a7badb5e725efb33def34aaefc19d612d35654c2ee5c8850dd917a",
+  "rendering" : {
+    "renderLayer" : "CUTOUT",
+    "transparent" : true
+  },
+  "states" : [ {
+    "name" : "Reeled in",
+    "file" : "states/Reeled in/texture.omt",
+    "model" : false,
+    "checksum" : "23e0a552f6f35350cc5050b91de05238c4373129cfaf44944910bd52f45ff14c",
+    "meshFile" : "states/Reeled in/mesh.omo",
+    "meshChecksum" : "a470804740a7badb5e725efb33def34aaefc19d612d35654c2ee5c8850dd917a",
+    "animation" : null
+  }, {
+    "name" : "Cast",
+    "file" : "states/Cast/texture.omt",
+    "model" : false,
+    "checksum" : "bae85d6ba08c68569c984d289d3ab8a49c14ecac2c72da17b470f9a26d6e84aa",
+    "meshFile" : "states/Cast/mesh.omo",
+    "meshChecksum" : "f76291c46ec6bb81452ece81babbb9237b73b44ce2c68758c2964201336f615a",
+    "animation" : null
+  } ],
+  "defaultState" : "Reeled in",
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 1018,
+        "hardness" : 0.0,
+        "solid" : false,
+        "breakable" : true,
+        "atlasX" : 1,
+        "atlasY" : 1,
+        "flower" : false,
+        "stackable" : false,
+        "maxStackSize" : 1,
+        "category" : "TOOLS",
+        "placeable" : false
+      },
+      "held" : {
+        "socket" : "grip_r",
+        "position" : [ 0.0, 0.247, -0.247 ],
+        "rotation" : [ -45.0, 90.0, 0.0 ],
+        "scale" : 0.7,
+        "points" : {
+          "tip" : {
+            "position" : [ -0.044194102, 0.5745243, -0.009687499 ],
+            "rotation" : [ 0.0, 180.0, 0.0 ]
+          }
+        }
+      }
+    }
+  }
+}

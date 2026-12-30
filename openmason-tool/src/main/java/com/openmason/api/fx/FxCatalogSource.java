@@ -9,14 +9,14 @@ import java.util.Objects;
 /**
  * FX a plugin knows beyond the project's {@code .omfx} files, contributed through
  * {@code PluginContext.fxCatalogSources()}: typically the FX a game already ships (Stonebreak's {@code sbfx/}
- * folder). The SBO/SBE editors' FX tab checks bindings against them and offers them in its picker, so binding a
+ * folder). A game's asset tools check FX bindings against them ({@code FxCatalog}), so a binding that names a
  * shipped FX by its game id ({@code stonebreak:torch_fire}) is known, with its parameters, instead of "unknown".
  *
- * <p>{@link Lister#list} runs when the FX tab scans (first use and Rescan), on the UI thread: keep it to a folder
+ * <p>{@link Lister#list} runs with each check, on the UI thread: keep it to a folder
  * read. A failing lister is reported as an unreadable source, never thrown at the editor.
  *
  * @param id           unique id ({@code <plugin>.<what>})
- * @param displayName  shown before each entry's origin in the FX picker ("Stonebreak")
+ * @param displayName  shown before each entry's origin ("Stonebreak")
  * @param gameTargetId the game target these FX belong to (listed only while it is active), or null for any
  * @param lister       reads the entries
  */

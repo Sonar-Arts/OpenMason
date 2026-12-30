@@ -1,0 +1,50 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:fine_sword",
+  "objectName" : "Fine Sword",
+  "objectType" : "item",
+  "objectPack" : "default",
+  "checksum" : "f6af1d7cc8301bce368cd2025225542225e59a7b1802c52d235678b0b319bb6e",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Recorder",
+  "description" : null,
+  "createdAt" : "2026-01-01T00:00:00Z",
+  "omoFile" : null,
+  "textureFile" : "texture.omt",
+  "rendering" : {
+    "renderLayer" : "CUTOUT",
+    "transparent" : true
+  },
+  "states" : [ {
+    "name" : "New",
+    "file" : "states/New/texture.omt",
+    "model" : false,
+    "checksum" : "f6af1d7cc8301bce368cd2025225542225e59a7b1802c52d235678b0b319bb6e",
+    "animation" : null
+  }, {
+    "name" : "Worn",
+    "file" : "states/Worn/texture.omt",
+    "model" : false,
+    "checksum" : "0fe5f6ef818322a09c920c29a2a3dfa85c5300a49cb902103569e413d2cb1af5",
+    "animation" : null
+  } ],
+  "defaultState" : "New",
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 1001,
+        "hardness" : 0.0,
+        "solid" : false,
+        "breakable" : true,
+        "atlasX" : -1,
+        "atlasY" : -1,
+        "flower" : false,
+        "stackable" : false,
+        "maxStackSize" : 64,
+        "category" : "TOOLS",
+        "placeable" : false
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:campfire",
+  "objectName" : "Campfire",
+  "objectType" : "block",
+  "objectPack" : "Stonebreak Decor",
+  "checksum" : "064f8bbc37e8815f9a36aaa3305333af8f5946277daa479c1c64f86fb160c62c",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Sonar Arts",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-11-14T20:07:04.709621000Z",
+  "omoFile" : "model.omo",
+  "textureFile" : null,
+  "rendering" : {
+    "renderLayer" : "CUTOUT",
+    "transparent" : true
+  },
+  "states" : [ {
+    "name" : "Lit",
+    "file" : "states/Lit/model.omo",
+    "model" : true,
+    "checksum" : "064f8bbc37e8815f9a36aaa3305333af8f5946277daa479c1c64f86fb160c62c",
+    "animation" : {
+      "file" : "states/Lit/clip.omanim",
+      "checksum" : "d85f15d373e4513860e347057f359cbc2ded7eef6994e8a5b6663ad1a6545b48",
+      "clipName" : "flicker",
+      "duration" : 2.0,
+      "fps" : 30.0,
+      "loop" : true,
+      "requiredParts" : [ "252d21ac-f6ce-4401-9017-7c7e252d8fdd", "c1465f41-777a-46a6-b8e7-f45558f7c615" ]
+    }
+  } ],
+  "defaultState" : "Lit",
+  "sounds" : null,
+  "fx" : [ {
+    "event" : "ambient",
+    "fx" : "stonebreak:campfire_fire",
+    "offset" : [ 0.0, -0.4, 0.0 ]
+  }, {
+    "event" : "ambient",
+    "fx" : "stonebreak:furnace_smoke",
+    "offset" : [ 0.0, 0.7, 0.0 ]
+  } ],
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 65,
+        "hardness" : 1.0,
+        "solid" : false,
+        "breakable" : true,
+        "atlasX" : -1,
+        "atlasY" : -1,
+        "flower" : false,
+        "stackable" : true,
+        "maxStackSize" : 64,
+        "category" : "BLOCKS",
+        "placeable" : true,
+        "material" : "wood"
+      },
+      "recipes" : {
+        "assembly" : [ {
+          "ingredients" : [ {
+            "item" : "#stonebreak:logs",
+            "count" : 3
+          }, {
+            "item" : "stonebreak:coal_chunk",
+            "count" : 1
+          }, {
+            "item" : "#stonebreak:cobblestone",
+            "count" : 3
+          } ],
+          "outputCount" : 1
+        } ]
+      },
+      "drops" : {
+        "default" : [ {
+          "objectId" : "stonebreak:campfire",
+          "min" : 1,
+          "max" : 1,
+          "chance" : 1.0
+        } ],
+        "byTool" : [ ]
+      }
+    }
+  }
+}

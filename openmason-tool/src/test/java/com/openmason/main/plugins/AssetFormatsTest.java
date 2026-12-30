@@ -4,8 +4,6 @@ import com.openmason.api.PluginContext;
 import com.openmason.api.PluginInfo;
 import com.openmason.api.Registration;
 import com.openmason.api.asset.AssetFormatContribution;
-import com.openmason.api.asset.AssetSurface;
-import com.openmason.api.asset.AssetWindow;
 import com.openmason.api.files.FileType;
 import com.openmason.api.menu.MenuItem;
 import com.openmason.api.menu.TopMenu;
@@ -26,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AssetFormatsTest {
 
     private static final FileType WIDGET = FileType.of("widget", "Widget", ".widget");
-    private static final AssetSurface<String> WIDGET_EDITOR = AssetSurface.of("widget.editor", "Widget Editor", String.class);
 
     private static PluginContext context(EditorRegistries registries, String id) {
         return registries.contextFor(new PluginInfo(id, id, "1", Set.of(), false, "unnamed"));
@@ -58,9 +55,6 @@ class AssetFormatsTest {
     private static AssetFormatContribution widget(List<String> log, String menuId) {
         return AssetFormatContribution.builder(WIDGET)
                 .opener(path -> log.add("open " + path.getFileName()))
-                .surface(WIDGET_EDITOR)
-                .window(AssetWindow.of("widget.editor", "Widget Editor Window", () -> log.add("render"),
-                        () -> log.add("close")))
                 .menuEntry(MenuItem.of(menuId, TopMenu.TOOLS, 500, "Widget Editor...", () -> log.add("menu")))
                 .viewportContent(content("hello.widget"))
                 .build();
@@ -78,10 +72,7 @@ class AssetFormatsTest {
         assertEquals("hello", registries.viewportContent().ownerOf("hello.widget").orElseThrow());
 
         registries.fileOpeners().find("widget").orElseThrow().open().accept(Path.of("a", "b.widget"));
-        registries.assetWindows().forEach(w -> w.render().run());
-        assertEquals(List.of("open b.widget", "render"), log);
-        assertTrue(registries.assetSurfaces().contains(WIDGET_EDITOR));
-        assertTrue(registries.assetSurfaces().contains(AssetSurface.FX_EXPORT));
+        assertEquals(List.of("open b.widget"), log);
     }
 
     @Test
@@ -94,7 +85,6 @@ class AssetFormatsTest {
         assertTrue(registries.fileOpeners().find("widget").isEmpty());
         assertTrue(registries.menuEntries().find("hello.tools.widget").isEmpty());
         assertTrue(registries.viewportContent().find("hello.widget").isEmpty());
-        assertTrue(registries.assetWindows().isEmpty());
     }
 
     @Test

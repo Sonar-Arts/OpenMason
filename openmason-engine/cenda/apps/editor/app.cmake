@@ -9,9 +9,10 @@ target_include_directories(mason_imgui SYSTEM PUBLIC ${imgui_SOURCE_DIR} ${imgui
 target_link_libraries(mason_imgui PUBLIC glfw ${CMAKE_DL_LIBS})
 
 file(GLOB _uidoc_app CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/app/uidoc/*.cpp)
+file(GLOB _asset_app CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/app/asset/*.cpp)
 
 # Everything but main, so that the layout test can drive it.
-add_library(mason_editor_app STATIC ${_uidoc_app}
+add_library(mason_editor_app STATIC ${_uidoc_app} ${_asset_app}
         src/view/gl.cpp src/view/program.cpp src/view/pick.cpp src/view/viewport.cpp src/view/edit_model.cpp src/view/mesh_overlay.cpp src/view/rig_marks.cpp src/view/weight_heat.cpp src/view/fx_view.cpp src/view/gl_state.cpp src/view/ui_surface.cpp
         src/app/window.cpp src/app/key_tap.cpp src/app/ui.cpp src/app/preference_rows.cpp src/app/schema_editor.cpp src/app/file_dialog.cpp src/app/workspaces.cpp src/app/java_layout.cpp
         src/app/save_flow.cpp src/app/document_tabs.cpp src/app/document_header.cpp src/app/viewport_panel.cpp src/app/held_view.cpp src/app/thumbnails.cpp

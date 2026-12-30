@@ -70,10 +70,11 @@ target_include_directories(mason_editor_ui SYSTEM PRIVATE ${_lua_includes})
 target_link_libraries(mason_editor_ui PUBLIC mason_editor_lua PRIVATE cenda_miniz cenda_warnings)
 
 file(GLOB _uidoc CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/uidoc/*.cpp)
+file(GLOB _asset CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/asset/*.cpp)
 
-add_library(mason_editor_core STATIC ${_uidoc}
+add_library(mason_editor_core STATIC ${_uidoc} ${_asset}
         src/core/value.cpp src/core/files.cpp src/core/log.cpp src/core/preferences.cpp src/core/keybinds.cpp
-        src/core/theme.cpp src/core/disk_file.cpp src/core/history.cpp src/core/document.cpp src/core/project.cpp src/core/desktop.cpp src/core/embedded.cpp ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp
+        src/core/theme.cpp src/core/disk_file.cpp src/core/history.cpp src/core/document.cpp src/core/project.cpp src/core/desktop.cpp src/core/embedded.cpp src/core/instant.cpp ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp
         src/plugin/source.cpp src/plugin/schema.cpp src/plugin/target.cpp src/plugin/manifest.cpp src/plugin/lua_logic.cpp
         src/plugin/host.cpp src/plugin/assets.cpp src/model/asset_picture.cpp
         src/model/model_asset.cpp src/model/model_file.cpp src/model/scaffold.cpp src/model/pick_table.cpp

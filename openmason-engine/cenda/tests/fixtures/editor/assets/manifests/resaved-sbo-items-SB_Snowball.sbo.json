@@ -1,0 +1,38 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:snowball",
+  "objectName" : "Snowball",
+  "objectType" : "item",
+  "objectPack" : "default",
+  "checksum" : "b7ad9725e6f9f921aa87862fc271d632dde244e4b82db1da40834e39d562fbef",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "SBT migration",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-05-10T07:06:04.252471900Z",
+  "omoFile" : null,
+  "textureFile" : "texture.omt",
+  "rendering" : {
+    "renderLayer" : "CUTOUT",
+    "transparent" : true
+  },
+  "states" : null,
+  "defaultState" : null,
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 1007,
+        "hardness" : 0.0,
+        "solid" : false,
+        "breakable" : true,
+        "atlasX" : 0,
+        "atlasY" : 0,
+        "flower" : false,
+        "stackable" : false,
+        "maxStackSize" : 16,
+        "category" : "MATERIALS",
+        "placeable" : false
+      }
+    }
+  }
+}

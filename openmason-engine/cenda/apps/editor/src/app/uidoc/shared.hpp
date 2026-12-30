@@ -73,7 +73,8 @@ struct Shared {
     // Opens an .omt in the Texture Editor; a message when it cannot.
     TextureLinks::Open open_texture;
     void edit_texture(const std::string& ref);                    // behind an image field
-    void texture_saved(const fs::path& file);                     // there
+    std::string edit_container(const fs::path& container);         // a game's texture: the .omt in it. Why not; "" = it is open
+    std::string texture_saved(const fs::path& file);              // there. Why its container is not written anew; "" = it is, or it has none
     void files_changed(const std::vector<fs::path>& files);       // every open document looks at its assets again
     void game_changed();                                          // and is shown anew
     std::uint64_t asset_epoch() const { return asset_epoch_; }    // goes up with it

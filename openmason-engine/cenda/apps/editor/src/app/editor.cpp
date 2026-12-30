@@ -68,8 +68,11 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
       project_(std::make_shared<OpenProject>(*this)),
       saving_(dialog_, known_, [this](std::string_view type) { return type == "omsc" ? scene_folder() : type == "omui" ? uis_->folder() : folder(); }),
       browser_(known_, targets_, session_, preferences_,
-               {[this](const Asset& a) { open_path(a.path); }, [this](std::string_view type) { return workspaces_.opener_of(type) != nullptr; },
+               {[this](const Asset& a) { workspaces_.in_use() == Viewer::kId ? look_at(a.path) : open_path(a.path); }, [this](std::string_view type) { return opens(type); },
                 [this](const fs::path& p) {
+                    for (const auto& s : assets_->documents()) {
+                        if (s->path() == p) static_cast<Document&>(*s).lose_file();
+                    }
                     for (const WorkspaceInfo* w : workspaces_.registry().all()) {
                         for (const DocumentSet* d : w->workspace->document_sets()) {
                             if (Document* open = d->find(p)) open->lose_file();
@@ -89,6 +92,7 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
           saving_, dialog_,
           uidoc::StageGame{[this] { return game_uis_.now()->look(); }, [this](const uidoc::author::Archive& d) { return game_uis_.now()->fixture(d); }},
           [this] { return session_.is_open() ? session_.root() : fs::path(); }, [this] { return &game_uis_.now()->game(); }, uidoc::Recovery::folder_in(paths_.data))),
+      assets_(std::make_unique<AssetEditors>(known_, targets_, saving_, dialog_, around_assets())),
       faces_(*models_, *textures_, saving_, [this] { open_textures(); }),
       hub_(projects_, known_, dialog_,
            {[this](const fs::path& p) { open_path(p); },
@@ -117,16 +121,19 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
     for (const ModelContainer* c : std::as_const(known_.containers).all()) {
         if (!workspaces_.openers().find(c->id)) workspaces_.openers().add(kCoreId, {c->id, Viewer::kId});
     }
+    assets_->start();
+    register_asset_commands();
     targets_.on_change = [this] {
         browser_.refresh();
+        assets_->game_changed();
         game_uis_.forget();
         uis_->game_changed();
         const GameTarget* t = targets_.active();
         plugins_.event("targetChanged", Object{{"id", t ? Value(t->id) : Value()}});
     };
-    viewer_->on_drop = [this](const fs::path& p) { open_path(p); };
-    viewer_->takes = [this](std::string_view type) { return workspaces_.opener_of(type) != nullptr; };
-    models_->on_drop = viewer_->on_drop;
+    viewer_->on_drop = [this](const fs::path& p) { look_at(p); };
+    viewer_->takes = [this](std::string_view type) { return opens(type); };
+    models_->on_drop = [this](const fs::path& p) { open_path(p); };
     models_->takes = viewer_->takes;
     models_->on_open = [this] { keys_.run("file.open"); };
     models_->key_of = [this](const char* command) { return keys_.label_of(command); };
@@ -196,16 +203,7 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
     textures_->on_home = [this] { keys_.run("project.close"); };
     textures_->on_quit = [this] { ask_to_quit(); };
     textures_->on_about = [this] { about_ = true, about_what_ = "Texture Creator"; };
-    textures_->plugin_entries = [this] {
-        auto actions = std::as_const(known_.texture_actions).all();
-        std::ranges::stable_sort(actions, {}, &TextureAction::order);
-        std::vector<TextureWorkspace::PluginEntry> out;
-        for (const TextureAction* a : actions) {
-            const Command* const c = known_.commands.find(a->command);
-            if (c) out.push_back({c->title, a->separator, a->needs_texture, [this, id = c->id] { keys_.run(id); }});
-        }
-        return out;
-    };
+    textures_->plugin_entries = [this] { return texture_entries(); };
     wire_ui_documents();
     saving_.on_saved = [this](const Savable& s) {
         std::string left_out;
@@ -214,10 +212,16 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
         }
         say("Saved " + s.title() + left_out);
         browser_.refresh();
-        if (s.type() == "omt") uis_->shared().texture_saved(s.path());
+        if (s.type() == "omt") {
+            if (const std::string problem = uis_->shared().texture_saved(s.path()); !problem.empty()) say(problem);
+        }
+        assets_->saved(s);
         if (s.type() == "omui") uis_->open_documents().project().entries(true);
         if (s.type() == "omo") models_->scenes().model_saved(s.path());
     };
+    saving_.hold = [this](const Savable& s, std::function<void()> go_on) { return assets_->hold(s, std::move(go_on)); };
+    saving_.on_left_out = [this](const std::string& titles) { say("Not saved: " + titles); };
+    saving_.starts_at = [this](const Savable& s) { return assets_->starts_at(s); };
     workspaces_.before_close = [this](const WorkspaceInfo& w, std::function<void()> close) {
         std::vector<std::shared_ptr<Savable>> unsaved;
         for (const DocumentSet* d : w.workspace->document_sets()) std::ranges::copy(d->unsaved(), std::back_inserter(unsaved));
@@ -312,7 +316,7 @@ void Editor::register_core() {
     file("file.open", "Open File...", "Ctrl+O", [this] {
         std::vector<std::string> extensions{std::string(kProjectExtension)};
         for (const FileType* t : std::as_const(known_.file_types).all()) {
-            if (workspaces_.opener_of(t->id)) extensions.push_back(t->extension);
+            if (opens(t->id)) extensions.push_back(t->extension);
         }
         dialog_.open_file("Open File", folder(), extensions, [this](const fs::path& p) { open_path(p); });
     });
@@ -681,8 +685,39 @@ bool Editor::open_path(const fs::path& file) {
         return true;
     }
     in_hub_ = false;
+    const FileType* const type = known_.type_of(file);
+    const auto opened = [&] { plugins_.event("fileOpened", Object{{"path", to_utf8(file)}, {"type", type->id}}); };
+    const auto failed = [&](const std::string& why) {
+        say(to_utf8(file.filename()) + ": " + why);
+        log_warning("{} not opened: {}", to_utf8(file), why);
+        return false;
+    };
+    if (type && assets_->opens(type->id)) {
+        std::string error;
+        return assets_->open(file, &error) ? opened(), true : failed(error);
+    }
+    // A game's texture is edited through the one in it.
+    if (type && is_texture_container(type->extension)) {
+        const std::string why = uis_->shared().edit_container(file);
+        return why.empty() ? opened(), true : failed(why);
+    }
+    return look_at(file);
+}
+
+bool Editor::is_texture_container(std::string_view extension) const {
+    return std::ranges::contains(std::as_const(known_.texture_containers).all(), extension, [](const TextureContainer* c) { return std::string_view(c->extension); });
+}
+
+bool Editor::opens(std::string_view type) const {
+    const FileType* const t = known_.file_types.find(type);
+    return t && (const_cast<Workspaces&>(workspaces_).opener_of(type) || assets_->opens(type) || is_texture_container(t->extension));
+}
+
+bool Editor::look_at(const fs::path& file) {
+    in_hub_ = false;
     const FileType* type = known_.type_of(file);
     const WorkspaceInfo* w = type ? workspaces_.opener_of(type->id) : nullptr;
+    if (!w && type && (assets_->opens(type->id) || is_texture_container(type->extension))) return open_path(file);  // nothing to look at in it
     std::string error = type ? "nothing opens " + type->extension + " files yet" : "no plugin knows " + to_utf8(file.extension()) + " files";
     if (w) {
         workspaces_.open(w->id);
@@ -704,6 +739,7 @@ void Editor::say(std::string text) {
 
 Document* Editor::document() {
     if (in_hub_) return nullptr;
+    if (assets_->in_front()) return assets_->in_use();
     const WorkspaceInfo* w = workspaces_.registry().find(workspaces_.in_use());
     const DocumentSet* d = w ? w->workspace->documents() : nullptr;
     return d ? d->active() : nullptr;
@@ -714,6 +750,7 @@ std::vector<std::shared_ptr<Savable>> Editor::all_open() const {
     for (const WorkspaceInfo* w : const_cast<Workspaces&>(workspaces_).registry().all()) {
         for (const DocumentSet* d : w->workspace->document_sets()) out.insert(out.end(), d->all().begin(), d->all().end());
     }
+    std::ranges::copy(assets_->documents(), std::back_inserter(out));
     if (session_.is_open()) out.push_back(project_);  // last: it records what the others are called now
     return out;
 }
@@ -724,6 +761,7 @@ std::shared_ptr<Savable> Editor::active() {
             if (s.get() == d) return s;
         }
     }
+    if (assets_->in_front()) return nullptr;  // a window with nothing in it that can be saved
     return session_.is_open() ? project_ : nullptr;
 }
 
@@ -741,6 +779,7 @@ bool Editor::open_project(const fs::path& file) {
     browser_.refresh();
     in_hub_ = false;
     log_info("Opened project {}", session_.file().name());
+    assets_->close_documents();
     for (const WorkspaceInfo* w : workspaces_.registry().all()) {
         w->workspace->close_documents();
         w->workspace->restore_session(session_);
@@ -772,6 +811,7 @@ void Editor::create_project(const std::string& name, const fs::path& folder, con
 void Editor::close_project() {
     if (session_.is_open()) plugins_.event("projectClosed", Object{{"path", to_utf8(session_.path())}});
     session_.close();
+    assets_->close_documents();
     for (const WorkspaceInfo* w : workspaces_.registry().all()) {
         w->workspace->close_documents();
         w->workspace->restore_session(session_);
@@ -808,7 +848,7 @@ void Editor::title() {
 void Editor::draw(float seconds) {
     title();
     const bool popup = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
-    const WorkspaceInfo* const in_use = in_hub_ ? nullptr : workspaces_.registry().find(workspaces_.in_use());
+    const WorkspaceInfo* const in_use = in_hub_ || assets_->in_front() ? nullptr : workspaces_.registry().find(workspaces_.in_use());
     const bool later = in_use && in_use->workspace->panels_first();
     if (!later) run_keys(!popup);
 
@@ -835,6 +875,7 @@ void Editor::draw(float seconds) {
         workspaces_.draw(seconds);
         faces_.follow();
         ImGui::EndChild();
+        assets_->draw();
         draw_status();
         dialog_.draw();
     }
@@ -846,9 +887,10 @@ void Editor::draw(float seconds) {
 
 void Editor::run_keys(bool allowed) {
     if (!allowed || ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel)) return;
-    std::string context = in_hub_ || preferences_window_.in_front() ? "" : workspaces_.in_use();
+    const bool elsewhere = in_hub_ || preferences_window_.in_front() || assets_->in_front();
+    std::string context = elsewhere ? "" : workspaces_.in_use();
     const KeyChord key = pressed_key();
-    const WorkspaceInfo* const w = in_hub_ ? nullptr : workspaces_.registry().find(context);
+    const WorkspaceInfo* const w = elsewhere ? nullptr : workspaces_.registry().find(context);
     if (w && !w->workspace->command_context().empty()) context = w->workspace->command_context();
     if (w && w->workspace->keeps(key)) return;
     if (!keys_.dispatch(key, context) && w) w->workspace->keys_left();

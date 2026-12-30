@@ -1,0 +1,79 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:oak_door",
+  "objectName" : "Oak Door",
+  "objectType" : "block",
+  "objectPack" : "Stonebreak_Fixtures",
+  "checksum" : "0616f69e5241a7119e152f29399c2e2d13b646e0f3bf691f2fb522833dcb255c",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Sonar Arts",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-07-02T23:55:57.452663328Z",
+  "omoFile" : "model.omo",
+  "textureFile" : null,
+  "rendering" : {
+    "renderLayer" : "OPAQUE",
+    "transparent" : true
+  },
+  "states" : [ {
+    "name" : "Open",
+    "file" : "states/Open/model.omo",
+    "model" : true,
+    "checksum" : "0616f69e5241a7119e152f29399c2e2d13b646e0f3bf691f2fb522833dcb255c",
+    "animation" : {
+      "file" : "states/Open/clip.omanim",
+      "checksum" : "6edd38dbb009eebaee84568575bff9ede93e0afe1a8cb9e0a086da8ed964637a",
+      "clipName" : "Door_Open",
+      "duration" : 0.6,
+      "fps" : 30.0,
+      "loop" : false,
+      "requiredParts" : [ "15153d29-ebe4-4a2b-8dcf-4f4ad79b6fdb" ]
+    }
+  }, {
+    "name" : "Closed",
+    "file" : "states/Closed/model.omo",
+    "model" : true,
+    "checksum" : "0616f69e5241a7119e152f29399c2e2d13b646e0f3bf691f2fb522833dcb255c",
+    "animation" : {
+      "file" : "states/Closed/clip.omanim",
+      "checksum" : "8bf88d8f79ebdb03ae47791c74d84c25f02b6c66c328778a6defb911b985b558",
+      "clipName" : "Door_Close",
+      "duration" : 0.6,
+      "fps" : 30.0,
+      "loop" : false,
+      "requiredParts" : [ "15153d29-ebe4-4a2b-8dcf-4f4ad79b6fdb" ]
+    }
+  } ],
+  "defaultState" : "Closed",
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 37,
+        "hardness" : 1.0,
+        "solid" : true,
+        "breakable" : true,
+        "atlasX" : 6,
+        "atlasY" : 0,
+        "flower" : false,
+        "stackable" : true,
+        "maxStackSize" : 64,
+        "category" : "BLOCKS",
+        "placeable" : true,
+        "material" : "wood"
+      },
+      "recipes" : {
+        "assembly" : [ {
+          "ingredients" : [ {
+            "item" : "stonebreak:wood_planks",
+            "count" : 5
+          }, {
+            "item" : "stonebreak:stick",
+            "count" : 1
+          } ],
+          "outputCount" : 1
+        } ]
+      }
+    }
+  }
+}

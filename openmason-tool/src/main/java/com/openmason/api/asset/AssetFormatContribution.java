@@ -14,12 +14,13 @@ import java.util.function.Consumer;
 
 /**
  * A whole asset kind a plugin owns (#88): its file type and what opening one does, the engine
- * {@link FormatCodec} that reads it, the {@link AssetSurface}s its windows offer to sections,
- * its editor/export windows and the menu entries that open them, its viewport content and its
- * project templates. Registered through {@code PluginContext.assetFormats()}, which registers each
+ * {@link FormatCodec} that reads it, its menu entries, its viewport content and its project
+ * templates. Registered through {@code PluginContext.assetFormats()}, which registers each
  * part with its own registrar (file types, openers, menu entries, viewport content, templates) on
  * behalf of the same plugin, so a failed plugin loses all of it. Without the plugin the editor
- * does not know the kind at all: no menu entry, no opener, no Project Browser listing.
+ * does not know the kind at all: no menu entry, no opener, no Project Browser listing. The windows such files are
+ * edited in are the C++ editor's, which a plugin describes in {@code META-INF/openmason/plugin.json} ({@code docs/plugins.md},
+ * "Asset containers").
  *
  * @param id             stable id, usually the file type's ({@code "mykind"})
  * @param fileType       the files this kind covers
@@ -27,33 +28,24 @@ import java.util.function.Consumer;
  * @param codec          the engine reader, or null; registered with the engine's
  *                       {@link com.openmason.engine.format.spi.Formats} when the engine does not
  *                       discover it itself (a plugin's module layer)
- * @param surfaces       where this kind's windows host {@link AssetEditorSection}s
- * @param windows        floating windows rendered every frame
- * @param menuEntries    menu items/sections that start an editor or export
+ * @param menuEntries    menu items/sections of this kind
  * @param viewportContent non-model content the Model Editor viewport can show for this kind
  * @param templates      Project Hub templates built on this kind
- * @param textureActions entries of the Texture Editor's Tools menu (exports to this kind...); no longer shown, see {@link TextureAction}
  */
 public record AssetFormatContribution(String id,
                                       FileType fileType,
                                       Consumer<Path> opener,
                                       FormatCodec<?> codec,
-                                      List<AssetSurface<?>> surfaces,
-                                      List<AssetWindow> windows,
                                       List<MenuEntry> menuEntries,
                                       List<ViewportContentProvider> viewportContent,
-                                      List<ProjectTemplate> templates,
-                                      List<TextureAction> textureActions) {
+                                      List<ProjectTemplate> templates) {
 
     public AssetFormatContribution {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(fileType, "fileType");
-        surfaces = List.copyOf(surfaces == null ? List.of() : surfaces);
-        windows = List.copyOf(windows == null ? List.of() : windows);
         menuEntries = List.copyOf(menuEntries == null ? List.of() : menuEntries);
         viewportContent = List.copyOf(viewportContent == null ? List.of() : viewportContent);
         templates = List.copyOf(templates == null ? List.of() : templates);
-        textureActions = List.copyOf(textureActions == null ? List.of() : textureActions);
     }
 
     /** A builder for the kind {@code fileType} describes, with the type's id. */
@@ -66,12 +58,9 @@ public record AssetFormatContribution(String id,
         private final FileType fileType;
         private Consumer<Path> opener;
         private FormatCodec<?> codec;
-        private final List<AssetSurface<?>> surfaces = new ArrayList<>();
-        private final List<AssetWindow> windows = new ArrayList<>();
         private final List<MenuEntry> menuEntries = new ArrayList<>();
         private final List<ViewportContentProvider> viewportContent = new ArrayList<>();
         private final List<ProjectTemplate> templates = new ArrayList<>();
-        private final List<TextureAction> textureActions = new ArrayList<>();
 
         private Builder(String id, FileType fileType) {
             this.id = id;
@@ -85,16 +74,6 @@ public record AssetFormatContribution(String id,
 
         public Builder codec(FormatCodec<?> codec) {
             this.codec = codec;
-            return this;
-        }
-
-        public Builder surface(AssetSurface<?> surface) {
-            surfaces.add(Objects.requireNonNull(surface));
-            return this;
-        }
-
-        public Builder window(AssetWindow window) {
-            windows.add(Objects.requireNonNull(window));
             return this;
         }
 
@@ -113,14 +92,9 @@ public record AssetFormatContribution(String id,
             return this;
         }
 
-        public Builder textureAction(TextureAction action) {
-            textureActions.add(Objects.requireNonNull(action));
-            return this;
-        }
-
         public AssetFormatContribution build() {
-            return new AssetFormatContribution(id, fileType, opener, codec, surfaces, windows, menuEntries,
-                    viewportContent, templates, textureActions);
+            return new AssetFormatContribution(id, fileType, opener, codec, menuEntries,
+                    viewportContent, templates);
         }
     }
 }

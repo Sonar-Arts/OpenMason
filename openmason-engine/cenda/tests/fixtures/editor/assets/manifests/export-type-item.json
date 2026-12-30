@@ -1,0 +1,38 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:oak_planks",
+  "objectName" : "Oak Planks",
+  "objectType" : "item",
+  "objectPack" : "default",
+  "checksum" : "c90b04c8b83c72ebade7ec6a95b05a065bf9b970777b4f1b34f88628ece69f78",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Recorder",
+  "description" : null,
+  "createdAt" : "2026-01-01T00:00:00Z",
+  "omoFile" : "model.omo",
+  "textureFile" : null,
+  "rendering" : {
+    "renderLayer" : "OPAQUE",
+    "transparent" : false
+  },
+  "states" : null,
+  "defaultState" : null,
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 1001,
+        "hardness" : 1.0,
+        "solid" : false,
+        "breakable" : true,
+        "atlasX" : -1,
+        "atlasY" : -1,
+        "flower" : false,
+        "stackable" : true,
+        "maxStackSize" : 64,
+        "category" : "MATERIALS",
+        "placeable" : false
+      }
+    }
+  }
+}

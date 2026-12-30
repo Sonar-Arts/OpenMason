@@ -1,0 +1,60 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:torch",
+  "objectName" : "Torch",
+  "objectType" : "other",
+  "objectPack" : "Stonebreak Tools",
+  "checksum" : "f6af1d7cc8301bce368cd2025225542225e59a7b1802c52d235678b0b319bb6e",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Sonar Arts",
+  "description" : "Torch for Stonebreak",
+  "createdAt" : "2026-08-22T22:31:30.220968078Z",
+  "omoFile" : null,
+  "textureFile" : "texture.omt",
+  "meshFile" : "mesh.omo",
+  "meshChecksum" : "2ad9213c4e960d54cbb0a44ef128f1c7dc46811dfd698810d016ba11b09dc7c0",
+  "rendering" : {
+    "renderLayer" : "CUTOUT",
+    "transparent" : false
+  },
+  "states" : [ {
+    "name" : "lit",
+    "file" : "states/lit/texture.omt",
+    "model" : false,
+    "checksum" : "f6af1d7cc8301bce368cd2025225542225e59a7b1802c52d235678b0b319bb6e",
+    "meshFile" : "states/lit/mesh.omo",
+    "meshChecksum" : "2ad9213c4e960d54cbb0a44ef128f1c7dc46811dfd698810d016ba11b09dc7c0",
+    "animation" : null
+  } ],
+  "defaultState" : "lit",
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 1028,
+        "hardness" : 0.0,
+        "solid" : false,
+        "breakable" : true,
+        "atlasX" : -1,
+        "atlasY" : -1,
+        "flower" : false,
+        "stackable" : true,
+        "maxStackSize" : 16,
+        "category" : "TOOLS",
+        "placeable" : false
+      },
+      "recipes" : {
+        "assembly" : [ {
+          "ingredients" : [ {
+            "item" : "stonebreak:coal_chunk",
+            "count" : 1
+          }, {
+            "item" : "stonebreak:stick",
+            "count" : 1
+          } ],
+          "outputCount" : 4
+        } ]
+      }
+    }
+  }
+}

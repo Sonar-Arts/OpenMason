@@ -1,0 +1,92 @@
+{
+  "version" : "1.7",
+  "objectId" : "stonebreak:goblin",
+  "objectName" : "Goblin",
+  "entityType" : "mob",
+  "objectPack" : "Mobs",
+  "checksum" : "ddbfcd9bdd69d5fa0c615514acd0fdf023de7058c5ad8e3b8550233d8397cbd4",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Buckleto",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-10-04T21:04:00.919506871Z",
+  "omoFile" : "model.omo",
+  "states" : [ {
+    "name" : "Idle",
+    "model" : null,
+    "animation" : {
+      "file" : "states/Idle/clip.omanim",
+      "checksum" : "7c99efd8dd764f68be3f25cd07810831f808a9b95ea1fce5f905db34dcb5c569",
+      "clipName" : "Idle",
+      "duration" : 2.0,
+      "fps" : 30.0,
+      "loop" : true,
+      "requiredParts" : [ "22cabc67-ee24-41f2-9a4e-d7199f28aaee", "3bcfd09d-9cd0-4ad7-b890-da7bee244295", "f1e0b1be-0e37-4930-8707-096c5c23324b", "8ce0d10d-7c9c-4d10-af23-1277323c06df", "a15b9a42-8b03-43c7-9611-4ebe2dbdfc55", "d08bc0a8-04ab-482a-8b8f-89eabeb0af98", "453db1ab-a604-4d6b-9ccc-8abadc4acc39", "34b5e7a7-b6ef-41f0-96f8-1aa0e6c76bac", "b3389cf8-328a-4679-bbf5-dbd6e882915a", "ed3b6c9f-5d66-4123-9469-48c19f9cd941", "f71873c4-d318-45b2-bd53-76bd098773b7", "1c2f8c1e-6197-4f22-9118-3d239d080ec7" ]
+    }
+  }, {
+    "name" : "Walking",
+    "model" : null,
+    "animation" : {
+      "file" : "states/Walking/clip.omanim",
+      "checksum" : "dff53cce01c81cee0c6175ab373e8f8c724a036aaa231f137b1fdfc8662ae882",
+      "clipName" : "Walking",
+      "duration" : 0.8,
+      "fps" : 30.0,
+      "loop" : true,
+      "requiredParts" : [ "22cabc67-ee24-41f2-9a4e-d7199f28aaee", "3bcfd09d-9cd0-4ad7-b890-da7bee244295", "f1e0b1be-0e37-4930-8707-096c5c23324b", "8ce0d10d-7c9c-4d10-af23-1277323c06df", "a15b9a42-8b03-43c7-9611-4ebe2dbdfc55", "d08bc0a8-04ab-482a-8b8f-89eabeb0af98", "453db1ab-a604-4d6b-9ccc-8abadc4acc39", "34b5e7a7-b6ef-41f0-96f8-1aa0e6c76bac", "b3389cf8-328a-4679-bbf5-dbd6e882915a", "ed3b6c9f-5d66-4123-9469-48c19f9cd941", "f71873c4-d318-45b2-bd53-76bd098773b7", "1c2f8c1e-6197-4f22-9118-3d239d080ec7" ]
+    }
+  }, {
+    "name" : "Stab",
+    "model" : null,
+    "animation" : {
+      "file" : "states/Stab/clip.omanim",
+      "checksum" : "9e68e140ce16069c2f7c314910882cb1be22c1574e2f4601e9a121761432ca3e",
+      "clipName" : "Stab",
+      "duration" : 0.6,
+      "fps" : 30.0,
+      "loop" : false,
+      "requiredParts" : [ "22cabc67-ee24-41f2-9a4e-d7199f28aaee", "3bcfd09d-9cd0-4ad7-b890-da7bee244295", "f1e0b1be-0e37-4930-8707-096c5c23324b", "8ce0d10d-7c9c-4d10-af23-1277323c06df", "a15b9a42-8b03-43c7-9611-4ebe2dbdfc55", "d08bc0a8-04ab-482a-8b8f-89eabeb0af98", "453db1ab-a604-4d6b-9ccc-8abadc4acc39", "34b5e7a7-b6ef-41f0-96f8-1aa0e6c76bac", "b3389cf8-328a-4679-bbf5-dbd6e882915a", "ed3b6c9f-5d66-4123-9469-48c19f9cd941", "f71873c4-d318-45b2-bd53-76bd098773b7", "1c2f8c1e-6197-4f22-9118-3d239d080ec7" ]
+    }
+  }, {
+    "name" : "Smash",
+    "model" : null,
+    "animation" : {
+      "file" : "states/Smash/clip.omanim",
+      "checksum" : "80f93426f2ef7ca2505834968de70967a5ac2ceb52694de81db285018688dcbb",
+      "clipName" : "Smash",
+      "duration" : 0.9,
+      "fps" : 30.0,
+      "loop" : false,
+      "requiredParts" : [ "22cabc67-ee24-41f2-9a4e-d7199f28aaee", "3bcfd09d-9cd0-4ad7-b890-da7bee244295", "f1e0b1be-0e37-4930-8707-096c5c23324b", "8ce0d10d-7c9c-4d10-af23-1277323c06df", "a15b9a42-8b03-43c7-9611-4ebe2dbdfc55", "d08bc0a8-04ab-482a-8b8f-89eabeb0af98", "453db1ab-a604-4d6b-9ccc-8abadc4acc39", "34b5e7a7-b6ef-41f0-96f8-1aa0e6c76bac", "b3389cf8-328a-4679-bbf5-dbd6e882915a", "ed3b6c9f-5d66-4123-9469-48c19f9cd941", "f71873c4-d318-45b2-bd53-76bd098773b7", "1c2f8c1e-6197-4f22-9118-3d239d080ec7" ]
+    }
+  }, {
+    "name" : "DrawBow",
+    "model" : null,
+    "animation" : {
+      "file" : "states/DrawBow/clip.omanim",
+      "checksum" : "88578add3dd2c9748384adfbea18127903829a5d71cf7664a520c51f17ab6a6f",
+      "clipName" : "DrawBow",
+      "duration" : 1.2,
+      "fps" : 30.0,
+      "loop" : false,
+      "requiredParts" : [ "22cabc67-ee24-41f2-9a4e-d7199f28aaee", "3bcfd09d-9cd0-4ad7-b890-da7bee244295", "f1e0b1be-0e37-4930-8707-096c5c23324b", "8ce0d10d-7c9c-4d10-af23-1277323c06df", "a15b9a42-8b03-43c7-9611-4ebe2dbdfc55", "d08bc0a8-04ab-482a-8b8f-89eabeb0af98", "453db1ab-a604-4d6b-9ccc-8abadc4acc39", "34b5e7a7-b6ef-41f0-96f8-1aa0e6c76bac", "b3389cf8-328a-4679-bbf5-dbd6e882915a", "ed3b6c9f-5d66-4123-9469-48c19f9cd941", "f71873c4-d318-45b2-bd53-76bd098773b7", "1c2f8c1e-6197-4f22-9118-3d239d080ec7" ]
+    }
+  }, {
+    "name" : "ReleaseBow",
+    "model" : null,
+    "animation" : {
+      "file" : "states/ReleaseBow/clip.omanim",
+      "checksum" : "32cde5ecd416d09b35cabce2c17563b63a4b6cf4dd7846759473c43b114c1231",
+      "clipName" : "ReleaseBow",
+      "duration" : 0.4,
+      "fps" : 30.0,
+      "loop" : false,
+      "requiredParts" : [ "22cabc67-ee24-41f2-9a4e-d7199f28aaee", "3bcfd09d-9cd0-4ad7-b890-da7bee244295", "f1e0b1be-0e37-4930-8707-096c5c23324b", "8ce0d10d-7c9c-4d10-af23-1277323c06df", "a15b9a42-8b03-43c7-9611-4ebe2dbdfc55", "d08bc0a8-04ab-482a-8b8f-89eabeb0af98", "453db1ab-a604-4d6b-9ccc-8abadc4acc39", "34b5e7a7-b6ef-41f0-96f8-1aa0e6c76bac", "b3389cf8-328a-4679-bbf5-dbd6e882915a", "ed3b6c9f-5d66-4123-9469-48c19f9cd941", "f71873c4-d318-45b2-bd53-76bd098773b7", "1c2f8c1e-6197-4f22-9118-3d239d080ec7" ]
+    }
+  } ],
+  "variants" : [ ],
+  "sounds" : null,
+  "character" : {
+    "file" : "character.omchar",
+    "checksum" : "b498b15785dad736b1aeb494acaf3dbc5fc40a699f315ec1f60a26ba958d02bc"
+  }
+}

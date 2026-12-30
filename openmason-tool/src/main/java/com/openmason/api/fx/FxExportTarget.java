@@ -11,7 +11,7 @@ import java.util.Objects;
  *
  * <p>Where files go comes from {@link #fileType}'s save rule: a rule into the {@code target} root with an asset
  * folder key ({@code withSave("target", "mygamefx", "fx")}, the game target mapping {@code mygamefx} to its folder) makes the
- * target <em>deployable</em> — written straight into the active game target's checkout, as the SBO/SBE editors do.
+ * target <em>deployable</em> — written straight into the active game target's checkout, as the asset kinds of a game are.
  * Any other rule is an ordinary export ({@code project}/{@code exports} roots, or a file the user picks).
  *
  * @param id           unique id ({@code <plugin>.<format>})

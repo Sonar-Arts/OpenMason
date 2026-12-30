@@ -1,0 +1,13 @@
+{
+  "version" : "1.0",
+  "textureId" : "stonebreak:fine_sword",
+  "textureName" : "Fine Sword",
+  "textureType" : "entity",
+  "texturePack" : "default",
+  "checksum" : "f6af1d7cc8301bce368cd2025225542225e59a7b1802c52d235678b0b319bb6e",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Recorder",
+  "description" : null,
+  "createdAt" : "2026-01-01T00:00:00Z",
+  "omtFile" : "texture.omt"
+}

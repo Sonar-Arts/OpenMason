@@ -1,0 +1,93 @@
+[ {
+  "id" : "campfire",
+  "origin" : "engine preset",
+  "params" : [ {
+    "name" : "intensity",
+    "kind" : "scalar",
+    "default" : [ 1.0 ]
+  }, {
+    "name" : "tint",
+    "kind" : "colour",
+    "default" : [ 1.0, 1.0, 1.0, 1.0 ]
+  } ]
+}, {
+  "id" : "explosion",
+  "origin" : "engine preset",
+  "params" : [ {
+    "name" : "scale",
+    "kind" : "scalar",
+    "default" : [ 1.0 ]
+  }, {
+    "name" : "debrisTint",
+    "kind" : "colour",
+    "default" : [ 1.0, 1.0, 1.0, 1.0 ]
+  } ]
+}, {
+  "id" : "firework",
+  "origin" : "engine preset",
+  "params" : [ {
+    "name" : "color",
+    "kind" : "colour",
+    "default" : [ 1.0, 1.0, 1.0, 1.0 ]
+  } ]
+}, {
+  "id" : "smoke",
+  "origin" : "engine preset",
+  "params" : [ ]
+}, {
+  "id" : "fire",
+  "origin" : "engine preset",
+  "params" : [ ]
+}, {
+  "id" : "flame",
+  "origin" : "engine preset",
+  "params" : [ ]
+}, {
+  "id" : "embers",
+  "origin" : "engine preset",
+  "params" : [ ]
+}, {
+  "id" : "sparks",
+  "origin" : "engine preset",
+  "params" : [ ]
+}, {
+  "id" : "debris",
+  "origin" : "engine preset",
+  "params" : [ ]
+}, {
+  "id" : "dust",
+  "origin" : "engine preset",
+  "params" : [ ]
+}, {
+  "id" : "ripple",
+  "origin" : "engine preset",
+  "params" : [ ]
+}, {
+  "id" : "rain-splash",
+  "origin" : "engine preset",
+  "params" : [ ]
+}, {
+  "id" : "rain",
+  "origin" : "engine preset",
+  "params" : [ ]
+}, {
+  "id" : "splash",
+  "origin" : "engine preset",
+  "params" : [ ]
+}, {
+  "id" : "snow",
+  "origin" : "engine preset",
+  "params" : [ ]
+}, {
+  "id" : "magic",
+  "origin" : "engine preset",
+  "params" : [ ]
+}, {
+  "id" : "firework-trail",
+  "origin" : "engine preset",
+  "params" : [ ]
+}, {
+  "id" : "firework-burst",
+  "origin" : "engine preset",
+  "params" : [ ]
+} ]

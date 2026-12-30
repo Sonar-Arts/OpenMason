@@ -43,7 +43,8 @@
 ## Editing rules of thumb
 - The embedded model.omo is self-contained (textures inside). asset_open
   extracts it into the editor as an unsaved copy; exporting back to SBO/SBE
-  goes through the export windows (which re-embed a fresh OMO).
+  goes through `sbo_export` / `sbe_export` or the editor's export windows (which
+  re-embed a fresh OMO).
 - Never hand-edit bytes inside the archives; parsers verify SHA-256
   checksums (SBE enforces, SBO warns).
 - objectId is the stable cross-reference key (recipes, drops, spawn tables)

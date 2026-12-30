@@ -3,7 +3,7 @@
 The shell of OpenMason #7: window, docking, project hub, preferences, plugin host, and the first workspace, a model viewer; and
 what every editing workspace needs (#199): documents, undo, saving, picking, gizmos, the project browser. Workspaces
 are ported one by one (#8), and the Java editor (`openmason-tool`) loses each that is here: so far Character (#202), Animation Graph (#203),
-Animation (#204), the mesh tools (#205), Rigging (#206), the scene viewer (#207), the Texture Editor (#208), Particles (#209) and the UI workspace (#210). It stays the one to work with for the others: the asset containers (#211) and the tools of agents (#9). Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
+Animation (#204), the mesh tools (#205), Rigging (#206), the scene viewer (#207), the Texture Editor (#208), Particles (#209), the UI workspace (#210) and the asset containers of games (#211). It stays the one for the tools of agents (#9). Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
 
 ```
 cmake --preset editor && cmake --build --preset editor --parallel
@@ -417,6 +417,44 @@ Different from the Java editor:
 - Undo and Redo have the keys of the whole editor; Ctrl+Shift+Z is not a second one for Redo.
 - An exported container has the same entries as Java's, but is packed by another library. An FX whose id has a dot cannot be exported in either; here the window says why.
 
+## Asset containers
+
+A game's own files for objects (#211), edited in windows over the workspaces, as in the Java editor: "SBO Editor" (720 x 640, one file at a time) and "Export SBO", one of each for every container that a plugin describes
+(`assetContainers`, contract 1.5: [plugins.md](../../../docs/plugins.md)). Nothing here knows a game: which tabs there are, what they are called, and which of two shapes "States" has follows from the description. Java had these windows in
+Stonebreak's plugin.
+
+- **Without a window**: `src/asset` reads and writes the files (`container`), `AssetDocument` is one with its undo history and its checks, `AssetExport` a new one, `ObjectIndex` the objects of the active game, `Forms` the scripts that draw a
+  plugin's sections. For #9's tools, too.
+- **The windows** (`app/asset`): `AssetEditors` is all of them for the rest of the editor, `asset_wiring` their commands and entries in "Tools"; `EditorWindow` with a file for each tab (`*_tab.cpp`), `ExportWindow`, `Services` what they share. What Java painted
+  is a `Strip` (`strip.hpp`): the bar and the heads of cards are in `chrome`, a plugin's in its script (`form_ui`). A section without a script is drawn from its schema, names at the right (`SchemaEditor::labels_right`).
+- **Edits** are `edit(label, key, change)` on a copy of the state, one step each, and typed text is in the document at once. While a widget is held its steps are one.
+- **Saving** goes through `SaveFlow` from everywhere, which asks the window first (`SaveFlow::hold`): what cannot be saved brings up its tab with the reason, a number that another object has is asked about. "Save All" goes on with the others and
+  names what it left out. What a script fails to write is not said to be saved.
+- **Nothing gets lost**: fields nobody described stay, also within states, variants, sounds and FX; a sound or an FX that cannot be read is not shown, but stays in the file (Java dropped it with the next save).
+- **Which window a command is for**: the one that has the focus, also while a menu of the main window is open (`InFront`).
+- **Opening**: a file of such a type opens in its window from everywhere but the viewer's own browser and what is dropped on its picture (`Editor::look_at`): those show the model. A texture container (`textureContainers`) opens as the `.omt` in it in the
+  Texture Editor, and saving that writes the container anew, also from the project browser.
+- **Clips**: "Edit in editor" opens a state's clip in the Animation workspace, "From editor" takes the one that is in front there. A clip that names no model gets the state's.
+- **For pictures**: `openmason project.omp --with file.sbo --tab States --screenshot a.png`; `openmason model.omo --export sbo --tab States`.
+- **Pictures**: 205 of the same clicks in both editors, at the same size: what differs, but for what is listed below, is edges of letters in what is painted.
+
+Kept as Java has it, though it looks odd: the tabs neither wrap nor scroll, so a narrow window cuts them off; the cross only hides an editor, and what is open in it still counts as unsaved; the editor's list of types shows ids, the export's their titles;
+a character that does not fit the model is shown and saved all the same (only agents' tools are to refuse it); removing the last state brings back what the file was about when it was opened; a sound that is switched to "Resource" keeps its sample; "Add" with no file chosen leaves a state without one; "Export SBT" always offers the same file name.
+
+Different from the Java editor:
+- Undo and Redo, with the keys for everything, while the window has the focus. Undoing back to what was saved is no unsaved change.
+- Opening another file, closing the project or the editor asks about unsaved work; Java threw it away. Opening the file that is open only brings its window up.
+- A save or an export that is refused goes to the tab with the problem. Java meant to, but its bar put the old tab back in the same frame.
+- "Add" beside a dictionary or a connect tag adds what was typed; there it only emptied the field, and Enter alone added.
+- An object without a description has none; there it was shown as "null", and saved so.
+- A sprite no mesh can be made of keeps the one it had, and the line at the bottom says so.
+- Numbers that are not finite are refused; there they were written as a text nobody could read. File dialogs are this editor's own.
+- An export is of the model or texture it was opened for; there it took whatever was open when "Export..." was pressed. Several can be open here. A texture is saved first too.
+- "Export failed" and problems of clips are said in the window alone, where Java had a line at the bottom besides. Why a file does not open is said.
+- "From editor" and "Edit in editor" are about the Animation workspace again, with the tooltips they had before the Java editor lost it.
+- Sprites get their mesh with every save and export (agreed on; there an agent's tool made it), and "Neighbour Shapes" offers the states as they are now (agreed on; there those of the last save).
+- Two messages of the sound preview have "-" where Java showed a broken character for a dash. Fields have no limit of 64 to 1024 characters.
+
 ## A canvas of nodes
 
 `NodeCanvas` (`app/node_canvas.hpp`) is for the graphs of animations and particles. It takes a `Picture` each frame and tells what
@@ -431,7 +469,7 @@ The behaviour graphs of UI documents have a canvas of their own over the same ge
 different (links that cannot be chosen, Alt to unlink, groups that are chosen as one, comment frames, pins with types and values, a palette where a link ends in nothing,
 menus at the press of the button, what the debugger shows), so that a common one would be two in one file.
 
-Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs`, `editor_animations`, `editor_meshes`, `editor_scenes`, `editor_textures`, `editor_fx`, `editor_fx_export` and `editor_uidoc_*` need no window and
-run everywhere; `editor_ui_*` (shell, hub, documents, browser, picking, characters, graphs, animations, models, rigging, scenes, textures, texture_panels, texture_color, texture_faces, particles, uidoc_*) work the real windows without a desktop and are skipped where there
+Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs`, `editor_animations`, `editor_meshes`, `editor_scenes`, `editor_textures`, `editor_fx`, `editor_fx_export`, `editor_uidoc_*` and `editor_asset_*` need no window and
+run everywhere; `editor_ui_*` (shell, hub, documents, browser, picking, characters, graphs, animations, models, rigging, scenes, textures, texture_panels, texture_color, texture_faces, particles, uidoc_*, asset_*) work the real windows without a desktop and are skipped where there
 is no OpenGL. Most of them (all but hub, documents, browser, picking and scenes) are too slow for CI, which draws without a GPU: they are labelled `data`, and
-`ctest --preset release-data -R editor_ui` runs them.
+`ctest --preset release-data -R editor_ui` runs them. So is `editor_asset_every_file`, which saves every object of the game there is a copy of.

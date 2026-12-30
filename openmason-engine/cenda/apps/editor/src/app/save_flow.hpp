@@ -24,9 +24,20 @@ public:
 
     void draw();  // its dialogs; once a frame, from the outermost window
     std::function<void(const Savable&)> on_saved;
+    // Whoever knows a document better may hold its save back: it cannot be saved, or somebody is being asked something, and `go_on` goes on after a yes.
+    enum class Held { no, refused, asked };
+    std::function<Held(const Savable& s, std::function<void()> go_on)> hold;
+    std::function<void(const std::string& titles)> on_left_out;  // several were to be saved, and these were held back
+    // Where "Save As" begins when that is not beside the file it has.
+    std::function<std::optional<fs::path>(const Savable& s)> starts_at;
 
 private:
     void go_on();
+    void write_as(const fs::path& file);
+    // Runs `then` unless the first in the queue is held back; if so, when that is over and it is still the first.
+    void unless_held(std::function<void()> then);
+    // The same for one of several that are only to be saved: the others do not wait for it. True: it may be written now.
+    bool may_write_first();
     bool settle(SaveResult r);  // of the first in the queue. True: on to the next.
     void ask_where();
     void stop();
@@ -37,6 +48,9 @@ private:
     const Contributions& known_;
     std::function<fs::path(std::string_view type)> folder_;
     std::vector<std::shared_ptr<Savable>> queue_;
+    std::shared_ptr<Savable> agreed_;  // somebody said yes to saving this one
+    std::string left_out_;
+    bool several_ = false;
     std::function<void()> then_;
     Leaving leaving_ = Leaving::documents;
     std::string error_, unsaved_title_;

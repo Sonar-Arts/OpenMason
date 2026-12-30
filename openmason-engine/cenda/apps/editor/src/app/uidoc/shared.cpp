@@ -62,14 +62,21 @@ void Shared::edit_texture(const std::string& ref) {
     d->message = problem.empty() ? "Opened " + ref + " in the Texture Editor" : problem;
 }
 
-void Shared::texture_saved(const fs::path& file) {
+std::string Shared::edit_container(const fs::path& container) {
+    return textures_.edit({to_utf8(container.stem()), container, true, {}}, open_texture, project.game().textures);
+}
+
+std::string Shared::texture_saved(const fs::path& file) {
     std::vector<fs::path> changed{file};
+    std::string problem;
     try {
         changed = textures_.saved(file, project.game().textures);
     } catch (const std::exception& e) {
-        if (doc() != nullptr) doc()->message = std::string("Texture saved, but its texture container could not be re-exported: ") + e.what();
+        problem = std::string("Texture saved, but its texture container could not be re-exported: ") + e.what();
+        if (doc() != nullptr) doc()->message = problem;
     }
     files_changed(changed);
+    return problem;
 }
 
 void Shared::files_changed(const std::vector<fs::path>&) {

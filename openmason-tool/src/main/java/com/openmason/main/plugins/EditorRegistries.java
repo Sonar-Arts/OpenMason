@@ -7,9 +7,6 @@ import com.openmason.api.Registrar;
 import com.openmason.api.Registration;
 import com.openmason.api.ServiceRegistry;
 import com.openmason.api.asset.AssetFormatContribution;
-import com.openmason.api.asset.AssetSectionContribution;
-import com.openmason.api.asset.AssetSurface;
-import com.openmason.api.asset.AssetWindow;
 import com.openmason.api.files.FileOpener;
 import com.openmason.api.files.FileType;
 import com.openmason.api.knowledge.GuideTopic;
@@ -51,8 +48,6 @@ public final class EditorRegistries {
     private final Contributions<PreferencePage> preferencePages = new Contributions<>("preference page", PreferencePage::id);
     private final Contributions<AssetFormatContribution> assetFormats =
             new Contributions<>("asset format", AssetFormatContribution::id);
-    private final Contributions<AssetSectionContribution<?>> assetSections =
-            new Contributions<>("asset section", AssetSectionContribution::id);
     private final Contributions<com.openmason.api.fx.FxExportTarget> fxExporters =
             new Contributions<>("FX export target", com.openmason.api.fx.FxExportTarget::id);
     private final Contributions<com.openmason.api.fx.FxCatalogSource> fxCatalogSources =
@@ -118,43 +113,6 @@ public final class EditorRegistries {
         return assetFormats;
     }
 
-    /** Every floating window of every registered asset kind, in registration order (#88). */
-    public List<AssetWindow> assetWindows() {
-        List<AssetWindow> out = new ArrayList<>();
-        for (AssetFormatContribution f : assetFormats.all()) {
-            out.addAll(f.windows());
-        }
-        return List.copyOf(out);
-    }
-
-    /** Every texture action of every registered asset kind, by order (#88); no menu shows them since #208. */
-    public List<com.openmason.api.asset.TextureAction> textureActions() {
-        List<com.openmason.api.asset.TextureAction> out = new ArrayList<>();
-        for (AssetFormatContribution f : assetFormats.all()) {
-            out.addAll(f.textureActions());
-        }
-        out.sort(java.util.Comparator.comparingInt(com.openmason.api.asset.TextureAction::order));
-        return List.copyOf(out);
-    }
-
-    /** Every surface the registered asset kinds declare, then the built-in FX export surface. */
-    public List<AssetSurface<?>> assetSurfaces() {
-        List<AssetSurface<?>> out = new ArrayList<>();
-        for (AssetFormatContribution f : assetFormats.all()) {
-            for (AssetSurface<?> s : f.surfaces()) {
-                if (!out.contains(s)) {
-                    out.add(s);
-                }
-            }
-        }
-        out.add(AssetSurface.FX_EXPORT);
-        return List.copyOf(out);
-    }
-
-    public Contributions<AssetSectionContribution<?>> assetSections() {
-        return assetSections;
-    }
-
     public Contributions<com.openmason.api.fx.FxExportTarget> fxExporters() {
         return fxExporters;
     }
@@ -190,7 +148,7 @@ public final class EditorRegistries {
     /** Every contribution list, for owner-wide operations. */
     public List<Contributions<?>> all() {
         return List.of(workspaces, menus, menuEntries, commands, fileTypes, fileOpeners, mcpTools, guideTopics,
-                knowledgePacks, preferencePages, assetFormats, assetSections, fxExporters, fxCatalogSources, viewportContent, templates, gameTargets, themes,
+                knowledgePacks, preferencePages, assetFormats, fxExporters, fxCatalogSources, viewportContent, templates, gameTargets, themes,
                 lifecycle);
     }
 
@@ -284,11 +242,6 @@ public final class EditorRegistries {
             @Override
             public Registrar<AssetFormatContribution> assetFormats() {
                 return assetFormatRegistrar(owner);
-            }
-
-            @Override
-            public Registrar<AssetSectionContribution<?>> assetSections() {
-                return assetSections.registrar(owner);
             }
 
             @Override

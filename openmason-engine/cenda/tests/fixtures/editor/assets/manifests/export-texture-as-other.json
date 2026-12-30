@@ -1,0 +1,21 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:fine_sword",
+  "objectName" : "Fine Sword",
+  "objectType" : "other",
+  "objectPack" : "default",
+  "checksum" : "f6af1d7cc8301bce368cd2025225542225e59a7b1802c52d235678b0b319bb6e",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Recorder",
+  "description" : null,
+  "createdAt" : "2026-01-01T00:00:00Z",
+  "omoFile" : null,
+  "textureFile" : "texture.omt",
+  "rendering" : {
+    "renderLayer" : "OPAQUE",
+    "transparent" : false
+  },
+  "states" : null,
+  "defaultState" : null,
+  "sounds" : null
+}

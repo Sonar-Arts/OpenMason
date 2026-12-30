@@ -1,0 +1,65 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:oak_door",
+  "objectName" : "Oak Door",
+  "objectType" : "block",
+  "objectPack" : "Stonebreak_Fixtures",
+  "checksum" : "c90b04c8b83c72ebade7ec6a95b05a065bf9b970777b4f1b34f88628ece69f78",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Sonar Arts",
+  "description" : "Oak Door for Stonebreak",
+  "createdAt" : "2026-07-02T23:55:57.452663328Z",
+  "omoFile" : "model.omo",
+  "textureFile" : null,
+  "rendering" : {
+    "renderLayer" : "OPAQUE",
+    "transparent" : true
+  },
+  "states" : [ {
+    "name" : "state1",
+    "file" : "states/state1/model.omo",
+    "model" : true,
+    "checksum" : "c90b04c8b83c72ebade7ec6a95b05a065bf9b970777b4f1b34f88628ece69f78",
+    "animation" : {
+      "file" : "states/state1/clip.omanim",
+      "checksum" : "c9c8698092399fbfb6cb26b368c19ac482df95952a7eb21080c19d88f2d6c65b",
+      "clipName" : "state1",
+      "duration" : 1.0,
+      "fps" : 30.0,
+      "loop" : true,
+      "requiredParts" : [ ]
+    }
+  } ],
+  "defaultState" : "state1",
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 37,
+        "hardness" : 1.0,
+        "solid" : true,
+        "breakable" : true,
+        "atlasX" : 6,
+        "atlasY" : 0,
+        "flower" : false,
+        "stackable" : true,
+        "maxStackSize" : 64,
+        "category" : "BLOCKS",
+        "placeable" : true,
+        "material" : "wood"
+      },
+      "recipes" : {
+        "assembly" : [ {
+          "ingredients" : [ {
+            "item" : "stonebreak:wood_planks",
+            "count" : 5
+          }, {
+            "item" : "stonebreak:stick",
+            "count" : 1
+          } ],
+          "outputCount" : 1
+        } ]
+      }
+    }
+  }
+}

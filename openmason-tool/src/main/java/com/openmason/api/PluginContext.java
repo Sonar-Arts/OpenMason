@@ -1,7 +1,6 @@
 package com.openmason.api;
 
 import com.openmason.api.asset.AssetFormatContribution;
-import com.openmason.api.asset.AssetSectionContribution;
 import com.openmason.api.files.FileOpener;
 import com.openmason.api.files.FileType;
 import com.openmason.api.knowledge.GuideTopic;
@@ -65,14 +64,11 @@ public interface PluginContext {
     Registrar<PreferencePage> preferencePages();
 
     /**
-     * Whole asset kinds (#88): file type + opener, engine codec, section surfaces, editor/export
-     * windows, menu entries, viewport content and templates in one contribution. Each part is also
-     * registered with its own registrar (and listed there), owned by the same plugin.
+     * Whole asset kinds (#88): file type + opener, engine codec, menu entries, viewport content and
+     * templates in one contribution. Each part is also registered with its own registrar (and listed
+     * there), owned by the same plugin.
      */
     Registrar<AssetFormatContribution> assetFormats();
-
-    /** Game-data sections of the SBO/SBE editor and export windows (#431). */
-    Registrar<AssetSectionContribution<?>> assetSections();
 
     /** Containers FX systems export to: a game's own shipped FX format (#102). */
     Registrar<com.openmason.api.fx.FxExportTarget> fxExporters();

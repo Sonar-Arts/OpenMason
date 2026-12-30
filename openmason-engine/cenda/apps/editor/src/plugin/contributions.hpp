@@ -58,8 +58,93 @@ struct PreferencePage {
 struct AssetSection {
     std::string id, title, file_type;
     int order = 0;
-    std::vector<std::string> pointers;  // where in the manifest: the first that is there
+    std::vector<std::string> pointers;  // where in the manifest: the first that is there; written to the last
     Schema schema;
+    std::string form = {};    // the name of a form (AssetForms) that draws it; "" = the editor draws it from the schema
+    bool metadata = false;    // on the "Metadata" tab instead of one of its own
+    bool in_editor = true, in_export = false;  // the windows it is in
+};
+
+// A game's asset container that can be made, opened and edited: a ZIP of a JSON manifest and what it names. src/asset reads and writes
+// it, src/app/asset has its windows. What Java's editors for SBO and SBE did, told apart by what is described here.
+struct AssetContainer {
+    std::string id;    // the file type's
+    std::string name;  // "SBO": in titles and menus
+    std::string noun = "Object";  // "Object ID", "Object Name"
+    std::string manifest = "manifest.json";
+    std::string model, texture;   // entries for what it is about, an .omo or an .omt; with both described a file has one of them
+    std::string mesh;             // of a texture: the entry with the model made of its picture; "" = none
+    std::string character;        // the entry for a character definition; "" = none
+    std::string sounds;           // the folder of its embedded sounds; "" = none
+
+    // Its fields in their order. A text that begins with '$' is one of the words below, with '?' at its end left out when there is
+    // nothing (else it is null); {"keep": x} is whatever stands there, x at first; anything else always says the same.
+    using Fields = std::vector<std::pair<std::string, Value>>;
+    Fields fields;
+    static constexpr std::string_view kWords[] = {"$id", "$name", "$type", "$pack", "$author", "$description", "$created", "$checksum", "$model",
+                                                  "$texture", "$mesh", "$meshChecksum", "$states", "$defaultState", "$variants", "$sounds", "$fx", "$character"};
+    struct Rows {
+        std::string folder;  // "states/": each has one below it, by its name
+        std::string model, texture, mesh, clip;  // the names of its entries there
+        Fields fields;       // of an element, with words of its own
+        bool choose_loop = false;  // whether a clip repeats is said here; else the clip says it
+        bool there() const { return !fields.empty(); }
+        // "$file": each has what it is about for itself, and the default one's is the container's. Else "$model": it may replace the model.
+        bool own() const;
+    };
+    static constexpr std::string_view kRowWords[] = {"$name", "$file", "$isModel", "$checksum", "$mesh", "$meshChecksum", "$model", "$clip"};
+    Rows states, variants;
+
+    // Fields that older files have at the top: read as if they were in this object, and moved into it with an edit, in this order.
+    std::string gather_into;            // a pointer: "/extensions/mygame:data"
+    std::vector<std::string> gathered;
+
+    struct Type {
+        std::string id, title;
+        bool needs_model = false;
+    };
+    std::vector<Type> types;     // what "$type" can be; empty = it has none
+    std::string texture_type;    // of an export of a texture at first
+    std::string folder_by;       // a pointer: the part of the target's folder key ("sbo" + "." + what stands there)
+    std::string open_in;         // the subtype whose folder the dialogs for a file begin in
+    std::string file_name = "object";     // of a new one without a name
+    std::string example_id, example_name;  // "oak_planks", "Oak Planks": shown in empty fields
+    std::string id_list;         // "entities": a button beside the id lists those of the game, called so; "" = none
+    // Where the tabs that are the editor's own stand among the sections; below 0: there is none. "Metadata" has 0.
+    int states_tab = -1, variants_tab = -1, sounds_tab = -1, fx_tab = -1, character_tab = -1;
+    // Places in "Tools", and in that of the Texture Editor; below 0: no entry.
+    int export_order = -1, editor_order = -1, texture_export_order = -1, texture_editor_order = -1;
+};
+
+// Numbers a game gives its objects, unique among those of one type.
+struct NumericIds {
+    std::string id, title;       // "Blocks"
+    std::string file_type, type;  // of the objects: "sbo", "block"
+    std::string folder;          // of the target's: "sbo.block"; the files right in it count
+    bool textures_only = false;  // only files about a texture, and of that type
+    std::vector<std::string> number;  // pointers into a manifest: the first that is there
+    int first = 1;               // where new ones begin
+    struct Reserved {
+        int number = 0;
+        std::string object, name;
+    };
+    std::vector<Reserved> reserved;  // held by something that has no file
+    std::string warning;             // what comes of one that two have, for the question before saving; "" = the editor's words
+};
+
+// Sets of objects: an object names those it is in, and where a game asks for an object it also takes a set, by its name after the prefix.
+struct ObjectGroups {
+    std::string id;
+    std::string title;   // "Dictionaries"
+    std::string label;   // of one, short: "dict"
+    std::string prefix;  // "#"
+    std::vector<std::string> pointers;  // to a list of names, in a manifest: the first that is there
+};
+
+// Scripts that draw asset sections a schema cannot (asset/forms.hpp). They run together, in this order.
+struct AssetForms {
+    std::string id;
+    std::vector<std::pair<std::string, std::string>> scripts;  // file and text
 };
 
 // A place in some frame: moved, turned in degrees about X, then Y, then Z, scaled.
@@ -155,6 +240,10 @@ struct Contributions {
     Registry<FxContainer> fx_containers{"FX container"};
     Registry<TextureContainer> texture_containers{"texture container"};
     Registry<UiHost> ui_hosts{"UI host"};
+    Registry<AssetContainer> asset_containers{"asset container"};
+    Registry<NumericIds> numeric_ids{"set of numeric ids"};
+    Registry<ObjectGroups> object_groups{"kind of object group"};
+    Registry<AssetForms> asset_forms{"set of asset forms"};
 
     // By the extension; null for a file nobody knows.
     const FileType* type_of(const fs::path& file) const;

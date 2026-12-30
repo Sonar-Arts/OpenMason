@@ -1,0 +1,35 @@
+{
+  "version" : "1.7",
+  "objectId" : "stonebreak:dinghy",
+  "objectName" : "Dinghy",
+  "entityType" : "vehicle",
+  "objectPack" : "Vehicle",
+  "checksum" : "c27c003a1219a4e67c293108e8d1bcc784bc35b2fa07ced81369df8015c4e9f5",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Sonar_Arts-Johnny",
+  "description" : "Alright who brought the christening bottle?",
+  "createdAt" : "2026-10-24T20:17:47.787482969Z",
+  "omoFile" : "model.omo",
+  "states" : [ {
+    "name" : "state1",
+    "model" : null,
+    "animation" : {
+      "file" : "states/state1/clip.omanim",
+      "checksum" : "c9c8698092399fbfb6cb26b368c19ac482df95952a7eb21080c19d88f2d6c65b",
+      "clipName" : "state1",
+      "duration" : 1.0,
+      "fps" : 30.0,
+      "loop" : true,
+      "requiredParts" : [ ]
+    }
+  } ],
+  "variants" : [ {
+    "name" : "Red",
+    "model" : null
+  } ],
+  "sounds" : null,
+  "character" : {
+    "file" : "character.omchar",
+    "checksum" : "b498b15785dad736b1aeb494acaf3dbc5fc40a699f315ec1f60a26ba958d02bc"
+  }
+}

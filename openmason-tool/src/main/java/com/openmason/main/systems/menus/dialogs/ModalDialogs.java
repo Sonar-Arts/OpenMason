@@ -38,7 +38,7 @@ public final class ModalDialogs {
 
     /** Standard modal button width. */
     public static final float BTN_W = 110f;
-    /** Standard modal button height (matches EditorChrome's button height). */
+    /** Standard modal button height. */
     public static final float BTN_H = 26f;
     private static final float LABEL_PAD = 16f;
     private static final int FLAGS = ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings;

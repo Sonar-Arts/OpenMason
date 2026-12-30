@@ -630,7 +630,7 @@ void broken_plugins() {
     plugin("l-good", R"(, "logic": "logic.lua", "contributes": {"fileTypes": [{"id": "x", "name": "X", "extension": ".x"}]})",
            "assert(io == nil and os == nil and require == nil)\n"
            "local ok, why = pcall(mason.no.such)\nassert(not ok and why:find('no.such'))\n"
-           "assert(mason.editor.info().api == '1.4' and mason.texture.current() == nil)\n"
+           "assert(mason.editor.info().api == '1.5' and mason.texture.current() == nil)\n"
            "mason.on('boom', function() error('boom') end)\nmason.on('big', function(p) assert(#p.text == 100000) end)");
     plugin("p-texture", R"(, "contributes": {"textureActions": [{"command": "nobody.has"}]})");
     plugin("q-texture", R"(, "logic": "logic.lua", "contributes": {"commands": [{"id": "q.pack", "title": "Pack"}],
@@ -666,6 +666,44 @@ void broken_plugins() {
     const std::size_t lines = Log::instance().lines().size();
     e.host.event("big", Object{{"text", std::string(100000, 'x')}});
     CHECK(Log::instance().lines().size() == lines);
+}
+
+// What the manifest of a plugin with these contributions is refused for; "" = it is not.
+std::string refused_manifest(const std::string& contributes) {
+    const TempFolder folder;
+    fs::create_directories(folder / "plugins/p");
+    put(folder / "plugins/p/plugin.json", R"({"id": "p", "version": "1", "api": "1.5", "contributes": )" + contributes + "}");
+    put(folder / "plugins/p/forms.lua", "mason.form('f', {})");
+    Editor e(folder / "settings");
+    e.host.load({folder / "plugins"});
+    return e.host.statuses().front().detail;
+}
+
+void asset_contributions() {
+    const auto container = [](const std::string& more, const std::string& type = "box") {
+        return refused_manifest(R"({"fileTypes": [{"id": "box", "name": "Box", "extension": ".box"}], "assetContainers": [{"fileType": ")" + type + R"(", "name": "BOX", )" + more + "}]}");
+    };
+    const std::string fields = R"("fields": {"id": "$id", "layer": {"keep": 1}, "mesh": "$mesh?"})";
+    CHECK(container(R"("model": "m.omo", )" + fields).empty());
+    CHECK(container(fields).contains("texture is missing") && container(R"("model": "m.omo", )" + fields, "crate").contains("no file type crate"));
+    CHECK(container(R"("model": "m.omo")").contains("fields must be an object") && container(R"("model": "m.omo", "colour": 1, )" + fields).contains("unknown field colour"));
+    CHECK(container(R"("model": "m.omo", "fields": {"id": "$ident"})").contains("nothing is called $ident"));
+    CHECK(container(R"("model": "m.omo", "fields": {"extensions": 1})").contains("extensions") && container(R"("model": "m.omo", "fields": {"a": {"b": 1}})").contains("keep"));
+    CHECK(container(R"("model": "m.omo", "tabs": {"states": 1}, )" + fields).contains("does not have"));
+    CHECK(container(R"("model": "m.omo", "states": {"folder": "s", "fields": {"name": "$name"}}, )" + fields).contains("slash"));
+    CHECK(container(R"("model": "m.omo", "states": {"folder": "s/", "fields": {"name": "$id"}}, )" + fields).contains("nothing is called $id"));
+    CHECK(container(R"("model": "m.omo", "gather": {"into": "game", "fields": ["a"]}, )" + fields).contains("JSON pointer"));
+
+    const auto beside = [](const std::string& more) { return refused_manifest(R"({"fileTypes": [{"id": "box", "name": "Box", "extension": ".box"}], )" + more + "}"); };
+    const std::string number = R"("numericIds": [{"id": "n", "title": "Boxes", "fileType": "box", "type": "box", "folder": "box", "number": )";
+    CHECK(beside(number + R"("/n"}])").empty() && beside(number + R"("n"}])").contains("JSON pointer") && beside(number + R"("/n", "reserved": [{"object": "a"}]}])").contains("number"));
+    CHECK(beside(R"("objectGroups": [{"id": "g", "title": "Sets", "pointer": "/sets"}])").contains("prefix"));
+    const auto section = [&](const std::string& more, const std::string& forms = R"("assetForms": [{"id": "f", "files": "forms.lua"}], )") {
+        return beside(forms + R"("assetSections": [{"id": "s", "title": "S", "fileType": "box", "pointer": "/s", "schema": {}, )" + more + "}]");
+    };
+    CHECK(section(R"("form": "f", "place": "metadata", "in": ["editor", "export"])").empty());
+    CHECK(section(R"("form": "f")", "").contains("no assetForms") && section(R"("place": "top")").contains("tab or metadata") && section(R"("in": "viewer")").contains("editor and export"));
+    CHECK(beside(R"("assetForms": [{"id": "f", "files": "gone.lua"}])").contains("no gone.lua"));
 }
 
 void models(const fs::path& game) {
@@ -1789,6 +1827,7 @@ int main(int argc, char** argv) {
     } else if (part == "plugins") {
         plugins();
         broken_plugins();
+        asset_contributions();
     } else if (part == "models") {
         models(argc > 2 ? fs::path(argv[2]) : kGame);
     } else if (part == "characters") {

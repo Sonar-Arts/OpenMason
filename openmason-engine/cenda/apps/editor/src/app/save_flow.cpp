@@ -14,17 +14,22 @@ constexpr const char* kTrouble = "Not Saved";
 void SaveFlow::stop() {
     queue_.clear();
     then_ = nullptr;
+    agreed_ = nullptr;
+    left_out_.clear();
 }
 
 void SaveFlow::save(std::vector<std::shared_ptr<Savable>> what) {
     queue_ = std::move(what);
     then_ = nullptr;
+    several_ = queue_.size() > 1;
+    left_out_.clear();
     go_on();
 }
 
 void SaveFlow::save_as(std::shared_ptr<Savable> what) {
     queue_ = {std::move(what)};
     then_ = nullptr;
+    several_ = false;
     ask_where();
 }
 
@@ -42,11 +47,41 @@ void SaveFlow::before_closing(const std::vector<std::shared_ptr<Savable>>& what,
 }
 
 void SaveFlow::go_on() {
-    while (!queue_.empty()) {
-        error_.clear();
-        if (!settle(queue_.front()->save(false, &error_))) return;
+    if (queue_.empty()) {
+        if (const auto then = std::exchange(then_, nullptr)) then();
+        else if (const std::string titles = std::exchange(left_out_, {}); !titles.empty() && on_left_out) on_left_out(titles);
+        return;
     }
-    if (const auto then = std::exchange(then_, nullptr)) then();
+    const auto write = [this] {
+        error_.clear();
+        if (settle(queue_.front()->save(false, &error_))) go_on();
+    };
+    if (then_ || !several_) return unless_held(write);
+    if (may_write_first()) write();
+    else go_on();
+}
+
+bool SaveFlow::may_write_first() {
+    const std::shared_ptr<Savable> first = queue_.front();
+    if (first == std::exchange(agreed_, nullptr) || !hold) return true;
+    const Held held = hold(*first, [this, first] {
+        const bool idle = queue_.empty();
+        agreed_ = first;
+        queue_.push_back(first);
+        if (idle) several_ = true, go_on();
+    });
+    if (held == Held::no) return true;
+    if (held == Held::refused) left_out_ += (left_out_.empty() ? "" : ", ") + first->title();
+    queue_.erase(queue_.begin());
+    return false;
+}
+
+void SaveFlow::unless_held(std::function<void()> then) {
+    const std::shared_ptr<Savable> first = queue_.front();
+    const auto later = [this, first, then] {
+        if (!queue_.empty() && queue_.front() == first) then();
+    };
+    if (!hold || hold(*first, later) == Held::no) then();
 }
 
 bool SaveFlow::settle(SaveResult r) {
@@ -68,12 +103,16 @@ bool SaveFlow::settle(SaveResult r) {
 void SaveFlow::ask_where() {
     const Savable& s = *queue_.front();
     const FileType* t = known_.file_types.find(s.type());
-    const fs::path start = s.path().empty() ? folder_(s.type()) / from_utf8(safe_file_name(s.file_name())) : s.path();
+    const std::optional<fs::path> own = starts_at ? starts_at(s) : std::nullopt;
+    const fs::path start = own ? *own : s.path().empty() ? folder_(s.type()) / from_utf8(safe_file_name(s.file_name())) : s.path();
     dialog_.save_file("Save " + s.title() + " As", start, t ? t->extension : "", [this](const fs::path& p) {
-        if (queue_.empty()) return;
-        error_.clear();
-        if (settle(queue_.front()->save_as(p, &error_))) go_on();
+        if (!queue_.empty()) unless_held([this, p] { write_as(p); });
     });
+}
+
+void SaveFlow::write_as(const fs::path& file) {
+    error_.clear();
+    if (settle(queue_.front()->save_as(file, &error_))) go_on();
 }
 
 void SaveFlow::draw() {

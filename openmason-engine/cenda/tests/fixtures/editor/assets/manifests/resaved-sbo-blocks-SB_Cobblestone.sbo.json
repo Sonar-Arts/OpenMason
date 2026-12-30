@@ -1,0 +1,75 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:cobblestone",
+  "objectName" : "Cobblestone",
+  "objectType" : "block",
+  "objectPack" : "Stonebreak_Materials",
+  "checksum" : "35fc6ec603c4cae3522b4b585a3bc7ea6bec64d59175a5802090f47ee08ff4b8",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Sonar Arts",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-04-12T17:48:31.593351500Z",
+  "omoFile" : "model.omo",
+  "textureFile" : null,
+  "rendering" : {
+    "renderLayer" : "OPAQUE",
+    "transparent" : false
+  },
+  "states" : null,
+  "defaultState" : null,
+  "sounds" : [ {
+    "event" : "step",
+    "file" : "sounds/step_0.wav",
+    "checksum" : "cba647b9d05f7d9769190c5edb8c69e1d6ec753a222e907a9ee581aadf53248f",
+    "resource" : null,
+    "volume" : 1.0,
+    "pitchMin" : 0.9,
+    "pitchMax" : 1.1,
+    "variation" : true
+  }, {
+    "event" : "place",
+    "file" : "sounds/place_0.wav",
+    "checksum" : "cba647b9d05f7d9769190c5edb8c69e1d6ec753a222e907a9ee581aadf53248f",
+    "resource" : null,
+    "volume" : 1.0,
+    "pitchMin" : 0.9,
+    "pitchMax" : 1.1,
+    "variation" : false
+  }, {
+    "event" : "hit",
+    "file" : "sounds/hit_0.wav",
+    "checksum" : "cba647b9d05f7d9769190c5edb8c69e1d6ec753a222e907a9ee581aadf53248f",
+    "resource" : null,
+    "volume" : 1.0,
+    "pitchMin" : 0.9,
+    "pitchMax" : 1.1,
+    "variation" : true
+  }, {
+    "event" : "place",
+    "file" : "sounds/place_1.wav",
+    "checksum" : "cba647b9d05f7d9769190c5edb8c69e1d6ec753a222e907a9ee581aadf53248f",
+    "resource" : null,
+    "volume" : 1.0,
+    "pitchMin" : 0.9,
+    "pitchMax" : 1.1,
+    "variation" : true
+  } ],
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 29,
+        "hardness" : 4.0,
+        "solid" : true,
+        "breakable" : true,
+        "atlasX" : 7,
+        "atlasY" : 3,
+        "flower" : false,
+        "stackable" : false,
+        "maxStackSize" : 64,
+        "category" : "BLOCKS",
+        "placeable" : true,
+        "material" : "stone"
+      }
+    }
+  }
+}

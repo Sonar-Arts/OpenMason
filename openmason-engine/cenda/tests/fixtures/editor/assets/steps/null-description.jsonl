@@ -1,0 +1,13 @@
+{"file":"files/sbo/items/Fine_Sword.sbo"}
+{"op":"loaded","section":"stonebreak.sbo.game-properties","form":{"hasGameProperties":true,"numericId":1001,"hardness":0.0,"solid":false,"breakable":true,"atlasX":-1,"atlasY":-1,"flower":false,"stackable":false,"maxStackSize":64,"category":"TOOLS","placeable":false,"facing":false,"material":"","requiredTier":0,"isFuel":false,"fuelBurnTicks":1600,"dictionaries":[],"connectTags":[]}}
+{"op":"loaded","section":"stonebreak.sbo.neighbour-shapes","form":[]}
+{"op":"loaded","section":"stonebreak.sbo.recipes","form":[]}
+{"op":"loaded","section":"stonebreak.sbo.smelting","form":[]}
+{"op":"loaded","section":"stonebreak.sbo.fuel-table","form":[]}
+{"op":"loaded","section":"stonebreak.sbo.drops","form":{"enabled":false,"defaults":[],"overrides":[]}}
+{"op":"loaded","section":"stonebreak.sbo.tool","form":{"enabled":false,"toolClass":"","tier":0,"speedMultiplier":0.5,"materials":[],"hasDurability":false,"durability":64,"hasAttackDamage":false,"attackDamage":1.0}}
+{"op":"loaded","section":"stonebreak.sbo.weapon","form":{"enabled":false,"group":"","damageType":"","dice":"1d6","swingSeconds":0.5}}
+{"op":"loaded","section":"stonebreak.sbo.held","form":{"enabled":false,"socket":"grip_r","position":[0.0,0.0,0.0],"rotation":[0.0,0.0,0.0],"scale":1.0,"points":[]}}
+{"op":"set","field":"name","value":"Finer Sword","after":{"manifest":"feb6197ff96d46038767d7cd7ef533c5091b349942f19f47fb50cecee7f15538","entries":[["texture.omt","f6af1d7cc8301bce368cd2025225542225e59a7b1802c52d235678b0b319bb6e"]]}}
+{"op":"set","field":"description","value":"","after":{"manifest":"d208d1ca7cdef3be6ef544c6d7174854d2b0b070dcb105ce32fac614e0a74a47","entries":[["texture.omt","f6af1d7cc8301bce368cd2025225542225e59a7b1802c52d235678b0b319bb6e"]]}}
+{"op":"set","field":"description","value":"null","after":{"manifest":"feb6197ff96d46038767d7cd7ef533c5091b349942f19f47fb50cecee7f15538","entries":[["texture.omt","f6af1d7cc8301bce368cd2025225542225e59a7b1802c52d235678b0b319bb6e"]]}}

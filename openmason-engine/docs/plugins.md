@@ -1,7 +1,7 @@
 # Plugins for the C++ editor
 
 A plugin is data first: a manifest, JSON schemas, and only where that is not enough a script. This is the contract of
-OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.4**.
+OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.5**.
 
 ## Where a plugin lies
 
@@ -13,6 +13,10 @@ In the plugins folder (`~/.local/share/OpenMason/plugins`, `%APPDATA%\OpenMason\
 
 The second place lets one jar serve both editors: the Java editor finds its classes, the C++ editor its manifest.
 Stonebreak's drop-in does that. Files the manifest names are looked for beside it.
+
+The Java editor's own API (`com.openmason.api`) lost what drew in its asset windows with #211: `AssetEditorSection`, `AssetSectionContribution`, `AssetSectionHost`, `AssetSurface`,
+`AssetWindow`, `TextureAction`, `TextureSource`, `PluginContext.assetSections()`, those parts of `AssetFormatContribution`, and the exported packages `menus.dialogs`, `mortar.*` and
+`skija`. "Asset containers" and "Asset forms" below take their place. An asset kind still registers its file type, codec, opener, menu entries, viewport content and templates there.
 
 ## plugin.json
 
@@ -48,7 +52,11 @@ Each is a list. Ids are unique within a kind, over all plugins.
 | `commands` | `id`*, `title`*, `category`, `context` ("global" or a workspace's id), `key` ("Ctrl+Shift+H"); needs `logic` |
 | `menuEntries` | `command`*, `id`, `menu` ("Tools"), `order`, `separator` |
 | `preferencePages` | `id`*, `title`*, `schema`*, `order`, `file` (in the plugin settings folder) |
-| `assetSections` | `id`*, `title`*, `fileType`*, `pointer`*, `schema`*, `order` |
+| `assetSections` | `id`*, `title`*, `fileType`*, `pointer`*, `schema`*, `order`, and since 1.5 `form`, `place` ("tab" or "metadata"), `in` (["editor"], "export") |
+| `assetContainers` (1.5) | `fileType`*, `name`*, `fields`*, and what "Asset containers" below says |
+| `numericIds` (1.5) | `id`*, `title`*, `fileType`*, `type`*, `folder`*, `number`*, `first` (1), `texturesOnly` (false), `warning`, `reserved` `[{number*, object*, name}]` |
+| `objectGroups` (1.5) | `id`*, `title`*, `prefix`*, `pointer`*, `label` |
+| `assetForms` (1.5) | `id`*, `files`* |
 | `textureActions` (1.2) | `command`*, `id`, `order`, `separator`, `needsTexture` (true) |
 | `fxContainers` (1.3) | `id`*, `title`*, `extension`*, `manifest`*, `name`, `target`, `folder`, `selfContained` (false) |
 | `textureContainers` (1.4) | `id`*, `extension`*, `texture` ("texture.omt"), `manifest` ("manifest.json"), `checksum`, `written` |
@@ -126,6 +134,147 @@ Widgets, surfaces and symbols are there whatever game a project is for; draw pro
 `title`, `description`, `default`, `enum`, `minimum`, `maximum`, `properties`, `required`, `items`, and `format`:
 `folder`, `file`, `multiline`, `color`. Anything else is an error rather than a check that is silently not made; `$...` and
 `x-...` are ignored. The editor draws the page or section from the schema.
+
+## Asset containers (1.5)
+
+A game's own files for objects: a ZIP of a JSON manifest and the models, textures, clips and sounds it names. Described here, "Tools" gets an editor for them ("SBO Editor...")
+and an export of what is open ("Export SBO..."), and files of that type open in the editor. `modelContainers` stays what the viewer and the pickers read models by.
+
+```json
+{
+  "fileType": "sbo", "name": "SBO", "noun": "Object",
+  "model": "model.omo", "texture": "texture.omt", "mesh": "mesh.omo", "sounds": "sounds/",
+  "fields": { "version": "1.13", "objectId": "$id", "objectName": "$name", "objectType": "$type", "checksum": "$checksum", "checksumAlgorithm": "SHA-256",
+              "omoFile": "$model", "textureFile": "$texture", "meshFile": "$mesh?", "rendering": { "keep": { "layer": "OPAQUE" } },
+              "states": "$states", "defaultState": "$defaultState", "sounds": "$sounds", "fx": "$fx?" },
+  "states": { "folder": "states/", "model": "model.omo", "texture": "texture.omt", "clip": "clip.omanim", "chooseLoop": true,
+              "fields": { "name": "$name", "file": "$file", "model": "$isModel", "checksum": "$checksum", "animation": "$clip" } },
+  "types": { "block": "Block", "item": "Item" }, "needModel": ["block"], "textureType": "item",
+  "tabs": { "states": 200, "sounds": 500, "fx": 550 },
+  "menu": { "export": 200, "editor": 300 }
+}
+```
+
+`model`, `texture`: the entry for what a file is about; with both, a file has one of them. `mesh`: of a texture, the entry for the model that is made of its picture with every save.
+`character`: the entry for an `.omchar`. `sounds`: the folder of embedded sounds.
+
+`fields` are the manifest's in their order. A text that begins with `$` is filled in, with `?` at its end left out when there is nothing (else it is null). `{"keep": x}` stays what it is, `x` at
+first: for what sections edit. Everything else always says the same. Fields that are not named here stay, behind these; `extensions` comes last.
+
+| | |
+|---|---|
+| `$id`, `$name`, `$type`, `$pack`, `$author`, `$description`, `$created` | texts; no description is null |
+| `$checksum` | SHA-256 of the main entry, in lower-case hex |
+| `$model`, `$texture`, `$mesh`, `$meshChecksum` | the names of the entries the file has, and the checksum of that last one |
+| `$states`, `$variants` | lists, described by `states` and `variants`; where there is a `$defaultState` an empty one is null |
+| `$defaultState` | its name |
+| `$sounds` | `[{event, file, checksum, resource, volume, pitchMin, pitchMax, variation}]` or null |
+| `$fx` | `[{event, fx, offset, params, tintFromTexture}]` |
+| `$character` | `{file, checksum}` |
+
+`states` and `variants` are `{folder*, fields*, model, texture, mesh, clip, chooseLoop}`: each lies in a folder of its name below `folder`, its entries have the names given here. Its `fields` know `$name`,
+`$file` (the entry with what it is about), `$isModel`, `$checksum`, `$mesh`, `$meshChecksum`, `$model` (`{file, checksum}`: a model instead of the file's, or null) and `$clip`
+(`{file, checksum, clipName, duration, fps, loop, requiredParts}` or null). With `$file` every state has content of its own, and the default one's is the file's main entry; with `$model` states only replace
+the model when they want to. `chooseLoop`: whether a clip repeats is decided here, else the clip says it.
+
+| Field | |
+|---|---|
+| `gather` | `{into*, fields*}`: fields that older files have at the top of the manifest. They are read as if they were in the object `into` (a JSON pointer) and are moved there, in this order, when an edited file is saved |
+| `types`, `needModel`, `textureType` | what `$type` can be, each with what it is called; which of them a texture alone cannot, and the first choice when a texture is exported |
+| `folderBy` | a pointer to the part of the target's folder key: "sbo" + "." + what stands there |
+| `openIn` | the part of that key for where the file dialogs begin |
+| `fileName` | of a new file without a name ("object") |
+| `example` | `{id, name}`: shown in empty fields |
+| `idList` | "entities": a button beside the id lists the ids the game has, under this name |
+| `tabs` | `{states, variants, sounds, fx, character}`: the order of the editor's own tabs among the sections. One that is not named is not there; "Metadata" has 0 |
+| `menu`, `textureMenu` | `{export, editor}`: the order in "Tools" and in the Texture Editor's; not named = no entry |
+
+**Sections** are tabs beside the editor's own, or with `"place": "metadata"` parts of "Metadata". What is edited is written to the last of the pointers. `in` says in which windows a section is: "editor", "export".
+
+**Numeric ids** are numbers unique among the objects of one `type`. `folder` is a key of the target's folders; files right in it count, with `texturesOnly` only those of that type without a model. `reserved` numbers
+belong to something without a file. Whoever saves a number that is taken is asked first; `warning` says there what comes of it.
+
+**Object groups** are sets of objects: `pointer` leads to the list of names an object is in. Where a game asks for an object, a set can stand too, as `prefix` + name ("#mygame:planks").
+
+## Asset forms (1.5)
+
+A section that a schema cannot draw as the game wants it names a `form` of a script in `assetForms`; `files` run one after the other in one state, 64 MB large, which all plugins share: names of
+forms are unique, and so should those of globals be. The section's schema still says what the data is.
+
+```lua
+mason.form("drops", {
+  load = function(all, asset) return { on = all.drops ~= nil, lines = all.drops and all.drops.default or {} } end,
+  draw = function(ui, form, asset)
+    local on = ui.checkbox("Custom drop table", form.on)
+    if on ~= nil then form.on = on; ui.edit() end
+  end,
+  check = function(form, asset) end,
+  write = function(form, all, asset) all.drops = form.on and { default = form.lines } or nil end,
+})
+```
+
+`all` is the object that holds the section's field (for "/rendering" the whole manifest); `load` makes a form of it, plain values and no functions. `draw` runs in every frame, changes the form and says so with `ui.edit(label)`: that is one
+step to undo, called "Edit <title>" without a label, and everything while one widget is held is one step. `check` says why the asset cannot be saved, or nothing. `write` changes `all`; when that is empty then, it is taken away. Functions that
+are missing do nothing. When `load` or `write` fails, it is logged and the section's data stays as it was.
+
+A Lua table has no order and no null, and an empty one is an object. So
+
+| | |
+|---|---|
+| `mason.list(t)` | says that `t` is a list, also when it is empty (`mason.list {}`). Lists that came from the editor are marked already |
+| `mason.object(names, t)` | says in what order the fields of `t` are written: these first, the others behind them by name. What `load` and `write` get in `all` has its order, new fields go behind. Without a mark, and in what comes from the form, `write` goes by the order of the section's schema |
+| `mason.names(t)` | the names of its fields in that order |
+
+What `write` leaves alone stays as it was, nulls too. Numbers are written as the schema says: 1 is 1.0 where that wants a "number".
+
+`asset` is `{id, type, model, states, opened, exporting}`: `model` is false for a texture, `states` the names of its states now, `opened` another number for every file that is opened.
+
+`mason.objects`:
+
+| | |
+|---|---|
+| `list()` | `[{id, name, type, file}]` of the active game; `file` is the file type |
+| `values(pointers)` | `[{id, name, type, file, value}]`, those that have something at the first pointer that is there |
+| `groups()`, `members(name)`, `describe(ref)` | names of all sets, without their prefix; the ids in one; a text about an id or a set |
+| `number(type)` | `{title, next, taken}` or nil, with `taken` `[{number, object, name}]`; `holder(type, number, id)`: `{object, name}` of another object that has it, or nil |
+| `recent()`, `used(ref)` | what was picked last, by whatever picks; `used` puts one in front |
+| `json(path)` | a JSON file of the game's resources, or nil |
+| `revision()`, `refresh()` | another number when a file of the game changed: for what is worth being remembered. Files are looked at every two seconds; `refresh` does it at once |
+
+`ui` is Dear ImGui with fewer words. Lengths are at the standard font size. An input returns the new value when it changed, else nil.
+
+| | |
+|---|---|
+| `text(s)`, `dim(s)`, `wrapped(s)`, `colored(s, 0xAARRGGBB)`, `tone("error" "warning" "success", s)`, `error(s)`, `heading(s)` | `error` is a line in the colour for that, set in; `heading` the capitals over a line |
+| `separator()`, `gap(h)`, `same_line(x)`, `indent(w)`, `unindent(w)`, `spacing()` | `x` from the left edge of the window, or nothing |
+| `width(w)` | of the next input |
+| `button(label, w, h)`, `small_button(label)`, `soft_danger(label, w)` | true when pressed |
+| `checkbox(label, on)` | |
+| `input(label, text, hint, enter)` | with `enter` a second result: true when that was pressed |
+| `int(label, n)`, `number(label, n, step, fast, format)`, `number3(label, {x, y, z}, format)` | `int` has steps of 1 and 100, `number` buttons only with a `step`; a format as "%.2f" |
+| `slide_int(label, n, from, to)`, `slide(label, n, from, to, format)` | |
+| `combo(label, shown, function() .. end)`, `selectable(label, on)` | |
+| `popup(id, function() .. end)`, `open_popup(id)`, `menu_item(label, shortcut, enabled)` | |
+| `table(id, {columns = {..}, flags = {..}}, function() .. end)`, `row()`, `cell()` | begins with a row of the columns' names. `flags`: "borders", "inner_h", "row_bg", "fit", "stretch", "scroll_x" |
+| `group(function() .. end)`, `scope(id, function() .. end)` | `scope` keeps equal labels apart |
+| `rounding(r, function() .. end)` | of frames |
+| `hovered()`, `right_clicked()`, `help(s)` | of the last item; `help` is a tooltip |
+| `shift()`, `ctrl()`, `pressed(key)` | "C", "V", "Delete", "Backspace" |
+| `available()` | the width that is left |
+| `edit(label)` | the form changed |
+| `tile(id, ref, size, label)` | a button with the picture of an object or, without one, with the label; `picture(ref, size)`: true when there was one |
+| `pick(key, title)`, `picked(key)` | opens the list of objects ("Pick Object" without a title), those of all file types with `numericIds`; in a later frame, once, what was chosen, "" for nothing |
+| `taken_ids(type)` | opens the list of numbers |
+| `strip(id, w, h, parts)` | something painted, below |
+
+A strip is painted by the script. `parts` is a list of `{id, x, y, w, h, paint, selected}`, later ones lie on top. `paint(g, x, y, w, h, s)` gets its place and `s` `{hover, press, selected}`, each easing between 0 and 1. `strip` returns
+`{hovered, clicked, right}`, the ids of the parts under the mouse; a click counts when the button goes down. While something is painted there is only `g`, no `ui`.
+
+`g` has `fill(x, y, w, h, color)`, `round(x, y, w, h, r, color)`, `outline(x, y, w, h, r, width, color)`, `text(s, x, cy, align, weight, size, color)`, `fit(s, x, cy, width, weight, size, color)` (cut with "..."), `measure(s, weight, size)`,
+`badge(x, cy, s)` (returns its width), `badge_width(s)`, `picture(ref, x, y, w, h)` (true when there is one). `align` is "left", "center" or "right", `cy` the middle of the line, `weight` "regular", "medium" or "bold". Sizes: `g.control` 13, `g.label` 12, `g.caption` 11.
+Colours are 0xAARRGGBB; `g.theme` has `surface`, `hover`, `accent`, `accent_hover`, `on_accent`, `text`, `dim`, `faint`, `border`, `strong`, `separator`, `badge`, `error`, `danger`, and `g.mix(a, b, t)`, `g.shade(c, by)`, `g.alpha(c, a)` make others.
+
+Where a script fails, its section says that it cannot be drawn, and the log says why. A call that takes longer than a second is stopped; after the third time in a row that section is not drawn again until a file is opened. An asset whose `write` fails cannot be saved once somebody changed something in that section.
 
 ## Logic
 

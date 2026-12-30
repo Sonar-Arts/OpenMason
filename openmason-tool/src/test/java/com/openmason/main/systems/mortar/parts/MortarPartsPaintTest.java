@@ -265,24 +265,6 @@ class MortarPartsPaintTest {
         assertArrayEquals(new int[240 * 110], fx.snapshot());
     }
 
-    // ---- icon button: (20,20) 32x32; probe (23,36) is inside the left edge, clear of the glyph
-
-    @Test
-    void iconButtonFillAlphaFollowsHoverAndPress() {
-        MortarIconButton b = new MortarIconButton("+");
-        b.paint(g, 20, 20, 32, 32, rest());
-        assertEquals(Math.round(0.4f * 255), fx.alphaAt(23, 36), 1);
-        assertTrue(MortarRasterFixture.nearRgb(t.surfaceHover, fx.at(23, 36), 2));
-
-        fx.clear();
-        b.paint(g, 20, 20, 32, 32, hovered());
-        assertEquals(Math.round(0.9f * 255), fx.alphaAt(23, 36), 1);
-
-        fx.clear();
-        b.paint(g, 20, 20, 32, 32, pressed());
-        assertEquals(Math.round(0.8f * 255), fx.alphaAt(23, 36), 1);
-    }
-
     // ---- rules at y=0, h=11: the 1 px line lands exactly on row 5
 
     @Test

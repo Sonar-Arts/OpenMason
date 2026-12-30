@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * The FX a project knows (#103), what the SBO/SBE editors' FX bindings are checked against: every {@code .omfx}
+ * The FX a project knows (#103), what the FX bindings of a game's assets are checked against (Stonebreak: {@code sbo_editor_*}): every {@code .omfx}
  * in the project (a v2 system by its id, a v1 library by its effect names), the FX plugins contribute
  * ({@link FxCatalogSource}: a game's shipped FX, while its game target is active) and the engine's FX and effect
  * presets, in that order. GL-free. A project entry wins over a preset of the same id; a binding id {@code ns:name} also matches an entry

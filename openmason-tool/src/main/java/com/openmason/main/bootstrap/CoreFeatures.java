@@ -15,14 +15,12 @@ import com.openmason.main.plugins.PluginManager;
 import com.openmason.main.plugins.PluginsPreferencePage;
 import com.openmason.main.systems.MainDockLayout;
 import com.openmason.main.systems.animation.AnimationCapture;
-import com.openmason.main.systems.animation.AnimationSession;
 import com.openmason.main.systems.animation.AnimationSessions;
 import com.openmason.main.systems.io.BuiltinFileTypes;
 import com.openmason.main.systems.layout.BuiltinWorkspaces;
 import com.openmason.main.systems.layout.MainLayoutBuilder;
 import com.openmason.main.systems.layout.SceneWorkspaceDock;
 import com.openmason.main.systems.layout.WorkspaceState;
-import com.openmason.main.systems.services.StatusService;
 import com.openmason.main.systems.mcp.BuiltinKnowledge;
 import com.openmason.main.systems.mcp.BuiltinMcpTools;
 import com.openmason.main.systems.mcp.KnowledgeBase;
@@ -39,11 +37,9 @@ import com.openmason.main.systems.stateHandling.UIVisibilityState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Supplier;
 
 /**
  * The editor's own features, registered through the same {@link PluginContext} registrars as
@@ -198,25 +194,12 @@ public final class CoreFeatures {
         sessions.setProjectRoot(() -> services.find(ProjectDirectory.class).map(ProjectDirectory::get)
                 .filter(d -> d != null && !d.isBlank()).map(Path::of).orElse(null));
         services.publish(AnimationSessions.class, sessions);
-        // A clip without a model it can find opens on the model the Scene holds (when saved).
-        Supplier<Path> sceneModel = () -> services.find(com.openmason.main.systems.stateHandling.ModelState.class).map(ms -> {
-            String omo = ms.getCurrentOMOFilePath();
-            String path = omo != null ? omo : ms.getCurrentModelPath();
-            return path == null || path.isBlank() ? null : Path.of(path);
-        }).orElse(null);
-        StatusService status = services.require(StatusService.class);
         AnimationCapture capture = new AnimationCapture(sessions,
                 () -> services.find(com.openmason.main.plugins.EditorRegistries.class).map(r -> r.heldItems().all()).orElse(java.util.List.of()));
         services.publish(AnimationCapture.class, capture);
         context.fileTypes().register(BuiltinFileTypes.OMANIM);
         context.mcpTools().register(BuiltinMcpTools.ANIMATION);
         context.guideTopics().register(BuiltinKnowledge.topic("animation"));
-        // Asset kinds whose states carry clips (a game plugin's editors, #88) hand them over through this.
-        services.publish(com.openmason.main.systems.menus.dialogs.AnimationClipBridge.class,
-                new com.openmason.main.systems.menus.dialogs.AnimationClipBridge(
-                        () -> sessions.current().map(s -> s.authoring().write()).orElse(null),
-                        (bytes, label) -> openInEditor(bytes, label, sessions, sceneModel, status),
-                        () -> sessions.current().map(com.openmason.main.systems.animation.AnimationSession::displayName).orElse(null)));
         context.lifecycle().register(new LifecycleListener() {
             @Override
             public void shuttingDown() {
@@ -224,28 +207,6 @@ public final class CoreFeatures {
                 sessions.close();
             }
         });
-    }
-
-    private static void openInEditor(byte[] bytes, String label, AnimationSessions sessions,
-                                     Supplier<Path> sceneModel, StatusService status) {
-        if (sessions.current().map(AnimationSession::isDirty).orElse(false)) {
-            status.updateStatus("Not opened: the open clip has unsaved changes (anim_save it)");
-            return;
-        }
-        try {
-            AnimationSession session;
-            try {
-                session = AnimationSession.of(bytes, null, sessions.projectRoot());
-            } catch (IOException noRef) {
-                Path scene = sceneModel.get();
-                if (scene == null) throw noRef;
-                session = AnimationSession.of(bytes, scene, sessions.projectRoot());
-            }
-            sessions.replace(session);
-            status.updateStatus("Opened " + label + " for the anim_* tools");
-        } catch (Exception e) {
-            status.updateStatus("Could not open " + label + ": " + e.getMessage());
-        }
     }
 
     /**

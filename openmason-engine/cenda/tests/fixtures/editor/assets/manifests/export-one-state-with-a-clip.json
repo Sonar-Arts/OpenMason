@@ -1,0 +1,52 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:door",
+  "objectName" : "door",
+  "objectType" : "block",
+  "objectPack" : "default",
+  "checksum" : "0616f69e5241a7119e152f29399c2e2d13b646e0f3bf691f2fb522833dcb255c",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Recorder",
+  "description" : null,
+  "createdAt" : "2026-01-01T00:00:00Z",
+  "omoFile" : "model.omo",
+  "textureFile" : null,
+  "rendering" : {
+    "renderLayer" : "OPAQUE",
+    "transparent" : false
+  },
+  "states" : [ {
+    "name" : "Open",
+    "file" : "states/Open/model.omo",
+    "model" : true,
+    "checksum" : "0616f69e5241a7119e152f29399c2e2d13b646e0f3bf691f2fb522833dcb255c",
+    "animation" : {
+      "file" : "states/Open/clip.omanim",
+      "checksum" : "6edd38dbb009eebaee84568575bff9ede93e0afe1a8cb9e0a086da8ed964637a",
+      "clipName" : "Door_Open",
+      "duration" : 0.6,
+      "fps" : 30.0,
+      "loop" : false,
+      "requiredParts" : [ "15153d29-ebe4-4a2b-8dcf-4f4ad79b6fdb" ]
+    }
+  } ],
+  "defaultState" : "Open",
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 54,
+        "hardness" : 1.0,
+        "solid" : true,
+        "breakable" : true,
+        "atlasX" : 7,
+        "atlasY" : 2,
+        "flower" : false,
+        "stackable" : true,
+        "maxStackSize" : 64,
+        "category" : "BLOCKS",
+        "placeable" : true
+      }
+    }
+  }
+}

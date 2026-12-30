@@ -1,0 +1,16 @@
+{
+  "version" : "1.7",
+  "objectId" : "stonebreak:cow",
+  "objectName" : "cow",
+  "entityType" : "mob",
+  "objectPack" : "default",
+  "checksum" : "3a75976e69fc8c4f9adffdcb37a6af3fb448feb0aec7a94f5480016401d1d84a",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Recorder",
+  "description" : null,
+  "createdAt" : "2026-01-01T00:00:00Z",
+  "omoFile" : "model.omo",
+  "states" : [ ],
+  "variants" : [ ],
+  "sounds" : null
+}

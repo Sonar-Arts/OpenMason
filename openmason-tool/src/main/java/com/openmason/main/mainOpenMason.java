@@ -341,13 +341,6 @@ public class mainOpenMason {
             safeRender(() -> mainInterface.getUnifiedPreferencesWindow().render(), "Preferences Window");
         }
 
-        // Every asset kind's editor/export windows (#88: contributed with the kind, core or plugin).
-        if (mainInterface != null && registries != null) {
-            for (com.openmason.api.asset.AssetWindow window : registries.assetWindows()) {
-                safeRender(window.render(), window.title());
-            }
-        }
-
         // Render unsaved changes dialog (must be rendered outside other windows for modal to work)
         if (mainInterface != null && mainInterface.getFileMenuHandler() != null) {
             safeRender(() -> mainInterface.getFileMenuHandler().getUnsavedChangesDialog().render(),

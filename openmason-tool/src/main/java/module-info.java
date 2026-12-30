@@ -113,16 +113,10 @@ module com.openmason {
     exports com.openmason.main.systems.services;
     exports com.openmason.main.systems.menus.mainHub.model;
     exports com.openmason.main.systems.menus;
-    exports com.openmason.main.systems.menus.dialogs;      // shared dialog widgets plugin asset editors build on
-    // ...and what the Stonebreak plugin's SBO/SBE game-data sections and asset tools build on (#431):
-    // dialog widgets + numeric-id validation, the Mortar widget kit and Skija bridge, the active game
-    // target, the asset catalog, model state and the main-thread executor.
+    // ...and what a game's asset tools build on (Stonebreak's sbo_* / sbe_* and its lens): numeric-id validation,
+    // the FX its bindings may name, the active game target, model state and the main-thread executor.
     exports com.openmason.main.systems.menus.dialogs.validation;
-    exports com.openmason.main.systems.mortar.core;
-    exports com.openmason.main.systems.mortar.paint;
-    exports com.openmason.main.systems.mortar.parts;
-    exports com.openmason.main.systems.mortar.theme;
-    exports com.openmason.main.systems.skija;
+    exports com.openmason.main.systems.particles;
     exports com.openmason.main.systems.target;
     exports com.openmason.main.systems.stateHandling;
     exports com.openmason.main.systems.threading;

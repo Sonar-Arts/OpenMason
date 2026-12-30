@@ -4,6 +4,7 @@
 #include <array>
 #include <charconv>
 #include <format>
+#include <span>
 #include <stdexcept>
 
 namespace mason::editor {
@@ -129,6 +130,56 @@ ResourceRoot resources(Fields& f, const std::shared_ptr<const PluginSource>& who
     }
     r.finish();
     return root;
+}
+
+// The fields of a container's manifest, or of an element in a list of it.
+AssetContainer::Fields container_fields(Fields& f, std::span<const std::string_view> words) {
+    const Value* v = f.field("fields");
+    if (!v || !v->object() || v->object()->empty()) throw std::invalid_argument(f.at("fields") + " must be an object with fields");
+    for (const auto& [key, e] : *v->object()) {
+        const std::string where = f.at("fields") + "/" + key;
+        if (key == "extensions") throw std::invalid_argument(where + " stays as it is, at the end");
+        if (e.object() && (e.object()->size() != 1 || !e.find("keep"))) throw std::invalid_argument(where + " may only be {\"keep\": ..}");
+        std::string_view word = e.string() ? std::string_view(*e.string()) : "";
+        if (!word.starts_with('$')) continue;
+        if (word.ends_with('?')) word.remove_suffix(1);
+        if (std::ranges::find(words, word) == words.end()) throw std::invalid_argument(where + ": nothing is called " + std::string(word));
+    }
+    return *v->object();
+}
+
+AssetContainer::Rows container_rows(Fields& f, std::string_view key) {
+    const Value* v = f.field(key);
+    if (!v) return {};
+    Fields l(*v, f.at(key));
+    AssetContainer::Rows out;
+    out.folder = l.required("folder");
+    if (!out.folder.ends_with('/')) throw std::invalid_argument(l.at("folder") + " must end with a slash");
+    out.model = l.text("model");
+    out.texture = l.text("texture");
+    out.mesh = l.text("mesh");
+    out.clip = l.text("clip");
+    out.choose_loop = l.flag("chooseLoop", false);
+    out.fields = container_fields(l, AssetContainer::kRowWords);
+    l.finish();
+    return out;
+}
+
+// {"export": 200, "editor": 300}: places, -1 for what is not named.
+template <std::size_t N>
+void places(Fields& f, std::string_view key, const std::array<std::pair<const char*, int*>, N>& into) {
+    const Value* v = f.field(key);
+    if (!v) return;
+    Fields p(*v, f.at(key));
+    for (const auto& [name, place] : into) *place = p.integer(name, -1);
+    p.finish();
+}
+
+std::vector<std::string> pointers(Fields& f, std::string_view key) {
+    std::vector<std::string> out = f.texts(key);
+    if (out.empty()) throw std::invalid_argument(f.at(key) + " is missing");
+    if (!std::ranges::all_of(out, [](const std::string& p) { return p.starts_with('/'); })) throw std::invalid_argument(f.at(key) + " must be a JSON pointer");
+    return out;
 }
 
 // A plugin's files: beside its manifest, and all of them.
@@ -260,6 +311,18 @@ const std::pair<std::string_view, Handler> kKinds[] = {
          if (p.schema.type != Schema::Type::object) throw std::invalid_argument(f.at("schema") + " must describe an object");
          into.preference_pages.add(owner, std::move(p));
      }},
+    {"assetForms",  // before the sections that name one
+     [](Fields& f, const std::string& owner, const Files& files, Contributions& into) {
+         AssetForms a;
+         a.id = f.required("id");
+         for (const std::string& file : f.texts("files")) {
+             auto text = files.own->read(file);
+             if (!text) throw std::invalid_argument("the plugin has no " + file);
+             a.scripts.emplace_back(owner + "/" + file, std::move(*text));
+         }
+         if (a.scripts.empty()) throw std::invalid_argument(f.at("files") + " is missing");
+         into.asset_forms.add(owner, std::move(a));
+     }},
     {"assetSections",
      [](Fields& f, const std::string& owner, const Files& files, Contributions& into) {
          AssetSection s;
@@ -278,7 +341,106 @@ const std::pair<std::string_view, Handler> kKinds[] = {
              })) {
              throw std::invalid_argument(f.at("pointer") + " must be /extensions/<key> for omfx");
          }
+         s.form = f.text("form");
+         const std::string place = f.text("place", "tab");
+         if (place != "tab" && place != "metadata") throw std::invalid_argument(f.at("place") + " must be tab or metadata");
+         s.metadata = place == "metadata";
+         if (const auto in = f.texts("in"); !in.empty()) {
+             s.in_editor = std::ranges::find(in, "editor") != in.end();
+             s.in_export = std::ranges::find(in, "export") != in.end();
+             if (static_cast<std::size_t>(s.in_editor) + static_cast<std::size_t>(s.in_export) != in.size()) throw std::invalid_argument(f.at("in") + " knows editor and export");
+         }
+         const auto has = [&](const AssetForms* forms) { return into.asset_forms.owner_of(forms->id) == owner; };
+         if (!s.form.empty() && !std::ranges::any_of(std::as_const(into.asset_forms).all(), has)) throw std::invalid_argument(f.at("form") + ": the plugin has no assetForms");
          into.asset_sections.add(owner, std::move(s));
+     }},
+    {"assetContainers",
+     [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
+         AssetContainer c;
+         c.id = f.required("fileType");
+         c.name = f.required("name");
+         c.noun = f.text("noun", c.noun);
+         c.manifest = f.text("manifest", c.manifest);
+         c.model = f.text("model");
+         c.texture = f.text("texture");
+         c.mesh = f.text("mesh");
+         c.character = f.text("character");
+         c.sounds = f.text("sounds");
+         c.fields = container_fields(f, AssetContainer::kWords);
+         c.states = container_rows(f, "states");
+         c.variants = container_rows(f, "variants");
+         if (const Value* gather = f.field("gather")) {
+             Fields g(*gather, f.at("gather"));
+             c.gather_into = pointers(g, "into").front();
+             c.gathered = g.texts("fields");
+             g.finish();
+         }
+         const auto need_model = f.texts("needModel");
+         for (auto& [type, title] : f.pairs("types")) {
+             const bool needs = std::ranges::find(need_model, type) != need_model.end();
+             c.types.push_back({std::move(type), std::move(title), needs});
+         }
+         c.texture_type = f.text("textureType");
+         c.folder_by = f.text("folderBy");
+         c.open_in = f.text("openIn");
+         c.file_name = f.text("fileName", c.file_name);
+         c.id_list = f.text("idList");
+         if (const Value* example = f.field("example")) {
+             Fields e(*example, f.at("example"));
+             c.example_id = e.text("id");
+             c.example_name = e.text("name");
+             e.finish();
+         }
+         places<5>(f, "tabs", {{{"states", &c.states_tab}, {"variants", &c.variants_tab}, {"sounds", &c.sounds_tab}, {"fx", &c.fx_tab}, {"character", &c.character_tab}}});
+         places<2>(f, "menu", {{{"export", &c.export_order}, {"editor", &c.editor_order}}});
+         places<2>(f, "textureMenu", {{{"export", &c.texture_export_order}, {"editor", &c.texture_editor_order}}});
+         if (c.model.empty() && c.texture.empty()) throw std::invalid_argument(f.at("model") + " or texture is missing");
+         if ((c.states_tab >= 0 && !c.states.there()) || (c.variants_tab >= 0 && !c.variants.there()) || (c.character_tab >= 0 && c.character.empty())) {
+             throw std::invalid_argument(f.at("tabs") + " names something the container does not have");
+         }
+         // What a tab edits has to have a place in the manifest, or a save would lose it.
+         const std::initializer_list<std::pair<int, std::string_view>> tabs{{c.states_tab, "$states"}, {c.variants_tab, "$variants"}, {c.sounds_tab, "$sounds"}, {c.fx_tab, "$fx"}, {c.character_tab, "$character"}};
+         for (const auto& [order, word] : tabs) {
+             const auto fills = [&](const auto& field) { return field.second.string() && (*field.second.string() == word || *field.second.string() == std::string(word) + "?"); };
+             if (order >= 0 && !std::ranges::any_of(c.fields, fills)) throw std::invalid_argument(f.at("tabs") + ": no field is " + std::string(word));
+         }
+         if (c.sounds_tab >= 0 && !c.sounds.ends_with('/')) throw std::invalid_argument(f.at("sounds") + " must be a folder, with a slash at its end");
+         if (!into.file_types.find(c.id)) throw std::invalid_argument("no file type " + c.id);
+         into.asset_containers.add(owner, std::move(c));
+     }},
+    {"numericIds",
+     [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
+         NumericIds n;
+         n.id = f.required("id");
+         n.title = f.required("title");
+         n.file_type = f.required("fileType");
+         n.type = lower(f.required("type"));
+         n.folder = lower(f.required("folder"));
+         n.number = pointers(f, "number");
+         n.first = f.integer("first", 1);
+         n.textures_only = f.flag("texturesOnly", false);
+         n.warning = f.text("warning");
+         if (const Value* reserved = f.field("reserved")) {
+             if (!reserved->array()) throw std::invalid_argument(f.at("reserved") + " must be a list");
+             for (const Value& e : *reserved->array()) {
+                 Fields r(e, f.at("reserved"));
+                 n.reserved.push_back({r.integer("number", -1), r.required("object"), r.text("name")});
+                 if (n.reserved.back().number < 0) throw std::invalid_argument(r.at("number") + " is missing");
+                 r.finish();
+             }
+         }
+         if (!into.file_types.find(n.file_type)) throw std::invalid_argument("no file type " + n.file_type);
+         into.numeric_ids.add(owner, std::move(n));
+     }},
+    {"objectGroups",
+     [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
+         ObjectGroups g;
+         g.id = f.required("id");
+         g.title = f.required("title");
+         g.label = f.text("label", "group");
+         g.prefix = f.required("prefix");
+         g.pointers = pointers(f, "pointer");
+         into.object_groups.add(owner, std::move(g));
      }},
     {"heldItems",
      [](Fields& f, const std::string& owner, const Files&, Contributions& into) {
@@ -372,6 +534,10 @@ const std::pair<std::string_view, Handler> kKinds[] = {
 
 }  // namespace
 
+bool AssetContainer::Rows::own() const {
+    return std::ranges::any_of(fields, [](const auto& f) { return f.second.string() && f.second.string()->starts_with("$file"); });
+}
+
 const FileType* Contributions::type_of(const fs::path& file) const {
     const std::string extension = lower(to_utf8(file.extension()));
     for (const FileType* t : file_types.all()) {
@@ -412,6 +578,10 @@ void Contributions::remove_owner(std::string_view owner) {
     fx_containers.remove_owner(owner);
     texture_containers.remove_owner(owner);
     ui_hosts.remove_owner(owner);
+    asset_containers.remove_owner(owner);
+    numeric_ids.remove_owner(owner);
+    object_groups.remove_owner(owner);
+    asset_forms.remove_owner(owner);
 }
 
 std::optional<ApiVersion> ApiVersion::parse(std::string_view text) {

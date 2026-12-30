@@ -1,0 +1,62 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:stone_pickaxe",
+  "objectName" : "Stone Pickaxe",
+  "objectType" : "item",
+  "objectPack" : "default",
+  "checksum" : "d2dd5d726efe28d6480b02a1a335b8f50bdf21c9b87fb46d4c63cf9fb6a3662f",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Sonar Arts",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-08-23T00:28:27.095863398Z",
+  "omoFile" : null,
+  "textureFile" : "texture.omt",
+  "rendering" : {
+    "renderLayer" : "CUTOUT",
+    "transparent" : true
+  },
+  "states" : null,
+  "defaultState" : null,
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 1029,
+        "hardness" : 0.0,
+        "solid" : false,
+        "breakable" : true,
+        "atlasX" : -1,
+        "atlasY" : -1,
+        "flower" : false,
+        "stackable" : false,
+        "maxStackSize" : 1,
+        "category" : "TOOLS",
+        "placeable" : false
+      },
+      "recipes" : {
+        "assembly" : [ {
+          "ingredients" : [ {
+            "item" : "stonebreak:cobblestone",
+            "count" : 3
+          }, {
+            "item" : "stonebreak:stick",
+            "count" : 2
+          } ],
+          "outputCount" : 1
+        } ]
+      },
+      "tool" : {
+        "toolClass" : "pickaxe",
+        "tier" : 1,
+        "speedMultiplier" : 0.2,
+        "materials" : [ "stone", "ore", "crystal", "ice" ]
+      },
+      "weapon" : {
+        "group" : "one_handed",
+        "damageType" : "piercing",
+        "dice" : "2",
+        "swingSeconds" : 0.6
+      }
+    }
+  }
+}

@@ -39,12 +39,12 @@ A decline is `reason: user_declined|timeout|busy|prompt_unavailable`, never a pr
   `model_save {file_path}`; `open` then loads it (unsaved work asks); `dry_run` returns only the stats (quads,
   triangles, quads_by_direction, bounds).
 - `sbo_export` / `sbe_export`: current model → new asset. The .omo is saved first when needed (may open the
-  sheet), parameters get the export windows' defaults (next free `numericId`, free atlas slot), the result is
-  handed to the SBO/SBE editor window like the UI export. Source files inside `params` (clips, override models,
+  sheet), parameters get the editor's defaults (next free `numericId`, free atlas slot), the result becomes
+  the open draft of its kind. Source files inside `params` (clips, override models,
   sound samples) must live inside a root.
-- `sbo_editor_open/get/set/save`, `sbe_editor_*`: drive the editor windows the user sees. `get` returns the
+- `sbo_editor_open/get/set/save`, `sbe_editor_*`: one open draft of each kind; no window shows it. `get` returns the
   draft manifest; `set` patches metadata / gameProperties / sounds / drops / tool (states and embedded bytes stay);
-  `save` validates like the Save button and writes through the sandbox — a shipped asset is under `target:`, so it asks.
+  `save` validates like the editor and writes through the sandbox — a shipped asset is under `target:`, so it asks.
 
 **`sbo_export` params** — `objectId`, `objectName`, `objectType` (block|item|entity|decoration|particle|other),
 `objectPack`, `author`, `description`, `gameProperties{numericId, hardness, solid, breakable, atlasX, atlasY,
@@ -53,7 +53,7 @@ loop?: clip_default|loop|once}]`, `defaultState`, `sounds[{event, file?|resource
 variation}]`, `drops{drops[{objectId, min, max, chance}], toolOverrides[{tool, drops[]}]}` (`"drops": []` =
 drops nothing; absent = game default), `tool{toolClass, tier (int or wood|stone|iron|diamond), speedMultiplier
 (hardness ×, lower = faster), materials[], durability?, attackDamage?}` (items; speeds up blocks whose
-`gameProperties.material` is listed when `tier >= requiredTier`). Missing fields get the export window's defaults: next free `numericId`,
+`gameProperties.material` is listed when `tier >= requiredTier`). Missing fields get the editor's defaults: next free `numericId`,
 a free atlas slot, `<namespace>:<slug>` id (the game target's namespace), the OS user as author.
 
 **Texture-only SBO** — `sbo_export` with `source: "texture"`: the payload is
@@ -62,7 +62,7 @@ open) or an explicit `omt` path inside a root (implies the texture source). `obj
 `block`/`entity` are refused (they need a model). Items need `numericId > 0` (next free item id by default).
 `gameProperties` merge over sprite defaults: hardness 0, not solid, CUTOUT + transparent, no atlas tile,
 `maxStackSize` 64, `TOOLS`, not placeable. `states[{name, omt?}]` take `.omt` sources and no `clip`.
-Exports into the target's item folder and opens in the SBO editor.
+Exports into the target's item folder; the result becomes the `sbo_editor_*` draft.
 
 **`sbe_export` params** — `objectId`, `objectName`, `entityType` (mob|npc|projectile|vehicle|other), `objectPack`,
 `author`, `description`, `states[{name, model?, clip?}]`, `variants[{name, model?}]`, `sounds[…]`.

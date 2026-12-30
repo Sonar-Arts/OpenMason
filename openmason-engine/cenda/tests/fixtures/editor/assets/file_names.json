@@ -1,0 +1,91 @@
+[ {
+  "name" : "oak planks",
+  "sbo" : "SB_Oak_Planks.sbo",
+  "sbe" : "SB_Oak_Planks.sbe",
+  "withoutTarget" : "Oak_Planks.sbo"
+}, {
+  "name" : "Oak Planks",
+  "sbo" : "SB_Oak_Planks.sbo",
+  "sbe" : "SB_Oak_Planks.sbe",
+  "withoutTarget" : "Oak_Planks.sbo"
+}, {
+  "name" : " oak  planks ",
+  "sbo" : "SB_Oak_Planks.sbo",
+  "sbe" : "SB_Oak_Planks.sbe",
+  "withoutTarget" : "Oak_Planks.sbo"
+}, {
+  "name" : "SB_Oak_Door",
+  "sbo" : "SB_SB_Oak_Door.sbo",
+  "sbe" : "SB_SB_Oak_Door.sbe",
+  "withoutTarget" : "SB_Oak_Door.sbo"
+}, {
+  "name" : "sb_oak",
+  "sbo" : "SB_Sb_Oak.sbo",
+  "sbe" : "SB_Sb_Oak.sbe",
+  "withoutTarget" : "Sb_Oak.sbo"
+}, {
+  "name" : "",
+  "sbo" : "object.sbo",
+  "sbe" : "entity.sbe",
+  "withoutTarget" : "object.sbo"
+}, {
+  "name" : "  ",
+  "sbo" : "object.sbo",
+  "sbe" : "entity.sbe",
+  "withoutTarget" : "object.sbo"
+}, {
+  "name" : "---",
+  "sbo" : "object.sbo",
+  "sbe" : "entity.sbe",
+  "withoutTarget" : "object.sbo"
+}, {
+  "name" : "a",
+  "sbo" : "SB_A.sbo",
+  "sbe" : "SB_A.sbe",
+  "withoutTarget" : "A.sbo"
+}, {
+  "name" : "ÄPFEL und birnen",
+  "sbo" : "SB_ÄPFEL_Und_Birnen.sbo",
+  "sbe" : "SB_ÄPFEL_Und_Birnen.sbe",
+  "withoutTarget" : "ÄPFEL_Und_Birnen.sbo"
+}, {
+  "name" : "café-au-lait",
+  "sbo" : "SB_Café_Au_Lait.sbo",
+  "sbe" : "SB_Café_Au_Lait.sbe",
+  "withoutTarget" : "Café_Au_Lait.sbo"
+}, {
+  "name" : "3d thing",
+  "sbo" : "SB_3d_Thing.sbo",
+  "sbe" : "SB_3d_Thing.sbe",
+  "withoutTarget" : "3d_Thing.sbo"
+}, {
+  "name" : "x.y.z",
+  "sbo" : "SB_X_Y_Z.sbo",
+  "sbe" : "SB_X_Y_Z.sbe",
+  "withoutTarget" : "X_Y_Z.sbo"
+}, {
+  "name" : "oak_",
+  "sbo" : "SB_Oak.sbo",
+  "sbe" : "SB_Oak.sbe",
+  "withoutTarget" : "Oak.sbo"
+}, {
+  "name" : "_oak",
+  "sbo" : "SB_Oak.sbo",
+  "sbe" : "SB_Oak.sbe",
+  "withoutTarget" : "Oak.sbo"
+}, {
+  "name" : "日本 語",
+  "sbo" : "SB_日本_語.sbo",
+  "sbe" : "SB_日本_語.sbe",
+  "withoutTarget" : "日本_語.sbo"
+}, {
+  "name" : "iron'sWord",
+  "sbo" : "SB_Iron_SWord.sbo",
+  "sbe" : "SB_Iron_SWord.sbe",
+  "withoutTarget" : "Iron_SWord.sbo"
+}, {
+  "name" : "Ünder/score\\back",
+  "sbo" : "SB_Ünder_Score_Back.sbo",
+  "sbe" : "SB_Ünder_Score_Back.sbe",
+  "withoutTarget" : "Ünder_Score_Back.sbo"
+} ]

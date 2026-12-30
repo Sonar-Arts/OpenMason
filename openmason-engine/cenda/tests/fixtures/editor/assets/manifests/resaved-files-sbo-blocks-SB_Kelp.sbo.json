@@ -1,0 +1,88 @@
+{
+  "version" : "1.13",
+  "objectId" : "stonebreak:kelp",
+  "objectName" : "Kelp",
+  "objectType" : "block",
+  "objectPack" : "Stonebreak_Nature",
+  "checksum" : "04fc2ba57bb7d9810c6ea774a6880ddef222c8e700fe267eee7f2d8f04ce5f69",
+  "checksumAlgorithm" : "SHA-256",
+  "author" : "Sonar_Arts-Johnny",
+  "description" : "Recorded from the Java editor: \"quotes\", a \\ and\na second line.",
+  "createdAt" : "2026-12-26T23:00:00Z",
+  "omoFile" : "model.omo",
+  "textureFile" : null,
+  "rendering" : {
+    "renderLayer" : "CUTOUT",
+    "transparent" : true
+  },
+  "states" : [ {
+    "name" : "Sprout",
+    "file" : "states/Sprout/model.omo",
+    "model" : true,
+    "checksum" : "6c26c51f775a56f9acb4caa8eef35a6b54a6fc43724bf47480dcde619bd6611b",
+    "animation" : null
+  }, {
+    "name" : "Upper_Tip",
+    "file" : "states/Upper_Tip/model.omo",
+    "model" : true,
+    "checksum" : "04fc2ba57bb7d9810c6ea774a6880ddef222c8e700fe267eee7f2d8f04ce5f69",
+    "animation" : null
+  }, {
+    "name" : "Base",
+    "file" : "states/Base/model.omo",
+    "model" : true,
+    "checksum" : "a16477894b73c2c62b8bd97158d0aa74f4bedd914b1de55de774179572a22acf",
+    "animation" : null
+  }, {
+    "name" : "Stem",
+    "file" : "states/Stem/model.omo",
+    "model" : true,
+    "checksum" : "a16477894b73c2c62b8bd97158d0aa74f4bedd914b1de55de774179572a22acf",
+    "animation" : null
+  } ],
+  "defaultState" : "Upper_Tip",
+  "sounds" : null,
+  "extensions" : {
+    "stonebreak:gameplay" : {
+      "gameProperties" : {
+        "numericId" : 113,
+        "hardness" : 0.1,
+        "solid" : false,
+        "breakable" : true,
+        "atlasX" : -1,
+        "atlasY" : -1,
+        "flower" : true,
+        "stackable" : true,
+        "maxStackSize" : 64,
+        "category" : "BLOCKS",
+        "placeable" : true,
+        "material" : "plant"
+      },
+      "multipart" : [ {
+        "state" : "Sprout",
+        "when" : {
+          "up" : "!same",
+          "down" : "!same"
+        }
+      }, {
+        "state" : "Upper_Tip",
+        "when" : {
+          "up" : "!same",
+          "down" : "same"
+        }
+      }, {
+        "state" : "Base",
+        "when" : {
+          "up" : "same",
+          "down" : "!same"
+        }
+      }, {
+        "state" : "Stem",
+        "when" : {
+          "up" : "same",
+          "down" : "same"
+        }
+      } ]
+    }
+  }
+}
