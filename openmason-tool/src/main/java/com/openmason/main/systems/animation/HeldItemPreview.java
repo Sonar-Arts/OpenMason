@@ -18,7 +18,8 @@ import java.util.function.Supplier;
  * A held item in the Animation / Animation Graph previews (normal and Eyes view): the item a game's
  * {@link HeldItemProvider} names, on the character socket its mount names, resolved on the pose the preview draws
  * (the Eyes view's lens-pulled first-person pose included, so it lands where the game draws it) and drawn by the
- * provider. Sockets = the model's attachment points + its character's sockets ({@link EntitySockets#build}). GL
+ * provider. The list to choose from is the C++ editor's (OpenMason #214); this serves {@code viewport_held} until those tools
+ * move there (#9). Sockets = the model's attachment points + its character's sockets ({@link EntitySockets#build}). GL
  * thread.
  */
 public final class HeldItemPreview implements AutoCloseable {
@@ -135,28 +136,6 @@ public final class HeldItemPreview implements AutoCloseable {
         socketsGeometry = geometry;
         socketsCharacter = character;
         return sockets;
-    }
-
-    /** The "Held" combo of a preview's toggle row: none + every provider's items (provider-grouped when several). */
-    public void renderCombo(String id) {
-        List<HeldItemProvider> all = providers();
-        if (all.isEmpty()) return;
-        String current = active() ? selectedLabel() : "(empty hands)";
-        imgui.ImGui.setNextItemWidth(170f);
-        if (imgui.ImGui.beginCombo("Held##" + id, current)) {
-            if (imgui.ImGui.selectable("(empty hands)", !active())) select(null);
-            for (HeldItemProvider p : all) {
-                if (all.size() > 1) imgui.ImGui.separatorText(p.label());
-                for (HeldItemProvider.Item item : p.items()) {
-                    boolean on = active() && p.id().equals(providerId) && item.id().equals(itemId);
-                    if (imgui.ImGui.selectable(item.label() + "##" + p.id() + ":" + item.id(), on)) {
-                        select(p.id() + ":" + item.id());
-                    }
-                }
-            }
-            imgui.ImGui.endCombo();
-        }
-        if (problem != null && imgui.ImGui.isItemHovered()) imgui.ImGui.setTooltip("Held: " + problem);
     }
 
     /** Why the last draw drew nothing although an item is held (null otherwise). */

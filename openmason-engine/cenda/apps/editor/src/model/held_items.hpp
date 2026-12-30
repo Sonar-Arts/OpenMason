@@ -20,8 +20,9 @@ public:
     struct Listed {
         std::string id, label;  // id: "<the contribution's>:<the file's name>"
         std::string path;       // in the game's resources
+        std::string group;      // the contribution's title
     };
-    // Of the active game, by their labels. Reads each file, once for a game.
+    // Of the active game: one contribution after the other, each by its labels. Reads each file, once for a game.
     const std::vector<Listed>& list();
     bool any() const;  // the active game has some; reads nothing
     // Null when there is no such item, or it cannot be held: `problem` says why. It is read once.

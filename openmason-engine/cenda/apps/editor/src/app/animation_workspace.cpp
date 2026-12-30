@@ -448,26 +448,8 @@ void AnimationWorkspace::draw_picture(OpenAnimation& a, const Lens& camera) {
     viewport_->render(width, height, Camera(), {scenes, shown}, options);
 }
 
-void AnimationWorkspace::draw_held_choice() {
-    HeldItems& items = held_.items();
-    if (!items.any()) return;
-    const auto& all = items.list();
-    const auto now = std::ranges::find(all, held_.holding(), &HeldItems::Listed::id);
-    const char* const none = "(empty hands)";
-    ImGui::SetNextItemWidth(points(170));
-    if (ImGui::BeginCombo("Held##animation", held_.holding().empty() ? none : now == all.end() ? held_.holding().c_str() : now->label.c_str())) {
-        if (ImGui::Selectable(none, held_.holding().empty())) held_.hold({});
-        for (const HeldItems::Listed& i : all) {
-            if (ImGui::Selectable((i.label + "###" + i.id).c_str(), i.id == held_.holding())) held_.hold(i.id);
-        }
-        ImGui::EndCombo();
-    }
-    if (!held_.holding().empty() && !held_.problem().empty() && ImGui::IsItemHovered()) ImGui::SetTooltip("Held: %s", held_.problem().c_str());
-    ImGui::SameLine();
-}
-
 void AnimationWorkspace::draw_view_toggles(OpenAnimation& a) {
-    draw_held_choice();
+    held_.draw_choice("animation");
     ImGui::Checkbox("Mesh", &mesh_);
     ImGui::SameLine();
     ImGui::Checkbox("Skeleton", &skeleton_);

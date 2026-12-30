@@ -158,11 +158,13 @@ struct HeldItemSource {
     std::string id, title;
     std::string folder;             // of the target's: "sbo.item"
     HeldPlace frame;                // of an item's model, in the frame that is held
+    bool fit = false;               // before that: its middle on the origin, its longest side 1
     std::vector<std::string> grip;  // pointers into an item's manifest: the first that is there
     // For an item without one: from a file in the resources, by the first rule that fits.
     std::string defaults_file;
     struct Default {
         std::vector<std::string> when;  // pointers into the item's manifest, one of which must be there; empty: always
+        std::vector<std::pair<std::string, std::string>> is;  // and what such pointers must all say
         std::string grip;               // a pointer into the file
     };
     std::vector<Default> defaults;

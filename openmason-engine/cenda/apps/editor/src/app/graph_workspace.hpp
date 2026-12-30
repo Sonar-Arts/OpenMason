@@ -44,7 +44,7 @@ public:
     static constexpr int kLayoutVersion = 2;
 
     GraphWorkspace(const Contributions& known, const GameTargets& targets, const ProjectSession& session, const Preferences&, SaveFlow& saving)
-        : known_(known), session_(session), saving_(saving), held_(known, targets), items_(known, targets) {}
+        : known_(known), session_(session), saving_(saving), held_(known, targets) {}
 
     void create();
     OpenGraph* active() const { return static_cast<OpenGraph*>(documents_.active()); }
@@ -83,7 +83,6 @@ private:
     void draw_machine_menu(OpenGraph& g, const GraphState::Machine& m);
     void draw_blend(OpenGraph& g);
     void draw_preview(OpenGraph& g);
-    void draw_held();
     void draw_character(OpenGraph& g);
     // graph_panels.cpp
     void draw_message(OpenGraph& g);
@@ -112,7 +111,6 @@ private:
     DocumentSet documents_;
     ViewportPanel panel_;
     HeldView held_;
-    HeldItems items_;  // what the list of the preview offers
     std::string new_parameter_, new_slot_, new_mask_, character_;
     std::string renaming_, new_name_;  // "param:speed"; "" = nothing
     int shown_in_ = -2;  // the last frame it was shown in

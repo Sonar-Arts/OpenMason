@@ -630,7 +630,7 @@ void broken_plugins() {
     plugin("l-good", R"(, "logic": "logic.lua", "contributes": {"fileTypes": [{"id": "x", "name": "X", "extension": ".x"}]})",
            "assert(io == nil and os == nil and require == nil)\n"
            "local ok, why = pcall(mason.no.such)\nassert(not ok and why:find('no.such'))\n"
-           "assert(mason.editor.info().api == '1.5' and mason.texture.current() == nil)\n"
+           "assert(mason.editor.info().api == '1.6' and mason.texture.current() == nil)\n"
            "mason.on('boom', function() error('boom') end)\nmason.on('big', function(p) assert(#p.text == 100000) end)");
     plugin("p-texture", R"(, "contributes": {"textureActions": [{"command": "nobody.has"}]})");
     plugin("q-texture", R"(, "logic": "logic.lua", "contributes": {"commands": [{"id": "q.pack", "title": "Pack"}],
@@ -672,7 +672,7 @@ void broken_plugins() {
 std::string refused_manifest(const std::string& contributes) {
     const TempFolder folder;
     fs::create_directories(folder / "plugins/p");
-    put(folder / "plugins/p/plugin.json", R"({"id": "p", "version": "1", "api": "1.5", "contributes": )" + contributes + "}");
+    put(folder / "plugins/p/plugin.json", R"({"id": "p", "version": "1", "api": "1.6", "contributes": )" + contributes + "}");
     put(folder / "plugins/p/forms.lua", "mason.form('f', {})");
     Editor e(folder / "settings");
     e.host.load({folder / "plugins"});
@@ -694,6 +694,9 @@ void asset_contributions() {
     CHECK(container(R"("model": "m.omo", "states": {"folder": "s/", "fields": {"name": "$id"}}, )" + fields).contains("nothing is called $id"));
     CHECK(container(R"("model": "m.omo", "gather": {"into": "game", "fields": ["a"]}, )" + fields).contains("JSON pointer"));
 
+    const auto held = [](const std::string& more) { return refused_manifest(R"({"heldItems": [{"id": "h", "title": "H", "folder": "x", )" + more + "}]}"); };
+    CHECK(held(R"("grip": "/held")").empty() && held(R"("frame": {"fit": true}, "defaults": {"file": "g.json", "grips": [{"is": {"/a": "b"}, "grip": "/c"}]})").empty());
+    CHECK(held(R"("grip": "/held", "frame": {"fit": 1})").contains("fit") && held(R"("defaults": {"file": "g", "grips": [{"is": "b", "grip": "/c"}]})").contains("is"));
     const auto beside = [](const std::string& more) { return refused_manifest(R"({"fileTypes": [{"id": "box", "name": "Box", "extension": ".box"}], )" + more + "}"); };
     const std::string number = R"("numericIds": [{"id": "n", "title": "Boxes", "fileType": "box", "type": "box", "folder": "box", "number": )";
     CHECK(beside(number + R"("/n"}])").empty() && beside(number + R"("n"}])").contains("JSON pointer") && beside(number + R"("/n", "reserved": [{"object": "a"}]}])").contains("number"));
@@ -1723,12 +1726,76 @@ void animation_document(const fs::path& project, const Contributions& known) {
     CHECK(value_at({}, 1) == 0 && value_at({{1, 2}, {3, 6}}, 0) == 2 && value_at({{1, 2}, {3, 6}}, 2) == 4 && value_at({{1, 2}, {3, 6}}, 9) == 6);
 }
 
+// A matrix of the Java side, for the model as it is in its file: there a block is drawn as a mesh in the middle of its cube, as large as that.
+HeldItem::Matrix fitted(const std::string& item, const Value& recorded) {
+    HeldItem::Matrix m{};
+    for (std::size_t i = 0; i < 16; ++i) m[i] = static_cast<float>(recorded.at_pointer("/" + std::to_string(i)).as_number(1e9));
+    const bool door = item.ends_with("SB_Oak_Door"), slab = item.ends_with("SB_Oak_Slab");  // 1 x 2 x 0.1 from a corner; the lower half
+    const float scale = door ? 0.5f : 1;
+    const std::array<float, 3> by = door ? std::array{-0.25f, -0.5f, -0.025f} : slab ? std::array{0.f, 0.25f, 0.f} : std::array<float, 3>{};
+    for (std::size_t r = 0; r < 3; ++r) {
+        for (std::size_t c = 0; c < 3; ++c) m[12 + r] += m[c * 4 + r] * by[c];
+        for (std::size_t c = 0; c < 3; ++c) m[c * 4 + r] *= scale;
+    }
+    return m;
+}
+
+bool same_place(const HeldItem::Matrix& a, const HeldItem::Matrix& b) {
+    return std::ranges::equal(a, b, [](float x, float y) { return std::abs(x - y) < 1e-4f; });
+}
+
+// The items in SB_Player's hands, in a clip and from its eyes: HeldItemStepsFixtureTest (openmason-tool) recorded where the Java editor has them.
+void held_by_player(Editor& e, const fs::path& project) {
+    std::string error;
+    put(project / "Clips/strike.omanim", *open_archive(kGame / "sbe/Mobs/SB_Player.sbe", &error)->read("states/strike/clip.omanim"));
+    CharacterDocument c(project / "Models/player.omo", project, e.known);
+    c.auto_map();
+    for (const char* socket : {"grip_r", "grip_l", "eyes"}) {
+        c.edit("Place", {}, [&](cc_char* d) { return cc_char_place_standard_socket(d, c.rig(), socket); });
+    }
+    CHECK(c.save_as(project / "Characters/holds.omchar", &error) == SaveResult::saved);
+    const AnimationDocument strike({project / "Clips/strike.omanim", {}, {}}, project / "Characters/holds.omchar", project, e.known);
+    AnimationPlayer player(strike);
+    HeldItems items(e.known, e.targets);
+    const Value recorded = *parse_json(*read_file(kFixtures / "held_items/places.json"));
+    std::size_t compared = 0;
+    for (const Value& at : *recorded.array()) {
+        const Array& view = *at["view"].array();
+        const auto number = [&](std::size_t i) { return static_cast<float>(view[i].as_number(0)); };
+        player.seek(number(0));
+        player.pose();
+        const float* skin = player.skin();
+        EyesView eyes;
+        if (view.size() > 1) {
+            eyes.yaw = number(1), eyes.pitch = number(2), eyes.fov = number(3);
+            CHECK(eyes.look(strike.model(), skin, player.world(), [&](const float* base, auto& s, auto& w) { return player.pose_again(base, s, w); }, 1.5f));
+            skin = eyes.skin();
+        }
+        for (const auto& [id, matrix] : *at["items"].object()) {
+            const auto item = items.find(id, &error);
+            const auto held = item ? held_at(*item, strike.model(), skin, &error) : std::nullopt;
+            if (held && same_place(*held, fitted(id, matrix))) ++compared;
+            else std::fprintf(stderr, "%s is elsewhere, view %zu: %s\n", id.c_str(), view.size(), error.c_str()), ++failures;
+        }
+    }
+    CHECK(compared == 4 * items.list().size());
+}
+
 // What a game's plugin says can be held, on the hand of a character.
 void held_items(Editor& e, const fs::path& project) {
     const fs::path game = kFixtures / "held_items";  // some of the game's own files
     put(project.parent_path() / "settings/stonebreak.properties", write_properties({{"resources", to_utf8(fs::absolute(game))}}, ""));
     HeldItems items(e.known, e.targets);
-    CHECK(items.any() && items.list().size() == 4 && std::ranges::is_sorted(items.list(), {}, [](const auto& l) { return lower(l.label); }));
+    // What the Java side says of each: its name, its socket, and where it is on that.
+    const Value java = *parse_json(*read_file(game / "java.json"));
+    CHECK(items.any() && items.list().size() == java.object()->size());
+    CHECK(std::ranges::is_sorted(items.list(), {}, [](const auto& l) { return std::pair(l.group == "Stonebreak blocks", lower(l.label)); }));
+    CHECK(items.list().front().group == "Stonebreak items" && items.list().back().group == "Stonebreak blocks");
+    for (const HeldItems::Listed& l : items.list()) {
+        const auto item = items.find(l.id, nullptr);
+        CHECK(item && java[l.id]["label"].as_string() == l.label && java[l.id]["socket"].as_string() == item->socket);
+        CHECK(item && same_place(item->offset, fitted(l.id, java[l.id]["offset"])));
+    }
     std::string problem;
     const auto staff = items.find("stonebreak.held:SB_Staff", &problem), sword = items.find("stonebreak.held:SB_Sword", &problem);
     CHECK(staff && sword && problem.empty() && staff->socket == "grip_r" && sword->socket == "grip_r" && !sword->model.positions.empty());
@@ -1799,6 +1866,7 @@ void animations() {
     animation_steps(project, e.known);
     animation_document(project, e.known);
     held_items(e, project);
+    held_by_player(e, project);
     point_drag();
 }
 

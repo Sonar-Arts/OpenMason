@@ -400,7 +400,7 @@ if(TARGET mason_editor_app)
             MASON_EDITOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/editor"
             MASON_GAME_FIXTURES="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources"
             UI_DOCUMENTS="${CMAKE_SOURCE_DIR}/../engine-ui/src/test/resources/ui")
-    foreach(_part shell hub documents browser picking characters graphs animations models rigging scenes textures texture_panels texture_color texture_faces particles uidoc_surface uidoc_canvas uidoc_details uidoc_shell uidoc_graphs uidoc_sprites uidoc_styles uidoc_script uidoc_timeline uidoc_typing uidoc_tree asset_forms asset_editors asset_export)
+    foreach(_part shell hub documents browser picking held characters graphs animations models rigging scenes textures texture_panels texture_color texture_faces particles uidoc_surface uidoc_canvas uidoc_details uidoc_shell uidoc_graphs uidoc_sprites uidoc_styles uidoc_script uidoc_timeline uidoc_typing uidoc_tree asset_forms asset_editors asset_export)
         add_test(NAME editor_ui_${_part} COMMAND editor_ui ${_part})
         set_tests_properties(editor_ui_${_part} PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
         if(WIN32)

@@ -40,6 +40,20 @@ Matrix matrix_of(const HeldPlace& p) {
     return out;
 }
 
+// Its middle on the origin, its longest side 1.
+Matrix fitted(const ModelAsset& model) {
+    Matrix out{};
+    float longest = 0;
+    for (std::size_t i = 0; i < 3; ++i) longest = std::max(longest, model.high[i] - model.low[i]);
+    const float scale = longest > 1e-4f ? 1 / longest : 1;
+    for (std::size_t i = 0; i < 3; ++i) {
+        out[i * 5] = scale;
+        out[12 + i] = -(model.low[i] + model.high[i]) / 2 * scale;
+    }
+    out[15] = 1;
+    return out;
+}
+
 const Value* first_of(const Value& in, const std::vector<std::string>& pointers) {
     for (const std::string& p : pointers) {
         if (const Value& v = in.at_pointer(p); !v.is_null()) return &v;
@@ -88,19 +102,20 @@ const std::vector<HeldItems::Listed>& HeldItems::list() {
     for (const HeldItemSource* s : known_.held_items.all()) {
         const auto folder = t->folders.find(s->folder);
         if (folder == t->folders.end()) continue;
+        const auto first = static_cast<std::ptrdiff_t>(list_.size());
         for (const std::string& path : targets_.list(*t, folder->second)) {
             const fs::path file = from_utf8(path);
             if (!ModelFile::can_open(file, known_)) continue;
             try {
                 auto bytes = targets_.read(*t, path);
                 if (!bytes) throw std::runtime_error("cannot be read");
-                list_.push_back({s->id + ":" + to_utf8(file.stem()), ModelFile::open(file, std::move(*bytes), known_).title(), path});
+                list_.push_back({s->id + ":" + to_utf8(file.stem()), ModelFile::open(file, std::move(*bytes), known_).title(), path, s->title});
             } catch (const std::exception& e) {
                 log_warning("{}: {}", path, e.what());
             }
         }
+        std::ranges::stable_sort(list_.begin() + first, list_.end(), {}, [](const Listed& l) { return lower(l.label); });
     }
-    std::ranges::stable_sort(list_, {}, [](const Listed& l) { return lower(l.label); });
     return list_;
 }
 
@@ -116,12 +131,18 @@ HeldItem HeldItems::load(const HeldItemSource& source, const Listed& item) const
         const auto json = text ? parse_json(*text) : std::nullopt;
         if (!json) throw std::runtime_error("the game's " + source.defaults_file + " cannot be read");
         usual = *json;
-        const auto rule = std::ranges::find_if(source.defaults, [&](const HeldItemSource::Default& d) { return d.when.empty() || first_of(file.manifest(), d.when); });
+        const auto rule = std::ranges::find_if(source.defaults, [&](const HeldItemSource::Default& d) {
+            return (d.when.empty() || first_of(file.manifest(), d.when)) &&
+                   std::ranges::all_of(d.is, [&](const auto& i) { return file.manifest().at_pointer(i.first).as_string() == i.second; });
+        });
         if (rule != source.defaults.end()) grip = first_of(usual, {rule->grip});
     }
     if (!grip) throw std::runtime_error("the game has no grip for it");
     const auto [socket, place] = grip_of(*grip);
-    return {item.id, item.label, socket, times(matrix_of(place), matrix_of(source.frame)), file.model({}, {})};
+    ModelAsset model = file.model({}, {});
+    Matrix offset = times(matrix_of(place), matrix_of(source.frame));
+    if (source.fit) offset = times(offset, fitted(model));
+    return {item.id, item.label, socket, offset, std::move(model)};
 }
 
 std::shared_ptr<const HeldItem> HeldItems::find(const std::string& id, std::string* problem) {

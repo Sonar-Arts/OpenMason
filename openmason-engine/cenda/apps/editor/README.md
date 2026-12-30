@@ -6,7 +6,7 @@ are ported one by one (#8), and the Java editor (`openmason-tool`) loses each th
 Animation (#204), the mesh tools (#205), Rigging (#206), the scene viewer (#207), the Texture Editor (#208), Particles (#209), the UI workspace (#210) and the asset containers of games (#211). It stays the one for the tools of agents (#9). Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
 
 ```
-cmake --preset editor && cmake --build --preset editor --parallel
+cmake --preset editor && cmake --build --preset editor --parallel 6
 build/release/apps/editor/openmason [project.omp | model]        # --help lists the rest
 ```
 
@@ -82,7 +82,8 @@ Agreed on (2026-12-28), for the whole editor:
 - **Points to drag.** `ViewportPanel::Points` (`view/point_drag.hpp`): the mouse takes hold of the nearest one and moves it in the plane that
   faces the camera. For an object with a transform take the gizmo. Animations handle the mouse themselves and only use `PointDrag` to take hold.
 - **Something in a hand.** `HeldView` (`app/held_view.hpp`): the items of the active game, as its plugin's manifest describes them (`heldItems`), on
-  the pose a view shows, also from the eyes.
+  the pose a view shows, also from the eyes. `draw_choice` is the list, `place` the scene to draw; a view needs nothing else. Held to the Java previews by
+  `editor_animations` (`fixtures/editor/held_items`: `java.json` and `places.json`, recorded from Java only) and compared in pictures. Not in Java: blocks.
 - **Keys.** A command with the workspace's id as its context works in it only. `Workspaces::in_use` is the workspace somebody works in: a window of its own that has
   the focus, else the one in front; keys, Undo and Save go there. A workspace whose panels take keys themselves says so with `panels_first`: commands get what is left.
 - **Session.** `save_session` / `restore_session` with the fields of the Java editor (`ProjectFile::scene`, `session`, `model`). Give

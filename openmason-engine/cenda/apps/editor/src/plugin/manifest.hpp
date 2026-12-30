@@ -13,7 +13,7 @@ struct ApiVersion {
     static std::optional<ApiVersion> parse(std::string_view text);
     bool serves(const ApiVersion& wanted) const { return wanted.major == major && wanted.minor <= minor; }
 };
-inline constexpr ApiVersion kPluginApi{1, 5};
+inline constexpr ApiVersion kPluginApi{1, 6};
 
 struct Manifest {
     std::string id, name, version;

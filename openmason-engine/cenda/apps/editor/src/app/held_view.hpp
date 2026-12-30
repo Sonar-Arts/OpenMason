@@ -13,12 +13,10 @@ public:
 
     void hold(const std::string& item) { holding_ = item; }  // of HeldItems::list; "" = nothing
     const std::string& holding() const { return holding_; }
-    HeldItems& items() { return items_; }                    // for a list of the caller's
     const std::string& problem() const { return problem_; }  // why it does not show, after a picture; "" when it does
 
-    // The list, on the line of the last widget. Nothing when the game has no items.
-    void draw_choice();
-    void draw_problem() const;
+    // The list "Held", and what comes next goes on its line. Nothing when the game has no items. `view`: whose it is.
+    void draw_choice(const char* view);
     // It as a scene, for a pose of the character (a matrix a joint). False when there is nothing to show. Needs the GL context.
     bool place(const CharacterDocument& character, const float* skin, Scene& into);
 

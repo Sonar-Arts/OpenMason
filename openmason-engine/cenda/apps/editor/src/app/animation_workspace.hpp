@@ -106,7 +106,6 @@ private:
     void draw_messages(OpenAnimation* a);
     void draw_picture(OpenAnimation& a, const Lens& camera);
     void draw_view_toggles(OpenAnimation& a);
-    void draw_held_choice();
     void use_mouse(OpenAnimation& a, const Eye& eye, bool activated, bool deactivated, bool active, bool hovered);
     void move_handle(OpenAnimation& a, const Vec3& to);
     void draw_retarget(OpenAnimation& a);

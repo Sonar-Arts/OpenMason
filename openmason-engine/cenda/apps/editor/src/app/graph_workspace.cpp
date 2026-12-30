@@ -508,7 +508,7 @@ void GraphWorkspace::draw_blend(OpenGraph& g) {
 void GraphWorkspace::draw_preview(OpenGraph& g) {
     draw_setup(g);
     if (!g.preview.running()) ImGui::TextColored({0.95f, 0.8f, 0.4f, 1}, "%s", g.preview.problem().c_str());
-    draw_held();
+    held_.draw_choice("animgraph");
     if (ImGui::Checkbox("Eyes", &g.first_person)) g.preview.set_first_person(g.first_person);
     if (ImGui::IsItemHovered()) ImGui::SetTooltip("First person from the character's eyes: the graph's first-person view layer, arms only");
     if (g.first_person) {
@@ -518,23 +518,6 @@ void GraphWorkspace::draw_preview(OpenGraph& g) {
                                                     : std::format("LMB: look (yaw {:.0f}, pitch {:.0f})  wheel: FOV {:.0f}", g.eyes.yaw, g.eyes.pitch, g.eyes.fov)).c_str());
     }
     draw_character(g);
-}
-
-// The Java editor's "Held" list. Its own words, so it is not HeldView's.
-void GraphWorkspace::draw_held() {
-    if (!items_.any()) return;
-    const auto& list = items_.list();
-    const auto now = std::ranges::find(list, held_.holding(), &HeldItems::Listed::id);
-    ImGui::SetNextItemWidth(points(170));
-    if (ImGui::BeginCombo("Held##animgraph", held_.holding().empty() ? "(empty hands)" : now == list.end() ? held_.holding().c_str() : now->label.c_str())) {
-        if (ImGui::Selectable("(empty hands)", held_.holding().empty())) held_.hold({});
-        for (const HeldItems::Listed& i : list) {
-            if (ImGui::Selectable((i.label + "##" + i.id).c_str(), i.id == held_.holding())) held_.hold(i.id);
-        }
-        ImGui::EndCombo();
-    }
-    if (!held_.holding().empty() && !held_.problem().empty() && ImGui::IsItemHovered()) ImGui::SetTooltip("Held: %s", held_.problem().c_str());
-    ImGui::SameLine();
 }
 
 void GraphWorkspace::draw_character(OpenGraph& g) {

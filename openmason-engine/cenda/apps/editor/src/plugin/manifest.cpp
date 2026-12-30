@@ -452,6 +452,7 @@ const std::pair<std::string_view, Handler> kKinds[] = {
          if (const Value* frame = f.field("frame")) {
              Fields g(*frame, f.at("frame"));
              s.frame = {g.numbers("position", {}), g.numbers("rotation", {}), g.numbers("scale", {1, 1, 1})};
+             s.fit = g.flag("fit", false);
              g.finish();
          }
          if (const Value* defaults = f.field("defaults")) {
@@ -461,7 +462,7 @@ const std::pair<std::string_view, Handler> kKinds[] = {
              if (!grips || !grips->array()) throw std::invalid_argument(d.at("grips") + " must be a list");
              for (const Value& e : *grips->array()) {
                  Fields g(e, d.at("grips"));
-                 s.defaults.push_back({g.texts("when"), g.required("grip")});
+                 s.defaults.push_back({g.texts("when"), g.pairs("is"), g.required("grip")});
                  g.finish();
              }
              d.finish();

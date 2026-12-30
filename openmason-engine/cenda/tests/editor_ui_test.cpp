@@ -2022,7 +2022,7 @@ void animations(const AppPaths& paths, Window& window) {
     in(view, {"Held##animation"});
     CHECK(GImGui->OpenPopupStack.Size == 1);
     if (GImGui->OpenPopupStack.Size == 1) {
-        ImGui::ActivateItemByID(ImHashStr("###stonebreak.held:SB_Sword", 0, GImGui->OpenPopupStack.back().Window->ID));
+        ImGui::ActivateItemByID(ImHashStr("Sword##stonebreak.held:SB_Sword", 0, GImGui->OpenPopupStack.back().Window->ID));
         s.frames(3);
     }
     CHECK(w.held().holding() == "stonebreak.held:SB_Sword" && w.held().problem().empty());
@@ -2442,6 +2442,72 @@ void maximized_window() {
 }  // namespace
 
 // All of it, or the parts that are named, which may run side by side.
+// The items of a game in the hand of its character: the same list above both previews of one, and what it shows, also from the eyes.
+void held(const AppPaths& paths, Window& window) {
+    CHECK(write_file(paths.plugin_settings() / "stonebreak.properties", write_properties({{"resources", to_utf8(fs::path(MASON_EDITOR_FIXTURES) / "held_items")}}, "")));
+    Session s(paths, window);
+    const fs::path root = paths.projects() / "Holds";
+    ProjectSession made;
+    std::string error;
+    made.set_target("stonebreak");
+    CHECK(made.save_as(root / "Holds.omp", "Holds", &error) && s.editor.open_project(root / "Holds.omp"));
+    const auto archive = open_archive(fs::path(MASON_GAME_FIXTURES) / "sbe/Mobs/SB_Player.sbe", &error);
+    CHECK(write_file(root / "Models/player.omo", *archive->read("model.omo")) && write_file(root / "Clips/strike.omanim", *archive->read("states/strike/clip.omanim")));
+    CharacterDocument c(root / "Models/player.omo", root, s.editor.known());
+    c.auto_map();
+    for (const char* socket : {"grip_r", "eyes"}) {
+        c.edit("Place", {}, [&](cc_char* d) { return cc_char_place_standard_socket(d, c.rig(), socket); });
+    }
+    CHECK(c.save_as(root / "Characters/player.omchar", &error) == SaveResult::saved);
+
+    const auto works = [&](const char* panel, const void* document, HeldView& view, const char* list) {
+        const auto press = [&](std::initializer_list<const char*> labels) {
+            ImGui::SetWindowFocus(panel);
+            s.frames(2);
+            const ImGuiWindow* const p = Session::window(panel);
+            ImGuiID at = p ? ImHashData(&document, sizeof document, p->ID) : 0;
+            for (const char* l : labels) at = ImHashStr(l, 0, at);
+            ImGui::ActivateItemByID(at);
+            s.frames(3);
+        };
+        const auto choose = [&](const char* item) {
+            press({list});
+            CHECK(GImGui->OpenPopupStack.Size == 1);
+            if (GImGui->OpenPopupStack.Size != 1) return;
+            ImGui::ActivateItemByID(ImHashStr(item, 0, GImGui->OpenPopupStack.back().Window->ID));
+            s.frames(3);
+            CHECK(GImGui->OpenPopupStack.Size == 0);
+        };
+        choose("Sword##stonebreak.held:SB_Sword");
+        CHECK(view.holding() == "stonebreak.held:SB_Sword" && view.problem().empty());
+        press({"Eyes"});
+        CHECK(view.problem().empty());
+        press({"Eyes"});
+        choose("Sand##stonebreak.held-blocks:SB_Sand");
+        CHECK(view.holding() == "stonebreak.held-blocks:SB_Sand" && view.problem().empty());
+        choose("Bow##stonebreak.held:SB_Bow");
+        CHECK(view.problem().contains("grip_l"));  // this character has no such socket
+        choose("(empty hands)");
+        CHECK(view.holding().empty() && view.problem().empty());
+    };
+    AnimationWorkspace& animations = s.editor.animations();
+    s.editor.workspaces().open(AnimationWorkspace::kId);
+    CHECK(animations.create(root / "Characters/player.omchar", &error));
+    s.frames(3);
+    works("Animation Viewport###animation.view", animations.active(), animations.held(), "Held##animation");
+
+    GraphWorkspace& graphs = s.editor.graphs();
+    s.editor.workspaces().open(GraphWorkspace::kId);
+    s.run("graph.new");
+    OpenGraph& g = *graphs.active();
+    g.edit("Make", {}, {operation("slot", {{"name", "strike"}}), operation("node", {{"id", "body"}, {"type", "clip"}, {"slot", "strike"}}), operation("graph", {{"root", "body"}})});
+    g.set_character("Characters/player.omchar");
+    g.set_clip("strike", "file:Clips/strike.omanim");
+    s.frames(3);
+    CHECK(g.preview.running());
+    works("Graph Preview###graph.preview", &g, graphs.held(), "Held##animgraph");
+}
+
 int main(int argc, char** argv) {
     const auto wanted = [&](std::string_view part) {
         return argc < 2 || std::any_of(argv + 1, argv + argc, [&](const char* a) { return a == part; });
@@ -2472,6 +2538,7 @@ int main(int argc, char** argv) {
         if (wanted("characters")) characters(paths, window);
         if (wanted("graphs")) graphs(paths, window);
         if (wanted("animations")) animations(paths, window);
+        if (wanted("held")) held(paths, window);
         if (wanted("models")) models(paths, window);
         if (wanted("rigging")) rigging(paths, window);
         if (wanted("scenes")) scenes(paths, window);

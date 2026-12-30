@@ -1,7 +1,7 @@
 # Plugins for the C++ editor
 
 A plugin is data first: a manifest, JSON schemas, and only where that is not enough a script. This is the contract of
-OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.5**.
+OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.6**.
 
 ## Where a plugin lies
 
@@ -61,7 +61,7 @@ Each is a list. Ids are unique within a kind, over all plugins.
 | `fxContainers` (1.3) | `id`*, `title`*, `extension`*, `manifest`*, `name`, `target`, `folder`, `selfContained` (false) |
 | `textureContainers` (1.4) | `id`*, `extension`*, `texture` ("texture.omt"), `manifest` ("manifest.json"), `checksum`, `written` |
 | `uiHosts` (1.4) | `id`*, `target`*, `host`*, `fixture`*, `font`, `widgets`, `looks` |
-| `heldItems` (1.1) | `id`*, `title`*, `folder`*, `grip`, `frame`, `defaults` `{file*, grips*}` |
+| `heldItems` (1.1) | `id`*, `title`*, `folder`*, `grip`, `frame` (`fit` since 1.6), `defaults` `{file*, grips*}` (`is` since 1.6) |
 
 **File types** are listed in the project browser. The ids and extensions of Open Mason's own are taken: `omp`, `omo`, `omt`,
 `omsc`, `omui`, `omanim`, `omanimgraph`, `omchar`, `omfx`. A type with a model container opens in the viewer.
@@ -89,7 +89,9 @@ target's `folders` ("sbo.item"). A grip is `{socket, position, rotation, scale}`
 the frame the game holds things in (degrees, about X, then Y, then Z; `scale` is one number or three). `grip` points to it in an
 item's manifest; the first that is there counts. An item without one gets its grip from `defaults`: `file` is a JSON file in the
 resources, and of `grips`, `{when, grip}`, the first counts whose `when` (pointers into the item's manifest, one of which must be
-there; none = always) fits. `frame` `{position, rotation, scale}` is where an item's model lies in the frame that is held.
+there; none = always) fits. Since 1.6 a grip may also have `is`, `{pointer: text}`, all of which the manifest must say: for one item by its id. `frame`
+`{position, rotation, scale}` is where an item's model lies in the frame that is held; with `fit` (1.6) the model is first moved to the middle of that
+and made one unit long at its longest side, for models of any size. A game with several `heldItems` gets one list with a heading for each `title`.
 
 **FX containers** (1.3) are a game's own files for FX: a ZIP of a JSON manifest and everything an `.omfx` has besides its own
 `manifest.json`, so the game reads what the engine's runtime reads. "Export FX" in the Particles workspace lists them by `title`; `name` is what
