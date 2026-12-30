@@ -1,4 +1,4 @@
-#include "app/uidoc/widgets.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 
 #include "app/cards.hpp"
 #include "app/uidoc/glyphs.hpp"

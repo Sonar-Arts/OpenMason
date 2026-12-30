@@ -2,8 +2,8 @@
 
 #include "app/cards.hpp"
 #include "app/uidoc/glyphs.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 #include "app/uidoc/script_panel.hpp"
-#include "app/uidoc/widgets.hpp"
 
 #include <algorithm>
 #include <format>

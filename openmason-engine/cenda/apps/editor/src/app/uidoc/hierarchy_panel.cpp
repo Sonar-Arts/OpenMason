@@ -4,7 +4,7 @@
 #include "app/uidoc/context_menus.hpp"
 #include "app/uidoc/drag_payloads.hpp"
 #include "app/uidoc/glyphs.hpp"
-#include "app/uidoc/widgets.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 #include "uidoc/node_commands.hpp"
 #include "uidoc/palette.hpp"
 

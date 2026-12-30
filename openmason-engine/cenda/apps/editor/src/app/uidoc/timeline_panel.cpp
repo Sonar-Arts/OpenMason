@@ -2,8 +2,8 @@
 
 #include "app/cards.hpp"
 #include "app/uidoc/curve_field.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 #include "app/uidoc/timeline_keys.hpp"
-#include "app/uidoc/widgets.hpp"
 
 #include <misc/cpp/imgui_stdlib.h>
 

@@ -5,7 +5,7 @@
 
 #include "app/uidoc/details_target.hpp"
 #include "app/uidoc/image_field.hpp"
-#include "app/uidoc/widgets.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 
 namespace mason::editor::uiwork {
 

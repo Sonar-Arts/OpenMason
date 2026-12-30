@@ -1,7 +1,7 @@
 #include "app/uidoc/canvas_view.hpp"
 
 #include "app/uidoc/glyphs.hpp"
-#include "app/uidoc/widgets.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 #include "view/gl.hpp"
 
 #include <cmath>

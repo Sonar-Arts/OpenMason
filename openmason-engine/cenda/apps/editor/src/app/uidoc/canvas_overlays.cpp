@@ -2,7 +2,7 @@
 // how a container places what it holds, how far one with a position of its own is from its parent, and what a drag will do.
 #include "app/uidoc/canvas_view.hpp"
 #include "app/uidoc/glyphs.hpp"
-#include "app/uidoc/widgets.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 
 #include <algorithm>
 #include <cmath>

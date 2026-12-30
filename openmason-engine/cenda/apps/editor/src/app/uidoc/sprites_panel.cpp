@@ -1,8 +1,8 @@
 #include "app/uidoc/sprites_panel.hpp"
 
 #include "app/cards.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 #include "app/uidoc/value_fields.hpp"
-#include "app/uidoc/widgets.hpp"
 #include "vocabulary.hpp"
 
 #include <misc/cpp/imgui_stdlib.h>

@@ -1,7 +1,7 @@
 #include "app/uidoc/graph_panels.hpp"
 
 #include "app/cards.hpp"
-#include "app/uidoc/widgets.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 #include "lua_signatures.hpp"
 
 #include <misc/cpp/imgui_stdlib.h>

@@ -1,6 +1,6 @@
 #include "app/uidoc/image_field.hpp"
 
-#include "app/uidoc/widgets.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 #include "vocabulary.hpp"
 
 #include <algorithm>

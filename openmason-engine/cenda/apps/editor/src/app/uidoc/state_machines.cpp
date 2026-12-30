@@ -1,8 +1,8 @@
 #include "app/uidoc/state_machines.hpp"
 
 #include "app/cards.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 #include "app/uidoc/value_fields.hpp"
-#include "app/uidoc/widgets.hpp"
 #include "uidoc/animation_commands.hpp"
 
 #include <misc/cpp/imgui_stdlib.h>

@@ -1,8 +1,8 @@
 // How the canvas of a behaviour graph is drawn.
 #include "app/cards.hpp"
 #include "app/uidoc/graph_canvas.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 #include "app/uidoc/value_fields.hpp"
-#include "app/uidoc/widgets.hpp"
 #include "graph_kinds.hpp"
 
 #include <algorithm>

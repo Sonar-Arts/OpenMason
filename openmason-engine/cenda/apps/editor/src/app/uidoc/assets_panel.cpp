@@ -2,7 +2,7 @@
 
 #include "app/cards.hpp"
 #include "app/uidoc/glyphs.hpp"
-#include "app/uidoc/widgets.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 #include "uidoc/document_commands.hpp"
 #include "uidoc/palette.hpp"
 

@@ -4,8 +4,8 @@
 #include "app/panel_rows.hpp"
 #include "app/uidoc/details_rows.hpp"
 #include "app/uidoc/glyphs.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 #include "app/uidoc/value_fields.hpp"
-#include "app/uidoc/widgets.hpp"
 #include "style.hpp"
 #include "uidoc/document_commands.hpp"
 

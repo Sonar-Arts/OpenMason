@@ -1,7 +1,7 @@
 #include "app/uidoc/designer_panel.hpp"
 
 #include "app/uidoc/glyphs.hpp"
-#include "app/uidoc/widgets.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 #include "core/files.hpp"
 
 #include <algorithm>

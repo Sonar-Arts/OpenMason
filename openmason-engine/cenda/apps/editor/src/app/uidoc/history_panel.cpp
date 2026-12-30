@@ -1,6 +1,6 @@
 #include "app/uidoc/history_panel.hpp"
 
-#include "app/uidoc/widgets.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 
 namespace mason::editor::uiwork {
 

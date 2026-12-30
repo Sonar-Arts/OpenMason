@@ -3,7 +3,7 @@
 #include "app/cards.hpp"
 #include "app/uidoc/drag_payloads.hpp"
 #include "app/uidoc/glyphs.hpp"
-#include "app/uidoc/widgets.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 
 #include <algorithm>
 

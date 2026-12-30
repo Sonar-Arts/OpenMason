@@ -1,8 +1,8 @@
 // The fields of the chosen sprite or skin.
 #include "app/cards.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 #include "app/uidoc/sprites_panel.hpp"
 #include "app/uidoc/value_fields.hpp"
-#include "app/uidoc/widgets.hpp"
 
 #include <algorithm>
 #include <cmath>

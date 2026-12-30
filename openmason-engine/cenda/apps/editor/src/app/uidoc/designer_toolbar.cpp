@@ -2,7 +2,7 @@
 #include "app/panel_rows.hpp"
 #include "app/uidoc/designer_panel.hpp"
 #include "app/uidoc/glyphs.hpp"
-#include "app/uidoc/widgets.hpp"
+#include "app/uidoc/panel_widgets.hpp"
 
 #include <cmath>
 #include <format>
