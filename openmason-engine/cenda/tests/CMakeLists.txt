@@ -51,7 +51,8 @@ if(CENDA_BUILD_KERNELS)
         add_test(NAME ${_test} COMMAND ${_test})
     endforeach()
 
-    # net (mnt_*, #221): its hostile peers write to plain sockets.
+    # net (mnt_*, #221): its hostile peers write to plain sockets. Never on CI: networking is tested on a developer's machine (release-data).
+    set_tests_properties(net PROPERTIES LABELS data)
     target_sources(net PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src/net/socket.cpp)
     target_include_directories(net PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src)
     if(WIN32)

@@ -3,6 +3,7 @@
 #include "mason/net.h"
 #include "net/socket.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -467,7 +468,7 @@ void test_close_sends_first() {
 // Whatever arrives, the server lives, answers others, and does not grow.
 void test_hostile_bytes() {
     mnt_options o = limits();
-    o.max_per_address = 0;
+    o.max_connections = o.max_per_address = 0;  // a slow machine still has them all open when the last one comes
     o.admission_packet = -1;
     End server(o);
     const int32_t port = listen(server);
@@ -492,7 +493,8 @@ void test_hostile_bytes() {
     }
     Raw good(port);
     good.write(frame(kHello, {42}));
-    server.until([](const std::vector<Event>& all) { return !all.empty() && all.back().body == Data{42}; });
+    // Anywhere among them: the end of an earlier peer may be noticed after it.
+    server.until([](const std::vector<Event>& all) { return std::any_of(all.begin(), all.end(), [](const Event& e) { return e.body == Data{42}; }); });
 }
 
 // Threads that send, tick, connect and close at once.
@@ -531,6 +533,7 @@ void test_threads() {
         });
     }
     for (std::thread& t : clients) t.join();
+    for (int i = 0; i < 5000 && received == 0; i++) std::this_thread::sleep_for(std::chrono::milliseconds(1));  // `tick` may not have had a turn yet
     stop = true;
     tick.join();
     CHECK(received > 0);

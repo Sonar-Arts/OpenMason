@@ -3,6 +3,7 @@ package com.openmason.engine.net;
 import com.openmason.engine.cenda.CendaKernels;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -21,7 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-/** The binding of native networking: packets, events and options cross it unchanged. What it does is ctest {@code net}. */
+/** The binding of native networking: packets, events and options cross it unchanged. What it does is ctest {@code net}. Never on CI, like that. */
+@Tag("data")
 @Timeout(20)
 class NetworkTest {
 
