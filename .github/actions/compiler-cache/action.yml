@@ -1,0 +1,71 @@
+# Keeps what the C++ compiler made from one run to the next (ccache): a file is compiled again only when its source, a header it
+# includes, the flags or the compiler changed. A kept build folder would not do that: every checkout makes all files look new.
+#
+# Use after native-toolchain and before "Configure Cenda". Once the build is done, the job saves the folder itself, with this
+# action's `key`, and only on main: every branch reads main's.
+#
+# Not for release tags (publish.yml): they are built from nothing.
+name: Compiler cache
+description: Install ccache, restore its folder and make CMake compile through it.
+
+outputs:
+  key:
+    description: The key to save the folder under.
+    value: ${{ steps.key.outputs.key }}
+  fresh:
+    description: "'true' when the folder already is this key's, so there is nothing to save."
+    value: ${{ steps.restore.outputs.cache-hit }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install ccache
+      shell: bash
+      # The project's own binaries, pinned: the runners' packages differ in age, and Windows has none.
+      run: |
+        version=4.14.4
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64)   name=linux-x86_64-musl-static;  file=$name.tar.gz; sum=0bc8e7d2f7f23a9c31d824955d51e6b61eb4ffbe32ae2615696769d87c3a07a2 ;;
+          Linux-ARM64) name=linux-aarch64-musl-static; file=$name.tar.gz; sum=9d0232495e07dc10ba498b33a3650db339b8970ed022f254af6d8270250be490 ;;
+          Windows-X64) name=windows-x86_64;            file=$name.zip;    sum=e3084bd3660319dd27d561edb95e33a926b11ca1617985ea50ed8a2ec24fe80e ;;
+          macOS-*)     name=darwin;                    file=$name.tar.gz; sum=de1429cbcd37d761c5b01153aa99f6f7df7b9a6796d0bd6661bea72782954c72 ;;
+          *) echo "::error::no ccache for $RUNNER_OS-$RUNNER_ARCH"; exit 1 ;;
+        esac
+        mkdir -p "$RUNNER_TEMP/ccache-program" && cd "$RUNNER_TEMP/ccache-program"
+        curl -sSfL --retry 5 --retry-all-errors -o "$file" "https://github.com/ccache/ccache/releases/download/v$version/ccache-$version-$file"
+        if command -v sha256sum > /dev/null; then have=$(sha256sum "$file"); else have=$(shasum -a 256 "$file"); fi
+        [[ "${have#\\}" == "$sum "* ]] || { echo "::error::$file is not the ccache that was pinned"; exit 1; }
+        case "$file" in *.zip) 7z x -y -bso0 "$file" ;; *) tar xzf "$file" ;; esac
+        dir="$PWD/ccache-$version-$name"
+        cache="$RUNNER_TEMP/ccache"
+        mkdir -p "$cache"
+        if [[ "$RUNNER_OS" == Windows ]]; then dir=$(cygpath -w "$dir"); cache=$(cygpath -w "$cache"); fi
+        echo "$dir" >> "$GITHUB_PATH"
+        {
+          echo "CCACHE_DIR=$cache"
+          echo "CCACHE_MAXSIZE=400M"
+          # By what the compiler is, not by when the runner's image was made.
+          echo "CCACHE_COMPILERCHECK=content"
+          echo "CMAKE_C_COMPILER_LAUNCHER=ccache"
+          echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache"
+        } >> "$GITHUB_ENV"
+
+    - name: Compiler cache key
+      id: key
+      shell: bash
+      # What decides whether there is something new to keep: the sources, the flags (ci.yml has some) and the runner's image, which has
+      # the compiler. Any older folder of the platform is a good start, so a miss restores the newest.
+      env:
+        SOURCES: ${{ hashFiles('openmason-engine/cenda/**', '!openmason-engine/cenda/tests/fixtures/**', '!openmason-engine/cenda/tests/golden/**', '.github/workflows/ci.yml', '.github/actions/compiler-cache/action.yml') }}
+      run: echo "key=ccache-$RUNNER_OS-$RUNNER_ARCH-${ImageVersion:-unknown}-$SOURCES" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/cache/restore@v6
+      id: restore
+      with:
+        path: ${{ runner.temp }}/ccache
+        key: ${{ steps.key.outputs.key }}
+        restore-keys: ccache-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Count from here
+      shell: bash
+      run: ccache --zero-stats > /dev/null

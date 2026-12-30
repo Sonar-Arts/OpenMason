@@ -1,0 +1,32 @@
+# Copies the three native libraries out of the CMake build and uploads them as cenda-<platform>, laid out the way publish.yml's
+# deploy job puts them into the jars (natives/<platform>/). ci.yml does it with what it built and tested; publish.yml for tags.
+name: Stage natives
+description: Upload this platform's native libraries for publish.yml's deploy job.
+
+runs:
+  using: composite
+  steps:
+    - name: Stage the libraries
+      id: stage
+      shell: bash
+      # The platform's name must match NativeLibraryExtractor's.
+      run: |
+        case "$RUNNER_OS" in
+          Linux)   os=linux;   files="kernels/libcenda_kernels.so paint/libmason_paint.so platform/libmason_platform.so" ;;
+          macOS)   os=macos;   files="kernels/libcenda_kernels.dylib paint/libmason_paint.dylib platform/libmason_platform.dylib" ;;
+          Windows) os=windows; files="kernels/cenda_kernels.dll paint/mason_paint.dll platform/mason_platform.dll" ;;
+        esac
+        case "$RUNNER_ARCH" in X64) arch=x86_64 ;; ARM64) arch=aarch64 ;; *) echo "::error::unmapped runner arch $RUNNER_ARCH"; exit 1 ;; esac
+        out="stage/natives/$os-$arch"
+        mkdir -p "$out"
+        for f in $files; do
+          cp "openmason-engine/cenda/build/release/native/$f" "$out/" || { echo "::error::$f was not built"; exit 1; }
+        done
+        echo "platform=$os-$arch" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: cenda-${{ steps.stage.outputs.platform }}
+        path: stage/
+        if-no-files-found: error
+        retention-days: 7
