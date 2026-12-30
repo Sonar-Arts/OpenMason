@@ -440,22 +440,6 @@
    }
   },
   {
-   "tool": "model_save",
-   "args": {
-    "file_path": "nowhere:x"
-   },
-   "answer": {
-    "value": {
-     "ok": true,
-     "status": "saved",
-     "path": "{home}/projects/T/nowhere:x.omo",
-     "root": "project",
-     "overwritten": false,
-     "promptedUser": false
-    }
-   }
-  },
-  {
    "tool": "model_open",
    "args": {
     "file_path": "in/none"

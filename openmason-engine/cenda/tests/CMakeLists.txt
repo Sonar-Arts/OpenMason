@@ -218,7 +218,8 @@ if(CENDA_BUILD_KERNELS)
         target_compile_options(voxel_stream PRIVATE -ffp-contract=off)
     endif()
     add_test(NAME voxel_stream COMMAND voxel_stream)
-    set_tests_properties(voxel_stream PROPERTIES TIMEOUT 600)
+    # Data-intensive, over a minute on CI: left out of the ordinary presets. When the streamer changes: ctest --preset release-data -R '^voxel_stream$'
+    set_tests_properties(voxel_stream PROPERTIES TIMEOUT 600 LABELS data)
     if(WIN32)
         set_tests_properties(voxel_stream PROPERTIES
                 ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
