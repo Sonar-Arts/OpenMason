@@ -6,11 +6,11 @@ import com.openmason.engine.entity.model.EntityPart;
 import com.openmason.engine.format.oma.ParsedAnimClip;
 import com.openmason.engine.format.oma.ParsedAnimTrack;
 import com.openmason.engine.format.oma.ParsedKeyframe;
-import com.openmason.engine.format.omo.OMOFormat;
 import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rig.CendaRig;
 import com.openmason.engine.rig.JointPalette;
 import com.openmason.engine.rig.RigModel;
+import com.openmason.engine.rig.Skin;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -116,14 +116,10 @@ class ModelSkinningGlTest {
                         List.of(new EntityFace(0, 0, 0, 6))),
                 new EntityPart("r", "rider", null, new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f(1),
                         List.of(new EntityFace(1, 0, 6, 6))));
-        OMOFormat.SkinData skin = null;
-        if (riderSkinnedToMover) {
-            List<OMOFormat.SkinVertex> rows = new java.util.ArrayList<>();
-            for (int i = 0; i < 4; i++) rows.add(new OMOFormat.SkinVertex(i, new int[]{0}, new float[]{1f}));
-            skin = new OMOFormat.SkinData(List.of("m"), List.of(new OMOFormat.PartSkin("r", rows)));
-        }
+        List<Skin.Influence> skin = new java.util.ArrayList<>();
+        for (int i = 4; riderSkinnedToMover && i < 8; i++) skin.add(new Skin.Influence(i, new int[]{0}, new float[]{1f}));
         int[] partOf = EntityGeometry.partJointOfVertex(parts, idx, v);
-        RigModel rig = RigModel.build(EntityGeometry.partSpecs(parts), List.of(), skin, new int[]{0, 4}, partOf);
+        RigModel rig = RigModel.build(EntityGeometry.partSpecs(parts), List.of(), skin, partOf, null);
         return new EntityGeometry(v, new float[16], idx, parts, Map.of(), -h, List.of(), rig);
     }
 
@@ -184,20 +180,16 @@ class ModelSkinningGlTest {
         float[] v = {0.5f - h, -h, -2, 0.5f + h, -h, -2, 0.5f + h, h, -2, 0.5f - h, h, -2};
         int[] idx = {0, 1, 2, 0, 2, 3};
         List<EntityPart> parts = new java.util.ArrayList<>();
-        List<String> jointIds = new java.util.ArrayList<>();
         for (int k = 0; k < 6; k++) {
             parts.add(new EntityPart("d" + k, "d" + k, null, new Vector3f(), new Vector3f(), new Vector3f(),
                     new Vector3f(1), List.of()));
-            jointIds.add("d" + k);
         }
         parts.add(new EntityPart("r", "rider", null, new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f(1),
                 List.of(new EntityFace(0, 0, 0, 6))));
-        List<OMOFormat.SkinVertex> rows = new java.util.ArrayList<>();
-        for (int i = 0; i < 4; i++) rows.add(new OMOFormat.SkinVertex(i, new int[]{0, 1, 2, 3, 4, 5},
-                new float[]{1, 1, 1, 1, 1, 1}));
-        OMOFormat.SkinData skin = new OMOFormat.SkinData(jointIds, List.of(new OMOFormat.PartSkin("r", rows)));
+        List<Skin.Influence> skin = new java.util.ArrayList<>();
+        for (int i = 0; i < 4; i++) skin.add(new Skin.Influence(i, new int[]{0, 1, 2, 3, 4, 5}, new float[]{1, 1, 1, 1, 1, 1}));
         int[] partOf = EntityGeometry.partJointOfVertex(parts, idx, v);
-        RigModel rig = RigModel.build(EntityGeometry.partSpecs(parts), List.of(), skin, new int[7], partOf);
+        RigModel rig = RigModel.build(EntityGeometry.partSpecs(parts), List.of(), skin, partOf, null);
         assertEquals(6, rig.packed().ranges()[1], "all six influences packed");
         EntityGeometry g = new EntityGeometry(v, new float[8], idx, parts, Map.of(), -h, List.of(), rig);
         ParsedAnimClip moveD5 = new ParsedAnimClip("move", 30f, 1f, true, List.of(new ParsedAnimTrack("d5", "d5",

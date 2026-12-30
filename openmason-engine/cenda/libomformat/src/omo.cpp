@@ -1210,6 +1210,17 @@ std::vector<std::byte> write(const Texture& t) {
     return write_zip(entries);
 }
 
+RgbaImage flatten(const Texture& t) {
+    RgbaImage out;
+    for (const Layer& l : t.layers) {
+        RgbaImage picture;
+        if (!l.visible || l.png.empty() || !decode_image(l.png, picture) || picture.width != t.width || picture.height != t.height) continue;
+        if (out.pixels.empty()) out = {t.width, t.height, std::vector<unsigned char>(picture.pixels.size())};
+        blend_over(out.pixels, picture.pixels, l.opacity);
+    }
+    return out;
+}
+
 }  // namespace omt
 
 }  // namespace cenda::omformat::omo

@@ -52,32 +52,20 @@ public final class RigModel {
     }
 
     /**
-     * Builds the rig of a model.
+     * The rig of a model that is described rather than loaded.
      *
      * @param parts             the parts, in part order
      * @param bones             the skeleton (may be empty)
-     * @param skin              skin weights by part-local vertex (may be null)
-     * @param partVertexStart   first combined-buffer vertex of each part (for {@code skin}); may be null
-     *                          when there is no skin
+     * @param influences        weights by combined vertex; null = none
      * @param partJointOfVertex the part index each combined vertex belongs to (-1 = none, treated as 0)
+     * @param morphs            the model's morph targets (OpenMason #171, over the same combined vertices; null = none): they
+     *                          become the native rig's morph channels when it is built, before anything can pose it. The model
+     *                          keeps them (they must stay open while the model is in use).
      */
-    public static RigModel build(List<PartSpec> parts, List<OMOFormat.BoneEntry> bones, OMOFormat.SkinData skin,
-                                 int[] partVertexStart, int[] partJointOfVertex) {
-        return build(parts, bones, skin, partVertexStart, partJointOfVertex, null);
-    }
-
-    /**
-     * {@link #build(List, List, OMOFormat.SkinData, int[], int[])} with the model's morph targets (OpenMason #171,
-     * over the same combined vertices; null = none): they become the native rig's morph channels when it is built
-     * ({@link Rig#create(List, RigMorphs)}), before anything can pose it. The model keeps {@code morphs} (it must stay
-     * open while the model is in use).
-     */
-    public static RigModel build(List<PartSpec> parts, List<OMOFormat.BoneEntry> bones, OMOFormat.SkinData skin,
-                                 int[] partVertexStart, int[] partJointOfVertex, RigMorphs morphs) {
+    public static RigModel build(List<PartSpec> parts, List<OMOFormat.BoneEntry> bones, List<Skin.Influence> influences,
+                                 int[] partJointOfVertex, RigMorphs morphs) {
         Objects.requireNonNull(parts, "parts");
         List<OMOFormat.BoneEntry> boneList = bones == null ? List.of() : bones;
-        int vertexCount = partJointOfVertex == null ? 0 : partJointOfVertex.length;
-
         Map<String, Integer> partIndex = new HashMap<>();
         for (int i = 0; i < parts.size(); i++) {
             if (parts.get(i).id() != null) partIndex.putIfAbsent(parts.get(i).id(), i);
@@ -86,40 +74,11 @@ public final class RigModel {
         for (int b = 0; b < boneList.size(); b++) {
             boneIndex.putIfAbsent(boneList.get(b).id(), parts.size() + b);
         }
-
-        // Which joints skin weights use (they count as moving geometry for head tracking).
+        // Joints that weights use count as moving geometry (for head tracking).
+        List<Skin.Influence> weights = influences == null ? List.of() : influences;
         boolean[] skinned = new boolean[parts.size() + boneList.size()];
-        List<Skin.Influence> influences = new ArrayList<>();
-        if (skin != null && !skin.isEmpty()) {
-            int[] jointOfSkinJoint = new int[skin.jointIds().size()];
-            for (int k = 0; k < jointOfSkinJoint.length; k++) {
-                String id = skin.jointIds().get(k);
-                Integer j = partIndex.containsKey(id) ? partIndex.get(id) : boneIndex.get(id);
-                jointOfSkinJoint[k] = j == null ? -1 : j;
-            }
-            for (OMOFormat.PartSkin ps : skin.parts()) {
-                Integer p = partIndex.get(ps.partId());
-                if (p == null || partVertexStart == null || p >= partVertexStart.length) continue;
-                int start = partVertexStart[p];
-                for (OMOFormat.SkinVertex sv : ps.vertices()) {
-                    int v = start + sv.localVertex();
-                    if (sv.localVertex() < 0 || v < 0 || v >= vertexCount) continue;
-                    List<Integer> js = new ArrayList<>();
-                    List<Float> ws = new ArrayList<>();
-                    for (int k = 0; k < sv.joints().length; k++) {
-                        int j = jointOfSkinJoint[sv.joints()[k]];
-                        if (j < 0) continue;
-                        js.add(j);
-                        ws.add(sv.weights()[k]);
-                        skinned[j] = true;
-                    }
-                    if (js.isEmpty()) continue;
-                    int[] ja = js.stream().mapToInt(Integer::intValue).toArray();
-                    float[] wa = new float[ws.size()];
-                    for (int k = 0; k < wa.length; k++) wa[k] = ws.get(k);
-                    influences.add(new Skin.Influence(v, ja, wa));
-                }
-            }
+        for (Skin.Influence one : weights) {
+            for (int j : one.joints()) skinned[j] = true;
         }
 
         List<RigJoint> joints = new ArrayList<>(parts.size() + boneList.size());
@@ -149,12 +108,28 @@ public final class RigModel {
             throw new IllegalArgumentException("morph targets cover " + morphs.vertexCount() + " vertices, the model has "
                     + partJoints.length);
         }
-        return new RigModel(joints, Math.max(1, parts.size()), partJoints, influences, morphs);
+        return new RigModel(joints, Math.max(1, parts.size()), partJoints, weights, morphs);
+    }
+
+    /**
+     * The rig of a loaded model.
+     *
+     * @param joints            the parts, then the bones
+     * @param partJointOfVertex the part each vertex moves with
+     * @param rig               the native rig of these joints and morphs; null = built on first use
+     * @param packed            the packed weights; null = packed on first use
+     */
+    public static RigModel of(List<RigJoint> joints, int partCount, int[] partJointOfVertex, List<Skin.Influence> influences,
+                              RigMorphs morphs, Rig rig, PackedSkin packed) {
+        RigModel model = new RigModel(joints, partCount, partJointOfVertex, influences, morphs);
+        model.rig = rig;
+        model.packed = packed;
+        return model;
     }
 
     /** A rig with no bones and no skin: one joint per part (the pre-rig model). */
     public static RigModel ofParts(List<PartSpec> parts, int[] partJointOfVertex) {
-        return build(parts, List.of(), null, null, partJointOfVertex);
+        return build(parts, List.of(), null, partJointOfVertex, null);
     }
 
     /** A parent id resolved across parts and bones; unknown or self = root. */

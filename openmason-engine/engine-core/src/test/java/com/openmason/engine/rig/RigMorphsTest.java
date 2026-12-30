@@ -122,7 +122,7 @@ class RigMorphsTest {
         int[] idx = {0, 1, 2, 0, 2, 3};
         List<EntityPart> parts = List.of(new EntityPart("p", "body", null, new Vector3f(), new Vector3f(),
                 new Vector3f(), new Vector3f(1), List.of(new EntityFace(0, 0, 0, 6))));
-        RigModel rig = RigModel.build(EntityGeometry.partSpecs(parts), List.of(), null, null,
+        RigModel rig = RigModel.build(EntityGeometry.partSpecs(parts), List.of(), null,
                 EntityGeometry.partJointOfVertex(parts, idx, v), morphs);
         return new EntityGeometry(v, new float[8], idx, parts, Map.of(), 0f, List.of(), rig);
     }

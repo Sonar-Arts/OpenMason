@@ -178,6 +178,7 @@ add_library(cenda_kernels SHARED
         src/model_draw/remap.cpp
         src/model_draw/pass.cpp
         src/model_draw/target.cpp
+        src/model_load/model_load.cpp
         src/model_edit/edit_mesh.cpp
         src/model_edit/mesh_ops.cpp
         src/model_edit/textures.cpp

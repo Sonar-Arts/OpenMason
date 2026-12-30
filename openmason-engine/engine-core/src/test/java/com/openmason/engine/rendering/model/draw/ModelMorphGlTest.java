@@ -139,14 +139,10 @@ class ModelMorphGlTest {
                 new int[]{4, 5, 6, 7, 1, 2},
                 new float[]{1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0.25f, 0, 0, -0.125f},
                 new float[]{0.5f, 0, 0, 0.5f, 0, 0, 0, 0.5f, 0, 0, 0, 0, 0, 0, 0, 0.25f, 0, 0});
-        OMOFormat.SkinData skin = null;
-        if (riderSkinned) {
-            List<OMOFormat.SkinVertex> rows = new java.util.ArrayList<>();
-            for (int i = 0; i < 4; i++) rows.add(new OMOFormat.SkinVertex(i, new int[]{0}, new float[]{1f}));
-            skin = new OMOFormat.SkinData(List.of("m"), List.of(new OMOFormat.PartSkin("r", rows)));
-        }
+        List<Skin.Influence> skin = new java.util.ArrayList<>();
+        for (int i = 4; riderSkinned && i < 8; i++) skin.add(new Skin.Influence(i, new int[]{0}, new float[]{1f}));
         int[] partOf = EntityGeometry.partJointOfVertex(parts, idx, v);
-        RigModel rig = RigModel.build(EntityGeometry.partSpecs(parts), List.of(), skin, new int[]{0, 4}, partOf, morphs);
+        RigModel rig = RigModel.build(EntityGeometry.partSpecs(parts), List.of(), skin, partOf, morphs);
         return new EntityGeometry(v, new float[16], idx, parts, MATERIALS, -h, List.of(), rig);
     }
 

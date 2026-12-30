@@ -156,6 +156,11 @@ public final class MaskPlan implements AutoCloseable {
         }
     }
 
+    /** Takes over a native {@code co_mask_plan*} (for bindings whose native side builds one). */
+    public static MaskPlan adopt(MemorySegment handle) {
+        return new MaskPlan(handle);
+    }
+
     /**
      * {@code co_mask_plan_create}.
      *

@@ -256,6 +256,9 @@ check_abi "shadow passes" "$HERE/native/kernels/include/mason/shadow.h" MSD_ABI_
 # Model drawing (mmd_*, #184: meshes, draw plans, palette remaps, the lit / flat / wireframe pass, thumbnail targets).
 check_abi "model drawing" "$HERE/native/kernels/include/mason/model_draw.h" MMD_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/model/draw/ModelDraw.java"
+# Model loading (mml_*, #196: from an .omo document to a model ready to draw).
+check_abi "model loading" "$HERE/native/kernels/include/mason/model_load.h" MML_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/entity/model/NativeModelLoad.java"
 # Model editing (med_*, #6: the editor's mesh, parts, face textures, edits, snapshots).
 check_abi "model editing" "$HERE/native/kernels/include/mason/model_edit.h" MED_ABI_VERSION \
   "$HERE/../engine-modeling/src/main/java/com/openmason/engine/modeling/core/NativeModel.java"

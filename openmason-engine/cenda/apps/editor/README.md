@@ -28,8 +28,8 @@ only the core is built.
 | `src/view` | camera, viewport (the engine's own passes and shaders), a model being edited and its marks, picking, gizmo, points to drag, a character's joints and sockets, its own eyes, the geometry of a canvas | model, OpenGL |
 | `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, models, import, node canvas, characters, graphs, animations, textures, particles, preferences; `app/uidoc` the panels of the UI workspace | everything |
 
-- **The picture is the engine's.** The viewer draws through `mmd_*` with the shaders in `engine-core`, and loads models by
-  `EntityModelLoader`'s rules. `EditorShellParityGlTest` (openmason-tool, `-Dopenmason.editor.parity=true`) holds it to the
+- **The picture is the engine's.** The viewer draws through `mmd_*` with the shaders in `engine-core`, and models are loaded by
+  the engine (`mason/model_load.h`), as for a game. `EditorShellParityGlTest` (openmason-tool, `-Dopenmason.editor.parity=true`) holds it to the
   engine's renderer, pixel for pixel.
 - **An `.omp` keeps what this editor does not know**: it is changed in its JSON, never rebuilt.
 - **A workspace** derives from `Workspace`, is registered with `Workspaces`, and docks every panel it has in `build_layout`.

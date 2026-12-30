@@ -1,5 +1,5 @@
 // A model ready to draw, from .omo bytes, without a GL context: what the engine's model pass (mason/model_draw.h) needs of
-// it. The rules are those of the engine's entity models (EntityModelLoader), so a model looks here as it does in a game.
+// it. The engine loads it (mason/model_load.h), so a model looks here as it does in a game.
 #pragma once
 
 #include "model/handle.hpp"

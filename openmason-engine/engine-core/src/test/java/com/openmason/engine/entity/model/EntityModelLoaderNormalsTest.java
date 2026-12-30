@@ -131,8 +131,8 @@ class EntityModelLoaderNormalsTest {
         EntityGeometry g = EntityModelLoader.buildGeometry(old);
         assertNull(g.normals());
         assertFalse(g.hasSmoothNormals());
-        assertNull(EntityModelLoader.cornerNormals(new OMOFormat.ShadingData(new int[]{0}, null, 30f, null, null),
-                g.parts(), positions(), indices(), faceIds()));
+        assertNull(EntityModelLoader.buildGeometry(
+                cube(new OMOFormat.ShadingData(new int[]{0}, null, 30f, null, null), null)).normals());
     }
 
     @Test

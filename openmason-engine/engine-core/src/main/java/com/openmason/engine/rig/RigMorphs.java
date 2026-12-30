@@ -95,6 +95,11 @@ public final class RigMorphs implements AutoCloseable {
         for (int t = 0; t < targets.size(); t++) byName.putIfAbsent(targets.get(t).name(), t);
     }
 
+    /** Takes over a native {@code cr_morphs*} (for bindings whose native side builds one). */
+    public static RigMorphs adopt(MemorySegment handle) {
+        return new RigMorphs(handle);
+    }
+
     /**
      * {@code cr_morphs_create}: targets over {@code vertexCount} soup vertices from a target-major CSR.
      *

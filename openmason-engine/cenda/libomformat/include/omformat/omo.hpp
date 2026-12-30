@@ -58,6 +58,7 @@
 // malformed skin rows (wrong length, joint out of range) are skipped; a skin without weighted vertices reads
 // as none. Unknown keys inside known records are dropped.
 
+#include "omformat/image.hpp"
 #include "omformat/visibility.hpp"
 #include "omformat/zip_archive.hpp"
 
@@ -389,6 +390,8 @@ struct Texture {
 Texture read(std::span<const std::byte> archive);
 std::string write_manifest(const Texture& texture);
 std::vector<std::byte> write(const Texture& texture);
+// Its picture: the visible layers over each other. Layers of another size than the canvas are left out. Empty when it shows nothing.
+RgbaImage flatten(const Texture& texture);
 
 }  // namespace omt
 

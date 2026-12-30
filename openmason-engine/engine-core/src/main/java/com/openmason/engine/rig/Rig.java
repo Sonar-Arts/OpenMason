@@ -122,6 +122,11 @@ public final class Rig implements AutoCloseable {
         }
     }
 
+    /** Takes over a native {@code cr_rig*} made of {@code joints} (for bindings whose native side builds one). */
+    public static Rig adopt(List<RigJoint> joints, MemorySegment handle) {
+        return new Rig(joints, handle);
+    }
+
     private static void putVec(MemorySegment s, long offset, Vector3fc v) {
         s.set(CendaRig.F32, offset, v.x());
         s.set(CendaRig.F32, offset + 4, v.y());

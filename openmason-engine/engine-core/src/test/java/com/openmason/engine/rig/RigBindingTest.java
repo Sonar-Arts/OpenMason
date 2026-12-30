@@ -32,7 +32,7 @@ class RigBindingTest {
     }
 
     /** A body part, a spine bone under it (head at y=1, tail +1), an arm part hanging under the bone. */
-    private static RigModel model(OMOFormat.SkinData skin) {
+    private static RigModel model(List<Skin.Influence> weights) {
         List<RigModel.PartSpec> parts = List.of(
                 new RigModel.PartSpec("body", "body", null, true,
                         new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f(1)),
@@ -40,8 +40,8 @@ class RigBindingTest {
                         new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f(1)));
         List<OMOFormat.BoneEntry> bones = List.of(new OMOFormat.BoneEntry("spine", "spine", "body",
                 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0));
-        // 4 vertices: 0,1 body; 2,3 arm. Arm part's vertices start at 2.
-        return RigModel.build(parts, bones, skin, new int[]{0, 2}, new int[]{0, 0, 1, 1});
+        // 4 vertices: 0,1 body; 2,3 arm.
+        return RigModel.build(parts, bones, weights, new int[]{0, 0, 1, 1}, null);
     }
 
     @Test
@@ -129,14 +129,9 @@ class RigBindingTest {
     }
 
     @Test
-    void skinDataLoadsPerPartAndPacksForTheGpu() {
-        OMOFormat.SkinData skin = new OMOFormat.SkinData(List.of("spine", "body"), List.of(
-                new OMOFormat.PartSkin("arm", List.of(
-                        new OMOFormat.SkinVertex(1, new int[]{0, 1}, new float[]{3f, 1f})))));
-        RigModel m = model(skin);
+    void weightsPackForTheGpu() {
+        RigModel m = model(List.of(new Skin.Influence(3, new int[]{2, 0}, new float[]{3f, 1f})));
         assertEquals(1, m.influences().size());
-        Skin.Influence inf = m.influences().get(0);
-        assertEquals(3, inf.vertex(), "arm local vertex 1 = combined vertex 2+1");
         PackedSkin packed = m.packed();
         assertEquals(4, packed.vertexCount());
         assertEquals(5, packed.influenceCount(), "3 rigid vertices + 2 influences");
@@ -209,7 +204,7 @@ class RigBindingTest {
             bones.add(new OMOFormat.BoneEntry(id, id, parent, 0, 0, 0, 0.1f * b, 0.5f, 0, 0, 0, 0, 0, 0.5f, 0));
             parent = id;
         }
-        return RigModel.build(parts, bones, null, new int[]{0}, new int[]{0, 0, 0});
+        return RigModel.build(parts, bones, null, new int[]{0, 0, 0}, null);
     }
 
     @Test

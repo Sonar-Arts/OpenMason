@@ -169,7 +169,8 @@ void save_png(const fs::path& file, int width, int height, const unsigned char* 
 }
 
 void render(Editor& editor, const Options& o) {
-    if (o.file.empty() || !editor.look_at(o.file) || !editor.viewer().file()) throw std::runtime_error("nothing to draw");
+    // Not by its workspace: a bare model would open to be edited.
+    if (o.file.empty() || !editor.viewer().open(o.file)) throw std::runtime_error("nothing to draw");
     show(editor, o);
     ViewOptions& options = editor.viewer().options();
     options.grid = o.grid;
