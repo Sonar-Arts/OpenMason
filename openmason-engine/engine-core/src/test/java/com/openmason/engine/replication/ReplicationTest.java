@@ -1,17 +1,15 @@
 package com.openmason.engine.replication;
 
-import com.openmason.engine.net.client.ClientInboundQueue;
-import com.openmason.engine.net.client.NetworkClient;
-import com.openmason.engine.net.protocol.PacketDirection;
-import com.openmason.engine.net.protocol.PacketRegistry;
-import com.openmason.engine.net.protocol.ProtocolPhase;
-import com.openmason.engine.net.server.NetworkServer;
-import com.openmason.engine.net.server.ServerConnection;
-import com.openmason.engine.net.transport.NetAddress;
+import com.openmason.engine.net.NetAddress;
+import com.openmason.engine.net.NetworkClient;
+import com.openmason.engine.net.NetworkServer;
+import com.openmason.engine.net.PacketDirection;
+import com.openmason.engine.net.PacketRegistry;
+import com.openmason.engine.net.ServerConnection;
+import com.openmason.engine.net.ServerLimits;
 import com.openmason.engine.replication.ReplicationSchema.Field;
 import org.junit.jupiter.api.Test;
 
-import java.net.InetSocketAddress;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -298,15 +296,18 @@ class ReplicationTest {
     @Test
     void worksOverTheNetFramework() throws Exception {
         PacketRegistry registry = new PacketRegistry();
-        registry.register(ProtocolPhase.PLAY, PacketDirection.CLIENTBOUND, 1, ReplicationPacket.class,
+        registry.register(PacketDirection.CLIENTBOUND, 1, ReplicationPacket.class,
             ReplicationPacket.CODEC);
-        NetworkServer net = new NetworkServer(registry);
+        NetworkServer net = new NetworkServer(registry, ServerLimits.DEFAULTS, null);
         NetworkClient peer = new NetworkClient(registry);
         try {
             net.start(null, NetAddress.tcp("127.0.0.1", 0));
-            peer.connect(NetAddress.tcp("127.0.0.1", ((InetSocketAddress) net.tcpBoundAddress()).getPort()));
+            peer.connect(NetAddress.tcp("127.0.0.1", net.tcpPort()));
             long deadline = System.nanoTime() + 5_000_000_000L;
-            while (net.connections().size() < 1 && System.nanoTime() < deadline) Thread.sleep(5);
+            while (net.connections().size() < 1 && System.nanoTime() < deadline) {
+                net.drain(e -> { });
+                Thread.sleep(5);
+            }
             ServerConnection connection = net.connections().all().iterator().next();
 
             ReplicationServer server = new ReplicationServer(SCHEMA, SETTINGS);
@@ -336,8 +337,8 @@ class ReplicationTest {
                 server.flush(host);
             }
             while ((copies.byId.get(1) == null || copies.byId.get(1).x < 5) && System.nanoTime() < deadline) {
-                peer.inboundQueue().drain(e -> {
-                    if (e.kind() == ClientInboundQueue.Kind.PACKET) {
+                peer.drain(e -> {
+                    if (e.kind() == NetworkClient.Kind.PACKET) {
                         assertTrue(client.receive((ReplicationPacket) e.packet(), copies));
                     }
                 });

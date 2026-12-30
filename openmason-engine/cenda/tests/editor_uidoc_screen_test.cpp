@@ -389,7 +389,6 @@ void stage() {
     painted(s, 0.01);
     CHECK(s.screen()->find("a").rect().width == 60 && doc.revision() == 1);
 
-    CHECK(layout_key('Y', "z") == 'Z' && layout_key(265, nullptr) == 265 && layout_key('A', "\xC3\xA4") == 'A' && layout_key(';', ";") == ';');
 }
 
 // Which data a preview gets: the file beside the document, the one in it, the game's.

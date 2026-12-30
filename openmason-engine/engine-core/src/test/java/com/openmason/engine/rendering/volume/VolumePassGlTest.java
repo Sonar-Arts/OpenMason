@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.volume;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.rendering.CendaRender;
 import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
@@ -9,7 +10,6 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.opengl.GL;
 
 import java.nio.ByteBuffer;
 
@@ -18,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33.*;
 
 /**
@@ -60,7 +59,7 @@ class VolumePassGlTest {
         void main() { fragColor = vec4(volLightDepth(uProbe), 1.0); }
         """;
 
-    private long window;
+    private GlWindow window;
     private NativePassCheck nativePasses;
     private int fbo, colorTexture, depthTexture, vao, vbo;
     private ShaderProgram flatProgram, probeProgram;
@@ -73,17 +72,7 @@ class VolumePassGlTest {
     void createContext() {
         assumeTrue(Boolean.getBoolean("openmason.volume.gl"), "opt in with -Dopenmason.volume.gl=true");
         assumeTrue(CendaRender.isAvailable(), () -> "Cenda render unavailable: " + CendaRender.unavailableReason());
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        window = glfwCreateWindow(16, 16, "Volume pass test", 0, 0);
-        assertNotEquals(0, window);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        window = GlWindow.open(16, 16);
         nativePasses = NativePassCheck.start();
 
         colorTexture = glGenTextures();
@@ -137,13 +126,13 @@ class VolumePassGlTest {
 
     @AfterEach
     void destroyContext() {
-        if (window == 0) return;
+        if (window == null) return;
         if (volume != null) volume.close();
         if (flatProgram != null) flatProgram.cleanup();
         if (probeProgram != null) probeProgram.cleanup();
         nativePasses.stop();
-        glfwDestroyWindow(window);
-        window = 0;
+        window.close();
+        window = null;
         nativePasses.assertClean();
     }
 

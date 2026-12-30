@@ -1,5 +1,8 @@
 # The editor program.
 include(MasonEditorDeps)
+if(NOT TARGET mason_platform_static)
+    message(FATAL_ERROR "The editor's windows are the platform layer's: MASON_BUILD_EDITOR needs MASON_BUILD_PLATFORM")
+endif()
 
 add_library(mason_imgui STATIC
         ${imgui_SOURCE_DIR}/imgui.cpp ${imgui_SOURCE_DIR}/imgui_draw.cpp ${imgui_SOURCE_DIR}/imgui_tables.cpp
@@ -26,7 +29,7 @@ add_library(mason_editor_app STATIC ${_uidoc_app} ${_asset_app} ${_agent_app} ${
         src/app/fx_workspace.cpp src/app/fx_panels.cpp src/app/fx_stack.cpp src/app/fx_graph.cpp
         src/app/cards.cpp src/app/toolbar.cpp src/app/hub.cpp src/app/preferences_window.cpp src/app/editor.cpp)
 target_include_directories(mason_editor_app SYSTEM PUBLIC ${glfw_SOURCE_DIR}/deps)  # glad
-target_link_libraries(mason_editor_app PUBLIC mason_editor_core mason_imgui PRIVATE cenda_miniz cenda_warnings)
+target_link_libraries(mason_editor_app PUBLIC mason_editor_core mason_imgui mason_platform_static PRIVATE cenda_miniz cenda_warnings)
 if(MSVC)
     target_compile_options(mason_editor_app PRIVATE /fp:precise)
 else()

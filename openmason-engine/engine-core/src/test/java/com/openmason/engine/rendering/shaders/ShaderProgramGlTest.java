@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.shaders;
 
+import com.openmason.engine.testing.GlWindow;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
@@ -7,7 +8,6 @@ import org.joml.Vector4f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.opengl.GL;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -15,11 +15,9 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33.*;
 
 /**
@@ -36,27 +34,17 @@ class ShaderProgramGlTest {
         void main() { color = v4 + vec4(v3, f) + vec4(v2, float(i), b ? 1.0 : 0.0); }
         """;
 
-    private long window;
+    private GlWindow window;
 
     @BeforeEach
     void createContext() {
         assumeTrue(Boolean.getBoolean("openmason.shaders.gl"), "opt in with -Dopenmason.shaders.gl=true");
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        window = glfwCreateWindow(16, 16, "Shader program test", 0, 0);
-        assertNotEquals(0, window);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        window = GlWindow.open(16, 16);
     }
 
     @AfterEach
     void destroyContext() {
-        if (window != 0) glfwDestroyWindow(window);
+        if (window != null) window.close();
     }
 
     private static ShaderProgram program(String vert, String frag) {

@@ -1,77 +1,74 @@
 package com.openmason.engine.input;
 
+import com.openmason.engine.cenda.NativeApi;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
+import java.lang.foreign.MemorySegment;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+
+import static com.openmason.engine.input.MasonInput.ADDR;
+import static com.openmason.engine.input.MasonInput.I32;
+
 /**
- * Edge detection for polled keys (#96, from Stonebreak's {@code KeyEdgeTracker}).
- * {@link #pressedOnce(int)} fires only on the poll where a key goes from released to held, so a
- * host needs no per-key "was pressed" fields. Callers must poll the same key every frame for the
- * edge to track.
- *
- * <p>A key the {@link KeyMask} claims (an open UI document's text field, #288) reads as up, and its
- * edge is spent while masked: a key held through a text field does not fire as a fresh press once
- * the field lets go of it.
+ * Held keys and the poll on which one goes down: the binding of {@code mip_keys} ({@code mason/input.h}). Ask for the same keys every frame. A key
+ * that the {@link KeyMask} claims reads as up, and its press is spent. A window has one of these, for as long as the program runs: it is never freed.
  */
 public final class KeyEdges {
 
-    /** The physical held state of a key ({@code glfwGetKey(window, key) == GLFW_PRESS}). */
-    @FunctionalInterface
-    public interface KeySource {
-        boolean isDown(int key);
-    }
-
-    /** Keys another layer owns right now (the UI input layer, #288). */
+    /** Keys another layer owns right now: a text field that is being typed into. */
     @FunctionalInterface
     public interface KeyMask {
-        /** Nothing masked. */
-        KeyMask NONE = key -> false;
-
         boolean masks(int key);
     }
 
-    private final KeySource source;
-    private volatile KeyMask mask;
-    private final boolean[] previouslyDown = new boolean[InputCodes.KEY_LAST + 1];
+    private static final Logger LOGGER = LoggerFactory.getLogger(KeyEdges.class);
+    private static final MethodType MASK = MethodType.methodType(int.class, MemorySegment.class, int.class);
 
-    public KeyEdges(KeySource source, KeyMask mask) {
-        this.source = source;
-        this.mask = mask != null ? mask : KeyMask.NONE;
+    final MemorySegment keys;
+    private final KeyMask mask;
+
+    /** @param held a byte per key, 1 while it is held (a window's {@code keys()}); read at every question */
+    public KeyEdges(MemorySegment held, KeyMask mask) {
+        MasonInput.API.require();
+        this.mask = mask;
+        try {
+            MemorySegment ask = Linker.nativeLinker().upcallStub(
+                MethodHandles.lookup().findVirtual(KeyEdges.class, "masks", MASK).bindTo(this), FunctionDescriptor.of(I32, ADDR, I32), Arena.global());
+            keys = (MemorySegment) MasonInput.KEYS_CREATE.invokeExact(held, ask, MemorySegment.NULL);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
-    public void setMask(KeyMask mask) {
-        this.mask = mask != null ? mask : KeyMask.NONE;
+    /** An exception must not pass through the native side. */
+    private int masks(MemorySegment user, int key) {
+        try {
+            return mask.masks(key) ? 1 : 0;
+        } catch (RuntimeException e) {
+            LOGGER.error("Who has key {}?", key, e);
+            return 0;
+        }
     }
 
-    /** True only on the poll where the key goes down; false while held, released or masked. */
+    /** True only on the poll where the key goes down. */
     public boolean pressedOnce(int key) {
-        if (!InputCodes.isKey(key)) {
-            return false;
-        }
-        boolean physical = source.isDown(key);
-        if (mask.masks(key)) {
-            previouslyDown[key] = physical;
-            return false;
-        }
-        boolean fired = physical && !previouslyDown[key];
-        previouslyDown[key] = physical;
-        return fired;
-    }
-
-    /**
-     * Forgets the held state so the next poll fires even if the key never released in between: for
-     * hosts that suppress a key in some states but want a held key to act on re-entry.
-     */
-    public void reset(int key) {
-        if (InputCodes.isKey(key)) {
-            previouslyDown[key] = false;
+        try {
+            return (int) MasonInput.KEY_PRESSED.invokeExact(keys, key) != 0;
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
     }
 
-    /** True while the key is held and not masked. */
     public boolean isDown(int key) {
-        return InputCodes.isKey(key) && source.isDown(key) && !mask.masks(key);
-    }
-
-    /** The raw held state, ignoring the mask. */
-    public boolean physicallyDown(int key) {
-        return InputCodes.isKey(key) && source.isDown(key);
+        try {
+            return (int) MasonInput.KEY_DOWN.invokeExact(keys, key) != 0;
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 }

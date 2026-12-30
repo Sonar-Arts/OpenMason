@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.rendering.gl.NativePassCheck;
 
 import org.joml.Matrix4f;
@@ -20,7 +21,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL43C.*;
 
 /**
@@ -36,7 +36,7 @@ class ParticleGpuGlTest {
     private static final int C = SIZE / 2;
     private static final float DT = 1f / 60f;
 
-    private long window;
+    private GlWindow window;
     private NativePassCheck nativePasses;
     private int fbo, colorTex, depthRb;
     private ParticleRenderer renderer;
@@ -46,17 +46,7 @@ class ParticleGpuGlTest {
     @BeforeEach
     void createContext() {
         assumeTrue(Boolean.getBoolean("openmason.particles.gl"), "opt in with -Dopenmason.particles.gl=true");
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        window = glfwCreateWindow(16, 16, "GPU particle test", 0, 0);
-        assertNotEquals(0, window);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        window = GlWindow.open(16, 16, 4);
         nativePasses = NativePassCheck.start();
         assumeTrue(ParticleGpuBackend.isSupported(), "needs OpenGL 4.3");
 
@@ -81,7 +71,7 @@ class ParticleGpuGlTest {
 
     @AfterEach
     void destroyContext() {
-        if (window == 0) {
+        if (window == null) {
             return;
         }
         if (renderer != null) {
@@ -93,8 +83,7 @@ class ParticleGpuGlTest {
         int error = glGetError();
         nativePasses.stop();
         GL.setCapabilities(null);
-        glfwDestroyWindow(window);
-        glfwTerminate();
+        window.close();
         assertEquals(GL_NO_ERROR, error, "GL error during the test");
         nativePasses.assertClean();
     }

@@ -14,10 +14,8 @@
     <packaging>jar</packaging>
 
     <name>OpenMason Engine Platform</name>
-    <description>The window, input devices and frame loop over GLFW (#96): display-backend policy, window +
-        GL context, framebuffer/cursor scaling, frame pacing, input event chain, pointer capture, gamepads,
-        clipboard and the frame loop. The only engine module that links GLFW, so headless consumers
-        (servers, tests, headless UI deploy) never pull its natives.</description>
+    <description>Windows, input devices and the frame loop: the binding of libmason_platform (mason/platform.h, OpenMason #221),
+        which it carries. A library of its own, so that a server never loads a window system.</description>
 
     <dependencies>
         <dependency>
@@ -25,23 +23,7 @@
             <artifactId>openmason-engine-core</artifactId>
             <version>${project.version}</version>
         </dependency>
-        <!-- LayoutKeys, GamepadButtons and MasonryEnvironment.ClipboardProvider -->
-        <dependency>
-            <groupId>com.openmason</groupId>
-            <artifactId>openmason-engine-ui</artifactId>
-            <version>${project.version}</version>
-        </dependency>
 
-        <dependency>
-            <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-glfw</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-glfw</artifactId>
-            <classifier>${lwjgl.natives}</classifier>
-            <scope>runtime</scope>
-        </dependency>
 
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -60,6 +42,66 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
+            </plugin>
+            <!-- libmason_platform as natives/<platform>/<lib>, like engine-core's library: a missing build folder is skipped, and
+                 CI checks the jar. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>package-mason-platform</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}/natives/${cenda.natives.dir}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/../cenda/build/release/native/platform</directory>
+                                    <filtering>false</filtering>
+                                    <includes>
+                                        <include>libmason_platform.so</include>
+                                        <include>libmason_platform.dylib</include>
+                                        <include>mason_platform.dll</include>
+                                    </includes>
+                                </resource>
+                                <resource>
+                                    <!-- multi-config generators (Visual Studio, Xcode) -->
+                                    <directory>${project.basedir}/../cenda/build/release/native/platform/Release</directory>
+                                    <filtering>false</filtering>
+                                    <includes>
+                                        <include>libmason_platform.dylib</include>
+                                        <include>mason_platform.dll</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                    <!-- Every platform's library that publish.yml staged. -->
+                    <execution>
+                        <id>package-staged-mason-platform</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/../cenda/build/natives-stage</directory>
+                                    <filtering>false</filtering>
+                                    <includes>
+                                        <include>natives/*/libmason_platform.so</include>
+                                        <include>natives/*/libmason_platform.dylib</include>
+                                        <include>natives/*/mason_platform.dll</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

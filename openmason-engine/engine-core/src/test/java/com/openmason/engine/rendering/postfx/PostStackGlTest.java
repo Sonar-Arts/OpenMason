@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.postfx;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.rendering.CendaRender;
 import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
@@ -9,7 +10,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.GL;
 
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
@@ -19,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33.*;
 
 /**
@@ -58,7 +57,7 @@ class PostStackGlTest {
         void main() { fragColor = vec4(colour, 1.0); }
         """;
 
-    private long window;
+    private GlWindow window;
     private NativePassCheck nativePasses;
     private CendaRender.Post post;
     private final java.util.List<Runnable> cleanup = new java.util.ArrayList<>();
@@ -67,29 +66,19 @@ class PostStackGlTest {
     void createContext() {
         assumeTrue(Boolean.getBoolean("openmason.postfx.gl"), "opt in with -Dopenmason.postfx.gl=true");
         assumeTrue(CendaRender.isAvailable(), () -> "Cenda render unavailable: " + CendaRender.unavailableReason());
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        window = glfwCreateWindow(16, 16, "Post stack test", 0, 0);
-        assertNotEquals(0, window);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        window = GlWindow.open(16, 16);
         nativePasses = NativePassCheck.start();
         post = CendaRender.createPost();
     }
 
     @AfterEach
     void destroyContext() {
-        if (window == 0) return;
+        if (window == null) return;
         for (int i = cleanup.size() - 1; i >= 0; i--) cleanup.get(i).run();
         if (post != null) post.close();
         nativePasses.stop();
-        glfwDestroyWindow(window);
-        window = 0;
+        window.close();
+        window = null;
         nativePasses.assertClean();
     }
 

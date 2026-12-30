@@ -1,5 +1,5 @@
-/* Cenda audio — the Open Mason audio engine behind a C ABI, consumed by Java via
- * FFM (com.openmason.engine.audio.CendaAudio).
+/* Cenda audio — the Open Mason audio engine behind a C ABI, used by the
+ * sound system (mason/sound.h) and by the editor's sound preview.
  *
  * miniaudio supplies the playback device and the decoders (WAV, FLAC, MP3, and
  * Ogg Vorbis through stb_vorbis). Everything between the decoded samples and the
@@ -7,9 +7,7 @@
  * filters, the spatializer, music streaming and the final limiter.
  *
  * Contract notes:
- *  - Lives in libcenda_kernels with its OWN handshake (ca_abi_version). Audio has
- *    no Java fallback: on a missing library or an ABI mismatch the Java side runs
- *    silent and says so.
+ *  - Lives in libcenda_kernels with its OWN handshake (ca_abi_version).
  *  - Thread safety: every function except ca_render and ca_engine_destroy may be
  *    called from any thread at any time. Commands are queued and the mixer applies
  *    them in submission order at the start of its next block (about 5 ms), so a

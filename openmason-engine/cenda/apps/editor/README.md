@@ -41,7 +41,7 @@ The program has its resources in it; beside it lie only the engine's two librari
   them, once, when it has none yet or its `layout_version` went up; View > Layout > "Load from Java Editor" does it again. It is read from that editor's
   `openmason-tool/imgui.ini`, below the folder this one was started in or one above it, the latest first. "Reset to Default" there gives the editor's own.
 - **On Linux it runs on X11** (XWayland), because a Wayland program may not place the windows panels are dragged into;
-  `OPENMASON_WINDOW_SYSTEM` overrides. NVIDIA's threaded dispatch is off (`app/window.cpp` says why).
+  `OPENMASON_WINDOW_SYSTEM` overrides. The window itself, its events and what NVIDIA's driver must not do are the platform layer's (`native/platform`, `mason/platform.h`), which the game uses too.
 - **A panel dragged out** gets a window without the desktop's title bar, as in Java: one the window manager moves cannot be docked
   again. GLFW's window hints stay set, so one meant for the main window alone is cleared after it was made.
 - **Text ImGui draws is ASCII**, but for the dot of the hub, which the font has. Tab bars with menus go inside a `RightClickGuard`.

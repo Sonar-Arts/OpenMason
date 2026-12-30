@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -18,7 +19,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33C.*;
 
 /**
@@ -33,7 +33,7 @@ class ParticleRenderGlTest {
     private static final int SIZE = 64;
     private static final int C = SIZE / 2;
 
-    private long window;
+    private GlWindow window;
     private int fbo, colorTex, depthRb;
     private ParticleRenderer renderer;
     private final ParticleFrame frame = new ParticleFrame();
@@ -43,17 +43,7 @@ class ParticleRenderGlTest {
     @BeforeEach
     void createContext() {
         assumeTrue(Boolean.getBoolean("openmason.particles.gl"), "opt in with -Dopenmason.particles.gl=true");
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        window = glfwCreateWindow(16, 16, "Particle rendering test", 0, 0);
-        assertNotEquals(0, window);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        window = GlWindow.open(16, 16);
 
         colorTex = glGenTextures();
         glBindTexture(GL_TEXTURE_2D, colorTex);
@@ -80,7 +70,7 @@ class ParticleRenderGlTest {
 
     @AfterEach
     void destroyContext() {
-        if (window == 0) {
+        if (window == null) {
             return;
         }
         if (renderer != null) {
@@ -93,8 +83,7 @@ class ParticleRenderGlTest {
         glDeleteTextures(colorTex);
         int error = glGetError();
         GL.setCapabilities(null);
-        glfwDestroyWindow(window);
-        glfwTerminate();
+        window.close();
         assertEquals(GL_NO_ERROR, error, "GL error during the test");
     }
 

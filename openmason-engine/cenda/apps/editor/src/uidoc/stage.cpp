@@ -4,7 +4,6 @@
 #include "uidoc/picture.hpp"
 
 #include <algorithm>
-#include <cctype>
 #include <chrono>
 
 namespace mason::editor::uidoc {
@@ -273,11 +272,5 @@ bool PreviewInput::wheel(float at_x, float at_y, bool over, float dx, float dy, 
 }
 
 bool PreviewInput::wants_keyboard() const { return screen.focused() || screen.active_modal(); }
-
-int layout_key(int glfw_key, const char* name) {
-    if (name == nullptr || name[0] == '\0' || name[1] != '\0') return glfw_key;
-    const int letter = std::toupper(static_cast<unsigned char>(name[0]));
-    return letter >= 'A' && letter <= 'Z' ? letter : glfw_key;  // GLFW's codes of letters are those of ASCII
-}
 
 }  // namespace mason::editor::uidoc

@@ -1,0 +1,8158 @@
+# Recorded from the Java of OpenMason 84800305 (before #221). Action maps: how they are built (set, keys, pads, read), then what they answer (bound, wire, key, pad).
+map 3
+keys 0 66:-1,69:-1,69:-1
+keys 0 66:-1,67:2
+pads 1 1,4
+pads 1 2,4
+pads 2 -
+keys 1 67:6
+bound 0 66:-1,67:2 -
+bound 1 67:6 2,4
+bound 2 - -
+wire act.0|key:66
+wire act.0|key:67+ctrl
+wire act.1|key:67+ctrl+alt
+wire act.1|pad:2
+wire act.1|pad:4
+key 65 27 -1
+key 68 51 -1
+key 69 11 -1
+key 69 26 -1
+key 68 51 -1
+key 65 46 -1
+key 69 33 -1
+key 68 34 -1
+key 66 42 0
+key 64 28 -1
+key 65 58 -1
+key 66 49 0
+key 64 47 -1
+key 68 58 -1
+key 68 60 -1
+key 70 35 -1
+key 71 6 -1
+key 70 39 -1
+key 65 15 -1
+key 69 38 -1
+key 68 54 -1
+key 65 7 -1
+key 71 15 -1
+key 67 2 0
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 1
+pad 3 -1
+pad 4 1
+pad 5 -1
+map 1
+keys 0 -
+pads 0 2,3
+bound 0 - 2,3
+wire act.0|pad:2
+wire act.0|pad:3
+key 66 53 -1
+key 67 0 -1
+key 68 9 -1
+key 66 61 -1
+key 65 1 -1
+key 71 47 -1
+key 66 39 -1
+key 64 18 -1
+key 65 0 -1
+key 65 39 -1
+key 68 42 -1
+key 64 48 -1
+key 69 61 -1
+key 69 50 -1
+key 68 57 -1
+key 71 24 -1
+key 65 40 -1
+key 71 47 -1
+key 70 18 -1
+key 65 24 -1
+key 71 7 -1
+key 64 55 -1
+key 64 10 -1
+key 65 26 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 0
+pad 3 0
+pad 4 -1
+pad 5 -1
+map 5
+keys 2 66:-1
+keys 2 -
+pads 3 0,0
+pads 2 0
+keys 2 68:-1
+keys 2 68:-1,68:11,66:14
+keys 0 68:7,69:7
+pads 2 3
+keys 0 67:-1,65:-1,69:12
+pads 3 4
+bound 0 67:-1,65:-1,69:12 -
+bound 1 - -
+bound 2 68:-1,68:11,66:14 3
+bound 3 - 4
+bound 4 - -
+wire act.0|key:67
+wire act.0|key:65
+wire act.0|key:69+alt+super
+wire act.2|key:68
+wire act.2|key:68+shift+ctrl+super
+wire act.2|key:66+ctrl+alt+super
+wire act.2|pad:3
+wire act.3|pad:4
+key 71 25 -1
+key 66 1 -1
+key 65 5 0
+key 66 35 -1
+key 68 7 2
+key 64 36 -1
+key 67 7 0
+key 68 6 2
+key 67 51 0
+key 70 13 -1
+key 69 23 -1
+key 67 38 0
+key 67 50 0
+key 64 36 -1
+key 66 24 -1
+key 66 20 -1
+key 65 37 0
+key 71 53 -1
+key 64 1 -1
+key 69 25 -1
+key 70 43 -1
+key 70 9 -1
+key 65 46 0
+key 67 54 0
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 2
+pad 4 3
+pad 5 -1
+map 6
+keys 4 69:10,67:14
+pads 4 1,3
+keys 2 65:-1,65:-1
+pads 0 2
+keys 3 70:9,70:8,68:5
+keys 3 -
+keys 0 69:-1
+pads 5 1,4
+pads 4 -
+pads 2 0,0
+pads 3 0,4
+keys 5 67:8,70:-1
+bound 0 69:-1 2
+bound 1 - -
+bound 2 65:-1,65:-1 0,0
+bound 3 - 0,4
+bound 4 69:10,67:14 -
+bound 5 67:8,70:-1 1,4
+wire act.0|key:69
+wire act.0|pad:2
+wire act.2|key:65
+wire act.2|key:65
+wire act.2|pad:0
+wire act.2|pad:0
+wire act.3|pad:0
+wire act.3|pad:4
+wire act.4|key:69+ctrl+super
+wire act.4|key:67+ctrl+alt+super
+wire act.5|key:67+super
+wire act.5|key:70
+wire act.5|pad:1
+wire act.5|pad:4
+key 66 50 -1
+key 66 63 -1
+key 70 19 5
+key 69 32 0
+key 70 54 5
+key 64 29 -1
+key 71 30 -1
+key 67 62 4
+key 64 23 -1
+key 64 61 -1
+key 71 50 -1
+key 66 36 -1
+key 65 4 2
+key 65 43 2
+key 64 36 -1
+key 64 61 -1
+key 70 58 5
+key 67 45 -1
+key 64 35 -1
+key 68 33 -1
+key 65 42 2
+key 69 52 0
+key 65 5 2
+key 68 9 -1
+pad -1 -1
+pad 0 2
+pad 1 5
+pad 2 0
+pad 3 -1
+pad 4 3
+pad 5 -1
+map 4
+keys 1 69:-1,66:-1,68:9
+keys 0 68:-1,68:-1
+pads 0 1,3
+keys 0 66:-1,65:9,67:14
+keys 0 69:-1
+pads 1 3
+pads 1 0
+keys 2 70:-1
+bound 0 69:-1 1,3
+bound 1 69:-1,66:-1,68:9 0
+bound 2 70:-1 -
+bound 3 - -
+wire act.0|key:69
+wire act.0|pad:1
+wire act.0|pad:3
+wire act.1|key:69
+wire act.1|key:66
+wire act.1|key:68+shift+super
+wire act.1|pad:0
+wire act.2|key:70
+key 71 49 -1
+key 64 36 -1
+key 69 45 0
+key 66 1 1
+key 64 41 -1
+key 69 24 0
+key 67 22 -1
+key 69 21 0
+key 67 14 -1
+key 70 17 2
+key 69 39 0
+key 66 2 1
+key 68 20 -1
+key 71 42 -1
+key 64 25 -1
+key 66 50 1
+key 69 61 0
+key 71 28 -1
+key 70 61 2
+key 68 48 -1
+key 64 23 -1
+key 68 15 -1
+key 66 45 1
+key 69 17 0
+pad -1 -1
+pad 0 1
+pad 1 0
+pad 2 -1
+pad 3 0
+pad 4 -1
+pad 5 -1
+map 6
+keys 2 -
+keys 2 68:9
+keys 2 65:7
+keys 2 69:-1,69:10
+keys 5 66:-1,66:-1
+pads 2 4
+pads 5 3,2
+pads 3 0,4
+keys 5 -
+keys 1 -
+pads 0 4
+pads 1 3
+bound 0 - 4
+bound 1 - 3
+bound 2 69:-1,69:10 4
+bound 3 - 0,4
+bound 4 - -
+bound 5 - 3,2
+wire act.0|pad:4
+wire act.1|pad:3
+wire act.2|key:69
+wire act.2|key:69+ctrl+super
+wire act.2|pad:4
+wire act.3|pad:0
+wire act.3|pad:4
+wire act.5|pad:3
+wire act.5|pad:2
+key 68 11 -1
+key 65 51 -1
+key 65 24 -1
+key 67 7 -1
+key 65 35 -1
+key 70 51 -1
+key 65 41 -1
+key 70 35 -1
+key 64 57 -1
+key 68 45 -1
+key 68 16 -1
+key 68 57 -1
+key 66 61 -1
+key 66 55 -1
+key 68 3 -1
+key 65 30 -1
+key 70 24 -1
+key 65 61 -1
+key 71 43 -1
+key 66 48 -1
+key 69 21 2
+key 69 62 2
+key 67 52 -1
+key 71 37 -1
+pad -1 -1
+pad 0 3
+pad 1 -1
+pad 2 5
+pad 3 1
+pad 4 0
+pad 5 -1
+map 4
+keys 2 69:-1
+pads 3 2,0
+keys 3 70:-1,66:-1
+keys 0 68:-1,70:-1,69:-1
+pads 3 1,4
+keys 1 67:-1
+pads 3 0
+keys 3 70:13,70:13,70:5
+bound 0 68:-1,70:-1,69:-1 -
+bound 1 67:-1 -
+bound 2 69:-1 -
+bound 3 70:13,70:13,70:5 0
+wire act.0|key:68
+wire act.0|key:70
+wire act.0|key:69
+wire act.1|key:67
+wire act.2|key:69
+wire act.3|key:70+shift+alt+super
+wire act.3|key:70+shift+alt+super
+wire act.3|key:70+shift+alt
+wire act.3|pad:0
+key 67 3 1
+key 69 47 0
+key 71 26 -1
+key 67 17 1
+key 65 60 -1
+key 66 6 -1
+key 65 45 -1
+key 69 25 0
+key 66 33 -1
+key 64 5 -1
+key 66 56 -1
+key 66 16 -1
+key 68 28 0
+key 64 23 -1
+key 65 27 -1
+key 66 36 -1
+key 64 4 -1
+key 64 45 -1
+key 67 44 1
+key 70 59 0
+key 65 54 -1
+key 67 12 1
+key 70 27 0
+key 71 30 -1
+pad -1 -1
+pad 0 3
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 6
+pads 0 -
+pads 3 2,2
+pads 4 4
+pads 3 2
+pads 5 1,1
+keys 2 69:-1,66:0
+pads 3 3,3
+pads 1 4
+pads 3 -
+pads 3 0,2
+pads 4 -
+pads 2 1
+bound 0 - -
+bound 1 - 4
+bound 2 69:-1,66:0 1
+bound 3 - 0,2
+bound 4 - -
+bound 5 - 1,1
+wire act.1|pad:4
+wire act.2|key:69
+wire act.2|key:66+exact
+wire act.2|pad:1
+wire act.3|pad:0
+wire act.3|pad:2
+wire act.5|pad:1
+wire act.5|pad:1
+key 71 53 -1
+key 67 14 -1
+key 71 19 -1
+key 65 55 -1
+key 65 45 -1
+key 68 14 -1
+key 64 11 -1
+key 71 16 -1
+key 68 49 -1
+key 64 50 -1
+key 69 20 2
+key 65 12 -1
+key 64 14 -1
+key 70 49 -1
+key 69 32 2
+key 67 17 -1
+key 71 32 -1
+key 64 40 -1
+key 67 49 -1
+key 64 15 -1
+key 64 43 -1
+key 65 38 -1
+key 68 61 -1
+key 67 45 -1
+pad -1 -1
+pad 0 3
+pad 1 2
+pad 2 3
+pad 3 -1
+pad 4 1
+pad 5 -1
+map 1
+pads 0 0
+keys 0 70:11
+bound 0 70:11 0
+wire act.0|key:70+shift+ctrl+super
+wire act.0|pad:0
+key 64 2 -1
+key 68 33 -1
+key 67 5 -1
+key 70 17 -1
+key 67 51 -1
+key 68 21 -1
+key 69 37 -1
+key 71 2 -1
+key 68 25 -1
+key 71 59 -1
+key 69 7 -1
+key 68 0 -1
+key 68 61 -1
+key 71 37 -1
+key 70 22 -1
+key 68 1 -1
+key 66 21 -1
+key 70 12 -1
+key 69 47 -1
+key 69 53 -1
+key 64 54 -1
+key 68 59 -1
+key 68 47 -1
+key 64 28 -1
+pad -1 -1
+pad 0 0
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+pads 2 4,2
+pads 2 -
+keys 2 65:13,70:6
+keys 0 67:15,66:-1
+pads 0 -
+keys 1 -
+bound 0 67:15,66:-1 -
+bound 1 - -
+bound 2 65:13,70:6 -
+wire act.0|key:67+shift+ctrl+alt+super
+wire act.0|key:66
+wire act.2|key:65+shift+alt+super
+wire act.2|key:70+ctrl+alt
+key 70 60 -1
+key 68 2 -1
+key 66 9 0
+key 71 62 -1
+key 70 4 -1
+key 64 44 -1
+key 71 21 -1
+key 68 42 -1
+key 70 48 -1
+key 64 41 -1
+key 69 50 -1
+key 67 34 -1
+key 68 7 -1
+key 70 18 -1
+key 69 32 -1
+key 69 35 -1
+key 68 58 -1
+key 70 52 -1
+key 69 1 -1
+key 65 62 -1
+key 66 19 0
+key 70 30 -1
+key 67 21 -1
+key 68 25 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 1 -
+keys 2 70:0,70:-1,70:0
+pads 1 1,0
+keys 0 70:7
+keys 1 -
+pads 0 -
+bound 0 70:7 -
+bound 1 - 1,0
+bound 2 70:0,70:-1,70:0 -
+wire act.0|key:70+shift+ctrl+alt
+wire act.1|pad:1
+wire act.1|pad:0
+wire act.2|key:70+exact
+wire act.2|key:70
+wire act.2|key:70+exact
+key 65 34 -1
+key 65 37 -1
+key 66 61 -1
+key 67 55 -1
+key 67 19 -1
+key 69 14 -1
+key 69 56 -1
+key 64 28 -1
+key 68 30 -1
+key 65 13 -1
+key 64 19 -1
+key 70 6 2
+key 70 4 2
+key 68 57 -1
+key 64 41 -1
+key 68 10 -1
+key 69 11 -1
+key 70 45 2
+key 68 1 -1
+key 71 25 -1
+key 66 27 -1
+key 66 4 -1
+key 71 0 -1
+key 67 13 -1
+pad -1 -1
+pad 0 1
+pad 1 1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+pads 0 1
+keys 0 -
+keys 3 69:-1,70:-1
+pads 3 2,3
+pads 3 0
+pads 0 -
+pads 2 1
+pads 0 3
+bound 0 - 3
+bound 1 - -
+bound 2 - 1
+bound 3 69:-1,70:-1 0
+wire act.0|pad:3
+wire act.2|pad:1
+wire act.3|key:69
+wire act.3|key:70
+wire act.3|pad:0
+key 64 9 -1
+key 64 36 -1
+key 67 39 -1
+key 70 40 3
+key 67 57 -1
+key 70 41 3
+key 65 6 -1
+key 64 36 -1
+key 66 57 -1
+key 65 16 -1
+key 64 55 -1
+key 66 31 -1
+key 65 9 -1
+key 68 24 -1
+key 67 33 -1
+key 70 36 3
+key 66 26 -1
+key 70 41 3
+key 69 9 3
+key 66 28 -1
+key 66 48 -1
+key 71 12 -1
+key 66 32 -1
+key 67 11 -1
+pad -1 -1
+pad 0 3
+pad 1 2
+pad 2 -1
+pad 3 0
+pad 4 -1
+pad 5 -1
+map 6
+pads 3 2,4
+keys 1 -
+keys 3 70:12,65:-1,70:-1
+pads 5 -
+keys 5 67:8
+keys 2 -
+pads 1 -
+keys 4 -
+pads 1 -
+pads 3 -
+keys 1 69:-1,68:12,66:-1
+keys 0 -
+bound 0 - -
+bound 1 69:-1,68:12,66:-1 -
+bound 2 - -
+bound 3 70:12,65:-1,70:-1 -
+bound 4 - -
+bound 5 67:8 -
+wire act.1|key:69
+wire act.1|key:68+alt+super
+wire act.1|key:66
+wire act.3|key:70+alt+super
+wire act.3|key:65
+wire act.3|key:70
+wire act.5|key:67+super
+key 66 41 1
+key 67 49 -1
+key 65 51 3
+key 69 28 1
+key 70 37 3
+key 71 25 -1
+key 69 44 1
+key 66 53 1
+key 69 38 1
+key 68 41 -1
+key 70 12 3
+key 70 1 3
+key 69 35 1
+key 64 61 -1
+key 70 50 3
+key 66 39 1
+key 67 50 -1
+key 70 20 3
+key 69 21 1
+key 66 54 1
+key 68 36 -1
+key 68 1 -1
+key 68 31 -1
+key 69 14 1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 5
+keys 2 70:8,70:-1
+keys 4 65:-1
+pads 0 3,3
+keys 3 67:-1
+pads 3 2
+keys 3 -
+pads 3 -
+pads 2 4,0
+keys 1 -
+pads 3 2,0
+bound 0 - 3,3
+bound 1 - -
+bound 2 70:8,70:-1 4,0
+bound 3 - 2,0
+bound 4 65:-1 -
+wire act.0|pad:3
+wire act.0|pad:3
+wire act.2|key:70+super
+wire act.2|key:70
+wire act.2|pad:4
+wire act.2|pad:0
+wire act.3|pad:2
+wire act.3|pad:0
+wire act.4|key:65
+key 69 4 -1
+key 69 45 -1
+key 69 6 -1
+key 67 6 -1
+key 68 51 -1
+key 65 57 4
+key 69 51 -1
+key 66 56 -1
+key 70 33 2
+key 66 42 -1
+key 69 36 -1
+key 67 25 -1
+key 71 63 -1
+key 68 17 -1
+key 71 32 -1
+key 65 5 4
+key 68 13 -1
+key 64 55 -1
+key 69 27 -1
+key 66 33 -1
+key 69 46 -1
+key 70 35 2
+key 69 15 -1
+key 67 39 -1
+pad -1 -1
+pad 0 2
+pad 1 -1
+pad 2 3
+pad 3 0
+pad 4 2
+pad 5 -1
+map 2
+pads 1 2
+keys 1 69:4,68:-1
+keys 0 -
+pads 0 -
+bound 0 - -
+bound 1 69:4,68:-1 2
+wire act.1|key:69+alt
+wire act.1|key:68
+wire act.1|pad:2
+key 71 36 -1
+key 66 22 -1
+key 64 14 -1
+key 70 9 -1
+key 64 13 -1
+key 69 51 -1
+key 66 31 -1
+key 70 18 -1
+key 69 57 -1
+key 65 38 -1
+key 65 49 -1
+key 69 18 -1
+key 69 33 -1
+key 69 51 -1
+key 68 16 1
+key 69 2 -1
+key 64 31 -1
+key 68 43 1
+key 70 14 -1
+key 66 0 -1
+key 68 33 1
+key 67 2 -1
+key 70 36 -1
+key 69 51 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 65:4
+keys 0 70:12,70:1
+keys 0 67:-1
+keys 1 69:7,66:2,65:10
+keys 2 70:-1
+pads 0 1,1
+bound 0 67:-1 1,1
+bound 1 69:7,66:2,65:10 -
+bound 2 70:-1 -
+wire act.0|key:67
+wire act.0|pad:1
+wire act.0|pad:1
+wire act.1|key:69+shift+ctrl+alt
+wire act.1|key:66+ctrl
+wire act.1|key:65+ctrl+super
+wire act.2|key:70
+key 66 3 -1
+key 66 60 -1
+key 70 54 2
+key 71 0 -1
+key 67 35 0
+key 67 6 0
+key 69 13 -1
+key 71 36 -1
+key 70 22 2
+key 70 41 2
+key 66 58 -1
+key 71 0 -1
+key 69 0 -1
+key 70 0 2
+key 66 23 -1
+key 69 42 -1
+key 69 2 -1
+key 70 12 2
+key 64 8 -1
+key 68 38 -1
+key 70 22 2
+key 69 41 -1
+key 64 52 -1
+key 65 5 -1
+pad -1 -1
+pad 0 -1
+pad 1 0
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+pads 1 0
+pads 1 3,1
+pads 0 3,1
+pads 0 2
+bound 0 - 2
+bound 1 - 3,1
+wire act.0|pad:2
+wire act.1|pad:3
+wire act.1|pad:1
+key 71 44 -1
+key 65 46 -1
+key 64 35 -1
+key 67 62 -1
+key 65 28 -1
+key 71 8 -1
+key 71 45 -1
+key 64 46 -1
+key 70 17 -1
+key 69 23 -1
+key 70 11 -1
+key 65 3 -1
+key 71 19 -1
+key 68 39 -1
+key 65 59 -1
+key 69 49 -1
+key 71 9 -1
+key 65 36 -1
+key 66 63 -1
+key 71 59 -1
+key 67 18 -1
+key 66 16 -1
+key 67 14 -1
+key 66 10 -1
+pad -1 -1
+pad 0 -1
+pad 1 1
+pad 2 0
+pad 3 1
+pad 4 -1
+pad 5 -1
+map 3
+keys 2 65:14,68:-1
+pads 1 2
+keys 1 65:4
+keys 1 67:6,67:7
+keys 2 66:-1,68:11,65:13
+pads 2 3
+bound 0 - -
+bound 1 67:6,67:7 2
+bound 2 66:-1,68:11,65:13 3
+wire act.1|key:67+ctrl+alt
+wire act.1|key:67+shift+ctrl+alt
+wire act.1|pad:2
+wire act.2|key:66
+wire act.2|key:68+shift+ctrl+super
+wire act.2|key:65+shift+alt+super
+wire act.2|pad:3
+key 70 7 -1
+key 67 15 -1
+key 64 55 -1
+key 71 15 -1
+key 67 11 -1
+key 64 21 -1
+key 70 51 -1
+key 67 4 -1
+key 68 33 -1
+key 68 33 -1
+key 68 17 -1
+key 70 44 -1
+key 70 42 -1
+key 70 9 -1
+key 66 33 2
+key 70 26 -1
+key 69 8 -1
+key 66 60 2
+key 66 55 2
+key 67 10 -1
+key 68 50 -1
+key 71 43 -1
+key 69 15 -1
+key 71 61 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 1
+pad 3 2
+pad 4 -1
+pad 5 -1
+map 4
+pads 0 1
+pads 1 2,1
+pads 0 0,1
+keys 1 66:-1
+pads 0 2
+pads 3 0
+keys 1 67:-1,68:13,69:-1
+pads 1 -
+bound 0 - 2
+bound 1 67:-1,68:13,69:-1 -
+bound 2 - -
+bound 3 - 0
+wire act.0|pad:2
+wire act.1|key:67
+wire act.1|key:68+shift+alt+super
+wire act.1|key:69
+wire act.3|pad:0
+key 66 62 -1
+key 68 4 -1
+key 68 38 -1
+key 65 48 -1
+key 69 2 1
+key 67 14 1
+key 68 5 -1
+key 70 37 -1
+key 65 46 -1
+key 71 0 -1
+key 69 8 1
+key 64 63 -1
+key 68 36 -1
+key 71 39 -1
+key 69 53 1
+key 70 54 -1
+key 70 13 -1
+key 66 62 -1
+key 69 17 1
+key 69 31 1
+key 68 20 -1
+key 68 58 -1
+key 69 25 1
+key 66 19 -1
+pad -1 -1
+pad 0 3
+pad 1 -1
+pad 2 0
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 3 69:11,67:14,70:10
+pads 1 3,3
+keys 2 -
+pads 1 -
+keys 2 69:6
+keys 2 69:2,65:12
+pads 1 3
+keys 3 65:-1,65:1,67:15
+bound 0 - -
+bound 1 - 3
+bound 2 69:2,65:12 -
+bound 3 65:-1,65:1,67:15 -
+wire act.1|pad:3
+wire act.2|key:69+ctrl
+wire act.2|key:65+alt+super
+wire act.3|key:65
+wire act.3|key:65+shift
+wire act.3|key:67+shift+ctrl+alt+super
+key 65 57 3
+key 64 51 -1
+key 70 5 -1
+key 71 15 -1
+key 68 14 -1
+key 65 37 3
+key 64 11 -1
+key 66 45 -1
+key 69 45 -1
+key 71 22 -1
+key 66 32 -1
+key 69 60 -1
+key 65 20 3
+key 71 38 -1
+key 67 12 -1
+key 67 8 -1
+key 66 14 -1
+key 71 59 -1
+key 64 46 -1
+key 64 60 -1
+key 69 27 -1
+key 66 23 -1
+key 65 40 3
+key 70 25 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 1
+pad 4 -1
+pad 5 -1
+map 2
+pads 1 4,3
+keys 1 68:1,70:-1
+pads 1 -
+keys 1 69:8
+bound 0 - -
+bound 1 69:8 -
+wire act.1|key:69+super
+key 71 16 -1
+key 65 35 -1
+key 64 57 -1
+key 71 61 -1
+key 67 41 -1
+key 66 31 -1
+key 68 32 -1
+key 64 14 -1
+key 64 12 -1
+key 66 34 -1
+key 66 4 -1
+key 67 18 -1
+key 71 23 -1
+key 70 0 -1
+key 71 57 -1
+key 70 35 -1
+key 68 15 -1
+key 69 62 -1
+key 68 10 -1
+key 64 4 -1
+key 65 21 -1
+key 70 3 -1
+key 68 45 -1
+key 68 28 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+pads 0 3,4
+keys 0 65:10,68:-1,65:7
+bound 0 65:10,68:-1,65:7 3,4
+wire act.0|key:65+ctrl+super
+wire act.0|key:68
+wire act.0|key:65+shift+ctrl+alt
+wire act.0|pad:3
+wire act.0|pad:4
+key 69 17 -1
+key 69 32 -1
+key 70 43 -1
+key 71 56 -1
+key 70 54 -1
+key 67 49 -1
+key 65 21 -1
+key 67 4 -1
+key 65 26 0
+key 66 1 -1
+key 66 8 -1
+key 70 21 -1
+key 69 31 -1
+key 64 26 -1
+key 68 3 0
+key 68 1 0
+key 71 47 -1
+key 66 3 -1
+key 69 21 -1
+key 70 2 -1
+key 65 36 -1
+key 68 45 0
+key 68 29 0
+key 64 48 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 0
+pad 4 0
+pad 5 -1
+map 5
+pads 0 1,4
+pads 3 1
+pads 4 0,3
+pads 4 3
+pads 3 4
+keys 1 66:7,67:-1,66:0
+keys 1 66:-1,70:-1,67:0
+pads 0 3,4
+keys 0 65:-1,67:9,69:-1
+keys 4 70:-1
+bound 0 65:-1,67:9,69:-1 3,4
+bound 1 66:-1,70:-1,67:0 -
+bound 2 - -
+bound 3 - 4
+bound 4 70:-1 3
+wire act.0|key:65
+wire act.0|key:67+shift+super
+wire act.0|key:69
+wire act.0|pad:3
+wire act.0|pad:4
+wire act.1|key:66
+wire act.1|key:70
+wire act.1|key:67+exact
+wire act.3|pad:4
+wire act.4|key:70
+wire act.4|pad:3
+key 65 2 0
+key 68 6 -1
+key 64 14 -1
+key 65 41 0
+key 69 21 0
+key 70 54 1
+key 71 7 -1
+key 65 55 0
+key 70 26 1
+key 65 61 0
+key 65 53 0
+key 68 8 -1
+key 69 1 0
+key 71 0 -1
+key 69 7 0
+key 70 28 1
+key 69 28 0
+key 69 51 0
+key 70 39 1
+key 69 37 0
+key 65 24 0
+key 66 51 1
+key 69 26 0
+key 69 47 0
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 0
+pad 4 0
+pad 5 -1
+map 3
+keys 2 68:9,65:-1,70:-1
+pads 2 0,3
+pads 0 2,4
+keys 2 65:-1,66:6
+pads 1 1,2
+pads 1 -
+bound 0 - 2,4
+bound 1 - -
+bound 2 65:-1,66:6 0,3
+wire act.0|pad:2
+wire act.0|pad:4
+wire act.2|key:65
+wire act.2|key:66+ctrl+alt
+wire act.2|pad:0
+wire act.2|pad:3
+key 70 54 -1
+key 66 53 -1
+key 70 36 -1
+key 69 24 -1
+key 66 6 2
+key 70 33 -1
+key 70 0 -1
+key 71 49 -1
+key 71 10 -1
+key 70 51 -1
+key 68 62 -1
+key 71 20 -1
+key 69 33 -1
+key 70 21 -1
+key 64 11 -1
+key 67 55 -1
+key 64 13 -1
+key 64 34 -1
+key 68 10 -1
+key 65 29 2
+key 65 59 2
+key 70 25 -1
+key 68 18 -1
+key 67 62 -1
+pad -1 -1
+pad 0 2
+pad 1 -1
+pad 2 0
+pad 3 2
+pad 4 0
+pad 5 -1
+map 3
+pads 2 3
+pads 1 0
+keys 1 67:4,69:3,70:5
+pads 1 -
+keys 1 -
+pads 2 1
+bound 0 - -
+bound 1 - -
+bound 2 - 1
+wire act.2|pad:1
+key 64 26 -1
+key 68 60 -1
+key 71 43 -1
+key 70 25 -1
+key 65 18 -1
+key 65 25 -1
+key 70 13 -1
+key 71 34 -1
+key 67 54 -1
+key 65 60 -1
+key 65 49 -1
+key 64 20 -1
+key 64 36 -1
+key 66 2 -1
+key 69 62 -1
+key 70 43 -1
+key 66 11 -1
+key 66 25 -1
+key 65 6 -1
+key 71 0 -1
+key 67 11 -1
+key 68 25 -1
+key 69 14 -1
+key 64 15 -1
+pad -1 -1
+pad 0 -1
+pad 1 2
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 5
+pads 2 -
+pads 4 2
+keys 0 -
+keys 1 68:11
+pads 4 0,2
+keys 3 69:5
+keys 4 -
+keys 2 70:-1,65:-1
+keys 0 67:-1,69:13
+pads 0 4
+bound 0 67:-1,69:13 4
+bound 1 68:11 -
+bound 2 70:-1,65:-1 -
+bound 3 69:5 -
+bound 4 - 0,2
+wire act.0|key:67
+wire act.0|key:69+shift+alt+super
+wire act.0|pad:4
+wire act.1|key:68+shift+ctrl+super
+wire act.2|key:70
+wire act.2|key:65
+wire act.3|key:69+shift+alt
+wire act.4|pad:0
+wire act.4|pad:2
+key 65 61 2
+key 68 37 -1
+key 69 49 -1
+key 64 38 -1
+key 65 54 2
+key 69 26 -1
+key 64 20 -1
+key 67 35 0
+key 64 28 -1
+key 68 12 -1
+key 71 38 -1
+key 68 19 -1
+key 65 41 2
+key 65 31 2
+key 69 15 -1
+key 66 47 -1
+key 70 55 2
+key 64 56 -1
+key 70 35 2
+key 65 59 2
+key 64 53 -1
+key 67 35 0
+key 71 57 -1
+key 69 55 -1
+pad -1 -1
+pad 0 4
+pad 1 -1
+pad 2 4
+pad 3 -1
+pad 4 0
+pad 5 -1
+map 6
+pads 1 -
+pads 2 -
+keys 4 70:-1
+keys 1 65:15
+keys 1 70:9
+keys 1 -
+keys 0 67:-1,65:14
+keys 0 66:0
+keys 3 65:-1,69:-1,65:-1
+keys 3 65:-1
+keys 1 69:-1,69:3,67:15
+pads 0 -
+bound 0 66:0 -
+bound 1 69:-1,69:3,67:15 -
+bound 2 - -
+bound 3 65:-1 -
+bound 4 70:-1 -
+bound 5 - -
+wire act.0|key:66+exact
+wire act.1|key:69
+wire act.1|key:69+shift+ctrl
+wire act.1|key:67+shift+ctrl+alt+super
+wire act.3|key:65
+wire act.4|key:70
+key 64 36 -1
+key 64 51 -1
+key 66 3 -1
+key 71 24 -1
+key 66 49 -1
+key 65 3 3
+key 66 42 -1
+key 71 50 -1
+key 69 51 1
+key 64 34 -1
+key 65 52 3
+key 70 30 4
+key 70 13 4
+key 68 7 -1
+key 67 5 -1
+key 65 1 3
+key 64 13 -1
+key 64 47 -1
+key 70 4 4
+key 64 56 -1
+key 64 4 -1
+key 69 5 1
+key 69 57 1
+key 66 16 0
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 69:-1,70:2,66:9
+pads 0 2,4
+bound 0 69:-1,70:2,66:9 2,4
+wire act.0|key:69
+wire act.0|key:70+ctrl
+wire act.0|key:66+shift+super
+wire act.0|pad:2
+wire act.0|pad:4
+key 70 22 -1
+key 64 1 -1
+key 64 10 -1
+key 68 10 -1
+key 67 31 -1
+key 66 9 0
+key 66 35 -1
+key 68 12 -1
+key 67 50 -1
+key 69 3 0
+key 70 1 -1
+key 66 33 -1
+key 65 55 -1
+key 67 6 -1
+key 70 21 -1
+key 69 39 0
+key 70 35 -1
+key 67 4 -1
+key 69 57 0
+key 70 36 -1
+key 68 20 -1
+key 70 52 -1
+key 67 15 -1
+key 68 13 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 0
+pad 3 -1
+pad 4 0
+pad 5 -1
+map 6
+keys 1 -
+pads 5 1
+keys 0 70:15
+pads 3 2
+pads 0 -
+pads 5 -
+keys 1 70:-1,67:2
+pads 4 4,2
+pads 4 1
+keys 5 67:15,65:-1
+keys 0 69:15
+pads 2 2,3
+bound 0 69:15 -
+bound 1 70:-1,67:2 -
+bound 2 - 2,3
+bound 3 - 2
+bound 4 - 1
+bound 5 67:15,65:-1 -
+wire act.0|key:69+shift+ctrl+alt+super
+wire act.1|key:70
+wire act.1|key:67+ctrl
+wire act.2|pad:2
+wire act.2|pad:3
+wire act.3|pad:2
+wire act.4|pad:1
+wire act.5|key:67+shift+ctrl+alt+super
+wire act.5|key:65
+key 70 41 1
+key 70 23 1
+key 68 44 -1
+key 69 0 -1
+key 66 6 -1
+key 65 18 5
+key 68 8 -1
+key 70 30 1
+key 64 29 -1
+key 69 35 -1
+key 71 20 -1
+key 71 8 -1
+key 66 49 -1
+key 68 56 -1
+key 64 22 -1
+key 68 27 -1
+key 65 42 5
+key 67 56 -1
+key 71 15 -1
+key 67 30 -1
+key 68 42 -1
+key 67 19 -1
+key 68 29 -1
+key 70 38 1
+pad -1 -1
+pad 0 -1
+pad 1 4
+pad 2 2
+pad 3 2
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 68:13,68:15,68:-1
+keys 2 -
+pads 0 0
+keys 2 69:-1,70:-1
+keys 2 65:2
+keys 2 65:-1
+bound 0 68:13,68:15,68:-1 0
+bound 1 - -
+bound 2 65:-1 -
+wire act.0|key:68+shift+alt+super
+wire act.0|key:68+shift+ctrl+alt+super
+wire act.0|key:68
+wire act.0|pad:0
+wire act.2|key:65
+key 69 52 -1
+key 67 48 -1
+key 70 34 -1
+key 69 38 -1
+key 69 26 -1
+key 66 38 -1
+key 70 37 -1
+key 65 48 2
+key 70 17 -1
+key 71 19 -1
+key 70 0 -1
+key 67 52 -1
+key 71 55 -1
+key 65 32 2
+key 70 20 -1
+key 71 7 -1
+key 65 12 2
+key 71 26 -1
+key 71 25 -1
+key 67 50 -1
+key 71 30 -1
+key 70 34 -1
+key 67 3 -1
+key 68 50 0
+pad -1 -1
+pad 0 0
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+pads 0 0
+keys 0 69:4
+keys 1 -
+keys 0 69:-1
+keys 2 70:-1
+keys 1 65:2
+bound 0 69:-1 0
+bound 1 65:2 -
+bound 2 70:-1 -
+wire act.0|key:69
+wire act.0|pad:0
+wire act.1|key:65+ctrl
+wire act.2|key:70
+key 66 21 -1
+key 71 11 -1
+key 69 21 0
+key 68 29 -1
+key 64 60 -1
+key 71 62 -1
+key 68 25 -1
+key 71 23 -1
+key 68 27 -1
+key 70 61 2
+key 71 1 -1
+key 66 28 -1
+key 66 36 -1
+key 71 43 -1
+key 71 46 -1
+key 64 32 -1
+key 67 11 -1
+key 65 49 -1
+key 65 57 -1
+key 69 47 0
+key 67 39 -1
+key 71 10 -1
+key 67 62 -1
+key 70 18 2
+pad -1 -1
+pad 0 0
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 66:-1,68:-1,66:9
+keys 0 70:-1,68:-1,67:-1
+pads 0 -
+keys 1 -
+pads 2 0
+pads 1 2,0
+bound 0 70:-1,68:-1,67:-1 -
+bound 1 - 2,0
+bound 2 - 0
+wire act.0|key:70
+wire act.0|key:68
+wire act.0|key:67
+wire act.1|pad:2
+wire act.1|pad:0
+wire act.2|pad:0
+key 65 47 -1
+key 71 49 -1
+key 71 52 -1
+key 71 23 -1
+key 65 50 -1
+key 70 27 0
+key 65 52 -1
+key 67 59 0
+key 67 42 0
+key 71 45 -1
+key 71 54 -1
+key 64 53 -1
+key 69 14 -1
+key 68 49 0
+key 64 58 -1
+key 68 40 0
+key 65 60 -1
+key 64 25 -1
+key 64 63 -1
+key 65 30 -1
+key 70 32 0
+key 68 45 0
+key 71 1 -1
+key 71 62 -1
+pad -1 -1
+pad 0 1
+pad 1 -1
+pad 2 1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+pads 1 2
+pads 0 2,2
+keys 0 69:8,65:-1
+keys 0 65:-1
+keys 1 69:-1,69:5,67:-1
+pads 1 -
+pads 1 4
+keys 2 -
+bound 0 65:-1 2,2
+bound 1 69:-1,69:5,67:-1 4
+bound 2 - -
+bound 3 - -
+wire act.0|key:65
+wire act.0|pad:2
+wire act.0|pad:2
+wire act.1|key:69
+wire act.1|key:69+shift+alt
+wire act.1|key:67
+wire act.1|pad:4
+key 66 17 -1
+key 64 59 -1
+key 70 36 -1
+key 71 24 -1
+key 70 53 -1
+key 65 21 0
+key 64 16 -1
+key 71 1 -1
+key 64 22 -1
+key 68 19 -1
+key 64 55 -1
+key 66 31 -1
+key 68 45 -1
+key 68 26 -1
+key 66 15 -1
+key 70 3 -1
+key 69 45 1
+key 68 33 -1
+key 66 39 -1
+key 66 30 -1
+key 68 18 -1
+key 64 14 -1
+key 64 35 -1
+key 67 60 1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 0
+pad 3 -1
+pad 4 1
+pad 5 -1
+map 5
+pads 4 2,2
+pads 4 4
+pads 3 3,2
+pads 4 0
+pads 2 1
+keys 4 -
+pads 2 3
+pads 4 -
+pads 3 3
+pads 2 -
+bound 0 - -
+bound 1 - -
+bound 2 - -
+bound 3 - 3
+bound 4 - -
+wire act.3|pad:3
+key 68 42 -1
+key 70 33 -1
+key 71 48 -1
+key 65 61 -1
+key 66 21 -1
+key 69 29 -1
+key 66 31 -1
+key 68 39 -1
+key 65 38 -1
+key 64 25 -1
+key 64 13 -1
+key 66 60 -1
+key 69 56 -1
+key 66 22 -1
+key 70 50 -1
+key 70 37 -1
+key 66 22 -1
+key 66 60 -1
+key 64 8 -1
+key 66 51 -1
+key 64 50 -1
+key 65 52 -1
+key 70 45 -1
+key 71 1 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 3
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 69:2
+keys 0 66:10,69:-1,68:11
+bound 0 66:10,69:-1,68:11 -
+wire act.0|key:66+ctrl+super
+wire act.0|key:69
+wire act.0|key:68+shift+ctrl+super
+key 68 46 -1
+key 65 20 -1
+key 69 43 0
+key 71 34 -1
+key 68 55 -1
+key 69 52 0
+key 65 4 -1
+key 68 42 -1
+key 66 26 0
+key 66 10 0
+key 64 8 -1
+key 69 14 0
+key 71 52 -1
+key 69 40 0
+key 70 4 -1
+key 71 62 -1
+key 67 44 -1
+key 69 0 0
+key 66 24 -1
+key 65 52 -1
+key 68 42 -1
+key 71 16 -1
+key 69 32 0
+key 69 51 0
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 1 69:14,69:10
+pads 1 -
+keys 1 70:-1,70:-1,66:-1
+pads 0 -
+bound 0 - -
+bound 1 70:-1,70:-1,66:-1 -
+wire act.1|key:70
+wire act.1|key:70
+wire act.1|key:66
+key 71 30 -1
+key 64 52 -1
+key 67 50 -1
+key 65 3 -1
+key 66 28 1
+key 64 37 -1
+key 65 46 -1
+key 67 14 -1
+key 69 8 -1
+key 64 61 -1
+key 66 28 1
+key 67 4 -1
+key 64 0 -1
+key 67 24 -1
+key 64 47 -1
+key 67 2 -1
+key 65 37 -1
+key 67 11 -1
+key 70 40 1
+key 71 17 -1
+key 65 31 -1
+key 70 51 1
+key 70 8 1
+key 71 20 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+pads 0 2
+keys 0 65:-1,66:-1
+bound 0 65:-1,66:-1 2
+wire act.0|key:65
+wire act.0|key:66
+wire act.0|pad:2
+key 65 20 0
+key 70 63 -1
+key 67 21 -1
+key 65 8 0
+key 69 22 -1
+key 70 46 -1
+key 70 57 -1
+key 70 42 -1
+key 66 56 0
+key 68 16 -1
+key 71 18 -1
+key 66 7 0
+key 71 56 -1
+key 64 39 -1
+key 68 16 -1
+key 65 49 0
+key 65 33 0
+key 71 51 -1
+key 68 25 -1
+key 65 22 0
+key 69 9 -1
+key 67 4 -1
+key 71 39 -1
+key 67 3 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 0
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+pads 0 0,3
+keys 3 -
+pads 3 -
+keys 2 67:4
+pads 2 -
+keys 3 -
+pads 3 2
+keys 2 -
+bound 0 - 0,3
+bound 1 - -
+bound 2 - -
+bound 3 - 2
+wire act.0|pad:0
+wire act.0|pad:3
+wire act.3|pad:2
+key 71 56 -1
+key 71 31 -1
+key 67 41 -1
+key 68 48 -1
+key 69 13 -1
+key 67 18 -1
+key 64 22 -1
+key 71 54 -1
+key 64 7 -1
+key 64 27 -1
+key 68 42 -1
+key 64 0 -1
+key 70 2 -1
+key 69 27 -1
+key 67 24 -1
+key 67 4 -1
+key 66 22 -1
+key 65 56 -1
+key 67 46 -1
+key 67 15 -1
+key 66 22 -1
+key 65 25 -1
+key 66 24 -1
+key 64 54 -1
+pad -1 -1
+pad 0 0
+pad 1 -1
+pad 2 3
+pad 3 0
+pad 4 -1
+pad 5 -1
+map 6
+pads 1 1
+keys 3 66:6
+keys 0 70:-1
+pads 0 3
+pads 5 3
+pads 2 4,2
+pads 0 0,4
+keys 1 69:-1
+pads 2 4,2
+keys 1 -
+keys 5 -
+keys 4 70:-1,68:6
+bound 0 70:-1 0,4
+bound 1 - 1
+bound 2 - 4,2
+bound 3 66:6 -
+bound 4 70:-1,68:6 -
+bound 5 - 3
+wire act.0|key:70
+wire act.0|pad:0
+wire act.0|pad:4
+wire act.1|pad:1
+wire act.2|pad:4
+wire act.2|pad:2
+wire act.3|key:66+ctrl+alt
+wire act.4|key:70
+wire act.4|key:68+ctrl+alt
+wire act.5|pad:3
+key 65 43 -1
+key 70 24 0
+key 66 63 -1
+key 71 39 -1
+key 65 31 -1
+key 71 54 -1
+key 67 53 -1
+key 70 17 0
+key 65 4 -1
+key 64 17 -1
+key 71 60 -1
+key 69 30 -1
+key 69 6 -1
+key 71 38 -1
+key 64 22 -1
+key 65 1 -1
+key 70 52 0
+key 71 22 -1
+key 65 16 -1
+key 71 27 -1
+key 66 55 -1
+key 70 45 0
+key 67 33 -1
+key 65 44 -1
+pad -1 -1
+pad 0 0
+pad 1 1
+pad 2 2
+pad 3 5
+pad 4 0
+pad 5 -1
+map 1
+keys 0 67:-1,67:11
+keys 0 65:10,66:2,65:-1
+bound 0 65:10,66:2,65:-1 -
+wire act.0|key:65+ctrl+super
+wire act.0|key:66+ctrl
+wire act.0|key:65
+key 64 29 -1
+key 67 18 -1
+key 65 41 0
+key 71 56 -1
+key 67 15 -1
+key 71 21 -1
+key 70 54 -1
+key 67 25 -1
+key 64 43 -1
+key 68 45 -1
+key 71 5 -1
+key 65 28 0
+key 64 35 -1
+key 69 61 -1
+key 68 16 -1
+key 65 62 0
+key 64 58 -1
+key 67 45 -1
+key 64 29 -1
+key 71 60 -1
+key 66 28 -1
+key 66 10 -1
+key 68 3 -1
+key 68 60 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 70:-1
+pads 0 3
+keys 1 67:-1,69:15,68:10
+pads 1 0,3
+keys 2 65:-1,66:1
+pads 2 -
+read act.1
+read act.2
+read act.unknown
+read-end
+bound 0 70:-1 3
+bound 1 - -
+bound 2 - -
+wire act.0|key:70
+wire act.0|pad:3
+key 67 59 -1
+key 69 41 -1
+key 69 29 -1
+key 71 51 -1
+key 70 16 0
+key 64 51 -1
+key 71 2 -1
+key 68 4 -1
+key 66 20 -1
+key 66 32 -1
+key 67 62 -1
+key 71 24 -1
+key 66 51 -1
+key 71 46 -1
+key 69 10 -1
+key 69 47 -1
+key 64 41 -1
+key 70 46 0
+key 71 26 -1
+key 67 8 -1
+key 71 1 -1
+key 71 19 -1
+key 69 14 -1
+key 68 56 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 0
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 -
+pads 0 0
+keys 1 68:-1,69:13,65:12
+pads 1 2
+keys 2 -
+pads 2 -
+keys 3 -
+pads 3 2,4
+read act.0
+entry key:65,66
+entry key:-5
+entry key:32+exact
+read act.1
+entry key:+5
+entry key:32+exact
+read act.2
+read act.3
+entry pad:14
+entry pad:0
+entry key:32+exact
+read act.unknown
+entry key:-5+exact
+entry pad:+3
+entry key:32+exact
+read-end
+bound 0 -5:-1,32:0 -
+bound 1 32:0 -
+bound 2 - -
+bound 3 32:0 14,0
+wire act.0|key:-5
+wire act.0|key:32+exact
+wire act.1|key:32+exact
+wire act.3|key:32+exact
+wire act.3|pad:14
+wire act.3|pad:0
+key 70 9 -1
+key 69 49 -1
+key 69 0 -1
+key 69 59 -1
+key 65 46 -1
+key 71 25 -1
+key 68 61 -1
+key 68 39 -1
+key 67 41 -1
+key 66 23 -1
+key 65 9 -1
+key 70 33 -1
+key 69 13 -1
+key 68 44 -1
+key 69 31 -1
+key 70 15 -1
+key 70 2 -1
+key 69 23 -1
+key 70 47 -1
+key 68 12 -1
+key 68 15 -1
+key 66 42 -1
+key 65 2 -1
+key 66 24 -1
+pad -1 -1
+pad 0 3
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 67:11,69:-1
+pads 0 1,1
+keys 1 -
+pads 1 3,0
+keys 2 68:0,68:-1,70:-1
+pads 2 0,2
+read act.0
+entry key:-2147483648
+entry key:-5
+entry key:90+ctrl
+read act.1
+entry key:-5+exact
+entry key:257
+entry key:90+ctrl
+read act.2
+entry key:65++
+entry key:
+entry key:90+ctrl
+read act.unknown
+read-end
+bound 0 -2147483648:-1,-5:-1,90:2 -
+bound 1 -5:0,257:-1,90:2 -
+bound 2 65:-1,90:2 -
+wire act.0|key:-2147483648
+wire act.0|key:-5
+wire act.0|key:90+ctrl
+wire act.1|key:-5+exact
+wire act.1|key:257
+wire act.1|key:90+ctrl
+wire act.2|key:65
+wire act.2|key:90+ctrl
+key 68 27 -1
+key 66 6 -1
+key 71 52 -1
+key 71 28 -1
+key 69 39 -1
+key 68 38 -1
+key 69 16 -1
+key 64 14 -1
+key 65 32 2
+key 65 22 2
+key 71 9 -1
+key 68 7 -1
+key 70 30 -1
+key 67 40 -1
+key 64 34 -1
+key 68 29 -1
+key 69 6 -1
+key 70 1 -1
+key 68 34 -1
+key 67 37 -1
+key 70 22 -1
+key 66 27 -1
+key 70 16 -1
+key 70 19 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 68:-1,69:13,68:-1
+pads 0 2
+read act.0
+read-end
+bound 0 - -
+key 64 62 -1
+key 68 1 -1
+key 68 19 -1
+key 66 17 -1
+key 70 54 -1
+key 68 49 -1
+key 70 24 -1
+key 68 19 -1
+key 69 43 -1
+key 67 47 -1
+key 69 41 -1
+key 66 2 -1
+key 69 55 -1
+key 65 54 -1
+key 70 1 -1
+key 68 14 -1
+key 70 0 -1
+key 69 26 -1
+key 64 61 -1
+key 64 10 -1
+key 71 62 -1
+key 71 36 -1
+key 69 22 -1
+key 67 16 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 67:-1,70:12,65:13
+pads 0 -
+keys 1 67:-1,65:-1,69:8
+pads 1 0
+keys 2 65:11
+pads 2 2
+read act.0
+entry key:32+exact
+entry key:65+ctrl+hyper
+entry key:90+alt+super
+read act.1
+read act.unknown
+entry key:90+alt+super
+read-end
+bound 0 32:0,90:12 -
+bound 1 - -
+bound 2 65:11 2
+wire act.0|key:32+exact
+wire act.0|key:90+alt+super
+wire act.2|key:65+shift+ctrl+super
+wire act.2|pad:2
+key 65 35 -1
+key 66 32 -1
+key 64 7 -1
+key 68 46 -1
+key 65 5 -1
+key 65 12 -1
+key 67 18 -1
+key 65 31 -1
+key 69 22 -1
+key 66 30 -1
+key 69 57 -1
+key 67 27 -1
+key 66 46 -1
+key 65 15 -1
+key 66 61 -1
+key 66 38 -1
+key 69 4 -1
+key 70 0 -1
+key 71 45 -1
+key 69 4 -1
+key 69 11 -1
+key 71 50 -1
+key 64 63 -1
+key 65 9 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 2
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 65:-1,70:14
+pads 0 0,0
+keys 1 65:-1,68:-1,66:8
+pads 1 2
+read act.0
+entry key:65-ctrl
+entry pad:0
+read act.1
+entry key:abc
+entry key:65++ctrl
+entry pad:0
+read act.unknown
+entry mouse:1
+entry key:65+ctrl+hyper
+entry pad:0
+read-end
+bound 0 - 0
+bound 1 - 0
+wire act.0|pad:0
+wire act.1|pad:0
+key 64 54 -1
+key 66 61 -1
+key 64 57 -1
+key 69 21 -1
+key 65 15 -1
+key 71 29 -1
+key 66 34 -1
+key 70 63 -1
+key 71 36 -1
+key 70 26 -1
+key 67 49 -1
+key 64 57 -1
+key 65 8 -1
+key 64 32 -1
+key 65 34 -1
+key 68 17 -1
+key 69 60 -1
+key 71 30 -1
+key 71 34 -1
+key 69 54 -1
+key 71 26 -1
+key 65 49 -1
+key 67 13 -1
+key 69 10 -1
+pad -1 -1
+pad 0 0
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 -
+pads 0 2,0
+keys 1 -
+pads 1 4,3
+keys 2 68:3
+pads 2 3
+read act.2
+entry pad:-1
+read act.unknown
+entry key:+5
+entry pad:-1
+read-end
+bound 0 - 2,0
+bound 1 - 4,3
+bound 2 - -1
+wire act.0|pad:2
+wire act.0|pad:0
+wire act.1|pad:4
+wire act.1|pad:3
+wire act.2|pad:-1
+key 69 31 -1
+key 68 38 -1
+key 65 13 -1
+key 71 23 -1
+key 71 18 -1
+key 65 6 -1
+key 64 33 -1
+key 66 1 -1
+key 66 45 -1
+key 66 22 -1
+key 69 46 -1
+key 66 48 -1
+key 65 61 -1
+key 66 60 -1
+key 66 56 -1
+key 65 42 -1
+key 68 47 -1
+key 69 9 -1
+key 71 42 -1
+key 69 30 -1
+key 70 31 -1
+key 66 0 -1
+key 66 42 -1
+key 66 55 -1
+pad -1 2
+pad 0 0
+pad 1 -1
+pad 2 0
+pad 3 1
+pad 4 1
+pad 5 -1
+map 2
+keys 0 -
+pads 0 -
+keys 1 67:-1,68:-1
+pads 1 4,2
+read act.1
+entry pad:14
+read act.unknown
+entry key:
+entry KEY:65
+entry pad:14
+read-end
+bound 0 - -
+bound 1 - 14
+wire act.1|pad:14
+key 64 29 -1
+key 70 24 -1
+key 66 26 -1
+key 67 9 -1
+key 70 19 -1
+key 68 9 -1
+key 64 54 -1
+key 70 18 -1
+key 70 38 -1
+key 69 42 -1
+key 70 9 -1
+key 69 61 -1
+key 68 22 -1
+key 71 51 -1
+key 65 39 -1
+key 66 27 -1
+key 65 24 -1
+key 68 25 -1
+key 71 20 -1
+key 67 60 -1
+key 64 50 -1
+key 68 33 -1
+key 70 43 -1
+key 70 47 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 -
+pads 0 1,3
+read act.0
+entry key:-5
+entry pad:+3
+entry pad:
+read act.unknown
+entry KEY:65
+entry key:65-ctrl
+entry pad:
+read-end
+bound 0 -5:-1 3
+wire act.0|key:-5
+wire act.0|pad:3
+key 69 13 -1
+key 65 9 -1
+key 68 13 -1
+key 67 4 -1
+key 64 4 -1
+key 64 11 -1
+key 70 1 -1
+key 65 12 -1
+key 70 0 -1
+key 66 23 -1
+key 66 55 -1
+key 70 14 -1
+key 67 1 -1
+key 65 21 -1
+key 71 30 -1
+key 70 47 -1
+key 67 53 -1
+key 66 39 -1
+key 68 13 -1
+key 67 52 -1
+key 64 33 -1
+key 71 26 -1
+key 67 7 -1
+key 69 7 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 0
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 70:-1,69:-1
+pads 0 4,3
+keys 1 67:15,68:6
+pads 1 2
+keys 2 69:6
+pads 2 2,2
+read act.0
+entry pad:99999999999
+entry key:0065
+entry pad:x
+read act.1
+entry key:65 
+entry pad:x
+read act.2
+entry pad:x
+read act.unknown
+entry key:90+alt+super
+entry pad:x
+read-end
+bound 0 65:-1 -
+bound 1 67:15,68:6 2
+bound 2 69:6 2,2
+wire act.0|key:65
+wire act.1|key:67+shift+ctrl+alt+super
+wire act.1|key:68+ctrl+alt
+wire act.1|pad:2
+wire act.2|key:69+ctrl+alt
+wire act.2|pad:2
+wire act.2|pad:2
+key 69 29 -1
+key 67 60 -1
+key 69 35 -1
+key 70 56 -1
+key 71 45 -1
+key 68 39 -1
+key 71 24 -1
+key 68 59 -1
+key 64 22 -1
+key 69 28 -1
+key 65 55 0
+key 65 0 0
+key 69 30 -1
+key 65 1 0
+key 68 32 -1
+key 70 37 -1
+key 70 32 -1
+key 70 34 -1
+key 71 11 -1
+key 71 44 -1
+key 67 17 -1
+key 64 19 -1
+key 64 13 -1
+key 67 31 1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 67:-1,66:12
+pads 0 0,4
+keys 1 -
+pads 1 1,1
+keys 2 65:-1
+pads 2 0,4
+keys 3 -
+pads 3 0,2
+read act.0
+entry pad:14
+entry pad:+3
+read act.1
+entry key:65++
+entry pad:+3
+read act.2
+entry pad:+3
+read act.unknown
+read-end
+bound 0 - 14,3
+bound 1 65:-1 3
+bound 2 - 3
+bound 3 - 0,2
+wire act.0|pad:14
+wire act.0|pad:3
+wire act.1|key:65
+wire act.1|pad:3
+wire act.2|pad:3
+wire act.3|pad:0
+wire act.3|pad:2
+key 71 41 -1
+key 65 26 1
+key 65 10 1
+key 68 19 -1
+key 65 10 1
+key 65 20 1
+key 64 45 -1
+key 70 53 -1
+key 65 46 1
+key 64 16 -1
+key 70 25 -1
+key 67 3 -1
+key 71 52 -1
+key 69 34 -1
+key 64 26 -1
+key 69 8 -1
+key 69 1 -1
+key 69 34 -1
+key 68 58 -1
+key 68 60 -1
+key 66 29 -1
+key 67 21 -1
+key 64 45 -1
+key 71 25 -1
+pad -1 -1
+pad 0 3
+pad 1 -1
+pad 2 3
+pad 3 0
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 -
+pads 0 -
+read act.0
+entry key:-2147483648
+entry key:65+
+entry key:
+read-end
+bound 0 -2147483648:-1,65:-1 -
+wire act.0|key:-2147483648
+wire act.0|key:65
+key 71 17 -1
+key 65 14 0
+key 64 12 -1
+key 68 5 -1
+key 64 46 -1
+key 67 19 -1
+key 65 8 0
+key 70 28 -1
+key 64 0 -1
+key 69 16 -1
+key 69 36 -1
+key 65 10 0
+key 64 18 -1
+key 65 51 0
+key 66 16 -1
+key 71 35 -1
+key 67 45 -1
+key 70 46 -1
+key 68 5 -1
+key 70 38 -1
+key 64 20 -1
+key 65 37 0
+key 70 58 -1
+key 66 25 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 65:-1,66:9,67:-1
+pads 0 -
+keys 1 67:-1
+pads 1 3
+keys 2 70:2,66:14
+pads 2 -
+read act.0
+read act.1
+entry key:65+exact+shift
+entry key:abc
+read-end
+bound 0 - -
+bound 1 65:1 -
+bound 2 70:2,66:14 -
+wire act.1|key:65+shift
+wire act.2|key:70+ctrl
+wire act.2|key:66+ctrl+alt+super
+key 65 10 -1
+key 64 32 -1
+key 67 17 -1
+key 68 9 -1
+key 67 13 -1
+key 70 58 -1
+key 70 63 -1
+key 69 32 -1
+key 67 19 -1
+key 68 16 -1
+key 68 13 -1
+key 65 7 -1
+key 65 48 -1
+key 65 18 -1
+key 70 40 -1
+key 67 63 -1
+key 67 52 -1
+key 66 56 -1
+key 71 50 -1
+key 65 55 -1
+key 68 28 -1
+key 65 63 -1
+key 64 52 -1
+key 69 18 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 -
+pads 0 -
+keys 1 66:11,69:15
+pads 1 -
+keys 2 68:-1,70:-1
+pads 2 4
+read act.0
+entry key:65+ctrl+hyper
+entry key:65,66
+entry key:65+
+read act.1
+entry key:65+
+read act.2
+entry mouse:1
+entry key:65+
+read act.unknown
+read-end
+bound 0 65:-1 -
+bound 1 65:-1 -
+bound 2 65:-1 -
+wire act.0|key:65
+wire act.1|key:65
+wire act.2|key:65
+key 68 14 -1
+key 64 24 -1
+key 70 13 -1
+key 69 29 -1
+key 70 56 -1
+key 68 17 -1
+key 65 56 0
+key 64 57 -1
+key 67 48 -1
+key 64 44 -1
+key 66 59 -1
+key 66 39 -1
+key 66 53 -1
+key 65 46 0
+key 67 4 -1
+key 65 25 0
+key 66 32 -1
+key 64 52 -1
+key 69 25 -1
+key 70 29 -1
+key 70 57 -1
+key 68 19 -1
+key 69 52 -1
+key 67 22 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 70:-1,70:15,68:-1
+pads 0 -
+keys 1 69:-1,66:11
+pads 1 -
+read act.1
+entry pad:-1
+entry key:2147483648
+entry key:65++
+read act.unknown
+entry key:65++
+read-end
+bound 0 70:-1,70:15,68:-1 -
+bound 1 65:-1 -1
+wire act.0|key:70
+wire act.0|key:70+shift+ctrl+alt+super
+wire act.0|key:68
+wire act.1|key:65
+wire act.1|pad:-1
+key 68 53 0
+key 68 31 0
+key 69 61 -1
+key 68 50 0
+key 71 12 -1
+key 69 24 -1
+key 64 59 -1
+key 64 62 -1
+key 64 1 -1
+key 70 48 0
+key 64 3 -1
+key 68 2 0
+key 67 51 -1
+key 65 55 1
+key 66 52 -1
+key 64 9 -1
+key 71 46 -1
+key 69 38 -1
+key 71 12 -1
+key 71 19 -1
+key 65 33 1
+key 70 40 0
+key 68 39 0
+key 71 42 -1
+pad -1 1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 70:10,70:15
+pads 0 1
+keys 1 70:-1,70:15,65:-1
+pads 1 0
+read act.1
+entry key:65+shift+
+entry key:-5
+entry key:65++ctrl
+read act.unknown
+entry key:65++ctrl
+read-end
+bound 0 70:10,70:15 1
+bound 1 65:1,-5:-1 -
+wire act.0|key:70+ctrl+super
+wire act.0|key:70+shift+ctrl+alt+super
+wire act.0|pad:1
+wire act.1|key:65+shift
+wire act.1|key:-5
+key 66 61 -1
+key 71 63 -1
+key 64 29 -1
+key 69 32 -1
+key 67 36 -1
+key 71 57 -1
+key 71 53 -1
+key 69 60 -1
+key 68 34 -1
+key 71 48 -1
+key 64 29 -1
+key 70 54 -1
+key 68 38 -1
+key 64 35 -1
+key 68 49 -1
+key 64 37 -1
+key 64 52 -1
+key 69 39 -1
+key 65 60 -1
+key 69 28 -1
+key 71 28 -1
+key 69 51 -1
+key 70 49 -1
+key 67 55 -1
+pad -1 -1
+pad 0 -1
+pad 1 0
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 67:8,69:-1,69:8
+pads 0 3,1
+keys 1 67:13,67:-1
+pads 1 4
+read act.0
+entry 
+entry key:65+hyper
+read act.unknown
+read-end
+bound 0 67:8,69:-1,69:8 3,1
+bound 1 67:13,67:-1 4
+wire act.0|key:67+super
+wire act.0|key:69
+wire act.0|key:69+super
+wire act.0|pad:3
+wire act.0|pad:1
+wire act.1|key:67+shift+alt+super
+wire act.1|key:67
+wire act.1|pad:4
+key 69 41 0
+key 64 30 -1
+key 69 3 0
+key 69 11 0
+key 70 63 -1
+key 70 7 -1
+key 67 52 1
+key 67 27 1
+key 68 15 -1
+key 64 59 -1
+key 64 37 -1
+key 69 22 0
+key 64 48 -1
+key 66 9 -1
+key 66 53 -1
+key 66 45 -1
+key 69 10 0
+key 69 57 0
+key 65 33 -1
+key 64 52 -1
+key 66 11 -1
+key 71 41 -1
+key 71 5 -1
+key 70 3 -1
+pad -1 -1
+pad 0 -1
+pad 1 0
+pad 2 -1
+pad 3 0
+pad 4 1
+pad 5 -1
+map 2
+keys 0 -
+pads 0 1,3
+keys 1 -
+pads 1 2
+read act.1
+entry key:65+ctrl+hyper
+entry key:0065
+entry key:65+ctrl+hyper
+read-end
+bound 0 - 1,3
+bound 1 65:-1 -
+wire act.0|pad:1
+wire act.0|pad:3
+wire act.1|key:65
+key 68 45 -1
+key 64 36 -1
+key 66 61 -1
+key 71 53 -1
+key 66 51 -1
+key 66 45 -1
+key 70 54 -1
+key 70 47 -1
+key 64 15 -1
+key 70 52 -1
+key 70 51 -1
+key 70 61 -1
+key 71 30 -1
+key 67 60 -1
+key 71 24 -1
+key 65 6 1
+key 65 43 1
+key 67 59 -1
+key 68 18 -1
+key 70 59 -1
+key 67 30 -1
+key 67 56 -1
+key 64 45 -1
+key 71 25 -1
+pad -1 -1
+pad 0 -1
+pad 1 0
+pad 2 -1
+pad 3 0
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 69:4,65:-1
+pads 0 1,0
+keys 1 66:9,66:-1,69:-1
+pads 1 1,3
+keys 2 66:-1,65:-1,68:-1
+pads 2 2,1
+read act.0
+entry key: 65
+entry pad:0
+entry key:+5
+read act.1
+entry pad:+3
+entry key:+5
+read act.2
+entry key:2147483648
+entry key:+5
+read act.unknown
+entry key:+5
+read-end
+bound 0 - 0
+bound 1 - 3
+bound 2 66:-1,65:-1,68:-1 2,1
+wire act.0|pad:0
+wire act.1|pad:3
+wire act.2|key:66
+wire act.2|key:65
+wire act.2|key:68
+wire act.2|pad:2
+wire act.2|pad:1
+key 67 11 -1
+key 64 34 -1
+key 69 40 -1
+key 66 37 2
+key 65 48 2
+key 68 41 2
+key 67 7 -1
+key 69 56 -1
+key 66 7 2
+key 66 23 2
+key 66 61 2
+key 65 16 2
+key 66 12 2
+key 70 39 -1
+key 66 21 2
+key 64 37 -1
+key 69 42 -1
+key 70 37 -1
+key 65 38 2
+key 67 21 -1
+key 66 50 2
+key 70 43 -1
+key 67 29 -1
+key 69 54 -1
+pad -1 -1
+pad 0 0
+pad 1 2
+pad 2 2
+pad 3 1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 -
+pads 0 0
+keys 1 66:7
+pads 1 2
+keys 2 70:-1,68:-1,66:14
+pads 2 1
+keys 3 -
+pads 3 1,3
+read act.0
+entry key:65 
+entry key:65+exact+shift
+entry key:-5
+read act.1
+entry key:-5
+read act.2
+read act.3
+entry key:-5
+read act.unknown
+read-end
+bound 0 65:1,-5:-1 -
+bound 1 -5:-1 -
+bound 2 - -
+bound 3 -5:-1 -
+wire act.0|key:65+shift
+wire act.0|key:-5
+wire act.1|key:-5
+wire act.3|key:-5
+key 68 15 -1
+key 67 8 -1
+key 68 25 -1
+key 71 23 -1
+key 69 15 -1
+key 71 8 -1
+key 71 17 -1
+key 69 43 -1
+key 70 51 -1
+key 70 23 -1
+key 66 34 -1
+key 67 34 -1
+key 67 60 -1
+key 69 55 -1
+key 70 30 -1
+key 68 30 -1
+key 66 5 -1
+key 67 57 -1
+key 68 4 -1
+key 66 6 -1
+key 64 5 -1
+key 64 8 -1
+key 67 9 -1
+key 65 15 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 70:3,70:-1
+pads 0 4,0
+keys 1 67:-1
+pads 1 -
+keys 2 70:4,67:-1
+pads 2 -
+read act.1
+entry key:abc
+entry pad:99999999999
+entry key:-5+exact
+read act.2
+entry key:65-ctrl
+entry key:-5+exact
+read act.unknown
+read-end
+bound 0 70:3,70:-1 4,0
+bound 1 -5:0 -
+bound 2 -5:0 -
+wire act.0|key:70+shift+ctrl
+wire act.0|key:70
+wire act.0|pad:4
+wire act.0|pad:0
+wire act.1|key:-5+exact
+wire act.2|key:-5+exact
+key 70 21 0
+key 65 0 -1
+key 70 9 0
+key 66 27 -1
+key 67 59 -1
+key 66 24 -1
+key 66 5 -1
+key 71 49 -1
+key 71 28 -1
+key 68 30 -1
+key 64 24 -1
+key 67 3 -1
+key 67 15 -1
+key 71 12 -1
+key 70 32 0
+key 66 11 -1
+key 68 46 -1
+key 71 54 -1
+key 68 6 -1
+key 71 51 -1
+key 65 6 -1
+key 64 26 -1
+key 71 38 -1
+key 70 44 0
+pad -1 -1
+pad 0 0
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 0
+pad 5 -1
+map 3
+keys 0 -
+pads 0 -
+keys 1 65:3,68:2,70:2
+pads 1 -
+keys 2 69:10,70:-1
+pads 2 3,1
+read act.0
+entry key: 65
+read act.1
+entry pad:14
+entry key: 65
+entry key: 65
+read-end
+bound 0 - -
+bound 1 - 14
+bound 2 69:10,70:-1 3,1
+wire act.1|pad:14
+wire act.2|key:69+ctrl+super
+wire act.2|key:70
+wire act.2|pad:3
+wire act.2|pad:1
+key 69 49 -1
+key 71 53 -1
+key 69 25 -1
+key 68 51 -1
+key 66 29 -1
+key 66 24 -1
+key 69 60 -1
+key 65 3 -1
+key 71 50 -1
+key 70 26 2
+key 68 7 -1
+key 68 2 -1
+key 69 21 -1
+key 71 32 -1
+key 70 50 2
+key 66 0 -1
+key 64 4 -1
+key 65 11 -1
+key 67 27 -1
+key 68 29 -1
+key 64 26 -1
+key 65 1 -1
+key 68 10 -1
+key 71 17 -1
+pad -1 -1
+pad 0 -1
+pad 1 2
+pad 2 -1
+pad 3 2
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 68:-1,65:-1
+pads 0 1
+keys 1 70:-1,67:7
+pads 1 -
+read act.0
+entry key:65 
+read act.unknown
+entry key:90+CTRL+Shift
+entry key:65 
+read-end
+bound 0 68:-1,65:-1 1
+bound 1 70:-1,67:7 -
+wire act.0|key:68
+wire act.0|key:65
+wire act.0|pad:1
+wire act.1|key:70
+wire act.1|key:67+shift+ctrl+alt
+key 68 46 0
+key 68 16 0
+key 68 21 0
+key 71 13 -1
+key 68 54 0
+key 65 3 0
+key 69 62 -1
+key 70 57 1
+key 65 37 0
+key 68 5 0
+key 69 51 -1
+key 65 52 0
+key 66 1 -1
+key 71 48 -1
+key 66 28 -1
+key 67 26 -1
+key 69 38 -1
+key 71 44 -1
+key 66 32 -1
+key 67 13 -1
+key 69 63 -1
+key 66 53 -1
+key 71 59 -1
+key 69 60 -1
+pad -1 -1
+pad 0 -1
+pad 1 0
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 -
+pads 0 -
+keys 1 -
+pads 1 3,4
+read act.0
+entry key:abc
+entry KEY:65
+read act.unknown
+entry key:65+shift+shift
+entry pad:007
+entry KEY:65
+read-end
+bound 0 - -
+bound 1 - 3,4
+wire act.1|pad:3
+wire act.1|pad:4
+key 65 56 -1
+key 64 25 -1
+key 70 13 -1
+key 64 8 -1
+key 67 50 -1
+key 68 26 -1
+key 65 38 -1
+key 67 60 -1
+key 67 52 -1
+key 69 52 -1
+key 70 11 -1
+key 64 52 -1
+key 65 5 -1
+key 68 37 -1
+key 71 5 -1
+key 65 23 -1
+key 64 14 -1
+key 70 7 -1
+key 71 59 -1
+key 66 33 -1
+key 69 22 -1
+key 66 0 -1
+key 68 25 -1
+key 70 54 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 1
+pad 4 1
+pad 5 -1
+map 4
+keys 0 67:3,67:-1
+pads 0 1
+keys 1 67:-1
+pads 1 1,3
+keys 2 65:0,68:-1,65:-1
+pads 2 -
+keys 3 69:-1,67:-1
+pads 3 3,0
+read act.1
+read act.unknown
+read-end
+bound 0 67:3,67:-1 1
+bound 1 - -
+bound 2 65:0,68:-1,65:-1 -
+bound 3 69:-1,67:-1 3,0
+wire act.0|key:67+shift+ctrl
+wire act.0|key:67
+wire act.0|pad:1
+wire act.2|key:65+exact
+wire act.2|key:68
+wire act.2|key:65
+wire act.3|key:69
+wire act.3|key:67
+wire act.3|pad:3
+wire act.3|pad:0
+key 64 23 -1
+key 71 59 -1
+key 68 8 2
+key 71 9 -1
+key 69 1 3
+key 64 46 -1
+key 69 49 3
+key 64 63 -1
+key 64 53 -1
+key 67 30 0
+key 64 32 -1
+key 64 18 -1
+key 66 13 -1
+key 65 0 2
+key 69 36 3
+key 71 34 -1
+key 66 1 -1
+key 71 22 -1
+key 68 45 2
+key 70 3 -1
+key 69 40 3
+key 70 4 -1
+key 66 47 -1
+key 70 4 -1
+pad -1 -1
+pad 0 3
+pad 1 0
+pad 2 -1
+pad 3 3
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 65:-1,69:5,70:-1
+pads 0 2
+keys 1 -
+pads 1 -
+keys 2 68:-1,65:10,67:-1
+pads 2 4
+keys 3 69:-1
+pads 3 2,3
+read act.0
+read act.2
+entry key:65+ctrl alt
+entry 
+read act.3
+read act.unknown
+entry key:257
+entry 
+read-end
+bound 0 - -
+bound 1 - -
+bound 2 68:-1,65:10,67:-1 4
+bound 3 - -
+wire act.2|key:68
+wire act.2|key:65+ctrl+super
+wire act.2|key:67
+wire act.2|pad:4
+key 70 60 -1
+key 70 32 -1
+key 66 20 -1
+key 65 21 -1
+key 71 2 -1
+key 66 20 -1
+key 68 47 2
+key 64 54 -1
+key 71 53 -1
+key 67 38 2
+key 68 38 2
+key 66 50 -1
+key 68 11 2
+key 65 35 -1
+key 64 5 -1
+key 67 29 2
+key 66 34 -1
+key 65 53 -1
+key 69 1 -1
+key 67 63 2
+key 67 46 2
+key 70 51 -1
+key 71 14 -1
+key 69 26 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 2
+pad 5 -1
+map 2
+keys 0 68:-1,67:-1,66:-1
+pads 0 4,2
+keys 1 66:10
+pads 1 0,1
+read act.0
+entry key:2147483647
+read act.1
+entry key:65++
+entry key:90+ctrl
+entry key:2147483647
+read act.unknown
+entry key:90+alt+super
+entry key:
+entry key:2147483647
+read-end
+bound 0 2147483647:-1 -
+bound 1 65:-1,90:2,2147483647:-1 -
+wire act.0|key:2147483647
+wire act.1|key:65
+wire act.1|key:90+ctrl
+wire act.1|key:2147483647
+key 64 27 -1
+key 68 54 -1
+key 69 10 -1
+key 70 11 -1
+key 64 26 -1
+key 68 31 -1
+key 68 11 -1
+key 66 39 -1
+key 70 27 -1
+key 68 41 -1
+key 64 17 -1
+key 67 8 -1
+key 71 29 -1
+key 66 50 -1
+key 70 42 -1
+key 67 0 -1
+key 67 14 -1
+key 67 5 -1
+key 70 10 -1
+key 68 63 -1
+key 70 34 -1
+key 68 30 -1
+key 69 4 -1
+key 70 5 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 -
+pads 0 -
+read act.0
+entry key:
+entry key:2147483648
+read act.unknown
+read-end
+bound 0 - -
+key 65 42 -1
+key 67 2 -1
+key 64 3 -1
+key 65 0 -1
+key 70 8 -1
+key 64 26 -1
+key 67 15 -1
+key 64 40 -1
+key 69 50 -1
+key 70 60 -1
+key 70 51 -1
+key 66 48 -1
+key 68 12 -1
+key 68 7 -1
+key 68 37 -1
+key 66 34 -1
+key 66 41 -1
+key 68 3 -1
+key 66 0 -1
+key 69 0 -1
+key 69 40 -1
+key 64 42 -1
+key 66 22 -1
+key 68 29 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 70:7
+pads 0 3,4
+keys 1 -
+pads 1 -
+keys 2 -
+pads 2 3,2
+keys 3 65:-1
+pads 3 2,4
+read act.0
+entry key:90+alt+super
+entry key:2147483648
+entry key:-2147483648
+read act.1
+read act.2
+entry key:65,66
+entry key:-2147483648
+read act.3
+entry key:-2147483648
+read-end
+bound 0 90:12,-2147483648:-1 -
+bound 1 - -
+bound 2 -2147483648:-1 -
+bound 3 -2147483648:-1 -
+wire act.0|key:90+alt+super
+wire act.0|key:-2147483648
+wire act.2|key:-2147483648
+wire act.3|key:-2147483648
+key 65 3 -1
+key 65 63 -1
+key 64 44 -1
+key 66 10 -1
+key 69 62 -1
+key 67 63 -1
+key 67 37 -1
+key 68 1 -1
+key 66 12 -1
+key 64 23 -1
+key 66 35 -1
+key 70 60 -1
+key 66 31 -1
+key 70 5 -1
+key 71 34 -1
+key 66 35 -1
+key 67 5 -1
+key 69 14 -1
+key 70 1 -1
+key 67 47 -1
+key 70 39 -1
+key 68 33 -1
+key 69 49 -1
+key 65 27 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 66:5,65:-1
+pads 0 -
+keys 1 67:-1
+pads 1 -
+keys 2 68:15,70:2,70:5
+pads 2 4
+read act.0
+entry key:65,66
+entry pad:99999999999
+read act.1
+read act.2
+entry key:-5
+entry pad:99999999999
+read-end
+bound 0 66:5,65:-1 -
+bound 1 - -
+bound 2 -5:-1 -
+wire act.0|key:66+shift+alt
+wire act.0|key:65
+wire act.2|key:-5
+key 65 33 0
+key 66 46 -1
+key 66 5 0
+key 68 49 -1
+key 65 61 0
+key 64 55 -1
+key 67 63 -1
+key 65 30 0
+key 71 15 -1
+key 64 54 -1
+key 64 5 -1
+key 65 52 0
+key 65 23 0
+key 67 60 -1
+key 67 53 -1
+key 67 3 -1
+key 70 47 -1
+key 65 55 0
+key 67 4 -1
+key 66 26 -1
+key 64 31 -1
+key 64 26 -1
+key 66 3 -1
+key 66 23 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 69:-1
+pads 0 0
+read act.0
+read-end
+bound 0 - -
+key 66 30 -1
+key 66 63 -1
+key 67 57 -1
+key 69 55 -1
+key 67 9 -1
+key 68 34 -1
+key 66 12 -1
+key 65 44 -1
+key 67 18 -1
+key 64 45 -1
+key 65 48 -1
+key 67 5 -1
+key 69 61 -1
+key 66 60 -1
+key 67 53 -1
+key 68 57 -1
+key 69 30 -1
+key 67 25 -1
+key 71 56 -1
+key 68 41 -1
+key 70 57 -1
+key 71 51 -1
+key 70 36 -1
+key 65 16 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 -
+pads 0 -
+keys 1 67:-1,67:1,66:10
+pads 1 0,2
+read act.0
+entry pad:-1
+entry key:65+shift+shift
+read act.1
+entry key:65+shift+shift
+read act.unknown
+entry key:32+exact
+entry key:65+shift+shift
+read-end
+bound 0 65:1 -1
+bound 1 65:1 -
+wire act.0|key:65+shift
+wire act.0|pad:-1
+wire act.1|key:65+shift
+key 64 16 -1
+key 71 7 -1
+key 67 49 -1
+key 70 19 -1
+key 64 18 -1
+key 68 59 -1
+key 69 10 -1
+key 70 24 -1
+key 69 50 -1
+key 70 5 -1
+key 68 1 -1
+key 70 42 -1
+key 64 27 -1
+key 64 16 -1
+key 65 7 -1
+key 65 15 -1
+key 70 48 -1
+key 71 4 -1
+key 67 35 -1
+key 64 56 -1
+key 64 53 -1
+key 64 7 -1
+key 69 49 -1
+key 65 62 -1
+pad -1 0
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 66:-1,70:15
+pads 0 1
+read act.0
+entry key:65+shift+
+read act.unknown
+entry pad:007
+entry key:65+shift+
+read-end
+bound 0 65:1 -
+wire act.0|key:65+shift
+key 64 25 -1
+key 70 29 -1
+key 69 21 -1
+key 68 43 -1
+key 65 0 -1
+key 66 13 -1
+key 65 31 -1
+key 67 22 -1
+key 67 24 -1
+key 68 32 -1
+key 67 24 -1
+key 67 16 -1
+key 70 20 -1
+key 66 8 -1
+key 65 33 0
+key 69 4 -1
+key 68 44 -1
+key 69 50 -1
+key 67 36 -1
+key 67 19 -1
+key 67 21 -1
+key 64 60 -1
+key 69 0 -1
+key 65 16 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 65:8,66:2
+pads 0 -
+keys 1 -
+pads 1 1,2
+keys 2 68:11,65:-1
+pads 2 2
+read act.0
+entry key:65 
+entry key:90+CTRL+Shift
+entry key:0065
+read act.2
+entry key:0065
+read act.unknown
+entry key:-2147483648
+entry key:0065
+read-end
+bound 0 90:3,65:-1 -
+bound 1 - 1,2
+bound 2 65:-1 -
+wire act.0|key:90+shift+ctrl
+wire act.0|key:65
+wire act.1|pad:1
+wire act.1|pad:2
+wire act.2|key:65
+key 67 25 -1
+key 65 15 0
+key 65 51 0
+key 67 20 -1
+key 68 7 -1
+key 70 30 -1
+key 68 58 -1
+key 69 24 -1
+key 67 54 -1
+key 68 62 -1
+key 68 13 -1
+key 71 15 -1
+key 70 44 -1
+key 69 61 -1
+key 66 5 -1
+key 65 31 0
+key 67 25 -1
+key 70 56 -1
+key 71 26 -1
+key 69 29 -1
+key 70 27 -1
+key 67 40 -1
+key 69 26 -1
+key 65 50 0
+pad -1 -1
+pad 0 -1
+pad 1 1
+pad 2 1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 70:-1,67:13
+pads 0 2
+keys 1 65:3,65:15,68:-1
+pads 1 2
+keys 2 66:-1
+pads 2 1,0
+keys 3 65:-1
+pads 3 0,4
+read act.0
+entry pad:
+entry pad:007
+read act.3
+entry key:65+ctrl+hyper
+entry 
+entry pad:007
+read act.unknown
+entry key:-5
+entry pad:007
+read-end
+bound 0 - 7
+bound 1 65:3,65:15,68:-1 2
+bound 2 66:-1 1,0
+bound 3 - 7
+wire act.0|pad:7
+wire act.1|key:65+shift+ctrl
+wire act.1|key:65+shift+ctrl+alt+super
+wire act.1|key:68
+wire act.1|pad:2
+wire act.2|key:66
+wire act.2|pad:1
+wire act.2|pad:0
+wire act.3|pad:7
+key 65 36 -1
+key 71 35 -1
+key 64 23 -1
+key 65 16 -1
+key 71 21 -1
+key 69 60 -1
+key 65 59 -1
+key 70 47 -1
+key 65 60 -1
+key 70 48 -1
+key 65 56 -1
+key 71 17 -1
+key 68 60 1
+key 65 60 -1
+key 64 63 -1
+key 69 37 -1
+key 66 59 2
+key 68 10 1
+key 68 51 1
+key 64 39 -1
+key 69 60 -1
+key 64 22 -1
+key 67 8 -1
+key 71 23 -1
+pad -1 -1
+pad 0 2
+pad 1 2
+pad 2 1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 66:11,70:15
+pads 0 3,4
+keys 1 68:14
+pads 1 2,1
+keys 2 -
+pads 2 -
+keys 3 65:3,70:2
+pads 3 0,4
+read act.1
+read act.2
+read act.3
+entry key:90+alt+super
+entry pad:0
+entry key:65,66
+read act.unknown
+read-end
+bound 0 66:11,70:15 3,4
+bound 1 - -
+bound 2 - -
+bound 3 90:12 0
+wire act.0|key:66+shift+ctrl+super
+wire act.0|key:70+shift+ctrl+alt+super
+wire act.0|pad:3
+wire act.0|pad:4
+wire act.3|key:90+alt+super
+wire act.3|pad:0
+key 67 50 -1
+key 67 16 -1
+key 70 61 -1
+key 68 31 -1
+key 64 11 -1
+key 71 9 -1
+key 70 55 -1
+key 65 44 -1
+key 71 3 -1
+key 70 10 -1
+key 65 31 -1
+key 71 38 -1
+key 70 24 -1
+key 68 4 -1
+key 68 1 -1
+key 69 30 -1
+key 66 41 -1
+key 67 27 -1
+key 67 61 -1
+key 65 43 -1
+key 67 8 -1
+key 65 35 -1
+key 65 32 -1
+key 66 23 -1
+pad -1 -1
+pad 0 3
+pad 1 -1
+pad 2 -1
+pad 3 0
+pad 4 0
+pad 5 -1
+map 2
+keys 0 69:-1,69:-1,66:-1
+pads 0 -
+keys 1 -
+pads 1 3
+read act.0
+read act.1
+entry key:65+ctrl alt
+read act.unknown
+entry key:90+CTRL+Shift
+entry key:-2147483648
+entry key:65+ctrl alt
+read-end
+bound 0 - -
+bound 1 - 3
+wire act.1|pad:3
+key 71 22 -1
+key 64 22 -1
+key 65 61 -1
+key 67 49 -1
+key 70 25 -1
+key 69 46 -1
+key 64 13 -1
+key 66 22 -1
+key 65 23 -1
+key 70 45 -1
+key 71 49 -1
+key 65 1 -1
+key 67 5 -1
+key 66 5 -1
+key 67 53 -1
+key 69 14 -1
+key 65 16 -1
+key 65 25 -1
+key 66 20 -1
+key 67 5 -1
+key 65 9 -1
+key 67 26 -1
+key 68 40 -1
+key 71 43 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 70:-1
+pads 0 2
+keys 1 68:7,68:-1,67:-1
+pads 1 1,4
+keys 2 -
+pads 2 0,0
+keys 3 -
+pads 3 -
+read act.0
+entry key:65-ctrl
+read act.2
+read act.unknown
+entry key:65-ctrl
+read-end
+bound 0 70:-1 2
+bound 1 68:7,68:-1,67:-1 1,4
+bound 2 - -
+bound 3 - -
+wire act.0|key:70
+wire act.0|pad:2
+wire act.1|key:68+shift+ctrl+alt
+wire act.1|key:68
+wire act.1|key:67
+wire act.1|pad:1
+wire act.1|pad:4
+key 65 9 -1
+key 66 8 -1
+key 64 30 -1
+key 64 51 -1
+key 68 30 1
+key 66 2 -1
+key 69 20 -1
+key 67 39 1
+key 70 34 0
+key 68 47 1
+key 71 14 -1
+key 65 4 -1
+key 69 23 -1
+key 64 63 -1
+key 64 7 -1
+key 66 2 -1
+key 65 18 -1
+key 70 63 0
+key 68 28 1
+key 70 2 0
+key 69 40 -1
+key 71 34 -1
+key 69 3 -1
+key 70 32 0
+pad -1 -1
+pad 0 -1
+pad 1 1
+pad 2 0
+pad 3 -1
+pad 4 1
+pad 5 -1
+map 3
+keys 0 -
+pads 0 -
+keys 1 69:15,70:-1
+pads 1 2
+keys 2 -
+pads 2 -
+read act.1
+entry key:
+entry key:65+ctrl+hyper
+read-end
+bound 0 - -
+bound 1 69:15,70:-1 2
+bound 2 - -
+wire act.1|key:69+shift+ctrl+alt+super
+wire act.1|key:70
+wire act.1|pad:2
+key 68 19 -1
+key 69 18 -1
+key 71 34 -1
+key 68 41 -1
+key 71 41 -1
+key 71 21 -1
+key 70 3 1
+key 68 21 -1
+key 65 50 -1
+key 67 9 -1
+key 65 48 -1
+key 68 9 -1
+key 65 41 -1
+key 68 38 -1
+key 66 32 -1
+key 66 21 -1
+key 66 12 -1
+key 67 33 -1
+key 64 60 -1
+key 66 11 -1
+key 71 46 -1
+key 70 1 1
+key 67 6 -1
+key 68 12 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 68:4,70:10
+pads 0 -
+keys 1 -
+pads 1 3
+keys 2 70:5,70:0
+pads 2 0,0
+keys 3 67:-1,67:-1,70:10
+pads 3 2
+read act.0
+entry key:65+shift+
+read act.3
+entry pad:
+entry pad:-1
+entry pad:99999999999
+read act.unknown
+entry key:2147483647
+entry key:-2147483648
+read-end
+bound 0 65:1 -
+bound 1 - 3
+bound 2 70:5,70:0 0,0
+bound 3 - -1
+wire act.0|key:65+shift
+wire act.1|pad:3
+wire act.2|key:70+shift+alt
+wire act.2|key:70+exact
+wire act.2|pad:0
+wire act.2|pad:0
+wire act.3|pad:-1
+key 66 29 -1
+key 70 9 -1
+key 66 5 -1
+key 69 30 -1
+key 65 27 -1
+key 67 19 -1
+key 68 14 -1
+key 69 62 -1
+key 71 7 -1
+key 64 60 -1
+key 71 7 -1
+key 70 38 -1
+key 68 19 -1
+key 68 52 -1
+key 65 21 -1
+key 66 35 -1
+key 67 48 -1
+key 67 32 -1
+key 66 49 -1
+key 65 51 -1
+key 65 33 0
+key 67 11 -1
+key 64 31 -1
+key 68 47 -1
+pad -1 3
+pad 0 2
+pad 1 -1
+pad 2 -1
+pad 3 1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 69:10
+pads 0 0,0
+keys 1 67:-1
+pads 1 0
+keys 2 66:13,66:1
+pads 2 4,1
+read act.0
+entry key:
+read act.1
+read act.2
+entry pad:-1
+read act.unknown
+entry key:-5+exact
+entry key:65++
+read-end
+bound 0 69:10 0,0
+bound 1 - -
+bound 2 - -1
+wire act.0|key:69+ctrl+super
+wire act.0|pad:0
+wire act.0|pad:0
+wire act.2|pad:-1
+key 69 36 -1
+key 65 37 -1
+key 67 54 -1
+key 65 9 -1
+key 70 44 -1
+key 64 39 -1
+key 67 44 -1
+key 70 47 -1
+key 70 20 -1
+key 71 34 -1
+key 71 14 -1
+key 66 20 -1
+key 65 39 -1
+key 71 8 -1
+key 64 4 -1
+key 69 25 -1
+key 66 19 -1
+key 68 18 -1
+key 65 45 -1
+key 68 3 -1
+key 68 52 -1
+key 69 58 0
+key 69 47 -1
+key 68 36 -1
+pad -1 2
+pad 0 0
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 -
+pads 0 -
+keys 1 67:5
+pads 1 -
+keys 2 67:7,68:11
+pads 2 -
+keys 3 -
+pads 3 0,4
+read act.0
+entry pad:0
+entry pad:x
+read act.2
+entry key:65+shift+
+read-end
+bound 0 - 0
+bound 1 67:5 -
+bound 2 65:1 -
+bound 3 - 0,4
+wire act.0|pad:0
+wire act.1|key:67+shift+alt
+wire act.2|key:65+shift
+wire act.3|pad:0
+wire act.3|pad:4
+key 71 26 -1
+key 67 8 -1
+key 70 47 -1
+key 64 12 -1
+key 70 28 -1
+key 68 54 -1
+key 64 50 -1
+key 69 45 -1
+key 67 2 -1
+key 65 21 -1
+key 67 9 -1
+key 66 41 -1
+key 67 22 -1
+key 65 20 -1
+key 70 10 -1
+key 67 18 -1
+key 67 23 -1
+key 65 62 -1
+key 65 51 -1
+key 67 36 -1
+key 64 46 -1
+key 67 36 -1
+key 69 29 -1
+key 69 4 -1
+pad -1 -1
+pad 0 0
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 3
+pad 5 -1
+map 3
+keys 0 65:1,66:-1
+pads 0 -
+keys 1 69:-1,67:-1,68:-1
+pads 1 4
+keys 2 -
+pads 2 -
+read act.0
+read act.1
+read act.2
+read-end
+bound 0 - -
+bound 1 - -
+bound 2 - -
+key 71 39 -1
+key 64 3 -1
+key 68 63 -1
+key 69 57 -1
+key 66 4 -1
+key 71 24 -1
+key 71 23 -1
+key 71 17 -1
+key 70 54 -1
+key 67 18 -1
+key 71 57 -1
+key 68 45 -1
+key 70 25 -1
+key 67 47 -1
+key 64 57 -1
+key 71 53 -1
+key 66 56 -1
+key 70 2 -1
+key 69 25 -1
+key 71 46 -1
+key 67 9 -1
+key 65 46 -1
+key 69 59 -1
+key 69 53 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 69:15,65:-1
+pads 0 1,0
+keys 1 67:5,66:4
+pads 1 3
+keys 2 66:-1,69:-1
+pads 2 2,3
+read act.0
+entry key:65+shift+
+read act.2
+entry 
+entry key:65+
+read act.unknown
+read-end
+bound 0 65:1 -
+bound 1 67:5,66:4 3
+bound 2 65:-1 -
+wire act.0|key:65+shift
+wire act.1|key:67+shift+alt
+wire act.1|key:66+alt
+wire act.1|pad:3
+wire act.2|key:65
+key 68 54 -1
+key 65 50 2
+key 69 38 -1
+key 71 57 -1
+key 64 0 -1
+key 68 30 -1
+key 71 36 -1
+key 65 12 2
+key 65 55 2
+key 69 17 -1
+key 66 34 -1
+key 69 28 -1
+key 65 63 2
+key 68 16 -1
+key 69 29 -1
+key 70 7 -1
+key 65 37 2
+key 69 17 -1
+key 66 48 -1
+key 69 4 -1
+key 65 25 2
+key 68 22 -1
+key 71 18 -1
+key 64 21 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 -
+pads 0 0,2
+keys 1 -
+pads 1 -
+read act.1
+entry key:90+CTRL+Shift
+entry key:90+CTRL+Shift
+entry key:65+exact+shift
+read act.unknown
+entry key: 65
+read-end
+bound 0 - 0,2
+bound 1 90:3,90:3,65:1 -
+wire act.0|pad:0
+wire act.0|pad:2
+wire act.1|key:90+shift+ctrl
+wire act.1|key:90+shift+ctrl
+wire act.1|key:65+shift
+key 68 57 -1
+key 68 28 -1
+key 69 22 -1
+key 67 51 -1
+key 69 52 -1
+key 65 38 -1
+key 68 51 -1
+key 71 43 -1
+key 71 27 -1
+key 71 50 -1
+key 65 22 -1
+key 68 62 -1
+key 68 45 -1
+key 68 38 -1
+key 71 11 -1
+key 69 51 -1
+key 71 14 -1
+key 71 47 -1
+key 70 56 -1
+key 68 48 -1
+key 67 24 -1
+key 68 57 -1
+key 65 11 -1
+key 71 18 -1
+pad -1 -1
+pad 0 0
+pad 1 -1
+pad 2 0
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 70:-1
+pads 0 3
+keys 1 70:3
+pads 1 0
+keys 2 67:15,67:-1
+pads 2 4,3
+keys 3 -
+pads 3 3,4
+read act.0
+entry mouse:1
+entry key:65+ctrl+hyper
+entry key:65-ctrl
+read act.1
+entry key:65+
+entry key:32+exact
+entry key:90+CTRL+Shift
+read act.2
+entry mouse:1
+read act.3
+entry pad:-1
+read-end
+bound 0 70:-1 3
+bound 1 65:-1,32:0,90:3 -
+bound 2 67:15,67:-1 4,3
+bound 3 - -1
+wire act.0|key:70
+wire act.0|pad:3
+wire act.1|key:65
+wire act.1|key:32+exact
+wire act.1|key:90+shift+ctrl
+wire act.2|key:67+shift+ctrl+alt+super
+wire act.2|key:67
+wire act.2|pad:4
+wire act.2|pad:3
+wire act.3|pad:-1
+key 66 39 -1
+key 66 61 -1
+key 71 57 -1
+key 70 51 0
+key 71 18 -1
+key 68 56 -1
+key 64 52 -1
+key 70 40 0
+key 68 29 -1
+key 71 60 -1
+key 70 13 0
+key 70 20 0
+key 64 47 -1
+key 69 34 -1
+key 71 20 -1
+key 65 24 1
+key 67 22 2
+key 64 26 -1
+key 67 61 2
+key 71 37 -1
+key 67 48 2
+key 65 36 1
+key 64 36 -1
+key 70 2 0
+pad -1 3
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 0
+pad 4 2
+pad 5 -1
+map 1
+keys 0 69:-1
+pads 0 0,4
+read act.0
+entry key:2147483647
+read-end
+bound 0 2147483647:-1 -
+wire act.0|key:2147483647
+key 66 2 -1
+key 66 1 -1
+key 69 57 -1
+key 67 15 -1
+key 71 53 -1
+key 66 63 -1
+key 66 36 -1
+key 64 19 -1
+key 70 39 -1
+key 67 55 -1
+key 65 34 -1
+key 65 8 -1
+key 65 3 -1
+key 64 45 -1
+key 70 1 -1
+key 71 55 -1
+key 70 61 -1
+key 69 63 -1
+key 69 40 -1
+key 67 52 -1
+key 67 25 -1
+key 67 2 -1
+key 68 21 -1
+key 68 15 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 66:5,65:-1,70:12
+pads 0 -
+read act.unknown
+read-end
+bound 0 66:5,65:-1,70:12 -
+wire act.0|key:66+shift+alt
+wire act.0|key:65
+wire act.0|key:70+alt+super
+key 64 13 -1
+key 64 52 -1
+key 69 26 -1
+key 69 59 -1
+key 71 44 -1
+key 68 40 -1
+key 66 20 -1
+key 66 41 -1
+key 71 33 -1
+key 71 17 -1
+key 64 53 -1
+key 65 35 0
+key 67 62 -1
+key 68 19 -1
+key 69 13 -1
+key 68 20 -1
+key 71 40 -1
+key 70 11 -1
+key 70 3 -1
+key 68 38 -1
+key 68 0 -1
+key 66 49 -1
+key 67 27 -1
+key 70 27 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 66:12
+pads 0 3,0
+keys 1 67:13
+pads 1 1
+read act.0
+entry key:+5
+entry key:
+entry pad:14
+read act.unknown
+entry key:abc
+entry key:65,66
+read-end
+bound 0 - 14
+bound 1 67:13 1
+wire act.0|pad:14
+wire act.1|key:67+shift+alt+super
+wire act.1|pad:1
+key 66 34 -1
+key 64 49 -1
+key 66 38 -1
+key 68 14 -1
+key 65 1 -1
+key 65 14 -1
+key 70 36 -1
+key 65 24 -1
+key 65 32 -1
+key 68 33 -1
+key 70 3 -1
+key 71 57 -1
+key 66 43 -1
+key 64 13 -1
+key 71 1 -1
+key 66 40 -1
+key 64 24 -1
+key 64 62 -1
+key 66 3 -1
+key 64 16 -1
+key 71 39 -1
+key 65 17 -1
+key 65 38 -1
+key 68 51 -1
+pad -1 -1
+pad 0 -1
+pad 1 1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 69:13
+pads 0 2
+keys 1 65:-1,67:-1
+pads 1 1
+keys 2 70:-1,69:15,67:-1
+pads 2 1
+keys 3 66:-1,69:-1
+pads 3 4
+read act.0
+read act.1
+read act.2
+entry key:65++
+entry key: 65
+read act.unknown
+entry key:2147483647
+entry key:65+exact+shift
+entry key:257
+read-end
+bound 0 - -
+bound 1 - -
+bound 2 65:-1 -
+bound 3 66:-1,69:-1 4
+wire act.2|key:65
+wire act.3|key:66
+wire act.3|key:69
+wire act.3|pad:4
+key 66 25 3
+key 69 26 3
+key 70 19 -1
+key 65 17 2
+key 66 34 3
+key 65 60 2
+key 65 24 2
+key 65 17 2
+key 71 11 -1
+key 71 3 -1
+key 68 63 -1
+key 65 43 2
+key 64 30 -1
+key 71 8 -1
+key 67 47 -1
+key 67 28 -1
+key 65 10 2
+key 69 14 3
+key 70 54 -1
+key 66 7 3
+key 70 8 -1
+key 65 57 2
+key 64 55 -1
+key 69 57 3
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 3
+pad 5 -1
+map 3
+keys 0 65:8
+pads 0 0,4
+keys 1 69:-1,68:6
+pads 1 0,2
+keys 2 65:10,67:-1
+pads 2 4,0
+read act.0
+entry KEY:65
+entry key:65+
+read act.1
+entry pad:+3
+read act.2
+entry pad:007
+entry 
+entry key:-5+exact
+read act.unknown
+entry key:abc
+entry key:65,66
+read-end
+bound 0 65:-1 -
+bound 1 - 3
+bound 2 -5:0 7
+wire act.0|key:65
+wire act.1|pad:3
+wire act.2|key:-5+exact
+wire act.2|pad:7
+key 70 45 -1
+key 68 47 -1
+key 71 4 -1
+key 71 29 -1
+key 69 34 -1
+key 70 46 -1
+key 70 20 -1
+key 70 57 -1
+key 66 20 -1
+key 66 25 -1
+key 64 33 -1
+key 67 20 -1
+key 69 39 -1
+key 64 47 -1
+key 66 1 -1
+key 67 1 -1
+key 68 13 -1
+key 67 20 -1
+key 68 26 -1
+key 71 63 -1
+key 68 15 -1
+key 69 58 -1
+key 65 47 0
+key 68 2 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 69:-1
+pads 0 -
+keys 1 68:12,65:2,65:-1
+pads 1 2,0
+keys 2 65:-1,66:-1,66:12
+pads 2 -
+keys 3 70:-1,69:-1,70:11
+pads 3 4
+read act.0
+entry pad:99999999999
+entry key:0065
+read act.2
+entry pad:007
+read act.3
+entry pad:14
+read act.unknown
+entry key:90+alt+super
+entry key:-2147483648
+entry key:65+exact+shift
+read-end
+bound 0 65:-1 -
+bound 1 68:12,65:2,65:-1 2,0
+bound 2 - 7
+bound 3 - 14
+wire act.0|key:65
+wire act.1|key:68+alt+super
+wire act.1|key:65+ctrl
+wire act.1|key:65
+wire act.1|pad:2
+wire act.1|pad:0
+wire act.2|pad:7
+wire act.3|pad:14
+key 66 9 -1
+key 64 51 -1
+key 66 47 -1
+key 68 0 -1
+key 66 60 -1
+key 64 57 -1
+key 66 1 -1
+key 69 14 -1
+key 70 41 -1
+key 64 7 -1
+key 66 26 -1
+key 67 27 -1
+key 67 52 -1
+key 68 22 -1
+key 65 26 0
+key 70 14 -1
+key 69 20 -1
+key 65 15 0
+key 66 44 -1
+key 68 18 -1
+key 70 37 -1
+key 69 18 -1
+key 71 33 -1
+key 67 48 -1
+pad -1 -1
+pad 0 1
+pad 1 -1
+pad 2 1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 69:5,66:-1
+pads 0 1
+keys 1 69:-1,70:2
+pads 1 4,1
+read act.0
+entry pad:-1
+entry pad:+3
+read act.1
+entry key:65-ctrl
+entry pad:-1
+read act.unknown
+entry key:-5+exact
+read-end
+bound 0 - -1,3
+bound 1 - -1
+wire act.0|pad:-1
+wire act.0|pad:3
+wire act.1|pad:-1
+key 67 58 -1
+key 70 61 -1
+key 68 15 -1
+key 71 19 -1
+key 65 46 -1
+key 68 19 -1
+key 70 53 -1
+key 68 18 -1
+key 70 21 -1
+key 71 46 -1
+key 69 30 -1
+key 69 63 -1
+key 65 35 -1
+key 65 7 -1
+key 71 32 -1
+key 67 52 -1
+key 71 38 -1
+key 67 53 -1
+key 64 9 -1
+key 66 35 -1
+key 67 1 -1
+key 70 33 -1
+key 71 50 -1
+key 67 6 -1
+pad -1 0
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 0
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 -
+pads 0 2,0
+keys 1 68:11,67:13
+pads 1 1,4
+keys 2 65:-1,69:15
+pads 2 0
+keys 3 -
+pads 3 -
+read act.1
+entry key:65+shift+
+entry key:32+exact
+entry key:2147483647
+read act.2
+read act.unknown
+entry key:2147483647
+entry key:65,66
+read-end
+bound 0 - 2,0
+bound 1 65:1,32:0,2147483647:-1 -
+bound 2 - -
+bound 3 - -
+wire act.0|pad:2
+wire act.0|pad:0
+wire act.1|key:65+shift
+wire act.1|key:32+exact
+wire act.1|key:2147483647
+key 70 25 -1
+key 66 36 -1
+key 66 10 -1
+key 67 63 -1
+key 67 10 -1
+key 69 30 -1
+key 65 11 -1
+key 69 0 -1
+key 64 0 -1
+key 66 25 -1
+key 64 17 -1
+key 70 38 -1
+key 66 6 -1
+key 64 41 -1
+key 71 18 -1
+key 66 1 -1
+key 65 61 -1
+key 66 3 -1
+key 65 5 -1
+key 65 27 -1
+key 71 63 -1
+key 65 7 -1
+key 64 18 -1
+key 70 21 -1
+pad -1 -1
+pad 0 0
+pad 1 -1
+pad 2 0
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 69:4,69:-1
+pads 0 0
+keys 1 -
+pads 1 0
+read act.1
+entry key:65+
+entry key:65+shift+shift
+read act.unknown
+entry key:0065
+entry KEY:65
+entry key:65+shift+
+read-end
+bound 0 69:4,69:-1 0
+bound 1 65:-1,65:1 -
+wire act.0|key:69+alt
+wire act.0|key:69
+wire act.0|pad:0
+wire act.1|key:65
+wire act.1|key:65+shift
+key 68 3 -1
+key 71 57 -1
+key 71 21 -1
+key 65 40 1
+key 64 47 -1
+key 66 0 -1
+key 66 42 -1
+key 68 17 -1
+key 70 50 -1
+key 68 1 -1
+key 69 21 0
+key 64 48 -1
+key 71 34 -1
+key 69 49 0
+key 68 61 -1
+key 68 53 -1
+key 68 29 -1
+key 69 34 0
+key 68 62 -1
+key 71 52 -1
+key 69 57 0
+key 69 42 0
+key 71 38 -1
+key 70 15 -1
+pad -1 -1
+pad 0 0
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 68:3,70:-1,69:1
+pads 0 -
+keys 1 68:-1
+pads 1 0,1
+keys 2 -
+pads 2 0
+read act.1
+read act.unknown
+read-end
+bound 0 68:3,70:-1,69:1 -
+bound 1 - -
+bound 2 - 0
+wire act.0|key:68+shift+ctrl
+wire act.0|key:70
+wire act.0|key:69+shift
+wire act.2|pad:0
+key 68 55 -1
+key 65 38 -1
+key 69 53 -1
+key 69 29 -1
+key 68 51 0
+key 71 21 -1
+key 65 16 -1
+key 69 0 -1
+key 67 40 -1
+key 67 21 -1
+key 68 0 -1
+key 64 7 -1
+key 70 46 0
+key 67 50 -1
+key 68 40 -1
+key 71 26 -1
+key 66 50 -1
+key 71 34 -1
+key 68 30 -1
+key 71 47 -1
+key 64 19 -1
+key 68 46 -1
+key 66 10 -1
+key 65 22 -1
+pad -1 -1
+pad 0 2
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 68:15
+pads 0 2
+keys 1 66:-1
+pads 1 3
+keys 2 -
+pads 2 0
+read act.2
+entry key:65 
+entry key:0065
+entry key:65++ctrl
+read act.unknown
+entry key:65+ctrl alt
+entry key:32+exact
+read-end
+bound 0 68:15 2
+bound 1 66:-1 3
+bound 2 65:-1 -
+wire act.0|key:68+shift+ctrl+alt+super
+wire act.0|pad:2
+wire act.1|key:66
+wire act.1|pad:3
+wire act.2|key:65
+key 71 62 -1
+key 69 9 -1
+key 69 17 -1
+key 71 49 -1
+key 66 51 1
+key 69 24 -1
+key 65 35 2
+key 70 2 -1
+key 70 62 -1
+key 64 47 -1
+key 66 4 1
+key 71 48 -1
+key 70 32 -1
+key 64 48 -1
+key 69 51 -1
+key 70 44 -1
+key 65 6 2
+key 68 41 -1
+key 68 5 -1
+key 70 42 -1
+key 68 13 -1
+key 70 8 -1
+key 65 57 2
+key 65 0 2
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 0
+pad 3 1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 70:-1,66:0,69:0
+pads 0 3
+read act.0
+read act.unknown
+entry key:
+entry key:
+entry key:32+exact
+read-end
+bound 0 - -
+key 64 56 -1
+key 64 48 -1
+key 66 49 -1
+key 68 59 -1
+key 66 56 -1
+key 68 40 -1
+key 69 5 -1
+key 65 7 -1
+key 68 5 -1
+key 71 56 -1
+key 69 52 -1
+key 66 4 -1
+key 71 57 -1
+key 64 54 -1
+key 66 14 -1
+key 67 16 -1
+key 68 46 -1
+key 64 1 -1
+key 70 5 -1
+key 71 47 -1
+key 64 16 -1
+key 69 59 -1
+key 67 18 -1
+key 66 35 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 66:-1,69:13
+pads 0 -
+keys 1 67:5,68:13
+pads 1 -
+keys 2 69:3,66:-1,68:-1
+pads 2 1,0
+read act.0
+entry key:257
+read act.1
+entry key:32+exact
+entry KEY:65
+read act.2
+entry pad:-1
+entry key:90+ctrl
+read act.unknown
+read-end
+bound 0 257:-1 -
+bound 1 32:0 -
+bound 2 90:2 -1
+wire act.0|key:257
+wire act.1|key:32+exact
+wire act.2|key:90+ctrl
+wire act.2|pad:-1
+key 70 40 -1
+key 69 32 -1
+key 66 5 -1
+key 70 9 -1
+key 66 12 -1
+key 65 5 -1
+key 64 16 -1
+key 67 58 -1
+key 71 33 -1
+key 64 45 -1
+key 68 9 -1
+key 69 59 -1
+key 67 38 -1
+key 67 29 -1
+key 68 43 -1
+key 71 15 -1
+key 71 4 -1
+key 64 37 -1
+key 66 49 -1
+key 70 24 -1
+key 65 15 -1
+key 68 0 -1
+key 67 47 -1
+key 66 29 -1
+pad -1 2
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 -
+pads 0 -
+read act.unknown
+entry key:2147483648
+entry key:
+read-end
+bound 0 - -
+key 71 47 -1
+key 65 17 -1
+key 65 33 -1
+key 67 11 -1
+key 71 48 -1
+key 71 63 -1
+key 69 15 -1
+key 71 57 -1
+key 65 28 -1
+key 64 32 -1
+key 68 51 -1
+key 67 10 -1
+key 69 39 -1
+key 66 1 -1
+key 68 51 -1
+key 69 59 -1
+key 69 31 -1
+key 67 38 -1
+key 66 52 -1
+key 64 36 -1
+key 69 32 -1
+key 68 36 -1
+key 64 59 -1
+key 69 7 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 66:5,68:-1
+pads 0 0,4
+read-end
+bound 0 66:5,68:-1 0,4
+wire act.0|key:66+shift+alt
+wire act.0|key:68
+wire act.0|pad:0
+wire act.0|pad:4
+key 66 14 -1
+key 66 55 -1
+key 66 8 -1
+key 67 18 -1
+key 70 34 -1
+key 71 54 -1
+key 66 21 0
+key 70 57 -1
+key 69 49 -1
+key 64 15 -1
+key 69 48 -1
+key 69 28 -1
+key 65 15 -1
+key 67 20 -1
+key 65 3 -1
+key 71 12 -1
+key 66 49 -1
+key 71 8 -1
+key 67 15 -1
+key 66 25 -1
+key 64 60 -1
+key 69 30 -1
+key 71 42 -1
+key 66 16 -1
+pad -1 -1
+pad 0 0
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 0
+pad 5 -1
+map 2
+keys 0 66:-1,67:7,70:-1
+pads 0 -
+keys 1 67:-1,68:-1,67:4
+pads 1 0,2
+read act.0
+entry pad:-1
+entry pad:99999999999
+read act.1
+entry key:-2147483648
+read act.unknown
+read-end
+bound 0 - -1
+bound 1 -2147483648:-1 -
+wire act.0|pad:-1
+wire act.1|key:-2147483648
+key 69 48 -1
+key 64 3 -1
+key 69 13 -1
+key 66 18 -1
+key 70 5 -1
+key 69 37 -1
+key 69 49 -1
+key 66 40 -1
+key 64 30 -1
+key 69 43 -1
+key 68 16 -1
+key 64 9 -1
+key 71 62 -1
+key 69 33 -1
+key 64 63 -1
+key 68 11 -1
+key 70 11 -1
+key 71 18 -1
+key 64 63 -1
+key 68 60 -1
+key 65 51 -1
+key 71 31 -1
+key 69 33 -1
+key 69 56 -1
+pad -1 0
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 -
+pads 0 -
+read act.0
+entry KEY:65
+entry key:65 
+entry mouse:1
+read act.unknown
+entry key:90+alt+super
+read-end
+bound 0 - -
+key 67 9 -1
+key 68 10 -1
+key 68 41 -1
+key 70 5 -1
+key 68 1 -1
+key 70 20 -1
+key 66 61 -1
+key 65 55 -1
+key 65 48 -1
+key 67 57 -1
+key 67 23 -1
+key 67 44 -1
+key 65 63 -1
+key 66 34 -1
+key 66 26 -1
+key 66 25 -1
+key 66 4 -1
+key 70 10 -1
+key 69 13 -1
+key 66 45 -1
+key 70 13 -1
+key 67 1 -1
+key 70 19 -1
+key 67 35 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 69:3
+pads 0 4,4
+keys 1 -
+pads 1 1,4
+read act.0
+entry pad:99999999999
+entry key:-2147483648
+entry key:257
+read act.1
+entry key:65+shift+shift
+entry key:0065
+read act.unknown
+entry key:65+shift+shift
+read-end
+bound 0 -2147483648:-1,257:-1 -
+bound 1 65:1,65:-1 -
+wire act.0|key:-2147483648
+wire act.0|key:257
+wire act.1|key:65+shift
+wire act.1|key:65
+key 66 25 -1
+key 71 15 -1
+key 71 22 -1
+key 65 30 1
+key 64 35 -1
+key 68 42 -1
+key 70 51 -1
+key 67 39 -1
+key 67 20 -1
+key 64 34 -1
+key 66 52 -1
+key 70 49 -1
+key 69 34 -1
+key 70 25 -1
+key 71 34 -1
+key 68 15 -1
+key 71 2 -1
+key 70 37 -1
+key 66 62 -1
+key 66 9 -1
+key 64 29 -1
+key 71 46 -1
+key 66 14 -1
+key 67 19 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 -
+pads 0 -
+read act.0
+read-end
+bound 0 - -
+key 69 49 -1
+key 66 17 -1
+key 67 36 -1
+key 67 13 -1
+key 65 25 -1
+key 71 1 -1
+key 64 51 -1
+key 67 11 -1
+key 70 41 -1
+key 66 42 -1
+key 69 52 -1
+key 70 0 -1
+key 70 51 -1
+key 71 49 -1
+key 69 15 -1
+key 70 23 -1
+key 68 21 -1
+key 71 35 -1
+key 67 29 -1
+key 65 9 -1
+key 68 26 -1
+key 64 54 -1
+key 70 59 -1
+key 68 53 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 66:11,70:5,69:2
+pads 0 0
+keys 1 68:-1
+pads 1 -
+read act.0
+entry key:
+read act.1
+entry pad:+3
+entry key:65+shift+shift
+read act.unknown
+entry key:65++
+entry key:65+shift+
+entry pad:99999999999
+read-end
+bound 0 66:11,70:5,69:2 0
+bound 1 65:1 3
+wire act.0|key:66+shift+ctrl+super
+wire act.0|key:70+shift+alt
+wire act.0|key:69+ctrl
+wire act.0|pad:0
+wire act.1|key:65+shift
+wire act.1|pad:3
+key 66 10 -1
+key 66 50 -1
+key 65 47 -1
+key 65 35 -1
+key 64 32 -1
+key 69 52 -1
+key 71 20 -1
+key 68 20 -1
+key 65 55 -1
+key 69 49 -1
+key 70 33 -1
+key 68 5 -1
+key 65 40 -1
+key 70 62 -1
+key 64 16 -1
+key 64 27 -1
+key 71 8 -1
+key 64 21 -1
+key 68 51 -1
+key 69 22 -1
+key 69 7 -1
+key 71 35 -1
+key 65 32 -1
+key 66 61 -1
+pad -1 -1
+pad 0 0
+pad 1 -1
+pad 2 -1
+pad 3 1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 65:5,65:15,69:9
+pads 0 3
+keys 1 68:3
+pads 1 -
+read act.0
+entry key:+5
+read act.1
+entry pad:x
+entry key:
+entry key:-2147483648
+read act.unknown
+entry key:257
+entry pad:-1
+entry key:0065
+read-end
+bound 0 65:5,65:15,69:9 3
+bound 1 -2147483648:-1 -
+wire act.0|key:65+shift+alt
+wire act.0|key:65+shift+ctrl+alt+super
+wire act.0|key:69+shift+super
+wire act.0|pad:3
+wire act.1|key:-2147483648
+key 69 18 -1
+key 67 47 -1
+key 67 57 -1
+key 67 40 -1
+key 66 53 -1
+key 71 14 -1
+key 66 47 -1
+key 70 55 -1
+key 66 61 -1
+key 64 3 -1
+key 70 57 -1
+key 65 44 -1
+key 66 52 -1
+key 70 29 -1
+key 70 63 -1
+key 67 27 -1
+key 65 33 -1
+key 66 38 -1
+key 64 54 -1
+key 67 42 -1
+key 67 58 -1
+key 65 3 -1
+key 67 44 -1
+key 67 46 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 0
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 67:-1
+pads 0 0
+keys 1 66:4,66:6,65:-1
+pads 1 0
+read act.0
+entry key:65++
+entry pad:14
+entry mouse:1
+read act.1
+entry pad:0
+entry KEY:65
+read act.unknown
+read-end
+bound 0 65:-1 14
+bound 1 - 0
+wire act.0|key:65
+wire act.0|pad:14
+wire act.1|pad:0
+key 69 53 -1
+key 64 44 -1
+key 71 23 -1
+key 70 45 -1
+key 69 20 -1
+key 66 21 -1
+key 71 32 -1
+key 68 9 -1
+key 67 23 -1
+key 66 44 -1
+key 69 20 -1
+key 70 19 -1
+key 71 38 -1
+key 68 30 -1
+key 71 45 -1
+key 66 18 -1
+key 71 15 -1
+key 70 26 -1
+key 69 17 -1
+key 70 23 -1
+key 69 59 -1
+key 68 46 -1
+key 65 9 0
+key 65 42 0
+pad -1 -1
+pad 0 1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 67:10,66:0,70:14
+pads 0 4
+keys 1 69:-1,69:-1
+pads 1 -
+keys 2 67:13
+pads 2 0,0
+read act.0
+read act.unknown
+entry pad:-1
+entry key:32+exact
+entry key:65+hyper
+read-end
+bound 0 - -
+bound 1 69:-1,69:-1 -
+bound 2 67:13 0,0
+wire act.1|key:69
+wire act.1|key:69
+wire act.2|key:67+shift+alt+super
+wire act.2|pad:0
+wire act.2|pad:0
+key 70 27 -1
+key 67 1 -1
+key 70 52 -1
+key 69 58 1
+key 65 45 -1
+key 71 37 -1
+key 70 4 -1
+key 67 44 -1
+key 69 9 1
+key 67 21 -1
+key 69 15 1
+key 71 59 -1
+key 64 47 -1
+key 68 6 -1
+key 68 36 -1
+key 67 18 -1
+key 70 12 -1
+key 66 43 -1
+key 65 61 -1
+key 71 45 -1
+key 70 59 -1
+key 66 46 -1
+key 68 63 -1
+key 70 16 -1
+pad -1 -1
+pad 0 2
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 66:-1
+pads 0 2,3
+keys 1 70:-1
+pads 1 3
+read act.0
+read act.unknown
+entry pad:99999999999
+entry key:65+shift+shift
+read-end
+bound 0 - -
+bound 1 70:-1 3
+wire act.1|key:70
+wire act.1|pad:3
+key 69 0 -1
+key 64 3 -1
+key 68 36 -1
+key 64 35 -1
+key 64 24 -1
+key 68 58 -1
+key 65 28 -1
+key 64 20 -1
+key 68 56 -1
+key 65 12 -1
+key 67 42 -1
+key 65 9 -1
+key 66 56 -1
+key 71 1 -1
+key 71 12 -1
+key 64 29 -1
+key 68 57 -1
+key 66 63 -1
+key 64 52 -1
+key 70 46 1
+key 65 57 -1
+key 66 23 -1
+key 71 50 -1
+key 71 34 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 70:-1,66:-1,66:-1
+pads 0 1
+keys 1 70:7,65:8
+pads 1 0,0
+keys 2 66:-1
+pads 2 4,2
+keys 3 -
+pads 3 -
+read act.0
+entry key:+5
+entry pad:-1
+read-end
+bound 0 - -1
+bound 1 70:7,65:8 0,0
+bound 2 66:-1 4,2
+bound 3 - -
+wire act.0|pad:-1
+wire act.1|key:70+shift+ctrl+alt
+wire act.1|key:65+super
+wire act.1|pad:0
+wire act.1|pad:0
+wire act.2|key:66
+wire act.2|pad:4
+wire act.2|pad:2
+key 65 9 -1
+key 67 22 -1
+key 68 51 -1
+key 71 4 -1
+key 71 30 -1
+key 66 58 2
+key 71 57 -1
+key 69 32 -1
+key 69 42 -1
+key 67 0 -1
+key 68 15 -1
+key 71 27 -1
+key 64 2 -1
+key 69 63 -1
+key 71 37 -1
+key 67 24 -1
+key 69 37 -1
+key 64 13 -1
+key 69 26 -1
+key 71 63 -1
+key 69 46 -1
+key 71 46 -1
+key 69 29 -1
+key 67 17 -1
+pad -1 0
+pad 0 1
+pad 1 -1
+pad 2 2
+pad 3 -1
+pad 4 2
+pad 5 -1
+map 3
+keys 0 68:-1,67:-1,70:-1
+pads 0 2,3
+keys 1 -
+pads 1 2,3
+keys 2 66:13,67:11,67:6
+pads 2 2,4
+read act.0
+read act.1
+entry key:abc
+entry key:65++
+read act.unknown
+entry pad:-1
+read-end
+bound 0 - -
+bound 1 65:-1 -
+bound 2 66:13,67:11,67:6 2,4
+wire act.1|key:65
+wire act.2|key:66+shift+alt+super
+wire act.2|key:67+shift+ctrl+super
+wire act.2|key:67+ctrl+alt
+wire act.2|pad:2
+wire act.2|pad:4
+key 68 50 -1
+key 70 16 -1
+key 68 12 -1
+key 68 2 -1
+key 69 3 -1
+key 66 4 -1
+key 69 17 -1
+key 64 2 -1
+key 71 42 -1
+key 71 48 -1
+key 71 47 -1
+key 65 2 1
+key 64 10 -1
+key 68 63 -1
+key 70 12 -1
+key 71 1 -1
+key 68 19 -1
+key 66 14 -1
+key 66 14 -1
+key 71 22 -1
+key 67 22 2
+key 68 49 -1
+key 67 17 -1
+key 64 48 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 2
+pad 3 -1
+pad 4 2
+pad 5 -1
+map 3
+keys 0 69:6,69:13,69:7
+pads 0 1
+keys 1 69:-1,66:-1,65:4
+pads 1 1,1
+keys 2 69:-1,70:10
+pads 2 3
+read act.1
+entry pad:99999999999
+entry key:257
+entry key:65+shift+shift
+read act.2
+entry key:65+shift+
+entry key:65+exact+shift
+read act.unknown
+entry key:65++ctrl
+read-end
+bound 0 69:6,69:13,69:7 1
+bound 1 257:-1,65:1 -
+bound 2 65:1,65:1 -
+wire act.0|key:69+ctrl+alt
+wire act.0|key:69+shift+alt+super
+wire act.0|key:69+shift+ctrl+alt
+wire act.0|pad:1
+wire act.1|key:257
+wire act.1|key:65+shift
+wire act.2|key:65+shift
+wire act.2|key:65+shift
+key 67 33 -1
+key 69 42 -1
+key 65 44 -1
+key 68 35 -1
+key 67 54 -1
+key 66 2 -1
+key 69 15 -1
+key 67 41 -1
+key 71 15 -1
+key 66 59 -1
+key 67 32 -1
+key 69 12 -1
+key 68 30 -1
+key 71 13 -1
+key 64 24 -1
+key 65 40 -1
+key 69 14 -1
+key 66 10 -1
+key 71 11 -1
+key 68 4 -1
+key 64 42 -1
+key 68 41 -1
+key 67 8 -1
+key 70 53 -1
+pad -1 -1
+pad 0 -1
+pad 1 0
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 69:-1,70:0,69:-1
+pads 0 4,4
+keys 1 66:-1
+pads 1 2,4
+keys 2 68:0
+pads 2 -
+keys 3 66:0
+pads 3 4,0
+read act.0
+entry pad:-1
+read act.1
+entry key:257
+read act.2
+entry key:65+
+entry key:65++
+entry pad:+3
+read act.unknown
+entry key:65+shift+
+read-end
+bound 0 - -1
+bound 1 257:-1 -
+bound 2 65:-1,65:-1 3
+bound 3 66:0 4,0
+wire act.0|pad:-1
+wire act.1|key:257
+wire act.2|key:65
+wire act.2|key:65
+wire act.2|pad:3
+wire act.3|key:66+exact
+wire act.3|pad:4
+wire act.3|pad:0
+key 64 30 -1
+key 64 60 -1
+key 64 49 -1
+key 71 7 -1
+key 69 17 -1
+key 67 56 -1
+key 71 6 -1
+key 70 36 -1
+key 67 11 -1
+key 64 51 -1
+key 70 21 -1
+key 70 5 -1
+key 69 49 -1
+key 65 38 2
+key 70 51 -1
+key 70 7 -1
+key 67 13 -1
+key 70 45 -1
+key 65 31 2
+key 68 7 -1
+key 71 20 -1
+key 71 53 -1
+key 71 31 -1
+key 68 29 -1
+pad -1 0
+pad 0 3
+pad 1 -1
+pad 2 -1
+pad 3 2
+pad 4 3
+pad 5 -1
+map 4
+keys 0 68:-1,68:5,66:7
+pads 0 2,2
+keys 1 70:-1
+pads 1 4
+keys 2 69:-1
+pads 2 -
+keys 3 69:-1,67:-1,67:10
+pads 3 -
+read act.0
+entry KEY:65
+entry key:65,66
+entry key:+5
+read act.1
+entry key:65+ctrl+hyper
+entry key: 65
+read act.2
+entry key:65+ctrl+hyper
+read act.3
+entry key:65-ctrl
+entry key:65++ctrl
+entry pad:14
+read-end
+bound 0 68:-1,68:5,66:7 2,2
+bound 1 70:-1 4
+bound 2 69:-1 -
+bound 3 - 14
+wire act.0|key:68
+wire act.0|key:68+shift+alt
+wire act.0|key:66+shift+ctrl+alt
+wire act.0|pad:2
+wire act.0|pad:2
+wire act.1|key:70
+wire act.1|pad:4
+wire act.2|key:69
+wire act.3|pad:14
+key 68 14 0
+key 66 58 -1
+key 69 26 2
+key 71 9 -1
+key 67 43 -1
+key 64 3 -1
+key 68 63 0
+key 68 19 0
+key 68 20 0
+key 69 12 2
+key 71 16 -1
+key 68 52 0
+key 64 45 -1
+key 65 27 -1
+key 70 61 1
+key 65 25 -1
+key 71 34 -1
+key 70 43 1
+key 70 43 1
+key 67 40 -1
+key 68 40 0
+key 68 21 0
+key 67 15 -1
+key 64 24 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 0
+pad 3 -1
+pad 4 1
+pad 5 -1
+map 4
+keys 0 67:4,68:-1
+pads 0 -
+keys 1 69:-1,65:-1
+pads 1 4,0
+keys 2 67:0,70:-1
+pads 2 0
+keys 3 68:-1,65:-1
+pads 3 0,0
+read act.1
+entry pad:x
+read act.2
+entry key:65+shift+shift
+entry key:65+hyper
+entry key:2147483647
+read act.3
+entry 
+entry mouse:1
+entry key:65+shift+
+read act.unknown
+entry pad:007
+read-end
+bound 0 67:4,68:-1 -
+bound 1 69:-1,65:-1 4,0
+bound 2 65:1,2147483647:-1 -
+bound 3 65:1 -
+wire act.0|key:67+alt
+wire act.0|key:68
+wire act.1|key:69
+wire act.1|key:65
+wire act.1|pad:4
+wire act.1|pad:0
+wire act.2|key:65+shift
+wire act.2|key:2147483647
+wire act.3|key:65+shift
+key 65 60 1
+key 69 52 1
+key 65 53 1
+key 66 5 -1
+key 65 15 1
+key 67 13 -1
+key 68 37 0
+key 67 43 -1
+key 69 61 1
+key 65 63 1
+key 64 54 -1
+key 71 54 -1
+key 67 11 -1
+key 64 10 -1
+key 70 5 -1
+key 66 12 -1
+key 65 58 1
+key 66 24 -1
+key 64 48 -1
+key 67 26 -1
+key 69 13 1
+key 68 57 0
+key 71 39 -1
+key 65 10 1
+pad -1 -1
+pad 0 1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 1
+pad 5 -1
+map 3
+keys 0 65:-1,66:-1
+pads 0 -
+keys 1 66:4
+pads 1 -
+keys 2 67:-1,66:-1,66:-1
+pads 2 2
+read act.0
+entry pad:99999999999
+entry key:90+ctrl
+entry pad:-1
+read act.1
+entry key:65+ctrl alt
+entry pad:14
+entry mouse:1
+read act.unknown
+entry key:65,66
+entry key:65+exact+shift
+read-end
+bound 0 90:2 -1
+bound 1 - 14
+bound 2 67:-1,66:-1,66:-1 2
+wire act.0|key:90+ctrl
+wire act.0|pad:-1
+wire act.1|pad:14
+wire act.2|key:67
+wire act.2|key:66
+wire act.2|key:66
+wire act.2|pad:2
+key 70 59 -1
+key 67 37 2
+key 68 44 -1
+key 64 3 -1
+key 68 45 -1
+key 68 12 -1
+key 71 19 -1
+key 67 36 2
+key 64 34 -1
+key 70 50 -1
+key 70 17 -1
+key 66 1 2
+key 70 43 -1
+key 67 46 2
+key 68 44 -1
+key 69 63 -1
+key 65 55 -1
+key 67 19 2
+key 70 18 -1
+key 67 23 2
+key 65 3 -1
+key 70 51 -1
+key 69 3 -1
+key 68 22 -1
+pad -1 0
+pad 0 -1
+pad 1 -1
+pad 2 2
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 -
+pads 0 0,3
+keys 1 65:12,66:-1,65:-1
+pads 1 4
+keys 2 66:-1
+pads 2 0
+keys 3 67:-1,66:9
+pads 3 2,0
+read act.0
+entry key:65+exact+shift
+entry key:90+alt+super
+read act.1
+entry key:65,66
+read act.2
+read act.3
+entry key:32+exact
+entry key:65+exact+shift
+entry key: 65
+read act.unknown
+entry pad:14
+read-end
+bound 0 65:1,90:12 -
+bound 1 65:12,66:-1,65:-1 4
+bound 2 - -
+bound 3 32:0,65:1 -
+wire act.0|key:65+shift
+wire act.0|key:90+alt+super
+wire act.1|key:65+alt+super
+wire act.1|key:66
+wire act.1|key:65
+wire act.1|pad:4
+wire act.3|key:32+exact
+wire act.3|key:65+shift
+key 71 38 -1
+key 64 0 -1
+key 71 41 -1
+key 69 53 -1
+key 67 6 -1
+key 65 48 1
+key 71 16 -1
+key 71 51 -1
+key 66 13 1
+key 70 52 -1
+key 70 31 -1
+key 69 0 -1
+key 71 5 -1
+key 69 53 -1
+key 68 60 -1
+key 64 5 -1
+key 67 50 -1
+key 64 5 -1
+key 64 60 -1
+key 71 32 -1
+key 71 8 -1
+key 67 48 -1
+key 68 19 -1
+key 68 32 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 1
+pad 5 -1
+map 2
+keys 0 -
+pads 0 0,3
+keys 1 65:14,68:13,65:10
+pads 1 3
+read act.0
+entry key:90+alt+super
+entry key:-5
+read act.1
+entry pad:14
+entry key:90+alt+super
+entry pad:-1
+read act.unknown
+read-end
+bound 0 90:12,-5:-1 -
+bound 1 90:12 14,-1
+wire act.0|key:90+alt+super
+wire act.0|key:-5
+wire act.1|key:90+alt+super
+wire act.1|pad:14
+wire act.1|pad:-1
+key 64 23 -1
+key 68 44 -1
+key 69 16 -1
+key 65 4 -1
+key 68 9 -1
+key 68 42 -1
+key 68 46 -1
+key 66 0 -1
+key 64 26 -1
+key 68 1 -1
+key 67 26 -1
+key 64 51 -1
+key 68 14 -1
+key 64 21 -1
+key 65 20 -1
+key 65 18 -1
+key 67 7 -1
+key 64 13 -1
+key 66 28 -1
+key 64 58 -1
+key 66 39 -1
+key 69 60 -1
+key 71 19 -1
+key 67 23 -1
+pad -1 1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 67:-1,70:-1
+pads 0 4
+keys 1 67:-1
+pads 1 0,2
+read-end
+bound 0 67:-1,70:-1 4
+bound 1 67:-1 0,2
+wire act.0|key:67
+wire act.0|key:70
+wire act.0|pad:4
+wire act.1|key:67
+wire act.1|pad:0
+wire act.1|pad:2
+key 67 11 0
+key 64 3 -1
+key 68 52 -1
+key 64 8 -1
+key 64 28 -1
+key 67 40 0
+key 65 35 -1
+key 67 33 0
+key 64 9 -1
+key 71 38 -1
+key 64 26 -1
+key 64 30 -1
+key 71 46 -1
+key 67 11 0
+key 67 20 0
+key 71 0 -1
+key 71 45 -1
+key 66 35 -1
+key 66 17 -1
+key 70 11 0
+key 68 50 -1
+key 71 8 -1
+key 67 40 0
+key 68 45 -1
+pad -1 -1
+pad 0 1
+pad 1 -1
+pad 2 1
+pad 3 -1
+pad 4 0
+pad 5 -1
+map 4
+keys 0 67:-1,70:-1
+pads 0 0
+keys 1 65:10
+pads 1 1,0
+keys 2 69:-1
+pads 2 4,2
+keys 3 -
+pads 3 1,0
+read act.0
+entry 
+entry pad:14
+read act.1
+entry key:65+ctrl alt
+entry key:2147483648
+read act.3
+read act.unknown
+entry key:32+exact
+entry key:abc
+read-end
+bound 0 - 14
+bound 1 65:10 1,0
+bound 2 69:-1 4,2
+bound 3 - -
+wire act.0|pad:14
+wire act.1|key:65+ctrl+super
+wire act.1|pad:1
+wire act.1|pad:0
+wire act.2|key:69
+wire act.2|pad:4
+wire act.2|pad:2
+key 64 37 -1
+key 67 5 -1
+key 68 46 -1
+key 64 54 -1
+key 65 15 -1
+key 65 60 -1
+key 70 33 -1
+key 68 42 -1
+key 70 5 -1
+key 65 5 -1
+key 69 32 2
+key 71 35 -1
+key 66 53 -1
+key 69 58 2
+key 64 55 -1
+key 65 18 -1
+key 69 1 2
+key 65 31 -1
+key 69 34 2
+key 64 40 -1
+key 64 8 -1
+key 68 12 -1
+key 64 18 -1
+key 64 34 -1
+pad -1 -1
+pad 0 1
+pad 1 1
+pad 2 2
+pad 3 -1
+pad 4 2
+pad 5 -1
+map 2
+keys 0 -
+pads 0 4
+keys 1 67:-1,68:3,67:2
+pads 1 -
+read act.0
+entry key:65+shift+
+read-end
+bound 0 65:1 -
+bound 1 67:-1,68:3,67:2 -
+wire act.0|key:65+shift
+wire act.1|key:67
+wire act.1|key:68+shift+ctrl
+wire act.1|key:67+ctrl
+key 69 52 -1
+key 69 21 -1
+key 70 55 -1
+key 71 3 -1
+key 68 2 -1
+key 70 48 -1
+key 65 44 -1
+key 71 62 -1
+key 68 25 -1
+key 66 40 -1
+key 71 4 -1
+key 64 63 -1
+key 68 5 -1
+key 70 11 -1
+key 65 39 -1
+key 69 50 -1
+key 69 26 -1
+key 64 38 -1
+key 64 16 -1
+key 67 33 1
+key 67 45 1
+key 71 46 -1
+key 64 54 -1
+key 66 23 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 -
+pads 0 -
+keys 1 69:-1,69:15
+pads 1 0
+keys 2 66:4,68:0
+pads 2 1
+read act.0
+read act.1
+entry mouse:1
+entry KEY:65
+entry mouse:1
+read act.2
+entry key:-5
+entry key:2147483647
+read act.unknown
+read-end
+bound 0 - -
+bound 1 69:-1,69:15 0
+bound 2 -5:-1,2147483647:-1 -
+wire act.1|key:69
+wire act.1|key:69+shift+ctrl+alt+super
+wire act.1|pad:0
+wire act.2|key:-5
+wire act.2|key:2147483647
+key 66 0 -1
+key 69 9 1
+key 64 14 -1
+key 65 9 -1
+key 65 0 -1
+key 71 5 -1
+key 70 46 -1
+key 65 58 -1
+key 65 25 -1
+key 68 9 -1
+key 67 6 -1
+key 64 24 -1
+key 66 36 -1
+key 65 17 -1
+key 64 29 -1
+key 65 38 -1
+key 64 54 -1
+key 70 46 -1
+key 71 14 -1
+key 70 32 -1
+key 64 26 -1
+key 68 61 -1
+key 71 29 -1
+key 71 43 -1
+pad -1 -1
+pad 0 1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 68:-1,67:-1
+pads 0 0
+keys 1 -
+pads 1 -
+keys 2 67:12,66:-1,70:-1
+pads 2 -
+keys 3 67:-1,67:12
+pads 3 3
+read act.0
+entry key:257
+entry key:2147483647
+read act.1
+entry pad:+3
+entry mouse:1
+entry key:65,66
+read act.2
+entry key:65+shift+
+entry key:-5
+entry pad:007
+read act.3
+entry key:-5
+read act.unknown
+read-end
+bound 0 257:-1,2147483647:-1 -
+bound 1 - 3
+bound 2 65:1,-5:-1 7
+bound 3 -5:-1 -
+wire act.0|key:257
+wire act.0|key:2147483647
+wire act.1|pad:3
+wire act.2|key:65+shift
+wire act.2|key:-5
+wire act.2|pad:7
+wire act.3|key:-5
+key 67 22 -1
+key 64 53 -1
+key 71 58 -1
+key 70 52 -1
+key 71 35 -1
+key 66 24 -1
+key 69 41 -1
+key 70 18 -1
+key 71 59 -1
+key 69 16 -1
+key 66 18 -1
+key 69 52 -1
+key 67 39 -1
+key 66 1 -1
+key 71 40 -1
+key 65 37 -1
+key 69 45 -1
+key 71 59 -1
+key 68 43 -1
+key 71 56 -1
+key 64 11 -1
+key 65 2 -1
+key 67 29 -1
+key 67 45 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 68:15,66:8,66:14
+pads 0 2,3
+read act.0
+entry key:65 
+entry key:+5
+read act.unknown
+entry pad:x
+entry key:65 
+entry 
+read-end
+bound 0 68:15,66:8,66:14 2,3
+wire act.0|key:68+shift+ctrl+alt+super
+wire act.0|key:66+super
+wire act.0|key:66+ctrl+alt+super
+wire act.0|pad:2
+wire act.0|pad:3
+key 70 26 -1
+key 66 28 -1
+key 64 7 -1
+key 70 0 -1
+key 64 26 -1
+key 68 7 -1
+key 70 15 -1
+key 64 6 -1
+key 64 4 -1
+key 65 33 -1
+key 71 14 -1
+key 65 16 -1
+key 71 1 -1
+key 70 53 -1
+key 71 44 -1
+key 69 16 -1
+key 70 2 -1
+key 71 15 -1
+key 68 39 -1
+key 67 63 -1
+key 66 0 -1
+key 66 10 -1
+key 65 9 -1
+key 65 20 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 0
+pad 3 0
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 -
+pads 0 4,3
+keys 1 -
+pads 1 -
+keys 2 66:11,66:11,67:-1
+pads 2 2,3
+read act.0
+read act.1
+entry pad:x
+entry key:65+shift+
+read act.2
+entry pad:0
+read-end
+bound 0 - -
+bound 1 65:1 -
+bound 2 - 0
+wire act.1|key:65+shift
+wire act.2|pad:0
+key 69 36 -1
+key 68 3 -1
+key 64 58 -1
+key 68 40 -1
+key 68 57 -1
+key 71 27 -1
+key 69 42 -1
+key 71 12 -1
+key 68 6 -1
+key 64 40 -1
+key 67 27 -1
+key 66 48 -1
+key 69 42 -1
+key 68 60 -1
+key 69 15 -1
+key 69 30 -1
+key 64 3 -1
+key 67 10 -1
+key 65 54 -1
+key 64 1 -1
+key 66 51 -1
+key 68 5 -1
+key 69 31 -1
+key 70 19 -1
+pad -1 -1
+pad 0 2
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 66:0,65:7,65:13
+pads 0 3
+keys 1 67:-1,65:1
+pads 1 3,4
+keys 2 70:2,70:1,65:14
+pads 2 0,3
+read act.0
+entry key:65+exact+shift
+read act.2
+entry KEY:65
+read act.unknown
+entry key:65+hyper
+entry key:65+shift+shift
+entry key:2147483648
+read-end
+bound 0 65:1 -
+bound 1 67:-1,65:1 3,4
+bound 2 70:2,70:1,65:14 0,3
+wire act.0|key:65+shift
+wire act.1|key:67
+wire act.1|key:65+shift
+wire act.1|pad:3
+wire act.1|pad:4
+wire act.2|key:70+ctrl
+wire act.2|key:70+shift
+wire act.2|key:65+ctrl+alt+super
+wire act.2|pad:0
+wire act.2|pad:3
+key 69 42 -1
+key 64 43 -1
+key 71 2 -1
+key 66 46 -1
+key 69 37 -1
+key 66 35 -1
+key 64 7 -1
+key 69 42 -1
+key 65 6 -1
+key 69 32 -1
+key 70 40 -1
+key 70 23 -1
+key 69 41 -1
+key 71 37 -1
+key 71 27 -1
+key 71 56 -1
+key 67 37 1
+key 69 56 -1
+key 70 21 -1
+key 65 61 -1
+key 67 63 1
+key 67 37 1
+key 66 4 -1
+key 66 28 -1
+pad -1 -1
+pad 0 2
+pad 1 -1
+pad 2 -1
+pad 3 1
+pad 4 1
+pad 5 -1
+map 4
+keys 0 -
+pads 0 4,1
+keys 1 70:9,66:-1,70:15
+pads 1 1,2
+keys 2 66:-1
+pads 2 -
+keys 3 68:-1
+pads 3 4,1
+read act.0
+entry pad:14
+entry key:abc
+read act.1
+read act.2
+entry key:257
+entry key:65 
+read act.3
+entry pad:-1
+read-end
+bound 0 - 14
+bound 1 - -
+bound 2 257:-1 -
+bound 3 - -1
+wire act.0|pad:14
+wire act.2|key:257
+wire act.3|pad:-1
+key 68 24 -1
+key 65 48 -1
+key 64 22 -1
+key 68 19 -1
+key 66 7 -1
+key 69 12 -1
+key 65 20 -1
+key 70 57 -1
+key 69 0 -1
+key 65 52 -1
+key 67 41 -1
+key 70 20 -1
+key 64 5 -1
+key 71 6 -1
+key 64 42 -1
+key 68 10 -1
+key 71 48 -1
+key 64 2 -1
+key 70 4 -1
+key 69 57 -1
+key 71 0 -1
+key 64 29 -1
+key 68 14 -1
+key 69 10 -1
+pad -1 3
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 67:-1,68:-1
+pads 0 -
+keys 1 67:-1
+pads 1 0,1
+read act.0
+entry key:65++ctrl
+entry key:257
+entry key:65+exact+shift
+read act.1
+read act.unknown
+entry pad:
+entry key:65,66
+read-end
+bound 0 257:-1,65:1 -
+bound 1 - -
+wire act.0|key:257
+wire act.0|key:65+shift
+key 67 42 -1
+key 67 41 -1
+key 65 49 0
+key 67 39 -1
+key 71 5 -1
+key 67 6 -1
+key 67 15 -1
+key 65 44 -1
+key 71 61 -1
+key 68 27 -1
+key 70 49 -1
+key 71 27 -1
+key 70 49 -1
+key 70 53 -1
+key 66 56 -1
+key 70 20 -1
+key 66 29 -1
+key 66 4 -1
+key 68 57 -1
+key 67 26 -1
+key 65 15 -1
+key 71 53 -1
+key 66 16 -1
+key 67 26 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 69:-1
+pads 0 3,1
+keys 1 70:-1,67:-1,69:14
+pads 1 1,1
+read act.0
+entry key:65+exact+shift
+entry key:90+ctrl
+entry key:0065
+read act.unknown
+entry key:257
+entry key:-5+exact
+entry key:65+
+read-end
+bound 0 65:1,90:2,65:-1 -
+bound 1 70:-1,67:-1,69:14 1,1
+wire act.0|key:65+shift
+wire act.0|key:90+ctrl
+wire act.0|key:65
+wire act.1|key:70
+wire act.1|key:67
+wire act.1|key:69+ctrl+alt+super
+wire act.1|pad:1
+wire act.1|pad:1
+key 69 49 -1
+key 71 40 -1
+key 64 7 -1
+key 70 23 1
+key 68 63 -1
+key 66 52 -1
+key 69 48 -1
+key 65 54 0
+key 64 52 -1
+key 70 39 1
+key 70 50 1
+key 64 15 -1
+key 67 0 1
+key 65 51 0
+key 68 54 -1
+key 71 41 -1
+key 70 63 1
+key 65 17 0
+key 71 13 -1
+key 71 4 -1
+key 67 62 1
+key 64 54 -1
+key 70 62 1
+key 65 7 0
+pad -1 -1
+pad 0 -1
+pad 1 1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 66:-1,70:1
+pads 0 -
+keys 1 68:-1,66:-1,68:-1
+pads 1 1
+keys 2 -
+pads 2 2
+read act.0
+entry pad:
+read act.1
+entry key:65+
+read act.unknown
+entry key:65+shift+
+read-end
+bound 0 66:-1,70:1 -
+bound 1 65:-1 -
+bound 2 - 2
+wire act.0|key:66
+wire act.0|key:70+shift
+wire act.1|key:65
+wire act.2|pad:2
+key 70 16 -1
+key 64 5 -1
+key 70 42 -1
+key 70 53 -1
+key 68 52 -1
+key 66 18 0
+key 67 45 -1
+key 65 12 1
+key 69 52 -1
+key 70 51 -1
+key 71 0 -1
+key 70 55 -1
+key 71 21 -1
+key 66 14 0
+key 68 13 -1
+key 67 37 -1
+key 67 49 -1
+key 64 52 -1
+key 68 12 -1
+key 68 60 -1
+key 66 26 0
+key 64 52 -1
+key 64 55 -1
+key 68 0 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 2
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 -
+pads 0 0,2
+keys 1 66:15
+pads 1 -
+read act.unknown
+entry pad:x
+entry pad:14
+read-end
+bound 0 - 0,2
+bound 1 66:15 -
+wire act.0|pad:0
+wire act.0|pad:2
+wire act.1|key:66+shift+ctrl+alt+super
+key 64 43 -1
+key 71 20 -1
+key 66 31 1
+key 65 13 -1
+key 71 48 -1
+key 68 15 -1
+key 64 54 -1
+key 65 31 -1
+key 64 12 -1
+key 67 18 -1
+key 71 37 -1
+key 71 40 -1
+key 71 31 -1
+key 66 41 -1
+key 66 28 -1
+key 69 0 -1
+key 66 34 -1
+key 68 46 -1
+key 67 4 -1
+key 67 6 -1
+key 67 7 -1
+key 69 8 -1
+key 68 49 -1
+key 65 47 -1
+pad -1 -1
+pad 0 0
+pad 1 -1
+pad 2 0
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 70:2,69:12,70:-1
+pads 0 0,4
+keys 1 65:3,65:-1
+pads 1 1
+read act.0
+read act.1
+entry mouse:1
+entry pad:
+read act.unknown
+entry pad:99999999999
+entry key:-2147483648
+entry key:65+shift+shift
+read-end
+bound 0 - -
+bound 1 65:3,65:-1 1
+wire act.1|key:65+shift+ctrl
+wire act.1|key:65
+wire act.1|pad:1
+key 66 1 -1
+key 68 47 -1
+key 64 49 -1
+key 70 51 -1
+key 68 12 -1
+key 64 44 -1
+key 67 23 -1
+key 70 4 -1
+key 64 44 -1
+key 69 30 -1
+key 64 36 -1
+key 69 52 -1
+key 71 50 -1
+key 71 22 -1
+key 68 30 -1
+key 65 9 1
+key 71 42 -1
+key 69 3 -1
+key 66 42 -1
+key 70 45 -1
+key 69 32 -1
+key 71 30 -1
+key 65 13 1
+key 67 22 -1
+pad -1 -1
+pad 0 -1
+pad 1 1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 68:12
+pads 0 -
+keys 1 66:-1,68:1
+pads 1 -
+keys 2 69:-1,68:0
+pads 2 0
+read act.0
+entry key:65-ctrl
+entry key:-5
+read act.1
+entry key:65-ctrl
+entry key:
+entry pad:-1
+read-end
+bound 0 -5:-1 -
+bound 1 - -1
+bound 2 69:-1,68:0 0
+wire act.0|key:-5
+wire act.1|pad:-1
+wire act.2|key:69
+wire act.2|key:68+exact
+wire act.2|pad:0
+key 70 3 -1
+key 65 42 -1
+key 70 1 -1
+key 68 39 -1
+key 71 51 -1
+key 70 46 -1
+key 69 28 2
+key 70 58 -1
+key 71 18 -1
+key 64 13 -1
+key 70 57 -1
+key 68 30 -1
+key 69 53 2
+key 65 56 -1
+key 65 12 -1
+key 65 30 -1
+key 66 2 -1
+key 66 8 -1
+key 65 41 -1
+key 67 33 -1
+key 66 40 -1
+key 64 24 -1
+key 66 28 -1
+key 67 2 -1
+pad -1 1
+pad 0 2
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 -
+pads 0 -
+keys 1 68:-1
+pads 1 -
+keys 2 65:-1
+pads 2 1,4
+keys 3 65:-1,68:10
+pads 3 4
+read act.1
+read act.3
+entry key:65+ctrl+hyper
+entry pad:
+read act.unknown
+entry key:+5
+read-end
+bound 0 - -
+bound 1 - -
+bound 2 65:-1 1,4
+bound 3 65:-1,68:10 4
+wire act.2|key:65
+wire act.2|pad:1
+wire act.2|pad:4
+wire act.3|key:65
+wire act.3|key:68+ctrl+super
+wire act.3|pad:4
+key 70 1 -1
+key 71 39 -1
+key 67 0 -1
+key 65 3 2
+key 65 44 2
+key 69 46 -1
+key 64 57 -1
+key 64 52 -1
+key 65 41 2
+key 69 54 -1
+key 71 56 -1
+key 71 10 -1
+key 71 17 -1
+key 71 36 -1
+key 69 15 -1
+key 65 12 2
+key 68 7 -1
+key 64 14 -1
+key 65 47 2
+key 66 34 -1
+key 64 44 -1
+key 67 34 -1
+key 70 50 -1
+key 66 14 -1
+pad -1 -1
+pad 0 -1
+pad 1 2
+pad 2 -1
+pad 3 -1
+pad 4 2
+pad 5 -1
+map 2
+keys 0 69:10
+pads 0 1,3
+keys 1 -
+pads 1 -
+read act.0
+entry key:257
+read act.1
+read act.unknown
+entry key:32+exact
+entry key:257
+entry pad:-1
+read-end
+bound 0 257:-1 -
+bound 1 - -
+wire act.0|key:257
+key 64 52 -1
+key 70 24 -1
+key 69 59 -1
+key 69 8 -1
+key 66 6 -1
+key 71 13 -1
+key 66 14 -1
+key 69 53 -1
+key 67 3 -1
+key 68 28 -1
+key 66 24 -1
+key 69 57 -1
+key 67 22 -1
+key 68 26 -1
+key 71 5 -1
+key 71 63 -1
+key 69 24 -1
+key 66 39 -1
+key 70 12 -1
+key 71 41 -1
+key 68 28 -1
+key 67 49 -1
+key 69 33 -1
+key 65 46 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 68:-1,65:13,68:-1
+pads 0 4
+keys 1 70:-1,70:-1,69:-1
+pads 1 -
+keys 2 -
+pads 2 3
+read act.1
+entry key:65 
+read act.2
+entry pad:-1
+entry pad:x
+read act.unknown
+entry key:abc
+entry key:65++ctrl
+read-end
+bound 0 68:-1,65:13,68:-1 4
+bound 1 70:-1,70:-1,69:-1 -
+bound 2 - -1
+wire act.0|key:68
+wire act.0|key:65+shift+alt+super
+wire act.0|key:68
+wire act.0|pad:4
+wire act.1|key:70
+wire act.1|key:70
+wire act.1|key:69
+wire act.2|pad:-1
+key 71 34 -1
+key 68 13 0
+key 66 34 -1
+key 68 18 0
+key 67 56 -1
+key 64 52 -1
+key 67 34 -1
+key 67 40 -1
+key 65 34 -1
+key 65 39 -1
+key 65 56 -1
+key 69 61 1
+key 70 29 1
+key 65 16 -1
+key 69 62 1
+key 70 6 1
+key 67 46 -1
+key 66 28 -1
+key 71 56 -1
+key 64 36 -1
+key 65 25 -1
+key 68 26 0
+key 68 49 0
+key 71 5 -1
+pad -1 2
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 0
+pad 5 -1
+map 1
+keys 0 68:4
+pads 0 -
+read-end
+bound 0 68:4 -
+wire act.0|key:68+alt
+key 67 27 -1
+key 66 8 -1
+key 69 54 -1
+key 66 20 -1
+key 71 15 -1
+key 69 27 -1
+key 64 36 -1
+key 69 16 -1
+key 71 29 -1
+key 67 20 -1
+key 66 6 -1
+key 69 44 -1
+key 65 53 -1
+key 67 44 -1
+key 70 11 -1
+key 65 21 -1
+key 67 49 -1
+key 71 38 -1
+key 67 26 -1
+key 70 22 -1
+key 67 12 -1
+key 70 9 -1
+key 67 21 -1
+key 68 32 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 67:7
+pads 0 -
+keys 1 -
+pads 1 2
+keys 2 66:12,68:2,65:-1
+pads 2 3
+read act.0
+entry mouse:1
+entry pad:x
+entry key:
+read act.1
+read act.2
+entry key:65++ctrl
+read act.unknown
+read-end
+bound 0 67:7 -
+bound 1 - -
+bound 2 66:12,68:2,65:-1 3
+wire act.0|key:67+shift+ctrl+alt
+wire act.2|key:66+alt+super
+wire act.2|key:68+ctrl
+wire act.2|key:65
+wire act.2|pad:3
+key 64 30 -1
+key 69 59 -1
+key 68 42 -1
+key 71 57 -1
+key 67 60 -1
+key 70 45 -1
+key 71 19 -1
+key 69 20 -1
+key 69 2 -1
+key 71 45 -1
+key 65 1 2
+key 68 60 -1
+key 67 48 -1
+key 70 37 -1
+key 67 18 -1
+key 68 51 -1
+key 66 28 2
+key 67 4 -1
+key 66 17 -1
+key 64 11 -1
+key 68 7 -1
+key 70 63 -1
+key 67 8 -1
+key 71 13 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 2
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 70:-1,69:-1,69:3
+pads 0 4,2
+read act.0
+read act.unknown
+entry pad:-1
+entry key:65++
+entry key:65++
+read-end
+bound 0 - -
+key 71 13 -1
+key 69 55 -1
+key 70 47 -1
+key 69 42 -1
+key 69 31 -1
+key 67 41 -1
+key 70 18 -1
+key 66 47 -1
+key 69 40 -1
+key 69 45 -1
+key 71 39 -1
+key 68 38 -1
+key 66 35 -1
+key 68 52 -1
+key 67 44 -1
+key 68 57 -1
+key 68 52 -1
+key 67 2 -1
+key 69 27 -1
+key 66 40 -1
+key 65 49 -1
+key 69 42 -1
+key 65 22 -1
+key 64 31 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 66:12,67:-1
+pads 0 -
+read act.0
+entry key:-2147483648
+read act.unknown
+entry key:65 
+entry key:65+ctrl+hyper
+entry pad:x
+read-end
+bound 0 -2147483648:-1 -
+wire act.0|key:-2147483648
+key 64 15 -1
+key 70 14 -1
+key 71 29 -1
+key 64 31 -1
+key 69 42 -1
+key 65 60 -1
+key 67 26 -1
+key 70 58 -1
+key 69 20 -1
+key 69 8 -1
+key 70 59 -1
+key 68 5 -1
+key 71 59 -1
+key 71 11 -1
+key 70 61 -1
+key 71 3 -1
+key 71 44 -1
+key 65 24 -1
+key 67 40 -1
+key 65 27 -1
+key 70 46 -1
+key 68 43 -1
+key 68 47 -1
+key 65 2 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 70:-1
+pads 0 2,3
+read act.unknown
+entry pad:-1
+read-end
+bound 0 70:-1 2,3
+wire act.0|key:70
+wire act.0|pad:2
+wire act.0|pad:3
+key 70 46 0
+key 69 17 -1
+key 68 47 -1
+key 70 43 0
+key 68 62 -1
+key 66 19 -1
+key 64 37 -1
+key 68 20 -1
+key 67 27 -1
+key 70 47 0
+key 67 60 -1
+key 67 18 -1
+key 69 37 -1
+key 65 51 -1
+key 64 55 -1
+key 68 18 -1
+key 65 62 -1
+key 68 40 -1
+key 71 56 -1
+key 65 47 -1
+key 66 50 -1
+key 64 11 -1
+key 66 32 -1
+key 69 47 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 0
+pad 3 0
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 66:-1
+pads 0 -
+keys 1 65:-1,65:-1
+pads 1 3,4
+keys 2 65:4,68:1
+pads 2 0,3
+keys 3 65:11
+pads 3 3
+read act.0
+read act.1
+entry key: 65
+read act.2
+entry key:-5
+entry key: 65
+entry KEY:65
+read act.3
+entry pad:-1
+entry key:65++
+read-end
+bound 0 - -
+bound 1 65:-1,65:-1 3,4
+bound 2 -5:-1 -
+bound 3 65:-1 -1
+wire act.1|key:65
+wire act.1|key:65
+wire act.1|pad:3
+wire act.1|pad:4
+wire act.2|key:-5
+wire act.3|key:65
+wire act.3|pad:-1
+key 71 31 -1
+key 64 22 -1
+key 64 9 -1
+key 66 38 -1
+key 66 32 -1
+key 71 59 -1
+key 66 17 -1
+key 67 48 -1
+key 67 3 -1
+key 69 60 -1
+key 68 29 -1
+key 65 44 1
+key 64 1 -1
+key 69 50 -1
+key 66 18 -1
+key 69 33 -1
+key 67 54 -1
+key 69 48 -1
+key 66 47 -1
+key 66 45 -1
+key 68 39 -1
+key 67 25 -1
+key 71 27 -1
+key 69 36 -1
+pad -1 3
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 1
+pad 4 1
+pad 5 -1
+map 3
+keys 0 -
+pads 0 1,2
+keys 1 66:3
+pads 1 4
+keys 2 69:-1
+pads 2 2,0
+read act.0
+entry key:65+hyper
+entry key:2147483647
+entry key:65+ctrl+hyper
+read act.1
+entry pad:99999999999
+entry key:65++
+entry key:65++ctrl
+read act.2
+entry key:65++ctrl
+entry pad:
+read-end
+bound 0 2147483647:-1 -
+bound 1 65:-1 -
+bound 2 69:-1 2,0
+wire act.0|key:2147483647
+wire act.1|key:65
+wire act.2|key:69
+wire act.2|pad:2
+wire act.2|pad:0
+key 65 62 1
+key 65 27 1
+key 64 19 -1
+key 66 19 -1
+key 68 46 -1
+key 65 26 1
+key 67 62 -1
+key 71 52 -1
+key 65 23 1
+key 64 21 -1
+key 67 23 -1
+key 71 40 -1
+key 68 9 -1
+key 68 8 -1
+key 67 36 -1
+key 64 37 -1
+key 66 27 -1
+key 68 62 -1
+key 65 9 1
+key 68 11 -1
+key 71 4 -1
+key 68 45 -1
+key 65 28 1
+key 69 43 2
+pad -1 -1
+pad 0 2
+pad 1 -1
+pad 2 2
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 67:8
+pads 0 1,1
+keys 1 65:-1
+pads 1 2,1
+keys 2 68:14
+pads 2 2
+keys 3 -
+pads 3 3,0
+read act.2
+entry KEY:65
+read act.3
+entry key:abc
+entry pad:-1
+read act.unknown
+entry pad:0
+entry KEY:65
+read-end
+bound 0 67:8 1,1
+bound 1 65:-1 2,1
+bound 2 68:14 2
+bound 3 - -1
+wire act.0|key:67+super
+wire act.0|pad:1
+wire act.0|pad:1
+wire act.1|key:65
+wire act.1|pad:2
+wire act.1|pad:1
+wire act.2|key:68+ctrl+alt+super
+wire act.2|pad:2
+wire act.3|pad:-1
+key 67 27 -1
+key 68 50 -1
+key 70 41 -1
+key 66 32 -1
+key 66 62 -1
+key 64 59 -1
+key 68 57 -1
+key 70 20 -1
+key 64 22 -1
+key 67 10 -1
+key 69 60 -1
+key 64 55 -1
+key 68 53 -1
+key 67 40 0
+key 66 28 -1
+key 70 21 -1
+key 66 47 -1
+key 68 60 -1
+key 69 0 -1
+key 69 5 -1
+key 66 9 -1
+key 64 13 -1
+key 71 39 -1
+key 64 17 -1
+pad -1 3
+pad 0 -1
+pad 1 0
+pad 2 1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 70:3,66:-1,69:8
+pads 0 2,2
+read act.unknown
+read-end
+bound 0 70:3,66:-1,69:8 2,2
+wire act.0|key:70+shift+ctrl
+wire act.0|key:66
+wire act.0|key:69+super
+wire act.0|pad:2
+wire act.0|pad:2
+key 67 61 -1
+key 64 37 -1
+key 71 52 -1
+key 69 12 -1
+key 71 47 -1
+key 65 51 -1
+key 69 59 -1
+key 66 19 0
+key 64 28 -1
+key 69 26 -1
+key 68 24 -1
+key 67 55 -1
+key 70 26 -1
+key 71 9 -1
+key 70 58 -1
+key 67 47 -1
+key 66 15 0
+key 64 32 -1
+key 64 53 -1
+key 67 6 -1
+key 64 36 -1
+key 70 3 0
+key 71 32 -1
+key 64 13 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 0
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 65:0
+pads 0 -
+read act.unknown
+entry key: 65
+entry key:32+exact
+read-end
+bound 0 65:0 -
+wire act.0|key:65+exact
+key 66 48 -1
+key 66 6 -1
+key 65 32 0
+key 70 1 -1
+key 71 22 -1
+key 71 13 -1
+key 68 46 -1
+key 66 42 -1
+key 67 57 -1
+key 66 37 -1
+key 68 52 -1
+key 66 35 -1
+key 68 22 -1
+key 68 47 -1
+key 64 26 -1
+key 71 31 -1
+key 65 46 -1
+key 70 16 -1
+key 69 61 -1
+key 70 44 -1
+key 68 11 -1
+key 68 45 -1
+key 64 27 -1
+key 67 41 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 67:-1,67:14
+pads 0 1,1
+keys 1 -
+pads 1 1
+keys 2 67:11,66:-1
+pads 2 -
+read act.1
+read act.2
+entry key:257
+entry key:2147483648
+entry key:65-ctrl
+read act.unknown
+entry key:65++ctrl
+read-end
+bound 0 67:-1,67:14 1,1
+bound 1 - -
+bound 2 257:-1 -
+wire act.0|key:67
+wire act.0|key:67+ctrl+alt+super
+wire act.0|pad:1
+wire act.0|pad:1
+wire act.2|key:257
+key 67 8 0
+key 69 30 -1
+key 64 59 -1
+key 71 53 -1
+key 65 42 -1
+key 66 38 -1
+key 69 55 -1
+key 68 50 -1
+key 65 40 -1
+key 68 22 -1
+key 64 6 -1
+key 66 13 -1
+key 65 40 -1
+key 65 60 -1
+key 69 12 -1
+key 66 2 -1
+key 70 52 -1
+key 71 38 -1
+key 71 24 -1
+key 65 29 -1
+key 70 63 -1
+key 70 2 -1
+key 65 16 -1
+key 71 27 -1
+pad -1 -1
+pad 0 -1
+pad 1 0
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 66:7,70:11
+pads 0 -
+keys 1 -
+pads 1 1,1
+read act.0
+entry key:65+ctrl alt
+read act.unknown
+entry pad:-1
+read-end
+bound 0 66:7,70:11 -
+bound 1 - 1,1
+wire act.0|key:66+shift+ctrl+alt
+wire act.0|key:70+shift+ctrl+super
+wire act.1|pad:1
+wire act.1|pad:1
+key 67 29 -1
+key 65 17 -1
+key 67 29 -1
+key 66 11 -1
+key 68 45 -1
+key 67 3 -1
+key 66 33 -1
+key 67 33 -1
+key 68 4 -1
+key 70 47 -1
+key 67 27 -1
+key 69 40 -1
+key 70 36 -1
+key 71 56 -1
+key 65 29 -1
+key 66 61 -1
+key 64 47 -1
+key 66 20 -1
+key 65 14 -1
+key 70 61 -1
+key 68 4 -1
+key 66 50 -1
+key 64 49 -1
+key 66 38 -1
+pad -1 -1
+pad 0 -1
+pad 1 1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 -
+pads 0 4
+keys 1 70:15,65:-1,68:1
+pads 1 -
+read act.0
+entry pad:007
+entry key:65+shift+shift
+entry key:-5
+read act.unknown
+read-end
+bound 0 65:1,-5:-1 7
+bound 1 70:15,65:-1,68:1 -
+wire act.0|key:65+shift
+wire act.0|key:-5
+wire act.0|pad:7
+wire act.1|key:70+shift+ctrl+alt+super
+wire act.1|key:65
+wire act.1|key:68+shift
+key 70 13 -1
+key 67 52 -1
+key 70 50 -1
+key 64 56 -1
+key 66 15 -1
+key 66 7 -1
+key 70 12 -1
+key 69 60 -1
+key 70 25 -1
+key 65 7 1
+key 64 14 -1
+key 71 36 -1
+key 64 10 -1
+key 65 17 0
+key 64 63 -1
+key 68 7 -1
+key 70 44 -1
+key 66 45 -1
+key 67 26 -1
+key 66 33 -1
+key 69 63 -1
+key 67 18 -1
+key 65 8 1
+key 69 20 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 67:-1,67:-1,69:3
+pads 0 1
+read act.0
+entry key:32+exact
+entry pad:007
+read-end
+bound 0 32:0 7
+wire act.0|key:32+exact
+wire act.0|pad:7
+key 65 33 -1
+key 64 32 -1
+key 70 16 -1
+key 66 26 -1
+key 65 35 -1
+key 65 29 -1
+key 66 27 -1
+key 68 29 -1
+key 64 32 -1
+key 68 37 -1
+key 69 18 -1
+key 65 11 -1
+key 69 31 -1
+key 68 2 -1
+key 71 12 -1
+key 64 59 -1
+key 64 63 -1
+key 69 9 -1
+key 69 6 -1
+key 71 18 -1
+key 68 39 -1
+key 66 4 -1
+key 65 1 -1
+key 70 24 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 3
+keys 0 65:13
+pads 0 -
+keys 1 68:-1
+pads 1 -
+keys 2 69:9,69:-1
+pads 2 4
+read act.2
+entry key:65+
+entry key:65++
+read act.unknown
+read-end
+bound 0 65:13 -
+bound 1 68:-1 -
+bound 2 65:-1,65:-1 -
+wire act.0|key:65+shift+alt+super
+wire act.1|key:68
+wire act.2|key:65
+wire act.2|key:65
+key 69 32 -1
+key 69 61 -1
+key 71 54 -1
+key 65 63 2
+key 64 60 -1
+key 68 5 1
+key 68 63 1
+key 69 19 -1
+key 70 5 -1
+key 66 56 -1
+key 70 6 -1
+key 67 39 -1
+key 70 58 -1
+key 67 61 -1
+key 70 34 -1
+key 70 13 -1
+key 68 13 1
+key 65 9 2
+key 68 27 1
+key 71 55 -1
+key 71 20 -1
+key 64 25 -1
+key 66 29 -1
+key 68 27 1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 1
+keys 0 -
+pads 0 4
+read-end
+bound 0 - 4
+wire act.0|pad:4
+key 69 61 -1
+key 69 37 -1
+key 68 14 -1
+key 67 32 -1
+key 64 14 -1
+key 69 47 -1
+key 64 55 -1
+key 64 11 -1
+key 70 52 -1
+key 64 63 -1
+key 67 17 -1
+key 71 19 -1
+key 71 58 -1
+key 71 53 -1
+key 70 16 -1
+key 70 23 -1
+key 69 40 -1
+key 68 25 -1
+key 69 29 -1
+key 64 17 -1
+key 70 55 -1
+key 70 45 -1
+key 65 42 -1
+key 64 40 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 0
+pad 5 -1
+map 3
+keys 0 69:0,65:15,69:3
+pads 0 -
+keys 1 68:-1,69:12
+pads 1 1,1
+keys 2 69:14,69:-1
+pads 2 -
+read act.0
+read act.1
+entry key: 65
+read act.2
+entry key:+5
+read act.unknown
+entry key:65+shift+
+read-end
+bound 0 - -
+bound 1 68:-1,69:12 1,1
+bound 2 69:14,69:-1 -
+wire act.1|key:68
+wire act.1|key:69+alt+super
+wire act.1|pad:1
+wire act.1|pad:1
+wire act.2|key:69+ctrl+alt+super
+wire act.2|key:69
+key 64 42 -1
+key 68 26 1
+key 69 10 2
+key 71 16 -1
+key 65 4 -1
+key 65 31 -1
+key 65 39 -1
+key 69 8 2
+key 69 51 2
+key 66 38 -1
+key 64 18 -1
+key 65 35 -1
+key 67 25 -1
+key 67 3 -1
+key 69 25 2
+key 69 10 2
+key 65 28 -1
+key 65 38 -1
+key 71 62 -1
+key 67 42 -1
+key 71 2 -1
+key 65 8 -1
+key 65 59 -1
+key 67 36 -1
+pad -1 -1
+pad 0 -1
+pad 1 1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 70:-1,66:-1
+pads 0 -
+keys 1 67:7,67:-1,65:4
+pads 1 0,3
+keys 2 -
+pads 2 1,2
+keys 3 -
+pads 3 2
+read act.2
+entry key:
+read act.3
+read act.unknown
+read-end
+bound 0 70:-1,66:-1 -
+bound 1 67:7,67:-1,65:4 0,3
+bound 2 - 1,2
+bound 3 - -
+wire act.0|key:70
+wire act.0|key:66
+wire act.1|key:67+shift+ctrl+alt
+wire act.1|key:67
+wire act.1|key:65+alt
+wire act.1|pad:0
+wire act.1|pad:3
+wire act.2|pad:1
+wire act.2|pad:2
+key 65 49 -1
+key 65 24 -1
+key 66 53 0
+key 67 39 1
+key 71 54 -1
+key 70 10 0
+key 66 52 0
+key 66 24 0
+key 70 4 0
+key 68 4 -1
+key 71 7 -1
+key 64 21 -1
+key 66 12 0
+key 64 41 -1
+key 71 8 -1
+key 69 40 -1
+key 69 8 -1
+key 65 54 -1
+key 66 8 0
+key 71 50 -1
+key 70 55 0
+key 66 15 0
+key 68 57 -1
+key 64 48 -1
+pad -1 -1
+pad 0 1
+pad 1 2
+pad 2 2
+pad 3 1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 65:2,69:-1
+pads 0 -
+keys 1 69:-1,70:7
+pads 1 -
+keys 2 65:-1,66:15,70:-1
+pads 2 4
+keys 3 66:-1
+pads 3 1
+read act.1
+entry pad:14
+entry key:65++ctrl
+read act.2
+read act.unknown
+entry key:65+shift+
+entry key:65+
+entry key:65+hyper
+read-end
+bound 0 65:2,69:-1 -
+bound 1 - 14
+bound 2 - -
+bound 3 66:-1 1
+wire act.0|key:65+ctrl
+wire act.0|key:69
+wire act.1|pad:14
+wire act.3|key:66
+wire act.3|pad:1
+key 67 31 -1
+key 64 23 -1
+key 64 4 -1
+key 66 55 3
+key 64 27 -1
+key 69 5 0
+key 68 37 -1
+key 68 49 -1
+key 69 5 0
+key 69 29 0
+key 65 27 -1
+key 68 20 -1
+key 66 49 3
+key 69 28 0
+key 65 11 -1
+key 66 41 3
+key 68 29 -1
+key 68 62 -1
+key 71 0 -1
+key 70 22 -1
+key 69 28 0
+key 67 40 -1
+key 71 26 -1
+key 70 60 -1
+pad -1 -1
+pad 0 -1
+pad 1 3
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 4
+keys 0 -
+pads 0 -
+keys 1 66:-1,69:10,70:-1
+pads 1 1
+keys 2 -
+pads 2 3
+keys 3 67:7,66:-1,69:-1
+pads 3 -
+read act.0
+entry key:65+hyper
+entry key:+5
+entry key:65+exact+shift
+read act.1
+read act.2
+entry key:257
+read act.3
+entry key:65-ctrl
+entry key:90+ctrl
+read act.unknown
+read-end
+bound 0 65:1 -
+bound 1 - -
+bound 2 257:-1 -
+bound 3 90:2 -
+wire act.0|key:65+shift
+wire act.2|key:257
+wire act.3|key:90+ctrl
+key 71 40 -1
+key 67 42 -1
+key 71 5 -1
+key 71 8 -1
+key 69 36 -1
+key 70 3 -1
+key 71 2 -1
+key 71 8 -1
+key 64 12 -1
+key 65 5 -1
+key 65 52 -1
+key 66 37 -1
+key 66 39 -1
+key 70 23 -1
+key 71 30 -1
+key 66 14 -1
+key 68 45 -1
+key 70 52 -1
+key 67 25 -1
+key 68 21 -1
+key 66 25 -1
+key 66 28 -1
+key 66 33 -1
+key 68 43 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 -1
+pad 5 -1
+map 2
+keys 0 -
+pads 0 0,4
+keys 1 66:15,69:-1
+pads 1 2,3
+read act.1
+entry pad:007
+read-end
+bound 0 - 0,4
+bound 1 - 7
+wire act.0|pad:0
+wire act.0|pad:4
+wire act.1|pad:7
+key 71 5 -1
+key 65 25 -1
+key 66 25 -1
+key 64 63 -1
+key 70 49 -1
+key 64 20 -1
+key 70 51 -1
+key 71 14 -1
+key 68 60 -1
+key 67 43 -1
+key 64 22 -1
+key 65 54 -1
+key 70 50 -1
+key 68 1 -1
+key 71 19 -1
+key 66 42 -1
+key 69 28 -1
+key 68 14 -1
+key 65 59 -1
+key 68 34 -1
+key 67 60 -1
+key 71 46 -1
+key 70 3 -1
+key 64 32 -1
+pad -1 -1
+pad 0 0
+pad 1 -1
+pad 2 -1
+pad 3 -1
+pad 4 0
+pad 5 -1
+map 3
+keys 0 -
+pads 0 0
+keys 1 70:-1
+pads 1 -
+keys 2 65:-1,70:10
+pads 2 0,4
+read act.0
+entry pad:14
+entry pad:-1
+entry pad:+3
+read act.1
+read act.2
+entry key:65+ctrl alt
+read-end
+bound 0 - 14,-1,3
+bound 1 - -
+bound 2 65:-1,70:10 0,4
+wire act.0|pad:14
+wire act.0|pad:-1
+wire act.0|pad:3
+wire act.2|key:65
+wire act.2|key:70+ctrl+super
+wire act.2|pad:0
+wire act.2|pad:4
+key 70 17 -1
+key 68 54 -1
+key 65 45 2
+key 64 9 -1
+key 66 33 -1
+key 65 13 2
+key 64 32 -1
+key 70 24 -1
+key 65 62 2
+key 71 4 -1
+key 66 39 -1
+key 71 36 -1
+key 69 5 -1
+key 64 11 -1
+key 68 27 -1
+key 66 11 -1
+key 68 17 -1
+key 71 19 -1
+key 66 49 -1
+key 70 2 -1
+key 70 16 -1
+key 66 49 -1
+key 66 2 -1
+key 68 48 -1
+pad -1 0
+pad 0 2
+pad 1 -1
+pad 2 -1
+pad 3 0
+pad 4 2
+pad 5 -1
+map 2
+keys 0 69:-1,66:10
+pads 0 2,1
+keys 1 68:-1,69:0
+pads 1 3
+read act.0
+entry key:257
+read act.unknown
+entry key:90+CTRL+Shift
+entry pad:0
+read-end
+bound 0 257:-1 -
+bound 1 68:-1,69:0 3
+wire act.0|key:257
+wire act.1|key:68
+wire act.1|key:69+exact
+wire act.1|pad:3
+key 66 23 -1
+key 65 41 -1
+key 64 51 -1
+key 65 24 -1
+key 69 1 -1
+key 71 7 -1
+key 70 39 -1
+key 65 7 -1
+key 64 42 -1
+key 71 62 -1
+key 67 5 -1
+key 69 53 -1
+key 70 26 -1
+key 67 0 -1
+key 68 34 1
+key 69 46 -1
+key 66 36 -1
+key 70 45 -1
+key 69 2 -1
+key 66 60 -1
+key 69 1 -1
+key 67 52 -1
+key 69 34 -1
+key 69 51 -1
+pad -1 -1
+pad 0 -1
+pad 1 -1
+pad 2 -1
+pad 3 1
+pad 4 -1
+pad 5 -1

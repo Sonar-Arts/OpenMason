@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.debug;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.model.draw.ModelDrawPlan;
@@ -19,10 +20,8 @@ import java.nio.ByteBuffer;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33.*;
 
 /**
@@ -37,7 +36,7 @@ class DebugDrawGlTest {
     private static final Matrix4f VIEW = new Matrix4f().lookAt(0, 1, 5, 0, 0, 0, 0, 1, 0);
     private static final Matrix4f PROJECTION = new Matrix4f().perspective((float) Math.toRadians(60), 1f, 0.1f, 100f);
 
-    private long window;
+    private GlWindow window;
     private int framebuffer, color, depth;
     private NativePassCheck nativePasses;
     private DebugDraw debug;
@@ -45,13 +44,7 @@ class DebugDrawGlTest {
     @BeforeEach
     void createContext() {
         assumeTrue(Boolean.getBoolean("openmason.model.gl"), "opt in with -Dopenmason.model.gl=true");
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        window = glfwCreateWindow(16, 16, "Debug draw test", 0, 0);
-        assertNotEquals(0, window);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        window = GlWindow.compatibility(16, 16);
         framebuffer = glGenFramebuffers();
         glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
         color = glGenRenderbuffers();
@@ -69,7 +62,7 @@ class DebugDrawGlTest {
 
     @AfterEach
     void destroyContext() {
-        if (window == 0) return;
+        if (window == null) return;
         debug.close();
         glDeleteFramebuffers(framebuffer);
         glDeleteRenderbuffers(color);
@@ -77,9 +70,8 @@ class DebugDrawGlTest {
         int error = glGetError();
         nativePasses.stop();
         GL.setCapabilities(null);
-        glfwDestroyWindow(window);
-        glfwTerminate();
-        window = 0;
+        window.close();
+        window = null;
         assertEquals(GL_NO_ERROR, error, "GL error during the test");
         nativePasses.assertClean();
     }

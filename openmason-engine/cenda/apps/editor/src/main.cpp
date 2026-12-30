@@ -239,8 +239,7 @@ int run(const Options& o) {
 
     double last = glfwGetTime();
     for (int frame = 0; !editor.wants_to_quit(); ++frame) {
-        glfwPollEvents();
-        if (glfwGetWindowAttrib(window.handle(), GLFW_ICONIFIED)) glfwWaitEventsTimeout(0.2);
+        window.poll();
         const double now = glfwGetTime();
         ui.begin_frame();
         editor.draw(static_cast<float>(std::min(now - last, 0.1)));

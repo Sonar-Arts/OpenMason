@@ -43,6 +43,10 @@ jobs:
         # them plus fontconfig at run time, even for CPU raster surfaces. The bare runner has no GL or EGL.
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libfontconfig1 libfreetype6
 
+      - name: Window system headers
+        # What GLFW needs to build the platform layer (cenda/native/platform).
+        run: sudo apt-get install -y -q --no-install-recommends xorg-dev libwayland-dev libxkbcommon-dev
+
       - name: Configure Cenda (release)
         uses: ./.github/actions/cenda-configure
         with:
@@ -124,7 +128,7 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libfontconfig1 libfreetype6
 
       - name: Window system headers (Linux)
-        # What GLFW needs to build the C++ editor (cenda/apps/editor).
+        # What GLFW needs to build the platform layer (cenda/native/platform).
         if: runner.os == 'Linux'
         run: sudo apt-get install -y -q --no-install-recommends xorg-dev libwayland-dev libxkbcommon-dev
 
@@ -185,7 +189,7 @@ jobs:
       - name: Java handshake + UI scripting suites
         run: >
           mvn -B -q -ntp -pl openmason-engine/engine-core,openmason-engine/engine-ui -am test
-          -Dtest='CendaKernelsTest,CendaLua*Test,CendaFlexTest,UiNativeHealthTest,Script*Test,MinigameBenchmarkTest'
+          -Dtest='CendaKernelsTest,NetworkTest,SoundSystemTest,InputBindingTest,FixedStepTest,WindowBindingTest,CendaLua*Test,CendaFlexTest,UiNativeHealthTest,Script*Test,MinigameBenchmarkTest'
           -Dsurefire.failIfNoSpecifiedTests=false -DexcludedGroups=slow,data
 
       - name: Package (engine, Cenda SDK)
@@ -204,9 +208,9 @@ jobs:
         # so check every jar that ships it. The platform dir must match NativeLibraryExtractor's.
         run: |
           case "${{ runner.os }}" in
-            Linux) os=linux; lib=libcenda_kernels.so; paint=libmason_paint.so ;;
-            macOS) os=macos; lib=libcenda_kernels.dylib; paint=libmason_paint.dylib ;;
-            Windows) os=windows; lib=cenda_kernels.dll; paint=mason_paint.dll ;;
+            Linux) os=linux; lib=libcenda_kernels.so; paint=libmason_paint.so; platform=libmason_platform.so ;;
+            macOS) os=macos; lib=libcenda_kernels.dylib; paint=libmason_paint.dylib; platform=libmason_platform.dylib ;;
+            Windows) os=windows; lib=cenda_kernels.dll; paint=mason_paint.dll; platform=mason_platform.dll ;;
           esac
           case "${{ runner.arch }}" in
             X64) arch=x86_64 ;;
@@ -228,6 +232,18 @@ jobs:
           # MasonPaint (Skia) ships in engine-ui.
           entry="natives/$os-$arch/$paint"
           for jar in openmason-engine/engine-ui/target/openmason-engine-ui-*.jar; do
+            case "$jar" in *-sources.jar) continue ;; esac
+            if [[ ! -f "$jar" ]]; then
+              echo "::error::expected jar not found: $jar"; status=1
+            elif jar tf "$jar" | grep -qx "$entry"; then
+              echo "$jar: $entry"
+            else
+              echo "::error::$jar is missing $entry"; status=1
+            fi
+          done
+          # The platform layer (windows) ships in engine-platform.
+          entry="natives/$os-$arch/$platform"
+          for jar in openmason-engine/engine-platform/target/openmason-engine-platform-*.jar; do
             case "$jar" in *-sources.jar) continue ;; esac
             if [[ ! -f "$jar" ]]; then
               echo "::error::expected jar not found: $jar"; status=1

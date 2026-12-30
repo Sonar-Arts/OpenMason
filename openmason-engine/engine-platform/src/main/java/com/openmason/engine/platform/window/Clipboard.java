@@ -1,55 +1,32 @@
 package com.openmason.engine.platform.window;
 
-import java.util.function.LongSupplier;
+import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.platform.MasonPlatform;
 
-import com.openmason.engine.ui.masonry.MasonryEnvironment;
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
 
-import static org.lwjgl.glfw.GLFW.glfwGetClipboardString;
-import static org.lwjgl.glfw.GLFW.glfwSetClipboardString;
+/** The system's clipboard ({@code mpl_clipboard}). Without a window it reads as empty and takes nothing. */
+public final class Clipboard {
 
-/**
- * A window's system clipboard (#96, from Stonebreak's {@code GlfwClipboard}), usable directly and as
- * Masonry's {@link MasonryEnvironment.ClipboardProvider} for text fields. GLFW clipboard calls need
- * the window handle and the main thread; both hold for input callbacks. Failures read as empty: a
- * missing clipboard never takes the host down.
- */
-public final class Clipboard implements MasonryEnvironment.ClipboardProvider {
-
-    private final LongSupplier window;
-
-    /** @param window the window handle, read on every call (0 = no window yet: reads empty, writes nothing) */
-    public Clipboard(LongSupplier window) {
-        this.window = window;
+    private Clipboard() {
     }
 
-    @Override
-    public String read() {
+    public static String read() {
+        if (!MasonPlatform.API.available()) return "";
         try {
-            long w = window.getAsLong();
-            if (w != 0) {
-                String s = glfwGetClipboardString(w);
-                if (s != null) {
-                    return s;
-                }
-            }
-        } catch (Exception | UnsatisfiedLinkError ignored) {
-            // see class doc
+            return NativeApi.text((MemorySegment) MasonPlatform.CLIPBOARD.invokeExact());
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        return "";
     }
 
-    @Override
-    public void write(String text) {
-        if (text == null) {
-            return;
-        }
-        try {
-            long w = window.getAsLong();
-            if (w != 0) {
-                glfwSetClipboardString(w, text);
-            }
-        } catch (Exception | UnsatisfiedLinkError ignored) {
-            // see class doc
+    public static void write(String text) {
+        if (text == null || !MasonPlatform.API.available()) return;
+        try (Arena arena = Arena.ofConfined()) {
+            MasonPlatform.SET_CLIPBOARD.invokeExact(arena.allocateFrom(text));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
     }
 }

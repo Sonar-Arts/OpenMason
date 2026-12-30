@@ -1,5 +1,6 @@
 package com.openmason.engine.atmosphere;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.postfx.FullscreenQuad;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
@@ -8,15 +9,12 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.opengl.GL;
 
 import java.nio.ByteBuffer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33.*;
 
 /**
@@ -45,7 +43,7 @@ class FogBlockGlTest {
         }
         """;
 
-    private long window;
+    private GlWindow window;
     private NativePassCheck nativePasses;
     private int fbo, texture;
     private ShaderProgram probe, second;
@@ -56,17 +54,7 @@ class FogBlockGlTest {
     void createContext() {
         assumeTrue(Boolean.getBoolean("openmason.atmosphere.gl"), "opt in with -Dopenmason.atmosphere.gl=true");
         assumeTrue(MasonAtmosphere.isAvailable(), () -> "Mason atmosphere unavailable: " + MasonAtmosphere.unavailableReason());
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        window = glfwCreateWindow(16, 16, "Fog block test", 0, 0);
-        assertNotEquals(0, window);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        window = GlWindow.open(16, 16);
         nativePasses = NativePassCheck.start();
 
         texture = glGenTextures();
@@ -101,14 +89,14 @@ class FogBlockGlTest {
 
     @AfterEach
     void destroyContext() {
-        if (window == 0) return;
+        if (window == null) return;
         if (fog != null) fog.close();
         if (probe != null) probe.cleanup();
         if (second != null) second.cleanup();
         if (quad != null) quad.cleanup();
         nativePasses.stop();
-        glfwDestroyWindow(window);
-        window = 0;
+        window.close();
+        window = null;
         nativePasses.assertClean();
     }
 

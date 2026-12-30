@@ -75,29 +75,6 @@
             <artifactId>jackson-annotations</artifactId>
         </dependency>
 
-        <!-- Netty 4.1.x — transport for the engine networking framework
-             (com.openmason.engine.net). Versions managed by the parent POM. -->
-        <dependency>
-            <groupId>io.netty</groupId>
-            <artifactId>netty-buffer</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.netty</groupId>
-            <artifactId>netty-common</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.netty</groupId>
-            <artifactId>netty-transport</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.netty</groupId>
-            <artifactId>netty-codec</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.netty</groupId>
-            <artifactId>netty-handler</artifactId>
-        </dependency>
-
         <!-- Logging -->
         <dependency>
             <groupId>org.slf4j</groupId>
@@ -129,19 +106,6 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- GLFW, tests only: hidden-window GL contexts for the opt-in rendering tests
-             (-Dopenmason.particles.gl=true). The engine itself never creates windows. -->
-        <dependency>
-            <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-glfw</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-glfw</artifactId>
-            <classifier>${lwjgl.natives}</classifier>
-            <scope>test</scope>
-        </dependency>
         </dependencies>
 
     <build>

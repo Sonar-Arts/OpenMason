@@ -1,15 +1,13 @@
 package com.openmason.samples.coreconsumer;
 
 import com.openmason.engine.cenda.CendaKernels;
-import com.openmason.engine.net.protocol.codec.WireCompression;
+import com.openmason.engine.net.PacketBuffer;
 import com.openmason.engine.nav.CendaNav;
 import com.openmason.engine.nav.GroundProfile;
 import com.openmason.engine.nav.NavLimits;
 import com.openmason.engine.nav.NavWorld;
 import com.openmason.engine.physics.CendaPhysics;
 import com.openmason.engine.physics.PhysicsWorld;
-import io.netty.buffer.ByteBuf;
-import io.netty.buffer.Unpooled;
 
 import java.util.Arrays;
 
@@ -67,17 +65,14 @@ public final class CoreConsumer {
     }
 
     private static boolean payloadRoundTrips() {
+        if (!CendaKernels.isAvailable()) return false; // networking is native
         byte[] raw = new byte[4096];
         for (int i = 0; i < raw.length; i++) {
             raw[i] = (byte) (i / 512);
         }
-        ByteBuf buf = Unpooled.buffer();
-        try {
-            WireCompression.writeBlob(buf, raw, 1 << 20, WireCompression.localDecodeMask());
-            return Arrays.equals(raw, WireCompression.readBlob(buf, 1 << 20)) && buf.readableBytes() == 0;
-        } finally {
-            buf.release();
-        }
+        PacketBuffer wire = new PacketBuffer().setPeerMethods(PacketBuffer.blobMethods());
+        wire.writeBlob(PacketBuffer.of(raw), 1 << 20);
+        return wire.readableBytes() < raw.length && Arrays.equals(raw, wire.readBlob(1 << 20).toByteArray()) && !wire.isReadable();
     }
 
     private static String sampleNoise() {

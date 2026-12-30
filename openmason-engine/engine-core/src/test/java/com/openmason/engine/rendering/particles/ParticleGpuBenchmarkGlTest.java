@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.testing.GlWindow;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.opengl.GL;
@@ -9,7 +10,6 @@ import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL43C.*;
 
 /**
@@ -35,16 +35,7 @@ class ParticleGpuBenchmarkGlTest {
         assumeTrue(Boolean.getBoolean("openmason.particles.gl") && Boolean.getBoolean("openmason.particles.bench"),
                 "opt in with -Dopenmason.particles.gl=true -Dopenmason.particles.bench=true");
         float budgetMs = Float.parseFloat(System.getProperty("openmason.particles.gpuBudgetMs", "8"));
-        assertTrue(glfwInit());
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        long window = glfwCreateWindow(16, 16, "GPU particle benchmark", 0, 0);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        GlWindow window = GlWindow.open(16, 16, 4);
         int fbo = glGenFramebuffers(), color = glGenTextures(), depth = glGenRenderbuffers();
         try {
             assumeTrue(ParticleGpuBackend.isSupported(), "needs OpenGL 4.3");
@@ -74,8 +65,7 @@ class ParticleGpuBenchmarkGlTest {
             glDeleteTextures(color);
             glDeleteRenderbuffers(depth);
             GL.setCapabilities(null);
-            glfwDestroyWindow(window);
-            glfwTerminate();
+            window.close();
         }
     }
 

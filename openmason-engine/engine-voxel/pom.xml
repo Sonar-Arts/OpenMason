@@ -42,17 +42,11 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- GLFW, tests only: hidden-window GL context for the opt-in GL tests
-             (-Dopenmason.mms.gl=true). The engine itself never creates windows. -->
+        <!-- A hidden window for the opt-in GL tests. -->
         <dependency>
-            <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-glfw</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-glfw</artifactId>
-            <classifier>${lwjgl.natives}</classifier>
+            <groupId>com.openmason</groupId>
+            <artifactId>openmason-engine-platform</artifactId>
+            <version>${project.version}</version>
             <scope>test</scope>
         </dependency>
         </dependencies>

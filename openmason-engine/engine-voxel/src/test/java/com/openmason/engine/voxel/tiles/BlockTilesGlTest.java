@@ -1,53 +1,45 @@
 package com.openmason.engine.voxel.tiles;
 
+import com.openmason.engine.platform.window.DisplayBackend;
+import com.openmason.engine.platform.window.Window;
+import com.openmason.engine.platform.window.WindowSpec;
 import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.voxel.terrain.NativePassCheck;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.GL;
 
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33C.*;
 
 /** The texture on a real GL context, junk bound around it (opt in with {@code -Dopenmason.mms.gl=true}). */
 class BlockTilesGlTest {
 
-    private long window;
+    private Window window;
     private NativePassCheck nativePasses;
 
     @BeforeEach
     void createContext() {
         assumeTrue(Boolean.getBoolean("openmason.mms.gl"), "opt in with -Dopenmason.mms.gl=true");
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        window = glfwCreateWindow(16, 16, "block tiles test", 0, 0);
-        assertNotEquals(0, window);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        DisplayBackend.initialize();
+        window = new Window(new WindowSpec("block tiles test", 16, 16).forwardCompatible().hidden());
+        window.create();
         nativePasses = NativePassCheck.start();
     }
 
     @AfterEach
     void destroyContext() {
-        if (window == 0) return;
+        if (window == null) return;
         nativePasses.stop();
-        glfwDestroyWindow(window);
-        window = 0;
+        window.destroy();
+        window = null;
         nativePasses.assertClean();
     }
 

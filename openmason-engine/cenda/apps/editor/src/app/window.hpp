@@ -1,21 +1,13 @@
-// The window system: which one on Linux, the main window and its GL 3.3 context, and what the NVIDIA driver must not do.
+// The editor's main window: one of the engine's platform layer (mason/platform.h), with GL 3.3. On Linux that is X11, XWayland on a Wayland desktop,
+// because a panel dragged out of the editor is a window it places itself; $OPENMASON_WINDOW_SYSTEM (x11, wayland, headless, any) says otherwise.
 #pragma once
 
 #include "core/files.hpp"
 
 struct GLFWwindow;
+struct mpl_window;
 
 namespace mason::editor {
-
-// Which window system GLFW is told to use. A Wayland program may not place its own windows, and a panel dragged out of the
-// editor is one, so on Linux it is X11 (XWayland on a Wayland desktop) unless somebody says otherwise.
-enum class Backend { standard, x11, wayland, headless };
-struct BackendChoice {
-    Backend backend;
-    std::string note;  // why it is not what was asked for
-};
-// wanted: $OPENMASON_WINDOW_SYSTEM, "" / "auto", "any", "x11", "wayland" or "headless".
-BackendChoice choose_backend(std::string_view wanted, bool linux_desktop, bool has_x11, bool has_wayland);
 
 class Window {
 public:
@@ -31,7 +23,8 @@ public:
     Window(const Window&) = delete;
     Window& operator=(const Window&) = delete;
 
-    GLFWwindow* handle() const { return window_; }
+    GLFWwindow* handle() const;  // for ImGui
+    void poll();  // what happened since the last time; waits a little while it is minimized
     void set_title(const std::string& title);
     void set_vsync(bool on);
     bool should_close() const;
@@ -44,7 +37,7 @@ public:
     Size size() const { return {width_, height_, maximized_}; }
 
 private:
-    GLFWwindow* window_ = nullptr;
+    mpl_window* window_ = nullptr;
     int width_ = 0, height_ = 0;
     bool maximized_ = false;
 };

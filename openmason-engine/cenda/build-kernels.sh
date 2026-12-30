@@ -64,7 +64,7 @@ if [[ ! -f "$BUILD_DIR/CMakeCache.txt" ]]; then
 fi
 
 # Incremental: a no-op in well under a second when nothing changed.
-if ! "$CMAKE" --build --preset "$PRESET" --parallel "$("$HERE/build-jobs.sh")" >/dev/null; then
+if ! "$CMAKE" --build --preset "$PRESET" --parallel "$("$BASH" "$HERE/build-jobs.sh" || echo 4)" >/dev/null; then
   warn "native kernels failed to build — the game will use the Java fallback path."
   warn "UI scripting and UI layout have no fallback: a stale library from an earlier build may now fail"
   warn "their ABI handshake, and scripted or migrated screens will refuse to open (loudly) until this builds."
@@ -114,16 +114,16 @@ if [[ -f "$UI_HEADER" && -f "$UI_BINDING" ]]; then
   fi
 fi
 
-# And for the audio engine (ca_*): no Java fallback, but silence is not worth stopping a launch
-# for — CendaAudio logs the same diagnostic and the game runs without sound.
-AUDIO_HEADER="$HERE/native/kernels/include/cenda/audio.h"
-AUDIO_BINDING="$HERE/../engine-core/src/main/java/com/openmason/engine/audio/CendaAudio.java"
-if [[ -f "$AUDIO_HEADER" && -f "$AUDIO_BINDING" ]]; then
-  NATIVE_CA="$(sed -n 's/^#define CA_ABI_VERSION[[:space:]]\+\([0-9]\+\).*/\1/p' "$AUDIO_HEADER" | head -1)"
-  JAVA_CA="$(sed -n 's/.*EXPECTED_ABI[[:space:]]*=[[:space:]]*\([0-9]\+\).*/\1/p' "$AUDIO_BINDING" | head -1)"
-  if [[ -n "$NATIVE_CA" && -n "$JAVA_CA" && "$NATIVE_CA" != "$JAVA_CA" ]]; then
-    warn "audio ABI mismatch: audio.h exports $NATIVE_CA but CendaAudio.EXPECTED_ABI is $JAVA_CA."
-    warn "audio has no fallback: the game and the editor will run SILENT until one side is fixed."
+# And for the sound system (msnd_*): no Java fallback, but silence is not worth stopping a launch
+# for — MasonSound logs the same diagnostic and the game runs without sound.
+SOUND_HEADER="$HERE/native/kernels/include/mason/sound.h"
+SOUND_BINDING="$HERE/../engine-core/src/main/java/com/openmason/engine/audio/MasonSound.java"
+if [[ -f "$SOUND_HEADER" && -f "$SOUND_BINDING" ]]; then
+  NATIVE_MSND="$(sed -n 's/^#define MSND_ABI_VERSION[[:space:]]\+\([0-9]\+\).*/\1/p' "$SOUND_HEADER" | head -1)"
+  JAVA_MSND="$(sed -n 's/.*EXPECTED_ABI[[:space:]]*=[[:space:]]*\([0-9]\+\).*/\1/p' "$SOUND_BINDING" | head -1)"
+  if [[ -n "$NATIVE_MSND" && -n "$JAVA_MSND" && "$NATIVE_MSND" != "$JAVA_MSND" ]]; then
+    warn "sound ABI mismatch: sound.h exports $NATIVE_MSND but MasonSound.EXPECTED_ABI is $JAVA_MSND."
+    warn "sound has no fallback: the game will run SILENT until one side is fixed."
   fi
 fi
 
@@ -237,6 +237,9 @@ check_abi "asset registry" "$HERE/native/kernels/include/mason/assets.h" MAS_ABI
 # Entity replication (mrp_*, #135: snapshots and deltas per viewer, the client's mirror, interpolation, prediction).
 check_abi "replication" "$HERE/native/kernels/include/mason/replication.h" MRP_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/replication/MasonReplication.java"
+# Networking (mnt_*, #221: connections, frames, queues, limits, compressed blobs).
+check_abi "networking" "$HERE/native/kernels/include/mason/net.h" MNT_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/net/MasonNet.java"
 # Settings (mst_*, #138: typed values with defaults and ranges, the JSON file, what changed).
 check_abi "settings" "$HERE/native/kernels/include/mason/settings.h" MST_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/settings/SettingsStore.java"
@@ -271,5 +274,12 @@ check_abi "block stamps" "$HERE/native/kernels/include/mason/stamp.h" MBS_ABI_VE
   "$HERE/../engine-voxel/src/main/java/com/openmason/engine/voxel/stamp/BlockStamps.java"
 check_abi "particles" "$HERE/native/kernels/include/mason/particles.h" MFX_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/particles/wire/ParticleApi.java"
+# Input and the fixed step (mip_*, mfs_*, #221), and the platform layer in its own library (mpl_*).
+check_abi "input" "$HERE/native/kernels/include/mason/input.h" MIP_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/input/MasonInput.java"
+check_abi "fixed step" "$HERE/native/kernels/include/mason/fixed_step.h" MFS_ABI_VERSION \
+  "$HERE/../engine-core/src/main/java/com/openmason/engine/loop/FixedStep.java"
+check_abi "platform" "$HERE/native/platform/include/mason/platform.h" MPL_ABI_VERSION \
+  "$HERE/../engine-platform/src/main/java/com/openmason/engine/platform/MasonPlatform.java"
 
 echo "[cenda] kernels ready: $LIB"

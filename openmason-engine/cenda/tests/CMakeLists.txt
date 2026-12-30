@@ -34,7 +34,7 @@ endforeach()
 set_tests_properties(ui_author_assets PROPERTIES TIMEOUT 300)  # writes hundreds of small folders, which Windows is slow at
 
 if(CENDA_BUILD_KERNELS)
-    set(_kernel_tests kernels_smoke audio_engine video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render program sky post tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication settings compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array stamp model_edit model_edit_parts model_rig model_load particles scene_file)
+    set(_kernel_tests kernels_smoke audio_engine sound video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render program sky post tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication net settings input compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array stamp model_edit model_edit_parts model_rig model_load particles scene_file)
     foreach(_test IN LISTS _kernel_tests)
         add_executable(${_test} ${_test}_test.cpp)
         target_link_libraries(${_test} PRIVATE cenda_kernels cenda_warnings)
@@ -50,6 +50,13 @@ if(CENDA_BUILD_KERNELS)
         endif()
         add_test(NAME ${_test} COMMAND ${_test})
     endforeach()
+
+    # net (mnt_*, #221): its hostile peers write to plain sockets.
+    target_sources(net PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src/net/socket.cpp)
+    target_include_directories(net PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src)
+    if(WIN32)
+        target_link_libraries(net PRIVATE ws2_32)
+    endif()
 
     # atmosphere (matm_*, #125): reads the engine GLSL its native fog model mirrors.
     target_compile_definitions(atmosphere PRIVATE
@@ -71,6 +78,9 @@ if(CENDA_BUILD_KERNELS)
 
     # gl_state (mgs_*, #145): its passes are written with the engine-internal StateGuard.
     target_include_directories(gl_state PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src)
+
+    # sound (msnd_*, #221): a session of the Java sound system, operation by operation, with the mixer commands it submitted.
+    target_compile_definitions(sound PRIVATE MASON_SOUND_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/sound")
 
     # video (cmv_*): a tiny MPEG-1 program stream, frame i = grey level i * 20.
     target_compile_definitions(video PRIVATE CENDA_VIDEO_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/video")
@@ -273,6 +283,26 @@ if(CENDA_BUILD_KERNELS AND CENDA_BUILD_INFER)
     if(WIN32)
         set_tests_properties(infer_engine PROPERTIES
                 ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
+    endif()
+endif()
+
+if(TARGET input)
+    target_compile_definitions(input PRIVATE PLATFORM_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/platform")
+endif()
+
+# The platform layer (mpl_*, OpenMason #221) against what the Java it replaced answered (fixtures/platform), and its events on GLFW's
+# headless platform. It has the layer inside, to reach GLFW behind it; platform_library asks the shared one for its handshake.
+if(TARGET mason_platform)
+    add_executable(platform platform_test.cpp)
+    target_link_libraries(platform PRIVATE mason_platform_static cenda_warnings)
+    target_compile_definitions(platform PRIVATE PLATFORM_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/platform")
+    add_test(NAME platform COMMAND platform)
+    add_executable(platform_library platform_library_test.cpp)
+    target_link_libraries(platform_library PRIVATE mason_platform cenda_warnings)
+    add_test(NAME platform_library COMMAND platform_library)
+    set_tests_properties(platform platform_library PROPERTIES TIMEOUT 60)
+    if(WIN32)
+        set_tests_properties(platform_library PROPERTIES ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:mason_platform>")
     endif()
 endif()
 

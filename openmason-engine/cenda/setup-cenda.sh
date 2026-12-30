@@ -10,7 +10,7 @@
 #
 # Requirements: CMake >= 3.25 (presets schema v6), git (FetchContent clones FastNoise2, zstd, Lua
 # and Yoga), and a C++23 compiler: Visual Studio 2022 Build Tools (MSVC 17+) on Windows, GCC or
-# Clang elsewhere. Missing tools are installed with the platform's package manager (winget,
+# Clang elsewhere; on Linux also the headers of X11, Wayland and xkbcommon. Missing tools are installed with the platform's package manager (winget,
 # Homebrew, apt/dnf/pacman), asking first unless --yes.
 #
 # Unlike build-kernels.sh (the IntelliJ before-launch step, which warns and lets the game fall
@@ -163,6 +163,21 @@ install_cxx() {
   esac
 }
 
+# GLFW, in the platform layer (native/platform), is built against the window systems' headers.
+has_window_headers() {
+  [[ "$PLATFORM" != linux ]] || { command -v wayland-scanner >/dev/null 2>&1 && [[ -f /usr/include/X11/extensions/Xrandr.h && -f /usr/include/xkbcommon/xkbcommon.h ]]; }
+}
+
+install_window_headers() {
+  case "$LINUX_PM" in
+    apt-get) linux_install xorg-dev libwayland-dev libxkbcommon-dev ;;
+    dnf) linux_install wayland-devel libxkbcommon-devel libXcursor-devel libXi-devel libXinerama-devel libXrandr-devel ;;
+    pacman) linux_install wayland libxkbcommon libxcursor libxi libxinerama libxrandr ;;
+    zypper) linux_install wayland-devel libxkbcommon-devel libXcursor-devel libXi-devel libXinerama-devel libXrandr-devel ;;
+    *) die "no supported package manager; install the development files of X11 (Xrandr, Xinerama, Xcursor, Xi), Wayland and xkbcommon." ;;
+  esac
+}
+
 # --- check -----------------------------------------------------------------------------------
 
 describe() {
@@ -175,6 +190,10 @@ describe() {
   if v="$(find_cxx)"; then ok "C++ compiler ($v)"
   elif [[ "$PLATFORM" == windows ]]; then miss "Visual Studio 2022 Build Tools with the C++ workload"; missing=1
   else miss "C++ compiler (GCC 11+ or Clang 17+)"; missing=1; fi
+  if [[ "$PLATFORM" == linux ]]; then
+    if has_window_headers; then ok "headers of X11 and Wayland"
+    else miss "headers of X11 and Wayland (the platform layer)"; missing=1; fi
+  fi
   return $missing
 }
 
@@ -196,6 +215,7 @@ if (( ! TOOLS_OK )); then
   find_cmake >/dev/null || { confirm "install CMake?" && install_cmake || die "CMake >= $MIN_CMAKE is required."; }
   command -v git >/dev/null 2>&1 || { confirm "install git?" && install_git || die "git is required."; }
   find_cxx >/dev/null || { confirm "install a C++ compiler?" && install_cxx || die "a C++23 compiler is required."; }
+  has_window_headers || { confirm "install the headers of X11 and Wayland?" && install_window_headers || die "the platform layer needs them."; }
   echo
   describe || die "tools are still missing after install (a new shell may be needed for PATH); see above."
 fi
@@ -212,7 +232,7 @@ cd "$HERE"
 info "configuring '$PRESET'..."
 "$CMAKE" --preset "$PRESET"
 info "building '$PRESET'..."
-"$CMAKE" --build --preset "$PRESET" --parallel "$(./build-jobs.sh)"
+"$CMAKE" --build --preset "$PRESET" --parallel "$("$BASH" ./build-jobs.sh || echo 4)"
 
 # build-kernels.sh is now an incremental no-op; run it for the ABI guards and the final path.
 CMAKE_BIN="$CMAKE" "$HERE/build-kernels.sh" "$PRESET"

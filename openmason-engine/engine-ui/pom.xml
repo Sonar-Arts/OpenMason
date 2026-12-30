@@ -31,18 +31,6 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- GLFW, tests only: a hidden window's GL context for the opt-in -Dopenmason.paint.gl=true. -->
-        <dependency>
-            <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-glfw</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.lwjgl</groupId>
-            <artifactId>lwjgl-glfw</artifactId>
-            <classifier>${lwjgl.natives}</classifier>
-            <scope>test</scope>
-        </dependency>
 
         <!-- JUnit 5 for testing -->
         <dependency>
@@ -60,6 +48,13 @@
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- A hidden window for the opt-in GL tests. -->
+        <dependency>
+            <groupId>com.openmason</groupId>
+            <artifactId>openmason-engine-platform</artifactId>
+            <version>${project.version}</version>
             <scope>test</scope>
         </dependency>
         </dependencies>

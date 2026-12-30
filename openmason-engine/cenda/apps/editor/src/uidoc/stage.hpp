@@ -107,7 +107,5 @@ struct PreviewInput {
     bool wheel(float at_x, float at_y, bool over, float dx, float dy, int mods) const;
     bool wants_keyboard() const;  // something has the focus, or a modal is open
 };
-// The key as its label says: `name` is what GLFW calls it in the keyboard's layout, null for keys that print nothing.
-int layout_key(int glfw_key, const char* name);
 
 }  // namespace mason::editor::uidoc

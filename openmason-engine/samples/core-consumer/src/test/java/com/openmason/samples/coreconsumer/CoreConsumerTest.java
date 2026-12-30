@@ -11,8 +11,8 @@ class CoreConsumerTest {
     @Test
     void runsOnTheEngineCoreAlone() {
         CoreConsumer.Report report = CoreConsumer.run();
-        assertTrue(report.payloadRoundTripped());
         if (report.waypoints() >= 0) { // the native library is built
+            assertTrue(report.payloadRoundTripped());
             assertTrue(report.routedThroughTheGap(), "the only way past the wall is its gap at z 7");
             assertTrue(report.pathCost() > 14.0f, "a detour, not the straight 7: " + report.pathCost());
         }

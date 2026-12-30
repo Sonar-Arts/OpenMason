@@ -1,21 +1,19 @@
 package com.openmason.engine.rendering.sky;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.atmosphere.CelestialState;
 import com.openmason.engine.atmosphere.SkyState;
 import com.openmason.engine.rendering.gl.NativePassCheck;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.opengl.GL;
 
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33.*;
 
 /**
@@ -27,17 +25,7 @@ class SkyRendererGlTest {
     @Test
     void aBlueSkyIsDrawn() {
         assumeTrue(Boolean.getBoolean("openmason.sky.gl"), "opt in with -Dopenmason.sky.gl=true");
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        long window = glfwCreateWindow(32, 32, "Sky test", 0, 0);
-        assertNotEquals(0, window);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        GlWindow window = GlWindow.open(32, 32);
         com.openmason.engine.rendering.CendaRender.requireGl();
         NativePassCheck passes = NativePassCheck.start();
 
@@ -62,7 +50,7 @@ class SkyRendererGlTest {
         renderer.cleanup();
         assertEquals(GL_NO_ERROR, glGetError());
         passes.stop();
-        glfwDestroyWindow(window);
+        window.close();
         passes.assertClean();
     }
 

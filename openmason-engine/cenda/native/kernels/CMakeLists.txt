@@ -96,6 +96,10 @@ add_library(cenda_kernels SHARED
         src/kernels.cpp
         src/zstd_codec.cpp
         src/audio/audio_engine.cpp
+        src/sound/system.cpp
+        src/sound/events.cpp
+        src/sound/timing.cpp
+        src/sound/music.cpp
         src/video/video.cpp
         src/entity/entity_world.cpp
         src/entity/behavior_scheduler.cpp
@@ -229,7 +233,14 @@ add_library(cenda_kernels SHARED
         src/replication/server.cpp
         src/replication/client.cpp
         src/replication/motion.cpp
+        src/net/socket.cpp
+        src/net/host.cpp
+        src/net/host_thread.cpp
+        src/net/blob.cpp
+        src/net/abi.cpp
         src/settings/settings.cpp
+        src/input/input.cpp
+        src/loop/fixed_step.cpp
         src/scene/scene_file.cpp
         src/tool/tool_catalog.cpp)
 
@@ -240,6 +251,12 @@ set_source_files_properties(src/settings/settings.cpp PROPERTIES
         INCLUDE_DIRECTORIES ${CMAKE_SOURCE_DIR}/libomformat/src)
 target_link_libraries(cenda_kernels
         PRIVATE FastNoise libzstd_static cenda_miniaudio cenda_pl_mpeg cenda::omformat cenda_yyjson cenda_warnings)
+# Networking (mnt_*, #221): sockets, and a thread for them.
+find_package(Threads REQUIRED)
+target_link_libraries(cenda_kernels PRIVATE Threads::Threads)
+if(WIN32)
+    target_link_libraries(cenda_kernels PRIVATE ws2_32)
+endif()
 
 # Float-op portability: the mesher's lighting math must match Java's IEEE
 # single ops exactly (parity-tested). FMA contraction (-ffp-contract=fast, GCC's -O default) would

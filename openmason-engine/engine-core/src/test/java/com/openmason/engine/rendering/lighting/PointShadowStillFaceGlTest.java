@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.lighting;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.rendering.CendaRender;
 import com.openmason.engine.rendering.gl.NativePassCheck;
 import org.junit.jupiter.api.Test;
@@ -7,10 +8,7 @@ import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL32;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL30.*;
 
 /**
@@ -25,19 +23,9 @@ class PointShadowStillFaceGlTest {
     void aFaceWithoutCastersIsCopiedOnlyWhenItShowsSomethingElse() {
         assumeTrue(Boolean.getBoolean("openmason.lighting.gl"), "opt in with -Dopenmason.lighting.gl=true");
         assumeTrue(MasonLights.isAvailable(), "native lights unavailable");
-        glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_NULL);
-        assertTrue(glfwInit());
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_CONTEXT_CREATION_API, GLFW_EGL_CONTEXT_API);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        long window = glfwCreateWindow(16, 16, "point shadow test", 0, 0);
-        assertNotEquals(0, window);
+        GlWindow window = GlWindow.headless(16, 16);
         MasonLights.PointShadows shadows = null;
         try {
-            glfwMakeContextCurrent(window);
-            GL.createCapabilities();
             CendaRender.requireGl();
             NativePassCheck nativePasses = NativePassCheck.start();
             MasonLights.PointShadowSettings d = MasonLights.PointShadowSettings.defaults();
@@ -72,9 +60,7 @@ class PointShadowStillFaceGlTest {
         } finally {
             if (shadows != null) shadows.close();
             GL.setCapabilities(null);
-            glfwDestroyWindow(window);
-            glfwTerminate();
-            glfwInitHint(GLFW_PLATFORM, GLFW_ANY_PLATFORM);
+            window.close();
         }
     }
 

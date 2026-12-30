@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.model.draw;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.anim.AnimClipDocument;
 import com.openmason.engine.entity.model.EntityFace;
 import com.openmason.engine.entity.model.EntityGeometry;
@@ -37,7 +38,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL30.*;
 import static org.lwjgl.opengl.GL31.GL_TEXTURE_BUFFER;
 
@@ -57,7 +57,7 @@ class ModelMorphGlTest {
     private static final int SIZE = 64;
     private static final float EPS = 2e-5f;
 
-    private long window;
+    private GlWindow window;
     private NativePassCheck nativePasses;
     private int fbo, colorTex, depthRb;
     private ModelRenderer renderer;
@@ -68,17 +68,7 @@ class ModelMorphGlTest {
         assumeTrue(Boolean.getBoolean("openmason.model.gl"), "opt in with -Dopenmason.model.gl=true");
         assumeTrue(CendaRig.isAvailable(), "native rig unavailable");
         assumeTrue(MaskPlan.isAvailable(), "native masks unavailable");
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        window = glfwCreateWindow(16, 16, "Model morph test", 0, 0);
-        assertNotEquals(0, window);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        window = GlWindow.open(16, 16);
         nativePasses = NativePassCheck.start();
 
         colorTex = glGenTextures();
@@ -102,7 +92,7 @@ class ModelMorphGlTest {
 
     @AfterEach
     void destroyContext() {
-        if (window == 0) return;
+        if (window == null) return;
         if (renderer != null) renderer.cleanup();
         glDeleteFramebuffers(fbo);
         glDeleteRenderbuffers(depthRb);
@@ -110,8 +100,7 @@ class ModelMorphGlTest {
         int error = glGetError();
         nativePasses.stop();
         GL.setCapabilities(null);
-        glfwDestroyWindow(window);
-        glfwTerminate();
+        window.close();
         assertEquals(GL_NO_ERROR, error, "GL error during the test");
         nativePasses.assertClean();
     }

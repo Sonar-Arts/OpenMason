@@ -1,12 +1,12 @@
 package com.openmason.engine.rendering.frame;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.rendering.CendaRender;
 import com.openmason.engine.rendering.gl.NativePassCheck;
 import com.openmason.engine.rendering.postfx.RenderTarget;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.opengl.GL;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33.*;
 
 /**
@@ -32,7 +31,7 @@ class FrameGraphGlTest {
     private static final int W = 32, H = 16;
     private static final int BOTH = FrameGraph.DEPTH | FrameGraph.COLOR;
 
-    private long window;
+    private GlWindow window;
     private NativePassCheck nativePasses;
     private RenderTarget scene;
     private FrameGraph graph;
@@ -41,17 +40,7 @@ class FrameGraphGlTest {
     void createContext() {
         assumeTrue(Boolean.getBoolean("openmason.frame.gl"), "opt in with -Dopenmason.frame.gl=true");
         assumeTrue(FrameGraph.isAvailable(), FrameGraph.unavailableReason());
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        window = glfwCreateWindow(W, H, "Frame graph test", 0, 0);
-        assertNotEquals(0, window);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        window = GlWindow.open(W, H);
         nativePasses = NativePassCheck.start();
         scene = new RenderTarget(W, H, true, GL_R11F_G11F_B10F);
         graph = new FrameGraph();
@@ -59,13 +48,13 @@ class FrameGraphGlTest {
 
     @AfterEach
     void destroyContext() {
-        if (window == 0) return;
+        if (window == null) return;
         if (graph != null) graph.close();
         if (scene != null) scene.cleanup();
         assertEquals(GL_NO_ERROR, glGetError());
         nativePasses.stop();
-        glfwDestroyWindow(window);
-        window = 0;
+        window.close();
+        window = null;
         nativePasses.assertNothingLeft();
     }
 

@@ -1,53 +1,37 @@
 package com.openmason.engine.input;
 
-import java.util.ArrayList;
-import java.util.Collections;
+import com.openmason.engine.cenda.NativeApi;
+
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.IntStream;
+
+import static com.openmason.engine.input.MasonInput.ADDR;
+import static com.openmason.engine.input.MasonInput.I32;
 
 /**
- * Bindings from keys and controller buttons to a host's own actions (#96, generalized from the UI's
- * {@code UiActionMap}, #288). The engine owns the mechanism; each host declares its action set
- * ({@link ActionSet}) and its defaults. Immutable: {@link #withKeys}/{@link #withButtons} return a
- * remapped copy, and {@link #toWire}/{@link #fromWire} round-trip it through settings.
- *
- * <p><b>Matching.</b> {@link #actionForKey} tries exact chords first ({@link KeyChord}); among
- * chords with any modifiers the first action in the set's order wins. Lock-key bits are ignored.
- * Polling hosts (held keys, edges) use {@link ActionKeys}.
- *
- * <p><b>Wire form.</b> {@code {"<action id>": ["key:257", "key:32+exact", "key:90+ctrl", "pad:0"]}}:
- * {@code key:<code>} with any modifiers, {@code key:<code>+<mods>} for an exact chord ({@code shift},
- * {@code ctrl}, {@code alt}, {@code super} joined by {@code +}; {@code exact} alone = no modifiers),
- * and {@code pad:<button>}.
+ * Bindings from keys and controller buttons to a host's own actions: the binding of {@code mip_map} ({@code mason/input.h}), which
+ * holds the rules and the wire form. Never changes: {@link #withKeys} and {@link #withButtons} return a copy.
  *
  * @param <A> the host's action type (an enum, usually)
  */
 public final class ActionMap<A> {
 
-    /**
-     * A host's actions in match order, each with a stable wire id ({@code "ui.submit"},
-     * {@code "move.forward"}). Ids must be unique.
-     */
+    /** A host's actions in the order they are matched, each with a stable wire id ({@code "ui.submit"}). */
     public static final class ActionSet<A> {
         private final List<A> actions;
-        private final Function<A, String> id;
-        private final Map<String, A> byId;
+        private final List<String> ids;
+        private final Map<A, Integer> index = new LinkedHashMap<>();
 
         private ActionSet(List<A> actions, Function<A, String> id) {
             this.actions = List.copyOf(actions);
-            this.id = Objects.requireNonNull(id, "id");
-            Map<String, A> m = new LinkedHashMap<>();
-            for (A a : this.actions) {
-                String key = id.apply(a);
-                if (m.put(Objects.requireNonNull(key, "action id"), a) != null) {
-                    throw new IllegalArgumentException("duplicate action id: " + key);
-                }
-            }
-            this.byId = Collections.unmodifiableMap(m);
+            ids = this.actions.stream().map(id).toList();
+            for (A a : this.actions) index.put(a, index.size());
         }
 
         public static <A> ActionSet<A> of(List<A> actions, Function<A, String> id) {
@@ -59,236 +43,161 @@ public final class ActionMap<A> {
             return new ActionSet<>(List.of(type.getEnumConstants()), id);
         }
 
-        public List<A> actions() {
-            return actions;
+        int indexOf(A action) {
+            Integer i = index.get(action);
+            if (i == null) throw new IllegalArgumentException("not in this map's action set: " + action);
+            return i;
         }
 
-        public String id(A action) {
-            return id.apply(action);
-        }
-
-        /** The action with wire id {@code id}, or null. */
-        public A fromId(String id) {
-            return byId.get(id);
-        }
-
-        boolean contains(A action) {
-            return byId.containsKey(id.apply(action));
+        private A at(int i) {
+            return i < 0 ? null : actions.get(i);
         }
     }
 
-    private final ActionSet<A> set;
-    private final Map<A, List<KeyChord>> keys;
-    private final Map<A, List<Integer>> buttons;
+    final ActionSet<A> set;
+    final MemorySegment map;
 
-    private ActionMap(ActionSet<A> set, Map<A, List<KeyChord>> keys, Map<A, List<Integer>> buttons) {
+    private ActionMap(ActionSet<A> set, MemorySegment map) {
         this.set = set;
-        // Kept in the set's order (match order), and unbound == absent so equality ignores how an
-        // action got unbound.
-        Map<A, List<KeyChord>> k = new LinkedHashMap<>();
-        Map<A, List<Integer>> b = new LinkedHashMap<>();
-        for (A a : set.actions()) {
-            List<KeyChord> kc = keys.get(a);
-            if (kc != null && !kc.isEmpty()) {
-                k.put(a, List.copyOf(kc));
-            }
-            List<Integer> bc = buttons.get(a);
-            if (bc != null && !bc.isEmpty()) {
-                b.put(a, List.copyOf(bc));
-            }
-        }
-        this.keys = Collections.unmodifiableMap(k);
-        this.buttons = Collections.unmodifiableMap(b);
+        this.map = MasonInput.owned(this, map, MasonInput.MAP_DESTROY);
     }
 
     /** A map of {@code set} with nothing bound. */
     public static <A> ActionMap<A> empty(ActionSet<A> set) {
-        return new ActionMap<>(set, Map.of(), Map.of());
+        MasonInput.API.require();
+        int count = set.ids.size();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment ids = arena.allocate(ADDR, count);
+            for (int i = 0; i < count; i++) ids.setAtIndex(ADDR, i, arena.allocateFrom(set.ids.get(i)));
+            return new ActionMap<>(set, (MemorySegment) MasonInput.MAP_CREATE.invokeExact(ids, count));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
-    public ActionSet<A> actionSet() {
-        return set;
+    private ActionMap<A> copy() {
+        try {
+            return new ActionMap<>(set, (MemorySegment) MasonInput.MAP_COPY.invokeExact(map));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
     /** The action {@code key} with {@code modifiers} triggers, or null. */
     public A actionForKey(int key, int modifiers) {
-        A loose = null;
-        for (Map.Entry<A, List<KeyChord>> e : keys.entrySet()) {
-            for (KeyChord c : e.getValue()) {
-                if (c.matches(key, modifiers)) {
-                    if (!c.anyModifiers()) {
-                        return e.getKey();
-                    }
-                    if (loose == null) {
-                        loose = e.getKey();
-                    }
-                }
-            }
+        try {
+            return set.at((int) MasonInput.MAP_FOR_KEY.invokeExact(map, key, modifiers));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        return loose;
     }
 
     /** The action a controller button triggers, or null. */
     public A actionForButton(int button) {
-        for (Map.Entry<A, List<Integer>> e : buttons.entrySet()) {
-            if (e.getValue().contains(button)) {
-                return e.getKey();
-            }
+        try {
+            return set.at((int) MasonInput.MAP_FOR_BUTTON.invokeExact(map, button));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        return null;
     }
 
     public List<KeyChord> keys(A action) {
-        return keys.getOrDefault(action, List.of());
+        int at = set.indexOf(action);
+        try (Arena arena = Arena.ofConfined()) {
+            int count = (int) MasonInput.MAP_KEYS.invokeExact(map, at, MemorySegment.NULL, 0);
+            MemorySegment out = arena.allocate(I32, 2L * count);
+            int written = (int) MasonInput.MAP_KEYS.invokeExact(map, at, out, count);
+            return IntStream.range(0, written).mapToObj(i -> new KeyChord(out.getAtIndex(I32, 2L * i), out.getAtIndex(I32, 2L * i + 1))).toList();
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
     public List<Integer> buttons(A action) {
-        return buttons.getOrDefault(action, List.of());
+        int at = set.indexOf(action);
+        try (Arena arena = Arena.ofConfined()) {
+            int count = (int) MasonInput.MAP_BUTTONS.invokeExact(map, at, MemorySegment.NULL, 0);
+            MemorySegment out = arena.allocate(I32, count);
+            int written = (int) MasonInput.MAP_BUTTONS.invokeExact(map, at, out, count);
+            return IntStream.range(0, written).mapToObj(i -> out.getAtIndex(I32, i)).toList();
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
     /** A copy with {@code action} bound to exactly {@code chords} (empty unbinds). */
     public ActionMap<A> withKeys(A action, List<KeyChord> chords) {
-        requireMember(action);
-        Map<A, List<KeyChord>> k = new LinkedHashMap<>(keys);
-        k.put(action, chords);
-        return new ActionMap<>(set, k, buttons);
+        int at = set.indexOf(action);
+        ActionMap<A> m = copy();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment in = arena.allocateFrom(I32, chords.stream().flatMapToInt(c -> IntStream.of(c.key(), c.modifiers())).toArray());
+            int ignored = (int) MasonInput.MAP_SET_KEYS.invokeExact(m.map, at, in, chords.size());
+            return m;
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
-    /** A copy with {@code action} bound to exactly {@code buttonIds} (empty unbinds). */
-    public ActionMap<A> withButtons(A action, List<Integer> buttonIds) {
-        requireMember(action);
-        Map<A, List<Integer>> b = new LinkedHashMap<>(buttons);
-        b.put(action, buttonIds);
-        return new ActionMap<>(set, keys, b);
+    /** A copy with {@code action} bound to exactly {@code buttons} (empty unbinds). */
+    public ActionMap<A> withButtons(A action, List<Integer> buttons) {
+        int at = set.indexOf(action);
+        ActionMap<A> m = copy();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment in = arena.allocateFrom(I32, buttons.stream().mapToInt(Integer::intValue).toArray());
+            int ignored = (int) MasonInput.MAP_SET_BUTTONS.invokeExact(m.map, at, in, buttons.size());
+            return m;
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
-    /** Convenience for declaring defaults: {@code action} bound to {@code keys} with any modifiers. */
+    /** {@code action} bound to {@code keyCodes} with any modifiers. */
     public ActionMap<A> withAnyKeys(A action, int... keyCodes) {
-        List<KeyChord> chords = new ArrayList<>(keyCodes.length);
-        for (int k : keyCodes) {
-            chords.add(KeyChord.any(k));
-        }
-        return withKeys(action, chords);
+        return withKeys(action, Arrays.stream(keyCodes).mapToObj(KeyChord::any).toList());
     }
 
-    private void requireMember(A action) {
-        if (!set.contains(action)) {
-            throw new IllegalArgumentException("not in this map's action set: " + action);
-        }
-    }
-
-    // ── settings round trip ─────────────────────────────────────────────────
-
-    /** Every action of the set (bound or not) in set order; see the class doc for the entry format. */
+    /** Every action, bound or not, with its entries ({@code "key:257"}, {@code "key:90+ctrl"}, {@code "pad:0"}). */
     public Map<String, List<String>> toWire() {
         Map<String, List<String>> out = new LinkedHashMap<>();
-        for (A a : set.actions()) {
-            List<String> list = new ArrayList<>();
-            for (KeyChord c : keys(a)) {
-                list.add("key:" + c.key() + (c.anyModifiers() ? "" : "+" + modifierNames(c.modifiers())));
+        try {
+            for (int i = 0; i < set.ids.size(); i++) {
+                out.put(set.ids.get(i), NativeApi.text((MemorySegment) MasonInput.MAP_TEXT.invokeExact(map, i)).lines().toList());
             }
-            for (int b : buttons(a)) {
-                list.add("pad:" + b);
-            }
-            out.put(set.id(a), list);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
         return out;
     }
 
-    /**
-     * Reads {@link #toWire} output over {@code defaults}. Actions missing from {@code wire} keep their
-     * defaults, so a settings file from an older build gains new actions bound; unknown actions and
-     * malformed entries are skipped, and an action whose entries are all unreadable keeps its default
-     * rather than being unbound.
-     */
+    /** {@code defaults} with what {@link #toWire} once said; what makes no sense in it leaves an action as it is. */
     public static <A> ActionMap<A> fromWire(Map<String, List<String>> wire, ActionMap<A> defaults) {
-        ActionMap<A> map = defaults;
-        if (wire == null) {
-            return map;
-        }
-        for (Map.Entry<String, List<String>> e : wire.entrySet()) {
-            A action = defaults.set.fromId(e.getKey());
-            if (action == null || e.getValue() == null) {
-                continue;
+        if (wire == null) return defaults;
+        ActionMap<A> m = defaults.copy();
+        try (Arena arena = Arena.ofConfined()) {
+            for (Map.Entry<String, List<String>> e : wire.entrySet()) {
+                if (e.getKey() == null || e.getValue() == null) continue;
+                StringBuilder text = new StringBuilder();
+                for (String entry : e.getValue()) text.append(entry == null ? "" : entry).append('\n');
+                int ignored = (int) MasonInput.MAP_READ.invokeExact(m.map, arena.allocateFrom(e.getKey()), arena.allocateFrom(text.toString()));
             }
-            List<KeyChord> chords = new ArrayList<>();
-            List<Integer> pads = new ArrayList<>();
-            for (String entry : e.getValue()) {
-                parse(entry, chords, pads);
-            }
-            if (!e.getValue().isEmpty() && chords.isEmpty() && pads.isEmpty()) {
-                continue; // nothing readable: keep the default rather than unbind
-            }
-            map = map.withKeys(action, chords).withButtons(action, pads);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        return map;
-    }
-
-    private static void parse(String entry, List<KeyChord> chords, List<Integer> pads) {
-        if (entry == null) {
-            return;
-        }
-        try {
-            if (entry.startsWith("pad:")) {
-                pads.add(Integer.parseInt(entry.substring(4)));
-            } else if (entry.startsWith("key:")) {
-                String[] parts = entry.substring(4).split("\\+");
-                int key = Integer.parseInt(parts[0]);
-                if (parts.length == 1) {
-                    chords.add(KeyChord.any(key));
-                } else {
-                    int mods = 0;
-                    for (int i = 1; i < parts.length; i++) {
-                        int bit = switch (parts[i].toLowerCase(Locale.ROOT)) {
-                            case "shift" -> InputCodes.MOD_SHIFT;
-                            case "ctrl" -> InputCodes.MOD_CONTROL;
-                            case "alt" -> InputCodes.MOD_ALT;
-                            case "super" -> InputCodes.MOD_SUPER;
-                            case "exact" -> 0;
-                            default -> -1;
-                        };
-                        if (bit < 0) {
-                            return; // an unknown modifier: skip the entry instead of guessing a chord
-                        }
-                        mods |= bit;
-                    }
-                    chords.add(KeyChord.exact(key, mods));
-                }
-            }
-        } catch (NumberFormatException ignored) {
-            // malformed entries are skipped (see fromWire)
-        }
-    }
-
-    /** {@code "shift+ctrl"}, or {@code "exact"} for no modifiers: the wire spelling of a chord's modifiers. */
-    public static String modifierNames(int mods) {
-        if ((mods & InputCodes.MODIFIER_MASK) == 0) {
-            return "exact";
-        }
-        List<String> names = new ArrayList<>();
-        if ((mods & InputCodes.MOD_SHIFT) != 0) {
-            names.add("shift");
-        }
-        if ((mods & InputCodes.MOD_CONTROL) != 0) {
-            names.add("ctrl");
-        }
-        if ((mods & InputCodes.MOD_ALT) != 0) {
-            names.add("alt");
-        }
-        if ((mods & InputCodes.MOD_SUPER) != 0) {
-            names.add("super");
-        }
-        return String.join("+", names);
+        return m;
     }
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof ActionMap<?> m && m.set.actions().equals(set.actions()) && m.keys.equals(keys) && m.buttons.equals(buttons);
+        try {
+            return o instanceof ActionMap<?> m && m.set.actions.equals(set.actions) && (int) MasonInput.MAP_EQUAL.invokeExact(map, m.map) != 0;
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
     @Override
     public int hashCode() {
-        return keys.hashCode() * 31 + buttons.hashCode();
+        return toWire().hashCode();
     }
 
     @Override

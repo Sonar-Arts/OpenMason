@@ -1,0 +1,5047 @@
+# What the Java sound system of OpenMason 84800305 submitted to the mixer (recorded 2026-12-30, OpenMason #221). Never edit or re-record.
+# An operation, then the commands it submitted (>: kind sound bus flags priority voice f0..f9 as bits) and its answer (=).
+open 48000
+> 7 0 0 0 0 0 3f800000 0 0 0 0 0 0 0 0 0
+> 7 0 2 0 0 0 3f800000 0 0 0 0 0 0 0 0 0
+> 7 0 1 0 0 0 3f800000 0 0 0 0 0 0 0 0 0
+> 7 0 3 0 0 0 3f800000 0 0 0 0 0 0 0 0 0
+> 6 0 0 0 0 0 0 0 0 0 0 bf800000 0 3f800000 0 0
+seed 221123456789abc 9e3779b97f4a7c1b
+load pickup 9600
+load craft 4800
+load rain 24000
+load thunder1 48000
+load thunder2 72000
+define block/grass sb:grass 4
+def step res /sounds/Grass.wav - 3f333333 3f666666 3f8ccccd 1
+def step res /sounds/Grass2.wav - 3f19999a 3f4ccccd 3f99999a 1
+def break res /sounds/Grass.wav - 3f800000 3f333333 3f4ccccd 1
+def place res /sounds/Grass.wav - 3f666666 3f333333 3f4ccccd 0
+wants /sounds/Grass.wav
+wants /sounds/Grass2.wav
+define block/stone sb:stone 7
+def break file sounds/b0.wav aa11 3f800000 3f733333 3f866666 1
+def break file sounds/b1.wav bb22 3f4ccccd 3f733333 3f866666 1
+def break file sounds/b2.wav - 3f4ccccd 3f866666 3f866666 1
+def step res /sounds/missing.wav - 3f800000 3f800000 3f800000 1
+def step res /sounds/missing.wav - 3f000000 3f800000 3f800000 1
+def hit res /sounds/broken.wav - 3f800000 3f800000 3f800000 1
+def hit res /sounds/Grass.wav - 3ecccccd 3f000000 3f19999a 1
+wants sounds/b0.wav
+wants sounds/b1.wav
+wants sounds/b2.wav
+wants /sounds/missing.wav
+wants /sounds/missing.wav
+wants /sounds/broken.wav
+define mob/cow sb:cow 2
+def hurt file sounds/b9.wav aa11 3f000000 3f19999a 3fb33333 1
+def death file sounds/missing.wav cc33 3f800000 3f800000 3f800000 1
+wants sounds/missing.wav
+define mob/silent sb:silent 0
+playlist menu 3 m1 /songs/m1.ogg m2 /songs/m2.ogg m3 /songs/m3.ogg
+playlist battle 1 b1 /songs/b1.ogg
+playlist empty 0
+music theme 7200
+walker 0 3e4ccccd
+= 3ecccccd
+walker 1 3f666666
+= 3f666666
+walker 2 3fe00000
+= 3fe00000
+stepvolume 0
+= 3e19999a
+stepvolume 3e99999a
+= 3e322d0e
+stepvolume 3f8ccccd
+= 3ea2d0e6
+stepvolume 3fe66666
+= 3ecccccd
+stepvolume 40a00000
+= 3ecccccd
+event mob/silent none 1 418c44c8 c290ee24 4279e01c 3f3a3ccc
+= 0
+play2d thunder1 0 3f8ff448
+> 1 4 1 0 0 1 0 3f8ff448 0 0 0 0 0 0 0 0
+event mob/silent hurt 1 c25fa5bf c206becc c2a58630 3f55fc6d
+= 0
+stopmusic
+musicplaying
+= 0
+scene -
+= -
+scene -
+= -
+play craft 0 3eb96068 3f020684 0 0 1 c1911618 41975e4c c268e521
+> 1 2 0 0 1 2 3eb96068 3f020684 c1911618 41975e4c c268e521 0 0 0 0 0
+= 2
+loop rain 3f22a3f3
+> 1 3 3 1 1 3 3f22a3f3 3f800000 0 0 0 0 0 0 0 0
+event mob/cow none 1 c2755785 423764a0 41d84ba0 3f8d5930
+= 0
+event mob/cow hit 1 c138fc70 c2897a85 42a79d32 3eb24860
+= 0
+scene -
+= -
+scene -
+= -
+stop 2 3f13073d
+> 2 0 0 0 0 2 3f13073d 0 0 0 0 0 0 0 0 0
+stop 2 3f7c3c4e
+> 2 0 0 0 0 2 3f7c3c4e 0 0 0 0 0 0 0 0 0
+loop rain 3e7ef8ac
+> 3 0 0 0 0 3 3e7ef8ac 3d4ccccd 0 0 0 0 0 0 0 0
+listener 41a57f60 418057e4 428ec2dc 3e26b370 3df743d0 3f7be419 3e7f43c4 3ed182e8 3d018d60
+> 6 0 0 0 0 0 41a57f60 418057e4 428ec2dc 3e26b370 3df743d0 3f7be419 3e7f43c4 3ed182e8 3d018d60 0
+event mob/cow none 1 c269341f c2203538 41cdbb28 3f128ce2
+= 0
+due 402502459e8cc5fe
+= 0
+event mob/cow death 1 c26b5133 c2c042f4 42ac4f64 3fa1622a
+= 0
+stop 0 3ceb9640
+emitters 3d2f1cb7 0 0 0
+emitters 3dfb7aa7 0 0 0
+emitters 3bf84933 0 0 0
+emitters 3e05a6ab 0 0 0
+play craft 1 0 3f37947a 1 0 1 41cd5724 42c06728 4244c2ec
+> 1 2 1 2 1 4 0 3f37947a 41cd5724 42c06728 4244c2ec 0 0 0 0 0
+= 4
+walk 2 3e097f77 3e5a0bcc 0 0
+= 0
+walk 2 3e15e441 3e28acd6 0 0
+= 0
+walk 2 3eeefa7a 3eac68e4 1 0
+= 0
+walk 2 3f405731 3ef67b09 0 0
+= 0
+walk 2 3f595980 3edc2190 1 0
+= 0
+walk 2 3f8a6514 3ef86e88 1 0
+= 0
+play3d craft 3f598404 3f800000 421807f0 41bff58c c158b9e0
+> 1 2 1 2 0 5 3f598404 3f800000 421807f0 41bff58c c158b9e0 0 0 0 0 0
+listener 42142010 c2977e56 c29a5366 3f7986d2 3f2b532d 3f08cc84 3f0a76a6 3dd94030 3e8b9878
+> 6 0 0 0 0 0 42142010 c2977e56 c29a5366 3f7986d2 3f2b532d 3f08cc84 3f0a76a6 3dd94030 3e8b9878 0
+playmusic theme
+> 1 11 2 0 0 6 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+walk 2 3f92c7a4 3f000771 0 0
+= 0
+walk 2 3fb9e8cf 3edafe16 1 0
+= 0
+walk 2 3fd32157 3eb04403 1 0
+= 0
+walk 2 3ff2812d 3efb6300 1 0
+= 1
+walk 2 3ff380a8 3ee70870 0 0
+= 0
+walk 2 4006971e 3ec5a77e 0 0
+= 0
+play3d pickup 0 3f800000 42708f30 4252db18 c26b5b1c
+> 1 1 1 2 0 7 0 3f800000 42708f30 4252db18 c26b5b1c 0 0 0 0 0
+render 2560
+scene -
+= -
+scene -
+= -
+delay 4024ee62c0a85feb 4070af5a3c279486 thunder2 3ea632d4 3f4bde9a
+= 1
+delay 40242d6214498688 c014000000000000 thunder2 3f2102a0 3f59cc09
+= 2
+scene menu
+= -
+scene menu
+= -
+render 5632
+event mob/cow none 1 428fde72 c2a88e56 c18c6c58 3f74efc3
+= 0
+listener c25b49f0 42aafda4 c284b63e 3f74941c 3ef59138 3d94c100 3f41a464 3f5f499f 3f383cb2
+> 6 0 0 0 0 0 c25b49f0 42aafda4 c284b63e 3f74941c 3ef59138 3d94c100 3f41a464 3f5f499f 3f383cb2 0
+event mob/cow death 0 c2b020d3 c29bebf3 c2bc1080 3f8ac460
+= 0
+due 4025f5748e0ad0ae
+> 1 5 3 0 1 8 3f2102a0 3f59cc09 0 0 0 0 0 0 0 0
+= 1
+emitter pickup c0eb1990 c03b59e0 c1c720fc 3ea4b2ba 3b0b7200
+emitters 3d8bbd03 0 0 0
+emitters 3df9aa6f 0 0 0
+emitters 3d509d10 0 0 0
+emitters 3d698653 0 0 0
+walk 2 4009e71e 3ed540e2 0 0
+= 0
+walk 2 40148c28 3f1ae86a 0 0
+= 0
+walk 2 4018bdc5 3f19b083 1 0
+= 0
+walk 2 402bfe28 3f46826d 1 0
+= 0
+walk 2 402f2716 3f64d36e 1 0
+= 0
+walk 2 4040b56e 3f692a38 1 0
+= 0
+scene menu
+= -
+scene menu
+= -
+walk 1 3ea4ef33 3d7e2307 1 1
+= 0
+walk 1 3ee7aa48 bd191c63 1 0
+= 0
+walk 1 3f0e7e41 3d627c37 0 0
+= 0
+walk 1 3f4bcfde bc501f14 1 0
+= 0
+walk 1 3f8b3812 3e4c9f01 1 0
+= 1
+walk 1 3fa41ae0 3e9d1692 1 0
+= 0
+event mob/silent step 0 c28d033e 41cbd578 c18b378c 3f5d283b
+= 0
+event block/grass none 1 c2ac302a c24d749e 41f5c360 3fa27b96
+= 0
+render 5376
+walk 2 404c4fc2 3f62d2f2 1 0
+= 0
+walk 2 4054d131 3f514f6e 1 0
+= 0
+walk 2 40673aa9 3f3e9001 0 0
+= 1
+walk 2 40685908 3f374b84 0 0
+= 0
+walk 2 407cb171 3f57c368 1 0
+= 0
+walk 2 40844231 3f6072de 0 0
+= 0
+walkreset 2
+scene menu
+= -
+scene menu
+= -
+environment 3f800000 0
+emitter pickup 422e73a8 c218b067 c2bdebf7 3eab41d8 3f278f19
+emitters 3e07ecae 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 9 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3d8a2423 4090000000000000 8000000000000000 c090000000000000
+emitters 3d3b79e7 4090000000000000 8000000000000000 c090000000000000
+emitters 3d5e3b13 0 8000000000000000 0
+event block/stone step 0 c1a2ea20 c1fd81e0 426a52a0 becccccd
+= 0
+scene menu
+= -
+scene menu
+= -
+stop 4 3f09e8e5
+> 2 0 0 0 0 4 3f09e8e5 0 0 0 0 0 0 0 0 0
+event block/stone hurt 1 422c2398 42383710 c23510e8 3f2c1015
+= 0
+play3d pickup 3f363e4a 3f800000 c0ba5ba0 c2059792 c28142d4
+> 1 1 1 2 0 10 3f363e4a 3f800000 c0ba5ba0 c2059792 c28142d4 0 0 0 0 0
+due 4026c03bed7a50d7
+> 1 5 3 0 1 11 3ea632d4 3f4bde9a 0 0 0 0 0 0 0 0
+= 1
+loop rain 3f1f9917
+> 3 0 0 0 0 3 3f1f9917 3d4ccccd 0 0 0 0 0 0 0 0
+scene menu
+= -
+scene menu
+= -
+play craft 2 3f445514 3f9ab540 1 1 2 421db6bc 42b6ac86 c2302750
+> 1 2 2 3 2 12 3f445514 3f9ab540 421db6bc 42b6ac86 c2302750 0 0 0 0 0
+= 12
+play craft 4 3e051ef0 3f047543 0 0 2 42aa9092 c2865bf4 c12ec358
+> 1 2 4 0 2 13 3e051ef0 3f047543 42aa9092 c2865bf4 c12ec358 0 0 0 0 0
+= 13
+loop rain 3eb33333
+> 3 0 0 0 0 3 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+walk 0 3ea1d2d9 bcff8e4e 1 0
+= 0
+walk 0 3f083065 3bbe54e8 1 0
+= 0
+walk 0 3f1fb069 bdb654be 1 0
+= 0
+walk 0 3f2b139e 3db6933e 0 0
+= 1
+walk 0 3f359b8b 3d08ecbf 1 0
+= 0
+walk 0 3f49ff2c 3e21d95a 1 0
+= 0
+scene menu
+= -
+scene menu
+= -
+play3d craft 3e840d16 3f800000 42bb1f56 c1d9666c 4291de3a
+> 1 2 1 2 0 14 3e840d16 3f800000 42bb1f56 c1d9666c 4291de3a 0 0 0 0 0
+loop rain 3eb33333
+walk 1 3fb5188f 3e85f9cd 1 0
+= 0
+walk 1 3fc308f5 3ed72c3e 1 0
+= 0
+walk 1 3feeee7d 3ef7b41a 1 0
+= 1
+walk 1 40097bf6 3f1864ca 1 0
+= 0
+walk 1 401d0b86 3f477d30 0 0
+= 0
+walk 1 4030b34f 3f83082c 1 0
+= 1
+loop rain 3eb33333
+listener c28f13d2 42c38f74 4267b26c 3f1e5bd6 3f5d93d0 3e876e06 3f44d826 3f40f95b 3f637628
+> 6 0 0 0 0 0 c28f13d2 42c38f74 4267b26c 3f1e5bd6 3f5d93d0 3e876e06 3f44d826 3f40f95b 3f637628 0
+listener c261d0c7 42bca242 42af5530 3f3a64fc 3e97926e 3f0f911e 3e877478 3d959f68 3f69fb1e
+> 6 0 0 0 0 0 c261d0c7 42bca242 42af5530 3f3a64fc 3e97926e 3f0f911e 3e877478 3d959f68 3f69fb1e 0
+emitters 3e28c8b5 0 8000000000000000 0
+> 1 1 1 2 0 15 3b0b7200 3f800000 c0eb1990 c03b59e0 c1c720fc 0 0 0 0 0
+> 1 1 1 2 0 16 3f278f19 3f800000 422e73a8 c218b067 c2bdebf7 0 0 0 0 0
+emitters 3e424dfe 0 8000000000000000 0
+emitters 3e2d07d0 0 8000000000000000 0
+> 1 1 1 2 0 17 3b0b7200 3f800000 c0eb1990 c03b59e0 c1c720fc 0 0 0 0 0
+> 1 1 1 2 0 18 3f278f19 3f800000 422e73a8 c218b067 c2bdebf7 0 0 0 0 0
+emitters 3d8f26fb 0 8000000000000000 0
+environment 3f800000 0
+scene menu
+= -
+scene menu
+= -
+loop rain becccccd
+> 3 0 0 0 0 3 0 3d4ccccd 0 0 0 0 0 0 0 0
+walk 1 4045e51e 3f843f64 0 0
+= 0
+walk 1 4055899d 3f887eda 1 0
+= 0
+walk 1 405775ba 3f88ab83 1 0
+= 0
+walk 1 40653ea4 3f8f0783 0 0
+= 0
+walk 1 406eb2c1 3f8d5860 1 1
+= 0
+walk 1 407087fa 3f9fc375 1 0
+= 1
+due 4026ef0ca907ec04
+= 0
+delay 4026bcc7ae927ff2 4083985aeca26a5c thunder1 3f45dc52 3f4a3e2a
+= 1
+playmusic theme
+> 2 0 0 0 0 6 3e19999a 0 0 0 0 0 0 0 0 0
+> 1 11 2 0 0 19 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+event block/stone hit 0 c28b9fb6 c292d39a c21f2219 3f815b94
+> 1 6 1 0 0 20 3ecef8ed 3f1263cb 0 0 0 0 0 0 0 0
+= 1
+scene menu
+= -
+scene menu
+= -
+environment 3eb33333 44960000
+> 7 0 0 0 0 0 3eb33333 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 1 0 0 0 3f800000 44960000 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 3 0 0 0 3f800000 44960000 3d4ccccd 0 0 0 0 0 0 0
+event block/stone hurt 0 41922424 41f910f0 c2718eea 3f38950d
+= 0
+stopmusic
+> 2 0 0 0 0 19 3e19999a 0 0 0 0 0 0 0 0 0
+musicplaying
+= 0
+event mob/cow none 0 417ef498 425eb4ec 422d6600 3f3545df
+= 0
+event block/grass none 0 4291bec8 c14d35e0 bf442000 3f33ebb2
+= 0
+event block/stone hurt 1 4287c07c c10da148 c254ec28 3fa31dba
+= 0
+loop rain 3eb33333
+> 3 0 0 0 0 3 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+walk 2 408acceb 3f59505e 0 0
+= 0
+walk 2 408da0a1 3f6c43c9 1 0
+= 0
+walk 2 40954003 3f6d9da2 0 0
+= 0
+walk 2 4097cfc3 3f8c0e7f 1 0
+= 0
+walk 2 409c4deb 3f8a97e3 1 0
+= 0
+walk 2 40a36af0 3f9088e0 1 0
+= 0
+play3d pickup 0 3f800000 419b17f4 42b98aa6 c184cd64
+> 1 1 1 2 0 21 0 3f800000 419b17f4 42b98aa6 c184cd64 0 0 0 0 0
+play craft 4 3fcccccd 3fa7b015 1 0 1 414ef010 c1f2c77c c18ad328
+> 1 2 4 2 1 22 3fcccccd 3fa7b015 414ef010 c1f2c77c c18ad328 0 0 0 0 0
+= 22
+walk 0 3f4dae61 3e6ebcde 1 0
+= 0
+walk 0 3f8bbb12 3e62ba56 1 0
+= 1
+walk 0 3f9aa151 3eadddd3 1 0
+= 0
+walk 0 3fb28d49 3ec076a5 1 0
+= 0
+walk 0 3fb81014 3ee66434 0 1
+= 0
+walk 0 3fe09b84 3f0c42a5 1 0
+= 1
+emitters 3d875cfa 0 8000000000000000 0
+emitters 3d22c33a 0 8000000000000000 0
+emitters 3e185115 0 8000000000000000 0
+> 1 1 1 2 0 23 3b0b7200 3f800000 c0eb1990 c03b59e0 c1c720fc 0 0 0 0 0
+emitters 3e2ba022 0 8000000000000000 0
+> 1 1 1 2 0 24 3f278f19 3f800000 422e73a8 c218b067 c2bdebf7 0 0 0 0 0
+event mob/cow death 1 c2ace8dd c1474120 42b9ee2e 3f862fec
+= 0
+play3d pickup 3f244d5e 3f800000 c0e55660 c1daf928 c28af2ca
+> 1 1 1 2 0 25 3f244d5e 3f800000 c0e55660 c1daf928 c28af2ca 0 0 0 0 0
+due 4027bb23e2a04e2c
+= 0
+play3d craft becccccd 3f800000 4197fba0 c29bfcec 427caab8
+> 1 2 1 2 0 26 0 3f800000 4197fba0 c29bfcec 427caab8 0 0 0 0 0
+play3d pickup 3ed1da08 3f800000 429bd68c 41693180 c2954f68
+> 1 1 1 2 0 27 3ed1da08 3f800000 429bd68c 41693180 c2954f68 0 0 0 0 0
+listener 4248a354 417f22d8 c2a2ab36 3f4acbef 3f712fb5 3f09da06 3d33e820 3eb8a74a 3e1363c4
+> 6 0 0 0 0 0 4248a354 417f22d8 c2a2ab36 3f4acbef 3f712fb5 3f09da06 3d33e820 3eb8a74a 3e1363c4 0
+walk 0 3fe3f999 3ee39f38 1 0
+= 0
+walk 0 3ffdafbd 3f131eb2 1 0
+= 0
+walk 0 400d80b9 3f382a5d 1 0
+= 1
+walk 0 40198685 3f27c132 1 0
+= 0
+walk 0 40251120 3f4df5a6 1 0
+= 1
+walk 0 40365306 3f7c9ace 1 0
+= 0
+walkreset 0
+delay 402779d1144d22a9 4074bdbd2981ebd3 thunder1 3eaffad0 3f6555b7
+= 2
+walk 1 4072c47d 3fb5b516 1 1
+= 0
+walk 1 407a5081 3fca21e3 1 0
+= 0
+walk 1 407c81c6 3fd33912 1 0
+= 0
+walk 1 407e8784 3fdd0265 0 0
+= 0
+walk 1 4081eda6 3fdbeaa7 1 0
+= 0
+walk 1 40824984 3ff39a80 0 1
+= 0
+walk 1 4086332b 4008a12f 1 0
+= 0
+walk 1 40898aa1 40101800 0 0
+= 0
+walk 1 408a24d2 401366e7 1 0
+= 1
+walk 1 408c6d7e 400f1344 1 0
+= 0
+walk 1 4095408d 4009f2aa 1 0
+= 0
+walk 1 409c970e 40100c98 0 0
+= 0
+play3d craft 3f68a4d2 3f800000 c1a9b844 c1eb7294 c1613af0
+> 1 2 1 2 0 28 3f68a4d2 3f800000 c1a9b844 c1eb7294 c1613af0 0 0 0 0 0
+play3d craft 7fc00000 3f800000 c1919b70 c2691556 c2a4a5e2
+> 1 2 1 2 0 29 0 3f800000 c1919b70 c2691556 c2a4a5e2 0 0 0 0 0
+render 256
+event block/stone hit 1 42903702 4296c074 4130ced8 3eb9d0f4
+> 1 6 1 2 0 30 3e14a72a 3f0675a1 42903702 4296c074 4130ced8 0 0 0 0 0
+= 1
+play3d craft 3effa98a 3f800000 c2781722 40999190 c2a18b73
+> 1 2 1 2 0 31 3effa98a 3f800000 c2781722 40999190 c2a18b73 0 0 0 0 0
+play2d thunder2 7fc00000 3f391518
+> 1 5 1 0 0 32 0 3f391518 0 0 0 0 0 0 0 0
+due 4027dd4206b5b008
+= 0
+due 402862d5298ecb3e
+= 0
+scene menu
+= -
+scene menu
+= -
+loop rain 3eb33333
+listener c2a38e34 4163a888 c049fca0 3f1eed87 3f4a6ec6 3f227473 3edcdac0 3f6525a0 3f4e742e
+> 6 0 0 0 0 0 c2a38e34 4163a888 c049fca0 3f1eed87 3f4a6ec6 3f227473 3edcdac0 3f6525a0 3f4e742e 0
+due 40289f229a2ffdd8
+= 0
+play2d thunder2 3f6563c4 3f39a803
+> 1 5 1 0 0 33 3f6563c4 3f39a803 0 0 0 0 0 0 0 0
+listener c29a00a4 42903e0c c20e3542 3efd4c6a 3e47cbc4 3e1305a4 3f166ce1 3ec4c494 3ed5574c
+> 6 0 0 0 0 0 c29a00a4 42903e0c c20e3542 3efd4c6a 3e47cbc4 3e1305a4 3f166ce1 3ec4c494 3ed5574c 0
+scene menu
+= -
+scene menu
+= -
+stop 22 0
+> 2 0 0 0 0 22 0 0 0 0 0 0 0 0 0 0
+play2d pickup 3eb86baa 3f7142b5
+> 1 1 1 0 0 34 3eb86baa 3f7142b5 0 0 0 0 0 0 0 0
+event mob/silent place 1 3ef86a00 c15af8e0 c27c5b1a 3f20191b
+= 0
+stopmusic
+musicplaying
+= 0
+play3d pickup 7fc00000 3f800000 410085c0 c2abd5a3 c212a56e
+> 1 1 1 2 0 35 0 3f800000 410085c0 c2abd5a3 c212a56e 0 0 0 0 0
+play2d thunder1 3de652d8 3f32acd1
+> 1 4 1 0 0 36 3de652d8 3f32acd1 0 0 0 0 0 0 0 0
+event mob/silent hurt 1 c2046dc6 42502704 41992710 3f12edb7
+= 0
+scene -
+= -
+scene -
+= -
+musicon 0
+scene -
+= -
+scene -
+= -
+musicon 1
+scene -
+= -
+scene -
+= -
+event block/stone none 0 41829e30 c20272f2 41b67ff8 3d6e0280
+= 0
+play craft 4 3f33e19f 3f4eac76 0 0 2 41232080 c281d9be c1f84aa0
+> 1 2 4 0 2 37 3f33e19f 3f4eac76 41232080 c281d9be c1f84aa0 0 0 0 0 0
+= 37
+loop rain 3e579c18
+> 3 0 0 0 0 3 3e579c18 3d4ccccd 0 0 0 0 0 0 0 0
+walk 0 40480e93 3f8ac71a 1 0
+= 0
+walk 0 4057ce56 3f899200 1 1
+= 0
+walk 0 40648f05 3f9979a1 1 0
+= 0
+walk 0 4064f49a 3faaf787 1 0
+= 0
+walk 0 40a2d602 401345fc 1 0
+= 0
+walk 0 40abbfff 401d7be5 1 0
+= 1
+walk 1 40a30e13 40157dc6 0 0
+= 0
+walk 1 40aafcd7 4013c3a1 1 0
+= 1
+walk 1 40b35155 401485ad 0 0
+= 0
+walk 1 40bbe956 401d8dc2 1 0
+= 0
+walk 1 40c67351 402b0e37 1 0
+= 1
+walk 1 40cf78da 4033601a 1 0
+= 0
+play2d thunder1 0 3fb95534
+> 1 4 1 0 0 38 0 3fb95534 0 0 0 0 0 0 0 0
+event mob/silent place 1 c239a610 421aaeac c1916200 3f56d2a3
+= 0
+render 4352
+play3d craft 3f5c2293 3f800000 c2bd94a7 c1fd88dc c218a435
+> 1 2 1 2 0 39 3f5c2293 3f800000 c2bd94a7 c1fd88dc c218a435 0 0 0 0 0
+event mob/cow none 1 42456a48 c29c704e c10912f8 3f823b68
+= 0
+stop 37 3e080da8
+> 2 0 0 0 0 37 3e080da8 0 0 0 0 0 0 0 0 0
+event mob/silent break 1 4096c380 c24344fd 4205f6e4 3f8f7bba
+= 0
+render 2816
+due 4029ba4dde154b43
+> 1 4 3 0 1 40 3eaffad0 3f6555b7 0 0 0 0 0 0 0 0
+= 1
+play craft 2 3f108dfd 3f36ca75 1 0 2 c297722e 4291f730 41cde040
+> 1 2 2 2 2 41 3f108dfd 3f36ca75 c297722e 4291f730 41cde040 0 0 0 0 0
+= 41
+due 402a1943a48a2f7e
+= 0
+scene -
+= -
+scene -
+= -
+play2d pickup 3efa6efc 3f8f2685
+> 1 1 1 0 0 42 3efa6efc 3f8f2685 0 0 0 0 0 0 0 0
+musicon 1
+scene battle
+wants b1 /songs/b1.ogg
+> 1 12 2 0 0 43 3f800000 3f800000 0 0 0 0 0 0 0 0
+= battle
+scene battle
+= battle
+stop 41 3f372e9e
+> 2 0 0 0 0 41 3f372e9e 0 0 0 0 0 0 0 0 0
+event block/grass none 1 42366c58 c249f037 c2893478 3e9f29b6
+= 0
+event mob/silent hurt 1 c2994cce c2595043 4282f9c8 3f27976d
+= 0
+walk 1 40d8862a 40331220 1 0
+= 0
+walk 1 40e04daa 40409945 0 0
+= 1
+walk 1 40e8f61a 404a73aa 1 1
+= 0
+walk 1 40f0c90a 4055d264 1 0
+= 0
+walk 1 40f12f1f 405119a4 1 0
+= 0
+walk 1 40fadb68 404f6d6c 1 0
+= 0
+event block/stone place 0 423deef0 426fde60 c26271ff 3f5e7f53
+= 0
+play craft 0 0 3f9cf222 1 0 1 42263938 c2a284a8 c2846720
+> 1 2 0 2 1 44 0 3f9cf222 42263938 c2a284a8 c2846720 0 0 0 0 0
+= 44
+stop 44 3e7b4830
+> 2 0 0 0 0 44 3e7b4830 0 0 0 0 0 0 0 0 0
+play2d craft becccccd 3f9c3fc6
+> 1 2 1 0 0 45 0 3f9c3fc6 0 0 0 0 0 0 0 0
+event mob/cow death 0 c287e186 c1ce68ac 425393a8 3f8459b0
+= 0
+emitter pickup c120ed38 4207b644 420ef594 3f7d1fcb 3edb348c
+emitters 3d1cdbf0 c090000000000000 8000000000000000 4090000000000000
+emitters 3e27233a c090000000000000 8000000000000000 4090000000000000
+> 1 1 1 2 0 46 3b0b7200 3f800000 447e29cd c03b59e0 c4831c84 0 0 0 0 0
+emitters 3d91cf15 c090000000000000 8000000000000000 4090000000000000
+emitters 3d82d563 c090000000000000 8000000000000000 4090000000000000
+> 1 1 1 2 0 47 3f278f19 3f800000 4485739d c218b067 c48bdebf 0 0 0 0 0
+musicplaying
+= 1
+play2d rain 3eef197a 3f87ed55
+> 1 3 1 0 0 48 3eef197a 3f87ed55 0 0 0 0 0 0 0 0
+play3d craft 7fc00000 3f800000 42af4638 41710198 42892b76
+> 1 2 1 2 0 49 0 3f800000 42af4638 41710198 42892b76 0 0 0 0 0
+play craft 0 39e26800 3f9de81b 1 0 0 c2c6d922 424b9078 c2c37daf
+> 1 2 0 2 0 50 39e26800 3f9de81b c2c6d922 424b9078 c2c37daf 0 0 0 0 0
+= 50
+stop 50 3f30a1de
+> 2 0 0 0 0 50 3f30a1de 0 0 0 0 0 0 0 0 0
+render 2048
+play craft 4 3f583e86 3f58fde0 0 1 1 42230a90 41f64fb8 c2b9a3a7
+> 1 2 4 1 1 51 3f583e86 3f58fde0 42230a90 41f64fb8 c2b9a3a7 0 0 0 0 0
+= 51
+due 402a4a289310880e
+= 0
+event mob/cow hit 1 42430ab4 c2744896 42c1b16c 3f59dd9f
+= 0
+loop rain 3f13e757
+> 3 0 0 0 0 3 3f13e757 3d4ccccd 0 0 0 0 0 0 0 0
+stop 51 0
+> 2 0 0 0 0 51 0 0 0 0 0 0 0 0 0 0
+play2d thunder1 3f73f69f 3f99457e
+> 1 4 1 0 0 52 3f73f69f 3f99457e 0 0 0 0 0 0 0 0
+scene -
+> 2 0 0 0 0 43 3e19999a 0 0 0 0 0 0 0 0 0
+= -
+scene -
+= -
+walk 1 40ffe990 405e6e82 0 0
+= 1
+walk 1 410003b3 4067d578 1 0
+= 0
+walk 1 410212a4 4073ad11 0 0
+= 0
+walk 1 41078a5f 4073a0e6 1 0
+= 0
+walk 1 410cc67d 407c57bb 1 1
+= 0
+walk 1 410d9424 40813e92 1 0
+= 0
+listener c1284300 c2231981 c1f426a8 3e8627b2 3ee1d452 3e636ef4 3eb81192 3e269d5c 3f15769a
+> 6 0 0 0 0 0 c1284300 c2231981 c1f426a8 3e8627b2 3ee1d452 3e636ef4 3eb81192 3e269d5c 3f15769a 0
+delay 402994a679e1e498 406d52fd9b50c088 thunder1 3f1c5ed1 3f7ea8af
+= 1
+loop rain 3eb33333
+> 3 0 0 0 0 3 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+listener c2860196 41811270 c200d660 3eb7b90c 3e869cd0 3d8b9fe8 3f2d70a8 3f5d8cc3 3f3b73d3
+> 6 0 0 0 0 0 c2860196 41811270 c200d660 3eb7b90c 3e869cd0 3d8b9fe8 3f2d70a8 3f5d8cc3 3f3b73d3 0
+play3d craft becccccd 3f800000 c2a91177 c1d57490 420588ac
+> 1 2 1 2 0 53 0 3f800000 c2a91177 c1d57490 420588ac 0 0 0 0 0
+event mob/silent hit 1 c0a62c10 4211a6b4 420fad10 3ea3e8aa
+= 0
+scene unknown
+= -
+scene unknown
+= -
+scene battle
+> 1 12 2 0 0 54 3f800000 3f800000 0 0 0 0 0 0 0 0
+= battle
+scene battle
+= battle
+scene battle
+= battle
+scene battle
+= battle
+musicplaying
+= 1
+event block/stone hit 1 426aeed0 42762550 c11ed040 3f219e79
+> 1 6 1 2 0 55 3e814b94 3f0365e6 426aeed0 42762550 c11ed040 0 0 0 0 0
+= 1
+play2d pickup 3f061e40 3f8a67ec
+> 1 1 1 0 0 56 3f061e40 3f8a67ec 0 0 0 0 0 0 0 0
+due 402b468b819340fe
+> 1 4 3 0 1 57 3f45dc52 3f4a3e2a 0 0 0 0 0 0 0 0
+= 1
+musicplaying
+= 1
+musicvolume 3b215240
+> 7 0 2 0 0 0 3b215240 0 3d4ccccd 0 0 0 0 0 0 0
+= 3b215240
+listener 424909c4 c1857d50 4230f8b8 3e0e5768 3e9ec110 3f7395cb 3ea8e390 3f5e643e 3ecce484
+> 6 0 0 0 0 0 424909c4 c1857d50 4230f8b8 3e0e5768 3e9ec110 3f7395cb 3ea8e390 3f5e643e 3ecce484 0
+due 402be5c8b3d01bb7
+= 0
+event mob/cow place 1 42b96f6c c2608206 c2ad2fd6 3f98626a
+= 0
+loop rain 3d1c5090
+> 3 0 0 0 0 3 3d1c5090 3d4ccccd 0 0 0 0 0 0 0 0
+delay 402aebcffd21a382 c014000000000000 thunder2 3ef28e96 3f55634f
+= 1
+loop rain 3edea1d2
+> 3 0 0 0 0 3 3edea1d2 3d4ccccd 0 0 0 0 0 0 0 0
+play2d rain 3d9aca80 3fb640e8
+> 1 3 1 0 0 58 3d9aca80 3fb640e8 0 0 0 0 0 0 0 0
+play2d pickup 3eaa4642 3f80d3c6
+> 1 1 1 0 0 59 3eaa4642 3f80d3c6 0 0 0 0 0 0 0 0
+walk 2 40a4437d 3fabc7f8 1 0
+= 0
+walk 2 40adac43 3fc4a087 1 0
+= 0
+walk 2 40c487d6 4039280a 1 0
+= 0
+walk 2 40cb30dc 4037b09d 1 0
+= 0
+walk 2 40d02703 40362a09 1 0
+= 1
+walk 2 40d6bb91 40346e6e 1 0
+= 0
+master bdb70a67
+> 7 0 0 0 0 0 0 0 3d4ccccd 0 0 0 0 0 0 0
+= 0
+walk 2 40dda15c 403bea66 1 0
+= 0
+walk 2 40e75c95 4039fdfc 1 0
+= 0
+walk 2 40ea7fa6 4042d6fd 1 1
+= 0
+walk 2 40f09644 40507c64 1 0
+= 0
+walk 2 40f40168 404f7902 1 0
+= 0
+walk 2 40f7e721 404956f5 1 0
+= 0
+stop 0 37be0000
+play3d craft 3f359af2 3f800000 41878f40 4193f250 c29c97e2
+> 1 2 1 2 0 60 3f359af2 3f800000 41878f40 4193f250 c29c97e2 0 0 0 0 0
+walk 2 40feade5 40526ace 1 0
+= 0
+walk 2 4102b84c 405b8b31 1 0
+= 1
+walk 2 41032930 4060fa66 0 0
+= 0
+walk 2 4105b3b0 4060692c 1 0
+= 0
+walk 2 4108f47a 406dc097 1 0
+= 0
+walk 2 4115f7fe 404a04ec 1 0
+= 0
+due 402cf78f0e6b5bc2
+> 1 5 3 0 1 61 3ef28e96 3f55634f 0 0 0 0 0 0 0 0
+= 1
+play2d thunder1 3f64755b 3f3d6ffc
+> 1 4 1 0 0 62 3f64755b 3f3d6ffc 0 0 0 0 0 0 0 0
+play2d pickup 3f1422b9 3f13e0f3
+> 1 1 1 0 0 63 3f1422b9 3f13e0f3 0 0 0 0 0 0 0 0
+master 3f4bfa4c
+> 7 0 0 0 0 0 3e8ec8cf 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f4bfa4c
+walk 0 40af4aaf 4022341e 1 0
+= 0
+walk 0 40b2d7e0 4030c8e4 1 0
+= 0
+walk 0 40d0e264 401b6180 1 0
+= 1
+walk 0 40db58ff 40160cd0 1 0
+= 0
+walk 0 40e30ce6 40190a39 1 0
+= 1
+walk 0 40ea24b0 4023f802 1 0
+= 0
+event mob/silent hit 0 42a09452 4210b794 42825d42 3f959947
+= 0
+master 3f55fbeb
+> 7 0 0 0 0 0 3e95c9f1 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f55fbeb
+loop rain 3f10e68d
+> 3 0 0 0 0 3 3f10e68d 3d4ccccd 0 0 0 0 0 0 0 0
+loop rain 7fc00000
+> 3 0 0 0 0 3 0 3d4ccccd 0 0 0 0 0 0 0 0
+event mob/silent none 1 c2a2be36 42a0f25e 42b32404 3f5c9fb7
+= 0
+play3d pickup 3f089832 3f800000 402705c0 c2c62c18 c25e2553
+> 1 1 1 2 0 64 3f089832 3f800000 402705c0 c2c62c18 c25e2553 0 0 0 0 0
+delay 402cc6c4d2d9020c 406697d53fc37f8b thunder2 3ec13d4e 3f525101
+= 1
+event mob/silent hit 1 424d48a4 41375d68 3fdb06c0 3f9a07fe
+= 0
+due 402e24b7789b3e64
+> 1 5 3 0 1 65 3ec13d4e 3f525101 0 0 0 0 0 0 0 0
+= 1
+play2d thunder1 3e21b110 3f54b09a
+> 1 4 1 0 0 66 3e21b110 3f54b09a 0 0 0 0 0 0 0 0
+listener c2b2147f 41ab6978 422ed0b8 3f155dbe 3ee43918 3e7c7830 3f44f6ab 3e9b5332 3f38086f
+> 6 0 0 0 0 0 c2b2147f 41ab6978 422ed0b8 3f155dbe 3ee43918 3e7c7830 3f44f6ab 3e9b5332 3f38086f 0
+play3d craft 3f453d1d 3f800000 c28ebfaf c2808d0c 42a4737a
+> 1 2 1 2 0 67 3f453d1d 3f800000 c28ebfaf c2808d0c 42a4737a 0 0 0 0 0
+musicplaying
+= 1
+musicplaying
+= 1
+event block/grass death 1 422b91a8 3e9c5c00 42944e4c 3f14633f
+= 0
+event mob/silent place 1 42582c74 c2821a0b c1fec230 3f33b4bc
+= 0
+musicplaying
+= 1
+scene battle
+= battle
+scene battle
+= battle
+play2d craft 3f5f64d0 3f550c04
+> 1 2 1 0 0 68 3f5f64d0 3f550c04 0 0 0 0 0 0 0 0
+walk 1 410fde99 4083fced 0 0
+= 1
+walk 1 4115162e 4088e59e 1 0
+= 0
+walk 1 4116f833 408e8e1c 0 0
+= 0
+walk 1 4119eb9c 40932db9 1 0
+= 0
+walk 1 411e31ef 4095ae9c 0 1
+= 0
+walk 1 411eaf6b 409a9cc7 1 0
+= 1
+delay 402de42a09c71905 4084ae5de643c009 thunder2 3f226d06 3f5a00c1
+= 1
+loop rain 7fc00000
+event block/grass hit 1 c28d10c8 c2975937 41c0b784 3f92227e
+= 0
+stop 0 3e986f74
+due 402f3b564f8d0c5d
+= 0
+due 403015dd7c02a9ae
+= 0
+event mob/cow hit 0 c225c6e7 c28f1a26 422a73d4 3ef32342
+= 0
+walk 0 40f26c73 402e0486 1 1
+= 0
+walk 0 4110567f 407dff19 1 0
+= 0
+walk 0 411465b9 4083a43f 0 0
+= 1
+walk 0 4114fb5b 4080a15e 0 0
+= 0
+walk 0 4118c882 40810df5 1 0
+= 0
+walk 0 41196c29 40807731 1 0
+= 0
+play2d thunder2 becccccd 3fab9404
+> 1 5 1 0 0 69 0 3fab9404 0 0 0 0 0 0 0 0
+walk 2 41161a06 4058309a 0 0
+= 0
+walk 2 411a859b 405b67fb 1 0
+= 1
+walk 2 411efc27 4067b7ed 1 0
+= 0
+walk 2 41200e88 4069bdac 1 0
+= 0
+walk 2 41225736 4071b6d9 1 0
+= 0
+walk 2 4126bb28 407df472 1 0
+= 0
+listener 41ea3cb0 428d194e 4296c0bc 3f1b3537 3e29e508 3f1003a1 3d095d90 3d05cdc0 3f198cc9
+> 6 0 0 0 0 0 41ea3cb0 428d194e 4296c0bc 3f1b3537 3e29e508 3f1003a1 3d095d90 3d05cdc0 3f198cc9 0
+event block/stone step 0 42a27dec 418992c8 c19db2cc 3f2d3cb6
+= 0
+play2d thunder2 3f2ff3bf 3f443bf3
+> 1 5 1 0 0 70 3f2ff3bf 3f443bf3 0 0 0 0 0 0 0 0
+play3d craft 3e269444 3f800000 c28960de 424a9554 428ecb7c
+> 1 2 1 2 0 71 3e269444 3f800000 c28960de 424a9554 428ecb7c 0 0 0 0 0
+walk 0 411ca079 40853f86 1 0
+= 1
+walk 0 4121035e 4087d42d 1 0
+= 0
+walk 0 41254e9b 408fa0c2 0 0
+= 1
+walk 0 41288ee9 409731f5 1 0
+= 0
+walk 0 412b7507 409d90b4 1 0
+= 1
+walk 0 412e0ccb 40a3e799 0 0
+= 0
+event mob/cow death 0 c289a20f 42a9c084 42771014 3f434427
+= 0
+scene battle
+= battle
+scene battle
+= battle
+walk 2 412941c7 407bc68b 1 0
+= 0
+walk 2 412c574c 40857c84 1 1
+= 0
+walk 2 412fbef0 40853d02 0 0
+= 0
+walk 2 41301476 4081e6df 1 0
+= 0
+walk 2 41319955 4085bb2d 1 0
+= 0
+walk 2 41324256 40838ef5 0 0
+= 0
+event mob/cow hit 0 42521664 c1973154 c28e2883 3f78eceb
+= 0
+render 1024
+emitters 3e397b96 c090000000000000 8000000000000000 4090000000000000
+emitters 3db962bd 4090000000000000 c090000000000000 c090000000000000
+> 1 1 1 2 0 72 3b0b7200 3f800000 c480eb1a 447f44a6 4479c6f8 0 0 0 0 0
+emitters 3e1f8fae 4090000000000000 c090000000000000 c090000000000000
+> 1 1 1 2 0 73 3f278f19 3f800000 c47518c6 447674fa 44684281 0 0 0 0 0
+emitters 3d81f60f 4090000000000000 c090000000000000 c090000000000000
+scene empty
+> 2 0 0 0 0 54 3e19999a 0 0 0 0 0 0 0 0 0
+= -
+scene empty
+= -
+emitters 3e09d71c 0 8000000000000000 c090000000000000
+> 1 1 1 2 0 74 3b0b7200 3f800000 c0eb1990 c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3d3eb960 0 8000000000000000 c090000000000000
+> 1 1 1 2 0 75 3edb348c 3f800000 c120ed38 4207b644 448477ad 0 0 0 0 0
+emitters 3e34abbf 0 8000000000000000 c090000000000000
+> 1 1 1 2 0 76 3f278f19 3f800000 422e73a8 c218b067 44684281 0 0 0 0 0
+emitters 3dcb72a7 0 8000000000000000 c090000000000000
+> 1 1 1 2 0 77 3b0b7200 3f800000 c0eb1990 c03b59e0 4479c6f8 0 0 0 0 0
+walk 0 412f59c3 40a0dc85 0 0
+= 0
+walk 0 413021d2 40a2e52d 1 0
+= 1
+walk 0 4131ff50 40a1ceed 1 0
+= 0
+walk 0 41360b0c 40a336b6 1 0
+= 0
+walk 0 413b8319 40a14dbc 1 0
+= 1
+walk 0 413d03c0 40a6eb65 1 0
+= 0
+play3d craft 3ed9170a 3f800000 42a37dbe 41c2f22c c2b96d50
+> 1 2 1 2 0 78 3ed9170a 3f800000 42a37dbe 41c2f22c c2b96d50 0 0 0 0 0
+play3d craft becccccd 3f800000 409e27b0 4229fb4c 40fb30d0
+> 1 2 1 2 0 79 0 3f800000 409e27b0 4229fb4c 40fb30d0 0 0 0 0 0
+play craft 4 becccccd 3f439163 0 0 0 42c490f0 c2526ac6 42b79b30
+> 1 2 4 0 0 80 0 3f439163 42c490f0 c2526ac6 42b79b30 0 0 0 0 0
+= 80
+event mob/cow death 1 41a68b04 c289a3a8 428b49ae 3fcccccd
+= 0
+play3d pickup 3f0e3521 3f800000 c298c2f5 c132c3d0 414be660
+> 1 1 1 2 0 81 3f0e3521 3f800000 c298c2f5 c132c3d0 414be660 0 0 0 0 0
+scene empty
+= -
+scene empty
+= -
+scene empty
+= -
+scene empty
+= -
+loop rain 3e7102c8
+> 3 0 0 0 0 3 3e7102c8 3d4ccccd 0 0 0 0 0 0 0 0
+scene empty
+= -
+scene empty
+= -
+emitters 3e33cb0b 0 8000000000000000 c090000000000000
+emitters 3de61195 0 8000000000000000 c090000000000000
+> 1 1 1 2 0 82 3f278f19 3f800000 422e73a8 c218b067 44684281 0 0 0 0 0
+emitters 3e3fdf17 0 8000000000000000 c090000000000000
+> 1 1 1 2 0 83 3b0b7200 3f800000 c0eb1990 c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3e2a8749 0 8000000000000000 c090000000000000
+> 1 1 1 2 0 84 3f278f19 3f800000 422e73a8 c218b067 44684281 0 0 0 0 0
+master 3f87c2aa
+> 7 0 0 0 0 0 3eb33333 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f800000
+render 1536
+event block/stone place 1 42029008 c2164d3c 42a6db12 3f116903
+= 0
+delay 402fa524d46ebbaf 4073d27de9a94072 thunder1 3e2e30b4 3f6f75ad
+= 1
+play2d craft 3e2be5ac 3f25302c
+> 1 2 1 0 0 85 3e2be5ac 3f25302c 0 0 0 0 0 0 0 0
+scene menu
+wants m1 /songs/m1.ogg
+wants m2 /songs/m2.ogg
+wants m3 /songs/m3.ogg
+> 1 13 2 0 0 86 3f800000 3f800000 0 0 0 0 0 0 0 0
+= menu
+scene menu
+= menu
+due 40306c93c0175993
+= 0
+render 3328
+loop rain 0
+> 3 0 0 0 0 3 0 3d4ccccd 0 0 0 0 0 0 0 0
+loop rain 3eb70aae
+> 3 0 0 0 0 3 3eb70aae 3d4ccccd 0 0 0 0 0 0 0 0
+loop rain 3f4709bc
+> 3 0 0 0 0 3 3f4709bc 3d4ccccd 0 0 0 0 0 0 0 0
+event mob/silent place 1 424ee8d0 42763188 40f7c6c0 3f88bb2e
+= 0
+play2d thunder2 3f4fc832 3fac31ac
+> 1 5 1 0 0 87 3f4fc832 3fac31ac 0 0 0 0 0 0 0 0
+loop rain 3ee9ac42
+> 3 0 0 0 0 3 3ee9ac42 3d4ccccd 0 0 0 0 0 0 0 0
+event block/stone hurt 0 c284b0a7 c0dd7410 c2c43040 3f287fb5
+= 0
+delay 4030062dce4e7627 c014000000000000 thunder1 3f7c5476 3f58c66b
+= 2
+emitter pickup c2b08ab7 c23a325f 420796d4 3f9a4e1b 3f48c006
+emitters 3e0d4111 0 8000000000000000 c090000000000000
+> 1 1 1 2 0 88 3edb348c 3f800000 c120ed38 4207b644 448477ad 0 0 0 0 0
+emitters 3bc8df1a 0 8000000000000000 c090000000000000
+emitters 3d25a3b0 0 8000000000000000 c090000000000000
+> 1 1 1 2 0 89 3b0b7200 3f800000 c0eb1990 c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3e1ee640 0 8000000000000000 c090000000000000
+> 1 1 1 2 0 90 3f278f19 3f800000 422e73a8 c218b067 44684281 0 0 0 0 0
+loop rain 3eb33333
+> 3 0 0 0 0 3 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+master 7fc00000
+= 3f800000
+play3d pickup 3e56d22c 3f800000 c2acee82 42469de4 428a2352
+> 1 1 1 2 0 91 3e56d22c 3f800000 c2acee82 42469de4 428a2352 0 0 0 0 0
+event block/grass none 1 41df4e28 c2a40d8c 422b9b48 3eba6d94
+= 0
+loop rain 3f7d556d
+> 3 0 0 0 0 3 3f7d556d 3d4ccccd 0 0 0 0 0 0 0 0
+play3d nothing 3f7f6dd3 3f800000 c0379e80 c2bad447 42612b7c
+play2d thunder1 3f1d166e 3f02fc88
+> 1 4 1 0 0 92 3f1d166e 3f02fc88 0 0 0 0 0 0 0 0
+play3d nothing becccccd 3f800000 42901226 c1f0dcf0 c2c3d107
+delay 403062bd0dd24187 405c9965416c5e33 thunder1 3efa8fec 3f54e564
+= 2
+play3d craft becccccd 3f800000 c0094c00 42699fe0 421247d8
+> 1 2 1 2 0 93 0 3f800000 c0094c00 42699fe0 421247d8 0 0 0 0 0
+play craft 4 3f5fe2bb 3f7c90f5 0 0 1 c29da7a8 42910d58 c2001f96
+> 1 2 4 0 1 94 3f5fe2bb 3f7c90f5 c29da7a8 42910d58 c2001f96 0 0 0 0 0
+= 94
+play2d pickup 3fcccccd 3f870b77
+> 1 1 1 0 0 95 3fcccccd 3f870b77 0 0 0 0 0 0 0 0
+event block/grass death 1 416a3a98 417a0770 c215e454 3fcccccd
+= 0
+walk 0 413fed95 40a5dfa7 1 0
+= 0
+walk 0 4140bada 40a7490c 0 0
+= 1
+walk 0 414590c2 40abb13f 1 0
+= 0
+walk 0 414b20a3 40b316c0 0 0
+= 1
+walk 0 414b4271 40afc838 0 0
+= 0
+walk 0 414d1a54 40b22a9b 1 0
+= 0
+loop rain 7fc00000
+> 3 0 0 0 0 3 0 3d4ccccd 0 0 0 0 0 0 0 0
+listener 41fccf60 be286c00 41fb07c8 3b8c4900 3d3682d0 3d10ba50 3ecd23d0 3e8c6136 3ddc1cb8
+> 6 0 0 0 0 0 41fccf60 be286c00 41fb07c8 3b8c4900 3d3682d0 3d10ba50 3ecd23d0 3e8c6136 3ddc1cb8 0
+environment 3f800000 0
+> 7 0 0 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 1 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 3 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+play3d craft 3f124834 3f800000 c1c95644 41c8bd50 c254fa41
+> 1 2 1 2 0 96 3f124834 3f800000 c1c95644 41c8bd50 c254fa41 0 0 0 0 0
+walk 2 41348717 4088c3b2 1 0
+= 1
+walk 2 413907bf 408991be 1 0
+= 0
+walk 2 4139159d 4089e9b0 0 0
+= 0
+walk 2 413c4df2 40880eb1 1 0
+= 0
+walk 2 413edfdc 408cbdaf 1 0
+= 0
+walk 2 415e1133 4081eb17 1 0
+= 0
+event block/grass hurt 1 c2931210 4208282c c09cd980 3f3bee8e
+= 0
+listener c24ef78f c14a8f90 c09b2e90 3f067e04 3f298dcf 3eea7ee4 3e9b673c 3f1ca4ac 3eeeb5a0
+> 6 0 0 0 0 0 c24ef78f c14a8f90 c09b2e90 3f067e04 3f298dcf 3eea7ee4 3e9b673c 3f1ca4ac 3eeeb5a0 0
+event mob/cow step 0 429450f8 403d86c0 c24cb26b 7fc00000
+= 0
+play3d craft 3f641c60 3f800000 c219f5fd 428e3c34 c2853f25
+> 1 2 1 2 0 97 3f641c60 3f800000 c219f5fd 428e3c34 c2853f25 0 0 0 0 0
+due 4030934184673ca4
+> 1 4 3 0 1 98 3f7c5476 3f58c66b 0 0 0 0 0 0 0 0
+= 1
+play craft 2 3f3e972e 3fa78491 1 0 1 428c6a7a 42a83e66 c23c1ff9
+> 1 2 2 2 1 99 3f3e972e 3fa78491 428c6a7a 42a83e66 c23c1ff9 0 0 0 0 0
+= 99
+event block/stone hurt 1 c22aa72f 42be39de 428c0f38 3f58a7f0
+= 0
+event block/stone none 1 4207d73c 41ac865c 41cc5ae0 3f55d537
+= 0
+play3d craft 3e2c9ee4 3f800000 425022f4 428f60b2 c2335592
+> 1 2 1 2 0 100 3e2c9ee4 3f800000 425022f4 428f60b2 c2335592 0 0 0 0 0
+play3d craft 3ecf1058 3f800000 427fb770 429dc61a 4293af52
+> 1 2 1 2 0 101 3ecf1058 3f800000 427fb770 429dc61a 4293af52 0 0 0 0 0
+delay 4030515cac0e8b6f 4084b8f31a04fbdb thunder2 3e536394 3f4cf1d0
+= 2
+walk 0 414fbd8a 40b7985b 1 0
+= 1
+walk 0 4152c29c 40b9369f 0 0
+= 0
+walk 0 41567f12 40be2410 0 0
+= 1
+walk 0 41735cce 40e8285a 1 0
+= 0
+walk 0 4173c42d 40ec5f4f 1 0
+= 0
+walk 0 4177ec68 40ed6faa 1 0
+= 0
+walk 0 417b85a6 40f486d1 1 0
+= 1
+walk 0 417d6954 40f74698 1 0
+= 0
+walk 0 417e7435 40fb843b 1 0
+= 0
+walk 0 417ed8cc 410162e7 1 0
+= 1
+walk 0 41808bb3 4104b9ed 1 0
+= 0
+walk 0 4182ccb8 41086983 1 0
+= 1
+scene menu
+= menu
+scene menu
+= menu
+due 4030fa87bf257231
+> 1 5 3 0 1 102 3f226d06 3f5a00c1 0 0 0 0 0 0 0 0
+= 1
+walk 1 41216071 40995412 0 0
+= 0
+walk 1 41266529 409dcd92 1 1
+= 0
+walk 1 412bfe34 409c3408 1 0
+= 0
+walk 1 412da0fb 409a0f55 1 0
+= 0
+walk 1 412e93ca 409d2a63 0 0
+= 0
+walk 1 4130b0b2 40a107d5 1 0
+= 1
+environment 3eb33333 44960000
+> 7 0 0 0 0 0 3eb33333 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 1 0 0 0 3f800000 44960000 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 3 0 0 0 3f800000 44960000 3d4ccccd 0 0 0 0 0 0 0
+master 3eaf5536
+> 7 0 0 0 0 0 3df5774b 0 3d4ccccd 0 0 0 0 0 0 0
+= 3eaf5536
+scene empty
+> 2 0 0 0 0 86 3e19999a 0 0 0 0 0 0 0 0 0
+= -
+scene empty
+= -
+loop rain 3f48b155
+> 3 0 0 0 0 3 3f48b155 3d4ccccd 0 0 0 0 0 0 0 0
+scene empty
+= -
+scene empty
+= -
+play2d rain 3f7cfcf8 3fa3ed1c
+> 1 3 1 0 0 103 3f7cfcf8 3fa3ed1c 0 0 0 0 0 0 0 0
+stop 99 3f73c507
+> 2 0 0 0 0 99 3f73c507 0 0 0 0 0 0 0 0 0
+play3d craft becccccd 3f800000 c28af7ee 427fdc60 c1512728
+> 1 2 1 2 0 104 0 3f800000 c28af7ee 427fdc60 c1512728 0 0 0 0 0
+walk 2 4163304c 40869977 1 0
+= 0
+walk 2 4167e594 408ac05e 0 0
+= 0
+walk 2 41687c94 4091a35b 1 0
+= 0
+walk 2 416dbdbd 408e8c9b 1 0
+= 1
+walk 2 416e9f1b 409095c0 1 0
+= 0
+walk 2 4172a25b 409733b1 0 0
+= 0
+walk 2 4174ee4d 4094dd10 0 0
+= 0
+walk 2 41789109 4092ada9 0 0
+= 0
+walk 2 417a24f0 40927a23 1 0
+= 0
+walk 2 417b5624 4099d213 1 0
+= 0
+walk 2 417df55b 40a09ea5 1 0
+= 0
+walk 2 41805595 40a2c77a 1 0
+= 0
+play3d pickup 3ef6df58 3f800000 c245d86d 424a9178 4225fac4
+> 1 1 1 2 0 105 3ef6df58 3f800000 c245d86d 424a9178 4225fac4 0 0 0 0 0
+play2d thunder1 3e8fb5ae 3f05d17d
+> 1 4 1 0 0 106 3e8fb5ae 3f05d17d 0 0 0 0 0 0 0 0
+playmusic theme
+> 1 11 2 0 0 107 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+play2d rain 3f46c8de 3fab7f55
+> 1 3 1 0 0 108 3f46c8de 3fab7f55 0 0 0 0 0 0 0 0
+play2d craft 3e845420 3fb25510
+> 1 2 1 0 0 109 3e845420 3fb25510 0 0 0 0 0 0 0 0
+emitters 3d8dd0f2 0 8000000000000000 c090000000000000
+emitters 3d7f7b30 c090000000000000 8000000000000000 4090000000000000
+emitters 3deb7648 c090000000000000 8000000000000000 4090000000000000
+> 1 1 1 2 0 110 3b0b7200 3f800000 447e29cd c03b59e0 c4831c84 0 0 0 0 0
+emitters 3dd84c47 c090000000000000 8000000000000000 4090000000000000
+> 1 1 1 2 0 111 3f278f19 3f800000 4485739d c218b067 c48bdebf 0 0 0 0 0
+render 1024
+loop rain 3eb33333
+> 3 0 0 0 0 3 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+event mob/cow break 1 41bf1524 c1d2e450 c0bb4050 3f29fae3
+= 0
+event block/grass none 0 c1401880 42b17840 423c8b14 3f59ecdf
+= 0
+walk 2 4180cdc4 40a2e482 0 0
+= 0
+walk 2 41830bfd 409f93f6 1 0
+= 1
+walk 2 4183e962 409f32f8 1 0
+= 0
+walk 2 418526ac 409ed1cb 1 0
+= 0
+walk 2 41856fc0 40a0e837 1 0
+= 0
+walk 2 4186a8b9 40a20128 0 0
+= 0
+play2d thunder1 7fc00000 3f13e4ef
+> 1 4 1 0 0 112 0 3f13e4ef 0 0 0 0 0 0 0 0
+play3d craft 3f05235c 3f800000 42ac1682 4250e34c c26d658f
+> 1 2 1 2 0 113 3f05235c 3f800000 42ac1682 4250e34c c26d658f 0 0 0 0 0
+stop 99 3ea82a98
+> 2 0 0 0 0 99 3ea82a98 0 0 0 0 0 0 0 0 0
+emitters 3dcba4f5 c090000000000000 8000000000000000 4090000000000000
+emitters 3dff7bbd c090000000000000 8000000000000000 4090000000000000
+> 1 1 1 2 0 114 3b0b7200 3f800000 447e29cd c03b59e0 c4831c84 0 0 0 0 0
+emitters 3df97aaf c090000000000000 8000000000000000 4090000000000000
+> 1 1 1 2 0 115 3f278f19 3f800000 4485739d c218b067 c48bdebf 0 0 0 0 0
+emitters 3da4c6cf 4090000000000000 8000000000000000 c090000000000000
+play3d pickup 3f503b49 3f800000 4261d3e8 424c21bc 4194c7ec
+> 1 1 1 2 0 116 3f503b49 3f800000 4261d3e8 424c21bc 4194c7ec 0 0 0 0 0
+render 512
+event mob/silent hit 0 4276db80 c2a7d7f8 426afdcc 3f27c96c
+= 0
+play craft 3 3f56ece8 3fb07792 1 0 2 c23e40a4 42bafd20 c2820ad0
+> 1 2 3 2 2 117 3f56ece8 3fb07792 c23e40a4 42bafd20 c2820ad0 0 0 0 0 0
+= 117
+due 403160f46c0722b6
+= 0
+due 4031a0aa634dc654
+= 0
+event mob/silent hit 1 c151fcd8 418be73c 4230ac18 3f09c342
+= 0
+walk 0 41856c5e 4109b971 1 0
+= 0
+walk 0 4187bb9a 410909f8 0 0
+= 1
+walk 0 4188a010 4109aec1 1 0
+= 0
+walk 0 418901c7 410c062b 0 0
+= 0
+walk 0 418b0d2d 410de969 1 0
+= 1
+walk 0 418dc56c 410ee905 1 0
+= 0
+loop rain 0
+> 3 0 0 0 0 3 0 3d4ccccd 0 0 0 0 0 0 0 0
+walk 0 419068da 410ea1ee 1 0
+= 1
+walk 0 4192a596 41106278 1 0
+= 0
+walk 0 4195135a 4110e723 1 0
+= 1
+walk 0 4195855a 41140592 0 0
+= 0
+walk 0 419740d6 4116fd40 0 0
+= 1
+walk 0 419915f0 411870ac 1 0
+= 0
+event mob/silent step 1 c0eba880 426ccb14 c295a216 3f8f70dc
+= 0
+walk 0 419abd1b 41179214 1 0
+= 1
+walk 0 419c8a21 4116a0ff 0 0
+= 0
+walk 0 419dcb65 411756b0 0 0
+= 0
+walk 0 419ef941 4117d0f7 0 0
+= 1
+walk 0 419f1393 41170adf 1 0
+= 0
+walk 0 41a14860 4118ed04 1 0
+= 0
+event mob/silent place 1 42a409ec c2107a8c c287c7b9 3edc0584
+= 0
+loop rain 3e9d9096
+> 3 0 0 0 0 3 3e9d9096 3d4ccccd 0 0 0 0 0 0 0 0
+walk 2 41890331 40a294ca 1 0
+= 0
+walk 2 418b41a1 40aa4128 1 0
+= 0
+walk 2 418b9b7e 40ae049d 1 0
+= 0
+walk 2 418de81e 40b4b170 1 1
+= 0
+walk 2 41905fe2 40b7040e 1 0
+= 0
+walk 2 41911b85 40b4fabd 1 0
+= 0
+play2d pickup 3e3c3638 3fa3d0eb
+> 1 1 1 0 0 118 3e3c3638 3fa3d0eb 0 0 0 0 0 0 0 0
+play3d craft becccccd 3f800000 410b2cc0 c1a7d3c0 c25ea8fd
+> 1 2 1 2 0 119 0 3f800000 410b2cc0 c1a7d3c0 c25ea8fd 0 0 0 0 0
+walk 2 41926915 40b25434 1 0
+= 1
+walk 2 419290ea 40b47d7a 0 0
+= 0
+walk 2 41943a49 40b36ac5 1 1
+= 0
+walk 2 41967b3a 40b36fc7 1 0
+= 0
+walk 2 41978ca7 40b1e358 1 0
+= 0
+walk 2 419809b4 40b1ef04 1 0
+= 0
+walk 2 419a1fb2 40b44dfc 1 0
+= 0
+walk 2 419c977e 40bb0e6e 1 0
+= 0
+walk 2 419e07ec 40c0212e 1 0
+= 0
+walk 2 419ed30b 40bdefd8 1 0
+= 0
+walk 2 419f1dca 40bbe56d 0 0
+= 0
+walk 2 41a0fcab 40b9a722 0 0
+= 1
+event block/stone death 1 c2aa6dae c23235c4 c1f23358 3f3e3d91
+= 0
+musicon 1
+scene empty
+= -
+scene empty
+= -
+play craft 2 3ec47326 3f04db61 0 1 1 428a5bd2 c260a531 41594098
+> 1 2 2 1 1 120 3ec47326 3f04db61 428a5bd2 c260a531 41594098 0 0 0 0 0
+= 120
+due 4032308026186ed9
+= 0
+play3d pickup 3e23194c 3f800000 41a76ee4 c21458e8 425d5b80
+> 1 1 1 2 0 121 3e23194c 3f800000 41a76ee4 c21458e8 425d5b80 0 0 0 0 0
+play3d craft 0 3f800000 c2411759 425d0140 428b9732
+> 1 2 1 2 0 122 0 3f800000 c2411759 425d0140 428b9732 0 0 0 0 0
+render 2048
+play2d thunder1 becccccd 3f420ba3
+> 1 4 1 0 0 123 0 3f420ba3 0 0 0 0 0 0 0 0
+delay 403213a846d4ef0e c014000000000000 thunder2 3df77b30 3f64da94
+= 1
+play3d craft 3f4ebc3c 3f800000 41a51b7c c27300e9 c2aede15
+> 1 2 1 2 0 124 3f4ebc3c 3f800000 41a51b7c c27300e9 c2aede15 0 0 0 0 0
+walk 1 4135878a 40a4aecb 0 0
+= 0
+walk 1 41360df3 40a9375c 1 0
+= 0
+walk 1 413a9ed5 40a91309 1 0
+= 0
+walk 1 413e65b1 40af5896 1 0
+= 1
+walk 1 4143c93a 40b2e346 0 0
+= 0
+walk 1 4148841c 40b512ff 1 0
+= 0
+render 5888
+scene empty
+= -
+scene empty
+= -
+playmusic theme
+> 2 0 0 0 0 107 3e19999a 0 0 0 0 0 0 0 0 0
+> 1 11 2 0 0 125 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+due 403291b891cf763a
+> 1 5 3 0 1 126 3e536394 3f4cf1d0 0 0 0 0 0 0 0 0
+= 1
+environment 3f800000 0
+> 7 0 0 0 0 0 3eaf5536 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 1 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 3 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+scene empty
+= -
+scene empty
+= -
+stop 120 3e7942f4
+> 2 0 0 0 0 120 3e7942f4 0 0 0 0 0 0 0 0 0
+emitters 3d61dd73 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 127 3edb348c 3f800000 c48141da 4207b644 448477ad 0 0 0 0 0
+emitters 3e31fba7 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 128 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+> 1 1 1 2 0 129 3f48c006 3f800000 c48b08ab c23a325f 44843cb7 0 0 0 0 0
+emitters 3da9ef3d 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 130 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+emitters 3d1a72dd 4090000000000000 8000000000000000 c090000000000000
+due 4032b59953cbaf00
+= 0
+render 5376
+loop rain 3eb33333
+> 3 0 0 0 0 3 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+play3d nothing becccccd 3f800000 42938a7e 428ca562 c2706587
+event mob/cow hit 1 4151f2e0 429d2ad8 c2bd2419 3f8af94a
+= 0
+walk 1 414c24b1 40bbd68b 1 0
+= 1
+walk 1 415146de 40bc337a 1 0
+= 0
+walk 1 415384e7 40b90e93 1 0
+= 0
+walk 1 41589a9d 40b6b739 0 0
+= 0
+walk 1 415bb928 40bb8e7a 1 0
+= 1
+walk 1 415d0d69 40c3357b 0 0
+= 0
+render 1536
+scene empty
+= -
+scene empty
+= -
+play2d pickup 3fcccccd 3f2a1010
+> 1 1 1 0 0 131 3fcccccd 3f2a1010 0 0 0 0 0 0 0 0
+loop rain 3eb33333
+emitters 3e128224 4090000000000000 8000000000000000 c090000000000000
+emitters 3e092c77 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 132 3b0b7200 3f800000 c0eb1990 447f44a6 4479c6f8 0 0 0 0 0
+emitters 3d4cef80 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 133 3f278f19 3f800000 422e73a8 447674fa 44684281 0 0 0 0 0
+emitters 3e449c13 0 c090000000000000 c090000000000000
+play2d pickup 3fcccccd 3f6bd026
+> 1 1 1 0 0 134 3fcccccd 3f6bd026 0 0 0 0 0 0 0 0
+master 3f6abb4d
+> 7 0 0 0 0 0 3f6abb4d 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f6abb4d
+play2d thunder1 7fc00000 3f37656a
+> 1 4 1 0 0 135 0 3f37656a 0 0 0 0 0 0 0 0
+environment 3f800000 0
+loop rain 3eb33333
+event block/grass place 1 41f0ee58 4242e8b0 c0ef5720 3f837f72
+> 1 6 1 2 0 136 3f6cb233 3f800000 41f0ee58 4242e8b0 c0ef5720 0 0 0 0 0
+= 1
+scene empty
+= -
+scene empty
+= -
+render 3840
+event block/grass hit 1 c2098618 c211bf0c 3fb7d3c0 3f0f0e28
+= 0
+play3d pickup 3f4feeb7 3f800000 42b3e8e0 4231fba0 422ab5c4
+> 1 1 1 2 0 137 3f4feeb7 3f800000 42b3e8e0 4231fba0 422ab5c4 0 0 0 0 0
+due 403324df10c1c279
+= 0
+event mob/cow place 1 c18546a8 c1a09d50 c292024f 3f96b5a2
+= 0
+stop 120 0
+> 2 0 0 0 0 120 0 0 0 0 0 0 0 0 0 0
+stopmusic
+> 2 0 0 0 0 125 3e19999a 0 0 0 0 0 0 0 0 0
+musicplaying
+= 0
+due 4033abb1f6ccad8b
+= 0
+stop 120 3f09e2ae
+> 2 0 0 0 0 120 3f09e2ae 0 0 0 0 0 0 0 0 0
+playmusic theme
+> 1 11 2 0 0 138 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+loop rain becccccd
+> 3 0 0 0 0 3 0 3d4ccccd 0 0 0 0 0 0 0 0
+play2d thunder2 3f1b89b8 3f3ce29a
+> 1 5 1 0 0 139 3f1b89b8 3f3ce29a 0 0 0 0 0 0 0 0
+musicon 0
+scene empty
+= -
+scene empty
+= -
+scene empty
+= -
+scene empty
+= -
+event mob/cow hit 0 3d381800 c243aeb4 c278d94c 3f5984fa
+= 0
+event block/stone death 0 41908ac8 418689b8 42827896 3f8d46bc
+= 0
+event mob/silent break 1 c25140e9 423650b0 42b65c02 3f6ce6cf
+= 0
+play craft 3 0 3f4a1486 1 0 1 c1cc0e04 c28ddd99 c28aae6b
+> 1 2 3 2 1 140 0 3f4a1486 c1cc0e04 c28ddd99 c28aae6b 0 0 0 0 0
+= 140
+play3d craft 3f1d86fb 3f800000 42161a74 42260fcc bf9e5ac0
+> 1 2 1 2 0 141 3f1d86fb 3f800000 42161a74 42260fcc bf9e5ac0 0 0 0 0 0
+master 3f688dc9
+> 7 0 0 0 0 0 3f688dc9 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f688dc9
+walk 1 41612d66 40c6772b 0 0
+= 0
+walk 1 4162ec90 40ca9bab 0 0
+= 0
+walk 1 4165184c 40ce81ec 1 0
+= 0
+walk 1 4168e770 40d16db8 1 0
+= 1
+walk 1 416a1809 40cf72d2 1 0
+= 0
+walk 1 416f5b3c 40cea0e4 1 0
+= 0
+play2d thunder1 3f39c295 3f6da811
+> 1 4 1 0 0 142 3f39c295 3f6da811 0 0 0 0 0 0 0 0
+listener c206f8c8 42a38cc8 42062e50 3d571df0 3eda5572 3f7fb9a3 3e38d9bc 3deea038 3f447290
+> 6 0 0 0 0 0 c206f8c8 42a38cc8 42062e50 3d571df0 3eda5572 3f7fb9a3 3e38d9bc 3deea038 3f447290 0
+due 403415ee91b626bd
+= 0
+stop 140 3f0a6e7a
+> 2 0 0 0 0 140 3f0a6e7a 0 0 0 0 0 0 0 0 0
+musicon 1
+scene empty
+= -
+scene empty
+= -
+event block/stone none 1 4199957c 423841cc c23e1b7e 3f6b9a9f
+= 0
+listener c2736c8a 4020f4c0 c24a6d15 3eb70f2a 3f78476c 3e1dc6a8 3f0fd433 3de67020 3f56728b
+> 6 0 0 0 0 0 c2736c8a 4020f4c0 c24a6d15 3eb70f2a 3f78476c 3e1dc6a8 3f0fd433 3de67020 3f56728b 0
+loop rain 3db69130
+> 3 0 0 0 0 3 3db69130 3d4ccccd 0 0 0 0 0 0 0 0
+play craft 2 3c8fe8a0 3f874f1f 0 0 1 40e79570 c14d0b80 41889cc0
+> 1 2 2 0 1 143 3c8fe8a0 3f874f1f 40e79570 c14d0b80 41889cc0 0 0 0 0 0
+= 143
+stopmusic
+> 2 0 0 0 0 138 3e19999a 0 0 0 0 0 0 0 0 0
+musicplaying
+= 0
+loop rain becccccd
+> 3 0 0 0 0 3 0 3d4ccccd 0 0 0 0 0 0 0 0
+play2d craft 3e7e4478 3fb98daf
+> 1 2 1 0 0 144 3e7e4478 3fb98daf 0 0 0 0 0 0 0 0
+walk 0 41a2014f 411872e3 1 0
+= 1
+walk 0 41a2a2ad 411a8c78 0 0
+= 0
+walk 0 41a55b2c 411be6ce 0 0
+= 1
+walk 0 41a667b8 411bbae9 1 0
+= 0
+walk 0 41a88d6f 411ec930 1 0
+= 1
+walk 0 41aa9aa7 4120e7bd 1 0
+= 0
+scene -
+= -
+scene -
+= -
+emitters 3e2fc974 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 145 3b0b7200 3f800000 c0eb1990 447f44a6 4479c6f8 0 0 0 0 0
+> 1 1 1 2 0 146 3f278f19 3f800000 422e73a8 447674fa 44684281 0 0 0 0 0
+emitters 3bcb0b1a 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 147 3edb348c 3f800000 c120ed38 44843db2 448477ad 0 0 0 0 0
+emitters 3d3a992d 0 c090000000000000 c090000000000000
+emitters 3b100667 0 c090000000000000 c090000000000000
+due 403427de1767dc9a
+= 0
+play3d craft 3f7c32d3 3f800000 41704b60 4205f764 c1ed6f34
+> 1 2 1 2 0 148 3f7c32d3 3f800000 41704b60 4205f764 c1ed6f34 0 0 0 0 0
+loop rain 7fc00000
+delay 4033e3b40656c941 4063e36e46ac9765 thunder1 3f54606d 3f41487e
+= 1
+play3d craft 3f3bd50f 3f800000 41395090 42b61484 c2ac7af0
+> 1 2 1 2 0 149 3f3bd50f 3f800000 41395090 42b61484 c2ac7af0 0 0 0 0 0
+play2d thunder2 becccccd 3f6e21cf
+> 1 5 1 0 0 150 0 3f6e21cf 0 0 0 0 0 0 0 0
+play2d craft 7fc00000 3f60c5c6
+> 1 2 1 0 0 151 0 3f60c5c6 0 0 0 0 0 0 0 0
+walk 1 41706786 40d6734b 1 0
+= 0
+walk 1 417eb8b1 40e2f7a0 0 0
+= 1
+walk 1 4187948b 40d2d426 0 0
+= 1
+walk 1 41882c38 40d05bf3 0 0
+= 0
+walk 1 4188f7e0 40cedeb8 1 0
+= 0
+walk 1 418a00b7 40d0e551 1 0
+= 0
+loop rain 0
+play3d nothing 0 3f800000 42b5d34a c2210a7d 419e979c
+play2d rain 3acc6e00 3fbcf23b
+> 1 3 1 0 0 152 3acc6e00 3fbcf23b 0 0 0 0 0 0 0 0
+play3d pickup 0 3f800000 c27e0099 42c577be 426316e8
+> 1 1 1 2 0 153 0 3f800000 c27e0099 42c577be 426316e8 0 0 0 0 0
+stop 143 3e0fb088
+> 2 0 0 0 0 143 3e0fb088 0 0 0 0 0 0 0 0 0
+scene -
+= -
+scene -
+= -
+event mob/cow death 0 c2778b5a 42081148 42b1d8a0 3f43c27b
+= 0
+scene -
+= -
+scene -
+= -
+scene unknown
+= -
+scene unknown
+= -
+delay 4033c172c5509fdf 40820f6131fe721d thunder2 3f628d34 3f6ac954
+= 2
+play3d nothing 7fc00000 3f800000 c2ad22e8 428c1d4e c203d46c
+event block/grass break 1 c25cd29e c24a79be 42bc15ba 3f20f367
+> 1 6 1 2 0 154 3f20f367 3f392c08 c25cd29e c24a79be 42bc15ba 0 0 0 0 0
+= 1
+walk 2 41a3c2b5 40c0a0bf 1 0
+= 0
+walk 2 41a4fc0b 40c5ee63 0 0
+= 0
+walk 2 41a5571c 40c2acf2 1 0
+= 0
+walk 2 41a6d866 40c27213 1 0
+= 0
+walk 2 41a82f49 40c96192 1 1
+= 0
+walk 2 41aaf488 40cabb14 0 0
+= 0
+event mob/cow break 1 c1696280 c1c6fe44 c2772327 3e95824e
+= 0
+listener c22302fb c22e5860 4252954c 3eca29a8 3d58dc50 3f68ea08 3e43eb68 3dc33cb8 3e26c8e4
+> 6 0 0 0 0 0 c22302fb c22e5860 4252954c 3eca29a8 3d58dc50 3f68ea08 3e43eb68 3dc33cb8 3e26c8e4 0
+event block/stone death 1 41f81808 c00cb940 4180cb04 3ea9792c
+= 0
+play3d craft 3f6f92f9 3f800000 c22d112a c25364f8 c29edecd
+> 1 2 1 2 0 155 3f6f92f9 3f800000 c22d112a c25364f8 c29edecd 0 0 0 0 0
+delay 4033e480e3bbe425 c014000000000000 thunder1 3eb67d1a 3f6d97a8
+= 3
+delay 4033cf04049085fe 40806c353d98817d thunder2 3f76d8a3 3f523803
+= 3
+play2d thunder1 3f2875ae 3f8a5814
+> 1 4 1 0 0 156 3f2875ae 3f8a5814 0 0 0 0 0 0 0 0
+stop 0 3e11a50c
+walk 0 41acf3b7 4122029a 1 0
+= 1
+walk 0 41aecab8 412235a7 1 0
+= 0
+walk 0 41b03a8c 4124b0e8 1 0
+= 1
+walk 0 41b29b62 41269fc1 1 0
+= 0
+walk 0 41b46e81 41268f28 1 0
+= 1
+walk 0 41b6bc40 412547b7 1 0
+= 0
+play3d pickup 3f4a8dcb 3f800000 c21ca736 404a0b80 c28aae8c
+> 1 1 1 2 0 157 3f4a8dcb 3f800000 c21ca736 404a0b80 c28aae8c 0 0 0 0 0
+listener 428b32c8 42797224 c22a62b7 3f55e634 3f1a4ce8 3f26e716 3f29fa81 3f4cecd9 3e1cadb0
+> 6 0 0 0 0 0 428b32c8 42797224 c22a62b7 3f55e634 3f1a4ce8 3f26e716 3f29fa81 3f4cecd9 3e1cadb0 0
+play2d pickup 3eb31f32 3fbf4398
+> 1 1 1 0 0 158 3eb31f32 3fbf4398 0 0 0 0 0 0 0 0
+due 403448b006a60783
+> 1 4 3 0 1 159 3eb67d1a 3f6d97a8 0 0 0 0 0 0 0 0
+= 1
+play2d thunder1 3ec6e644 3f8a8682
+> 1 4 1 0 0 160 3ec6e644 3f8a8682 0 0 0 0 0 0 0 0
+loop rain 3ec2a9f2
+> 3 0 0 0 0 3 3ec2a9f2 3d4ccccd 0 0 0 0 0 0 0 0
+play2d craft becccccd 3f8008a1
+> 1 2 1 0 0 161 0 3f8008a1 0 0 0 0 0 0 0 0
+due 4034c7ee427359ae
+> 1 4 3 0 1 162 3f54606d 3f41487e 0 0 0 0 0 0 0 0
+= 1
+loop rain 3e133ae0
+> 3 0 0 0 0 3 3e133ae0 3d4ccccd 0 0 0 0 0 0 0 0
+play3d pickup 0 3f800000 428219b0 c25715d1 c1301248
+> 1 1 1 2 0 163 0 3f800000 428219b0 c25715d1 c1301248 0 0 0 0 0
+environment 3eb33333 44960000
+> 7 0 0 0 0 0 3ea2c9a6 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 1 0 0 0 3f800000 44960000 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 3 0 0 0 3f800000 44960000 3d4ccccd 0 0 0 0 0 0 0
+play craft 3 3d926cb8 3f15db42 0 0 0 c2acf12e c298a644 c27ea92a
+> 1 2 3 0 0 164 3d926cb8 3f15db42 c2acf12e c298a644 c27ea92a 0 0 0 0 0
+= 164
+render 3328
+emitters 3e20016f 0 c090000000000000 c090000000000000
+emitters 3d97ee5f 0 c090000000000000 c090000000000000
+emitters 3d953fda 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 165 3b0b7200 3f800000 c0eb1990 447f44a6 4479c6f8 0 0 0 0 0
+> 1 1 1 2 0 166 3f278f19 3f800000 422e73a8 447674fa 44684281 0 0 0 0 0
+emitters 3e2827bd 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 167 3f48c006 3f800000 c2b08ab7 44745cda 44843cb7 0 0 0 0 0
+emitters 3d348bda 0 c090000000000000 c090000000000000
+emitters 3e4868b5 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 168 3b0b7200 3f800000 c0eb1990 447f44a6 4479c6f8 0 0 0 0 0
+> 1 1 1 2 0 169 3f278f19 3f800000 422e73a8 447674fa 44684281 0 0 0 0 0
+emitters 3e301a49 0 c090000000000000 c090000000000000
+emitters 3dca0b73 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 170 3edb348c 3f800000 c120ed38 44843db2 448477ad 0 0 0 0 0
+play3d craft 3efa5d00 3f800000 427a1608 c2af4f62 407b09e0
+> 1 2 1 2 0 171 3efa5d00 3f800000 427a1608 c2af4f62 407b09e0 0 0 0 0 0
+stop 164 3ed14bfa
+> 2 0 0 0 0 164 3ed14bfa 0 0 0 0 0 0 0 0 0
+loop rain 3eb33333
+> 3 0 0 0 0 3 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+render 3584
+render 3328
+loop rain 3ed04f18
+> 3 0 0 0 0 3 3ed04f18 3d4ccccd 0 0 0 0 0 0 0 0
+loop rain 3eb2403c
+> 3 0 0 0 0 3 3eb2403c 3d4ccccd 0 0 0 0 0 0 0 0
+stop 0 0
+play craft 2 3f5bf194 3f9ea3f0 0 0 1 428f22ac 41133c48 42159ffc
+> 1 2 2 0 1 172 3f5bf194 3f9ea3f0 428f22ac 41133c48 42159ffc 0 0 0 0 0
+= 172
+emitters 3e0c026f 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 173 3b0b7200 3f800000 c0eb1990 447f44a6 4479c6f8 0 0 0 0 0
+> 1 1 1 2 0 174 3f278f19 3f800000 422e73a8 447674fa 44684281 0 0 0 0 0
+emitters 3e006d16 0 c090000000000000 c090000000000000
+emitters 3e2bcbdb 0 c090000000000000 c090000000000000
+emitters 3db77d27 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 175 3b0b7200 3f800000 c0eb1990 447f44a6 4479c6f8 0 0 0 0 0
+> 1 1 1 2 0 176 3f278f19 3f800000 422e73a8 447674fa 44684281 0 0 0 0 0
+due 40352b84196b3193
+= 0
+musicvolume 3f52e291
+> 7 0 2 0 0 0 3f52e291 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f52e291
+loop rain 3fcccccd
+> 3 0 0 0 0 3 3fcccccd 3d4ccccd 0 0 0 0 0 0 0 0
+delay 4034e7ff71379998 4070ec6d1a1e3983 thunder1 3f6cdd25 3f450fc1
+= 1
+play craft 1 3f25738b 3f78c6f4 0 0 1 c28dfc30 c2bfa10b 4198df68
+> 1 2 1 0 1 177 3f25738b 3f78c6f4 c28dfc30 c2bfa10b 4198df68 0 0 0 0 0
+= 177
+emitters 3ded82aa 0 c090000000000000 c090000000000000
+emitters 3dd1a3f0 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 178 3f48c006 3f800000 c2b08ab7 44745cda 44843cb7 0 0 0 0 0
+emitters 3dd9bb5d 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 179 3b0b7200 3f800000 c0eb1990 447f44a6 4479c6f8 0 0 0 0 0
+emitters 3d134217 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 180 3f278f19 3f800000 422e73a8 447674fa 44684281 0 0 0 0 0
+walk 1 418a096e 40d0fd59 0 1
+= 0
+walk 1 418b6cec 40d83a09 1 0
+= 0
+walk 1 418d383f 40d73049 0 0
+= 0
+walk 1 419aed2b 40cd67bc 1 1
+= 0
+walk 1 419baef5 40d04421 1 0
+= 1
+walk 1 419c798f 40ce3f68 1 0
+= 0
+play2d thunder2 3ef6dd40 3f98ce1c
+> 1 5 1 0 0 181 3ef6dd40 3f98ce1c 0 0 0 0 0 0 0 0
+loop rain 7fc00000
+> 3 0 0 0 0 3 0 3d4ccccd 0 0 0 0 0 0 0 0
+play3d nothing 3f6b27e0 3f800000 41e684a8 c2802ece c195272c
+due 403545d7c48ea168
+= 0
+loop rain 3eb33333
+> 3 0 0 0 0 3 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+render 4864
+play craft 0 3f38a6ea 3f048714 1 0 2 c23cdc03 42830ab2 c1a71338
+> 1 2 0 2 2 182 3f38a6ea 3f048714 c23cdc03 42830ab2 c1a71338 0 0 0 0 0
+= 182
+emitters 3e3886d3 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 183 3edb348c 3f800000 c120ed38 44843db2 448477ad 0 0 0 0 0
+emitters 3e04a57f 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 184 3b0b7200 3f800000 c0eb1990 447f44a6 4479c6f8 0 0 0 0 0
+emitters 3b789400 0 c090000000000000 c090000000000000
+emitters 3e0a2877 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 185 3f278f19 3f800000 422e73a8 447674fa 44684281 0 0 0 0 0
+emitters 3e048dc0 0 c090000000000000 c090000000000000
+emitters 3de7285b 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 186 3b0b7200 3f800000 c0eb1990 447f44a6 4479c6f8 0 0 0 0 0
+emitters 3dd3311f 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 187 3f278f19 3f800000 422e73a8 447674fa 44684281 0 0 0 0 0
+emitters 3d7b532d 0 c090000000000000 c090000000000000
+scene battle
+> 1 12 2 0 0 188 3f800000 3f800000 0 0 0 0 0 0 0 0
+= battle
+scene battle
+= battle
+delay 4035138faa46b7a8 c014000000000000 thunder2 3e5ad6f8 3f5b92e5
+= 1
+loop rain 3f74e6e8
+> 3 0 0 0 0 3 3f74e6e8 3d4ccccd 0 0 0 0 0 0 0 0
+play2d pickup 7fc00000 3f0a6696
+> 1 1 1 0 0 189 0 3f0a6696 0 0 0 0 0 0 0 0
+due 4035941bcdf85acb
+> 1 5 3 0 1 190 3f76d8a3 3f523803 0 0 0 0 0 0 0 0
+= 1
+due 40360323bded979a
+= 0
+event block/grass death 1 c2ad340a c2c241f3 421a0ea0 3f3d38e5
+= 0
+scene -
+> 2 0 0 0 0 188 3e19999a 0 0 0 0 0 0 0 0 0
+= -
+scene -
+= -
+loop rain 3f4c65b4
+> 3 0 0 0 0 3 3f4c65b4 3d4ccccd 0 0 0 0 0 0 0 0
+musicvolume 3f8436ee
+> 7 0 2 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f800000
+play craft 0 becccccd 3fa8f47a 1 0 1 41a8dec4 c2baae3a c20fa8c6
+> 1 2 0 2 1 191 0 3fa8f47a 41a8dec4 c2baae3a c20fa8c6 0 0 0 0 0
+= 191
+delay 4035b727bc732d67 406f586225e77573 thunder1 3f3d2415 3f7662a6
+= 1
+listener 4148e970 c2698c38 41f13d40 3f2b7f66 3f70299d 3cc545c0 3ea5b998 3da42420 3f141c27
+> 6 0 0 0 0 0 4148e970 c2698c38 41f13d40 3f2b7f66 3f70299d 3cc545c0 3ea5b998 3da42420 3f141c27 0
+play2d thunder1 3f28fe57 3f4479cf
+> 1 4 1 0 0 192 3f28fe57 3f4479cf 0 0 0 0 0 0 0 0
+play2d pickup 3ef1f3fa 3f8cc44a
+> 1 1 1 0 0 193 3ef1f3fa 3f8cc44a 0 0 0 0 0 0 0 0
+stopmusic
+musicplaying
+= 0
+event mob/cow step 1 c267b52d c287a5f6 c2ac0366 3f08a9b8
+= 0
+stop 191 3f1bcd7f
+> 2 0 0 0 0 191 3f1bcd7f 0 0 0 0 0 0 0 0 0
+event block/grass death 1 42c29e98 41d0b234 401f6960 3f902bf6
+= 0
+event mob/cow step 0 c2629a92 c298f0e4 c26a450c 3f041bb6
+= 0
+walk 2 41acbf73 40cbac6b 1 0
+= 0
+walk 2 41ad9d15 40d22f30 1 0
+= 0
+walk 2 41b00c49 40d4ae06 1 0
+= 1
+walk 2 41b03c2e 40da78fb 1 0
+= 0
+walk 2 41b0766c 40de822f 1 0
+= 0
+walk 2 41b25ab6 40e495c8 1 0
+= 0
+loop rain 3eb33333
+> 3 0 0 0 0 3 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+stop 0 3f2fb691
+loop rain 3e7e0bb0
+> 3 0 0 0 0 3 3e7e0bb0 3d4ccccd 0 0 0 0 0 0 0 0
+event mob/cow death 1 42a874cc 417dc450 c2a71072 3f7c754f
+= 0
+walk 2 41b4a3f2 40e39a57 1 0
+= 0
+walk 2 41b71db0 40e6fd80 1 0
+= 0
+walk 2 41b74324 40edb58d 1 0
+= 0
+walk 2 41b93968 40ed805f 1 0
+= 0
+walk 2 41ba0982 40f38f5d 0 1
+= 0
+walk 2 41ba3d62 40f2636d 1 0
+= 0
+play craft 3 3f44a028 3fb3477c 1 0 1 41213b18 c217908a 41db3e60
+> 1 2 3 2 1 194 3f44a028 3fb3477c 41213b18 c217908a 41db3e60 0 0 0 0 0
+= 194
+loop rain 3e87104c
+> 3 0 0 0 0 3 3e87104c 3d4ccccd 0 0 0 0 0 0 0 0
+event mob/cow hit 0 c251340b c20be6c6 42971408 3eedc6f2
+= 0
+play3d craft 3d912258 3f800000 c16b40c0 40f93830 c270bf62
+> 1 2 1 2 0 195 3d912258 3f800000 c16b40c0 40f93830 c270bf62 0 0 0 0 0
+event mob/silent none 0 c184ccb0 40f55f40 42880d02 3f617194
+= 0
+event mob/cow death 1 42b6c0e8 c274f0d6 422cb3f8 3f8c3dbd
+= 0
+play2d pickup 3f793fd9 3f0684b2
+> 1 1 1 0 0 196 3f793fd9 3f0684b2 0 0 0 0 0 0 0 0
+musicon 1
+scene unknown
+= -
+scene unknown
+= -
+delay 4035fd631940a0a1 405ef5255a9ef928 thunder1 3e85ad82 3f74de7a
+= 1
+walk 2 41bc1606 40f5b006 1 0
+= 1
+walk 2 41bcf0ca 40f471b6 1 0
+= 0
+walk 2 41be7e9d 40f8049c 1 0
+= 0
+walk 2 41bffee6 40f59b4e 0 0
+= 0
+walk 2 41c0d06d 40fa7ea6 1 0
+= 0
+walk 2 41c24824 4100c914 1 0
+= 0
+event mob/cow hurt 0 42bb8612 42684ca4 427bab40 3f30b29d
+> 1 8 1 0 0 197 3eb0b29d 3f8dd6fc 0 0 0 0 0 0 0 0
+= 1
+scene unknown
+= -
+scene unknown
+= -
+play craft 1 7fc00000 3f67a524 0 0 2 415feac0 429f7894 429cf4ba
+> 1 2 1 0 2 198 0 3f67a524 415feac0 429f7894 429cf4ba 0 0 0 0 0
+= 198
+listener 428724e4 41cbf850 42b323b0 3f1a4ec8 3f0a5550 3f66538c 3f400299 3db873f0 3eeb7aaa
+> 6 0 0 0 0 0 428724e4 41cbf850 42b323b0 3f1a4ec8 3f0a5550 3f66538c 3f400299 3db873f0 3eeb7aaa 0
+event mob/silent hit 0 41414f70 41537550 42572828 3fcccccd
+= 0
+walk 2 41c42922 41028a2b 0 0
+= 0
+walk 2 41c563c8 4105f46d 1 0
+= 0
+walk 2 41c7b0ac 41089ea4 1 0
+= 1
+walk 2 41ca6a26 4107bea2 0 0
+= 0
+walk 2 41cc6fff 41097580 0 0
+= 0
+walk 2 41cf0729 410c299a 1 0
+= 0
+play2d pickup becccccd 3fa2dfe6
+> 1 1 1 0 0 199 0 3fa2dfe6 0 0 0 0 0 0 0 0
+scene unknown
+= -
+scene unknown
+= -
+due 40360dfd7482532d
+= 0
+event mob/cow step 1 422517b4 c2afb909 41f41e50 3f46bf4e
+= 0
+loop rain 3fcccccd
+> 3 0 0 0 0 3 3fcccccd 3d4ccccd 0 0 0 0 0 0 0 0
+due 4036549c4d14d530
+= 0
+stop 198 3f1e5e9c
+> 2 0 0 0 0 198 3f1e5e9c 0 0 0 0 0 0 0 0 0
+scene -
+= -
+scene -
+= -
+loop rain 3f43f936
+> 3 0 0 0 0 3 3f43f936 3d4ccccd 0 0 0 0 0 0 0 0
+stop 0 3eba7aa8
+walk 0 41b7334d 4127a652 1 0
+= 1
+walk 0 41b76dee 412a90f3 1 0
+= 0
+walk 0 41b93a38 412e47f5 0 1
+= 0
+walk 0 41ba0e32 412cfff2 1 0
+= 0
+walk 0 41ba70df 412ba2e3 1 0
+= 1
+walk 0 41bd0d08 412baa02 1 0
+= 0
+scene -
+= -
+scene -
+= -
+scene -
+= -
+scene -
+= -
+stop 0 3f4cf18d
+play3d craft 7fc00000 3f800000 42427a88 c2c49ed5 c250f8d4
+> 1 2 1 2 0 200 0 3f800000 42427a88 c2c49ed5 c250f8d4 0 0 0 0 0
+event mob/silent death 0 42b60544 42ae43c6 c0b9c280 3f883f64
+= 0
+loop rain 3e17b090
+> 3 0 0 0 0 3 3e17b090 3d4ccccd 0 0 0 0 0 0 0 0
+walk 1 419dbdad 40d537a8 1 0
+= 0
+walk 1 41a057f0 40d6666c 1 0
+= 0
+walk 1 41a0add5 40db09f7 1 0
+= 0
+walk 1 41a220a8 40dfe2fc 1 0
+= 1
+walk 1 41a38f7c 40e48579 1 0
+= 0
+walk 1 41a551cc 40e5acb8 0 0
+= 0
+play craft 0 3f052dc3 3face6e8 1 0 1 4213bb04 41b5368c c2ba9af2
+> 1 2 0 2 1 201 3f052dc3 3face6e8 4213bb04 41b5368c c2ba9af2 0 0 0 0 0
+= 201
+walk 2 41d0c24e 410c903f 1 0
+= 0
+walk 2 41d1e84e 410dbbea 1 0
+= 0
+walk 2 41d43efc 410dd6de 1 0
+= 0
+walk 2 41d46729 410f24b7 1 0
+= 0
+walk 2 41d609b8 410e52e8 1 0
+= 1
+walk 2 41d74f33 410d4630 1 0
+= 0
+walk 1 41a65235 40ed216e 0 0
+= 0
+walk 1 41a6dedc 40f25a0b 1 0
+= 0
+walk 1 41a6ebfb 40f57cd4 1 0
+= 1
+walk 1 41a894aa 40f39968 1 0
+= 0
+walk 1 41a97d91 40f8fe76 1 0
+= 0
+walk 1 41aac85d 40fcb4e3 1 0
+= 0
+due 40365b37a9effe4b
+= 0
+due 40367e50eece09d3
+> 1 4 3 0 1 202 3f3d2415 3f7662a6 0 0 0 0 0 0 0 0
+= 1
+emitters 3e1e42e8 0 c090000000000000 c090000000000000
+emitters 3dccf97d 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 203 3b0b7200 3f800000 c0eb1990 447f44a6 4479c6f8 0 0 0 0 0
+> 1 1 1 2 0 204 3f48c006 3f800000 c2b08ab7 44745cda 44843cb7 0 0 0 0 0
+emitters 3e0c20ed 0 c090000000000000 c090000000000000
+> 1 1 1 2 0 205 3f278f19 3f800000 422e73a8 447674fa 44684281 0 0 0 0 0
+> 1 1 1 2 0 206 3edb348c 3f800000 c120ed38 44843db2 448477ad 0 0 0 0 0
+emitters 3ceb28a0 0 c090000000000000 c090000000000000
+play craft 1 becccccd 3f53f606 0 1 1 427f5c38 c0d10d60 c2024b56
+> 1 2 1 1 1 207 0 3f53f606 427f5c38 c0d10d60 c2024b56 0 0 0 0 0
+= 207
+loop rain 3e082110
+> 3 0 0 0 0 3 3e082110 3d4ccccd 0 0 0 0 0 0 0 0
+loop rain 0
+> 3 0 0 0 0 3 0 3d4ccccd 0 0 0 0 0 0 0 0
+due 4036d6cb06173192
+= 0
+event block/grass place 0 c1d4f938 4240cd5c c24e1e52 3f9be5e0
+> 1 6 1 0 0 208 3f8c4ee3 3f800000 0 0 0 0 0 0 0 0
+= 1
+play2d thunder2 becccccd 3f97378b
+> 1 5 1 0 0 209 0 3f97378b 0 0 0 0 0 0 0 0
+musicon 1
+scene -
+= -
+scene -
+= -
+delay 4036b2c620a5dab0 4077ca2190e10916 thunder2 3f737fc7 3f6c56a0
+= 1
+loop rain 3fcccccd
+> 3 0 0 0 0 3 3fcccccd 3d4ccccd 0 0 0 0 0 0 0 0
+play2d rain 7fc00000 3f79516d
+> 1 3 1 0 0 210 0 3f79516d 0 0 0 0 0 0 0 0
+play craft 0 3fcccccd 3f14b619 0 0 2 c2aa70b7 c2932448 c159dcb8
+> 1 2 0 0 2 211 3fcccccd 3f14b619 c2aa70b7 c2932448 c159dcb8 0 0 0 0 0
+= 211
+play craft 2 3ee48f2e 3f0f84fd 0 0 0 40f3e040 41d19df0 c2b44152
+> 1 2 2 0 0 212 3ee48f2e 3f0f84fd 40f3e040 41d19df0 c2b44152 0 0 0 0 0
+= 212
+due 4036f5628da4780e
+= 0
+play3d pickup 3d73f0f0 3f800000 c20cc466 427b0eb8 41b52468
+> 1 1 1 2 0 213 3d73f0f0 3f800000 c20cc466 427b0eb8 41b52468 0 0 0 0 0
+render 1792
+play3d craft becccccd 3f800000 c20a6480 4251095c 41de1414
+> 1 2 1 2 0 214 0 3f800000 c20a6480 4251095c 41de1414 0 0 0 0 0
+play2d craft 7fc00000 3fa1adaa
+> 1 2 1 0 0 215 0 3fa1adaa 0 0 0 0 0 0 0 0
+event block/grass none 1 c20cb1c0 c16d5c80 c090a450 3ee50522
+= 0
+emitters 3d6edde3 0 c090000000000000 c090000000000000
+emitters 3e399077 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 216 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3dc5af9a 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 217 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+emitters 3d9ee525 4090000000000000 8000000000000000 c090000000000000
+event block/stone break 0 428a68ca 40391740 c215bf31 3f003624
+> 1 10 1 0 0 218 3ecd236d 3f866666 0 0 0 0 0 0 0 0
+= 1
+scene -
+= -
+scene -
+= -
+due 403749e734e89a3c
+= 0
+walk 0 41bd5931 412a113f 1 0
+= 1
+walk 0 41bf8b1c 412c5049 1 0
+= 0
+walk 0 41c203e9 412b9e8b 1 0
+= 1
+walk 0 41c2a400 412cf38a 0 0
+= 0
+walk 0 41c45bfc 412f5561 0 0
+= 0
+walk 0 41c6ae81 413096c7 1 0
+= 1
+due 403787034a479f10
+= 0
+listener c2659b14 428ba71a c2a5e6cc 3e6fa4ac 3f33f09a 3f44c80b 3f7e3477 3f5524f5 3f2d2f9b
+> 6 0 0 0 0 0 c2659b14 428ba71a c2a5e6cc 3e6fa4ac 3f33f09a 3f44c80b 3f7e3477 3f5524f5 3f2d2f9b 0
+event mob/cow break 1 c202492c c1b14320 422fbe7c 3f420776
+= 0
+emitters 3e3f771a 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 219 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3e286162 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 220 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+emitters 3ddf230b 4090000000000000 8000000000000000 c090000000000000
+emitters 3df96b30 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 221 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+> 1 1 1 2 0 222 3edb348c 3f800000 c48141da 4207b644 448477ad 0 0 0 0 0
+play craft 3 3e8c40a4 3f025211 1 0 0 c2ae6b93 c2aa83b1 c288df36
+> 1 2 3 2 0 223 3e8c40a4 3f025211 c2ae6b93 c2aa83b1 c288df36 0 0 0 0 0
+= 223
+scene -
+= -
+scene -
+= -
+play2d thunder2 3ed530d0 3f3b360a
+> 1 5 1 0 0 224 3ed530d0 3f3b360a 0 0 0 0 0 0 0 0
+emitters 3d04c96a 4090000000000000 8000000000000000 c090000000000000
+emitters 3d5c2da3 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 225 3f48c006 3f800000 c48b08ab c23a325f 44843cb7 0 0 0 0 0
+emitters 3e117601 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 226 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+emitters 3e05657a 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 227 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+musicvolume 3f5df007
+> 7 0 2 0 0 0 3f5df007 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f5df007
+stop 223 3e6620b8
+> 2 0 0 0 0 223 3e6620b8 0 0 0 0 0 0 0 0 0
+play craft 0 3f10eec7 3f407c6f 1 0 0 40755320 423860fc 41a46cc8
+> 1 2 0 2 0 228 3f10eec7 3f407c6f 40755320 423860fc 41a46cc8 0 0 0 0 0
+= 228
+musicvolume 3e8795ba
+> 7 0 2 0 0 0 3e8795ba 0 3d4ccccd 0 0 0 0 0 0 0
+= 3e8795ba
+emitters 3e2f1743 4090000000000000 8000000000000000 c090000000000000
+emitters 3c4acd27 4090000000000000 8000000000000000 c090000000000000
+emitters 3e492ba3 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 229 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+> 1 1 1 2 0 230 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+emitters 3e36a3b2 4090000000000000 8000000000000000 c090000000000000
+scene unknown
+= -
+scene unknown
+= -
+scene unknown
+= -
+scene unknown
+= -
+play2d thunder2 3f43a806 3f453ee4
+> 1 5 1 0 0 231 3f43a806 3f453ee4 0 0 0 0 0 0 0 0
+play2d rain 7fc00000 3f961f04
+> 1 3 1 0 0 232 0 3f961f04 0 0 0 0 0 0 0 0
+walk 0 41c7a740 4131bfca 1 0
+= 0
+walk 0 41ca6e30 4131a597 1 0
+= 1
+walk 0 41cc7c00 413537f7 1 0
+= 0
+walk 0 41ccf04f 41380c4a 0 0
+= 1
+walk 0 41ceb316 4138aaa6 0 0
+= 0
+walk 0 41d0fb67 4137cba9 0 0
+= 1
+due 4037faad77e98e7f
+> 1 5 3 0 1 233 3f737fc7 3f6c56a0 0 0 0 0 0 0 0 0
+= 1
+play3d pickup 3f19ba68 3f800000 c18bfae8 c27bc66e 41ae8938
+> 1 1 1 2 0 234 3f19ba68 3f800000 c18bfae8 c27bc66e 41ae8938 0 0 0 0 0
+master 3effd072
+> 7 0 0 0 0 0 3e3311e9 0 3d4ccccd 0 0 0 0 0 0 0
+= 3effd072
+event mob/silent step 1 4280e89a c292f288 c2a7080c 3ec13ac6
+= 0
+walk 2 41d7ea24 410dab15 0 1
+= 0
+walk 2 41d83ed6 411180e5 1 0
+= 0
+walk 2 41da32f3 4111c8c0 1 0
+= 0
+walk 2 41db4cf6 4114d80f 1 0
+= 0
+walk 2 41dd3c3b 41135cc4 1 0
+= 0
+walk 2 41dddded 4112183b 1 0
+= 0
+delay 4037e91bc0af7d32 405f87e1955303d1 thunder2 3f4326c0 3f7b3e60
+= 1
+event mob/silent hurt 1 42677280 c293ad5e 42bb2184 3f3421ec
+= 0
+play3d pickup 3dd029c0 3f800000 c2aef5af c27a7b57 42997f9a
+> 1 1 1 2 0 235 3dd029c0 3f800000 c2aef5af c27a7b57 42997f9a 0 0 0 0 0
+due 4038066ed1f7cf47
+= 0
+due 4038952ee717d737
+> 1 5 3 0 1 236 3f4326c0 3f7b3e60 0 0 0 0 0 0 0 0
+= 1
+stop 228 3e1c33ec
+> 2 0 0 0 0 228 3e1c33ec 0 0 0 0 0 0 0 0 0
+render 5376
+due 4038fda33b425069
+= 0
+playmusic theme
+> 1 11 2 0 0 237 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+master 3ee52d54
+> 7 0 0 0 0 0 3e206c87 0 3d4ccccd 0 0 0 0 0 0 0
+= 3ee52d54
+loop rain 3e930020
+> 3 0 0 0 0 3 3e930020 3d4ccccd 0 0 0 0 0 0 0 0
+walk 0 41d105bb 413a04f8 1 0
+= 0
+walk 0 41d2002c 4138804a 1 0
+= 0
+walk 0 41d3fb5c 413b85a5 0 0
+= 1
+walk 0 41d65865 413a31d1 1 0
+= 0
+walk 0 41d68aa9 413cdd22 1 0
+= 1
+walk 0 41d81d20 413d2f48 1 0
+= 0
+event block/grass hurt 1 42b400ec c2403597 c2869d26 3ecd7772
+= 0
+play3d craft 3ea8621c 3f800000 428ca348 427b787c 42145ea8
+> 1 2 1 2 0 238 3ea8621c 3f800000 428ca348 427b787c 42145ea8 0 0 0 0 0
+listener 4226dc80 429cd596 c2947186 3d83ced8 3f2561e0 3f17780d 3f2d8808 3f78d835 3d372ab0
+> 6 0 0 0 0 0 4226dc80 429cd596 c2947186 3d83ced8 3f2561e0 3f17780d 3f2d8808 3f78d835 3d372ab0 0
+stop 228 3ea5d74e
+> 2 0 0 0 0 228 3ea5d74e 0 0 0 0 0 0 0 0 0
+master 3f039b86
+> 7 0 0 0 0 0 3e384022 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f039b86
+loop rain 3eb33333
+> 3 0 0 0 0 3 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+render 768
+loop rain 7fc00000
+> 3 0 0 0 0 3 0 3d4ccccd 0 0 0 0 0 0 0 0
+loop rain 3f5bfb2e
+> 3 0 0 0 0 3 3f5bfb2e 3d4ccccd 0 0 0 0 0 0 0 0
+stop 228 3ed066ca
+> 2 0 0 0 0 228 3ed066ca 0 0 0 0 0 0 0 0 0
+playmusic theme
+> 2 0 0 0 0 237 3e19999a 0 0 0 0 0 0 0 0 0
+> 1 11 2 0 0 239 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+walk 1 41ab4889 40faf192 1 0
+= 0
+walk 1 41ac8ea8 40fcbba0 1 0
+= 0
+walk 1 41aee4aa 4100340f 0 0
+= 1
+walk 1 41b02ea6 41029585 1 0
+= 0
+walk 1 41b0cbc8 4104f3cf 1 0
+= 0
+walk 1 41b25239 4106e587 1 0
+= 0
+render 5376
+play2d rain 7fc00000 3fa28eb5
+> 1 3 1 0 0 240 0 3fa28eb5 0 0 0 0 0 0 0 0
+playmusic theme
+> 2 0 0 0 0 239 3e19999a 0 0 0 0 0 0 0 0 0
+> 1 11 2 0 0 241 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+walk 2 41ded3ec 41123869 1 0
+= 0
+walk 2 41dfebb1 4114c858 1 0
+= 0
+walk 2 41e01abc 411588b7 1 0
+= 0
+walk 2 41e08e60 4118b4c6 0 0
+= 1
+walk 2 41e1fa6f 4119be52 1 0
+= 0
+walk 2 41e3af91 411cbcea 1 0
+= 0
+musicvolume 3ea7751a
+> 7 0 2 0 0 0 3ea7751a 0 3d4ccccd 0 0 0 0 0 0 0
+= 3ea7751a
+listener c115aa20 c21fe262 426ca054 3f5e1407 3f293536 3ed3ce76 3bb5da80 3ef98ff6 3e6f3194
+> 6 0 0 0 0 0 c115aa20 c21fe262 426ca054 3f5e1407 3f293536 3ed3ce76 3bb5da80 3ef98ff6 3e6f3194 0
+scene unknown
+= -
+scene unknown
+= -
+listener 41b3fc84 42c48ade 429595be 3f0bc7eb 3f03cc51 3ef084d8 3f26230a 3d8e4a28 3f4d1db7
+> 6 0 0 0 0 0 41b3fc84 42c48ade 429595be 3f0bc7eb 3f03cc51 3ef084d8 3f26230a 3d8e4a28 3f4d1db7 0
+stop 228 3cd79960
+> 2 0 0 0 0 228 3cd79960 0 0 0 0 0 0 0 0 0
+playmusic theme
+> 2 0 0 0 0 241 3e19999a 0 0 0 0 0 0 0 0 0
+> 1 11 2 0 0 242 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+master 3c82ae30
+> 7 0 0 0 0 0 3bb6f3dd 0 3d4ccccd 0 0 0 0 0 0 0
+= 3c82ae30
+musicvolume be10f921
+> 7 0 2 0 0 0 0 0 3d4ccccd 0 0 0 0 0 0 0
+= 0
+due 40391e5e3868de12
+= 0
+walk 2 41e4da78 411dbaf5 0 0
+= 0
+walk 2 41e6f013 41207a30 1 0
+= 0
+walk 2 41e930f0 4120b799 1 0
+= 0
+walk 2 41eaa831 411fbbf5 1 1
+= 0
+walk 2 41ec2b46 411f9c9d 1 0
+= 0
+walk 2 41ed28f1 411e00f5 1 0
+= 0
+play3d craft 3eb324a6 3f800000 40acf5a0 c0f14310 4290b772
+> 1 2 1 2 0 243 3eb324a6 3f800000 40acf5a0 c0f14310 4290b772 0 0 0 0 0
+walk 2 41ef93ee 411e96d6 1 0
+= 1
+walk 2 41f0ef07 411e2e01 1 0
+= 0
+walk 2 41f20209 411ea728 1 0
+= 0
+walk 2 41f385c4 41218362 1 1
+= 0
+walk 2 41f534da 412102f3 1 0
+= 0
+walk 2 41f65c32 4121f93d 0 0
+= 0
+play3d pickup 3eab733c 3f800000 c287cd23 422e1504 42bbf3d6
+> 1 1 1 2 0 244 3eab733c 3f800000 c287cd23 422e1504 42bbf3d6 0 0 0 0 0
+listener 42c32256 c1c36584 41932cfc 3f18df21 3c969b40 3eb2cdf2 3e4bb0f4 3de7ae50 3eb852e4
+> 6 0 0 0 0 0 42c32256 c1c36584 41932cfc 3f18df21 3c969b40 3eb2cdf2 3e4bb0f4 3de7ae50 3eb852e4 0
+render 4864
+render 768
+delay 4038df44914d804d c014000000000000 thunder1 3f7d24ec 3f6208ba
+= 1
+due 40395c449d860d59
+> 1 4 3 0 1 245 3f7d24ec 3f6208ba 0 0 0 0 0 0 0 0
+= 1
+play3d craft 3eed4498 3f800000 4241c228 42655cb4 41c4e4f0
+> 1 2 1 2 0 246 3eed4498 3f800000 4241c228 42655cb4 41c4e4f0 0 0 0 0 0
+event mob/cow place 1 c14a66e8 41fc5798 41b756a4 3f05647b
+= 0
+walk 0 41da55c8 413f4217 1 0
+= 1
+walk 0 41dcf815 414218b2 1 0
+= 0
+walk 0 41df6d9d 4140c896 1 0
+= 1
+walk 0 41e059af 414167a0 0 0
+= 0
+walk 0 41e26d39 4144d797 0 1
+= 0
+walk 0 41e81dc5 413ff673 0 0
+= 1
+event block/stone step 1 c26ff697 42b75dba c2c05589 3fcccccd
+= 0
+play2d craft 3ef237b2 3fbc75cb
+> 1 2 1 0 0 247 3ef237b2 3fbc75cb 0 0 0 0 0 0 0 0
+scene unknown
+= -
+scene unknown
+= -
+walk 0 41ea6dab 413fa227 1 0
+= 0
+walk 0 41eb9532 414299f3 1 0
+= 1
+walk 0 41eda67f 4141dd19 1 0
+= 0
+walk 0 41ee8774 41427dd2 0 0
+= 0
+walk 0 41efab31 4142b8b5 0 0
+= 1
+walk 0 41efe600 4143900a 0 0
+= 0
+walk 1 41b2cd79 4106fdeb 1 0
+= 0
+walk 1 41b3e049 410a5fff 1 0
+= 1
+walk 1 41b44fd3 410b92a9 1 0
+= 0
+walk 1 41b4ba99 410dc3c2 1 0
+= 0
+walk 1 41b6b63b 410d5793 1 0
+= 0
+walk 1 41b88f0c 411111f7 1 0
+= 0
+emitters 3e37bc7b 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 248 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+> 1 1 1 2 0 249 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+> 1 1 1 2 0 250 3edb348c 3f800000 c48141da 4207b644 448477ad 0 0 0 0 0
+emitters 3dc3ac70 4090000000000000 8000000000000000 c090000000000000
+emitters 3da507a2 4090000000000000 8000000000000000 c090000000000000
+emitters 3e34cb0c 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 251 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+> 1 1 1 2 0 252 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+> 1 1 1 2 0 253 3f48c006 3f800000 c48b08ab c23a325f 44843cb7 0 0 0 0 0
+walk 1 41bb29ac 4113db73 1 0
+= 1
+walk 1 41bbdfca 4113aee0 0 0
+= 0
+walk 1 41bca3eb 411593f6 1 0
+= 0
+walk 1 41bcb58f 41153054 1 0
+= 0
+walk 1 41bf63a1 41164561 1 0
+= 0
+walk 1 41c018af 41199d1a 1 0
+= 0
+listener 42a31468 c296d212 c1a9284c 3f440bc9 3f4673b0 3e9afd64 3d6226c0 3e97b3ca 3f0dc1b4
+> 6 0 0 0 0 0 42a31468 c296d212 c1a9284c 3f440bc9 3f4673b0 3e9afd64 3d6226c0 3e97b3ca 3f0dc1b4 0
+walk 2 41f87787 412265ec 1 0
+= 0
+walk 2 41f8b2a5 41238638 0 0
+= 0
+walk 2 41f8cc16 4124370e 0 0
+= 0
+walk 2 41f91f53 41236dc6 0 0
+= 0
+walk 2 41fbb331 412220df 1 0
+= 0
+walk 2 41fe2acd 4120dd3e 1 0
+= 1
+loop rain 3f7b7320
+> 3 0 0 0 0 3 3f7b7320 3d4ccccd 0 0 0 0 0 0 0 0
+delay 403917f68ed432aa 40647fa245ca95bc thunder2 3e7a8e78 3f7c48b7
+= 1
+event block/stone hurt 1 c2a7710f c1a23120 4263c94c 3f1e8d33
+= 0
+play2d thunder2 becccccd 3f971f8e
+> 1 5 1 0 0 254 0 3f971f8e 0 0 0 0 0 0 0 0
+musicon 1
+scene unknown
+= -
+scene unknown
+= -
+play3d pickup 3ec55ef6 3f800000 40df3240 3d465800 bfdc45c0
+> 1 1 1 2 0 255 3ec55ef6 3f800000 40df3240 3d465800 bfdc45c0 0 0 0 0 0
+walk 1 41c23aa9 4119b630 1 0
+= 1
+walk 1 41c3b06f 411c1e53 0 0
+= 0
+walk 1 41c58fbc 411edf71 1 0
+= 0
+walk 1 41c66b28 411fad89 1 0
+= 0
+walk 1 41c846a3 411e0ae4 0 0
+= 0
+walk 1 41c9c41a 411cf228 0 0
+= 1
+play3d craft becccccd 3f800000 c1ac36e8 c27308bc 42a7fd1c
+> 1 2 1 2 0 256 0 3f800000 c1ac36e8 c27308bc 42a7fd1c 0 0 0 0 0
+play2d rain 3edcad64 3f6dd4fd
+> 1 3 1 0 0 257 3edcad64 3f6dd4fd 0 0 0 0 0 0 0 0
+stop 228 3f622918
+> 2 0 0 0 0 228 3f622918 0 0 0 0 0 0 0 0 0
+stop 228 0
+> 2 0 0 0 0 228 0 0 0 0 0 0 0 0 0 0
+event mob/cow hit 1 bfcb4380 c1ada3b0 c286d80a 3edc8ad4
+= 0
+stop 228 3ecc4cd0
+> 2 0 0 0 0 228 3ecc4cd0 0 0 0 0 0 0 0 0 0
+play craft 4 3f228c2b 3f607220 1 0 2 bfd3a280 428dee5e 41b5e7f0
+> 1 2 4 2 2 258 3f228c2b 3f607220 bfd3a280 428dee5e 41b5e7f0 0 0 0 0 0
+= 258
+loop rain 3fcccccd
+> 3 0 0 0 0 3 3fcccccd 3d4ccccd 0 0 0 0 0 0 0 0
+event block/grass place 0 42b8b96c c1ef7838 c2a44d22 3f854b2a
+> 1 6 1 0 0 259 3f6fedb2 3f800000 0 0 0 0 0 0 0 0
+= 1
+play craft 1 3ed16f22 3f9fae3a 0 0 1 c1083758 428e5f48 c15a27a8
+> 1 2 1 0 1 260 3ed16f22 3f9fae3a c1083758 428e5f48 c15a27a8 0 0 0 0 0
+= 260
+render 3328
+loop rain 3f493db7
+> 3 0 0 0 0 3 3f493db7 3d4ccccd 0 0 0 0 0 0 0 0
+musicvolume 3f19519a
+> 7 0 2 0 0 0 3f19519a 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f19519a
+play3d pickup 3e80372c 3f800000 4299d552 428ae10a c246f10e
+> 1 1 1 2 0 261 3e80372c 3f800000 4299d552 428ae10a c246f10e 0 0 0 0 0
+due 40398737918ea880
+= 0
+musicvolume 3f973886
+> 7 0 2 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f800000
+play craft 2 3fcccccd 3f41f432 0 0 2 c18b0cf8 4235f2b4 42bdd456
+> 1 2 2 0 2 262 3fcccccd 3f41f432 c18b0cf8 4235f2b4 42bdd456 0 0 0 0 0
+= 262
+delay 40391f7ce60d9366 407ad95330caa7da thunder2 3d68ccd0 3f414aac
+= 2
+event mob/silent hit 0 42300f7c c28168c9 4176f140 3f6e2cd4
+= 0
+render 1280
+emitters 3d554e87 4090000000000000 8000000000000000 c090000000000000
+emitters 3d86d90d 4090000000000000 8000000000000000 c090000000000000
+emitters 3e4016b3 4090000000000000 8000000000000000 c090000000000000
+emitters 3e3f647d 4090000000000000 8000000000000000 c090000000000000
+> 1 1 1 2 0 263 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+> 1 1 1 2 0 264 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+walk 2 420038aa 41236fe5 0 0
+= 0
+walk 2 420097df 412533bb 1 0
+= 0
+walk 2 4200a34d 41290e78 1 0
+= 0
+walk 2 4201f0ef 412a9cbc 0 0
+= 0
+walk 2 42021cc9 412c6a74 1 0
+= 0
+walk 2 42029858 412cf2b0 0 0
+= 0
+event mob/cow step 1 428464d0 c1988160 42c59e9a 3f9d3ef0
+= 0
+listener c2aa1340 c13c0830 427ea704 3e746840 3e6cc7a8 3f0fb4d3 3ece5290 3ea1e658 3e58495c
+> 6 0 0 0 0 0 c2aa1340 c13c0830 427ea704 3e746840 3e6cc7a8 3f0fb4d3 3ece5290 3ea1e658 3e58495c 0
+playmusic theme
+> 2 0 0 0 0 242 3e19999a 0 0 0 0 0 0 0 0 0
+> 1 11 2 0 0 265 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+event block/stone step 0 c228f119 c19e12d8 423cf0ec 3f45e60e
+= 0
+due 4039ecd21547f183
+> 1 5 3 0 1 266 3e7a8e78 3f7c48b7 0 0 0 0 0 0 0 0
+= 1
+walk 1 41cc21a8 411d81c0 1 0
+= 0
+walk 1 41cd7a3c 41203a16 1 0
+= 0
+walk 1 41d026ca 4121eb39 1 0
+= 0
+walk 1 41d2a3c1 41210b3f 1 0
+= 1
+walk 1 41d4912f 4124a274 0 0
+= 0
+walk 1 41d4fd62 4125b042 1 0
+= 0
+scene empty
+= -
+scene empty
+= -
+due 403a58ce561a32b0
+= 0
+load pickup 1200
+load rain 1200
+thunderclear
+event mob/cow step 1 c255a5ba 42146b64 c1222050 3f77ab27
+= 0
+stop 262 0
+> 2 0 0 0 0 262 0 0 0 0 0 0 0 0 0 0
+loop rain 3fcccccd
+> 3 0 0 0 0 3 3fcccccd 3d4ccccd 0 0 0 0 0 0 0 0
+play craft 4 3f24e2c1 3f8aac9f 0 0 1 c21c36fe c2c1a767 c26e5263
+> 1 2 4 0 1 267 3f24e2c1 3f8aac9f c21c36fe c2c1a767 c26e5263 0 0 0 0 0
+= 267
+scene -
+= -
+scene -
+= -
+render 1536
+environment 3f800000 0
+> 7 0 0 0 0 0 3c82ae30 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 1 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 3 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+loop rain becccccd
+stop 267 3f44aff4
+> 2 0 0 0 0 267 3f44aff4 0 0 0 0 0 0 0 0 0
+play3d craft 3e50a230 3f800000 c1f267b0 c1e260f4 c2551c5c
+> 1 2 1 2 0 268 3e50a230 3f800000 c1f267b0 c1e260f4 c2551c5c 0 0 0 0 0
+listener 4263d294 42287ff0 42b24d1c 3f452bdf 3e7181a0 3cd73600 3ec3dcca 3db08dc0 3eb64200
+> 6 0 0 0 0 0 4263d294 42287ff0 42b24d1c 3f452bdf 3e7181a0 3cd73600 3ec3dcca 3db08dc0 3eb64200 0
+stop 267 3f5509b4
+> 2 0 0 0 0 267 3f5509b4 0 0 0 0 0 0 0 0 0
+scene -
+= -
+scene -
+= -
+render 768
+walk 2 4202b716 412c8a30 0 1
+= 0
+walk 2 420376ac 412e6f69 1 1
+= 0
+walk 2 42041cef 4132373a 1 0
+= 0
+walk 2 4205616e 4131984a 1 0
+= 1
+walk 2 42068d87 4132de8c 1 0
+= 0
+walk 2 420701c6 4131a3b9 1 0
+= 0
+render 3328
+walk 1 41d73822 41255583 0 0
+= 0
+walk 1 41d7aa9d 412483a6 1 0
+= 0
+walk 1 41d8ff96 412350d7 1 0
+= 1
+walk 1 41d9b81a 4121d5ec 1 0
+= 0
+walk 1 41db6d28 4124f115 1 0
+= 0
+walk 1 41ddf9c7 41248ba4 0 0
+= 0
+event block/grass none 1 c1f45770 c2ba5930 c28b7c90 3ed518fa
+= 0
+stop 267 0
+> 2 0 0 0 0 267 0 0 0 0 0 0 0 0 0 0
+loop rain becccccd
+scene -
+= -
+scene -
+= -
+walk 1 41ead5a0 412b2a47 1 0
+= 0
+walk 1 41ec9e75 412b4e14 0 1
+= 0
+walk 1 41eebd1a 412edd0b 0 0
+= 1
+walk 1 41ef4974 4131f0f8 1 0
+= 0
+walk 1 41efbe35 41307a3b 1 1
+= 0
+walk 1 41f08cd6 4133f250 1 1
+= 0
+play2d thunder1 3eaabcd2 3fa7f8a5
+> 1 4 1 0 0 269 3eaabcd2 3fa7f8a5 0 0 0 0 0 0 0 0
+delay 403a1642b14f87b3 408151048947838f thunder2 3e12e288 3f4da5da
+= 1
+render 1792
+due 403abb6a3931a1ad
+= 0
+event block/stone break 0 c2122f54 c26ef215 c18f5140 3f24ac78
+> 1 8 1 0 0 270 3f24ac78 3f827444 0 0 0 0 0 0 0 0
+= 1
+loop rain becccccd
+render 3840
+musicon 0
+scene -
+= -
+scene -
+= -
+due 403b14115a5f8c73
+= 0
+scene -
+= -
+scene -
+= -
+event mob/silent step 0 428954aa c2bd3b5f 425e704c 3f9bc14e
+= 0
+event mob/cow none 0 c09825d0 c241cf97 414b3f50 3f5feec1
+= 0
+play3d pickup 3f5a5694 3f800000 42c1f144 c10e4a80 c2c4468c
+> 1 16 1 2 0 271 3f5a5694 3f800000 42c1f144 c10e4a80 c2c4468c 0 0 0 0 0
+play2d craft 3ee010f0 3f68c933
+> 1 2 1 0 0 272 3ee010f0 3f68c933 0 0 0 0 0 0 0 0
+emitters 3bc4c4cd 4090000000000000 8000000000000000 c090000000000000
+emitters 3e2367f3 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 273 3edb348c 3f800000 c48141da 4207b644 448477ad 0 0 0 0 0
+emitters 3d354c8d 4090000000000000 8000000000000000 c090000000000000
+emitters 3dcdcf95 4090000000000000 8000000000000000 c090000000000000
+play3d pickup becccccd 3f800000 4254eeb0 c28dc590 c22ee560
+> 1 16 1 2 0 274 0 3f800000 4254eeb0 c28dc590 c22ee560 0 0 0 0 0
+due 403b83d3ab3e6145
+= 0
+due 403bc4dada1de6e3
+> 1 5 3 0 1 275 3e12e288 3f4da5da 0 0 0 0 0 0 0 0
+= 1
+play2d craft 3f39ec27 3fbd8f3f
+> 1 2 1 0 0 276 3f39ec27 3fbd8f3f 0 0 0 0 0 0 0 0
+environment 3eb33333 44960000
+> 7 0 0 0 0 0 3bb6f3dd 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 1 0 0 0 3f800000 44960000 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 3 0 0 0 3f800000 44960000 3d4ccccd 0 0 0 0 0 0 0
+play3d craft 3f1fa8e9 3f800000 c21645ef 3e48a800 427bae14
+> 1 2 1 2 0 277 3f1fa8e9 3f800000 c21645ef 3e48a800 427bae14 0 0 0 0 0
+due 403bf87cc2522221
+= 0
+emitters 3e1c1055 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 278 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+> 1 16 1 2 0 279 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+emitters 3dcf20d3 4090000000000000 8000000000000000 c090000000000000
+emitters 3e1d784e 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 280 3f48c006 3f800000 c48b08ab c23a325f 44843cb7 0 0 0 0 0
+emitters 3e25b05e 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 281 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+> 1 16 1 2 0 282 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+stopmusic
+> 2 0 0 0 0 265 3e19999a 0 0 0 0 0 0 0 0 0
+musicplaying
+= 0
+loop rain 3eb33333
+> 1 17 3 1 1 283 3eb33333 3f800000 0 0 0 0 0 0 0 0
+play3d craft 3e82d050 3f800000 c1a2573c c1f7a29c c287b143
+> 1 2 1 2 0 284 3e82d050 3f800000 c1a2573c c1f7a29c c287b143 0 0 0 0 0
+event mob/cow none 0 41a14dcc c1b21e88 c2c20bde 3f81355e
+= 0
+due 403c28a31e23f08e
+= 0
+play2d thunder2 3e6c0364 3f991162
+> 1 5 1 0 0 285 3e6c0364 3f991162 0 0 0 0 0 0 0 0
+due 403c576e6a663195
+= 0
+stopmusic
+musicplaying
+= 0
+event mob/silent step 0 42609f70 c2a27c56 420bd354 3f100849
+= 0
+play2d rain 3f5bbc9d 3f2e19c1
+> 1 17 1 0 0 286 3f5bbc9d 3f2e19c1 0 0 0 0 0 0 0 0
+stop 267 0
+> 2 0 0 0 0 267 0 0 0 0 0 0 0 0 0 0
+environment 3eb33333 44960000
+emitters 3d8266cf 4090000000000000 8000000000000000 c090000000000000
+emitters 3ddeb402 4090000000000000 8000000000000000 c090000000000000
+emitters 3d3937d7 4090000000000000 8000000000000000 c090000000000000
+emitters 3d84dc7f 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 287 3edb348c 3f800000 c48141da 4207b644 448477ad 0 0 0 0 0
+event mob/silent place 1 421c594c c19c0848 c21af850 3ebb31b4
+= 0
+scene -
+= -
+scene -
+= -
+play2d rain 3f5323ce 3f99eede
+> 1 17 1 0 0 288 3f5323ce 3f99eede 0 0 0 0 0 0 0 0
+musicvolume 3f5632ff
+> 7 0 2 0 0 0 3f5632ff 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f5632ff
+scene -
+= -
+scene -
+= -
+walk 2 42071e69 413110ec 1 0
+= 0
+walk 2 4207a178 41335547 1 0
+= 0
+walk 2 4207d7fd 41352cbd 1 1
+= 0
+walk 2 420893f1 4133e32d 0 0
+= 0
+walk 2 42091345 4132ab22 0 1
+= 0
+walk 2 4209a691 41332310 0 0
+= 0
+listener c27048ed 42667498 c11b8a80 3f08de60 3f584118 3dbbbdd0 3f4a391a 3f33de37 3f34c88f
+> 6 0 0 0 0 0 c27048ed 42667498 c11b8a80 3f08de60 3f584118 3dbbbdd0 3f4a391a 3f33de37 3f34c88f 0
+scene unknown
+= -
+scene unknown
+= -
+loop rain 3eb33333
+play2d thunder2 3eb67892 3f31b8af
+> 1 5 1 0 0 289 3eb67892 3f31b8af 0 0 0 0 0 0 0 0
+play2d rain 3efda228 3f482da7
+> 1 17 1 0 0 290 3efda228 3f482da7 0 0 0 0 0 0 0 0
+loop rain 0
+> 3 0 0 0 0 283 0 3d4ccccd 0 0 0 0 0 0 0 0
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+loop rain 0
+> 3 0 0 0 0 283 0 3d4ccccd 0 0 0 0 0 0 0 0
+loop rain 7fc00000
+event mob/cow death 1 411ce9e0 420ddebc c2aec8d2 3ebf652c
+= 0
+event mob/cow step 0 c28cba0a 40f541a0 3f936740 7fc00000
+= 0
+walk 0 41f0897f 4142cfca 1 0
+= 0
+walk 0 41f18222 4141ff64 1 0
+= 0
+walk 0 41f431cb 4143c42b 0 0
+= 1
+walk 0 41f6fbfb 4146466c 1 0
+= 0
+walk 0 41f97e7c 4146c07b 1 0
+= 1
+walk 0 41fa4556 414964fc 1 1
+= 0
+event mob/silent hit 1 c00229a0 42412db0 c2a536a2 3eca7576
+= 0
+play3d pickup 3f4d885a 3f800000 c2b70cf8 41c86a9c c1a8d0d4
+> 1 16 1 2 0 291 3f4d885a 3f800000 c2b70cf8 41c86a9c c1a8d0d4 0 0 0 0 0
+play3d nothing 3e114dbc 3f800000 c25525fe 4231d870 41d92c3c
+due 403cc73ef5c628f7
+= 0
+due 403d3245a6f2ab9c
+= 0
+due 403dcb09fc774fab
+= 0
+render 4608
+listener c08ca490 423a2ed8 42532a00 3dd63600 3f1605ab 3ebc633a 3ef810a0 3f13280b 3f7008aa
+> 6 0 0 0 0 0 c08ca490 423a2ed8 42532a00 3dd63600 3f1605ab 3ebc633a 3ef810a0 3f13280b 3f7008aa 0
+delay 403d86b56b7579f4 40852b048cf18862 thunder2 3ed30736 3f6e9d89
+= 1
+stopmusic
+musicplaying
+= 0
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+play3d nothing 3f36f5c2 3f800000 425b6bd8 c2a3041b 41bd0d84
+emitters 3e21aa51 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 292 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+> 1 16 1 2 0 293 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+emitters 3df8890f 4090000000000000 8000000000000000 c090000000000000
+emitters 3e38022b 4090000000000000 8000000000000000 c090000000000000
+emitters 3a6ef99a 4090000000000000 8000000000000000 c090000000000000
+play craft 0 3f5ce9ff 3f9d4d03 1 1 2 c2378e58 c20ca828 40ee58e0
+> 1 2 0 3 2 294 3f5ce9ff 3f9d4d03 c2378e58 c20ca828 40ee58e0 0 0 0 0 0
+= 294
+loop rain 3f7e0bbf
+> 3 0 0 0 0 283 3f7e0bbf 3d4ccccd 0 0 0 0 0 0 0 0
+event block/stone hurt 0 c29a751a c250ce26 417c6760 3f8dc071
+= 0
+play3d craft 3d87e2c0 3f800000 c2928bc2 c19cd900 4028c0a0
+> 1 2 1 2 0 295 3d87e2c0 3f800000 c2928bc2 c19cd900 4028c0a0 0 0 0 0 0
+walk 2 4209b82e 41335e8d 1 1
+= 0
+walk 2 420a2d40 4132c87c 0 0
+= 0
+walk 2 420b7377 4135cb24 1 0
+= 0
+walk 2 420bd06c 4135f0cf 0 0
+= 0
+walk 2 420c8cf2 4136beb7 1 0
+= 1
+walk 2 420daf2b 4138b38c 1 0
+= 0
+walkreset 2
+walk 0 41fc30ee 414cf15a 1 0
+= 0
+walk 0 41fc9234 414d36d1 1 1
+= 0
+walk 0 41fe903a 414f079a 1 0
+= 1
+walk 0 420053f2 4151d4bc 1 0
+= 0
+walk 0 4201608c 41545c74 1 0
+= 1
+walk 0 4201ef46 4154cca5 1 0
+= 0
+play3d pickup 7fc00000 3f800000 c1c686e8 42b4ed4c 42918994
+> 1 16 1 2 0 296 0 3f800000 c1c686e8 42b4ed4c 42918994 0 0 0 0 0
+event block/grass death 1 c2b401fd c249997c c086d1f0 3f16e8bc
+= 0
+walk 0 42020270 4157e11f 0 0
+= 0
+walk 0 4202531d 4158ad2b 1 0
+= 1
+walk 0 42036a78 4158bbf4 1 0
+= 0
+walk 0 4204bb79 41590ec5 1 0
+= 1
+walk 0 420562ed 415ca935 1 0
+= 0
+walk 0 42059902 415cf5d0 1 0
+= 0
+event mob/silent death 1 c2274641 3f89ec80 42984cde 3fa16d5a
+= 0
+listener 428d5182 41d537bc 3ee8b900 3ee8d432 3f7aa5e8 3f70cdbe 3f4ece95 3e5849b4 3f449031
+> 6 0 0 0 0 0 428d5182 41d537bc 3ee8b900 3ee8d432 3f7aa5e8 3f70cdbe 3f4ece95 3e5849b4 3f449031 0
+play2d thunder2 3fcccccd 3f97da35
+> 1 5 1 0 0 297 3fcccccd 3f97da35 0 0 0 0 0 0 0 0
+play2d thunder1 3fcccccd 3f350a62
+> 1 4 1 0 0 298 3fcccccd 3f350a62 0 0 0 0 0 0 0 0
+environment 3f800000 0
+> 7 0 0 0 0 0 3c82ae30 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 1 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 3 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+playmusic theme
+> 1 11 2 0 0 299 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+scene unknown
+= -
+scene unknown
+= -
+event block/grass hurt 0 4286f466 c2b5eb10 c2a64117 3f5df0ab
+= 0
+loop rain becccccd
+> 3 0 0 0 0 283 0 3d4ccccd 0 0 0 0 0 0 0 0
+due 403e5d658b54e6f9
+= 0
+musicon 0
+scene unknown
+= -
+scene unknown
+= -
+render 1024
+listener 41f53ab8 429e1dda c0da8f00 3e7d3ba4 3f779084 3f55bb74 3e9d457c 3f7f4606 3e81f8ea
+> 6 0 0 0 0 0 41f53ab8 429e1dda c0da8f00 3e7d3ba4 3f779084 3f55bb74 3e9d457c 3f7f4606 3e81f8ea 0
+event block/grass death 1 c1be2414 42936bb0 c28e95b4 3f6bee64
+= 0
+event block/grass none 1 4224032c 42731df8 c2bc23d3 3eabe00c
+= 0
+loop rain 3fcccccd
+> 3 0 0 0 0 283 3fcccccd 3d4ccccd 0 0 0 0 0 0 0 0
+event mob/silent step 0 427db6f8 c109af68 c1a88218 3f427b71
+= 0
+environment 3f800000 0
+play2d thunder1 3e1e0dfc 3faa0be4
+> 1 4 1 0 0 300 3e1e0dfc 3faa0be4 0 0 0 0 0 0 0 0
+listener 41a7aef4 c17e5638 c29e23e3 3f715f2c 3f590e1d 3e569604 3e8b8834 3e146868 3d034490
+> 6 0 0 0 0 0 41a7aef4 c17e5638 c29e23e3 3f715f2c 3f590e1d 3e569604 3e8b8834 3e146868 3d034490 0
+event block/grass step 1 42aeea1c 42bcf5a0 4221e914 3f3bca14
+> 1 7 1 2 0 301 3ee158e5 3f715fa4 42aeea1c 42bcf5a0 4221e914 0 0 0 0 0
+= 1
+play2d rain 0 3f49108d
+> 1 17 1 0 0 302 0 3f49108d 0 0 0 0 0 0 0 0
+due 403ee860015c256d
+= 0
+delay 403ec5ba025bcff8 406002e8a41f64cc thunder2 3ef41bf2 3f7e0ee1
+= 1
+scene unknown
+= -
+scene unknown
+= -
+play craft 2 becccccd 3f0c34da 1 0 2 412b1cc0 41a749dc 40b19940
+> 1 2 2 2 2 303 0 3f0c34da 412b1cc0 41a749dc 40b19940 0 0 0 0 0
+= 303
+walk 1 41f19a2e 4134a1d6 1 0
+= 0
+walk 1 41f27b26 41331427 0 0
+= 0
+walk 1 41f39816 413272dc 1 0
+= 0
+walk 1 41f4e366 41311fb4 1 0
+= 0
+walk 1 41f63556 4133fced 0 0
+= 1
+walk 1 41f8334d 4134adee 1 0
+= 0
+render 768
+scene unknown
+= -
+scene unknown
+= -
+musicon 0
+scene empty
+= -
+scene empty
+= -
+due 403f3fc3b324fb17
+> 1 5 3 0 1 304 3ef41bf2 3f7e0ee1 0 0 0 0 0 0 0 0
+= 1
+play craft 1 3fcccccd 3f0fe40c 1 0 2 42babdf4 42a1f164 c1fbe728
+> 1 2 1 2 2 305 3fcccccd 3f0fe40c 42babdf4 42a1f164 c1fbe728 0 0 0 0 0
+= 305
+delay 403f325c9b7e4104 4030a3bef94f02ef thunder1 3f23c04e 3f44293f
+= 1
+play craft 1 3f61da88 3f8e56c8 0 1 2 c26061cc c23b10cb c28be0eb
+> 1 2 1 1 2 306 3f61da88 3f8e56c8 c26061cc c23b10cb c28be0eb 0 0 0 0 0
+= 306
+event mob/cow place 1 c1fd9b24 c2980370 c1033e70 3f4b6c36
+= 0
+event mob/cow step 1 428370a6 c1d95540 c2af0129 3ec2472a
+= 0
+render 6144
+play craft 4 3cad9d00 3f9beddb 0 1 1 c28ac020 4204cc58 427dc694
+> 1 2 4 1 1 307 3cad9d00 3f9beddb c28ac020 4204cc58 427dc694 0 0 0 0 0
+= 307
+due 403fc9057b29c837
+> 1 4 3 0 1 308 3f23c04e 3f44293f 0 0 0 0 0 0 0 0
+= 1
+event block/grass death 1 420c4cfc 428ea250 4219e248 3f828930
+= 0
+event mob/silent place 0 c2304af8 c19fffbc 41d8f504 3ef9ca2a
+= 0
+stopmusic
+> 2 0 0 0 0 299 3e19999a 0 0 0 0 0 0 0 0 0
+musicplaying
+= 0
+listener c23952c6 c202ba3c 4114e760 3e4ae640 3f71a935 3e1712c4 3ec55f64 3e510e50 3e8e6aac
+> 6 0 0 0 0 0 c23952c6 c202ba3c 4114e760 3e4ae640 3f71a935 3e1712c4 3ec55f64 3e510e50 3e8e6aac 0
+due 403fe3a1709cbd03
+= 0
+walk 1 41f8a030 4136c4f2 0 0
+= 0
+walk 1 41f90121 4137b9d6 1 0
+= 0
+walk 1 41f9a1e0 4136f352 1 0
+= 0
+walk 1 41fc0758 41372e1f 0 0
+= 0
+walk 1 41fc8ce3 413a81ea 0 0
+= 1
+walk 1 41ff0c73 413c010f 1 1
+= 0
+play2d pickup 3d649ce0 3f9db314
+> 1 16 1 0 0 309 3d649ce0 3f9db314 0 0 0 0 0 0 0 0
+play craft 2 3f065a1a 3f887318 0 1 1 41e13550 c22994c5 c2ae3cd7
+> 1 2 2 1 1 310 3f065a1a 3f887318 41e13550 c22994c5 c2ae3cd7 0 0 0 0 0
+= 310
+scene empty
+= -
+scene empty
+= -
+play3d pickup 3f3e510f 3f800000 41a6cc40 c29fef00 42bbe51c
+> 1 16 1 2 0 311 3f3e510f 3f800000 41a6cc40 c29fef00 42bbe51c 0 0 0 0 0
+play3d pickup 7fc00000 3f800000 42613748 c28daf9a c0475000
+> 1 16 1 2 0 312 0 3f800000 42613748 c28daf9a c0475000 0 0 0 0 0
+playmusic theme
+> 1 11 2 0 0 313 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+play3d craft 0 3f800000 412acf98 4244774c 42ab3bb6
+> 1 2 1 2 0 314 0 3f800000 412acf98 4244774c 42ab3bb6 0 0 0 0 0
+musicon 1
+scene empty
+= -
+scene empty
+= -
+render 4608
+scene empty
+= -
+scene empty
+= -
+stop 310 3e8314ea
+> 2 0 0 0 0 310 3e8314ea 0 0 0 0 0 0 0 0 0
+play2d thunder1 3f0447f1 3f639778
+> 1 4 1 0 0 315 3f0447f1 3f639778 0 0 0 0 0 0 0 0
+event mob/cow step 0 c2051138 c2bc08c4 c14dc950 3f863cff
+= 0
+stopmusic
+> 2 0 0 0 0 313 3e19999a 0 0 0 0 0 0 0 0 0
+musicplaying
+= 0
+master 3f281def
+> 7 0 0 0 0 0 3f281def 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f281def
+listener 42c77c00 40e33510 c248a56b 3f303071 3f688200 3e5d0774 3f3eb5a3 3f10937a 3d3ab230
+> 6 0 0 0 0 0 42c77c00 40e33510 c248a56b 3f303071 3f688200 3e5d0774 3f3eb5a3 3f10937a 3d3ab230 0
+delay 403fab36694c3165 407453b3fa22011a thunder1 3eedfab8 3f4df6e8
+= 1
+play2d pickup 0 3f971aef
+> 1 16 1 0 0 316 0 3f971aef 0 0 0 0 0 0 0 0
+render 2304
+due 40401cb7a1f2c99a
+= 0
+event mob/cow hit 1 c21a3e0c c134da98 c2b3bcdc 3f326c1f
+= 0
+environment 3eb33333 44960000
+> 7 0 0 0 0 0 3e6b5d1b 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 1 0 0 0 3f800000 44960000 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 3 0 0 0 3f800000 44960000 3d4ccccd 0 0 0 0 0 0 0
+play2d pickup 3f4d8245 3fba6004
+> 1 16 1 0 0 317 3f4d8245 3fba6004 0 0 0 0 0 0 0 0
+musicvolume be242ff7
+> 7 0 2 0 0 0 0 0 3d4ccccd 0 0 0 0 0 0 0
+= 0
+play2d rain 3f186e8f 3f63d5ae
+> 1 17 1 0 0 318 3f186e8f 3f63d5ae 0 0 0 0 0 0 0 0
+loop rain 3f44b585
+> 3 0 0 0 0 283 3f44b585 3d4ccccd 0 0 0 0 0 0 0 0
+listener 42973bac c20bc3e6 c28d63a0 3dd7a558 3f4ce65b 3e84fc3e 3f3db8db 3f19b551 3bb85700
+> 6 0 0 0 0 0 42973bac c20bc3e6 c28d63a0 3dd7a558 3f4ce65b 3e84fc3e 3f3db8db 3f19b551 3bb85700 0
+due 404064ec098191c6
+> 1 4 3 0 1 319 3eedfab8 3f4df6e8 0 0 0 0 0 0 0 0
+= 1
+play3d pickup 3e6025c8 3f800000 427fc340 41e601d0 c296df7c
+> 1 16 1 2 0 320 3e6025c8 3f800000 427fc340 41e601d0 c296df7c 0 0 0 0 0
+play3d pickup 7fc00000 3f800000 c16ab478 c12f23c8 427b4fb0
+> 1 16 1 2 0 321 0 3f800000 c16ab478 c12f23c8 427b4fb0 0 0 0 0 0
+walk 2 420e43c7 413b5cdb 0 0
+= 0
+walk 2 420e9cd2 413b07b2 1 1
+= 0
+walk 2 420f0413 413de073 1 0
+= 0
+walk 2 42103f98 413f2633 1 0
+= 0
+walk 2 42113d1d 413fe1bb 1 1
+= 0
+walk 2 42120a9e 4142e23b 1 0
+= 0
+listener 426cdb9c c2217140 42642eb4 3e9c99b4 3cbc9080 3e8bc506 3f0f1088 3f00fe3e 3e716ce0
+> 6 0 0 0 0 0 426cdb9c c2217140 42642eb4 3e9c99b4 3cbc9080 3e8bc506 3f0f1088 3f00fe3e 3e716ce0 0
+listener 42884b12 41a08194 422cca68 3cc2aa60 3f742dd6 3ed49f36 3e2a90bc 3ece9122 3f6a7913
+> 6 0 0 0 0 0 42884b12 41a08194 422cca68 3cc2aa60 3f742dd6 3ed49f36 3e2a90bc 3ece9122 3f6a7913 0
+emitters 3df823d5 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 322 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+> 1 16 1 2 0 323 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+emitters 3e43c469 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 324 3f48c006 3f800000 c48b08ab c23a325f 44843cb7 0 0 0 0 0
+emitters 3cd864ed 4090000000000000 8000000000000000 c090000000000000
+emitters 3de4d070 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 325 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3deefae8 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 326 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+> 1 16 1 2 0 327 3edb348c 3f800000 c48141da 4207b644 448477ad 0 0 0 0 0
+emitters 3e316712 4090000000000000 c090000000000000 0
+emitters 3dc32f1d 4090000000000000 c090000000000000 0
+> 1 16 1 2 0 328 3b0b7200 3f800000 c480eb1a 447f44a6 c1c720fc 0 0 0 0 0
+emitters 3e4c0973 4090000000000000 c090000000000000 0
+> 1 16 1 2 0 329 3f278f19 3f800000 c47518c6 447674fa c2bdebf7 0 0 0 0 0
+emitters 3ccb8eda c090000000000000 8000000000000000 4090000000000000
+emitters 3e4b2209 c090000000000000 8000000000000000 4090000000000000
+> 1 16 1 2 0 330 3b0b7200 3f800000 447e29cd c03b59e0 c4831c84 0 0 0 0 0
+emitters 3db460ba c090000000000000 8000000000000000 4090000000000000
+emitters 3bd80f80 c090000000000000 8000000000000000 4090000000000000
+play3d pickup 3f5f80ab 3f800000 40816f60 42a807b0 4268e598
+> 1 16 1 2 0 331 3f5f80ab 3f800000 40816f60 42a807b0 4268e598 0 0 0 0 0
+play3d craft 3fcccccd 3f800000 c2797df2 42c4b816 c24e6d85
+> 1 2 1 2 0 332 3fcccccd 3f800000 c2797df2 42c4b816 c24e6d85 0 0 0 0 0
+walk 0 4205d721 415fff44 0 0
+= 1
+walk 0 4206ba1e 41617bf3 1 1
+= 0
+walk 0 4206dbcf 4161f987 1 0
+= 0
+walk 0 420724ae 4163694e 0 0
+= 0
+walk 0 42084d01 41664e6a 1 0
+= 1
+walk 0 420879f0 416773fe 1 0
+= 0
+master 3e80693e
+> 7 0 0 0 0 0 3db3c68a 0 3d4ccccd 0 0 0 0 0 0 0
+= 3e80693e
+scene empty
+= -
+scene empty
+= -
+scene unknown
+= -
+scene unknown
+= -
+scene battle
+> 1 12 2 0 0 333 3f800000 3f800000 0 0 0 0 0 0 0 0
+= battle
+scene battle
+= battle
+emitters 3aaac867 c090000000000000 8000000000000000 4090000000000000
+emitters 3da26502 4090000000000000 c090000000000000 4090000000000000
+> 1 16 1 2 0 334 3f278f19 3f800000 c47518c6 447674fa c48bdebf 0 0 0 0 0
+emitters 3d8a9f12 4090000000000000 c090000000000000 4090000000000000
+emitters 3c3e435a 4090000000000000 c090000000000000 4090000000000000
+delay 4040521885abf0dc c014000000000000 thunder1 3e330504 3f7d83da
+= 1
+event block/grass death 1 429af480 42c75ce8 c2559b02 3f3909dc
+= 0
+play3d craft 3ed66c12 3f800000 41366808 c245a7a8 c29630df
+> 1 2 1 2 0 335 3ed66c12 3f800000 41366808 c245a7a8 c29630df 0 0 0 0 0
+musicvolume 3f55fed5
+> 7 0 2 0 0 0 3f55fed5 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f55fed5
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+play2d pickup 3fcccccd 3fba4c25
+> 1 16 1 0 0 336 3fcccccd 3fba4c25 0 0 0 0 0 0 0 0
+play2d craft 3f234cf1 3fbb77d7
+> 1 2 1 0 0 337 3f234cf1 3fbb77d7 0 0 0 0 0 0 0 0
+event block/grass step 1 42bfc8ce 429fd080 42bdefc2 becccccd
+> 1 7 1 2 0 338 0 3f8be794 42bfc8ce 429fd080 42bdefc2 0 0 0 0 0
+= 1
+loop rain 3fcccccd
+> 3 0 0 0 0 283 3fcccccd 3d4ccccd 0 0 0 0 0 0 0 0
+play2d craft 3fcccccd 3f5734ed
+> 1 2 1 0 0 339 3fcccccd 3f5734ed 0 0 0 0 0 0 0 0
+walk 1 420095d0 413ebc67 1 0
+= 0
+walk 1 42010e51 413d3660 1 0
+= 0
+walk 1 420206fb 413fe51b 1 0
+= 0
+walk 1 42033227 41418acd 1 0
+= 1
+walk 1 4204015b 41455fd3 1 0
+= 0
+walk 1 420545df 41473e79 1 0
+= 0
+musicplaying
+= 1
+walk 2 4212cc02 414316ed 1 0
+= 0
+walk 2 4212ece2 4143e86f 0 0
+= 0
+walk 2 4213e7f9 41450df9 1 0
+= 0
+walk 2 42142884 41467b15 1 0
+= 0
+walk 2 421480ce 41453621 1 0
+= 0
+walk 2 4215b68b 41448bce 1 1
+= 0
+due 404088eb6899bb3c
+> 1 4 3 0 1 340 3e330504 3f7d83da 0 0 0 0 0 0 0 0
+= 1
+walk 2 4215e5c6 41445464 1 0
+= 0
+walk 2 4216c9b9 4144e49b 1 0
+= 1
+walk 2 4216ea1f 4143e128 1 1
+= 0
+walk 2 4218067f 414571e1 1 0
+= 0
+walk 2 42186aaf 414831c5 1 0
+= 0
+walk 2 42191502 414bd967 1 0
+= 0
+musicvolume 3e5a4fed
+> 7 0 2 0 0 0 3e5a4fed 0 3d4ccccd 0 0 0 0 0 0 0
+= 3e5a4fed
+emitters 3e1963c7 c090000000000000 8000000000000000 4090000000000000
+> 1 16 1 2 0 341 3b0b7200 3f800000 447e29cd c03b59e0 c4831c84 0 0 0 0 0
+> 1 16 1 2 0 342 3edb348c 3f800000 447d7c4b 4207b644 c47710a7 0 0 0 0 0
+> 1 16 1 2 0 343 3f48c006 3f800000 4469eea9 c23a325f c4778693 0 0 0 0 0
+emitters 3d80faab c090000000000000 8000000000000000 4090000000000000
+emitters 3dc57e67 c090000000000000 8000000000000000 4090000000000000
+> 1 16 1 2 0 344 3f278f19 3f800000 4485739d c218b067 c48bdebf 0 0 0 0 0
+emitters 3e38af24 c090000000000000 8000000000000000 0
+> 1 16 1 2 0 345 3b0b7200 3f800000 447e29cd c03b59e0 c1c720fc 0 0 0 0 0
+delay 404088aa90b722c4 4081beb99a70d84f thunder2 3f4b558a 3f788c6d
+= 1
+play craft 4 3fcccccd 3f276f7b 0 0 1 423d158c c22f252f 42bea80a
+> 1 2 4 0 1 346 3fcccccd 3f276f7b 423d158c c22f252f 42bea80a 0 0 0 0 0
+= 346
+play2d thunder1 3fcccccd 3f917e27
+> 1 4 1 0 0 347 3fcccccd 3f917e27 0 0 0 0 0 0 0 0
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+play craft 1 3f3cbe2a 3f59d24d 0 0 2 c2a9721e 429ea3ac 4250d628
+> 1 2 1 0 2 348 3f3cbe2a 3f59d24d c2a9721e 429ea3ac 4250d628 0 0 0 0 0
+= 348
+play2d thunder1 3f40c6fa 3f95adce
+> 1 4 1 0 0 349 3f40c6fa 3f95adce 0 0 0 0 0 0 0 0
+walk 2 4219533d 414ab33b 1 0
+= 0
+walk 2 4219731c 414de43d 1 0
+= 0
+walk 2 421aa323 414cf89c 0 0
+= 0
+walk 2 421aa536 414ba1fe 1 0
+= 0
+walk 2 421bfb58 414a9b54 1 0
+= 1
+walk 2 421c58b6 414938e7 1 0
+= 0
+walk 0 42089ea6 4166434e 0 0
+= 0
+walk 0 4209b079 41663583 1 0
+= 1
+walk 0 420a3379 4169809b 1 0
+= 0
+walk 0 420a508d 41693299 0 0
+= 0
+walk 0 420ba3b7 416c7552 1 0
+= 1
+walk 0 420bbe10 416fc1b6 1 0
+= 0
+play2d thunder2 3e8557e8 3f8afb4c
+> 1 5 1 0 0 350 3e8557e8 3f8afb4c 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+listener c2be9e80 426c779c c2a6a4c4 3f7882e2 3f3fe688 3d4bd2c0 3e85afd8 3f295691 3f6fe7a5
+> 6 0 0 0 0 0 c2be9e80 426c779c c2a6a4c4 3f7882e2 3f3fe688 3d4bd2c0 3e85afd8 3f295691 3f6fe7a5 0
+play2d thunder2 0 3f87be85
+> 1 5 1 0 0 351 0 3f87be85 0 0 0 0 0 0 0 0
+musicon 1
+scene battle
+= battle
+scene battle
+= battle
+loop rain 3f26be9a
+> 3 0 0 0 0 283 3f26be9a 3d4ccccd 0 0 0 0 0 0 0 0
+due 4040c4b805ad7349
+= 0
+stop 348 0
+> 2 0 0 0 0 348 0 0 0 0 0 0 0 0 0 0
+stop 0 0
+play craft 0 3f15bbf9 3f96662e 0 0 1 429ae3b8 4262a248 c1c6bc44
+> 1 2 0 0 1 352 3f15bbf9 3f96662e 429ae3b8 4262a248 c1c6bc44 0 0 0 0 0
+= 352
+musicplaying
+= 1
+event mob/silent death 0 42bded1e 408f4440 427e3c74 3f9effcc
+= 0
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+scene battle
+= battle
+scene battle
+= battle
+listener c20e8ae4 c2a40de0 426362a0 3e197e20 3e908ff0 3e435560 3e46becc 3da413f8 3d3e7d50
+> 6 0 0 0 0 0 c20e8ae4 c2a40de0 426362a0 3e197e20 3e908ff0 3e435560 3e46becc 3da413f8 3d3e7d50 0
+event block/stone none 0 42272374 3e9bea00 c28b53ee 3d228280
+= 0
+due 4040e66dd825c29e
+= 0
+walk 1 420637d5 414b16b1 0 0
+= 1
+walk 1 4206567b 414cba2d 1 1
+= 0
+walk 1 4206de85 414bc9b7 0 0
+= 0
+walk 1 420785a9 414e45a7 1 0
+= 0
+walk 1 42079ed5 41516acd 0 0
+= 0
+walk 1 42090060 415165d9 1 0
+= 1
+render 2816
+walk 2 421da6e0 414bc2c2 1 0
+= 0
+walk 2 421dfdb9 414f5ba7 1 0
+= 0
+walk 2 421e0b78 41507f33 1 0
+= 0
+walk 2 421e4528 4152ac92 1 0
+= 0
+walk 2 421f095a 41558055 1 0
+= 0
+walk 2 421fb99e 41567966 1 0
+= 0
+render 2560
+event mob/cow break 1 4206e9d4 c29bddc5 c2a9c861 3f6da354
+= 0
+due 4040f305606751c9
+= 0
+loop rain 3e232cfc
+> 3 0 0 0 0 283 3e232cfc 3d4ccccd 0 0 0 0 0 0 0 0
+scene menu
+> 2 0 0 0 0 333 3e19999a 0 0 0 0 0 0 0 0 0
+> 1 14 2 0 0 353 3f800000 3f800000 0 0 0 0 0 0 0 0
+= menu
+scene menu
+= menu
+play3d craft 7fc00000 3f800000 c294d79c c1562118 c2231d0e
+> 1 2 1 2 0 354 0 3f800000 c294d79c c1562118 c2231d0e 0 0 0 0 0
+loop rain 3fcccccd
+> 3 0 0 0 0 283 3fcccccd 3d4ccccd 0 0 0 0 0 0 0 0
+listener c21b614c c1fb1b00 4292c4c6 3f65f5e2 3f26a2a0 3f473673 3d601380 3e70aff0 3f3dbac1
+> 6 0 0 0 0 0 c21b614c c1fb1b00 4292c4c6 3f65f5e2 3f26a2a0 3f473673 3d601380 3e70aff0 3f3dbac1 0
+event mob/cow place 1 c0f72390 c2129a6c c2563d15 3f0c4da8
+= 0
+play2d thunder1 3f457257 3fb67515
+> 1 4 1 0 0 355 3f457257 3fb67515 0 0 0 0 0 0 0 0
+render 4096
+event block/stone death 0 4204da80 c04e7c00 42a94c1a 3f9f7e2c
+= 0
+play3d pickup 3f52d9ad 3f800000 42259e04 42ac797a c2693309
+> 1 16 1 2 0 356 3f52d9ad 3f800000 42259e04 42ac797a c2693309 0 0 0 0 0
+render 3072
+environment 3eb33333 44960000
+walk 2 421fec74 41552e3f 1 0
+= 0
+walk 2 4220c0e6 415736eb 0 0
+= 0
+walk 2 422172bd 415a1d41 1 0
+= 1
+walk 2 42228252 4158b565 0 0
+= 0
+walk 2 4222f8a4 4158aea0 1 0
+= 0
+walk 2 4223ca60 415a8ae7 1 0
+= 0
+loop rain 3f2c8958
+> 3 0 0 0 0 283 3f2c8958 3d4ccccd 0 0 0 0 0 0 0 0
+loop rain 3e1e62a0
+> 3 0 0 0 0 283 3e1e62a0 3d4ccccd 0 0 0 0 0 0 0 0
+due 40413db72968276b
+= 0
+play2d pickup 3f15721b 3f2fe288
+> 1 16 1 0 0 357 3f15721b 3f2fe288 0 0 0 0 0 0 0 0
+play2d craft 3e95aa36 3f16fe21
+> 1 2 1 0 0 358 3e95aa36 3f16fe21 0 0 0 0 0 0 0 0
+play2d craft becccccd 3f29e7b7
+> 1 2 1 0 0 359 0 3f29e7b7 0 0 0 0 0 0 0 0
+due 4041839eed31977b
+> 1 5 3 0 1 360 3f4b558a 3f788c6d 0 0 0 0 0 0 0 0
+= 1
+play2d thunder1 3f610f9c 3f1aec3c
+> 1 4 1 0 0 361 3f610f9c 3f1aec3c 0 0 0 0 0 0 0 0
+play craft 4 0 3f93d169 1 0 0 c18c62ec c2463be6 41b09b3c
+> 1 2 4 2 0 362 0 3f93d169 c18c62ec c2463be6 41b09b3c 0 0 0 0 0
+= 362
+master 3f0051c8
+> 7 0 0 0 0 0 3e33a5b1 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f0051c8
+emitters 3e2e66f1 c090000000000000 8000000000000000 0
+> 1 16 1 2 0 363 3f278f19 3f800000 4485739d c218b067 c2bdebf7 0 0 0 0 0
+emitters 3dffc2a3 c090000000000000 8000000000000000 0
+emitters 3e2edace c090000000000000 8000000000000000 0
+> 1 16 1 2 0 364 3b0b7200 3f800000 447e29cd c03b59e0 c1c720fc 0 0 0 0 0
+emitters 3d87d1ab 4090000000000000 c090000000000000 c090000000000000
+> 1 16 1 2 0 365 3f278f19 3f800000 c47518c6 447674fa 44684281 0 0 0 0 0
+delay 40416a0a003345b5 407013878dde54b0 thunder2 3f334a13 3f4d9bdc
+= 1
+musicplaying
+= 0
+render 3584
+loop rain 3ea18a7e
+> 3 0 0 0 0 283 3ea18a7e 3d4ccccd 0 0 0 0 0 0 0 0
+event mob/silent step 1 c1dbca98 4226c230 42952f68 3f01a69b
+= 0
+event block/grass none 1 411d5198 c1c91aac c2434d6a becccccd
+= 0
+play2d thunder2 3e0ac1b0 3f842394
+> 1 5 1 0 0 366 3e0ac1b0 3f842394 0 0 0 0 0 0 0 0
+scene menu
+> 2 0 0 0 0 353 3e19999a 0 0 0 0 0 0 0 0 0
+> 1 15 2 0 0 367 3f800000 3f800000 0 0 0 0 0 0 0 0
+= menu
+scene menu
+= menu
+stop 362 0
+> 2 0 0 0 0 362 0 0 0 0 0 0 0 0 0 0
+play2d thunder2 3f7a741b 3f80ddfc
+> 1 5 1 0 0 368 3f7a741b 3f80ddfc 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+musicplaying
+= 1
+due 404197cc98d05f48
+= 0
+event block/stone place 0 c1ed8580 c2771b6c c0b35fd0 3f96cf2a
+= 0
+event mob/cow none 1 c1484d00 41bb2154 c1ae1d94 3f8dd829
+= 0
+due 4041c1c057bcb070
+= 0
+scene menu
+= menu
+scene menu
+= menu
+walk 1 42098f8b 41550171 1 1
+= 0
+walk 1 420af16c 41538d17 1 0
+= 0
+walk 1 420c50ba 415353ed 0 1
+= 0
+walk 1 420db700 4155b238 1 0
+= 0
+walk 1 420e24d0 4155696d 0 1
+= 0
+walk 1 420e5eaf 41549e65 1 0
+= 0
+event block/stone death 0 c2752a8c c1964bd0 42b65c9c 3f03e659
+= 0
+delay 40418eac1e355d45 40812bd98e780f8f thunder2 3eb6cb8a 3f6a6138
+= 2
+render 3328
+due 4042030f45a5cb30
+> 1 5 3 0 1 369 3f334a13 3f4d9bdc 0 0 0 0 0 0 0 0
+= 1
+play3d craft 3f45fe4a 3f800000 c1dae6b4 416aad80 c2084c50
+> 1 2 1 2 0 370 3f45fe4a 3f800000 c1dae6b4 416aad80 c2084c50 0 0 0 0 0
+stop 362 3ecc3e3a
+> 2 0 0 0 0 362 3ecc3e3a 0 0 0 0 0 0 0 0 0
+play2d craft 3ed41384 3f08768b
+> 1 2 1 0 0 371 3ed41384 3f08768b 0 0 0 0 0 0 0 0
+emitters 3e3ceae6 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 372 3edb348c 3f800000 c48141da 4207b644 448477ad 0 0 0 0 0
+emitters 3cb82a93 4090000000000000 8000000000000000 c090000000000000
+emitters 3db15868 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 373 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3dc32853 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 374 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+> 1 16 1 2 0 375 3f48c006 3f800000 c48b08ab c23a325f 44843cb7 0 0 0 0 0
+loop rain 3f0a20f1
+> 3 0 0 0 0 283 3f0a20f1 3d4ccccd 0 0 0 0 0 0 0 0
+due 40422530ba71ca43
+= 0
+due 4042661df4881d36
+> 1 5 3 0 1 376 3eb6cb8a 3f6a6138 0 0 0 0 0 0 0 0
+= 1
+emitters 3e4055cf 4090000000000000 8000000000000000 c090000000000000
+emitters 3dca9baa 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 377 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3dd8aa5f 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 378 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+emitters 3dbda72a 4090000000000000 8000000000000000 c090000000000000
+delay 404251d15005768b 40812516a53b92b2 thunder2 3f3e2ec8 3f481a67
+= 1
+due 40428d36fed49032
+= 0
+play2d rain 3f1c1320 3f503834
+> 1 17 1 0 0 379 3f1c1320 3f503834 0 0 0 0 0 0 0 0
+loop rain becccccd
+> 3 0 0 0 0 283 0 3d4ccccd 0 0 0 0 0 0 0 0
+walk 1 420f174a 41536a9b 0 0
+= 1
+walk 1 42107432 415206b2 1 0
+= 0
+walk 1 4211bfc5 41511c8c 0 0
+= 0
+walk 1 4212e185 41531d3e 1 0
+= 1
+walk 1 42141f00 415492e1 0 0
+= 0
+walk 1 42157a20 4154895e 1 0
+= 0
+emitters 3db32105 4090000000000000 8000000000000000 c090000000000000
+emitters 3e1116a9 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 380 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3e3954a3 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 381 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+> 1 16 1 2 0 382 3edb348c 3f800000 c48141da 4207b644 448477ad 0 0 0 0 0
+emitters 3d2455f0 4090000000000000 8000000000000000 c090000000000000
+musicplaying
+= 1
+render 4864
+play2d thunder2 becccccd 3f02bb79
+> 1 5 1 0 0 383 0 3f02bb79 0 0 0 0 0 0 0 0
+event mob/silent death 1 c2387900 428eba5a 41663600 3f16ce5d
+= 0
+musicplaying
+= 1
+play2d craft 3f3ddd1b 3f788448
+> 1 2 1 0 0 384 3f3ddd1b 3f788448 0 0 0 0 0 0 0 0
+stop 362 0
+> 2 0 0 0 0 362 0 0 0 0 0 0 0 0 0 0
+event mob/silent death 0 4281bbbc 429270a2 c242f9a3 3f3c50c8
+= 0
+event block/grass place 1 4219ace0 c1dc4aa8 4282f614 3ef1634a
+> 1 6 1 2 0 385 3ed93fc2 3f800000 4219ace0 c1dc4aa8 4282f614 0 0 0 0 0
+= 1
+play craft 2 3f052a0d 3f5dd9d2 1 0 2 419ae484 c2c4f496 428c9190
+> 1 2 2 2 2 386 3f052a0d 3f5dd9d2 419ae484 c2c4f496 428c9190 0 0 0 0 0
+= 386
+due 4042c06150643563
+= 0
+walk 0 420c7092 4171fc3a 1 0
+= 1
+walk 0 420cf402 4171f403 1 0
+= 0
+walk 0 42137a60 416e3a5b 0 0
+= 0
+walk 0 4213b746 416e8bf1 1 0
+= 0
+walk 0 42144643 4171cada 1 0
+= 1
+walk 0 42158095 4174573f 1 0
+= 0
+walkreset 0
+walk 0 4216aee9 4172f294 1 1
+= 0
+walk 0 4217d6f0 41753c71 1 0
+= 0
+walk 0 42184ce2 4178f316 1 0
+= 1
+walk 0 4218da7a 41794b67 1 0
+= 0
+walk 0 42194c70 417c2bbd 1 0
+= 0
+walk 0 421a2860 417d2c66 1 0
+= 1
+play craft 3 3e8fe1a2 3fa27a9c 0 0 2 c1d5f7e8 4234d7dc 42a97d94
+> 1 2 3 0 2 387 3e8fe1a2 3fa27a9c c1d5f7e8 4234d7dc 42a97d94 0 0 0 0 0
+= 387
+musicplaying
+= 1
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+listener c28ac1c6 42065f68 4116c288 3f61077d 3ef716dc 3eacf1b8 3e2858c0 3e7a5320 3e65b7ec
+> 6 0 0 0 0 0 c28ac1c6 42065f68 4116c288 3f61077d 3ef716dc 3eacf1b8 3e2858c0 3e7a5320 3e65b7ec 0
+scene unknown
+> 2 0 0 0 0 367 3e19999a 0 0 0 0 0 0 0 0 0
+= -
+scene unknown
+= -
+loop rain 3eb33333
+play2d thunder2 3d383410 3fac0fd4
+> 1 5 1 0 0 388 3d383410 3fac0fd4 0 0 0 0 0 0 0 0
+event block/stone place 0 4261a89c c2b7286f c282c5d0 3fa1a4f7
+= 0
+render 4096
+render 1024
+walk 0 421aeefb 417fe574 1 0
+= 0
+walk 0 421c1a6d 41816c56 1 0
+= 1
+walk 0 421d19a0 418326bb 1 0
+= 0
+walk 0 421dc51a 41843e3d 1 0
+= 1
+walk 0 421e3ffe 418566eb 0 1
+= 0
+walk 0 421e4d07 4186a543 1 0
+= 0
+delay 4042a271b8df9b89 406196dce2d06b80 thunder2 3f2cc18d 3f4fbf38
+= 2
+play3d craft 3ebd38ee 3f800000 422f1178 4160d578 42c34884
+> 1 2 1 2 0 389 3ebd38ee 3f800000 422f1178 4160d578 42c34884 0 0 0 0 0
+play3d nothing 7fc00000 3f800000 bf997d00 c1c7a190 424093d0
+walk 0 421eefe3 41879cdc 1 0
+= 0
+walk 0 4220500d 4186d88b 0 0
+= 1
+walk 0 4220b8a8 41882515 1 0
+= 0
+walk 0 4220ca80 4188dc11 1 0
+= 0
+walk 0 4220f068 41891aa5 1 0
+= 0
+walk 0 42219117 418885cd 1 0
+= 1
+event block/grass death 0 c28a2d7a c232526a 4297ee36 3f0658b6
+= 0
+event mob/silent hit 1 41c41538 429f3b6a c2438794 3f4104dc
+= 0
+scene unknown
+= -
+scene unknown
+= -
+walk 1 4215e9ee 4154e984 1 0
+= 0
+walk 1 4216acf8 4157d447 1 0
+= 1
+walk 1 42175a40 41599f8d 1 0
+= 0
+walk 1 42184283 415bdaac 1 0
+= 0
+walk 1 42196b1b 415c16aa 0 0
+= 0
+walk 1 421e995d 415a8e98 0 0
+= 1
+scene empty
+= -
+scene empty
+= -
+musicon 1
+scene empty
+= -
+scene empty
+= -
+event block/grass none 0 c28e31af bfeecc00 c1ee7fa8 3effb8a8
+= 0
+event mob/silent break 1 c1e03404 42a465f0 42a8f962 3f4656b8
+= 0
+loop rain 0
+> 3 0 0 0 0 283 0 3d4ccccd 0 0 0 0 0 0 0 0
+walk 0 42226338 41885cf4 1 0
+= 0
+walk 0 4222732d 418965c7 1 0
+= 0
+walk 0 422314bf 4189a11b 1 0
+= 1
+walk 0 42235eb1 418a8d52 1 0
+= 0
+walk 0 42244640 418bc01a 1 0
+= 1
+walk 0 4224ea16 418bfa71 1 0
+= 0
+walk 0 4225fb13 418bd048 1 0
+= 1
+walk 0 4226010c 418b601d 1 1
+= 0
+walk 0 42273bec 418c43d6 0 0
+= 0
+walk 0 42275642 418e0a4c 1 0
+= 1
+walk 0 4227aec5 418f9094 1 0
+= 0
+walk 0 42286458 419096ae 1 0
+= 1
+walkreset 0
+play2d rain 0 3f829e71
+> 1 17 1 0 0 390 0 3f829e71 0 0 0 0 0 0 0 0
+listener 428a6a2e c245a8bc 418c021c 3e4b5470 3f1ad21c 3d0132a0 3f380e0f 3d55bdd0 3e99cb8a
+> 6 0 0 0 0 0 428a6a2e c245a8bc 418c021c 3e4b5470 3f1ad21c 3d0132a0 3f380e0f 3d55bdd0 3e99cb8a 0
+event mob/cow hurt 1 42b3af5c 4207b39c 42bd949c 3eace2c6
+> 1 8 1 2 0 391 3e2ce2c6 3f86a78c 42b3af5c 4207b39c 42bd949c 0 0 0 0 0
+= 1
+delay 404290f78d31e67f c014000000000000 thunder2 3d0d5cb0 3f4a7afe
+= 3
+due 4042fd6e110e47e3
+> 1 5 3 0 1 392 3f2cc18d 3f4fbf38 0 0 0 0 0 0 0 0
+> 1 5 3 0 1 393 3d0d5cb0 3f4a7afe 0 0 0 0 0 0 0 0
+= 2
+walk 2 42243529 415a84e8 0 1
+= 0
+walk 2 42257d5f 415ac8d8 1 0
+= 0
+walk 2 42269109 415bc6f2 1 0
+= 0
+walk 2 422774c0 415e6294 1 1
+= 0
+walk 2 422e8597 4158f292 1 0
+= 0
+walk 2 422eae29 4159ac0c 0 0
+= 0
+master 3f10eca1
+> 7 0 0 0 0 0 3e4ae4e1 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f10eca1
+play craft 3 3e9d6504 3f84a864 1 0 1 416697c0 c145ea58 42a2885a
+> 1 2 3 2 1 394 3e9d6504 3f84a864 416697c0 c145ea58 42a2885a 0 0 0 0 0
+= 394
+play craft 3 3f41f2b0 3fb456be 0 0 2 4191dbe0 41e02d00 c2ac90fd
+> 1 2 3 0 2 395 3f41f2b0 3fb456be 4191dbe0 41e02d00 c2ac90fd 0 0 0 0 0
+= 395
+play craft 1 3f3a9952 3f953b50 0 0 0 c291a205 4216c804 41897980
+> 1 2 1 0 0 396 3f3a9952 3f953b50 c291a205 4216c804 41897980 0 0 0 0 0
+= 396
+due 40431f5dab5816ed
+> 1 5 3 0 1 397 3f3e2ec8 3f481a67 0 0 0 0 0 0 0 0
+= 1
+render 1536
+due 404331d8ed9a9939
+= 0
+due 40437e00450c0f8c
+= 0
+loop rain becccccd
+loop rain 0
+play2d rain 3e56dd94 3f086985
+> 1 17 1 0 0 398 3e56dd94 3f086985 0 0 0 0 0 0 0 0
+emitters 3e007ce6 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 399 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3d3440d3 4090000000000000 8000000000000000 c090000000000000
+emitters 3d07b78a 4090000000000000 8000000000000000 c090000000000000
+emitters 3d0fc183 4090000000000000 8000000000000000 c090000000000000
+play3d craft 3f26c9ef 3f800000 c179a040 c29492e0 426d7b88
+> 1 2 1 2 0 400 3f26c9ef 3f800000 c179a040 c29492e0 426d7b88 0 0 0 0 0
+event mob/silent place 1 42464d18 c2935a87 c2c26e11 3f8b542a
+= 0
+delay 4043725b56eb0f18 c014000000000000 thunder2 3eeca472 3f46d8e3
+= 1
+render 3584
+stop 396 3e9bd4bc
+> 2 0 0 0 0 396 3e9bd4bc 0 0 0 0 0 0 0 0 0
+due 40438d5ba401fb9a
+> 1 5 3 0 1 401 3eeca472 3f46d8e3 0 0 0 0 0 0 0 0
+= 1
+due 4043a793f3bee408
+= 0
+render 5888
+walk 2 422edb6e 415a8d9a 1 1
+= 0
+walk 2 42303ea0 415e42d6 1 0
+= 0
+walk 2 42316e06 415e5726 0 0
+= 1
+walk 2 423174c5 4161f772 0 0
+= 0
+walk 2 42319fc9 41640d9e 1 0
+= 0
+walk 2 42330251 4162f602 1 1
+= 0
+play3d craft 3eab4052 3f800000 428b8bb4 c2a2c08a 41d8e828
+> 1 2 1 2 0 402 3eab4052 3f800000 428b8bb4 c2a2c08a 41d8e828 0 0 0 0 0
+play3d craft 3f4cfb20 3f800000 4269d38c c2970d24 c19f152c
+> 1 2 1 2 0 403 3f4cfb20 3f800000 4269d38c c2970d24 c19f152c 0 0 0 0 0
+due 4043e43210d9449f
+= 0
+listener c012a600 411218a0 c2985420 3f76ff69 3ea5835c 3f7d94aa 3f54193a 3f798c12 3ef90dac
+> 6 0 0 0 0 0 c012a600 411218a0 c2985420 3f76ff69 3ea5835c 3f7d94aa 3f54193a 3f798c12 3ef90dac 0
+walk 0 4229aa1d 4190dc4c 1 0
+= 0
+walk 0 4229cae1 4192a354 1 0
+= 0
+walk 0 422a389a 419302c0 1 0
+= 0
+walk 0 422a9aec 41947cde 1 0
+= 1
+walk 0 422ba1a8 4195edbd 0 0
+= 0
+walk 0 422cc9dd 4195a9f3 1 0
+= 1
+walkreset 0
+loop rain 3ed88e1a
+> 3 0 0 0 0 283 3ed88e1a 3d4ccccd 0 0 0 0 0 0 0 0
+due 404418ab190682cd
+= 0
+render 5632
+render 4352
+play2d rain 3f51c683 3f113abb
+> 1 17 1 0 0 404 3f51c683 3f113abb 0 0 0 0 0 0 0 0
+delay 404413eb15eda6da 4069be4a7ebf689c thunder2 3f3760b6 3f5ac84e
+= 1
+listener c13ce4c8 420edcdc c29bd3f0 3d566180 3f09b9d6 3f7ffd3e 3f146d76 3e9a2784 3f0ecdc7
+> 6 0 0 0 0 0 c13ce4c8 420edcdc c29bd3f0 3d566180 3f09b9d6 3f7ffd3e 3f146d76 3e9a2784 3f0ecdc7 0
+emitters 3d1e4e50 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 405 3f48c006 3f800000 c48b08ab c23a325f 44843cb7 0 0 0 0 0
+emitters 3d50b65a 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 406 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+emitters 3e27c6dd 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 407 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3e100f07 4090000000000000 8000000000000000 c090000000000000
+walk 0 422d0f52 4195f5c0 1 0
+= 0
+walk 0 422e0542 41978ea2 1 0
+= 0
+walk 0 422ec975 419881e9 1 0
+= 1
+walk 0 422f1d84 4197e55e 1 0
+= 0
+walk 0 422f9830 41971b20 1 0
+= 0
+walk 0 42307315 41981274 1 0
+= 1
+play3d pickup 3f084e8d 3f800000 c23b2932 c18b8210 c242f851
+> 1 16 1 2 0 408 3f084e8d 3f800000 c23b2932 c18b8210 c242f851 0 0 0 0 0
+stop 396 0
+> 2 0 0 0 0 396 0 0 0 0 0 0 0 0 0 0
+walk 2 423405e7 41667aa0 1 0
+= 0
+walk 2 42364aa7 415fa7ab 1 0
+= 0
+walk 2 42378ef3 41633f25 1 0
+= 1
+walk 2 42382350 4166a19c 1 1
+= 0
+walk 2 42391c84 416744dc 1 0
+= 0
+walk 2 423a21cf 416a2d0e 0 0
+= 0
+delay 40440c248092b466 4061f606e7cf24bd thunder2 3f161012 3f5940e4
+= 1
+event mob/silent none 0 428d5864 4298daf4 428d87bc 3ea79052
+= 0
+musicvolume 7fc00000
+= 3e5a4fed
+event block/grass none 1 c2026824 c1af785c c2bd6219 3f6b20f4
+= 0
+event block/stone hit 0 429ccf60 429e588a 41bbac00 3f5bc5d5
+> 1 6 1 0 0 409 3eafd177 3f14772b 0 0 0 0 0 0 0 0
+= 1
+play2d thunder2 3f50ee6c 3fba75be
+> 1 5 1 0 0 410 3f50ee6c 3fba75be 0 0 0 0 0 0 0 0
+scene empty
+= -
+scene empty
+= -
+walk 1 421f672c 41595900 1 0
+= 0
+walk 1 422051a3 415bb079 1 0
+= 0
+walk 1 4220eb97 415d4b84 1 0
+= 0
+walk 1 422157fb 415d2bc0 1 1
+= 0
+walk 1 422194c9 415bc384 1 0
+= 0
+walk 1 4221d310 415e651b 1 1
+= 0
+loop rain 3d5994e0
+> 3 0 0 0 0 283 3d5994e0 3d4ccccd 0 0 0 0 0 0 0 0
+listener 422dbd90 41a86158 c277c37a 3f7191e0 3e9e87de 3eeb1640 3f1037a3 3de6b6f8 3f0903af
+> 6 0 0 0 0 0 422dbd90 41a86158 c277c37a 3f7191e0 3e9e87de 3eeb1640 3f1037a3 3de6b6f8 3f0903af 0
+play2d thunder1 3e894eb2 3f4e8586
+> 1 4 1 0 0 411 3e894eb2 3f4e8586 0 0 0 0 0 0 0 0
+master 3f40355a
+> 7 0 0 0 0 0 3e868bbf 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f40355a
+event mob/cow none 0 4293725a c18cd82c c219cb5a 3e300008
+= 0
+scene empty
+= -
+scene empty
+= -
+event block/grass hit 1 c2af62e2 419eedd0 c1f7d784 3f825eda
+= 0
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+play3d craft 3e7c2ec8 3f800000 42b06fb8 c1ca6084 42987b10
+> 1 2 1 2 0 412 3e7c2ec8 3f800000 42b06fb8 c1ca6084 42987b10 0 0 0 0 0
+listener 42aab4ae 4249a3e8 c2a7a085 3ea4b85e 3d775070 3f706b7c 3f1b4eb8 3f70b158 3f206936
+> 6 0 0 0 0 0 42aab4ae 4249a3e8 c2a7a085 3ea4b85e 3d775070 3f706b7c 3f1b4eb8 3f70b158 3f206936 0
+scene empty
+= -
+scene empty
+= -
+play3d craft 3ee2bfd8 3f800000 c1350220 41b3fd2c c2076822
+> 1 2 1 2 0 413 3ee2bfd8 3f800000 c1350220 41b3fd2c c2076822 0 0 0 0 0
+loop rain 3f68d234
+> 3 0 0 0 0 283 3f68d234 3d4ccccd 0 0 0 0 0 0 0 0
+stop 396 3f7fed80
+> 2 0 0 0 0 396 3f7fed80 0 0 0 0 0 0 0 0 0
+event mob/silent hit 0 4099a240 42aefa3c 41a092c4 3f15c445
+= 0
+due 40445cdb08bfb555
+= 0
+stop 396 0
+> 2 0 0 0 0 396 0 0 0 0 0 0 0 0 0 0
+listener c287d00e 425058a8 42a7143a 3e8094d2 3f615c8f 3f4ce83e 3eb31a54 3e509d0c 3f5e6c15
+> 6 0 0 0 0 0 c287d00e 425058a8 42a7143a 3e8094d2 3f615c8f 3f4ce83e 3eb31a54 3e509d0c 3f5e6c15 0
+due 40449adc134934c0
+> 1 5 3 0 1 414 3f3760b6 3f5ac84e 0 0 0 0 0 0 0 0
+= 1
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+play2d craft 3f564f47 3f847bd2
+> 1 2 1 0 0 415 3f564f47 3f847bd2 0 0 0 0 0 0 0 0
+play craft 0 3db4cc18 3f14e844 0 0 2 42b0c466 42a5145a 3f273100
+> 1 2 0 0 2 416 3db4cc18 3f14e844 42b0c466 42a5145a 3f273100 0 0 0 0 0
+= 416
+delay 4044920a37a25bba 4076c4239d4aa930 thunder1 3f195a98 3f6019e1
+= 1
+loop rain 3f473c6f
+> 3 0 0 0 0 283 3f473c6f 3d4ccccd 0 0 0 0 0 0 0 0
+event block/stone step 1 c1a21f28 422a9300 c2771bc7 3f1744dc
+= 0
+play2d thunder1 3fcccccd 3f9d6537
+> 1 4 1 0 0 417 3fcccccd 3f9d6537 0 0 0 0 0 0 0 0
+play craft 2 7fc00000 3f314cde 0 0 2 42a93cee c22b5745 c2adf4e6
+> 1 2 2 0 2 418 0 3f314cde 42a93cee c22b5745 c2adf4e6 0 0 0 0 0
+= 418
+loop rain 3f31df0a
+> 3 0 0 0 0 283 3f31df0a 3d4ccccd 0 0 0 0 0 0 0 0
+stop 418 3e40578c
+> 2 0 0 0 0 418 3e40578c 0 0 0 0 0 0 0 0 0
+environment 3eb33333 44960000
+play3d pickup 3ed71c3e 3f800000 41046998 c2c1b55b bfb40fc0
+> 1 16 1 2 0 419 3ed71c3e 3f800000 41046998 c2c1b55b bfb40fc0 0 0 0 0 0
+scene empty
+= -
+scene empty
+= -
+event block/grass none 1 c20fbf86 c2661ca1 c224dc62 3ed9e118
+= 0
+musicon 0
+scene empty
+= -
+scene empty
+= -
+walk 2 423a96fd 416bf712 1 1
+= 0
+walk 2 423b025b 416c783d 1 0
+= 0
+walk 2 423c0947 416dee6a 1 0
+= 0
+walk 2 423d4b50 416e6014 1 0
+= 0
+walk 2 423ea672 416fd2d7 0 0
+= 0
+walk 2 423f2e33 416f30b5 0 1
+= 0
+listener c2bd3d02 c2916f28 c2a075cf 3ee39dae 3ed5b8fc 3f2027c1 3e58c4d0 3f0e8eef 3edb2e0c
+> 6 0 0 0 0 0 c2bd3d02 c2916f28 c2a075cf 3ee39dae 3ed5b8fc 3f2027c1 3e58c4d0 3f0e8eef 3edb2e0c 0
+walk 0 42385712 419cd8ab 0 0
+= 0
+walk 0 42390411 419ec609 1 0
+= 0
+walk 0 4239b6ad 419ed617 1 0
+= 1
+walk 0 423ab365 419ecb8e 1 0
+= 0
+walk 0 423bceef 419e7684 1 0
+= 1
+walk 0 423bfe3f 419ec121 1 0
+= 0
+scene empty
+= -
+scene empty
+= -
+delay 40447be3071d141f 4085363eabff979e thunder2 3f2f4ad2 3f581790
+= 2
+delay 40447223b0e577d1 4067fc4711aefb3a thunder2 3c5750c0 3f63afb2
+= 3
+render 3072
+play3d pickup 0 3f800000 42b135c4 c1e71cb8 421f85cc
+> 1 16 1 2 0 420 0 3f800000 42b135c4 c1e71cb8 421f85cc 0 0 0 0 0
+event mob/silent death 1 c2b76432 41876e44 416fdb50 3f97df50
+= 0
+emitters 3ded1cfd 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 421 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+emitters 3c8988b3 4090000000000000 8000000000000000 c090000000000000
+emitters 3e1341ae 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 422 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3e2f07cb 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 423 3edb348c 3f800000 c48141da 4207b644 448477ad 0 0 0 0 0
+event block/grass step 1 4166ad38 4203ae94 42949194 3f511d1c
+> 1 6 1 2 0 424 3f12612d 3f66fc47 4166ad38 4203ae94 42949194 0 0 0 0 0
+= 1
+scene empty
+= -
+scene empty
+= -
+walk 0 423c7f59 41a0406a 1 0
+= 0
+walk 0 423db4c5 419fce51 1 0
+= 1
+walk 0 423df633 41a054d7 1 0
+= 0
+walk 0 423edacb 419fb317 0 0
+= 0
+walk 0 423ee4a0 419fabef 0 0
+= 0
+walk 0 4240758e 419f7585 0 0
+= 1
+walk 0 42408a6f 41a085b5 0 0
+= 0
+walk 0 4240e495 41a0d4b8 1 0
+= 0
+walk 0 4241cd9a 41a24f30 1 0
+= 0
+walk 0 424306d2 41a4299d 0 0
+= 1
+walk 0 42443db2 41a56e0f 0 0
+= 0
+walk 0 42459d10 41a60564 1 1
+= 0
+play craft 1 3f4e6de4 3f2f90aa 0 0 2 c2918b22 41af9888 421501cc
+> 1 2 1 0 2 425 3f4e6de4 3f2f90aa c2918b22 41af9888 421501cc 0 0 0 0 0
+= 425
+walk 2 423f39e3 4170e03e 0 0
+= 0
+walk 2 423ff2ce 41717de3 1 0
+= 1
+walk 2 42400fe4 4174896e 1 0
+= 0
+walk 2 424021da 41732b09 1 0
+= 0
+walk 2 42405940 41733c2b 1 0
+= 0
+walk 2 424164e7 4174f794 1 0
+= 0
+walkreset 2
+due 4044c17cde01e6f7
+> 1 5 3 0 1 426 3c5750c0 3f63afb2 0 0 0 0 0 0 0 0
+= 1
+walk 2 424228cd 41787bfb 1 0
+= 0
+walk 2 42435342 417ab7e4 0 0
+= 0
+walk 2 424396a1 417a91f5 0 0
+= 0
+walk 2 4243aafc 417a2445 0 0
+= 0
+walk 2 4243ab4e 417dfdf0 0 1
+= 0
+walk 2 4243dc8a 4180bbdc 0 0
+= 0
+play3d pickup becccccd 3f800000 c1b26ff0 c2263adc 415eec90
+> 1 16 1 2 0 427 0 3f800000 c1b26ff0 c2263adc 415eec90 0 0 0 0 0
+environment 3f800000 0
+> 7 0 0 0 0 0 3f40355a 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 1 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 3 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+loop rain 7fc00000
+> 3 0 0 0 0 283 0 3d4ccccd 0 0 0 0 0 0 0 0
+render 4096
+delay 4044a1011830d9ce 40782847f3498ea8 thunder2 3f6e394c 3f5d94e8
+= 2
+emitters 3ddf99a3 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 428 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+emitters 3e0f5f47 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 429 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3d1a3aca 4090000000000000 8000000000000000 c090000000000000
+emitters 3e4882c6 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 430 3f278f19 3f800000 c47518c6 c218b067 44684281 0 0 0 0 0
+> 1 16 1 2 0 431 3f48c006 3f800000 c48b08ab c23a325f 44843cb7 0 0 0 0 0
+emitters 3df03bf7 4090000000000000 8000000000000000 c090000000000000
+> 1 16 1 2 0 432 3b0b7200 3f800000 c480eb1a c03b59e0 4479c6f8 0 0 0 0 0
+emitters 3df89c8a 4090000000000000 8000000000000000 c090000000000000
+emitters 3db51042 4090000000000000 8000000000000000 c090000000000000
+emitters 3e33597b 4090000000000000 8000000000000000 4090000000000000
+> 1 16 1 2 0 433 3b0b7200 3f800000 c480eb1a c03b59e0 c4831c84 0 0 0 0 0
+> 1 16 1 2 0 434 3f278f19 3f800000 c47518c6 c218b067 c48bdebf 0 0 0 0 0
+play craft 3 3edde268 3fbcb474 1 0 2 420a176c c291c877 42990cb6
+> 1 2 3 2 2 435 3edde268 3fbcb474 420a176c c291c877 42990cb6 0 0 0 0 0
+= 435
+render 512
+play3d pickup 3fcccccd 3f800000 c17969a0 c2a2adbe c04016a0
+> 1 16 1 2 0 436 3fcccccd 3f800000 c17969a0 c2a2adbe c04016a0 0 0 0 0 0
+loop rain 3d6a7cc0
+> 3 0 0 0 0 283 3d6a7cc0 3d4ccccd 0 0 0 0 0 0 0 0
+scene empty
+= -
+scene empty
+= -
+event mob/silent hit 0 c1c30db8 42112820 41e50870 3f1535b1
+= 0
+event mob/silent none 1 c1f2b76c c22d365f 4235b008 3f0d2373
+= 0
+playmusic theme
+> 1 11 2 0 0 437 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+walk 1 4222b53d 415e0cf8 1 0
+= 1
+walk 1 4224042c 41618a49 1 0
+= 0
+walk 1 42253dee 415febfe 0 0
+= 0
+walk 1 4225e27f 4160d50c 1 0
+= 0
+walk 1 4227131c 4162c616 1 0
+= 1
+walk 1 4227c162 41660391 1 0
+= 0
+stop 435 0
+> 2 0 0 0 0 435 0 0 0 0 0 0 0 0 0 0
+delay 40449ed5fdd74701 407f0490054b12d2 thunder2 3d9779a0 3f438208
+= 2
+scene empty
+= -
+scene empty
+= -
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+listener 4260df00 c2c35847 c2b3355d 3ed01418 3f1cf838 3dfd4ea8 3f4ead42 3e7bc8c4 3de26cd0
+> 6 0 0 0 0 0 4260df00 c2c35847 c2b3355d 3ed01418 3f1cf838 3dfd4ea8 3f4ead42 3e7bc8c4 3de26cd0 0
+play3d pickup 3f075523 3f800000 42b5ea2a c2551315 c2710d8f
+> 1 16 1 2 0 438 3f075523 3f800000 42b5ea2a c2551315 c2710d8f 0 0 0 0 0
+loop rain 3f57f522
+> 3 0 0 0 0 283 3f57f522 3d4ccccd 0 0 0 0 0 0 0 0
+play3d craft 3e858184 3f800000 42776638 c2b633a1 42ac740c
+> 1 2 1 2 0 439 3e858184 3f800000 42776638 c2b633a1 42ac740c 0 0 0 0 0
+walk 2 42446eac 4182abbb 1 0
+= 0
+walk 2 4244a91e 41826340 0 0
+= 0
+walk 2 42459cca 4181eeea 0 0
+= 0
+walk 2 4245ed0b 4182e1d4 1 0
+= 0
+walk 2 42462cad 418265ec 0 0
+= 0
+walk 2 4247092b 418255c0 0 0
+= 0
+emitters 3dd3de63 4090000000000000 8000000000000000 4090000000000000
+> 1 16 1 2 0 440 3edb348c 3f800000 c48141da 4207b644 c47710a7 0 0 0 0 0
+emitters 3dc4f97d 4090000000000000 8000000000000000 4090000000000000
+emitters 3da730a2 4090000000000000 8000000000000000 4090000000000000
+emitters 3cfc9d80 4090000000000000 8000000000000000 4090000000000000
+listener 41989198 c2b4ee3b c2c44c08 3f69ab19 3f087804 3f23a567 3f076811 3f668672 3f6bb381
+> 6 0 0 0 0 0 41989198 c2b4ee3b c2c44c08 3f69ab19 3f087804 3f23a567 3f076811 3f668672 3f6bb381 0
+loop rain becccccd
+> 3 0 0 0 0 283 0 3d4ccccd 0 0 0 0 0 0 0 0
+stopmusic
+> 2 0 0 0 0 437 3e19999a 0 0 0 0 0 0 0 0 0
+musicplaying
+= 0
+emitters 3c98bdc7 4090000000000000 8000000000000000 4090000000000000
+> 1 16 1 2 0 441 3b0b7200 3f800000 c480eb1a c03b59e0 c4831c84 0 0 0 0 0
+emitters 3da18573 4090000000000000 8000000000000000 4090000000000000
+> 1 16 1 2 0 442 3f278f19 3f800000 c47518c6 c218b067 c48bdebf 0 0 0 0 0
+emitters 3d67ac67 4090000000000000 8000000000000000 4090000000000000
+emitters 3e18dc1a 4090000000000000 8000000000000000 4090000000000000
+event mob/silent hit 0 c0b217e0 c2963f34 c2b15e94 3f744a2e
+= 0
+play2d thunder2 3c151480 3f06da77
+> 1 5 1 0 0 443 3c151480 3f06da77 0 0 0 0 0 0 0 0
+stop 435 3f1c6f7d
+> 2 0 0 0 0 435 3f1c6f7d 0 0 0 0 0 0 0 0 0
+emitters 3e2b7dc9 4090000000000000 8000000000000000 4090000000000000
+> 1 16 1 2 0 444 3b0b7200 3f800000 c480eb1a c03b59e0 c4831c84 0 0 0 0 0
+> 1 16 1 2 0 445 3f278f19 3f800000 c47518c6 c218b067 c48bdebf 0 0 0 0 0
+> 1 16 1 2 0 446 3f48c006 3f800000 c48b08ab c23a325f c4778693 0 0 0 0 0
+emitters 3ded159a 4090000000000000 8000000000000000 4090000000000000
+emitters 3dfa6e28 4090000000000000 8000000000000000 4090000000000000
+emitters 3d553003 4090000000000000 8000000000000000 4090000000000000
+master 3f20ab9b
+> 7 0 0 0 0 0 3f20ab9b 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f20ab9b
+scene empty
+= -
+scene empty
+= -
+event mob/silent hurt 1 425c6814 c271183d 4253f984 0
+= 0
+walk 2 424770b3 4183c2f9 1 0
+= 0
+walk 2 42481f5b 4184f375 1 1
+= 0
+walk 2 42493585 4184ed5b 0 0
+= 0
+walk 2 4249d22e 418650a2 1 0
+= 0
+walk 2 4249d34e 4186e852 1 0
+= 1
+walk 2 424ac486 4188980b 0 0
+= 0
+play3d nothing 3f0da35d 3f800000 c2a64f5a c29a8384 4231c61c
+play2d thunder2 3f2d6eb2 3f8042f2
+> 1 5 1 0 0 447 3f2d6eb2 3f8042f2 0 0 0 0 0 0 0 0
+delay 40449928f7a437bd 407f91f9fa44920c thunder2 3f624110 3f6560b4
+= 2
+loop rain 3edeefbc
+> 3 0 0 0 0 283 3edeefbc 3d4ccccd 0 0 0 0 0 0 0 0
+due 4044f72f34c61bc4
+= 0
+walk 1 42291865 4166e125 1 0
+= 0
+walk 1 42298481 4165a221 1 0
+= 0
+walk 1 4229d3dd 416419fc 1 0
+= 0
+walk 1 4229f237 4162e434 0 0
+= 1
+walk 1 422a3c05 416179b5 1 0
+= 0
+walk 1 422a7880 4161a746 1 0
+= 0
+render 5632
+event block/grass hit 0 4281e656 c19dd3b0 42ad1710 3f10e2ec
+= 0
+due 4045263378590312
+= 0
+play3d pickup 3e3e13f4 3f800000 40f660c0 c1c03184 c28fa643
+> 1 16 1 2 0 448 3e3e13f4 3f800000 40f660c0 c1c03184 c28fa643 0 0 0 0 0
+stop 0 3eb7c340
+scene -
+= -
+scene -
+= -
+walk 1 422b9b03 416508e2 1 0
+= 0
+walk 1 422cc2ba 416578ea 1 0
+= 0
+walk 1 422d4875 415ebd0d 1 0
+= 1
+walk 1 422e35cb 415fe8da 0 0
+= 0
+walk 1 422e5b89 415e7263 1 1
+= 0
+walk 1 422f9b6e 4161d6db 0 0
+= 0
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+play craft 3 3cd0dac0 3f9ca7a2 0 0 2 429d00d6 c2250938 c0ac8c00
+> 1 2 3 0 2 449 3cd0dac0 3f9ca7a2 429d00d6 c2250938 c0ac8c00 0 0 0 0 0
+= 449
+loop rain 3fcccccd
+> 3 0 0 0 0 283 3fcccccd 3d4ccccd 0 0 0 0 0 0 0 0
+walk 0 4245bca4 41a714c9 0 0
+= 1
+walk 0 42465506 41a82c6d 1 0
+= 0
+walk 0 42474520 41a876ea 1 1
+= 0
+walk 0 4247e40a 41a956d5 1 0
+= 0
+walk 0 42480815 41a9deca 0 0
+= 1
+walk 0 42494424 41abba4c 1 1
+= 0
+emitters 3db321fb 4090000000000000 8000000000000000 4090000000000000
+> 1 16 1 2 0 450 3b0b7200 3f800000 c480eb1a c03b59e0 c4831c84 0 0 0 0 0
+> 1 16 1 2 0 451 3f278f19 3f800000 c47518c6 c218b067 c48bdebf 0 0 0 0 0
+> 1 16 1 2 0 452 3edb348c 3f800000 c48141da 4207b644 c47710a7 0 0 0 0 0
+emitters 3e1e0005 4090000000000000 8000000000000000 4090000000000000
+emitters 3e2a0483 c090000000000000 c090000000000000 4090000000000000
+emitters 3d68d04a c090000000000000 c090000000000000 4090000000000000
+> 1 16 1 2 0 453 3b0b7200 3f800000 447e29cd 447f44a6 c4831c84 0 0 0 0 0
+> 1 16 1 2 0 454 3f278f19 3f800000 4485739d 447674fa c48bdebf 0 0 0 0 0
+render 5632
+event mob/silent step 1 c24ec8be 42a691a2 4287ace2 3f078f39
+= 0
+emitters 3daca27f c090000000000000 c090000000000000 4090000000000000
+emitters 3d80d3e8 c090000000000000 c090000000000000 4090000000000000
+emitters 3e1c9e39 c090000000000000 c090000000000000 4090000000000000
+emitters 3e0a8f5f c090000000000000 c090000000000000 4090000000000000
+> 1 16 1 2 0 455 3b0b7200 3f800000 447e29cd 447f44a6 c4831c84 0 0 0 0 0
+> 1 16 1 2 0 456 3f278f19 3f800000 4485739d 447674fa c48bdebf 0 0 0 0 0
+loop rain 3fcccccd
+scene -
+= -
+scene -
+= -
+play3d craft 7fc00000 3f800000 4249d3dc c200acd6 4287db2c
+> 1 2 1 2 0 457 0 3f800000 4249d3dc c200acd6 4287db2c 0 0 0 0 0
+play2d thunder2 3de8f928 3f533bd4
+> 1 5 1 0 0 458 3de8f928 3f533bd4 0 0 0 0 0 0 0 0
+due 40454c60d0fe22fe
+> 1 5 3 0 1 459 3f6e394c 3f5d94e8 0 0 0 0 0 0 0 0
+= 1
+delay 404523f7a671cb7b 407bfead115cb363 thunder1 3deb25e0 3f71f353
+= 2
+scene -
+= -
+scene -
+= -
+musicvolume 3f5ea917
+> 7 0 2 0 0 0 3f5ea917 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f5ea917
+event block/grass hit 1 4284fff2 426c24f8 c299abbe becccccd
+= 0
+master 7fc00000
+= 3f20ab9b
+event mob/cow place 1 42c57916 c291c76f c238ce51 3f599571
+= 0
+listener 42b7366a c2a943f8 c1a1f688 3f781536 3d8dc6a0 3f59126e 3f5004c7 3f7ba227 3e1cad10
+> 6 0 0 0 0 0 42b7366a c2a943f8 c1a1f688 3f781536 3d8dc6a0 3f59126e 3f5004c7 3f7ba227 3e1cad10 0
+musicon 1
+scene -
+= -
+scene -
+= -
+play3d pickup 3f01bda0 3f800000 42848d1c 4283c0f2 41f88980
+> 1 16 1 2 0 460 3f01bda0 3f800000 42848d1c 4283c0f2 41f88980 0 0 0 0 0
+play2d rain 3fcccccd 3f806280
+> 1 17 1 0 0 461 3fcccccd 3f806280 0 0 0 0 0 0 0 0
+play2d craft 3f6828b0 3f5ab403
+> 1 2 1 0 0 462 3f6828b0 3f5ab403 0 0 0 0 0 0 0 0
+play2d thunder2 0 3f411887
+> 1 5 1 0 0 463 0 3f411887 0 0 0 0 0 0 0 0
+stop 449 3e012ce4
+> 2 0 0 0 0 449 3e012ce4 0 0 0 0 0 0 0 0 0
+play3d craft 3c956ea0 3f800000 c2a4971d 424a5978 4201c180
+> 1 2 1 2 0 464 3c956ea0 3f800000 c2a4971d 424a5978 4201c180 0 0 0 0 0
+play craft 1 3ef84f50 3f9bdf74 1 0 1 c27bf35e c26e9cca 4207d768
+> 1 2 1 2 1 465 3ef84f50 3f9bdf74 c27bf35e c26e9cca 4207d768 0 0 0 0 0
+= 465
+play3d craft 0 3f800000 c2c5f1c9 4290b800 4291fe3c
+> 1 2 1 2 0 466 0 3f800000 c2c5f1c9 4290b800 4291fe3c 0 0 0 0 0
+listener c1feeb1c c1d90910 c25d8803 3f1c0e1f 3e562a2c 3ec9529a 3f14d4c8 3ede5590 3f46c01d
+> 6 0 0 0 0 0 c1feeb1c c1d90910 c25d8803 3f1c0e1f 3e562a2c 3ec9529a 3f14d4c8 3ede5590 3f46c01d 0
+play3d craft becccccd 3f800000 41890188 42b2f8de c1e74ec4
+> 1 2 1 2 0 467 0 3f800000 41890188 42b2f8de c1e74ec4 0 0 0 0 0
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+event block/grass hit 1 c2352cb0 c2b50c25 41e45bf0 3e9d9c92
+= 0
+stopmusic
+musicplaying
+= 0
+play2d rain becccccd 3fac52b8
+> 1 17 1 0 0 468 0 3fac52b8 0 0 0 0 0 0 0 0
+loop rain 3eb33333
+play2d pickup 3f372d92 3f15e255
+> 1 16 1 0 0 469 3f372d92 3f15e255 0 0 0 0 0 0 0 0
+scene -
+= -
+scene -
+= -
+event block/stone step 1 42520a8c 413fed58 c249f593 3f9dd716
+= 0
+event block/grass hit 1 c04ffe40 c22ecaa5 42bd92cc 3f00ab04
+= 0
+walk 0 4249f353 41abc271 1 0
+= 0
+walk 0 424ad609 41aaee82 1 0
+= 1
+walk 0 424bdb31 41ab5ce3 0 0
+= 0
+walk 0 424c6684 41aad7aa 1 0
+= 1
+walk 0 424d7946 41aaa72e 1 0
+= 0
+walk 0 424e0f42 41aadef3 1 0
+= 1
+play2d craft 3f75e676 3f9d3ddd
+> 1 2 1 0 0 470 3f75e676 3f9d3ddd 0 0 0 0 0 0 0 0
+musicon 1
+scene -
+= -
+scene -
+= -
+play2d pickup 3eb30706 3f5e1e8d
+> 1 16 1 0 0 471 3eb30706 3f5e1e8d 0 0 0 0 0 0 0 0
+walk 0 424ecf4f 41abd7c9 1 0
+= 0
+walk 0 424f35a0 41ab2119 1 0
+= 0
+walk 0 4250089e 41ac5f14 0 0
+= 1
+walk 0 42512676 41ad210e 0 1
+= 0
+walk 0 4251be49 41ad5051 1 0
+= 0
+walk 0 4252b72d 41ae7f8d 1 0
+= 1
+due 40458b407b15ed95
+> 1 5 3 0 1 472 3f2f4ad2 3f581790 0 0 0 0 0 0 0 0
+= 1
+due 4045d2b1d90fcb87
+> 1 4 3 0 1 473 3deb25e0 3f71f353 0 0 0 0 0 0 0 0
+= 1
+play3d pickup 3f6e2274 3f800000 420088f4 41de7370 c2b1107b
+> 1 16 1 2 0 474 3f6e2274 3f800000 420088f4 41de7370 c2b1107b 0 0 0 0 0
+scene -
+= -
+scene -
+= -
+walk 1 4230ee65 4162d6f0 0 0
+= 1
+walk 1 42316b8b 41651154 1 0
+= 0
+walk 1 4232649f 4166ea1c 1 0
+= 0
+walk 1 4232aa88 41673158 1 0
+= 0
+walk 1 4232b703 4169f819 0 0
+= 0
+walk 1 42333419 416db03e 1 0
+= 1
+due 40461f723ad400ac
+= 0
+play2d rain 3cbcbcc0 3f2230c3
+> 1 17 1 0 0 475 3cbcbcc0 3f2230c3 0 0 0 0 0 0 0 0
+play2d craft 3f2b1d13 3fa15a44
+> 1 2 1 0 0 476 3f2b1d13 3fa15a44 0 0 0 0 0 0 0 0
+play2d craft 3f7382b7 3fa6e930
+> 1 2 1 0 0 477 3f7382b7 3fa6e930 0 0 0 0 0 0 0 0
+master 3f4d30f1
+> 7 0 0 0 0 0 3f4d30f1 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f4d30f1
+delay 4045e47aa495d0f5 404d9cf8e126d534 thunder2 3f51242a 3f79affd
+= 1
+walk 0 42530e4f 41b022e0 0 0
+= 0
+walk 0 4253b7d3 41b03583 0 1
+= 0
+walk 0 4253fbab 41b12d11 1 0
+= 0
+walk 0 4254de1a 41b0623d 1 1
+= 0
+walk 0 42557055 41afacbe 1 0
+= 1
+walk 0 4255d7a5 41b09405 1 0
+= 0
+due 40466bbcdf68a7d6
+> 1 5 3 0 1 478 3f51242a 3f79affd 0 0 0 0 0 0 0 0
+= 1
+emitters 3e0aa1b2 c090000000000000 c090000000000000 4090000000000000
+> 1 16 1 2 0 479 3f48c006 3f800000 4469eea9 44745cda c4778693 0 0 0 0 0
+emitters 3dd80983 c090000000000000 c090000000000000 4090000000000000
+> 1 16 1 2 0 480 3edb348c 3f800000 447d7c4b 44843db2 c47710a7 0 0 0 0 0
+emitters 3d5e8300 c090000000000000 c090000000000000 4090000000000000
+emitters 3dd54448 c090000000000000 c090000000000000 4090000000000000
+> 1 16 1 2 0 481 3b0b7200 3f800000 447e29cd 447f44a6 c4831c84 0 0 0 0 0
+> 1 16 1 2 0 482 3f278f19 3f800000 4485739d 447674fa c48bdebf 0 0 0 0 0
+play2d rain 3e07ca9c 3f91e54e
+> 1 17 1 0 0 483 3e07ca9c 3f91e54e 0 0 0 0 0 0 0 0
+musicvolume bd6e9658
+> 7 0 2 0 0 0 0 0 3d4ccccd 0 0 0 0 0 0 0
+= 0
+loop rain 0
+> 3 0 0 0 0 283 0 3d4ccccd 0 0 0 0 0 0 0 0
+play craft 0 0 3f0c7ae7 1 0 0 c2491c5d 421e20c8 41d60768
+> 1 2 0 2 0 484 0 3f0c7ae7 c2491c5d 421e20c8 41d60768 0 0 0 0 0
+= 484
+scene -
+= -
+scene -
+= -
+play2d pickup 3f245699 3f9e894d
+> 1 16 1 0 0 485 3f245699 3f9e894d 0 0 0 0 0 0 0 0
+walk 1 423489c3 416cee8c 1 0
+= 0
+walk 1 4235589d 416f34a9 0 0
+= 0
+walk 1 42362e5b 416e358a 0 0
+= 0
+walk 1 42373817 416e6c62 1 0
+= 1
+walk 1 4237bfeb 416fb91e 1 0
+= 0
+walk 1 42398be9 4172afef 1 0
+= 0
+emitters 3de2010d c090000000000000 c090000000000000 4090000000000000
+emitters 3d0a06dd c090000000000000 c090000000000000 4090000000000000
+emitters 3dd7840d c090000000000000 c090000000000000 4090000000000000
+emitters 3c43af00 4090000000000000 c090000000000000 0
+due 40467e071805add3
+= 0
+musicvolume 3f721b25
+> 7 0 2 0 0 0 3f721b25 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f721b25
+play craft 0 3fcccccd 3fb814f6 1 1 1 c26c72d9 c23f6347 c25c5e96
+> 1 2 0 3 1 486 3fcccccd 3fb814f6 c26c72d9 c23f6347 c25c5e96 0 0 0 0 0
+= 486
+event mob/silent none 1 c11cbca8 c23d37cc c1c3ee34 3f5b7e77
+= 0
+walk 0 4256b0e1 41b0e236 1 0
+= 0
+walk 0 425ea87a 41b679b3 1 0
+= 0
+walk 0 425fb6fe 41b631fa 1 0
+= 1
+walk 0 42605652 41b69c96 1 0
+= 0
+walk 0 4260a667 41b7ce20 1 0
+= 0
+walk 0 42618e4c 41b8e2df 0 0
+= 1
+event mob/cow step 0 429bfb68 427c7570 42b52102 3f1a380c
+= 0
+listener c25fbffe 41cb7694 c2bd8ff9 3cfd3840 3f4707d9 3efda86e 3f694ab4 3e918494 3f33461b
+> 6 0 0 0 0 0 c25fbffe 41cb7694 c2bd8ff9 3cfd3840 3f4707d9 3efda86e 3f694ab4 3e918494 3f33461b 0
+play3d craft 3f0a6f0e 3f800000 c2391239 42a975d4 40d50260
+> 1 2 1 2 0 487 3f0a6f0e 3f800000 c2391239 42a975d4 40d50260 0 0 0 0 0
+render 2816
+musicvolume 3f11919d
+> 7 0 2 0 0 0 3f11919d 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f11919d
+play craft 2 3ef7df00 3f902a7f 0 0 2 c28486f2 40e05260 c289c43d
+> 1 2 2 0 2 488 3ef7df00 3f902a7f c28486f2 40e05260 c289c43d 0 0 0 0 0
+= 488
+delay 40466e081ab79319 40852d8b9383ae23 thunder1 3eeeb9ea 3f4baed6
+= 1
+due 4046c893c99446c8
+= 0
+delay 4046afa69b28a33f 4073799e9e5bbed8 thunder2 3f629136 3f406570
+= 2
+scene -
+= -
+scene -
+= -
+render 5376
+loop rain 7fc00000
+play2d rain 3dcf0230 3f125978
+> 1 17 1 0 0 489 3dcf0230 3f125978 0 0 0 0 0 0 0 0
+event block/grass death 1 c21232a6 c2924ea4 41e52610 3f3c1adb
+= 0
+play craft 4 3dcfe948 3f892348 1 1 2 4244bf80 c23f5164 42c7b8ca
+> 1 2 4 3 2 490 3dcfe948 3f892348 4244bf80 c23f5164 42c7b8ca 0 0 0 0 0
+= 490
+loop rain 3e9deee4
+> 3 0 0 0 0 283 3e9deee4 3d4ccccd 0 0 0 0 0 0 0 0
+event mob/cow hurt 0 c17d9490 421760bc 42893d5e 3f90f53c
+> 1 8 1 0 0 491 3f10f53c 3f67bb61 0 0 0 0 0 0 0 0
+= 1
+play3d pickup 3f757c00 3f800000 419ef3e4 bfe270c0 c18af54c
+> 1 16 1 2 0 492 3f757c00 3f800000 419ef3e4 bfe270c0 c18af54c 0 0 0 0 0
+event block/stone hit 0 c28a665e c190b248 c2013320 3f872d26
+> 1 6 1 0 0 493 3ed8483d 3f1567ba 0 0 0 0 0 0 0 0
+= 1
+walk 0 42621e42 41b8ef0e 1 0
+= 0
+walk 0 42630bef 41ba5939 1 0
+= 1
+walk 0 42640624 41bab7f6 0 0
+= 0
+walk 0 4264ed11 41bc9599 1 0
+= 1
+walk 0 42664fd2 41bced1d 1 0
+= 0
+walk 0 426729ea 41bcf5ee 1 0
+= 1
+play3d nothing 3f6f1163 3f800000 415bdab8 41fb19f0 42986052
+event block/stone place 0 42b07c3c c2194b8b 4229f7fc 3f80f8b1
+= 0
+event block/grass death 1 c2bfb309 416c3d30 42af2902 3eec64c0
+= 0
+due 40470508caf9055d
+= 0
+walk 0 42684794 41bd10be 1 0
+= 0
+walk 0 4268c197 41bcfac3 0 0
+= 0
+walk 0 4268e8cd 41be44ec 1 0
+= 1
+walk 0 426a4772 41be06e2 0 1
+= 0
+walk 0 426b5c85 41be4a11 1 0
+= 0
+walk 0 426b6f44 41bdcf1e 1 0
+= 0
+play3d craft 3f6441f0 3f800000 3ba54000 429a5b2a c2641f41
+> 1 2 1 2 0 494 3f6441f0 3f800000 3ba54000 429a5b2a c2641f41 0 0 0 0 0
+walk 1 423a9707 4174fc26 1 0
+= 1
+walk 1 423b4270 4176ee5f 1 0
+= 0
+walk 1 423c4c10 417923a9 1 1
+= 0
+walk 1 423d9bca 417aeb08 1 0
+= 0
+walk 1 423e6355 417c53aa 1 0
+= 0
+walk 1 423f2cf7 417fa80c 1 0
+= 1
+event mob/cow break 1 c28de3f3 425496c0 420073bc 3f707a50
+= 0
+listener c1e7f3d4 c2b97f1f bd9e6800 3d2b3e20 3f1775ec 3f3d7797 3e91c980 3f733013 3e467878
+> 6 0 0 0 0 0 c1e7f3d4 c2b97f1f bd9e6800 3d2b3e20 3f1775ec 3f3d7797 3e91c980 3f733013 3e467878 0
+walk 0 426bdcee 41bed0d5 1 1
+= 0
+walk 0 426cc318 41bfb9b6 0 0
+= 1
+walk 0 426d1431 41c1829d 1 0
+= 0
+walk 0 426e053d 41c284b1 0 0
+= 1
+walk 0 426e9b29 41c3d415 1 0
+= 0
+walk 0 426f9325 41c359a0 1 0
+= 1
+event mob/silent death 0 4258af34 42b9828a 429a10e2 3ef288a4
+= 0
+walk 1 423fb3df 41802f62 1 0
+= 0
+walk 1 4240ca69 41815d49 1 1
+= 0
+walk 1 4241d5a4 418114d0 0 0
+= 0
+walk 1 4242bd54 41829a34 1 0
+= 0
+walk 1 4242e807 4183ba82 1 1
+= 0
+walk 1 4243eec0 4184aa76 1 0
+= 1
+due 404739ae2a8ace43
+> 1 5 3 0 1 495 3f629136 3f406570 0 0 0 0 0 0 0 0
+= 1
+walk 1 42440781 41857343 1 0
+= 0
+walk 1 4244a28e 4186da7f 1 0
+= 0
+walk 1 424531b4 4186d7e8 1 0
+= 0
+walk 1 42465251 418641b5 1 0
+= 0
+walk 1 424681f9 41882750 1 0
+= 1
+walk 1 4247bdd8 4187e460 1 0
+= 0
+event block/grass step 1 424340bc 42c2c254 c20df336 3f81e1ce
+> 1 7 1 2 0 496 3f1bdbc4 3f73693b 424340bc 42c2c254 c20df336 0 0 0 0 0
+= 1
+walk 0 426fc3bd 41c4d0bc 0 0
+= 0
+walk 0 42702193 41c40e1a 1 0
+= 0
+walk 0 4271492d 41c34909 0 1
+= 0
+walk 0 4271d964 41c3d222 1 1
+= 0
+walk 0 427274f2 41c58e50 1 0
+= 1
+walk 0 4273270b 41c5ee92 1 0
+= 0
+environment 3eb33333 44960000
+> 7 0 0 0 0 0 3e8fa242 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 1 0 0 0 3f800000 44960000 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 3 0 0 0 3f800000 44960000 3d4ccccd 0 0 0 0 0 0 0
+musicon 0
+scene -
+= -
+scene -
+= -
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+play3d pickup 0 3f800000 41a3fc58 c20c2898 3f185100
+> 1 16 1 2 0 497 0 3f800000 41a3fc58 c20c2898 3f185100 0 0 0 0 0
+event mob/silent step 1 4249ba30 bfab1880 c2b2f975 3f477790
+= 0
+playmusic theme
+> 1 11 2 0 0 498 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+play craft 2 3f49feb8 3f51d9b0 1 1 0 c22b8e8e 41df944c 40ae35a0
+> 1 2 2 3 0 499 3f49feb8 3f51d9b0 c22b8e8e 41df944c 40ae35a0 0 0 0 0 0
+= 499
+loop rain becccccd
+> 3 0 0 0 0 283 0 3d4ccccd 0 0 0 0 0 0 0 0
+event block/stone hit 0 41a86f80 41bf79d8 c1ab0034 3f825abe
+> 1 6 1 0 0 500 3ed09130 3f0a1010 0 0 0 0 0 0 0 0
+= 1
+stopmusic
+> 2 0 0 0 0 498 3e19999a 0 0 0 0 0 0 0 0 0
+musicplaying
+= 0
+event mob/cow step 1 4207d4fc c27ed923 c10c9dc0 3f64417b
+= 0
+playmusic theme
+> 1 11 2 0 0 501 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+play2d thunder2 3e86caba 3f81d2bc
+> 1 5 1 0 0 502 3e86caba 3f81d2bc 0 0 0 0 0 0 0 0
+stop 499 3e5afcd0
+> 2 0 0 0 0 499 3e5afcd0 0 0 0 0 0 0 0 0 0
+stop 499 3f2d28cd
+> 2 0 0 0 0 499 3f2d28cd 0 0 0 0 0 0 0 0 0
+walk 2 424b2516 4189b6c6 1 0
+= 0
+walk 2 424bbf4c 418956fd 0 0
+= 0
+walk 2 424c5b0e 418881df 1 0
+= 0
+walk 2 424d3770 4189b548 0 0
+= 0
+walk 2 424e957c 418b717b 1 0
+= 0
+walk 2 424ea05d 418b864c 1 0
+= 0
+scene unknown
+= -
+scene unknown
+= -
+render 1024
+listener c2a537e4 418b45c4 c1f7b0d0 3ed9854e 3f053738 3f7976b1 3e4504d0 3e194494 3f0b9152
+> 6 0 0 0 0 0 c2a537e4 418b45c4 c1f7b0d0 3ed9854e 3f053738 3f7976b1 3e4504d0 3e194494 3f0b9152 0
+walk 2 424f7e49 418ca806 0 1
+= 0
+walk 2 42506fee 418e634e 1 0
+= 1
+walk 2 4250a179 418ec5c3 1 0
+= 0
+walk 2 4250ab7b 418f6691 1 0
+= 0
+walk 2 42514409 418ebcd6 1 0
+= 0
+walk 2 4251ab6e 418e8b27 1 0
+= 0
+walkreset 2
+walk 2 4252221c 418eaa5f 1 0
+= 0
+walk 2 4252351b 41906a2e 1 0
+= 0
+walk 2 4252d81e 4190c664 1 0
+= 0
+walk 2 4253c0d5 4190abc9 1 0
+= 0
+walk 2 4253dfac 41926cda 1 0
+= 0
+walk 2 42545345 4191be5a 1 1
+= 0
+playmusic theme
+> 2 0 0 0 0 501 3e19999a 0 0 0 0 0 0 0 0 0
+> 1 11 2 0 0 503 3f800000 3f800000 0 0 0 0 0 0 0 0
+musicplaying
+= 1
+walk 2 42557e6f 41921a9f 1 0
+= 0
+walk 2 4256b7cb 41923847 1 0
+= 0
+walk 2 42580d20 41934fe5 0 0
+= 1
+walk 2 42588c68 4192e004 0 0
+= 0
+walk 2 42596b16 4192586e 1 0
+= 0
+walk 2 425a28a5 4191d317 1 0
+= 0
+walkreset 2
+loop rain 3f573a0b
+> 3 0 0 0 0 283 3f573a0b 3d4ccccd 0 0 0 0 0 0 0 0
+stopmusic
+> 2 0 0 0 0 503 3e19999a 0 0 0 0 0 0 0 0 0
+musicplaying
+= 0
+due 404751a004de6afd
+= 0
+loop rain 7fc00000
+> 3 0 0 0 0 283 0 3d4ccccd 0 0 0 0 0 0 0 0
+stop 0 0
+stopmusic
+musicplaying
+= 0
+delay 404721b4855b0c4e 407ed16c370f361e thunder1 3e8c1bd0 3f53a505
+= 2
+delay 40472733f057ea14 4070b931b5bd4a19 thunder1 3f5dc960 3f777ed3
+= 2
+play2d thunder2 3f6bca90 3f72ccb2
+> 1 5 1 0 0 504 3f6bca90 3f72ccb2 0 0 0 0 0 0 0 0
+stopmusic
+musicplaying
+= 0
+play3d craft 7fc00000 3f800000 42856036 c1b14cec c29fe3ba
+> 1 2 1 2 0 505 0 3f800000 42856036 c1b14cec c29fe3ba 0 0 0 0 0
+event mob/cow place 1 3f998ac0 c2ba9893 c265beb6 3f9e8955
+= 0
+stop 0 0
+delay 40474612a86bb160 407b44df30136b94 thunder2 3f6fe2d5 3f57a8f0
+= 2
+event block/grass death 1 c2bf4256 42b8f0ca c1eb818c 3f921903
+= 0
+due 40477814ef594462
+= 0
+play craft 4 7fc00000 3f8176e8 0 0 0 42816e14 c21d1c8e 41407fb0
+> 1 2 4 0 0 506 0 3f8176e8 42816e14 c21d1c8e 41407fb0 0 0 0 0 0
+= 506
+walk 2 425b313e 41914d2e 1 0
+= 0
+walk 2 425b7bdf 419280e2 1 0
+= 0
+walk 2 425cd6af 4193e52c 1 0
+= 0
+walk 2 425db544 419509bd 0 0
+= 0
+walk 2 425e9e69 419643eb 1 0
+= 0
+walk 2 425ff277 4196c68a 0 0
+= 0
+event block/grass hit 1 c2a41454 c11c0e00 420a83ec 3f54f1df
+= 0
+walk 0 427395f4 41c52f39 1 0
+= 0
+walk 0 4273befd 41c6156a 1 0
+= 1
+walk 0 427467d6 41c59fc2 1 0
+= 0
+walk 0 4275b669 41c75963 1 1
+= 0
+walk 0 427623f4 41c83252 1 0
+= 0
+walk 0 427740c2 41c7b7ec 1 0
+= 1
+walkreset 0
+due 40477f57cec68d80
+= 0
+play2d thunder2 3e7a6a58 3fb86690
+> 1 5 1 0 0 507 3e7a6a58 3fb86690 0 0 0 0 0 0 0 0
+due 40478e0c3dfa1e78
+> 1 4 3 0 1 508 3f5dc960 3f777ed3 0 0 0 0 0 0 0 0
+= 1
+play3d craft 3f1bf94e 3f800000 42a4b744 c1c24eac c28b0a02
+> 1 2 1 2 0 509 3f1bf94e 3f800000 42a4b744 c1c24eac c28b0a02 0 0 0 0 0
+play2d craft 3f560f2b 3f09d512
+> 1 2 1 0 0 510 3f560f2b 3f09d512 0 0 0 0 0 0 0 0
+scene unknown
+= -
+scene unknown
+= -
+musicon 1
+scene unknown
+= -
+scene unknown
+= -
+play craft 1 3e49fcec 3f7eab17 0 1 1 c26940b8 42607b44 42277e44
+> 1 2 1 1 1 511 3e49fcec 3f7eab17 c26940b8 42607b44 42277e44 0 0 0 0 0
+= 511
+delay 40475d56fed9ec1d 4071d2fe199fe586 thunder1 3ecb24c6 3f5d0373
+= 1
+stopmusic
+musicplaying
+= 0
+walk 2 4260ac07 4197e93e 1 0
+= 0
+walk 2 42616642 4198592e 1 0
+= 1
+walk 2 42627b63 419990c0 1 0
+= 0
+walk 2 4263607a 419b1455 1 1
+= 0
+walk 2 42639a1e 419b8297 1 0
+= 0
+walk 2 4264a569 419b6b5f 1 0
+= 0
+due 4047d751f2e604c9
+= 0
+emitters 3e23325b 4090000000000000 c090000000000000 0
+> 1 16 1 2 0 512 3b0b7200 3f800000 c480eb1a 447f44a6 c1c720fc 0 0 0 0 0
+> 1 16 1 2 0 513 3f278f19 3f800000 c47518c6 447674fa c2bdebf7 0 0 0 0 0
+emitters 3e1ef9ea 4090000000000000 c090000000000000 0
+emitters 3df797af 4090000000000000 c090000000000000 0
+emitters 3d08f610 4090000000000000 c090000000000000 0
+render 4608
+master 3f98e3b9
+> 7 0 0 0 0 0 3eb33333 0 3d4ccccd 0 0 0 0 0 0 0
+= 3f800000
+play craft 4 becccccd 3fb1ab4e 0 0 0 c0ce1280 c2043dd6 42b1f754
+> 1 2 4 0 0 514 0 3fb1ab4e c0ce1280 c2043dd6 42b1f754 0 0 0 0 0
+= 514
+event mob/cow break 0 c1789878 427b251c 4275ac0c 7fc00000
+= 0
+walk 1 4248174f 4187d8c3 0 0
+= 0
+walk 1 42490bac 4189a6a5 1 0
+= 0
+walk 1 424935a8 4188fe72 0 0
+= 0
+walk 1 42495bb9 4188a119 0 0
+= 0
+walk 1 424abf87 41896e2e 0 0
+= 1
+walk 1 424b2e8a 418a99d4 1 0
+= 0
+play2d pickup 7fc00000 3f7480f9
+> 1 16 1 0 0 515 0 3f7480f9 0 0 0 0 0 0 0 0
+scene unknown
+= -
+scene unknown
+= -
+walk 0 4277a563 41c890d8 1 1
+= 0
+walk 0 42783c3c 41c897ce 1 0
+= 0
+walk 0 42792053 41c81a15 1 0
+= 0
+walk 0 4279dc8c 41c756a8 1 0
+= 1
+walk 0 427a492e 41c7a5df 0 1
+= 0
+walk 0 427aefb6 41c78c49 1 0
+= 0
+due 4047fe6cb62f9ee3
+> 1 5 3 0 1 516 3f6fe2d5 3f57a8f0 0 0 0 0 0 0 0 0
+= 1
+scene unknown
+= -
+scene unknown
+= -
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+event block/stone none 0 c279c286 c29a94bc 42ab28ec 3f9b4c86
+= 0
+play craft 2 3e934620 3f87a607 0 0 0 41c23e98 c229be23 c2acb9ac
+> 1 2 2 0 0 517 3e934620 3f87a607 41c23e98 c229be23 c2acb9ac 0 0 0 0 0
+= 517
+play craft 2 3e1437cc 3f4de188 1 0 2 422317e0 428fb13c c14529f0
+> 1 2 2 2 2 518 3e1437cc 3f4de188 422317e0 428fb13c c14529f0 0 0 0 0 0
+= 518
+walk 0 427bda91 41c9427b 0 0
+= 1
+walk 0 427cd525 41c8a130 1 0
+= 0
+walk 0 427da48e 41c9d824 1 0
+= 1
+walk 0 427de053 41cad607 1 0
+= 0
+walk 0 427f26c5 41cc6579 0 0
+= 1
+walk 0 42803c3e 41cd3414 0 0
+= 0
+loop rain 3fcccccd
+> 3 0 0 0 0 283 3fcccccd 3d4ccccd 0 0 0 0 0 0 0 0
+listener c1d5cf20 4296ceb0 428e89ba 3dd45ba8 3efd9ba0 3f1c3038 3f5a7bd2 3f68b45f 3ee94fcc
+> 6 0 0 0 0 0 c1d5cf20 4296ceb0 428e89ba 3dd45ba8 3efd9ba0 3f1c3038 3f5a7bd2 3f68b45f 3ee94fcc 0
+walk 1 424c5d81 418a5947 1 0
+= 0
+walk 1 424c901f 418b271c 1 0
+= 0
+walk 1 424de06c 418b3960 0 0
+= 1
+walk 1 424e883a 418bc8dc 1 0
+= 0
+walk 1 424f3be6 418d0c94 0 0
+= 0
+walk 1 42509349 418e4c5b 1 0
+= 0
+play3d pickup 3f2be5cd 3f800000 42410808 c299e46c 42927eb0
+> 1 16 1 2 0 519 3f2be5cd 3f800000 42410808 c299e46c 42927eb0 0 0 0 0 0
+environment 3f800000 0
+> 7 0 0 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 1 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+> 7 0 3 0 0 0 3f800000 0 3d4ccccd 0 0 0 0 0 0 0
+due 4048220d8101c46d
+= 0
+play2d rain 3f685abf 3fb78a96
+> 1 17 1 0 0 520 3f685abf 3fb78a96 0 0 0 0 0 0 0 0
+emitters 3d521240 4090000000000000 c090000000000000 0
+> 1 16 1 2 0 521 3b0b7200 3f800000 c480eb1a 447f44a6 c1c720fc 0 0 0 0 0
+> 1 16 1 2 0 522 3f278f19 3f800000 c47518c6 447674fa c2bdebf7 0 0 0 0 0
+emitters 3d993bc0 4090000000000000 c090000000000000 0
+> 1 16 1 2 0 523 3edb348c 3f800000 c48141da 44843db2 420ef594 0 0 0 0 0
+emitters 3e02600b 4090000000000000 c090000000000000 0
+> 1 16 1 2 0 524 3f48c006 3f800000 c48b08ab 44745cda 420796d4 0 0 0 0 0
+emitters 3da24928 0 8000000000000000 c090000000000000
+delay 4047ea45d524859b 4061d9bc3e08b1a4 thunder2 3d351760 3f684c06
+= 1
+walk 1 4250938d 418fcdc4 1 0
+= 1
+walk 1 4251222b 41908987 0 0
+= 0
+walk 1 42525c07 41905685 1 0
+= 0
+walk 1 42532a10 4190f071 1 0
+= 0
+walk 1 4253d4e0 41912710 1 0
+= 0
+walk 1 4253d67c 4191647d 1 0
+= 0
+loop rain 3eb33333
+> 3 0 0 0 0 283 3eb33333 3d4ccccd 0 0 0 0 0 0 0 0
+walk 1 4254c4e3 419724d6 1 0
+= 1
+walk 1 425500ed 41990b44 1 0
+= 0
+walk 1 425538bd 41999611 0 0
+= 0
+walk 1 42556a14 419aa025 1 0
+= 0
+walk 1 42558d4d 419a9703 0 0
+= 0
+walk 1 425619cd 419b2455 0 0
+= 0
+event block/grass none 1 42963be6 42c160f6 c190f66c 3f1a009b
+= 0
+event block/grass step 0 42a90022 c182cd6c 414fa378 0
+> 1 7 1 0 0 525 0 3f6d110d 0 0 0 0 0 0 0 0
+= 1
+delay 4047e435e3d876cd 4079129c6579eb42 thunder1 3f61b1dc 3f7c4417
+= 2
+due 4048312e9215e1ba
+> 1 5 3 0 1 526 3d351760 3f684c06 0 0 0 0 0 0 0 0
+= 1
+event block/stone place 1 c2c40048 c2a289ca 42948150 3f082679
+= 0
+walk 2 4265024b 419ad8e9 0 0
+= 0
+walk 2 42661022 419b86cc 0 0
+= 0
+walk 2 4267675f 41a331be 0 0
+= 1
+walk 2 42689585 41a3c0df 1 0
+= 0
+walk 2 4269c9cd 41a35bfe 1 0
+= 0
+walk 2 426a505a 41a4a8c1 0 0
+= 0
+play3d pickup 3eb44a00 3f800000 c2791c0f c2b78ad1 41f18af0
+> 1 16 1 2 0 527 3eb44a00 3f800000 c2791c0f c2b78ad1 41f18af0 0 0 0 0 0
+scene unknown
+= -
+scene unknown
+= -
+emitters 3cdad72d 0 8000000000000000 c090000000000000
+emitters 3e2f73d6 0 8000000000000000 c090000000000000
+> 1 16 1 2 0 528 3b0b7200 3f800000 c0eb1990 c03b59e0 4479c6f8 0 0 0 0 0
+> 1 16 1 2 0 529 3f278f19 3f800000 422e73a8 c218b067 44684281 0 0 0 0 0
+emitters 3cdee7ba 0 8000000000000000 c090000000000000
+emitters 3e215ca3 0 8000000000000000 c090000000000000
+scene empty
+= -
+scene empty
+= -
+master 7fc00000
+= 3f800000
+play2d pickup 0 3f75a1f3
+> 1 16 1 0 0 530 0 3f75a1f3 0 0 0 0 0 0 0 0
+loop rain 3eb33960
+> 3 0 0 0 0 283 3eb33960 3d4ccccd 0 0 0 0 0 0 0 0
+walk 1 42572076 419a9a68 1 1
+= 0
+walk 1 42586f1a 419c0420 1 0
+= 1
+walk 1 42595cf3 419d2cc6 1 0
+= 0
+walk 1 425a63b9 419ec033 1 0
+= 0
+walk 1 425b7be0 419f650d 1 0
+= 0
+walk 1 425ba4ce 419ea906 1 0
+= 1
+play2d pickup 3efda92a 3f035b53
+> 1 16 1 0 0 531 3efda92a 3f035b53 0 0 0 0 0 0 0 0
+render 4608
+scene empty
+= -
+scene empty
+= -
+walk 2 426a6d26 41a5887f 1 0
+= 0
+walk 2 426b619f 41a4f03e 1 0
+= 0
+walk 2 426bf963 41a5baa4 1 0
+= 0
+walk 2 426d03e6 41a62148 0 0
+= 0
+walk 2 426dec58 41a6bb45 1 0
+= 1
+walk 2 426f2bc7 41a5e774 1 0
+= 0
+close
+open 48000
+> 7 0 0 0 0 0 3f800000 0 0 0 0 0 0 0 0 0
+> 7 0 2 0 0 0 3f11919d 0 0 0 0 0 0 0 0 0
+> 7 0 1 0 0 0 3f800000 0 0 0 0 0 0 0 0 0
+> 7 0 3 0 0 0 3f800000 0 0 0 0 0 0 0 0 0
+> 6 0 0 0 0 0 c1d5cf20 4296ceb0 428e89ba 3dd45ba8 3efd9ba0 3f1c3038 3f5a7bd2 3f68b45f 3ee94fcc 0
+play2d pickup 3f800000 3f800000

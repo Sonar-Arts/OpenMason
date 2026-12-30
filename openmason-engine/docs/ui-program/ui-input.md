@@ -111,7 +111,7 @@ preview input stays within the displayed canvas.
 - **Repeat**: keyboard repeats come from the platform at the player's OS rate (`MKeys.REPEAT`). Navigation and paging
   repeat; **submit and cancel never repeat**.
 - **Keyboard layouts**: GLFW key tokens name physical US-layout keys. Hosts translate letter keys to the active
-  layout before forwarding (game and editor: `LayoutKeys.translate(key, scancode)` over `glfwGetKeyName`), so
+  layout before forwarding (game and editor: `mpl_layout_key`, `mason/platform.h`), so
   Ctrl+Z is undo where the Z key is printed, on QWERTZ and AZERTY too. Ctrl together with Alt is AltGr on Windows
   and is never a shortcut (§7).
 - **Text**: committed text goes to the focused text field (consumed even when its filter drops it). Whole code points
@@ -417,7 +417,7 @@ its legacy implementation.
     the field lets go of it. Escape that closes a document's dialog never also toggles pause.
   - **One stack.** `GameUiInput.views()` is ordered by `screens.UiLayer` (SCREEN < HUD < OVERLAY < TOOLTIP < CURSOR),
     then open order; the game draws it bottom to top and routes input top to bottom.
-  - **Layout keys** (C8). Letter keys reach documents by their layout label (`LayoutKeys.translate`, via
+  - **Layout keys** (C8). Letter keys reach documents by their layout label (`mpl_layout_key`, via
     `glfwGetKeyName`): Ctrl+Z is the key labelled Z on QWERTZ/AZERTY. Gameplay keeps physical keys.
   - **Wheel modifiers**: GLFW's scroll callback carries none, so `MenuInputRouter` samples Shift/Ctrl/Alt; Shift+wheel
     scrolls sideways as in the preview.

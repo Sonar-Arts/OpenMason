@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.lighting;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.rendering.CendaRender;
 import org.junit.jupiter.api.Test;
 import org.lwjgl.opengl.GL;
@@ -7,10 +8,8 @@ import org.lwjgl.opengl.GL;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33.*;
 
 /**
@@ -56,17 +55,8 @@ class FarLightsGlTest {
     void theGridLightsAsEveryLightTriedInTurn() {
         assumeTrue(Boolean.getBoolean("openmason.lighting.gl"), "opt in with -Dopenmason.lighting.gl=true");
         assumeTrue(MasonLights.isAvailable(), "native lights unavailable");
-        assertTrue(glfwInit());
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        long window = glfwCreateWindow(16, 16, "far lights test", 0, 0);
-        assertNotEquals(0, window);
+        GlWindow window = GlWindow.open(16, 16);
         try {
-            glfwMakeContextCurrent(window);
-            GL.createCapabilities();
             CendaRender.requireGl();
             glBindVertexArray(glGenVertexArrays());
             int color = glGenTextures();
@@ -107,8 +97,7 @@ class FarLightsGlTest {
             assertEquals(GL_NO_ERROR, glGetError());
         } finally {
             GL.setCapabilities(null);
-            glfwDestroyWindow(window);
-            glfwTerminate();
+            window.close();
         }
     }
 

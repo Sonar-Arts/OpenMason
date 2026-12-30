@@ -1,13 +1,13 @@
 /**
  * Open Mason engine core (#387): file formats, rendering (GL, shaders, shadows, sky, postfx), audio,
- * the networking core, VRAM policy, diagnostics, utilities and the generic Cenda native kernels (noise, zstd, the
+ * networking, VRAM policy, diagnostics, utilities and the generic Cenda native kernels (noise, zstd, the
  * library locator). Depends on no other engine module: the UI runtime ({@code openmason.engine.ui}) and the voxel
  * stack ({@code openmason.engine.voxel}) build on it.
  */
 module openmason.engine.core {
 
     // LWJGL: OpenGL rendering and STB image loading. Transitive: GL handles and buffers appear in
-    // exported signatures. Audio is native (Cenda ca_*, com.openmason.engine.audio.CendaAudio),
+    // exported signatures. Audio is native (Mason msnd_* over ca_*, com.openmason.engine.audio),
     // and so is video (Cenda cmv_*, com.openmason.engine.video.CendaVideo).
     requires transitive org.lwjgl;
     requires transitive org.lwjgl.opengl;
@@ -24,24 +24,16 @@ module openmason.engine.core {
     // Logging
     requires transitive org.slf4j;
 
-    // Netty (automatic modules) for the networking framework (com.openmason.engine.net). buffer is
-    // transitive: ByteBuf appears in the exported PacketCodec API.
-    requires transitive io.netty.buffer;
-    requires io.netty.common;
-    requires io.netty.transport;
-    requires io.netty.codec;
-    requires io.netty.handler;
-
     // Java base modules
     requires transitive java.desktop; // BufferedImage in exported texture/format APIs
     requires java.logging;
     requires java.management; // JVM memory/GC beans for MemoryProfiler (diagnostics)
+    requires jdk.unsupported; // sun.misc.Unsafe: JOML writes matrices to native memory with it, but only asks for it as optional
 
     exports com.openmason.engine.assets;
     exports com.openmason.engine.anim;
     exports com.openmason.engine.animgraph;
     exports com.openmason.engine.audio;
-    exports com.openmason.engine.audio.emitters;
     exports com.openmason.engine.atmosphere;
     exports com.openmason.engine.cenda;
     exports com.openmason.engine.character;
@@ -60,12 +52,7 @@ module openmason.engine.core {
     exports com.openmason.engine.loop;
     exports com.openmason.engine.model;
     exports com.openmason.engine.nav;
-    exports com.openmason.engine.net.client;
-    exports com.openmason.engine.net.pipeline;
-    exports com.openmason.engine.net.protocol;
-    exports com.openmason.engine.net.protocol.codec;
-    exports com.openmason.engine.net.server;
-    exports com.openmason.engine.net.transport;
+    exports com.openmason.engine.net;
     exports com.openmason.engine.physics;
     exports com.openmason.engine.rendering;
     exports com.openmason.engine.replication;

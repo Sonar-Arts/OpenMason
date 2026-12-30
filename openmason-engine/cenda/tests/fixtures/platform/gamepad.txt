@@ -1,0 +1,1005 @@
+# Recorded from the Java of OpenMason 84800305 (before #221). Polls of the gamepads: buttons (bits), left stick x y (bits), then the edges (button+ / button-).
+pads
+poll 4 3eb33483 bf585564 2+ 11+
+poll 4 bf3200f6 bf585564 14+
+poll 4 3e825fe0 bf585564 14-
+poll 4 3e825fe0 bf585564
+poll 14 bf7c45ba 3f1dd1b0 4+ 11- 13+ 14+
+poll 14 bf7c45ba 3f1dd1b0
+poll 2014 bf653e22 3f1dd1b0
+poll 2004 bf653e22 be7cbdb8 4-
+poll 2204 3eb33333 be7cbdb8 9+ 14-
+poll 2204 3eb33333 3f7e5662
+poll 2206 3f199a41 3f1dcd4c 1+ 12+
+poll 2216 3f199a41 beaf1410 4+
+poll 2216 3f199a41 beaf1410
+poll 2216 3f199a41 3f6770ea
+poll 2216 3f199a41 3f199a41
+poll 2256 3f199a41 3f199a41 6+
+poll 2256 3f199a41 3ea5ed4c
+poll 2256 befb9534 3ea5ed4c 12-
+poll 2256 bf800000 3f199a41 14+
+poll 2356 bf800000 3f199a41 8+
+poll 2356 bf800000 3f199a41
+poll 2356 bf800000 bf5bcc94 11+
+poll 2316 3f311cca 0 6- 11- 12+ 14-
+poll 2316 3dae8430 0 12-
+poll 316 3ca72a40 bf5782b2 11+ 13-
+poll b16 3ca72a40 3f199a41 13+
+poll b16 3ca72a40 beef9c6c 13-
+poll b16 3ca72a40 beef9c6c
+poll b16 3e853c08 beef9c6c
+poll f16 bf3160ea bda2ad90 10+ 14+
+poll f16 bf3160ea 7fc00000
+poll f16 bf3160ea bf800000
+poll f16 bf3160ea be10e200
+poll f16 3f199a41 be10e200 12+ 14-
+poll f56 bda1bd60 bea00d80 6+ 12-
+poll f56 bda1bd60 bea00d80
+poll f52 bda1bd60 bea00d80 2-
+poll fd2 bda1bd60 be8d5578 7+
+poll fd3 3f0d0f5a be8d5578 0+
+poll fd3 7fc00000 be8d5578
+poll fd3 7fc00000 bf48bd94
+poll fd3 3f199a41 bf48bd94 12+
+poll fd3 3dd74940 3d1c3cc0 12-
+poll fd3 3dd74940 3f800000 13+
+poll fd3 3dd74940 bf50ece0 13-
+poll fd3 3dd99b90 bf50ece0
+poll ff3 3dd99b90 3f199a41 5+ 13+
+poll ef3 3dd99b90 3f199a41 8-
+poll ef3 3dd99b90 3f199a41
+poll ed3 beb33333 3f199a41 5-
+poll 6d3 beb33333 3f199a41 11-
+poll 6d3 7fc00000 bf1347fe 13-
+poll 693 bcc43a40 0 6-
+poll 2693 bcc43a40 3eb994d4 13+
+poll 2693 bcc43a40 bf19999a
+poll 2693 bcc43a40 bf19999a
+poll 2693 3f6d78c8 3edd69d0 12+
+poll 2e93 bf7c4ca0 3eca8034 11+ 12- 14+
+poll 2e93 bcb961c0 3eca8034 14-
+poll 2e93 bcb961c0 bf04c5bc
+poll 2e93 bcb961c0 bf04c5bc
+poll 2e13 bcb961c0 3e88d1f8 7-
+poll 2e13 bcb961c0 3e88d1f8
+poll 2e12 0 bf67028c 0-
+poll 2e16 bd99e320 bf67028c 2+
+poll 2e16 bd99e320 be4a37c0
+poll 2e16 bd99e320 bf42eda2
+poll 2e16 bd99e320 bf290d56
+poll 2616 bd99e320 bf774590
+poll 2616 ba42c800 bf774590
+poll 2616 bf546226 bf774590 14+
+poll 2617 bf546226 bf774590 0+
+poll 2617 bf546226 3f28428c 11-
+poll 2e17 bf546226 3f28428c 11+
+poll 2e17 bf546226 7fc00000
+poll 2e17 bf546226 3eb74254
+poll 2e16 3eb33483 3eb74254 0- 14-
+poll 2e16 3eb33483 bf2f4924
+poll 6e16 3dd1e6f0 3ee8ff90 14+
+poll 6e16 3dd1e6f0 3f011992
+poll 6e16 3dd1e6f0 3f749a26
+poll 6e16 bf19999a 3f749a26
+poll 6e16 3efd8438 3f749a26
+poll 6e16 3d5b1c40 3f749a26
+poll 6e16 3d5b1c40 3f749a26
+poll 6e06 3edc672c bf800000 4-
+poll 6e06 3edc672c beede814
+poll 7e06 bf800000 beede814 12+
+poll 7e06 3e467038 becb2020
+poll 7e06 bf6da0a6 becb2020
+poll 7e06 bf19999a 3f199a41
+poll 6e06 bf19999a 0 12-
+poll 6e86 3f199a41 0 7+ 12+
+poll 6c86 3f199a41 0 9-
+poll 6c86 3f199a41 3eaef898
+poll 4c86 3f199a41 be0e7a78 13-
+poll 4c86 3f199a41 be0e7a78
+poll 4c87 0 be0e7a78 0+ 12-
+poll 4c87 bf56e354 be0e7a78
+poll 5c87 bf56e354 3f199a41 12+ 13+
+poll 5c87 3eb33333 3f199a41
+poll 5c87 3eb33333 3f199a41
+poll 5c87 3eb33333 3f199a41
+poll 5c8f 3eb33333 3f199a41 3+
+poll 5c8b 3f5eb614 3f199a41 2-
+poll 5c8b 3f5eb614 be403e90 13-
+poll 5c8b 3f19999a be403e90
+poll 5c9b 3f19999a be403e90 4+
+poll 5c9b 3f19999a bd23c980
+poll 5c9b be579688 3f1eea46 13+
+poll 5c9b be579688 3f1eea46
+poll 5c9b bf800000 3f726656
+poll 5c9b 3e4e7448 3f5f961c
+poll 5c9b 3e4e7448 0 13-
+poll 5c9b 3e4e7448 0
+poll 5c9b 3e84ee1c 0
+poll 5c9b bd845510 0
+poll 5c8b bd845510 0 4-
+poll 5c8b bf0745fe 0
+poll 5c8b 0 0
+poll 5c8b bf800000 becf56c8
+poll 5c8b 3e579088 bf5058b4
+poll 5c8b 3e579088 bf800000
+poll 5c89 bf6c7ca6 bf800000 1-
+poll 5c99 bf11c710 3f800000 4+ 13+
+poll 5c99 bf11c710 3f800000
+poll 5c9d bf11c710 3f800000 2+
+poll 5d9d 3eb33483 3f800000 8+
+poll 5d9d bf608da4 3f431774
+poll 5d9d bf608da4 3f431774
+poll 5f9d bf608da4 3f431774 9+
+poll 5f9d bf608da4 3f431774
+poll 5fbd be02f160 3ec0c7fc 5+
+poll 5fbd 3f59201e bc8ea980 13-
+poll 5bbd 7fc00000 3f800000 10- 13+
+poll 5bbd 7fc00000 3f800000
+poll 5bbd bf566774 3f800000
+poll 5bbd bedd76f0 3f800000
+poll 5bbd 3eb33333 3f800000
+poll 4bbd 3eb33333 3f800000 12-
+poll 4bbd 3eb33333 3f800000
+poll 4bbd 3f199a41 3f800000 12+
+poll 4bbd 3f199a41 0 13-
+poll 4bbd 3f199a41 0
+poll 4bbd bdf70d30 0 12-
+poll 4bfd 3eb33333 beae2fd0 6+
+poll 4bfd bb4a8400 beae2fd0
+poll 49fd 3f362b98 3eb33333 9- 12+
+poll 49fd 3f362b98 bd4c4240
+poll 49f9 bf452df2 bd4c4240 2- 12-
+poll 49f9 bf452df2 bd4c4240
+poll 41f9 bf452df2 bd4c4240 11-
+poll 41f9 3f4394a6 bd4c4240 12+
+poll 41b9 3e0efdf0 bf5551be 6- 11+ 12-
+poll 41b9 3e0efdf0 bf4dce32
+poll 51b9 3e0efdf0 bf4dce32 12+
+poll 71b9 3e0efdf0 3f345c90 11- 13+
+poll 71b9 3e0efdf0 bf1b12d2 11+
+poll 71b9 3e0efdf0 bd993590 11-
+poll 71b9 3f49b3d8 be87af98
+poll 73b9 3f6cc48a be87af98 9+
+poll 71b9 3f6cc48a be87af98 9-
+poll 71b9 3f6cc48a be87af98
+poll 61b9 3e0f7328 bf1ded3e 11+ 12-
+poll 69b9 3f800000 3eb33483 12+
+poll 69b8 3f800000 3eb33483 0-
+poll 69b8 3f800000 3eb33483
+poll 69b9 3f19999a 3eb33483 0+
+poll 69b9 7fc00000 3e82a5c0 12-
+poll 69b9 bf6125f4 3e82a5c0
+poll 69b9 bf686cd2 3e82a5c0
+poll 69f9 bf686cd2 3e82a5c0 6+
+poll 69f9 3f364584 3e82a5c0 12+
+poll 6bf9 bf6b0298 3e82a5c0 9+ 12-
+poll 6bf9 3f800000 3e82a5c0 12+
+poll 6bd9 3f2e77c8 bd854d60 5-
+poll 6bd9 3f2e77c8 3f55af50
+poll 6bd9 3f19999a 3f55af50
+poll 6bd9 3f199a41 3f1e4356
+poll 6bd9 3f199a41 bf57a838
+poll 6bd9 3f7b7684 bf57a838
+poll 2bd9 3f7b7684 bf57a838 14-
+poll 2b99 3f800000 bf57a838 6-
+poll 3b99 3ee53bf0 3f19999a
+poll 3bb9 3ee53bf0 3f19999a 5+
+poll 3ab9 bd278be0 3f19999a 8-
+poll 3ab9 3f36c908 3f19999a
+poll 3ab9 3f36c908 3f19999a
+poll 3ab9 bebcff98 3de67f40
+poll 3ab9 3f6b724c bee41e08
+poll 3ab9 3f6b724c bee41e08
+poll 3ab9 3f6b724c bee41e08
+poll 3ab9 0 7fc00000
+poll 3abb 3f6579c0 7fc00000 1+
+poll 3abf 3f6579c0 7fc00000 2+
+poll 3abf 3f6579c0 bf2b2c28
+poll 3abf 3f3ab230 bf2b2c28
+poll 32bf 3f3ab230 bf2b2c28
+poll 32bf bf19999a be849824 11-
+poll 32bf bf19999a be849824
+poll 22bf bf19999a bd81c120 12-
+poll 22bf bf19999a 3e570f28
+poll 23bf 3eb33483 beb33333 8+
+poll 23bf 3eb33483 bdfcc2f0
+poll 23bf 3f03ac82 bdfcc2f0
+poll 23bf 3f653e3e bed395fc 12+
+poll 23bf bf5799f2 bed395fc 12- 14+
+poll 21bf 3d95ceb0 bf17abbe 9- 14-
+poll 21bf 3f5c5182 bf17abbe 12+
+poll 21bf 3f5c5182 bf17abbe
+poll 21bf be92fbec bf17abbe 12-
+poll 21bf bf0e9f46 bf17abbe
+poll 21bf 3e391b50 bee7f4f0
+poll 21bf 3d39a1a0 bee7f4f0
+poll 21bf 3d39a1a0 3c319f80
+poll 21bf 3d39a1a0 3c319f80
+poll 21bf 3d39a1a0 3c319f80
+poll 21bf 3d39a1a0 3f317976
+poll 21bf 3f19999a 3ebc9ad4
+poll 21bf bf7ac806 3f19999a 14+
+poll 21bf bf7ac806 3f800000
+poll 21bf bf7ac806 3f3bbb4a
+poll 21bd bf7ac806 bf597d44 1- 11+
+poll 21bd bf7ac806 bf298500
+poll 1bd bf7ac806 bf19999a 13-
+poll 11bd bf7ac806 beb33333 11- 12+
+poll 11bd 3f17c516 beb33333 14-
+poll 11bd 0 beb33333
+poll 11bd bded1710 beb33333
+poll 11bd bded1710 beb33333
+poll 11bd bded1710 bf437354 11+
+poll 11bd bded1710 7fc00000 11-
+poll 19bd bded1710 7fc00000 11+
+poll 19bd bded1710 7fc00000
+poll 19bd bded1710 3f0ebdd8
+poll 19bd bded1710 3f7080f6 13+
+poll 19bd 3f199a41 3f7080f6
+poll 19bd 3f199a41 beb33333 13-
+poll 19bd 3f199a41 beb33333
+poll 19bd 3f199a41 3e9548c8
+poll 19bd beba2e78 3e9548c8
+poll 19bd 3f78efac 3e5d6bb0
+poll 19bd 3f78efac 3e5d6bb0
+poll 19bd bf4fae8e 3e8c9dc0 14+
+poll 19bd bf4fae8e 3f5914ee 13+
+poll 19bd 0 7fc00000 13- 14-
+poll 19bd 0 7fc00000
+poll 193d 0 7fc00000 7-
+poll 197d 3f26dd72 7fc00000 6+
+poll 97d 3eb33483 7fc00000
+pads
+poll 0 0 bea5ef04
+poll 0 0 bf800000 11+
+poll 0 0 bf800000
+poll 0 0 bf800000
+poll 0 3f5e3214 bf800000 12+
+poll 200 3f5e3214 bf800000 9+
+poll 1200 3f5e3214 bf800000
+poll 1200 3f19999a 3f3ae5ea 11- 13+
+poll 1200 bf800000 3f3ae5ea 14+
+poll 1200 beeb218c 3f3ae5ea
+poll 1200 3f19999a 3eb33333 13- 14-
+poll 1202 3f19999a 3eb33333 1+
+poll 1202 bf19999a bf19999a
+poll 1202 bf19999a bf19999a
+poll 1202 3eab793c bf19999a
+poll 1200 3eab793c be4fe878 1-
+poll 1600 3eab793c be4fe878 10+
+poll 1600 bf22bcc6 be4fe878 14+
+poll 1700 3e852050 be562728 8+ 14-
+poll 1720 be3e58f0 beaa3774 5+
+poll 1720 3f1af3f0 beaa3774
+poll 1720 3f1af3f0 7fc00000
+poll 1720 3f1af3f0 be7e5348
+poll 1720 3f1af3f0 be7e5348
+poll 1720 3f1af3f0 be7e5348
+poll 1620 3f63c4e6 be7e5348 8-
+poll 1420 3f199a41 be7e5348 9-
+poll 1400 3f199a41 be7e5348 5-
+poll 1408 3f18ba60 be7e5348 3+
+poll 1408 3f18ba60 be7e5348
+poll 1408 3f18ba60 be7e5348
+poll 1408 bf72bc3a be7e5348 14+
+poll 1408 bf72bc3a bf53a648 11+
+poll 1408 bf72bc3a bf53a648
+poll 1408 3f199a41 beb33333 11- 14-
+poll 1408 bf0bebde beb33333
+poll 1488 bf0bebde beb33333 7+
+poll 1488 bf0bebde bf19999a
+poll 1480 bf0bebde 3f115120 3-
+poll 1480 bf0bebde beb33333
+poll 1c80 bf0bebde beb33333 11+
+poll 1c80 bf0bebde beb33333
+poll 1c80 bf0bebde bf19999a
+poll 1c80 0 bf800000
+poll 1c80 bf800000 beaecd00 14+
+poll 1c80 bf800000 3eaefa58
+poll 1c80 3d892000 3eaefa58 14-
+poll c80 3d892000 bf4ff0e8 12-
+poll 480 3d892000 bf4ff0e8
+poll 480 3d892000 bf4ff0e8
+poll 480 3d892000 be91e278 11-
+poll 480 3e47f468 be91e278
+poll 580 3e47f468 3f199a41 8+ 13+
+poll 580 3e47f468 0 13-
+poll 580 bf49a5e8 0 14+
+poll 580 bf241b18 b9584000
+poll 588 bf241b18 b9584000 3+
+poll 588 bf241b18 3e70b2a8
+poll 588 bed664e8 bed25024
+poll 588 bcf8af80 bed25024 14-
+poll 4588 7fc00000 bed25024 14+
+poll 4588 be6a88a0 bed25024
+poll 458c 3f24d5e8 3f4240e0 2+ 12+ 13+
+poll 448c bf212be4 3f4240e0 8- 12-
+poll 448c 0 3f4240e0
+poll 468c bf323740 bf40da18 9+ 11+ 13-
+poll 468c beb7e1e4 bf40da18
+poll 668c beb7e1e4 bf40da18 13+
+poll 668c 3e3c6548 bf40da18
+poll 668c bf01ad94 beb33333 11-
+poll 648c bf01ad94 beb33333 9-
+poll 648c bf01ad94 beeb6a3c
+poll 648c 3f6f4e78 be8b44dc 12+
+poll 648c 3ea831b0 0 12-
+poll 248c 3ea831b0 3f142b52 14-
+poll 248c bf19999a 3f3976c4
+poll 2488 3edf9f00 3f3976c4 2-
+poll 2488 3edf9f00 3f3976c4
+poll 2488 3f2cf35a bf7f1b6e 11+ 12+
+poll 2488 3f2cf35a bf7f1b6e
+poll 2480 3f4416a8 bf7f1b6e 3-
+poll 3480 3e5c6568 be03a630 11-
+poll 34c0 3e5c6568 be03a630 6+
+poll 34c0 3e5c6568 3dee11a0
+poll 34c0 3e5c6568 3dee11a0
+poll 34c0 3e5c6568 bbda8c00
+poll 14c0 3e5c6568 bbda8c00 13-
+poll 14c0 3f24386a bee4af34
+poll 14c0 bf511c74 3f5a35a2 13+ 14+
+poll 14c0 beb33333 3f796130 14-
+poll 14c0 beb33333 3f796130
+poll 16c0 3f65cc0e 3f796130 9+
+poll 16e0 bf094b3a 0 5+ 13-
+poll 56e0 bf094b3a 0 14+
+poll 56e4 bf094b3a 0 2+
+poll 56e5 bf094b3a 3e80d208 0+
+poll 56e5 bf094b3a 3ec3a308
+poll 56e5 bf094b3a 3ec3a308
+poll 56e5 bf094b3a 3f4757fa 13+
+poll 56e5 3f2dc618 3f4757fa
+poll 56e5 3f2dc618 bf19999a 13-
+poll 16e5 3f2dc618 bd386e40 14-
+poll 16a5 3f2dc618 bf800000 6- 11+
+poll 16a5 3f2dc618 3eb33483 11-
+poll 17a5 3f19999a 7fc00000 8+
+poll 17a5 3f19999a bec02cfc
+poll 1785 3c8db8c0 bec02cfc 5-
+poll 1785 bf800000 bf31d0be 11+ 14+
+poll 3785 bf800000 3f19999a 11- 13+
+poll 3787 bf800000 3f19999a 1+
+poll 3783 bf800000 3f19999a 2-
+poll 3783 3f57325a 3f19999a 14-
+poll 37c3 3f7f60ea 3f19999a 6+
+poll 37c3 3f7f60ea bf6150ec 11+
+poll 37c3 3f7f60ea bf6150ec
+poll 37c3 3e89f4a8 3cad0b80 11-
+poll 37c3 3e89f4a8 be9827cc
+poll 37c3 3e89f4a8 bec77af0
+poll 37e3 3e89f4a8 bec77af0 5+
+poll 37e3 3f199a41 bf19999a
+poll 37e3 3f199a41 3f19999a
+poll 37e3 3f199a41 bf240792 11+
+poll 37e3 3f199a41 bf240792
+poll 35e3 3f199a41 bf240792 9-
+poll 35e3 3f199a41 3ee336f8 11-
+poll 35e3 bf19999a 3eb9d324
+poll 35e3 bf19999a 3eb9d324
+poll 35e3 3eb33483 3eb9d324
+poll 35a3 be94e2c0 bea613ac 6-
+poll 35a3 be94e2c0 3cb69f40
+poll 37a3 3e8df8c4 bf1f4266 9+ 11+
+poll 37a3 0 3f1b73d6 11-
+poll 37a3 3f800000 bf4b18ee 11+
+poll 37b3 3f800000 3d7b30c0 4+ 11-
+poll 37b3 3f800000 3d7b30c0
+poll 37b3 3f800000 3d7b30c0
+poll 37b3 3f800000 3f800000
+poll 35b3 3f800000 bf4ea708 9- 11+
+poll 35f3 bf787fa4 bf4ea708 6+ 14+
+poll 35f3 bf787fa4 bf4ea708
+poll 35f3 bf787fa4 bf4ea708
+poll 35f1 bf787fa4 7fc00000 1- 11-
+poll 35f1 bf787fa4 3f199a41
+poll 35f1 3f6a8e96 3f19999a 14-
+poll 75f1 3f6a8e96 3f19999a 14+
+poll 75f3 3f6a8e96 3f19999a 1+
+poll 75f3 3f238558 bf19999a
+poll 75f3 bf501acc bf19999a
+poll 75e3 bf501acc be8ca2f0 4-
+poll 75e3 3dd1bf10 be8ca2f0
+poll 55e3 3eb33483 bedd6838 13-
+poll 55e3 7fc00000 bedd6838
+poll 55e3 7fc00000 bf800000 11+
+poll 55e3 3eb33333 bf800000
+poll 5de3 3eb33333 bf800000
+poll 5de3 0 bf800000
+poll 5de3 3f3aee8a bedb90b8
+poll 7de3 3f49d444 bd63c7e0 13+
+poll 7de2 3f7756cc bf056e28 0-
+poll 7de2 3f7756cc bf199d66
+poll 7de2 3f7756cc bf199d66
+poll 5de2 3f7756cc bf199d66 13-
+poll 4de2 3f7756cc bf199d66
+poll 4da2 3f7756cc bf199d66 6-
+poll 49a2 3f7756cc bf199d66 10-
+poll 49a2 3f7756cc bf199d66
+poll 49a2 3f135d00 bf199d66
+poll 59a2 bf330bb0 bf199d66
+poll 59a2 bf330bb0 bf199d66
+poll 59a6 3f593c18 bf800000 2+
+poll 59a6 3f593c18 3f199a41 13+
+poll 59a4 bebb5354 3f199a41 1-
+poll 59a4 3eb33483 3f199a41
+poll 59a4 3f23a626 3f199a41
+poll 59a4 3f23a626 bf6ad55e 13-
+poll 59a4 3f23a626 bf6ad55e
+poll 59a4 3f387c5e bf6ad55e
+poll 79a4 3f387c5e bf800000 13+
+poll 79a4 3f387c5e 3f01fb2e
+poll 79a4 3f387c5e 3f492456
+poll 79a4 3f387c5e 3f492456
+poll 79a4 3f387c5e 3f492456
+poll 79a4 3f387c5e 3f492456
+poll 79a4 bf5310d8 3f016724
+poll 79a4 3f0e658e 3f016724
+poll 79a4 bf198d3a 3f016724
+poll 79a4 bf198d3a beb33333
+poll 79a4 bf296bc2 beb33333
+poll 79a4 3f199a41 beb33333
+poll 79a4 be60ea40 beb33333
+poll 79a4 be60ea40 3f2ea89a
+poll 79a4 3f800000 3f2ea89a
+poll 79a4 3f800000 0
+poll 7da4 3f800000 0 10+
+poll 7da4 3eb33333 3e4275a8
+poll 7de4 3eb33333 3e4275a8 6+
+poll 7de4 3bd19a00 3d636940
+poll 7de4 3bd19a00 3d636940
+poll 7de4 bf800000 3ca4ae40
+poll 7de4 3f214484 3ca4ae40
+poll 7df4 3f214484 7fc00000 4+
+poll 7cf4 3f214484 7fc00000 8-
+poll 7cf4 3f214484 7fc00000
+poll 7ce4 3eb33483 7fc00000 4-
+poll 7ce4 3eb33483 bf6b80e6
+poll 7ce4 bf6d490e bf6b80e6
+poll 7ce4 bf800000 beb33333
+poll 7ce4 7fc00000 beb33333
+poll 7ce4 7fc00000 beb33333
+poll 78e4 3ea3c888 beb33333 10-
+poll 78a4 3ea3c888 beb33333 6-
+poll 78a4 3f199a41 beb33333
+poll 78a4 3f50c320 beb33333
+poll 78a4 bf0ccd08 beb33333
+poll 78a4 bf0ccd08 3eb33333
+poll 78a4 bf0ccd08 3eb33333
+poll 78a4 3f63ffbe 3eb33333
+poll 78a4 3eb33483 3eb33333
+poll 78a4 3ef05ff8 3eb33333
+poll 78a4 3f199a41 3eb33333
+poll 78a4 3f199a41 3eb33333
+poll 79a4 3e6b72c0 3eb33333 8+
+poll 79a4 3e6b72c0 3eb33333
+poll 79ac 3e6b72c0 3eb33333 3+
+poll 79ec 3f19999a 3eb33333 6+
+poll 79ec 3f19999a 3de74710
+poll 79ec 3f19999a bf21f368
+poll 79ec 3f19999a bf21f368
+poll 79ac be919ac8 bf19999a 6-
+poll 79ac 0 bf19999a
+poll 79ac 0 beab24bc
+poll 798c 0 3d0f6ce0 5-
+poll 79ac be855568 3e92ce2c 5+
+poll 79ac 3f2e7dac be5856c8
+poll 71ac 3f2e7dac be5856c8 11-
+poll 71a8 3f2e7dac be5856c8 2-
+poll 61a8 3f2e7dac be5856c8
+poll 6128 3f2e7dac beb2f9b8 7-
+poll 6128 bf135954 3f800000 12-
+poll 6128 bf135954 3f800000
+poll 612c bee6a218 3f800000 2+
+poll 612c bee6a218 bf3a6be4 11+
+poll 612c be8305f4 3eb33333 11-
+poll 652c be8305f4 bed90ecc 10+
+poll 652c bf39fbfc bed90ecc
+poll 652c bf39fbfc 3e99e12c
+poll 6528 3f199a41 beb0bd3c 2- 12+
+poll 6d28 3f199a41 0 11+
+poll 6d28 3f199a41 0
+poll 6d28 3f77bb1c 0
+pads
+poll 0 bf800000 0 14+
+poll 0 bf800000 7fc00000
+poll 0 bf800000 bf7c5a64 11+
+poll 0 bf800000 beb33333 11-
+poll 0 bf800000 beb33333
+poll 0 bf800000 beb33333
+poll 0 3f56e95a beb33333 12+ 14-
+poll 4000 3f346e82 beb33333 14+
+poll 4000 3f346e82 beb33333
+poll 4000 3f346e82 beb33333
+poll 4000 3f346e82 3f4bd4b0 13+
+poll 4000 3f346e82 3eedd478
+poll 4000 3f346e82 bed8b15c 13-
+poll 4000 3f346e82 bf1f6b66 11+
+poll 4000 3f346e82 be9e2158 11-
+poll 4000 3f346e82 be9e2158
+poll 4000 3f346e82 3f086db8
+poll 4000 3f346e82 3f086db8
+poll 4000 3f346e82 3f086db8
+poll 4000 3f346e82 3d995890
+poll 4000 3f346e82 bec9acc0
+poll 4000 3f346e82 befab208
+poll 4000 beab8028 befab208 12-
+poll 4008 0 befab208 3+
+poll 4008 3f19999a bf0a39ea
+poll 4008 3f19999a bf2b5d7c 11+
+poll 4808 3f19999a 3ebe90dc
+poll 4848 3f19999a 3ebe90dc 6+
+poll 4848 3f19999a 3ebe90dc
+poll 4848 3eb86d9c 3ebe90dc
+poll 4848 3f750ccc 3ebe90dc 12+
+poll 4848 3f750ccc 3f19999a
+poll 4848 3f525ffe 3f19999a
+poll 4848 7fc00000 3f363aec 12- 13+
+poll 4848 7fc00000 3f363aec
+poll 484c 3eb33333 3eb33333 2+ 13-
+poll 484d 3eb33333 3eb33333 0+
+poll 4845 3eb33333 3f12d534 3-
+poll 4845 3eb33333 bf66d59a
+poll 4805 3eb33333 bf66d59a 6-
+poll 4805 3eb33333 bf66d59a
+poll 4805 3f627304 3f199a41 12+ 13+
+poll 4805 3f199a41 3f17eecc
+poll 4805 3e70c750 bf19999a 12- 13-
+poll 4804 3e70c750 bf49fee8 0-
+poll 4804 0 bef1a11c
+poll 4814 0 bed20d2c 4+
+poll 4814 0 bf7dfd6a
+poll 814 0 3f72bd30 13+ 14-
+poll 4814 3f728eb2 bf6df390 12+ 13- 14+
+poll 4814 3f199a41 bf6df390
+poll 4814 bf1b44bc bf6df390 12-
+poll 4894 bf1b44bc bf6df390 7+
+poll 4894 be812d3c 3f19999a
+poll 4890 bf42b23a 3f19999a 2-
+poll 4a90 0 3f19999a 9+
+poll 4a90 3ebb5158 3f19999a
+poll 4a90 bf7a7e02 3e1f85f0
+poll 4a90 bf19f05e 3e1f85f0
+poll 4a90 3eb33333 bf19999a
+poll 4a90 3eb33333 bd5a83e0
+poll 4290 3eb33333 bc191200 11-
+poll 4290 3eb33333 be648b28
+poll 4290 3eb33333 be648b28
+poll 4290 3eb33333 be648b28
+poll 4298 3eb33333 0 3+
+poll 298 3f800000 0 12+ 14-
+poll 298 3f800000 3d95c790
+poll 298 bf0e089c 3d95c790 12-
+poll 288 bf0e089c 3ebe2474 4-
+poll 288 3eb33483 3ebe2474
+poll 288 bf34e856 3ebe2474 14+
+poll 288 3f800000 3d8b10a0 12+ 14-
+poll 288 bf800000 3d8b10a0 12- 14+
+poll 288 bf800000 3f199a41 13+
+poll 388 3eb66330 bf71baa4 8+ 11+ 13- 14-
+poll 388 3eb66330 bf71baa4
+poll 788 3d47f3a0 bf71baa4 10+
+poll 388 3d47f3a0 bf19999a 10-
+poll 389 3d47f3a0 be98338c 0+ 11-
+poll 389 bf800000 be98338c 14+
+poll 389 bf566f4c be98338c
+poll 389 bf1422aa be98338c
+poll 389 bf1422aa 3f14bf56
+poll 389 bf1422aa 3f14bf56
+poll 389 be51ed98 3f14bf56 14-
+poll 389 be51ed98 3f14bf56
+poll 389 bf273cec 3f14bf56 14+
+poll 399 bf273cec 3f38e172 4+ 13+
+poll 399 bf273cec bf61499c 11+ 13-
+poll 399 bf2b54f6 bf0bdc5e
+poll 399 bf2b54f6 bf0bdc5e
+poll 799 3f2f4638 bf0bdc5e 10+ 12+ 14-
+poll 79d 3e9775a8 bf0bdc5e 2+ 12-
+poll 79d 3e9775a8 3f3f83a8 11- 13+
+poll 79d 3e9775a8 3f3f83a8
+poll 7dd 3eb33483 3f3f83a8 6+
+poll 17dd be9a59f4 3f3f83a8 12+
+poll 1fdd be9a59f4 3f3f83a8 11+
+poll 1fdd bf75966c 3eb33483 14+
+poll 1f5d bf75966c 3eb33483 7-
+poll 1f5d bec772c0 3eb33483
+poll 1f5d 7fc00000 3eb33483 14-
+poll 1f5f 0 3eb33483 1+
+poll 1f5f 3f7ca616 3eb33483
+poll 1f5f 0 3eb33483
+poll 1f5f bf122ce2 bf64f77e 13-
+poll 1f5f bf564b76 3ea68a4c 14+
+poll 1f5b 3f199a41 3ea68a4c 2- 14-
+poll f5b 3f199a41 3ea68a4c
+poll f59 3f199a41 3ea68a4c 1-
+poll f59 3cff0100 3ea68a4c 12-
+poll fd9 3cff0100 3ea68a4c 7+
+poll fd9 3cff0100 3ea68a4c
+poll fdd 3cff0100 bf800000 2+
+poll f5d bf03630a 3b95ed00 7-
+poll f5d bf03630a 3b95ed00
+poll f5d beafa574 3b95ed00
+poll f5d beafa574 bed04aac
+poll f5d 7fc00000 bed04aac
+poll f5d 7fc00000 bc61a180
+poll f5d bf4fe16e bc61a180 14+
+poll f4d bf4fe16e 3e260160 4-
+poll f4d bf4fe16e bf0020c0
+poll f4d bf4fe16e 7fc00000
+poll f4d 3eb33333 7fc00000 14-
+poll 1f4d 3eb33333 7fc00000 12+
+poll 1f4d bf19999a 7fc00000
+poll 1f4d be000730 3f679db4 13+
+poll 1f4d be000730 3f679db4
+poll 1f49 be000730 3f679db4 2-
+poll 1f49 be000730 3ee61884
+poll 1f49 be000730 3f3ae714
+poll 1f49 be000730 3f3ae714
+poll f49 be000730 3f3ae714 12-
+poll f49 0 3f3ae714
+poll f41 0 3f3ae714 3-
+poll f41 0 3f3ae714
+poll f41 3eb4f6b0 3f3ae714
+poll f41 3eb4f6b0 3f3ae714
+poll d41 3eb33483 3f3ae714 9-
+poll d41 3f15975a 3f3ae714
+poll d40 3f15975a bf4a44fc 0- 13-
+poll 2d40 3f15975a 3e5dbba0 13+
+poll d40 0 3e5dbba0 13-
+poll d50 0 3ee15ed8 4+
+poll d54 0 3eb33483 2+
+poll d54 be1eb6d0 beb0b14c
+poll d54 be1eb6d0 bc95fb00
+poll d54 be1eb6d0 bf48c278
+poll d54 3f199a41 bf48c278 12+
+poll f54 3f199a41 bf48c278 9+
+poll f54 3f199a41 bf152872
+poll f54 bf6cc246 bf152872 12- 14+
+poll f74 bf6cc246 3f5dbb18 5+ 13+
+poll f74 3f199a41 3eda7710 12+ 14-
+poll f74 3f199a41 3eda7710
+poll b74 3f199a41 bf4a98f6 10- 13-
+poll b74 3f199a41 bf4a98f6
+poll b74 3f199a41 3a34a000
+poll b74 be4a2540 bf800000 12-
+poll b75 bf4c539e bf800000 0+ 14+
+poll b75 bf4c539e 7fc00000
+poll b75 3f56d670 be438b68 12+ 14-
+poll b75 3f199a41 be438b68
+poll b75 3f7b01f6 bf3c26a8
+poll b75 bf33f53a bf3c26a8 12- 14+
+poll b75 0 bd9e9e60 14-
+poll b75 0 3d09d6e0
+poll b75 0 3f665bd6 13+
+poll b7d 0 3f665bd6 3+
+poll b5d 0 be83bec8 5- 13-
+poll a5d 0 be83bec8 8-
+poll a5d 3f4b711c bf6e93cc 12+
+poll a5d 3f4b711c 3dfb9ba0
+poll a5d 3f4b711c 3dfb9ba0
+poll a5c 3c002180 3f7e011e 0- 12- 13+
+poll a5c 3c002180 3f7e011e
+poll a5c 0 3f7e011e
+poll a5c 0 3f7e011e
+poll a5c bf68b57a 3f7e011e 14+
+poll a4c bf68b57a beacb6fc 4- 13-
+poll a4c bf68b57a 0
+poll 2a4c bf68b57a 0 13+
+poll 2a4c bf68b57a be25bd30
+poll 2a4c 3e85ff00 be25bd30 14-
+poll 2a0c 3eb33483 be25bd30 6-
+poll 2a0c 3eb33483 7fc00000
+poll 3a0c 3eb33483 7fc00000 12+
+poll 3a0c 3eb33483 7fc00000
+poll 320c 3eb33483 7fc00000 11-
+poll 320c 3eb33483 7fc00000
+poll 320c bf604f40 7fc00000 14+
+poll 320c 3f199a41 7fc00000 14-
+poll 328c 3f199a41 7fc00000 7+
+poll 328c 3f199a41 3f081294
+poll 329c 3eb33483 3f081294 4+
+poll 329c 3f174b6a 3f081294
+poll 329d 3f174b6a 3f081294 0+
+poll 329d 3f174b6a 3cb42dc0
+poll 329d 3de38cf0 3cb42dc0
+poll 3299 3de38cf0 3eb1bcd4 2-
+poll 3299 7fc00000 3f19999a
+poll 3299 7fc00000 bf241ea8 11+
+poll 3299 7fc00000 3ea2575c 11-
+poll 3289 7fc00000 3ea2575c 4-
+poll 3289 0 3db7afd0
+poll 32a9 0 3db7afd0 5+
+poll 32a9 3f7d6c0e 3eb33483
+poll 32a9 3f7d6c0e 3eb33483
+poll 32a9 bf2b84fa 3eb33483 14+
+poll 32a9 beef75f4 3eb33483
+poll 36a9 beef75f4 bf800000 10+ 11+
+poll 76a9 beef75f4 3f19999a 11-
+poll 76a9 3f77f2ce beb33333
+poll 76a9 3f77f2ce 3d529880
+poll 76a9 3f77f2ce 3ecce920
+poll 76b9 3f77f2ce bf800000 4+ 11+
+poll 76b9 3f77f2ce bf800000
+poll 76b9 3f77f2ce bf800000
+poll 76b9 3f77f2ce bf800000
+poll 76b9 3f77f2ce 3f800000 11-
+poll 76b9 3f77f2ce 3f800000
+poll 7699 3f77f2ce 3e12b608 5-
+poll 7699 bf6ed4f6 bd877850
+poll 7699 be87ce98 be30f040
+poll 7699 3f47ca3e be585bc0
+poll 7299 3f47ca3e 3f101a34 10-
+poll 7299 3ee3fdc0 3f101a34
+poll 7299 3f19999a bf800000 11+
+poll 7299 3f19999a bf800000
+poll 7299 bef9b578 bf800000
+poll 7299 bef9b578 bf800000
+poll 7299 3f6ea264 bf800000
+poll 7299 3f6ea264 bec5a2d4
+poll 7299 3f199a41 bf4825a0
+poll 7a99 3eb6665c bf4825a0
+poll 7a99 bf19999a bf4825a0
+poll 7a99 bf19999a bf2b6b2c
+poll 7a99 bf19999a bf2b6b2c
+poll 7a19 bf19999a bf2b6b2c 7-
+poll 7a19 bf19999a 3f199a41
+poll 7a19 bf19999a 3f199a41
+poll 7a19 3eb2ef38 3f199a41
+poll 7a19 3eb2ef38 be6af6f0
+poll 7a19 3de5b350 be6af6f0
+poll 7a19 bf800000 be6af6f0
+poll 7a19 bf800000 be6af6f0
+poll 7a19 bed81c20 be6af6f0
+poll 7a09 bed81c20 7fc00000 4-
+pads
+poll 800 3f45bdba 0 11+ 12+
+poll 800 3f45bdba 3e505198
+poll 800 3f199a41 bd204700
+poll 1800 3f199a41 3f55c568 13+
+poll 1880 3f19999a 3f55c568 7+
+poll 1880 bee12cc4 3f55c568
+poll 1880 bdcaea40 3f55c568
+poll 1980 bede41bc beb33333 8+ 13-
+poll 1900 3f1799a2 beb33333 7-
+poll 1900 3f1799a2 bf800000
+poll 1900 3f1799a2 bf800000
+poll 1900 3f1799a2 bf800000
+poll 1900 3ed7ca94 bf800000
+poll 1980 3ed7ca94 bf800000 7+
+poll 5980 3f6b6334 bf800000 14+
+poll 5980 3dcd3d60 be2eabd0
+poll 5980 3e978464 be2eabd0
+poll 5980 3e978464 be048bf0
+poll 5980 bf800000 be048bf0
+poll 5980 bf800000 3ebddc64
+poll 5980 bf200e7c 3ebddc64
+poll 5980 3eee2e50 3ebddc64
+poll 5980 3eee2e50 bf1bbdde
+poll 5d80 3eee2e50 bf1bbdde 10+
+poll 5d80 3eee2e50 bf1bbdde
+poll 5d80 3eee2e50 bf1bbdde
+poll 5d80 3eee2e50 bf1bbdde
+poll 5d80 3eee2e50 3e1a5b38
+poll 5d80 3eee2e50 3e1a5b38
+poll 5d00 3eee2e50 3e1a5b38 7-
+poll 5d00 bdc91320 beb33333
+poll 5d20 bdc91320 3f1594b0 5+
+poll 5d20 3f689a6e 3eb33483
+poll 5d20 bf7aa94c 3eb33483
+poll 5d20 beb33333 3eb33483
+poll 5d20 beb33333 3f19999a
+poll 5520 beb33333 3f19999a 11-
+poll 5720 3f65596e 3f19999a 9+
+poll 5720 3f68a776 bf43d096 11+
+poll 5720 0 bf43d096
+poll 5720 beb33333 bf43d096
+poll 5720 beb33333 3e79dc00 11-
+poll 5720 bf372cc6 3e79dc00
+poll 5720 3eb33483 3f199a41 13+
+poll 5720 3eb33483 3f199a41
+poll 5720 3eb33483 bf7c70ec 11+ 13-
+poll 5720 3eb33483 7fc00000 11-
+poll 5720 3eb33483 3ef69338
+poll 5620 3eb33483 bf17a780 8-
+poll 5620 3eb33483 bf17a780
+poll 5620 3eb33483 3d172aa0
+poll 5620 3f1312ca 3d172aa0
+poll 5620 3f1312ca bf021902
+poll 5620 3f1312ca bf021902
+poll 5630 3eb33483 bf021902 4+
+poll 5630 3eb33483 3eb33483
+poll 5630 3eb33483 3eb33483
+poll 5630 3eb33483 bf19999a
+poll 5630 3f199a41 bf19999a
+poll 5230 bda965b0 bf19999a 10-
+poll 5230 bda965b0 3f4e7b60 13+
+poll 5230 bf6ce112 3f2e47ea
+poll 7230 3f0c0116 3f39877e
+poll 7330 bed978b4 3f39877e 8+
+poll 7330 bed978b4 3f39877e
+poll 7230 0 3f39877e 8-
+poll 7230 0 3f39877e
+poll 7230 0 3ee93628
+poll 7230 0 3ee93628
+poll 7230 0 be7834e8
+poll 7234 0 be7834e8 2+
+poll 7234 bf7c471c beb33333
+poll 7234 bf7c471c be82b298
+poll 7235 beb33333 7fc00000 0+
+poll 7235 beb33333 beb33333
+poll 7335 beb33333 3f039408 8+
+poll 7135 beb33333 3f039408 9-
+poll 71b5 beb33333 3f039408 7+
+poll 71b5 beb33333 3f713da4
+poll 71bd 3eb33333 3f713da4 3+
+poll 79bd bf564472 3f713da4 11+
+poll 79bd bf800000 3f713da4
+poll 79bd bf5eb880 3f713da4
+poll 79bd bf5eb880 3f713da4
+poll 79bd bf5eb880 bec62530
+poll 799d 3f1dec68 bec62530 5-
+poll 799d 3f1dec68 bf19999a
+poll 7999 bd54f3c0 bf19999a 2-
+poll 7999 bd54f3c0 3e3664c0
+poll 7999 bd54f3c0 3e3664c0
+poll 7999 bf535c02 beb9ab64
+poll 7998 7fc00000 beb9ab64 0-
+poll 7998 3e97c2b4 beb9ab64
+poll 7198 3e97c2b4 beb9ab64 11-
+poll 7198 3f00fd6c beb9ab64
+poll 7198 bda65e50 3f0778b0
+poll 7198 bda65e50 3e225100
+poll 7198 bda65e50 3e225100
+poll 7198 bda65e50 3e225100
+poll 7199 bda65e50 3e225100 0+
+poll 7599 7fc00000 3e225100 10+
+poll 7599 beb33333 3e225100
+poll 7599 beb33333 3eb33333
+poll 7599 beb33333 3eb33333
+poll 7599 beb33333 3f199a41
+poll 7599 be9a6800 3eb33333
+poll 7599 bf3e720e 3d1dcec0
+poll 7591 bf3e720e 3d1dcec0 3-
+poll 7591 bf686404 3d1dcec0
+poll 7599 7fc00000 3d7fce40 3+
+poll 7598 7fc00000 3f619e3e 0-
+poll 7598 3f199a41 3f619e3e
+poll 7598 3f2b3170 0
+poll 7598 3f4b495e 0
+poll 7598 3f4b495e bf3d43d4 11+
+poll 5598 beba84bc bf3d43d4 13-
+poll 5598 beba84bc bf3d6eb8
+poll 7598 bf19999a bf3d6eb8 13+
+poll 7598 3eb33483 bf3d6eb8
+poll 7518 3f65ba5c bf3d6eb8 7-
+poll 7518 3f65ba5c beb33333 11-
+poll 7d18 3f65ba5c 7fc00000 11+
+poll 7518 3eb33333 7fc00000 11-
+poll 7d18 3eb33333 3f800000 11+
+poll 7d18 bf800000 3f800000
+poll 7d18 3f19999a 3f39eefc
+poll 7d18 bf19999a 3f64944c
+poll 7d10 bf19999a 3f64944c 3-
+poll 7d10 bf553402 3f800000
+poll 7d12 bec97cfc 3f800000 1+
+poll 7d12 bec97cfc 3e2e5098
+poll 7d16 bec97cfc 3f199a41 2+
+poll 7f16 3eb33333 3eb33333 9+
+poll 7e16 0 3f19999a 8-
+poll 7e16 0 bf7aa9b2
+poll 7e16 0 bf7aa9b2
+poll 7e16 0 3f3ed090
+poll 7e16 0 3f3ed090
+poll 6e16 bec7e858 3eb33333 12-
+poll 6e16 bec7e858 3eb33333
+poll 6e16 bec7e858 be5f4fd8
+poll 6e16 bec7e858 be5f4fd8
+poll 6e16 3f730ae2 bf7a1e84 12+
+poll 6e16 3f730ae2 bf7a1e84
+poll 6e16 3eb33333 bf7a1e84 12-
+poll 6e96 3eb33333 3f800000 7+
+poll 6e96 3eb33333 3f741ba4
+poll 6e16 bf5f371c bf5893ac 7-
+poll 6e16 bf5f371c bde1d500
+poll 6e56 bf5f371c 3e8eef88 6+
+poll 6ed6 bf5f371c 3f0f64c2 7+
+poll 6ed6 bf5f371c 3f0f64c2
+poll 6ed6 bf5b5c54 3f0f64c2
+poll 6ef6 bf5b5c54 3f0f64c2 5+
+poll 6ef6 bf5b5c54 3f0f64c2
+poll 6ef6 bf19999a 3f0f64c2
+poll 6ef6 3f76e998 3f199a41 12+
+poll 6ef7 3f76e998 3f108da6 0+
+poll 4ef7 3eb33483 bf800000 13-
+poll 4ef7 3eb33483 bf19999a
+poll 4ef7 3eb33483 be61af18
+poll 4af7 3eb33483 be61af18 10-
+poll 4af3 3eb33483 be61af18 2-
+poll 4af3 3f19999a be61af18
+poll 4af3 3eb33483 be61af18
+poll 48f3 3f1c6aca 3d4e3ec0 9-
+poll 48f3 bf655ccc 3d4e3ec0 12-
+poll 48f1 bf655ccc 3ea274f0 1-
+poll 48f1 bf17a8f6 3eb33483
+poll 48f1 bf17a8f6 7fc00000
+poll 4cf1 bedbc2d8 7fc00000 10+
+poll 5cf1 bedbc2d8 beeb0778 12+
+poll 5cf1 bedbc2d8 beeb0778
+poll 5cf1 beb88d34 3e930e90
+poll 5cf1 bf800000 3f08dab8
+poll 5cf1 bf800000 be8b8f9c
+poll 5ce1 0 bee1e8b0 4-
+poll 5ce1 3f7741d2 bee1e8b0
+poll 1ce1 3f7741d2 bee1e8b0 14-
+poll 1ce1 3f7741d2 bee1e8b0
+poll 1ce1 3f7741d2 bf0448a6
+poll 1ce1 3d84e7a0 7fc00000
+poll 1ee1 3d84e7a0 bf59cd3e 9+
+poll 1ee1 3f590aae bf59cd3e
+poll 1ee3 0 bf59cd3e 1+
+poll 1ee3 0 bf59cd3e
+poll 1ee3 bf31e8b8 0 14+
+poll 1ee3 3ecd47e0 0 14-
+poll 1ee1 bebadf18 0 1-
+poll 1ee1 bebadf18 3f0cf7d8
+poll 1ee1 bebadf18 3f518b7a 13+
+poll 1ea1 3f4d0774 bf5c1366 6- 13-
+poll 1ea1 3f4d0774 bf5c1366
+poll 1ea1 be633c20 3f790e74 13+
+poll 1ea1 bf49f1b2 3f790e74 14+
+poll 1ea1 bf49f1b2 3f790e74
+poll 1ea1 0 3f790e74 14-
+poll 1ea1 3f142e84 3f790e74
+poll 1ea1 3f142e84 3f790e74
+poll 1ea1 3f142e84 3e68def0 13-
+poll 1ea1 3ed87a2c 3e68def0
+poll 1ea1 be22f4f8 3e68def0
+poll 1ea1 3e93ad1c bf1a9f0e
+poll 1ea1 3e93ad1c bf1a9f0e
+poll 1fa1 3e93ad1c bf1a9f0e 8+
+poll 1fa1 3e93ad1c bf1a9f0e
+poll 1f81 3e93ad1c bf1a9f0e 5-
+poll 1f81 3e93ad1c bf1a9f0e
+poll 1f81 3e93ad1c bf1a9f0e
+poll 1f81 3e93ad1c 7fc00000
+poll 1f81 3e93ad1c 7fc00000
+poll 1b81 3e93ad1c 7fc00000 10-
+poll 1b81 3f37855a 7fc00000
+poll 1b81 3f37855a 3eb33483
+poll 1ba1 3f37855a 3f37034a 5+ 13+
+poll 1be1 3f37855a 3f37034a 6+
+poll 1be1 be2de668 3f37034a
+poll 1be1 bdb27990 7fc00000 13-
+poll 1be1 bf800000 3ee2ebac 14+
+poll 1b61 bf800000 3ee2ebac 7-
+poll 1b61 bf800000 3ddf30e0
+poll 1b65 3f532842 bd6572c0 2+ 14-
+poll 1b45 3f532842 bd6572c0 5-
+poll 1b45 be8e3e98 bd6572c0
+poll 1b05 0 bd6572c0 6-
+poll 1b05 0 bd6572c0
+poll 1b05 0 bd6572c0
+poll 1b05 bf5a52fc 3eb33333 14+
+poll 1905 beb3388c 3eb33333 9-
+poll 5905 bf1e3634 3eb33333
+poll 5905 bf70ef3a 3eb33333
+poll 5905 be17cb30 3eb33333
+poll 5907 bf800000 3eb33333 1+
+poll 5107 bf800000 3eb33333 11-
+poll 5127 3f37f6c2 3eb33333 5+
+poll 1127 3f37f6c2 3eb33333 14-
+poll 1127 3eb33483 3eb33333
+poll 127 3eb33483 3eb33333
+poll 127 3eb33483 3d9616f0
+poll 127 3eb33483 3d9616f0
+poll 127 3f46334c bf6201ee 11+
+poll 127 3f46334c bf6201ee
+poll 127 3f46334c 3f58091a 11- 13+
+poll 327 bd64ab00 3f126256 9+ 12-
+poll 2327 bf800000 3f126256 14+
+poll 2327 bf64f654 3c6c2180
+poll 2367 3ee6ca6c 3c6c2180 6+ 14-
+poll 2367 bf4f9f12 3c6c2180 14+
+poll 2367 3eef0cf8 3f3ff40c 14-
+poll 3367 3eef0cf8 bf800000 11+ 12+

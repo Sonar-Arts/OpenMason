@@ -46,6 +46,13 @@ if(CENDA_BUILD_KERNELS)
     add_subdirectory(native/kernels)
 endif()
 
+# The platform layer (libmason_platform, OpenMason #221): windows and input. On Linux GLFW needs the X11 and Wayland development
+# files; without this option nothing here opens a window.
+option(MASON_BUILD_PLATFORM "Build the platform layer (needs GLFW's platform headers)" ON)
+if(MASON_BUILD_PLATFORM)
+    add_subdirectory(native/platform)
+endif()
+
 add_subdirectory(native/ui)
 add_subdirectory(native/ui_author)
 

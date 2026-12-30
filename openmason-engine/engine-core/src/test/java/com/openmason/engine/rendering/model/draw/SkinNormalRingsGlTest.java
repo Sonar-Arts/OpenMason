@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.model.draw;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.rendering.shaders.ShaderProgram;
 import com.openmason.engine.rig.CendaRig;
@@ -16,10 +17,8 @@ import org.lwjgl.opengl.GL;
 import java.nio.FloatBuffer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33.*;
 
 /**
@@ -104,22 +103,12 @@ class SkinNormalRingsGlTest {
     void skinnedNormalsFollowTheSkinnedSurface() {
         assumeTrue(Boolean.getBoolean("openmason.model.gl"), "opt in with -Dopenmason.model.gl=true");
         assumeTrue(CendaRig.isAvailable(), "native rig unavailable");
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        long window = glfwCreateWindow(16, 16, "ring normals", 0, 0);
-        assertNotEquals(0, window);
+        GlWindow window = GlWindow.open(16, 16);
         ModelGpuMesh mesh = null;
         JointPaletteTexture palette = null;
         ShaderProgram program = null;
         int fbo = 0, color = 0;
         try {
-            glfwMakeContextCurrent(window);
-            GL.createCapabilities();
             color = glGenTextures();
             glBindTexture(GL_TEXTURE_2D, color);
             glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, N, 1, 0, GL_RGBA, GL_FLOAT, (FloatBuffer) null);
@@ -182,8 +171,7 @@ class SkinNormalRingsGlTest {
             if (fbo != 0) glDeleteFramebuffers(fbo);
             if (color != 0) glDeleteTextures(color);
             GL.setCapabilities(null);
-            glfwDestroyWindow(window);
-            glfwTerminate();
+            window.close();
         }
     }
 

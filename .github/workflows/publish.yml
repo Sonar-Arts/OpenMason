@@ -43,14 +43,14 @@ jobs:
         # MACOS: tags build every platform, snapshots all but macOS.
         include: >-
           ${{ fromJSON(startsWith(github.ref, 'refs/tags/v') && '[
-            {"os": "ubuntu-latest", "platform": "linux-x86_64", "lib": "libcenda_kernels.so", "paint": "libmason_paint.so"},
-            {"os": "ubuntu-24.04-arm", "platform": "linux-aarch64", "lib": "libcenda_kernels.so", "paint": "libmason_paint.so"},
-            {"os": "windows-latest", "platform": "windows-x86_64", "lib": "cenda_kernels.dll", "paint": "mason_paint.dll"},
-            {"os": "macos-latest", "platform": "macos-aarch64", "lib": "libcenda_kernels.dylib", "paint": "libmason_paint.dylib"}]'
+            {"os": "ubuntu-latest", "platform": "linux-x86_64", "lib": "libcenda_kernels.so", "paint": "libmason_paint.so", "window": "libmason_platform.so"},
+            {"os": "ubuntu-24.04-arm", "platform": "linux-aarch64", "lib": "libcenda_kernels.so", "paint": "libmason_paint.so", "window": "libmason_platform.so"},
+            {"os": "windows-latest", "platform": "windows-x86_64", "lib": "cenda_kernels.dll", "paint": "mason_paint.dll", "window": "mason_platform.dll"},
+            {"os": "macos-latest", "platform": "macos-aarch64", "lib": "libcenda_kernels.dylib", "paint": "libmason_paint.dylib", "window": "libmason_platform.dylib"}]'
           || '[
-            {"os": "ubuntu-latest", "platform": "linux-x86_64", "lib": "libcenda_kernels.so", "paint": "libmason_paint.so"},
-            {"os": "ubuntu-24.04-arm", "platform": "linux-aarch64", "lib": "libcenda_kernels.so", "paint": "libmason_paint.so"},
-            {"os": "windows-latest", "platform": "windows-x86_64", "lib": "cenda_kernels.dll", "paint": "mason_paint.dll"}]') }}
+            {"os": "ubuntu-latest", "platform": "linux-x86_64", "lib": "libcenda_kernels.so", "paint": "libmason_paint.so", "window": "libmason_platform.so"},
+            {"os": "ubuntu-24.04-arm", "platform": "linux-aarch64", "lib": "libcenda_kernels.so", "paint": "libmason_paint.so", "window": "libmason_platform.so"},
+            {"os": "windows-latest", "platform": "windows-x86_64", "lib": "cenda_kernels.dll", "paint": "mason_paint.dll", "window": "mason_platform.dll"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -69,8 +69,8 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libfontconfig1 libfreetype6
 
       - name: Window system headers (Linux)
-        # What GLFW needs to build the editor, which only releases ship (ci.yml built this commit's before).
-        if: runner.os == 'Linux' && startsWith(github.ref, 'refs/tags/v')
+        # What GLFW needs to build the platform layer (cenda/native/platform).
+        if: runner.os == 'Linux'
         run: sudo apt-get install -y -q --no-install-recommends xorg-dev libwayland-dev libxkbcommon-dev
 
       - name: Configure Cenda (release)
@@ -102,6 +102,11 @@ jobs:
             if [[ -f "$dir/${{ matrix.paint }}" ]]; then cp "$dir/${{ matrix.paint }}" "$out/"; break; fi
           done
           [[ -f "$out/${{ matrix.paint }}" ]] || { echo "::error::${{ matrix.paint }} was not built"; exit 1; }
+          for dir in openmason-engine/cenda/build/release/native/platform \
+                     openmason-engine/cenda/build/release/native/platform/Release; do
+            if [[ -f "$dir/${{ matrix.window }}" ]]; then cp "$dir/${{ matrix.window }}" "$out/"; break; fi
+          done
+          [[ -f "$out/${{ matrix.window }}" ]] || { echo "::error::${{ matrix.window }} was not built"; exit 1; }
 
       - name: Package the editor (tags)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -149,9 +154,9 @@ jobs:
           find openmason-engine/cenda/build/natives-stage -type f | sort
           for p in $PLATFORMS; do
             case "$p" in
-              windows-*) files="cenda_kernels.dll mason_paint.dll" ;;
-              macos-*)   files="libcenda_kernels.dylib libmason_paint.dylib" ;;
-              *)         files="libcenda_kernels.so libmason_paint.so" ;;
+              windows-*) files="cenda_kernels.dll mason_paint.dll mason_platform.dll" ;;
+              macos-*)   files="libcenda_kernels.dylib libmason_paint.dylib libmason_platform.dylib" ;;
+              *)         files="libcenda_kernels.so libmason_paint.so libmason_platform.so" ;;
             esac
             for f in $files; do
               [[ -f "openmason-engine/cenda/build/natives-stage/natives/$p/$f" ]] || { echo "::error::missing $p/$f"; exit 1; }
@@ -205,6 +210,14 @@ jobs:
           n=$(jar tf "$jar" | grep -cE '^natives/[^/]+/(lib)?mason_paint\.(so|dll|dylib)$')
           want=$(wc -w <<< "$PLATFORMS")
           [[ "$n" -eq "$want" ]] || { echo "::error::expected $want MasonPaint libraries in $jar, found $n"; exit 1; }
+
+      - name: engine-platform carries the platform layer for every platform
+        run: |
+          jar=openmason-engine/engine-platform/target/openmason-engine-platform-${{ steps.version.outputs.version }}.jar
+          jar tf "$jar" | grep '^natives/' | sort
+          n=$(jar tf "$jar" | grep -cE '^natives/[^/]+/(lib)?mason_platform\.(so|dll|dylib)$')
+          want=$(wc -w <<< "$PLATFORMS")
+          [[ "$n" -eq "$want" ]] || { echo "::error::expected $want platform libraries in $jar, found $n"; exit 1; }
 
       - uses: ./.github/actions/maven-deploy-plugins
 

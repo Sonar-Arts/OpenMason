@@ -1,5 +1,8 @@
 package com.openmason.engine.ui.paint;
 
+import com.openmason.engine.platform.window.DisplayBackend;
+import com.openmason.engine.platform.window.Window;
+import com.openmason.engine.platform.window.WindowSpec;
 import io.github.humbleui.skija.BackendRenderTarget;
 import io.github.humbleui.skija.Canvas;
 import io.github.humbleui.skija.ColorSpace;
@@ -14,15 +17,12 @@ import io.github.humbleui.types.Rect;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.lwjgl.opengl.GL;
 
 import java.nio.ByteBuffer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33.*;
 
 /**
@@ -33,30 +33,22 @@ import static org.lwjgl.opengl.GL33.*;
 class MasonPaintGlTest {
 
     private static final int W = 320, H = 200;
-    private static long window;
+    private static Window window;
 
     @BeforeAll
     static void context() {
         assumeTrue(Boolean.getBoolean("openmason.paint.gl"), "opt in with -Dopenmason.paint.gl=true");
         assumeTrue(MasonPaint.isAvailable(), "MasonPaint not built: " + MasonPaint.unavailableReason());
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        window = glfwCreateWindow(16, 16, "MasonPaint GL test", 0, 0);
-        assertNotEquals(0L, window, "no GL 3.3 core context");
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        DisplayBackend.initialize();
+        window = new Window(new WindowSpec("MasonPaint GL test", 16, 16).forwardCompatible().hidden());
+        window.create();
     }
 
     @AfterAll
     static void release() {
-        if (window != 0) {
-            glfwDestroyWindow(window);
-            glfwTerminate();
+        if (window != null) {
+            window.destroy();
+            DisplayBackend.terminate();
         }
     }
 

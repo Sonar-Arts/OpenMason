@@ -1,104 +1,61 @@
 package com.openmason.engine.audio;
 
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
+
 /**
- * Footstep timing by ground covered: one step per stride of horizontal travel.
- *
- * <p>Stepping on distance rather than on a timer makes cadence right without tuning: an ambling
- * and a running creature cover ground at different rates, so they step at different rates for
- * free. A creature that leaves the ground for a few updates stops accumulating instead of
- * resetting, so hop-prone walkers do not stutter, and nothing depends on a frame clock.
- *
- * <p>The host decides what "grounded" and "swimming" mean and which sample a step plays; this
- * class only decides when a step falls. Not thread-safe: one instance per walker.
+ * A walker's footsteps: one for each stride of ground covered ({@code msnd_stride}, rules in {@code mason/sound.h}). The
+ * host says what "grounded" and "swimming" mean and which sample a step plays. One instance per walker, one thread.
  */
 public final class StrideFootsteps {
 
-    /** A single-update jump beyond this is a teleport or correction, not walking. */
-    public static final float MAX_TRAVEL_PER_UPDATE = 1.5f;
-
-    /**
-     * Updates of tolerance for a walker that momentarily leaves the ground. Not a nicety: a
-     * walking creature is measurably airborne about half the time as contact flickers.
-     */
-    public static final int GROUND_GRACE_UPDATES = 4;
-
-    private static final float MIN_STRIDE = 0.4f;
-    private static final float VOLUME_PER_BLOCK_TALL = 0.18f;
-    private static final float VOLUME_BASE = 0.12f;
-    private static final float MIN_STEP_VOLUME = 0.15f;
-    private static final float MAX_STEP_VOLUME = 0.4f;
-
+    private final MemorySegment state;
     private final float strideLength;
-    private float lastX;
-    private float lastZ;
-    private boolean hasLast;
-    private float sinceStep;
-    private int groundedGrace;
 
-    /** @param strideLength travel between footsteps (a short-legged walker has a short stride) */
+    /** @param strideLength travel between footsteps */
     public StrideFootsteps(float strideLength) {
-        this.strideLength = Math.max(0.1f, strideLength);
+        this.strideLength = strideLength;
+        this.state = MasonSound.isAvailable() ? Arena.ofAuto().allocate(MasonSound.STRIDE_BYTES, 8) : null;
+        reset();
     }
 
-    /** A creature strides about its own body length (never under 0.4). */
+    /** The stride of a body this long. */
     public static float strideFor(float bodyLength) {
-        return Math.max(MIN_STRIDE, bodyLength);
+        if (!MasonSound.isAvailable()) return bodyLength;
+        try {
+            return (float) MasonSound.STRIDE_LENGTH.invokeExact(bodyLength);
+        } catch (Throwable t) {
+            throw MasonSound.rethrow(t);
+        }
     }
 
-    /** A taller creature lands harder: step gain from its standing height, within 0.15..0.4. */
+    /** How loud a body this tall steps. */
     public static float volumeFor(float standingHeight) {
-        return Math.min(MAX_STEP_VOLUME, Math.max(MIN_STEP_VOLUME, VOLUME_PER_BLOCK_TALL * standingHeight + VOLUME_BASE));
+        if (!MasonSound.isAvailable()) return 0;
+        try {
+            return (float) MasonSound.STRIDE_VOLUME.invokeExact(standingHeight);
+        } catch (Throwable t) {
+            throw MasonSound.rethrow(t);
+        }
     }
 
-    public float strideLength() {
-        return strideLength;
-    }
-
-    /**
-     * Accumulates travel to ({@code x}, {@code z}); call once per update.
-     *
-     * @param grounded touching the ground this update
-     * @param swimming swimming (no footfalls), as opposed to wading
-     * @return whether a footstep fell this update
-     */
+    /** Moves the walker to ({@code x}, {@code z}); call once per update. Returns whether a footstep fell. */
     public boolean update(float x, float z, boolean grounded, boolean swimming) {
-        if (!hasLast) {
-            lastX = x;
-            lastZ = z;
-            hasLast = true;
-            return false;
+        if (state == null) return false;
+        try {
+            return (int) MasonSound.STRIDE_UPDATE.invokeExact(state, x, z, grounded ? 1 : 0, swimming ? 1 : 0) == 1;
+        } catch (Throwable t) {
+            throw MasonSound.rethrow(t);
         }
-        float dx = x - lastX;
-        float dz = z - lastZ;
-        lastX = x;
-        lastZ = z;
-
-        if (grounded) {
-            groundedGrace = GROUND_GRACE_UPDATES;
-        } else if (groundedGrace > 0) {
-            groundedGrace--;
-        }
-        // Airborne or swimming: stop accumulating but keep what is banked, so a hop mid-stride
-        // carries on where it left off.
-        if (groundedGrace <= 0 || swimming) {
-            return false;
-        }
-        float travelled = (float) Math.sqrt(dx * dx + dz * dz);
-        if (travelled > MAX_TRAVEL_PER_UPDATE) {
-            return false;
-        }
-        sinceStep += travelled;
-        if (sinceStep < strideLength) {
-            return false;
-        }
-        sinceStep = 0f;
-        return true;
     }
 
     /** Forgets position and progress; call on spawn or teleport. */
     public void reset() {
-        hasLast = false;
-        sinceStep = 0f;
-        groundedGrace = 0;
+        if (state == null) return;
+        try {
+            int ignored = (int) MasonSound.STRIDE_INIT.invokeExact(state, strideLength);
+        } catch (Throwable t) {
+            throw MasonSound.rethrow(t);
+        }
     }
 }

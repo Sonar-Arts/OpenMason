@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.model.draw;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.character.CharacterDefinition;
 import com.openmason.engine.character.CharacterProfile;
 import com.openmason.engine.entity.model.EntityFace;
@@ -39,10 +40,8 @@ import java.util.zip.ZipInputStream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL30.*;
 
 /**
@@ -68,7 +67,7 @@ class FirstPersonGlTest {
     private static final Vector4f BLUE = new Vector4f(0, 0, 1, 1);
     private static final Vector4f GREEN = new Vector4f(0, 1, 0, 1);
 
-    private long window;
+    private GlWindow window;
     private NativePassCheck nativePasses;
     private int fbo, colorTex, depthRb;
     private ModelRenderer renderer;
@@ -84,17 +83,7 @@ class FirstPersonGlTest {
         assumeTrue(Boolean.getBoolean("openmason.model.gl"), "opt in with -Dopenmason.model.gl=true");
         assumeTrue(CendaRig.isAvailable(), "native rig unavailable");
         assumeTrue(Files.isRegularFile(GOBLIN), "goblin fixture missing at " + GOBLIN.toAbsolutePath());
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        window = glfwCreateWindow(16, 16, "First-person test", 0, 0);
-        assertNotEquals(0, window);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        window = GlWindow.open(16, 16);
         nativePasses = NativePassCheck.start();
 
         colorTex = glGenTextures();
@@ -167,7 +156,7 @@ class FirstPersonGlTest {
 
     @AfterEach
     void destroyContext() {
-        if (window == 0) return;
+        if (window == null) return;
         if (goblin != null) goblin.close();
         if (character != null) character.close();
         if (humanoid != null) humanoid.close();
@@ -179,8 +168,7 @@ class FirstPersonGlTest {
         int error = glGetError();
         nativePasses.stop();
         GL.setCapabilities(null);
-        glfwDestroyWindow(window);
-        glfwTerminate();
+        window.close();
         assertEquals(GL_NO_ERROR, error, "GL error during the test");
         nativePasses.assertClean();
     }

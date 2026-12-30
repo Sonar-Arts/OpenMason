@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.particles;
 
+import com.openmason.engine.testing.GlWindow;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -28,7 +29,6 @@ import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33C.*;
 
 /**
@@ -62,7 +62,7 @@ class ParticleGoldenGlTest {
     private static final Path SOURCE_GOLDENS = Path.of("src/test/resources/particles/goldens");
     private static final Path OUTPUT = Path.of("target/particle-goldens");
 
-    private long window;
+    private GlWindow window;
     private int fbo, colorTex, depthRb, depthCopyFbo, depthCopyTex;
     private int groundProgram, groundVao, groundViewProj, groundColor;
     private ParticleRenderer renderer;
@@ -379,17 +379,7 @@ class ParticleGoldenGlTest {
     @BeforeEach
     void createContext() {
         assumeTrue(Boolean.getBoolean("openmason.particles.gl"), "opt in with -Dopenmason.particles.gl=true");
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        window = glfwCreateWindow(16, 16, "Particle golden images", 0, 0);
-        assertNotEquals(0, window);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        window = GlWindow.open(16, 16);
 
         colorTex = glGenTextures();
         glBindTexture(GL_TEXTURE_2D, colorTex);
@@ -430,7 +420,7 @@ class ParticleGoldenGlTest {
 
     @AfterEach
     void destroyContext() {
-        if (window == 0) {
+        if (window == null) {
             return;
         }
         if (renderer != null) {
@@ -445,8 +435,7 @@ class ParticleGoldenGlTest {
         glDeleteTextures(colorTex);
         int error = glGetError();
         GL.setCapabilities(null);
-        glfwDestroyWindow(window);
-        glfwTerminate();
+        window.close();
         assertEquals(GL_NO_ERROR, error);
     }
 

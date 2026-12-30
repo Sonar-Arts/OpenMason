@@ -1,126 +1,120 @@
 package com.openmason.engine.audio;
 
+import com.openmason.engine.format.sound.SoundDef;
+import org.joml.Vector3f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ThreadLocalRandom;
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
+import java.lang.invoke.MethodHandle;
+import java.lang.ref.Cleaner;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+import static com.openmason.engine.audio.MasonSound.F32;
+import static com.openmason.engine.audio.MasonSound.I32;
 
 /**
- * Game-agnostic sound system over the native Cenda audio engine ({@link CendaAudio}): named
- * sounds, 2D and positional 3D playback, looping ambience, long ambient one-shots, streamed
- * music, the listener, and volume buses.
+ * The engine's sound system: binding of {@code msnd_*} ({@code mason/sound.h} has the rules). Sounds by name, the sounds
+ * of assets as data, loops, delayed sounds, emitters, music by scene, volumes, the listener.
  *
- * <p>Every method is safe from any thread: plays are queued to the native mixer, which applies
- * them at its next block. Loading decodes on the calling thread.
- *
- * <p>Buses: {@link #BUS_SFX} (one-shot effects), {@link #BUS_MUSIC}, {@link #BUS_AMBIENT}
- * (loops and long ambience) and {@link #BUS_UI}, all under {@link #BUS_MASTER}. Master volume
- * and environmental ducking apply live to everything already playing.
- *
- * <p>Without the native library (or with no audio device) every call is a silent no-op; the
- * reason is logged once and reported by {@link #unavailableReason()}.
+ * <p>Every method may be called from any thread; music scenes belong to one. Without the native library or an audio
+ * device every call does nothing: the reason is logged once and kept in {@link #unavailableReason()}.
  */
-public class SoundSystem {
+public final class SoundSystem {
 
     private static final Logger logger = LoggerFactory.getLogger(SoundSystem.class);
+    private static final Cleaner CLEANER = Cleaner.create();
 
-    public static final int BUS_MASTER = 0;
     public static final int BUS_SFX = 1;
     public static final int BUS_MUSIC = 2;
     public static final int BUS_AMBIENT = 3;
     public static final int BUS_UI = 4;
 
-    /** Voices shared by every sound (the OpenAL setup it replaced had 4 sources per sound name). */
-    static final int MAX_VOICES = 128;
-    /** Ambient one-shots (thunder) outrank effects in voice stealing. */
-    static final int AMBIENT_PRIORITY = 1;
-    /** Ramp for live volume changes: long enough not to click, short enough to feel instant. */
-    private static final float VOLUME_RAMP_SECONDS = 0.05f;
-    /** Music switches fade the old track this fast instead of cutting it. */
-    private static final float MUSIC_SWITCH_FADE_SECONDS = 0.15f;
-    /** Default 2D volume of {@link #playSound(String)}. */
     private static final float DEFAULT_VOLUME = 0.5f;
 
     private static SoundSystem instance;
 
     private final int deviceMode;
-    private final int requestedRate;
-    private volatile CendaAudio.Engine engine;
+    private final int sampleRate;
+    /** The native system; null without the library. */
+    private final MemorySegment ptr;
     private volatile String unavailableReason = "not initialized";
 
-    private final Map<String, Integer> sounds = new ConcurrentHashMap<>();
-    private final Map<String, Integer> music = new ConcurrentHashMap<>();
-    private final Map<String, Long> loopVoices = new ConcurrentHashMap<>();
-    private final Map<String, Float> loopGains = new ConcurrentHashMap<>();
-    private final Set<String> warnedMissing = ConcurrentHashMap.newKeySet();
-    private final ThreadLocal<CendaAudio.Commands> batches =
-            ThreadLocal.withInitial(() -> new CendaAudio.Commands(4));
-
-    private final VolumeController volumeController = new VolumeController();
-    private volatile float musicVolume = 1.0f;
-    private volatile float environmentLowPassHz = 0.0f;
-    private volatile long musicVoice;
-
-    private final float[] listener = {0, 0, 0, 0, 0, -1, 0, 1, 0};
-    /** Last gain / low-pass sent per bus, so per-frame volume calls only cross FFM on a change. */
-    private final float[][] sentBus = new float[CendaAudio.BUS_COUNT][];
-
-    private SoundSystem() {
-        this(CendaAudio.DEVICE_DEFAULT, 0);
+    private SoundSystem(int deviceMode, int sampleRate) {
+        this.deviceMode = deviceMode;
+        this.sampleRate = sampleRate;
+        MemorySegment system = null;
+        if (MasonSound.isAvailable()) {
+            try {
+                system = (MemorySegment) MasonSound.CREATE.invokeExact();
+            } catch (Throwable t) {
+                throw MasonSound.rethrow(t);
+            }
+            if (system.equals(MemorySegment.NULL)) system = null;
+        }
+        this.ptr = system;
+        if (system != null) CLEANER.register(this, new Destroy(system));
     }
 
-    /** Test seam: a non-singleton system over a null or offline engine. */
-    SoundSystem(int deviceMode, int sampleRate) {
-        this.deviceMode = deviceMode;
-        this.requestedRate = sampleRate;
+    private record Destroy(MemorySegment system) implements Runnable {
+        @Override
+        public void run() {
+            try {
+                MasonSound.DESTROY.invokeExact(system);
+            } catch (Throwable t) {
+                throw MasonSound.rethrow(t);
+            }
+        }
+    }
+
+    @FunctionalInterface
+    private interface Call<T> {
+        T run(Arena arena) throws Throwable;
+    }
+
+    private <T> T call(T silent, Call<T> call) {
+        if (ptr == null) return silent;
+        try (Arena arena = Arena.ofConfined()) {
+            return call.run(arena);
+        } catch (Throwable t) {
+            throw MasonSound.rethrow(t);
+        }
     }
 
     public static synchronized SoundSystem getInstance() {
-        if (instance == null) {
-            instance = new SoundSystem();
-        }
+        if (instance == null) instance = new SoundSystem(MasonSound.DEVICE_DEFAULT, 0);
         return instance;
     }
 
-    /**
-     * An initialized system with no device that mixes only when {@link #renderOffline} is called:
-     * deterministic output for tests and tools.
-     */
+    /** An open system without a device, mixed by {@link #renderOffline}: for tests. */
     public static SoundSystem offline(int sampleRate) {
-        SoundSystem s = new SoundSystem(CendaAudio.DEVICE_OFFLINE, sampleRate);
+        SoundSystem s = new SoundSystem(MasonSound.DEVICE_OFFLINE, sampleRate);
         s.initialize();
         return s;
     }
 
-    /** Opens the audio device. Safe to call again after {@link #cleanup()}. */
+    /** Opens the audio device. May be called again after {@link #cleanup()}. */
     public synchronized void initialize() {
-        if (engine != null) return;
-        if (!CendaAudio.isAvailable()) {
-            unavailableReason = CendaAudio.unavailableReason();
+        if (ptr == null) {
+            unavailableReason = MasonSound.unavailableReason(); // logged when the library was looked for
             return;
         }
-        try {
-            engine = CendaAudio.Engine.create(deviceMode, requestedRate, MAX_VOICES);
-            unavailableReason = null;
-            logger.info("Audio on '{}' at {} Hz", engine.deviceName(), engine.sampleRate());
-            applyMasterBus(0f);
-            applyMusicBus(0f);
-            applyEnvironmentFilter(0f);
-            submitListener();
-        } catch (IllegalStateException e) {
-            unavailableReason = e.getMessage();
-            logger.error("Audio disabled: {}", e.getMessage());
-        }
+        if (isAvailable()) return;
+        unavailableReason = call(null, arena -> (int) MasonSound.OPEN.invokeExact(ptr, deviceMode, sampleRate) == 0
+            ? null : MasonSound.lastError());
+        if (unavailableReason != null) logger.error("Audio disabled: {}", unavailableReason);
+        else logger.info("Audio: {}", summary().lines().findFirst().orElse(""));
     }
 
-    /** True once the native engine is running. */
+    /** True while the mixer runs. */
     public boolean isAvailable() {
-        return engine != null;
+        return call(false, arena -> (int) MasonSound.IS_OPEN.invokeExact(ptr) != 0);
     }
 
     /** Why audio is silent, or null when it is running. */
@@ -128,118 +122,90 @@ public class SoundSystem {
         return unavailableReason;
     }
 
-    /** Once per frame from the main loop: releases memory of freed sounds. */
+    /** Once per frame: frees what is no longer heard and logs what went wrong. */
     public void update() {
-        CendaAudio.Engine e = engine;
-        if (e != null) e.update();
+        call(null, arena -> {
+            if ((int) MasonSound.UPDATE.invokeExact(ptr) == 0) return null;
+            MemorySegment text = arena.allocate(512);
+            while ((int) MasonSound.WARNING.invokeExact(ptr, text, 512) == 1) logger.warn("{}", text.getString(0));
+            return null;
+        });
+    }
+
+    /** Stops the device and frees every sound. */
+    public synchronized void cleanup() {
+        unavailableReason = "shut down";
+        call(null, arena -> {
+            MasonSound.CLOSE.invokeExact(ptr);
+            return null;
+        });
+    }
+
+    /** Device, voices and loaded sounds as text, or why audio is silent. */
+    public String summary() {
+        return call("Audio is disabled: " + unavailableReason, arena -> {
+            int capacity = 1 << 16;
+            MemorySegment text = arena.allocate(capacity);
+            int length = (int) MasonSound.SUMMARY.invokeExact(ptr, text, capacity);
+            return length < 0 ? "Audio is disabled: " + unavailableReason : text.getString(0);
+        });
     }
 
     // ---- loading ----------------------------------------------------------------------------
 
-    /** Loads a sound from the engine's own class path (prefer the stream/bytes overloads across modules). */
-    public void loadSound(String name, String resourcePath) {
-        String path = resourcePath.startsWith("/") ? resourcePath.substring(1) : resourcePath;
-        InputStream in = SoundSystem.class.getClassLoader().getResourceAsStream(path);
-        if (in == null) in = Thread.currentThread().getContextClassLoader().getResourceAsStream(path);
-        if (in == null) {
-            logger.error("Sound resource not found: {}", resourcePath);
+    /** Loads (or replaces) a sound from a stream the caller opened in its own module; the stream is closed. */
+    public void loadSound(String name, InputStream stream) {
+        load(name, MasonSound.SOUND, stream);
+    }
+
+    /** Loads a music track, which is decoded while it plays; the stream is closed. */
+    public void loadMusic(String name, InputStream stream) {
+        load(name, MasonSound.MUSIC, stream);
+    }
+
+    private void load(String name, int kind, InputStream stream) {
+        byte[] bytes;
+        try (InputStream in = stream) {
+            if (in == null || !isAvailable()) return;
+            bytes = in.readAllBytes();
+        } catch (IOException e) {
+            logger.error("Failed to read sound '{}': {}", name, e.getMessage());
             return;
         }
-        loadSound(name, in);
-    }
-
-    /**
-     * Loads a sound from a caller-supplied stream (the caller resolves resources in its own module).
-     * The stream is always closed. Re-loading a name replaces it.
-     */
-    public void loadSound(String name, InputStream stream) {
-        byte[] bytes = readAll("sound", name, stream);
-        if (bytes != null) loadSound(name, bytes);
-    }
-
-    /** Loads (decodes) a sound from encoded bytes: WAV, FLAC, MP3 or Ogg Vorbis. */
-    public void loadSound(String name, byte[] bytes) {
-        register(sounds, name, bytes, false);
-    }
-
-    /**
-     * Loads a background-music track. Music is streamed (decoded while it plays), so a long track
-     * costs only its encoded size. The stream is always closed.
-     */
-    public void loadMusic(String name, InputStream stream) {
-        byte[] bytes = readAll("music", name, stream);
-        if (bytes != null) register(music, name, bytes, true);
-    }
-
-    /** Releases a loaded sound (its voices stop). */
-    public void unloadSound(String name) {
-        Integer id = sounds.remove(name);
-        CendaAudio.Engine e = engine;
-        if (id != null && e != null) e.free(id);
-    }
-
-    private byte[] readAll(String kind, String name, InputStream stream) {
-        if (stream == null) {
-            logger.error("InputStream is NULL for {}: {}", kind, name);
+        call(null, arena -> {
+            int r = (int) MasonSound.LOAD.invokeExact(ptr, arena.allocateFrom(name), kind,
+                arena.allocateFrom(ValueLayout.JAVA_BYTE, bytes), (long) bytes.length);
+            if (r != 0) logger.error("Failed to load sound '{}': {}", name, MasonSound.lastError());
             return null;
-        }
-        try (InputStream in = stream) {
-            if (engine == null) {
-                logger.debug("Audio unavailable; skipping {} '{}'", kind, name);
-                return null;
-            }
-            return in.readAllBytes();
-        } catch (IOException e) {
-            logger.error("Failed to read {} '{}': {}", kind, name, e.getMessage());
-            return null;
-        }
-    }
-
-    private void register(Map<String, Integer> table, String name, byte[] bytes, boolean stream) {
-        CendaAudio.Engine e = engine;
-        if (e == null) return;
-        try {
-            int id = e.load(bytes, stream);
-            Integer old = table.put(name, id);
-            if (old != null) e.free(old);
-            warnedMissing.remove(name);
-        } catch (IllegalArgumentException ex) {
-            logger.error("Failed to load {} '{}': {}", stream ? "music" : "sound", name, ex.getMessage());
-        }
+        });
     }
 
     public boolean isSoundLoaded(String name) {
-        return name != null && sounds.containsKey(name);
+        return isLoaded(name, MasonSound.SOUND);
     }
 
     public boolean isMusicLoaded(String name) {
-        return name != null && music.containsKey(name);
+        return isLoaded(name, MasonSound.MUSIC);
+    }
+
+    private boolean isLoaded(String name, int kind) {
+        return name != null
+            && call(false, arena -> (int) MasonSound.IS_LOADED.invokeExact(ptr, arena.allocateFrom(name), kind) != 0);
     }
 
     // ---- playback ---------------------------------------------------------------------------
 
     /**
-     * The general play: returns the voice id (0 when nothing was queued) for later
-     * {@link #stopVoice}/{@link #setVoiceGain}/{@link #setVoicePosition} calls.
+     * Plays a sound; returns the voice for {@link #stopVoice}, or 0.
      *
-     * @param spatial  positioned at (x, y, z) with distance attenuation, else listener-relative
-     * @param priority higher survives voice stealing
+     * @param spatial  at (x, y, z), quieter with distance; else at the listener
+     * @param priority higher survives when voices run out
      */
-    public long play(String name, int bus, float volume, float pitch, boolean spatial, boolean loop,
-                     int priority, float x, float y, float z) {
-        CendaAudio.Engine e = engine;
-        if (e == null) return 0;
-        Integer id = sounds.get(name);
-        if (id == null) {
-            if (warnedMissing.add(name)) logger.warn("Sound not found: {}", name);
-            return 0;
-        }
-        int flags = (spatial ? CendaAudio.PLAY_SPATIAL : 0) | (loop ? CendaAudio.PLAY_LOOP : 0);
-        CendaAudio.Commands batch = batches.get();
-        batch.clear();
-        batch.play(id, bus, flags, priority, sanitize(volume), pitch, x, y, z, 0, 0, 0, 0, 0);
-        e.submit(batch);
-        return batch.voice(0);
+    public long play(String name, int bus, float volume, float pitch, boolean spatial, boolean loop, int priority,
+                     float x, float y, float z) {
+        int flags = (spatial ? MasonSound.SPATIAL : 0) | (loop ? MasonSound.LOOP : 0);
+        return call(0L, arena -> (long) MasonSound.PLAY.invokeExact(ptr, arena.allocateFrom(name), bus, flags, priority,
+            volume, pitch, x, y, z));
     }
 
     public void playSound(String name) {
@@ -247,335 +213,249 @@ public class SoundSystem {
     }
 
     public void playSoundWithVolume(String name, float volume) {
-        playSound(name, volume, 1.0f);
+        play(name, BUS_SFX, volume, 1f, false, false, 0, 0, 0, 0);
     }
 
-    /** Plays a 2D sound at a random pitch within ±10%. */
-    public void playSoundWithVariation(String name, float volume) {
-        playSound(name, volume, variedPitch());
-    }
-
-    /** Plays a 2D (listener-relative) sound at an explicit pitch. */
-    public void playSound(String name, float volume, float pitch) {
-        play(name, BUS_SFX, volume, pitch, false, false, 0, 0, 0, 0);
-    }
-
-    /** Plays a sound at a 3D world position at an explicit pitch. */
-    public void playSoundAt3D(String name, float volume, float pitch, float x, float y, float z) {
-        play(name, BUS_SFX, volume, pitch, true, false, 0, x, y, z);
-    }
-
-    public void playSoundAt3D(String name, float volume, float pitch, org.joml.Vector3f position) {
-        playSoundAt3D(name, volume, pitch, position.x, position.y, position.z);
-    }
-
-    /** Plays a sound at a 3D world position (inverse distance, full at 1 block, floor at 50). */
     public void playSoundAt3D(String name, float volume, float x, float y, float z) {
-        playSoundAt3D(name, volume, 1.0f, x, y, z);
+        play(name, BUS_SFX, volume, 1f, true, false, 0, x, y, z);
     }
 
-    public void playSoundAt3DWithVariation(String name, float volume, float x, float y, float z) {
-        playSoundAt3D(name, volume, variedPitch(), x, y, z);
+    /** Stops a voice from {@link #play}, fading out (0 = cut). */
+    public void stopVoice(long voice, float fadeSeconds) {
+        call(0, arena -> (int) MasonSound.STOP.invokeExact(ptr, voice, fadeSeconds));
     }
 
-    public void playSoundAt3D(String name, float volume, org.joml.Vector3f position) {
-        playSoundAt3D(name, volume, position.x, position.y, position.z);
+    /** A looping ambience at this volume from now on: started when needed, paused at 0. Call it every frame. */
+    public void setLoopVolume(String name, float volume) {
+        call(0, arena -> (int) MasonSound.LOOP_VOLUME.invokeExact(ptr, arena.allocateFrom(name), volume));
     }
 
-    public void playSoundAt3DWithVariation(String name, float volume, org.joml.Vector3f position) {
-        playSoundAt3DWithVariation(name, volume, position.x, position.y, position.z);
-    }
+    // ---- the sounds of assets ---------------------------------------------------------------
 
     /**
-     * Plays loaded sound {@code name} as a looping 2D ambience at {@code volume} (0..1, before the
-     * master volume), starting it if needed. Call every frame with the current level: the gain
-     * ramps live, and at 0 the loop pauses where it is and resumes without a restart.
+     * Plays an event of an asset at the listener. {@code sounds} is asked the first time the asset is heard; null = not
+     * ready, asked again next time. Returns whether the asset has such an event.
      */
-    public void setLoopVolume(String name, float volume) {
-        CendaAudio.Engine e = engine;
-        if (e == null) return;
-        float gain = sanitize(volume);
-        Long voice = loopVoices.get(name);
-        if (voice != null && e.voiceState(voice) == CendaAudio.VOICE_DONE) {
-            loopVoices.remove(name);
-            loopGains.remove(name);
-            voice = null;
-        }
-        if (voice == null) {
-            if (gain <= 0f) return;
-            long v = play(name, BUS_AMBIENT, gain, 1.0f, false, true, AMBIENT_PRIORITY, 0, 0, 0);
-            if (v != 0) {
-                loopVoices.put(name, v);
-                loopGains.put(name, gain);
+    public boolean playEvent(String asset, String event, float volume, Supplier<AssetSounds> sounds) {
+        return playEvent(asset, event, 0, 0, 0, 0, volume, sounds);
+    }
+
+    /** {@link #playEvent} at a position. */
+    public boolean playEventAt(String asset, String event, float x, float y, float z, float volume, Supplier<AssetSounds> sounds) {
+        return playEvent(asset, event, MasonSound.SPATIAL, x, y, z, volume, sounds);
+    }
+
+    private boolean playEvent(String asset, String event, int flags, float x, float y, float z, float volume,
+                              Supplier<AssetSounds> sounds) {
+        if (event == null) return false;
+        return call(false, arena -> {
+            MemorySegment assetName = arena.allocateFrom(asset), eventName = arena.allocateFrom(event);
+            int played = (int) MasonSound.PLAY_EVENT.invokeExact(ptr, assetName, eventName, flags, x, y, z, volume);
+            if (played == MasonSound.UNKNOWN) {
+                AssetSounds brought = sounds.get();
+                if (brought == null) return false;
+                define(arena, assetName, brought);
+                played = (int) MasonSound.PLAY_EVENT.invokeExact(ptr, assetName, eventName, flags, x, y, z, volume);
             }
+            return played == 1;
+        });
+    }
+
+    private void define(Arena arena, MemorySegment asset, AssetSounds sounds) throws Throwable {
+        List<SoundDef> defs = sounds.data() == null ? List.of() : sounds.data().sounds();
+        MemorySegment table = arena.allocate(MasonSound.SOUND_BYTES * Math.max(1, defs.size()), 8);
+        for (int i = 0; i < defs.size(); i++) {
+            SoundDef def = defs.get(i);
+            MemorySegment at = table.asSlice(i * MasonSound.SOUND_BYTES, MasonSound.SOUND_BYTES);
+            String[] texts = {def.event(), def.filename(), def.checksum(), def.resourcePath()};
+            for (int k = 0; k < 4; k++) {
+                at.set(MasonSound.ADDR, 8L * k, texts[k] == null ? MemorySegment.NULL : arena.allocateFrom(texts[k]));
+            }
+            at.set(F32, 32, def.volume());
+            at.set(F32, 36, def.pitchMin());
+            at.set(F32, 40, def.pitchMax());
+            at.set(I32, 44, def.variation() ? 1 : 0);
+        }
+        int definition = (int) MasonSound.DEFINE.invokeExact(ptr, asset, arena.allocateFrom(sounds.owner()), table, defs.size());
+        if (definition < 0) {
+            logger.warn("Sounds of {}: {}", sounds.owner(), MasonSound.lastError());
             return;
         }
-        Float last = loopGains.get(name);
-        if (last != null && last == gain) return;
-        loopGains.put(name, gain);
-        setVoiceGain(voice, gain, VOLUME_RAMP_SECONDS);
+        int next;
+        while ((next = (int) MasonSound.DEFINE_NEXT.invokeExact(ptr, definition)) >= 0) {
+            byte[] bytes = sample(sounds, defs.get(next));
+            if (bytes == null) continue; // the system warns about it
+            try (Arena sample = Arena.ofConfined()) {
+                int r = (int) MasonSound.DEFINE_SAMPLE.invokeExact(ptr, definition,
+                    sample.allocateFrom(ValueLayout.JAVA_BYTE, bytes), (long) bytes.length);
+                if (r != 0) logger.warn("Sound '{}' of {}: {}", defs.get(next).event(), sounds.owner(), MasonSound.lastError());
+            }
+        }
     }
+
+    private static byte[] sample(AssetSounds sounds, SoundDef def) {
+        if (def.isEmbedded()) return sounds.embedded() == null ? null : sounds.embedded().apply(def.filename());
+        try (InputStream in = sounds.resources() == null ? null : sounds.resources().open(def.resourcePath())) {
+            return in == null ? null : in.readAllBytes();
+        } catch (IOException e) {
+            logger.warn("Sound '{}' of {}: {}", def.event(), sounds.owner(), e.getMessage());
+            return null;
+        }
+    }
+
+    /** Forgets the assets whose name starts with {@code prefix}: they were reloaded. */
+    public void forgetAssets(String prefix) {
+        call(0, arena -> (int) MasonSound.FORGET.invokeExact(ptr, arena.allocateFrom(prefix)));
+    }
+
+    // ---- later, and again and again ----------------------------------------------------------
 
     /**
-     * Plays loaded sound {@code name} once as long 2D ambience (thunder). Ambience outranks
-     * effects when voices run out, and among ambience the louder sound keeps its voice.
-     *
-     * @param volume 0..1, before the master volume
-     * @return whether it was queued
+     * Long ambience (thunder) made at {@code emittedAt}, {@code distance} blocks away, heard when its sound has travelled
+     * here. Arrivals within {@code mergeSeconds} of each other are heard as one, the louder. Seconds of the host's clock.
      */
-    public boolean playAmbient(String name, float volume, float pitch) {
-        return play(name, BUS_AMBIENT, volume, pitch, false, false, AMBIENT_PRIORITY, 0, 0, 0) != 0;
+    public void playDelayed(double emittedAt, double distance, double mergeSeconds, String name, float volume, float pitch) {
+        call(0, arena -> (int) MasonSound.DELAY.invokeExact(ptr, emittedAt, distance, mergeSeconds, arena.allocateFrom(name),
+            volume, pitch));
     }
 
-    /** Stops a voice from {@link #play}, fading out over {@code fadeSeconds} (0 = cut). */
-    public void stopVoice(long voice, float fadeSeconds) {
-        CendaAudio.Engine e = engine;
-        if (e == null || voice == 0) return;
-        CendaAudio.Commands batch = batches.get();
-        batch.clear();
-        batch.stop(voice, fadeSeconds);
-        e.submit(batch);
+    /** Plays the delayed sounds that have arrived. */
+    public void playArrived(double nowSeconds) {
+        call(0, arena -> (int) MasonSound.DELAY_DUE.invokeExact(ptr, nowSeconds));
     }
 
-    public void setVoiceGain(long voice, float volume, float rampSeconds) {
-        CendaAudio.Engine e = engine;
-        if (e == null || voice == 0) return;
-        CendaAudio.Commands batch = batches.get();
-        batch.clear();
-        batch.voiceGain(voice, sanitize(volume), rampSeconds);
-        e.submit(batch);
+    public void clearDelayed() {
+        call(0, arena -> (int) MasonSound.DELAY_CLEAR.invokeExact(ptr));
     }
 
-    public void setVoicePosition(long voice, float x, float y, float z) {
-        CendaAudio.Engine e = engine;
-        if (e == null || voice == 0) return;
-        CendaAudio.Commands batch = batches.get();
-        batch.clear();
-        batch.voicePosition(voice, x, y, z);
-        e.submit(batch);
+    /** Repeats a sound every {@code interval} seconds at a place in the world. */
+    public void addEmitter(String name, float x, float y, float z, float interval, float volume) {
+        call(0, arena -> (int) MasonSound.EMITTER_ADD.invokeExact(ptr, arena.allocateFrom(name), x, y, z, interval, volume));
     }
 
-    /** True while the voice is queued, playing or paused. */
-    public boolean isVoiceActive(long voice) {
-        CendaAudio.Engine e = engine;
-        return e != null && voice != 0 && e.voiceState(voice) != CendaAudio.VOICE_DONE;
+    /** Once per frame while the emitters may sound. The origin is where the mixer's 0 0 0 lies in the world. */
+    public void updateEmitters(float seconds, double originX, double originY, double originZ) {
+        call(0, arena -> (int) MasonSound.EMITTERS_UPDATE.invokeExact(ptr, seconds, originX, originY, originZ));
+    }
+
+    /** x, y, z of each emitter, one after the other. */
+    public float[] emitterPositions() {
+        return call(new float[0], arena -> {
+            int count = (int) MasonSound.EMITTERS.invokeExact(ptr, MemorySegment.NULL, 0);
+            MemorySegment at = arena.allocate(F32, Math.max(1, count * 3L));
+            count = Math.min(count, (int) MasonSound.EMITTERS.invokeExact(ptr, at, count));
+            return at.asSlice(0, count * 12L).toArray(F32);
+        });
     }
 
     // ---- music ------------------------------------------------------------------------------
 
-    /** Plays {@code name} on the music bus, fading out whatever was playing. */
+    /** Plays a loaded track once, fading out whatever was playing. */
     public void playMusic(String name) {
-        CendaAudio.Engine e = engine;
-        if (e == null) return;
-        Integer id = music.get(name);
-        if (id == null) {
-            logger.warn("Music track not found: {}", name);
-            return;
-        }
-        CendaAudio.Commands batch = batches.get();
-        batch.clear();
-        long previous = musicVoice;
-        if (previous != 0) batch.stop(previous, MUSIC_SWITCH_FADE_SECONDS);
-        int index = batch.play(id, BUS_MUSIC, 0, 0, 1.0f, 1.0f);
-        e.submit(batch);
-        musicVoice = batch.voice(index);
+        call(0, arena -> (int) MasonSound.MUSIC_PLAY.invokeExact(ptr, arena.allocateFrom(name)));
     }
 
     public void stopMusic() {
-        long voice = musicVoice;
-        musicVoice = 0;
-        stopVoice(voice, MUSIC_SWITCH_FADE_SECONDS);
+        call(0, arena -> (int) MasonSound.MUSIC_STOP.invokeExact(ptr));
     }
 
-    /** False once the current track has finished — callers poll this to advance a playlist. */
+    /** False once the current track has ended. */
     public boolean isMusicPlaying() {
-        return isVoiceActive(musicVoice);
+        return call(false, arena -> (int) MasonSound.MUSIC_PLAYING.invokeExact(ptr) != 0);
     }
 
-    /** Background-music volume (0..1), applied live on the music bus. */
-    public void setMusicVolume(float volume) {
-        if (Float.isNaN(volume)) return; // keep the current volume: a NaN gain would silence music for good
-        this.musicVolume = Math.max(0f, Math.min(1f, volume));
-        applyMusicBus(VOLUME_RAMP_SECONDS);
+    /** The tracks of a scene, played one after the other and round again. */
+    public void setPlaylist(String scene, List<MusicTrack> tracks) {
+        call(null, arena -> {
+            MemorySegment table = arena.allocate(MasonSound.ADDR, Math.max(1, tracks.size() * 2L));
+            for (int i = 0; i < tracks.size(); i++) {
+                table.setAtIndex(MasonSound.ADDR, i * 2L, arena.allocateFrom(tracks.get(i).name()));
+                table.setAtIndex(MasonSound.ADDR, i * 2L + 1, arena.allocateFrom(tracks.get(i).resourcePath()));
+            }
+            if ((int) MasonSound.MUSIC_PLAYLIST.invokeExact(ptr, arena.allocateFrom(scene), table, tracks.size()) != 0) {
+                logger.warn("Playlist '{}': {}", scene, MasonSound.lastError());
+            }
+            return null;
+        });
     }
 
-    public float getMusicVolume() {
-        return musicVolume;
+    /** Whether scenes have music at all; heard on the next {@link #updateMusic}. */
+    public void setMusicEnabled(boolean enabled) {
+        call(0, arena -> (int) MasonSound.MUSIC_ENABLE.invokeExact(ptr, enabled ? 1 : 0));
     }
 
-    // ---- listener ---------------------------------------------------------------------------
-
-    public void setListenerPosition(float x, float y, float z) {
-        synchronized (listener) {
-            listener[0] = x;
-            listener[1] = y;
-            listener[2] = z;
-        }
-        submitListener();
+    public boolean isMusicEnabled() {
+        return call(false, arena -> (int) MasonSound.MUSIC_ENABLED.invokeExact(ptr) != 0);
     }
 
-    public void setListenerOrientation(org.joml.Vector3f forward, org.joml.Vector3f up) {
-        synchronized (listener) {
-            listener[3] = forward.x;
-            listener[4] = forward.y;
-            listener[5] = forward.z;
-            listener[6] = up.x;
-            listener[7] = up.y;
-            listener[8] = up.z;
-        }
-        submitListener();
+    /**
+     * Once per frame: the scene's playlist plays; null, or a scene without one, is silence. {@code loader} is given each
+     * track the scene still needs and answers with {@link #loadMusic}.
+     */
+    public void updateMusic(String scene, Consumer<MusicTrack> loader) {
+        loadTracks(MasonSound.MUSIC_UPDATE, scene, loader);
     }
 
-    /** Listener position and orientation from the camera; call every frame. */
-    public void setListenerFromCamera(org.joml.Vector3f position, org.joml.Vector3f front, org.joml.Vector3f up) {
-        synchronized (listener) {
-            listener[0] = position.x;
-            listener[1] = position.y;
-            listener[2] = position.z;
-            listener[3] = front.x;
-            listener[4] = front.y;
-            listener[5] = front.z;
-            listener[6] = up.x;
-            listener[7] = up.y;
-            listener[8] = up.z;
-        }
-        submitListener();
+    /** Loads the tracks of a scene before it is on. */
+    public void preloadMusic(String scene, Consumer<MusicTrack> loader) {
+        loadTracks(MasonSound.MUSIC_PRELOAD, scene, loader);
     }
 
-    private void submitListener() {
-        CendaAudio.Engine e = engine;
-        if (e == null) return;
-        CendaAudio.Commands batch = batches.get();
-        batch.clear();
-        synchronized (listener) {
-            batch.listener(listener[0], listener[1], listener[2], listener[3], listener[4], listener[5],
-                    listener[6], listener[7], listener[8]);
-        }
-        e.submit(batch);
+    private void loadTracks(MethodHandle wanted, String scene, Consumer<MusicTrack> loader) {
+        call(null, arena -> {
+            MemorySegment name = arena.allocate(MasonSound.ADDR), path = arena.allocate(MasonSound.ADDR);
+            MemorySegment sceneName = scene == null ? MemorySegment.NULL : arena.allocateFrom(scene);
+            while ((int) wanted.invokeExact(ptr, sceneName, name, path) == 1) {
+                loader.accept(new MusicTrack(MasonSound.text(name.get(MasonSound.ADDR, 0)),
+                    MasonSound.text(path.get(MasonSound.ADDR, 0))));
+            }
+            return null;
+        });
     }
 
-    // ---- volume -----------------------------------------------------------------------------
+    /** The scene whose playlist is on, or null. */
+    public String musicScene() {
+        return call(null, arena -> MasonSound.text((MemorySegment) MasonSound.MUSIC_SCENE.invokeExact(ptr)));
+    }
 
-    /** The user's master volume (0..1), applied live to everything. */
+    // ---- the listener, volumes ---------------------------------------------------------------
+
+    /** Where the listener is and looks; call it every frame. */
+    public void setListenerFromCamera(Vector3f position, Vector3f front, Vector3f up) {
+        call(0, arena -> (int) MasonSound.LISTENER.invokeExact(ptr, arena.allocateFrom(F32, position.x, position.y, position.z,
+            front.x, front.y, front.z, up.x, up.y, up.z)));
+    }
+
+    /** The player's volume (0..1), heard at once in everything. */
     public void setMasterVolume(float volume) {
-        volumeController.setMasterVolume(volume);
-        applyMasterBus(VOLUME_RAMP_SECONDS);
+        setVolume(MasonSound.MASTER, volume);
     }
 
-    public float getMasterVolume() {
-        return volumeController.getMasterVolume();
+    /** Volume of the music (0..1). */
+    public void setMusicVolume(float volume) {
+        setVolume(MasonSound.MUSIC_VOLUME, volume);
     }
 
-    /**
-     * Multiplicative ducking on top of the master volume (e.g. underwater). 1.0 = none.
-     * Applies live to everything playing, music included.
-     */
+    /** Everything quieter by this factor, music too, e.g. under water; 1 = off. */
     public void setEnvironmentGain(float gain) {
-        volumeController.setEnvironmentGain(gain);
-        applyMasterBus(VOLUME_RAMP_SECONDS);
+        setVolume(MasonSound.ENVIRONMENT, gain);
     }
 
-    public float getEnvironmentGain() {
-        return volumeController.getEnvironmentGain();
-    }
-
-    /**
-     * Muffles world sound (effects and ambience, not music or UI) through a low-pass filter at
-     * {@code cutoffHz}; 0 removes it. E.g. ~800 Hz while the listener is underwater.
-     */
+    /** Muffles effects and ambience, not music or UI, above this many Hz; 0 = off. */
     public void setEnvironmentLowPass(float cutoffHz) {
-        if (Float.isNaN(cutoffHz)) return;
-        environmentLowPassHz = Math.max(0f, cutoffHz);
-        applyEnvironmentFilter(VOLUME_RAMP_SECONDS);
+        setVolume(MasonSound.LOW_PASS, cutoffHz);
     }
 
-    public float getEnvironmentLowPass() {
-        return environmentLowPassHz;
+    private void setVolume(int which, float value) {
+        call(0, arena -> (int) MasonSound.SET_VOLUME.invokeExact(ptr, which, value));
     }
 
-    private void applyMasterBus(float ramp) {
-        submitBus(BUS_MASTER, volumeController.getEffectiveVolume(), 0f, ramp);
-    }
-
-    private void applyMusicBus(float ramp) {
-        submitBus(BUS_MUSIC, musicVolume, 0f, ramp);
-    }
-
-    private void applyEnvironmentFilter(float ramp) {
-        submitBus(BUS_SFX, 1f, environmentLowPassHz, ramp);
-        submitBus(BUS_AMBIENT, 1f, environmentLowPassHz, ramp);
-    }
-
-    private void submitBus(int bus, float gain, float lowPassHz, float ramp) {
-        CendaAudio.Engine e = engine;
-        if (e == null) return;
-        synchronized (sentBus) {
-            float[] sent = sentBus[bus];
-            if (sent != null && sent[0] == gain && sent[1] == lowPassHz) return;
-            sentBus[bus] = new float[]{gain, lowPassHz};
-        }
-        CendaAudio.Commands batch = batches.get();
-        batch.clear();
-        batch.bus(bus, gain, lowPassHz, ramp);
-        e.submit(batch);
-    }
-
-    // ---- diagnostics ------------------------------------------------------------------------
-
-    /** Live mixer numbers, or null while audio is unavailable. */
-    public AudioStats stats() {
-        CendaAudio.Engine e = engine;
-        if (e == null) return null;
-        return AudioStats.of(e.stats(), e.deviceName());
-    }
-
-    public void testBasicFunctionality() {
-        AudioStats s = stats();
-        if (s == null) {
-            System.out.println("Audio is disabled: " + unavailableReason);
-            return;
-        }
-        System.out.println("=== SoundSystem ===");
-        System.out.println(s.summary());
-        System.out.println("Loaded sounds (" + sounds.size() + "): " + sounds.keySet());
-        System.out.println("Loaded music (" + music.size() + "): " + music.keySet());
-        System.out.println("===================");
-    }
-
-    /** @deprecated OpenAL is gone; prints the native mixer's state instead. */
-    @Deprecated
-    public void diagnoseOpenAL3D() {
-        testBasicFunctionality();
-    }
-
-    /** Offline systems only (see {@link #offline(int)}): mixes {@code frames} stereo frames. */
-    public void renderOffline(float[] out, int frames) {
-        CendaAudio.Engine e = engine;
-        if (e == null) throw new IllegalStateException("audio unavailable: " + unavailableReason);
-        e.render(out, frames);
-    }
-
-    /** Stops the device and frees every sound. {@link #initialize()} may run again afterwards. */
-    public synchronized void cleanup() {
-        CendaAudio.Engine e = engine;
-        engine = null;
-        sounds.clear();
-        music.clear();
-        loopVoices.clear();
-        loopGains.clear();
-        musicVoice = 0;
-        synchronized (sentBus) {
-            java.util.Arrays.fill(sentBus, null);
-        }
-        unavailableReason = "shut down";
-        if (e != null) e.close();
-    }
-
-    private static float sanitize(float volume) {
-        return Float.isNaN(volume) ? 0f : Math.max(0f, volume);
-    }
-
-    private static float variedPitch() {
-        return 0.9f + ThreadLocalRandom.current().nextFloat() * 0.2f;
+    /** Systems from {@link #offline} only: mixes {@code frames} stereo frames. */
+    public float[] renderOffline(int frames) {
+        return call(new float[frames * 2], arena -> {
+            MemorySegment out = arena.allocate(F32, frames * 2L);
+            if ((int) MasonSound.RENDER.invokeExact(ptr, out, frames) != 0) throw new IllegalStateException(MasonSound.lastError());
+            return out.toArray(F32);
+        });
     }
 }

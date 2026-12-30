@@ -2426,16 +2426,6 @@ void preferences(const AppPaths& paths, Window& window) {
     CHECK(read_file(paths.plugin_settings() / "hello.properties").value_or("").contains("name=you"));
 }
 
-void backends() {
-    CHECK(choose_backend("", true, true, true).backend == Backend::x11 && choose_backend("", true, true, true).note.empty());
-    CHECK(choose_backend("", false, false, false).backend == Backend::standard);
-    CHECK(choose_backend("Wayland", true, true, true).backend == Backend::wayland);
-    CHECK(choose_backend("wayland", true, true, false).backend == Backend::standard);
-    CHECK(choose_backend("any", true, true, true).backend == Backend::standard);
-    CHECK(choose_backend("headless", false, false, false).backend == Backend::headless);
-    CHECK(!choose_backend("beos", true, true, true).note.empty() && !choose_backend("", true, false, true).note.empty());
-}
-
 // A panel dragged out of a maximized editor gets a window of its own size, not a maximized one that is black around it.
 void maximized_window() {
     Window::Options o;
@@ -2533,7 +2523,6 @@ int main(int argc, char** argv) {
     const auto wanted = [&](std::string_view part) {
         return argc < 2 || std::any_of(argv + 1, argv + argc, [&](const char* a) { return a == part; });
     };
-    backends();
     const TempFolder folder;
     const AppPaths paths{folder.path / "config", folder.path / "data"};
     try {

@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.lighting;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.rendering.CendaRender;
 import com.openmason.engine.rendering.gl.NativePassCheck;
 import org.junit.jupiter.api.Test;
@@ -9,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL31.*;
 
 /**
@@ -25,19 +25,10 @@ class LightBindingsGlTest {
     void theBlockAndTheAtlasBindOnlyWhereTheyAreTold() {
         assumeTrue(Boolean.getBoolean("openmason.lighting.gl"), "opt in with -Dopenmason.lighting.gl=true");
         assumeTrue(MasonLights.isAvailable(), "native lights unavailable");
-        assertTrue(glfwInit());
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        long window = glfwCreateWindow(16, 16, "light bindings test", 0, 0);
-        assertNotEquals(0, window);
+        GlWindow window = GlWindow.open(16, 16);
         MasonLights.Block block = null;
         MasonLights.Indirect indirect = null;
         try {
-            glfwMakeContextCurrent(window);
-            GL.createCapabilities();
             CendaRender.requireGl();
             int uniforms = glGenBuffers(), volume = glGenTextures();
             glBindBuffer(GL_UNIFORM_BUFFER, uniforms);
@@ -72,8 +63,7 @@ class LightBindingsGlTest {
             if (indirect != null) indirect.close();
             if (block != null) block.close();
             GL.setCapabilities(null);
-            glfwDestroyWindow(window);
-            glfwTerminate();
+            window.close();
         }
     }
 }

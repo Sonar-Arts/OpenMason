@@ -1,111 +1,84 @@
 package com.openmason.engine.loop;
 
+import com.openmason.engine.cenda.NativeApi;
+
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.MemorySegment;
+import java.lang.invoke.MethodHandle;
+
+import static java.lang.foreign.ValueLayout.ADDRESS;
+import static java.lang.foreign.ValueLayout.JAVA_INT;
+import static java.lang.foreign.ValueLayout.JAVA_LONG;
+
 /**
- * A headless fixed-timestep accumulator (#96): wall time goes in through {@link #advance}, whole
- * ticks come out through {@link #consumeTick}, and the remainder is the render interpolation
- * {@link #alpha}. Catch-up is clamped to {@code maxCatchUpTicks} so a stall (GC, debugger, a slow
- * tick) never turns into a spiral of death; the dropped ticks are reported so the host can warn.
- *
- * <p>Usable with or without a window: Stonebreak's integrated server runs its 20 Hz step on it
- * ({@code new FixedStep(50_000_000L, 5)}). Not thread-safe; one owner thread.
- *
- * <pre>{@code
- * long dropped = step.advance(System.nanoTime());
- * while (step.consumeTick()) {
- *     tick(step.periodSeconds());
- * }
- * }</pre>
+ * A simulation at its own rate: time goes in through {@link #advance}, whole ticks come out through {@link #consumeTick}. The binding of
+ * {@code mfs_step} ({@code mason/fixed_step.h}). One thread at a time.
  */
 public final class FixedStep {
 
-    private final long periodNs;
-    private final long maxAccumulatorNs;
-    private long accumulatorNs;
-    private long lastNs;
-    private boolean started;
+    /** Must equal {@code MFS_ABI_VERSION} in fixed_step.h (build-kernels.sh greps this spelling). */
+    static final int EXPECTED_ABI = 1;
+
+    private static final long STEP_BYTES = 40;
+
+    private static final NativeApi API = NativeApi.open("Mason fixed step", "mfs_abi_version", EXPECTED_ABI);
+    private static final MethodHandle INIT = API.function("mfs_init", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, JAVA_INT));
+    private static final MethodHandle ADVANCE = API.function("mfs_advance", FunctionDescriptor.of(JAVA_LONG, ADDRESS, JAVA_LONG));
+    private static final MethodHandle TAKE = API.function("mfs_take", FunctionDescriptor.of(JAVA_INT, ADDRESS));
+    private static final MethodHandle READY = API.function("mfs_ready", FunctionDescriptor.of(JAVA_INT, ADDRESS));
+    private static final MethodHandle RESTART = API.function("mfs_restart", FunctionDescriptor.ofVoid(ADDRESS, JAVA_LONG));
+
+    private final MemorySegment step;
 
     /**
-     * @param periodNs        the tick length in nanoseconds (&gt; 0)
-     * @param maxCatchUpTicks the most ticks one {@link #advance} may bank (&ge; 1)
+     * @param periodNs        a tick, in nanoseconds
+     * @param maxCatchUpTicks how many ticks may wait; after a stall the rest is dropped
      */
     public FixedStep(long periodNs, int maxCatchUpTicks) {
-        if (periodNs <= 0) {
-            throw new IllegalArgumentException("periodNs must be > 0: " + periodNs);
+        API.require();
+        step = Arena.ofAuto().allocate(STEP_BYTES, 8);
+        try {
+            if ((int) INIT.invokeExact(step, periodNs, maxCatchUpTicks) != 0) {
+                throw new IllegalArgumentException("a step of " + periodNs + " ns, " + maxCatchUpTicks + " ticks");
+            }
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        if (maxCatchUpTicks < 1) {
-            throw new IllegalArgumentException("maxCatchUpTicks must be >= 1: " + maxCatchUpTicks);
-        }
-        this.periodNs = periodNs;
-        this.maxAccumulatorNs = periodNs * maxCatchUpTicks;
     }
 
-    /** A step of {@code hz} ticks per second. */
-    public static FixedStep ofHz(int hz, int maxCatchUpTicks) {
-        return new FixedStep(1_000_000_000L / hz, maxCatchUpTicks);
-    }
-
-    /**
-     * Banks the time since the previous call (nothing on the first call, which only starts the
-     * clock), clamped to the catch-up limit.
-     *
-     * @return how many whole ticks the clamp dropped (0 when keeping up)
-     */
+    /** Adds the time since the last call and returns how many ticks were dropped. */
     public long advance(long nowNs) {
-        if (!started) {
-            started = true;
-            lastNs = nowNs;
+        try {
+            return (long) ADVANCE.invokeExact(step, nowNs);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        accumulatorNs += nowNs - lastNs;
-        lastNs = nowNs;
-        if (accumulatorNs > maxAccumulatorNs) {
-            long dropped = (accumulatorNs - maxAccumulatorNs) / periodNs;
-            accumulatorNs = maxAccumulatorNs;
-            return dropped;
-        }
-        return 0;
     }
 
-    /** Takes one banked tick; false when less than a period remains. */
+    /** Takes a tick; false when none waits. */
     public boolean consumeTick() {
-        if (accumulatorNs >= periodNs) {
-            accumulatorNs -= periodNs;
-            return true;
+        try {
+            return (int) TAKE.invokeExact(step) != 0;
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        return false;
     }
 
-    /** True when another whole tick is banked (a catch-up burst is still running). */
     public boolean hasPendingTick() {
-        return accumulatorNs >= periodNs;
+        try {
+            return (int) READY.invokeExact(step) != 0;
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
-    /** How far into the next tick the banked remainder is, in [0, 1): the render interpolation factor. */
-    public double alpha() {
-        return Math.min(1.0, (double) accumulatorNs / periodNs);
-    }
-
-    /** Drops banked time and restarts the clock at {@code nowNs}: resume after a pause without a burst. */
+    /** Nothing waits and the clock starts at {@code nowNs}: after a pause. */
     public void reset(long nowNs) {
-        accumulatorNs = 0;
-        lastNs = nowNs;
-        started = true;
-    }
-
-    /** Drops banked time; the next {@link #advance} starts the clock again. */
-    public void reset() {
-        accumulatorNs = 0;
-        started = false;
-    }
-
-    public long periodNs() {
-        return periodNs;
-    }
-
-    public float periodSeconds() {
-        return periodNs / 1_000_000_000f;
-    }
-
-    public long accumulatedNs() {
-        return accumulatorNs;
+        try {
+            RESTART.invokeExact(step, nowNs);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 }

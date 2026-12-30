@@ -11,6 +11,7 @@ import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
 import java.nio.file.Path;
+import java.util.function.Supplier;
 
 /**
  * One native API of the engine's library, opened by its binding: finds the library, checks the API's ABI version and
@@ -37,9 +38,18 @@ public final class NativeApi {
      * @param expected   the version the binding was written for
      */
     public static NativeApi open(String what, String abiSymbol, int expected) {
+        return open(what, abiSymbol, expected, () -> CendaKernels.libraryPath().orElse(null));
+    }
+
+    /** The same for an API in another library than the engine's core one. */
+    public static NativeApi open(String what, String abiSymbol, int expected, NativeLibraryLocator.Spec library) {
+        return open(what, abiSymbol, expected, () -> NativeLibraryLocator.locate(library));
+    }
+
+    private static NativeApi open(String what, String abiSymbol, int expected, Supplier<Path> library) {
         String failure;
         try {
-            Path lib = CendaKernels.libraryPath().orElse(null);
+            Path lib = library.get();
             if (lib == null) {
                 failure = what + ": Open Mason native library not found; build it with openmason-engine/cenda/build-kernels.sh";
             } else {

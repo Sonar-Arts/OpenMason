@@ -1,118 +1,72 @@
 package com.openmason.engine.platform.input;
 
-import com.openmason.engine.input.PointerLook;
-import com.openmason.engine.platform.window.DisplayBackend;
+import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.platform.MasonPlatform;
 import com.openmason.engine.platform.window.Window;
 
-import static org.lwjgl.glfw.GLFW.GLFW_CURSOR;
-import static org.lwjgl.glfw.GLFW.GLFW_CURSOR_DISABLED;
-import static org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL;
-import static org.lwjgl.glfw.GLFW.GLFW_RAW_MOUSE_MOTION;
-import static org.lwjgl.glfw.GLFW.GLFW_TRUE;
-import static org.lwjgl.glfw.GLFW.glfwFocusWindow;
-import static org.lwjgl.glfw.GLFW.glfwRawMouseMotionSupported;
-import static org.lwjgl.glfw.GLFW.glfwRequestWindowAttention;
-import static org.lwjgl.glfw.GLFW.glfwSetInputMode;
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
 
-/**
- * The mechanics of a captured mouse for look controls (#96, from Stonebreak's
- * {@code MouseCaptureManager}): hiding and locking the cursor with raw (unaccelerated) motion,
- * asking for focus first, a temporary release on focus loss, and jump-free deltas
- * ({@link PointerLook}). <b>Whether</b> to capture is the host's decision ({@link #setCaptured}).
- */
+import static com.openmason.engine.platform.MasonPlatform.F32;
+
+/** A window's captured mouse and how far it looks: the binding of {@code mpl_capture} and {@code mpl_look} ({@code mason/platform.h}). */
 public final class PointerCapture {
 
+    /** Receives how far to look, up is positive. */
+    @FunctionalInterface
+    public interface Sink {
+        void look(float dx, float dy);
+    }
+
+    private static final long LOOK_BYTES = 12;
+
     private final Window window;
-    private final PointerLook look;
+    private final float sensitivity;
+    /** mpl_look, then dx and dy */
+    private final MemorySegment look = Arena.ofAuto().allocate(LOOK_BYTES + 8, 4);
+    private final MemorySegment dx = look.asSlice(LOOK_BYTES, 4);
+    private final MemorySegment dy = look.asSlice(LOOK_BYTES + 4, 4);
     private boolean captured;
 
     public PointerCapture(Window window, float sensitivity) {
         this.window = window;
-        this.look = new PointerLook(sensitivity);
+        this.sensitivity = sensitivity;
     }
 
     public boolean isCaptured() {
         return captured;
     }
 
-    /** Captures or releases to match {@code capture}; no-op when already there. */
+    /** Hides and holds the cursor, or lets it go; nothing happens when it already is so. */
     public void setCaptured(boolean capture) {
-        if (capture && !captured) {
-            capture();
-        } else if (!capture && captured) {
-            release();
+        if (capture == captured || !window.isOpen()) return;
+        captured = capture;
+        try {
+            MasonPlatform.CAPTURE.invokeExact(window.address(), capture ? 1 : 0);
+            MasonPlatform.LOOK_SKIP.invokeExact(look);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
     }
 
-    /** Hides and locks the cursor (requesting focus first) and re-anchors the look deltas. */
-    public void capture() {
-        long handle = window.handle();
-        if (handle == 0) {
-            return;
-        }
-        if (!window.isFocused()) {
-            glfwRequestWindowAttention(handle);
-            // Wayland compositors do not let clients steal focus (glfwFocusWindow would only emit
-            // GLFW_FEATURE_UNAVAILABLE); the attention request is the supported path there.
-            if (!DisplayBackend.isWayland()) {
-                glfwFocusWindow(handle);
-                try {
-                    Thread.sleep(50); // let the focus change take effect
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            }
-        }
-        glfwSetInputMode(handle, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-        // Unfiltered deltas keep look feel consistent across backends (Wayland would otherwise
-        // deliver the accelerated relative-pointer stream).
-        if (glfwRawMouseMotionSupported()) {
-            glfwSetInputMode(handle, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
-        }
-        captured = true;
-        double[] pos = window.cursorPos();
-        look.reanchor(pos[0], pos[1]);
-    }
-
-    /** Shows the cursor again. */
-    public void release() {
-        if (window.handle() != 0) {
-            glfwSetInputMode(window.handle(), GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-        }
-        captured = false;
-        look.skipNextMove();
-    }
-
-    /** Shows the cursor but stays logically captured (focus loss, Alt+Tab); see {@link #restoreCapture}. */
+    /** Lets go of the cursor but still counts as captured: the window lost the focus. */
     public void temporaryRelease() {
-        if (captured && window.handle() != 0) {
-            glfwSetInputMode(window.handle(), GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+        if (!window.isOpen()) return;
+        try {
+            MasonPlatform.CAPTURE_PAUSE.invokeExact(window.address());
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
     }
 
-    /** Re-locks the cursor after {@link #temporaryRelease}, without a look jump. */
-    public void restoreCapture() {
-        if (captured && window.handle() != 0) {
-            glfwSetInputMode(window.handle(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-            look.skipNextMove();
+    /** Takes a cursor event; {@code sink} hears of it while captured and {@code lookEnabled}. */
+    public void onCursor(double x, double y, boolean lookEnabled, Sink sink) {
+        int moved;
+        try {
+            moved = (int) MasonPlatform.LOOK_MOVE.invokeExact(look, x, y, captured && lookEnabled ? 1 : 0, sensitivity, dx, dy);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-    }
-
-    /**
-     * Feeds a cursor position (window coordinates). Deltas reach {@code sink} only while captured and
-     * {@code lookEnabled} (the host's veto, e.g. a chat box open over the game).
-     *
-     * @return true when a delta was delivered
-     */
-    public boolean onCursor(double x, double y, boolean lookEnabled, PointerLook.Sink sink) {
-        return look.move(x, y, captured && lookEnabled && sink != null, sink);
-    }
-
-    public float sensitivity() {
-        return look.sensitivity();
-    }
-
-    public void setSensitivity(float sensitivity) {
-        look.setSensitivity(sensitivity);
+        if (moved != 0) sink.look(dx.get(F32, 0), dy.get(F32, 0));
     }
 }

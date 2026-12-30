@@ -1,5 +1,7 @@
 package com.openmason.engine.audio;
 
+import com.openmason.engine.format.sound.SoundData;
+import com.openmason.engine.format.sound.SoundDef;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -7,21 +9,19 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.ArrayList;
+import java.util.List;
 
-import static com.openmason.engine.audio.AudioFixtures.constant16;
-import static com.openmason.engine.audio.AudioFixtures.pcmLe;
-import static com.openmason.engine.audio.AudioFixtures.wav;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-/**
- * The façade end to end on an offline engine: names, the 2D/3D volume chain, master volume and
- * ducking applied live (unlike OpenAL's play-time gain), music streaming and switching, loops
- * that pause at zero, ambient priority, and silent no-ops without an engine.
- */
+/** The {@code msnd_*} binding: handshake, and that every argument arrives where it should. The rules are ctest {@code sound}. */
 @Tag("integration")
 class SoundSystemTest {
 
@@ -33,9 +33,10 @@ class SoundSystemTest {
 
     @BeforeEach
     void open() {
-        assumeTrue(CendaAudio.isAvailable(), () -> "Cenda audio not built: " + CendaAudio.unavailableReason());
+        assumeTrue(MasonSound.isAvailable(), MasonSound::unavailableReason);
         sound = SoundSystem.offline(RATE);
         assertTrue(sound.isAvailable());
+        assertNull(sound.unavailableReason());
     }
 
     @AfterEach
@@ -43,154 +44,145 @@ class SoundSystemTest {
         if (sound != null) sound.cleanup();
     }
 
-    /** A WAV holding {@code frames} frames of 0.5 (16-bit 16384) per channel. */
+    /** A WAV of {@code frames} frames of 0.5. */
     private static byte[] half(int frames, int channels) {
-        short[] perChannel = new short[channels];
-        java.util.Arrays.fill(perChannel, (short) 16384);
-        return wav(pcmLe(RATE, 16, channels), constant16(frames, perChannel));
+        int data = frames * channels * 2;
+        ByteBuffer b = ByteBuffer.allocate(44 + data).order(ByteOrder.LITTLE_ENDIAN);
+        b.put("RIFF".getBytes()).putInt(36 + data).put("WAVEfmt ".getBytes()).putInt(16).putShort((short) 1)
+            .putShort((short) channels).putInt(RATE).putInt(RATE * channels * 2).putShort((short) (channels * 2))
+            .putShort((short) 16).put("data".getBytes()).putInt(data);
+        while (b.hasRemaining()) b.putShort((short) 16384);
+        return b.array();
     }
 
-    private float[] render(int frames) {
-        float[] out = new float[frames * 2];
-        sound.renderOffline(out, frames);
-        return out;
+    private void load(String name) {
+        sound.loadSound(name, new ByteArrayInputStream(half(RATE, 1)));
+        assertTrue(sound.isSoundLoaded(name));
+    }
+
+    private float[] last(int frames) {
+        float[] out = sound.renderOffline(frames);
+        return new float[] {out[out.length - 2], out[out.length - 1]};
     }
 
     @Test
-    void twoDimensionalPlayAppliesVolume() {
-        sound.loadSound("blip", new ByteArrayInputStream(half(RATE, 1)));
-        assertTrue(sound.isSoundLoaded("blip"));
-        sound.playSound("blip", 0.8f, 1f);
-        float[] out = render(512);
-        assertEquals(0.5f * 0.8f * CENTRE, out[2 * 511], EPS);
-    }
+    void playsAtTheListenerAndInTheWorld() {
+        load("blip");
+        long voice = sound.play("blip", SoundSystem.BUS_UI, 0.8f, 1f, false, false, 0, 0, 0, 0);
+        assertEquals(0.4f * CENTRE, last(512)[0], EPS);
+        sound.stopVoice(voice, 0f);
+        assertEquals(0f, last(512)[0], EPS);
 
-    @Test
-    void positionalPlayFollowsTheListener() {
-        sound.loadSound("blip", half(RATE, 1));
         sound.setListenerFromCamera(new Vector3f(100, 0, 0), new Vector3f(0, 0, -1), new Vector3f(0, 1, 0));
-        sound.playSoundAt3D("blip", 1f, 1f, 110f, 0f, 0f); // 10 to the right of the listener
-        float[] out = render(512);
-        assertEquals(0f, out[2 * 511], EPS);
-        assertEquals(0.5f * 0.1f, out[2 * 511 + 1], EPS);
+        sound.playSoundAt3D("blip", 1f, 110f, 0f, 0f); // 10 to the right
+        assertArrayEquals(new float[] {0f, 0.05f}, last(512), EPS);
     }
 
     @Test
-    void masterVolumeAndDuckingApplyToPlayingSounds() {
-        sound.loadSound("hum", half(RATE, 1));
-        sound.setLoopVolume("hum", 1f);
-        render(512);
+    void volumesReachTheirBus() {
+        load("hum");
         sound.setMasterVolume(0.5f);
         sound.setEnvironmentGain(0.5f);
-        float[] out = render(RATE / 10); // past the 50 ms ramp
-        assertEquals(0.5f * 0.25f * CENTRE, out[out.length - 2], EPS);
-        assertEquals(0.5f, sound.getMasterVolume());
-        assertEquals(0.5f, sound.getEnvironmentGain());
+        sound.setEnvironmentLowPass(1000f);
+        sound.setMusicVolume(0f);
+        sound.setLoopVolume("hum", 1f);
+        assertEquals(0.125f * CENTRE, last(RATE / 10)[0], EPS);
     }
 
     @Test
-    void loopsPauseAtZeroAndResume() {
-        sound.loadSound("rain", half(1024, 1));
-        sound.setLoopVolume("rain", 0.5f);
-        float[] out = render(4096);
-        assertEquals(0.25f * CENTRE, out[2 * 4000], EPS);
-        sound.setLoopVolume("rain", 0f);
-        out = render(RATE / 10);
-        assertEquals(0f, out[out.length - 2], EPS);
-        sound.setLoopVolume("rain", 1f);
-        out = render(RATE / 10);
-        assertEquals(0.5f * CENTRE, out[out.length - 2], EPS);
-        assertEquals(1L, sound.stats().activeVoices());
+    void anAssetIsBroughtOnceAndItsSampleShared() {
+        List<String> opened = new ArrayList<>();
+        SoundData data = new SoundData(List.of(
+            new SoundDef("step", null, null, "/step.wav", 0.5f, 0.9f, 1.1f, false),
+            new SoundDef("break", "sounds/b.wav", "feed", null, 1f, 1f, 1f, true),
+            new SoundDef("hit", null, null, "/missing.wav", 1f, 1f, 1f, false)));
+        AssetSounds[] ready = {null};
+        assertFalse(sound.playEvent("block/a", "step", 1f, () -> ready[0]), "not ready yet");
+        ready[0] = new AssetSounds("x:a", data, f -> {
+            opened.add(f);
+            return half(RATE, 1);
+        }, path -> {
+            opened.add(path);
+            return path.equals("/step.wav") ? new ByteArrayInputStream(half(RATE, 1)) : null;
+        });
+        assertTrue(sound.playEvent("block/a", "step", 0.5f, () -> ready[0]));
+        assertEquals(0.125f * CENTRE, last(512)[0], EPS);
+        assertEquals(List.of("/step.wav", "sounds/b.wav", "/missing.wav"), opened);
+        assertTrue(sound.playEventAt("block/a", "break", 0, 0, 0, 1f, () -> null));
+        assertFalse(sound.playEvent("block/a", "hit", 1f, () -> null), "a sample that did not come is left out");
+        assertTrue(sound.isSoundLoaded("res:/step.wav") && sound.isSoundLoaded("snd:feed"));
+        sound.forgetAssets("block/");
+        assertFalse(sound.playEvent("block/a", "step", 1f, () -> null));
+        sound.update();
     }
 
     @Test
-    void musicStreamsSwitchesAndFinishes() {
-        sound.loadMusic("a", new ByteArrayInputStream(half(4800, 2)));
-        sound.loadMusic("b", new ByteArrayInputStream(half(RATE, 2)));
-        assertTrue(sound.isMusicLoaded("a"));
-        sound.setMusicVolume(0.5f);
-        sound.playMusic("a");
-        assertTrue(sound.isMusicPlaying(), "a queued play counts as playing");
-        float[] out = render(4096); // past the 50 ms music-volume ramp
-        assertEquals(0.25f, out[2 * 4095], EPS);
-        render(4800);
-        assertFalse(sound.isMusicPlaying(), "a one-shot track ends so a playlist can advance");
-
-        sound.playMusic("a");
-        render(256);
-        sound.playMusic("b"); // fades a out (0.15 s), starts the 1 s track b
-        render(RATE / 4);
-        assertEquals(1L, sound.stats().activeVoices());
+    void musicOfAScene() {
+        sound.setPlaylist("menu", List.of(new MusicTrack("m1", "/m1"), new MusicTrack("m2", "/m2")));
+        List<MusicTrack> loaded = new ArrayList<>();
+        java.util.function.Consumer<MusicTrack> loader = t -> {
+            loaded.add(t);
+            sound.loadMusic(t.name(), new ByteArrayInputStream(half(2400, 2)));
+        };
+        sound.updateMusic("menu", loader);
+        assertNull(sound.musicScene(), "off until switched on");
+        sound.setMusicEnabled(true);
+        assertTrue(sound.isMusicEnabled());
+        sound.preloadMusic("menu", loader);
+        assertEquals(List.of(new MusicTrack("m1", "/m1"), new MusicTrack("m2", "/m2")), loaded);
+        sound.updateMusic("menu", loader);
+        assertEquals("menu", sound.musicScene());
+        assertTrue(sound.isMusicPlaying() && sound.isMusicLoaded("m1"));
         sound.stopMusic();
-        render(RATE / 4);
+        sound.renderOffline(RATE / 4);
         assertFalse(sound.isMusicPlaying());
+        sound.playMusic("m2");
+        assertTrue(sound.isMusicPlaying());
+        sound.updateMusic(null, loader);
+        assertEquals(2, loaded.size());
     }
 
     @Test
-    void ambientOutranksEffects() {
-        sound.loadSound("thunder", half(RATE, 1));
-        sound.loadSound("step", half(RATE, 1));
-        for (int i = 0; i < SoundSystem.MAX_VOICES; i++) sound.playSound("step", 1f, 1f);
-        render(256);
-        assertTrue(sound.playAmbient("thunder", 0.1f, 1f));
-        render(256);
-        AudioStats stats = sound.stats();
-        assertEquals(SoundSystem.MAX_VOICES, stats.activeVoices());
-        assertEquals(1L, stats.voicesStolen());
+    void delayedAndRepeatedSounds() {
+        load("boom");
+        sound.playDelayed(10, 343, 0.4, "boom", 1f, 1f); // a second away
+        sound.playArrived(10.9);
+        assertEquals(0f, last(256)[0], EPS);
+        sound.playArrived(11);
+        assertEquals(0.5f * CENTRE, last(256)[0], EPS);
+        sound.playDelayed(11, 0, 0.4, "boom", 1f, 1f);
+        sound.clearDelayed();
+        sound.playArrived(99);
+        assertEquals(0.5f * CENTRE, last(256)[0], EPS);
+
+        sound.addEmitter("boom", 1024, 2, 3, 0.5f, 1f);
+        assertArrayEquals(new float[] {1024, 2, 3}, sound.emitterPositions());
+        sound.updateEmitters(1f, 1024, 2, 3);
+        assertTrue(last(256)[0] > 0.6f * CENTRE);
     }
 
     @Test
-    void voicesCanBeMovedAndStopped() {
-        sound.loadSound("engine", half(RATE, 1));
-        long v = sound.play("engine", SoundSystem.BUS_SFX, 1f, 1f, true, true, 0, 10f, 0f, 0f);
-        render(256);
-        sound.setVoicePosition(v, 0f, 0f, -10f);
-        float[] out = render(512);
-        assertEquals(out[2 * 511], out[2 * 511 + 1], EPS);
-        sound.stopVoice(v, 0.01f);
-        render(2048);
-        assertFalse(sound.isVoiceActive(v));
+    void footsteps() {
+        StrideFootsteps steps = new StrideFootsteps(StrideFootsteps.strideFor(0.9f));
+        int fell = 0;
+        for (int i = 0; i <= 100; i++) if (steps.update(i * 0.1f, 5f, true, false)) fell++;
+        assertEquals(10f / 0.9f, fell, 1.5f);
+        assertFalse(steps.update(10.9f, 5f, true, true), "swimming");
+        steps.reset();
+        assertFalse(steps.update(50f, 5f, true, false), "a new start");
+        assertEquals(0.4f, StrideFootsteps.volumeFor(5f));
     }
 
     @Test
-    void underwaterLowPassMufflesEffectsNotMusic() {
-        float[] nyquist = new float[RATE];
-        for (int i = 0; i < nyquist.length; i++) nyquist[i] = (i % 2 == 0) ? 0.5f : -0.5f;
-        sound.loadSound("hiss", AudioFixtures.wav(pcmLe(RATE, 16, 1), toPcm16(nyquist)));
-        sound.setEnvironmentLowPass(400f);
-        sound.setLoopVolume("hiss", 1f);
-        float[] out = render(RATE / 10);
-        assertTrue(Math.abs(out[out.length - 2]) < 0.05f, "muffled: " + out[out.length - 2]);
-        assertEquals(400f, sound.getEnvironmentLowPass());
-    }
-
-    @Test
-    void unknownNamesAndBadVolumesAreHarmless() {
-        sound.playSound("nope", 1f, 1f);
-        sound.setLoopVolume("nope", 1f);
-        assertFalse(sound.playAmbient("nope", 1f, 1f));
-        sound.setMusicVolume(Float.NaN);
-        assertEquals(1f, sound.getMusicVolume());
-        render(256);
-        assertNotNull(sound.stats().summary());
-    }
-
-    @Test
-    void withoutAnEngineEverythingIsSilent() {
-        SoundSystem off = new SoundSystem(CendaAudio.DEVICE_OFFLINE, RATE); // never initialized
-        off.loadSound("x", new ByteArrayInputStream(half(16, 1)));
-        off.playSound("x");
-        off.setLoopVolume("x", 1f);
-        off.playMusic("x");
-        assertFalse(off.isSoundLoaded("x"));
-        assertFalse(off.isMusicPlaying());
-        assertFalse(off.isAvailable());
-        assertEquals(null, off.stats());
-    }
-
-    private static byte[] toPcm16(float[] samples) {
-        short[] s = new short[samples.length];
-        for (int i = 0; i < s.length; i++) s[i] = (short) Math.round(samples[i] * 32767f);
-        return AudioFixtures.pcm16(s);
+    void afterCleanupEverythingIsSilent() {
+        load("x");
+        sound.cleanup();
+        sound.playSound("x");
+        sound.loadSound("y", new ByteArrayInputStream(half(16, 1)));
+        assertFalse(sound.isAvailable());
+        assertFalse(sound.isSoundLoaded("x") || sound.isSoundLoaded("y"));
+        assertEquals("Audio is disabled: shut down", sound.summary());
+        sound.initialize();
+        assertTrue(sound.summary().startsWith("48000 Hz 'offline'"));
     }
 }

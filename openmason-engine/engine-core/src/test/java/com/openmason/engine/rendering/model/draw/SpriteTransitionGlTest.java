@@ -1,5 +1,6 @@
 package com.openmason.engine.rendering.model.draw;
 
+import com.openmason.engine.testing.GlWindow;
 import com.openmason.engine.entity.model.EntityAsset;
 import com.openmason.engine.entity.model.EntityGeometry;
 import com.openmason.engine.entity.model.EntityModelLoader;
@@ -20,10 +21,8 @@ import java.nio.ByteBuffer;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL33C.*;
 
 /**
@@ -39,17 +38,7 @@ class SpriteTransitionGlTest {
     void everyTexelShowsWhatItsTimeSays() throws Exception {
         assumeTrue(Boolean.getBoolean("openmason.model.gl"), "opt in with -Dopenmason.model.gl=true");
         assumeTrue(SpriteMesher.isAvailable(), "native sprite mesher unavailable");
-        assertTrue(glfwInit(), "GLFW display unavailable");
-        glfwDefaultWindowHints();
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-        long window = glfwCreateWindow(16, 16, "Sprite transition test", 0, 0);
-        assertNotEquals(0, window);
-        glfwMakeContextCurrent(window);
-        GL.createCapabilities();
+        GlWindow window = GlWindow.open(16, 16);
         NativePassCheck nativePasses = NativePassCheck.start();
         ModelRenderer renderer = new ModelRenderer();
         renderer.initialize();
@@ -104,8 +93,7 @@ class SpriteTransitionGlTest {
         int error = glGetError();
         nativePasses.stop();
         GL.setCapabilities(null);
-        glfwDestroyWindow(window);
-        glfwTerminate();
+        window.close();
         assertEquals(GL_NO_ERROR, error);
         nativePasses.assertClean();
     }
