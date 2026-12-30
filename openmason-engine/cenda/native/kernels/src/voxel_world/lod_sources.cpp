@@ -129,6 +129,7 @@ NodePtr load_record(cv_lod* L, const NodeKey& k) {
 }
 
 void save_record(cv_lod* L, const NodeData& d) {
+    if (d.estimate) return;
     // Unexplored space (incomplete and all air) is cheap to re-derive and would only fill the store.
     if (!d.complete && d.uniform && (d.uniform_cell & kClassMask) == kAir) return;
     cv_store* s = level_store(L, d.key.level);
@@ -251,6 +252,7 @@ ColumnPtr column_info(cv_lod* L, int64_t cx, int64_t cz, bool check) {
             L->columns[key] = info;
         }
     }
+    if (info->generated) remember_column(L, cx, cz);
     if (changed) column_changed(L, cx, cz);
     return info;
 }
@@ -342,8 +344,14 @@ NodePtr l0_data(cv_lod* L, const NodeKey& k) {
                 }
             }
             node_from_ids(*d, k, ids.data(), ct, L->air, L->min_y, L->max_y);
-        } else {
-            node_uniform(*d, k, L->air, kAir, false);   // unknown
+        } else {   // unknown
+            if (col->generated && L->cube_store != nullptr) {   // its owner has not saved it yet: scan_once looks for it
+                std::lock_guard<std::mutex> g(L->watch_m);
+                const Int3 c{k.x, k.y, k.z};
+                if (L->unsaved.size() < (size_t{1} << 16) && L->unsaved.insert(c).second) L->unsaved_q.push_back(c);
+            }
+            if (L->has_source.load(std::memory_order_relaxed)) return surface_node(L, k);
+            node_uniform(*d, k, L->air, kAir, false);
         }
     }
     bool fresh;
@@ -396,29 +404,38 @@ NodePtr get_data(cv_lod* L, const NodeKey& k, bool build) {
     if (NodePtr p = L->cache.get(k)) return p;
     std::lock_guard<std::mutex> g(stripe(L, k));
     if (NodePtr p = L->cache.get(k)) return p;
-    if (NodePtr p = load_record(L, k)) {
+    const bool source = L->has_source.load(std::memory_order_relaxed);
+    if (NodePtr p = load_record(L, k); p && (p->complete || !source)) {
         L->cache.put(k, p);
         return p;
     }
     if (!build) return nullptr;
-    NodePtr p = build_from_children(L, k);
+    NodePtr p = source && !foot_explored(L, foot_of(k)) ? surface_node(L, k) : build_from_children(L, k);
+    if (grids_missing()) return p;   // not what it will be: the job comes back
     L->cache.put(k, p);
     save_record(L, *p);
     return p;
 }
 
-// Rebuilds a dirty node from its children. 1 changed, 0 unchanged.
+// Rebuilds a dirty node from its children. 1 changed, 0 unchanged (also when grids are missing: nothing was stored).
 int rebuild(cv_lod* L, const NodeKey& k) {
     if (!node_in_range(L, k)) return 0;
     std::lock_guard<std::mutex> g(stripe(L, k));
     NodePtr old = L->cache.get(k);
     if (!old) old = load_record(L, k);
+    if (L->has_source.load(std::memory_order_relaxed) && !foot_explored(L, foot_of(k))) {
+        NodePtr d = surface_node(L, k);
+        if (grids_missing()) return 0;
+        L->cache.put(k, d);
+        return !old || old->digest != d->digest ? 1 : 0;
+    }
     NodePtr ch[8];
     bool same = old != nullptr;
     for (int i = 0; i < 8; ++i) {
         ch[i] = get_data(L, child_of(k, i), true);
         if (same && ch[i]->digest != old->child_digest[i]) same = false;
     }
+    if (grids_missing()) return 0;
     if (same) {
         L->cache.put(k, old);
         return 0;
@@ -435,24 +452,47 @@ int rebuild(cv_lod* L, const NodeKey& k) {
 // ---- prepare (data + mesh) -------------------------------------------------------------------------------------
 void prepare(cv_lod* L, const NodeKey& k, PrepResult& out) {
     out.key = k;
+    WorldFaces faces;
+    faces.cfg = mesh_config(L->world);
+    faces.flags = world_block_flags(L->world);
+    auto mesh = std::make_shared<MeshBuild>();
+    if (L->has_source.load(std::memory_order_relaxed) && !foot_explored(L, foot_of(k))) {
+        const GridPtr grid = surface_grid(L, foot_of(k));
+        if (!grid) return;
+        mesh_surface(*grid, k, L->min_y, L->fill, fluid_id(L), faces, *mesh);
+        mesh->input_hash = mix64(grid->digest ^ mix64(static_cast<uint64_t>(k.y)));
+        L->meshes_total.fetch_add(1);
+        out.complete = true;
+        out.digest = grid->digest;
+        out.mesh = std::move(mesh);
+        return;
+    }
     NodePtr d = get_data(L, k, true);
     out.complete = d->complete;
+    out.mixed = d->estimate;
     out.digest = d->digest;
     if (!d->complete) return;
     NodePtr nb[6];
-    const NodeData* nbp[6];
+    const NodeData* nbp[6] = {};
     uint64_t h = mix64(d->digest);
+    const bool source = L->has_source.load(std::memory_order_relaxed);
     for (int f = 0; f < 6; ++f) {
-        nb[f] = get_data(L, neighbour(k, f), true);
+        const NodeKey n = neighbour(k, f);
+        if (f >= 2 && source) {
+            // Beside estimates it draws its sides: an explored node never waits for a neighbour's grids. (A neighbour that
+            // gets real cubes is rebuilt, and that notice brings this node back.)
+            if (!foot_explored(L, foot_of(n))) continue;
+            const GridAsks not_waiting;
+            nb[f] = get_data(L, n, true);
+            if (grids_missing()) nb[f].reset();
+        } else {
+            nb[f] = get_data(L, n, true);
+        }
         nbp[f] = nb[f].get();
         h = mix64(h ^ (nb[f] ? nb[f]->digest : 0) ^ static_cast<uint64_t>(f + 1));
     }
     const bool below_solid = node_origin(k.y, k.level) <= L->min_y;
     const int cover_levels = std::min(5, std::max(0, L->max_level - k.level));
-    WorldFaces faces;
-    faces.cfg = mesh_config(L->world);
-    faces.flags = world_block_flags(L->world);
-    auto mesh = std::make_shared<MeshBuild>();
     mesh_node(*d, nbp, below_solid, cover_levels, faces, *mesh);
     mesh->input_hash = h;
     L->meshes_total.fetch_add(1);

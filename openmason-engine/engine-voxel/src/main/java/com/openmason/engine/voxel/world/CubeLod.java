@@ -17,10 +17,10 @@ import static com.openmason.engine.voxel.world.CendaVoxelWorld.rethrow;
 /**
  * The native octree LOD of a {@link CubeWorld} ({@code cv_lod_*}, OpenMason #122; rules in voxel_world.h "LOD"):
  * level-k nodes of 32^3 cells covering {@code 32 << k} blocks, downsampled from loaded cubes, stored cube records
- * and synthesized deep rock, kept incrementally up to date, persisted per level, meshed into LODQUAD16 node-mode
- * records ({@link LodMesh}), and selected per frame with FastLOD's bands and the stream's column readiness so the
- * drawn set always covers the view exactly once: READY detail, octree nodes, or a host FALLBACK footprint (the
- * game's own far terrain where nothing was ever generated). Java only marshals.
+ * and synthesized deep rock, kept incrementally up to date, persisted per level, meshed ({@link LodMesh}),
+ * and selected per frame by distance and the stream's column readiness so the drawn set always covers the view exactly
+ * once: READY detail, octree nodes, or a FALLBACK footprint handed back to the host. With a {@link Source} land nobody
+ * explored is drawn from the generator's surface, and FALLBACK only means "not built yet". Java only marshals.
  *
  * <p><b>Threads.</b> {@link #tick}, {@link #mesh}, {@link #noteEvents} and {@link #setColumnReady} on the OWNER
  * thread (the stream's). {@link #setView}, {@link #noteCubes}, {@link #readNode}, {@link #buildMesh},
@@ -162,6 +162,39 @@ public final class CubeLod implements AutoCloseable {
             MemorySegment seg = classes.length == 0 ? MemorySegment.NULL : a.allocateFrom(ValueLayout.JAVA_BYTE, classes);
             int r = (int) h.invokeExact(pointer(), seg, classes.length);
             if (r < 0) throw failure("cv_lod_block_classes", r);
+        } catch (Throwable t) {
+            throw rethrow(t);
+        }
+    }
+
+    /**
+     * Where land nobody explored comes from ({@code cv_lod_source}).
+     *
+     * @param generator the {@code const cv_generator*} whose {@code lod_surface} is asked; it must outlive this LOD or the
+     *                  next source. NULL: none, such land is handed back as FALLBACK
+     * @param version   of everything it answers (seed, terrain rules): grids kept under another one are thrown away
+     * @param carveLevel the coarsest level sampled with caves, -1 none
+     * @param treeLevel the coarsest level sampled with trees, -1 none
+     * @param threads   calls into the generator at a time ({@code <= 0}: all workers but one); they may block
+     * @param keep      whether what it answered is kept in the store directory
+     */
+    public record Source(MemorySegment generator, long version, int carveLevel, int treeLevel, int threads, boolean keep) {
+        public static final Source NONE = new Source(MemorySegment.NULL, 0, -1, -1, 0, false);
+    }
+
+    /** Any thread, any time: only levels the new source samples differently are asked for again. */
+    public void setSource(Source source) {
+        MethodHandle h = require(CendaVoxelWorld.LOD_SET_SOURCE, "cv_lod_set_source");
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment s = a.allocate(CendaVoxelWorld.LOD_SOURCE_BYTES, 8);
+            s.set(ADDR, 0, source.generator());
+            s.set(I64, 8, source.version());
+            s.set(I32, 16, source.carveLevel());
+            s.set(I32, 20, source.treeLevel());
+            s.set(I32, 24, source.threads());
+            s.set(I32, 28, source.keep() ? 1 : 0);
+            int r = (int) h.invokeExact(pointer(), s);
+            if (r < 0) throw failure("cv_lod_set_source", r);
         } catch (Throwable t) {
             throw rethrow(t);
         }

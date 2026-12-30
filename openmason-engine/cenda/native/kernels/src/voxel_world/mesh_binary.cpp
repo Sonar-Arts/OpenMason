@@ -4,11 +4,11 @@
 // see-through (air or CV_BLOCK_TRANSPARENT, and every fluid cell), opaque cubes, transparent cubes and
 // "special" cells (non-cube with a model binding, fluids, CV_BLOCK_HOST_GEOMETRY).
 //
-// CULLING (mesher.cpp / MmsCcoAdapter.shouldRenderAgainst, unchanged):
+// CULLING:
 //  - an opaque cube draws a face against a see-through neighbour;
 //  - a transparent cube (cutout, or translucent) draws a face against air, or against a see-through
 //    neighbour of a DIFFERENT id (leaves/ice/glass cull against their own kind and against opaque blocks);
-//  - one-way shape rule (MmsFaceCullingService): a cube face is also drawn against a special neighbour whose
+//  - one-way shape rule: a cube face is also drawn against a special neighbour whose
 //    model does not cover the shared plane (cell_fills), whatever that block's TRANSPARENT flag says;
 //  - cells of MISSING neighbour cubes read as air (known air and unknown alike), so a cube at the load front
 //    shows its faces toward unloaded space; the camera pass hides them behind proxies of the unknown cubes
@@ -16,9 +16,9 @@
 //  - then the host's neighbour face rules (cv_face_rule_add, face_rule_kinds): CULL drops a surviving face,
 //    OPAQUE moves it to the opaque list (kQuadForcedOpaque on the internal face byte, part of the merge key).
 //
-// LIGHT per face corner (mesher.cpp / VertexLightSampler, same float math): sky = fraction of the four
+// LIGHT per face corner (VertexLightSampler, same float math): sky = fraction of the four
 // columns around the corner whose surface y <= the corner's y (flat mode: one column), times the 3-tap AO
-// 1 - 0.13 * n over CV_BLOCK_OPAQUE cells (both sides -> 3) in smooth mode; quantized to u8 as MmsQuadCodec.
+// 1 - 0.13 * n over CV_BLOCK_OPAQUE cells (both sides -> 3) in smooth mode; quantized to u8 as in QUAD16.
 // vertex_light() is that rule for one vertex; the face pass evaluates it BIT-SLICED (2026-11-17, output
 // byte-identical to the per-vertex version): per face direction and slice, the 33 vertices of a vertex row
 // are bits of u64 masks — four sky masks from per-column threshold tables, three AO taps from opacity rows
@@ -425,7 +425,7 @@ int32_t mesh_prepare(cv_world* world, int64_t cx, int64_t cy, int64_t cz, uint32
 
 namespace {
 
-// mesher.cpp skyFactor/aoFactor as offsets from the VERTEX (the light of a face corner depends only on the
+// VertexLightSampler skyFactor/aoFactor as offsets from the VERTEX (the light of a face corner depends only on the
 // vertex and the face direction, so faces sharing a vertex share its light), plus the u8 result of every
 // (lit samples, AO count) combination computed with the exact float ops of the scalar code.
 struct LightTables {
@@ -1066,7 +1066,7 @@ void mesh_direction(int f, const MeshWork& w, FaceScratch& sc, bool greedy, bool
 
 } // namespace
 
-// The four corner lights of the face (lx, ly, lz, f) as u8, mesher.cpp skyFactor * aoFactor (same float ops).
+// The four corner lights of the face (lx, ly, lz, f) as u8, VertexLightSampler skyFactor * aoFactor (same float ops).
 void face_lights(MeshWork& w, int lx, int ly, int lz, int f, uint8_t* out) {
     const int64_t* ring = w.sky_ring();
     for (int c = 0; c < 4; ++c) {

@@ -211,6 +211,12 @@ check_abi "model" "$HERE/native/kernels/include/cenda/model.h" CO_ABI_VERSION \
 check_abi "render" "$HERE/native/kernels/include/cenda/render.h" CX_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/CendaRender.java"
 # The atmosphere (matm_*, #125: the celestial clock, the sky's curves, the fog block) has no Java fallback either.
+check_abi "shader programs" "$HERE/native/kernels/include/mason/program.h" MPR_ABI_VERSION \
+          "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/shaders/MasonPrograms.java"
+check_abi "sky" "$HERE/native/kernels/include/mason/sky.h" MSK_ABI_VERSION \
+          "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/sky/SkyRenderer.java"
+check_abi "post chain" "$HERE/native/kernels/include/mason/post.h" MPO_ABI_VERSION \
+          "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/postfx/MasonPost.java"
 check_abi "atmosphere" "$HERE/native/kernels/include/mason/atmosphere.h" MATM_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/atmosphere/MasonAtmosphere.java"
 # Dynamic lights (mlt_*, #131: selection, the light block, point shadows, sun cascades, bounce light).
@@ -234,13 +240,11 @@ check_abi "replication" "$HERE/native/kernels/include/mason/replication.h" MRP_A
 # Settings (mst_*, #138: typed values with defaults and ranges, the JSON file, what changed).
 check_abi "settings" "$HERE/native/kernels/include/mason/settings.h" MST_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/settings/SettingsStore.java"
-# Compute kernels (mcp_*), the VRAM policy (mvr_*), GPU culling (mcl_*) and the GPU particles' kernels (mpg_*).
+# Compute kernels (mcp_*), the VRAM policy (mvr_*), and the GPU particles' kernels (mpg_*).
 check_abi "compute kernels" "$HERE/native/kernels/include/mason/compute.h" MCP_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/compute/ComputeKernel.java"
 check_abi "VRAM policy" "$HERE/native/kernels/include/mason/vram.h" MVR_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/vram/VramPolicy.java"
-check_abi "GPU culling" "$HERE/native/kernels/include/mason/cull.h" MCL_ABI_VERSION \
-  "$HERE/../engine-voxel/src/test/java/com/openmason/engine/voxel/terrain/frozen/MmsGpuCuller.java"
 # The terrain pass (mtr_*, #145: regions, the cube pass, LOD nodes, their draw calls).
 check_abi "terrain" "$HERE/native/kernels/include/mason/terrain.h" MTR_ABI_VERSION \
   "$HERE/../engine-voxel/src/main/java/com/openmason/engine/voxel/terrain/MasonTerrain.java"
@@ -262,6 +266,9 @@ check_abi "volume inputs" "$HERE/native/kernels/include/mason/volume_inputs.h" M
 # Tile arrays (mta_*, #189: block face images -> texture-array layers and the table that says which face has which).
 check_abi "tile array" "$HERE/native/kernels/include/mason/tile_array.h" MTA_ABI_VERSION \
   "$HERE/../engine-voxel/src/main/java/com/openmason/engine/voxel/tiles/BlockTiles.java"
+# Block stamps (mbs_*, #219: a block's model as the faces the native mesher places, and the meshes that show one block).
+check_abi "block stamps" "$HERE/native/kernels/include/mason/stamp.h" MBS_ABI_VERSION \
+  "$HERE/../engine-voxel/src/main/java/com/openmason/engine/voxel/stamp/BlockStamps.java"
 check_abi "particles" "$HERE/native/kernels/include/mason/particles.h" MFX_ABI_VERSION \
   "$HERE/../engine-core/src/main/java/com/openmason/engine/rendering/particles/wire/ParticleApi.java"
 

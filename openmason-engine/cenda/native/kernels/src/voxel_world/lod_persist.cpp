@@ -46,6 +46,30 @@ std::filesystem::path upath(const std::string& utf8) {
 
 } // namespace
 
+std::filesystem::path store_path(const cv_lod* L) { return upath(L->dir); }
+
+std::vector<uint8_t> read_file(const cv_lod* L, const char* name) {
+    std::ifstream in(store_path(L) / name, std::ios::binary);
+    if (!in) return {};
+    return std::vector<uint8_t>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+}
+
+// Through a temporary file, so that a crash leaves the old one.
+bool write_file(const cv_lod* L, const char* name, const std::vector<uint8_t>& bytes) {
+    const std::filesystem::path file = store_path(L) / name;
+    std::filesystem::path tmp = file;
+    tmp += ".tmp";
+    {
+        std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
+        out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+        out.flush();
+        if (!out) return false;
+    }
+    std::error_code ec;
+    std::filesystem::rename(tmp, file, ec);
+    return !ec;
+}
+
 // CV_OK, or CV_ERR_CORRUPT (mismatch, message set) / CV_ERR_IO.
 int32_t open_meta(cv_lod* L, bool reset_on_mismatch) {
     namespace fs = std::filesystem;
@@ -71,6 +95,7 @@ int32_t open_meta(cv_lod* L, bool reset_on_mismatch) {
             for (int lv = 0; lv < kLevels; ++lv) {
                 fs::remove_all(upath(L->dir) / ("l" + std::to_string(lv)), ec);
             }
+            fs::remove(upath(L->dir) / "explored.bin", ec);
         }
     }
     if (write) {

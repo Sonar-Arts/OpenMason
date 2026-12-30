@@ -47,7 +47,13 @@ struct FormatInfo {
     int32_t stride;   // bytes a vertex; a pulled quad counts as 4
     bool pulled;
     float scale;      // attribute 5's w: the position unit, or the tag the shaders pick the decoder by
-    int64_t y_shift;  // added to the region's y (COMPACT20 stores y around 512)
+    int64_t y_shift;  // added to the region's y (stamps store y around 512)
+};
+// Vertex formats of the regions.
+enum : int32_t {
+    kStampVertices = 0,  // 20 bytes a vertex, fixed point: blocks that are not cubes
+    kCubeQuads = 1,      // pulled: cube faces
+    kWaterQuads = 2      // pulled: water
 };
 const FormatInfo& format_info(int32_t format);
 
@@ -58,23 +64,21 @@ struct DrawBatch {
     std::vector<gl::GLint> bases;
 
     void clear();
-    void add(const mcl_mesh& record, int32_t index_bytes);
-    void draw(gl::GLenum index_type) const;
+    void add(const mcl_mesh& record);
+    void draw() const;
     [[nodiscard]] int32_t size() const { return static_cast<int32_t>(counts.size()); }
 };
 
 }  // namespace mason::terrain
 
-// One mesh in a region (the C ABI's opaque handle). What listing one reads comes first: thousands are listed a frame.
+// One mesh in a region. What listing one reads comes first: thousands are listed a frame.
 struct mtr_mesh {
     mason::terrain::Region* region = nullptr;
     int32_t first_vertex = 0;
-    int32_t first_index = 0;
     int32_t index_count = 0;
     int32_t commands = 1;         // more for quads past what one draw's indices reach
     const void* owner = nullptr;  // the host's, for deciding what draws
     mason::terrain::Segment* vertices = nullptr;
-    mason::terrain::Segment* indices = nullptr;  // null: quads
     mason::terrain::Box box{};
     int32_t live_index = 0;
 };
@@ -95,14 +99,13 @@ private:
 
 class Region {
 public:
-    Region(Context& context, MeshPool& pool, int32_t format, int32_t index_bytes, const mvr_arena& policy,
-           const cenda::Int3& key, const Origin& corner);
+    Region(Context& context, MeshPool& pool, int32_t format, const mvr_arena& policy, const cenda::Int3& key, const Origin& corner);
     ~Region();
     Region(const Region&) = delete;
     Region& operator=(const Region&) = delete;
 
-    mtr_mesh* add(const void* vertices, int32_t vertex_count, const void* indices, int32_t index_count,
-                  const Box& box, const void* owner);
+    // Quads of 4 vertices.
+    mtr_mesh* add(const void* vertices, int32_t vertex_count, const Box& box, const void* owner);
     void remove(mtr_mesh* mesh);
     bool trim();
 
@@ -118,25 +121,18 @@ public:
     [[nodiscard]] int32_t version() const { return version_; }
     void append(const mtr_mesh& mesh, DrawBatch& batch) const;
     [[nodiscard]] int64_t generation() const {
-        return (static_cast<int64_t>(vertices_.generation()) << 32) | (indices_ != nullptr ? indices_->generation() : 0);
+        return vertices_.generation();
     }
     // Changes whenever a mesh comes, goes or moves.
-    [[nodiscard]] std::pair<int32_t, int32_t> layout() const {
-        return {vertices_.layout().revision(), indices_ != nullptr ? indices_->layout().revision() : 0};
-    }
+    [[nodiscard]] int32_t layout() const { return vertices_.layout().revision(); }
 
     [[nodiscard]] bool empty() const { return meshes_.empty(); }
     [[nodiscard]] int32_t mesh_count() const { return static_cast<int32_t>(meshes_.size()); }
     [[nodiscard]] int32_t command_count() const { return commands_; }
-    [[nodiscard]] int64_t index_count() const { return indices_live_; }
     [[nodiscard]] int64_t bytes() const;
-    [[nodiscard]] int64_t used_bytes() const;
-    [[nodiscard]] int64_t copied_bytes() const;
-    [[nodiscard]] gl::GLenum index_type() const { return index_bytes_ == 4 ? gl::UNSIGNED_INT : gl::UNSIGNED_SHORT; }
     [[nodiscard]] const cenda::Int3& key() const { return key_; }
     [[nodiscard]] const Origin& corner() const { return corner_; }
     [[nodiscard]] const Context& context() const { return context_; }
-    void info(const mtr_mesh& mesh, int64_t out[6]) const;
 
     // Which draw list the region is in, and where.
     uint64_t listed = 0;
@@ -155,20 +151,17 @@ private:
     MeshPool& pool_;
     const FormatInfo& format_;
     int32_t format_id_;
-    int32_t index_bytes_;  // of the element buffer in use
     cenda::Int3 key_;
     Origin corner_;
     BufferArena vertices_;
-    std::unique_ptr<BufferArena> indices_;
     std::vector<mtr_mesh*> meshes_;
     int32_t commands_ = 0;
-    int64_t indices_live_ = 0;
     int32_t version_ = 0;
     int64_t followed_ = 0;
 
     std::vector<mcl_mesh> records_;
     std::vector<const mtr_mesh*> record_meshes_;
-    std::pair<int32_t, int32_t> records_layout_{-1, -1};
+    int32_t records_layout_ = -1;
 
     gl::GLuint vertex_array_ = 0;
     gl::GLuint quad_texture_ = 0;
@@ -184,16 +177,15 @@ void end_draws(const Context& context);
 // Regions of one format by key.
 class RegionSet {
 public:
-    RegionSet(Context& context, int32_t format, int32_t index_bytes, int32_t pool);
+    RegionSet(Context& context, int32_t format, int32_t pool);
 
     mtr_mesh* add(const cenda::Int3& key, const Origin& corner, const void* vertices, int32_t vertex_count,
-                  const void* indices, int32_t index_count, const Box& box, const void* owner);
+                  const Box& box, const void* owner);
     // Frees empty regions, then trims one.
     void trim();
     void clear();
 
     [[nodiscard]] const std::vector<Region*>& regions() const { return list_; }
-    [[nodiscard]] int32_t index_bytes() const { return index_bytes_; }
     [[nodiscard]] int32_t format() const { return format_; }
     [[nodiscard]] Context& context() const { return context_; }
 
@@ -201,7 +193,6 @@ private:
     Context& context_;
     MeshPool pool_;  // outlives the regions
     int32_t format_;
-    int32_t index_bytes_;
     mvr_arena policy_{};
     std::unordered_map<cenda::Int3, std::unique_ptr<Region>, cenda::Int3Hash> by_key_;
     std::vector<Region*> list_;
@@ -214,7 +205,6 @@ public:
     void clear();
     void add(mtr_mesh* mesh);
     void remove(const mtr_mesh* mesh);
-    void sort_near_to_far(const double eye[3]);
     // One multi-draw per region. Adds to the two counters.
     void draw(const Origin& origin, int32_t& draws, int32_t& commands);
     [[nodiscard]] bool empty() const { return used_ == 0; }
@@ -224,8 +214,7 @@ private:
         Region* region = nullptr;
         std::vector<const mtr_mesh*> meshes;
         DrawBatch commands;
-        std::pair<int32_t, int32_t> layout{-1, -1};  // of the region, when they were written
-        double distance = 0;
+        int32_t layout = -1;  // of the region, when they were written
     };
     static void write_commands(Group& group);
 

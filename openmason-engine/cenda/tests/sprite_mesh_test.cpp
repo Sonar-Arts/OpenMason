@@ -634,6 +634,45 @@ void test_frozen_half_turn() {
     CHECK(cases == 10);
 }
 
+// The model of a mesh: every quad a face of the one material, showing exactly the texels it lies on.
+void test_write() {
+    const std::array<uint32_t, 8> argb = {0xFF000000, 0xFF000000, 0, 0, 0xFF000000, 0, 0, 0};
+    co_sprite_mesh_params p{};
+    CHECK(co_sprite_mesh_default_params(&p) == CO_OK);
+    p.pixel_size_x = p.pixel_size_y = 0.5f;
+    CHECK(co_sprite_mesh_centre(&p, 4, 2, 0.25f, 1.0f) == CO_OK && p.origin_x == 1.0f && p.origin_y == 0.25f);
+    co_sprite_mesh* m = co_sprite_mesh_build(argb.data(), 4, 2, &p);
+    co_sprite_mesh_info info{};
+    co_sprite_mesh_info_get(m, &info);
+    const uint8_t png[4] = {1, 2, 3, 4};  // kept as it is
+    co_bytes* bytes = co_sprite_mesh_write(m, "  ", "CUTOUT", png, 4);
+    CHECK(bytes != nullptr);
+    co_doc* doc = co_doc_read(co_bytes_data(bytes), co_bytes_size(bytes), nullptr);
+    CHECK(doc != nullptr);
+    if (doc != nullptr) {
+        CHECK(std::string(co_doc_get_string(doc, CO_FIELD_OBJECT_NAME)) == "sprite");
+        co_material material{};
+        CHECK(co_doc_materials_get(doc, &material, 1) == 1);
+        CHECK(material.material_id == CO_SPRITE_MATERIAL && std::string(material.render_layer) == "CUTOUT");
+        CHECK(std::string(material.texture_file) == CO_SPRITE_MATERIAL_FILE);
+        std::vector<co_face_mapping> faces(static_cast<size_t>(info.quad_count));
+        CHECK(co_doc_face_mappings_get(doc, faces.data(), info.quad_count) == info.quad_count);
+        const void* data = nullptr;
+        co_sprite_mesh_array(m, CO_SPRITE_A_QUAD_TEXELS, &data);
+        const auto* texels = static_cast<const int32_t*>(data);
+        for (size_t q = 0; q < faces.size(); q++) {
+            CHECK(faces[q].face_id == static_cast<int32_t>(q) && faces[q].material_id == CO_SPRITE_MATERIAL);
+            CHECK(faces[q].u0 * 4 == static_cast<float>(texels[q * 4]) && faces[q].v0 * 2 == static_cast<float>(texels[q * 4 + 1]));
+            CHECK(faces[q].u1 * 4 == static_cast<float>(texels[q * 4 + 2]) && faces[q].v1 * 2 == static_cast<float>(texels[q * 4 + 3]));
+        }
+    }
+    co_doc_destroy(doc);
+    co_bytes_destroy(bytes);
+    CHECK(co_sprite_mesh_write(m, "x", "OPAQUE", nullptr, 0) == nullptr && co_last_error()[0] != '\0');
+    CHECK(co_sprite_mesh_write(nullptr, "x", "OPAQUE", png, 4) == nullptr);
+    co_sprite_mesh_destroy(m);
+}
+
 }  // namespace
 
 // ---- transitions ----------------------------------------------------------------------------------------------------
@@ -764,6 +803,7 @@ int main() {
     test_alpha_threshold();
     test_sprite_voxels_layout();
     test_errors();
+    test_write();
     test_frozen_half_turn();
     if (failures != 0) {
         std::fprintf(stderr, "sprite_mesh: %d check(s) failed\n", failures);

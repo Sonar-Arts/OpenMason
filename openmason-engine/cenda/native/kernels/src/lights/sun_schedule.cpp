@@ -5,20 +5,12 @@
 // x*x' + (y*y' + z*z'), a length sqrt(x*x + (y*y + z*z)).
 
 #include "lights_internal.hpp"
+#include "sun.hpp"
 
 #include <algorithm>
 #include <new>
 
 using namespace mason::lights;
-
-struct mlt_sun {
-    mlt_sun_settings settings{};
-    float key[3] = {0.0f, 0.0f, 0.0f};  // last normalized key direction (zero before the first frame)
-    bool full = true;
-    int64_t frame = 0;
-    double last_anchor[MLT_MAX_CASCADES][3] = {};
-    float last_forward[MLT_MAX_CASCADES][3] = {};
-};
 
 namespace {
 
@@ -134,6 +126,7 @@ int32_t mlt_sun_schedule(mlt_sun* sun, const mlt_sun_frame* frame, mlt_sun_plan*
         }
         plan.update[i] = update ? 1 : 0;
         if (update) {
+            sun->due[i] = true;
             for (int c = 0; c < 3; c++) {
                 sun->last_anchor[i][c] = a[c];
                 sun->last_forward[i][c] = f[c];

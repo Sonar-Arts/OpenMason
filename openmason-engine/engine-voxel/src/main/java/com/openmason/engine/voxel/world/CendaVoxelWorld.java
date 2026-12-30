@@ -65,6 +65,7 @@ public final class CendaVoxelWorld {
     static final long LOD_POLICY_BYTES = 32;
     static final long LOD_VIEWER_BYTES = 24;
     static final long LOD_BUDGET_BYTES = 32;
+    static final long LOD_SOURCE_BYTES = 32;
     static final long LOD_EVENT_BYTES = 40;
     static final long LOD_MESH_BYTES = 128;
     static final long LOD_STATS_BYTES = 192;
@@ -179,6 +180,7 @@ public final class CendaVoxelWorld {
     static final MethodHandle LOD_READ_NODE;
     static final MethodHandle LOD_BUILD_MESH;
     static final MethodHandle LOD_WAIT_IDLE;
+    static final MethodHandle LOD_SET_SOURCE;
     static final MethodHandle LOD_FLUSH;
     static final MethodHandle LOD_STATS_GET;
     // region store (#120)
@@ -316,6 +318,7 @@ public final class CendaVoxelWorld {
             FunctionDescriptor.of(I32, ADDR, I32, I64, I64, I64, ADDR, ADDR, ADDR));
         LOD_BUILD_MESH = optional("cv_lod_build_mesh", FunctionDescriptor.of(I32, ADDR, I32, I64, I64, I64, ADDR));
         LOD_WAIT_IDLE = optional("cv_lod_wait_idle", FunctionDescriptor.of(I32, ADDR));
+        LOD_SET_SOURCE = optional("cv_lod_set_source", FunctionDescriptor.of(I32, ADDR, ADDR));
         LOD_FLUSH = optional("cv_lod_flush", FunctionDescriptor.of(I32, ADDR));
         LOD_STATS_GET = optional("cv_lod_stats_get", FunctionDescriptor.ofVoid(ADDR, ADDR));
 

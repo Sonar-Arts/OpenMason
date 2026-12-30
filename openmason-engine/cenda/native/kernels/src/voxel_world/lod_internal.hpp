@@ -1,10 +1,12 @@
 // Private structures of the octree LOD (cv_lod_*, OpenMason #122 / Phase 5; contract in voxel_world.h "LOD").
 // lod_data.cpp: node data (classification, level-0 sources, downsampling, digests, records, cache);
-// lod_mesh.cpp: node meshes (LODQUAD16 node mode, greedy, boundary cover rule);
+// lod_mesh.cpp: node meshes (LODQUAD16, greedy, boundary cover rule);
+// lod_surface_mesh.cpp: heightfield meshes and cells of unexplored land;
 // the cv_lod object (struct cv_lod + the runtime's shared types / declarations: lod_runtime.hpp), by concern:
 //  - lod.cpp: lifecycle (cv_lod_create / cv_lod_destroy) + the cv_lod_* C ABI (cv_lod_tick: lod_owner.cpp);
 //  - lod_sources.cpp: block classification, the per-level node stores, level-0 sources (loaded cubes, the cube
 //    store, column facts), node reads / rebuilds and prepares (data + mesh);
+//  - lod_surface.cpp: the source of unexplored land: grids wanted, sampled, repeated and kept, explored columns;
 //  - lod_dirty.cpp: dirty propagation, held notes, the revision watch (scanner), the worker threads;
 //  - lod_persist.cpp: the store meta ("lod.meta") + the deferred dirty set ("deferred.bin");
 //  - lod_select.cpp: the selection (Selector) + the planner thread and its state;
@@ -100,6 +102,7 @@ struct NodeData {
     NodeKey key;
     bool complete = false;
     bool uniform = false;
+    bool estimate = false;           // some of it comes from the generator's surface: drawn, never persisted
     uint16_t uniform_id = 0;
     uint8_t uniform_cell = 0;
     uint64_t digest = 0;
@@ -153,6 +156,7 @@ public:
     NodePtr get(const NodeKey& k, uint64_t* tag = nullptr);
     void put(const NodeKey& k, NodePtr d, uint64_t tag = 0);
     void erase(const NodeKey& k);
+    void erase_unexplored();   // estimates and incomplete nodes
     size_t bytes() const;
     size_t count() const;
     void set_cap(size_t cap) {
@@ -214,7 +218,32 @@ struct FaceLookup {
 void mesh_node(const NodeData& node, const NodeData* const* nb, bool below_solid, int cover_levels,
                const FaceLookup& faces, MeshBuild& out);
 
-// LODQUAD16 node mode (voxel_world.h MESHES; Java twin MmsLodQuadCodec node mode).
+// ---- unexplored land -------------------------------------------------------------------------------------------
+// The generator's surface over one footprint (cv_generator.lod_surface): (32 + 2)^2 columns with a margin of one cell.
+struct SurfaceGrid {
+    std::vector<cv_lod_column> columns;
+    std::vector<cv_lod_box> boxes;
+    uint32_t flags = 0;        // CV_LOD_SURFACE_* it was asked for with
+    int64_t high = 0;          // y above the highest thing in it
+    uint64_t digest = 0;
+    size_t bytes() const { return sizeof(SurfaceGrid) + columns.capacity() * sizeof(cv_lod_column) + boxes.capacity() * sizeof(cv_lod_box); }
+};
+using GridPtr = std::shared_ptr<const SurfaceGrid>;
+constexpr size_t kGridColumns = static_cast<size_t>(kEdge + 2) * static_cast<size_t>(kEdge + 2);
+
+// Fills high and digest.
+void measure_surface(SurfaceGrid& g);
+// The heightfield mesh of the footprint under node k, on the one node of the stack that carries it (empty for the others).
+void mesh_surface(const SurfaceGrid& grid, const NodeKey& k, int64_t min_y, uint16_t fill, uint16_t fluid, const FaceLookup& faces,
+                  MeshBuild& out);
+// Node k's cells as the grid has them (an estimate).
+void node_from_surface(NodeData& out, const NodeKey& k, const SurfaceGrid& grid, int64_t min_y, int64_t max_y, uint16_t air, uint16_t fill,
+                       uint16_t fluid);
+// Record of a kept grid; decode answers CV_ERR_CORRUPT on anything malformed or belonging to another footprint.
+void encode_grid(const SurfaceGrid& g, const FootKey& f, std::vector<uint8_t>& out);
+int32_t decode_grid(const uint8_t* p, size_t n, const FootKey& f, SurfaceGrid& out);
+
+// LODQUAD16 (voxel_world.h MESHES; decoded by the host's shaders).
 constexpr int kNodeXzBias = 8;
 constexpr int kNodeYBias = 1024;
 inline uint32_t node_word0(int x, int y, int z, int face) {

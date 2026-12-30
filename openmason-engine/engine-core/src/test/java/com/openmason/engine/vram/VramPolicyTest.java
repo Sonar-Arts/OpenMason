@@ -13,7 +13,7 @@ class VramPolicyTest {
     @Test
     void everyFieldOfAnArenaArrives() {
         assertEquals(new VramArenaPolicy(2 << 20, 64 << 10, 1.5, 0.125, 4, 0.4, true), VramPolicy.arena(Pool.CUBE_MESH));
-        assertEquals(new VramArenaPolicy(16 << 10, 24 << 10, 1.5, 0.125, 4, 0.4, true), VramPolicy.arena(Pool.LOD_WATER));
+        assertEquals(new VramArenaPolicy(128 << 10, 48 << 10, 1.5, 0.125, 4, 0.4, true), VramPolicy.arena(Pool.LOD_TERRAIN));
         assertEquals(new VramArenaPolicy(640 << 10, 48 << 10, 1.75, 0.25, 4, 0, false), VramPolicy.plainArena());
         assertThrows(IllegalArgumentException.class, () -> VramPolicy.arena(Pool.STAGING), "a ring, not an arena");
     }

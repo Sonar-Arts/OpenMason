@@ -59,18 +59,6 @@ class RenderOriginTest {
         assertEquals(-1f, RenderOrigin.relativeY(-385L));
     }
 
-    /** The column-world compatibility entry point keeps Y pinned at 0. */
-    @Test
-    @SuppressWarnings("deprecation")
-    void columnCompatibilityUpdateLeavesYAlone() {
-        RenderOrigin.update(0.0, 500.0, 0.0);
-        RenderOrigin.update(FAR_X, FAR_Z);
-        assertEquals(0L, RenderOrigin.blockY());
-        Vector3f out = RenderOrigin.toRender(new Vector3f(FAR_X, 91.5f, FAR_Z), new Vector3f());
-        assertEquals(91.5f, out.y);
-        assertEquals((float) (FAR_X - RenderOrigin.blockX()), out.x);
-    }
-
     /** relative(long) is an exact long subtraction: no rounding anywhere near the camera, at any magnitude. */
     @Test
     void relativeBlockPointsAreExactAtPlusMinus2To40() {
@@ -126,20 +114,6 @@ class RenderOriginTest {
         assertEquals(far.x, farBack.x);
         assertEquals(far.y, farBack.y);
         assertEquals(far.z, farBack.z);
-    }
-
-    /** Registered origin buffers bake to the exact camera-relative origin (long + fraction). */
-    @Test
-    void bakedOriginsAreExactCameraRelative() {
-        RenderOrigin.update((double) -P40 + 100.0, 700.0, (double) P40 * 8 - 5.0);
-        float[] out = RenderOrigin.baked(-P40 + 256, 768, P40 * 8 - 256, 0, 0, 0, -1f, new float[4]);
-        assertEquals(256f - 64f, out[0]);
-        assertEquals(768f - 640f, out[1]);
-        assertEquals(-256f + 64f, out[2]);
-        assertEquals(-1f, out[3]);
-        out = RenderOrigin.baked(0, 0, 0, 0.5, 0.25, 0.125, 1f, new float[4]);
-        assertEquals((float) (P40 - 64 + 0.5), out[0], "far from zero the float rounds once, sanely");
-        assertEquals(-640f + 0.25f, out[1]);
     }
 
     /**

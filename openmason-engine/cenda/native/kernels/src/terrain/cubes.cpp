@@ -250,10 +250,10 @@ struct mtr_cubes {
     mtr_cubes(Context& c, const mtr_cubes_desc& d)
         : context(c),
           desc(d),
-          layers{{c, MTR_QUAD16, 0, MVR_CUBE_MESH},
-                 {c, MTR_WATERQUAD16, 0, MVR_CUBE_WATER},
-                 {c, MTR_COMPACT20, 0, MVR_CUBE_STAMP},
-                 {c, MTR_QUAD16, 0, MVR_CUBE_MESH}},
+          layers{{c, kCubeQuads, MVR_CUBE_MESH},
+                 {c, kWaterQuads, MVR_CUBE_WATER},
+                 {c, kStampVertices, MVR_CUBE_STAMP},
+                 {c, kCubeQuads, MVR_CUBE_MESH}},
           resident(static_cast<size_t>(d.max_cube_y - d.min_cube_y)),
           proxies(d.max_proxies) {}
     ~mtr_cubes() { mcl_destroy(culler); }
@@ -385,7 +385,7 @@ bool mtr_cubes::accept(const cv_gpu_mesh& m, bool ready) {
     const Origin corner{key.x * kRegionBlocks, key.y * kRegionBlocks, key.z * kRegionBlocks};
     auto place = [&](int32_t layer, const uint8_t* vertices, int32_t count, const Box& b, mtr_mesh*& out) {
         if (count <= 0) return true;
-        out = layers[layer].add(key, corner, vertices, count, nullptr, 0, b, &c);
+        out = layers[layer].add(key, corner, vertices, count, b, &c);
         return out != nullptr;
     };
     bool ok = place(MTR_LAYER_SOLID, m.quad16[0], m.quad_count[0] * 4, box, c.opaque)
@@ -608,12 +608,12 @@ void mtr_cubes::draw_solid(const float projection[16], const Origin& from, bool 
                 for (size_t i = 0; i < records.size(); i++) {
                     if (draws(*static_cast<const Cube*>(meshes[i]->owner))
                         && frustum.sees(corner, records[i].min, records[i].max)) {
-                        batch.add(records[i], 2);
+                        batch.add(records[i]);
                     }
                 }
                 if (batch.size() == 0) continue;
                 r->bind(from);
-                batch.draw(r->index_type());
+                batch.draw();
                 frame.draws++;
                 frame.commands += batch.size();
             }
@@ -675,7 +675,7 @@ int32_t mtr_cubes::cull_and_draw(const Origin& from, Draws draws) {
         for (size_t i = 0; i < regions.size(); i++) {
             if (region_commands[i] <= 0) continue;
             regions[i]->bind(from);
-            mcl_draw(culler, regions[i]->cull_state(), regions[i]->index_type());
+            mcl_draw(culler, regions[i]->cull_state(), gl::UNSIGNED_SHORT);
         }
     });
     mcl_end_draw(culler);

@@ -112,7 +112,7 @@ void finalize(NodeData& d) {
             std::vector<uint8_t>().swap(d.cells);
         }
     }
-    const uint64_t seed = (static_cast<uint64_t>(d.key.level) << 8) | (d.complete ? 1u : 0u);
+    const uint64_t seed = (static_cast<uint64_t>(d.key.level) << 8) | (d.complete ? 1u : 0u) | (d.estimate ? 2u : 0u);
     uint64_t h;
     if (d.uniform) {
         const uint64_t v = (uint64_t{1} << 40) | (static_cast<uint64_t>(d.uniform_cell) << 16) | d.uniform_id;
@@ -170,6 +170,7 @@ void node_downsample(NodeData& out, const NodeKey& key, const NodePtr* children,
         const NodeData* c = children[i].get();
         out.child_digest[i] = c != nullptr ? c->digest : 0;
         if (c == nullptr || !c->complete) complete = false;
+        if (c != nullptr && c->estimate) out.estimate = true;
         if (c == nullptr || !c->uniform) all_uniform = false;
     }
     out.complete = complete;
@@ -477,6 +478,19 @@ void NodeCache::erase(const NodeKey& k) {
     bytes_ -= it->second.d->bytes();
     lru_.erase(it->second.it);
     map_.erase(it);
+}
+
+void NodeCache::erase_unexplored() {
+    std::lock_guard<std::mutex> g(m_);
+    for (auto it = map_.begin(); it != map_.end();) {
+        if (it->second.d->complete && !it->second.d->estimate) {
+            ++it;
+            continue;
+        }
+        bytes_ -= it->second.d->bytes();
+        lru_.erase(it->second.it);
+        it = map_.erase(it);
+    }
 }
 
 size_t NodeCache::bytes() const {

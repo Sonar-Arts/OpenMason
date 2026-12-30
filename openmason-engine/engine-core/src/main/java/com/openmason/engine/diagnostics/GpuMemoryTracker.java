@@ -21,8 +21,6 @@ public final class GpuMemoryTracker {
     public enum Category {
         /** Active chunk meshes uploaded to GPU and currently bound to a renderable. */
         CHUNK_MESH,
-        /** Buffers sitting idle in MmsBufferPool (allocated, not in use). */
-        BUFFER_POOL_IDLE,
         /** Texture atlas + mipmaps. */
         TEXTURE_ATLAS,
         /** Entity/model meshes (cow, drops, etc.). */

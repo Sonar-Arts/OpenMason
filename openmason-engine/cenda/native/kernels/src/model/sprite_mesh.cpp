@@ -3,6 +3,8 @@
 #include "model_internal.hpp"
 #include "cenda/sprite_mesh.h"
 
+#include "omformat/omo.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -11,6 +13,7 @@
 #include <exception>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <vector>
 
@@ -409,6 +412,55 @@ co_sprite_mesh* co_sprite_mesh_build_transition(const co_sprite_transition* tran
 }
 
 void co_sprite_mesh_destroy(co_sprite_mesh* m) { delete m; }
+
+int32_t co_sprite_mesh_centre(co_sprite_mesh_params* params, int32_t width, int32_t height, float right, float up) {
+    if (params == nullptr) return fail(CO_ERR_ARG, "co_sprite_mesh_centre: null argument");
+    params->origin_x = (static_cast<float>(width) * params->pixel_size_x) / 2.0f + params->pixel_size_x / 2.0f - right;
+    params->origin_y = -(static_cast<float>(height) * params->pixel_size_y) / 2.0f - params->pixel_size_y / 2.0f + up;
+    clear_error();
+    return CO_OK;
+}
+
+co_bytes* co_sprite_mesh_write(const co_sprite_mesh* m, const char* name, const char* render_layer, const uint8_t* png,
+                               int64_t png_size) {
+    namespace omo = cenda::omformat::omo;
+    if (m == nullptr || render_layer == nullptr || png == nullptr || png_size <= 0) {
+        fail(CO_ERR_ARG, "co_sprite_mesh_write: a mesh, a render layer and a picture are needed");
+        return nullptr;
+    }
+    return guarded("co_sprite_mesh_write", [&]() -> co_bytes* {
+        omo::Document d;
+        const std::string_view given = name == nullptr ? std::string_view() : std::string_view(name);
+        d.object_name = given.find_first_not_of(" \t\r\n") == std::string_view::npos ? "sprite" : std::string(given);
+        omo::Mesh mesh;
+        mesh.vertices = m->positions;
+        mesh.tex_coords = m->uvs;
+        mesh.indices = m->indices;
+        mesh.triangle_to_face_id = m->tri_faces;
+        mesh.uv_mode = "FLAT";
+        d.mesh = std::move(mesh);
+        omo::FaceTextures faces;
+        const auto w = static_cast<float>(m->width), h = static_cast<float>(m->height);
+        for (size_t q = 0; q < m->quad_dirs.size(); ++q) {
+            const auto at = [&](size_t i) { return static_cast<float>(m->texels[q * 4 + i]); };
+            faces.mappings.push_back({static_cast<int32_t>(q), CO_SPRITE_MATERIAL, at(0) / w, at(1) / h, at(2) / w, at(3) / h,
+                                      0, false});
+        }
+        omo::Material material;
+        material.material_id = CO_SPRITE_MATERIAL;
+        material.name = d.object_name;
+        material.texture_file = CO_SPRITE_MATERIAL_FILE;
+        material.render_layer = render_layer;
+        faces.materials.push_back(std::move(material));
+        d.face_textures = std::move(faces);
+        const auto* bytes = reinterpret_cast<const std::byte*>(png);
+        d.images.push_back({CO_SPRITE_MATERIAL_FILE, {bytes, bytes + png_size}});
+        auto out = std::make_unique<co_bytes>();
+        out->data = omo::write(d);
+        clear_error();
+        return out.release();
+    });
+}
 
 int32_t co_sprite_mesh_info_get(const co_sprite_mesh* m, co_sprite_mesh_info* out) {
     if (m == nullptr || out == nullptr) return fail(CO_ERR_ARG, "co_sprite_mesh_info_get: null argument");

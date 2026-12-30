@@ -3,9 +3,6 @@ package com.openmason.engine.rendering.shaders;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.util.LinkedHashSet;
-import java.util.Set;
 
 /**
  * Loads GLSL shader source files from the classpath, resolving {@code #include} directives.
@@ -19,7 +16,9 @@ import java.util.Set;
  * <pre>{@code #include "/shaders/shadow/csm_functions.glsl"}</pre>
  *
  * <p>GLSL has no include mechanism of its own, so this is a plain textual splice performed before the
- * source reaches the driver. Paths are absolute classpath locations; include cycles are rejected.</p>
+ * source reaches the driver. Paths are absolute classpath locations; include cycles are rejected. The native library does
+ * it ({@code mason/program.h}) and remembers where every line came from, so {@link ShaderProgram} and the native passes
+ * report a compile error with the file and line it is in. This class reads the files.</p>
  *
  * <h2>Shaders outside the engine</h2>
  *
@@ -35,8 +34,6 @@ import java.util.Set;
  * tool shader can include the shared engine snippets by path.</p>
  */
 public final class ShaderResourceLoader {
-
-    private static final String INCLUDE_DIRECTIVE = "#include";
 
     /**
      * Opens a classpath resource from the caller's module.
@@ -75,57 +72,15 @@ public final class ShaderResourceLoader {
      * @throws IllegalStateException if the includes form a cycle
      */
     public static String load(String resourcePath, ResourceOpener opener) {
-        return resolve(resourcePath, opener, new LinkedHashSet<>());
+        return MasonPrograms.splice(resourcePath, path -> read(path, opener));
     }
 
-    private static String resolve(String resourcePath, ResourceOpener opener, Set<String> includeChain) {
-        if (!includeChain.add(resourcePath)) {
-            throw new IllegalStateException(
-                    "Cyclic shader #include: " + String.join(" -> ", includeChain) + " -> " + resourcePath);
-        }
-        StringBuilder resolved = new StringBuilder();
-        String[] lines = read(resourcePath, opener).split("\n", -1);
-        for (int i = 0; i < lines.length; i++) {
-            if (i > 0) {
-                resolved.append('\n');
-            }
-            String included = includedPath(lines[i]);
-            if (included == null) {
-                resolved.append(lines[i]);
-            } else {
-                // The included file ends with its own newline; the separator above supplies the
-                // line break, so drop it rather than opening a blank line at every splice.
-                resolved.append(stripTrailingNewline(resolve(included, opener, includeChain)));
-            }
-        }
-        includeChain.remove(resourcePath);
-        return resolved.toString();
-    }
-
-    private static String stripTrailingNewline(String text) {
-        return text.endsWith("\n") ? text.substring(0, text.length() - 1) : text;
-    }
-
-    /** The quoted path of an {@code #include} line, or null if this is not an include directive. */
-    private static String includedPath(String line) {
-        String trimmed = line.trim();
-        if (!trimmed.startsWith(INCLUDE_DIRECTIVE)) {
-            return null;
-        }
-        int open = trimmed.indexOf('"');
-        int close = trimmed.lastIndexOf('"');
-        if (open < 0 || close <= open) {
-            throw new IllegalStateException("Malformed shader #include (expected a quoted path): " + trimmed);
-        }
-        return trimmed.substring(open + 1, close);
-    }
-
-    private static String read(String resourcePath, ResourceOpener opener) {
+    private static byte[] read(String resourcePath, ResourceOpener opener) {
         try (InputStream inputStream = openWithEngineFallback(resourcePath, opener)) {
             if (inputStream == null) {
                 throw new IOException("Shader resource not found: " + resourcePath);
             }
-            return new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
+            return inputStream.readAllBytes();
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to load shader resource: " + resourcePath, e);
         }

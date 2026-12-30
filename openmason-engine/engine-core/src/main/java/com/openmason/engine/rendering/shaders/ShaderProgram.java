@@ -4,18 +4,17 @@ import org.joml.Matrix4f;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import org.lwjgl.system.MemoryStack;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
-import static org.lwjgl.opengl.GL20.*;
 
 /**
- * A linked GL program: compile, link, bind, set uniforms by name.
+ * A linked GL program: compile, link, bind, set uniforms by name. The native library does the work
+ * ({@code mason/program.h}); this class keeps what a name's location is, so that a uniform costs one call.
  *
  * <p>There are two ways to set a uniform, which can be mixed on one program:
  * <ul>
@@ -24,17 +23,24 @@ import static org.lwjgl.opengl.GL20.*;
  *   <li><b>Tolerant:</b> {@code setMat4/setVec3/setInt/...} look the name up on first use and do nothing for a uniform
  *       the driver reports as absent or optimised out.</li>
  * </ul>
+ * Both set the program that is bound. GL thread only.
+ *
+ * <p>A compile error names the file and line of a source from {@link ShaderResourceLoader}, however it was put together.
  */
 public class ShaderProgram {
 
-    private static final Logger LOGGER = Logger.getLogger(ShaderProgram.class.getName());
+    private static final Logger LOGGER = LoggerFactory.getLogger(ShaderProgram.class);
+
+    /** Where a matrix goes to be set. */
+    private static final MemorySegment MATRIX = Arena.global().allocate(16 * 4L, 16);
+
+    private static final int ABSENT = -1;
 
     private final int programId;
     /** False for a program somebody else linked and deletes ({@link #adopt}). */
     private final boolean owned;
-    private final Map<String, Integer> uniforms = new ConcurrentHashMap<>();
-    /** Names the driver reported absent; a program never relinks, so a miss is final. */
-    private final Set<String> missingUniforms = ConcurrentHashMap.newKeySet();
+    /** What the driver said of each name asked for; a program never relinks, so {@link #ABSENT} is final. */
+    private final Map<String, Integer> locations = new HashMap<>();
 
     private int vertexShaderId;
     private int fragmentShaderId;
@@ -42,10 +48,7 @@ public class ShaderProgram {
     private boolean deleted;
 
     public ShaderProgram() {
-        this(glCreateProgram(), true);
-        if (programId == 0) {
-            throw new RuntimeException("Could not create shader program");
-        }
+        this(MasonPrograms.create(), true);
     }
 
     private ShaderProgram(int programId, boolean owned) {
@@ -65,73 +68,46 @@ public class ShaderProgram {
 
     /** Compiles the vertex stage. */
     public void createVertexShader(String shaderCode) {
-        vertexShaderId = compile(shaderCode, GL_VERTEX_SHADER, "vertex");
+        vertexShaderId = compile(shaderCode, MasonPrograms.VERTEX);
     }
 
     /** Compiles the fragment stage. */
     public void createFragmentShader(String shaderCode) {
-        fragmentShaderId = compile(shaderCode, GL_FRAGMENT_SHADER, "fragment");
+        fragmentShaderId = compile(shaderCode, MasonPrograms.FRAGMENT);
     }
 
-    private static int compile(String code, int type, String stage) {
-        if (code == null || code.isBlank()) {
-            throw failed("Failed to create " + stage + " shader: its source is empty");
-        }
-        int id = glCreateShader(type);
-        if (id == 0) {
-            throw failed("Failed to create " + stage + " shader: no shader object");
-        }
-        glShaderSource(id, code);
-        glCompileShader(id);
-        if (glGetShaderi(id, GL_COMPILE_STATUS) == 0) {
-            String log = glGetShaderInfoLog(id, 1024);
-            glDeleteShader(id);
-            throw failed("Failed to create " + stage + " shader: compilation failed: " + log);
-        }
-        return id;
+    private static int compile(String code, int kind) {
+        int stage = MasonPrograms.stage(kind, code == null || code.isBlank() ? "" : code);
+        if (stage == 0) throw failed(MasonPrograms.why());
+        return stage;
     }
 
     private static RuntimeException failed(String message) {
-        LOGGER.severe(message);
+        LOGGER.error(message);
         return new RuntimeException(message);
     }
 
     /** Links the stages that were compiled. Their shader objects are gone afterwards. */
     public void link() {
         if (linked) {
-            LOGGER.log(Level.WARNING, "Shader program already linked (ID: {0})", programId);
+            LOGGER.warn("Shader program already linked (ID: {})", programId);
             return;
         }
-        int[] stages = {vertexShaderId, fragmentShaderId};
-        for (int id : stages) if (id != 0) glAttachShader(programId, id);
-        glLinkProgram(programId);
-        if (glGetProgrami(programId, GL_LINK_STATUS) == 0) {
-            throw failed("Failed to link shader program: " + glGetProgramInfoLog(programId, 1024));
-        }
-        for (int id : stages) {
-            if (id == 0) continue;
-            glDetachShader(programId, id);
-            glDeleteShader(id);
-        }
+        boolean ok = MasonPrograms.link(programId, vertexShaderId, fragmentShaderId);
         vertexShaderId = fragmentShaderId = 0;
-
-        glValidateProgram(programId);
-        if (glGetProgrami(programId, GL_VALIDATE_STATUS) == 0) {
-            LOGGER.log(Level.WARNING, "Shader program validation warning (ID: {0}): {1}",
-                    new Object[]{programId, glGetProgramInfoLog(programId, 1024)});
-        }
+        if (!ok) throw failed(MasonPrograms.why());
+        String against = MasonPrograms.validate(programId);
+        if (against != null) LOGGER.warn("Shader program validation warning (ID: {}): {}", programId, against);
         linked = true;
     }
 
     public void bind() {
-        if (!linked) {
-            LOGGER.log(Level.WARNING, "Attempting to bind unlinked shader program (ID: {0})", programId);
-        }
-        glUseProgram(programId);
+        if (!linked) LOGGER.warn("Attempting to bind unlinked shader program (ID: {})", programId);
+        MasonPrograms.use(programId);
     }
 
     public void unbind() {
-        glUseProgram(0);
+        MasonPrograms.use(0);
     }
 
     public int getProgramId() {
@@ -143,109 +119,111 @@ public class ShaderProgram {
     /** Looks {@code name} up, for {@code setUniform}. Warns when the program has no such uniform. */
     public void createUniform(String name) {
         if (name == null || name.isBlank()) {
-            LOGGER.warning("Attempted to register null or empty uniform name");
+            LOGGER.warn("Attempted to register null or empty uniform name");
             return;
         }
-        int location = glGetUniformLocation(programId, name.trim());
-        if (location < 0) {
-            LOGGER.log(Level.WARNING, "Could not find uniform: {0}", name);
-            return;
-        }
-        uniforms.put(name.trim(), location);
+        int location = MasonPrograms.location(programId, name.trim());
+        if (location < 0) LOGGER.warn("Could not find uniform: {}", name);
+        locations.put(name.trim(), location < 0 ? ABSENT : location);
     }
 
     /** The location of a uniform that was created or set before, else -1. */
     public int getUniformLocation(String name) {
-        return name == null ? -1 : uniforms.getOrDefault(name.trim(), -1);
+        return name == null ? ABSENT : locations.getOrDefault(name.trim(), ABSENT);
     }
 
-    private int location(String name) {
-        Integer location = name == null ? null : uniforms.get(name.trim());
-        if (location == null) {
-            throw failed("Failed to set uniform: '" + name + "' was not created (createUniform)");
-        }
+    private int strict(String name) {
+        int location = getUniformLocation(name);
+        if (location < 0) throw failed("Failed to set uniform: '" + name + "' was not created (createUniform)");
         return location;
     }
 
     public void setUniform(String name, int value) {
-        glUniform1i(location(name), value);
+        MasonPrograms.set(strict(name), value);
     }
 
     public void setUniform(String name, float value) {
-        glUniform1f(location(name), value);
+        MasonPrograms.set(strict(name), value);
     }
 
     public void setUniform(String name, boolean value) {
-        glUniform1i(location(name), value ? 1 : 0);
+        MasonPrograms.set(strict(name), value ? 1 : 0);
     }
 
     public void setUniform(String name, Vector2f value) {
-        glUniform2f(location(name), value.x, value.y);
+        MasonPrograms.set(strict(name), value.x, value.y);
     }
 
     public void setUniform(String name, Vector3f value) {
-        glUniform3f(location(name), value.x, value.y, value.z);
+        MasonPrograms.set(strict(name), value.x, value.y, value.z);
     }
 
     public void setUniform(String name, Vector4f value) {
-        glUniform4f(location(name), value.x, value.y, value.z, value.w);
+        MasonPrograms.set(strict(name), value.x, value.y, value.z, value.w);
     }
 
     public void setUniform(String name, Matrix4f value) {
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            glUniformMatrix4fv(location(name), false, value.get(stack.mallocFloat(16)));
-        }
+        set(strict(name), value);
+    }
+
+    private static void set(int location, Matrix4f value) {
+        value.getToAddress(MATRIX.address());
+        MasonPrograms.setMatrix(location, MATRIX);
     }
 
     // ------------------------------------------------------------------ uniforms, tolerant
 
-    /** Whether the program has {@code name}; asks the driver once. */
-    private boolean known(String name) {
-        if (uniforms.containsKey(name.trim())) return true;
-        if (missingUniforms.contains(name)) return false;
+    /** The uniform's location, or {@link #ABSENT}; asks the driver once. */
+    private int tolerant(String name) {
+        Integer location = locations.get(name.trim());
+        if (location != null) return location;
         createUniform(name);
-        if (uniforms.containsKey(name.trim())) return true;
-        missingUniforms.add(name);
-        return false;
+        return getUniformLocation(name);
     }
 
     public void setMat4(String name, Matrix4f matrix) {
-        if (known(name)) setUniform(name, matrix);
+        int location = tolerant(name);
+        if (location >= 0) set(location, matrix);
     }
 
     public void setVec2(String name, Vector2f vector) {
-        if (known(name)) setUniform(name, vector);
+        int location = tolerant(name);
+        if (location >= 0) MasonPrograms.set(location, vector.x, vector.y);
     }
 
     public void setVec3(String name, Vector3f vector) {
-        if (known(name)) setUniform(name, vector);
+        int location = tolerant(name);
+        if (location >= 0) MasonPrograms.set(location, vector.x, vector.y, vector.z);
     }
 
     public void setVec4(String name, Vector4f vector) {
-        if (known(name)) setUniform(name, vector);
+        int location = tolerant(name);
+        if (location >= 0) MasonPrograms.set(location, vector.x, vector.y, vector.z, vector.w);
     }
 
     public void setInt(String name, int value) {
-        if (known(name)) setUniform(name, value);
+        int location = tolerant(name);
+        if (location >= 0) MasonPrograms.set(location, value);
     }
 
     public void setBool(String name, boolean value) {
-        if (known(name)) setUniform(name, value);
+        setInt(name, value ? 1 : 0);
     }
 
     public void setFloat(String name, float value) {
-        if (known(name)) setUniform(name, value);
+        int location = tolerant(name);
+        if (location >= 0) MasonPrograms.set(location, value);
     }
 
     /** Deletes the program and what is left of its stages. An adopted one is only unbound. */
     public void cleanup() {
         unbind();
-        uniforms.clear();
+        locations.clear();
         if (!owned || deleted) return;
         deleted = true;
-        if (vertexShaderId != 0) glDeleteShader(vertexShaderId);
-        if (fragmentShaderId != 0) glDeleteShader(fragmentShaderId);
+        MasonPrograms.destroyStage(vertexShaderId);
+        MasonPrograms.destroyStage(fragmentShaderId);
         vertexShaderId = fragmentShaderId = 0;
-        glDeleteProgram(programId);
+        MasonPrograms.destroy(programId);
     }
 }

@@ -39,7 +39,7 @@ class CendaKernelsTest {
 
     @Test
     void singleSampleMatchesGridCellExactly() {
-        // The parity invariant the game's FastLOD/chunk split depends on:
+        // The parity invariant far samples and cubes depend on:
         // a 1x1 fill at integer position (x, y) equals cell (x, y) of a batch fill.
         assumeTrue(CendaKernels.isAvailable(), "Cenda kernels not built");
         long node = CendaKernels.createSimplexFbm(5, 2.0f, 0.45f, 1f / 260f);
@@ -101,7 +101,7 @@ class CendaKernelsTest {
         java.nio.file.Path lib = CendaKernels.libraryPath().orElseThrow();
         try (java.lang.foreign.Arena arena = java.lang.foreign.Arena.ofConfined()) {
             java.lang.foreign.SymbolLookup lookup = java.lang.foreign.SymbolLookup.libraryLookup(lib, arena);
-            assertTrue(lookup.find("ck_mesh_chunk").isPresent(), "lookup sees the engine ABI");
+            assertTrue(lookup.find("ck_zstd_compress").isPresent(), "lookup sees the engine ABI");
             for (String symbol : new String[]{"ck_terrain_create", "ck_terrain_destroy", "ck_carve_worms",
                     "ck_chunkgen_create", "ck_chunkgen_destroy", "ck_generate_chunk",
                     "sbw_terrain_create", "sbw_generate_chunk"}) {

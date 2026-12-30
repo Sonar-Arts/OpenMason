@@ -5,9 +5,6 @@ import com.openmason.engine.diagnostics.GpuMemoryTracker;
 import com.openmason.engine.rendering.CendaRender;
 import com.openmason.engine.rendering.RenderOrigin;
 import com.openmason.engine.util.EngineProperties;
-import com.openmason.engine.voxel.mms.mmsCore.MmsQuadCodec;
-import com.openmason.engine.voxel.mms.mmsCore.MmsVertexFormat;
-import com.openmason.engine.vram.VramPolicy;
 import org.joml.Matrix4fc;
 
 import java.lang.foreign.AddressLayout;
@@ -19,12 +16,11 @@ import java.lang.invoke.MethodHandle;
 
 /**
  * The context of the native terrain pass: the upload ring, the shared quad indices and the memory account of the
- * {@link TerrainCubes}, {@link TerrainNodes} and {@link TerrainMeshes} made from it. {@link #shared()} is the one a game
- * renders with.
+ * {@link TerrainCubes} and {@link TerrainNodes} made from it. {@link #shared()} is the one a game renders with.
  *
  * <p>The host binds the shader, its uniforms and the depth, blend and cull state, and calls a draw; the pass binds
  * everything else and leaves vertex array 0, texture unit 0 and no buffer texture on
- * {@link MmsQuadCodec#QUAD_TEXTURE_UNIT}. Meshes are placed relative to {@link RenderOrigin} at every draw.
+ * {@link #QUAD_TEXTURE_UNIT}. Meshes are placed relative to {@link RenderOrigin} at every draw.
  *
  * <p>{@code -Dopenmason.sparse=off} grows buffers by copying, {@code -Dopenmason.stagingring=off} uploads without the
  * mapped ring. GL thread only.
@@ -32,7 +28,12 @@ import java.lang.invoke.MethodHandle;
 public final class MasonTerrain implements AutoCloseable {
 
     /** Must equal {@code MTR_ABI_VERSION} in terrain.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 3;
+    static final int EXPECTED_ABI = 4;
+
+    /** Texture unit of the buffer the shaders pull quads from: their sampler {@link #QUADS_UNIFORM} reads it. */
+    public static final int QUAD_TEXTURE_UNIT = 7;
+    /** The {@code usamplerBuffer} in the vertex stages that draw this package's meshes. */
+    public static final String QUADS_UNIFORM = "u_quads";
 
     static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
     static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
@@ -90,7 +91,7 @@ public final class MasonTerrain implements AutoCloseable {
         API.require();
         dry = (flags & DRY) != 0;
         try {
-            ptr = made((MemorySegment) CREATE.invokeExact(flags, MmsQuadCodec.QUAD_TEXTURE_UNIT));
+            ptr = made((MemorySegment) CREATE.invokeExact(flags, QUAD_TEXTURE_UNIT));
         } catch (Throwable t) {
             throw NativeApi.rethrow(t);
         }
@@ -103,16 +104,6 @@ public final class MasonTerrain implements AutoCloseable {
     /** @see TerrainNodes */
     public TerrainNodes createNodes(float fadePerSecond, float holdSeconds) {
         return new TerrainNodes(this, fadePerSecond, holdSeconds);
-    }
-
-    /** A set of meshes of one format, their memory sized for {@code pool}; 16-bit indices unless the format is pulled. */
-    public TerrainMeshes createMeshes(MmsVertexFormat format, VramPolicy.Pool pool) {
-        return new TerrainMeshes(this, format, format.indexStride(), pool);
-    }
-
-    /** A set of quads of four vertices (0,1,2) (0,2,3) without indices. */
-    public TerrainMeshes createQuads(MmsVertexFormat format, VramPolicy.Pool pool) {
-        return new TerrainMeshes(this, format, 0, pool);
     }
 
     /** GPU memory of every mesh: committed pages, or whole buffers where nothing is sparse. */

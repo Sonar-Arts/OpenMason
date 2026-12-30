@@ -1,15 +1,15 @@
 // GPU packing + the public mesher entry points (OpenMason #143, Phase 1b).
 //
-// FORMATS (little-endian u32 words, bit-exact with the engine-voxel Java codecs):
-//  QUAD16 (MmsQuadCodec, w/h widened 2026-11-17):
+// FORMATS (little-endian u32 words):
+//  QUAD16:
 //    word0: x:8 | y:10 | z:8 | face:3 | spare:3            region-local block of the rectangle's min cell
 //    word1: (h-1)&15 :4 | orient:3 | alpha:1 | translucent:1 | layer:16 | (w-1):5 | (h-1)>>4 :1 | spare:1
-//    word2: light0..3 u8 (toUnsignedByte), corner order = MmsCuboidGenerator.FACE_VERTEX_OFFSETS
+//    word2: light0..3 u8 (toUnsignedByte), corner order = FACE_VERTEX_OFFSETS (mesh_internal.hpp)
 //    word3: 0 (full cubes)
-//  WATERQUAD16 (MmsWaterQuadCodec, unchanged): word0 x:8 y:10 z:8 face:3 falling:1 source:1 sheet:1;
+//  WATERQUAD16: word0 x:8 y:10 z:8 face:3 falling:1 source:1 sheet:1;
 //    word1 4 x u8 vertex y from (cellY - 1) in 1/128; word2 4 x u8 surface flags; word3 (w-1):4 (h-1):4
 //    (flow+1):4 depth:8 inset:1.
-//  COMPACT20 (MmsVertexFormat): i16 x, y, z in 1/32 block (y stored minus COMPACT_Y_SHIFT 512), f16 u, v,
+//  COMPACT20: i16 x, y, z in 1/32 block (y stored minus COMPACT_Y_SHIFT 512), f16 u, v,
 //    snorm8 normal xyz + pad, u16 layer, u32 packFlags(water 0, alpha, translucent, light).
 // Region = 8^3 cubes: positions are (cube & 7) * 32 + cube-local.
 #include "mesh_internal.hpp"

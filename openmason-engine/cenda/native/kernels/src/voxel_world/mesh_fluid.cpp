@@ -1,6 +1,6 @@
 // Fluids -> WATERQUAD16 (OpenMason #143, Phase 1b): the native port of Stonebreak's MmsWaterGenerator +
 // MmsCcoAdapter.addWaterBlockWithCulling, generic over cv_fluid_desc (one record per visible cell face,
-// region-local, exactly as MmsWaterQuadCodec packs it).
+// region-local; layout: voxel_world.h).
 //
 // Per fluid cell (block id == fluid_id): value = layer value; 0 or level 0 (not falling) = source; bit3
 // falling; bit4 source; bits 5..8 = river flow octant + 1. Surface height = surface_by_level[0] for sources and

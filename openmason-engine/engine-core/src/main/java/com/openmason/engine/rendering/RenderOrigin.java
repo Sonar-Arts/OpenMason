@@ -5,10 +5,6 @@ import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
-import org.lwjgl.opengl.GL15;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * The frame's rendering origin: every position handed to a shader is expressed
@@ -32,8 +28,6 @@ import java.util.Map;
  *   <li>view matrix: built at the camera's render-space position
  *       ({@link #toRender(Vector3dc, Vector3f)} of the double camera position);</li>
  *   <li>model matrices: {@code M_render = T(-origin) * M_world} — use {@link #modelAt};</li>
- *   <li>mesh / region origin attributes: baked relative and re-baked on every
- *       origin step, see {@link #createOriginBuffer(long, long, long, float)};</li>
  *   <li>light-space matrices: {@code L_render = L_world * T(+origin)} — {@link #acceptRenderSpace};</li>
  *   <li>loose world positions in uniforms, cull AABBs, LOD node and particle
  *       origins: {@link #relative(long, long, long, Vector3f)} /
@@ -55,8 +49,7 @@ import java.util.Map;
  * continuously. A moving origin shifts the coordinate system the shadow
  * cascades texel-snap against and the phase of world-space procedural patterns
  * (water waves), so each move costs a one-frame shimmer; snapping makes that
- * cost land once per {@value #GRID} blocks travelled, and it bounds the number
- * of origin-buffer re-bakes. Near-camera coordinates stay within
+ * cost land once per {@value #GRID} blocks travelled. Near-camera coordinates stay within
  * ~{@value #GRID}·√3 of zero, where float32 spacing is ~8e-6 blocks.
  *
  * <p>Since the cubic-chunk runtime (2026-11-17) Y is rebased like X and Z: the
@@ -64,10 +57,6 @@ import java.util.Map;
  * protection. Shaders that need absolute world Y (fog by altitude, sea level)
  * must receive the quantity relative to the origin from the host (or add
  * {@link #blockY()} back where float precision allows).
- *
- * <p>Compatibility: {@link #update(float, float)} is the column-world entry
- * point — it snaps X/Z only and pins Y to 0, so a host that has not been ported
- * yet behaves exactly as before. New hosts call {@link #update(double, double, double)}.
  *
  * <p>All methods are render-thread only.
  */
@@ -82,18 +71,6 @@ public final class RenderOrigin {
     private static long originX;
     private static long originY;
     private static long originZ;
-
-    /**
-     * Live per-mesh origin buffers, keyed by GL buffer id, valued by the
-     * <em>absolute</em> origin they were created with. Held so
-     * {@link #refreshBuffers} can re-bake them when the origin steps; the mesh
-     * data itself never moves.
-     */
-    private static final Map<Integer, Registered> ORIGIN_BUFFERS = new HashMap<>();
-
-    /** An absolute origin as exact block + fraction in [0, 1), plus the format's position scale. */
-    private record Registered(long bx, long by, long bz, double fx, double fy, double fz, float scale) {
-    }
 
     private static final Vector3f SCRATCH = new Vector3f();
 
@@ -138,9 +115,8 @@ public final class RenderOrigin {
 
     /**
      * Re-snaps the origin to the grid cell containing the camera on all three
-     * axes and re-bakes every live mesh origin buffer if it moved. Call once
-     * per frame on the render thread, before any pass reads a matrix or builds
-     * a uniform.
+     * axes. Call once per frame on the render thread, before any pass reads a
+     * matrix or builds a uniform.
      *
      * @return true when the origin stepped this frame
      */
@@ -153,19 +129,6 @@ public final class RenderOrigin {
         return update(camera.x(), camera.y(), camera.z());
     }
 
-    /**
-     * Column-world compatibility: snaps X and Z, keeps Y at 0 (the pre-cubic
-     * behaviour). Hosts that render a bounded column and still subtract only
-     * {@link #x()}/{@link #z()} by hand keep working unchanged.
-     *
-     * @deprecated use {@link #update(double, double, double)}; removed once the
-     *             game's renderer is on the cubic runtime (Phase 3).
-     */
-    @Deprecated
-    public static boolean update(float cameraX, float cameraZ) {
-        return moveTo(snap(cameraX), 0L, snap(cameraZ));
-    }
-
     private static boolean moveTo(long x, long y, long z) {
         if (x == originX && y == originY && z == originZ) {
             return false;
@@ -173,19 +136,16 @@ public final class RenderOrigin {
         originX = x;
         originY = y;
         originZ = z;
-        refreshBuffers();
         return true;
     }
 
     /**
-     * Resets the origin to world zero without touching GL — for tests and for
-     * teardown between worlds, where no mesh buffers are live.
+     * Resets the origin to world zero, for tests and for teardown between worlds.
      */
     public static void reset() {
         originX = 0L;
         originY = 0L;
         originZ = 0L;
-        ORIGIN_BUFFERS.clear();
     }
 
     // ── World → render space ────────────────────────────────────────────────
@@ -295,107 +255,6 @@ public final class RenderOrigin {
      */
     public static Matrix4f acceptRenderSpace(Matrix4f m) {
         return m.translate((float) originX, (float) originY, (float) originZ);
-    }
-
-    /**
-     * The inverse of {@link #acceptRenderSpace} ({@code m * T(-origin)}).
-     *
-     * @deprecated nothing on the GPU is uploaded in world space any more (region
-     *             cull AABBs are region-local + a camera-relative region origin);
-     *             kept for the column-world game until Phase 3.
-     */
-    @Deprecated
-    public static Matrix4f acceptWorldSpace(Matrix4f m) {
-        return m.translate((float) -originX, (float) -originY, (float) -originZ);
-    }
-
-    // ── Per-mesh origin buffers ─────────────────────────────────────────────
-
-    /**
-     * Creates the 16-byte per-instance origin attribute buffer for a mesh (or
-     * a whole region) whose stored positions are relative to the integer block
-     * {@code (meshOriginX, meshOriginY, meshOriginZ)}, baked into render space
-     * and registered for re-baking on origin steps. Exact for the full int64
-     * range.
-     *
-     * <p>{@code scale} rides in {@code w} — see {@code MmsVertexFormat}, whose
-     * shaders compute {@code pos = aOrigin.xyz + position * aOrigin.w}.
-     */
-    public static int createOriginBuffer(long meshOriginX, long meshOriginY, long meshOriginZ, float scale) {
-        return register(new Registered(meshOriginX, meshOriginY, meshOriginZ, 0d, 0d, 0d, scale));
-    }
-
-    /** {@link #createOriginBuffer(long, long, long, float)} for a non-integer (double) origin. */
-    public static int createOriginBuffer(double meshOriginX, double meshOriginY, double meshOriginZ, float scale) {
-        long bx = floorToLong(meshOriginX);
-        long by = floorToLong(meshOriginY);
-        long bz = floorToLong(meshOriginZ);
-        return register(new Registered(bx, by, bz,
-            meshOriginX - bx, meshOriginY - by, meshOriginZ - bz, scale));
-    }
-
-    /**
-     * Float-origin compatibility overload (column-world meshes).
-     *
-     * @deprecated use the long or double overload.
-     */
-    @Deprecated
-    public static int createOriginBuffer(float meshOriginX, float meshOriginY,
-                                         float meshOriginZ, float scale) {
-        return createOriginBuffer((double) meshOriginX, (double) meshOriginY, (double) meshOriginZ, scale);
-    }
-
-    private static int register(Registered origin) {
-        int id = GL15.glGenBuffers();
-        ORIGIN_BUFFERS.put(id, origin);
-        GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, id);
-        GL15.glBufferData(GL15.GL_ARRAY_BUFFER, baked(origin, new float[4]), GL15.GL_STATIC_DRAW);
-        GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
-        return id;
-    }
-
-    /**
-     * Drops a buffer from the re-bake set. Call immediately before deleting it;
-     * a buffer left registered would be written to after deletion.
-     */
-    public static void releaseOriginBuffer(int id) {
-        ORIGIN_BUFFERS.remove(id);
-    }
-
-    /** Number of live registered origin buffers — for diagnostics and tests. */
-    public static int liveOriginBufferCount() {
-        return ORIGIN_BUFFERS.size();
-    }
-
-    /**
-     * Re-bakes every live origin buffer against the current origin. One
-     * 16-byte write per registered buffer (one per region on the cubic path),
-     * which is why the origin steps on a coarse grid rather than following the
-     * camera.
-     */
-    private static void refreshBuffers() {
-        if (ORIGIN_BUFFERS.isEmpty()) {
-            return;
-        }
-        float[] staging = new float[4];
-        for (Map.Entry<Integer, Registered> entry : ORIGIN_BUFFERS.entrySet()) {
-            GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, entry.getKey());
-            GL15.glBufferSubData(GL15.GL_ARRAY_BUFFER, 0L, baked(entry.getValue(), staging));
-        }
-        GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
-    }
-
-    /** The render-space (x, y, z, scale) of a registered origin. Package-private for tests. */
-    static float[] baked(long bx, long by, long bz, double fx, double fy, double fz, float scale, float[] out) {
-        return baked(new Registered(bx, by, bz, fx, fy, fz, scale), out);
-    }
-
-    private static float[] baked(Registered o, float[] out) {
-        out[0] = (float) ((double) (o.bx - originX) + o.fx);
-        out[1] = (float) ((double) (o.by - originY) + o.fy);
-        out[2] = (float) ((double) (o.bz - originZ) + o.fz);
-        out[3] = o.scale;
-        return out;
     }
 
     // ── Exact double helpers ────────────────────────────────────────────────

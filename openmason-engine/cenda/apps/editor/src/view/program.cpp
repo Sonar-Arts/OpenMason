@@ -1,37 +1,35 @@
 #include "view/program.hpp"
 
-#include "view/gl.hpp"
+#include "mason/program.h"
 
+#include <array>
+#include <cstdint>
 #include <stdexcept>
+#include <utility>
 
 namespace mason::editor {
 
 unsigned build_program(const char* what, const std::string& vertex, const std::string& geometry, const std::string& fragment) {
-    const unsigned program = glCreateProgram();
-    char log[2048] = "";
-    int ok = 0;
-    const std::pair<GLenum, const std::string*> stages[] = {
-        {GL_VERTEX_SHADER, &vertex}, {GL_GEOMETRY_SHADER, &geometry}, {GL_FRAGMENT_SHADER, &fragment}};
-    for (const auto& [kind, source] : stages) {
-        if (source->empty()) continue;
-        const unsigned shader = glCreateShader(kind);
-        const char* text = source->c_str();
-        glShaderSource(shader, 1, &text, nullptr);
-        glCompileShader(shader);
-        glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
-        if (!ok) glGetShaderInfoLog(shader, sizeof log, nullptr, log);
-        else glAttachShader(program, shader);
-        glDeleteShader(shader);
-        if (!ok) break;
+    const std::array<std::pair<int32_t, const std::string*>, 3> sources = {
+        {{MPR_VERTEX, &vertex}, {MPR_GEOMETRY, &geometry}, {MPR_FRAGMENT, &fragment}}};
+    std::array<uint32_t, 3> stages{};
+    const uint32_t program = mpr_program_create();
+    bool ok = program != 0;
+    for (size_t i = 0; i < sources.size() && ok; i++) {
+        const auto& [kind, text] = sources[i];
+        if (text->empty()) continue;
+        stages[i] = mpr_stage(kind, text->data(), static_cast<int64_t>(text->size()));
+        ok = stages[i] != 0;
     }
     if (ok) {
-        glLinkProgram(program);
-        glGetProgramiv(program, GL_LINK_STATUS, &ok);
-        if (!ok) glGetProgramInfoLog(program, sizeof log, nullptr, log);
+        ok = mpr_program_link(program, stages.data(), static_cast<int32_t>(stages.size())) == MPR_OK;
+        stages = {};  // the link deleted them
     }
     if (!ok) {
-        glDeleteProgram(program);
-        throw std::runtime_error(std::string(what) + " shader: " + log);
+        const std::string why = mpr_last_error();
+        for (const uint32_t stage : stages) mpr_stage_destroy(stage);
+        mpr_program_destroy(program);
+        throw std::runtime_error(std::string(what) + ": " + why);
     }
     return program;
 }

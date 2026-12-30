@@ -117,8 +117,8 @@ class SpriteMesherTest {
         // Face id = quad index, two triangles per quad.
         int[] faces = merged.triangleFaceIds();
         for (int t = 0; t < faces.length; t++) assertEquals(t / 2, faces[t]);
-        // UV bounds = texel rectangle / size, v = 0 at the top row: the first front quad is the column x 0, rows 0..3.
-        assertArrayEquals(new float[]{0f, 0f, 0.25f, 1f}, merged.quadUvBounds(0));
+        // The first front quad is the column x 0, rows 0..3.
+        assertArrayEquals(new int[]{0, 0, 1, 3}, java.util.Arrays.copyOf(merged.quadTexels(), 4));
     }
 
     @Test
@@ -149,8 +149,9 @@ class SpriteMesherTest {
             assertEquals(mesh.quadCount(), mappings.size());
             for (OMOFormat.FaceMappingEntry m : mappings) {
                 assertEquals(SpriteMeshOmo.MATERIAL_ID, m.materialId());
-                float[] uv = mesh.quadUvBounds(m.faceId());
-                assertArrayEquals(uv, new float[]{m.u0(), m.v0(), m.u1(), m.v1()});
+                int[] texels = java.util.Arrays.copyOfRange(mesh.quadTexels(), 4 * m.faceId(), 4 * m.faceId() + 4);
+                assertArrayEquals(new float[]{texels[0] / 4f, texels[1] / 3f, texels[2] / 4f, texels[3] / 3f},
+                    new float[]{m.u0(), m.v0(), m.u1(), m.v1()});
                 assertFalse(m.autoResize());
             }
             assertEquals(1, doc.materials().size());

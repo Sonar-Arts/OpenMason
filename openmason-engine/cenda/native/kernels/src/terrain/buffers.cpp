@@ -162,7 +162,7 @@ void Context::upload(gl::GLuint buffer, int64_t offset, const void* data, int64_
 // ---- one arena ------------------------------------------------------------------------------------
 
 BufferArena::BufferArena(Context& context, int32_t element_bytes, int64_t initial_bytes, const mvr_arena& policy,
-                         int32_t align)
+                         int32_t align, int64_t reserve_bytes)
     : context_(context),
       element_(element_bytes),
       policy_(policy),
@@ -172,7 +172,7 @@ BufferArena::BufferArena(Context& context, int32_t element_bytes, int64_t initia
     if (policy.sparse != 0 && context.sparse_ready()) {
         page_ = context.page_bytes();
         const int64_t first = initial_ * element_;
-        reserved_ = aligned(std::max(std::clamp<int64_t>(first * 32, 16 << 20, 128 << 20), first * 2), page_);
+        reserved_ = aligned(std::max({std::clamp<int64_t>(first * 32, 16 << 20, 128 << 20), first * 2, reserve_bytes}), page_);
         pages_.resize(static_cast<size_t>(reserved_ / page_));
         buffer_ = reserve(reserved_);
         return;
@@ -276,7 +276,6 @@ void BufferArena::resize(int64_t capacity) {
     }
     if (!context_.dry) g.glBindBuffer(gl::COPY_READ_BUFFER, old);
     for (const Move& m : moves) {
-        copied_ += static_cast<int64_t>(m.length) * element_;
         if (context_.dry) continue;
         g.glCopyBufferSubData(gl::COPY_READ_BUFFER, gl::COPY_WRITE_BUFFER,
                               static_cast<gl::GLsizeiptr>(m.from) * element_, static_cast<gl::GLsizeiptr>(m.to) * element_,

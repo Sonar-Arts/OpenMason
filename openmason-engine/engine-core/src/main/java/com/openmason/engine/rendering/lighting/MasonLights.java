@@ -2,6 +2,10 @@ package com.openmason.engine.rendering.lighting;
 
 import com.openmason.engine.cenda.CendaKernels;
 import com.openmason.engine.rendering.CendaRender;
+import com.openmason.engine.rendering.RenderOrigin;
+import com.openmason.engine.rendering.shadow.ShadowCascade;
+import com.openmason.engine.rendering.shadow.ShadowSettings;
+import org.joml.Matrix4fc;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,7 +46,7 @@ public final class MasonLights {
     private static final Logger LOGGER = LoggerFactory.getLogger(MasonLights.class);
 
     /** Must equal {@code MLT_ABI_VERSION} in lights.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 3;
+    static final int EXPECTED_ABI = 4;
 
     /** {@code MLT_OK} and the {@code MLT_ERR_*} codes. */
     static final int OK = 0, ERR_ARG = -1, ERR_STATE = -2, ERR_GL = -3, ERR_ALLOC = -4;
@@ -190,10 +194,20 @@ public final class MasonLights {
     static final StructLayout SUN_PLAN = MemoryLayout.structLayout(
         I32.withName("active"), F32.withName("fade"), MemoryLayout.sequenceLayout(MAX_CASCADES, I32).withName("update"),
         I32.withName("full")).withName("mlt_sun_plan");
+    static final StructLayout SUN_COVER = MemoryLayout.structLayout(
+        MemoryLayout.sequenceLayout(16, F32).withName("view"), MemoryLayout.sequenceLayout(16, F32).withName("projection"),
+        MemoryLayout.sequenceLayout(3, I64).withName("origin"), MemoryLayout.sequenceLayout(MAX_CASCADES, F32).withName("split_far"),
+        F32.withName("near_distance"), F32.withName("caster_backup"), I32.withName("resolution"), I32.withName("reserved"))
+        .withName("mlt_sun_cover");
+    static final StructLayout CASCADE = MemoryLayout.structLayout(
+        MemoryLayout.sequenceLayout(16, F32).withName("light_view_proj"), MemoryLayout.sequenceLayout(3, F32).withName("center"),
+        F32.withName("radius"), F32.withName("split_far"), F32.withName("texel"),
+        MemoryLayout.sequenceLayout(2, I32).withName("reserved")).withName("mlt_cascade");
 
     /** Every struct of lights.h, for the layout test. */
     static final List<StructLayout> STRUCTS = List.of(SELECT_SETTINGS, CANDIDATE, SELECTION, LIGHT, LIGHTS_FRAME,
-        PUBLISHED, PSHADOW_SETTINGS, PSHADOW_CUBE, PSHADOW_CASTER, PSHADOW_VIEW, SUN_SETTINGS, SUN_FRAME, SUN_PLAN);
+        PUBLISHED, PSHADOW_SETTINGS, PSHADOW_CUBE, PSHADOW_CASTER, PSHADOW_VIEW, SUN_SETTINGS, SUN_FRAME, SUN_PLAN,
+        SUN_COVER, CASCADE);
 
     private static long off(StructLayout layout, String member) {
         return layout.byteOffset(PathElement.groupElement(member));
@@ -235,6 +249,11 @@ public final class MasonLights {
         SF_ANCHOR = off(SUN_FRAME, "anchor"), SF_RADIUS = off(SUN_FRAME, "radius");
     private static final long SP_ACTIVE = off(SUN_PLAN, "active"), SP_FADE = off(SUN_PLAN, "fade"),
         SP_UPDATE = off(SUN_PLAN, "update"), SP_FULL = off(SUN_PLAN, "full");
+    private static final long SC_VIEW = off(SUN_COVER, "view"), SC_PROJECTION = off(SUN_COVER, "projection"),
+        SC_ORIGIN = off(SUN_COVER, "origin"), SC_SPLITS = off(SUN_COVER, "split_far"), SC_NEAR = off(SUN_COVER, "near_distance"),
+        SC_BACKUP = off(SUN_COVER, "caster_backup"), SC_RESOLUTION = off(SUN_COVER, "resolution");
+    private static final long CA_CENTER = off(CASCADE, "center"), CA_RADIUS = off(CASCADE, "radius"),
+        CA_SPLIT = off(CASCADE, "split_far"), CA_TEXEL = off(CASCADE, "texel");
 
     private static final String FAILURE;
     private static final MethodHandle ABI;
@@ -272,6 +291,7 @@ public final class MasonLights {
     private static final MethodHandle SUN_DEFAULTS;
     private static final MethodHandle SUN_CREATE;
     private static final MethodHandle SUN_SCHEDULE;
+    private static final MethodHandle SUN_FIT;
     private static final MethodHandle SUN_INVALIDATE;
     private static final MethodHandle SUN_DESTROY;
     private static final MethodHandle IND_REBUILD;
@@ -349,6 +369,7 @@ public final class MasonLights {
         SUN_DEFAULTS = handle(lookup, missing, "mlt_sun_settings_default", FunctionDescriptor.of(I32, ADDR));
         SUN_CREATE = handle(lookup, missing, "mlt_sun_create", FunctionDescriptor.of(ADDR, ADDR));
         SUN_SCHEDULE = handle(lookup, missing, "mlt_sun_schedule", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR));
+        SUN_FIT = handle(lookup, missing, "mlt_sun_fit", FunctionDescriptor.of(I32, ADDR, ADDR, ADDR));
         SUN_INVALIDATE = handle(lookup, missing, "mlt_sun_invalidate", FunctionDescriptor.ofVoid(ADDR));
         SUN_DESTROY = handle(lookup, missing, "mlt_sun_destroy", FunctionDescriptor.ofVoid(ADDR));
         IND_REBUILD = handle(lookup, missing, "mlt_indirect_rebuild", FunctionDescriptor.of(I32, I32, ADDR, ADDR, F32, ADDR));
@@ -1417,16 +1438,20 @@ public final class MasonLights {
         }
     }
 
-    /** When each sun-shadow cascade re-renders ({@code mlt_sun}). GL-free. */
+    /** When each sun-shadow cascade re-renders and what it covers ({@code mlt_sun}). GL-free. */
     public static final class SunSchedule implements AutoCloseable {
 
         private MemorySegment ptr;
         private final Arena arena = Arena.ofConfined();
         private final MemorySegment frame = arena.allocate(SUN_FRAME);
         private final MemorySegment planStruct = arena.allocate(SUN_PLAN);
+        private final MemorySegment cover = arena.allocate(SUN_COVER);
+        private final MemorySegment fitted = arena.allocate(CASCADE, MAX_CASCADES);
+        private final int cascades;
         private final SunPlan plan = new SunPlan();
 
         private SunSchedule(SunSettings settings) {
+            cascades = settings.cascades();
             try {
                 MemorySegment s = arena.allocate(SUN_SETTINGS);
                 settings.writeTo(s);
@@ -1480,6 +1505,46 @@ public final class MasonLights {
             }
             plan.readFrom(planStruct);
             return plan;
+        }
+
+        /**
+         * Fits the cascades that are due to the view and expresses the others against this frame's {@link RenderOrigin}.
+         * After {@link #schedule}, on an active frame.
+         *
+         * @param view       the camera's view of render space (rigid)
+         * @param projection its perspective
+         * @param settings   distance, splits, resolution
+         * @param out        one entry a cascade, filled
+         */
+        public void fit(Matrix4fc view, Matrix4fc projection, ShadowSettings settings, ShadowCascade[] out) {
+            if (out.length != cascades) throw new IllegalArgumentException("needs " + cascades + " cascades");
+            for (int c = 0; c < 4; c++) {
+                for (int r = 0; r < 4; r++) {
+                    cover.set(F32, SC_VIEW + 4L * (c * 4 + r), view.get(c, r));
+                    cover.set(F32, SC_PROJECTION + 4L * (c * 4 + r), projection.get(c, r));
+                }
+            }
+            cover.set(I64, SC_ORIGIN, RenderOrigin.blockX());
+            cover.set(I64, SC_ORIGIN + 8, RenderOrigin.blockY());
+            cover.set(I64, SC_ORIGIN + 16, RenderOrigin.blockZ());
+            for (int i = 0; i < cascades; i++) cover.set(F32, SC_SPLITS + 4L * i, settings.splitFar(i));
+            cover.set(F32, SC_NEAR, ShadowSettings.NEAR_DISTANCE);
+            cover.set(F32, SC_BACKUP, settings.casterBackup());
+            cover.set(I32, SC_RESOLUTION, settings.resolution());
+            try {
+                check((int) SUN_FIT.invokeExact(live(), cover, fitted), "mlt_sun_fit");
+            } catch (Throwable t) {
+                throw rethrow(t);
+            }
+            for (int i = 0; i < cascades; i++) {
+                long at = CASCADE.byteSize() * i;
+                ShadowCascade c = out[i];
+                for (int k = 0; k < 16; k++) c.lightViewProjRender.set(k / 4, k % 4, fitted.get(F32, at + 4L * k));
+                c.centerRender.set(fitted.get(F32, at + CA_CENTER), fitted.get(F32, at + CA_CENTER + 4), fitted.get(F32, at + CA_CENTER + 8));
+                c.radius = fitted.get(F32, at + CA_RADIUS);
+                c.splitFar = fitted.get(F32, at + CA_SPLIT);
+                c.texelWorldSize = fitted.get(F32, at + CA_TEXEL);
+            }
         }
 
         /** The next active frame refreshes every cascade (the scene was suspended). */

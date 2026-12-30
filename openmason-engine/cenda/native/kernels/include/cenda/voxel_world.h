@@ -269,8 +269,8 @@ int32_t cv_column_remove(cv_world* world, int64_t cx, int64_t cz);
 /* ---- mesher (#143) --------------------------------------------------------------------------- */
 /* A merged cube face (12 bytes). Coordinates are CUBE-LOCAL. The rectangle covers w cells along the
  * face's u axis and h cells along its v axis starting at (x, y, z), with the same axis convention as the
- * engine winding table (MmsCuboidGenerator.uAxis/vAxis). light[] are the four corner lights quantized
- * exactly as MmsQuadCodec word2 (u8), in FACE_VERTEX_OFFSETS corner order. */
+ * engine winding table. light[] are the four corner lights quantized
+ * exactly as QUAD16 word2 (u8), in FACE_VERTEX_OFFSETS corner order. */
 typedef struct cv_quad {
     uint8_t x, y, z;   /* 0..31 */
     uint8_t face;      /* 0 top(+y) 1 bottom(-y) 2 north(-z) 3 south(+z) 4 east(+x) 5 west(-x) */
@@ -400,7 +400,7 @@ int32_t cv_fluid_set(cv_world* world, const cv_fluid_desc* desc);
  * with layer < 0 removes that fluid). Fluid cells are never cube-meshed nor listed as host cells. */
 
 /* Cube face textures for the GPU packer (QUAD16 word1), added 2026-11-17 (Phase 1b): the native packer
- * must know each cube face's texture-array layer and UV orientation (MmsQuadCodec.orientation, the D4
+ * must know each cube face's texture-array layer and UV orientation (the D4
  * frame of the face's authored UVs). faces6 in cv_quad face order. Ids never set pack layer = id,
  * orientation 0, alpha test = (TRANSPARENT && !TRANSLUCENT); the translucent bit is always the block's
  * CV_BLOCK_TRANSLUCENT flag. */
@@ -454,7 +454,7 @@ int32_t cv_face_rules_clear(cv_world* world, int32_t block_id);
  *    cube - the cell stays on the cube path (cube faces, greedy merging), so a canopy's buried leaves cost
  *    nothing extra. Ignored for other blocks (the model is drawn).
  *  - TURNS (cv_block_shape_bind quarter_turns 0..3): the table AND its models turn about +Y with the cell. One
- *    turn takes +z (south) to +x (east), as the engine's StampRotator.rotateY: positions about the cell centre,
+ *    turn takes +z (south) to +x (east), as mbs_turn's (mason/stamp.h): positions about the cell centre,
  *    normals and cull faces turn, uvs do not. An atom (dx, dy, dz) reads the neighbour its turned offset names.
  *  - WHERE A SHAPE APPLIES. A CV_BLOCK_CUBE block's shape is DETAIL: only meshes built with CV_MESH_DETAIL draw it
  *    (near the viewer, cv_stream_set_detail_radius); other meshes draw the cube. A cube holding a cell whose
@@ -509,15 +509,15 @@ int32_t cv_shape_quads(cv_world* world, int32_t shape_id, int32_t quarter_turns,
 
 /* ---- GPU-ready meshes ------------------------------------------------------------------------------ */
 /* Region = 8x8x8 cubes (256^3 blocks), rx = floor(cx / 8). Packed meshes are REGION-local in the engine's
- * GPU formats, bit-exact with the Java codecs (engine-voxel MmsQuadCodec with w/h widened to 5 bits,
- * MmsWaterQuadCodec, MmsVertexFormat COMPACT20 for stamps), ready to memcpy into an arena/staging buffer. */
+ * GPU formats (below), ready to memcpy into an arena/staging buffer. */
 #define CV_REGION_SHIFT 3
 /* Exact packing (implemented 2026-11-17, mesh_pack.cpp; region offset = (c & 7) * 32 per axis):
  *  QUAD16 word0 x:8 y:10 z:8 face:3 (region-local min cell); word1 (h-1)&15:4 | orient:3 | alpha:1 |
  *    translucent:1 | layer:16 | (w-1):5 | (h-1)>>4:1 | spare:1 (cv_block_faces_set gives layer/orient/alpha);
  *    word2 corner lights u8; word3 0.
- *  WATERQUAD16 exactly MmsWaterQuadCodec (w = h = 1, y region-local, sheet 0).
- *  COMPACT20 exactly MmsVertexFormat.encode with origin = the region origin: y stored as
+ *  WATERQUAD16 word0 x:8 y:10 z:8 face:3 falling:1 source:1 sheet:1 (0); word1 the corners' y from the cell below in 1/128,
+ *    u8 each; word2 their surface fraction, u8 each; word3 (w-1):4 (h-1):4 (flow octant + 1):4 depth:8 inset:1.
+ *  COMPACT20 (i16 x, y, z in 1/32 block, mesh_pack.cpp) with origin = the region origin: y stored as
  *    round((y - 512) * 32) (COMPACT_Y_SHIFT), so the region's origin attribute must keep adding the shift.
  *    Indices: 4 vertices + 6 u32 indices (0,1,2)(0,2,3) per model quad, relative to the cube's own vertices.
  *  flags bit1 = translucent quads or translucent model quads (water has its own list). */
@@ -546,6 +546,36 @@ typedef struct cv_gen_api {
     void* reserved[8];
 } cv_gen_api;
 
+/* One column of a surface grid (cv_generator.lod_surface). */
+typedef struct cv_lod_column {
+    int32_t top;               /* y of the first block above the ground */
+    int32_t water;             /* y above the water over that ground; CV_LOD_NONE: dry */
+    int32_t mouth_floor;       /* the lowest cave floor open to the sky inside the cell; CV_LOD_NONE: no cave mouth */
+    int32_t mouth_water;       /* y above the water standing in that mouth; CV_LOD_NONE: dry */
+    uint16_t top_id;           /* the ground's top block */
+    uint16_t under_id;         /* what lies below it for three blocks; desc.fill_id follows */
+    uint8_t mouth_share;       /* how much of the cell the mouth takes, 0..255 */
+    uint8_t flags;             /* CV_LOD_COLUMN_* */
+    uint16_t reserved;
+} cv_lod_column;               /* 24 bytes */
+#define CV_LOD_NONE INT32_MIN
+#define CV_LOD_COLUMN_CUT 1u   /* the top was laid bare (rock in a cut): walls going down to it show what they cut through */
+
+/* A box of one block standing on the ground (a trunk, a tier of a crown). Blocks; x and z from the grid's corner, y absolute,
+ * maxima exclusive. The four sides always show. */
+typedef struct cv_lod_box {
+    int32_t x0, z0, x1, z1, y0, y1;
+    uint16_t id;
+    uint16_t flags;            /* CV_LOD_BOX_* */
+} cv_lod_box;                  /* 28 bytes */
+#define CV_LOD_BOX_TOP    1u
+#define CV_LOD_BOX_BOTTOM 2u
+#define CV_LOD_BOX_CUTOUT 4u   /* alpha-tested faces (leaves) */
+#define CV_LOD_BOX_LYING  8u   /* the picture of the sides all around (a limb: bark, no rings) */
+
+#define CV_LOD_SURFACE_CARVED 1u   /* heights of the carved ground, and cave mouths where cell > 1 */
+#define CV_LOD_SURFACE_TREES  2u
+
 typedef struct cv_generator {
     int32_t abi;               /* CV_ABI_VERSION the game lib was built against */
     int32_t populate_reach;    /* population of cube c writes into c..c+1 per axis (2x2x2); 1 */
@@ -561,7 +591,15 @@ typedef struct cv_generator {
      * writes through api into those 8 cubes only. Runs on a worker holding the 8 cubes for itself. */
     int32_t (*populate)(void* user, const cv_gen_api* api, cv_world* world,
                         int64_t cx, int64_t cy, int64_t cz);
-    void* reserved[4];
+    /* The land of a cells x cells grid as it would generate, WITHOUT generating it: what the LOD draws of land nobody
+     * explored (cv_lod_set_source). NULL: no such land. Column (ix, iz), -1..cells each, stands for the cell x cell blocks from
+     * (x0 + ix * cell, z0 + iz * cell); out[(iz + 1) * (cells + 2) + ix + 1]. Boxes of the inner cells only (they may reach out).
+     * `distance`: blocks to the nearest viewer, for generators that queue their work. Returns the box count (more than
+     * box_cap: the first box_cap were written, ask again), or < 0: not now, the LOD asks again later. Any worker thread,
+     * concurrently; may block. */
+    int32_t (*lod_surface)(void* user, int64_t x0, int64_t z0, int32_t cells, int32_t cell, uint32_t flags, int32_t distance,
+                           cv_lod_column* out, cv_lod_box* boxes, int32_t box_cap);
+    void* reserved[3];
 } cv_generator;
 /* Generator rules the streamer relies on (implemented 2026-11-17, #121):
  *  - The WORLD's surface callback must be the generator's column_surface (cv_world_desc.surface =
@@ -812,7 +850,7 @@ void cv_test_toy_generator_destroy(const cv_generator* generator);
 
 /* ---- LOD (#122) ------------------------------------------------------------------------------------ */
 /* Octree LOD built from the real cubes (implemented 2026-11-17, src/voxel_world/lod*.cpp; Voxy-style nodes,
- * FastLOD-style constant on-screen bands). Additive: nothing here changes the world, the stream or the store.
+ * constant on-screen bands). Additive: nothing here changes the world, the stream or the store.
  *
  * NODES. A node of level k (0..CV_LOD_MAX_LEVEL) at node coordinates (nx, ny, nz) covers the blocks
  * [n * 32 << k, (n + 1) * 32 << k) per axis (floor division, int64) and holds 32^3 CELLS of 2^k blocks each:
@@ -834,6 +872,8 @@ void cv_test_toy_generator_destroy(const cv_generator* generator);
  *    the surface-following stream never generated). Otherwise (never-generated column, or a generated cube whose
  *    record is missing) the cube is UNKNOWN: the node is INCOMPLETE. Cells outside [desc.min_y, desc.max_y) are
  *    AIR. A node is COMPLETE when all its blocks came from those sources; incompleteness propagates to parents.
+ *    A cube that its column lists as generated but that has no record YET (its owner still holds it unsaved) is remembered: the
+ *    scanner thread looks for the record and notes the cube once it is there.
  *  - Levels >= 1 are cached (desc.cache_bytes) and PERSISTED (except incomplete all-air nodes: unexplored space,
  *    cheap to re-derive); level 0 is never persisted (it IS the cube) and uniform level-0 nodes are not cached.
  *
@@ -867,13 +907,13 @@ void cv_test_toy_generator_destroy(const cv_generator* generator);
  * bumps content_version whenever block classes, fill id or face texture layers change. Writes are durable at
  * cv_lod_flush / cv_lod_destroy (cv_store commit rules).
  *
- * MESHES. A node mesh is LODQUAD16 in NODE MODE (engine-voxel MmsLodQuadCodec "node mode"): all coordinates in
+ * MESHES. A node mesh is LODQUAD16, 16 bytes a quad: all coordinates in
  * CELLS of the node (cell = 2^k blocks), relative to the node origin n * 32 << k (int64, cv_lod_mesh.origin;
  * the host makes it camera-relative in double):
  *   word0 x:9 (x + 8) | z:9 (z + 8) | y:11 (y + 1024) | face:3   - the rectangle's min corner ON ITS PLANE
- *   word1 w:6 | h:11 | layer:12 | alpha:1 | smooth:1 (0) | lit:1 - w/h in cells along the face's u/v axes
- *   word2, word3: 0 (no smooth normals in node mode)
- * Faces, u/v axes and corner order as cv_quad / MmsCuboidGenerator. layer/alpha from cv_block_faces_set (layer
+ *   word1 w:6 | h:11 | layer:12 | alpha:1 | fine:1 (0) | lit:1 - w/h in cells along the face's u/v axes
+ *   word2, word3: 0 (fine quads: see UNEXPLORED LAND)
+ * Faces, u/v axes and corner order as cv_quad. layer/alpha from cv_block_faces_set (layer
  * = id when unset; layers are masked to 12 bits). Greedy merged per slice (same layer + alpha). `quads` holds
  * SOLID cell faces drawn against AIR / FLUID cells; `water` holds the TOP faces of FLUID cells under AIR (the
  * host places its water sheet relative to the cell top). The y range is node-local, so any world height works.
@@ -886,11 +926,30 @@ void cv_test_toy_generator_destroy(const cv_generator* generator);
  * vertex is on the integer cell grid, so coplanar edges meet exactly (no T-junction cracks beyond rasteriser
  * rules).
  *
- * SELECTION AND HANDOVER (cv_lod_set_view + cv_lod_tick, 2D like FastLOD and the stream's column readiness).
+ * UNEXPLORED LAND (cv_lod_set_source). With a source, land nobody generated is drawn from the generator's own surface
+ * (cv_generator.lod_surface) at whatever level is wanted, without its children:
+ *  - A footprint without one generated column is meshed from its grid as a heightfield: tops at their exact heights with
+ *    smooth normals, sides in bands (top block, three blocks of what is under it, fill_id), cave mouths as notches, water
+ *    sheets, boxes, and on the footprint's edges an unlit wall 32 blocks down, because neighbours of other levels never
+ *    meet it exactly. The whole footprint hangs on one node of its stack. Its quads are FINE quads: word1 bit 30 set, y and
+ *    heights in blocks (2^(level - 5) blocks above level 5); word2 / word3 of a top hold the octahedral normals of
+ *    corners 0, 1 / 2, 3; word2 = all ones: x, z and widths are in the same unit too and word3 holds x | z << 16, each + 64.
+ *  - Where explored and unexplored land share a node, the unknown cells are filled from the grids: the node is an ESTIMATE.
+ *    Estimates are drawn, replaced as soon as the real cubes are there, and never persisted. A partly explored stack is
+ *    refined like an incomplete one (policy.incomplete_depth / incomplete_min_level), itself covering until that is built.
+ *  - Grids are sampled by the workers, nearest first, at most source.threads at a time (the calls may block); nodes that need
+ *    one wait for it without holding a worker. A failed call is repeated after 2 s, then 4 s ... up to 60 s; what was drawn
+ *    there stays. FALLBACK then only means "not built yet".
+ *  - CV_LOD_SOURCE_KEEP persists the grids in "surface/" (own cv_store; "surface.meta" names source.version and
+ *    desc.content_version, another one starts it empty). They are never read as explored data.
+ *  - Without a cube_store (a remote client) the columns once seen are remembered in "explored.bin" (one bit each), so that
+ *    persisted nodes keep winning over the source in later sessions.
+ *
+ * SELECTION AND HANDOVER (cv_lod_set_view + cv_lod_tick, 2D like the stream's column readiness).
  * A FOOTPRINT (k, fx, fz) is the column of level-k nodes over blocks [f * 32 << k, ...) in x/z; its STACK is
  * every node of it inside [min_y, max_y). Distance d(F) = horizontal Euclidean distance from the nearest viewer
  * to the footprint rectangle. Footprints of policy.max_level within policy.radius are the roots; F is a LEAF
- * when k == 0 or d(F) >= (1 << k) * blocks_per_cell (FastLodBandPolicy; blocks_per_cell >= 46 guarantees that
+ * when k == 0 or d(F) >= (1 << k) * blocks_per_cell (blocks_per_cell >= 46 guarantees that
  * horizontally adjacent leaves differ by at most one level). Each footprint is then covered by exactly one of:
  * READY detail (every column of F reported CV_EV_COLUMN_READY: the LOD draws nothing there), its built stack
  * (every node data COMPLETE and meshed), finer sub-footprints, or a FALLBACK (the host's own far terrain, e.g.
@@ -949,7 +1008,7 @@ typedef struct cv_lod_desc {
 } cv_lod_desc;                   /* 80 bytes */
 
 typedef struct cv_lod_policy {
-    int32_t blocks_per_cell;     /* K (>= 46): level k from (1 << k) * K blocks (FastLodQuality) */
+    int32_t blocks_per_cell;     /* K (>= 46): level k from (1 << k) * K blocks */
     int32_t max_level;           /* coarsest level drawn, 0..desc.max_level */
     int32_t radius;              /* blocks: footprints farther from every viewer are not covered at all */
     int32_t incomplete_depth;    /* levels to refine incomplete stacks before FALLBACK (0..8) */
@@ -985,9 +1044,9 @@ typedef struct cv_lod_mesh {
     int32_t cell_size;           /* blocks per cell = 1 << level */
     int64_t nx, ny, nz;
     int64_t origin[3];           /* block coordinates of the node's min corner */
-    const uint8_t* quads;  int32_t quad_count;     /* LODQUAD16 node mode (16 bytes each) */
+    const uint8_t* quads;  int32_t quad_count;     /* LODQUAD16 (16 bytes each) */
     int32_t reserved0;
-    const uint8_t* water;  int32_t water_count;    /* LODQUAD16 node mode, fluid tops */
+    const uint8_t* water;  int32_t water_count;    /* LODQUAD16, fluid tops */
     int32_t reserved1;
     float aabb_min[3], aabb_max[3];                /* node-local cells */
     uint64_t digest;             /* content digest of the node data the mesh was built from */
@@ -1004,15 +1063,30 @@ typedef struct cv_lod_stats {
     int64_t errors_total, corrupt_total;
     int64_t resident_mesh_bytes; /* node meshes the LOD holds (drawn, standby, being replaced) */
     int64_t planner_states;      /* nodes the selection tracks */
-    int64_t reserved[3];
-} cv_lod_stats;                  /* 192 bytes; select_us_last = the planner's last pass (not in the tick) */
+    int64_t grids_sampled_total; /* lod_surface calls that answered */
+    int64_t grids_failing;       /* grids waiting to be asked for again */
+    int64_t reserved[1];
+} cv_lod_stats;                  /* 192 bytes; jobs_queued counts grids still wanted; select_us_last = the planner's last pass (not in the tick) */
 
 /* Starts the workers. NULL + cv_last_error() on bad arguments, an unopenable store_dir or a meta mismatch.
  * The world and cube_store must outlive the LOD. */
 cv_lod* cv_lod_create(cv_world* world, const cv_lod_desc* desc);
-/* Waits for running jobs (queued ones are dropped: still dirty nodes are rebuilt from their sources the next
- * time they are noted or requested), flushes the level stores, frees. No other call may run. Returns the first
- * store error or CV_OK. */
+/* Where unexplored land comes from (see UNEXPLORED LAND). */
+typedef struct cv_lod_source {
+    const cv_generator* generator;   /* NULL: none (FALLBACK, as without a source) */
+    uint64_t version;                /* of everything lod_surface answers (seed, terrain rules): keys kept grids */
+    int32_t carve_level;             /* coarsest level asked for CV_LOD_SURFACE_CARVED / _TREES; -1: none */
+    int32_t tree_level;
+    int32_t threads;                 /* lod_surface calls at a time; <= 0: all workers but one */
+    uint32_t flags;                  /* CV_LOD_SOURCE_KEEP */
+} cv_lod_source;                     /* 32 bytes */
+#define CV_LOD_SOURCE_KEEP 1u
+/* Any thread, any time (a changed quality: only levels asked for differently are sampled again). The generator must outlive
+ * the LOD or the next source. CV_ERR_ARG for a generator without lod_surface. */
+int32_t cv_lod_set_source(cv_lod* lod, const cv_lod_source* source);
+/* Waits for running jobs - a lod_surface call that blocks must be let go by the host before - (queued ones are dropped:
+ * still dirty nodes are rebuilt from their sources the next time they are noted or requested), flushes the level stores,
+ * frees. No other call may run. Returns the first store error or CV_OK. */
 int32_t cv_lod_destroy(cv_lod* lod);
 /* Per-block classes (CV_LOD_CLASS_*) for ids [0, count); later ids keep DEFAULT. Configuration: call before
  * the first tick (cached nodes are not rebuilt; bump content_version for persisted ones). */
@@ -1037,7 +1111,7 @@ const cv_lod_mesh* cv_lod_mesh_get(cv_lod* lod, int32_t slot);
 
 /* Any thread, blocking (tools/tests): the node's data now (cache, store, or built from its sources).
  * out_ids / out_cells (CV_LOD_CELL_*) take 32768 entries each in CV_CELL_INDEX order (either may be NULL).
- * Returns 1 complete, 0 incomplete, or an error. */
+ * Returns 1 complete, 2 an estimate (some of it from the source), 0 incomplete, or an error. */
 int32_t cv_lod_read_node(cv_lod* lod, int32_t level, int64_t nx, int64_t ny, int64_t nz,
                          uint16_t* out_ids, uint8_t* out_cells, uint64_t* out_digest);
 /* Any thread, blocking: meshes the node now (neighbours as cached/stored). *out stays valid until the calling

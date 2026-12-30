@@ -556,20 +556,53 @@ class PostStackGlTest {
         assertEquals(GL_NO_ERROR, glGetError());
     }
 
+    /** The chain through {@link PostProcessingPipeline}: a scene with the sun in it reaches the screen, resized or not. */
     @Test
-    void theGodRaysLeaveOnlyTheViewport() {
-        final int w = 32, h = 32;
-        int sky = depthTexture(w, h, 1f);
-        int color = floatTarget(w, h);
-        glBindFramebuffer(GL_FRAMEBUFFER, fbos.get(color));
-        glEnable(GL_CULL_FACE);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        float[] projection = new Matrix4f().perspective((float) Math.toRadians(70), 1f, 0.1f, 100f).get(new float[16]);
-        try (CendaRender.GodRays rays = CendaRender.createGodRays()) {
-            assertTrue(rays.apply(sky, 0, w, h, new Matrix4f().get(new float[16]), projection,
-                new float[] {0f, 0f, -1f, 1f, 0.9f, 0.7f}, 1f));
+    void theChainDrawsASceneToTheScreen() {
+        PostProcessingPipeline chain = new PostProcessingPipeline(8, 8);
+        cleanup.add(chain::cleanup);
+        chain.resize(16, 16);
+        PostFxSettings s = chain.settings();
+        s.aa = PostFxSettings.AA_TAA;
+        s.ao = true;
+        chain.setSettings(s);
+        assertTrue(chain.isAmbientOcclusionActive());
+        Matrix4f projection = new Matrix4f().perspective((float) Math.toRadians(70), 1f, 0.1f, 100f), view = new Matrix4f();
+        float[] jitter = chain.taaJitter(new float[2]);
+        assertTrue(jitter[0] != 0f || jitter[1] != 0f);
+        int[] pixels = new int[2];
+        for (int i = 0; i < 2; i++) {
+            glClearColor(0.2f, 0.2f, 0.2f, 1f);
+            glDepthMask(true);
+            chain.beginFrame();
+            chain.beginAmbientCapture();
+            chain.endAmbientCapture();
+            chain.applyAmbientOcclusion(projection);
+            chain.setTemporalCamera(projection, view, 0, 0, 0);
+            chain.endFrame(new PostFxFrameParams(view, projection, new org.joml.Vector3f(0f, 0f, -1f),
+                new org.joml.Vector3f(1f, 0.9f, 0.7f), i, 0, 1f, 0f));
+            assertEquals(0, glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING));
+            assertTrue(glIsEnabled(GL_DEPTH_TEST) && !glIsEnabled(GL_BLEND));
+            ByteBuffer pixel = BufferUtils.createByteBuffer(4);
+            glReadPixels(8, 8, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
+            pixels[i] = pixel.get(0) & 0xff;
+            chain.resetHistory();
         }
-        assertTrue(glIsEnabled(GL_CULL_FACE));
+        assertTrue(pixels[0] > 5 && pixels[1] > pixels[0] + 5, "the scene, then god rays over it: " + java.util.Arrays.toString(pixels));
+        assertNotEquals(0, chain.debugTexture(CendaRender.Post.TEXTURE_TAA));
+        assertEquals(GL_NO_ERROR, glGetError());
+    }
+
+    @Test
+    void aTargetHasWhatItWasAskedFor() {
+        RenderTarget target = new RenderTarget(7, 5, true, GL_RGBA16F);
+        assertTrue(target.getColorTexture() != 0 && target.getDepthTexture() != 0);
+        target.resize(9, 3);
+        assertArrayEquals(new int[] {9, 3}, new int[] {target.getWidth(), target.getHeight()});
+        target.bind();
+        assertEquals(target.getFboId(), glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING));
+        target.cleanup();
+        assertEquals(0, target.getFboId());
         assertEquals(GL_NO_ERROR, glGetError());
     }
 

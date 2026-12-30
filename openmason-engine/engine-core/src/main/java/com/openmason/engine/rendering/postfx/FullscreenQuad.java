@@ -1,60 +1,42 @@
 package com.openmason.engine.rendering.postfx;
 
-import static org.lwjgl.opengl.GL11.*;
-import static org.lwjgl.opengl.GL15.*;
-import static org.lwjgl.opengl.GL20.*;
-import static org.lwjgl.opengl.GL30.*;
+import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.rendering.CendaRender;
+
+import java.lang.foreign.MemorySegment;
 
 /**
- * A single fullscreen triangle used by post-processing passes.
- *
- * <p>One oversized triangle ((-1,-1), (3,-1), (-1,3)) covers the whole screen without the
- * diagonal seam of a two-triangle quad. The vertex shader derives UVs as {@code aPos * 0.5 + 0.5}.</p>
+ * One oversized triangle that covers the screen ({@code mpo_triangle}), for passes with {@code /shaders/postfx/fullscreen.vert}.
  */
 public class FullscreenQuad {
 
-    private static final float[] VERTICES = {
-        -1.0f, -1.0f,
-         3.0f, -1.0f,
-        -1.0f,  3.0f
-    };
-
-    private int vao;
-    private int vbo;
+    private MemorySegment triangle;
 
     public FullscreenQuad() {
-        vao = glGenVertexArrays();
-        glBindVertexArray(vao);
-
-        vbo = glGenBuffers();
-        glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        glBufferData(GL_ARRAY_BUFFER, VERTICES, GL_STATIC_DRAW);
-
-        glVertexAttribPointer(0, 2, GL_FLOAT, false, 2 * Float.BYTES, 0);
-        glEnableVertexAttribArray(0);
-
-        glBindVertexArray(0);
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
+        MasonPost.API.require();
+        CendaRender.requireGl();
+        try {
+            triangle = MasonPost.made((MemorySegment) MasonPost.TRIANGLE_CREATE.invokeExact());
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
-    /**
-     * Draws the triangle. The caller is responsible for binding the shader program and
-     * configuring blend/depth state.
-     */
+    /** Draws it with the bound program and the current blend and depth state. */
     public void draw() {
-        glBindVertexArray(vao);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
-        glBindVertexArray(0);
+        try {
+            MasonPost.TRIANGLE_DRAW.invokeExact(triangle);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
     public void cleanup() {
-        if (vao != 0) {
-            glDeleteVertexArrays(vao);
-            vao = 0;
+        try {
+            MasonPost.TRIANGLE_DESTROY.invokeExact(triangle);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        if (vbo != 0) {
-            glDeleteBuffers(vbo);
-            vbo = 0;
-        }
+        triangle = MemorySegment.NULL;
     }
 }

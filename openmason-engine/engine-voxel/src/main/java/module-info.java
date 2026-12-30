@@ -1,8 +1,8 @@
 /**
- * Open Mason engine voxel stack (#387): the voxel abstractions, CCO chunk data, the MMS mesher and region
- * renderer, voxel lighting, the SBO stamp renderer and voxel replication
- * on the wire ({@code net.replication}, {@code voxel.net}: VoxelChunkCodec, ChunkBlockPayload) and the native
- * cubic voxel world binding ({@code voxel.world}: CubeWorld, CubeStore, CubeMesh over Cenda {@code cv_*}).
+ * Open Mason engine voxel stack (#387): the native cubic voxel world and its binding ({@code voxel.world}: CubeWorld,
+ * CubeStore, CubeMesh over Cenda {@code cv_*}), the stamps of its blocks' models ({@code voxel.stamp}), the texture array
+ * their faces are drawn from ({@code voxel.tiles}) and the terrain and shadow passes
+ * ({@code voxel.terrain}).
  * Builds on {@code openmason.engine.core} only.
  */
 module openmason.engine.voxel {
@@ -11,14 +11,7 @@ module openmason.engine.voxel {
 
     requires java.logging;
 
-    exports com.openmason.engine.voxel;
-    exports com.openmason.engine.voxel.cco.core;
-    exports com.openmason.engine.voxel.cco.data;
-    exports com.openmason.engine.voxel.lighting;
-    exports com.openmason.engine.voxel.mms.mmsCore;
-    exports com.openmason.engine.voxel.mms.mmsGeometry;
     exports com.openmason.engine.voxel.stamp;
-    exports com.openmason.engine.voxel.stamp.render;
     exports com.openmason.engine.voxel.terrain;
     exports com.openmason.engine.voxel.tiles;
     exports com.openmason.engine.voxel.world;

@@ -1,32 +1,25 @@
 package com.openmason.engine.rendering.postfx;
 
-import java.nio.ByteBuffer;
+import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.rendering.CendaRender;
 
-import static org.lwjgl.opengl.GL11.*;
-import static org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE;
-import static org.lwjgl.opengl.GL14.GL_DEPTH_COMPONENT24;
-import static org.lwjgl.opengl.GL20.glDrawBuffers;
-import static org.lwjgl.opengl.GL30.*;
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
+
+import static org.lwjgl.opengl.GL11.GL_RGBA8;
 
 /**
- * Offscreen framebuffer with a color texture (RGBA8 unless another internal format is
- * given, e.g. {@code GL_R11F_G11F_B10F} for an HDR scene), an optional second color texture (a pass that writes two outputs) and an
- * optional depth texture.
- *
- * <p>The depth attachment is a texture (not a renderbuffer) so post-processing passes can
- * sample scene depth, e.g. for occlusion masks. All methods must be called on the main
- * (OpenGL) thread.</p>
+ * An offscreen framebuffer with a colour texture and maybe a depth texture ({@code mpo_target}): colour is sampled linearly,
+ * depth to the nearest. GL thread only.
  */
 public class RenderTarget {
 
-    private final boolean withDepthTexture;
-    private final int colorInternalFormat;
-    /** Internal format of the second color attachment, or 0 for none. */
-    private final int extraColorInternalFormat;
+    private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
 
+    private MemorySegment target;
     private int fboId;
     private int colorTexture;
-    private int extraColorTexture;
     private int depthTexture;
     private int width;
     private int height;
@@ -40,108 +33,47 @@ public class RenderTarget {
      *                            that holds HDR or premultiplied values without banding
      */
     public RenderTarget(int width, int height, boolean withDepthTexture, int colorInternalFormat) {
-        this(width, height, withDepthTexture, colorInternalFormat, 0);
-    }
-
-    /**
-     * @param extraColorInternalFormat format of a second color attachment
-     *                                 ({@code layout(location = 1)} in the shader), sampled
-     *                                 nearest, e.g. {@code GL_R32F}; 0 for none
-     */
-    public RenderTarget(int width, int height, boolean withDepthTexture, int colorInternalFormat,
-                        int extraColorInternalFormat) {
-        this.withDepthTexture = withDepthTexture;
-        this.colorInternalFormat = colorInternalFormat;
-        this.extraColorInternalFormat = extraColorInternalFormat;
-        create(Math.max(1, width), Math.max(1, height));
-    }
-
-    private void create(int w, int h) {
-        this.width = w;
-        this.height = h;
-
-        fboId = glGenFramebuffers();
-        glBindFramebuffer(GL_FRAMEBUFFER, fboId);
-
-        colorTexture = glGenTextures();
-        glBindTexture(GL_TEXTURE_2D, colorTexture);
-        glTexImage2D(GL_TEXTURE_2D, 0, colorInternalFormat, w, h, 0,
-                isPackedRgb(colorInternalFormat) ? GL_RGB : GL_RGBA,
-                isFloat(colorInternalFormat) ? GL_FLOAT : GL_UNSIGNED_BYTE, (ByteBuffer) null);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, colorTexture, 0);
-
-        if (extraColorInternalFormat != 0) {
-            extraColorTexture = glGenTextures();
-            glBindTexture(GL_TEXTURE_2D, extraColorTexture);
-            glTexImage2D(GL_TEXTURE_2D, 0, extraColorInternalFormat, w, h, 0, GL_RGBA, GL_FLOAT, (ByteBuffer) null);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, extraColorTexture, 0);
-            glDrawBuffers(new int[]{GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1});
+        MasonPost.API.require();
+        CendaRender.requireGl();
+        try {
+            target = MasonPost.made((MemorySegment) MasonPost.TARGET_CREATE.invokeExact(width, height, colorInternalFormat,
+                withDepthTexture ? 1 : 0));
+            read();
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
+    }
 
-        if (withDepthTexture) {
-            depthTexture = glGenTextures();
-            glBindTexture(GL_TEXTURE_2D, depthTexture);
-            glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, w, h, 0,
-                    GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, (ByteBuffer) null);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depthTexture, 0);
+    private void read() throws Throwable {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment state = arena.allocate(20, 4);
+            MasonPost.checked((int) MasonPost.TARGET_GET.invokeExact(target, state));
+            fboId = state.get(I32, 0);
+            colorTexture = state.get(I32, 4);
+            depthTexture = state.get(I32, 8);
+            width = state.get(I32, 12);
+            height = state.get(I32, 16);
         }
-
-        int status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
-        if (status != GL_FRAMEBUFFER_COMPLETE) {
-            int failedStatus = status;
-            destroy();
-            glBindFramebuffer(GL_FRAMEBUFFER, 0);
-            throw new IllegalStateException("Framebuffer incomplete (status 0x"
-                    + Integer.toHexString(failedStatus) + ", " + w + "x" + h + ")");
-        }
-
-        glBindTexture(GL_TEXTURE_2D, 0);
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
     }
 
-    /** Whether {@code internalFormat} stores floats (allocated with a {@code GL_FLOAT} upload type). */
-    private static boolean isFloat(int internalFormat) {
-        return internalFormat == GL_R11F_G11F_B10F || internalFormat == GL_RGBA16F
-                || internalFormat == GL_RGB16F || internalFormat == GL_RGBA32F || internalFormat == GL_R32F;
-    }
-
-    /** Whether {@code internalFormat} has no alpha channel. */
-    private static boolean isPackedRgb(int internalFormat) {
-        return internalFormat == GL_R11F_G11F_B10F || internalFormat == GL_RGB16F;
-    }
-
-    /**
-     * Binds this framebuffer and sets the viewport to its dimensions.
-     */
+    /** Binds this framebuffer and sets the viewport to its dimensions. */
     public void bind() {
-        glBindFramebuffer(GL_FRAMEBUFFER, fboId);
-        glViewport(0, 0, width, height);
+        try {
+            MasonPost.TARGET_BIND.invokeExact(target);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
-    /**
-     * Recreates the attachments at a new size. No-op if the size is unchanged or invalid.
-     */
+    /** Recreates the attachments at a new size. No-op if the size is unchanged or invalid. */
     public void resize(int newWidth, int newHeight) {
-        if (newWidth <= 0 || newHeight <= 0) {
-            return;
+        if (newWidth == width && newHeight == height) return;
+        try {
+            MasonPost.checked((int) MasonPost.TARGET_RESIZE.invokeExact(target, newWidth, newHeight));
+            read();
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        if (newWidth == width && newHeight == height) {
-            return;
-        }
-        destroy();
-        create(newWidth, newHeight);
     }
 
     public int getFboId() {
@@ -152,16 +84,7 @@ public class RenderTarget {
         return colorTexture;
     }
 
-    /**
-     * @return the second color texture id, or 0 if this target was created without one
-     */
-    public int getExtraColorTexture() {
-        return extraColorTexture;
-    }
-
-    /**
-     * @return the depth texture id, or 0 if this target was created without one
-     */
+    /** The depth texture, 0 if this target was created without one. */
     public int getDepthTexture() {
         return depthTexture;
     }
@@ -175,25 +98,12 @@ public class RenderTarget {
     }
 
     public void cleanup() {
-        destroy();
-    }
-
-    private void destroy() {
-        if (fboId != 0) {
-            glDeleteFramebuffers(fboId);
-            fboId = 0;
+        try {
+            MasonPost.TARGET_DESTROY.invokeExact(target);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        if (colorTexture != 0) {
-            glDeleteTextures(colorTexture);
-            colorTexture = 0;
-        }
-        if (extraColorTexture != 0) {
-            glDeleteTextures(extraColorTexture);
-            extraColorTexture = 0;
-        }
-        if (depthTexture != 0) {
-            glDeleteTextures(depthTexture);
-            depthTexture = 0;
-        }
+        target = MemorySegment.NULL;
+        fboId = colorTexture = depthTexture = 0;
     }
 }

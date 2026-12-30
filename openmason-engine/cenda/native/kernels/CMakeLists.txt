@@ -94,7 +94,6 @@ set_target_properties(libzstd_static PROPERTIES
 
 add_library(cenda_kernels SHARED
         src/kernels.cpp
-        src/mesher.cpp
         src/zstd_codec.cpp
         src/audio/audio_engine.cpp
         src/video/video.cpp
@@ -130,6 +129,8 @@ add_library(cenda_kernels SHARED
         src/model/sprite_mesh.cpp
         src/graph/anim_graph.cpp
         src/graph/anim_graph_edit.cpp
+        src/program/source.cpp
+        src/program/program.cpp
         src/render/render_abi.cpp
         src/render/gl_api.cpp
         src/render/gl_util.cpp
@@ -137,6 +138,8 @@ add_library(cenda_kernels SHARED
         src/render/gl_guard.cpp
         src/render/tonemap.cpp
         src/render/post.cpp
+        src/render/post_chain.cpp
+        src/render/camera.cpp
         src/render/smaa_textures.cpp
         src/render/scene_copy.cpp
         src/render/water.cpp
@@ -151,10 +154,12 @@ add_library(cenda_kernels SHARED
         src/atmosphere/fog_model.cpp
         src/atmosphere/fog_ground.cpp
         src/atmosphere/fog_gl.cpp
+        src/atmosphere/sky_dome.cpp
         src/lights/lights_core.cpp
         src/lights/lights_gl.cpp
         src/lights/point_shadow.cpp
         src/lights/sun_schedule.cpp
+        src/lights/sun_fit.cpp
         src/lights/indirect.cpp
         src/frame/frame.cpp
         src/frame/profile.cpp
@@ -167,7 +172,7 @@ add_library(cenda_kernels SHARED
         src/terrain/arena.cpp
         src/terrain/buffers.cpp
         src/terrain/region.cpp
-        src/terrain/sets.cpp
+        src/terrain/context.cpp
         src/terrain/cubes.cpp
         src/terrain/nodes.cpp
         src/shadow/depth_layers.cpp
@@ -199,6 +204,11 @@ add_library(cenda_kernels SHARED
         src/model_edit/rig_abi.cpp
         src/tile_array/tile_array.cpp
         src/tile_array/texture.cpp
+        src/stamp/bake.cpp
+        src/stamp/shape.cpp
+        src/stamp/model.cpp
+        src/stamp/display.cpp
+        src/stamp/abi.cpp
         src/debug_draw/buffer.cpp
         src/debug_draw/pass.cpp
         src/particles/particle_gpu.cpp
@@ -286,6 +296,9 @@ target_sources(cenda_kernels PRIVATE
 target_sources(cenda_kernels PRIVATE
         src/voxel_world/lod.cpp
         src/voxel_world/lod_sources.cpp
+        src/voxel_world/lod_surface.cpp
+        src/voxel_world/lod_surface_mesh.cpp
+        src/voxel_world/lod_surface.cpp
         src/voxel_world/lod_dirty.cpp
         src/voxel_world/lod_persist.cpp
         src/voxel_world/lod_select.cpp

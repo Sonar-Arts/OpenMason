@@ -89,6 +89,8 @@ inline constexpr GLenum VERTEX_SHADER = 0x8B31;
 inline constexpr GLenum COMPILE_STATUS = 0x8B81;
 inline constexpr GLenum LINK_STATUS = 0x8B82;
 inline constexpr GLenum INFO_LOG_LENGTH = 0x8B84;
+inline constexpr GLenum VALIDATE_STATUS = 0x8B83;
+inline constexpr GLenum GEOMETRY_SHADER = 0x8DD9;
 inline constexpr GLenum CURRENT_PROGRAM = 0x8B8D;
 inline constexpr GLenum DRAW_FRAMEBUFFER_BINDING = 0x8CA6;
 inline constexpr GLenum READ_FRAMEBUFFER = 0x8CA8;
@@ -344,7 +346,8 @@ inline constexpr GLenum MAX_TEXTURE_MAX_ANISOTROPY = 0x84FF;
     X(glTexSubImage2D, void, (GLenum target, GLint level, GLint xoffset, GLint yoffset,              \
                               GLsizei width, GLsizei height, GLenum format, GLenum type,             \
                               const void* pixels))                                                   \
-    X(glGenerateMipmap, void, (GLenum target))
+    X(glGenerateMipmap, void, (GLenum target))                                                       \
+    X(glValidateProgram, void, (GLuint program))
 
 struct Api {
 #define CENDA_GL_MEMBER(name, ret, params) ret(CENDA_GLAPI* name) params = nullptr;

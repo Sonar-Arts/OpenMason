@@ -3,16 +3,14 @@
  * (com.openmason.engine.voxel.terrain.MasonTerrain).
  *
  * The HOST binds the shader, sets its uniforms, the depth / blend / cull state and the render target, and says
- * WHAT to draw; the engine owns everything below that. Four objects over one context:
+ * WHAT to draw; the engine owns everything below that. Two objects over one context:
  *
  *  1. CONTEXT (mtr_context): the upload ring, the shared quad indices, the memory count.
- *  2. MESH SETS (mtr_set): meshes of one vertex format by region, one draw call per region. For the host's own
- *     far terrain.
- *  3. CUBES (mtr_cubes): the near world. Takes the streamer's meshes (cv_gpu_mesh), walks the visibility graph
+ *  2. CUBES (mtr_cubes): the near world. Takes the streamer's meshes (cv_gpu_mesh), walks the visibility graph
  *     from the camera (cv_visible_cubes) and draws the camera pass (GPU culling with occlusion where GL 4.3
  *     is there, else the same tests on the CPU), light passes, ice and water back to front, and boxes for what
  *     is visible but not loaded.
- *  4. NODES (mtr_nodes): the octree LOD's meshes (cv_lod_mesh) in shared memory, cross-faded, one draw call for
+ *  3. NODES (mtr_nodes): the octree LOD's meshes (cv_lod_mesh) in shared memory, cross-faded, one draw call for
  *     all solid ones.
  *
  * REGIONS are 256^3 blocks (8^3 cubes): one vertex buffer, one vertex array and one draw call each. Positions in
@@ -46,7 +44,7 @@
 extern "C" {
 #endif
 
-#define MTR_ABI_VERSION 3
+#define MTR_ABI_VERSION 4
 
 enum { MTR_OK = 0, MTR_ERR_ARG = -1, MTR_ERR_STATE = -2, MTR_ERR_GL = -3, MTR_ERR_MEMORY = -4 };
 
@@ -70,59 +68,7 @@ void mtr_context_destroy(mtr_context* context);
 /* GPU bytes: out[0] the meshes' buffers (committed pages only), out[1] the upload ring. */
 int32_t mtr_context_bytes(const mtr_context* context, int64_t out[2]);
 
-/* ---- 2. Mesh sets ----------------------------------------------------------------------------- */
-
-typedef struct mtr_set mtr_set;
-typedef struct mtr_mesh mtr_mesh;
-
-/* Vertex formats, by the layouts of the engine's MmsVertexFormat. */
-enum {
-    MTR_LEGACY40 = 0,    /* 40 bytes a vertex, floats */
-    MTR_COMPACT20 = 1,   /* 20 bytes a vertex, fixed point */
-    MTR_QUAD16 = 2,      /* pulled: cube faces */
-    MTR_LODQUAD16 = 3,   /* pulled: far terrain */
-    MTR_WATERQUAD16 = 4  /* pulled: water */
-};
-
-/* `index_bytes`: 2 or 4 for meshes with indices, 0 for quads of 4 vertices without (always so for pulled
- * formats). `pool`: MVR_* of mason/vram.h. */
-mtr_set* mtr_set_create(mtr_context* context, int32_t format, int32_t index_bytes, int32_t pool);
-void mtr_set_destroy(mtr_set* set);
-
-/* Adds a mesh to region `key`, whose corner is block `origin` (the same for every mesh of the region). A
- * pulled quad is 4 vertices. NULL on failure. The data is copied before this returns. */
-mtr_mesh* mtr_set_add(mtr_set* set, const int64_t key[3], const int64_t origin[3], const void* vertices,
-                      int32_t vertex_count, const void* indices, int32_t index_count);
-/* Valid until the mesh is removed or its set destroyed. */
-int32_t mtr_mesh_remove(mtr_mesh* mesh);
-
-/* Picks what mtr_set_draw draws, until the next call: grouped by region, in the order given, or with an `eye`
- * (world blocks) nearest region first. */
-int32_t mtr_set_list(mtr_set* set, mtr_mesh* const* meshes, int32_t count, const double* eye);
-int32_t mtr_set_draw(mtr_set* set, const int64_t origin[3]);
-/* One mesh, for state of its own (a cross-fade uniform). */
-int32_t mtr_mesh_draw(mtr_mesh* mesh, const int64_t origin[3]);
-
-/* Once a frame: frees empty regions, gives one region's unused memory back. */
-int32_t mtr_set_trim(mtr_set* set);
-
-typedef struct mtr_set_stats {
-    int64_t bytes;       /* GPU memory held */
-    int64_t used_bytes;  /* .. of which meshes */
-    int64_t indices;     /* live, 6 a quad */
-    int64_t copied_bytes;/* moved by growing and shrinking, so far */
-    int32_t regions;
-    int32_t meshes;
-    int32_t draws;       /* draw calls since the last mtr_set_trim */
-    int32_t commands;    /* .. and the meshes in them */
-} mtr_set_stats;
-int32_t mtr_set_stats_of(const mtr_set* set, mtr_set_stats* out);
-
-/* Where a mesh lies, in elements: out[0] first vertex, [1] first index, [2] GL vertex buffer, [3] GL index
- * buffer, [4] capacity of its vertex buffer, [5] GL buffer of the origin attribute (tests). */
-int32_t mtr_mesh_info(const mtr_mesh* mesh, int64_t out[6]);
-
-/* ---- 3. Cubes --------------------------------------------------------------------------------- */
+/* ---- 2. Cubes --------------------------------------------------------------------------------- */
 
 typedef struct mtr_cubes mtr_cubes;
 
@@ -231,7 +177,7 @@ typedef struct mtr_cubes_stats {
 } mtr_cubes_stats;
 int32_t mtr_cubes_stats_of(mtr_cubes* cubes, mtr_cubes_stats* out);
 
-/* ---- 4. Nodes --------------------------------------------------------------------------------- */
+/* ---- 3. Nodes --------------------------------------------------------------------------------- */
 
 typedef struct mtr_nodes mtr_nodes;
 

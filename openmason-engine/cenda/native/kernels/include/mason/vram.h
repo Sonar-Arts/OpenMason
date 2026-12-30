@@ -4,7 +4,7 @@
  *
  * A budget is a ceiling for accounting (pressure = tracked bytes / budget), not a goal to fill: every
  * number below is the least that loses nothing. The arena sizes were measured on Stonebreak's worlds
- * (its Chunk Footprint Lab and FastLOD ring lab) and are what a cubic voxel world needs.
+ * (its Chunk Footprint Lab) and are what a cubic voxel world needs.
  *
  * Contract notes: pure functions, any thread, no state; only mvr_detect touches GL. Lives in
  * libcenda_kernels with its OWN handshake (mvr_abi_version).
@@ -17,17 +17,16 @@
 extern "C" {
 #endif
 
-#define MVR_ABI_VERSION 1
+#define MVR_ABI_VERSION 2
 
 /* The pools. A region is one GPU buffer shared by many meshes. */
 enum {
     MVR_CUBE_MESH = 0,    /* near terrain regions: 8^3 cubes of 16-byte pulled quads */
     MVR_CUBE_WATER = 1,   /* near water regions */
     MVR_CUBE_STAMP = 2,   /* near regions of blocks that are not cubes */
-    MVR_LOD_TERRAIN = 3,  /* far terrain regions */
-    MVR_LOD_WATER = 4,    /* far sea sheets */
-    MVR_STAGING = 5,      /* the persistent upload ring: its budget IS its size, it has no arena */
-    MVR_POOL_COUNT = 6
+    MVR_LOD_TERRAIN = 3,  /* far terrain regions, their sea sheets included */
+    MVR_STAGING = 4,      /* the persistent upload ring: its budget IS its size, it has no arena */
+    MVR_POOL_COUNT = 5
 };
 
 typedef struct mvr_arena {

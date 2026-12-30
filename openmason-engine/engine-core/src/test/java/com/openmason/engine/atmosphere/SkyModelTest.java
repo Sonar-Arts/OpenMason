@@ -1,6 +1,5 @@
 package com.openmason.engine.atmosphere;
 
-import com.openmason.engine.rendering.sky.SkyParams;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -14,8 +13,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * The native sky model through its Java binding ({@code matm_sky_*}; OpenMason #125, #186): every setting reaches
- * its field, every field comes back in its place, refused values carry the native reason, and what reads the state
- * (the sky shader's parameters, the fog's frame) takes the right parts of it. The arithmetic itself is ctest
+ * its field, every field comes back in its place, refused values carry the native reason, and the fog's frame
+ * takes the right parts of it. The arithmetic itself is ctest
  * {@code atmosphere}'s. No GL context.
  */
 class SkyModelTest {
@@ -170,26 +169,18 @@ class SkyModelTest {
     }
 
     @Test
-    void theSkyShaderAndTheFogReadTheSameState() {
+    void theFogReadsTheSkysState() {
         CelestialState moment = world.at(SUNSET + 6);
         SkyState sky = new SkyModel(settings()).at(moment)
             .veiled(new SkyVeil(0.25f, 0.5f, new float[] {0.6f, 0.62f, 0.67f}, new float[] {0.3f, 0.55f, 0.15f}, 1f, -0.02f));
-        SkyParams p = SkyParams.of(sky, moment, 12f, 0.5f, 1f);
-        assertEquals(sky.clearZenith(), p.zenithColor());
-        assertEquals(sky.clearHorizon(), p.horizonColor());
-        assertEquals(-0.02f, p.seaHorizon());
-        assertEquals(moment.skyAngle(), p.skyAngle());
-        assertColor(moment.poleX(), moment.poleY(), moment.poleZ(), p.celestialPole(), 0f);
-        assertEquals(sky.painted(), p.paintedSky());
-
         FogFrame f = new FogFrame();
         f.sky(sky);
-        assertEquals(p.exposure(), f.exposure);
-        assertEquals(p.sunsetCoverage(), f.sunsetCoverage);
-        assertEquals(p.twilightBand(), f.twilightBand);
-        assertEquals(p.earthShadowHeight(), f.earthShadowHeight);
-        assertColor(f.sunsetGold[0], f.sunsetGold[1], f.sunsetGold[2], p.sunsetColor(), 0f);
-        assertColor(f.earthShadow[0], f.earthShadow[1], f.earthShadow[2], p.earthShadowColor(), 0f);
+        assertEquals(sky.exposure(), f.exposure);
+        assertEquals(sky.sunsetCoverage(), f.sunsetCoverage);
+        assertEquals(sky.twilightBand(), f.twilightBand);
+        assertEquals(sky.earthShadowHeight(), f.earthShadowHeight);
+        assertColor(f.sunsetGold[0], f.sunsetGold[1], f.sunsetGold[2], sky.sunsetColor(), 0f);
+        assertColor(f.earthShadow[0], f.earthShadow[1], f.earthShadow[2], sky.earthShadowColor(), 0f);
         assertColor(f.color[0], f.color[1], f.color[2], sky.clearSkyColor(), 0f);
         assertColor(f.aureole[0], f.aureole[1], f.aureole[2], sky.aureole(), 0f);
         assertEquals(sky.aureoleWidth(), f.aureoleWidth);

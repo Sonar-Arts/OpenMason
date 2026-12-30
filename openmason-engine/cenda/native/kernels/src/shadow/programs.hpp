@@ -3,7 +3,7 @@
 
 namespace mason::shadow {
 
-// Near terrain: pulled cube quads (MmsQuadCodec, 16 bytes a quad) and packed vertices, told apart by the origin
+// Near terrain: pulled cube quads (QUAD16, 16 bytes a quad) and packed vertices, told apart by the origin
 // attribute's w. The decode is world.vert's, without what depth does not need.
 inline constexpr const char* kTerrainVertex = R"(#version 330 core
 layout (location = 0) in vec3 aPos;

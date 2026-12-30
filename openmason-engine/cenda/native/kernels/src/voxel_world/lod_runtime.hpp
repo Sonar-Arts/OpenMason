@@ -6,12 +6,14 @@
 #include "lod_internal.hpp"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <filesystem>
 #include <list>
 #include <map>
 #include <memory>
@@ -33,14 +35,47 @@ struct PrepResult {
     NodeKey key;
     uint64_t serial = 0;
     bool complete = false;
+    bool mixed = false;     // real cubes and the generator's surface in one node
+    bool dropped = false;   // given back undone: nobody asked for it any more
     uint64_t digest = 0;
     MeshPtr mesh;   // null when incomplete
+};
+
+// A node job waiting for surface grids (in every GridWant it needs).
+struct Parked {
+    NodeKey key;
+    uint64_t serial = 0;       // of a prepare
+    bool rebuild = false;      // else a prepare
+    int left = 0;              // grids still missing
+    bool dropped = false;
+};
+using ParkedPtr = std::shared_ptr<Parked>;
+
+struct GridWant {
+    std::vector<ParkedPtr> jobs;
+    int failures = 0;          // in a row
+    int64_t retry_us = 0;      // not before
+    bool running = false;
+};
+
+// While one lives, the thread's node work notes the grids it misses here instead of sampling them itself.
+class GridAsks {
+public:
+    GridAsks();
+    ~GridAsks();
+    GridAsks(const GridAsks&) = delete;
+    GridAsks& operator=(const GridAsks&) = delete;
+    std::vector<FootKey> missing;
+
+private:
+    GridAsks* outer_;
 };
 
 // Planner-side state of a node the selection asked about.
 struct NodeState {
     bool known = false;        // a prepare result arrived (complete/digest/mesh below are valid)
     bool complete = false;
+    bool mixed = false;
     uint64_t digest = 0;
     uint64_t want = 1;         // bumps when the node or a neighbour changed
     uint64_t have = 0;         // `want` of the applied result: stale while have != want
@@ -200,6 +235,24 @@ struct cv_lod {
     std::shared_ptr<const std::vector<uint8_t>> overrides = std::make_shared<std::vector<uint8_t>>(65536, 0);
     std::atomic<uint64_t> overrides_version{1};
 
+    // ---- unexplored land (src_m, leaf; surface_store: moved only while nobody samples) ------------------------
+    std::mutex src_m;
+    std::atomic<bool> has_source{false};
+    cv_lod_source source{};
+    std::unordered_map<cenda::voxel::lod::FootKey,
+                       std::pair<cenda::voxel::lod::GridPtr, std::list<cenda::voxel::lod::FootKey>::iterator>,
+                       cenda::voxel::lod::FootKeyHash> grids;
+    std::list<cenda::voxel::lod::FootKey> grid_lru;    // front = most recent
+    size_t grid_bytes = 0;
+    cv_store* surface_store = nullptr;
+    // whether real cubes are known under a footprint (level >= 1)
+    std::unordered_map<cenda::voxel::lod::FootKey, bool, cenda::voxel::lod::FootKeyHash> explored;
+    std::atomic<uint64_t> explored_version{0};
+    // columns once seen, without a cube store: 32 x 32 columns, one bit each ("explored.bin")
+    std::unordered_map<std::pair<int64_t, int64_t>, std::array<uint32_t, 32>, cenda::voxel::lod::ColumnKeyHash> explored_columns;
+    bool explored_unsaved = false;
+    std::atomic<int64_t> grids_total{0}, grids_failing{0};
+
     // ---- work (m) ----------------------------------------------------------------------------------------
     std::mutex m;
     std::condition_variable work_cv, idle_cv;
@@ -208,6 +261,14 @@ struct cv_lod {
     std::unordered_set<cenda::voxel::lod::NodeKey, cenda::voxel::lod::NodeKeyHash> running;   // rebuilds in flight
     std::deque<cenda::voxel::lod::PrepJob> prep_q;
     int64_t prep_running = 0;
+    std::unordered_map<cenda::voxel::lod::FootKey, cenda::voxel::lod::GridWant, cenda::voxel::lod::FootKeyHash> wanted;
+    // footprints of the prepares the planner still asks for
+    std::unordered_set<cenda::voxel::lod::FootKey, cenda::voxel::lod::FootKeyHash> asked_feet;
+    std::vector<cv_lod_viewer> src_viewers;
+    int sampling = 0;                                  // lod_surface calls running
+    int grid_threads = 0;
+    bool source_moving = false;
+    int64_t parked_rebuilds = 0;                       // still in `dirty`, in no queue
     // noted columns to re-derive
     std::unordered_set<std::pair<int64_t, int64_t>, cenda::voxel::lod::ColumnKeyHash> col_check;
     std::deque<std::pair<int64_t, int64_t>> col_q;
@@ -236,12 +297,16 @@ struct cv_lod {
     std::vector<cenda::voxel::lod::NodeKey> changed;   // data changed: re-mesh the node and its neighbours
     bool changed_overflow = false;  // too many notices without a tick: everything is re-meshed
     std::vector<std::thread> workers;
+    int worker_count = 0;
 
     // ---- revision watch (watch_m, leaf) --------------------------------------------------------------------
     // Loaded cubes the LOD read, with the revision it read: writes nobody noted (population into SUPPORT cubes,
     // host edits) are found by the scanner thread; UNLOAD_PENDING / REMESHED of an unchanged cube cost nothing.
     std::mutex watch_m;
     std::unordered_map<cenda::Int3, int64_t, cenda::Int3Hash> watch;
+    // Cubes generated for somebody else (their column says so) whose record is not in the cube store yet.
+    std::unordered_set<cenda::Int3, cenda::Int3Hash> unsaved;
+    std::deque<cenda::Int3> unsaved_q;
     std::thread scanner;
     std::condition_variable scan_cv;
 
@@ -344,6 +409,25 @@ NodePtr get_data(cv_lod* L, const NodeKey& k, bool build);
 int rebuild(cv_lod* L, const NodeKey& k);
 void prepare(cv_lod* L, const NodeKey& k, PrepResult& out);
 
+// lod_surface.cpp
+bool grids_missing();
+GridPtr surface_grid(cv_lod* L, const FootKey& f);
+NodePtr surface_node(cv_lod* L, const NodeKey& k);
+uint16_t fluid_id(cv_lod* L);
+void park_locked(cv_lod* L, const NodeKey& k, uint64_t serial, bool rebuild, std::vector<FootKey>& missing);
+bool pick_grid_locked(cv_lod* L, FootKey* out, double* distance);
+bool sample_grid(cv_lod* L, const FootKey& f, double distance);
+void grid_done_locked(cv_lod* L, const FootKey& f, bool ok);
+bool grids_open_locked(const cv_lod* L);
+void wake_retries_locked(cv_lod* L);
+bool foot_explored(cv_lod* L, const FootKey& f);
+void column_moved(cv_lod* L, int64_t cx, int64_t cz);
+void remember_column(cv_lod* L, int64_t cx, int64_t cz);
+void save_explored(cv_lod* L);
+void load_explored(cv_lod* L);
+int32_t close_surface_store(cv_lod* L);
+int32_t set_source(cv_lod* L, const cv_lod_source& next);
+
 // lod_dirty.cpp
 void note_or_hold_locked(cv_lod* L, int64_t cx, int64_t cy, int64_t cz, int64_t now);
 void release_held_locked(cv_lod* L, const std::pair<int64_t, int64_t>& col);
@@ -359,6 +443,9 @@ void set_active_level(cv_lod* L, int32_t level);
 
 // lod_persist.cpp
 int32_t open_meta(cv_lod* L, bool reset_on_mismatch);
+std::filesystem::path store_path(const cv_lod* L);
+std::vector<uint8_t> read_file(const cv_lod* L, const char* name);   // empty when missing
+bool write_file(const cv_lod* L, const char* name, const std::vector<uint8_t>& bytes);
 void save_deferred(cv_lod* L);
 void load_deferred(cv_lod* L);
 

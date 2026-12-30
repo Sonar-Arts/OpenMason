@@ -29,7 +29,6 @@ constexpr mvr_arena kArenas[] = {
     arena(512 * kKiB, 24 * kKiB),   // MVR_CUBE_WATER: a whole ocean region
     arena(256 * kKiB, 96 * kKiB),   // MVR_CUBE_STAMP: a few flowers; forests and tundra grow
     arena(128 * kKiB, 48 * kKiB),   // MVR_LOD_TERRAIN: 109 KiB at the median, ~1 MiB at p90
-    arena(16 * kKiB, 24 * kKiB),    // MVR_LOD_WATER: 2 KiB at the median, 15 KiB at p90
 };
 
 int64_t aligned(int64_t value, int32_t align) {
@@ -69,7 +68,6 @@ int32_t mvr_budget_for(int64_t dedicated_bytes, mvr_budget* out) {
     out->pool_bytes[MVR_CUBE_STAMP] = share(device, 0.08);
     // A card below the minimum gives up far terrain first.
     out->pool_bytes[MVR_LOD_TERRAIN] = share(device, known && dedicated_bytes < kMinimumCard ? 0.10 : 0.20);
-    out->pool_bytes[MVR_LOD_WATER] = share(device, 0.02);
     out->pool_bytes[MVR_STAGING] = kStagingBytes;
     return 0;
 }

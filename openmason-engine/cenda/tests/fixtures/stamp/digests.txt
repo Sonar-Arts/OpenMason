@@ -1,0 +1,65 @@
+# FNV-1a 64 of what the Java stamp code made of these meshes (2026-12-30), little endian: name, what, digest.
+GRASS/null	stamp	9cffb67c45330bfa
+GRASS/null	quads	384d47755b2f0795
+FURNACE/Lit	stamp	adf623d2365aba4a
+FURNACE/Lit	quads	54e0e25fe024889c
+SNOW/null	stamp	3c82bf6340c6c1da
+SNOW/null	quads	1cb7ca7c6e828b20
+OAK_STAIRS/null	stamp	8f17454c184c6a5f
+OAK_STAIRS/null	quads	a78ee60c17a227ec
+LIMESTONE_STALAGMITE/Stalagmite2	stamp	13ed57f153ee39db
+LIMESTONE_STALAGMITE/Stalagmite2	quads	9d605b8841d9b786
+CACTUS/null	stamp	e1f3aa8481fdbcc5
+CACTUS/null	quads	d2e6ea1c37e758eb
+BED/null	stamp	f2a5982732f880e3
+BED/null	quads	2f71aa8e25624559
+OAK_SLAB/null	stamp	c23a9aa38bd4e56f
+OAK_SLAB/null	quads	01078af47ffc825a
+BRICK_SLAB/null	stamp	5cce6fb3ba7e06cf
+BRICK_SLAB/null	quads	8719bb188096d56a
+OAK_WALL/null	stamp	ac74def227e7caf0
+OAK_WALL/null	quads	96099dfefb8e2518
+BRICK_WALL/null	stamp	9298702d6fffc170
+BRICK_WALL/null	quads	e550905537e0b5d8
+CYPRESS_SAPLING/null	stamp	5d36af4cbc49ef09
+CYPRESS_SAPLING/null	quads	d0718c067607ff99
+SEAWEED/Stem	stamp	2a322f50e0f9f125
+SEAWEED/Stem	quads	4effa1a65b360581
+TILLED_DIRT/null	stamp	45a24a0d894a391b
+TILLED_DIRT/null	quads	971582f37d2cf252
+FURNACE/Lit^EAST	stamp	0e23095fe44f4fca
+FURNACE/Lit^EAST	quads	74c0e771096218fc
+OAK_STAIRS/^WEST	stamp	dd2a3a9f91fee8cf
+OAK_STAIRS/^WEST	quads	098624865c1e925a
+OAK_STAIRS/^SOUTH	stamp	f11eb25455d6b4ab
+OAK_STAIRS/^SOUTH	quads	fcc4142a3b0a0ac5
+OAK_STAIRS/^EAST	stamp	9c32bc103c395c77
+OAK_STAIRS/^EAST	quads	8ede2f3dd5fe994b
+hanging	stamp	2609aa960254c093
+hanging	quads	214b1212e178ce8b
+hanging^WEST	stamp	453d9be7f27f34d3
+hanging^WEST	quads	cc9dfb45be18c0e7
+upper slab	stamp	0026889aa99190c4
+upper slab	quads	41649dac4270529f
+two slabs	stamp	41078fa1b1a20b12
+two slabs	quads	00d5f9b0d1dd9195
+two walls	stamp	0f0b0394b331e62a
+two walls	quads	615754683a040dd9
+two walls^EAST	stamp	2885e4b1f459342a
+two walls^EAST	quads	8bd525b3e9b7e0ed
+SNOW/null	snow1	5a50d9e35bf4ce4a
+SNOW/null	snow2	4dae4150239d964a
+SNOW/null	snow3	b7ee2bc71832edca
+SNOW/null	snow4	64e26733eafe1eaa
+SNOW/null	snow5	615f6c5a4a68692a
+SNOW/null	snow6	4bd42128ba779baa
+SNOW/null	snow7	9e27856dbd8c272a
+SNOW/null	snow8	1cb7ca7c6e828b20
+SEAWEED/Stem	swaying	5f2863a53b965729
+GRASS/null	display	5e9d7eca0710cdc5
+GRASS/null	display one layer	370883346098dea5
+BED/null	display	98f70927c24805e9
+BED/null	display one layer	a6b5f70ad702cce9
+CYPRESS_SAPLING/null	display	260274eef213b625
+CYPRESS_SAPLING/null	display one layer	20718a1c4e32e315
+GRASS/null	faces	a0511621c0684a74

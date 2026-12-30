@@ -14,8 +14,7 @@
     <packaging>jar</packaging>
 
     <name>OpenMason Engine Voxel</name>
-    <description>Voxel abstractions, CCO chunk data, the MMS mesher/region renderer, voxel lighting, the SBO stamp
-        renderer and voxel replication (#387).</description>
+    <description>The native voxel world and its bindings: block stamps, block textures, terrain and shadow passes (#387).</description>
 
     <dependencies>
         <dependency>
@@ -43,7 +42,7 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- GLFW, tests only: hidden-window GL context for the opt-in region/cull GL test
+        <!-- GLFW, tests only: hidden-window GL context for the opt-in GL tests
              (-Dopenmason.mms.gl=true). The engine itself never creates windows. -->
         <dependency>
             <groupId>org.lwjgl</groupId>

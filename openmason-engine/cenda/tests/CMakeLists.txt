@@ -34,7 +34,7 @@ endforeach()
 set_tests_properties(ui_author_assets PROPERTIES TIMEOUT 300)  # writes hundreds of small folders, which Windows is slow at
 
 if(CENDA_BUILD_KERNELS)
-    set(_kernel_tests kernels_smoke kernels_chunk audio_engine video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication settings compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array model_edit model_edit_parts model_rig model_load particles scene_file)
+    set(_kernel_tests kernels_smoke audio_engine video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render program sky post tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication settings compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array stamp model_edit model_edit_parts model_rig model_load particles scene_file)
     foreach(_test IN LISTS _kernel_tests)
         add_executable(${_test} ${_test}_test.cpp)
         target_link_libraries(${_test} PRIVATE cenda_kernels cenda_warnings)
@@ -57,7 +57,17 @@ if(CENDA_BUILD_KERNELS)
 
     # lights (mlt_*, #131): reads the engine GLSL whose block layout the native packer mirrors.
     target_compile_definitions(lights PRIVATE
-            MASON_SHADER_ROOT="${CMAKE_SOURCE_DIR}/../engine-core/src/main/resources/shaders")
+            MASON_SHADER_ROOT="${CMAKE_SOURCE_DIR}/../engine-core/src/main/resources/shaders"
+            MASON_LIGHT_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/lights")
+
+    # program (mpr_*, #219): include graphs recorded from the Java loader it replaced.
+    target_compile_definitions(program PRIVATE MASON_PROGRAM_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/program")
+
+    # sky (msk_*, #219): draws with the engine's own shaders and moon.
+    target_compile_definitions(sky PRIVATE MASON_RESOURCES="${CMAKE_SOURCE_DIR}/../engine-core/src/main/resources")
+
+    # post (mpo_*, #219): projections and reprojections recorded from the Java renderer.
+    target_compile_definitions(post PRIVATE MASON_POST_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/post")
 
     # gl_state (mgs_*, #145): its passes are written with the engine-internal StateGuard.
     target_include_directories(gl_state PRIVATE ${CMAKE_SOURCE_DIR}/native/kernels/src)
@@ -84,6 +94,8 @@ if(CENDA_BUILD_KERNELS)
     target_compile_definitions(import_omo PRIVATE CENDA_IMPORT_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/import")
     # mesh_pipeline (OpenMason #175 F3): the editor's weld / loops / triangulation / render mesh / topology, native.
     target_link_libraries(mesh_pipeline PRIVATE cenda::omformat)
+    # stamp (mbs_*, OpenMason #219): block meshes and digests recorded from the Java it replaced.
+    target_compile_definitions(stamp PRIVATE MASON_STAMP_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/stamp")
     # model_edit (OpenMason #6): the model editing core, against edits recorded from the Java it replaced.
     target_compile_definitions(model_edit PRIVATE MASON_MODEL_EDITS="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/model_edit/")
     # particles (mfx_*, OpenMason #200): the runtime's insides too (GPU queue, compiler, presets).
@@ -228,6 +240,23 @@ if(CENDA_BUILD_KERNELS)
     set_tests_properties(voxel_lod PROPERTIES TIMEOUT 1500)   # ~6 min under ASan
     if(WIN32)
         set_tests_properties(voxel_lod PROPERTIES
+                ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
+    endif()
+
+    # Unexplored land drawn from the generator's surface; replays what the game's Java far terrain made of the same samples.
+    add_executable(voxel_lod_surface voxel_lod_surface_test.cpp)
+    target_include_directories(voxel_lod_surface PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../native/kernels/src/voxel_world)
+    target_link_libraries(voxel_lod_surface PRIVATE cenda_kernels Threads::Threads cenda_warnings)
+    target_compile_definitions(voxel_lod_surface PRIVATE LOD_SURFACE_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/lod_surface")
+    if(MSVC)
+        target_compile_options(voxel_lod_surface PRIVATE /fp:precise)
+    else()
+        target_compile_options(voxel_lod_surface PRIVATE -ffp-contract=off)
+    endif()
+    add_test(NAME voxel_lod_surface COMMAND voxel_lod_surface)
+    set_tests_properties(voxel_lod_surface PROPERTIES TIMEOUT 300)
+    if(WIN32)
+        set_tests_properties(voxel_lod_surface PROPERTIES
                 ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:cenda_kernels>")
     endif()
 endif()

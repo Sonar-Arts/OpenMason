@@ -2,27 +2,13 @@
 // Voxel water, vertex stage (OpenMason #124): the engine's water meshes into the water pass
 // (Cenda cx_water_*, fragment stage /shaders/water/water_surface.frag).
 //
-// Three mesh kinds arrive here, told apart by aOrigin.w:
-//   w >= -2.5    per-vertex water meshes; attribute slots reuse the MmsBufferLayout locations
-//                with WATER semantics:
-//                  location 1 (tex)   = face-local UV (unread)
-//                  location 3 (flags) = x: surface-height fraction (0..0.875, sewn corner
-//                                       heights), y: falling flag, z: source flag, w: river
-//                                       flow code in EIGHTHS (0 = still, k/8 = octant k-1)
-//                  location 4 (layer) = water-column depth in whole blocks
-//   w in (-3.5, -2.5)  pulled WATERQUAD16 records (MmsWaterQuadCodec), read from u_quads by
-//                      gl_VertexID: what the native cube mesher emits (cv_fluid_set)
-//   w < -3.5     octree LOD node water tops (MmsLodQuadCodec NODE MODE), level = -w - 4
+// Two mesh kinds arrive here, told apart by aOrigin.w:
+//   w >= -3.5    WATERQUAD16 records, read from u_quads by gl_VertexID: what the native cube mesher emits (cv_fluid_set)
+//   w < -3.5     octree LOD node water tops, level = -w - 4
 // Positions are render-space (meshes carry no model matrix; their origin attribute is baked
 // relative to the render origin). The wave lattice gets the origin back as per-wave phases
 // (uWavePhase, computed by the pass in double), never as an absolute float.
-layout (location = 0) in vec3 aPos;
-layout (location = 1) in vec2 aUV;
-layout (location = 2) in vec3 aNormal;
-layout (location = 3) in vec4 aFlags;
-layout (location = 4) in float aLayer;
-// Per-mesh origin + position scale (compact vertex formats; identity otherwise).
-// w < -2.5 = pulled water quads (MmsWaterQuadCodec) read from u_quads by gl_VertexID.
+// The mesh's origin; w: see above.
 layout (location = 5) in vec4 aOrigin;
 uniform usamplerBuffer u_quads;
 const vec3 QUAD_CORNER[24] = vec3[24](
@@ -64,25 +50,28 @@ void pullWaterQuad(out vec3 localPos, out vec2 uv, out vec3 nrm, out vec4 flags,
     uv = vec2(a, face >= 2 ? 1.0 - b : b);
     nrm = QUAD_NORMAL[face];
     float surface = float((q.z >> (uint(corner) * 8u)) & 255u) / 255.0;
-    // word3 bits 8..11: the flow code straight, no eighths needed here.
+    // word3 bits 8..11: the flow code (see vFlow).
     float flow = float((q.w >> 8u) & 15u);
-    // word3 bits 12..19: water-column depth in whole blocks (MmsWaterQuadCodec).
+    // word3 bits 12..19: water-column depth in whole blocks .
     depth = float((q.w >> 12u) & 255u);
     // word3 bit 20: the face touches glass or ice and sits inside its cell.
     inset = ((q.w >> 20u) & 1u) != 0u;
     flags = vec4(surface, falling, source, flow);
 }
 
-// Octree LOD node water (MmsLodQuadCodec NODE MODE, cv_lod mesh `water` = tops of fluid cells under air):
-// aOrigin.w = -(4 + level). Flat sheets, the surface 0.125 below the cell top (where near water's full cells
-// sit).
+// Octree LOD node water (cv_lod mesh `water` = tops of fluid cells under air, and the sheets of unexplored land):
+// aOrigin.w = -(4 + level). Flat sheets, the surface 0.125 below the top (where near water's full cells sit). Coordinates as
+// voxel_world.h has them: cells, or for fine quads y in blocks, and x, z, widths too when the third word is all ones.
 void pullLodNodeWater(int level, out vec3 localPos, out vec2 uv, out vec3 nrm, out vec4 flags) {
     int qi = gl_VertexID >> 2;
     int corner = gl_VertexID & 3;
     uvec4 q = texelFetch(u_quads, qi);
     uint w0 = q.x;
     uint w1 = q.y;
-    float cs = float(1 << level);
+    bool fine = ((w1 >> 30u) & 1u) != 0u;
+    bool allFine = fine && q.z == 0xFFFFFFFFu;
+    float cell = float(1 << level);
+    float unit = level > 5 ? float(1 << (level - 5)) : 1.0;
     int face = int((w0 >> 29u) & 7u);
     if (face > 5) { face = 0; corner = 0; }
     vec3 c = QUAD_CORNER[face * 4 + corner];
@@ -91,9 +80,9 @@ void pullLodNodeWater(int level, out vec3 localPos, out vec2 uv, out vec3 nrm, o
     vec3 off = vec3(0.0);
     off[ua] = c[ua] * float(w1 & 63u);
     off[va] = c[va] * float((w1 >> 6u) & 2047u);
-    vec3 cell = vec3(float(int(w0 & 511u) - 8), float(int((w0 >> 18u) & 2047u) - 1024),
-                     float(int((w0 >> 9u) & 511u) - 8));
-    localPos = (cell + off) * cs;
+    vec3 at = vec3(float(int(w0 & 511u) - 8), float(int((w0 >> 18u) & 2047u) - 1024), float(int((w0 >> 9u) & 511u) - 8));
+    if (allFine) at.xz = vec2(float(int(q.w & 65535u) - 64), float(int(q.w >> 16u) - 64));
+    localPos = (at + off) * vec3(allFine ? unit : cell, fine ? unit : cell, allFine ? unit : cell);
     localPos.y -= 0.125;
     uv = vec2(c[ua], c[va]);
     nrm = QUAD_NORMAL[face];
@@ -145,26 +134,17 @@ void main() {
     bool sheet = false;
     float flowCode;
     float depth;
-    bool inset = false; // per-vertex meshes are inset on the CPU
+    bool inset = false;
     if (aOrigin.w < -3.5) {
         pullLodNodeWater(int(-aOrigin.w - 4.0 + 0.5), pos, uvIn, nrmIn, flagsIn);
         pos += aOrigin.xyz;
         sheet = true;
         depth = 0.0;
         flowCode = 0.0;
-    } else if (aOrigin.w < -2.5) {
+    } else {
         pullWaterQuad(pos, uvIn, nrmIn, flagsIn, sheet, depth, inset);
         pos += aOrigin.xyz;
         flowCode = flagsIn.w;
-    } else {
-        pos = aOrigin.xyz + aPos * aOrigin.w;
-        uvIn = aUV;
-        nrmIn = aNormal;
-        flagsIn = aFlags;
-        // Per-vertex water meshes carry the depth in the layer slot.
-        depth = aLayer;
-        // The per-vertex path carries the code in eighths (see the header).
-        flowCode = floor(flagsIn.w * 8.0 + 0.5);
     }
     float surfH = flagsIn.x;
     float falling = flagsIn.y;
@@ -212,7 +192,7 @@ void main() {
         }
     }
 
-    // MmsWaterQuadCodec.INSET: behind the glass or ice face it touches, never coplanar with it.
+    // Inset: behind the glass or ice face it touches, never coplanar with it.
     if (inset) pos -= nrmIn * (1.0 / 64.0);
 
     vec4 viewPos = uView * vec4(pos, 1.0);

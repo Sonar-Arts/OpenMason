@@ -5,7 +5,7 @@ import com.openmason.engine.rendering.shaders.ShaderResourceLoader;
 /**
  * The water surface's fragment stage as GLSL text: the engine's {@code /shaders/water/water_surface.frag} with a
  * host's hooks spliced in. GL-free. The matching vertex stage belongs to whatever draws the water meshes (voxel
- * water: engine-voxel's {@code MmsWaterShader}); it writes {@code vWorldPos}, {@code vViewPos}, {@code vNormal},
+ * water: engine-voxel's {@code WaterMeshShader}); it writes {@code vWorldPos}, {@code vViewPos}, {@code vNormal},
  * {@code vFalling}, {@code vWaterDepth} (flat) and {@code vFlow} (flat). The linked program is what
  * {@link com.openmason.engine.rendering.CendaRender.Water#begin} takes.
  */

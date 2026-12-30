@@ -1,5 +1,5 @@
 // A sprite as something solid: every visible pixel a box, made by the engine's mesher (cenda/sprite_mesh.h) into an .omo whose one material is the
-// picture. Items that are only a texture are drawn in a world by it. The Java plugin's ItemMeshConverter and the engine's SpriteMeshOmo.
+// picture. Items that are only a texture are drawn in a world by it.
 #pragma once
 
 #include "asset/asset_state.hpp"

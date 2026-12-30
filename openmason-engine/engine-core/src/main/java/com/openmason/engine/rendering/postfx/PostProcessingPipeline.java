@@ -1,86 +1,70 @@
 package com.openmason.engine.rendering.postfx;
 
-import org.joml.Matrix4d;
+import com.openmason.engine.cenda.NativeApi;
+import com.openmason.engine.rendering.CendaRender;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
-import static org.lwjgl.opengl.GL11.*;
-import static org.lwjgl.opengl.GL13.GL_TEXTURE0;
-import static org.lwjgl.opengl.GL13.glActiveTexture;
-import static org.lwjgl.opengl.GL20.glUseProgram;
-import static org.lwjgl.opengl.GL30.*;
+import java.lang.foreign.Arena;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
 
 /**
- * Coordinates the HDR scene target, screen-space effects and the final tone-mapping pass.
+ * The HDR target a scene is drawn into and the effects between it and the screen: the FFM binding of the post chain
+ * ({@code mpo_*}, {@code mason/post.h}).
  *
- * <p>Usage per frame: {@link #beginFrame()} → render the 3D scene normally →
- * {@link #endFrame(PostFxFrameParams)}. The scene renders into a {@code GL_R11F_G11F_B10F}
- * target: the scene shaders' own (display-referred, gamma 2.2) colour, unclamped, so light
- * brighter than white survives. {@code endFrame} lets each registered
- * {@link PostProcessingEffect} composite into that HDR scene (god rays add to it), blits the
- * scene's depth to the default framebuffer, and finally draws the scene there through the native
- * post stack ({@link com.openmason.engine.rendering.CendaRender.Post}, #127): bloom, exposure, the
- * night grade, the tone curve (fitted ACES unless the settings pick AgX), colour grading and FXAA.
- * Every effect is off until {@link #setSettings} turns it on; then the final pass is exactly the
- * old tone map.</p>
+ * <p>Usage per frame: {@link #beginFrame()} → render the 3D scene normally → {@link #endFrame(PostFxFrameParams)}. The scene
+ * is the shaders' own (display-referred, gamma 2.2) colour, unclamped, so light brighter than white survives until the tone
+ * curve. {@code endFrame} adds god rays, copies the scene's depth to the default framebuffer and draws the scene there
+ * through the post stack ({@link CendaRender.Post}): every effect of that is off until {@link #setSettings} turns it on.</p>
  *
- * <p>Screen-space ambient occlusion needs the host's help: opaque shaders write their ambient
- * light to location 1 ({@code /shaders/postfx/ambient_out.glsl}) between
- * {@link #beginAmbientCapture()} and {@link #endAmbientCapture()}, and the host calls
- * {@link #applyAmbientOcclusion(Matrix4f)} once the opaque scene is drawn, before anything reads
- * the scene colour back (water, translucents).</p>
+ * <p>Screen-space ambient occlusion needs the host's help: opaque shaders write their ambient light to location 1
+ * ({@code /shaders/postfx/ambient_out.glsl}) between {@link #beginAmbientCapture()} and {@link #endAmbientCapture()}, and the
+ * host calls {@link #applyAmbientOcclusion(Matrix4f)} once the opaque scene is drawn, before anything reads the scene colour
+ * back (water, translucents).</p>
  *
  * <p>TAA ({@link PostFxSettings#AA_TAA}) needs the host to jitter its projection: before the scene draws,
- * {@link #taaJitter(float[])} gives this frame's sub-pixel offset (apply it as
- * {@code translate(x, y, 0) x projection} to every scene draw), and before {@code endFrame}
- * {@link #setTemporalCamera} gives the unjittered camera; {@link #resetHistory()} after a cut.</p>
+ * {@link #taaJitter(float[])} gives this frame's sub-pixel offset (apply it as {@code translate(x, y, 0) x projection} to
+ * every scene draw), and before {@code endFrame} {@link #setTemporalCamera} gives the unjittered camera;
+ * {@link #resetHistory()} after a cut.</p>
  *
- * <p>After {@code endFrame} returns, GL state matches what overlay/UI code expects following a
- * world render: default framebuffer bound, window viewport, depth test on (GL_LESS), depth
- * writes on, blending off, no program/VAO/texture bound. UI drawn after it is not tone mapped.</p>
+ * <p>After {@code endFrame} returns, GL state matches what overlay/UI code expects following a world render: default
+ * framebuffer bound, window viewport, depth test on (GL_LESS), depth writes on, blending off, no program/VAO/texture bound.
+ * UI drawn after it is not tone mapped.</p>
  */
 public class PostProcessingPipeline {
 
-    private static final Logger LOGGER = Logger.getLogger(PostProcessingPipeline.class.getName());
+    private static final Logger LOGGER = LoggerFactory.getLogger(PostProcessingPipeline.class);
 
-    private final RenderTarget sceneTarget;
-    private final FullscreenQuad quad;
-    private final com.openmason.engine.rendering.CendaRender.Post post;
+    private static final ValueLayout.OfInt I32 = ValueLayout.JAVA_INT;
+    private static final ValueLayout.OfFloat F32 = ValueLayout.JAVA_FLOAT;
+    private static final ValueLayout.OfDouble F64 = ValueLayout.JAVA_DOUBLE;
+
+    /** {@code mpo_frame}: the TAA camera (projection, view, origin), then view, projection and what is left. */
+    private static final long FRAME_BYTES = 328, CAMERA_VIEW = 64, ORIGIN = 128, VIEW = 152, PROJECTION = 216, REST = 280,
+        TRANSMITTANCE = 308, HAS_CAMERA = 320;
+
+    private final Arena arena = Arena.ofShared();
+    private final MemorySegment frame = arena.allocate(FRAME_BYTES, 8);
+    private final MemorySegment matrix = arena.allocate(64, 16);
+    private MemorySegment chain;
+    private final CendaRender.Post post;
     private PostFxSettings settings;
-    private int frameIndex;
-    private final List<PostProcessingEffect> effects = new ArrayList<>();
-
-    // TAA: this frame's and the last frame's unjittered view-projection and render-space origin.
-    private final Matrix4d currentViewProjection = new Matrix4d();
-    private final Matrix4d previousViewProjection = new Matrix4d();
-    private final float[] reprojection = new float[16];
-    private final float[] unjitteredProjection = new float[16];
-    private double originX, originY, originZ, previousOriginX, previousOriginY, previousOriginZ;
-    private boolean cameraSet;
-    private boolean havePrevious;
-    private boolean resetHistory = true;
-    private final float[] jitter = new float[2];
-    /** An origin that moves farther than this between frames is a cut: the history is dropped. */
-    private static final double CUT_DISTANCE = 128.0;
-
-    /**
-     * Whether the depth blit to the default framebuffer is supported. Depth blits fail with
-     * GL_INVALID_OPERATION when the default framebuffer's depth format differs from the scene
-     * target's; in that case depth is not copied from then on.
-     */
-    private boolean depthBlitSupported = true;
-    private boolean depthBlitProbed = false;
 
     public PostProcessingPipeline(int width, int height) {
-        sceneTarget = new RenderTarget(width, height, true, GL_R11F_G11F_B10F);
-        quad = new FullscreenQuad();
-        post = com.openmason.engine.rendering.CendaRender.createPost();
+        MasonPost.API.require();
+        CendaRender.requireGl();
+        try (Arena call = Arena.ofConfined()) {
+            MemorySegment sources = CendaRender.shaders(call, CendaRender.POST_SHADERS,
+                "/shaders/postfx/godrays_occlusion.frag", "/shaders/postfx/godrays_blur.frag");
+            chain = MasonPost.made((MemorySegment) MasonPost.CREATE.invokeExact(width, height, sources));
+            post = CendaRender.Post.of((MemorySegment) MasonPost.STACK.invokeExact(chain));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
         settings = post.settings();
-        post.ambientAttach(sceneTarget.getFboId(), sceneTarget.getWidth(), sceneTarget.getHeight());
     }
 
     /** Replaces the post stack's settings (clamped natively); see {@link PostFxSettings}. */
@@ -109,12 +93,20 @@ public class PostProcessingPipeline {
 
     /** Turns the ambient capture on: opaque draws from here write location 1. */
     public void beginAmbientCapture() {
-        post.ambientCapture(sceneTarget.getFboId(), true);
+        ambientCapture(1);
     }
 
     /** Turns the ambient capture off. */
     public void endAmbientCapture() {
-        post.ambientCapture(sceneTarget.getFboId(), false);
+        ambientCapture(0);
+    }
+
+    private void ambientCapture(int on) {
+        try {
+            MasonPost.checked((int) MasonPost.AMBIENT_CAPTURE.invokeExact(chain, on));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
     /**
@@ -123,16 +115,12 @@ public class PostProcessingPipeline {
      * A no-op while ambient occlusion is off.
      */
     public void applyAmbientOcclusion(Matrix4f projection) {
-        if (!settings.ao) return;
-        float[] m = new float[16];
-        projection.get(m);
-        post.ambientOcclusion(sceneTarget.getColorTexture(), sceneTarget.getDepthTexture(),
-                sceneTarget.getWidth(), sceneTarget.getHeight(), m, frameIndex);
-    }
-
-    /** Whether TAA is on (the host should jitter its projection by {@link #taaJitter}). */
-    public boolean isTemporalActive() {
-        return settings.aa == PostFxSettings.AA_TAA;
+        projection.getToAddress(matrix.address());
+        try {
+            MasonPost.checked((int) MasonPost.AMBIENT_OCCLUSION.invokeExact(chain, matrix));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
     /**
@@ -140,9 +128,13 @@ public class PostProcessingPipeline {
      * {@code translate(x, y, 0) x projection}.
      */
     public float[] taaJitter(float[] out) {
-        post.jitter(sceneTarget.getWidth(), sceneTarget.getHeight(), jitter);
-        out[0] = jitter[0];
-        out[1] = jitter[1];
+        try {
+            MasonPost.checked((int) MasonPost.JITTER.invokeExact(chain, matrix));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
+        out[0] = matrix.get(F32, 0);
+        out[1] = matrix.get(F32, 4);
         return out;
     }
 
@@ -152,29 +144,21 @@ public class PostProcessingPipeline {
      * space each frame, as a large world does; 0 otherwise). Call each frame before {@link #endFrame}.
      */
     public void setTemporalCamera(Matrix4f projection, Matrix4f view, double originX, double originY, double originZ) {
-        currentViewProjection.set(projection).mul(new Matrix4d().set(view));
-        projection.get(unjitteredProjection);
-        this.originX = originX;
-        this.originY = originY;
-        this.originZ = originZ;
-        cameraSet = true;
+        projection.getToAddress(frame.address());
+        view.getToAddress(frame.address() + CAMERA_VIEW);
+        frame.set(F64, ORIGIN, originX);
+        frame.set(F64, ORIGIN + 8, originY);
+        frame.set(F64, ORIGIN + 16, originZ);
+        frame.set(I32, HAS_CAMERA, 1);
     }
 
     /** Drops TAA's history (a cut, a teleport, a new world): the next frame starts fresh. */
     public void resetHistory() {
-        resetHistory = true;
-    }
-
-    /** The reprojection for this frame; false when there is no usable previous frame. */
-    private boolean computeReprojection() {
-        if (!cameraSet || !havePrevious) return false;
-        double dx = originX - previousOriginX, dy = originY - previousOriginY, dz = originZ - previousOriginZ;
-        Matrix4d r = new Matrix4d(previousViewProjection).translate(dx, dy, dz);
-        Matrix4d inverse = new Matrix4d(currentViewProjection);
-        if (Math.abs(inverse.determinant()) < 1e-30) return false;
-        r.mul(inverse.invert());
-        r.get(reprojection);
-        return true;
+        try {
+            MasonPost.RESET_HISTORY.invokeExact(chain);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
     /** A post-stack texture for debug views ({@code CendaRender.Post.TEXTURE_*}), 0 if none. */
@@ -182,22 +166,13 @@ public class PostProcessingPipeline {
         return post.texture(which);
     }
 
-    /**
-     * Registers an effect, initializing its GPU resources at the current output size.
-     */
-    public void addEffect(PostProcessingEffect effect) {
-        effect.init(sceneTarget.getWidth(), sceneTarget.getHeight());
-        effects.add(effect);
-    }
-
-    /**
-     * Binds the scene framebuffer and clears it. Call before rendering the 3D scene.
-     */
+    /** Binds the scene framebuffer and clears it. Call before rendering the 3D scene. */
     public void beginFrame() {
-        sceneTarget.bind();
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        post.beginFrame(sceneTarget.getFboId());
-        frameIndex++;
+        try {
+            MasonPost.checked((int) MasonPost.BEGIN_FRAME.invokeExact(chain));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        }
     }
 
     /**
@@ -205,90 +180,21 @@ public class PostProcessingPipeline {
      * tone maps it there, and restores the GL state contract expected by overlay/UI rendering.
      */
     public void endFrame(PostFxFrameParams params) {
-        int width = sceneTarget.getWidth();
-        int height = sceneTarget.getHeight();
-
-        // Effects add into the HDR scene, so they pass through the tone map with it.
-        sceneTarget.bind();
-        for (PostProcessingEffect effect : effects) {
-            effect.apply(sceneTarget.getColorTexture(), sceneTarget.getDepthTexture(),
-                    width, height, quad, params);
-        }
-
-        blitDepthToDefaultFramebuffer(width, height);
-
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
-        glViewport(0, 0, width, height);
-        if (settings.aa == PostFxSettings.AA_TAA) {
-            boolean reprojected = computeReprojection();
-            post.finish(sceneTarget.getColorTexture(), width, height, params.exposure(), params.nightAdaptation(),
-                    sceneTarget.getDepthTexture(), reprojected ? reprojection : null,
-                    cameraSet ? unjitteredProjection : null, resetHistory || !reprojected || cutSinceLastFrame());
-            resetHistory = false;
-        } else {
-            post.finish(sceneTarget.getColorTexture(), width, height, params.exposure(), params.nightAdaptation());
-            resetHistory = true;
-        }
-        if (cameraSet) {
-            previousViewProjection.set(currentViewProjection);
-            previousOriginX = originX;
-            previousOriginY = originY;
-            previousOriginZ = originZ;
-            havePrevious = true;
-            cameraSet = false;
-        } else {
-            havePrevious = false;
-        }
-
-        // State contract: leave GL exactly as overlay/UI code expects after a world render.
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
-        glViewport(0, 0, width, height);
-        glEnable(GL_DEPTH_TEST);
-        glDepthFunc(GL_LESS);
-        glDepthMask(true);
-        glDisable(GL_BLEND);
-        glUseProgram(0);
-        glBindVertexArray(0);
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, 0);
-    }
-
-    /** Whether render space's origin jumped between the frames (a teleport): reprojecting that far is pointless. */
-    private boolean cutSinceLastFrame() {
-        double dx = originX - previousOriginX, dy = originY - previousOriginY, dz = originZ - previousOriginZ;
-        return dx * dx + dy * dy + dz * dz > CUT_DISTANCE * CUT_DISTANCE;
-    }
-
-    /**
-     * Copies the scene's depth to the default framebuffer, for overlays that depth-test
-     * against the world (the pause menu's depth curtain).
-     */
-    private void blitDepthToDefaultFramebuffer(int width, int height) {
-        if (!depthBlitSupported) {
-            return;
-        }
-        glBindFramebuffer(GL_READ_FRAMEBUFFER, sceneTarget.getFboId());
-        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-
-        if (!depthBlitProbed) {
-            // Drain any pre-existing error so the probe below is unambiguous.
-            while (glGetError() != GL_NO_ERROR) {
-                // discard
+        params.viewMatrix().getToAddress(frame.address() + VIEW);
+        params.projectionMatrix().getToAddress(frame.address() + PROJECTION);
+        Vector3f sun = params.sunDirection(), color = params.sunColor();
+        float[] rest = {sun.x, sun.y, sun.z, color.x, color.y, color.z, params.effectStrength(), 0f, params.exposure(),
+            params.nightAdaptation()};
+        MemorySegment.copy(rest, 0, frame, F32, REST, rest.length);
+        frame.set(I32, TRANSMITTANCE, params.skyTransmittanceTexture());
+        try {
+            if (MasonPost.checked((int) MasonPost.END_FRAME.invokeExact(chain, frame)) == 1) {
+                LOGGER.warn("Depth blit to the default framebuffer rejected by driver; overlays will not see scene depth");
             }
-        }
-
-        glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
-
-        if (!depthBlitProbed) {
-            depthBlitProbed = true;
-            if (glGetError() != GL_NO_ERROR) {
-                // Depth format mismatch with the default framebuffer: skip depth from now on.
-                // Downstream depth-dependent draws (pause-menu depth curtain) then see the
-                // pre-frame default depth buffer.
-                depthBlitSupported = false;
-                LOGGER.log(Level.WARNING,
-                        "Depth blit to the default framebuffer rejected by driver; overlays will not see scene depth");
-            }
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
+        } finally {
+            frame.set(I32, HAS_CAMERA, 0);
         }
     }
 
@@ -297,24 +203,21 @@ public class PostProcessingPipeline {
      * (minimized window) — the call is ignored.
      */
     public void resize(int width, int height) {
-        if (width <= 0 || height <= 0) {
-            return;
-        }
-        sceneTarget.resize(width, height);
-        resetHistory = true;
-        post.ambientAttach(sceneTarget.getFboId(), sceneTarget.getWidth(), sceneTarget.getHeight());
-        for (PostProcessingEffect effect : effects) {
-            effect.resize(width, height);
+        try {
+            MasonPost.checked((int) MasonPost.RESIZE.invokeExact(chain, width, height));
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
     }
 
     public void cleanup() {
-        for (PostProcessingEffect effect : effects) {
-            effect.cleanup();
+        if (chain == null) return;
+        try {
+            MasonPost.DESTROY.invokeExact(chain);
+        } catch (Throwable t) {
+            throw NativeApi.rethrow(t);
         }
-        effects.clear();
-        post.close();
-        quad.cleanup();
-        sceneTarget.cleanup();
+        chain = null;
+        arena.close();
     }
 }

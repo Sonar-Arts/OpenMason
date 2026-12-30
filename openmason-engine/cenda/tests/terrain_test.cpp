@@ -318,33 +318,6 @@ void test_allocator() {
     check_chain(b);
 }
 
-void test_dry() {
-    mtr_context* c = mtr_context_create(MTR_DRY | MTR_SPARSE, 7);
-    mtr_set* set = mtr_set_create(c, MTR_QUAD16, 0, 0);
-    CHECK(set != nullptr && mtr_set_create(c, 9, 0, 0) == nullptr && mtr_set_create(c, MTR_COMPACT20, 3, 0) == nullptr);
-    const int64_t key[3] = {0, 0, 0};
-    const std::vector<uint32_t> quads(4 * 5000);
-    mtr_mesh* m = mtr_set_add(set, key, key, quads.data(), 4 * 5000, nullptr, 0);
-    mtr_set_stats s;
-    CHECK(m != nullptr && mtr_set_stats_of(set, &s) == MTR_OK);
-    CHECK(s.used_bytes == 80000 && s.bytes == 2 * 65536 && s.meshes == 1 && s.indices == 30000);  // whole pages
-    CHECK(mtr_set_add(set, key, key, quads.data(), 6, nullptr, 0) == nullptr);                   // not whole quads
-    CHECK(mtr_set_draw(set, key) == MTR_OK);  // nothing listed
-    CHECK(mtr_set_list(set, &m, 1, nullptr) == MTR_OK && mtr_set_draw(set, key) == MTR_ERR_STATE);
-    CHECK(mtr_mesh_remove(m) == MTR_OK && mtr_set_trim(set) == MTR_OK);
-    int64_t bytes[2];
-    CHECK(mtr_context_bytes(c, bytes) == MTR_OK && bytes[0] == 0 && bytes[1] == 0);
-    mtr_set_destroy(set);
-    mtr_context_destroy(c);
-
-    c = mtr_context_create(0, 7);
-    set = mtr_set_create(c, MTR_QUAD16, 0, 0);
-    CHECK(mtr_set_add(set, key, key, quads.data(), 4, nullptr, 0) == nullptr
-          && std::strstr(mtr_last_error(), "cx_gl_load") != nullptr);
-    mtr_set_destroy(set);
-    mtr_context_destroy(c);
-}
-
 // ---- the cube pass ----------------------------------------------------------------------------------
 
 // Every quad record carries its cube and layer, so a recorded draw says what it drew.
@@ -418,6 +391,31 @@ mtr_view view_at(double x, double y, double z) {
            static_cast<float>(z - static_cast<double>(v.origin[2])), v.view_projection);
     v.radius = 320;
     return v;
+}
+
+// Without GL: what the meshes would cost, and nothing drawn.
+void test_dry() {
+    mtr_context* c = mtr_context_create(MTR_DRY | MTR_SPARSE, 7);
+    const mtr_cubes_desc d = desc(0);
+    mtr_cubes* cubes = mtr_cubes_create(c, &d);
+    const CubeMesh m(0, 0, 0, {5000, 0, 0, 10, 0});
+    CHECK(accept(cubes, m) == 1);
+    mtr_cubes_stats s;
+    CHECK(mtr_cubes_stats_of(cubes, &s) == MTR_OK && s.layer_bytes[MTR_LAYER_SOLID] == 2 * 65536);  // whole pages
+    CHECK(s.layer_regions[MTR_LAYER_WATER] == 1 && s.layer_meshes[MTR_LAYER_STAMP] == 0 && s.cubes == 1);
+    int64_t bytes[2];
+    CHECK(mtr_context_bytes(c, bytes) == MTR_OK && bytes[0] == s.layer_bytes[MTR_LAYER_SOLID] + s.layer_bytes[MTR_LAYER_WATER]);
+    CHECK(mtr_cubes_draw_layer(cubes, MTR_LAYER_WATER) == MTR_ERR_STATE);
+    CHECK(mtr_cubes_drop(cubes, 0, 0, 0) == 1 && mtr_cubes_begin_frame(cubes) == MTR_OK);
+    CHECK(mtr_context_bytes(c, bytes) == MTR_OK && bytes[0] == 0 && bytes[1] == 0);
+    mtr_cubes_destroy(cubes);
+    mtr_context_destroy(c);
+
+    c = mtr_context_create(0, 7);
+    cubes = mtr_cubes_create(c, &d);
+    CHECK(accept(cubes, m) != 1 && std::strstr(mtr_last_error(), "cx_gl_load") != nullptr);
+    mtr_cubes_destroy(cubes);
+    mtr_context_destroy(c);
 }
 
 void test_cubes() {
@@ -654,62 +652,7 @@ void test_walk_and_proxies() {
     cv_world_destroy(world);
 }
 
-// ---- sets and nodes ---------------------------------------------------------------------------------
-
-void test_sets() {
-    mtr_context* c = mtr_context_create(0, 7);
-    mtr_set* set = mtr_set_create(c, MTR_LODQUAD16, 0, 3);
-    std::vector<mtr_mesh*> meshes;
-    for (int64_t r = 0; r < 3; r++) {
-        for (uint32_t k = 0; k < 2; k++) {
-            const std::vector<uint32_t> quads(4 * 5, static_cast<uint32_t>(r * 10) + k);
-            const int64_t key[3] = {r, 0, 0};
-            const int64_t corner[3] = {r * 256, 0, 0};
-            meshes.push_back(mtr_set_add(set, key, corner, quads.data(), 20, nullptr, 0));
-        }
-    }
-    const int64_t origin[3] = {512, 0, 0};
-    const double eye[3] = {600, 0, 0};
-    CHECK(mtr_set_list(set, meshes.data(), 6, eye) == MTR_OK);
-    reset_draws();
-    CHECK(mtr_set_draw(set, origin) == MTR_OK);
-    CHECK((drawn_tags() == std::vector<uint32_t>{20, 21, 10, 11, 0, 1}) && fake.calls == 3);
-    CHECK(fake.draws[2].origin[0] == -256 && fake.draws[2].origin[3] == -2);
-    check_state_left();
-    // Growing moves listed meshes to another place in another buffer.
-    const std::vector<uint32_t> large(size_t{4} * 40000, 99);
-    const int64_t first_key[3] = {0, 0, 0};
-    mtr_mesh* grower = mtr_set_add(set, first_key, first_key, large.data(), 4 * 40000, nullptr, 0);
-    reset_draws();
-    CHECK(mtr_set_draw(set, origin) == MTR_OK);
-    CHECK((drawn_tags() == std::vector<uint32_t>{20, 21, 10, 11, 0, 1}));
-    CHECK(mtr_mesh_remove(grower) == MTR_OK);
-    // A mesh removed after it was listed.
-    CHECK(mtr_mesh_remove(meshes[2]) == MTR_OK);
-    reset_draws();
-    CHECK(mtr_set_draw(set, origin) == MTR_OK && drawn_tags().size() == 5);
-    reset_draws();
-    CHECK(mtr_mesh_draw(meshes[5], origin) == MTR_OK && (drawn_tags() == std::vector<uint32_t>{21}));
-    mtr_set_stats s;
-    CHECK(mtr_set_stats_of(set, &s) == MTR_OK && s.meshes == 5 && s.regions == 3 && s.draws == 9 && s.commands == 17);
-    mtr_set_destroy(set);
-
-    // Vertices with indices of their own.
-    set = mtr_set_create(c, MTR_COMPACT20, 4, 2);
-    const std::vector<uint32_t> vertices(5 * 6, 77);
-    const uint32_t indices[9] = {0, 1, 2, 3, 4, 5, 0, 2, 4};
-    const int64_t zero[3] = {0, 0, 0};
-    mtr_mesh* m = mtr_set_add(set, zero, zero, vertices.data(), 6, indices, 9);
-    CHECK(m != nullptr && mtr_set_add(set, zero, zero, vertices.data(), 6, nullptr, 0) == nullptr);
-    int64_t info[6];
-    CHECK(mtr_mesh_info(m, info) == MTR_OK);
-    const std::vector<unsigned char>& stored = fake.buffers.at(static_cast<unsigned>(info[3]));
-    CHECK(std::memcmp(stored.data() + info[1] * 4, indices, sizeof indices) == 0);
-    reset_draws();
-    CHECK(mtr_mesh_draw(m, zero) == MTR_OK && fake.draws.size() == 1 && fake.draws[0].count == 9);
-    mtr_set_destroy(set);
-    mtr_context_destroy(c);
-}
+// ---- nodes ------------------------------------------------------------------------------------------
 
 struct NodeMesh {
     std::vector<uint32_t> quads;
@@ -784,13 +727,12 @@ void test_arguments() {
     // The layouts the Java binding writes and reads.
     CHECK(sizeof(mtr_cubes_desc) == 32 && sizeof(mtr_view) == 120 && sizeof(mtr_visible) == 40);
     CHECK(sizeof(mtr_cubes_stats) == 168 && offsetof(mtr_cubes_stats, gpu_frame) == 144);
-    CHECK(sizeof(mtr_set_stats) == 48 && sizeof(mtr_nodes_stats) == 112);
+    CHECK(sizeof(mtr_nodes_stats) == 112);
     CHECK(mtr_context_create(0, 99) == nullptr && std::strlen(mtr_last_error()) > 0);
     CHECK(mtr_cubes_create(nullptr, nullptr) == nullptr && mtr_nodes_create(nullptr, 1, 1) == nullptr);
-    CHECK(mtr_cubes_accept(nullptr, nullptr, 0) == MTR_ERR_ARG && mtr_mesh_remove(nullptr) == MTR_ERR_ARG);
+    CHECK(mtr_cubes_accept(nullptr, nullptr, 0) == MTR_ERR_ARG);
     mtr_cubes_destroy(nullptr);
     mtr_nodes_destroy(nullptr);
-    mtr_set_destroy(nullptr);
     mtr_context_destroy(nullptr);
 }
 
@@ -806,7 +748,6 @@ int main() {
     test_cubes();
     test_growth_and_origin();
     test_walk_and_proxies();
-    test_sets();
     test_nodes();
     fake.version = 43;
     CHECK(cx_gl_load(&fake_proc) == CX_OK);

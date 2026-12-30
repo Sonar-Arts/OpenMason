@@ -1,13 +1,13 @@
 package com.openmason.engine.rendering.gl;
 
+import com.openmason.engine.rendering.postfx.Projections;
 import org.joml.Matrix4f;
 
+/** The view's size and lens, and the one projection matrix every pass shares. */
 public class RenderingConfigurationManager {
     private static final float DEFAULT_FAR_PLANE = 1000.0f;
     /** Default vertical field of view in degrees. */
     public static final float DEFAULT_FOV_DEGREES = 70.0f;
-    private static final float MIN_FOV_DEGREES = 10.0f;
-    private static final float MAX_FOV_DEGREES = 120.0f;
 
     private int windowWidth;
     private int windowHeight;
@@ -53,12 +53,8 @@ public class RenderingConfigurationManager {
      * must restore {@link #DEFAULT_FOV_DEGREES} when they release the camera.
      */
     public void setFieldOfViewDegrees(float degrees) {
-        float clamped = Math.max(MIN_FOV_DEGREES, Math.min(MAX_FOV_DEGREES, degrees));
-        if (Float.isNaN(clamped)) {
-            clamped = DEFAULT_FOV_DEGREES;
-        }
-        if (this.fovDegrees != clamped) {
-            this.fovDegrees = clamped;
+        if (degrees != fovDegrees) {
+            fovDegrees = degrees;
             updateProjectionMatrix();
         }
     }
@@ -68,9 +64,8 @@ public class RenderingConfigurationManager {
     }
 
     private void updateProjectionMatrix() {
-        float aspectRatio = (float) windowWidth / windowHeight;
-        unjitteredProjection.setPerspective((float) Math.toRadians(fovDegrees), aspectRatio, 0.1f, farPlane);
-        applyJitter();
+        fovDegrees = Projections.perspective(windowWidth, windowHeight, fovDegrees, farPlane, jitterX, jitterY,
+                unjitteredProjection, projectionMatrix);
     }
 
     /**
@@ -82,14 +77,7 @@ public class RenderingConfigurationManager {
         if (x != jitterX || y != jitterY) {
             jitterX = x;
             jitterY = y;
-            applyJitter();
-        }
-    }
-
-    private void applyJitter() {
-        projectionMatrix.set(unjitteredProjection);
-        if (jitterX != 0f || jitterY != 0f) {
-            projectionMatrix.translateLocal(jitterX, jitterY, 0f);
+            updateProjectionMatrix();
         }
     }
 

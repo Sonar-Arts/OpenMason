@@ -237,6 +237,63 @@ uint32_t face_rule_kinds(const MeshWork& w, int px, int py, int pz, int f) {
     return kinds;
 }
 
+bool valid_model(const cv_model_quad* quads, int32_t count) {
+    for (int32_t i = 0; i < count; ++i) {
+        const cv_model_quad& q = quads[i];
+        if (q.cull_face > 6) {
+            cv_set_error("cv_model_define: cull_face %d out of range", static_cast<int>(q.cull_face));
+            return false;
+        }
+        for (int c = 0; c < 4; ++c) {
+            for (int k = 0; k < 3; ++k) {
+                if (!finite(q.pos[c][k]) || q.pos[c][k] < CV_MODEL_CORNER_MIN || q.pos[c][k] > CV_MODEL_CORNER_MAX) {
+                    cv_set_error("cv_model_define: corner outside [%g, %g]", static_cast<double>(CV_MODEL_CORNER_MIN),
+                                 static_cast<double>(CV_MODEL_CORNER_MAX));
+                    return false;
+                }
+            }
+            for (int k = 0; k < 2; ++k) {
+                if (!finite(q.uv[c][k])) {
+                    cv_set_error("cv_model_define: uv not finite");
+                    return false;
+                }
+            }
+        }
+        for (int k = 0; k < 3; ++k) {
+            if (!finite(q.normal[k])) {
+                cv_set_error("cv_model_define: normal not finite");
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+void set_model(MeshConfig& c, int32_t model_id, std::shared_ptr<const Model> model) {
+    if (c.models.size() <= static_cast<size_t>(model_id)) c.models.resize(static_cast<size_t>(model_id) + 1);
+    c.models[static_cast<size_t>(model_id)] = std::move(model);
+}
+
+void bind_model(MeshConfig& c, uint16_t block_id, int32_t state_layer, uint16_t state_value, int32_t model_id) {
+    Binding& b = c.bindings[block_id];
+    if (state_layer < 0) {
+        b.layer = -1;
+        b.by_value.clear();
+        b.all_model = model_id < 0 ? -1 : model_id;
+    } else {
+        if (b.layer != state_layer) {
+            b.layer = state_layer;
+            b.by_value.clear();
+            b.all_model = -1;
+        }
+        if (model_id < 0) b.by_value.erase(state_value);
+        else b.by_value[state_value] = model_id;
+    }
+    const bool empty = b.all_model < 0 && b.by_value.empty();
+    if (empty) c.bindings.erase(block_id);
+    set_bit(c.bound, block_id, !empty);
+}
+
 std::shared_ptr<const MeshConfig> mesh_config(cv_world* w) {
     MeshState& s = state_of(w);
     std::lock_guard<std::mutex> g(s.m);
@@ -254,39 +311,10 @@ int32_t cv_model_define(cv_world* w, int32_t model_id, const cv_model_quad* quad
         cv_set_error("cv_model_define: bad arguments");
         return CV_ERR_ARG;
     }
-    for (int32_t i = 0; i < count; ++i) {
-        const cv_model_quad& q = quads[i];
-        if (q.cull_face > 6) {
-            cv_set_error("cv_model_define: cull_face %d out of range", static_cast<int>(q.cull_face));
-            return CV_ERR_ARG;
-        }
-        for (int c = 0; c < 4; ++c) {
-            for (int k = 0; k < 3; ++k) {
-                if (!finite(q.pos[c][k]) || q.pos[c][k] < CV_MODEL_CORNER_MIN || q.pos[c][k] > CV_MODEL_CORNER_MAX) {
-                    cv_set_error("cv_model_define: corner outside [%g, %g]", static_cast<double>(CV_MODEL_CORNER_MIN),
-                                 static_cast<double>(CV_MODEL_CORNER_MAX));
-                    return CV_ERR_ARG;
-                }
-            }
-            for (int k = 0; k < 2; ++k) {
-                if (!finite(q.uv[c][k])) {
-                    cv_set_error("cv_model_define: uv not finite");
-                    return CV_ERR_ARG;
-                }
-            }
-        }
-        for (int k = 0; k < 3; ++k) {
-            if (!finite(q.normal[k])) {
-                cv_set_error("cv_model_define: normal not finite");
-                return CV_ERR_ARG;
-            }
-        }
-    }
-    std::shared_ptr<Model> m = build_model(std::vector<cv_model_quad>(quads, quads + count));
-    std::shared_ptr<const Model> model = std::move(m);
+    if (!valid_model(quads, count)) return CV_ERR_ARG;
+    const std::shared_ptr<const Model> model = build_model(std::vector<cv_model_quad>(quads, quads + count));
     return mutate(w, [&](MeshConfig& c) {
-        if (c.models.size() <= static_cast<size_t>(model_id)) c.models.resize(static_cast<size_t>(model_id) + 1);
-        c.models[static_cast<size_t>(model_id)] = model;
+        set_model(c, model_id, model);
         return CV_OK;
     });
 }
@@ -298,23 +326,7 @@ int32_t cv_block_model_bind(cv_world* w, uint16_t block_id, int32_t state_layer,
         return CV_ERR_ARG;
     }
     return mutate(w, [&](MeshConfig& c) {
-        Binding& b = c.bindings[block_id];
-        if (state_layer < 0) {
-            b.layer = -1;
-            b.by_value.clear();
-            b.all_model = model_id < 0 ? -1 : model_id;
-        } else {
-            if (b.layer != state_layer) {
-                b.layer = state_layer;
-                b.by_value.clear();
-                b.all_model = -1;
-            }
-            if (model_id < 0) b.by_value.erase(state_value);
-            else b.by_value[state_value] = model_id;
-        }
-        const bool empty = b.all_model < 0 && b.by_value.empty();
-        if (empty) c.bindings.erase(block_id);
-        set_bit(c.bound, block_id, !empty);
+        bind_model(c, block_id, state_layer, state_value, model_id);
         return CV_OK;
     });
 }

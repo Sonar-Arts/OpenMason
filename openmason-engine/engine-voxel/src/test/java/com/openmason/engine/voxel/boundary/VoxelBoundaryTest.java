@@ -39,7 +39,7 @@ class VoxelBoundaryTest {
 
     @Test
     void engineVoxelNeverReferencesTheGameTheToolOrTheUiModule() throws Exception {
-        Path classes = Path.of(com.openmason.engine.voxel.cco.data.CcoBlockStorage.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        Path classes = Path.of(com.openmason.engine.voxel.world.CubeWorld.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         assertTrue(Files.isDirectory(classes), "expected the module's compiled classes directory, got " + classes);
         List<String> forbidden = Stream.of(NOT_ENGINE, UI).flatMap(List::stream).toList();
         List<String> offenders;

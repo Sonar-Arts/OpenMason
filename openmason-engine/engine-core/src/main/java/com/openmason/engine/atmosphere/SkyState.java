@@ -81,7 +81,8 @@ public record SkyState(float ambient, float dayAmbient, float moonLight, float d
             v(in, 59), f(in, 62), f(in, 63));
     }
 
-    void writeTo(MemorySegment out) {
+    /** Writes the native struct ({@link #BYTES}). */
+    public void writeTo(MemorySegment out) {
         float[] head = {ambient, dayAmbient, moonLight, daylight, evening, exposure, nightAdaptation, painted, aerosol};
         for (int i = 0; i < head.length; i++) put(out, i, head[i]);
         put(out, 9, zenith);

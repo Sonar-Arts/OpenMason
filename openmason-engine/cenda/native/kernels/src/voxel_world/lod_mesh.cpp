@@ -1,4 +1,4 @@
-// Octree LOD node meshes (OpenMason #122): greedy LODQUAD16 in node mode with the boundary cover rule that
+// Octree LOD node meshes (OpenMason #122): greedy LODQUAD16 with the boundary cover rule that
 // keeps seams between levels crack-free (voxel_world.h "MESHES" / "SEAMS").
 #include "lod_internal.hpp"
 
@@ -14,7 +14,7 @@ constexpr int kFaceDx[6] = {0, 0, 0, 0, 1, -1};
 constexpr int kFaceDy[6] = {1, -1, 0, 0, 0, 0};
 constexpr int kFaceDz[6] = {0, 0, -1, 1, 0, 0};
 
-// (face, slice, u, v) -> cell (x, y, z); u/v axes as MmsCuboidGenerator.uAxis / vAxis.
+// (face, slice, u, v) -> cell (x, y, z); u/v axes as u_axis / v_axis (mesh_internal.hpp).
 inline void cell_of(int f, int s, int u, int v, int* x, int* y, int* z) {
     if (f <= 1) {
         *x = u; *y = s; *z = v;

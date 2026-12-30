@@ -3,7 +3,13 @@
 // here, so co_last_error() explains the last failed co_* call whichever header it came from.
 #pragma once
 
+#include <cstddef>
 #include <string>
+#include <vector>
+
+struct co_bytes {
+    std::vector<std::byte> data;
+};
 
 namespace cenda::model {
 

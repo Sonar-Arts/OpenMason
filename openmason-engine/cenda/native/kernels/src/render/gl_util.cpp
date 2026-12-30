@@ -2,52 +2,15 @@
 
 #include "gl_util.hpp"
 
+#include "../program/program.hpp"
+
 #include <cmath>
-#include <vector>
 
 namespace cenda::render {
 
 namespace {
 
 thread_local std::string t_error;
-
-std::string info_log(gl::GLuint object, bool program) {
-    const gl::Api& g = gl::api();
-    gl::GLint length = 0;
-    if (program) {
-        g.glGetProgramiv(object, gl::INFO_LOG_LENGTH, &length);
-    } else {
-        g.glGetShaderiv(object, gl::INFO_LOG_LENGTH, &length);
-    }
-    if (length <= 1) return {};
-    std::vector<gl::GLchar> text(static_cast<size_t>(length));
-    if (program) {
-        g.glGetProgramInfoLog(object, length, nullptr, text.data());
-    } else {
-        g.glGetShaderInfoLog(object, length, nullptr, text.data());
-    }
-    return std::string(text.data());
-}
-
-gl::GLuint compile(gl::GLenum type, const char* source, const char* label) {
-    const gl::Api& g = gl::api();
-    gl::GLuint shader = g.glCreateShader(type);
-    if (shader == 0) {
-        set_error(std::string(label) + ": glCreateShader failed");
-        return 0;
-    }
-    g.glShaderSource(shader, 1, &source, nullptr);
-    g.glCompileShader(shader);
-    gl::GLint ok = 0;
-    g.glGetShaderiv(shader, gl::COMPILE_STATUS, &ok);
-    if (ok == 0) {
-        set_error(std::string(label) + (type == gl::VERTEX_SHADER ? " vertex" : " fragment")
-                  + " shader failed to compile: " + info_log(shader, false));
-        g.glDeleteShader(shader);
-        return 0;
-    }
-    return shader;
-}
 
 gl::GLint location(gl::GLuint program, const char* name) {
     return gl::api().glGetUniformLocation(program, name);
@@ -68,35 +31,10 @@ bool require_gl() {
 }
 
 gl::GLuint link_program(const char* vert, const char* frag, const char* label) {
-    const gl::Api& g = gl::api();
-    gl::GLuint vs = compile(gl::VERTEX_SHADER, vert, label);
-    if (vs == 0) return 0;
-    gl::GLuint fs = compile(gl::FRAGMENT_SHADER, frag, label);
-    if (fs == 0) {
-        g.glDeleteShader(vs);
-        return 0;
-    }
-    gl::GLuint program = g.glCreateProgram();
-    if (program == 0) {
-        g.glDeleteShader(vs);
-        g.glDeleteShader(fs);
-        set_error(std::string(label) + ": glCreateProgram failed");
-        return 0;
-    }
-    g.glAttachShader(program, vs);
-    g.glAttachShader(program, fs);
-    g.glLinkProgram(program);
-    gl::GLint ok = 0;
-    g.glGetProgramiv(program, gl::LINK_STATUS, &ok);
-    g.glDetachShader(program, vs);
-    g.glDetachShader(program, fs);
-    g.glDeleteShader(vs);
-    g.glDeleteShader(fs);
-    if (ok == 0) {
-        set_error(std::string(label) + " program failed to link: " + info_log(program, true));
-        g.glDeleteProgram(program);
-        return 0;
-    }
+    const mason::program::Stage stages[] = {{gl::VERTEX_SHADER, vert}, {gl::FRAGMENT_SHADER, frag}};
+    std::string why;
+    const gl::GLuint program = mason::program::build(stages, why);
+    if (program == 0) set_error(std::string(label) + ": " + why);
     return program;
 }
 
@@ -154,7 +92,27 @@ void FullscreenTriangle::destroy() {
     vbo = 0;
 }
 
-bool ColorTarget::create(gl::GLsizei w, gl::GLsizei h, gl::GLenum internal_format) {
+namespace {
+
+// A texture of a target, attached to the framebuffer that is bound.
+gl::GLuint attach_texture(gl::GLenum at, gl::GLint internal_format, gl::GLsizei w, gl::GLsizei h, gl::GLenum format,
+                          gl::GLenum type, gl::GLenum filter) {
+    const gl::Api& g = gl::api();
+    gl::GLuint texture = 0;
+    g.glGenTextures(1, &texture);
+    g.glBindTexture(gl::TEXTURE_2D, texture);
+    g.glTexImage2D(gl::TEXTURE_2D, 0, internal_format, w, h, 0, format, type, nullptr);
+    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MIN_FILTER, static_cast<gl::GLint>(filter));
+    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MAG_FILTER, static_cast<gl::GLint>(filter));
+    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_S, static_cast<gl::GLint>(gl::CLAMP_TO_EDGE));
+    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_T, static_cast<gl::GLint>(gl::CLAMP_TO_EDGE));
+    g.glFramebufferTexture2D(gl::FRAMEBUFFER, at, gl::TEXTURE_2D, texture, 0);
+    return texture;
+}
+
+}  // namespace
+
+bool ColorTarget::create(gl::GLsizei w, gl::GLsizei h, gl::GLenum internal_format, bool with_depth) {
     const gl::Api& g = gl::api();
     width = w;
     height = h;
@@ -166,15 +124,11 @@ bool ColorTarget::create(gl::GLsizei w, gl::GLsizei h, gl::GLenum internal_forma
     g.glGetIntegerv(gl::TEXTURE_BINDING_2D, &bound);
     g.glGenFramebuffers(1, &fbo);
     g.glBindFramebuffer(gl::FRAMEBUFFER, fbo);
-    g.glGenTextures(1, &texture);
-    g.glBindTexture(gl::TEXTURE_2D, texture);
-    g.glTexImage2D(gl::TEXTURE_2D, 0, static_cast<gl::GLint>(internal_format), w, h, 0, gl::RGBA, gl::FLOAT,
-                   nullptr);
-    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MIN_FILTER, static_cast<gl::GLint>(gl::LINEAR));
-    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MAG_FILTER, static_cast<gl::GLint>(gl::LINEAR));
-    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_S, static_cast<gl::GLint>(gl::CLAMP_TO_EDGE));
-    g.glTexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_T, static_cast<gl::GLint>(gl::CLAMP_TO_EDGE));
-    g.glFramebufferTexture2D(gl::FRAMEBUFFER, gl::COLOR_ATTACHMENT0, gl::TEXTURE_2D, texture, 0);
+    texture = attach_texture(gl::COLOR_ATTACHMENT0, static_cast<gl::GLint>(internal_format), w, h, gl::RGBA, gl::FLOAT, gl::LINEAR);
+    if (with_depth) {
+        depth = attach_texture(gl::DEPTH_ATTACHMENT, static_cast<gl::GLint>(gl::DEPTH_COMPONENT24), w, h, gl::DEPTH_COMPONENT,
+                               gl::UNSIGNED_INT, gl::NEAREST);
+    }
     gl::GLenum status = g.glCheckFramebufferStatus(gl::FRAMEBUFFER);
     g.glBindTexture(gl::TEXTURE_2D, static_cast<gl::GLuint>(bound));
     g.glBindFramebuffer(gl::DRAW_FRAMEBUFFER, static_cast<gl::GLuint>(draw));
@@ -197,8 +151,10 @@ void ColorTarget::bind() const {
 void ColorTarget::destroy() {
     const gl::Api& g = gl::api();
     if (texture != 0) g.glDeleteTextures(1, &texture);
+    if (depth != 0) g.glDeleteTextures(1, &depth);
     if (fbo != 0) g.glDeleteFramebuffers(1, &fbo);
     texture = 0;
+    depth = 0;
     fbo = 0;
 }
 

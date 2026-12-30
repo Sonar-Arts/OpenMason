@@ -22,7 +22,7 @@ import java.lang.invoke.MethodHandle;
 public final class VramPolicy {
 
     /** Must equal {@code MVR_ABI_VERSION} in vram.h (build-kernels.sh greps this spelling). */
-    static final int EXPECTED_ABI = 1;
+    static final int EXPECTED_ABI = 2;
 
     /** What an arena holds, in the native order ({@code MVR_*}). */
     public enum Pool {
@@ -32,10 +32,8 @@ public final class VramPolicy {
         CUBE_WATER,
         /** Near regions of blocks that are not cubes. */
         CUBE_STAMP,
-        /** Far terrain regions. */
+        /** Far terrain regions, their sea sheets included. */
         LOD_TERRAIN,
-        /** Far sea sheets. */
-        LOD_WATER,
         /** The persistent upload ring: its budget is its size, and it has no arena. */
         STAGING
     }

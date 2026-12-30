@@ -2,6 +2,7 @@
 
 #include "mason/compute.h"
 
+#include "../program/program.hpp"
 #include "../render/gl_guard.hpp"
 #include "kernel.hpp"
 
@@ -100,32 +101,14 @@ bool Kernel::create(const char* kernel_name, const char* glsl, std::string& erro
         error = "kernel '" + name + "': " + why;
         return false;
     }
-    const gl::Api& g = gl::api();
-    const gl::GLuint shader = g.glCreateShader(gl::COMPUTE_SHADER);
-    g.glShaderSource(shader, 1, &glsl, nullptr);
-    g.glCompileShader(shader);
-    gl::GLint ok = 0;
-    g.glGetShaderiv(shader, gl::COMPILE_STATUS, &ok);
-    gl::GLchar log[4096] = "";
-    if (ok == 0) {
-        g.glGetShaderInfoLog(shader, sizeof log, nullptr, log);
-        g.glDeleteShader(shader);
-        error = "kernel '" + name + "' does not compile: " + log;
-        return false;
-    }
-    const gl::GLuint program = g.glCreateProgram();
-    g.glAttachShader(program, shader);
-    g.glLinkProgram(program);
-    g.glDeleteShader(shader);
-    g.glGetProgramiv(program, gl::LINK_STATUS, &ok);
-    if (ok == 0) {
-        g.glGetProgramInfoLog(program, sizeof log, nullptr, log);
-        g.glDeleteProgram(program);
-        error = "kernel '" + name + "' does not link: " + log;
+    const mason::program::Stage stage{gl::COMPUTE_SHADER, glsl};
+    const gl::GLuint program = mason::program::build({&stage, 1}, why);
+    if (program == 0) {
+        error = "kernel '" + name + "': " + why;
         return false;
     }
     program_ = program;
-    for (Uniform& u : signature.uniforms) u.location = g.glGetUniformLocation(program, u.name.c_str());
+    for (Uniform& u : signature.uniforms) u.location = gl::api().glGetUniformLocation(program, u.name.c_str());
     return true;
 }
 

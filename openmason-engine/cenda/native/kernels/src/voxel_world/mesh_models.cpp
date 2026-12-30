@@ -24,7 +24,7 @@
 // vertex = VertexLightSampler.sampleCombined (sky over the up to four air-side columns, AO over OPAQUE cells,
 // the cell itself never shades its own geometry) on the quad's face (cull_face, or the dominant axis of its
 // normal for cull_face 6); flag bit2 (no AO) keeps the sky term only. Flags: bit0 translucent -> the
-// translucent attribute byte, bit1 cutout -> the alpha-test byte (MmsBufferLayout.packFlags order).
+// translucent attribute byte, bit1 cutout -> the alpha-test byte.
 #include "mesh_internal.hpp"
 
 #include <bit>

@@ -268,6 +268,11 @@ public final class BlockTiles implements AutoCloseable {
         gpuBytes = bytes;
     }
 
+    /** The native {@code mta_tiles}, for the engine's other native APIs. */
+    public MemorySegment pointer() {
+        return live();
+    }
+
     private MemorySegment live() {
         if (tiles == null) throw new IllegalStateException("closed");
         return tiles;

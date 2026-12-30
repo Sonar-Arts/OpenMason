@@ -185,6 +185,19 @@ co_sprite_mesh* co_sprite_mesh_build_transition(const co_sprite_transition* tran
 
 void co_sprite_mesh_destroy(co_sprite_mesh* m);
 
+/* Where a width x height sprite lies when it is centred as Open Mason's items are: sets origin_x and origin_y from the
+ * pixel sizes, half a texel off the middle toward the picture's top left, `right` toward its right and `up` upwards. */
+int32_t co_sprite_mesh_centre(co_sprite_mesh_params* params, int32_t width, int32_t height, float right, float up);
+
+/* The .omo of a mesh, with the picture it was built from (a transition's: its PICTURE) as the PNG `png`: the mesh as it is,
+ * every quad a face that shows the texels it lies on, one material (id CO_SPRITE_MATERIAL, the file CO_SPRITE_MATERIAL_FILE)
+ * in the given render layer ("OPAQUE", "CUTOUT", "TRANSLUCENT"; the mesh is cut out already, so opaque will do). A name
+ * that is null or blank becomes "sprite". NULL on error. */
+#define CO_SPRITE_MATERIAL 1
+#define CO_SPRITE_MATERIAL_FILE "material_1.png"
+co_bytes* co_sprite_mesh_write(const co_sprite_mesh* m, const char* name, const char* render_layer, const uint8_t* png,
+                               int64_t png_size);
+
 int32_t co_sprite_mesh_info_get(const co_sprite_mesh* m, co_sprite_mesh_info* out);
 
 /* Element count of an array and *out_data (may be NULL) borrowing it; -1 for a NULL handle or an unknown `which`.

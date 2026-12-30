@@ -22,7 +22,7 @@ import java.util.Objects;
  *   <li>1.9 - Optional sections ({@link ShadingData}, {@link VertexGroupData}, {@link MorphData}) and a material
  *       base colour ({@link MaterialEntry#baseColor()}); a file carrying any of them is written as 1.9.</li>
  *   <li>1.10 - (2026-12-04) No new key: cube face ids use the model standard's -Z front numbering (face 0 =
- *       front -Z, 1 = back +Z, 2 = -X, 3 = +X, 4 = top, 5 = bottom; engine-voxel {@code StampFaceConventions}).
+ *       front -Z, 1 = back +Z, 2 = -X, 3 = +X, 4 = top, 5 = bottom; {@code mbs_cube_face}).
  *       Before 1.10 faces 0 and 1 were +Z and -Z. Older files are read as they are (never relabelled on load);
  *       assets are migrated on disk.</li>
  * </ul>

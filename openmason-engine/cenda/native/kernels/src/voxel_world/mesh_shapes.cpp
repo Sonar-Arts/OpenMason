@@ -4,7 +4,7 @@
 // DEFINITION. A shape is compiled once: every mask (2^atoms) gets the distinct models of the rows that hold,
 // merged into one Model (quads concatenated, coverage/cull/top recomputed by build_model); masks drawing the same
 // models share it, and `cube` marks the masks that draw exactly cube_model. Turned tables (quarter turns about +Y,
-// StampRotator.rotateY in cell space) are built from turn 0 when a binding first asks for them; a turned table
+// as mbs_turn, in cell space) are built from turn 0 when a binding first asks for them; a turned table
 // shares one turned model per distinct turn-0 model.
 //
 // MESHING. resolve_shapes() runs after classify(): for every cell (padding included) of a block with a shape

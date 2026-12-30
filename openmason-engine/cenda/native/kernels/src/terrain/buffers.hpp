@@ -78,8 +78,9 @@ private:
 //    copied; pages nothing lies on any more are given back once the GPU is past the draws that read them.
 class BufferArena {
 public:
-    BufferArena(Context& context, int32_t element_bytes, int64_t initial_bytes, const mvr_arena& policy,
-                int32_t align);
+    // `reserve_bytes`: address space a sparse arena sets aside at least; inside it growing copies nothing.
+    BufferArena(Context& context, int32_t element_bytes, int64_t initial_bytes, const mvr_arena& policy, int32_t align,
+                int64_t reserve_bytes = 0);
     ~BufferArena();
     BufferArena(const BufferArena&) = delete;
     BufferArena& operator=(const BufferArena&) = delete;
@@ -96,7 +97,6 @@ public:
     [[nodiscard]] bool sparse() const { return page_ > 0; }
     [[nodiscard]] int64_t bytes() const { return bytes_; }
     [[nodiscard]] const ArenaAllocator& layout() const { return allocator_; }
-    [[nodiscard]] int64_t copied() const { return copied_; }
 
 private:
     Segment* allocate(int32_t count, int64_t limit);
@@ -116,7 +116,6 @@ private:
     gl::GLuint buffer_ = 0;
     int32_t generation_ = 0;
     int64_t bytes_ = 0;
-    int64_t copied_ = 0;
 
     // Sparse mode.
     int64_t page_ = 0;

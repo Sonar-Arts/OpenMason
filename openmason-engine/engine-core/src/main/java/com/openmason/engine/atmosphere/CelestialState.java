@@ -38,7 +38,8 @@ public record CelestialState(long day, long tick, float dayProgress, float skyAn
             in.get(F32, 60), in.get(F32, 64), in.get(F32, 68), in.get(F32, 72), in.get(F32, 76));
     }
 
-    void writeTo(MemorySegment out) {
+    /** Writes the native struct ({@link #BYTES}). */
+    public void writeTo(MemorySegment out) {
         out.set(ValueLayout.JAVA_LONG, 0, day);
         out.set(ValueLayout.JAVA_LONG, 8, tick);
         float[] f = {dayProgress, skyAngle, sunX, sunY, sunZ, moonX, moonY, moonZ, poleX, poleY, poleZ,

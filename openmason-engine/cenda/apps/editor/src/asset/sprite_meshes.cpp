@@ -18,8 +18,7 @@ using cenda::omformat::ZipEntry;
 
 namespace {
 
-constexpr const char* kPicture = "material_1.png";
-constexpr int kMaterial = 1;
+constexpr const char* kPicture = CO_SPRITE_MATERIAL_FILE;
 
 std::span<const std::byte> bytes_of(const std::string& s) { return std::as_bytes(std::span(s)); }
 
@@ -77,8 +76,7 @@ Mesh meshed(const RgbaImage& picture, const SpriteLayout& layout) {
     co_sprite_mesh_params p{};
     p.pixel_size_x = p.pixel_size_y = layout.cell;
     p.depth = layout.depth;
-    p.origin_x = (static_cast<float>(picture.width) * layout.cell) / 2.0f + layout.cell / 2.0f;
-    p.origin_y = -(static_cast<float>(picture.height) * layout.cell) / 2.0f - layout.cell / 2.0f + kLift;
+    co_sprite_mesh_centre(&p, picture.width, picture.height, 0, kLift);
     p.center_z = -0.0f;
     p.alpha_threshold = layout.visible;
     p.flags = layout.merged ? 0 : CO_SPRITE_MESH_NO_MERGE;
@@ -87,52 +85,12 @@ Mesh meshed(const RgbaImage& picture, const SpriteLayout& layout) {
     return mesh;
 }
 
-template <typename T>
-std::vector<T> array_of(const Mesh& mesh, int which) {
-    const void* data = nullptr;
-    const std::int64_t n = co_sprite_mesh_array(mesh.get(), which, &data);
-    const T* const from = static_cast<const T*>(data);
-    return n > 0 ? std::vector<T>(from, from + n) : std::vector<T>();
-}
-
-om::Mesh soup_of(const Mesh& mesh) {
-    om::Mesh out;
-    out.vertices = array_of<float>(mesh, CO_SPRITE_A_POSITIONS);
-    out.tex_coords = array_of<float>(mesh, CO_SPRITE_A_UVS);
-    out.indices = array_of<std::int32_t>(mesh, CO_SPRITE_A_INDICES);
-    out.triangle_to_face_id = array_of<std::int32_t>(mesh, CO_SPRITE_A_TRI_FACE_IDS);
-    out.uv_mode = "FLAT";
-    return out;
-}
-
-// Each quad is a face that shows the texels it lies on.
-om::FaceTextures faces_of(const Mesh& mesh, const RgbaImage& picture, const std::string& name) {
-    om::FaceTextures out;
-    const std::vector<std::int32_t> texels = array_of<std::int32_t>(mesh, CO_SPRITE_A_QUAD_TEXELS);
-    const auto w = static_cast<float>(picture.width), h = static_cast<float>(picture.height);
-    for (std::size_t q = 0; q * 4 < texels.size(); ++q) {
-        const auto at = [&](std::size_t i) { return static_cast<float>(texels[q * 4 + i]); };
-        out.mappings.push_back({static_cast<std::int32_t>(q), kMaterial, at(0) / w, at(1) / h, at(2) / w, at(3) / h, 0, false});
-    }
-    om::Material m;
-    m.material_id = kMaterial;
-    m.name = name;
-    m.texture_file = kPicture;
-    m.render_layer = "OPAQUE";
-    out.materials.push_back(std::move(m));
-    return out;
-}
-
 std::string omo_of(const Mesh& mesh, const RgbaImage& picture, const std::string& name) {
-    om::Document d;
-    d.object_name = trimmed(name).empty() ? "sprite" : name;
-    d.mesh = soup_of(mesh);
-    d.face_textures = faces_of(mesh, picture, d.object_name);
     const std::string png = paint::write_png(paint::pixels_of(picture));
-    const std::span<const std::byte> bytes = bytes_of(png);
-    d.images.push_back({kPicture, {bytes.begin(), bytes.end()}});
-    const std::vector<std::byte> omo = om::write(d);
-    return {reinterpret_cast<const char*>(omo.data()), omo.size()};
+    const Handle<co_bytes, co_bytes_destroy> omo(co_sprite_mesh_write(mesh.get(), trimmed(name).empty() ? nullptr : name.c_str(), "OPAQUE",
+                                                                      reinterpret_cast<const std::uint8_t*>(png.data()), static_cast<std::int64_t>(png.size())));
+    if (!omo) throw std::runtime_error(co_last_error());
+    return {reinterpret_cast<const char*>(co_bytes_data(omo.get())), static_cast<std::size_t>(co_bytes_size(omo.get()))};
 }
 
 Blob mesh_of(const RgbaImage& picture, const std::string& name) {

@@ -1,0 +1,325 @@
+# Include graphs and what the Java loader (ShaderResourceLoader, OpenMason 6d47ab31) made of them. Escapes: \n \r \t \\
+case
+file /f0.glsl   #include "/f1.glsl" // why\n
+file /f1.glsl   #include "/f3.glsl"\n\nf1 line 2\n  #include "/f3.glsl" // why\n
+file /f2.glsl f2 line 0\nf2 line 1\n\n
+file /f3.glsl f3 line 0 é€
+file /f4.glsl plain 0\nplain 1\nf4 line 2\n
+text f3 line 0 é€\n\nf1 line 2\nf3 line 0 é€\n
+case
+file /f0.glsl f0 line 0\nf0 line 1 é€\n
+file /f1.glsl f1 line 0\n\t#include "/f2.glsl"\n
+file /f2.glsl plain 0\n  // #include "/f0.glsl"\n
+text f0 line 0\nf0 line 1 é€\n
+case
+file /f0.glsl f0 line 0 é€\nf0 line 1 é€\nf0 line 2\nf0 line 3\n#include </f1.glsl>\n
+file /f1.glsl #include "/f2.glsl"\n  // #include "/f0.glsl"\nf1 line 2
+file /f2.glsl \t#include "/f3.glsl" // why\n#include"/f3.glsl"\n#include "/f3.glsl" \n\n#include "/f3.glsl" // why\n
+file /f3.glsl f3 line 0\r\nf3 line 1\r\nplain 2\r\nplain 3\r\nplain 4\r\nf3 line 5\r\n
+refused Malformed shader #include (expected a quoted path): #include </f1.glsl>
+case
+file /f0.glsl   // #include "/f0.glsl"
+text   // #include "/f0.glsl"
+case
+file /f0.glsl f0 line 0\nf0 line 1\n
+file /f1.glsl f1 line 0\n
+text f0 line 0\nf0 line 1\n
+case
+file /f0.glsl f0 line 0\n\n  // #include "/f0.glsl"\n #include "/f2.glsl" // why\n
+file /f1.glsl 
+file /f2.glsl  #include "/f3.glsl" // why\nf2 line 1
+file /f3.glsl plain 0\nf3 line 1 é€\nf3 line 2\n\n
+text f0 line 0\n\n  // #include "/f0.glsl"\nplain 0\nf3 line 1 é€\nf3 line 2\n\nf2 line 1\n
+case
+file /f0.glsl f0 line 0\r\nf0 line 1\r\nf0 line 2 é€\r\n
+text f0 line 0\r\nf0 line 1\r\nf0 line 2 é€\r\n
+case
+file /f0.glsl plain 0\nf0 line 1\n\t#include "/f2.glsl" // why\nf0 line 3\nf0 line 4
+file /f1.glsl \r\nplain 1\r\n
+file /f2.glsl plain 0\n
+text plain 0\nf0 line 1\nplain 0\nf0 line 3\nf0 line 4
+case
+file /f0.glsl   // #include "/f0.glsl"\r\n
+file /f1.glsl 
+file /f2.glsl f2 line 0 é€\n#include"/f4.glsl"\t\n\t#include "/f3.glsl"\n\t#include "/f3.glsl"\t\n
+file /f3.glsl #include "/f4.glsl" // why\nf3 line 1\n  // #include "/f0.glsl"\n  // #include "/f0.glsl"\nf3 line 4\n
+file /f4.glsl   // #include "/f0.glsl"\r\nplain 1\r\nf4 line 2 é€\r\n
+text   // #include "/f0.glsl"\r\n
+case
+file /f0.glsl \r\n#include "/f4.glsl" \r\nf0 line 2\r\nf0 line 3\r\n #include "/f2.glsl"\r\n
+file /f1.glsl   #include "/f3.glsl"\t\r\n#include"/f4.glsl"
+file /f2.glsl \nplain 1\nf2 line 2\n\n
+file /f3.glsl f3 line 0\n\n
+file /f4.glsl f4 line 0\r\nplain 1\r\nf4 line 2
+text \r\nf4 line 0\r\nplain 1\r\nf4 line 2\nf0 line 2\r\nf0 line 3\r\n\nplain 1\nf2 line 2\n\n
+case
+file /f0.glsl #include "/f1.glsl" \r\n  // #include "/f0.glsl"
+file /f1.glsl   #include "/f4.glsl"\r\n  // #include "/f0.glsl"\r\n  #include"/f5.glsl"\r\nplain 3
+file /f2.glsl #include "/f3.glsl"\t\n  // #include "/f0.glsl"\nf2 line 2\n  // #include "/f0.glsl"\n
+file /f3.glsl f3 line 0\r\n
+file /f4.glsl f4 line 0\n  #include "/f5.glsl" // why\n
+file /f5.glsl   // #include "/f0.glsl"\r\nplain 1\r\n\r\nplain 3\r\nf5 line 4 é€
+text f4 line 0\n  // #include "/f0.glsl"\r\nplain 1\r\n\r\nplain 3\r\nf5 line 4 é€\n  // #include "/f0.glsl"\r\n  // #include "/f0.glsl"\r\nplain 1\r\n\r\nplain 3\r\nf5 line 4 é€\nplain 3\n  // #include "/f0.glsl"
+case
+file /f0.glsl 
+file /f1.glsl \t#include "/f3.glsl" \n
+file /f2.glsl f2 line 0\n\n\t#include "/f3.glsl" // why\n
+file /f3.glsl 
+file /f4.glsl   // #include "/f0.glsl"\r\n  #include"/f5.glsl" // why\r\n  // #include "/f0.glsl"\r\nf4 line 3\r\n
+file /f5.glsl   // #include "/f0.glsl"\n
+text 
+case
+file /f0.glsl \t#include "/f1.glsl" // why\n\t#include "/f1.glsl" // why\nf0 line 2
+file /f1.glsl 
+text \n\nf0 line 2
+case
+file /f0.glsl   // #include "/f0.glsl"\n
+file /f1.glsl   // #include "/f0.glsl"\n
+file /f2.glsl  #include "/f4.glsl" \n
+file /f3.glsl 
+file /f4.glsl 
+text   // #include "/f0.glsl"\n
+case
+file /f0.glsl plain 0\nf0 line 1\n\t#include"/f1.glsl"\n
+file /f1.glsl 
+file /f2.glsl   // #include "/f0.glsl"\r\n  // #include "/f0.glsl"\r\n
+file /f3.glsl \t#include "/f4.glsl"
+file /f4.glsl   // #include "/f0.glsl"\nf4 line 1\nf4 line 2\n  // #include "/f0.glsl"\n
+text plain 0\nf0 line 1\n\n
+case
+file /f0.glsl f0 line 0 é€\r\nf0 line 1\r\nf0 line 2 é€\r\nf0 line 3\r\nf0 line 4 é€\r\nf0 line 5\r\n
+text f0 line 0 é€\r\nf0 line 1\r\nf0 line 2 é€\r\nf0 line 3\r\nf0 line 4 é€\r\nf0 line 5\r\n
+case
+file /f0.glsl f0 line 0 é€\n\t#include"/f2.glsl"\nf0 line 2\n
+file /f1.glsl \nf1 line 1\n  // #include "/f0.glsl"\nf1 line 3\n  // #include "/f0.glsl"\n  #include "/f2.glsl" 
+file /f2.glsl \r\nf2 line 1\r\n  // #include "/f0.glsl"\r\n
+file /f3.glsl f3 line 0\nplain 1\nf3 line 2\nf3 line 3 é€\nf3 line 4
+text f0 line 0 é€\n\r\nf2 line 1\r\n  // #include "/f0.glsl"\r\nf0 line 2\n
+case
+file /f0.glsl #include"/f2.glsl" // why\n #include "/f1.glsl" // why\nf0 line 2\n
+file /f1.glsl 
+file /f2.glsl f2 line 0\r\n
+text f2 line 0\r\n\nf0 line 2\n
+case
+file /f0.glsl f0 line 0\r\n#include"/f1.glsl" // why\r\n  // #include "/f0.glsl"\r\nplain 3\r\n #include "/f1.glsl" // why\r\n#include "/f1.glsl" \r\n
+file /f1.glsl \nf1 line 1\nplain 2\nf1 line 3\nplain 4\n
+text f0 line 0\r\n\nf1 line 1\nplain 2\nf1 line 3\nplain 4\n  // #include "/f0.glsl"\r\nplain 3\r\n\nf1 line 1\nplain 2\nf1 line 3\nplain 4\n\nf1 line 1\nplain 2\nf1 line 3\nplain 4\n
+case
+file /f0.glsl f0 line 0\nf0 line 1\n\t#include "/f1.glsl" // why\nf0 line 3\nf0 line 4\nf0 line 5 é€\n
+file /f1.glsl 
+file /f2.glsl #include "/f3.glsl" // why\n #include "/f3.glsl"\n #include "/f3.glsl"\n  // #include "/f0.glsl"\n\n
+file /f3.glsl f3 line 0\nf3 line 1\n
+text f0 line 0\nf0 line 1\n\nf0 line 3\nf0 line 4\nf0 line 5 é€\n
+case
+file /f0.glsl 
+file /f1.glsl   #include "/f2.glsl" \r\n  // #include "/f0.glsl"\r\n  #include "/f3.glsl"\r\n  // #include "/f0.glsl"\r\n  // #include "/f0.glsl"\r\nf1 line 5\r\n
+file /f2.glsl   // #include "/f0.glsl"\n #include "/f3.glsl" 
+file /f3.glsl plain 0\nplain 1\nf3 line 2\n
+text 
+case
+file /f0.glsl  #include "/f4.glsl"\t\r\n  #include "/f1.glsl"\t\r\nplain 2\r\n#include "/f3.glsl"\r\n  #include "/f4.glsl"\r\nf0 line 5\r\n
+file /f1.glsl f1 line 0 é€
+file /f2.glsl  #include "/f4.glsl" // why\nf2 line 1\n #include "/f4.glsl" // why\n  #include "/f3.glsl" \n
+file /f3.glsl #include "/f4.glsl"\n
+file /f4.glsl f4 line 0 é€\nf4 line 1
+text f4 line 0 é€\nf4 line 1\nf1 line 0 é€\nplain 2\r\nf4 line 0 é€\nf4 line 1\nf4 line 0 é€\nf4 line 1\nf0 line 5\r\n
+case
+file /f0.glsl f0 line 0\n  // #include "/f0.glsl"\n\nf0 line 3 é€\n
+text f0 line 0\n  // #include "/f0.glsl"\n\nf0 line 3 é€\n
+case
+file /f0.glsl f0 line 0\nf0 line 1\nf0 line 2\nf0 line 3\nf0 line 4\nf0 line 5
+text f0 line 0\nf0 line 1\nf0 line 2\nf0 line 3\nf0 line 4\nf0 line 5
+case
+file /f0.glsl f0 line 0\nf0 line 1\nf0 line 2 é€\n
+text f0 line 0\nf0 line 1\nf0 line 2 é€\n
+case
+file /f0.glsl \t#include "/f1.glsl"\t\r\nf0 line 1\r\n
+file /f1.glsl \n\t#include "/f4.glsl" // why\n
+file /f2.glsl #include "/f1.glsl" \n
+file /f3.glsl f3 line 0\n #include "/f4.glsl"\nf3 line 2\n#include "/f4.glsl" \nf3 line 4\n
+file /f4.glsl \nplain 1\n  // #include "/f0.glsl"\nf4 line 3\n
+text \n\nplain 1\n  // #include "/f0.glsl"\nf4 line 3\nf0 line 1\r\n
+case
+file /f0.glsl 
+file /f1.glsl plain 0\n#include </f1.glsl>\nf1 line 2 é€\n  // #include "/f0.glsl"
+text 
+case
+file /f0.glsl 
+text 
+case
+file /f0.glsl #include "/f2.glsl"\n  // #include "/f0.glsl"\nf0 line 2\n
+file /f1.glsl #include "/f4.glsl" // why\nf1 line 1 é€\n  // #include "/f0.glsl"\n\nf1 line 4 é€\nf1 line 5\n
+file /f2.glsl f2 line 0\n #include"/f4.glsl"\t\n  // #include "/f0.glsl"\n\nf2 line 4\nf2 line 5\n
+file /f3.glsl 
+file /f4.glsl 
+text f2 line 0\n\n  // #include "/f0.glsl"\n\nf2 line 4\nf2 line 5\n  // #include "/f0.glsl"\nf0 line 2\n
+case
+file /f0.glsl f0 line 0\n  #include "/f1.glsl"
+file /f1.glsl plain 0\n\nplain 2\n
+text f0 line 0\nplain 0\n\nplain 2
+case
+file /f0.glsl f0 line 0\r\nf0 line 1
+text f0 line 0\r\nf0 line 1
+case
+file /f0.glsl f0 line 0
+text f0 line 0
+case
+file /f0.glsl   #include "/f4.glsl" \n\nf0 line 2
+file /f1.glsl \t#include"/f2.glsl" // why\nf1 line 1\nf1 line 2\nf1 line 3\nf1 line 4\n
+file /f2.glsl   #include "/f3.glsl"\t\nf2 line 1\n\t#include "/f3.glsl" // why\nf2 line 3\n  // #include "/f0.glsl"\n
+file /f3.glsl \n#include"/f4.glsl" \nf3 line 2\n
+file /f4.glsl f4 line 0 é€\nf4 line 1 é€\nplain 2\n  // #include "/f0.glsl"\nplain 4\n
+text f4 line 0 é€\nf4 line 1 é€\nplain 2\n  // #include "/f0.glsl"\nplain 4\n\nf0 line 2
+case
+file /f0.glsl f0 line 0\nf0 line 1\n
+text f0 line 0\nf0 line 1\n
+case
+file /f0.glsl 
+file /f1.glsl 
+text 
+case
+file /f0.glsl \t#include "/f4.glsl" // why\nf0 line 1\n
+file /f1.glsl f1 line 0\n
+file /f2.glsl  #include "/f4.glsl"\n  #include "/f4.glsl"\n\n#include "/f4.glsl" // why\nf2 line 4\n\t#include "/f4.glsl" \n
+file /f3.glsl  #include"/f4.glsl"\t
+file /f4.glsl f4 line 0\n
+text f4 line 0\nf0 line 1\n
+case
+file /f0.glsl f0 line 0\n #include "/f3.glsl"\nf0 line 2 é€\n
+file /f1.glsl \t#include "/f3.glsl"\t\n #include"/f3.glsl"\n
+file /f2.glsl f2 line 0\nplain 1\n
+file /f3.glsl 
+text f0 line 0\n\nf0 line 2 é€\n
+case
+file /f0.glsl \t#include"/f3.glsl"\t\r\nf0 line 1\r\n#include "/f5.glsl" 
+file /f1.glsl f1 line 0\r\n #include "/f3.glsl"\t\r\n  #include "/f2.glsl"\t\r\n
+file /f2.glsl   // #include "/f0.glsl"\n  #include "/f4.glsl" \nf2 line 2\n
+file /f3.glsl   // #include "/f0.glsl"\n  // #include "/f0.glsl"\n  #include "/f4.glsl" // why\n  #include"/f5.glsl"\n
+file /f4.glsl #include "/f5.glsl"
+file /f5.glsl plain 0\nplain 1\nf5 line 2\n #include"/f4.glsl"\t
+refused Cyclic shader #include: /f0.glsl -> /f3.glsl -> /f4.glsl -> /f5.glsl -> /f4.glsl
+case
+file /f0.glsl f0 line 0\nf0 line 1\n#include "/f4.glsl"\nf0 line 3 é€\nf0 line 4\n\t#include "/f1.glsl" // why
+file /f1.glsl  #include"/f2.glsl"\t\n  // #include "/f0.glsl"\nf1 line 2\n#include "/f2.glsl" // why\n\t#include "/f3.glsl"\t\nf1 line 5\n
+file /f2.glsl \r\n
+file /f3.glsl   // #include "/f0.glsl"\nf3 line 1\n\nf3 line 3
+file /f4.glsl 
+text f0 line 0\nf0 line 1\n\nf0 line 3 é€\nf0 line 4\n\r\n  // #include "/f0.glsl"\nf1 line 2\n\r\n  // #include "/f0.glsl"\nf3 line 1\n\nf3 line 3\nf1 line 5
+case
+file /f0.glsl f0 line 0\nf0 line 1\n
+file /f1.glsl f1 line 0\n  #include "/f3.glsl"\n  // #include "/f0.glsl"\nf1 line 3 é€\nf1 line 4\n
+file /f2.glsl 
+file /f3.glsl #include "/f4.glsl" // why\r\nf3 line 1\r\n
+file /f4.glsl f4 line 0 é€\r\nf4 line 1\r\nplain 2
+text f0 line 0\nf0 line 1\n
+case
+file /f0.glsl  #include "/f1.glsl"\t\r\n
+file /f1.glsl \t#include"/f2.glsl"\n
+file /f2.glsl #include "/f3.glsl"
+file /f3.glsl f3 line 0 é€\nf3 line 1\n  // #include "/f0.glsl"\nplain 3\nplain 4\n
+text f3 line 0 é€\nf3 line 1\n  // #include "/f0.glsl"\nplain 3\nplain 4\n
+case
+file /f0.glsl   #include "/f1.glsl" \r\n
+file /f1.glsl plain 0\n
+text plain 0\n
+case
+file /f0.glsl \n\t#include "/f2.glsl"\n #include "/f2.glsl"\t\nf0 line 3\n\t#include "/f2.glsl"\nf0 line 5\n
+file /f1.glsl f1 line 0
+file /f2.glsl   #include"/f3.glsl"\nf2 line 1\n\nf2 line 3 é€
+file /f3.glsl plain 0\nf3 line 1\nplain 2\nf3 line 3\n  // #include "/f0.glsl"\n
+text \nplain 0\nf3 line 1\nplain 2\nf3 line 3\n  // #include "/f0.glsl"\nf2 line 1\n\nf2 line 3 é€\nplain 0\nf3 line 1\nplain 2\nf3 line 3\n  // #include "/f0.glsl"\nf2 line 1\n\nf2 line 3 é€\nf0 line 3\nplain 0\nf3 line 1\nplain 2\nf3 line 3\n  // #include "/f0.glsl"\nf2 line 1\n\nf2 line 3 é€\nf0 line 5\n
+case
+file /f0.glsl \n
+file /f1.glsl \r\n  // #include "/f0.glsl"\r\n
+file /f2.glsl f2 line 0\nplain 1
+file /f3.glsl f3 line 0\nplain 1\n  #include "/f5.glsl" // why\n  // #include "/f0.glsl"\nf3 line 4 é€\nf3 line 5
+file /f4.glsl  #include "/f5.glsl"\n#include"/f5.glsl" 
+file /f5.glsl   // #include "/f0.glsl"\r\nf5 line 1\r\nplain 2\r\nf5 line 3\r\n  // #include "/f0.glsl"\r\n  // #include "/f0.glsl"\r\n
+text \n
+case
+file /f0.glsl f0 line 0\n\n
+file /f1.glsl f1 line 0
+file /f2.glsl f2 line 0\r\n#include "/f3.glsl"
+file /f3.glsl f3 line 0\nplain 1\nplain 2\n
+text f0 line 0\n\n
+case
+file /f0.glsl plain 0\n #include"/f1.glsl" \nplain 2\nf0 line 3\n
+file /f1.glsl f1 line 0\n\n
+file /f2.glsl f2 line 0\n\n
+text plain 0\nf1 line 0\n\nplain 2\nf0 line 3\n
+case
+file /f0.glsl 
+file /f1.glsl  #include "/f2.glsl" // why\n  #include "/f2.glsl"\t\nf1 line 2\n
+file /f2.glsl f2 line 0 é€\n
+file /f3.glsl plain 0\n #include "/f4.glsl" // why\n#include "/f4.glsl" 
+file /f4.glsl f4 line 0 é€\nf4 line 1 é€\nf4 line 2\nf4 line 3\nplain 4\n
+text 
+case
+file /f0.glsl f0 line 0\r\n\t#include "/f1.glsl"\t\r\n\t#include "/f1.glsl"\t\r\n\r\n\r\n
+file /f1.glsl f1 line 0\nplain 1\nf1 line 2\nf1 line 3\n
+text f0 line 0\r\nf1 line 0\nplain 1\nf1 line 2\nf1 line 3\nf1 line 0\nplain 1\nf1 line 2\nf1 line 3\n\r\n\r\n
+case
+file /f0.glsl f0 line 0 é€\nf0 line 1\nf0 line 2\nf0 line 3\n
+text f0 line 0 é€\nf0 line 1\nf0 line 2\nf0 line 3\n
+case
+file /f0.glsl #include"/f2.glsl" // why\r\nf0 line 1\r\nf0 line 2\r\n #include "/f4.glsl" // why\r\nf0 line 4\r\nf0 line 5 é€\r\n
+file /f1.glsl \n #include "/f4.glsl" // why\n\nf1 line 3\nf1 line 4\nf1 line 5\n
+file /f2.glsl  #include "/f3.glsl"\nf2 line 1\n  // #include "/f0.glsl"\n#include "/f3.glsl" \nf2 line 4\n\t#include "/f4.glsl" // why\n
+file /f3.glsl f3 line 0\nf3 line 1\n  #include"/f4.glsl" \n
+file /f4.glsl f4 line 0
+text f3 line 0\nf3 line 1\nf4 line 0\nf2 line 1\n  // #include "/f0.glsl"\nf3 line 0\nf3 line 1\nf4 line 0\nf2 line 4\nf4 line 0\nf0 line 1\r\nf0 line 2\r\nf4 line 0\nf0 line 4\r\nf0 line 5 é€\r\n
+case
+file /f0.glsl 
+file /f1.glsl 
+file /f2.glsl 
+file /f3.glsl  #include "/f4.glsl"\n  #include "/f4.glsl" \nf3 line 2
+file /f4.glsl f4 line 0\n  // #include "/f0.glsl"\n\n
+text 
+case
+file /f0.glsl   #include "/f1.glsl"
+file /f1.glsl 
+text 
+case
+file /f0.glsl   // #include "/f0.glsl"\r\n
+text   // #include "/f0.glsl"\r\n
+case
+file /f0.glsl f0 line 0 é€\n  // #include "/f0.glsl"\nf0 line 2\n
+file /f1.glsl   #include "/f4.glsl" \r\nf1 line 1\r\nf1 line 2\r\n#include "/f3.glsl"\r\nf1 line 4\r\n\r\n
+file /f2.glsl f2 line 0\nf2 line 1\n  // #include "/f0.glsl"\nf2 line 3\n#include "/f5.glsl" \n
+file /f3.glsl \t#include "/f5.glsl"\n #include "/f5.glsl"\t\nf3 line 2\n  // #include "/f0.glsl"\nf3 line 4
+file /f4.glsl  #include "/f5.glsl" // why\nf4 line 1\n#include "/f5.glsl"\t\n  // #include "/f0.glsl"\n  // #include "/f0.glsl"\n
+file /f5.glsl plain 0\r\n
+text f0 line 0 é€\n  // #include "/f0.glsl"\nf0 line 2\n
+case
+file /f0.glsl f0 line 0\n\t#include "/f1.glsl"\t\n
+file /f1.glsl plain 0
+file /f2.glsl plain 0\nf2 line 1\n
+text f0 line 0\nplain 0\n
+case
+file /f0.glsl f0 line 0\r\nf0 line 1\r\n  // #include "/f0.glsl"\r\nf0 line 3 é€
+file /f1.glsl  #include "/f2.glsl"\t\n  #include "/f3.glsl"\nf1 line 2\nf1 line 3\nf1 line 4\nf1 line 5\n
+file /f2.glsl \nf2 line 1\nf2 line 2\n#include "/f3.glsl" // why\n#include"/f4.glsl" \nf2 line 5
+file /f3.glsl f3 line 0\r\n
+file /f4.glsl f4 line 0
+file /f5.glsl f5 line 0\n
+text f0 line 0\r\nf0 line 1\r\n  // #include "/f0.glsl"\r\nf0 line 3 é€
+case
+file /f0.glsl f0 line 0\nf0 line 1\n  // #include "/f0.glsl"\nf0 line 3\n  // #include "/f0.glsl"\nf0 line 5\n
+text f0 line 0\nf0 line 1\n  // #include "/f0.glsl"\nf0 line 3\n  // #include "/f0.glsl"\nf0 line 5\n
+case
+file /f0.glsl f0 line 0\r\n  #include "/f1.glsl" // why\r\n  // #include "/f0.glsl"\r\n  #include "/f1.glsl" \r\n  #include"/f1.glsl" // why\r\n #include "/f1.glsl"\r\n
+file /f1.glsl f1 line 0\nplain 1\n
+text f0 line 0\r\nf1 line 0\nplain 1\n  // #include "/f0.glsl"\r\nf1 line 0\nplain 1\nf1 line 0\nplain 1\nf1 line 0\nplain 1\n
+case
+file /f0.glsl 
+file /f1.glsl f1 line 0\n  // #include "/f0.glsl"
+file /f2.glsl   #include "/f4.glsl" \nf2 line 1\nf2 line 2 é€\nplain 3\nf2 line 4\n
+file /f3.glsl f3 line 0\n
+file /f4.glsl f4 line 0\n#include"/f5.glsl" \n  #include "/f5.glsl" 
+file /f5.glsl 
+text 
+case
+file /f0.glsl \r\n  #include "/f1.glsl" \r\nf0 line 2 é€\r\nf0 line 3\r\n#include "/f2.glsl" \r\n
+file /f1.glsl   // #include "/f0.glsl"\r\n #include "/f2.glsl" 
+file /f2.glsl plain 0\nf2 line 1\nplain 2\n
+text \r\n  // #include "/f0.glsl"\r\nplain 0\nf2 line 1\nplain 2\nf0 line 2 é€\r\nf0 line 3\r\nplain 0\nf2 line 1\nplain 2\n

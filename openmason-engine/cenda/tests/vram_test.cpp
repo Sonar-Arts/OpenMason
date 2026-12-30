@@ -33,7 +33,7 @@ bool arena_is(int32_t pool, int64_t vertex_kib, int64_t index_kib) {
 void test_arenas() {
     CHECK(mvr_abi_version() == MVR_ABI_VERSION);
     CHECK(arena_is(MVR_CUBE_MESH, 2048, 64) && arena_is(MVR_CUBE_WATER, 512, 24) && arena_is(MVR_CUBE_STAMP, 256, 96));
-    CHECK(arena_is(MVR_LOD_TERRAIN, 128, 48) && arena_is(MVR_LOD_WATER, 16, 24));
+    CHECK(arena_is(MVR_LOD_TERRAIN, 128, 48));
     mvr_arena a{};
     CHECK(mvr_pool_arena(MVR_STAGING, &a) != 0 && mvr_pool_arena(-1, &a) != 0 && mvr_pool_arena(0, nullptr) != 0);
     CHECK(mvr_plain_arena(&a) == 0 && a.vertex_bytes == 640 * 1024 && a.growth == 1.75 && a.trim == 0 && a.sparse == 0);

@@ -464,6 +464,127 @@ void test_sun() {
     CHECK(mlt_sun_create(&s) == nullptr);
 }
 
+// Frames recorded from the Java fit (CascadeCalculator, #219): 24 walks of 9 frames with the staggered schedule, at every map
+// size, at origins up to 2^40, with a turned (shaken) view and a light at the zenith. Every output bit for bit.
+struct Reader {
+    std::string bytes;
+    size_t at = 0;
+    template <class T> T next() {
+        T v{};
+        if (at + sizeof(T) <= bytes.size()) std::memcpy(&v, bytes.data() + at, sizeof(T));
+        at += sizeof(T);
+        return v;
+    }
+};
+
+mlt_sun_cover test_cover() {
+    mlt_sun_cover c{};
+    for (int i = 0; i < 4; i++) c.view[i * 5] = 1.0f;
+    c.projection[0] = 1.0f;
+    c.projection[5] = 1.7f;
+    c.split_far[0] = 12.0f;
+    c.split_far[1] = 34.0f;
+    c.split_far[2] = 100.0f;
+    c.near_distance = 0.3f;
+    c.caster_backup = 64.0f;
+    c.resolution = 2048;
+    return c;
+}
+
+void test_sun_fit() {
+    CHECK(sizeof(mlt_sun_cover) == 184);
+    CHECK(sizeof(mlt_cascade) == 96);
+    std::ifstream file(MASON_LIGHT_FIXTURES "/sun_fit.bin", std::ios::binary);
+    std::stringstream text;
+    text << file.rdbuf();
+    Reader in{text.str()};
+    CHECK(in.next<int32_t>() == 0x4E555331);
+    int32_t walks = in.next<int32_t>(), frames = in.next<int32_t>();
+    CHECK(walks == 24 && frames == 9);
+    mlt_sun_settings s{};
+    CHECK(mlt_sun_settings_default(&s) == MLT_OK);
+    int64_t different = 0;
+    for (int32_t w = 0; w < walks; w++) {
+        mlt_sun* sun = mlt_sun_create(&s);
+        mlt_sun_cover c = test_cover();
+        c.resolution = in.next<int32_t>();
+        c.caster_backup = in.next<float>();
+        for (int i = 0; i < 3; i++) c.split_far[i] = in.next<float>();
+        mlt_cascade got[3]{};
+        CHECK(mlt_sun_fit(sun, &c, got) == MLT_ERR_STATE);
+        for (int32_t f = 0; f < frames; f++) {
+            mlt_sun_frame frame{};
+            frame.enabled = 1;
+            for (float& v : frame.key_direction) v = in.next<float>();
+            for (float& v : frame.forward) v = in.next<float>();
+            for (double& v : frame.anchor) v = in.next<double>();
+            for (int64_t& v : c.origin) v = in.next<int64_t>();
+            for (float& v : c.view) v = in.next<float>();
+            for (float& v : c.projection) v = in.next<float>();
+            for (int i = 0; i < 3; i++) frame.radius[i] = got[i].radius;
+            mlt_sun_plan plan{};
+            CHECK(mlt_sun_schedule(sun, &frame, &plan) == MLT_OK);
+            CHECK(in.next<int32_t>() == (plan.update[0] | plan.update[1] << 1 | plan.update[2] << 2));
+            CHECK(mlt_sun_fit(sun, &c, got) == MLT_OK);
+            for (const mlt_cascade& g : got) {
+                float flat[22];
+                std::memcpy(flat, g.light_view_proj, sizeof(g.light_view_proj));
+                std::memcpy(flat + 16, g.center, sizeof(g.center));
+                flat[19] = g.radius;
+                flat[20] = g.split_far;
+                flat[21] = g.texel;
+                for (float v : flat) {
+                    float expected = in.next<float>();
+                    // Zeros of either sign are the same matrix.
+                    if (int_bits(v) != int_bits(expected) && !(v == 0.0f && expected == 0.0f)) {
+                        if (different++ < 5) std::fprintf(stderr, "walk %d frame %d: %.9g, Java had %.9g\n", w, f, static_cast<double>(v), static_cast<double>(expected));
+                    }
+                }
+            }
+        }
+        mlt_sun_destroy(sun);
+    }
+    CHECK(different == 0);
+    CHECK(in.at == in.bytes.size());
+
+    // What the fit is for, at 2^40 blocks: the corners of a slice lie in its volume, and a fixed point moves by whole texels.
+    mlt_sun* sun = mlt_sun_create(&s);
+    mlt_sun_cover c = test_cover();
+    const int64_t far_out = int64_t{1} << 40;
+    double first[2] = {0.0, 0.0};
+    for (int step = 0; step < 200; step++) {
+        double x = 3.0 + step * 0.83;  // crosses two 64-block steps of the origin
+        c.origin[0] = far_out + static_cast<int64_t>(x) / 64 * 64;
+        c.view[12] = -static_cast<float>(x - static_cast<double>(static_cast<int64_t>(x) / 64 * 64));
+        mlt_sun_frame frame = sun_frame(static_cast<double>(far_out) + x);
+        mlt_sun_plan plan{};
+        mlt_cascade got[3]{};
+        CHECK(mlt_sun_schedule(sun, &frame, &plan) == MLT_OK);
+        CHECK(mlt_sun_fit(sun, &c, got) == MLT_OK);
+        const float* m = got[0].light_view_proj;
+        for (int corner = 0; corner < 4; corner++) {
+            float half_h = c.split_far[0] / c.projection[5], half_w = c.split_far[0] / c.projection[0];
+            float p[3] = {(corner & 1 ? half_w : -half_w) - c.view[12], corner & 2 ? half_h : -half_h, -c.split_far[0]};
+            for (int i = 0; i < 3; i++) CHECK(std::fabs(m[i] * p[0] + m[4 + i] * p[1] + m[8 + i] * p[2] + m[12 + i]) <= 1.002f);
+        }
+        float point = static_cast<float>(static_cast<double>(far_out - c.origin[0]) + 80.0);
+        for (int i = 0; i < 2; i++) {
+            double texels = static_cast<double>(m[i] * point + m[12 + i]) * 0.5 * c.resolution;
+            if (step == 0) first[i] = texels;
+            double moved = texels - first[i];
+            CHECK_NEAR(moved, std::nearbyint(moved), 0.02);
+        }
+    }
+    mlt_sun_cover wrong = c;
+    mlt_cascade got[3]{};
+    wrong.split_far[1] = wrong.split_far[0];
+    CHECK(mlt_sun_fit(sun, &wrong, got) == MLT_ERR_ARG);
+    wrong = c;
+    wrong.projection[5] = 0.0f;
+    CHECK(mlt_sun_fit(sun, &wrong, got) == MLT_ERR_ARG);
+    mlt_sun_destroy(sun);
+}
+
 // ---- bounce light -------------------------------------------------------------------------------
 
 constexpr int kS = MLT_INDIRECT_SIZE;
@@ -615,6 +736,7 @@ int main() {
     test_far_grid();
     test_glsl_block();
     test_sun();
+    test_sun_fit();
     test_indirect_volume();
     test_indirect_schedule();
     test_pshadow_plan();

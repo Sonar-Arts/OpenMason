@@ -8,11 +8,10 @@ import static com.openmason.engine.voxel.world.CendaVoxelWorld.I32;
 import static com.openmason.engine.voxel.world.CendaVoxelWorld.I64;
 
 /**
- * An octree LOD node mesh ({@code cv_lod_mesh}): LODQUAD16 records in NODE MODE
- * ({@link com.openmason.engine.voxel.mms.mmsCore.MmsLodQuadCodec#nodeWord0}) - cell coordinates relative to the
- * node's block {@link #originX() origin}, {@link #cellSize()} blocks per cell. The segments point into native
- * memory: valid until the next {@link CubeLod#tick} (event meshes) or the thread's next
- * {@link CubeLod#buildMesh} - upload or copy them before.
+ * An octree LOD node mesh ({@code cv_lod_mesh}): 16-byte quads (layout: voxel_world.h MESHES and UNEXPLORED LAND; decoded
+ * by the host's shaders) - cell coordinates relative to the node's block {@link #originX() origin}, {@link #cellSize()}
+ * blocks per cell. The segments point into native memory: valid until the next {@link CubeLod#tick} (event meshes) or the
+ * thread's next {@link CubeLod#buildMesh} - upload or copy them before.
  */
 public final class LodMesh {
 

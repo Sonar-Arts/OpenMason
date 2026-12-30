@@ -353,7 +353,8 @@ void fill_stats(cv_lod* L, int64_t tick_us) {
         std::lock_guard<std::mutex> g(L->m);
         for (int lv = 1; lv < kLevels; ++lv) st.nodes_dirty += static_cast<int64_t>(L->dirty[lv].size());
         st.nodes_dirty += L->held_cubes;
-        st.jobs_queued = static_cast<int64_t>(L->prep_q.size() + L->col_q.size() + L->commits.size() + L->pending.size());
+        st.jobs_queued = static_cast<int64_t>(L->prep_q.size() + L->col_q.size() + L->commits.size() + L->pending.size() + L->wanted.size()) -
+                         std::min(L->grids_failing.load(), static_cast<int64_t>(L->wanted.size()));
         st.jobs_running = static_cast<int64_t>(L->running.size()) + L->prep_running + L->col_running;
         if (L->plan_busy || L->plan_wake || !L->done.empty() || !L->changed.empty() || !L->ready_in.empty() ||
             !L->owner_touched.empty()) {
@@ -374,6 +375,8 @@ void fill_stats(cv_lod* L, int64_t tick_us) {
     L->tick_us_max = std::max(L->tick_us_max, tick_us);
     st.tick_us_max = L->tick_us_max;
     st.errors_total = L->errors_total.load();
+    st.grids_sampled_total = L->grids_total.load();
+    st.grids_failing = L->grids_failing.load();
     st.corrupt_total = L->corrupt_total.load();
     st.resident_mesh_bytes = L->p_resident_bytes.load();
     st.planner_states = L->p_states.load();

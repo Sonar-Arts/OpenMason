@@ -6,8 +6,6 @@
 # harness.py ignores NEWLY SKIPPED entries for these classes.
 com.openmason.engine.cenda.CendaKernelsTest
 
-# FastLOD ring measurements (-Dstonebreak.bench=true).
-
 # Real-display arena render check (-Dstonebreak.battletest.gl=true).
 
 # UI program spikes (#283): need the Cenda library (Lua host / Yoga) or a display

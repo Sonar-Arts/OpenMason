@@ -15,6 +15,9 @@ public final class ShadowSettings {
     /** Number of cascades. Must match the arrays and selection logic in {@code shaders/shadow/csm_functions.glsl}. */
     public static final int CASCADE_COUNT = 3;
 
+    /** View distance where the first cascade starts. */
+    public static final float NEAR_DISTANCE = 0.3f;
+
     private final int resolution;
     private final float maxDistance;
     private final float[] splitFractions;

@@ -2,7 +2,7 @@ package com.openmason.engine.voxel.world;
 
 /**
  * Band policy of a {@link CubeLod} ({@code cv_lod_policy}): level {@code k} is drawn from
- * {@code (1 << k) * blocksPerCell} blocks on (FastLOD's constant on-screen cell size), up to {@code maxLevel},
+ * {@code (1 << k) * blocksPerCell} blocks on (a constant cell size on screen), up to {@code maxLevel},
  * out to {@code radius} blocks.
  *
  * @param blocksPerCell      K, at least 46 (keeps horizontally adjacent levels within one of each other)

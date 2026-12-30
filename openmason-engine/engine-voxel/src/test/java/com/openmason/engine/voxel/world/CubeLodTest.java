@@ -1,12 +1,16 @@
 package com.openmason.engine.voxel.world;
 
-import com.openmason.engine.voxel.mms.mmsCore.MmsLodQuadCodec;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Path;
@@ -24,7 +28,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * The native octree LOD ({@code cv_lod_*}) through its FFM binding: node reads (classes, downsampling), node-mode
- * LODQUAD16 meshes decoded with {@link MmsLodQuadCodec}, selection events + mesh hand-out, readiness handover,
+ * LODQUAD16 meshes decoded, selection events + mesh hand-out, readiness handover,
  * persistence across instances and the stream event feed. The native suite ({@code cenda/tests/voxel_lod_test.cpp})
  * covers the rules in depth; this checks marshalling.
  */
@@ -79,7 +83,7 @@ class CubeLodTest {
             assertEquals(CubeLod.CELL_SOLID, cells[CubeWorld.cellIndex(3, 20, 3)]);
             assertFalse(lod.readNode(0, 50, 0, 50, null, null));   // never generated: incomplete
 
-            // One stone block -> 6 unit quads, node-local, decoded with the Java codec.
+            // One stone block -> 6 unit quads, node-local, decoded.
             LodMesh m = lod.buildMesh(0, 10, 0, 10);
             assertEquals(6, m.quadCount());
             assertEquals(0, m.waterCount());
@@ -92,27 +96,71 @@ class CubeLodTest {
             for (int i = 0; i < 6; i++) {
                 int w0 = q.getInt(i * 16);
                 int w1 = q.getInt(i * 16 + 4);
-                int face = MmsLodQuadCodec.face(w0);
+                int face = w0 >>> 29;
                 faces.add(face);
-                assertEquals(1, MmsLodQuadCodec.nodeWidth(w1));
-                assertEquals(1, MmsLodQuadCodec.nodeHeight(w1));
-                assertEquals(1, MmsLodQuadCodec.layer(w1));
-                assertTrue(MmsLodQuadCodec.lit(w1));
-                assertEquals(w0, MmsLodQuadCodec.nodeWord0(MmsLodQuadCodec.nodeX(w0), MmsLodQuadCodec.nodeY(w0),
-                    MmsLodQuadCodec.nodeZ(w0), face));
-                for (int corner = 0; corner < 4; corner++) {
-                    long x = MmsLodQuadCodec.nodeBlockPosition(q, i, corner, 0, m.originX(), m.cellSize());
-                    long y = MmsLodQuadCodec.nodeBlockPosition(q, i, corner, 1, m.originY(), m.cellSize());
-                    long z = MmsLodQuadCodec.nodeBlockPosition(q, i, corner, 2, m.originZ(), m.cellSize());
-                    assertTrue(x == 323 || x == 324, "x " + x);
-                    assertTrue(y == 4 || y == 5, "y " + y);
-                    assertTrue(z == 325 || z == 326, "z " + z);
-                    if (face == 0) assertEquals(5, y);
-                    if (face == 1) assertEquals(4, y);
-                }
+                assertEquals(1 | 1 << 6 | 1 << 17 | 1 << 31, w1, "one cell wide and high, layer 1, lit");
+                // The rectangle's min corner, on the block's far side for top, south and east.
+                assertEquals(face == 4 ? 324 : 323, (w0 & 511) - 8 + m.originX());
+                assertEquals(face == 0 ? 5 : 4, (w0 >>> 18 & 2047) - 1024 + m.originY());
+                assertEquals(face == 3 ? 326 : 325, (w0 >>> 9 & 511) - 8 + m.originZ());
             }
             assertEquals(6, faces.size());
             assertThrows(IllegalArgumentException.class, () -> lod.readNode(4, 0, 0, 0, null, null));
+        }
+    }
+
+    /** A generator of flat land at y 50 whose answers are Java's. */
+    private static final class FlatLand {
+        final Set<List<Integer>> asked = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+        int surface(MemorySegment user, long x0, long z0, int cells, int cell, int flags, int distance, MemorySegment out,
+                    MemorySegment boxes, int cap) {
+            asked.add(List.of(cell, flags));
+            if (distance < 0) return -1;
+            MemorySegment columns = out.reinterpret((cells + 2L) * (cells + 2L) * 24);
+            for (long at = 0; at < columns.byteSize(); at += 24) {
+                columns.set(ValueLayout.JAVA_INT, at, 50);
+                for (int i = 4; i <= 12; i += 4) columns.set(ValueLayout.JAVA_INT, at + i, Integer.MIN_VALUE);
+                columns.set(ValueLayout.JAVA_INT, at + 16, 2 | 1 << 16);
+                columns.set(ValueLayout.JAVA_INT, at + 20, 0);
+            }
+            return 0;
+        }
+
+        /** A {@code cv_generator} with nothing but {@code lod_surface}. */
+        MemorySegment table(Arena arena) throws ReflectiveOperationException {
+            var type = MethodType.methodType(int.class, MemorySegment.class, long.class, long.class, int.class, int.class, int.class,
+                int.class, MemorySegment.class, MemorySegment.class, int.class);
+            var call = MethodHandles.lookup().findVirtual(FlatLand.class, "surface", type).bindTo(this);
+            var i32 = ValueLayout.JAVA_INT;
+            var i64 = ValueLayout.JAVA_LONG;
+            var ptr = ValueLayout.ADDRESS;
+            MemorySegment t = arena.allocate(72, 8);
+            t.set(i32, 0, CendaVoxelWorld.EXPECTED_ABI);
+            t.set(i32, 4, 1);
+            t.set(ptr, 40, Linker.nativeLinker().upcallStub(call,
+                FunctionDescriptor.of(i32, ptr, i64, i64, i32, i32, i32, i32, ptr, ptr, i32), arena));
+            return t;
+        }
+    }
+
+    @Test
+    void unexploredLandComesFromTheSource() throws Exception {
+        FlatLand land = new FlatLand();
+        try (Arena arena = Arena.ofShared(); CubeWorld w = terrain(); CubeLod lod = CubeLod.create(w, null, null, CubeLod.Config.of(3, 1))) {
+            lod.setSource(new CubeLod.Source(land.table(arena), 1, 1, 0, 2, false));
+            short[] ids = new short[32768];
+            assertFalse(lod.readNode(0, 50, 1, 50, ids, null), "an estimate is not explored land");
+            assertEquals(2, ids[CubeWorld.cellIndex(0, 17, 0)]);
+            assertEquals(0, ids[CubeWorld.cellIndex(0, 18, 0)]);
+            assertTrue(lod.readNode(0, 0, 1, 0, ids, null));
+            lod.readNode(1, 25, 0, 25, null, null);
+            lod.readNode(2, 12, 0, 12, null, null);
+            assertEquals(Set.of(List.of(1, 3), List.of(2, 1), List.of(4, 0)), land.asked);
+            lod.setSource(CubeLod.Source.NONE);
+            lod.readNode(0, 50, 1, 50, ids, null);
+            assertEquals(0, ids[CubeWorld.cellIndex(0, 17, 0)]);
+            assertThrows(RuntimeException.class, () -> lod.setSource(new CubeLod.Source(arena.allocate(72, 8), 1, 0, 0, 0, false)));
         }
     }
 

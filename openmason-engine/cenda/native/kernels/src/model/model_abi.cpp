@@ -29,10 +29,6 @@ struct co_omt {
     omo::omt::Texture tex;
 };
 
-struct co_bytes {
-    std::vector<std::byte> data;
-};
-
 static_assert(sizeof(void*) == 8, "the co_* struct layouts documented in cenda/model.h are 64-bit");
 static_assert(sizeof(co_geometry) == 40 && offsetof(co_geometry, position) == 16);
 static_assert(sizeof(co_face_mapping) == 32 && offsetof(co_face_mapping, auto_resize) == 28);

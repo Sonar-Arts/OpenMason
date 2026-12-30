@@ -49,6 +49,7 @@ void note_cube_locked(cv_lod* L, int64_t cx, int64_t cy, int64_t cz) {
         ++L->col_ver[col];
         L->columns.erase(col);
     }
+    column_moved(L, cx, cz);
     L->cache0.erase(k0);
     mark_dirty_locked(L, parent_of(k0));
     push_changed_locked(L, k0);
@@ -104,6 +105,7 @@ void column_changed(cv_lod* L, int64_t cx, int64_t cz) {
         std::lock_guard<std::mutex> g(L->col_m);
         ++L->col_ver[std::make_pair(cx, cz)];
     }
+    column_moved(L, cx, cz);
     for (int64_t cy = lo; cy <= hi; ++cy) L->cache0.erase(NodeKey{0, cx, cy, cz});
     std::lock_guard<std::mutex> g(L->m);
     for (int64_t cy = lo; cy <= hi; ++cy) {
@@ -130,6 +132,10 @@ bool pick_rebuild(cv_lod* L, NodeKey* out) {
         auto& q = L->dirty_q[lv];
         int scanned = 0;
         for (auto it = q.begin(); it != q.end() && scanned < 64; ++scanned) {
+            if (L->dirty[lv].count(*it) == 0) {   // queued twice (it waited for a grid) and done
+                it = q.erase(it);
+                continue;
+            }
             if (dispatchable(L, *it)) {
                 *out = *it;
                 L->dirty[lv].erase(*it);
@@ -146,16 +152,16 @@ bool pick_rebuild(cv_lod* L, NodeKey* out) {
 
 bool any_dirty(const cv_lod* L) {
     if (!L->col_q.empty() || L->col_running > 0) return true;
-    for (int lv = 1; lv < kLevels; ++lv) {
-        if (!L->dirty[lv].empty()) return true;
-    }
-    return false;
+    int64_t dirty = 0;
+    for (int lv = 1; lv < kLevels; ++lv) dirty += static_cast<int64_t>(L->dirty[lv].size());
+    return dirty > L->parked_rebuilds;   // those wait for grids (grids_open_locked)
 }
 
 // One pass over the watch: cubes whose revision moved since the LOD read them are noted; unloaded ones leave
 // the watch (their saved record is what was read, or UNLOAD_PENDING noted the change). Returns the count noted.
 int64_t scan_once(cv_lod* L) {
     std::vector<Int3> moved;
+    std::vector<Int3> asked;
     {
         std::lock_guard<std::mutex> g(L->watch_m);
         for (auto it = L->watch.begin(); it != L->watch.end();) {
@@ -170,6 +176,22 @@ int64_t scan_once(cv_lod* L) {
             }
             ++it;
         }
+        // Cubes their owner had not saved: known as soon as the record is there. A few per pass, in turn.
+        while (!L->unsaved_q.empty() && asked.size() < 64) {
+            asked.push_back(L->unsaved_q.front());
+            L->unsaved_q.pop_front();
+        }
+    }
+    // Without the lock: a read waits for the store's owner to finish saving, and the host's thread takes watch_m every frame.
+    const auto known = std::partition(asked.begin(), asked.end(), [&](const Int3& c) {
+        const bool saved = cv_store_read_cube(L->cube_store, c.x, c.y, c.z, nullptr, 0) != 0;
+        if (saved) moved.push_back(c);
+        return saved || cv_cube_revision(L->world, c.x, c.y, c.z) != 0;
+    });
+    if (!asked.empty()) {
+        std::lock_guard<std::mutex> g(L->watch_m);
+        for (auto it = asked.begin(); it != known; ++it) L->unsaved.erase(*it);
+        L->unsaved_q.insert(L->unsaved_q.end(), known, asked.end());
     }
     if (!moved.empty()) {
         const int64_t now = now_us();
@@ -185,6 +207,7 @@ void scanner_main(cv_lod* L) {
         L->scan_cv.wait_for(lk, std::chrono::milliseconds(100));
         if (L->stopping) break;
         release_settled_locked(L, now_us(), false);
+        wake_retries_locked(L);
         lk.unlock();
         scan_once(L);
         lk.lock();
@@ -249,13 +272,20 @@ void worker_main(cv_lod* L) {
             L->running.insert(rk);
             lk.unlock();
             int changed = 0;
+            std::vector<FootKey> missing;
             try {
+                GridAsks asks;
                 changed = rebuild(L, rk);
+                missing.swap(asks.missing);
             } catch (...) {
                 L->errors_total.fetch_add(1);
             }
             lk.lock();
             L->running.erase(rk);
+            if (!missing.empty()) {   // still dirty, so that its parents wait too
+                L->dirty[rk.level].insert(rk);
+                park_locked(L, rk, 0, true, missing);
+            }
             if (changed > 0) {
                 if (rk.level < L->max_level) mark_dirty_locked(L, parent_of(rk));
                 push_changed_locked(L, rk);
@@ -269,16 +299,38 @@ void worker_main(cv_lod* L) {
             lk.unlock();
             PrepResult r;
             r.serial = pj.serial;
+            std::vector<FootKey> missing;
             try {
+                GridAsks asks;
                 prepare(L, pj.key, r);
+                missing.swap(asks.missing);
             } catch (...) {
                 L->errors_total.fetch_add(1);
                 r.key = pj.key;
             }
             lk.lock();
             --L->prep_running;
-            L->done.push_back(std::move(r));
-            wake_planner_locked(L);
+            if (!missing.empty()) {
+                park_locked(L, pj.key, pj.serial, false, missing);
+            } else {
+                L->done.push_back(std::move(r));
+                wake_planner_locked(L);
+            }
+            L->idle_cv.notify_all();
+            continue;
+        }
+        FootKey foot;
+        double distance = 0;
+        if (pick_grid_locked(L, &foot, &distance)) {
+            lk.unlock();
+            bool ok = false;
+            try {
+                ok = sample_grid(L, foot, distance);
+            } catch (...) {
+                L->errors_total.fetch_add(1);
+            }
+            lk.lock();
+            grid_done_locked(L, foot, ok);
             L->idle_cv.notify_all();
             continue;
         }

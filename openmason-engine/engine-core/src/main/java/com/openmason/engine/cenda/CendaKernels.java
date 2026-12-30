@@ -14,8 +14,7 @@ import java.nio.file.Path;
 
 /**
  * FFM binding to the Cenda native kernels library ({@code libcenda_kernels.so},
- * built from {@code openmason-engine/cenda/native/kernels}): noise, the chunk mesher
- * and zstd. Game-specific kernels belong in the game's own library (Stonebreak's worldgen
+ * built from {@code openmason-engine/cenda/native/kernels}): noise and zstd. Game-specific kernels belong in the game's own library (Stonebreak's worldgen
  * moved out in #386), which can reuse the discovery rules through {@link NativeLibraryLocator}.
  *
  * Fully optional: when the library is absent or fails its ABI handshake,
@@ -32,7 +31,7 @@ import java.nio.file.Path;
 public final class CendaKernels {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CendaKernels.class);
-    private static final int EXPECTED_ABI = 13; // 13 (#386): worldgen kernels moved to the game's own library
+    private static final int EXPECTED_ABI = 14;
 
     /** Where the engine library is looked for — see the class comment for the order. Declared
      *  before the static loader below, which reads it. */
@@ -61,7 +60,6 @@ public final class CendaKernels {
     private static final MethodHandle DESTROY;
     private static final MethodHandle GEN_2D;
     private static final MethodHandle GEN_3D;
-    private static final MethodHandle MESH_CHUNK;
     private static final MethodHandle ZSTD_BOUND;
     private static final MethodHandle ZSTD_COMPRESS;
     private static final MethodHandle ZSTD_DECOMPRESS;
@@ -79,7 +77,6 @@ public final class CendaKernels {
         MethodHandle destroy = null;
         MethodHandle gen2d = null;
         MethodHandle gen3d = null;
-        MethodHandle meshChunk = null;
         MethodHandle zstdBound = null;
         MethodHandle zstdCompress = null;
         MethodHandle zstdDecompress = null;
@@ -122,19 +119,6 @@ public final class CendaKernels {
                         ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT,
                         ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT,
                         ValueLayout.JAVA_INT));
-                meshChunk = linker.downcallHandle(
-                    find(lookup, "ck_mesh_chunk"),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT,
-                        ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT,
-                        ValueLayout.ADDRESS,
-                        ValueLayout.JAVA_INT, ValueLayout.JAVA_INT,
-                        ValueLayout.ADDRESS, ValueLayout.ADDRESS,
-                        ValueLayout.ADDRESS, ValueLayout.ADDRESS,
-                        ValueLayout.ADDRESS, ValueLayout.ADDRESS,
-                        ValueLayout.ADDRESS, ValueLayout.ADDRESS,
-                        ValueLayout.ADDRESS,
-                        ValueLayout.JAVA_INT, ValueLayout.JAVA_INT,
-                        ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
                 zstdBound = linker.downcallHandle(
                     find(lookup, "ck_zstd_bound"),
                     FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG));
@@ -173,7 +157,6 @@ public final class CendaKernels {
         DESTROY = destroy;
         GEN_2D = gen2d;
         GEN_3D = gen3d;
-        MESH_CHUNK = meshChunk;
         ZSTD_BOUND = zstdBound;
         ZSTD_COMPRESS = zstdCompress;
         ZSTD_DECOMPRESS = zstdDecompress;
@@ -197,13 +180,10 @@ public final class CendaKernels {
     }
 
     /**
-     * Per-thread grow-on-demand native scratch segments for per-chunk kernel
-     * calls (mesher, zstd). Each slot is one argument role
-     * of one call; contents are only valid for the duration of that downcall.
-     * Replaces the confined-Arena-per-call pattern, which allocated and freed
-     * ~130 KB of off-heap memory on every chunk mesh/generate/compress.
+     * Per-thread native scratch segments for zstd, grown on demand. Each slot is one argument of one call;
+     * its contents are only valid for the duration of that downcall.
      */
-    private static final int SCRATCH_SLOT_COUNT = 12;
+    private static final int SCRATCH_SLOT_COUNT = 2;
     private static final ThreadLocal<MemorySegment[]> SCRATCH =
         ThreadLocal.withInitial(() -> new MemorySegment[SCRATCH_SLOT_COUNT]);
 
@@ -221,34 +201,6 @@ public final class CendaKernels {
         MemorySegment segment = scratch(slot, length);
         MemorySegment.copy(data, offset, segment, ValueLayout.JAVA_BYTE, 0L, length);
         return segment;
-    }
-
-    private static MemorySegment scratchFrom(int slot, short[] data) {
-        MemorySegment segment = scratch(slot, (long) data.length * Short.BYTES);
-        MemorySegment.copy(data, 0, segment, ValueLayout.JAVA_SHORT, 0L, data.length);
-        return segment;
-    }
-
-    private static MemorySegment scratchFrom(int slot, int[] data) {
-        MemorySegment segment = scratch(slot, (long) data.length * Integer.BYTES);
-        MemorySegment.copy(data, 0, segment, ValueLayout.JAVA_INT, 0L, data.length);
-        return segment;
-    }
-
-    private static MemorySegment scratchFrom(int slot, long[] data) {
-        MemorySegment segment = scratch(slot, (long) data.length * Long.BYTES);
-        MemorySegment.copy(data, 0, segment, ValueLayout.JAVA_LONG, 0L, data.length);
-        return segment;
-    }
-
-    private static MemorySegment scratchFrom(int slot, float[] data) {
-        MemorySegment segment = scratch(slot, (long) data.length * Float.BYTES);
-        MemorySegment.copy(data, 0, segment, ValueLayout.JAVA_FLOAT, 0L, data.length);
-        return segment;
-    }
-
-    private static MemorySegment scratchFromNullable(int slot, short[] data) {
-        return data == null ? MemorySegment.NULL : scratchFrom(slot, data);
     }
 
     private CendaKernels() {
@@ -377,56 +329,6 @@ public final class CendaKernels {
             return true;
         } catch (Throwable t) {
             throw new IllegalStateException("ck_gen_grid_3d failed", t);
-        }
-    }
-
-    // ═══════════════════════ Chunk mesher ═══════════════════════
-
-    /**
-     * Widest chunk {@link #meshChunk} takes ({@code CK_MESH_MAX_CHUNK_SIZE}: a native row mask
-     * holds one bit per z). Wider worlds mesh on the Java path.
-     */
-    public static final int MESH_MAX_CHUNK_SIZE = 16;
-
-    /**
-     * Culls + lights one {@code chunkSize × worldHeight × chunkSize} chunk's standard-cube faces
-     * natively. Layouts and semantics per cenda/kernels.h (ck_mesh_chunk): {@code blocks} is
-     * {@code chunkSize² × worldHeight} ids, the border planes {@code worldHeight × chunkSize},
-     * the corner columns {@code worldHeight}, {@code heights} {@code (chunkSize + 2)²}. Returns
-     * the number of quad records written to {@code outQuads} (9 floats each), or a negative
-     * count if the output array is too small (retry with {@code -result * 9} floats), or
-     * Integer.MIN_VALUE when the library is unavailable or the dimensions are out of range
-     * ({@code chunkSize} past {@link #MESH_MAX_CHUNK_SIZE}).
-     */
-    public static int meshChunk(short[] blocks, int chunkSize, int worldHeight, byte[] classTable, int airId,
-                                short[] planeXn, short[] planeXp,
-                                short[] planeZn, short[] planeZp,
-                                short[] cornerNn, short[] cornerPn,
-                                short[] cornerNp, short[] cornerPp,
-                                short[] heights18, int maxY, boolean smooth,
-                                float[] outQuads) {
-        if (!AVAILABLE || chunkSize < 1 || chunkSize > MESH_MAX_CHUNK_SIZE || worldHeight < 1) {
-            return Integer.MIN_VALUE;
-        }
-        int capQuads = outQuads.length / 9;
-        try {
-            MemorySegment blocksSeg = scratchFrom(0, blocks);
-            MemorySegment clsSeg = scratchFrom(1, classTable, 0, classTable.length);
-            MemorySegment heightsSeg = scratchFrom(2, heights18);
-            MemorySegment outSeg = scratch(3, (long) capQuads * 9 * Float.BYTES);
-            int result = (int) MESH_CHUNK.invokeExact(
-                blocksSeg, chunkSize, worldHeight, clsSeg, classTable.length, airId,
-                scratchFromNullable(4, planeXn), scratchFromNullable(5, planeXp),
-                scratchFromNullable(6, planeZn), scratchFromNullable(7, planeZp),
-                scratchFromNullable(8, cornerNn), scratchFromNullable(9, cornerPn),
-                scratchFromNullable(10, cornerNp), scratchFromNullable(11, cornerPp),
-                heightsSeg, maxY, smooth ? 1 : 0, outSeg, capQuads);
-            if (result > 0) {
-                MemorySegment.copy(outSeg, ValueLayout.JAVA_FLOAT, 0L, outQuads, 0, result * 9);
-            }
-            return result;
-        } catch (Throwable t) {
-            throw new IllegalStateException("ck_mesh_chunk failed", t);
         }
     }
 

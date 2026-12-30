@@ -61,17 +61,9 @@ public final class SpriteMesher {
             return new Params(pixelSize, depth, offsetX, offsetY, centerZ, alphaThreshold, m);
         }
 
-        /**
-         * X of the image's left edge (seen from the -Z front; columns run toward -X) for a sprite {@code width} texels
-         * wide: the native {@code origin_x}.
-         */
-        public float originX(int width) {
-            return (width * pixelSize) / 2.0f + pixelSize / 2.0f - offsetX;
-        }
-
-        /** Y of the image's bottom edge for a sprite {@code height} texels tall. */
-        public float originY(int height) {
-            return -(height * pixelSize) / 2.0f - pixelSize / 2.0f + offsetY;
+        private CendaSpriteMesh.Layout layout() {
+            return new CendaSpriteMesh.Layout(pixelSize, depth, offsetX, offsetY, -centerZ, alphaThreshold,
+                merge ? 0 : CendaSpriteMesh.NO_MERGE);
         }
     }
 
@@ -93,9 +85,7 @@ public final class SpriteMesher {
      * @throws IllegalStateException    when the native mesher is unavailable
      */
     public static SpriteMesh mesh(int[] argb, int width, int height, Params params) {
-        return CendaSpriteMesh.build(argb, width, height, params.pixelSize(), params.pixelSize(), params.depth(),
-            params.originX(width), params.originY(height), -params.centerZ(), params.alphaThreshold(),
-            params.merge() ? 0 : CendaSpriteMesh.NO_MERGE);
+        return new SpriteMesh(CendaSpriteMesh.build(argb, width, height, params.layout()));
     }
 
     /**
@@ -106,10 +96,9 @@ public final class SpriteMesher {
      */
     public static SpriteTransition transition(int[] from, int fromWidth, int fromHeight, int[] to, int toWidth, int toHeight,
                                               float[] starts, float length, Params params) {
-        return CendaSpriteMesh.buildTransition(from, fromWidth, fromHeight, to, toWidth, toHeight, starts, length,
-            params.pixelSize(), params.pixelSize(), params.depth(), params.originX(Math.max(fromWidth, toWidth)),
-            params.originY(Math.max(fromHeight, toHeight)), -params.centerZ(), params.alphaThreshold(),
-            params.merge() ? 0 : CendaSpriteMesh.NO_MERGE);
+        SpriteMesh mesh = new SpriteMesh(CendaSpriteMesh.buildTransition(from, fromWidth, fromHeight, to, toWidth, toHeight,
+            starts, length, params.layout()));
+        return new SpriteTransition(mesh, mesh.picture());
     }
 
     /** The mesh of {@code sprite} (read as ARGB). */

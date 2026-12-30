@@ -20,7 +20,7 @@
 
 namespace cenda::voxel {
 
-// ---- face conventions (MmsCuboidGenerator / mesher.cpp, verbatim) -----------------------------------------
+// ---- face conventions -----------------------------------------
 // Faces: 0 top(+y) 1 bottom(-y) 2 north(-z) 3 south(+z) 4 east(+x) 5 west(-x).
 constexpr int kFaceOffsets[6][4][3] = {
     {{0, 1, 1}, {1, 1, 1}, {1, 1, 0}, {0, 1, 0}}, // top (+y)
@@ -34,7 +34,7 @@ constexpr int kFaceDx[6] = {0, 0, 0, 0, 1, -1};
 constexpr int kFaceDy[6] = {1, -1, 0, 0, 0, 0};
 constexpr int kFaceDz[6] = {0, 0, -1, 1, 0, 0};
 constexpr int kOpposite[6] = {1, 0, 3, 2, 5, 4};
-// In-plane axes of a merged rectangle (MmsCuboidGenerator.uAxis / vAxis).
+// In-plane axes of a merged rectangle.
 constexpr int kUAxis[6] = {0, 0, 0, 0, 2, 2};
 constexpr int kVAxis[6] = {2, 2, 1, 1, 1, 1};
 
@@ -42,7 +42,6 @@ constexpr int kVAxis[6] = {2, 2, 1, 1, 1, 1};
 constexpr int pair_bit(int a, int b) { return a * 6 - a * (a + 1) / 2 + (b - a - 1); }
 constexpr uint16_t kAllPairs = 0x7FFF;
 
-// MmsBufferLayout.toUnsignedByte.
 inline uint8_t to_u8(float f) {
     if (f <= 0.0f) return 0;
     if (f >= 1.0f) return 255;
@@ -156,10 +155,15 @@ constexpr int32_t kMaxModels = 65536;
 std::shared_ptr<const MeshConfig> mesh_config(cv_world* world);
 // Copy-on-write edit of the world's configuration (mesh_state.cpp): edit(copy) returns CV_OK to publish it.
 int32_t mesh_config_edit(cv_world* world, const std::function<int32_t(MeshConfig&)>& edit);
+// What cv_model_define checks, before build_model; false sets cv_last_error.
+bool valid_model(const cv_model_quad* quads, int32_t count);
+// The edits of cv_model_define and cv_block_model_bind, for a caller that makes many in one mesh_config_edit.
+void set_model(MeshConfig& config, int32_t model_id, std::shared_ptr<const Model> model);
+void bind_model(MeshConfig& config, uint16_t block_id, int32_t state_layer, uint16_t state_value, int32_t model_id);
 // A model from its quads (cull per quad, plane coverage, top), as cv_model_define builds it; the quads must
 // already be validated.
 std::shared_ptr<Model> build_model(std::vector<cv_model_quad> quads);
-// A model turned quarter_turns about +Y (StampRotator.rotateY in cell space).
+// A model turned quarter_turns about +Y (as mbs_turn, in cell space).
 std::shared_ptr<const Model> turn_model(const Model& m, int quarter_turns);
 
 // ---- core-private access (mesh_core_access.cpp) -------------------------------------------------------------
@@ -287,13 +291,13 @@ uint32_t face_rule_kinds(const MeshWork& w, int px, int py, int pz, int f);
 // cv_mesh_cube strips it, build_gpu_mesh reads it.
 constexpr uint8_t kQuadForcedOpaque = 0x80;
 
-// The four corner lights of a cube face (u8 as MmsQuadCodec word2, FACE_VERTEX_OFFSETS order), mesher.cpp
+// The four corner lights of a cube face (u8 as QUAD16 word2, FACE_VERTEX_OFFSETS order), VertexLightSampler
 // semantics.
 void face_lights(MeshWork& w, int lx, int ly, int lz, int face, uint8_t* out4);
 // VertexLightSampler.sampleCombined with the own-cell rule (model vertices), cube-local position.
 float model_vertex_light(MeshWork& w, float vx, float vy, float vz, int face, int ox, int oy, int oz, bool ao);
 
-// ---- packing (MmsQuadCodec with w/h widened to 5 bits, MmsWaterQuadCodec, COMPACT20) -----------------------
+// ---- packing (formats: mesh_pack.cpp) ---------------------------------------------------------------------
 uint32_t quad16_word0(uint32_t x, uint32_t y, uint32_t z, uint32_t face);
 uint32_t quad16_word1(uint32_t w, uint32_t h, uint32_t orientation, bool alpha, bool translucent, uint32_t layer);
 uint32_t quad16_word2(const uint8_t light[4]);
@@ -305,7 +309,7 @@ using mason::float_to_half;
 // One COMPACT20 vertex (20 bytes) appended to dst; positions region-local blocks.
 void compact20_vertex(std::vector<uint8_t>& dst, float x, float y, float z, float u, float v, const float n[3],
                       float alpha, float translucent, float light, uint16_t layer);
-constexpr float kCompactYShift = 512.0f;   // MmsVertexFormat.COMPACT_Y_SHIFT
+constexpr float kCompactYShift = 512.0f;   // COMPACT20 stores y - this
 constexpr float kCompactUnits = 32.0f;     // 1 / COMPACT20.positionScale
 
 inline void put_u32(std::vector<uint8_t>& dst, uint32_t v) {

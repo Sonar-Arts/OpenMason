@@ -9,7 +9,6 @@ import com.openmason.engine.rendering.model.draw.JointPaletteTexture;
 import com.openmason.engine.rendering.model.draw.ModelGpuMesh;
 import com.openmason.engine.rendering.shadow.ShadowCascade;
 import com.openmason.engine.rig.JointPalette;
-import com.openmason.engine.voxel.mms.mmsCore.MmsQuadCodec;
 import org.joml.Matrix4fc;
 
 import java.lang.foreign.Arena;
@@ -103,7 +102,7 @@ public final class ShadowPass implements AutoCloseable {
         try (Arena once = Arena.ofConfined()) {
             MemorySegment desc = once.allocate(16, 4);
             desc.set(I32, 0, blockUnit);
-            desc.set(I32, 4, MmsQuadCodec.QUAD_TEXTURE_UNIT);
+            desc.set(I32, 4, MasonTerrain.QUAD_TEXTURE_UNIT);
             desc.set(I32, 8, JointPaletteTexture.DEFAULT_UNIT);  // the units model draws use, and unbind
             ptr = (MemorySegment) CREATE.invokeExact(desc);
         } catch (Throwable t) {

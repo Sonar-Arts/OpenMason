@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <vector>
 
 namespace {
 
@@ -16,9 +18,32 @@ void check(bool ok, const char* what) {
     }
 }
 
+void testZstd() {
+    std::vector<uint8_t> src(131072);
+    for (std::size_t i = 0; i < src.size(); i++) {
+        src[i] = static_cast<uint8_t>((i / 97) & 0xFF); // compressible pattern
+    }
+    int64_t bound = ck_zstd_bound(static_cast<int64_t>(src.size()));
+    check(bound > 0, "zstd bound positive");
+    std::vector<uint8_t> compressed(static_cast<std::size_t>(bound));
+    int64_t written = ck_zstd_compress(compressed.data(), bound, src.data(),
+                                       static_cast<int64_t>(src.size()), 3);
+    check(written > 0 && written < static_cast<int64_t>(src.size()), "compresses smaller");
+    std::vector<uint8_t> restored(src.size());
+    int64_t restoredSize = ck_zstd_decompress(restored.data(), static_cast<int64_t>(restored.size()),
+                                              compressed.data(), written);
+    check(restoredSize == static_cast<int64_t>(src.size()), "round-trip size");
+    check(std::memcmp(src.data(), restored.data(), src.size()) == 0, "round-trip bytes");
+    check(ck_zstd_decompress(restored.data(), 16, compressed.data(), written) < 0,
+          "undersized dst rejected");
+    check(ck_zstd_decompress(restored.data(), static_cast<int64_t>(restored.size()),
+                             src.data(), 64) < 0, "garbage input rejected");
+}
+
 } // namespace
 
 int main() {
+    testZstd();
     check(ck_abi_version() == CK_ABI_VERSION, "abi version matches header");
     std::printf("kernels_smoke: SIMD level = %s\n", ck_simd_level());
 

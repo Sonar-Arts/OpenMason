@@ -53,7 +53,7 @@
 extern "C" {
 #endif
 
-#define MLT_ABI_VERSION 3
+#define MLT_ABI_VERSION 4
 
 enum {
     MLT_OK = 0,
@@ -386,6 +386,34 @@ mlt_sun* mlt_sun_create(const mlt_sun_settings* settings);
  * last anchor| > max(stale_move_min, radius * stale_move_fraction) or dot(last forward, forward)
  * < stale_turn_dot. */
 int32_t mlt_sun_schedule(mlt_sun* sun, const mlt_sun_frame* frame, mlt_sun_plan* out);
+
+/* What the cascades cover this frame. Matrices are column-major floats. */
+typedef struct mlt_sun_cover {
+    float view[16];           /* rigid: render space (world minus `origin`) to view space, looking along -Z */
+    float projection[16];     /* perspective; the field of view and the aspect ratio are read from it */
+    int64_t origin[3];        /* the frame's render origin, blocks */
+    float split_far[MLT_MAX_CASCADES]; /* ascending view distances where the cascades end */
+    float near_distance;      /* > 0, below split_far[0]: where the first one starts */
+    float caster_backup;      /* >= 0: how much nearer to the light a volume starts, for casters out of view */
+    int32_t resolution;       /* >= 1: texels along one side of the map */
+    int32_t reserved;         /* 0 */
+} mlt_sun_cover;              /* 184 bytes */
+
+typedef struct mlt_cascade {
+    float light_view_proj[16]; /* render space of `origin` to light clip space (z -1 .. 1) */
+    float center[3];           /* the bounding sphere of its slice of the view, render space */
+    float radius;
+    float split_far;           /* as it was when the cascade was fitted, so it matches the drawn map */
+    float texel;               /* blocks one texel of the map covers */
+    int32_t reserved[2];
+} mlt_cascade;                 /* 96 bytes */
+
+/* Fits the cascades mlt_sun_schedule called due (since the last fit) to the view, light coming from its key direction, and
+ * expresses every other one, which keeps its volume and its drawn map, against this frame's origin. out: `cascades` entries.
+ * A volume is an orthographic box around the bounding sphere of a slice of the view, so its size does not change as the
+ * viewer turns; it moves in whole texels of a lattice fixed to the WORLD, exact at any int64 origin, so shadow edges do
+ * not crawl as the viewer moves or the origin steps. MLT_ERR_STATE before the first active frame. */
+int32_t mlt_sun_fit(mlt_sun* sun, const mlt_sun_cover* cover, mlt_cascade* out);
 
 /* The next active frame refreshes every cascade (the scene was suspended). */
 void mlt_sun_invalidate(mlt_sun* sun);

@@ -18,7 +18,8 @@ namespace {
 
 constexpr int32_t kQuadBytes = 16;
 constexpr gl::GLuint kOrigin = 5;
-// Past this many quads (64 MiB) meshes go to another buffer: growing one copies all of it.
+// Past this many quads (64 MiB) meshes go to another buffer. A sparse one has all of that reserved from the start: moving
+// tens of MiB to a larger buffer takes 15 ms of one frame.
 constexpr int64_t kPageQuads = int64_t{4} << 20;
 constexpr uint32_t kDrawResets =
     mason::kResetsVertexArray | mason::kResetsActiveTexture | mason::kResetsBuffers | mason::kResetsTextures;
@@ -40,7 +41,7 @@ struct Page {
     gl::GLuint texture = 0;
     int32_t pointed = -1;
 
-    Page(Context& context, const mvr_arena& policy) : quads(context, kQuadBytes, policy.vertex_bytes, policy, 1) {}
+    Page(Context& context, const mvr_arena& policy) : quads(context, kQuadBytes, policy.vertex_bytes, policy, 1, kPageQuads * kQuadBytes) {}
     ~Page() {
         if (texture != 0) gl::api().glDeleteTextures(1, &texture);
     }

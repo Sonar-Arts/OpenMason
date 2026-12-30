@@ -29,9 +29,9 @@ import java.nio.file.Path;
 
 /**
  * FFM binding to Cenda's native render passes ({@code cx_*} in {@code libcenda_kernels}, contract in
- * {@code cenda/native/kernels/include/cenda/render.h}): the physically based sky's look-up tables, the final
+ * {@code cenda/native/kernels/include/cenda/render.h}): the final
  * tone-map pass, the water pass (#124), the volumetrics pass (#112) and the post stack (#127). The passes, their GL objects and their GL state handling are native; this class only resolves
- * the shader sources (engine-core resources, shared with Java-drawn shaders such as {@code sky.frag}), loads GL
+ * the shader sources (engine-core resources), loads GL
  * into the library once (an upcall over LWJGL's GL function provider, i.e. the context the host created) and owns
  * the handles' lifetime.
  *
@@ -47,26 +47,15 @@ public final class CendaRender {
     static final int EXPECTED_ABI = 8;
 
     private static final String FULLSCREEN_VERT = "/shaders/postfx/fullscreen.vert";
-    private static final String TRANSMITTANCE_FRAG = "/shaders/sky/atmosphere/transmittance_lut.frag";
-    private static final String MULTISCATTER_FRAG = "/shaders/sky/atmosphere/multiscatter_lut.frag";
-    private static final String SKYVIEW_FRAG = "/shaders/sky/atmosphere/skyview_lut.frag";
     private static final String TONEMAP_FRAG = "/shaders/postfx/tonemap.frag";
     private static final String UNDERWATER_FRAG = "/shaders/water/underwater.frag";
-    private static final String BLOOM_DOWN_FRAG = "/shaders/postfx/bloom_down.frag";
-    private static final String BLOOM_UP_FRAG = "/shaders/postfx/bloom_up.frag";
-    private static final String AO_FRAG = "/shaders/postfx/ao.frag";
-    private static final String AO_BLUR_FRAG = "/shaders/postfx/ao_blur.frag";
-    private static final String AO_APPLY_FRAG = "/shaders/postfx/ao_apply.frag";
-    private static final String FXAA_FRAG = "/shaders/postfx/fxaa.frag";
-    private static final String SMAA_EDGE_VERT = "/shaders/postfx/smaa_edge.vert";
-    private static final String SMAA_EDGE_FRAG = "/shaders/postfx/smaa_edge.frag";
-    private static final String SMAA_WEIGHT_VERT = "/shaders/postfx/smaa_weight.vert";
-    private static final String SMAA_WEIGHT_FRAG = "/shaders/postfx/smaa_weight.frag";
-    private static final String SMAA_BLEND_VERT = "/shaders/postfx/smaa_blend.vert";
-    private static final String SMAA_BLEND_FRAG = "/shaders/postfx/smaa_blend.frag";
-    private static final String TAA_FRAG = "/shaders/postfx/taa.frag";
-    private static final String GODRAYS_OCCLUSION_FRAG = "/shaders/postfx/godrays_occlusion.frag";
-    private static final String GODRAYS_BLUR_FRAG = "/shaders/postfx/godrays_blur.frag";
+
+    /** The shaders of {@code cx_post_sources}, in its order. */
+    public static final String[] POST_SHADERS = {FULLSCREEN_VERT, TONEMAP_FRAG, "/shaders/postfx/bloom_down.frag",
+        "/shaders/postfx/bloom_up.frag", "/shaders/postfx/ao.frag", "/shaders/postfx/ao_blur.frag",
+        "/shaders/postfx/ao_apply.frag", "/shaders/postfx/fxaa.frag", "/shaders/postfx/smaa_edge.vert",
+        "/shaders/postfx/smaa_edge.frag", "/shaders/postfx/smaa_weight.vert", "/shaders/postfx/smaa_weight.frag",
+        "/shaders/postfx/smaa_blend.vert", "/shaders/postfx/smaa_blend.frag", "/shaders/postfx/taa.frag"};
 
     private static final ValueLayout.OfLong I64 = ValueLayout.JAVA_LONG;
     private static final ValueLayout.OfDouble F64 = ValueLayout.JAVA_DOUBLE;
@@ -78,13 +67,6 @@ public final class CendaRender {
     private static final MethodHandle LAST_ERROR;
     private static final MethodHandle GL_LOAD;
     private static final MethodHandle GL_LOADED;
-    private static final MethodHandle ATM_CREATE;
-    private static final MethodHandle ATM_UPDATE;
-    private static final MethodHandle ATM_TEXTURES;
-    private static final MethodHandle ATM_VIEW_HEIGHT;
-    private static final MethodHandle ATM_BIND;
-    private static final MethodHandle ATM_UNBIND;
-    private static final MethodHandle ATM_DESTROY;
     private static final MethodHandle TM_CREATE;
     private static final MethodHandle TM_DRAW;
     private static final MethodHandle TM_DESTROY;
@@ -137,10 +119,6 @@ public final class CendaRender {
     private static final MethodHandle POST_TEXTURE;
     private static final MethodHandle POST_JITTER;
     private static final MethodHandle POST_DESTROY;
-    private static final MethodHandle GR_CREATE;
-    private static final MethodHandle GR_APPLY;
-    private static final MethodHandle GR_DREW;
-    private static final MethodHandle GR_DESTROY;
 
     static {
         String failure = null;
@@ -176,13 +154,6 @@ public final class CendaRender {
         LAST_ERROR = handle(lookup, "cx_last_error", FunctionDescriptor.of(ADDR));
         GL_LOAD = handle(lookup, "cx_gl_load", FunctionDescriptor.of(I32, ADDR));
         GL_LOADED = handle(lookup, "cx_gl_loaded", FunctionDescriptor.of(I32));
-        ATM_CREATE = handle(lookup, "cx_atmosphere_create", FunctionDescriptor.of(ADDR, ADDR, ADDR, ADDR, ADDR));
-        ATM_UPDATE = handle(lookup, "cx_atmosphere_update", FunctionDescriptor.of(I32, ADDR, F32, F32, F32));
-        ATM_TEXTURES = handle(lookup, "cx_atmosphere_textures", FunctionDescriptor.of(I32, ADDR, ADDR));
-        ATM_VIEW_HEIGHT = handle(lookup, "cx_atmosphere_view_height", FunctionDescriptor.of(F32, ADDR));
-        ATM_BIND = handle(lookup, "cx_atmosphere_bind", FunctionDescriptor.of(I32, ADDR, I32, I32));
-        ATM_UNBIND = handle(lookup, "cx_atmosphere_unbind", FunctionDescriptor.of(I32, ADDR));
-        ATM_DESTROY = handle(lookup, "cx_atmosphere_destroy", FunctionDescriptor.ofVoid(ADDR));
         TM_CREATE = handle(lookup, "cx_tonemap_create", FunctionDescriptor.of(ADDR, ADDR, ADDR));
         TM_DRAW = handle(lookup, "cx_tonemap_draw", FunctionDescriptor.of(I32, ADDR, I32, F32, F32));
         TM_DESTROY = handle(lookup, "cx_tonemap_destroy", FunctionDescriptor.ofVoid(ADDR));
@@ -235,10 +206,6 @@ public final class CendaRender {
         POST_TEXTURE = handle(lookup, "cx_post_texture", FunctionDescriptor.of(I32, ADDR, I32));
         POST_JITTER = handle(lookup, "cx_post_jitter", FunctionDescriptor.of(I32, ADDR, I32, I32, ADDR));
         POST_DESTROY = handle(lookup, "cx_post_destroy", FunctionDescriptor.ofVoid(ADDR));
-        GR_CREATE = handle(lookup, "cx_godrays_create", FunctionDescriptor.of(ADDR, ADDR, ADDR, ADDR));
-        GR_APPLY = handle(lookup, "cx_godrays_apply", FunctionDescriptor.of(I32, ADDR, ADDR));
-        GR_DREW = handle(lookup, "cx_godrays_drew", FunctionDescriptor.of(I32, ADDR));
-        GR_DESTROY = handle(lookup, "cx_godrays_destroy", FunctionDescriptor.ofVoid(ADDR));
     }
 
     private CendaRender() {
@@ -323,25 +290,6 @@ public final class CendaRender {
     }
 
     /**
-     * Creates the atmosphere's look-up tables (Earth's atmosphere); they are drawn on the first
-     * {@link Atmosphere#update}. Needs the GL context current.
-     *
-     * @throws IllegalStateException when the library is unavailable or a pass fails to build
-     */
-    public static Atmosphere createAtmosphere() {
-        ensureGl();
-        try (Arena arena = Arena.ofConfined()) {
-            MemorySegment ptr = (MemorySegment) ATM_CREATE.invokeExact(
-                source(arena, FULLSCREEN_VERT), source(arena, TRANSMITTANCE_FRAG),
-                source(arena, MULTISCATTER_FRAG), source(arena, SKYVIEW_FRAG));
-            if (ptr.equals(MemorySegment.NULL)) throw new IllegalStateException("cx_atmosphere_create: " + lastError());
-            return new Atmosphere(ptr);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
-    }
-
-    /**
      * Creates the final tone-map pass ({@code postfx/tonemap.frag}). Needs the GL context current.
      *
      * @throws IllegalStateException when the library is unavailable or the pass fails to build
@@ -362,92 +310,14 @@ public final class CendaRender {
         return arena.allocateFrom(ShaderResourceLoader.load(path));
     }
 
-    /**
-     * The physically based sky's look-up tables (Hillaire 2020): transmittance and multiple scattering, drawn when
-     * the atmosphere changes, and the sun's and the moon's sky views, drawn every {@link #update}.
-     */
-    public static final class Atmosphere implements AutoCloseable {
-
-        private MemorySegment ptr;
-
-        private Atmosphere(MemorySegment ptr) {
-            this.ptr = ptr;
+    /** The engine's shaders at {@code paths} and {@code more}, as the array of pointers a native struct of sources is. */
+    public static MemorySegment shaders(Arena arena, String[] paths, String... more) {
+        MemorySegment out = arena.allocate((paths.length + more.length) * 8L, 8);
+        for (int i = 0; i < paths.length; i++) out.set(ValueLayout.ADDRESS, i * 8L, source(arena, paths[i]));
+        for (int i = 0; i < more.length; i++) {
+            out.set(ValueLayout.ADDRESS, (paths.length + i) * 8L, source(arena, more[i]));
         }
-
-        private MemorySegment live() {
-            if (ptr == null) throw new IllegalStateException("atmosphere closed");
-            return ptr;
-        }
-
-        /**
-         * Brings the tables up to date for this frame. Restores the GL state it changes.
-         *
-         * @param sunDirY        the sun direction's up component
-         * @param moonDirY       the moon direction's up component
-         * @param viewAltitudeKm the eye's height above the planet's surface, km (at least 1 m is used)
-         */
-        public void update(float sunDirY, float moonDirY, float viewAltitudeKm) {
-            try {
-                check((int) ATM_UPDATE.invokeExact(live(), sunDirY, moonDirY, viewAltitudeKm), "cx_atmosphere_update");
-            } catch (Throwable t) {
-                throw rethrow(t);
-            }
-        }
-
-        /**
-         * Readies the bound program to sample the sky: the atmosphere uniforms, {@code viewHeight}, and the
-         * samplers {@code transmittanceLut}, {@code sunSkyView}, {@code moonSkyView} on units
-         * {@code firstUnit .. firstUnit + 2}, with the tables bound there. Undo with {@link #unbind()}.
-         */
-        public void bind(int programId, int firstUnit) {
-            try {
-                check((int) ATM_BIND.invokeExact(live(), programId, firstUnit), "cx_atmosphere_bind");
-            } catch (Throwable t) {
-                throw rethrow(t);
-            }
-        }
-
-        /** Restores the texture bindings and the active unit {@link #bind} replaced. */
-        public void unbind() {
-            try {
-                check((int) ATM_UNBIND.invokeExact(live()), "cx_atmosphere_unbind");
-            } catch (Throwable t) {
-                throw rethrow(t);
-            }
-        }
-
-        /** The viewer's distance from the planet's centre the last update used, km. */
-        public float viewHeight() {
-            try {
-                return (float) ATM_VIEW_HEIGHT.invokeExact(live());
-            } catch (Throwable t) {
-                throw rethrow(t);
-            }
-        }
-
-        /** The tables' GL textures: transmittance, sun sky view, moon sky view, multiple scattering. */
-        public int[] textures() {
-            try (Arena arena = Arena.ofConfined()) {
-                MemorySegment out = arena.allocate(I32, 4);
-                check((int) ATM_TEXTURES.invokeExact(live(), out), "cx_atmosphere_textures");
-                return out.toArray(I32);
-            } catch (Throwable t) {
-                throw rethrow(t);
-            }
-        }
-
-        /** Deletes the tables and passes; the GL context must be current. Idempotent. */
-        @Override
-        public void close() {
-            if (ptr == null) return;
-            try {
-                ATM_DESTROY.invokeExact(ptr);
-            } catch (Throwable t) {
-                throw rethrow(t);
-            } finally {
-                ptr = null;
-            }
-        }
+        return out;
     }
 
     /** The final pass: the HDR scene to the display through exposure, the night grade and the ACES curve. */
@@ -873,24 +743,6 @@ public final class CendaRender {
     }
 
     /**
-     * Creates the god-rays pass ({@code cx_godrays_*}, the port of the Java {@code GodRaysEffect}). Needs the GL
-     * context current.
-     *
-     * @throws IllegalStateException when the library is unavailable or a program fails to build
-     */
-    public static GodRays createGodRays() {
-        ensureGl();
-        try (Arena arena = Arena.ofConfined()) {
-            MemorySegment ptr = (MemorySegment) GR_CREATE.invokeExact(source(arena, FULLSCREEN_VERT),
-                source(arena, GODRAYS_OCCLUSION_FRAG), source(arena, GODRAYS_BLUR_FRAG));
-            if (ptr.equals(MemorySegment.NULL)) throw new IllegalStateException("cx_godrays_create: " + lastError());
-            return new GodRays(ptr);
-        } catch (Throwable t) {
-            throw rethrow(t);
-        }
-    }
-
-    /**
      * Creates the post stack ({@code cx_post_*}, #127) from the engine's {@code postfx/} shaders. Needs the GL
      * context current.
      *
@@ -899,14 +751,9 @@ public final class CendaRender {
     public static Post createPost() {
         ensureGl();
         try (Arena arena = Arena.ofConfined()) {
-            String[] paths = {FULLSCREEN_VERT, TONEMAP_FRAG, BLOOM_DOWN_FRAG, BLOOM_UP_FRAG, AO_FRAG, AO_BLUR_FRAG,
-                AO_APPLY_FRAG, FXAA_FRAG, SMAA_EDGE_VERT, SMAA_EDGE_FRAG, SMAA_WEIGHT_VERT, SMAA_WEIGHT_FRAG,
-                SMAA_BLEND_VERT, SMAA_BLEND_FRAG, TAA_FRAG};
-            MemorySegment struct = arena.allocate(paths.length * 8L, 8);
-            for (int i = 0; i < paths.length; i++) struct.set(ValueLayout.ADDRESS, i * 8L, source(arena, paths[i]));
-            MemorySegment ptr = (MemorySegment) POST_CREATE.invokeExact(struct);
+            MemorySegment ptr = (MemorySegment) POST_CREATE.invokeExact(shaders(arena, POST_SHADERS));
             if (ptr.equals(MemorySegment.NULL)) throw new IllegalStateException("cx_post_create: " + lastError());
-            return new Post(ptr);
+            return new Post(ptr, true);
         } catch (Throwable t) {
             throw rethrow(t);
         }
@@ -1171,8 +1018,17 @@ public final class CendaRender {
         private final MemorySegment frame = arena.allocate(156, 4);
         private final MemorySegment jitterOut = arena.allocate(8, 4);
 
-        private Post(MemorySegment ptr) {
+        /** False for the stack of a post chain, which deletes it. */
+        private final boolean owned;
+
+        private Post(MemorySegment ptr, boolean owned) {
             this.ptr = ptr;
+            this.owned = owned;
+        }
+
+        /** The stack at {@code ptr}, whose owner deletes it. */
+        public static Post of(MemorySegment ptr) {
+            return new Post(ptr, false);
         }
 
         private MemorySegment live() {
@@ -1330,70 +1186,7 @@ public final class CendaRender {
         public void close() {
             if (ptr == null) return;
             try {
-                POST_DESTROY.invokeExact(ptr);
-            } catch (Throwable t) {
-                throw rethrow(t);
-            } finally {
-                ptr = null;
-                arena.close();
-            }
-        }
-    }
-
-    /**
-     * Screen-space sun shafts ({@code cx_godrays_*}): the half-resolution sky-glow mask and the radial blur, added
-     * into the bound draw framebuffer. Restores the GL state it touches; leaves the viewport at the output's size.
-     */
-    public static final class GodRays implements AutoCloseable {
-
-        private MemorySegment ptr;
-        private final Arena arena = Arena.ofConfined();
-        // cx_godrays_frame: 2 x u32, 2 x i32, 16 + 16 floats, 3 + 3 floats, 1 float
-        private final MemorySegment frame = arena.allocate((4 + 32 + 7) * 4L, 4);
-
-        private GodRays(MemorySegment ptr) {
-            this.ptr = ptr;
-        }
-
-        private MemorySegment live() {
-            if (ptr == null) throw new IllegalStateException("god rays closed");
-            return ptr;
-        }
-
-        /**
-         * Draws the shafts ({@code cx_godrays_apply}).
-         *
-         * @param view       column-major view matrix (16 floats)
-         * @param projection column-major projection (16 floats)
-         * @param sun        toward the sun, then its colour (6 floats)
-         * @return whether anything was drawn
-         */
-        public boolean apply(int sceneDepth, int skyTransmittance, int width, int height, float[] view,
-                             float[] projection, float[] sun, float strength) {
-            frame.set(I32, 0, sceneDepth);
-            frame.set(I32, 4, skyTransmittance);
-            frame.set(I32, 8, width);
-            frame.set(I32, 12, height);
-            for (int i = 0; i < 16; i++) {
-                frame.set(F32, 16 + i * 4L, view[i]);
-                frame.set(F32, 80 + i * 4L, projection[i]);
-            }
-            for (int i = 0; i < 6; i++) frame.set(F32, 144 + i * 4L, sun[i]);
-            frame.set(F32, 168, strength);
-            try {
-                check((int) GR_APPLY.invokeExact(live(), frame), "cx_godrays_apply");
-                return (int) GR_DREW.invokeExact(live()) != 0;
-            } catch (Throwable t) {
-                throw rethrow(t);
-            }
-        }
-
-        /** Deletes the pass; the GL context must be current. Idempotent. */
-        @Override
-        public void close() {
-            if (ptr == null) return;
-            try {
-                GR_DESTROY.invokeExact(ptr);
+                if (owned) POST_DESTROY.invokeExact(ptr);
             } catch (Throwable t) {
                 throw rethrow(t);
             } finally {

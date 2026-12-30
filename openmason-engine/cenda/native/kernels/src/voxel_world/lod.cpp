@@ -104,7 +104,9 @@ cv_lod* cv_lod_create(cv_world* world, const cv_lod_desc* desc) {
     }
     L->active_level.store(L->max_level);
     load_deferred(L);
+    load_explored(L);
     const int n = desc->worker_threads > 0 ? desc->worker_threads : 2;
+    L->worker_count = n;
     for (int i = 0; i < n; ++i) L->workers.emplace_back(worker_main, L);
     L->scanner = std::thread(scanner_main, L);
     L->planner = std::thread(planner_main, L);
@@ -125,7 +127,10 @@ int32_t cv_lod_destroy(cv_lod* lod) {
     if (lod->scanner.joinable()) lod->scanner.join();
     if (lod->planner.joinable()) lod->planner.join();
     save_deferred(lod);
+    save_explored(lod);
     int32_t result = lod->first_store_error.load();
+    const int32_t surface = close_surface_store(lod);
+    if (surface != CV_OK && result == CV_OK) result = surface;
     for (cv_store*& s : lod->stores) {
         if (s != nullptr) {
             const int32_t r = cv_store_close(s);
@@ -135,6 +140,14 @@ int32_t cv_lod_destroy(cv_lod* lod) {
     }
     delete lod;
     return result;
+}
+
+int32_t cv_lod_set_source(cv_lod* lod, const cv_lod_source* source) {
+    if (lod == nullptr || source == nullptr) return fail_arg("cv_lod_set_source: null lod or source");
+    if (source->generator != nullptr && (source->generator->abi != CV_ABI_VERSION || source->generator->lod_surface == nullptr)) {
+        return fail_arg("cv_lod_set_source: the generator has no lod_surface or was built against another CV_ABI_VERSION");
+    }
+    return set_source(lod, *source);
 }
 
 int32_t cv_lod_block_classes(cv_lod* lod, const uint8_t* classes, int32_t count) {
@@ -237,6 +250,7 @@ int32_t cv_lod_set_view(cv_lod* lod, const cv_lod_viewer* viewers, int32_t count
         ++lod->view_version;
     }
     std::lock_guard<std::mutex> g(lod->m);
+    lod->src_viewers.assign(viewers, viewers + count);
     wake_planner_locked(lod);
     return CV_OK;
 }
@@ -256,7 +270,7 @@ int32_t cv_lod_read_node(cv_lod* lod, int32_t level, int64_t nx, int64_t ny, int
         if (out_cells != nullptr) out_cells[i] = d->cell(i);
     }
     if (out_digest != nullptr) *out_digest = d->digest;
-    return d->complete ? 1 : 0;
+    return d->estimate ? 2 : d->complete ? 1 : 0;
 }
 
 int32_t cv_lod_build_mesh(cv_lod* lod, int32_t level, int64_t nx, int64_t ny, int64_t nz, cv_lod_mesh* out) {
@@ -285,7 +299,7 @@ int32_t cv_lod_wait_idle(cv_lod* lod) {
         lod->work_cv.notify_all();
         lod->idle_cv.wait(lk, [&] {
             return lod->stopping ||
-                   (!any_dirty(lod) && lod->running.empty() && lod->prep_q.empty() && lod->prep_running == 0 &&
+                   (!any_dirty(lod) && !grids_open_locked(lod) && lod->running.empty() && lod->prep_q.empty() && lod->prep_running == 0 &&
                     !lod->plan_busy && !lod->plan_wake && lod->done.empty() && lod->changed.empty());
         });
         if (!noted) break;
@@ -296,8 +310,20 @@ int32_t cv_lod_wait_idle(cv_lod* lod) {
 int32_t cv_lod_flush(cv_lod* lod) {
     if (lod == nullptr) return fail_arg("cv_lod_flush: null lod");
     save_deferred(lod);
-    std::lock_guard<std::mutex> g(lod->store_m);
+    save_explored(lod);
     int32_t result = CV_OK;
+    {   // counted as sampling, so that the store is not moved meanwhile
+        std::unique_lock<std::mutex> lk(lod->m);
+        lod->idle_cv.wait(lk, [&] { return !lod->source_moving; });
+        ++lod->sampling;
+    }
+    if (lod->surface_store != nullptr) result = cv_store_flush(lod->surface_store);
+    {
+        std::lock_guard<std::mutex> lk(lod->m);
+        --lod->sampling;
+    }
+    lod->idle_cv.notify_all();
+    std::lock_guard<std::mutex> g(lod->store_m);
     for (cv_store* s : lod->stores) {
         if (s == nullptr) continue;
         const int32_t r = cv_store_flush(s);

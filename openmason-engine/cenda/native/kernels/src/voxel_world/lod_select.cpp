@@ -122,6 +122,16 @@ struct Selector {
         return pending ? kPending : kBuilt;
     }
 
+    bool mixed(const FootKey& f) const {
+        int64_t lo, hi;
+        stack_range(L, f.level, &lo, &hi);
+        for (int64_t ny = lo; ny <= hi; ++ny) {
+            const auto it = L->states.find(NodeKey{f.level, f.x, ny, f.z});
+            if (it != L->states.end() && it->second.mixed) return true;
+        }
+        return false;
+    }
+
     void add_stack(const FootKey& f, Group& out) {
         int64_t lo, hi;
         stack_range(L, f.level, &lo, &hi);
@@ -164,6 +174,16 @@ struct Selector {
         }
         request(f, d);
         const Status st = status(f);
+        if (st == kBuilt && idepth > 0 && f.level > min_inc && mixed(f)) {
+            // Partly explored: refined as an incomplete stack is, itself covering until all of that is built.
+            Group fine;
+            bool fb = false;
+            for (int i = 0; i < 4; ++i) fb |= cover_sub(child(f, i), idepth - 1, fine);
+            if (!fb) {
+                append(out, fine);
+                return false;
+            }
+        }
         if (st == kBuilt) {
             add_stack(f, out);
             return false;
@@ -488,10 +508,15 @@ void planner_main(cv_lod* L) {
             if (it == L->states.end()) continue;
             NodeState& s = it->second;
             if (s.inflight == r.serial) s.inflight = 0;
+            if (r.dropped) {
+                p_mark_root(L, r.key);
+                continue;
+            }
             if (r.serial < s.have) continue;   // older than what we have
             s.have = r.serial;
             s.known = true;
             s.complete = r.complete;
+            s.mixed = r.mixed;
             s.digest = r.digest;
             if (!r.complete) {
                 s.mesh.reset();
@@ -578,6 +603,8 @@ void planner_main(cv_lod* L) {
                 if (it != L->states.end() && it->second.inflight == j.serial) it->second.inflight = 0;
             }
             L->prep_q.clear();
+            L->asked_feet.clear();
+            for (const Candidate& c : all) L->asked_feet.insert(foot_of(c.key));
             for (const Candidate& c : all) {
                 auto it = L->states.find(c.key);
                 if (it == L->states.end()) continue;

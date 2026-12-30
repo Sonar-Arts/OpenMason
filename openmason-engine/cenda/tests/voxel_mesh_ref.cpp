@@ -240,7 +240,7 @@ int32_t mesh_prepare(cv_world* world, int64_t cx, int64_t cy, int64_t cz, uint32
 
 namespace {
 
-// mesher.cpp skyFactor/aoFactor as offsets from the VERTEX (the light of a face corner depends only on the
+// VertexLightSampler skyFactor/aoFactor as offsets from the VERTEX (the light of a face corner depends only on the
 // vertex and the face direction, so faces sharing a vertex share its light), plus the u8 result of every
 // (lit samples, AO count) combination computed with the exact float ops of the scalar code.
 struct LightTables {

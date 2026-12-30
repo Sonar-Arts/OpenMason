@@ -9,7 +9,7 @@ import com.openmason.engine.entity.model.EntityPart;
 import com.openmason.engine.entity.model.MaterialImage;
 import com.openmason.engine.format.omo.OMOReader;
 import com.openmason.engine.rendering.gl.NativePassCheck;
-import com.openmason.engine.rendering.shadow.CascadeCalculator;
+import com.openmason.engine.rendering.lighting.MasonLights;
 import com.openmason.engine.rendering.shadow.CascadedShadowMap;
 import com.openmason.engine.rendering.shadow.ShadowCascade;
 import com.openmason.engine.rendering.shadow.ShadowSettings;
@@ -371,7 +371,10 @@ class FirstPersonGlTest {
             Vector3f sun = new Vector3f(forward).negate().mul(0.35f).add(0, 1, 0).normalize();
             ShadowCascade[] cascades = new ShadowCascade[ShadowSettings.CASCADE_COUNT];
             for (int i = 0; i < cascades.length; i++) cascades[i] = new ShadowCascade();
-            new CascadeCalculator().updateRelative(cascades, view, worldProj, sun, settings, null);
+            try (MasonLights.SunSchedule schedule = MasonLights.SunSchedule.create(MasonLights.SunSettings.defaults())) {
+                schedule.schedule(true, false, sun.x, sun.y, sun.z, 0f, 0f, -1f, 0, 0, 0, new float[3]);
+                schedule.fit(view, worldProj, settings, cascades);
+            }
             int unit = renderer.extension().shadowTextureUnit();
             ModelLighting lighting = new ModelLighting(1f, sun, 1f, 0f, false, eye, new Vector3f(1));
 
@@ -396,8 +399,8 @@ class FirstPersonGlTest {
         for (int i = 0; i < cascades.length; i++) {
             csm.beginCascade(i);
             if (caster != null) {
-                renderer.drawFlat(goblin.mesh(), goblin.plan(), caster, cascades[i].lightViewRender,
-                    cascades[i].lightProj, GREEN);
+                renderer.drawFlat(goblin.mesh(), goblin.plan(), caster, cascades[i].lightViewProjRender,
+                    new Matrix4f(), GREEN);
             }
         }
         csm.endShadowPass();
