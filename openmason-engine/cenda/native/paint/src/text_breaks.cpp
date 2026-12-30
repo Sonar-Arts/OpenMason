@@ -1,0 +1,155 @@
+#include "text_breaks.hpp"
+
+#include <algorithm>
+#include <iterator>
+
+namespace mason::paint {
+
+namespace {
+
+// The classes of UAX #14, by their names there; QUi and QUf are quotes that open and close, OPw and CPw brackets as wide as an ideograph.
+enum Class : uint8_t { AL, BK, CR, LF, SP, ZW, WJ, GL, CM, ZWJ, OP, OPw, CL, CP, CPw, QU, QUi, QUf, EX, IS, SY, HY, BA, BB, B2, PR, PO, NU, HL, ID, NS, IN, RI, EB, EM };
+
+struct Range {
+    char32_t first, last;
+    Class what;
+};
+constexpr Range kRanges[] = {
+    // emoji that take a colour of skin
+    {0x261d, 0x261d, EB}, {0x26f9, 0x26f9, EB}, {0x270a, 0x270d, EB}, {0x1f385, 0x1f385, EB}, {0x1f3c2, 0x1f3c4, EB}, {0x1f3c7, 0x1f3c7, EB}, {0x1f3ca, 0x1f3cc, EB},
+    {0x1f442, 0x1f443, EB}, {0x1f446, 0x1f450, EB}, {0x1f466, 0x1f478, EB}, {0x1f47c, 0x1f47c, EB}, {0x1f481, 0x1f483, EB}, {0x1f485, 0x1f487, EB},
+    {0x1f48f, 0x1f48f, EB}, {0x1f491, 0x1f491, EB}, {0x1f4aa, 0x1f4aa, EB}, {0x1f574, 0x1f575, EB}, {0x1f57a, 0x1f57a, EB}, {0x1f590, 0x1f590, EB},
+    {0x1f595, 0x1f596, EB}, {0x1f645, 0x1f647, EB}, {0x1f64b, 0x1f64f, EB}, {0x1f6a3, 0x1f6a3, EB}, {0x1f6b4, 0x1f6b6, EB}, {0x1f6c0, 0x1f6c0, EB},
+    {0x1f6cc, 0x1f6cc, EB}, {0x1f90c, 0x1f90c, EB}, {0x1f90f, 0x1f90f, EB}, {0x1f918, 0x1f91f, EB}, {0x1f926, 0x1f926, EB}, {0x1f930, 0x1f939, EB},
+    {0x1f93c, 0x1f93e, EB}, {0x1f977, 0x1f977, EB}, {0x1f9b5, 0x1f9b6, EB}, {0x1f9b8, 0x1f9b9, EB}, {0x1f9bb, 0x1f9bb, EB}, {0x1f9cd, 0x1f9cf, EB},
+    {0x1f9d1, 0x1f9dd, EB}, {0x1fac3, 0x1fac5, EB}, {0x1faf0, 0x1faf8, EB},
+    {0x09, 0x09, BA}, {0x0a, 0x0a, LF}, {0x0b, 0x0c, BK}, {0x0d, 0x0d, CR}, {0x00, 0x1f, CM}, {0x20, 0x20, SP}, {0x21, 0x21, EX}, {0x22, 0x22, QU}, {0x24, 0x24, PR},
+    {0x25, 0x25, PO}, {0x27, 0x27, QU}, {0x28, 0x28, OP}, {0x29, 0x29, CP}, {0x2b, 0x2b, PR}, {0x2c, 0x2c, IS}, {0x2d, 0x2d, HY}, {0x2e, 0x2e, IS}, {0x2f, 0x2f, SY},
+    {0x30, 0x39, NU}, {0x3a, 0x3b, IS}, {0x3f, 0x3f, EX}, {0x5b, 0x5b, OP}, {0x5c, 0x5c, PR}, {0x5d, 0x5d, CP}, {0x7b, 0x7b, OP}, {0x7c, 0x7c, BA}, {0x7d, 0x7d, CL},
+    {0x7f, 0x84, CM}, {0x85, 0x85, BK}, {0x86, 0x9f, CM}, {0xa0, 0xa0, GL}, {0xa1, 0xa1, OP}, {0xa2, 0xa2, PO}, {0xa3, 0xa5, PR}, {0xab, 0xab, QUi}, {0xad, 0xad, BA},
+    {0xb0, 0xb0, PO}, {0xb1, 0xb1, PR}, {0xb4, 0xb4, BB}, {0xbb, 0xbb, QUf}, {0xbf, 0xbf, OP}, {0x2c8, 0x2c8, BB}, {0x2cc, 0x2cc, BB}, {0x2df, 0x2df, BB},
+    {0x300, 0x34e, CM}, {0x34f, 0x34f, GL}, {0x350, 0x35b, CM}, {0x35c, 0x362, GL}, {0x363, 0x36f, CM}, {0x37e, 0x37e, IS}, {0x483, 0x489, CM}, {0x589, 0x589, IS},
+    {0x58a, 0x58a, BA}, {0x591, 0x5bd, CM}, {0x5be, 0x5be, BA}, {0x5d0, 0x5ea, HL}, {0x660, 0x669, NU}, {0x6f0, 0x6f9, NU}, {0x1100, 0x11ff, ID}, {0x1ab0, 0x1aff, CM},
+    {0x1dc0, 0x1dff, CM}, {0x2000, 0x2006, BA}, {0x2007, 0x2007, GL}, {0x2008, 0x200a, BA}, {0x200b, 0x200b, ZW}, {0x200c, 0x200c, CM}, {0x200d, 0x200d, ZWJ},
+    {0x200e, 0x200f, CM}, {0x2010, 0x2010, BA}, {0x2011, 0x2011, GL}, {0x2012, 0x2013, BA}, {0x2014, 0x2014, B2}, {0x2018, 0x2018, QUi}, {0x2019, 0x2019, QUf},
+    {0x201a, 0x201a, OP}, {0x201b, 0x201c, QUi}, {0x201d, 0x201d, QUf}, {0x201e, 0x201e, OP}, {0x201f, 0x201f, QUi}, {0x2024, 0x2026, IN}, {0x2027, 0x2027, BA},
+    {0x2028, 0x2029, BK}, {0x202a, 0x202e, CM}, {0x202f, 0x202f, GL}, {0x2030, 0x2037, PO}, {0x2039, 0x2039, QUi}, {0x203a, 0x203a, QUf}, {0x203c, 0x203d, NS},
+    {0x2044, 0x2044, IS}, {0x2045, 0x2045, OP}, {0x2046, 0x2046, CL}, {0x2047, 0x2049, NS}, {0x2056, 0x2056, BA}, {0x2058, 0x205b, BA}, {0x205d, 0x205f, BA},
+    {0x2060, 0x2060, WJ}, {0x20a0, 0x20a6, PR}, {0x20a7, 0x20a7, PO}, {0x20a8, 0x20b5, PR}, {0x20b6, 0x20b6, PO}, {0x20b7, 0x20ba, PR}, {0x20bb, 0x20bb, PO},
+    {0x20bc, 0x20bd, PR}, {0x20be, 0x20be, PO}, {0x20bf, 0x20bf, PR}, {0x20d0, 0x20f0, CM}, {0x2103, 0x2103, PO}, {0x2109, 0x2109, PO}, {0x2116, 0x2116, PR},
+    {0x2212, 0x2213, PR}, {0x22ef, 0x22ef, IN}, {0x2308, 0x2308, OP}, {0x2309, 0x2309, CL}, {0x230a, 0x230a, OP}, {0x230b, 0x230b, CL}, {0x231a, 0x231b, ID},
+    {0x2329, 0x2329, OP}, {0x232a, 0x232a, CL}, {0x23f0, 0x23f3, ID}, {0x2600, 0x2603, ID}, {0x2614, 0x2615, ID}, {0x2618, 0x2618, ID}, {0x261a, 0x261f, ID},
+    {0x2639, 0x263b, ID}, {0x2668, 0x2668, ID}, {0x267f, 0x267f, ID}, {0x26bd, 0x26c8, ID}, {0x26cd, 0x26cd, ID}, {0x26cf, 0x26d1, ID}, {0x26d3, 0x26d4, ID},
+    {0x26d8, 0x26d9, ID}, {0x26dc, 0x26dc, ID}, {0x26df, 0x26e1, ID}, {0x26ea, 0x26ea, ID}, {0x26f1, 0x26f5, ID}, {0x26f7, 0x26fa, ID}, {0x26fd, 0x2704, ID},
+    {0x2708, 0x270d, ID}, {0x275b, 0x2760, QU}, {0x2762, 0x2763, EX}, {0x2764, 0x2764, ID}, {0x2768, 0x2768, OP}, {0x2769, 0x2769, CL}, {0x276a, 0x276a, OP},
+    {0x276b, 0x276b, CL}, {0x276c, 0x276c, OP}, {0x276d, 0x276d, CL}, {0x276e, 0x276e, OP}, {0x276f, 0x276f, CL}, {0x2770, 0x2770, OP}, {0x2771, 0x2771, CL},
+    {0x2772, 0x2772, OP}, {0x2773, 0x2773, CL}, {0x2774, 0x2774, OP}, {0x2775, 0x2775, CL}, {0x27e6, 0x27e6, OP}, {0x27e7, 0x27e7, CL}, {0x27e8, 0x27e8, OP},
+    {0x27e9, 0x27e9, CL}, {0x2e80, 0x2fff, ID}, {0x3000, 0x3000, BA}, {0x3001, 0x3002, CL}, {0x3003, 0x3004, ID}, {0x3005, 0x3005, NS}, {0x3006, 0x3007, ID},
+    {0x3008, 0x3008, OPw}, {0x3009, 0x3009, CL}, {0x300a, 0x300a, OPw}, {0x300b, 0x300b, CL}, {0x300c, 0x300c, OPw}, {0x300d, 0x300d, CL}, {0x300e, 0x300e, OPw},
+    {0x300f, 0x300f, CL}, {0x3010, 0x3010, OPw}, {0x3011, 0x3011, CL}, {0x3012, 0x3013, ID}, {0x3014, 0x3014, OPw}, {0x3015, 0x3015, CL}, {0x3016, 0x3016, OPw},
+    {0x3017, 0x3017, CL}, {0x301c, 0x301c, NS}, {0x3020, 0x3029, ID}, {0x3030, 0x3034, ID}, {0x3036, 0x303a, ID}, {0x303b, 0x303c, NS}, {0x303d, 0x303f, ID},
+    {0x3041, 0x3041, NS}, {0x3043, 0x3043, NS}, {0x3045, 0x3045, NS}, {0x3047, 0x3047, NS}, {0x3049, 0x3049, NS}, {0x3063, 0x3063, NS}, {0x3083, 0x3083, NS},
+    {0x3085, 0x3085, NS}, {0x3087, 0x3087, NS}, {0x308e, 0x308e, NS}, {0x3095, 0x3096, NS}, {0x3099, 0x309a, CM}, {0x309b, 0x309e, NS}, {0x3040, 0x309f, ID},
+    {0x30a0, 0x30a1, NS}, {0x30a3, 0x30a3, NS}, {0x30a5, 0x30a5, NS}, {0x30a7, 0x30a7, NS}, {0x30a9, 0x30a9, NS}, {0x30c3, 0x30c3, NS}, {0x30e3, 0x30e3, NS},
+    {0x30e5, 0x30e5, NS}, {0x30e7, 0x30e7, NS}, {0x30ee, 0x30ee, NS}, {0x30f5, 0x30f6, NS}, {0x30fb, 0x30fe, NS}, {0x30a0, 0x30ff, ID}, {0x3100, 0x31ef, ID},
+    {0x31f0, 0x31ff, NS}, {0x3200, 0x4dbf, ID}, {0x4e00, 0xa014, ID}, {0xa015, 0xa015, NS}, {0xa016, 0xa4cf, ID}, {0xac00, 0xd7a3, ID}, {0xf900, 0xfaff, ID},
+    {0xfe00, 0xfe0f, CM}, {0xfe20, 0xfe2f, CM}, {0xfeff, 0xfeff, WJ}, {0xff01, 0xff01, EX}, {0xff04, 0xff04, PR}, {0xff05, 0xff05, PO}, {0xff08, 0xff08, OPw},
+    {0xff09, 0xff09, CL}, {0xff0c, 0xff0c, CL}, {0xff0e, 0xff0e, CL}, {0xff1a, 0xff1b, NS}, {0xff1f, 0xff1f, EX}, {0xff3b, 0xff3b, OPw}, {0xff3d, 0xff3d, CL},
+    {0xff5b, 0xff5b, OPw}, {0xff5d, 0xff5d, CL}, {0xff5f, 0xff5f, OPw}, {0xff60, 0xff61, CL}, {0xff00, 0xff60, ID}, {0x1f1e6, 0x1f1ff, RI}, {0x1f3fb, 0x1f3ff, EM},
+    {0x1f000, 0x1f0ff, ID}, {0x1f10d, 0x1f10f, ID}, {0x1f16d, 0x1f16f, ID}, {0x1f1ad, 0x1f1e5, ID}, {0x1f200, 0x1f39b, ID}, {0x1f39c, 0x1f39d, AL}, {0x1f39e, 0x1f3b4, ID},
+    {0x1f3b5, 0x1f3b6, AL}, {0x1f3b7, 0x1f3bb, ID}, {0x1f3bc, 0x1f3bc, AL}, {0x1f3bd, 0x1f49f, ID}, {0x1f4a0, 0x1f4a0, AL}, {0x1f4a1, 0x1f4a1, ID}, {0x1f4a2, 0x1f4a2, AL},
+    {0x1f4a3, 0x1f4a3, ID}, {0x1f4a4, 0x1f4a4, AL}, {0x1f4a5, 0x1f4ae, ID}, {0x1f4af, 0x1f4af, AL}, {0x1f4b0, 0x1f4b0, ID}, {0x1f4b1, 0x1f4b2, AL}, {0x1f4b3, 0x1f4ff, ID},
+    {0x1f500, 0x1f506, AL}, {0x1f507, 0x1f516, ID}, {0x1f517, 0x1f524, AL}, {0x1f525, 0x1f531, ID}, {0x1f532, 0x1f549, AL}, {0x1f54a, 0x1f5d3, ID}, {0x1f5d4, 0x1f5db, AL},
+    {0x1f5dc, 0x1f5f3, ID}, {0x1f5f4, 0x1f5f9, AL}, {0x1f5fa, 0x1f64f, ID}, {0x1f650, 0x1f675, AL}, {0x1f676, 0x1f678, QU}, {0x1f679, 0x1f67b, NS}, {0x1f67c, 0x1f67f, AL},
+    {0x1f680, 0x1f6ff, ID}, {0x1f774, 0x1f77f, ID}, {0x1f7d5, 0x1f7ff, ID}, {0x1f80c, 0x1f80f, ID}, {0x1f90c, 0x1f9ff, ID}, {0x1fa00, 0x1fa53, AL}, {0x1fa54, 0x1faff, ID},
+    {0x20000, 0x3fffd, ID}, {0xe0001, 0xe01ef, CM}};
+
+// The first range that has it: single characters stand before the block around them.
+Class class_of(char32_t c) {
+    const auto at = std::ranges::find_if(kRanges, [c](const Range& r) { return c >= r.first && c <= r.last; });
+    return at == std::end(kRanges) ? AL : at->what;
+}
+
+constexpr bool one_of(Class c, std::initializer_list<Class> all) { return std::ranges::find(all, c) != all.end(); }
+constexpr bool letter(Class c) { return c == AL || c == HL; }
+constexpr bool quote(Class c) { return c == QU || c == QUi || c == QUf; }
+constexpr bool opens(Class c) { return c == OP || c == OPw; }
+constexpr bool closes(Class c) { return c == CL || c == CP || c == CPw; }
+constexpr bool wide(Class c) { return one_of(c, {ID, EB, EM}); }
+
+}  // namespace
+
+std::vector<LineBreak> line_breaks(std::u32string_view text) {
+    std::vector<LineBreak> out(text.size() + 1, LineBreak::none);
+    if (text.empty()) return out;
+
+    std::vector<Class> all(text.size());
+    std::ranges::transform(text, all.begin(), class_of);
+    // before: the class of the last character that counts, without marks upon it; last: the same but for spaces. number: 1 in one, 2 behind the bracket that closes it.
+    Class before = BK, last = BK, second = BK;  // second: before `before`
+    int number = 0, flags = 0;
+    bool opened = false, joiner = false;  // opened: `last` is a quote that opens
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        Class now = all[i];
+        const bool start = one_of(before, {BK, CR, LF, SP, ZW});
+        const bool mark = now == CM || now == ZWJ;
+        if (i > 0) {
+            const auto may = [&]() -> bool {
+                if (one_of(now, {SP, ZW, BK, CR, LF})) return false;
+                if (before == ZW || (before == SP && last == ZW)) return true;
+                if (joiner) return false;
+                if (mark && !start) return false;
+                const Class b = mark ? AL : now;
+                if (b == WJ || before == WJ || before == GL) return false;
+                if (b == GL && !one_of(before, {SP, BA, HY})) return false;
+                if (before == SP && b == IS && i + 1 < all.size() && all[i + 1] == NU) return !opens(last);  // " .5"
+                if (closes(b) || one_of(b, {EX, IS, SY})) return false;
+                if (opens(last)) return false;
+                if (opened) return false;
+                if (b == QUf) {
+                    const Class next = i + 1 < all.size() ? all[i + 1] : BK;
+                    if (closes(next) || quote(next) || one_of(next, {SP, GL, WJ, EX, IS, SY, BK, CR, LF, ZW})) return false;
+                }
+                if (closes(last) && b == NS) return false;
+                if (last == B2 && b == B2) return false;
+                if (before == SP) return true;
+                if (quote(b) || quote(before)) return false;
+                if (one_of(b, {BA, HY, NS}) || before == BB) return false;
+                if (before == HY && b == AL && one_of(second, {BK, CR, LF, SP, ZW, GL})) return false;  // "-flag"
+                if (second == HL && one_of(before, {HY, BA}) && b != HL) return false;
+                if (before == SY && b == HL) return false;
+                if (b == IN) return false;
+                if ((letter(before) && b == NU) || (before == NU && letter(b))) return false;
+                if ((before == PR && wide(b)) || (wide(before) && b == PO)) return false;
+                if ((one_of(before, {PR, PO}) && letter(b)) || (letter(before) && one_of(b, {PR, PO}))) return false;
+                if (number > 0 && one_of(b, {PO, PR})) return false;
+                if (number == 1 && b == NU) return false;
+                if (b == NU && one_of(before, {PR, PO, HY, IS})) return false;
+                if (one_of(before, {PR, PO}) && (opens(b) || b == HY) && i + 1 < all.size() && all[i + 1] == NU) return false;
+                if ((letter(before) || before == IS) && letter(b)) return false;
+                if ((letter(before) || before == NU) && b == OP) return false;
+                if (before == CP && (letter(b) || b == NU)) return false;
+                if (before == RI && b == RI) return flags % 2 == 0;
+                if (before == EB && b == EM) return false;
+                return true;
+            };
+            if (before == BK || before == LF || (before == CR && now != LF)) out[i] = LineBreak::must;
+            else if (may()) out[i] = LineBreak::may;
+        }
+        joiner = now == ZWJ;
+        if (mark && i > 0 && !start) continue;  // part of the character it is on
+        if (mark) now = AL;
+        if (now == NU) number = 1;
+        else if (number == 1 && one_of(now, {SY, IS})) number = 1;
+        else number = number == 1 && closes(now) ? 2 : 0;
+        flags = now == RI ? flags + 1 : 0;
+        if (now != SP) opened = now == QUi && (i == 0 || start || quote(before) || opens(before) || before == GL);
+        second = before;
+        before = now;
+        if (now != SP) last = now;
+    }
+    out.back() = one_of(all.back(), {BK, CR, LF}) ? LineBreak::must : LineBreak::may;
+    return out;
+}
+
+}  // namespace mason::paint

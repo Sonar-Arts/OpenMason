@@ -1,0 +1,965 @@
+{
+ "calls": [
+  {
+   "tool": "project_open",
+   "args": {
+    "project": "T/T.omp",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T.omp",
+     "name": "T",
+     "target": "stonebreak"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "scene_open",
+   "args": {
+    "path": "Old.omsc"
+   },
+   "answer": {
+    "value": {
+     "name": "Old Village",
+     "path": "{home}/projects/T/Scenes/Old.omsc",
+     "dirty": false,
+     "author": "Somebody",
+     "description": "Two of them",
+     "instanceCount": 2,
+     "modelCount": 2,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "parts",
+      "modelId": "b62093cdb7936aed",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.5,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": false,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id2>",
+      "name": "rigged",
+      "modelId": "1a5e73abe475fb15",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 45.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": true,
+      "selected": false
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {
+    "what": "models"
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "b62093cdb7936aed",
+      "sourceName": "parts.omo",
+      "path": "{home}/projects/T/T/parts.omo",
+      "status": "REFERENCED",
+      "instanceCount": 1
+     },
+     {
+      "id": "1a5e73abe475fb15",
+      "sourceName": "rigged.omo",
+      "path": "{home}/projects/T/T/rigged.omo",
+      "status": "REFERENCED",
+      "instanceCount": 1
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_get",
+   "args": {
+    "id_or_name": "rigged"
+   },
+   "answer": {
+    "value": {
+     "id": "<id2>",
+     "name": "rigged",
+     "modelId": "1a5e73abe475fb15",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 45.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": true,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_set_transform",
+   "args": {
+    "id_or_name": "rigged",
+    "scale": [
+     2,
+     2,
+     2
+    ]
+   },
+   "answer": {
+    "error": "Instance 'rigged' is locked"
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T/parts.omo"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "parts 2",
+     "modelId": "<id4>",
+     "modelName": "parts.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": true
+    }
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "parts",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.5,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": false,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id2>",
+      "name": "rigged",
+      "modelId": "1a5e73abe475fb15",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 45.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": true,
+      "selected": false
+     },
+     {
+      "id": "<id3>",
+      "name": "parts 2",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {
+    "what": "models"
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "b62093cdb7936aed",
+      "sourceName": "parts.omo",
+      "path": "{home}/projects/T/T/parts.omo",
+      "status": "REFERENCED",
+      "instanceCount": 2
+     },
+     {
+      "id": "1a5e73abe475fb15",
+      "sourceName": "rigged.omo",
+      "path": "{home}/projects/T/T/rigged.omo",
+      "status": "REFERENCED",
+      "instanceCount": 1
+     },
+     {
+      "id": "<id4>",
+      "sourceName": "parts.omo",
+      "path": "{home}/projects/T/T/parts.omo",
+      "status": "REFERENCED",
+      "instanceCount": 2
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Old Village",
+     "path": "{home}/projects/T/Scenes/Old.omsc",
+     "dirty": true,
+     "author": "Somebody",
+     "description": "Two of them",
+     "instanceCount": 3,
+     "modelCount": 3,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id3>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Place parts 2"
+    }
+   }
+  },
+  {
+   "tool": "scene_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Old Village",
+     "path": "{home}/projects/T/Scenes/Old.omsc",
+     "dirty": false,
+     "author": "Somebody",
+     "description": "Two of them",
+     "instanceCount": 3,
+     "modelCount": 3,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id3>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Place parts 2"
+    }
+   }
+  },
+  {
+   "tool": "scene_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "undone": "Place parts 2",
+     "canUndo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_open",
+   "args": {
+    "path": "Changed.omsc"
+   },
+   "answer": {
+    "value": {
+     "name": "Changed",
+     "path": "{home}/projects/T/Scenes/Changed.omsc",
+     "dirty": false,
+     "author": "Somebody",
+     "description": "Two of them",
+     "instanceCount": 2,
+     "modelCount": 2,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id5>",
+      "name": "parts",
+      "modelId": "1a5e73abe475fb15",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.5,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": false,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id6>",
+      "name": "rigged",
+      "modelId": "1a5e73abe475fb15",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 45.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": true,
+      "selected": false
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {
+    "what": "models"
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "b62093cdb7936aed",
+      "sourceName": "parts.omo",
+      "path": "{home}/projects/T/T/rigged.omo",
+      "status": "REFERENCED_MODIFIED",
+      "instanceCount": 2
+     },
+     {
+      "id": "1a5e73abe475fb15",
+      "sourceName": "rigged.omo",
+      "path": "{home}/projects/T/T/rigged.omo",
+      "status": "REFERENCED",
+      "instanceCount": 2
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T/rigged.omo",
+    "name": "third"
+   },
+   "answer": {
+    "value": {
+     "id": "<id7>",
+     "name": "third",
+     "modelId": "<id8>",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": true
+    }
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id5>",
+      "name": "parts",
+      "modelId": "<id8>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.5,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": false,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id6>",
+      "name": "rigged",
+      "modelId": "<id8>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 45.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": true,
+      "selected": false
+     },
+     {
+      "id": "<id7>",
+      "name": "third",
+      "modelId": "<id8>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {
+    "what": "models"
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "b62093cdb7936aed",
+      "sourceName": "parts.omo",
+      "path": "{home}/projects/T/T/rigged.omo",
+      "status": "REFERENCED_MODIFIED",
+      "instanceCount": 3
+     },
+     {
+      "id": "1a5e73abe475fb15",
+      "sourceName": "rigged.omo",
+      "path": "{home}/projects/T/T/rigged.omo",
+      "status": "REFERENCED",
+      "instanceCount": 3
+     },
+     {
+      "id": "<id8>",
+      "sourceName": "rigged.omo",
+      "path": "{home}/projects/T/T/rigged.omo",
+      "status": "REFERENCED",
+      "instanceCount": 3
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "Changed too"
+   },
+   "answer": {
+    "value": {
+     "name": "Changed too",
+     "path": "{home}/projects/T/Scenes/Changed too.omsc",
+     "dirty": false,
+     "author": "Somebody",
+     "description": "Two of them",
+     "instanceCount": 3,
+     "modelCount": 3,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id7>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Place third"
+    }
+   }
+  },
+  {
+   "tool": "scene_open",
+   "args": {
+    "path": "Lost.omsc"
+   },
+   "answer": {
+    "value": {
+     "name": "Lost",
+     "path": "{home}/projects/T/Scenes/Lost.omsc",
+     "dirty": false,
+     "author": "Somebody",
+     "description": "Two of them",
+     "instanceCount": 1,
+     "modelCount": 2,
+     "orphanCount": 1,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Lost",
+     "path": "{home}/projects/T/Scenes/Lost.omsc",
+     "dirty": false,
+     "author": "Somebody",
+     "description": "Two of them",
+     "instanceCount": 1,
+     "modelCount": 2,
+     "orphanCount": 1,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id9>",
+      "name": "parts",
+      "modelId": "b62093cdb7936aed",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.5,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": false,
+      "locked": false,
+      "selected": false
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {
+    "what": "models"
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "b62093cdb7936aed",
+      "sourceName": "parts.omo",
+      "path": "T/gone.omo",
+      "status": "EMBEDDED_FALLBACK",
+      "instanceCount": 1
+     },
+     {
+      "id": "1a5e73abe475fb15",
+      "sourceName": "rigged.omo",
+      "path": "T/gone too.omo",
+      "status": "MISSING",
+      "instanceCount": 0
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_get",
+   "args": {
+    "id_or_name": "rigged"
+   },
+   "answer": {
+    "error": "No scene instance 'rigged'. Known: [parts (<id9>)]"
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T/rigged.omo"
+   },
+   "answer": {
+    "value": {
+     "id": "<id10>",
+     "name": "rigged",
+     "modelId": "<id11>",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": true
+    }
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Lost",
+     "path": "{home}/projects/T/Scenes/Lost.omsc",
+     "dirty": true,
+     "author": "Somebody",
+     "description": "Two of them",
+     "instanceCount": 2,
+     "modelCount": 3,
+     "orphanCount": 1,
+     "selectedIds": [
+      "<id10>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Place rigged"
+    }
+   }
+  },
+  {
+   "tool": "scene_duplicate",
+   "args": {
+    "ids_or_names": [
+     "parts"
+    ]
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "<id12>",
+      "name": "parts 2",
+      "modelId": "b62093cdb7936aed",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 1.0,
+       "y": 0.5,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": false,
+      "locked": false,
+      "selected": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id9>",
+      "name": "parts",
+      "modelId": "b62093cdb7936aed",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.5,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": false,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id10>",
+      "name": "rigged",
+      "modelId": "<id11>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id12>",
+      "name": "parts 2",
+      "modelId": "b62093cdb7936aed",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 1.0,
+       "y": 0.5,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": false,
+      "locked": false,
+      "selected": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "Found"
+   },
+   "answer": {
+    "value": {
+     "name": "Found",
+     "path": "{home}/projects/T/Scenes/Found.omsc",
+     "dirty": false,
+     "author": "Somebody",
+     "description": "Two of them",
+     "instanceCount": 3,
+     "modelCount": 3,
+     "orphanCount": 1,
+     "selectedIds": [
+      "<id12>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Duplicate parts"
+    }
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {
+    "what": "models"
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "b62093cdb7936aed",
+      "sourceName": "parts.omo",
+      "path": "T/gone.omo",
+      "status": "EMBEDDED_FALLBACK",
+      "instanceCount": 2
+     },
+     {
+      "id": "1a5e73abe475fb15",
+      "sourceName": "rigged.omo",
+      "path": "T/gone too.omo",
+      "status": "MISSING",
+      "instanceCount": 0
+     },
+     {
+      "id": "<id11>",
+      "sourceName": "rigged.omo",
+      "path": "{home}/projects/T/T/rigged.omo",
+      "status": "REFERENCED",
+      "instanceCount": 1
+     }
+    ]
+   }
+  }
+ ]
+}

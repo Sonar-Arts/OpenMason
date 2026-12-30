@@ -630,7 +630,7 @@ void broken_plugins() {
     plugin("l-good", R"(, "logic": "logic.lua", "contributes": {"fileTypes": [{"id": "x", "name": "X", "extension": ".x"}]})",
            "assert(io == nil and os == nil and require == nil)\n"
            "local ok, why = pcall(mason.no.such)\nassert(not ok and why:find('no.such'))\n"
-           "assert(mason.editor.info().api == '1.6' and mason.texture.current() == nil)\n"
+           "assert(mason.editor.info().api == '1.7' and mason.texture.current() == nil)\n"
            "mason.on('boom', function() error('boom') end)\nmason.on('big', function(p) assert(#p.text == 100000) end)");
     plugin("p-texture", R"(, "contributes": {"textureActions": [{"command": "nobody.has"}]})");
     plugin("q-texture", R"(, "logic": "logic.lua", "contributes": {"commands": [{"id": "q.pack", "title": "Pack"}],
@@ -669,11 +669,13 @@ void broken_plugins() {
 }
 
 // What the manifest of a plugin with these contributions is refused for; "" = it is not.
-std::string refused_manifest(const std::string& contributes) {
+std::string refused_manifest(const std::string& contributes, const std::map<std::string, std::string>& files = {}) {
     const TempFolder folder;
     fs::create_directories(folder / "plugins/p");
-    put(folder / "plugins/p/plugin.json", R"({"id": "p", "version": "1", "api": "1.6", "contributes": )" + contributes + "}");
+    put(folder / "plugins/p/plugin.json", R"({"id": "p", "version": "1", "api": "1.7", "logic": "logic.lua", "contributes": )" + contributes + "}");
     put(folder / "plugins/p/forms.lua", "mason.form('f', {})");
+    put(folder / "plugins/p/logic.lua", "mason.tool('p_hello', function(a) return 'hello ' .. a.name end)");
+    for (const auto& [name, content] : files) put(folder / "plugins/p" / name, content);
     Editor e(folder / "settings");
     e.host.load({folder / "plugins"});
     return e.host.statuses().front().detail;
@@ -707,6 +709,45 @@ void asset_contributions() {
     CHECK(section(R"("form": "f", "place": "metadata", "in": ["editor", "export"])").empty());
     CHECK(section(R"("form": "f")", "").contains("no assetForms") && section(R"("place": "top")").contains("tab or metadata") && section(R"("in": "viewer")").contains("editor and export"));
     CHECK(beside(R"("assetForms": [{"id": "f", "files": "gone.lua"}])").contains("no gone.lua"));
+}
+
+// Tools, guides and knowledge for agents, and what those may save.
+void agent_contributions() {
+    const auto with = [](const std::string& tool, const std::string& more = "") {
+        const std::string container = R"("fileTypes": [{"id": "box", "name": "Box", "extension": ".box")" + more + R"(}, {"id": "bag", "name": "Bag", "extension": ".bag"}],
+            "assetContainers": [{"fileType": "box", "name": "BOX", "model": "m.omo", "fields": {"id": "$id"}}], )";
+        return refused_manifest("{" + container + R"("agentTools": [{"id": "p.tools", "summary": "Tools", "file": "tools.json"}]})", {{"tools.json", R"({"tools": [)" + tool + "]}"}});
+    };
+    const auto tool = [](const std::string& does, const std::string& name = "p_hello") {
+        return R"({"name": ")" + name + R"(", "description": "d", "inputSchema": {"type": "object"}, "does": )" + does + "}";
+    };
+    CHECK(with(tool("\"script\"")).empty() && with(tool(R"({"asset": "list", "fileType": ["box"]})")).empty() && with(tool(R"({"asset": "draft_open", "fileType": "box"})")).empty());
+    CHECK(with(tool("\"script\"", "p_nobody")) == "nothing handles the tool p_nobody");
+    CHECK(with(tool("\"magic\"")).contains("does must be \"script\"") && with(tool(R"({"asset": "burn", "fileType": "box"})")).contains("nothing is called burn"));
+    CHECK(with(tool(R"({"asset": "list"})")).contains("fileType is missing") && with(tool(R"({"asset": "list", "fileType": "bag"})")).contains("no asset container bag"));
+    CHECK(with(tool(R"({"asset": "draft_get", "fileType": ["box", "box"]})")).contains("one file type") && with(tool(R"({"asset": "item_mesh", "fileType": "box"})")).contains("a BOX has no mesh"));
+    CHECK(with(tool(R"({"asset": "export", "fileType": "box"})")).contains("does not say where to save"));
+    CHECK(with(tool(R"({"asset": "export", "fileType": "box"})"), R"(, "save": {"root": "target", "folder": "box", "name": "box"})").empty());
+    CHECK(with(tool("\"script\""), R"(, "save": {"root": "desktop", "name": "box"})").contains("project, target or exports") && with(tool("\"script\""), R"(, "save": {"root": "project"})").contains("needs name"));
+    CHECK(with(tool("\"script\"") + ", " + tool("\"script\"")).contains("two tools p_hello") && with("").contains("a list of tools") && with(R"({"name": "a"})").contains("needs description"));
+    CHECK(with(R"({"name": "a", "description": "d", "does": "script"})").contains("inputSchema must describe an object"));
+    const std::string group = R"({"agentTools": [{"id": "p.tools", "summary": "Tools", "file": "tools.json"}]})";
+    CHECK(refused_manifest(group).contains("the plugin has no tools.json") && refused_manifest(group, {{"tools.json", "{"}}).starts_with("tools.json: ") && refused_manifest(group, {{"tools.json", R"({"tool": []})"}}).contains("tools"));
+    CHECK(refused_manifest(R"({"agentTools": [{"id": "a", "summary": "s", "file": "t.json"}, {"id": "b", "summary": "s", "file": "t.json"}]})", {{"t.json", R"({"tools": [)" + tool("\"script\"") + "]}"}}).contains("already in a"));
+    CHECK(refused_manifest(R"({"guides": [{"id": "g", "file": "g.md"}], "knowledge": [{"id": "g", "file": "g.md"}]})", {{"g.md", "# G"}}).empty());
+    CHECK(refused_manifest(R"({"guides": [{"id": "g", "file": "g.md"}]})").contains("no g.md") && refused_manifest(R"({"knowledge": [{"id": "G", "file": "g.md"}]})", {{"g.md", "# G"}}).contains("lowercase"));
+
+    // The game's plugin; and a function, called.
+    const TempFolder folder;
+    put(folder / "plugins/p/plugin.json", R"({"id": "p", "version": "1", "api": "1.7", "logic": "l.lua", "contributes": {"agentTools": [{"id": "p", "summary": "s", "file": "t.json"}]}})");
+    put(folder / "plugins/p/t.json", R"({"tools": [)" + tool("\"script\"") + ", " + tool("\"script\"", "p_table") + "]}");
+    put(folder / "plugins/p/l.lua", "mason.tool('p_hello', function(a) return 'hello ' .. a.name end)\nmason.tool('p_table', function(a) return { list = { 1, 2 }, name = a.name } end)");
+    Editor e(folder / "settings");
+    e.host.load({kFixtures / "plugins", folder / "plugins"});
+    CHECK(e.known.agent_tools.size() == 3 && e.known.guides.find("assets")->text.starts_with("# Asset lens") && e.known.knowledge.find("stonebreak_conventions"));
+    CHECK(e.known.file_types.find("sbo")->save.folder == "sbo.block" && e.known.file_types.find("sbt")->save.root.empty());
+    const AgentTools* const mine = e.known.agent_tools.find("p");
+    CHECK(mine->tools[0].run(Object{{"name", "you"}}).as_string() == "hello you" && mine->tools[1].run(Object{{"name", "x"}})["list"].array()->size() == 2);
 }
 
 void models(const fs::path& game) {
@@ -842,7 +883,7 @@ void character_steps(const Contributions& known) {
     };
     CHECK(!c.unsaved() && c.title() == "SB_Player" && c.has_bones() && c.state()->roles.empty());
     same("new");
-    CHECK(c.auto_map() == 33 && c.state()->count(CC_SEVERITY_ERROR) == 0);
+    CHECK(c.auto_map().matches.size() == 33 && c.state()->count(CC_SEVERITY_ERROR) == 0);
     CHECK(c.label(joint("upper_arm_r")) == "arm_left");  // sides come from places: it looks to -Z
     same("mapped");
     CHECK(c.mirror(CC_SIDE_LEFT, CC_MIRROR_ROLES).written == 0);
@@ -2012,6 +2053,7 @@ int main(int argc, char** argv) {
         plugins();
         broken_plugins();
         asset_contributions();
+        agent_contributions();
     } else if (part == "models") {
         models(argc > 2 ? fs::path(argv[2]) : kGame);
     } else if (part == "characters") {

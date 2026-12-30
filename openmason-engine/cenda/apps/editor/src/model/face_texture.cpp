@@ -40,19 +40,19 @@ std::vector<float> outline(med_model* model, std::int32_t face) {
     return {from, from + at[faces + 1 + face] * 3};
 }
 
+// These faces keep the size their textures have.
+void keep_sizes(MeshDocument::Edit& e, const std::vector<std::int32_t>& faces) {
+    std::vector<std::int32_t> flags;
+    std::vector<co_face_mapping> all = mappings(e.model(), &flags);
+    for (co_face_mapping& m : all) {
+        if (std::ranges::contains(faces, m.face_id)) m.auto_resize = 0;
+    }
+    e.check(med_map_faces(e.model(), all.data(), flags.data(), size32(all.size())));
+}
+
 bool same(const Pixels& a, const std::shared_ptr<const MeshPicture>& b) {
     return b && a.width() == b->image.width && a.height() == b->image.height &&
            std::memcmp(a.all().data(), b->image.pixels.data(), b->image.pixels.size()) == 0;
-}
-
-std::shared_ptr<const MeshPicture> picture_of(const Pixels& p) {
-    auto out = std::make_shared<MeshPicture>();
-    out->png = paint::write_png(p);
-    out->image.width = p.width();
-    out->image.height = p.height();
-    out->image.pixels.resize(p.all().size() * 4);
-    std::memcpy(out->image.pixels.data(), p.all().data(), out->image.pixels.size());
-    return out;
 }
 
 std::array<float, 4> region(const med_model* model, std::int32_t face) {
@@ -112,14 +112,20 @@ void give_own_texture(MeshDocument::Edit& e, std::int32_t face) {
 
 // ---- Materials
 
-std::optional<MaterialRecord> material_at(const med_model* model, std::int32_t id) {
+std::vector<MaterialRecord> materials_of(const med_model* model) {
+    std::vector<MaterialRecord> out;
     for (std::int32_t i = 0; i < med_material_count(model); ++i) {
         med_material m{};
-        if (med_material_at(model, i, &m) != MED_OK || m.id != id) continue;
-        return MaterialRecord{m.id, m.texture, m.layer, m.emissive != 0, m.tint,
-                              m.has_base ? std::optional(std::to_array(m.base)) : std::nullopt, m.name ? m.name : ""};
+        if (med_material_at(model, i, &m) != MED_OK) continue;
+        out.push_back({m.id, m.texture, m.layer, m.emissive != 0, m.tint, m.has_base ? std::optional(std::to_array(m.base)) : std::nullopt, m.name ? m.name : ""});
     }
-    return std::nullopt;
+    return out;
+}
+
+std::optional<MaterialRecord> material_at(const med_model* model, std::int32_t id) {
+    const auto all = materials_of(model);
+    const auto it = std::ranges::find(all, id, &MaterialRecord::id);
+    return it == all.end() ? std::nullopt : std::optional(*it);
 }
 
 void set_material(MeshDocument::Edit& e, const MaterialRecord& material) {
@@ -135,14 +141,23 @@ void set_material(MeshDocument::Edit& e, const MaterialRecord& material) {
     e.check(med_set_material(e.model(), &m));
 }
 
-std::int32_t next_material_id(const med_model* model) {
-    std::int64_t next = 101;
+std::int32_t next_material_id(const med_model* model, std::int32_t first) {
+    std::int64_t next = first;
     for (std::int32_t i = 0; i < med_material_count(model); ++i) {
         med_material m{};
         if (med_material_at(model, i, &m) == MED_OK) next = std::max(next, static_cast<std::int64_t>(m.id) + 1);
     }
     if (next > std::numeric_limits<std::int32_t>::max()) throw std::runtime_error("No material id is left");
     return static_cast<std::int32_t>(next);
+}
+
+std::vector<MappingRecord> mappings_of(const med_model* model) {
+    std::vector<std::int32_t> flags;
+    const auto all = mappings(model, &flags);
+    std::vector<MappingRecord> out;
+    out.reserve(all.size());
+    for (std::size_t i = 0; i < all.size(); ++i) out.push_back({all[i], flags[i]});
+    return out;
 }
 
 std::optional<MappingRecord> mapping_at(const med_model* model, std::int32_t face) {
@@ -161,8 +176,30 @@ void show_material(MeshDocument::Edit& e, const std::vector<std::int32_t>& faces
 
 // ---- A face's texture
 
-std::optional<std::array<int, 2>> face_texture_size(med_model* model, std::int32_t face) {
-    const std::vector<float> xyz = outline(model, face);
+std::shared_ptr<const MeshPicture> picture_of(const Pixels& p) {
+    auto out = std::make_shared<MeshPicture>();
+    out->png = paint::write_png(p);
+    out->image.width = p.width();
+    out->image.height = p.height();
+    out->image.pixels.resize(p.all().size() * 4);
+    std::memcpy(out->image.pixels.data(), p.all().data(), out->image.pixels.size());
+    return out;
+}
+
+std::optional<std::array<int, 2>> face_texture_size(med_model* model, std::int32_t face) { return face_texture_size(outline(model, face)); }
+
+std::vector<std::vector<float>> face_outlines(med_model* model) {
+    const std::int32_t faces = med_face_outlines(model);
+    const float* xyz = nullptr;
+    const std::int32_t* at = nullptr;
+    med_floats(model, &xyz);
+    med_results(model, &at);
+    std::vector<std::vector<float>> out;
+    for (std::int32_t f = 0; f < faces; ++f) out.emplace_back(xyz + at[f], xyz + at[f] + at[faces + 1 + f] * 3);
+    return out;
+}
+
+std::optional<std::array<int, 2>> face_texture_size(const std::vector<float>& xyz) {
     float size[2] = {};
     if (xyz.size() < 9 || med_polygon_size(xyz.data(), size32(xyz.size() / 3), size) != MED_OK) return std::nullopt;
     return std::array{even(paint::java_round(size[0] * kPixelsPerUnit)), even(paint::java_round(size[1] * kPixelsPerUnit))};
@@ -187,6 +224,45 @@ std::shared_ptr<TextureDocument> edit_face_texture(MeshDocument& model, std::int
     const auto picture = model.file().pictures.find(material);
     const bool empty = picture == model.file().pictures.end();
     return document_of(model.model(), face, material, empty ? Pixels(kUnknownSize, kUnknownSize) : paint::pixels_of(picture->second->image));
+}
+
+// ---- One that is not open
+
+std::vector<std::int32_t> create_face_textures(MeshDocument& model, const std::vector<NewFaceTexture>& faces) {
+    constexpr std::int32_t kFirst = 100;  // that the Java editor gives here
+    std::vector<std::int32_t> ids, materials;
+    model.edit("Create Face Textures (" + std::to_string(faces.size()) + " faces)", [&](MeshDocument::Edit& e) {
+        for (const NewFaceTexture& f : faces) {
+            MaterialRecord m;
+            m.id = next_material_id(e.model(), kFirst);
+            m.name = own_name(f.face);
+            set_material(e, m);
+            e.file().pictures[m.id] = picture_of(Pixels(f.width, f.height, f.color));
+            ids.push_back(f.face), materials.push_back(m.id);
+        }
+        e.check(med_map_whole(e.model(), ids.data(), materials.data(), size32(ids.size())));
+        keep_sizes(e, ids);
+        e.check(med_derive(e.model(), e.change()));
+    });
+    return materials;
+}
+
+void paint_material(MeshDocument& model, const std::string& label, std::int32_t material, const Pixels& pixels) {
+    model.edit(label, [&](MeshDocument::Edit& e) { e.file().pictures[material] = picture_of(pixels); });
+}
+
+bool resize_face_texture(MeshDocument& model, std::int32_t face, int width, int height) {
+    const std::int32_t material = mapping_at(model.model(), face)->map.material_id;
+    const auto& image = model.file().pictures.at(material)->image;
+    const bool other = image.width != width || image.height != height;
+    model.edit("Resize Face Texture (face " + std::to_string(face) + ")", [&](MeshDocument::Edit& e) {
+        if (other) {
+            e.file().pictures[material] = picture_of(paint::pixels_of(e.file().pictures.at(material)->image).resized(width, height));
+            show_material(e, {face}, material);
+        }
+        keep_sizes(e, {face});
+    });
+    return other;
 }
 
 // ---- An open face

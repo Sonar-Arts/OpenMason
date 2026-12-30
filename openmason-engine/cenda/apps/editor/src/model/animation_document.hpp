@@ -99,6 +99,7 @@ public:
     struct Source {
         fs::path file;
         std::string bytes, name = "New Clip";
+        float fps = 30, duration = 1;  // of a new one
     };
     // model: a character file, or a model; "" = the one the clip names, beside it or in the project. Throws ModelWanted when that
     // cannot be found, and std::runtime_error.
@@ -116,6 +117,7 @@ public:
     // seal().
     void edit(const std::string& label, const std::string& merge_key, Array operations);
     void seal() { cm_author_seal(session_.get()); }
+    Array results() const;  // of the last edit: a line for each operation
 
     // A joint's own value on a layer: position, rotation in degrees, scale; at rest where the layer has no track of it.
     using Local = std::array<float, 9>;

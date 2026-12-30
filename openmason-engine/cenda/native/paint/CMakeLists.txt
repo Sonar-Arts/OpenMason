@@ -6,7 +6,7 @@
 
 # The sources are an object library so that a test can reach what lies behind the C ABI. ui_*.cpp is the painting half
 # of the UI runtime (native/ui): it draws with Skia directly.
-add_library(mason_paint_objects OBJECT src/paint.cpp src/objects.cpp src/draw.cpp
+add_library(mason_paint_objects OBJECT src/paint.cpp src/objects.cpp src/draw.cpp src/paragraph.cpp src/text_breaks.cpp src/fallback_fonts.cpp
         src/ui_looks.cpp src/ui_sprite.cpp src/ui_text_layout.cpp src/ui_paint.cpp src/ui_abi.cpp)
 target_include_directories(mason_paint_objects PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_definitions(mason_paint_objects PRIVATE MASON_PAINT_BUILD "MASON_SKIA_RELEASE=\"${MASON_SKIA_RELEASE}\"")

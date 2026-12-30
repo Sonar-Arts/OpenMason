@@ -67,21 +67,21 @@ RgbaImage composite(const std::string& omt) {
 
 using Mesh = Handle<co_sprite_mesh, co_sprite_mesh_destroy>;
 
-// In the frame items are held and dropped in: a cell is 0.02 wide and deep, and the whole is lifted by 0.3.
-Mesh meshed(const RgbaImage& picture) {
-    constexpr float kCell = 0.02f, kLift = 0.3f;
-    constexpr int kVisible = 10;  // the least alpha
+Mesh meshed(const RgbaImage& picture, const SpriteLayout& layout) {
+    constexpr float kLift = 0.3f;
     std::vector<std::uint32_t> argb;
     for (std::size_t i = 0; i < picture.pixels.size(); i += 4) {
         const auto byte = [&](std::size_t c) { return static_cast<std::uint32_t>(picture.pixels[i + c]); };
         argb.push_back(byte(3) << 24 | byte(0) << 16 | byte(1) << 8 | byte(2));
     }
     co_sprite_mesh_params p{};
-    p.pixel_size_x = p.pixel_size_y = p.depth = kCell;
-    p.origin_x = (static_cast<float>(picture.width) * kCell) / 2.0f + kCell / 2.0f;
-    p.origin_y = -(static_cast<float>(picture.height) * kCell) / 2.0f - kCell / 2.0f + kLift;
+    p.pixel_size_x = p.pixel_size_y = layout.cell;
+    p.depth = layout.depth;
+    p.origin_x = (static_cast<float>(picture.width) * layout.cell) / 2.0f + layout.cell / 2.0f;
+    p.origin_y = -(static_cast<float>(picture.height) * layout.cell) / 2.0f - layout.cell / 2.0f + kLift;
     p.center_z = -0.0f;
-    p.alpha_threshold = kVisible;
+    p.alpha_threshold = layout.visible;
+    p.flags = layout.merged ? 0 : CO_SPRITE_MESH_NO_MERGE;
     Mesh mesh(co_sprite_mesh_build(argb.data(), picture.width, picture.height, &p));
     if (!mesh) throw std::runtime_error(co_last_error());
     return mesh;
@@ -123,9 +123,7 @@ om::FaceTextures faces_of(const Mesh& mesh, const RgbaImage& picture, const std:
     return out;
 }
 
-Blob mesh_of(const RgbaImage& picture, const std::string& name) {
-    const Mesh mesh = meshed(picture);
-    if (array_of<std::int32_t>(mesh, CO_SPRITE_A_QUAD_DIRS).empty()) return nullptr;
+std::string omo_of(const Mesh& mesh, const RgbaImage& picture, const std::string& name) {
     om::Document d;
     d.object_name = trimmed(name).empty() ? "sprite" : name;
     d.mesh = soup_of(mesh);
@@ -134,7 +132,12 @@ Blob mesh_of(const RgbaImage& picture, const std::string& name) {
     const std::span<const std::byte> bytes = bytes_of(png);
     d.images.push_back({kPicture, {bytes.begin(), bytes.end()}});
     const std::vector<std::byte> omo = om::write(d);
-    return blob({reinterpret_cast<const char*>(omo.data()), omo.size()});
+    return {reinterpret_cast<const char*>(omo.data()), omo.size()};
+}
+
+Blob mesh_of(const RgbaImage& picture, const std::string& name) {
+    std::string omo = sprite_mesh(picture, name, {}).omo;
+    return omo.empty() ? nullptr : blob(omo);
 }
 
 bool same_picture(const RgbaImage& a, const RgbaImage& b) { return a.width == b.width && a.height == b.height && a.pixels == b.pixels; }
@@ -179,6 +182,16 @@ bool renew(Blob& mesh, const Blob& omt, const std::string& name, bool again, std
 }
 
 }  // namespace
+
+RgbaImage sprite_picture(const std::string& omt) { return composite(omt); }
+
+SpriteMesh sprite_mesh(const RgbaImage& picture, const std::string& name, const SpriteLayout& layout) {
+    const Mesh mesh = meshed(picture, layout);
+    co_sprite_mesh_info i{};
+    if (co_sprite_mesh_info_get(mesh.get(), &i) != CO_OK) throw std::runtime_error(co_last_error());
+    return {i.opaque_pixels, i.quad_count, i.triangle_count, i.vertex_count, std::to_array(i.dir_quads), std::to_array(i.bounds_min), std::to_array(i.bounds_max),
+            i.quad_count > 0 ? omo_of(mesh, picture, name) : std::string()};
+}
 
 Blob sprite_mesh(const std::string& omt, const std::string& name) { return mesh_of(composite(omt), name); }
 

@@ -50,10 +50,10 @@ std::vector<std::string> textures_shown(const fx::omfx::Document& d) {
 }
 
 // Throws for one that cannot be read; nothing when there is none.
-std::optional<cenda::omformat::RgbaImage> picture_of(const std::string& name, const fx::omfx::Document& d, const fs::path& folder) {
+std::optional<cenda::omformat::RgbaImage> picture_of(const std::string& name, const fx::omfx::Document& d, const std::optional<fs::path>& folder) {
     const auto embedded = std::ranges::find(d.sprites, name, &fx::omfx::EmbeddedSprite::name);
     if (embedded != d.sprites.end()) return fx::omfx::decode_sprite(*embedded);
-    const fs::path file = fx::sprite_file(name, folder);
+    const fs::path file = folder ? fx::sprite_file(name, *folder) : fs::path();
     std::error_code ec;
     const auto bytes = !file.empty() && fs::is_regular_file(file, ec) ? read_file(file) : std::nullopt;
     if (!bytes) return std::nullopt;
@@ -84,7 +84,7 @@ FxView::~FxView() {
     glDeleteProgram(floor_);
 }
 
-void FxView::use_sprites(const std::shared_ptr<const fx::omfx::Document>& d, const fs::path& folder, bool reload) {
+void FxView::use_sprites(const std::shared_ptr<const fx::omfx::Document>& d, const std::optional<fs::path>& folder, bool reload) {
     if (looked_ && !reload && d == sprites_of_ && folder == sprites_from_) return;
     std::vector<std::string> names = textures_shown(*d);
     const bool same = looked_ && names == names_ && folder == sprites_from_ && sprites_of_->sprites == d->sprites;
@@ -200,7 +200,7 @@ void FxView::draw_floor(const Mat4& view_projection) {
     glUseProgram(0);
 }
 
-void FxView::render(fx::Player& player, int width, int height) {
+void FxView::render(std::shared_ptr<mfx_system> system, bool floor, int width, int height) {
     if (width < 8 || height < 8) return;
     resize(width, height);
     const Vec3 eye{static_cast<float>(std::sin(static_cast<double>(look.yaw)) * std::cos(static_cast<double>(look.pitch))) * look.distance + look.target[0],
@@ -208,8 +208,8 @@ void FxView::render(fx::Player& player, int width, int height) {
                    static_cast<float>(std::cos(static_cast<double>(look.yaw)) * std::cos(static_cast<double>(look.pitch))) * look.distance + look.target[2]};
     const Mat4 view = look_at(eye, look.target, {0, 1, 0});
     const Mat4 projection = perspective(kFov, static_cast<float>(width) / static_cast<float>(height), 0.05f, 400);
-    if (drawn_ != player.particles()) floor_told_.reset();
-    drawn_ = player.particles();
+    if (drawn_ != system) floor_told_.reset();
+    drawn_ = std::move(system);
     mfx_system* const particles = drawn_.get();
     check(mfx_system_viewer(particles, static_cast<double>(eye[0]), static_cast<double>(eye[1]), static_cast<double>(eye[2])));
     check(mfx_system_sprites(particles, sprites_.get()));
@@ -223,7 +223,7 @@ void FxView::render(fx::Player& player, int width, int height) {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LESS);
-    if (player.floor()) draw_floor(product(projection, view));
+    if (floor) draw_floor(product(projection, view));
     if (soft) {
         glBindFramebuffer(GL_READ_FRAMEBUFFER, frame_);
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, depth_copy_frame_);
@@ -240,18 +240,18 @@ void FxView::render(fx::Player& player, int width, int height) {
     f.sprites = sprite_texture_;
     check(mfx_renderer_prepare(renderer_.get(), particles, &f));
     if (check(mfx_renderer_begin(renderer_.get(), MFX_DRAW_ALL, f.depth)) > 0) check(mfx_renderer_end(renderer_.get()));
-    tell_floor(player);
+    tell_floor(floor);
     glDisable(GL_DEPTH_TEST);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
 // Effects on the graphics card cannot ask the player's collider: they get the floor as ground of height 0.
-void FxView::tell_floor(const fx::Player& player) {
-    if (floor_told_ == player.floor() || stats().gpu == 0) return;
+void FxView::tell_floor(bool floor) {
+    if (floor_told_ == floor || stats().gpu == 0) return;
     constexpr int size = kGroundHalf * 2;
     const std::vector<float> ground(static_cast<std::size_t>(size) * size);
-    check(mfx_renderer_ground(renderer_.get(), -kGroundHalf, -kGroundHalf, 1, size, size, player.floor() ? ground.data() : nullptr));
-    floor_told_ = player.floor();
+    check(mfx_renderer_ground(renderer_.get(), -kGroundHalf, -kGroundHalf, 1, size, size, floor ? ground.data() : nullptr));
+    floor_told_ = floor;
 }
 
 mfx_renderer_info FxView::stats() const {

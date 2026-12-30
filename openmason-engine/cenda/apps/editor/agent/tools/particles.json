@@ -1,0 +1,412 @@
+{
+  "id": "particles",
+  "summary": "Particle FX (.omfx): edit, simulate, capture, export",
+  "tools": [
+    {
+      "name": "fx_presets",
+      "description": "Built-in FX systems and effects (fx_new preset), and registered export containers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "fx_new",
+      "description": "New in-memory FX document (.omfx v2) 'id', copied from 'preset'. Guide: describe_api topic:'particles'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "System name / document id"
+          },
+          "preset": {
+            "type": "string",
+            "description": "Preset name (fx_presets)"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "fx_open",
+      "description": "Open an .omfx: v2 as one document; a v1 library migrates to one document per effect.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File (absolute or project:/exports:/target: path)"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "fx_documents",
+      "description": "Open FX documents: id, file, dirty, emitters.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "fx_get",
+      "description": "A document as its system.json (fx_set's shape), or one 'section' (emitters, light, effect:<name>...), plus sprites and game data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Document (omit when one is open)"
+          },
+          "section": {
+            "type": "string",
+            "description": "One section only"
+          }
+        }
+      }
+    },
+    {
+      "name": "fx_set",
+      "description": "Edit atomically (one undo step). effects/emitters/parameters upsert by name ('rename' fixes references); remove:{section:[names]}; other sections replace whole.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Document (omit when one is open)"
+          },
+          "effects": {
+            "type": "array",
+            "description": "Effect patches {name, ...members, rename?}",
+            "items": {
+              "type": "object"
+            }
+          },
+          "emitters": {
+            "type": "array",
+            "description": "Emitter patches {name, ...members, rename?}",
+            "items": {
+              "type": "object"
+            }
+          },
+          "parameters": {
+            "type": "array",
+            "description": "Parameter patches {name, type, default, rename?}",
+            "items": {
+              "type": "object"
+            }
+          },
+          "remove": {
+            "type": "object",
+            "description": "Names to drop per section"
+          },
+          "bindings": {
+            "type": "array",
+            "description": "Whole bindings section",
+            "items": {
+              "type": "object"
+            }
+          },
+          "events": {
+            "type": "array",
+            "description": "Whole events section",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cues": {
+            "type": "array",
+            "description": "Whole cues section",
+            "items": {
+              "type": "object"
+            }
+          },
+          "sounds": {
+            "type": "array",
+            "description": "Whole sounds section",
+            "items": {
+              "type": "object"
+            }
+          },
+          "light": {
+            "type": "object",
+            "description": "The light (null removes)"
+          },
+          "author": {
+            "type": "string",
+            "description": "Author"
+          },
+          "extensions": {
+            "type": "object",
+            "description": "Game data {\"ns:name\": value | null}"
+          }
+        }
+      }
+    },
+    {
+      "name": "fx_sprite",
+      "description": "Embed a PNG/OMT file as the sprite for texture 'name' (an effect with sprite:'texture' lists it in 'textures'), replacing one of that name; or remove:true.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Document (omit when one is open)"
+          },
+          "name": {
+            "type": "string",
+            "description": "Texture name"
+          },
+          "path": {
+            "type": "string",
+            "description": "Image file"
+          },
+          "remove": {
+            "type": "boolean",
+            "description": "Remove the sprite instead"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "fx_undo",
+      "description": "Undo (or redo:true) the last fx_set / fx_sprite of a document.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Document (omit when one is open)"
+          },
+          "redo": {
+            "type": "boolean",
+            "description": "Redo instead"
+          }
+        }
+      }
+    },
+    {
+      "name": "fx_simulate",
+      "description": "Run a document headlessly in the engine FX runtime: live counts per effect over time, bounds, light, host events, sounds, warnings. Floor at y=0 unless no_floor.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Document (omit when one is open)"
+          },
+          "seconds": {
+            "type": "number",
+            "description": "Simulated seconds (default 3 simulate / 1 capture, max 120)"
+          },
+          "params": {
+            "type": "object",
+            "description": "Parameter values {name: number | [x,y,z] | '#RRGGBBAA'}"
+          },
+          "raise": {
+            "type": "array",
+            "description": "Custom events [{t, name}]",
+            "items": {
+              "type": "object"
+            }
+          },
+          "stop_at": {
+            "type": "number",
+            "description": "Stop the instance at this time"
+          },
+          "stop_fade": {
+            "type": "number",
+            "description": "Stop fade seconds"
+          },
+          "at": {
+            "type": "array",
+            "description": "Instance position (default origin)",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "floor": {
+            "type": "number",
+            "description": "Floor height (default 0)"
+          },
+          "no_floor": {
+            "type": "boolean",
+            "description": "No floor"
+          },
+          "seed": {
+            "type": "integer",
+            "description": "Random seed (default 1)"
+          },
+          "samples": {
+            "type": "integer",
+            "description": "Timeline samples (default 8)"
+          }
+        }
+      }
+    },
+    {
+      "name": "fx_capture",
+      "description": "PNG of a document after 'seconds' (fx_simulate options), drawn by the engine renderer; auto-framed unless yaw/pitch/distance/target.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Document (omit when one is open)"
+          },
+          "seconds": {
+            "type": "number",
+            "description": "Simulated seconds (default 3 simulate / 1 capture, max 120)"
+          },
+          "params": {
+            "type": "object",
+            "description": "Parameter values {name: number | [x,y,z] | '#RRGGBBAA'}"
+          },
+          "raise": {
+            "type": "array",
+            "description": "Custom events [{t, name}]",
+            "items": {
+              "type": "object"
+            }
+          },
+          "stop_at": {
+            "type": "number",
+            "description": "Stop the instance at this time"
+          },
+          "stop_fade": {
+            "type": "number",
+            "description": "Stop fade seconds"
+          },
+          "at": {
+            "type": "array",
+            "description": "Instance position (default origin)",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "floor": {
+            "type": "number",
+            "description": "Floor height (default 0)"
+          },
+          "no_floor": {
+            "type": "boolean",
+            "description": "No floor"
+          },
+          "seed": {
+            "type": "integer",
+            "description": "Random seed (default 1)"
+          },
+          "size": {
+            "type": "integer",
+            "description": "Image size px (128..1024, default 512)"
+          },
+          "yaw": {
+            "type": "number",
+            "description": "Orbit yaw, radians"
+          },
+          "pitch": {
+            "type": "number",
+            "description": "Orbit pitch, radians"
+          },
+          "distance": {
+            "type": "number",
+            "description": "Camera distance, blocks"
+          },
+          "target": {
+            "type": "array",
+            "description": "Look-at point",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "fx_save",
+      "description": "Save as .omfx v2: its own file, else 'path' (bare name -> project Particles/), or prompt:true.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Document (omit when one is open)"
+          },
+          "path": {
+            "type": "string",
+            "description": "Target file"
+          },
+          "prompt": {
+            "type": "boolean",
+            "description": "Ask the user where"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Replace an existing file"
+          }
+        }
+      }
+    },
+    {
+      "name": "fx_export",
+      "description": "Export a document through a registered container (fx_presets exporters; omit when one game format is registered). Without path a game format deploys into the game target's asset folder.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Document (omit when one is open)"
+          },
+          "exporter": {
+            "type": "string",
+            "description": "Exporter id"
+          },
+          "path": {
+            "type": "string",
+            "description": "Target file"
+          },
+          "prompt": {
+            "type": "boolean",
+            "description": "Ask the user where"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Replace an existing file"
+          }
+        }
+      }
+    },
+    {
+      "name": "fx_close",
+      "description": "Close a document (unsaved changes need discard:true).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Document (omit when one is open)"
+          },
+          "discard": {
+            "type": "boolean",
+            "description": "Drop unsaved changes"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 // The C++ editor with its windows (apps/editor, OpenMason #7), worked like somebody would, without a desktop: GLFW's null
 // platform. Exit code 77 (skipped) where the machine has no OpenGL 3.3 to offer there.
 
+#include "app/agent/agents.hpp"
 #include "app/asset/form_ui.hpp"
 #include "app/asset/object_picker.hpp"
 #include "app/asset/sound_preview.hpp"
@@ -70,11 +71,18 @@ struct TempFolder {
     }
 };
 
+// The assistant asks its server whether it is there: in tests nobody's own, but a port without one.
+const AppPaths& offline(const AppPaths& paths) {
+    const fs::path file = paths.config / "assistant.properties";
+    if (!fs::exists(file)) CHECK(write_file(file, "assistant.endpoint=http\\://127.0.0.1\\:9/v1\n"));
+    return paths;
+}
+
 // The editor, and hands to use it with: widgets are pressed by their label in the window that holds them.
 class Session {
 public:
     Session(const AppPaths& paths, Window& window, const std::vector<fs::path>& plugins = {fs::path(MASON_EDITOR_FIXTURES) / "plugins"})
-        : window_(window.handle()), ui_(window.handle(), paths.config / "layout.ini"), editor(paths, plugins, &window) {
+        : window_(window.handle()), ui_(window.handle(), paths.config / "layout.ini"), editor(offline(paths), plugins, &window) {
         ImGui::GetIO().ConfigInputTrickleEventQueue = false;
         editor.start();
         frames(3);
@@ -377,7 +385,7 @@ void hub(const AppPaths& paths, Window& window) {
         return list.entries().size();
     };
     const std::size_t before_empty = project_count();
-    s.press("##hub-body", {"template:blank"});
+    s.press("##hub-body", {"template:blank-template"});
     s.frames(40, 0.05f);
     CHECK(Session::window("##hub-panel"));
     s.press("##hub-panel", {"##name"});
@@ -2189,6 +2197,7 @@ void animations(const AppPaths& paths, Window& window) {
 #include "editor_ui_mesh.inc"
 #include "editor_ui_rig.inc"
 #include "editor_ui_scene.inc"
+#include "editor_ui_assistant.inc"
 #include "editor_ui_texture.inc"
 #include "editor_ui_fx.inc"
 #include "editor_ui_uidoc_tree.inc"
@@ -2554,6 +2563,7 @@ int main(int argc, char** argv) {
         if (wanted("models")) models(paths, window);
         if (wanted("rigging")) rigging(paths, window);
         if (wanted("scenes")) scenes(paths, window);
+        if (wanted("assistant")) assistant_panel(paths, window);
         if (wanted("textures")) textures(paths, window);
         if (wanted("texture_panels")) texture_panels(paths, window);
         if (wanted("texture_color")) texture_color(paths, window);

@@ -22,6 +22,7 @@
 
 namespace mason::editor {
 
+class Agents;
 class Window;
 
 class Editor {
@@ -69,8 +70,11 @@ public:
     const GameTargets& targets() const { return targets_; }
     const ProjectSession& session() const { return session_; }
     bool in_hub() const { return in_hub_; }
+    void leave_hub() { in_hub_ = false; }
+    Agents& agents() { return *agents_; }
 
 private:
+    friend class Agents;
     void register_core();
     void register_model_commands();
     void register_texture_commands();
@@ -154,6 +158,7 @@ private:
     std::optional<SessionState> recorded_session_;  // when the project was opened or saved
     std::vector<std::string> not_saved_;            // UI documents the last save of the project had to leave out
     double status_until_ = 0;
+    std::unique_ptr<Agents> agents_;  // the last: its tools use all of this
 };
 
 }  // namespace mason::editor

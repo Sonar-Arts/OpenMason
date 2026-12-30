@@ -1,0 +1,932 @@
+{
+  "id": "texture.editor",
+  "summary": "Texture editor: canvas pixels, shapes, layers, palettes, projects",
+  "tools": [
+    {
+      "name": "tex_get_canvas_info",
+      "description": "Get the texture editor canvas info: dimensions, layer count, active layer, undo/redo availability.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        }
+      }
+    },
+    {
+      "name": "tex_get_region",
+      "description": "Read a rectangular region of the active layer as a flat [r,g,b,a, ...] array, row-major from (x,y). Use w=h=1 for a single pixel.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "description": "Origin X"
+          },
+          "y": {
+            "type": "integer",
+            "description": "Origin Y"
+          },
+          "w": {
+            "type": "integer",
+            "description": "Width in pixels"
+          },
+          "h": {
+            "type": "integer",
+            "description": "Height in pixels"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "w",
+          "h"
+        ]
+      }
+    },
+    {
+      "name": "tex_list_layers",
+      "description": "List all layers in the texture project (index, name, visibility, opacity, active flag).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        }
+      }
+    },
+    {
+      "name": "canvas_capture",
+      "description": "Capture the texture editor canvas as a PNG image — the visible layer composite, or one layer via 'layer'. Nearest-neighbor upscaled by a whole factor toward max_size (default 1024, range 64-2048); small canvases always get at least 40 px per texel (a 32x32 sprite comes back ~1280 px) so every texel spans several vision patches. Transparent texels show a fine grey checkerboard (half-texel cells - a painted grey texel is uniform), not black. grid:true adds texel lines, a blue line every 8 texels and x (top) / y (left) rulers: capture plain to judge the overall shape, then with grid:true to read off exact coordinates of texels to fix. Requires a texture to be open.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "max_size": {
+            "type": "integer",
+            "description": "Longest-side pixel target, 64-2048 (default 1024; small canvases are raised to 40 px/texel)"
+          },
+          "layer": {
+            "type": "integer",
+            "description": "Optional layer index; omit for the visible composite"
+          },
+          "grid": {
+            "type": "boolean",
+            "description": "Overlay texel grid + coordinate rulers (default false)"
+          },
+          "background": {
+            "type": "string",
+            "description": "Transparent texels: 'checker' (default), 'transparent' (keep alpha; many vision models then see black) or '#rrggbb'"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        }
+      }
+    },
+    {
+      "name": "tex_set_pixels",
+      "description": "Per-pixel write (single or bulk) to the active layer. 'pixels' is a flat int array [x,y,r,g,b,a, x,y,r,g,b,a, ...] (6 values per pixel), one undo step. For multi-step painting (shapes, flood fill, noise, layers) use om.canvas via run_lua_script.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pixels": {
+            "type": "array",
+            "description": "Flat [x,y,r,g,b,a, ...] array, 6 ints per pixel",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        },
+        "required": [
+          "pixels"
+        ]
+      }
+    },
+    {
+      "name": "tex_fill",
+      "description": "Fill with a solid RGBA color: the whole active layer, or just 'rect' [x,y,w,h] when given. color [0,0,0,0] clears to transparent. For shapes/flood fill/noise/layers use om.canvas via run_lua_script.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "array",
+            "description": "RGBA [r,g,b,a], each 0..255",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "rect": {
+            "type": "array",
+            "description": "Optional [x,y,w,h] rectangle; omit to fill the whole layer",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        },
+        "required": [
+          "color"
+        ]
+      }
+    },
+    {
+      "name": "tex_resize_face_texture",
+      "description": "Resize the GPU texture of the face currently open in the texture editor. Nearest-neighbor rescale, UVs unchanged (normalized within material). Requires a face region to be active (open a face for editing first). Width/height clamped to [1, 1024].",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "integer",
+            "description": "New texture width in pixels"
+          },
+          "height": {
+            "type": "integer",
+            "description": "New texture height in pixels"
+          }
+        },
+        "required": [
+          "width",
+          "height"
+        ]
+      }
+    },
+    {
+      "name": "tex_editor_status",
+      "description": "Texture editor status: open?, document tabs (id, title, face|texture, path, dirty, size, face id) and the active one; for it: face session (material, UV region px), canvas, tool, symmetry, selection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "tex_open_editor",
+      "description": "Open a texture as a document tab. face_id: that model face (material created, pixels loaded, masked to the face, live preview on the model); an open face tab is just focused. width+height: new untitled tab. Neither: the active tab (new 16x16 one if none). The tab becomes active; tex_* tools target the active tab unless given 'document'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "face_id": {
+            "type": "integer",
+            "description": "Model face to edit (see model_face_list_textures)"
+          },
+          "width": {
+            "type": "integer",
+            "description": "Standalone canvas width (with height)"
+          },
+          "height": {
+            "type": "integer",
+            "description": "Standalone canvas height (with width)"
+          }
+        }
+      }
+    },
+    {
+      "name": "tex_close_document",
+      "description": "Close a document tab (default: active). A face tab flushes to the model and saves it. An unsaved texture needs save=true (saved like tex_save_project, closed only if that succeeds) or discard=true.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "With save: target .omt path"
+          },
+          "save": {
+            "type": "boolean",
+            "description": "Save unsaved changes first, then close"
+          },
+          "discard": {
+            "type": "boolean",
+            "description": "Close even with unsaved changes, dropping them"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        }
+      }
+    },
+    {
+      "name": "tex_flush",
+      "description": "Push pending canvas edits to the face's GPU texture now (keeps the tab open). Use before viewport_capture to see edits on the model.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "tex_load_project",
+      "description": "Open a .omt texture project (layers + palette) as a document tab; a tab already showing that file is focused instead (its edits kept).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Absolute .omt path"
+          }
+        },
+        "required": [
+          "file_path"
+        ]
+      }
+    },
+    {
+      "name": "tex_save_project",
+      "description": "Save a document tab as a .omt. Without file_path: re-save its .omt, or ask in the Save Sheet. Paths must be in a writable root (save_targets).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Target .omt path: absolute, project:<rel>, or a bare name"
+          },
+          "prompt": {
+            "type": "boolean",
+            "description": "Always ask the user in the in-app Save Sheet"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Acknowledge replacing an existing file"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        }
+      }
+    },
+    {
+      "name": "tex_layer_add",
+      "description": "Add an empty layer on top (becomes active). One undo step. Returns the layer list.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Layer name (default 'Layer N')"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        }
+      }
+    },
+    {
+      "name": "tex_layer_remove",
+      "description": "Remove the layer at index (refuses to remove the last layer). One undo step.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "description": "Layer index"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        },
+        "required": [
+          "index"
+        ]
+      }
+    },
+    {
+      "name": "tex_layer_duplicate",
+      "description": "Duplicate the layer at index (copy inserted above it). One undo step.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "description": "Layer index"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        },
+        "required": [
+          "index"
+        ]
+      }
+    },
+    {
+      "name": "tex_layer_move",
+      "description": "Reorder: move the layer at 'from' to position 'to' (0 = bottom). One undo step.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "integer",
+            "description": "Current index"
+          },
+          "to": {
+            "type": "integer",
+            "description": "Target index"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      }
+    },
+    {
+      "name": "tex_layer_set",
+      "description": "Update a layer's name / visibility / opacity (0..1) and/or make it the active paint target. Layers composite bottom→top with straight alpha-over (no blend modes). One undo step.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "description": "Layer index"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Make this the active layer"
+          },
+          "visible": {
+            "type": "boolean",
+            "description": "Show/hide"
+          },
+          "name": {
+            "type": "string",
+            "description": "Rename"
+          },
+          "opacity": {
+            "type": "number",
+            "description": "0..1"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        },
+        "required": [
+          "index"
+        ]
+      }
+    },
+    {
+      "name": "tex_layer_merge_down",
+      "description": "Merge layer 'index' onto the layer below it (alpha-over at its opacity) and remove it. One undo step.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "description": "Layer index (>= 1)"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        },
+        "required": [
+          "index"
+        ]
+      }
+    },
+    {
+      "name": "tex_line",
+      "description": "1-px Bresenham line from (x0,y0) to (x1,y1) on the active layer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "array",
+            "description": "RGBA [r,g,b,a], each 0..255",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "x0": {
+            "type": "integer",
+            "description": "Start X"
+          },
+          "y0": {
+            "type": "integer",
+            "description": "Start Y"
+          },
+          "x1": {
+            "type": "integer",
+            "description": "End X"
+          },
+          "y1": {
+            "type": "integer",
+            "description": "End Y"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        },
+        "required": [
+          "x0",
+          "y0",
+          "x1",
+          "y1",
+          "color"
+        ]
+      }
+    },
+    {
+      "name": "tex_rect",
+      "description": "Rectangle [x,y,w,h] on the active layer — filled, or a 1-px outline (filled=false).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "array",
+            "description": "RGBA [r,g,b,a], each 0..255",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "rect": {
+            "type": "array",
+            "description": "[x,y,w,h]",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "filled": {
+            "type": "boolean",
+            "description": "Fill (default true) or outline only"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        },
+        "required": [
+          "rect",
+          "color"
+        ]
+      }
+    },
+    {
+      "name": "tex_ellipse",
+      "description": "Ellipse inscribed in [x,y,w,h] on the active layer — filled, or a 1-px ring.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "array",
+            "description": "RGBA [r,g,b,a], each 0..255",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "rect": {
+            "type": "array",
+            "description": "Bounding box [x,y,w,h]",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "filled": {
+            "type": "boolean",
+            "description": "Fill (default true) or ring only"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        },
+        "required": [
+          "rect",
+          "color"
+        ]
+      }
+    },
+    {
+      "name": "tex_flood",
+      "description": "4-connected flood fill from (x,y) on the active layer; the face mask and selection bound the fill exactly like the bucket tool.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "array",
+            "description": "RGBA [r,g,b,a], each 0..255",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "x": {
+            "type": "integer",
+            "description": "Seed X"
+          },
+          "y": {
+            "type": "integer",
+            "description": "Seed Y"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "color"
+        ]
+      }
+    },
+    {
+      "name": "tex_noise",
+      "description": "Apply the editor's procedural noise filter to the active layer (honours the selection). Noise perturbs existing RGB and keeps alpha — fill first; noise on transparent pixels does nothing. strength 0..1, scale >= 0.1 (bigger = larger blobs), gradient=true for smooth ramps, blur/spread/edge_softness 0..1 diffusion, octaves 1..8.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "generator": {
+            "type": "string",
+            "description": "Noise type (default simplex)",
+            "enum": [
+              "simplex",
+              "value",
+              "white"
+            ]
+          },
+          "seed": {
+            "type": "integer",
+            "description": "Seed (default 0)"
+          },
+          "strength": {
+            "type": "number",
+            "description": "0..1 (default 0.3)"
+          },
+          "scale": {
+            "type": "number",
+            "description": ">= 0.1 (default 4)"
+          },
+          "gradient": {
+            "type": "boolean",
+            "description": "Smooth gradient instead of per-pixel (default false)"
+          },
+          "blur": {
+            "type": "number",
+            "description": "0..1 (default 0)"
+          },
+          "octaves": {
+            "type": "integer",
+            "description": "1..8 (default 1)"
+          },
+          "spread": {
+            "type": "number",
+            "description": "0..1 (default 0.5)"
+          },
+          "edge_softness": {
+            "type": "number",
+            "description": "0..1 (default 0)"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        }
+      }
+    },
+    {
+      "name": "tex_outline",
+      "description": "Auto-outline the active layer's opaque silhouette. inside=false (default) grows a 1-px border into transparent neighbours; inside=true recolours the silhouette's own edge row. Without 'color' each outline pixel is a darker, cooler shade of its neighbour (never flat black) — the standard pixel-art outline rule.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inside": {
+            "type": "boolean",
+            "description": "Inner outline instead of outer (default false)"
+          },
+          "color": {
+            "type": "array",
+            "description": "Optional fixed RGBA outline colour",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        }
+      }
+    },
+    {
+      "name": "tex_paint_grid",
+      "description": "Paint pixel art from text: 'rows' is a list of equal-length glyph strings, 'legend' maps each glyph to a colour ('#rrggbb', '#rrggbbaa' or 'r,g,b[,a]'). '.' leaves a pixel untouched (or clears it when clear_dots=true), ' ' always skips. Placed with its top-left at (x,y). Inverse of tex_describe — describe, edit the text, paint it back. One undo step.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "description": "Glyph rows, top to bottom",
+            "items": {
+              "type": "string"
+            }
+          },
+          "legend": {
+            "type": "object",
+            "description": "glyph → colour",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "x": {
+            "type": "integer",
+            "description": "Left edge (default 0)"
+          },
+          "y": {
+            "type": "integer",
+            "description": "Top edge (default 0)"
+          },
+          "clear_dots": {
+            "type": "boolean",
+            "description": "'.' writes transparent instead of skipping (default false)"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        },
+        "required": [
+          "rows",
+          "legend"
+        ]
+      }
+    },
+    {
+      "name": "tex_set_selection",
+      "description": "Set a rectangular selection [x,y,w,h] that constrains every later paint op (fill, noise, flood, grid...), or clear it by omitting rect.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rect": {
+            "type": "array",
+            "description": "[x,y,w,h]; omit to clear",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        }
+      }
+    },
+    {
+      "name": "tex_set_symmetry",
+      "description": "Configure the mirror-painting symmetry of the brush tools (tex_* drawing ops are not mirrored): mode none|horizontal|vertical|quadrant, axis offsets in px from centre, and axis-line display.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "Symmetry mode",
+            "enum": [
+              "none",
+              "horizontal",
+              "vertical",
+              "quadrant"
+            ]
+          },
+          "offset_x": {
+            "type": "integer",
+            "description": "Vertical axis offset from centre (px)"
+          },
+          "offset_y": {
+            "type": "integer",
+            "description": "Horizontal axis offset from centre (px)"
+          },
+          "show_axes": {
+            "type": "boolean",
+            "description": "Draw axis guide lines"
+          }
+        }
+      }
+    },
+    {
+      "name": "tex_set_tool",
+      "description": "Select the current tool (Pencil, Eraser, Fill, Line, Shapes, Color Picker, selection tools...) and/or the current paint colour. Omit both to just read the tool state. MCP drawing itself uses tex_* ops directly.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string",
+            "description": "Tool name (case-insensitive); see availableTools in the result"
+          },
+          "color": {
+            "type": "array",
+            "description": "Current paint colour RGBA",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "tex_describe",
+      "description": "Read pixel art as TEXT for models without vision: a glyph grid with row/column rulers (one glyph per colour, '.' = transparent), a legend (glyph → hex, rough colour name, pixel count/%), the opaque bounding box, left-right / top-bottom mirror-symmetry scores, orphan pixels (opaque with no 4-neighbour — reads as dirt), and optional per-row run-lengths (glyph@x0-x1) for exact coordinates, and hex=true for exact per-pixel hex rows (shading/ramp inspection). tolerance merges near shades (e.g. 24 collapses noise speckle) so the structure stays legible; max_colors caps glyphs (rest merge to nearest). Default: active layer; layer=-1 for the visible composite. Far cheaper than tex_get_region.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rect": {
+            "type": "array",
+            "description": "Sub-rectangle [x,y,w,h]; omit for the whole image",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "tolerance": {
+            "type": "integer",
+            "description": "Merge colours within this RGB distance into one glyph (default 0)"
+          },
+          "max_colors": {
+            "type": "integer",
+            "description": "Max glyphs, 1-76 (default all)"
+          },
+          "alpha_threshold": {
+            "type": "integer",
+            "description": "Alpha below this counts as transparent (default 8)"
+          },
+          "rle": {
+            "type": "boolean",
+            "description": "Also emit per-row run-lengths (default false)"
+          },
+          "hex": {
+            "type": "boolean",
+            "description": "Also emit hexRows: exact per-pixel hex (rrggbb[aa], '......' = transparent), unaffected by tolerance — for judging shading/ramps (default false)"
+          },
+          "rulers": {
+            "type": "boolean",
+            "description": "Row/column coordinate rulers on the grid (default true)"
+          },
+          "layer": {
+            "type": "integer",
+            "description": "Layer index; -1 = visible composite; omit = active layer"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        }
+      }
+    },
+    {
+      "name": "tex_export_png",
+      "description": "Flatten visible layers and export a PNG. file_path: absolute, exports:<rel>, project:<rel> or a bare name (lands in the exports root); omit to ask the user in the Save Sheet.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Target .png path"
+          },
+          "prompt": {
+            "type": "boolean",
+            "description": "Always ask the user in the in-app Save Sheet"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Acknowledge replacing an existing file"
+          },
+          "document": {
+            "type": "string",
+            "description": "Document id; default: active tab"
+          }
+        }
+      }
+    },
+    {
+      "name": "tex_palette_list",
+      "description": "List the texture editor's saved palettes (the user's swatches): each palette's name and swatches as hex (#rrggbb[aa]), plus the active one. Reuse these colours in tex_* calls to match the user's palette.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "tex_palette_create",
+      "description": "Create a named palette and make it active (shown in the UI live). 'colors' seeds it ('#rrggbb', '#rrggbbaa' or 'r,g,b[,a]', duplicates dropped; [] = empty); omit for the DB32 default. Fails if the name exists.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Palette name"
+          },
+          "colors": {
+            "type": "array",
+            "description": "Initial swatches; omit for DB32",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "tex_palette_switch",
+      "description": "Make the named palette the active one in the color panel / palette strip.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Palette name"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "tex_palette_add_swatches",
+      "description": "Append colours ('#rrggbb', '#rrggbbaa' or 'r,g,b[,a]') to the active palette; colours already in it are skipped and reported.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "colors": {
+            "type": "array",
+            "description": "Swatches to append",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "colors"
+        ]
+      }
+    },
+    {
+      "name": "tex_palette_remove_swatch",
+      "description": "Remove a swatch from the active palette: by 'index', or every swatch equal to 'color'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "description": "Swatch index (see tex_palette_list)"
+          },
+          "color": {
+            "type": "string",
+            "description": "Colour to remove ('#rrggbb', '#rrggbbaa' or 'r,g,b[,a]')"
+          }
+        }
+      }
+    },
+    {
+      "name": "tex_palette_delete",
+      "description": "Delete a palette (default: the active one; the first remaining becomes active). The last palette can't be deleted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Palette name; omit for the active one"
+          }
+        }
+      }
+    }
+  ]
+}

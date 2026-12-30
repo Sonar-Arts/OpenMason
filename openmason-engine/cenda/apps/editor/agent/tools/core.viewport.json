@@ -1,0 +1,370 @@
+{
+  "id": "core.viewport",
+  "summary": "Viewport camera, gizmo, previews and screenshots (viewport_capture)",
+  "tools": [
+    {
+      "name": "viewport_capture",
+      "description": "Capture the 3D viewport's last rendered frame (current camera view) as a PNG image - use it to visually verify the model between edits. Downscaled so the longest side is max_size (default 1024, range 64-2048); the source resolution is capped by the on-screen viewport panel size. Aim the camera first with viewport_camera_* (scene) or viewport_preview (tabs). view: scene, animation or animgraph. Tabs: width/height = render size; frames (indices) or times (s) = one labelled contact sheet of those clip frames.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "max_size": {
+            "type": "integer",
+            "description": "Longest-side pixel cap, 64-2048 (default 1024)"
+          },
+          "view": {
+            "type": "string",
+            "description": "Default scene",
+            "enum": [
+              "scene",
+              "animation",
+              "animgraph"
+            ]
+          },
+          "width": {
+            "type": "integer",
+            "description": "Tab render width"
+          },
+          "height": {
+            "type": "integer",
+            "description": "Tab render height"
+          },
+          "frames": {
+            "type": "array",
+            "description": "Sheet frame indices",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "times": {
+            "type": "array",
+            "description": "Sheet times (s)",
+            "items": {
+              "type": "number"
+            }
+          },
+          "columns": {
+            "type": "integer",
+            "description": "Sheet columns"
+          }
+        }
+      }
+    },
+    {
+      "name": "viewport_preview",
+      "description": "A tab preview's own orbit camera (not the Scene's) and display; omitted fields kept, view only. yaw/pitch as viewport_camera_set (front = yaw 180); frame re-centres first. animation only: hide_parts / hide_groups replace the hidden sets ([] = none). Returns the state plus parts, groups, time, duration, fps.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string",
+            "description": "Tab preview",
+            "enum": [
+              "animation",
+              "animgraph"
+            ]
+          },
+          "target": {
+            "type": "array",
+            "description": "Orbit centre [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "distance": {
+            "type": "number",
+            "description": "0.05-80"
+          },
+          "yaw": {
+            "type": "number",
+            "description": "Degrees"
+          },
+          "pitch": {
+            "type": "number",
+            "description": "Degrees"
+          },
+          "frame": {
+            "type": "boolean",
+            "description": "Re-centre"
+          },
+          "hide_parts": {
+            "type": "array",
+            "description": "Part names/ids",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hide_groups": {
+            "type": "array",
+            "description": "Vertex groups",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mesh": {
+            "type": "boolean",
+            "description": "Mesh"
+          },
+          "skeleton": {
+            "type": "boolean",
+            "description": "Skeleton"
+          }
+        },
+        "required": [
+          "view"
+        ]
+      }
+    },
+    {
+      "name": "viewport_eyes",
+      "description": "First person from the character's eyes in a tab preview (arms only, engine lens). yaw +left, pitch +up; omitted fields kept. View only; see viewport_capture {view}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string",
+            "description": "Tab preview",
+            "enum": [
+              "animation",
+              "animgraph"
+            ]
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "On/off"
+          },
+          "yaw": {
+            "type": "number",
+            "description": "Degrees"
+          },
+          "pitch": {
+            "type": "number",
+            "description": "Degrees, -89..89"
+          },
+          "fov": {
+            "type": "number",
+            "description": "20-120 (70)"
+          },
+          "arms_follow_look": {
+            "type": "boolean",
+            "description": "Default true"
+          }
+        },
+        "required": [
+          "view"
+        ]
+      }
+    },
+    {
+      "name": "viewport_held",
+      "description": "Item in the character's hand in a tab preview (Eyes view too), on its game grip. item: \"provider:id\" or id, \"\" = empty; omitted = read. list:true adds every holdable id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string",
+            "description": "Tab preview",
+            "enum": [
+              "animation",
+              "animgraph"
+            ]
+          },
+          "item": {
+            "type": "string",
+            "description": "Item id"
+          },
+          "list": {
+            "type": "boolean",
+            "description": "Add items"
+          }
+        },
+        "required": [
+          "view"
+        ]
+      }
+    },
+    {
+      "name": "viewport_camera_get",
+      "description": "Current viewport camera (read-only). Returns {mode, target, distance, yaw, pitch, fov, eye, forward, aspect, model_transform_identity}. Orbit camera, Y up, degrees: eye = target + distance * (cos(pitch) sin(yaw), sin(pitch), cos(pitch) cos(yaw)); yaw 0 = camera on +Z looking -Z. Models face -Z (right hand +X), so their front is yaw 180. Units = model space (as part/bone tools report) while model_transform_identity is true.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "viewport_camera_set",
+      "description": "Move the viewport camera; omitted fields keep their value. Snaps at once (the next viewport_capture shows it); view only, no undo. eye [x,y,z] = put the camera there looking at target (replaces distance/yaw/pitch). Clamped like the UI: distance 0.05-100, pitch -89..89, fov 10-120; 'clamped' lists adjusted fields. Returns the camera state (fields and axes: viewport_camera_get).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "array",
+            "description": "Orbit centre [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "distance": {
+            "type": "number",
+            "description": "Eye-to-target distance"
+          },
+          "yaw": {
+            "type": "number",
+            "description": "Degrees"
+          },
+          "pitch": {
+            "type": "number",
+            "description": "Degrees, + looks down from above"
+          },
+          "fov": {
+            "type": "number",
+            "description": "Vertical field of view, degrees"
+          },
+          "eye": {
+            "type": "array",
+            "description": "Camera position [x,y,z]; aims at target",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "viewport_camera_frame",
+      "description": "Aim the camera so a subject fills the view (no subject = all visible parts). Subjects unite: parts (ids or names), bone (its head-tail segment), box_min+box_max, point+radius. Direction: view preset (side of the model seen: front=yaw 180, back=0, right=90, left=270, top/bottom=pitch +-89, three_quarter=front-right above) or yaw/pitch (override the preset), else the current angles. margin scales the fit (default 1.15; < 1 crops in). Adds 'framed' {center, radius, min, max}; snaps, view only. Returns the camera state (fields and axes: viewport_camera_get).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "parts": {
+            "type": "array",
+            "description": "Part ids or names",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bone": {
+            "type": "string",
+            "description": "Bone id or name"
+          },
+          "box_min": {
+            "type": "array",
+            "description": "Box min corner [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "box_max": {
+            "type": "array",
+            "description": "Box max corner [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "point": {
+            "type": "array",
+            "description": "Point [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "radius": {
+            "type": "number",
+            "description": "Radius around point (default 0.25)"
+          },
+          "view": {
+            "type": "string",
+            "description": "View preset",
+            "enum": [
+              "front",
+              "back",
+              "left",
+              "right",
+              "top",
+              "bottom",
+              "three_quarter"
+            ]
+          },
+          "yaw": {
+            "type": "number",
+            "description": "Degrees"
+          },
+          "pitch": {
+            "type": "number",
+            "description": "Degrees"
+          },
+          "margin": {
+            "type": "number",
+            "description": "Fit factor 0.1-50 (default 1.15)"
+          }
+        }
+      }
+    },
+    {
+      "name": "viewport_camera_reset",
+      "description": "Reset the camera to its default orbit (the Camera pane's Reset; fov kept), snapped at once. Returns the camera state (fields and axes: viewport_camera_get).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "viewport_gizmo",
+      "description": "Show/hide the transform gizmo and set its mode; omitted fields keep their value. View only (no undo); visible:false keeps it out of viewport_capture. Axes are always world (no local/world option). In auto_show_on_select display mode a later selection change shows/hides it again, like Ctrl+T. Returns {visible, mode, uniform_scale, space, display_mode}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "visible": {
+            "type": "boolean",
+            "description": "Show (true) or hide (false)"
+          },
+          "mode": {
+            "type": "string",
+            "description": "Gizmo mode",
+            "enum": [
+              "translate",
+              "rotate",
+              "scale"
+            ]
+          },
+          "uniform_scale": {
+            "type": "boolean",
+            "description": "Scale mode drags all axes together"
+          }
+        }
+      }
+    },
+    {
+      "name": "viewport_debug_draw",
+      "description": "Mark places over the scene viewport's model with lines, points, boxes, spheres, circles or a camera's volume (viewport_capture shows them); space as viewport_camera_get. View only, never saved. Returns {lines}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shapes": {
+            "type": "array",
+            "description": "Each {type, ..}: path {points: flat [x,y,z,..], closed}, points {points}, box {min, max}, sphere {center, radius}, circle {center, radius, normal=up}, camera {eye, target, fov=70, aspect=16/9, near=0.1, far=10}; all: color [r,g,b,a] 0-255, width px, seconds (default until clear), through (seen through the model)",
+            "items": {
+              "type": "object"
+            }
+          },
+          "clear": {
+            "type": "boolean",
+            "description": "Drop the earlier shapes first"
+          }
+        }
+      }
+    }
+  ]
+}

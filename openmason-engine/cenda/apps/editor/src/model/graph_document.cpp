@@ -94,8 +94,18 @@ GraphDocument::GraphDocument(const fs::path& file, const fs::path& project) : Do
         folder_ = normalized(file).parent_path();
         doc_.reset(cg_doc_read(read_.data(), static_cast<std::int64_t>(read_.size()), nullptr));
     }
+    begin();
+}
+
+GraphDocument::GraphDocument(const New& start, const fs::path& project) : Document(kNewName) {
+    set_project(project);
+    doc_.reset(cg_doc_create(start.name.c_str(), start.profile.c_str()));
+    begin();
+}
+
+void GraphDocument::begin() {
     if (!doc_) throw std::runtime_error(cg_last_error());
-    if (!file.empty()) read_as_ = cg_doc_json(doc_.get());
+    if (!read_.empty()) read_as_ = cg_doc_json(doc_.get());
     history_ = std::make_unique<GraphHistory>(doc_.get());
     const auto [character, clips] = preview_of(state()->file);
     kept(character);
@@ -140,7 +150,27 @@ std::shared_ptr<const GraphState> GraphDocument::state() const {
 }
 
 void GraphDocument::edit(const std::string& label, const std::string& merge_key, Array operations) {
-    apply(doc_.get(), label, merge_key, std::move(operations));
+    editor::apply(doc_.get(), label, merge_key, std::move(operations));
+}
+
+Array GraphDocument::results() const { return list_of(parsed(cg_doc_results(doc_.get()))); }
+
+void GraphDocument::apply(const std::string& label, Array operations) {
+    for (Value& o : operations) {
+        if (o["op"].as_string() != "editor" || o["key"].as_string() != "preview" || !o["value"].object()) continue;
+        const auto [character, clips] = preview_of(Object{{"editor", Object{{"preview", o["value"]}}}});
+        const Value preview = kept_preview(character, clips);
+        for (const auto& [name, value] : *preview.object()) {
+            if (o["value"].find(name)) o.find("value")->set(name, value);
+        }
+    }
+    edit(label, {}, std::move(operations));
+}
+
+Value GraphDocument::view() const {
+    Value v = parsed(cg_doc_view(doc_.get()));
+    if (const Value* const preview = state()->file["editor"].find("preview"); preview && v.find("preview")) v.set("preview", *preview);
+    return v;
 }
 
 std::string GraphDocument::add_node(const std::string& type, double x, double y) {
@@ -161,11 +191,15 @@ std::string GraphDocument::add_state(const std::string& machine, bool conduit, d
 void GraphDocument::set_preview(const std::string& character, const std::map<std::string, std::string>& clips) {
     // Settled, it is what it was: no step.
     if (const auto s = state(); !settled_.empty() && character == s->character && clips == s->clips) return;
+    edit("preview setup", {}, {operation("editor", {{"key", "preview"}, {"value", kept_preview(character, clips)}})});
+}
+
+Value GraphDocument::kept_preview(const std::string& character, const std::map<std::string, std::string>& clips) {
     Object slots, preview;
     for (const auto& [slot, clip] : clips) slots.emplace_back(slot, clip.starts_with(kInFile) ? std::string(kInFile) + kept(clip.substr(kInFile.size())) : clip);
     if (!character.empty()) preview.emplace_back("character", kept(character));
     preview.emplace_back("slots", std::move(slots));
-    edit("preview setup", {}, {operation("editor", {{"key", "preview"}, {"value", std::move(preview)}})});
+    return preview;
 }
 
 void GraphDocument::set_character(const std::string& path) { set_preview(path, state()->clips); }
@@ -258,7 +292,7 @@ std::string GraphDocument::text() const {
     if (preview == before) return now;
     const Handle<cg_doc, cg_doc_destroy> copy(cg_doc_read(now.data(), static_cast<std::int64_t>(now.size()), nullptr));
     if (!copy) throw std::runtime_error(cg_last_error());
-    apply(copy.get(), {}, {}, {operation("editor", {{"key", "preview"}, {"value", std::move(preview)}})});
+    editor::apply(copy.get(), {}, {}, {operation("editor", {{"key", "preview"}, {"value", std::move(preview)}})});
     return cg_doc_json(copy.get());
 }
 

@@ -1,0 +1,1612 @@
+{
+ "calls": [
+  {
+   "tool": "tex_palette_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "active": "Default",
+     "palettes": [
+      {
+       "name": "Default",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_create",
+   "args": {
+    "name": "Ramp",
+    "colors": [
+     "#102030",
+     "16,32,48",
+     "#10203080",
+     "1,2,3"
+    ]
+   },
+   "answer": {
+    "value": {
+     "active": "Ramp",
+     "palettes": [
+      {
+       "name": "Default",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      },
+      {
+       "name": "Ramp",
+       "swatches": [
+        "#102030",
+        "#10203080",
+        "#010203"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_create",
+   "args": {
+    "name": " Ramp "
+   },
+   "answer": {
+    "error": "A palette named 'Ramp' already exists (palettes: Default, Ramp)"
+   }
+  },
+  {
+   "tool": "tex_palette_create",
+   "args": {
+    "name": "  "
+   },
+   "answer": {
+    "error": "Missing required string argument: name"
+   }
+  },
+  {
+   "tool": "tex_palette_create",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: name"
+   }
+  },
+  {
+   "tool": "tex_palette_create",
+   "args": {
+    "name": "Bad",
+    "colors": [
+     "#12"
+    ]
+   },
+   "answer": {
+    "error": "Bad hex colour: #12"
+   }
+  },
+  {
+   "tool": "tex_palette_create",
+   "args": {
+    "name": "Bad",
+    "colors": "x"
+   },
+   "answer": {
+    "error": "colors must be a string array"
+   }
+  },
+  {
+   "tool": "tex_palette_create",
+   "args": {
+    "name": " Empty ",
+    "colors": []
+   },
+   "answer": {
+    "value": {
+     "active": "Empty",
+     "palettes": [
+      {
+       "name": "Default",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      },
+      {
+       "name": "Ramp",
+       "swatches": [
+        "#102030",
+        "#10203080",
+        "#010203"
+       ]
+      },
+      {
+       "name": "Empty",
+       "swatches": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_create",
+   "args": {
+    "name": "db"
+   },
+   "answer": {
+    "value": {
+     "active": "db",
+     "palettes": [
+      {
+       "name": "Default",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      },
+      {
+       "name": "Ramp",
+       "swatches": [
+        "#102030",
+        "#10203080",
+        "#010203"
+       ]
+      },
+      {
+       "name": "Empty",
+       "swatches": []
+      },
+      {
+       "name": "db",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_switch",
+   "args": {
+    "name": "Ramp"
+   },
+   "answer": {
+    "value": {
+     "active": "Ramp",
+     "palettes": [
+      {
+       "name": "Default",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      },
+      {
+       "name": "Ramp",
+       "swatches": [
+        "#102030",
+        "#10203080",
+        "#010203"
+       ]
+      },
+      {
+       "name": "Empty",
+       "swatches": []
+      },
+      {
+       "name": "db",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_switch",
+   "args": {
+    "name": "Ramp"
+   },
+   "answer": {
+    "value": {
+     "active": "Ramp",
+     "palettes": [
+      {
+       "name": "Default",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      },
+      {
+       "name": "Ramp",
+       "swatches": [
+        "#102030",
+        "#10203080",
+        "#010203"
+       ]
+      },
+      {
+       "name": "Empty",
+       "swatches": []
+      },
+      {
+       "name": "db",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_switch",
+   "args": {
+    "name": "ramp"
+   },
+   "answer": {
+    "error": "No palette named 'ramp' (palettes: Default, Ramp, Empty, db)"
+   }
+  },
+  {
+   "tool": "tex_palette_switch",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: name"
+   }
+  },
+  {
+   "tool": "tex_palette_switch",
+   "args": {
+    "name": " Empty"
+   },
+   "answer": {
+    "error": "No palette named ' Empty' (palettes: Default, Ramp, Empty, db)"
+   }
+  },
+  {
+   "tool": "tex_palette_add_swatches",
+   "args": {
+    "colors": [
+     "#ffffff",
+     "#102030",
+     "#ffffff",
+     "#00000000"
+    ]
+   },
+   "answer": {
+    "value": {
+     "added": 2,
+     "skippedDuplicates": [
+      "#102030",
+      "#ffffff"
+     ],
+     "library": {
+      "active": "Ramp",
+      "palettes": [
+       {
+        "name": "Default",
+        "swatches": [
+         "#000000",
+         "#222034",
+         "#45283c",
+         "#663931",
+         "#8f563b",
+         "#df7126",
+         "#d9a066",
+         "#eec39a",
+         "#fbf236",
+         "#99e550",
+         "#6abe30",
+         "#37946e",
+         "#4b692f",
+         "#524b24",
+         "#323c39",
+         "#3f3f74",
+         "#306082",
+         "#5b6ee1",
+         "#639bff",
+         "#5fcde4",
+         "#cbdbfc",
+         "#ffffff",
+         "#9badb7",
+         "#847e87",
+         "#696a6a",
+         "#595652",
+         "#76428a",
+         "#ac3232",
+         "#d95763",
+         "#d77bba",
+         "#8f974a",
+         "#8a6f30"
+        ]
+       },
+       {
+        "name": "Ramp",
+        "swatches": [
+         "#102030",
+         "#10203080",
+         "#010203",
+         "#ffffff",
+         "#00000000"
+        ]
+       },
+       {
+        "name": "Empty",
+        "swatches": []
+       },
+       {
+        "name": "db",
+        "swatches": [
+         "#000000",
+         "#222034",
+         "#45283c",
+         "#663931",
+         "#8f563b",
+         "#df7126",
+         "#d9a066",
+         "#eec39a",
+         "#fbf236",
+         "#99e550",
+         "#6abe30",
+         "#37946e",
+         "#4b692f",
+         "#524b24",
+         "#323c39",
+         "#3f3f74",
+         "#306082",
+         "#5b6ee1",
+         "#639bff",
+         "#5fcde4",
+         "#cbdbfc",
+         "#ffffff",
+         "#9badb7",
+         "#847e87",
+         "#696a6a",
+         "#595652",
+         "#76428a",
+         "#ac3232",
+         "#d95763",
+         "#d77bba",
+         "#8f974a",
+         "#8a6f30"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_add_swatches",
+   "args": {
+    "colors": [
+     "#ffffff"
+    ]
+   },
+   "answer": {
+    "value": {
+     "added": 0,
+     "skippedDuplicates": [
+      "#ffffff"
+     ],
+     "library": {
+      "active": "Ramp",
+      "palettes": [
+       {
+        "name": "Default",
+        "swatches": [
+         "#000000",
+         "#222034",
+         "#45283c",
+         "#663931",
+         "#8f563b",
+         "#df7126",
+         "#d9a066",
+         "#eec39a",
+         "#fbf236",
+         "#99e550",
+         "#6abe30",
+         "#37946e",
+         "#4b692f",
+         "#524b24",
+         "#323c39",
+         "#3f3f74",
+         "#306082",
+         "#5b6ee1",
+         "#639bff",
+         "#5fcde4",
+         "#cbdbfc",
+         "#ffffff",
+         "#9badb7",
+         "#847e87",
+         "#696a6a",
+         "#595652",
+         "#76428a",
+         "#ac3232",
+         "#d95763",
+         "#d77bba",
+         "#8f974a",
+         "#8a6f30"
+        ]
+       },
+       {
+        "name": "Ramp",
+        "swatches": [
+         "#102030",
+         "#10203080",
+         "#010203",
+         "#ffffff",
+         "#00000000"
+        ]
+       },
+       {
+        "name": "Empty",
+        "swatches": []
+       },
+       {
+        "name": "db",
+        "swatches": [
+         "#000000",
+         "#222034",
+         "#45283c",
+         "#663931",
+         "#8f563b",
+         "#df7126",
+         "#d9a066",
+         "#eec39a",
+         "#fbf236",
+         "#99e550",
+         "#6abe30",
+         "#37946e",
+         "#4b692f",
+         "#524b24",
+         "#323c39",
+         "#3f3f74",
+         "#306082",
+         "#5b6ee1",
+         "#639bff",
+         "#5fcde4",
+         "#cbdbfc",
+         "#ffffff",
+         "#9badb7",
+         "#847e87",
+         "#696a6a",
+         "#595652",
+         "#76428a",
+         "#ac3232",
+         "#d95763",
+         "#d77bba",
+         "#8f974a",
+         "#8a6f30"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_add_swatches",
+   "args": {
+    "colors": []
+   },
+   "answer": {
+    "error": "colors must be a non-empty list"
+   }
+  },
+  {
+   "tool": "tex_palette_add_swatches",
+   "args": {},
+   "answer": {
+    "error": "colors must be a non-empty list"
+   }
+  },
+  {
+   "tool": "tex_palette_add_swatches",
+   "args": {
+    "colors": [
+     "nope"
+    ]
+   },
+   "answer": {
+    "error": "Colour must be #rrggbb[aa] or r,g,b[,a]: nope"
+   }
+  },
+  {
+   "tool": "tex_palette_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "active": "Ramp",
+     "palettes": [
+      {
+       "name": "Default",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      },
+      {
+       "name": "Ramp",
+       "swatches": [
+        "#102030",
+        "#10203080",
+        "#010203",
+        "#ffffff",
+        "#00000000"
+       ]
+      },
+      {
+       "name": "Empty",
+       "swatches": []
+      },
+      {
+       "name": "db",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_remove_swatch",
+   "args": {
+    "index": 1
+   },
+   "answer": {
+    "value": {
+     "removed": 1,
+     "library": {
+      "active": "Ramp",
+      "palettes": [
+       {
+        "name": "Default",
+        "swatches": [
+         "#000000",
+         "#222034",
+         "#45283c",
+         "#663931",
+         "#8f563b",
+         "#df7126",
+         "#d9a066",
+         "#eec39a",
+         "#fbf236",
+         "#99e550",
+         "#6abe30",
+         "#37946e",
+         "#4b692f",
+         "#524b24",
+         "#323c39",
+         "#3f3f74",
+         "#306082",
+         "#5b6ee1",
+         "#639bff",
+         "#5fcde4",
+         "#cbdbfc",
+         "#ffffff",
+         "#9badb7",
+         "#847e87",
+         "#696a6a",
+         "#595652",
+         "#76428a",
+         "#ac3232",
+         "#d95763",
+         "#d77bba",
+         "#8f974a",
+         "#8a6f30"
+        ]
+       },
+       {
+        "name": "Ramp",
+        "swatches": [
+         "#102030",
+         "#010203",
+         "#ffffff",
+         "#00000000"
+        ]
+       },
+       {
+        "name": "Empty",
+        "swatches": []
+       },
+       {
+        "name": "db",
+        "swatches": [
+         "#000000",
+         "#222034",
+         "#45283c",
+         "#663931",
+         "#8f563b",
+         "#df7126",
+         "#d9a066",
+         "#eec39a",
+         "#fbf236",
+         "#99e550",
+         "#6abe30",
+         "#37946e",
+         "#4b692f",
+         "#524b24",
+         "#323c39",
+         "#3f3f74",
+         "#306082",
+         "#5b6ee1",
+         "#639bff",
+         "#5fcde4",
+         "#cbdbfc",
+         "#ffffff",
+         "#9badb7",
+         "#847e87",
+         "#696a6a",
+         "#595652",
+         "#76428a",
+         "#ac3232",
+         "#d95763",
+         "#d77bba",
+         "#8f974a",
+         "#8a6f30"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_remove_swatch",
+   "args": {
+    "index": 99
+   },
+   "answer": {
+    "error": "Swatch index 99 out of range (palette 'Ramp' has 4 swatches)"
+   }
+  },
+  {
+   "tool": "tex_palette_remove_swatch",
+   "args": {
+    "index": -1
+   },
+   "answer": {
+    "error": "Swatch index -1 out of range (palette 'Ramp' has 4 swatches)"
+   }
+  },
+  {
+   "tool": "tex_palette_remove_swatch",
+   "args": {
+    "color": "#FFFFFF"
+   },
+   "answer": {
+    "value": {
+     "removed": 1,
+     "library": {
+      "active": "Ramp",
+      "palettes": [
+       {
+        "name": "Default",
+        "swatches": [
+         "#000000",
+         "#222034",
+         "#45283c",
+         "#663931",
+         "#8f563b",
+         "#df7126",
+         "#d9a066",
+         "#eec39a",
+         "#fbf236",
+         "#99e550",
+         "#6abe30",
+         "#37946e",
+         "#4b692f",
+         "#524b24",
+         "#323c39",
+         "#3f3f74",
+         "#306082",
+         "#5b6ee1",
+         "#639bff",
+         "#5fcde4",
+         "#cbdbfc",
+         "#ffffff",
+         "#9badb7",
+         "#847e87",
+         "#696a6a",
+         "#595652",
+         "#76428a",
+         "#ac3232",
+         "#d95763",
+         "#d77bba",
+         "#8f974a",
+         "#8a6f30"
+        ]
+       },
+       {
+        "name": "Ramp",
+        "swatches": [
+         "#102030",
+         "#010203",
+         "#00000000"
+        ]
+       },
+       {
+        "name": "Empty",
+        "swatches": []
+       },
+       {
+        "name": "db",
+        "swatches": [
+         "#000000",
+         "#222034",
+         "#45283c",
+         "#663931",
+         "#8f563b",
+         "#df7126",
+         "#d9a066",
+         "#eec39a",
+         "#fbf236",
+         "#99e550",
+         "#6abe30",
+         "#37946e",
+         "#4b692f",
+         "#524b24",
+         "#323c39",
+         "#3f3f74",
+         "#306082",
+         "#5b6ee1",
+         "#639bff",
+         "#5fcde4",
+         "#cbdbfc",
+         "#ffffff",
+         "#9badb7",
+         "#847e87",
+         "#696a6a",
+         "#595652",
+         "#76428a",
+         "#ac3232",
+         "#d95763",
+         "#d77bba",
+         "#8f974a",
+         "#8a6f30"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_remove_swatch",
+   "args": {
+    "color": "#FFFFFF"
+   },
+   "answer": {
+    "error": "Color #ffffff is not in palette 'Ramp'"
+   }
+  },
+  {
+   "tool": "tex_palette_remove_swatch",
+   "args": {},
+   "answer": {
+    "error": "Give exactly one of index or color"
+   }
+  },
+  {
+   "tool": "tex_palette_remove_swatch",
+   "args": {
+    "index": 0,
+    "color": "#ffffff"
+   },
+   "answer": {
+    "error": "Give exactly one of index or color"
+   }
+  },
+  {
+   "tool": "tex_palette_remove_swatch",
+   "args": {
+    "color": "x"
+   },
+   "answer": {
+    "error": "Colour must be #rrggbb[aa] or r,g,b[,a]: x"
+   }
+  },
+  {
+   "tool": "tex_palette_remove_swatch",
+   "args": {
+    "index": "a"
+   },
+   "answer": {
+    "error": "Missing required integer argument: index"
+   }
+  },
+  {
+   "tool": "tex_palette_delete",
+   "args": {
+    "name": "Empty"
+   },
+   "answer": {
+    "value": {
+     "active": "Ramp",
+     "palettes": [
+      {
+       "name": "Default",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      },
+      {
+       "name": "Ramp",
+       "swatches": [
+        "#102030",
+        "#010203",
+        "#00000000"
+       ]
+      },
+      {
+       "name": "db",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_delete",
+   "args": {
+    "name": "Empty"
+   },
+   "answer": {
+    "error": "No palette named 'Empty' (palettes: Default, Ramp, db)"
+   }
+  },
+  {
+   "tool": "tex_palette_delete",
+   "args": {},
+   "answer": {
+    "value": {
+     "active": "Default",
+     "palettes": [
+      {
+       "name": "Default",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      },
+      {
+       "name": "db",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "active": "Default",
+     "palettes": [
+      {
+       "name": "Default",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      },
+      {
+       "name": "db",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_delete",
+   "args": {},
+   "answer": {
+    "value": {
+     "active": "db",
+     "palettes": [
+      {
+       "name": "db",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_delete",
+   "args": {},
+   "answer": {
+    "error": "Can't delete 'db': it is the only palette"
+   }
+  },
+  {
+   "tool": "tex_palette_delete",
+   "args": {},
+   "answer": {
+    "error": "Can't delete 'db': it is the only palette"
+   }
+  },
+  {
+   "tool": "tex_palette_create",
+   "args": {
+    "name": "Grün \"x\"",
+    "colors": [
+     "#00ff00"
+    ]
+   },
+   "answer": {
+    "value": {
+     "active": "Grün \"x\"",
+     "palettes": [
+      {
+       "name": "db",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      },
+      {
+       "name": "Grün \"x\"",
+       "swatches": [
+        "#00ff00"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_palette_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "active": "Grün \"x\"",
+     "palettes": [
+      {
+       "name": "db",
+       "swatches": [
+        "#000000",
+        "#222034",
+        "#45283c",
+        "#663931",
+        "#8f563b",
+        "#df7126",
+        "#d9a066",
+        "#eec39a",
+        "#fbf236",
+        "#99e550",
+        "#6abe30",
+        "#37946e",
+        "#4b692f",
+        "#524b24",
+        "#323c39",
+        "#3f3f74",
+        "#306082",
+        "#5b6ee1",
+        "#639bff",
+        "#5fcde4",
+        "#cbdbfc",
+        "#ffffff",
+        "#9badb7",
+        "#847e87",
+        "#696a6a",
+        "#595652",
+        "#76428a",
+        "#ac3232",
+        "#d95763",
+        "#d77bba",
+        "#8f974a",
+        "#8a6f30"
+       ]
+      },
+      {
+       "name": "Grün \"x\"",
+       "swatches": [
+        "#00ff00"
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

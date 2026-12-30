@@ -30,9 +30,16 @@ endforeach()
 # home-screen.png: the Java editor's icons/navigation/home-screen.svg, drawn by its own rasterizer (Batik) at 32 x 32.
 # From its icons/textureEditor/svg: tools-24.png and tools-96.png, drawn by Skia as its strip of tools does, in the order of paint::ToolId and then
 # the ellipse and the triangle; shape-*.png, at half their size, as its menu of shapes shows them.
-foreach(_icon logo home-screen tools-24 tools-96 shape-rectangle shape-ellipse shape-triangle)
+# ruler-digits.png: 0 to 9 in Noto Sans Bold, 10 to 18 pixels high (a row each), as Java draws them on the rulers of canvas_capture.
+foreach(_icon logo home-screen tools-24 tools-96 shape-rectangle shape-ellipse shape-triangle ruler-digits)
     list(APPEND _embedded "/icons/${_icon}.png|${CMAKE_CURRENT_SOURCE_DIR}/icons/${_icon}.png")
 endforeach()
+# What agents are told (src/agent): the contract of the tools, the guides and the knowledge.
+file(GLOB _agent_files RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS agent/tools/*.json agent/guide/*.md agent/knowledge/*.md agent/scripts/* agent/assistant/*.md)
+foreach(_file IN LISTS _agent_files)
+    list(APPEND _embedded "/${_file}|${CMAKE_CURRENT_SOURCE_DIR}/${_file}")
+endforeach()
+list(APPEND _embedded "/script/om.lua|${CMAKE_CURRENT_SOURCE_DIR}/src/script/om.lua")  # what scripts call
 string(REPLACE ";" "\n" _lines "${_embedded}")
 file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/embedded.txt CONTENT "${_lines}\n" @ONLY)
 list(TRANSFORM _embedded REPLACE "^.*\\|" "" OUTPUT_VARIABLE _embedded_paths)
@@ -72,7 +79,11 @@ target_link_libraries(mason_editor_ui PUBLIC mason_editor_lua PRIVATE cenda_mini
 file(GLOB _uidoc CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/uidoc/*.cpp)
 file(GLOB _asset CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/asset/*.cpp)
 
-add_library(mason_editor_core STATIC ${_uidoc} ${_asset}
+file(GLOB _agent CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/agent/*.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/script/*.cpp)
+file(GLOB _assistant CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/assistant/*.cpp)
+include(MasonHttp)
+
+add_library(mason_editor_core STATIC ${_uidoc} ${_asset} ${_agent} ${_assistant}
         src/core/value.cpp src/core/files.cpp src/core/log.cpp src/core/preferences.cpp src/core/keybinds.cpp
         src/core/theme.cpp src/core/disk_file.cpp src/core/history.cpp src/core/document.cpp src/core/project.cpp src/core/desktop.cpp src/core/embedded.cpp src/core/instant.cpp ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp
         src/plugin/source.cpp src/plugin/schema.cpp src/plugin/target.cpp src/plugin/manifest.cpp src/plugin/lua_logic.cpp
@@ -93,7 +104,7 @@ target_include_directories(mason_editor_core PRIVATE ${CMAKE_SOURCE_DIR}/libomfo
 find_package(Threads REQUIRED)
 target_link_libraries(mason_editor_core
         PUBLIC cenda_kernels cenda::omformat mason_editor_ui mason_editor_lua Threads::Threads
-        PRIVATE cenda_yyjson cenda_miniz cenda_warnings)
+        PRIVATE cenda_yyjson cenda_miniz mason_http cenda_warnings)
 if(TARGET mason_paint)  # runs and paints UI documents
     target_link_libraries(mason_editor_core PUBLIC mason_paint)
     target_compile_definitions(mason_editor_core PUBLIC MASON_EDITOR_PAINT=1)

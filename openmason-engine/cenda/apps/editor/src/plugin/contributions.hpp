@@ -18,6 +18,10 @@ struct FileType {
     int order = 100;        // among the types in the project browser
     bool browse = true;     // whether that lists it
     std::string document = {};  // what an open one is called where that is not its name: "FX", an "FX document"
+    // Where one goes that an agent writes and names no folder for. Without a root agents write none, but for Open Mason's own (agent/write_sandbox.hpp).
+    struct Save {
+        std::string root, folder, name;  // "project", "target", "exports"; a folder there, or in the target a key of its folders; of a file without a name
+    } save = {};
 };
 
 // How to find the models in a game's own container: a ZIP with a JSON manifest that names .omo models and .omanim clips.
@@ -227,6 +231,28 @@ struct UiHost {
     std::string font;     // in the game's resources; "" = the editor's own
 };
 
+// A tool for agents (src/agent). What it does is an operation the editor has for the asset containers of any game (agent/asset_tools.hpp), or a function
+// of the plugin's logic: mason.tool(name, function(arguments) .. end).
+struct AgentTool {
+    std::string name, description;
+    Value schema;           // of its arguments, JSON Schema
+    std::string operation;  // one of these; "" = the plugin's own function
+    static constexpr std::string_view kAboutAll[] = {"list", "manifest", "mesh_summary", "face_data", "texture_describe", "texture_export", "check_winding", "open"};
+    static constexpr std::string_view kAboutOne[] = {"export", "draft_open", "draft_get", "draft_set", "draft_save", "item_mesh"};
+    std::vector<std::string> file_types;  // the containers it is about, in the order they count; one alone for the second kind
+    std::string type;                     // "item_mesh": the objects it is about, by their type
+    std::function<Value(const Value& arguments)> run;  // of a function
+};
+struct AgentTools {
+    std::string id, summary;
+    std::vector<AgentTool> tools;
+};
+
+// What agents can read (agent/guide.hpp): a topic of describe_api, or a pack of knowledge.
+struct AgentPage {
+    std::string id, text;
+};
+
 struct Contributions {
     Registry<Command> commands{"command"};
     Registry<MenuEntry> menu_entries{"menu entry"};
@@ -246,6 +272,9 @@ struct Contributions {
     Registry<NumericIds> numeric_ids{"set of numeric ids"};
     Registry<ObjectGroups> object_groups{"kind of object group"};
     Registry<AssetForms> asset_forms{"set of asset forms"};
+    Registry<AgentTools> agent_tools{"group of tools"};
+    Registry<AgentPage> guides{"guide"};
+    Registry<AgentPage> knowledge{"pack of knowledge"};
 
     // By the extension; null for a file nobody knows.
     const FileType* type_of(const fs::path& file) const;

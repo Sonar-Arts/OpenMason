@@ -22,6 +22,7 @@ public:
     // Runs `then` at once when none of them is unsaved, else after somebody chose to save them or to let them go.
     void before_closing(const std::vector<std::shared_ptr<Savable>>& what, std::function<void()> then, Leaving leaving = Leaving::documents);
 
+    bool busy() const { return !queue_.empty(); }  // something waits to be saved, or for somebody
     void draw();  // its dialogs; once a frame, from the outermost window
     std::function<void(const Savable&)> on_saved;
     // Whoever knows a document better may hold its save back: it cannot be saved, or somebody is being asked something, and `go_on` goes on after a yes.

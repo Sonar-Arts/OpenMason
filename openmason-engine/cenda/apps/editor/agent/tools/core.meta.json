@@ -1,0 +1,89 @@
+{
+  "id": "core.meta",
+  "summary": "Orientation: model summary, the API guide, undo/redo",
+  "tools": [
+    {
+      "name": "model_summary",
+      "description": "One-call orientation digest of the open model: totals, world bbox, per-part rows {name, verts, faces, bbox, parent}, bones, skin weights, sockets, and the current selection. Call this first instead of separate list/info/selection calls.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "describe_api",
+      "description": "Compact modeling guide (markdown). Topics: overview (default — conventions: Y-up, degrees, part origins, id-or-name addressing, undo domains), projects (create/open), parts, face_textures, bones, skinning, attachments, animation, scripting (the Lua om cheatsheet), texture_editor (summoning the editor, layers, noise, tex_describe/tex_paint_grid text pixel art), recipes (workflows like 'build a quadruped mob'), assets, saving, ui_editor (UI documents: keys, overrides, ui_ops, Preview), particles (FX systems: .omfx v2 JSON, fx_set edits, fx_simulate/fx_capture checks). Read overview once per session; other topics on demand.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "Guide topic (default overview)",
+            "enum": [
+              "overview",
+              "projects",
+              "parts",
+              "face_textures",
+              "bones",
+              "skinning",
+              "attachments",
+              "recipes",
+              "saving",
+              "ui_editor",
+              "texture_editor",
+              "animation",
+              "scripting",
+              "particles",
+              "character",
+              "animgraph"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "undo",
+      "description": "Undo the most recent mutation in a domain: model (parts/geometry/face textures, bones, skin weights, shape keys, groups and sockets — the default; a whole script run is one step), texture (texture editor), anim. bone, skin, morph and attach step the model's history: it has only one.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Which history to step (default model)",
+            "enum": [
+              "model",
+              "texture",
+              "bone",
+              "skin",
+              "morph",
+              "attach",
+              "anim"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "redo",
+      "description": "Redo the most recently undone mutation in a domain (see undo).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Which history to step (default model)",
+            "enum": [
+              "model",
+              "texture",
+              "bone",
+              "skin",
+              "morph",
+              "attach",
+              "anim"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

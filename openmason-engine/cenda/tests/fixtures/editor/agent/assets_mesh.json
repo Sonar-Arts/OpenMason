@@ -1,0 +1,500 @@
+{
+ "calls": [
+  {
+   "tool": "sbo_item_mesh",
+   "args": {
+    "dry_run": true
+   },
+   "answer": {
+    "value": {
+     "dry_run": true,
+     "items": [
+      {
+       "id": "stonebreak:bass",
+       "file": "{home}/game/sbo/items/SB_Bass.sbo",
+       "unchanged": false,
+       "sprites": [
+        {
+         "size": "16x16",
+         "opaque_pixels": 93,
+         "quads": 60,
+         "triangles": 120,
+         "omo_bytes": 3344
+        }
+       ]
+      },
+      {
+       "id": "stonebreak:bow",
+       "file": "{home}/game/sbo/items/SB_Bow.sbo",
+       "unchanged": false,
+       "sprites": [
+        {
+         "state": "bow",
+         "size": "16x16",
+         "opaque_pixels": 38,
+         "quads": 128,
+         "triangles": 256,
+         "omo_bytes": 5685
+        },
+        {
+         "state": "bow1",
+         "size": "16x16",
+         "opaque_pixels": 40,
+         "quads": 120,
+         "triangles": 240,
+         "omo_bytes": 5400
+        },
+        {
+         "state": "bow2",
+         "size": "16x16",
+         "opaque_pixels": 43,
+         "quads": 98,
+         "triangles": 196,
+         "omo_bytes": 4694
+        },
+        {
+         "state": "bow3",
+         "size": "16x16",
+         "opaque_pixels": 44,
+         "quads": 92,
+         "triangles": 184,
+         "omo_bytes": 4438
+        },
+        {
+         "state": "bow4",
+         "size": "16x16",
+         "opaque_pixels": 42,
+         "quads": 72,
+         "triangles": 144,
+         "omo_bytes": 3641
+        }
+       ]
+      },
+      {
+       "id": "stonebreak:stick",
+       "file": "{home}/game/sbo/items/SB_Stick.sbo",
+       "unchanged": false,
+       "sprites": [
+        {
+         "size": "16x16",
+         "opaque_pixels": 47,
+         "quads": 84,
+         "triangles": 168,
+         "omo_bytes": 4166
+        }
+       ]
+      },
+      {
+       "id": "stonebreak:stone_pickaxe",
+       "file": "{home}/game/sbo/items/SB_Stone_Pickaxe.sbo",
+       "unchanged": false,
+       "sprites": [
+        {
+         "size": "16x16",
+         "opaque_pixels": 89,
+         "quads": 90,
+         "triangles": 180,
+         "omo_bytes": 4552
+        }
+       ]
+      },
+      {
+       "id": "stonebreak:torch",
+       "file": "{home}/game/sbo/items/SB_Torch.sbo",
+       "unchanged": false,
+       "sprites": [
+        {
+         "size": "16x16",
+         "opaque_pixels": 20,
+         "quads": 6,
+         "triangles": 12,
+         "omo_bytes": 1039
+        }
+       ]
+      },
+      {
+       "id": "stonebreak:wooden_bucket",
+       "file": "{home}/game/sbo/items/SB_Wooden_Bucket.sbo",
+       "unchanged": false,
+       "sprites": [
+        {
+         "state": "sb_wooden_bucket_empty",
+         "size": "16x16",
+         "opaque_pixels": 148,
+         "quads": 38,
+         "triangles": 76,
+         "omo_bytes": 2546
+        },
+        {
+         "state": "sb_wooden_bucket_water",
+         "size": "16x16",
+         "opaque_pixels": 148,
+         "quads": 38,
+         "triangles": 76,
+         "omo_bytes": 2634
+        }
+       ]
+      }
+     ],
+     "errors": [],
+     "to_write": 6,
+     "written": 0
+    }
+   },
+   "ignore": [
+    "items.*.omo_bytes"
+   ]
+  },
+  {
+   "tool": "sbo_item_mesh",
+   "args": {
+    "items": [
+     "stonebreak:torch"
+    ],
+    "timeout_seconds": 1,
+    "dry_run": true,
+    "merge": false
+   },
+   "answer": {
+    "value": {
+     "dry_run": true,
+     "items": [
+      {
+       "id": "stonebreak:torch",
+       "file": "{home}/game/sbo/items/SB_Torch.sbo",
+       "unchanged": false,
+       "sprites": [
+        {
+         "size": "16x16",
+         "opaque_pixels": 20,
+         "quads": 64,
+         "triangles": 128,
+         "omo_bytes": 3047
+        }
+       ]
+      }
+     ],
+     "errors": [],
+     "to_write": 1,
+     "written": 0
+    }
+   },
+   "ignore": [
+    "items.*.omo_bytes"
+   ]
+  },
+  {
+   "tool": "sbo_item_mesh",
+   "args": {
+    "items": [
+     "stonebreak:torch",
+     "SB_Bow",
+     "nothing",
+     "stonebreak:furnace",
+     "SB_Cow"
+    ],
+    "timeout_seconds": 1,
+    "dry_run": true,
+    "depth": 0.04
+   },
+   "answer": {
+    "value": {
+     "dry_run": true,
+     "items": [
+      {
+       "id": "stonebreak:torch",
+       "file": "{home}/game/sbo/items/SB_Torch.sbo",
+       "unchanged": false,
+       "sprites": [
+        {
+         "size": "16x16",
+         "opaque_pixels": 20,
+         "quads": 6,
+         "triangles": 12,
+         "omo_bytes": 1039
+        }
+       ]
+      },
+      {
+       "id": "stonebreak:bow",
+       "file": "{home}/game/sbo/items/SB_Bow.sbo",
+       "unchanged": false,
+       "sprites": [
+        {
+         "state": "bow",
+         "size": "16x16",
+         "opaque_pixels": 38,
+         "quads": 128,
+         "triangles": 256,
+         "omo_bytes": 5683
+        },
+        {
+         "state": "bow1",
+         "size": "16x16",
+         "opaque_pixels": 40,
+         "quads": 120,
+         "triangles": 240,
+         "omo_bytes": 5398
+        },
+        {
+         "state": "bow2",
+         "size": "16x16",
+         "opaque_pixels": 43,
+         "quads": 98,
+         "triangles": 196,
+         "omo_bytes": 4689
+        },
+        {
+         "state": "bow3",
+         "size": "16x16",
+         "opaque_pixels": 44,
+         "quads": 92,
+         "triangles": 184,
+         "omo_bytes": 4436
+        },
+        {
+         "state": "bow4",
+         "size": "16x16",
+         "opaque_pixels": 42,
+         "quads": 72,
+         "triangles": 144,
+         "omo_bytes": 3642
+        }
+       ]
+      }
+     ],
+     "errors": [
+      {
+       "id": "nothing",
+       "status": "not_found",
+       "message": "no SBO named 'nothing' (see asset_list kind=sbo type=item)"
+      },
+      {
+       "id": "SB_Cow",
+       "status": "not_found",
+       "message": "no SBO named 'SB_Cow' (see asset_list kind=sbo type=item)"
+      },
+      {
+       "id": "stonebreak:furnace",
+       "status": "skipped",
+       "message": "stonebreak:furnace is a block, not an item"
+      }
+     ],
+     "to_write": 2,
+     "written": 0
+    }
+   },
+   "ignore": [
+    "items.*.omo_bytes"
+   ]
+  },
+  {
+   "tool": "sbo_item_mesh",
+   "args": {
+    "items": [
+     "stonebreak:torch"
+    ],
+    "timeout_seconds": 1,
+    "dry_run": true,
+    "alpha_threshold": 300
+   },
+   "answer": {
+    "value": {
+     "dry_run": true,
+     "items": [],
+     "errors": [
+      {
+       "id": "stonebreak:torch",
+       "status": "skipped",
+       "message": "co_sprite_mesh_build: alpha_threshold 300 not in 0 .. 256"
+      }
+     ],
+     "to_write": 0,
+     "written": 0
+    }
+   },
+   "ignore": [
+    "items.*.omo_bytes"
+   ]
+  },
+  {
+   "tool": "sbo_item_mesh",
+   "args": {
+    "items": [
+     "stonebreak:torch"
+    ],
+    "timeout_seconds": 1,
+    "dry_run": true,
+    "depth": 0
+   },
+   "answer": {
+    "value": {
+     "dry_run": true,
+     "items": [],
+     "errors": [
+      {
+       "id": "stonebreak:torch",
+       "status": "skipped",
+       "message": "co_sprite_mesh_build: depth must be finite and > 0"
+      }
+     ],
+     "to_write": 0,
+     "written": 0
+    }
+   },
+   "ignore": [
+    "items.*.omo_bytes"
+   ]
+  },
+  {
+   "tool": "sbo_item_mesh",
+   "args": {
+    "items": [
+     "stonebreak:bow"
+    ],
+    "timeout_seconds": 1,
+    "dry_run": true,
+    "alpha_threshold": 256
+   },
+   "answer": {
+    "value": {
+     "dry_run": true,
+     "items": [
+      {
+       "id": "stonebreak:bow",
+       "file": "{home}/game/sbo/items/SB_Bow.sbo",
+       "unchanged": true,
+       "sprites": []
+      }
+     ],
+     "errors": [],
+     "to_write": 0,
+     "written": 0
+    }
+   },
+   "ignore": [
+    "items.*.omo_bytes"
+   ]
+  },
+  {
+   "tool": "sbo_item_mesh",
+   "args": {
+    "items": [
+     "stonebreak:torch"
+    ],
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "dry_run": false,
+     "items": [
+      {
+       "id": "stonebreak:torch",
+       "file": "{home}/game/sbo/items/SB_Torch.sbo",
+       "unchanged": false,
+       "sprites": [
+        {
+         "size": "16x16",
+         "opaque_pixels": 20,
+         "quads": 6,
+         "triangles": 12,
+         "omo_bytes": 1039
+        }
+       ]
+      }
+     ],
+     "errors": [],
+     "to_write": 1,
+     "written": 0,
+     "declined": {
+      "opened": false,
+      "reason": "timeout",
+      "message": "the request timed out without a user decision"
+     }
+    }
+   },
+   "ignore": [
+    "items.*.omo_bytes"
+   ]
+  },
+  {
+   "tool": "sbo_item_mesh",
+   "args": {
+    "items": [
+     "stonebreak:torch"
+    ],
+    "timeout_seconds": 1,
+    "merge": false
+   },
+   "answer": {
+    "value": {
+     "dry_run": false,
+     "items": [
+      {
+       "id": "stonebreak:torch",
+       "file": "{home}/game/sbo/items/SB_Torch.sbo",
+       "unchanged": false,
+       "sprites": [
+        {
+         "size": "16x16",
+         "opaque_pixels": 20,
+         "quads": 64,
+         "triangles": 128,
+         "omo_bytes": 3047
+        }
+       ]
+      }
+     ],
+     "errors": [],
+     "to_write": 1,
+     "written": 0,
+     "declined": {
+      "opened": false,
+      "reason": "timeout",
+      "message": "the request timed out without a user decision"
+     }
+    }
+   },
+   "ignore": [
+    "items.*.omo_bytes"
+   ]
+  },
+  {
+   "tool": "sbo_item_mesh",
+   "args": {
+    "items": [
+     "stonebreak:bass"
+    ],
+    "timeout_seconds": 1,
+    "dry_run": true
+   },
+   "answer": {
+    "value": {
+     "dry_run": true,
+     "items": [
+      {
+       "id": "stonebreak:bass",
+       "file": "{home}/game/sbo/items/SB_Bass.sbo",
+       "unchanged": false,
+       "sprites": [
+        {
+         "size": "16x16",
+         "opaque_pixels": 93,
+         "quads": 60,
+         "triangles": 120,
+         "omo_bytes": 3344
+        }
+       ]
+      }
+     ],
+     "errors": [],
+     "to_write": 1,
+     "written": 0
+    }
+   },
+   "ignore": [
+    "items.*.omo_bytes"
+   ]
+  }
+ ]
+}

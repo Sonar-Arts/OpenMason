@@ -222,7 +222,7 @@ void plans() {
     omfx::Document puff = showing("puff", "dot");
     const auto refused = exporter.plan(formats[1], puff);
     CHECK(!refused.ok() && refused.bytes.empty() && refused.problems.size() == 1);
-    CHECK(refused.problems[0] == "sprite 'dot' is not embedded: an .tfx is self-contained, embed the image (FX Sprites panel) before exporting");
+    CHECK(refused.problems[0] == "sprite 'dot' is not embedded: an .tfx is self-contained, embed the image (FX Sprites panel or fx_sprite) before exporting");
     CHECK(refusal([&] { exporter.deploy(refused, true); }).starts_with("not exported: sprite 'dot'"));
     CHECK(exporter.plan(formats[0], puff).ok());  // the engine's own keeps the name
     const std::string png = picture();

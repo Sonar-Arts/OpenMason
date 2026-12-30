@@ -209,11 +209,7 @@ void TextureDocument::add_layer(const std::string& name) {
 }
 
 void TextureDocument::duplicate_layer(int i) {
-    Layer copy = layers_.at(i);
-    copy.name += " (Copy)";
-    copy.pixels = std::make_shared<Pixels>(*copy.pixels);
-    copy.pixels->mask.reset();
-    insert_layer("Duplicate Layer", i + 1, std::move(copy));
+    insert_layer("Duplicate Layer", i + 1, layers_.at(i).copy());
 }
 
 void TextureDocument::remove_layer(int i) {
@@ -290,6 +286,37 @@ void TextureDocument::paint_face(const Pixels& picture) {
         }
     }
     commit("Import PNG to Face", stroke);
+}
+
+void TextureDocument::change_layers(const std::string& label, const std::function<void(LayerStack&)>& what) {
+    // The layers keep their pixels' objects: strokes that were made before paint on those.
+    struct Changed {
+        PixelsPtr pixels;
+        std::vector<Color> before, after;
+    };
+    const LayerStack before = layers_;
+    std::vector<std::uint64_t> revisions;
+    std::vector<Changed> changed;
+    for (const Layer& l : before.all()) revisions.push_back(l.pixels->revision()), changed.push_back({l.pixels, l.pixels->all(), {}});
+    const auto keep_changed = [&] {
+        for (std::size_t i = changed.size(); i-- > 0;) {
+            if (changed[i].pixels->revision() == revisions[i]) changed.erase(changed.begin() + static_cast<std::ptrdiff_t>(i));
+            else changed[i].after = changed[i].pixels->all();
+        }
+    };
+    const auto put = [this](const LayerStack& layers, const std::vector<Changed>& pixels, std::vector<Color> Changed::*state) {
+        layers_ = layers;
+        for (const Changed& c : pixels) c.pixels->replace(c.*state);
+    };
+    try {
+        what(layers_);
+    } catch (...) {
+        keep_changed();
+        put(before, changed, &Changed::before);
+        throw;
+    }
+    keep_changed();
+    push({label, [put, before, changed] { put(before, changed, &Changed::before); }, [put, after = layers_, changed] { put(after, changed, &Changed::after); }, {}});
 }
 
 void TextureDocument::rename_layer(int i, const std::string& name) {

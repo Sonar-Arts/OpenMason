@@ -1,0 +1,878 @@
+{
+ "calls": [
+  {
+   "tool": "anim_new",
+   "args": {
+    "model": "{home}/projects/T/Models/cube.omo",
+    "name": "One"
+   },
+   "answer": {
+    "value": {
+     "model": "cube",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "One",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "marker",
+      "name": "a",
+      "time": 0.5
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "marker set"
+     ],
+     "dirty": true,
+     "steps": 2
+    }
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_new",
+   "args": {
+    "model": "{home}/projects/T/Models/cube.omo",
+    "name": "Two"
+   },
+   "answer": {
+    "value": {
+     "model": "cube",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Two",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "model": "cube",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Two",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Animations/shapes.omanim"
+   },
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Animations/shapes.omanim",
+     "model": "cube",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "New Clip",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "modelRef": "../Models/cube.omo",
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": [
+         {
+          "name": "Smile",
+          "keys": [
+           [
+            0.0,
+            0.0
+           ],
+           [
+            0.7,
+            0.75
+           ]
+          ]
+         },
+         {
+          "name": "Frown",
+          "keys": [
+           [
+            0.2,
+            0.4
+           ]
+          ]
+         }
+        ]
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "marker",
+      "name": "b",
+      "time": 0.5
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "marker set"
+     ],
+     "dirty": true,
+     "steps": 1
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "anim_new",
+   "args": {
+    "model": "{home}/projects/T/Models/cube.omo",
+    "name": "Three"
+   },
+   "answer": {
+    "value": {
+     "model": "cube",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Three",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Animations/shapes.omanim"
+   },
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Animations/shapes.omanim",
+     "model": "cube",
+     "character": false,
+     "dirty": true,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "New Clip",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "modelRef": "../Models/cube.omo",
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": [
+         {
+          "name": "Smile",
+          "keys": [
+           [
+            0.0,
+            0.0
+           ],
+           [
+            0.7,
+            0.75
+           ]
+          ]
+         },
+         {
+          "name": "Frown",
+          "keys": [
+           [
+            0.2,
+            0.4
+           ]
+          ]
+         }
+        ]
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": [
+       {
+        "name": "b",
+        "time": 0.5
+       }
+      ]
+     }
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Animations/shapes.omanim",
+    "model": "{home}/projects/T/Models/goblin.omo"
+   },
+   "answer": {
+    "error": "'New Clip' has unsaved changes: anim_save it, or pass discard:true"
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Animations/shapes.omanim",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Animations/shapes.omanim",
+     "model": "cube",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "New Clip",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "modelRef": "../Models/cube.omo",
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": [
+         {
+          "name": "Smile",
+          "keys": [
+           [
+            0.0,
+            0.0
+           ],
+           [
+            0.7,
+            0.75
+           ]
+          ]
+         },
+         {
+          "name": "Frown",
+          "keys": [
+           [
+            0.2,
+            0.4
+           ]
+          ]
+         }
+        ]
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "anim_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "anim_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "anim_close",
+   "args": {},
+   "answer": {
+    "error": "'One' has unsaved changes: anim_save it, or pass discard:true"
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "anim_close",
+   "args": {
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "anim_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": false
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "animgraph_new",
+   "args": {
+    "name": "One"
+   },
+   "answer": {
+    "value": {
+     "name": "One",
+     "nodes": 0,
+     "errors": 2,
+     "valid": false,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "slot",
+      "name": "a"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "slot a added"
+     ],
+     "valid": false,
+     "errors": 2,
+     "warnings": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_new",
+   "args": {
+    "name": "Two"
+   },
+   "answer": {
+    "value": {
+     "name": "Two",
+     "nodes": 0,
+     "errors": 2,
+     "valid": false,
+     "dirty": false
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "{home}/projects/T/Graphs/nodes.omanimgraph"
+   },
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "file": "{home}/projects/T/Graphs/nodes.omanimgraph",
+     "nodes": 6,
+     "errors": 2,
+     "valid": false,
+     "dirty": false
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "slot",
+      "name": "b"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "slot b added"
+     ],
+     "valid": false,
+     "errors": 2,
+     "warnings": 5,
+     "dirty": true
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "{home}/projects/T/Graphs/nodes.omanimgraph"
+   },
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "file": "{home}/projects/T/Graphs/nodes.omanimgraph",
+     "nodes": 6,
+     "errors": 2,
+     "valid": false,
+     "dirty": true
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "{home}/projects/T/Graphs/nodes.omanimgraph",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "file": "{home}/projects/T/Graphs/nodes.omanimgraph",
+     "nodes": 6,
+     "errors": 2,
+     "valid": false,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {},
+   "answer": {
+    "error": "'One' has unsaved changes: animgraph_save it, or pass discard:true"
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": false
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "char_open",
+   "args": {
+    "model": "{home}/projects/T/Models/cube.omo"
+   },
+   "answer": {
+    "value": {
+     "name": "cube",
+     "model": "{home}/projects/T/Models/cube.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 1,
+     "bones": 0,
+     "mapped": 0,
+     "unmappedRequired": [
+      "hips",
+      "spine",
+      "head",
+      "upper_arm_l",
+      "lower_arm_l",
+      "hand_l",
+      "upper_arm_r",
+      "lower_arm_r",
+      "hand_r",
+      "upper_leg_l",
+      "lower_leg_l",
+      "foot_l",
+      "upper_leg_r",
+      "lower_leg_r",
+      "foot_r"
+     ],
+     "dirty": false,
+     "undo": "",
+     "redo": ""
+    }
+   }
+  },
+  {
+   "tool": "char_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "field",
+      "name": "name",
+      "value": "One"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "name set"
+     ],
+     "errors": 15,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "char_open",
+   "args": {
+    "model": "{home}/projects/T/Models/cube.omo"
+   },
+   "answer": {
+    "value": {
+     "name": "cube",
+     "model": "{home}/projects/T/Models/cube.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 1,
+     "bones": 0,
+     "mapped": 0,
+     "unmappedRequired": [
+      "hips",
+      "spine",
+      "head",
+      "upper_arm_l",
+      "lower_arm_l",
+      "hand_l",
+      "upper_arm_r",
+      "lower_arm_r",
+      "hand_r",
+      "upper_leg_l",
+      "lower_leg_l",
+      "foot_l",
+      "upper_leg_r",
+      "lower_leg_r",
+      "foot_r"
+     ],
+     "dirty": false,
+     "undo": "",
+     "redo": ""
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "char_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   },
+   "why": "the C++ editor has several documents open; opening another one loses nothing"
+  },
+  {
+   "tool": "char_close",
+   "args": {},
+   "answer": {
+    "error": "'One' has unsaved changes: char_save it, or pass discard:true"
+   }
+  },
+  {
+   "tool": "char_close",
+   "args": {
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "char_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": false
+    }
+   }
+  }
+ ]
+}

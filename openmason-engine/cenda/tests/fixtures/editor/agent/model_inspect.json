@@ -1,0 +1,6135 @@
+{
+ "calls": [
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "in/textures-32"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/in/textures-32.omo",
+     "name": "MeshSteps"
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 4,
+      "vertices": 196,
+      "triangles": 98,
+      "faces": 50,
+      "materials": 2
+     },
+     "bbox": [
+      [
+       0.36867756,
+       -0.75,
+       -0.8746704
+      ],
+      [
+       5.25,
+       1.0,
+       0.57922804
+      ]
+     ],
+     "parts": [
+      {
+       "name": "First",
+       "verts": 56,
+       "faces": 15,
+       "bbox": [
+        [
+         0.36867756,
+         0.0,
+         -0.8746704
+        ],
+        [
+         1.579228,
+         1.0,
+         0.57922804
+        ]
+       ]
+      },
+      {
+       "name": "Second",
+       "verts": 28,
+       "faces": 7,
+       "bbox": [
+        [
+         1.5,
+         -0.75,
+         -0.5
+        ],
+        [
+         2.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "texture-extra",
+       "verts": 56,
+       "faces": 14,
+       "bbox": [
+        [
+         3.75,
+         -0.25,
+         -0.45
+        ],
+        [
+         4.25,
+         0.25,
+         0.25
+        ]
+       ]
+      },
+      {
+       "name": "texture-extra Copy",
+       "verts": 56,
+       "faces": 14,
+       "bbox": [
+        [
+         4.75,
+         -0.25,
+         -0.45
+        ],
+        [
+         5.25,
+         0.25,
+         0.25
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "model": "MeshSteps",
+     "dirty": false,
+     "totals": {
+      "parts": 4,
+      "vertices": 196,
+      "triangles": 98,
+      "faces": 49
+     },
+     "bboxMin": [
+      -0.5,
+      -0.75,
+      -0.8
+     ],
+     "bboxMax": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    }
+   },
+   "why": "what was opened is unsaved only once somebody edited it (as the README says of the blank model); Java says so at once"
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "Parts"
+   },
+   "answer": {
+    "value": {
+     "model": "MeshSteps",
+     "dirty": true,
+     "totals": {
+      "parts": 4,
+      "vertices": 196,
+      "triangles": 98,
+      "faces": 49
+     },
+     "bboxMin": [
+      -0.5,
+      -0.75,
+      -0.8
+     ],
+     "bboxMax": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parts": [
+      {
+       "part": "First",
+       "id": "first",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Second",
+       "id": "second",
+       "visible": true,
+       "faces": 7,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra",
+       "id": "texture-extra",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra Copy",
+       "id": "<id1>",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces"
+   },
+   "answer": {
+    "value": {
+     "model": "MeshSteps",
+     "dirty": true,
+     "totals": {
+      "parts": 4,
+      "vertices": 196,
+      "triangles": 98,
+      "faces": 49
+     },
+     "bboxMin": [
+      -0.5,
+      -0.75,
+      -0.8
+     ],
+     "bboxMax": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parts": [
+      {
+       "part": "First",
+       "id": "first",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Second",
+       "id": "second",
+       "visible": true,
+       "faces": 7,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra",
+       "id": "texture-extra",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra Copy",
+       "id": "<id1>",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      }
+     ],
+     "faces": [
+      {
+       "faceId": 1,
+       "part": "First",
+       "loop": [
+        [
+         -0.483,
+         -0.483,
+         0.5
+        ],
+        [
+         0.483,
+         -0.483,
+         0.5
+        ],
+        [
+         0.483,
+         0.483,
+         0.5
+        ],
+        [
+         -0.483,
+         0.483,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.9332,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+       ],
+       "uvRotation": 180
+      },
+      {
+       "faceId": 2,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        -0.5,
+        0.0,
+        0.0
+       ],
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.2,
+        0.1,
+        0.9,
+        0.6
+       ],
+       "uvRotation": 270
+      },
+      {
+       "faceId": 3,
+       "part": "First",
+       "loop": [
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.5,
+        0.0,
+        0.0
+       ],
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 4,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.5,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 5,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.5,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 6,
+       "part": "First",
+       "loop": [
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         -0.8
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.8
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.5,
+        -0.65
+       ],
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "area": 0.3,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 7,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.8
+        ],
+        [
+         -0.5,
+         -0.5,
+         -0.8
+        ]
+       ],
+       "centroid": [
+        -0.5,
+        0.0,
+        -0.65
+       ],
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.3,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 8,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         -0.8
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.8
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.5,
+        -0.65
+       ],
+       "normal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "area": 0.3,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 9,
+       "part": "First",
+       "loop": [
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.8
+        ],
+        [
+         0.5,
+         0.5,
+         -0.8
+        ]
+       ],
+       "centroid": [
+        0.5,
+        0.0,
+        -0.65
+       ],
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.3,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 10,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.483,
+         -0.483,
+         0.5
+        ],
+        [
+         -0.483,
+         -0.483,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.492,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.0167,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 11,
+       "part": "First",
+       "loop": [
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ],
+        [
+         0.483,
+         0.483,
+         0.5
+        ],
+        [
+         0.483,
+         -0.483,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.491,
+        0.0,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.0167,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 12,
+       "part": "First",
+       "loop": [
+        [
+         0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.483,
+         0.483,
+         0.5
+        ],
+        [
+         0.483,
+         0.483,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.492,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.0167,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 13,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.483,
+         -0.483,
+         0.5
+        ],
+        [
+         -0.483,
+         0.483,
+         0.5
+        ]
+       ],
+       "centroid": [
+        -0.492,
+        0.0,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.0167,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 14,
+       "part": "First",
+       "loop": [
+        [
+         0.5,
+         -0.5,
+         -0.8
+        ],
+        [
+         -0.5,
+         -0.5,
+         -0.8
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.8
+        ],
+        [
+         0.5,
+         0.5,
+         -0.8
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        -0.8
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 0,
+       "part": "Second",
+       "loop": [
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.25,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.375,
+         -0.75,
+         -0.125
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        0.075,
+        -0.15,
+        -0.425
+       ],
+       "normal": [
+        -0.177,
+        -0.133,
+        -0.975
+       ],
+       "area": 1.0575,
+       "planar": false,
+       "orientation": "outward",
+       "orientationMethod": "parity"
+      },
+      {
+       "faceId": 1,
+       "part": "Second",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.167,
+        -0.167,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.5,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+       ],
+       "uvRotation": 180
+      },
+      {
+       "faceId": 2,
+       "part": "Second",
+       "loop": [
+        [
+         -0.375,
+         -0.75,
+         -0.125
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        -0.469,
+        -0.062,
+        0.094
+       ],
+       "normal": [
+        -0.996,
+        -0.066,
+        -0.066
+       ],
+       "area": 0.9417,
+       "planar": false,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.2,
+        0.1,
+        0.9,
+        0.6
+       ],
+       "uvRotation": 270
+      },
+      {
+       "faceId": 3,
+       "part": "Second",
+       "loop": [
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.5,
+        0.0,
+        0.0
+       ],
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 4,
+       "part": "Second",
+       "loop": [
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.5,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 5,
+       "part": "Second",
+       "loop": [
+        [
+         -0.375,
+         -0.75,
+         -0.125
+        ],
+        [
+         0.25,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.075,
+        -0.55,
+        -0.025
+       ],
+       "normal": [
+        0.154,
+        -0.981,
+        0.115
+       ],
+       "area": 0.812,
+       "planar": false,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 6,
+       "part": "Second",
+       "loop": [
+        [
+         0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        -0.167,
+        0.167,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.5,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 0,
+       "part": "texture-extra",
+       "loop": [
+        [
+         0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         0.21,
+         -0.45
+        ],
+        [
+         0.21,
+         0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.1764,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity"
+      },
+      {
+       "faceId": 1,
+       "part": "texture-extra",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         0.25,
+         0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         0.25
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        0.25
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+       ],
+       "uvRotation": 180
+      },
+      {
+       "faceId": 2,
+       "part": "texture-extra",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.25
+        ]
+       ],
+       "centroid": [
+        -0.25,
+        0.0,
+        0.0
+       ],
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.2,
+        0.1,
+        0.9,
+        0.6
+       ],
+       "uvRotation": 270
+      }
+     ],
+     "total": 49,
+     "truncated": true
+    }
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces",
+    "offset": 3,
+    "limit": 2,
+    "texture": true
+   },
+   "answer": {
+    "value": {
+     "model": "MeshSteps",
+     "dirty": true,
+     "totals": {
+      "parts": 4,
+      "vertices": 196,
+      "triangles": 98,
+      "faces": 49
+     },
+     "bboxMin": [
+      -0.5,
+      -0.75,
+      -0.8
+     ],
+     "bboxMax": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parts": [
+      {
+       "part": "First",
+       "id": "first",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Second",
+       "id": "second",
+       "visible": true,
+       "faces": 7,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra",
+       "id": "texture-extra",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra Copy",
+       "id": "<id1>",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      }
+     ],
+     "faces": [
+      {
+       "faceId": 4,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.5,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 5,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.5,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      }
+     ],
+     "total": 49,
+     "truncated": true
+    }
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces",
+    "face_ids": [
+     0,
+     5
+    ],
+    "texture": true,
+    "rect": [
+     0,
+     0,
+     4,
+     3
+    ],
+    "hex": true,
+    "rle": true,
+    "rulers": false
+   },
+   "answer": {
+    "value": {
+     "model": "MeshSteps",
+     "dirty": true,
+     "totals": {
+      "parts": 4,
+      "vertices": 196,
+      "triangles": 98,
+      "faces": 49
+     },
+     "bboxMin": [
+      -0.5,
+      -0.75,
+      -0.8
+     ],
+     "bboxMax": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parts": [
+      {
+       "part": "First",
+       "id": "first",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Second",
+       "id": "second",
+       "visible": true,
+       "faces": 7,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra",
+       "id": "texture-extra",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra Copy",
+       "id": "<id1>",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      }
+     ],
+     "faces": [
+      {
+       "faceId": 5,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.5,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 0,
+       "part": "Second",
+       "loop": [
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.25,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.375,
+         -0.75,
+         -0.125
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        0.075,
+        -0.15,
+        -0.425
+       ],
+       "normal": [
+        -0.177,
+        -0.133,
+        -0.975
+       ],
+       "area": 1.0575,
+       "planar": false,
+       "orientation": "outward",
+       "orientationMethod": "parity"
+      },
+      {
+       "faceId": 5,
+       "part": "Second",
+       "loop": [
+        [
+         -0.375,
+         -0.75,
+         -0.125
+        ],
+        [
+         0.25,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.075,
+        -0.55,
+        -0.025
+       ],
+       "normal": [
+        0.154,
+        -0.981,
+        0.115
+       ],
+       "area": 0.812,
+       "planar": false,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 0,
+       "part": "texture-extra",
+       "loop": [
+        [
+         0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         0.21,
+         -0.45
+        ],
+        [
+         0.21,
+         0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.1764,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity"
+      },
+      {
+       "faceId": 5,
+       "part": "texture-extra",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         -0.25,
+         0.25
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.25,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 0,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         0.21,
+         -0.45
+        ],
+        [
+         0.21,
+         0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.1764,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity"
+      },
+      {
+       "faceId": 5,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         -0.25,
+         0.25
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.25,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      }
+     ],
+     "total": 7,
+     "truncated": false
+    }
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces",
+    "face_ids": [
+     0,
+     1
+    ],
+    "texture": true,
+    "rect": [
+     0,
+     0,
+     400,
+     3
+    ]
+   },
+   "answer": {
+    "value": {
+     "model": "MeshSteps",
+     "dirty": true,
+     "totals": {
+      "parts": 4,
+      "vertices": 196,
+      "triangles": 98,
+      "faces": 49
+     },
+     "bboxMin": [
+      -0.5,
+      -0.75,
+      -0.8
+     ],
+     "bboxMax": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parts": [
+      {
+       "part": "First",
+       "id": "first",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Second",
+       "id": "second",
+       "visible": true,
+       "faces": 7,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra",
+       "id": "texture-extra",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra Copy",
+       "id": "<id1>",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      }
+     ],
+     "faces": [
+      {
+       "faceId": 1,
+       "part": "First",
+       "loop": [
+        [
+         -0.483,
+         -0.483,
+         0.5
+        ],
+        [
+         0.483,
+         -0.483,
+         0.5
+        ],
+        [
+         0.483,
+         0.483,
+         0.5
+        ],
+        [
+         -0.483,
+         0.483,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.9332,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+       ],
+       "uvRotation": 180,
+       "textureError": "rect 400x3 at (0,0) exceeds the 1x1 texture"
+      },
+      {
+       "faceId": 0,
+       "part": "Second",
+       "loop": [
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.25,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.375,
+         -0.75,
+         -0.125
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        0.075,
+        -0.15,
+        -0.425
+       ],
+       "normal": [
+        -0.177,
+        -0.133,
+        -0.975
+       ],
+       "area": 1.0575,
+       "planar": false,
+       "orientation": "outward",
+       "orientationMethod": "parity"
+      },
+      {
+       "faceId": 1,
+       "part": "Second",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.167,
+        -0.167,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.5,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+       ],
+       "uvRotation": 180,
+       "textureError": "rect 400x3 at (0,0) exceeds the 1x1 texture"
+      },
+      {
+       "faceId": 0,
+       "part": "texture-extra",
+       "loop": [
+        [
+         0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         0.21,
+         -0.45
+        ],
+        [
+         0.21,
+         0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.1764,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity"
+      },
+      {
+       "faceId": 1,
+       "part": "texture-extra",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         0.25,
+         0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         0.25
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        0.25
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+       ],
+       "uvRotation": 180,
+       "textureError": "rect 400x3 at (0,0) exceeds the 1x1 texture"
+      },
+      {
+       "faceId": 0,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         0.21,
+         -0.45
+        ],
+        [
+         0.21,
+         0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.1764,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity"
+      },
+      {
+       "faceId": 1,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         0.25,
+         0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         0.25
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        0.25
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+       ],
+       "uvRotation": 180,
+       "textureError": "rect 400x3 at (0,0) exceeds the 1x1 texture"
+      }
+     ],
+     "total": 7,
+     "truncated": false
+    }
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces",
+    "face_ids": [
+     0
+    ],
+    "texture": true,
+    "rect": [
+     0,
+     0,
+     4
+    ]
+   },
+   "answer": {
+    "value": {
+     "model": "MeshSteps",
+     "dirty": true,
+     "totals": {
+      "parts": 4,
+      "vertices": 196,
+      "triangles": 98,
+      "faces": 49
+     },
+     "bboxMin": [
+      -0.5,
+      -0.75,
+      -0.8
+     ],
+     "bboxMax": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parts": [
+      {
+       "part": "First",
+       "id": "first",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Second",
+       "id": "second",
+       "visible": true,
+       "faces": 7,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra",
+       "id": "texture-extra",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra Copy",
+       "id": "<id1>",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      }
+     ],
+     "faces": [
+      {
+       "faceId": 0,
+       "part": "Second",
+       "loop": [
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.25,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.375,
+         -0.75,
+         -0.125
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        0.075,
+        -0.15,
+        -0.425
+       ],
+       "normal": [
+        -0.177,
+        -0.133,
+        -0.975
+       ],
+       "area": 1.0575,
+       "planar": false,
+       "orientation": "outward",
+       "orientationMethod": "parity"
+      },
+      {
+       "faceId": 0,
+       "part": "texture-extra",
+       "loop": [
+        [
+         0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         0.21,
+         -0.45
+        ],
+        [
+         0.21,
+         0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.1764,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity"
+      },
+      {
+       "faceId": 0,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         0.21,
+         -0.45
+        ],
+        [
+         0.21,
+         0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.1764,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity"
+      }
+     ],
+     "total": 3,
+     "truncated": false
+    }
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces",
+    "limit": 1,
+    "texture": true,
+    "tolerance": 60,
+    "max_colors": 2,
+    "alpha_threshold": 100
+   },
+   "answer": {
+    "value": {
+     "model": "MeshSteps",
+     "dirty": true,
+     "totals": {
+      "parts": 4,
+      "vertices": 196,
+      "triangles": 98,
+      "faces": 49
+     },
+     "bboxMin": [
+      -0.5,
+      -0.75,
+      -0.8
+     ],
+     "bboxMax": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parts": [
+      {
+       "part": "First",
+       "id": "first",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Second",
+       "id": "second",
+       "visible": true,
+       "faces": 7,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra",
+       "id": "texture-extra",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra Copy",
+       "id": "<id1>",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      }
+     ],
+     "faces": [
+      {
+       "faceId": 1,
+       "part": "First",
+       "loop": [
+        [
+         -0.483,
+         -0.483,
+         0.5
+        ],
+        [
+         0.483,
+         -0.483,
+         0.5
+        ],
+        [
+         0.483,
+         0.483,
+         0.5
+        ],
+        [
+         -0.483,
+         0.483,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.9332,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+       ],
+       "uvRotation": 180,
+       "texture": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1,
+        "opaquePixels": 1,
+        "transparentPixels": 0,
+        "distinctColors": 1,
+        "legendSize": 1,
+        "opaqueBounds": {
+         "x": 0,
+         "y": 0,
+         "width": 1,
+         "height": 1
+        },
+        "symmetry": {
+         "horizontal": 1.0,
+         "vertical": 1.0
+        },
+        "orphanPixels": 1,
+        "orphanSample": [
+         0,
+         0
+        ],
+        "legend": [
+         {
+          "glyph": "A",
+          "r": 255,
+          "g": 255,
+          "b": 255,
+          "a": 255,
+          "hex": "#ffffff",
+          "name": "white",
+          "count": 1,
+          "percent": 100.0,
+          "merged": 0
+         }
+        ],
+        "rows": [
+         "A"
+        ],
+        "grid": "  0\n0|A\n"
+       }
+      }
+     ],
+     "total": 49,
+     "truncated": true
+    }
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces",
+    "limit": 500,
+    "face_ids": [
+     2
+    ]
+   },
+   "answer": {
+    "value": {
+     "model": "MeshSteps",
+     "dirty": true,
+     "totals": {
+      "parts": 4,
+      "vertices": 196,
+      "triangles": 98,
+      "faces": 49
+     },
+     "bboxMin": [
+      -0.5,
+      -0.75,
+      -0.8
+     ],
+     "bboxMax": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parts": [
+      {
+       "part": "First",
+       "id": "first",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Second",
+       "id": "second",
+       "visible": true,
+       "faces": 7,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra",
+       "id": "texture-extra",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra Copy",
+       "id": "<id1>",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      }
+     ],
+     "faces": [
+      {
+       "faceId": 2,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        -0.5,
+        0.0,
+        0.0
+       ],
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.2,
+        0.1,
+        0.9,
+        0.6
+       ],
+       "uvRotation": 270
+      },
+      {
+       "faceId": 2,
+       "part": "Second",
+       "loop": [
+        [
+         -0.375,
+         -0.75,
+         -0.125
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        -0.469,
+        -0.062,
+        0.094
+       ],
+       "normal": [
+        -0.996,
+        -0.066,
+        -0.066
+       ],
+       "area": 0.9417,
+       "planar": false,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.2,
+        0.1,
+        0.9,
+        0.6
+       ],
+       "uvRotation": 270
+      },
+      {
+       "faceId": 2,
+       "part": "texture-extra",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.25
+        ]
+       ],
+       "centroid": [
+        -0.25,
+        0.0,
+        0.0
+       ],
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.2,
+        0.1,
+        0.9,
+        0.6
+       ],
+       "uvRotation": 270
+      },
+      {
+       "faceId": 2,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.25
+        ]
+       ],
+       "centroid": [
+        -0.25,
+        0.0,
+        0.0
+       ],
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.2,
+        0.1,
+        0.9,
+        0.6
+       ],
+       "uvRotation": 270
+      }
+     ],
+     "total": 4,
+     "truncated": false
+    }
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces",
+    "texture": true
+   },
+   "answer": {
+    "error": "texture:true is heavy — pass face_ids (<= 8) or limit <= 8"
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces",
+    "tolerance": -1
+   },
+   "answer": {
+    "error": "tolerance must be >= 0"
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "max_colors": 77
+   },
+   "answer": {
+    "error": "max_colors must be in [1, 76]"
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "alpha_threshold": 256
+   },
+   "answer": {
+    "error": "alpha_threshold must be in [0, 255]"
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "face"
+   },
+   "answer": {
+    "error": "Unknown detail 'face'. Did you mean 'faces'? Valid: summary, parts, faces."
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "part": "nope"
+   },
+   "answer": {
+    "error": "No part 'nope'. Known parts: First, Second, texture-extra, texture-extra Copy. (call list_parts; names are case-sensitive)"
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "face_ids": [
+     "a"
+    ]
+   },
+   "answer": {
+    "error": "face_ids[0] is not a number"
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces",
+    "offset": 1000
+   },
+   "answer": {
+    "value": {
+     "model": "MeshSteps",
+     "dirty": true,
+     "totals": {
+      "parts": 4,
+      "vertices": 196,
+      "triangles": 98,
+      "faces": 49
+     },
+     "bboxMin": [
+      -0.5,
+      -0.75,
+      -0.8
+     ],
+     "bboxMax": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parts": [
+      {
+       "part": "First",
+       "id": "first",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Second",
+       "id": "second",
+       "visible": true,
+       "faces": 7,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra",
+       "id": "texture-extra",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra Copy",
+       "id": "<id1>",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      }
+     ],
+     "faces": [],
+     "total": 49,
+     "truncated": false
+    }
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_check_winding",
+   "args": {},
+   "answer": {
+    "value": {
+     "status": "ok",
+     "parts": [
+      {
+       "part": "First",
+       "faces": 14,
+       "outward": 14,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 1.3
+      },
+      {
+       "part": "Second",
+       "faces": 7,
+       "outward": 7,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.9323,
+       "nonPlanar": [
+        0,
+        2,
+        5
+       ]
+      },
+      {
+       "part": "texture-extra",
+       "faces": 14,
+       "outward": 14,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.175
+      },
+      {
+       "part": "texture-extra Copy",
+       "faces": 14,
+       "outward": 14,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.175
+      }
+     ],
+     "totals": {
+      "parts": 4,
+      "inverted": 0,
+      "degenerate": 0,
+      "contractViolations": 0,
+      "indeterminate": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "model_check_winding",
+   "args": {
+    "part": "nope"
+   },
+   "answer": {
+    "error": "No part 'nope'. Known parts: First, Second, texture-extra, texture-extra Copy. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/in/textures-32.omo",
+     "overwritten": true,
+     "promptedUser": false,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "in/shapes-16"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/in/shapes-16.omo",
+     "name": "MeshSteps"
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 13,
+      "vertices": 1286,
+      "triangles": 616,
+      "faces": 335,
+      "materials": 0
+     },
+     "bbox": [
+      [
+       -1.212132,
+       -0.5,
+       -2.025
+      ],
+      [
+       2.5,
+       2.4062495,
+       3.2706423
+      ]
+     ],
+     "parts": [
+      {
+       "name": "First",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Second",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         1.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         2.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "cube",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         0.60029453,
+         1.7609743,
+         2.6534333
+        ],
+        [
+         1.3089488,
+         2.4062495,
+         3.2706423
+        ]
+       ]
+      },
+      {
+       "name": "pyramid",
+       "verts": 16,
+       "faces": 5,
+       "bbox": [
+        [
+         -1.212132,
+         0.25,
+         1.787868
+        ],
+        [
+         -0.787868,
+         0.75,
+         2.212132
+        ]
+       ]
+      },
+      {
+       "name": "pane",
+       "verts": 8,
+       "faces": 2,
+       "bbox": [
+        [
+         -0.3,
+         0.995,
+         -2.025
+        ],
+        [
+         0.3,
+         1.005,
+         -1.975
+        ]
+       ]
+      },
+      {
+       "name": "sprite",
+       "verts": 4,
+       "faces": 1,
+       "bbox": [
+        [
+         2.0,
+         0.85,
+         -0.1
+        ],
+        [
+         2.0,
+         1.15,
+         0.1
+        ]
+       ]
+      },
+      {
+       "name": "cylinder",
+       "verts": 72,
+       "faces": 14,
+       "bbox": [
+        [
+         -0.125,
+         -0.25,
+         -0.125
+        ],
+        [
+         0.125,
+         0.25,
+         0.125
+        ]
+       ]
+      },
+      {
+       "name": "cone",
+       "verts": 48,
+       "faces": 13,
+       "bbox": [
+        [
+         -0.15,
+         -0.2,
+         -0.15
+        ],
+        [
+         0.15,
+         0.2,
+         0.15
+        ]
+       ]
+      },
+      {
+       "name": "sphere",
+       "verts": 360,
+       "faces": 96,
+       "bbox": [
+        [
+         -0.15,
+         -0.15,
+         -0.15
+        ],
+        [
+         0.15,
+         0.15,
+         0.15
+        ]
+       ]
+      },
+      {
+       "name": "hemisphere",
+       "verts": 192,
+       "faces": 49,
+       "bbox": [
+        [
+         -0.15,
+         9.184851e-18,
+         -0.15
+        ],
+        [
+         0.15,
+         0.2,
+         0.15
+        ]
+       ]
+      },
+      {
+       "name": "wedge",
+       "verts": 18,
+       "faces": 5,
+       "bbox": [
+        [
+         -0.2,
+         -0.15,
+         -0.15
+        ],
+        [
+         0.2,
+         0.15,
+         0.15
+        ]
+       ]
+      },
+      {
+       "name": "torus",
+       "verts": 480,
+       "faces": 128,
+       "bbox": [
+        [
+         -0.2,
+         -0.1,
+         -0.2
+        ],
+        [
+         0.2,
+         0.1,
+         0.2
+        ]
+       ]
+      },
+      {
+       "name": "cross",
+       "verts": 16,
+       "faces": 4,
+       "bbox": [
+        [
+         -0.2,
+         -0.2,
+         -0.01
+        ],
+        [
+         0.2,
+         0.2,
+         0.01
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "parts"
+   },
+   "answer": {
+    "value": {
+     "model": "MeshSteps",
+     "dirty": true,
+     "totals": {
+      "parts": 13,
+      "vertices": 1286,
+      "triangles": 616,
+      "faces": 335
+     },
+     "bboxMin": [
+      -0.5,
+      -0.5,
+      -0.5
+     ],
+     "bboxMax": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parts": [
+      {
+       "part": "First",
+       "id": "first",
+       "visible": true,
+       "faces": 6,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Second",
+       "id": "second",
+       "visible": true,
+       "faces": 6,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "cube",
+       "id": "cube",
+       "visible": true,
+       "faces": 6,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "pyramid",
+       "id": "pyramid",
+       "visible": true,
+       "faces": 5,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "pane",
+       "id": "pane",
+       "visible": true,
+       "faces": 2,
+       "windingStatus": "open_mesh"
+      },
+      {
+       "part": "sprite",
+       "id": "sprite",
+       "visible": true,
+       "faces": 1,
+       "windingStatus": "open_mesh"
+      },
+      {
+       "part": "cylinder",
+       "id": "cylinder",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "cone",
+       "id": "cone",
+       "visible": true,
+       "faces": 13,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "sphere",
+       "id": "sphere",
+       "visible": true,
+       "faces": 96,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "hemisphere",
+       "id": "hemisphere",
+       "visible": true,
+       "faces": 49,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "wedge",
+       "id": "wedge",
+       "visible": true,
+       "faces": 5,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "torus",
+       "id": "torus",
+       "visible": true,
+       "faces": 128,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "cross",
+       "id": "cross",
+       "visible": true,
+       "faces": 4,
+       "windingStatus": "zero_volume"
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces",
+    "offset": 30,
+    "limit": 12
+   },
+   "answer": {
+    "value": {
+     "model": "MeshSteps",
+     "dirty": true,
+     "totals": {
+      "parts": 13,
+      "vertices": 1286,
+      "triangles": 616,
+      "faces": 335
+     },
+     "bboxMin": [
+      -0.5,
+      -0.5,
+      -0.5
+     ],
+     "bboxMax": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parts": [
+      {
+       "part": "First",
+       "id": "first",
+       "visible": true,
+       "faces": 6,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Second",
+       "id": "second",
+       "visible": true,
+       "faces": 6,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "cube",
+       "id": "cube",
+       "visible": true,
+       "faces": 6,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "pyramid",
+       "id": "pyramid",
+       "visible": true,
+       "faces": 5,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "pane",
+       "id": "pane",
+       "visible": true,
+       "faces": 2,
+       "windingStatus": "open_mesh"
+      },
+      {
+       "part": "sprite",
+       "id": "sprite",
+       "visible": true,
+       "faces": 1,
+       "windingStatus": "open_mesh"
+      },
+      {
+       "part": "cylinder",
+       "id": "cylinder",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "cone",
+       "id": "cone",
+       "visible": true,
+       "faces": 13,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "sphere",
+       "id": "sphere",
+       "visible": true,
+       "faces": 96,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "hemisphere",
+       "id": "hemisphere",
+       "visible": true,
+       "faces": 49,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "wedge",
+       "id": "wedge",
+       "visible": true,
+       "faces": 5,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "torus",
+       "id": "torus",
+       "visible": true,
+       "faces": 128,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "cross",
+       "id": "cross",
+       "visible": true,
+       "faces": 4,
+       "windingStatus": "zero_volume"
+      }
+     ],
+     "faces": [
+      {
+       "faceId": 4,
+       "part": "cylinder",
+       "loop": [
+        [
+         -0.1083,
+         -0.25,
+         0.0625
+        ],
+        [
+         -0.0625,
+         -0.25,
+         0.1083
+        ],
+        [
+         -0.0625,
+         0.25,
+         0.1083
+        ],
+        [
+         -0.1083,
+         0.25,
+         0.0625
+        ]
+       ],
+       "centroid": [
+        -0.085,
+        0.0,
+        0.085
+       ],
+       "normal": [
+        -0.707,
+        0.0,
+        0.707
+       ],
+       "area": 0.0324,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 5,
+       "part": "cylinder",
+       "loop": [
+        [
+         -0.125,
+         -0.25,
+         0.0
+        ],
+        [
+         -0.1083,
+         -0.25,
+         0.0625
+        ],
+        [
+         -0.1083,
+         0.25,
+         0.0625
+        ],
+        [
+         -0.125,
+         0.25,
+         0.0
+        ]
+       ],
+       "centroid": [
+        -0.117,
+        0.0,
+        0.031
+       ],
+       "normal": [
+        -0.966,
+        0.0,
+        0.259
+       ],
+       "area": 0.0324,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 6,
+       "part": "cylinder",
+       "loop": [
+        [
+         -0.1083,
+         -0.25,
+         -0.0625
+        ],
+        [
+         -0.125,
+         -0.25,
+         0.0
+        ],
+        [
+         -0.125,
+         0.25,
+         0.0
+        ],
+        [
+         -0.1083,
+         0.25,
+         -0.0625
+        ]
+       ],
+       "centroid": [
+        -0.117,
+        0.0,
+        -0.031
+       ],
+       "normal": [
+        -0.966,
+        0.0,
+        -0.259
+       ],
+       "area": 0.0324,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 7,
+       "part": "cylinder",
+       "loop": [
+        [
+         -0.0625,
+         -0.25,
+         -0.1083
+        ],
+        [
+         -0.1083,
+         -0.25,
+         -0.0625
+        ],
+        [
+         -0.1083,
+         0.25,
+         -0.0625
+        ],
+        [
+         -0.0625,
+         0.25,
+         -0.1083
+        ]
+       ],
+       "centroid": [
+        -0.085,
+        0.0,
+        -0.085
+       ],
+       "normal": [
+        -0.707,
+        0.0,
+        -0.707
+       ],
+       "area": 0.0324,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 8,
+       "part": "cylinder",
+       "loop": [
+        [
+         0.0,
+         -0.25,
+         -0.125
+        ],
+        [
+         -0.0625,
+         -0.25,
+         -0.1083
+        ],
+        [
+         -0.0625,
+         0.25,
+         -0.1083
+        ],
+        [
+         0.0,
+         0.25,
+         -0.125
+        ]
+       ],
+       "centroid": [
+        -0.031,
+        0.0,
+        -0.117
+       ],
+       "normal": [
+        -0.259,
+        0.0,
+        -0.966
+       ],
+       "area": 0.0324,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 9,
+       "part": "cylinder",
+       "loop": [
+        [
+         0.0625,
+         -0.25,
+         -0.1083
+        ],
+        [
+         0.0,
+         -0.25,
+         -0.125
+        ],
+        [
+         0.0,
+         0.25,
+         -0.125
+        ],
+        [
+         0.0625,
+         0.25,
+         -0.1083
+        ]
+       ],
+       "centroid": [
+        0.031,
+        0.0,
+        -0.117
+       ],
+       "normal": [
+        0.259,
+        0.0,
+        -0.966
+       ],
+       "area": 0.0324,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 10,
+       "part": "cylinder",
+       "loop": [
+        [
+         0.1083,
+         -0.25,
+         -0.0625
+        ],
+        [
+         0.0625,
+         -0.25,
+         -0.1083
+        ],
+        [
+         0.0625,
+         0.25,
+         -0.1083
+        ],
+        [
+         0.1083,
+         0.25,
+         -0.0625
+        ]
+       ],
+       "centroid": [
+        0.085,
+        0.0,
+        -0.085
+       ],
+       "normal": [
+        0.707,
+        0.0,
+        -0.707
+       ],
+       "area": 0.0324,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 11,
+       "part": "cylinder",
+       "loop": [
+        [
+         0.125,
+         -0.25,
+         0.0
+        ],
+        [
+         0.1083,
+         -0.25,
+         -0.0625
+        ],
+        [
+         0.1083,
+         0.25,
+         -0.0625
+        ],
+        [
+         0.125,
+         0.25,
+         0.0
+        ]
+       ],
+       "centroid": [
+        0.117,
+        0.0,
+        -0.031
+       ],
+       "normal": [
+        0.966,
+        0.0,
+        -0.259
+       ],
+       "area": 0.0324,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 12,
+       "part": "cylinder",
+       "loop": [
+        [
+         0.1083,
+         0.25,
+         0.0625
+        ],
+        [
+         0.125,
+         0.25,
+         0.0
+        ],
+        [
+         0.1083,
+         0.25,
+         -0.0625
+        ],
+        [
+         0.0625,
+         0.25,
+         -0.1083
+        ],
+        [
+         0.0,
+         0.25,
+         -0.125
+        ],
+        [
+         -0.0625,
+         0.25,
+         -0.1083
+        ],
+        [
+         -0.1083,
+         0.25,
+         -0.0625
+        ],
+        [
+         -0.125,
+         0.25,
+         0.0
+        ],
+        [
+         -0.1083,
+         0.25,
+         0.0625
+        ],
+        [
+         -0.0625,
+         0.25,
+         0.1083
+        ],
+        [
+         0.0,
+         0.25,
+         0.125
+        ],
+        [
+         0.0625,
+         0.25,
+         0.1083
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.25,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "area": 0.0469,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 13,
+       "part": "cylinder",
+       "loop": [
+        [
+         0.125,
+         -0.25,
+         0.0
+        ],
+        [
+         0.1083,
+         -0.25,
+         0.0625
+        ],
+        [
+         0.0625,
+         -0.25,
+         0.1083
+        ],
+        [
+         0.0,
+         -0.25,
+         0.125
+        ],
+        [
+         -0.0625,
+         -0.25,
+         0.1083
+        ],
+        [
+         -0.1083,
+         -0.25,
+         0.0625
+        ],
+        [
+         -0.125,
+         -0.25,
+         0.0
+        ],
+        [
+         -0.1083,
+         -0.25,
+         -0.0625
+        ],
+        [
+         -0.0625,
+         -0.25,
+         -0.1083
+        ],
+        [
+         0.0,
+         -0.25,
+         -0.125
+        ],
+        [
+         0.0625,
+         -0.25,
+         -0.1083
+        ],
+        [
+         0.1083,
+         -0.25,
+         -0.0625
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.25,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "area": 0.0469,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 0,
+       "part": "cone",
+       "loop": [
+        [
+         0.0,
+         0.2,
+         0.0
+        ],
+        [
+         0.1299,
+         -0.2,
+         0.075
+        ],
+        [
+         0.15,
+         -0.2,
+         0.0
+        ]
+       ],
+       "centroid": [
+        0.093,
+        -0.067,
+        0.025
+       ],
+       "normal": [
+        0.908,
+        0.341,
+        0.243
+       ],
+       "area": 0.0165,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 1,
+       "part": "cone",
+       "loop": [
+        [
+         0.0,
+         0.2,
+         0.0
+        ],
+        [
+         0.075,
+         -0.2,
+         0.1299
+        ],
+        [
+         0.1299,
+         -0.2,
+         0.075
+        ]
+       ],
+       "centroid": [
+        0.068,
+        -0.067,
+        0.068
+       ],
+       "normal": [
+        0.665,
+        0.341,
+        0.665
+       ],
+       "area": 0.0165,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      }
+     ],
+     "total": 335,
+     "truncated": true
+    }
+   },
+   "ignore": [
+    "dirty"
+   ]
+  },
+  {
+   "tool": "model_check_winding",
+   "args": {},
+   "answer": {
+    "value": {
+     "status": "warnings",
+     "parts": [
+      {
+       "part": "First",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 1.0
+      },
+      {
+       "part": "Second",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 1.0
+      },
+      {
+       "part": "cube",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.064
+      },
+      {
+       "part": "pyramid",
+       "faces": 5,
+       "outward": 5,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.015
+      },
+      {
+       "part": "pane",
+       "faces": 2,
+       "outward": 2,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": false,
+       "signedVolume": 0.0001,
+       "reason": "open_mesh"
+      },
+      {
+       "part": "sprite",
+       "faces": 1,
+       "outward": 0,
+       "inward": 0,
+       "indeterminate": 1,
+       "mixedWinding": false,
+       "closed": false,
+       "signedVolume": 0.0,
+       "reason": "open_mesh"
+      },
+      {
+       "part": "cylinder",
+       "faces": 14,
+       "outward": 14,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.0234
+      },
+      {
+       "part": "cone",
+       "faces": 13,
+       "outward": 13,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.009
+      },
+      {
+       "part": "sphere",
+       "faces": 96,
+       "outward": 96,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.013
+      },
+      {
+       "part": "hemisphere",
+       "faces": 49,
+       "outward": 49,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.0087
+      },
+      {
+       "part": "wedge",
+       "faces": 5,
+       "outward": 5,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.018
+      },
+      {
+       "part": "torus",
+       "faces": 128,
+       "outward": 128,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.0173
+      },
+      {
+       "part": "cross",
+       "faces": 4,
+       "outward": 0,
+       "inward": 0,
+       "indeterminate": 4,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.0,
+       "reason": "zero_volume"
+      }
+     ],
+     "totals": {
+      "parts": 13,
+      "inverted": 0,
+      "degenerate": 0,
+      "contractViolations": 0,
+      "indeterminate": 5
+     },
+     "hints": [
+      "part 'pane': orientation is informational only (open_mesh) — open or flat geometry has no defined outward side",
+      "part 'sprite': orientation is informational only (open_mesh) — open or flat geometry has no defined outward side",
+      "part 'cross': orientation is informational only (zero_volume) — open or flat geometry has no defined outward side"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "list_parts",
+   "args": {
+    "detail": true
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "first",
+      "name": "First",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 24,
+      "triangleCount": 12
+     },
+     {
+      "id": "second",
+      "name": "Second",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       2.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 24,
+      "triangleCount": 12
+     },
+     {
+      "id": "cube",
+      "name": "cube",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.1,
+       0.2,
+       0.3
+      ],
+      "position": [
+       1.0,
+       2.0,
+       3.0
+      ],
+      "rotation": [
+       15.0,
+       25.0,
+       35.0
+      ],
+      "scale": [
+       1.2,
+       0.8,
+       1.1
+      ],
+      "vertexCount": 24,
+      "triangleCount": 12
+     },
+     {
+      "id": "pyramid",
+      "name": "pyramid",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       -1.0,
+       0.5,
+       2.0
+      ],
+      "rotation": [
+       0.0,
+       45.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 16,
+      "triangleCount": 6
+     },
+     {
+      "id": "pane",
+      "name": "pane",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       1.0,
+       -2.0
+      ],
+      "rotation": [
+       90.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 8,
+      "triangleCount": 4
+     },
+     {
+      "id": "sprite",
+      "name": "sprite",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       2.0,
+       1.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       90.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 4,
+      "triangleCount": 2
+     },
+     {
+      "id": "cylinder",
+      "name": "cylinder",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 72,
+      "triangleCount": 44
+     },
+     {
+      "id": "cone",
+      "name": "cone",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 48,
+      "triangleCount": 22
+     },
+     {
+      "id": "sphere",
+      "name": "sphere",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 360,
+      "triangleCount": 168
+     },
+     {
+      "id": "hemisphere",
+      "name": "hemisphere",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 192,
+      "triangleCount": 94
+     },
+     {
+      "id": "wedge",
+      "name": "wedge",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 18,
+      "triangleCount": 8
+     },
+     {
+      "id": "torus",
+      "name": "torus",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 480,
+      "triangleCount": 224
+     },
+     {
+      "id": "cross",
+      "name": "cross",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 16,
+      "triangleCount": 8
+     }
+    ]
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/in/shapes-16.omo",
+     "overwritten": true,
+     "promptedUser": false,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "in/bones-30"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/in/bones-30.omo",
+     "name": "RigSteps"
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 8,
+      "vertices": 600,
+      "triangles": 294,
+      "faces": 153,
+      "materials": 0
+     },
+     "bbox": [
+      [
+       -0.80012023,
+       -0.9840524,
+       -0.7588982
+      ],
+      [
+       1.5991621,
+       2.387795,
+       0.4767722
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Body",
+       "verts": 72,
+       "faces": 14,
+       "bbox": [
+        [
+         -0.29252854,
+         -0.058817923,
+         -0.7588982
+        ],
+        [
+         0.7171785,
+         1.4322526,
+         0.45385337
+        ]
+       ]
+      },
+      {
+       "name": "Head",
+       "verts": 360,
+       "faces": 96,
+       "bbox": [
+        [
+         -0.25,
+         1.35,
+         -0.25
+        ],
+        [
+         0.25,
+         1.85,
+         0.25
+        ]
+       ]
+      },
+      {
+       "name": "Arm_L",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.80012023,
+         0.38774773,
+         -0.1
+        ],
+        [
+         -0.39987975,
+         1.2122525,
+         0.1
+        ]
+       ]
+      },
+      {
+       "name": "Arm_R",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         0.834301,
+         0.43685615,
+         -0.1191861
+        ],
+        [
+         1.5991621,
+         1.1243362,
+         0.14727655
+        ]
+       ]
+      },
+      {
+       "name": "leg.left",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.2195409,
+         -0.68596303,
+         -0.3689946
+        ],
+        [
+         0.1293531,
+         0.024343079,
+         0.08777835
+        ]
+       ]
+      },
+      {
+       "name": "leg.right",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.13701928,
+         -0.9840524,
+         -0.52141833
+        ],
+        [
+         0.21187472,
+         -0.2737462,
+         -0.06464534
+        ]
+       ]
+      },
+      {
+       "name": "Hat",
+       "verts": 48,
+       "faces": 13,
+       "bbox": [
+        [
+         -0.20643583,
+         1.8649553,
+         -0.072764054
+        ],
+        [
+         0.46469882,
+         2.387795,
+         0.4767722
+        ]
+       ]
+      },
+      {
+       "name": "Flag",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.23307942,
+         0.0002983585,
+         -0.088696264
+        ],
+        [
+         0.15655668,
+         0.35426903,
+         0.1710102
+        ]
+       ]
+      }
+     ],
+     "bones": [
+      {
+       "name": "Spine"
+      },
+      {
+       "name": "Head"
+      },
+      {
+       "name": "Arm.L",
+       "parent": "Spine"
+      },
+      {
+       "name": "Arm.R",
+       "parent": "Spine"
+      },
+      {
+       "name": "LegLeft"
+      },
+      {
+       "name": "LegRight"
+      },
+      {
+       "name": "Tail"
+      },
+      {
+       "name": "TailTip",
+       "parent": "Tail"
+      },
+      {
+       "name": "Loose"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "list_parts",
+   "args": {
+    "detail": true
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "body",
+      "name": "Body",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.2,
+       0.0
+      ],
+      "position": [
+       0.2,
+       0.7,
+       -0.1
+      ],
+      "rotation": [
+       10.0,
+       50.0,
+       5.0
+      ],
+      "scale": [
+       1.0,
+       1.1,
+       1.2
+      ],
+      "vertexCount": 72,
+      "triangleCount": 44
+     },
+     {
+      "id": "head",
+      "name": "Head",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       1.6,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 360,
+      "triangleCount": 168
+     },
+     {
+      "id": "arm-l",
+      "name": "Arm_L",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       -0.6,
+       0.8,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       -15.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 24,
+      "triangleCount": 12
+     },
+     {
+      "id": "arm-r",
+      "name": "Arm_R",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.4,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       10.0,
+       15.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 24,
+      "triangleCount": 12
+     },
+     {
+      "id": "leg-l",
+      "name": "leg.left",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 24,
+      "triangleCount": 12
+     },
+     {
+      "id": "leg-r",
+      "name": "leg.right",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 24,
+      "triangleCount": 12
+     },
+     {
+      "id": "hat",
+      "name": "Hat",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 48,
+      "triangleCount": 22
+     },
+     {
+      "id": "flag",
+      "name": "Flag",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.05,
+       0.1,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.1,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       25.0,
+       -40.0
+      ],
+      "scale": [
+       1.2,
+       0.8,
+       1.1
+      ],
+      "vertexCount": 24,
+      "triangleCount": 12
+     }
+    ]
+   }
+  },
+  {
+   "tool": "shading_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Body",
+       "faces": 14,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      },
+      {
+       "part": "Head",
+       "faces": 96,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      },
+      {
+       "part": "Arm_L",
+       "faces": 6,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      },
+      {
+       "part": "Arm_R",
+       "faces": 6,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      },
+      {
+       "part": "leg.left",
+       "faces": 6,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      },
+      {
+       "part": "leg.right",
+       "faces": 6,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      },
+      {
+       "part": "Hat",
+       "faces": 13,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      },
+      {
+       "part": "Flag",
+       "faces": 6,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/in/bones-30.omo",
+     "overwritten": true,
+     "promptedUser": false,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "in/skin-12"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/in/skin-12.omo",
+     "name": "RigSteps"
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 7,
+      "vertices": 576,
+      "triangles": 282,
+      "faces": 147,
+      "materials": 0
+     },
+     "bbox": [
+      [
+       -0.80012023,
+       -0.6,
+       -0.3
+      ],
+      [
+       0.80012023,
+       2.1000001,
+       0.3
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Body",
+       "verts": 72,
+       "faces": 14,
+       "bbox": [
+        [
+         -0.3,
+         0.0,
+         -0.3
+        ],
+        [
+         0.3,
+         1.2,
+         0.3
+        ]
+       ]
+      },
+      {
+       "name": "Head",
+       "verts": 360,
+       "faces": 96,
+       "bbox": [
+        [
+         -0.25,
+         1.35,
+         -0.25
+        ],
+        [
+         0.25,
+         1.85,
+         0.25
+        ]
+       ]
+      },
+      {
+       "name": "Arm_L",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.80012023,
+         0.38774773,
+         -0.1
+        ],
+        [
+         -0.39987975,
+         1.2122525,
+         0.1
+        ]
+       ]
+      },
+      {
+       "name": "Arm_R",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         0.39987975,
+         0.38774773,
+         -0.1
+        ],
+        [
+         0.80012023,
+         1.2122525,
+         0.1
+        ]
+       ]
+      },
+      {
+       "name": "leg.left",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.2,
+         -0.6,
+         -0.1
+        ],
+        [
+         0.0,
+         0.0,
+         0.1
+        ]
+       ]
+      },
+      {
+       "name": "leg.right",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         0.0,
+         -0.6,
+         -0.1
+        ],
+        [
+         0.2,
+         0.0,
+         0.1
+        ]
+       ]
+      },
+      {
+       "name": "Hat",
+       "verts": 48,
+       "faces": 13,
+       "bbox": [
+        [
+         -0.2,
+         1.8000001,
+         -0.2
+        ],
+        [
+         0.2,
+         2.1000001,
+         0.2
+        ]
+       ]
+      }
+     ],
+     "bones": [
+      {
+       "name": "Spine"
+      },
+      {
+       "name": "Head",
+       "parent": "Spine"
+      },
+      {
+       "name": "Arm.L",
+       "parent": "Spine"
+      },
+      {
+       "name": "Arm.R",
+       "parent": "Spine"
+      },
+      {
+       "name": "LegLeft"
+      },
+      {
+       "name": "LegRight"
+      }
+     ],
+     "skin": {
+      "weighted": 216,
+      "parts": [
+       "Body",
+       "Arm_L",
+       "Arm_R",
+       "leg.left",
+       "leg.right",
+       "Hat"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "skin"
+   },
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "morph"
+   },
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "attach"
+   },
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "bone"
+   },
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "x"
+   },
+   "answer": {
+    "error": "Unknown domain 'x'. Valid: model, texture, bone, skin, morph, attach, anim."
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "error": "No texture is open in the texture editor — tex_open_editor (face_id, or width+height) or tex_load_project first"
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "anim"
+   },
+   "answer": {
+    "error": "no animation is open: anim_new or anim_open first"
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/in/skin-12.omo",
+     "overwritten": true,
+     "promptedUser": false,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "in/sockets-12"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/in/sockets-12.omo",
+     "name": "RigSteps"
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 7,
+      "vertices": 576,
+      "triangles": 282,
+      "faces": 147,
+      "materials": 0
+     },
+     "bbox": [
+      [
+       -1.2573242,
+       -0.6,
+       -0.3
+      ],
+      [
+       0.80012023,
+       2.1000001,
+       0.3
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Body",
+       "verts": 72,
+       "faces": 14,
+       "bbox": [
+        [
+         -0.3,
+         0.0,
+         -0.3
+        ],
+        [
+         0.3,
+         1.2,
+         0.3
+        ]
+       ]
+      },
+      {
+       "name": "Head",
+       "verts": 360,
+       "faces": 96,
+       "bbox": [
+        [
+         -0.25,
+         1.35,
+         -0.25
+        ],
+        [
+         0.25,
+         1.85,
+         0.25
+        ]
+       ]
+      },
+      {
+       "name": "Arm_L",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -1.2573242,
+         0.41437235,
+         -0.011467747
+        ],
+        [
+         -0.57510805,
+         1.3824631,
+         0.26662725
+        ]
+       ]
+      },
+      {
+       "name": "Arm_R",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         0.39987975,
+         0.38774773,
+         -0.1
+        ],
+        [
+         0.80012023,
+         1.2122525,
+         0.1
+        ]
+       ]
+      },
+      {
+       "name": "leg.left",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.2,
+         -0.6,
+         -0.1
+        ],
+        [
+         0.0,
+         0.0,
+         0.1
+        ]
+       ]
+      },
+      {
+       "name": "leg.right",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         0.0,
+         -0.6,
+         -0.1
+        ],
+        [
+         0.2,
+         0.0,
+         0.1
+        ]
+       ]
+      },
+      {
+       "name": "Hat",
+       "verts": 48,
+       "faces": 13,
+       "bbox": [
+        [
+         -0.2,
+         1.8000001,
+         -0.2
+        ],
+        [
+         0.2,
+         2.1000001,
+         0.2
+        ]
+       ]
+      }
+     ],
+     "bones": [
+      {
+       "name": "Spine"
+      },
+      {
+       "name": "Head",
+       "parent": "Spine"
+      },
+      {
+       "name": "Arm.L",
+       "parent": "Spine"
+      },
+      {
+       "name": "Arm.R",
+       "parent": "Spine"
+      },
+      {
+       "name": "LegLeft"
+      },
+      {
+       "name": "LegRight"
+      }
+     ],
+     "sockets": [
+      {
+       "name": "socket_4",
+       "part": "Arm_L"
+      },
+      {
+       "name": "Hand",
+       "part": "Arm_L"
+      },
+      {
+       "name": "socket_1",
+       "part": "Body"
+      },
+      {
+       "name": "socket_3",
+       "part": "Hat"
+      },
+      {
+       "name": "socket_face_110",
+       "part": "Arm_L"
+      },
+      {
+       "name": "socket_face_111",
+       "part": "Arm_L"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "parts"
+   },
+   "answer": {
+    "value": {
+     "model": "RigSteps",
+     "dirty": true,
+     "totals": {
+      "parts": 7,
+      "vertices": 576,
+      "triangles": 282,
+      "faces": 147
+     },
+     "bboxMin": [
+      -0.3,
+      -0.6,
+      -0.3
+     ],
+     "bboxMax": [
+      0.3,
+      0.6,
+      0.3
+     ],
+     "parts": [
+      {
+       "part": "Body",
+       "id": "body",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Head",
+       "id": "head",
+       "visible": true,
+       "faces": 96,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Arm_L",
+       "id": "arm-l",
+       "visible": true,
+       "faces": 6,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Arm_R",
+       "id": "arm-r",
+       "visible": true,
+       "faces": 6,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "leg.left",
+       "id": "leg-l",
+       "visible": true,
+       "faces": 6,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "leg.right",
+       "id": "leg-r",
+       "visible": true,
+       "faces": 6,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Hat",
+       "id": "hat",
+       "parent": "b-head",
+       "visible": true,
+       "faces": 13,
+       "windingStatus": "ok"
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "dirty"
+   ]
+  }
+ ]
+}

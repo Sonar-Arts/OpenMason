@@ -1634,4 +1634,11 @@ std::string write_mesh(const MeshFile& file) {
     return result;
 }
 
+std::string blank_model(std::string_view name) {
+    const Handle<co_doc, co_doc_destroy> doc(co_doc_create());
+    co_doc_set_string(doc.get(), CO_FIELD_OBJECT_NAME, std::string(name).c_str());
+    const Handle<co_bytes, co_bytes_destroy> bytes(co_doc_write(doc.get()));
+    return {reinterpret_cast<const char*>(co_bytes_data(bytes.get())), static_cast<std::size_t>(co_bytes_size(bytes.get()))};
+}
+
 }  // namespace mason::editor

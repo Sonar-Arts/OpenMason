@@ -38,6 +38,13 @@ int32_t edit_rig(med_model* m, med_change* change, int32_t flag, F&& body) {
     });
 }
 
+// The n-th part's rows of a key or a group.
+template <typename T>
+const auto& rows_of(const T& named, int32_t n) {
+    if (n < 0 || n >= size32(named.parts.size())) throw Refused(MED_ERR_RANGE, "'" + named.name + "' has no rows " + std::to_string(n));
+    return *named.parts[static_cast<size_t>(n)];
+}
+
 std::string joint(const char* id) {
     need(id != nullptr && *id != 0, "no joint");
     return id;
@@ -277,6 +284,15 @@ int32_t med_key_find(const med_model* m, const char* name) {
     return look(m, [&] { return name != nullptr ? m->rigging.data.find_key(name) : MED_NONE; });
 }
 
+int32_t med_key_moves(const med_model* m, int32_t key, int32_t n, med_moves* out) {
+    return look(m, [&] {
+        need(out != nullptr, "no rows");
+        const Moves& r = rows_of(m->rigging.data.key(key), n);
+        *out = {r.part.c_str(), r.vertices.data(), r.moves.data(), r.has_normals ? r.normals.data() : nullptr, size32(r.vertices.size())};
+        return MED_OK;
+    });
+}
+
 int32_t med_key_add(med_model* m, const char* name, float value, float low, float high, med_change* change) {
     return edit_rig(m, change, MED_KEYS, [&](med_change&) { return m->rigging.data.add_key(name != nullptr ? name : "", value, low, high, {}, false); });
 }
@@ -405,6 +421,15 @@ int32_t med_group_at(const med_model* m, int32_t group, med_group* out) {
 
 int32_t med_group_find(const med_model* m, const char* name) {
     return look(m, [&] { return name != nullptr ? m->rigging.data.find_group(name) : MED_NONE; });
+}
+
+int32_t med_group_members(const med_model* m, int32_t group, int32_t n, med_members* out) {
+    return look(m, [&] {
+        need(out != nullptr, "no rows");
+        const Members& r = rows_of(m->rigging.data.group(group), n);
+        *out = {r.part.c_str(), r.vertices.data(), r.weights.data(), size32(r.vertices.size())};
+        return MED_OK;
+    });
 }
 
 int32_t med_group_add(med_model* m, const char* name, med_change* change) {

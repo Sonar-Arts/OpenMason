@@ -16,6 +16,8 @@
 #include "include/core/SkTypeface.h"
 #include "include/effects/SkRuntimeEffect.h"
 #include "include/gpu/ganesh/GrDirectContext.h"
+#include "modules/skparagraph/include/FontCollection.h"
+#include "modules/skparagraph/include/Paragraph.h"
 
 #include <exception>
 #include <memory>
@@ -42,7 +44,8 @@ struct mp_surface {
 
 struct mp_object {
     std::variant<sk_sp<SkImage>, sk_sp<SkTypeface>, SkFont, SkPath, sk_sp<SkShader>, sk_sp<SkColorFilter>,
-                 sk_sp<SkImageFilter>, sk_sp<SkRuntimeEffect>> value;
+                 sk_sp<SkImageFilter>, sk_sp<SkRuntimeEffect>, sk_sp<skia::textlayout::FontCollection>,
+                 std::shared_ptr<skia::textlayout::Paragraph>> value;
 };
 
 namespace mason::paint {

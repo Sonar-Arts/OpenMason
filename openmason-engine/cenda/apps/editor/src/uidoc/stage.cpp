@@ -32,6 +32,7 @@ Stage::~Stage() = default;
 void Stage::set_mode(Mode mode) {
     if (mode == mode_) return;
     mode_ = mode;
+    held_ = false;
     dispose();
     error_.clear();
     built_revision_.reset();
@@ -236,7 +237,7 @@ bool Stage::paint(int width, int height, float ui_scale, float pixel_ratio, doub
     sync();
     if (!screen_ || width < 1 || height < 1) return false;
     since_paint_ += seconds;
-    step(seconds);
+    if (!held_ || mode_ == Mode::design) step(seconds);
     watch_files(seconds);
     apply_forced();
     const Painted now{doc_.revision(), width, height, ui_scale, pixel_ratio};

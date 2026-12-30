@@ -69,8 +69,13 @@ public:
     // One that has no file yet gets one in the project's "Scenes", under its name; without a project somebody has to say where.
     SaveResult save(bool over, std::string* error) override;
     SaveResult save_as(const fs::path& file, std::string* error) override;
+    fs::path new_file() const;  // the one save would make then; empty: no project is open
+    static fs::path folder_in(const fs::path& project);
 
     const std::string& name() const { return scene_name_; }  // which the file says
+    void call(const std::string& name) { scene_name_ = name; }  // no edit
+    const std::optional<std::string>& author() const { return kept_.document.author; }
+    const std::optional<std::string>& description() const { return kept_.document.description; }
     const std::vector<std::string>& warnings() const { return warnings_; }  // from reading it
 
     // ---- What there is
@@ -89,7 +94,8 @@ public:
     // ---- Edits, each a step to undo
     // Reads the model and gives its id. That is no step: what is placed of it is one. Throws std::runtime_error.
     std::string add_model(const fs::path& omo);
-    std::string place(std::string_view model, const std::string& name, const Vec3& at);  // gives the new one's id; its name gets a number when it is taken
+    std::string place_as(std::string_view model, const std::string& name, const Transform& at);  // gives the new one's id; its name gets a number when it is taken
+    std::string place(std::string_view model, const std::string& name, const Vec3& at) { return place_as(model, name, Transform{at, {}, {1, 1, 1}}); }
     std::vector<std::string> duplicate(const std::vector<std::string>& ids);  // beside them; gives the new ones' ids
     std::vector<std::string> remove(const std::vector<std::string>& ids);     // but for locked ones; gives those that are gone
     void rename(std::string_view id, std::string_view name);

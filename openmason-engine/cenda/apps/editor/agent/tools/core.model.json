@@ -1,0 +1,607 @@
+{
+  "id": "core.model",
+  "summary": "Model parts and geometry: create/transform parts, edit vertices/edges/faces, shading",
+  "tools": [
+    {
+      "name": "list_parts",
+      "description": "List parts as compact rows {name, id, verts, tris, visible}. Pass detail=true for full transforms; name_filter narrows by substring.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "boolean",
+            "description": "Include full transforms and flags per part"
+          },
+          "name_filter": {
+            "type": "string",
+            "description": "Case-insensitive substring filter on part names"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_part",
+      "description": "Get a single part by id or name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id (UUID) or display name"
+          }
+        },
+        "required": [
+          "id_or_name"
+        ]
+      }
+    },
+    {
+      "name": "inspect_part",
+      "description": "Deep debug inspection of a single part: descriptor, mesh range, local bounding box, and transform matrix (4x4 row-major, 16 floats). Optional flags include the raw vertex/texCoord/index/face-mapping arrays — leave them off (default) to keep responses small.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id or name"
+          },
+          "include_vertices": {
+            "type": "boolean",
+            "description": "Include raw interleaved vertex positions (xyz)"
+          },
+          "include_tex_coords": {
+            "type": "boolean",
+            "description": "Include raw interleaved texture coords (uv)"
+          },
+          "include_indices": {
+            "type": "boolean",
+            "description": "Include raw triangle index buffer"
+          },
+          "include_face_mapping": {
+            "type": "boolean",
+            "description": "Include triangle→face id mapping"
+          }
+        },
+        "required": [
+          "id_or_name"
+        ]
+      }
+    },
+    {
+      "name": "create_part",
+      "description": "Spawn a new part with a primitive shape (CUBE, PYRAMID, PANE, SPRITE) at the model origin. Auto-creates a blank model if none is loaded.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shape": {
+            "type": "string",
+            "description": "One of: CUBE, PYRAMID, PANE, SPRITE"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name for the new part"
+          },
+          "size": {
+            "type": "array",
+            "description": "[x,y,z] size (default [1,1,1])",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Return the full part view instead of a terse ack"
+          }
+        },
+        "required": [
+          "shape",
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "delete_part",
+      "description": "Remove a part from the model.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id or name"
+          }
+        },
+        "required": [
+          "id_or_name"
+        ]
+      }
+    },
+    {
+      "name": "duplicate_part",
+      "description": "Duplicate an existing part (geometry + transform). Returns the new part's name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id or name"
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Return the full part view instead of a terse ack"
+          }
+        },
+        "required": [
+          "id_or_name"
+        ]
+      }
+    },
+    {
+      "name": "rename_part",
+      "description": "Rename a part.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id or current name"
+          },
+          "new_name": {
+            "type": "string",
+            "description": "New display name"
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Return the full part view instead of a terse ack"
+          }
+        },
+        "required": [
+          "id_or_name",
+          "new_name"
+        ]
+      }
+    },
+    {
+      "name": "part_transform",
+      "description": "Transform a part. Absolute fields: origin/position/rotation/scale (omit to keep). Delta fields: translate (added to position), rotate (Euler degree deltas), scale_by (per-axis factors). Rotation is Euler XYZ degrees. Pass at least one field.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id or name"
+          },
+          "origin": {
+            "type": "array",
+            "description": "Absolute pivot [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "position": {
+            "type": "array",
+            "description": "Absolute translation [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "rotation": {
+            "type": "array",
+            "description": "Absolute Euler degrees [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "scale": {
+            "type": "array",
+            "description": "Absolute scale [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "translate": {
+            "type": "array",
+            "description": "Delta added to position [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "rotate": {
+            "type": "array",
+            "description": "Euler degree deltas [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "scale_by": {
+            "type": "array",
+            "description": "Per-axis scale factors [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Return the full part view instead of a terse ack"
+          }
+        },
+        "required": [
+          "id_or_name"
+        ]
+      }
+    },
+    {
+      "name": "set_part_visibility",
+      "description": "Show or hide a part.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id or name"
+          },
+          "visible": {
+            "type": "boolean",
+            "description": "true to show, false to hide"
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Return the full part view instead of a terse ack"
+          }
+        },
+        "required": [
+          "id_or_name",
+          "visible"
+        ]
+      }
+    },
+    {
+      "name": "select_part",
+      "description": "Select a part. Pass additive=true to add to the current selection (default replaces it).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id or name"
+          },
+          "additive": {
+            "type": "boolean",
+            "description": "Add to existing selection (default false)"
+          }
+        },
+        "required": [
+          "id_or_name"
+        ]
+      }
+    },
+    {
+      "name": "part_mesh",
+      "description": "Read a part's topology: vertices as {count, positions} (flat [x,y,z,...], vertex i at positions[3i]), edges as {count, vertexPairs} (flat [a,b,...]), faces as [{faceId, vertices}] (part-local vertex indices). 'include' picks sections (default all three). Indices are stable across positional edits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id or name"
+          },
+          "include": {
+            "type": "array",
+            "description": "Sections to return: vertices, edges, faces (default all)",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id_or_name"
+        ]
+      }
+    },
+    {
+      "name": "part_move",
+      "description": "Translate a mesh element of a part: element=vertex|edge|face with its part-local index (from part_mesh). xyz is a delta; absolute=true (vertex only) treats it as the new position.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id or name"
+          },
+          "element": {
+            "type": "string",
+            "description": "What to move",
+            "enum": [
+              "vertex",
+              "edge",
+              "face"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "description": "Part-local vertex/edge/face index from part_mesh"
+          },
+          "xyz": {
+            "type": "array",
+            "description": "Delta (default) or absolute position [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "absolute": {
+            "type": "boolean",
+            "description": "Treat xyz as the new position (vertex only)"
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Return the full part view instead of a terse ack"
+          }
+        },
+        "required": [
+          "id_or_name",
+          "element",
+          "index",
+          "xyz"
+        ]
+      }
+    },
+    {
+      "name": "set_part_geometry",
+      "description": "Replace a part's geometry wholesale with caller-supplied vertex/index/face data. Topology, vertex count, and face count may all change; the part's transform is preserved. Positions are part-local. vertices is a flat [x,y,z, x,y,z, ...] array. indices is a flat triangle index array (length divisible by 3). tex_coords (optional) is [u,v, u,v, ...] matching vertex count; defaults to zeros. triangle_to_face_id (optional) gives one face id per triangle; defaults to one face per triangle.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id or name"
+          },
+          "vertices": {
+            "type": "array",
+            "description": "Flat [x,y,z, x,y,z, ...] vertex positions in part-local space",
+            "items": {
+              "type": "number"
+            }
+          },
+          "indices": {
+            "type": "array",
+            "description": "Flat triangle index array; length must be divisible by 3",
+            "items": {
+              "type": "number"
+            }
+          },
+          "tex_coords": {
+            "type": "array",
+            "description": "Optional flat [u,v, u,v, ...] UVs; length must be 2 × vertex count if supplied",
+            "items": {
+              "type": "number"
+            }
+          },
+          "triangle_to_face_id": {
+            "type": "array",
+            "description": "Optional one face id per triangle; length must equal triangle count if supplied",
+            "items": {
+              "type": "number"
+            }
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Return the full part view instead of a terse ack"
+          }
+        },
+        "required": [
+          "id_or_name",
+          "vertices",
+          "indices"
+        ]
+      }
+    },
+    {
+      "name": "subdivide_edge",
+      "description": "Insert a vertex on an edge at parametric position t (exclusive 0..1 from the edge's first vertex). Edge index comes from part_mesh. Returns the new vertex's unique id plus a best-effort part-local vertex index.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id or name"
+          },
+          "edge_index": {
+            "type": "number",
+            "description": "Edge index from part_mesh"
+          },
+          "t": {
+            "type": "number",
+            "description": "Parametric position along the edge, 0 < t < 1 (0.5 = midpoint)"
+          }
+        },
+        "required": [
+          "id_or_name",
+          "edge_index",
+          "t"
+        ]
+      }
+    },
+    {
+      "name": "scale_faces",
+      "description": "Uniformly scale the given faces about the selection's area-weighted centroid. Vertices shared with unselected faces move too (Blender face-scale semantics). Face ids come from part_mesh.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id or name"
+          },
+          "local_face_ids": {
+            "type": "array",
+            "description": "Local face ids from part_mesh",
+            "items": {
+              "type": "number"
+            }
+          },
+          "factor": {
+            "type": "number",
+            "description": "Uniform scale factor (1 = unchanged)"
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Return the full part view instead of a terse ack"
+          }
+        },
+        "required": [
+          "id_or_name",
+          "local_face_ids",
+          "factor"
+        ]
+      }
+    },
+    {
+      "name": "inset_faces",
+      "description": "Inset each of the given faces individually (per-face, even-thickness border of new quads; each original face id keeps its inner cap). Face ids come from part_mesh. Returns the new border-quad face ids.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id or name"
+          },
+          "local_face_ids": {
+            "type": "array",
+            "description": "Local face ids from part_mesh",
+            "items": {
+              "type": "number"
+            }
+          },
+          "amount": {
+            "type": "number",
+            "description": "Inset distance in model units (> 0)"
+          }
+        },
+        "required": [
+          "id_or_name",
+          "local_face_ids",
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "extrude_faces",
+      "description": "Extrude each of the given faces individually along its own normal (per-face; each original face id keeps the moved cap, new side quads are created). Face ids come from part_mesh. Returns the new side-quad face ids.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Part id or name"
+          },
+          "local_face_ids": {
+            "type": "array",
+            "description": "Local face ids from part_mesh",
+            "items": {
+              "type": "number"
+            }
+          },
+          "distance": {
+            "type": "number",
+            "description": "Signed extrude distance in model units (negative = inward)"
+          }
+        },
+        "required": [
+          "id_or_name",
+          "local_face_ids",
+          "distance"
+        ]
+      }
+    },
+    {
+      "name": "shading_set",
+      "description": "Shade faces smooth|flat|auto (smooth + auto smooth angle)|clear_custom (drop custom normals). No part = all parts; no faces = whole part.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "description": "Part"
+          },
+          "faces": {
+            "type": "array",
+            "description": "Part-local face ids",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "mode": {
+            "type": "string",
+            "description": "Mode",
+            "enum": [
+              "smooth",
+              "flat",
+              "auto",
+              "clear_custom"
+            ]
+          },
+          "angle": {
+            "type": "number",
+            "description": "Auto smooth degrees"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      }
+    },
+    {
+      "name": "shading_sharp",
+      "description": "Mark (sharp true, default) or clear sharp edges [[a,b],...] by part-local vertex; sharp false without edges clears all.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "description": "Part"
+          },
+          "edges": {
+            "type": "array",
+            "description": "[[a, b], ...]",
+            "items": {
+              "type": "array"
+            }
+          },
+          "sharp": {
+            "type": "boolean",
+            "description": "Mark (true) or clear"
+          }
+        }
+      }
+    },
+    {
+      "name": "shading_get",
+      "description": "Per part: faces, smooth faces, sharp edges, custom normals, auto smooth.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "description": "Part (default all)"
+          }
+        }
+      }
+    }
+  ]
+}

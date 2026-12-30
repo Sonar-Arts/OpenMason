@@ -1,0 +1,910 @@
+{
+ "calls": [
+  {
+   "tool": "vgroup_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "groups": []
+    }
+   }
+  },
+  {
+   "tool": "project_open",
+   "args": {
+    "project": "T/T.omp",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T.omp",
+     "name": "T",
+     "target": "stonebreak"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{project}/parts.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T/parts.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "groups": []
+    }
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {
+    "group": "x"
+   },
+   "answer": {
+    "error": "No vertex group 'x'. None exist yet. (call vgroup_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: name"
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "x"
+   },
+   "answer": {
+    "error": "No vertex group 'x'. None exist yet. (call vgroup_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": " top ",
+    "create": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 1,
+     "group": {
+      "name": "top",
+      "vertices": 0,
+      "parts": {}
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "TOP",
+    "create": true
+   },
+   "answer": {
+    "error": "a vertex group named 'TOP' exists"
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "create": true,
+    "part": "arm_l",
+    "vertices": [
+     3,
+     1,
+     2,
+     1
+    ],
+    "weight": 0.5
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 2,
+     "assigned": 4,
+     "group": {
+      "name": "arms",
+      "vertices": 3,
+      "parts": {
+       "arm_l": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "a",
+    "create": true,
+    "rename": " b"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 3,
+     "group": {
+      "name": "b",
+      "vertices": 0,
+      "parts": {}
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "gone",
+    "create": true,
+    "remove": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 3
+    }
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "groups": [
+      {
+       "name": "top",
+       "vertices": 0,
+       "parts": {}
+      },
+      {
+       "name": "arms",
+       "vertices": 3,
+       "parts": {
+        "arm_l": 3
+       }
+      },
+      {
+       "name": "b",
+       "vertices": 0,
+       "parts": {}
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "part": "arm_r",
+    "vertices": [
+     0,
+     1
+    ],
+    "weights": [
+     0.123456,
+     7
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 3,
+     "assigned": 2,
+     "group": {
+      "name": "arms",
+      "vertices": 5,
+      "parts": {
+       "arm_l": 3,
+       "arm_r": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "Arms",
+    "part": "arm_l",
+    "vertices": [
+     2
+    ],
+    "weight": -1
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 3,
+     "assigned": 1,
+     "group": {
+      "name": "arms",
+      "vertices": 5,
+      "parts": {
+       "arm_l": 3,
+       "arm_r": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "part": "body",
+    "vertices": [
+     9
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 3,
+     "assigned": 1,
+     "group": {
+      "name": "arms",
+      "vertices": 6,
+      "parts": {
+       "arm_l": 3,
+       "arm_r": 2,
+       "body": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {
+    "group": "arms",
+    "part": "arm_l"
+   },
+   "answer": {
+    "value": {
+     "group": {
+      "name": "arms",
+      "vertices": 6,
+      "parts": {
+       "arm_l": 3,
+       "arm_r": 2,
+       "body": 1
+      }
+     },
+     "rows": [
+      {
+       "v": 1,
+       "w": 0.5
+      },
+      {
+       "v": 2,
+       "w": 0.0
+      },
+      {
+       "v": 3,
+       "w": 0.5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {
+    "group": "ARMS",
+    "part": "arm_r"
+   },
+   "answer": {
+    "value": {
+     "group": {
+      "name": "arms",
+      "vertices": 6,
+      "parts": {
+       "arm_l": 3,
+       "arm_r": 2,
+       "body": 1
+      }
+     },
+     "rows": [
+      {
+       "v": 0,
+       "w": 0.1235
+      },
+      {
+       "v": 1,
+       "w": 1.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {
+    "group": "arms"
+   },
+   "answer": {
+    "value": {
+     "group": {
+      "name": "arms",
+      "vertices": 6,
+      "parts": {
+       "arm_l": 3,
+       "arm_r": 2,
+       "body": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {
+    "group": "arms",
+    "part": "Head"
+   },
+   "answer": {
+    "value": {
+     "group": {
+      "name": "arms",
+      "vertices": 6,
+      "parts": {
+       "arm_l": 3,
+       "arm_r": 2,
+       "body": 1
+      }
+     },
+     "rows": []
+    }
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {
+    "group": "arms",
+    "part": "nobody"
+   },
+   "answer": {
+    "error": "No part 'nobody'. Did you mean 'body'? Known parts: body, arm_l, arm_r, Head, ghost. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {
+    "group": "arm"
+   },
+   "answer": {
+    "error": "No vertex group 'arm'. Did you mean 'arms'? Known vertex groups: top, arms, b. (call vgroup_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {
+    "part": "Head"
+   },
+   "answer": {
+    "value": {
+     "groups": [
+      {
+       "name": "top",
+       "vertices": 0,
+       "parts": {}
+      },
+      {
+       "name": "arms",
+       "vertices": 6,
+       "parts": {
+        "arm_l": 3,
+        "arm_r": 2,
+        "body": 1
+       }
+      },
+      {
+       "name": "b",
+       "vertices": 0,
+       "parts": {}
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "part": "arm_r",
+    "vertices": [
+     0,
+     1
+    ],
+    "weights": [
+     1
+    ]
+   },
+   "answer": {
+    "error": "weights holds one value per vertex"
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "vertices": [
+     0,
+     1
+    ]
+   },
+   "answer": {
+    "error": "part is required with vertices"
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "part": "arm_r",
+    "vertices": [
+     24
+    ]
+   },
+   "answer": {
+    "error": "vertex 24 out of range; part 'arm_r' has vertexs 0..23 (call list_parts)"
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "part": "nobody",
+    "vertices": [
+     2
+    ]
+   },
+   "answer": {
+    "error": "No part 'nobody'. Did you mean 'body'? Known parts: body, arm_l, arm_r, Head, ghost. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "part": "arm_r"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 3,
+     "group": {
+      "name": "arms",
+      "vertices": 6,
+      "parts": {
+       "arm_l": 3,
+       "arm_r": 2,
+       "body": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "part": "arm_r",
+    "vertices": [
+     "a"
+    ]
+   },
+   "answer": {
+    "error": "vertices[0] is not a number"
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arm",
+    "part": "arm_r"
+   },
+   "answer": {
+    "error": "No vertex group 'arm'. Did you mean 'arms'? Known vertex groups: top, arms, b. (call vgroup_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "part": "arm_l",
+    "vertices": [
+     1,
+     8
+    ],
+    "unassign": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 3,
+     "removed": 1,
+     "group": {
+      "name": "arms",
+      "vertices": 5,
+      "parts": {
+       "arm_l": 2,
+       "arm_r": 2,
+       "body": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "part": "arm_l",
+    "vertices": [
+     8
+    ],
+    "unassign": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 3,
+     "group": {
+      "name": "arms",
+      "vertices": 5,
+      "parts": {
+       "arm_l": 2,
+       "arm_r": 2,
+       "body": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "unassign": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 3,
+     "group": {
+      "name": "arms",
+      "vertices": 5,
+      "parts": {
+       "arm_l": 2,
+       "arm_r": 2,
+       "body": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "part": "arm_r",
+    "unassign": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 3,
+     "removed": 2,
+     "group": {
+      "name": "arms",
+      "vertices": 3,
+      "parts": {
+       "arm_l": 2,
+       "body": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "part": "arm_r",
+    "unassign": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 3,
+     "group": {
+      "name": "arms",
+      "vertices": 3,
+      "parts": {
+       "arm_l": 2,
+       "body": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "groups": [
+      {
+       "name": "top",
+       "vertices": 0,
+       "parts": {}
+      },
+      {
+       "name": "arms",
+       "vertices": 3,
+       "parts": {
+        "arm_l": 2,
+        "body": 1
+       }
+      },
+      {
+       "name": "b",
+       "vertices": 0,
+       "parts": {}
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "rename": "Sleeves",
+    "part": "arm_r",
+    "vertices": [
+     5
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 3,
+     "assigned": 1,
+     "group": {
+      "name": "Sleeves",
+      "vertices": 4,
+      "parts": {
+       "arm_l": 2,
+       "body": 1,
+       "arm_r": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "sleeves",
+    "rename": "top"
+   },
+   "answer": {
+    "error": "a vertex group named 'top' exists"
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "sleeves",
+    "rename": "new",
+    "part": "arm_r",
+    "vertices": [
+     5
+    ],
+    "weights": []
+   },
+   "answer": {
+    "error": "weights holds one value per vertex"
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "SLEEVES",
+    "rename": "sleeves"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 3,
+     "group": {
+      "name": "sleeves",
+      "vertices": 4,
+      "parts": {
+       "arm_l": 2,
+       "body": 1,
+       "arm_r": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "b",
+    "remove": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 2
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "b",
+    "remove": true
+   },
+   "answer": {
+    "error": "No vertex group 'b'. Known vertex groups: top, sleeves. (call vgroup_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "top",
+    "part": "ghost",
+    "vertices": [
+     0,
+     1
+    ],
+    "remove": true
+   },
+   "answer": {
+    "error": "vertex 0 out of range; part 'ghost' has vertexs 0..-1 (call list_parts)"
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "groups": [
+      {
+       "name": "top",
+       "vertices": 0,
+       "parts": {}
+      },
+      {
+       "name": "sleeves",
+       "vertices": 4,
+       "parts": {
+        "arm_l": 2,
+        "body": 1,
+        "arm_r": 1
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "{project}/out.omo",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/T/out.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{project}/out.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T/out.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "groups": [
+      {
+       "name": "top",
+       "vertices": 0,
+       "parts": {}
+      },
+      {
+       "name": "sleeves",
+       "vertices": 4,
+       "parts": {
+        "arm_l": 2,
+        "body": 1,
+        "arm_r": 1
+       }
+      }
+     ]
+    }
+   },
+   "why": "the file is open already: it comes to the front as it is"
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {
+    "group": "sleeves",
+    "part": "body"
+   },
+   "answer": {
+    "value": {
+     "group": {
+      "name": "sleeves",
+      "vertices": 4,
+      "parts": {
+       "arm_l": 2,
+       "body": 1,
+       "arm_r": 1
+      }
+     },
+     "rows": [
+      {
+       "v": 9,
+       "w": 1.0
+      }
+     ]
+    }
+   },
+   "why": "the file is open already: it comes to the front as it is"
+  }
+ ]
+}

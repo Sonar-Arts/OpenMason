@@ -14,6 +14,7 @@ public:
     static constexpr float kMinFov = 20, kMaxFov = 120;
 
     float yaw = 0, pitch = 0, fov = 70;  // degrees: to the left, upwards, from top to bottom
+    bool arms_follow = true;             // they turn with the look
     void turn(float dx, float dy);       // by a drag, in pixels
     void zoom(float wheel);
 

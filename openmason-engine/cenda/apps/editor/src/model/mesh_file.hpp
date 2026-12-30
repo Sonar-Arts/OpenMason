@@ -43,6 +43,9 @@ struct MeshFile {
 using NewId = std::function<std::string()>;
 std::string random_id();
 
+// The bytes of a new model: a block.
+std::string blank_model(std::string_view name);
+
 // Throws std::runtime_error with the reason.
 MeshFile read_mesh(std::string_view omo, const NewId& new_id = random_id);
 // A file with the model as it is now. Hidden parts are written too. The model is the same afterwards, though it may have been derived again.

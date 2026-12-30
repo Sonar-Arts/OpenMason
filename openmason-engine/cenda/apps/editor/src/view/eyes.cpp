@@ -43,7 +43,7 @@ bool EyesView::look(const CharacterDocument& character, const float* skin, const
     }
     // It looks to -Z; yaw about Y, then pitch about X.
     const float sy = std::sin(radians(yaw)), cy = std::cos(radians(yaw)), sp = std::sin(radians(pitch)), cp = std::cos(radians(pitch));
-    const Mat4 turned{cy, 0, -sy, 0, sy * sp, cp, cy * sp, 0, sy * cp, -sp, cy * cp, 0, 0, 0, 0, 1};
+    Mat4 turned{cy, 0, -sy, 0, sy * sp, cp, cy * sp, 0, sy * cp, -sp, cy * cp, 0, 0, 0, 0, 1};
     lens_.view = look_at(eyes, {eyes[0] - turned[8], eyes[1] - turned[9], eyes[2] - turned[10]}, {turned[4], turned[5], turned[6]});
     lens_.projection = perspective(radians(fov), aspect, 0.05f, 400);
     cr_first_person_desc desc{};
@@ -54,6 +54,7 @@ bool EyesView::look(const CharacterDocument& character, const float* skin, const
         return false;
     }
     // The arms turn with the look, about the eyes.
+    if (!arms_follow) turned = identity();
     Mat4 to = identity(), back = identity();
     for (std::size_t c = 0; c < 3; ++c) {
         to[12 + c] = eyes[c];

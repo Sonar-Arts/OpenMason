@@ -61,25 +61,50 @@ bool is_builtin(const std::string& id) {
     return false;
 }
 
+std::vector<CharacterState::Issue> issues_of(const cc_report* report) {
+    std::vector<CharacterState::Issue> out;
+    for (int i = 0; i < cc_report_count(report); ++i) {
+        CharacterState::Issue issue;
+        const char *subject = nullptr, *message = nullptr;
+        checked(cc_report_get(report, i, &issue.severity, &issue.code, &subject, &message));
+        issue.subject = subject;
+        issue.message = message;
+        out.push_back(std::move(issue));
+    }
+    return out;
+}
+
 // The file an .omchar means: absolute, beside it, or in the project.
 fs::path find_model(const std::string& reference, const fs::path& omchar, const fs::path& project) {
-    if (reference.empty()) throw std::runtime_error("it has no model and names none");
+    const std::string name = to_utf8(omchar.filename());
+    if (reference.empty()) throw std::runtime_error(name + " has no embedded model and no model reference");
     const fs::path named = from_utf8(reference);
     std::error_code ec;
     for (const fs::path& folder : {omchar.parent_path(), project}) {
         // An absolute path stays itself.
         if (const fs::path p = folder / named; !folder.empty() && fs::is_regular_file(p, ec)) return normalized(p);
     }
-    throw std::runtime_error("its model " + reference + " is not there");
+    throw std::runtime_error("model '" + reference + "' of " + name + " not found");
 }
 
 ModelAsset read_model(const fs::path& file, const Contributions& known) {
+    std::error_code ec;
+    if (!fs::is_regular_file(file, ec)) throw std::runtime_error("no such model: " + to_utf8(file));
+    if (!ModelFile::can_open(file, known)) throw std::runtime_error(cannot_read(file, known));
     auto bytes = read_file(file);
     if (!bytes) throw std::runtime_error(to_utf8(file.filename()) + " cannot be read");
     return ModelFile::open(file, std::move(*bytes), known).model({}, {});
 }
 
 }  // namespace
+
+std::string cannot_read(const fs::path& model, const Contributions& known) {
+    std::string readable = ".omo";
+    for (const ModelContainer* const c : known.containers.all()) {
+        if (const FileType* const t = known.file_types.find(c->id)) readable += ", " + t->extension;
+    }
+    return "cannot read " + to_utf8(model.filename()) + " (readable: " + readable + ")";
+}
 
 const std::string* CharacterState::joint_of(std::string_view role) const {
     const auto it = std::ranges::find(roles, role, &Role::name);
@@ -100,7 +125,7 @@ CharacterDocument::CharacterDocument(const fs::path& file, const fs::path& proje
 void CharacterDocument::open(const fs::path& file, const fs::path& project, const Contributions& known) {
     const std::string content = read(file);
     character_.reset(cc_char_read(data_of(content), static_cast<std::int64_t>(content.size()), nullptr));
-    if (!character_) refused();
+    if (!character_) throw std::runtime_error(to_utf8(file.filename()) + ": " + cc_last_error());
     folder_ = path().parent_path();
     const std::uint8_t* embedded = nullptr;
     std::int64_t size = 0;
@@ -157,7 +182,8 @@ CharacterState::Vector CharacterDocument::rest_point(int joint) const {
 std::shared_ptr<const CharacterProfile> CharacterDocument::profile() const {
     std::string id = text(CC_FIELD_PROFILE);
     if (id.empty()) id = kDefaultProfile;
-    if (profile_ && id == profile_id_ && folder_ == profile_folder_) return profile_;
+    // One that stood in for another says so until a third is wanted.
+    if (profile_ && (id == profile_id_ || id == profile_->id) && folder_ == profile_folder_) return profile_;
     std::shared_ptr<CharacterProfile> found;
     std::string problem;
     if (is_builtin(id)) {
@@ -166,10 +192,10 @@ std::shared_ptr<const CharacterProfile> CharacterDocument::profile() const {
         try {
             found = profile_from(cc_profile_read(data_of(*json), static_cast<std::int64_t>(json->size()), nullptr));
         } catch (const std::exception& e) {
-            problem = "Profile " + id + ": " + e.what();
+            problem = "profile " + id + ": " + e.what();
         }
     } else {
-        problem = "Profile " + id + " is not built in, and there is no " + id + std::string(kProfileExtension) + " beside the file";
+        problem = "profile " + id + " is not built in and no " + id + std::string(kProfileExtension) + " is beside the file";
     }
     if (!found) found = profile_from(cc_profile_builtin(std::string(kDefaultProfile).c_str()));
     found->problem = std::move(problem);
@@ -233,11 +259,7 @@ std::shared_ptr<const CharacterState> CharacterDocument::state() const {
     checked(cc_char_role_states(c, rig(), p, s->role_states.data(), static_cast<std::int32_t>(s->role_states.size())));
     const Report report(cc_char_validate(c, rig(), p));
     if (!report) refused();
-    for (int i = 0; i < cc_report_count(report.get()); ++i) {
-        std::int32_t severity = 0;
-        checked(cc_report_get(report.get(), i, &severity, nullptr, &a, &b));
-        s->issues.push_back({severity, a, b});
-    }
+    s->issues = issues_of(report.get());
     s->overlay.reset(cc_char_overlay(c, rig(), p, nullptr, low_.data(), high_.data()));
     if (!s->overlay) refused();
     revision_ = revision;
@@ -257,26 +279,33 @@ int CharacterDocument::edit(const std::string& label, const std::string& merge_k
     return result;
 }
 
-int CharacterDocument::auto_map() {
-    return edit("auto-map", {}, [this](cc_char* c) {
+CharacterDocument::Mapped CharacterDocument::auto_map(const std::string& with) {
+    Mapped out;
+    edit("auto-map", {}, [&](cc_char* c) {
+        if (!with.empty()) checked(cc_char_set_string(c, CC_FIELD_PROFILE, with.c_str()));
         const Handle<cc_automap, cc_automap_destroy> m(cc_char_auto_map(c, rig(), profile()->native.get()));
         if (!m) refused();
-        return cc_automap_count(m.get());
+        for (int i = 0; i < cc_automap_count(m.get()); ++i) {
+            const char *role = nullptr, *joint = nullptr;
+            float confidence = 0;
+            checked(cc_automap_get(m.get(), i, &role, &joint, &confidence));
+            out.matches.push_back({role, joint, confidence});
+        }
+        out.notes = issues_of(cc_automap_notes(m.get()));
+        return 0;
     });
+    return out;
 }
 
-CharacterDocument::Mirrored CharacterDocument::mirror(int from_side, std::uint32_t what) {
+CharacterDocument::Mirrored CharacterDocument::mirror(int from_side, std::uint32_t what, const std::string& label) {
     Mirrored out;
-    edit("mirror", {}, [&](cc_char* c) {
+    edit(label, {}, [&](cc_char* c) {
         std::int32_t written = 0;
         const Report r(cc_char_mirror(c, rig(), profile()->native.get(), from_side, what, &written));
         if (!r) refused();
         out.written = written;
-        for (int i = 0; i < cc_report_count(r.get()); ++i) {
-            std::int32_t severity = 0;
-            checked(cc_report_get(r.get(), i, &severity, nullptr, nullptr, nullptr));
-            out.skipped += severity == CC_SEVERITY_WARNING;
-        }
+        out.notes = issues_of(r.get());
+        out.skipped = static_cast<int>(std::ranges::count(out.notes, CC_SEVERITY_WARNING, &CharacterState::Issue::severity));
         return written;
     });
     return out;

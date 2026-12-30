@@ -1,0 +1,1848 @@
+{
+ "calls": [
+  {
+   "tool": "project_open",
+   "args": {
+    "project": "T/T.omp",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T.omp",
+     "name": "T",
+     "target": "stonebreak"
+    }
+   },
+   "ignore": [
+    "*"
+   ]
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "source": "paint"
+    },
+    "file_path": "project:a"
+   },
+   "answer": {
+    "error": "invalid_params: source must be \"model\" or \"texture\", got \"paint\""
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "source": "model",
+     "omt": "stick.omt"
+    },
+    "file_path": "project:a"
+   },
+   "answer": {
+    "error": "invalid_params: omt is only valid with source \"texture\""
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "project:furnace.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/furnace.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "*"
+   ]
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me"
+    },
+    "file_path": "project:out/Plain"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Plain.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:untitled_block"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/out/Plain.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.13",
+      "objectId": "stonebreak:untitled_block",
+      "objectName": "Untitled Block",
+      "objectType": "block",
+      "objectPack": "default",
+      "author": "me",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 1,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [],
+      "recipeCount": 0,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": false
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   },
+   "why": "Java reads a description that is null as the word \"null\""
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "objectName": " Big Oven! ",
+     "objectPack": "ovens",
+     "description": "  hot "
+    },
+    "file_path": "project:out/Named"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Named.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:big_oven"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/out/Named.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.13",
+      "objectId": "stonebreak:big_oven",
+      "objectName": "Big Oven!",
+      "objectType": "block",
+      "objectPack": "ovens",
+      "author": "me",
+      "description": "hot",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 1,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [],
+      "recipeCount": 0,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": false
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   },
+   "why": "Java reads a description that is null as the word \"null\""
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "objectName": "Big Oven"
+    },
+    "file_path": "project:out/Named"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Named.sbo",
+     "root": "project",
+     "overwritten": true,
+     "promptedUser": false,
+     "objectId": "stonebreak:big_oven"
+    }
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "file_path": "project:out/Bare",
+    "objectName": "Bare",
+    "objectType": "decoration",
+    "author": "me"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Bare.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:bare"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/out/Bare.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.13",
+      "objectId": "stonebreak:bare",
+      "objectName": "Bare",
+      "objectType": "decoration",
+      "objectPack": "default",
+      "author": "me",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [],
+      "recipeCount": 0,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": false
+      },
+      "extensions": []
+     }
+    }
+   },
+   "why": "Java reads a description that is null as the word \"null\""
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "objectType": "item",
+     "objectId": "t:thing"
+    },
+    "file_path": "project:out/Item"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Item.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "t:thing"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/out/Item.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.13",
+      "objectId": "t:thing",
+      "objectName": "Untitled Block",
+      "objectType": "item",
+      "objectPack": "default",
+      "author": "me",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 1000,
+       "hardness": 1.0,
+       "solid": false,
+       "breakable": true,
+       "atlasX": -1,
+       "atlasY": -1,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "MATERIALS",
+       "placeable": false,
+       "requiredTier": 0
+      },
+      "states": [],
+      "recipeCount": 0,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": false
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   },
+   "why": "Java reads a description that is null as the word \"null\""
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "gameProperties": {
+      "numericId": 900,
+      "hardness": 4,
+      "category": "deco",
+      "facing": true,
+      "renderLayer": "cutout",
+      "atlasX": 3
+     }
+    },
+    "file_path": "project:out/Props"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Props.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:untitled_block"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/out/Props.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.13",
+      "objectId": "stonebreak:untitled_block",
+      "objectName": "Untitled Block",
+      "objectType": "block",
+      "objectPack": "default",
+      "author": "me",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 900,
+       "hardness": 4.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "CUTOUT",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "DECO",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [],
+      "recipeCount": 0,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "renderLayer": "CUTOUT",
+       "transparent": false
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   },
+   "why": "Java reads a description that is null as the word \"null\""
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "gameProperties": {
+      "numericId": 36
+     }
+    },
+    "file_path": "project:out/Taken"
+   },
+   "answer": {
+    "error": "numeric_id_conflict: 36 is taken by stonebreak:furnace — pass gameProperties.numericId (next free: 1)"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "numericId": 0
+    },
+    "file_path": "project:out/Zero"
+   },
+   "answer": {
+    "error": "invalid_params: numericId must be > 0 for blocks"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "gameProperties": {
+      "requiredTier": "x"
+     }
+    },
+    "file_path": "project:out/Tier"
+   },
+   "answer": {
+    "error": "invalid_params: gameProperties.requiredTier 'x' — use an int >= 0 or one of [wood, stone, iron, diamond]"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "numericId": 901,
+     "gameProperties": {
+      "numericId": 902
+     }
+    },
+    "file_path": "project:out/Num"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Num.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:untitled_block"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/out/Num.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.13",
+      "objectId": "stonebreak:untitled_block",
+      "objectName": "Untitled Block",
+      "objectType": "block",
+      "objectPack": "default",
+      "author": "me",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 901,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [],
+      "recipeCount": 0,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": false
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   },
+   "why": "Java reads a description that is null as the word \"null\""
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "states": [
+      {
+       "name": "Off"
+      },
+      {
+       "name": "On",
+       "omo": "lit.omo"
+      }
+     ],
+     "defaultState": "Off"
+    },
+    "file_path": "project:out/States"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/States.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:untitled_block"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/out/States.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.13",
+      "objectId": "stonebreak:untitled_block",
+      "objectName": "Untitled Block",
+      "objectType": "block",
+      "objectPack": "default",
+      "author": "me",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 1,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "Off",
+        "filename": "states/Off/model.omo",
+        "model": true
+       },
+       {
+        "name": "On",
+        "filename": "states/On/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Off",
+      "recipeCount": 0,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": false
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   },
+   "why": "Java reads a description that is null as the word \"null\""
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "states": [
+      {
+       "name": "Off"
+      }
+     ]
+    },
+    "file_path": "project:out/S1"
+   },
+   "answer": {
+    "error": "invalid_params: At least 2 states are required when states are enabled (or 1 state with an animation clip)"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "states": [
+      {
+       "name": "Off"
+      },
+      {
+       "name": "Off"
+      }
+     ]
+    },
+    "file_path": "project:out/S2"
+   },
+   "answer": {
+    "error": "invalid_params: Duplicate state name: Off"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "states": [
+      {
+       "name": "Off"
+      },
+      {
+       "name": ""
+      }
+     ]
+    },
+    "file_path": "project:out/S3"
+   },
+   "answer": {
+    "error": "invalid_params: State names cannot be blank"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "states": [
+      {
+       "name": "Off"
+      },
+      {
+       "name": "On"
+      }
+     ],
+     "defaultState": "Up"
+    },
+    "file_path": "project:out/S4"
+   },
+   "answer": {
+    "error": "invalid_params: Default state 'Up' is not in the state list"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "states": [
+      {
+       "name": "Off"
+      },
+      {
+       "name": "On",
+       "omo": "none.omo"
+      }
+     ]
+    },
+    "file_path": "project:out/S5"
+   },
+   "answer": {
+    "error": "no_such_file: none.omo"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "states": [
+      {
+       "name": "Off",
+       "clip": "walk.omanim"
+      }
+     ]
+    },
+    "file_path": "project:out/S6"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/S6.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:untitled_block"
+    }
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "states": []
+    },
+    "file_path": "project:out/S7"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/S7.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:untitled_block"
+    }
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "sounds": [
+      {
+       "event": "step",
+       "file": "a.wav",
+       "volume": 0.5
+      },
+      {
+       "event": "step",
+       "file": "a.wav"
+      },
+      {
+       "event": "hit",
+       "resource": "/sounds/x.wav",
+       "variation": true
+      }
+     ]
+    },
+    "file_path": "project:out/Sounds"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Sounds.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:untitled_block"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/out/Sounds.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.13",
+      "objectId": "stonebreak:untitled_block",
+      "objectName": "Untitled Block",
+      "objectType": "block",
+      "objectPack": "default",
+      "author": "me",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 1,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [],
+      "recipeCount": 0,
+      "smeltingRecipeCount": 0,
+      "sounds": [
+       {
+        "event": "step",
+        "filename": "sounds/step_0.wav",
+        "volume": 0.5,
+        "pitchMin": 1.0,
+        "pitchMax": 1.0,
+        "variation": false
+       },
+       {
+        "event": "step",
+        "filename": "sounds/step_1.wav",
+        "volume": 1.0,
+        "pitchMin": 1.0,
+        "pitchMax": 1.0,
+        "variation": false
+       },
+       {
+        "event": "hit",
+        "resourcePath": "/sounds/x.wav",
+        "volume": 1.0,
+        "pitchMin": 1.0,
+        "pitchMax": 1.0,
+        "variation": true
+       }
+      ],
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": false
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   },
+   "why": "Java reads a description that is null as the word \"null\""
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "sounds": [
+      {
+       "event": "step"
+      }
+     ]
+    },
+    "file_path": "project:out/B"
+   },
+   "answer": {
+    "error": "sound spec for event 'step' must supply exactly one of a source file to embed or a resource path to reference"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "sounds": [
+      {
+       "file": "a.wav"
+      }
+     ]
+    },
+    "file_path": "project:out/B"
+   },
+   "answer": {
+    "error": "sound event cannot be blank"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "sounds": [
+      {
+       "event": "a",
+       "file": "a.wav",
+       "resource": "/b"
+      }
+     ]
+    },
+    "file_path": "project:out/B"
+   },
+   "answer": {
+    "error": "sound spec for event 'a' must supply exactly one of a source file to embed or a resource path to reference"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "sounds": [
+      {
+       "event": "a",
+       "file": "a.wav",
+       "pitchMin": -1
+      }
+     ]
+    },
+    "file_path": "project:out/B"
+   },
+   "answer": {
+    "error": "sound pitch range must satisfy 0 < pitchMin <= pitchMax, got [-1.0, 1.0]"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "drops": [
+      {
+       "objectId": "a:b"
+      }
+     ],
+     "tool": {
+      "toolClass": "axe",
+      "materials": [
+       "wood"
+      ]
+     },
+     "weapon": {
+      "group": "g",
+      "damageType": "d",
+      "dice": "1d6",
+      "swingSeconds": 1
+     },
+     "held": {
+      "socket": "s"
+     }
+    },
+    "file_path": "project:out/Game"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Game.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:untitled_block"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/out/Game.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.13",
+      "objectId": "stonebreak:untitled_block",
+      "objectName": "Untitled Block",
+      "objectType": "block",
+      "objectPack": "default",
+      "author": "me",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 1,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [],
+      "recipeCount": 0,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "drops": {
+       "drops": [
+        {
+         "objectId": "a:b",
+         "min": 1,
+         "max": 1,
+         "chance": 1.0
+        }
+       ],
+       "toolOverrides": []
+      },
+      "tool": {
+       "toolClass": "axe",
+       "tier": 0,
+       "speedMultiplier": 1.0,
+       "materials": [
+        "wood"
+       ]
+      },
+      "weapon": {
+       "group": "g",
+       "damageType": "d",
+       "dice": "1d6",
+       "swingSeconds": 1.0
+      },
+      "held": {
+       "socket": "s",
+       "position": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": 1.0
+      },
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": false
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   },
+   "why": "Java reads a description that is null as the word \"null\""
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "tool": {
+      "tier": 2
+     }
+    },
+    "file_path": "project:out/Game"
+   },
+   "answer": {
+    "error": "invalid_params: tool — toolClass cannot be blank"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me"
+    },
+    "file_path": "project:out/Wrong.sbe"
+   },
+   "answer": {
+    "error": "wrong_extension: Wrong.sbe must end in .sbo for a sbo write"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me"
+    },
+    "file_path": "/tmp/out"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /tmp/out is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "objectName": "New"
+    },
+    "file_path": "target:sbo/blocks/SB_New.sbo"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/game/sbo/blocks/SB_New.sbo",
+     "root": "target",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:new"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_New.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.13",
+      "objectId": "stonebreak:new",
+      "objectName": "New",
+      "objectType": "block",
+      "objectPack": "default",
+      "author": "me",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 1,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [],
+      "recipeCount": 0,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": false
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   },
+   "why": "Java reads a description that is null as the word \"null\""
+  },
+  {
+   "tool": "asset_list",
+   "args": {
+    "query": "new",
+    "refresh": true
+   },
+   "answer": {
+    "value": {
+     "assets": [
+      {
+       "id": "stonebreak:new",
+       "name": "New",
+       "kind": "sbo",
+       "type": "block",
+       "folder": "sbo/blocks",
+       "sizeBytes": 6521
+      }
+     ],
+     "total": 1,
+     "truncated": false
+    }
+   },
+   "ignore": [
+    "assets.0.sizeBytes"
+   ]
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "omt": "stick.omt"
+    },
+    "file_path": "project:out/Stick"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Stick.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:stick"
+    }
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "source": "Texture",
+     "omt": "project:stick.omt",
+     "objectName": "Stick 2",
+     "gameProperties": {
+      "stackable": true,
+      "maxStackSize": 5
+     }
+    },
+    "file_path": "project:out/Stick2"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Stick2.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:stick_2"
+    }
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "omt": "stick.omt",
+     "objectType": "block"
+    },
+    "file_path": "project:out/B"
+   },
+   "answer": {
+    "error": "invalid_params: objectType block needs a model — a texture-only SBO can be item|decoration|particle|other"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "omt": "furnace.omo"
+    },
+    "file_path": "project:out/B"
+   },
+   "answer": {
+    "error": "invalid_params: omt must be a .omt file, got furnace.omo"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "omt": "none.omt"
+    },
+    "file_path": "project:out/B"
+   },
+   "answer": {
+    "error": "no_such_file: none.omt"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "omt": "stick.omt",
+     "states": [
+      {
+       "name": "a",
+       "omo": "lit.omo"
+      }
+     ]
+    },
+    "file_path": "project:out/B"
+   },
+   "answer": {
+    "error": "invalid_params: state 'a' — texture-only states take omt, not omo"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "omt": "stick.omt",
+     "states": [
+      {
+       "name": "a",
+       "clip": "walk.omanim"
+      }
+     ]
+    },
+    "file_path": "project:out/B"
+   },
+   "answer": {
+    "error": "invalid_params: state 'a' — texture-only SBOs cannot carry animation clips"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "omt": "stick.omt",
+     "numericId": 0
+    },
+    "file_path": "project:out/B"
+   },
+   "answer": {
+    "error": "invalid_params: numericId must be > 0 for texture items (ItemRegistry keys on it)"
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "omt": "stick.omt",
+     "objectType": "other",
+     "states": [
+      {
+       "name": "empty"
+      },
+      {
+       "name": "full",
+       "omt": "bucket.omt"
+      }
+     ],
+     "defaultState": "full"
+    },
+    "file_path": "project:out/Full"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Full.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:stick"
+    }
+   }
+  },
+  {
+   "tool": "sbe_export",
+   "args": {
+    "params": {
+     "author": "me"
+    },
+    "file_path": "project:out/Oven"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Oven.sbe",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:untitled_block"
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/out/Oven.sbe",
+     "dirty": false,
+     "document": {
+      "version": "1.7",
+      "objectId": "stonebreak:untitled_block",
+      "objectName": "Untitled Block",
+      "entityType": "mob",
+      "objectPack": "default",
+      "author": "me",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [],
+      "variants": [],
+      "sounds": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "objectName": "Oven 2",
+     "entityType": "Vehicle",
+     "states": [
+      {
+       "name": "idle"
+      },
+      {
+       "name": "on",
+       "model": "lit.omo"
+      }
+     ],
+     "variants": [
+      {
+       "name": "Lit",
+       "model": "lit.omo"
+      },
+      {
+       "name": "Plain"
+      }
+     ],
+     "sounds": [
+      {
+       "event": "hum",
+       "file": "a.wav"
+      }
+     ]
+    },
+    "file_path": "project:out/Oven2"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Oven2.sbe",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:oven_2"
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/out/Oven2.sbe",
+     "dirty": false,
+     "document": {
+      "version": "1.7",
+      "objectId": "stonebreak:oven_2",
+      "objectName": "Oven 2",
+      "entityType": "vehicle",
+      "objectPack": "default",
+      "author": "me",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [
+       {
+        "name": "idle"
+       },
+       {
+        "name": "on",
+        "modelOverride": "states/on/model.omo"
+       }
+      ],
+      "variants": [
+       {
+        "name": "Lit",
+        "modelOverride": "variants/Lit/model.omo"
+       },
+       {
+        "name": "Plain"
+       }
+      ],
+      "sounds": [
+       {
+        "event": "hum",
+        "filename": "sounds/hum_0.wav",
+        "volume": 1.0,
+        "pitchMin": 1.0,
+        "pitchMax": 1.0,
+        "variation": false
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "entityType": "gibberish"
+    },
+    "file_path": "project:out/O"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/O.sbe",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:untitled_block"
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/out/O.sbe",
+     "dirty": false,
+     "document": {
+      "version": "1.7",
+      "objectId": "stonebreak:untitled_block",
+      "objectName": "Untitled Block",
+      "entityType": "other",
+      "objectPack": "default",
+      "author": "me",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [],
+      "variants": [],
+      "sounds": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "states": [
+      {
+       "name": "a"
+      },
+      {
+       "name": "a"
+      }
+     ]
+    },
+    "file_path": "project:out/O"
+   },
+   "answer": {
+    "error": "invalid_params: Duplicate state: 'a'"
+   }
+  },
+  {
+   "tool": "sbe_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "states": [
+      {}
+     ]
+    },
+    "file_path": "project:out/O"
+   },
+   "answer": {
+    "error": "invalid_params: State name cannot be blank"
+   }
+  },
+  {
+   "tool": "sbe_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "variants": [
+      {
+       "name": "a"
+      },
+      {
+       "name": "a"
+      }
+     ]
+    },
+    "file_path": "project:out/O"
+   },
+   "answer": {
+    "error": "invalid_params: Duplicate variant: 'a'"
+   }
+  },
+  {
+   "tool": "sbe_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "states": [
+      {
+       "name": "w",
+       "clip": "walk.omanim"
+      }
+     ]
+    },
+    "file_path": "project:out/O"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/O.sbe",
+     "root": "project",
+     "overwritten": true,
+     "promptedUser": false,
+     "objectId": "stonebreak:untitled_block"
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "project:goblin.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/goblin.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "*"
+   ]
+  },
+  {
+   "tool": "sbe_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "objectName": "Goblin 2",
+     "states": [
+      {
+       "name": "walk",
+       "clip": "walk.omanim"
+      },
+      {
+       "name": "x",
+       "clip": "walk.omanim",
+       "model": "lit.omo"
+      }
+     ]
+    },
+    "file_path": "project:out/Goblin"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Goblin.sbe",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:goblin_2"
+    }
+   }
+  },
+  {
+   "tool": "sbe_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "objectName": "Goblin 2",
+     "states": [
+      {
+       "name": "walk",
+       "clip": "walk.omanim"
+      }
+     ]
+    },
+    "file_path": "project:out/Goblin"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Goblin.sbe",
+     "root": "project",
+     "overwritten": true,
+     "promptedUser": false,
+     "objectId": "stonebreak:goblin_2"
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/out/Goblin.sbe",
+     "dirty": false,
+     "document": {
+      "version": "1.7",
+      "objectId": "stonebreak:goblin_2",
+      "objectName": "Goblin 2",
+      "entityType": "mob",
+      "objectPack": "default",
+      "author": "me",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [
+       {
+        "name": "walk",
+        "animation": {
+         "clipName": "walk",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/walk/clip.omanim"
+        }
+       }
+      ],
+      "variants": [],
+      "sounds": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_export",
+   "args": {
+    "params": {
+     "author": "me",
+     "states": [
+      {
+       "name": "walk",
+       "clip": "walk.omanim",
+       "loop": "once"
+      }
+     ]
+    },
+    "file_path": "project:out/Moving"
+   },
+   "answer": {
+    "value": {
+     "exported": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/Moving.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:untitled_block"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/out/Moving.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.13",
+      "objectId": "stonebreak:untitled_block",
+      "objectName": "Untitled Block",
+      "objectType": "block",
+      "objectPack": "default",
+      "author": "me",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 2,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 2,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "walk",
+        "filename": "states/walk/model.omo",
+        "model": true,
+        "animation": {
+         "duration": 0.0,
+         "fps": 0.0,
+         "loop": false,
+         "filename": "states/walk/clip.omanim"
+        }
+       }
+      ],
+      "defaultStateName": "walk",
+      "recipeCount": 0,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": false
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   },
+   "why": "Java reads a description that is null as the word \"null\""
+  }
+ ]
+}

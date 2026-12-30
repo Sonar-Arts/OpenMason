@@ -32,6 +32,19 @@ int with_wire(const auto& value, const Call& call) {
 
 }  // namespace
 
+ReadyFx make_ready(mfx_system* particles, mfx_world* world, const omfx::Document& d) {
+    ReadyFx out;
+    for (const omfx::Effect& e : d.effects) {
+        std::vector<int> spawned;
+        for (const omfx::SubEmitter& s : e.sub_emitters) spawned.push_back(s.effect == e.name ? -1 : out.effects.at(s.effect));
+        out.effects[e.name] = with_wire(e, [&](const std::uint8_t* wire, std::int64_t size) { return mfx_system_compile(particles, wire, size, spawned.data(), static_cast<int>(spawned.size())); });
+    }
+    std::vector<int> played;
+    for (const omfx::Emitter& e : d.system.emitters) played.push_back(out.effects.at(e.effect));
+    out.system = with_wire(d.system, [&](const std::uint8_t* wire, std::int64_t size) { return mfx_world_compile(world, wire, size, played.data(), static_cast<int>(played.size())); });
+    return out;
+}
+
 std::uint32_t pack_color(const std::array<float, 4>& c) {
     std::uint32_t out = 0;
     for (const float v : c) out = out << 8 | static_cast<std::uint32_t>(std::floor(std::clamp(v, 0.f, 1.f) * 255.f + 0.5f));
@@ -215,11 +228,11 @@ mfx_system_info Player::info() const {
     return out;
 }
 
-std::optional<Player::Box> Player::bounds() const {
+std::optional<FxBox> bounds_of(mfx_system* particles) {
     mfx_particles all{};
-    check(mfx_system_particles(particles_.get(), &all));
+    check(mfx_system_particles(particles, &all));
     if (all.live == 0) return std::nullopt;
-    Box box{};
+    FxBox box{};
     for (std::size_t c = 0; c < 3; ++c) {
         const auto [low, high] = std::ranges::minmax(std::span(all.position[c], static_cast<std::size_t>(all.live)));
         box.low[c] = static_cast<double>(low);

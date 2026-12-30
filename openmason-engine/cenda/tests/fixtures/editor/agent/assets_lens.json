@@ -1,0 +1,4280 @@
+{
+ "calls": [
+  {
+   "tool": "asset_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "assets": [
+      {
+       "id": "stonebreak:bandana",
+       "name": "Bandana",
+       "kind": "sbe",
+       "type": "other",
+       "folder": "sbe/Clothing",
+       "sizeBytes": 18408
+      },
+      {
+       "id": "stonebreak:bass",
+       "name": "Bass",
+       "kind": "sbo",
+       "type": "item",
+       "folder": "sbo/items",
+       "sizeBytes": 1386
+      },
+      {
+       "id": "stonebreak:bow",
+       "name": "Bow",
+       "kind": "sbo",
+       "type": "item",
+       "folder": "sbo/items",
+       "sizeBytes": 4165
+      },
+      {
+       "id": "stonebreak:clay",
+       "name": "Clay",
+       "kind": "sbo",
+       "type": "block",
+       "folder": "sbo/blocks",
+       "sizeBytes": 2823
+      },
+      {
+       "id": "stonebreak:coal_ore",
+       "name": "Coal Ore",
+       "kind": "sbo",
+       "type": "block",
+       "folder": "sbo/blocks",
+       "sizeBytes": 2881
+      },
+      {
+       "id": "stonebreak:cow",
+       "name": "Cow",
+       "kind": "sbe",
+       "type": "mob",
+       "folder": "sbe/Mobs",
+       "sizeBytes": 52055
+      },
+      {
+       "id": "stonebreak:dinghy",
+       "name": "Dinghy",
+       "kind": "sbe",
+       "type": "vehicle",
+       "folder": "sbe/Vehicles",
+       "sizeBytes": 22036
+      },
+      {
+       "id": "stonebreak:furnace",
+       "name": "Furnace",
+       "kind": "sbo",
+       "type": "block",
+       "folder": "sbo/blocks",
+       "sizeBytes": 13347
+      },
+      {
+       "id": "stonebreak:glass",
+       "name": "Glass",
+       "kind": "sbo",
+       "type": "block",
+       "folder": "sbo/blocks",
+       "sizeBytes": 2535
+      },
+      {
+       "id": "stonebreak:goblin",
+       "name": "Goblin",
+       "kind": "sbe",
+       "type": "mob",
+       "folder": "sbe/Mobs",
+       "sizeBytes": 57572
+      },
+      {
+       "id": "stonebreak:oak_door",
+       "name": "Oak Door",
+       "kind": "sbo",
+       "type": "block",
+       "folder": "sbo/blocks",
+       "sizeBytes": 11516
+      },
+      {
+       "id": "stonebreak:sand",
+       "name": "Sand",
+       "kind": "sbo",
+       "type": "block",
+       "folder": "sbo/blocks",
+       "sizeBytes": 2751
+      },
+      {
+       "id": "stonebreak:stick",
+       "name": "Stick",
+       "kind": "sbo",
+       "type": "item",
+       "folder": "sbo/items",
+       "sizeBytes": 1321
+      },
+      {
+       "id": "stonebreak:stone_pickaxe",
+       "name": "Stone Pickaxe",
+       "kind": "sbo",
+       "type": "item",
+       "folder": "sbo/items",
+       "sizeBytes": 1577
+      },
+      {
+       "id": "stonebreak:torch",
+       "name": "Torch",
+       "kind": "sbo",
+       "type": "item",
+       "folder": "sbo/items",
+       "sizeBytes": 1234
+      },
+      {
+       "id": "stonebreak:wooden_bucket",
+       "name": "Wooden Bucket",
+       "kind": "sbo",
+       "type": "item",
+       "folder": "sbo/items",
+       "sizeBytes": 2751
+      }
+     ],
+     "total": 16,
+     "truncated": false
+    }
+   }
+  },
+  {
+   "tool": "asset_list",
+   "args": {
+    "query": "sto",
+    "kind": "SBO"
+   },
+   "answer": {
+    "value": {
+     "assets": [
+      {
+       "id": "stonebreak:bass",
+       "name": "Bass",
+       "kind": "sbo",
+       "type": "item",
+       "folder": "sbo/items",
+       "sizeBytes": 1386
+      },
+      {
+       "id": "stonebreak:bow",
+       "name": "Bow",
+       "kind": "sbo",
+       "type": "item",
+       "folder": "sbo/items",
+       "sizeBytes": 4165
+      },
+      {
+       "id": "stonebreak:clay",
+       "name": "Clay",
+       "kind": "sbo",
+       "type": "block",
+       "folder": "sbo/blocks",
+       "sizeBytes": 2823
+      },
+      {
+       "id": "stonebreak:coal_ore",
+       "name": "Coal Ore",
+       "kind": "sbo",
+       "type": "block",
+       "folder": "sbo/blocks",
+       "sizeBytes": 2881
+      },
+      {
+       "id": "stonebreak:furnace",
+       "name": "Furnace",
+       "kind": "sbo",
+       "type": "block",
+       "folder": "sbo/blocks",
+       "sizeBytes": 13347
+      },
+      {
+       "id": "stonebreak:glass",
+       "name": "Glass",
+       "kind": "sbo",
+       "type": "block",
+       "folder": "sbo/blocks",
+       "sizeBytes": 2535
+      },
+      {
+       "id": "stonebreak:oak_door",
+       "name": "Oak Door",
+       "kind": "sbo",
+       "type": "block",
+       "folder": "sbo/blocks",
+       "sizeBytes": 11516
+      },
+      {
+       "id": "stonebreak:sand",
+       "name": "Sand",
+       "kind": "sbo",
+       "type": "block",
+       "folder": "sbo/blocks",
+       "sizeBytes": 2751
+      },
+      {
+       "id": "stonebreak:stick",
+       "name": "Stick",
+       "kind": "sbo",
+       "type": "item",
+       "folder": "sbo/items",
+       "sizeBytes": 1321
+      },
+      {
+       "id": "stonebreak:stone_pickaxe",
+       "name": "Stone Pickaxe",
+       "kind": "sbo",
+       "type": "item",
+       "folder": "sbo/items",
+       "sizeBytes": 1577
+      },
+      {
+       "id": "stonebreak:torch",
+       "name": "Torch",
+       "kind": "sbo",
+       "type": "item",
+       "folder": "sbo/items",
+       "sizeBytes": 1234
+      },
+      {
+       "id": "stonebreak:wooden_bucket",
+       "name": "Wooden Bucket",
+       "kind": "sbo",
+       "type": "item",
+       "folder": "sbo/items",
+       "sizeBytes": 2751
+      }
+     ],
+     "total": 12,
+     "truncated": false
+    }
+   }
+  },
+  {
+   "tool": "asset_list",
+   "args": {
+    "query": "sb_",
+    "kind": "sbe",
+    "limit": 2,
+    "offset": 1
+   },
+   "answer": {
+    "value": {
+     "assets": [
+      {
+       "id": "stonebreak:cow",
+       "name": "Cow",
+       "kind": "sbe",
+       "type": "mob",
+       "folder": "sbe/Mobs",
+       "sizeBytes": 52055
+      },
+      {
+       "id": "stonebreak:dinghy",
+       "name": "Dinghy",
+       "kind": "sbe",
+       "type": "vehicle",
+       "folder": "sbe/Vehicles",
+       "sizeBytes": 22036
+      }
+     ],
+     "total": 4,
+     "truncated": true
+    }
+   }
+  },
+  {
+   "tool": "asset_list",
+   "args": {
+    "type": "Mob",
+    "refresh": true
+   },
+   "answer": {
+    "value": {
+     "assets": [
+      {
+       "id": "stonebreak:cow",
+       "name": "Cow",
+       "kind": "sbe",
+       "type": "mob",
+       "folder": "sbe/Mobs",
+       "sizeBytes": 52055
+      },
+      {
+       "id": "stonebreak:goblin",
+       "name": "Goblin",
+       "kind": "sbe",
+       "type": "mob",
+       "folder": "sbe/Mobs",
+       "sizeBytes": 57572
+      }
+     ],
+     "total": 2,
+     "truncated": false
+    }
+   }
+  },
+  {
+   "tool": "asset_list",
+   "args": {
+    "kind": "sbt"
+   },
+   "answer": {
+    "error": "Unknown kind 'sbt'. Did you mean 'sbo'? Valid: sbo, sbe."
+   }
+  },
+  {
+   "tool": "asset_list",
+   "args": {
+    "query": "none"
+   },
+   "answer": {
+    "value": {
+     "assets": [],
+     "total": 0,
+     "truncated": false
+    }
+   }
+  },
+  {
+   "tool": "asset_list",
+   "args": {
+    "limit": 0,
+    "offset": -4
+   },
+   "answer": {
+    "value": {
+     "assets": [
+      {
+       "id": "stonebreak:bandana",
+       "name": "Bandana",
+       "kind": "sbe",
+       "type": "other",
+       "folder": "sbe/Clothing",
+       "sizeBytes": 18408
+      }
+     ],
+     "total": 16,
+     "truncated": true
+    }
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: asset"
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "SB_Furnac"
+   },
+   "answer": {
+    "error": "No asset 'SB_Furnac'. Known assets: stonebreak:bandana, stonebreak:bass, stonebreak:bow, stonebreak:clay, stonebreak:coal_ore, stonebreak:cow. (call asset_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "FURNACE"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:furnace",
+     "kind": "sbo",
+     "file": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "manifest": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "checksum": "c90b04c8b83c72ebade7ec6a95b05a065bf9b970777b4f1b34f88628ece69f78",
+      "author": "Sonar Arts",
+      "description": "Furnace Block for Stonebreak",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": false
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true,
+        "checksum": "c90b04c8b83c72ebade7ec6a95b05a065bf9b970777b4f1b34f88628ece69f78"
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true,
+        "checksum": "5723e5ad67145601939ee7db877dc3570ef4008864e78d8ed00a0d9e5a0ff860"
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "extensions": {
+       "extensions": {},
+       "legacyFields": {
+        "gameProperties": {
+         "numericId": 36,
+         "hardness": 1.0,
+         "solid": true,
+         "breakable": true,
+         "atlasX": 1,
+         "atlasY": 0,
+         "renderLayer": "OPAQUE",
+         "transparent": false,
+         "flower": false,
+         "stackable": true,
+         "maxStackSize": 64,
+         "category": "BLOCKS",
+         "placeable": true,
+         "material": "stone"
+        },
+        "recipes": {
+         "shaped": [
+          {
+           "width": 3,
+           "height": 3,
+           "pattern": [
+            "stonebreak:clay",
+            "stonebreak:cobblestone",
+            "stonebreak:clay",
+            "stonebreak:cobblestone",
+            "stonebreak:gravel",
+            "stonebreak:cobblestone",
+            "stonebreak:cobblestone",
+            "stonebreak:cobblestone",
+            "stonebreak:cobblestone"
+           ],
+           "outputCount": 1
+          }
+         ]
+        }
+       }
+      },
+      "textureOnly": false,
+      "modelBearing": true
+     },
+     "inventory": {
+      "modelBearing": true,
+      "states": [
+       "Unlit",
+       "Lit"
+      ],
+      "defaultState": "Unlit",
+      "sounds": []
+     },
+     "gameplay": {
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 1,
+       "atlasY": 0,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "stone",
+       "requiredTier": 0,
+       "facing": false
+      },
+      "recipes": {
+       "assembly": [
+        {
+         "ingredients": [
+          {
+           "item": "stonebreak:clay",
+           "count": 2
+          },
+          {
+           "item": "stonebreak:cobblestone",
+           "count": 6
+          },
+          {
+           "item": "stonebreak:gravel",
+           "count": 1
+          }
+         ],
+         "outputCount": 1,
+         "alwaysSucceeds": false
+        }
+       ]
+      },
+      "dictionaries": [],
+      "connectTags": [],
+      "empty": false
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "{home}/game/sbo/items/SB_Torch.sbo"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:torch",
+     "kind": "sbo",
+     "file": "{home}/game/sbo/items/SB_Torch.sbo",
+     "manifest": {
+      "version": "1.8",
+      "objectId": "stonebreak:torch",
+      "objectName": "Torch",
+      "objectType": "item",
+      "objectPack": "Stonebreak Tools",
+      "checksum": "6eaf7cbe109aa1a4c524cafd8fdb3017d8bbe6fe54ceccbf8f8ba9b8c969e4c3",
+      "author": "Sonar Arts",
+      "description": "Torch for Stonebreak",
+      "createdAt": "<time>",
+      "textureFilename": "texture.omt",
+      "rendering": {
+       "renderLayer": "CUTOUT",
+       "transparent": true
+      },
+      "states": [],
+      "extensions": {
+       "extensions": {},
+       "legacyFields": {
+        "gameProperties": {
+         "numericId": 1028,
+         "hardness": 0.0,
+         "solid": false,
+         "breakable": true,
+         "atlasX": -1,
+         "atlasY": -1,
+         "renderLayer": "CUTOUT",
+         "transparent": true,
+         "flower": false,
+         "stackable": false,
+         "maxStackSize": 64,
+         "category": "TOOLS",
+         "placeable": false
+        },
+        "recipes": {
+         "shaped": [
+          {
+           "width": 3,
+           "height": 3,
+           "pattern": [
+            "stonebreak:coal_chunk",
+            "",
+            "",
+            "stonebreak:stick",
+            "",
+            "",
+            "",
+            "",
+            ""
+           ],
+           "outputCount": 4
+          }
+         ]
+        }
+       }
+      },
+      "textureOnly": true,
+      "modelBearing": false
+     },
+     "inventory": {
+      "modelBearing": false,
+      "states": [],
+      "defaultState": null,
+      "sounds": []
+     },
+     "gameplay": {
+      "gameProperties": {
+       "numericId": 1028,
+       "hardness": 0.0,
+       "solid": false,
+       "breakable": true,
+       "atlasX": -1,
+       "atlasY": -1,
+       "flower": false,
+       "stackable": false,
+       "maxStackSize": 64,
+       "category": "TOOLS",
+       "placeable": false,
+       "requiredTier": 0,
+       "facing": false
+      },
+      "recipes": {
+       "assembly": [
+        {
+         "ingredients": [
+          {
+           "item": "stonebreak:coal_chunk",
+           "count": 1
+          },
+          {
+           "item": "stonebreak:stick",
+           "count": 1
+          }
+         ],
+         "outputCount": 4,
+         "alwaysSucceeds": false
+        }
+       ]
+      },
+      "dictionaries": [],
+      "connectTags": [],
+      "empty": false
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "{home}/game/sbo/items/SB_Nothing.sbo"
+   },
+   "answer": {
+    "error": "path does not exist or is unreadable: {home}/game/sbo/items/SB_Nothing.sbo"
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "{home}/game/sbo"
+   },
+   "answer": {
+    "error": "path must point at a .sbo or .sbe file, got: {home}/game/sbo"
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "{project}/a.sbo"
+   },
+   "answer": {
+    "error": "path does not exist or is unreadable: {home}/projects/T/T/a.sbo"
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "stonebreak:oak_door"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:oak_door",
+     "kind": "sbo",
+     "file": "{home}/game/sbo/blocks/SB_Oak_Door.sbo",
+     "manifest": {
+      "version": "1.9",
+      "objectId": "stonebreak:oak_door",
+      "objectName": "Oak Door",
+      "objectType": "block",
+      "objectPack": "Stonebreak_Fixtures",
+      "checksum": "0616f69e5241a7119e152f29399c2e2d13b646e0f3bf691f2fb522833dcb255c",
+      "author": "Sonar Arts",
+      "description": "Oak Door for Stonebreak",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": true
+      },
+      "states": [
+       {
+        "name": "Open",
+        "filename": "states/Open/model.omo",
+        "model": true,
+        "checksum": "0616f69e5241a7119e152f29399c2e2d13b646e0f3bf691f2fb522833dcb255c",
+        "animation": {
+         "filename": "states/Open/clip.omanim",
+         "checksum": "6edd38dbb009eebaee84568575bff9ede93e0afe1a8cb9e0a086da8ed964637a",
+         "clipName": "Door_Open",
+         "duration": 0.6,
+         "fps": 30.0,
+         "loop": false,
+         "requiredParts": [
+          "<id1>"
+         ]
+        }
+       },
+       {
+        "name": "Closed",
+        "filename": "states/Closed/model.omo",
+        "model": true,
+        "checksum": "0616f69e5241a7119e152f29399c2e2d13b646e0f3bf691f2fb522833dcb255c",
+        "animation": {
+         "filename": "states/Closed/clip.omanim",
+         "checksum": "8bf88d8f79ebdb03ae47791c74d84c25f02b6c66c328778a6defb911b985b558",
+         "clipName": "Door_Close",
+         "duration": 0.6,
+         "fps": 30.0,
+         "loop": false,
+         "requiredParts": [
+          "<id1>"
+         ]
+        }
+       }
+      ],
+      "defaultStateName": "Closed",
+      "extensions": {
+       "extensions": {},
+       "legacyFields": {
+        "gameProperties": {
+         "numericId": 37,
+         "hardness": 1.0,
+         "solid": true,
+         "breakable": true,
+         "atlasX": 6,
+         "atlasY": 0,
+         "renderLayer": "OPAQUE",
+         "transparent": true,
+         "flower": false,
+         "stackable": true,
+         "maxStackSize": 64,
+         "category": "BLOCKS",
+         "placeable": true,
+         "material": "wood"
+        },
+        "recipes": {
+         "shaped": [
+          {
+           "width": 3,
+           "height": 3,
+           "pattern": [
+            "stonebreak:wood_planks",
+            "stonebreak:wood_planks",
+            "",
+            "stonebreak:wood_planks",
+            "stonebreak:stick",
+            "",
+            "stonebreak:wood_planks",
+            "stonebreak:wood_planks",
+            ""
+           ],
+           "outputCount": 1
+          }
+         ]
+        }
+       }
+      },
+      "textureOnly": false,
+      "modelBearing": true
+     },
+     "inventory": {
+      "modelBearing": true,
+      "states": [
+       "Open",
+       "Closed"
+      ],
+      "defaultState": "Closed",
+      "sounds": []
+     },
+     "gameplay": {
+      "gameProperties": {
+       "numericId": 37,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 6,
+       "atlasY": 0,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "wood",
+       "requiredTier": 0,
+       "facing": false
+      },
+      "recipes": {
+       "assembly": [
+        {
+         "ingredients": [
+          {
+           "item": "stonebreak:wood_planks",
+           "count": 5
+          },
+          {
+           "item": "stonebreak:stick",
+           "count": 1
+          }
+         ],
+         "outputCount": 1,
+         "alwaysSucceeds": false
+        }
+       ]
+      },
+      "dictionaries": [],
+      "connectTags": [],
+      "empty": false
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "stonebreak:clay"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:clay",
+     "kind": "sbo",
+     "file": "{home}/game/sbo/blocks/SB_Clay.sbo",
+     "manifest": {
+      "version": "1.9",
+      "objectId": "stonebreak:clay",
+      "objectName": "Clay",
+      "objectType": "block",
+      "objectPack": "Stonebreak_Nature",
+      "checksum": "71147d0884e5b2c5a0677040c858c04332177dfa539e70290dd01f38b5991493",
+      "author": "Sonar Arts",
+      "description": "Clay block for stonebreak",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": false
+      },
+      "states": [],
+      "extensions": {
+       "extensions": {},
+       "legacyFields": {
+        "gameProperties": {
+         "numericId": 31,
+         "hardness": 2.0,
+         "solid": true,
+         "breakable": true,
+         "atlasX": 0,
+         "atlasY": 4,
+         "renderLayer": "OPAQUE",
+         "transparent": false,
+         "flower": false,
+         "stackable": false,
+         "maxStackSize": 64,
+         "category": "BLOCKS",
+         "placeable": true,
+         "material": "clay"
+        },
+        "recipes": {
+         "shaped": [
+          {
+           "width": 3,
+           "height": 3,
+           "pattern": [
+            "stonebreak:clay_chunk",
+            "stonebreak:clay_chunk",
+            "",
+            "stonebreak:clay_chunk",
+            "stonebreak:clay_chunk",
+            "",
+            "",
+            "",
+            ""
+           ],
+           "outputCount": 1
+          }
+         ]
+        },
+        "drops": {
+         "default": [
+          {
+           "objectId": "stonebreak:clay_chunk",
+           "min": 3,
+           "max": 4,
+           "chance": 1.0
+          }
+         ],
+         "byTool": []
+        }
+       }
+      },
+      "textureOnly": false,
+      "modelBearing": true
+     },
+     "inventory": {
+      "modelBearing": true,
+      "states": [],
+      "defaultState": null,
+      "sounds": []
+     },
+     "gameplay": {
+      "gameProperties": {
+       "numericId": 31,
+       "hardness": 2.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 4,
+       "flower": false,
+       "stackable": false,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "clay",
+       "requiredTier": 0,
+       "facing": false
+      },
+      "recipes": {
+       "assembly": [
+        {
+         "ingredients": [
+          {
+           "item": "stonebreak:clay_chunk",
+           "count": 4
+          }
+         ],
+         "outputCount": 1,
+         "alwaysSucceeds": false
+        }
+       ]
+      },
+      "drops": {
+       "drops": [
+        {
+         "objectId": "stonebreak:clay_chunk",
+         "minCount": 3,
+         "maxCount": 4,
+         "chance": 1.0
+        }
+       ],
+       "toolOverrides": [],
+       "empty": false
+      },
+      "dictionaries": [],
+      "connectTags": [],
+      "empty": false
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "stonebreak:sand"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:sand",
+     "kind": "sbo",
+     "file": "{home}/game/sbo/blocks/SB_Sand.sbo",
+     "manifest": {
+      "version": "1.9",
+      "objectId": "stonebreak:sand",
+      "objectName": "Sand",
+      "objectType": "block",
+      "objectPack": "Stonebreak_Nature",
+      "checksum": "16a9781019b3cade5e90e8cb1c860ae5bfface63a1d8ade2cd0748dc83cbd9ad",
+      "author": "Sonar Arts",
+      "description": "The standard sand block for stonebreak",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": false
+      },
+      "states": [],
+      "sounds": {
+       "sounds": [
+        {
+         "event": "step",
+         "resourcePath": "/sounds/SandWalk-001.wav",
+         "volume": 1.0,
+         "pitchMin": 0.9,
+         "pitchMax": 1.1,
+         "variation": true,
+         "embedded": false
+        },
+        {
+         "event": "break",
+         "resourcePath": "/sounds/SandWalk-001.wav",
+         "volume": 0.9,
+         "pitchMin": 0.7,
+         "pitchMax": 0.85,
+         "variation": true,
+         "embedded": false
+        },
+        {
+         "event": "place",
+         "resourcePath": "/sounds/SandWalk-001.wav",
+         "volume": 0.8,
+         "pitchMin": 0.95,
+         "pitchMax": 1.05,
+         "variation": true,
+         "embedded": false
+        },
+        {
+         "event": "hit",
+         "resourcePath": "/sounds/SandWalk-001.wav",
+         "volume": 0.25,
+         "pitchMin": 0.5,
+         "pitchMax": 0.65,
+         "variation": true,
+         "embedded": false
+        }
+       ],
+       "empty": false
+      },
+      "extensions": {
+       "extensions": {},
+       "legacyFields": {
+        "gameProperties": {
+         "numericId": 7,
+         "hardness": 1.5,
+         "solid": true,
+         "breakable": true,
+         "atlasX": 8,
+         "atlasY": 0,
+         "renderLayer": "OPAQUE",
+         "transparent": false,
+         "flower": false,
+         "stackable": false,
+         "maxStackSize": 64,
+         "category": "BLOCKS",
+         "placeable": true,
+         "material": "sand"
+        }
+       }
+      },
+      "textureOnly": false,
+      "modelBearing": true
+     },
+     "inventory": {
+      "modelBearing": true,
+      "states": [],
+      "defaultState": null,
+      "sounds": [
+       "break",
+       "hit",
+       "place",
+       "step"
+      ]
+     },
+     "gameplay": {
+      "gameProperties": {
+       "numericId": 7,
+       "hardness": 1.5,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 8,
+       "atlasY": 0,
+       "flower": false,
+       "stackable": false,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "sand",
+       "requiredTier": 0,
+       "facing": false
+      },
+      "dictionaries": [],
+      "connectTags": [],
+      "empty": false
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "stonebreak:stone_pickaxe"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:stone_pickaxe",
+     "kind": "sbo",
+     "file": "{home}/game/sbo/items/SB_Stone_Pickaxe.sbo",
+     "manifest": {
+      "version": "1.10",
+      "objectId": "stonebreak:stone_pickaxe",
+      "objectName": "Stone Pickaxe",
+      "objectType": "item",
+      "objectPack": "default",
+      "checksum": "d2dd5d726efe28d6480b02a1a335b8f50bdf21c9b87fb46d4c63cf9fb6a3662f",
+      "author": "Sonar Arts",
+      "description": "Stone variant pickaxe for Stonebreak",
+      "createdAt": "<time>",
+      "textureFilename": "texture.omt",
+      "rendering": {
+       "renderLayer": "CUTOUT",
+       "transparent": true
+      },
+      "states": [],
+      "extensions": {
+       "extensions": {},
+       "legacyFields": {
+        "gameProperties": {
+         "numericId": 1029,
+         "hardness": 0.0,
+         "solid": false,
+         "breakable": true,
+         "atlasX": -1,
+         "atlasY": -1,
+         "renderLayer": "CUTOUT",
+         "transparent": true,
+         "flower": false,
+         "stackable": false,
+         "maxStackSize": 1,
+         "category": "TOOLS",
+         "placeable": false
+        },
+        "recipes": {
+         "shaped": [
+          {
+           "width": 3,
+           "height": 3,
+           "pattern": [
+            "stonebreak:cobblestone",
+            "stonebreak:cobblestone",
+            "stonebreak:cobblestone",
+            "",
+            "stonebreak:stick",
+            "",
+            "",
+            "stonebreak:stick",
+            ""
+           ],
+           "outputCount": 1
+          }
+         ]
+        },
+        "tool": {
+         "toolClass": "pickaxe",
+         "tier": 1,
+         "speedMultiplier": 0.2,
+         "materials": [
+          "stone",
+          "ore",
+          "crystal",
+          "ice"
+         ]
+        },
+        "weapon": {
+         "group": "one_handed",
+         "damageType": "piercing",
+         "damage": 2.0,
+         "swingSeconds": 0.6
+        }
+       }
+      },
+      "textureOnly": true,
+      "modelBearing": false
+     },
+     "inventory": {
+      "modelBearing": false,
+      "states": [],
+      "defaultState": null,
+      "sounds": []
+     },
+     "gameplay": {
+      "gameProperties": {
+       "numericId": 1029,
+       "hardness": 0.0,
+       "solid": false,
+       "breakable": true,
+       "atlasX": -1,
+       "atlasY": -1,
+       "flower": false,
+       "stackable": false,
+       "maxStackSize": 1,
+       "category": "TOOLS",
+       "placeable": false,
+       "requiredTier": 0,
+       "facing": false
+      },
+      "recipes": {
+       "assembly": [
+        {
+         "ingredients": [
+          {
+           "item": "stonebreak:cobblestone",
+           "count": 3
+          },
+          {
+           "item": "stonebreak:stick",
+           "count": 2
+          }
+         ],
+         "outputCount": 1,
+         "alwaysSucceeds": false
+        }
+       ]
+      },
+      "tool": {
+       "toolClass": "pickaxe",
+       "tier": 1,
+       "speedMultiplier": 0.2,
+       "materials": [
+        "stone",
+        "ore",
+        "crystal",
+        "ice"
+       ]
+      },
+      "weapon": {
+       "group": "one_handed",
+       "damageType": "piercing",
+       "dice": {
+        "count": 0,
+        "sides": 1,
+        "bonus": 2.0
+       },
+       "swingSeconds": 0.6
+      },
+      "dictionaries": [],
+      "connectTags": [],
+      "empty": false
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "stonebreak:glass"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:glass",
+     "kind": "sbo",
+     "file": "{home}/game/sbo/blocks/SB_Glass.sbo",
+     "manifest": {
+      "version": "1.9",
+      "objectId": "stonebreak:glass",
+      "objectName": "Glass",
+      "objectType": "block",
+      "objectPack": "Stonebreak Building",
+      "checksum": "bd7a09d819e14b5089f0b442dd54fe479cafed64f78357abf03274ec32d6e495",
+      "author": "Sonar Arts",
+      "description": "Neutral glass block for Stonebreak",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "rendering": {
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true
+      },
+      "states": [],
+      "extensions": {
+       "extensions": {},
+       "legacyFields": {
+        "gameProperties": {
+         "numericId": 48,
+         "hardness": 1.0,
+         "solid": true,
+         "breakable": true,
+         "atlasX": 12,
+         "atlasY": 1,
+         "renderLayer": "TRANSLUCENT",
+         "transparent": true,
+         "flower": false,
+         "stackable": true,
+         "maxStackSize": 64,
+         "category": "BLOCKS",
+         "placeable": true,
+         "material": "glass"
+        },
+        "smeltingRecipes": {
+         "recipes": [
+          {
+           "input": "stonebreak:sand",
+           "outputCount": 1
+          },
+          {
+           "input": "stonebreak:red_sand",
+           "outputCount": 1
+          }
+         ]
+        }
+       }
+      },
+      "textureOnly": false,
+      "modelBearing": true
+     },
+     "inventory": {
+      "modelBearing": true,
+      "states": [],
+      "defaultState": null,
+      "sounds": []
+     },
+     "gameplay": {
+      "gameProperties": {
+       "numericId": 48,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 12,
+       "atlasY": 1,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "glass",
+       "requiredTier": 0,
+       "facing": false
+      },
+      "smeltingRecipes": {
+       "recipes": [
+        {
+         "inputObjectId": "stonebreak:sand",
+         "outputCount": 1
+        },
+        {
+         "inputObjectId": "stonebreak:red_sand",
+         "outputCount": 1
+        }
+       ]
+      },
+      "dictionaries": [],
+      "connectTags": [],
+      "empty": false
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "stonebreak:coal_ore"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:coal_ore",
+     "kind": "sbo",
+     "file": "{home}/game/sbo/blocks/SB_Coal_Ore.sbo",
+     "manifest": {
+      "version": "1.9",
+      "objectId": "stonebreak:coal_ore",
+      "objectName": "Coal Ore",
+      "objectType": "block",
+      "objectPack": "Stonebreak_Ores",
+      "checksum": "a0c2dd03616e1f6e630c906ba2ccc82fe8f6243e00fe7a7536f9ffa9fe0f1e3a",
+      "author": "Sonar Arts",
+      "description": "Coal Ore for Stonebreaks",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "rendering": {
+       "renderLayer": "OPAQUE",
+       "transparent": false
+      },
+      "states": [],
+      "extensions": {
+       "extensions": {},
+       "legacyFields": {
+        "gameProperties": {
+         "numericId": 9,
+         "hardness": 6.0,
+         "solid": true,
+         "breakable": true,
+         "atlasX": 0,
+         "atlasY": 1,
+         "renderLayer": "OPAQUE",
+         "transparent": false,
+         "flower": false,
+         "stackable": false,
+         "maxStackSize": 64,
+         "category": "BLOCKS",
+         "placeable": true,
+         "material": "ore"
+        },
+        "fuel": {
+         "burnTicks": 1600
+        }
+       }
+      },
+      "textureOnly": false,
+      "modelBearing": true
+     },
+     "inventory": {
+      "modelBearing": true,
+      "states": [],
+      "defaultState": null,
+      "sounds": []
+     },
+     "gameplay": {
+      "gameProperties": {
+       "numericId": 9,
+       "hardness": 6.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 1,
+       "flower": false,
+       "stackable": false,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "ore",
+       "requiredTier": 0,
+       "facing": false
+      },
+      "fuel": {
+       "burnTicks": 1600
+      },
+      "dictionaries": [],
+      "connectTags": [],
+      "empty": false
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "SB_Goblin"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:goblin",
+     "kind": "sbe",
+     "file": "{home}/game/sbe/Mobs/SB_Goblin.sbe",
+     "manifest": {
+      "version": "1.4",
+      "objectId": "stonebreak:goblin",
+      "objectName": "Goblin",
+      "entityType": "mob",
+      "objectPack": "Mobs",
+      "checksum": "ddbfcd9bdd69d5fa0c615514acd0fdf023de7058c5ad8e3b8550233d8397cbd4",
+      "author": "Buckleto",
+      "description": "Hostile goblin. Sockets: weapon_r, bow_l, Hatzone, Earring.",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [
+       {
+        "name": "Idle",
+        "animation": {
+         "filename": "states/Idle/clip.omanim",
+         "checksum": "7c99efd8dd764f68be3f25cd07810831f808a9b95ea1fce5f905db34dcb5c569",
+         "clipName": "Idle",
+         "duration": 2.0,
+         "fps": 30.0,
+         "loop": true,
+         "requiredParts": [
+          "<id2>",
+          "<id3>",
+          "<id4>",
+          "<id5>",
+          "<id6>",
+          "<id7>",
+          "<id8>",
+          "<id9>",
+          "<id10>",
+          "<id11>",
+          "<id12>",
+          "<id13>"
+         ]
+        }
+       },
+       {
+        "name": "Walking",
+        "animation": {
+         "filename": "states/Walking/clip.omanim",
+         "checksum": "dff53cce01c81cee0c6175ab373e8f8c724a036aaa231f137b1fdfc8662ae882",
+         "clipName": "Walking",
+         "duration": 0.8,
+         "fps": 30.0,
+         "loop": true,
+         "requiredParts": [
+          "<id2>",
+          "<id3>",
+          "<id4>",
+          "<id5>",
+          "<id6>",
+          "<id7>",
+          "<id8>",
+          "<id9>",
+          "<id10>",
+          "<id11>",
+          "<id12>",
+          "<id13>"
+         ]
+        }
+       },
+       {
+        "name": "Stab",
+        "animation": {
+         "filename": "states/Stab/clip.omanim",
+         "checksum": "9e68e140ce16069c2f7c314910882cb1be22c1574e2f4601e9a121761432ca3e",
+         "clipName": "Stab",
+         "duration": 0.6,
+         "fps": 30.0,
+         "loop": false,
+         "requiredParts": [
+          "<id2>",
+          "<id3>",
+          "<id4>",
+          "<id5>",
+          "<id6>",
+          "<id7>",
+          "<id8>",
+          "<id9>",
+          "<id10>",
+          "<id11>",
+          "<id12>",
+          "<id13>"
+         ]
+        }
+       },
+       {
+        "name": "Smash",
+        "animation": {
+         "filename": "states/Smash/clip.omanim",
+         "checksum": "80f93426f2ef7ca2505834968de70967a5ac2ceb52694de81db285018688dcbb",
+         "clipName": "Smash",
+         "duration": 0.9,
+         "fps": 30.0,
+         "loop": false,
+         "requiredParts": [
+          "<id2>",
+          "<id3>",
+          "<id4>",
+          "<id5>",
+          "<id6>",
+          "<id7>",
+          "<id8>",
+          "<id9>",
+          "<id10>",
+          "<id11>",
+          "<id12>",
+          "<id13>"
+         ]
+        }
+       },
+       {
+        "name": "DrawBow",
+        "animation": {
+         "filename": "states/DrawBow/clip.omanim",
+         "checksum": "88578add3dd2c9748384adfbea18127903829a5d71cf7664a520c51f17ab6a6f",
+         "clipName": "DrawBow",
+         "duration": 1.2,
+         "fps": 30.0,
+         "loop": false,
+         "requiredParts": [
+          "<id2>",
+          "<id3>",
+          "<id4>",
+          "<id5>",
+          "<id6>",
+          "<id7>",
+          "<id8>",
+          "<id9>",
+          "<id10>",
+          "<id11>",
+          "<id12>",
+          "<id13>"
+         ]
+        }
+       },
+       {
+        "name": "ReleaseBow",
+        "animation": {
+         "filename": "states/ReleaseBow/clip.omanim",
+         "checksum": "32cde5ecd416d09b35cabce2c17563b63a4b6cf4dd7846759473c43b114c1231",
+         "clipName": "ReleaseBow",
+         "duration": 0.4,
+         "fps": 30.0,
+         "loop": false,
+         "requiredParts": [
+          "<id2>",
+          "<id3>",
+          "<id4>",
+          "<id5>",
+          "<id6>",
+          "<id7>",
+          "<id8>",
+          "<id9>",
+          "<id10>",
+          "<id11>",
+          "<id12>",
+          "<id13>"
+         ]
+        }
+       }
+      ],
+      "variants": [],
+      "extensions": {
+       "extensions": {},
+       "legacyFields": {}
+      }
+     },
+     "inventory": {
+      "modelBearing": true,
+      "states": [
+       "Idle",
+       "Walking",
+       "Stab",
+       "Smash",
+       "DrawBow",
+       "ReleaseBow"
+      ],
+      "variants": [],
+      "sounds": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "stonebreak:bandana"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:bandana",
+     "kind": "sbe",
+     "file": "{home}/game/sbe/Clothing/SB_Bandana.sbe",
+     "manifest": {
+      "version": "1.4",
+      "objectId": "stonebreak:bandana",
+      "objectName": "Bandana",
+      "entityType": "other",
+      "objectPack": "Clothing",
+      "checksum": "e1b660fa4242cc09a1864715a47c6e48b32d3aeae0918ceabb0f98d7c2b8046b",
+      "author": "Buckleto",
+      "description": "Head bandana sized for a Hatzone socket; colours are appearance variants.",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [],
+      "variants": [
+       {
+        "name": "Red",
+        "modelOverride": {
+         "filename": "variants/Red/model.omo",
+         "checksum": "a3d29bcd1b6fc1083bbeb6e23c7a52cfe02e989164b49180b1dda8ebc9c922cd"
+        }
+       },
+       {
+        "name": "Blue",
+        "modelOverride": {
+         "filename": "variants/Blue/model.omo",
+         "checksum": "e8fee03999f40d5f0131ba40af015a1f55eb2e207cd469876df388fb6f9b1007"
+        }
+       },
+       {
+        "name": "Green",
+        "modelOverride": {
+         "filename": "variants/Green/model.omo",
+         "checksum": "63b0a92987364e6802c0efc48e823bfb6c77a149f0e78327470a3dff5da1b3cb"
+        }
+       },
+       {
+        "name": "Black",
+        "modelOverride": {
+         "filename": "variants/Black/model.omo",
+         "checksum": "e1b660fa4242cc09a1864715a47c6e48b32d3aeae0918ceabb0f98d7c2b8046b"
+        }
+       }
+      ],
+      "extensions": {
+       "extensions": {},
+       "legacyFields": {}
+      }
+     },
+     "inventory": {
+      "modelBearing": true,
+      "states": [],
+      "variants": [
+       "Red",
+       "Blue",
+       "Green",
+       "Black"
+      ],
+      "sounds": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_mesh_summary",
+   "args": {
+    "asset": "stonebreak:furnace"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:furnace",
+     "modelBearing": true,
+     "uvMode": "FLAT",
+     "totals": {
+      "parts": 1,
+      "vertices": 24,
+      "triangles": 12,
+      "faces": 6,
+      "materials": 17
+     },
+     "parts": [
+      {
+       "name": "model",
+       "id": "model",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       "bboxMax": [
+        0.5,
+        0.5,
+        0.5
+       ]
+      }
+     ],
+     "materials": [
+      {
+       "id": 1,
+       "name": "Face 2",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 2,
+       "name": "Face 0",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 3,
+       "name": "Face 1",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 4,
+       "name": "Face 3",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 5,
+       "name": "Face 4",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 6,
+       "name": "Face 5",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 7,
+       "name": "Furnace_Side.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 8,
+       "name": "Furnace_Side.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 9,
+       "name": "Furnace_Top.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 10,
+       "name": "Furnace_Side.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 11,
+       "name": "Furnace_Top.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 12,
+       "name": "Furnace_Top.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 13,
+       "name": "Face 5",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 14,
+       "name": "Face 5",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 15,
+       "name": "Furnace_Top.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 16,
+       "name": "Face 0",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 17,
+       "name": "Furnace_Side.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "asset_mesh_summary",
+   "args": {
+    "asset": "stonebreak:furnace",
+    "state": "Lit"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:furnace",
+     "state": "Lit",
+     "modelBearing": true,
+     "uvMode": "FLAT",
+     "totals": {
+      "parts": 1,
+      "vertices": 24,
+      "triangles": 12,
+      "faces": 6,
+      "materials": 18
+     },
+     "parts": [
+      {
+       "name": "model",
+       "id": "model",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       "bboxMax": [
+        0.5,
+        0.5,
+        0.5
+       ]
+      }
+     ],
+     "materials": [
+      {
+       "id": 1,
+       "name": "Face 2",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 2,
+       "name": "Face 0",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 3,
+       "name": "Face 1",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 4,
+       "name": "Face 3",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 5,
+       "name": "Face 4",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 6,
+       "name": "Face 5",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 7,
+       "name": "Furnace_Side.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 8,
+       "name": "Furnace_Side.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 9,
+       "name": "Furnace_Top.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 10,
+       "name": "Furnace_Side.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 11,
+       "name": "Furnace_Top.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 12,
+       "name": "Furnace_Top.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 13,
+       "name": "Face 5",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 14,
+       "name": "Face 5",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 15,
+       "name": "Furnace_Top.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 16,
+       "name": "Face 0",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 17,
+       "name": "Furnace_Side.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 18,
+       "name": "Furnace_Smelter_Side_Lit.omt",
+       "size": "16x16",
+       "renderLayer": "OPAQUE"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "asset_mesh_summary",
+   "args": {
+    "asset": "stonebreak:furnace",
+    "state": "lit"
+   },
+   "answer": {
+    "error": "unknown state 'lit' — available: [Unlit, Lit]"
+   }
+  },
+  {
+   "tool": "asset_mesh_summary",
+   "args": {
+    "asset": "stonebreak:furnace",
+    "variant": "x"
+   },
+   "answer": {
+    "error": "SBO assets have no variants — omit 'variant'"
+   }
+  },
+  {
+   "tool": "asset_mesh_summary",
+   "args": {
+    "asset": "SB_Cow",
+    "variant": "Angus"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:cow",
+     "variant": "Angus",
+     "modelBearing": true,
+     "uvMode": "FLAT",
+     "totals": {
+      "parts": 10,
+      "vertices": 240,
+      "triangles": 120,
+      "faces": 60,
+      "materials": 60
+     },
+     "parts": [
+      {
+       "name": "body",
+       "id": "<id14>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.55,
+        0.0,
+        -0.65
+       ],
+       "bboxMax": [
+        0.55,
+        0.8,
+        0.65
+       ]
+      },
+      {
+       "name": "head",
+       "id": "<id15>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.35,
+        0.5,
+        -1.1
+       ],
+       "bboxMax": [
+        0.35,
+        1.1,
+        -0.5
+       ]
+      },
+      {
+       "name": "front_left",
+       "id": "<id16>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.5,
+        -0.53,
+        -0.5
+       ],
+       "bboxMax": [
+        -0.3,
+        0.09,
+        -0.3
+       ]
+      },
+      {
+       "name": "front_right",
+       "id": "<id17>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        0.3,
+        -0.53,
+        -0.5
+       ],
+       "bboxMax": [
+        0.5,
+        0.09,
+        -0.3
+       ]
+      },
+      {
+       "name": "back_left",
+       "id": "<id18>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.5,
+        -0.53,
+        0.3
+       ],
+       "bboxMax": [
+        -0.3,
+        0.09,
+        0.5
+       ]
+      },
+      {
+       "name": "back_right",
+       "id": "<id19>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        0.3,
+        -0.53,
+        0.3
+       ],
+       "bboxMax": [
+        0.5,
+        0.09,
+        0.5
+       ]
+      },
+      {
+       "name": "left_horn",
+       "id": "<id20>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.45,
+        0.95,
+        -0.85
+       ],
+       "bboxMax": [
+        -0.35,
+        1.25,
+        -0.75
+       ]
+      },
+      {
+       "name": "right_horn",
+       "id": "<id21>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        0.35,
+        0.95,
+        -0.85
+       ],
+       "bboxMax": [
+        0.45,
+        1.25,
+        -0.75
+       ]
+      },
+      {
+       "name": "udder",
+       "id": "<id22>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.2,
+        -0.25,
+        0.1
+       ],
+       "bboxMax": [
+        0.2,
+        0.05,
+        0.7
+       ]
+      },
+      {
+       "name": "tail",
+       "id": "<id23>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.075,
+        0.2,
+        0.665
+       ],
+       "bboxMax": [
+        0.075,
+        0.8,
+        0.815
+       ]
+      }
+     ],
+     "materials": [
+      {
+       "id": 1,
+       "name": "Face 7",
+       "size": "24x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 2,
+       "name": "Face 6",
+       "size": "24x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 3,
+       "name": "Face 8",
+       "size": "20x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 4,
+       "name": "Face 9",
+       "size": "20x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 5,
+       "name": "Face 10",
+       "size": "24x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 6,
+       "name": "Face 11",
+       "size": "24x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 7,
+       "name": "Face 0",
+       "size": "36x28",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 8,
+       "name": "Face 1",
+       "size": "36x28",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 9,
+       "name": "Face 2",
+       "size": "44x28",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 10,
+       "name": "Face 3",
+       "size": "44x28",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 11,
+       "name": "Face 4",
+       "size": "36x44",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 12,
+       "name": "Face 5",
+       "size": "36x44",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 13,
+       "name": "Face 12",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 14,
+       "name": "Face 13",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 15,
+       "name": "Face 14",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 16,
+       "name": "Face 15",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 17,
+       "name": "Face 16",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 18,
+       "name": "Face 17",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 19,
+       "name": "Face 18",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 20,
+       "name": "Face 19",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 21,
+       "name": "Face 20",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 22,
+       "name": "Face 21",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 23,
+       "name": "Face 22",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 24,
+       "name": "Face 23",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 25,
+       "name": "Face 24",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 26,
+       "name": "Face 25",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 27,
+       "name": "Face 26",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 28,
+       "name": "Face 27",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 29,
+       "name": "Face 28",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 30,
+       "name": "Face 29",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 31,
+       "name": "Face 30",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 32,
+       "name": "Face 31",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 33,
+       "name": "Face 32",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 34,
+       "name": "Face 33",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 35,
+       "name": "Face 34",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 36,
+       "name": "Face 35",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 37,
+       "name": "Face 36",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 38,
+       "name": "Face 37",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 39,
+       "name": "Face 38",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 40,
+       "name": "Face 39",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 41,
+       "name": "Face 40",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 42,
+       "name": "Face 41",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 43,
+       "name": "Face 42",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 44,
+       "name": "Face 43",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 45,
+       "name": "Face 44",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 46,
+       "name": "Face 45",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 47,
+       "name": "Face 46",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 48,
+       "name": "Face 47",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 49,
+       "name": "Face 48",
+       "size": "12x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 50,
+       "name": "Face 49",
+       "size": "12x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 51,
+       "name": "Face 50",
+       "size": "20x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 52,
+       "name": "Face 51",
+       "size": "20x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 53,
+       "name": "Face 52",
+       "size": "12x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 54,
+       "name": "Face 53",
+       "size": "12x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 55,
+       "name": "Face 54",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 56,
+       "name": "Face 55",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 57,
+       "name": "Face 56",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 58,
+       "name": "Face 57",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 59,
+       "name": "Face 58",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 60,
+       "name": "Face 59",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "asset_mesh_summary",
+   "args": {
+    "asset": "SB_Cow",
+    "variant": "Angry"
+   },
+   "answer": {
+    "error": "unknown variant 'Angry' — available: [Angus, Highland]"
+   }
+  },
+  {
+   "tool": "asset_mesh_summary",
+   "args": {
+    "asset": "SB_Cow",
+    "state": "Idle"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:cow",
+     "state": "Idle",
+     "modelBearing": true,
+     "uvMode": "FLAT",
+     "totals": {
+      "parts": 10,
+      "vertices": 240,
+      "triangles": 120,
+      "faces": 60,
+      "materials": 60
+     },
+     "parts": [
+      {
+       "name": "body",
+       "id": "<id14>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.55,
+        0.0,
+        -0.65
+       ],
+       "bboxMax": [
+        0.55,
+        0.8,
+        0.65
+       ]
+      },
+      {
+       "name": "head",
+       "id": "<id15>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.35,
+        0.5,
+        -1.1
+       ],
+       "bboxMax": [
+        0.35,
+        1.1,
+        -0.5
+       ]
+      },
+      {
+       "name": "front_left",
+       "id": "<id16>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.5,
+        -0.53,
+        -0.5
+       ],
+       "bboxMax": [
+        -0.3,
+        0.09,
+        -0.3
+       ]
+      },
+      {
+       "name": "front_right",
+       "id": "<id17>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        0.3,
+        -0.53,
+        -0.5
+       ],
+       "bboxMax": [
+        0.5,
+        0.09,
+        -0.3
+       ]
+      },
+      {
+       "name": "back_left",
+       "id": "<id18>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.5,
+        -0.53,
+        0.3
+       ],
+       "bboxMax": [
+        -0.3,
+        0.09,
+        0.5
+       ]
+      },
+      {
+       "name": "back_right",
+       "id": "<id19>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        0.3,
+        -0.53,
+        0.3
+       ],
+       "bboxMax": [
+        0.5,
+        0.09,
+        0.5
+       ]
+      },
+      {
+       "name": "left_horn",
+       "id": "<id20>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.45,
+        0.95,
+        -0.85
+       ],
+       "bboxMax": [
+        -0.35,
+        1.25,
+        -0.75
+       ]
+      },
+      {
+       "name": "right_horn",
+       "id": "<id21>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        0.35,
+        0.95,
+        -0.85
+       ],
+       "bboxMax": [
+        0.45,
+        1.25,
+        -0.75
+       ]
+      },
+      {
+       "name": "udder",
+       "id": "<id22>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.2,
+        -0.25,
+        0.1
+       ],
+       "bboxMax": [
+        0.2,
+        0.05,
+        0.7
+       ]
+      },
+      {
+       "name": "tail",
+       "id": "<id23>",
+       "visible": true,
+       "faces": 6,
+       "bboxMin": [
+        -0.075,
+        0.2,
+        0.665
+       ],
+       "bboxMax": [
+        0.075,
+        0.8,
+        0.815
+       ]
+      }
+     ],
+     "materials": [
+      {
+       "id": 1,
+       "name": "Face 7",
+       "size": "24x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 2,
+       "name": "Face 6",
+       "size": "24x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 3,
+       "name": "Face 8",
+       "size": "20x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 4,
+       "name": "Face 9",
+       "size": "20x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 5,
+       "name": "Face 10",
+       "size": "24x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 6,
+       "name": "Face 11",
+       "size": "24x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 7,
+       "name": "Face 0",
+       "size": "36x28",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 8,
+       "name": "Face 1",
+       "size": "36x28",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 9,
+       "name": "Face 2",
+       "size": "44x28",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 10,
+       "name": "Face 3",
+       "size": "44x28",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 11,
+       "name": "Face 4",
+       "size": "36x44",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 12,
+       "name": "Face 5",
+       "size": "36x44",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 13,
+       "name": "Face 12",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 14,
+       "name": "Face 13",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 15,
+       "name": "Face 14",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 16,
+       "name": "Face 15",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 17,
+       "name": "Face 16",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 18,
+       "name": "Face 17",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 19,
+       "name": "Face 18",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 20,
+       "name": "Face 19",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 21,
+       "name": "Face 20",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 22,
+       "name": "Face 21",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 23,
+       "name": "Face 22",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 24,
+       "name": "Face 23",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 25,
+       "name": "Face 24",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 26,
+       "name": "Face 25",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 27,
+       "name": "Face 26",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 28,
+       "name": "Face 27",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 29,
+       "name": "Face 28",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 30,
+       "name": "Face 29",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 31,
+       "name": "Face 30",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 32,
+       "name": "Face 31",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 33,
+       "name": "Face 32",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 34,
+       "name": "Face 33",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 35,
+       "name": "Face 34",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 36,
+       "name": "Face 35",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 37,
+       "name": "Face 36",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 38,
+       "name": "Face 37",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 39,
+       "name": "Face 38",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 40,
+       "name": "Face 39",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 41,
+       "name": "Face 40",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 42,
+       "name": "Face 41",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 43,
+       "name": "Face 42",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 44,
+       "name": "Face 43",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 45,
+       "name": "Face 44",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 46,
+       "name": "Face 45",
+       "size": "8x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 47,
+       "name": "Face 46",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 48,
+       "name": "Face 47",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 49,
+       "name": "Face 48",
+       "size": "12x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 50,
+       "name": "Face 49",
+       "size": "12x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 51,
+       "name": "Face 50",
+       "size": "20x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 52,
+       "name": "Face 51",
+       "size": "20x12",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 53,
+       "name": "Face 52",
+       "size": "12x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 54,
+       "name": "Face 53",
+       "size": "12x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 55,
+       "name": "Face 54",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 56,
+       "name": "Face 55",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 57,
+       "name": "Face 56",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 58,
+       "name": "Face 57",
+       "size": "8x20",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 59,
+       "name": "Face 58",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      },
+      {
+       "id": 60,
+       "name": "Face 59",
+       "size": "8x8",
+       "renderLayer": "OPAQUE"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "asset_mesh_summary",
+   "args": {
+    "asset": "stonebreak:torch"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:torch",
+     "modelBearing": false,
+     "note": "texture-only asset — no mesh; use asset_texture_describe/export"
+    }
+   }
+  },
+  {
+   "tool": "asset_face_data",
+   "args": {
+    "asset": "stonebreak:furnace",
+    "limit": 2
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:furnace",
+     "faces": [
+      {
+       "faceId": 0,
+       "part": "model",
+       "loop": [
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        -0.5
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 7,
+       "materialName": "Furnace_Side.omt",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 1,
+       "part": "model",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         0.5
+        ]
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        0.5
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 17,
+       "materialName": "Furnace_Side.omt",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      }
+     ],
+     "total": 6,
+     "truncated": true
+    }
+   }
+  },
+  {
+   "tool": "asset_face_data",
+   "args": {
+    "asset": "SB_Cow",
+    "limit": 3,
+    "offset": 7
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:cow",
+     "faces": [
+      {
+       "faceId": 7,
+       "part": "head",
+       "loop": [
+        [
+         0.35,
+         0.5,
+         -1.1
+        ],
+        [
+         -0.35,
+         0.5,
+         -1.1
+        ],
+        [
+         -0.35,
+         1.1,
+         -1.1
+        ],
+        [
+         0.35,
+         1.1,
+         -1.1
+        ]
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "centroid": [
+        0.0,
+        0.8,
+        -1.1
+       ],
+       "area": 0.42,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 1,
+       "materialName": "Face 7",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 8,
+       "part": "head",
+       "loop": [
+        [
+         -0.35,
+         0.5,
+         -1.1
+        ],
+        [
+         -0.35,
+         0.5,
+         -0.5
+        ],
+        [
+         -0.35,
+         1.1,
+         -0.5
+        ],
+        [
+         -0.35,
+         1.1,
+         -1.1
+        ]
+       ],
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "centroid": [
+        -0.35,
+        0.8,
+        -0.8
+       ],
+       "area": 0.36,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 3,
+       "materialName": "Face 8",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 9,
+       "part": "head",
+       "loop": [
+        [
+         0.35,
+         0.5,
+         -0.5
+        ],
+        [
+         0.35,
+         0.5,
+         -1.1
+        ],
+        [
+         0.35,
+         1.1,
+         -1.1
+        ],
+        [
+         0.35,
+         1.1,
+         -0.5
+        ]
+       ],
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "centroid": [
+        0.35,
+        0.8,
+        -0.8
+       ],
+       "area": 0.36,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 4,
+       "materialName": "Face 9",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      }
+     ],
+     "total": 60,
+     "truncated": true
+    }
+   }
+  },
+  {
+   "tool": "asset_face_data",
+   "args": {
+    "asset": "SB_Cow",
+    "face_ids": [
+     1,
+     3,
+     900
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:cow",
+     "faces": [
+      {
+       "faceId": 1,
+       "part": "body",
+       "loop": [
+        [
+         -0.55,
+         0.0,
+         0.65
+        ],
+        [
+         0.55,
+         0.0,
+         0.65
+        ],
+        [
+         0.55,
+         0.8,
+         0.65
+        ],
+        [
+         -0.55,
+         0.8,
+         0.65
+        ]
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "centroid": [
+        0.0,
+        0.4,
+        0.65
+       ],
+       "area": 0.88,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 7,
+       "materialName": "Face 0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 3,
+       "part": "body",
+       "loop": [
+        [
+         0.55,
+         0.0,
+         0.65
+        ],
+        [
+         0.55,
+         0.0,
+         -0.65
+        ],
+        [
+         0.55,
+         0.8,
+         -0.65
+        ],
+        [
+         0.55,
+         0.8,
+         0.65
+        ]
+       ],
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "centroid": [
+        0.55,
+        0.4,
+        0.0
+       ],
+       "area": 1.04,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 10,
+       "materialName": "Face 3",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      }
+     ],
+     "total": 2,
+     "truncated": false
+    }
+   }
+  },
+  {
+   "tool": "asset_face_data",
+   "args": {
+    "asset": "SB_Cow",
+    "part": "Heda"
+   },
+   "answer": {
+    "error": "No part 'Heda'. Known parts: body, head, front_left, front_right, back_left, back_right, left_horn, right_horn, udder, tail. (call asset_mesh_summary; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "asset_face_data",
+   "args": {
+    "asset": "stonebreak:torch"
+   },
+   "answer": {
+    "error": "asset_has_no_model: 'stonebreak:torch' is texture-only — use asset_texture_describe / asset_texture_export"
+   }
+  },
+  {
+   "tool": "asset_texture_describe",
+   "args": {
+    "asset": "stonebreak:torch"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:torch",
+     "texture": "default",
+     "textureSize": "16x16",
+     "describe": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "opaquePixels": 20,
+      "transparentPixels": 236,
+      "distinctColors": 8,
+      "legendSize": 8,
+      "opaqueBounds": {
+       "x": 7,
+       "y": 5,
+       "width": 2,
+       "height": 10
+      },
+      "symmetry": {
+       "horizontal": 0.0,
+       "vertical": 0.071
+      },
+      "orphanPixels": 0,
+      "orphanSample": [],
+      "legend": [
+       {
+        "glyph": "A",
+        "r": 255,
+        "g": 34,
+        "b": 62,
+        "a": 94,
+        "hex": "#ff223e5e",
+        "name": "translucent red",
+        "count": 6,
+        "percent": 30.0,
+        "merged": 0
+       },
+       {
+        "glyph": "B",
+        "r": 255,
+        "g": 44,
+        "b": 80,
+        "a": 118,
+        "hex": "#ff2c5076",
+        "name": "translucent red",
+        "count": 5,
+        "percent": 25.0,
+        "merged": 0
+       },
+       {
+        "glyph": "C",
+        "r": 255,
+        "g": 48,
+        "b": 88,
+        "a": 130,
+        "hex": "#ff305882",
+        "name": "translucent red",
+        "count": 3,
+        "percent": 15.0,
+        "merged": 0
+       },
+       {
+        "glyph": "D",
+        "r": 255,
+        "g": 24,
+        "b": 45,
+        "a": 70,
+        "hex": "#ff182d46",
+        "name": "translucent red",
+        "count": 2,
+        "percent": 10.0,
+        "merged": 0
+       },
+       {
+        "glyph": "E",
+        "r": 255,
+        "g": 10,
+        "b": 50,
+        "a": 160,
+        "hex": "#ff0a32a0",
+        "name": "translucent red",
+        "count": 1,
+        "percent": 5.0,
+        "merged": 0
+       },
+       {
+        "glyph": "F",
+        "r": 255,
+        "g": 15,
+        "b": 85,
+        "a": 210,
+        "hex": "#ff0f55d2",
+        "name": "translucent pink",
+        "count": 1,
+        "percent": 5.0,
+        "merged": 0
+       },
+       {
+        "glyph": "G",
+        "r": 255,
+        "g": 60,
+        "b": 190,
+        "a": 255,
+        "hex": "#ff3cbe",
+        "name": "pink",
+        "count": 1,
+        "percent": 5.0,
+        "merged": 0
+       },
+       {
+        "glyph": "H",
+        "r": 255,
+        "g": 110,
+        "b": 225,
+        "a": 255,
+        "hex": "#ff6ee1",
+        "name": "pink",
+        "count": 1,
+        "percent": 5.0,
+        "merged": 0
+       }
+      ],
+      "rows": [
+       "................",
+       "................",
+       "................",
+       "................",
+       "................",
+       ".......HG.......",
+       ".......FE.......",
+       ".......BA.......",
+       ".......CA.......",
+       ".......BD.......",
+       ".......CA.......",
+       ".......BA.......",
+       ".......BD.......",
+       ".......CA.......",
+       ".......BA.......",
+       "................"
+      ],
+      "grid": "             111111\n   0123456789012345\n 0|................\n 1|................\n 2|................\n 3|................\n 4|................\n 5|.......HG.......\n 6|.......FE.......\n 7|.......BA.......\n 8|.......CA.......\n 9|.......BD.......\n10|.......CA.......\n11|.......BA.......\n12|.......BD.......\n13|.......CA.......\n14|.......BA.......\n15|................\n"
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_texture_describe",
+   "args": {
+    "asset": "stonebreak:torch",
+    "rect": [
+     2,
+     3,
+     6,
+     5
+    ],
+    "hex": true
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:torch",
+     "texture": "default",
+     "textureSize": "16x16",
+     "describe": {
+      "x": 2,
+      "y": 3,
+      "width": 6,
+      "height": 5,
+      "opaquePixels": 3,
+      "transparentPixels": 27,
+      "distinctColors": 3,
+      "legendSize": 3,
+      "opaqueBounds": {
+       "x": 7,
+       "y": 5,
+       "width": 1,
+       "height": 3
+      },
+      "symmetry": {
+       "horizontal": 0.0,
+       "vertical": 0.0
+      },
+      "orphanPixels": 0,
+      "orphanSample": [],
+      "legend": [
+       {
+        "glyph": "A",
+        "r": 255,
+        "g": 15,
+        "b": 85,
+        "a": 210,
+        "hex": "#ff0f55d2",
+        "name": "translucent pink",
+        "count": 1,
+        "percent": 33.3,
+        "merged": 0
+       },
+       {
+        "glyph": "B",
+        "r": 255,
+        "g": 110,
+        "b": 225,
+        "a": 255,
+        "hex": "#ff6ee1",
+        "name": "pink",
+        "count": 1,
+        "percent": 33.3,
+        "merged": 0
+       },
+       {
+        "glyph": "C",
+        "r": 255,
+        "g": 44,
+        "b": 80,
+        "a": 118,
+        "hex": "#ff2c5076",
+        "name": "translucent red",
+        "count": 1,
+        "percent": 33.3,
+        "merged": 0
+       }
+      ],
+      "rows": [
+       "......",
+       "......",
+       ".....B",
+       ".....A",
+       ".....C"
+      ],
+      "grid": "  234567\n3|......\n4|......\n5|.....B\n6|.....A\n7|.....C\n",
+      "hexRows": [
+       "y3|...... ...... ...... ...... ...... ......",
+       "y4|...... ...... ...... ...... ...... ......",
+       "y5|...... ...... ...... ...... ...... ff6ee1",
+       "y6|...... ...... ...... ...... ...... ff0f55d2",
+       "y7|...... ...... ...... ...... ...... ff2c5076"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_texture_describe",
+   "args": {
+    "asset": "stonebreak:torch",
+    "rect": [
+     2,
+     3,
+     60,
+     5
+    ]
+   },
+   "answer": {
+    "error": "rect 2 out of range; texture 16x16 has rects 0..15 (call asset_mesh_summary)"
+   }
+  },
+  {
+   "tool": "asset_texture_describe",
+   "args": {
+    "asset": "stonebreak:torch",
+    "rect": [
+     2,
+     3
+    ]
+   },
+   "answer": {
+    "error": "rect must be [x,y,w,h]"
+   }
+  },
+  {
+   "tool": "asset_texture_describe",
+   "args": {
+    "asset": "stonebreak:furnace"
+   },
+   "answer": {
+    "error": "asset has 17 materials — pass 'material' (ids: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] …+5; see asset_mesh_summary)"
+   }
+  },
+  {
+   "tool": "asset_texture_describe",
+   "args": {
+    "asset": "stonebreak:furnace",
+    "material": 99
+   },
+   "answer": {
+    "error": "unknown material id 99 — known: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]"
+   }
+  },
+  {
+   "tool": "asset_texture_describe",
+   "args": {
+    "asset": "stonebreak:bow",
+    "state": "bow3"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:bow",
+     "state": "bow3",
+     "texture": "default",
+     "textureSize": "16x16",
+     "describe": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "opaquePixels": 44,
+      "transparentPixels": 212,
+      "distinctColors": 5,
+      "legendSize": 5,
+      "opaqueBounds": {
+       "x": 1,
+       "y": 1,
+       "width": 14,
+       "height": 14
+      },
+      "symmetry": {
+       "horizontal": 0.025,
+       "vertical": 0.025
+      },
+      "orphanPixels": 2,
+      "orphanSample": [
+       5,
+       5,
+       11,
+       11
+      ],
+      "legend": [
+       {
+        "glyph": "A",
+        "r": 255,
+        "g": 119,
+        "b": 118,
+        "a": 117,
+        "hex": "#ff777675",
+        "name": "translucent light red",
+        "count": 19,
+        "percent": 43.2,
+        "merged": 0
+       },
+       {
+        "glyph": "B",
+        "r": 255,
+        "g": 23,
+        "b": 45,
+        "a": 67,
+        "hex": "#ff172d43",
+        "name": "translucent red",
+        "count": 14,
+        "percent": 31.8,
+        "merged": 0
+       },
+       {
+        "glyph": "C",
+        "r": 255,
+        "g": 28,
+        "b": 55,
+        "a": 82,
+        "hex": "#ff1c3752",
+        "name": "translucent red",
+        "count": 8,
+        "percent": 18.2,
+        "merged": 0
+       },
+       {
+        "glyph": "D",
+        "r": 255,
+        "g": 42,
+        "b": 52,
+        "a": 111,
+        "hex": "#ff2a346f",
+        "name": "translucent red",
+        "count": 2,
+        "percent": 4.5,
+        "merged": 0
+       },
+       {
+        "glyph": "E",
+        "r": 255,
+        "g": 34,
+        "b": 44,
+        "a": 102,
+        "hex": "#ff222c66",
+        "name": "translucent red",
+        "count": 1,
+        "percent": 2.3,
+        "merged": 0
+       }
+      ],
+      "rows": [
+       "................",
+       "............BBC.",
+       "..........BBC.A.",
+       "........BBB...A.",
+       "......DCC.....A.",
+       ".....E.......A..",
+       "....D........A..",
+       "....C........A..",
+       "...BC.......A...",
+       "...B........A...",
+       "..BB........A...",
+       "..B........A....",
+       ".BC.....AAA.....",
+       ".B...AAA........",
+       ".CAAA...........",
+       "................"
+      ],
+      "grid": "             111111\n   0123456789012345\n 0|................\n 1|............BBC.\n 2|..........BBC.A.\n 3|........BBB...A.\n 4|......DCC.....A.\n 5|.....E.......A..\n 6|....D........A..\n 7|....C........A..\n 8|...BC.......A...\n 9|...B........A...\n10|..BB........A...\n11|..B........A....\n12|.BC.....AAA.....\n13|.B...AAA........\n14|.CAAA...........\n15|................\n"
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_texture_describe",
+   "args": {
+    "asset": "stonebreak:bow",
+    "state": "x"
+   },
+   "answer": {
+    "error": "unknown state 'x' — available: [bow, bow1, bow2, bow3, bow4]"
+   }
+  },
+  {
+   "tool": "asset_texture_describe",
+   "args": {
+    "asset": "SB_Goblin",
+    "max_colors": 3,
+    "material": 161
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:goblin",
+     "texture": "material:161",
+     "textureSize": "4x14",
+     "describe": {
+      "x": 0,
+      "y": 0,
+      "width": 4,
+      "height": 14,
+      "opaquePixels": 56,
+      "transparentPixels": 0,
+      "distinctColors": 1,
+      "legendSize": 1,
+      "opaqueBounds": {
+       "x": 0,
+       "y": 0,
+       "width": 4,
+       "height": 14
+      },
+      "symmetry": {
+       "horizontal": 1.0,
+       "vertical": 1.0
+      },
+      "orphanPixels": 0,
+      "orphanSample": [],
+      "legend": [
+       {
+        "glyph": "A",
+        "r": 255,
+        "g": 60,
+        "b": 160,
+        "a": 80,
+        "hex": "#ff3ca050",
+        "name": "translucent pink",
+        "count": 56,
+        "percent": 100.0,
+        "merged": 0
+       }
+      ],
+      "rows": [
+       "AAAA",
+       "AAAA",
+       "AAAA",
+       "AAAA",
+       "AAAA",
+       "AAAA",
+       "AAAA",
+       "AAAA",
+       "AAAA",
+       "AAAA",
+       "AAAA",
+       "AAAA",
+       "AAAA",
+       "AAAA"
+      ],
+      "grid": "   0123\n 0|AAAA\n 1|AAAA\n 2|AAAA\n 3|AAAA\n 4|AAAA\n 5|AAAA\n 6|AAAA\n 7|AAAA\n 8|AAAA\n 9|AAAA\n10|AAAA\n11|AAAA\n12|AAAA\n13|AAAA\n"
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_texture_export",
+   "args": {
+    "asset": "stonebreak:torch"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "file": "{home}/.openmason/exports/stonebreak_torch/default.png",
+     "size": "16x16"
+    }
+   }
+  },
+  {
+   "tool": "asset_texture_export",
+   "args": {
+    "asset": "stonebreak:torch",
+    "out": "../a:b"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "file": "{home}/.openmason/exports/stonebreak_torch/_a_b.png",
+     "size": "16x16"
+    }
+   }
+  },
+  {
+   "tool": "asset_texture_export",
+   "args": {
+    "asset": "stonebreak:furnace",
+    "state": "Lit",
+    "material": 1
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "file": "{home}/.openmason/exports/stonebreak_furnace/material_1_Lit.png",
+     "size": "16x16"
+    }
+   }
+  },
+  {
+   "tool": "asset_texture_export",
+   "args": {
+    "asset": "stonebreak:torch",
+    "inline": true
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "asset_texture_export",
+   "args": {
+    "asset": "stonebreak:furnace"
+   },
+   "answer": {
+    "error": "asset has 17 materials — pass 'material' (ids: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] …+5; see asset_mesh_summary)"
+   }
+  },
+  {
+   "tool": "asset_check_winding",
+   "args": {
+    "asset": "stonebreak:furnace"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:furnace",
+     "status": "ok",
+     "parts": [
+      {
+       "part": "model",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 1.0
+      }
+     ],
+     "totals": {
+      "parts": 1,
+      "inverted": 0,
+      "degenerate": 0,
+      "contractViolations": 0,
+      "indeterminate": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_check_winding",
+   "args": {
+    "asset": "SB_Cow",
+    "part": "head"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:cow",
+     "status": "ok",
+     "parts": [
+      {
+       "part": "head",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.252
+      }
+     ],
+     "totals": {
+      "parts": 1,
+      "inverted": 0,
+      "degenerate": 0,
+      "contractViolations": 0,
+      "indeterminate": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_check_winding",
+   "args": {
+    "asset": "SB_Cow",
+    "part": "nose"
+   },
+   "answer": {
+    "error": "No part 'nose'. Known parts: body, head, front_left, front_right, back_left, back_right, left_horn, right_horn, udder, tail. (call asset_mesh_summary; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "asset_check_winding",
+   "args": {
+    "asset": "stonebreak:torch"
+   },
+   "answer": {
+    "error": "asset_has_no_model: 'stonebreak:torch' is texture-only — use asset_texture_describe / asset_texture_export"
+   }
+  },
+  {
+   "tool": "asset_check_winding",
+   "args": {
+    "asset": "stonebreak:bandana"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:bandana",
+     "status": "ok",
+     "parts": [
+      {
+       "part": "cap",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.0028
+      },
+      {
+       "part": "knot",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.0
+      },
+      {
+       "part": "tail_l",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.0
+      },
+      {
+       "part": "tail_r",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.0
+      }
+     ],
+     "totals": {
+      "parts": 4,
+      "inverted": 0,
+      "degenerate": 0,
+      "contractViolations": 0,
+      "indeterminate": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "asset_open",
+   "args": {
+    "asset": "stonebreak:torch",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "error": "asset_has_no_model: 'stonebreak:torch' is texture-only — use asset_texture_export / asset_texture_describe"
+   }
+  },
+  {
+   "tool": "asset_open",
+   "args": {
+    "asset": "stonebreak:furnace",
+    "state": "lit",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "error": "unknown state 'lit' — available: [Unlit, Lit]"
+   }
+  },
+  {
+   "tool": "asset_open",
+   "args": {
+    "asset": "stonebreak:furnace",
+    "variant": "lit",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "error": "SBO assets have no variants"
+   }
+  },
+  {
+   "tool": "asset_open",
+   "args": {
+    "asset": "SB_Cow",
+    "variant": "Angus",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "message": "opened copy of stonebreak:cow"
+    }
+   },
+   "why": "it is opened beside what is there, so nobody is asked"
+  }
+ ]
+}

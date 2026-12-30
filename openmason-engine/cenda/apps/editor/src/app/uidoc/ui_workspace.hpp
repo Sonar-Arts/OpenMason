@@ -65,7 +65,12 @@ public:
     // With the project: every document that has a place, and also how clean ones are looked at. A line for each that could not be saved.
     std::vector<std::string> save_with_project();
 
+    // What is typed and what waits in the graphs' window becomes part of the document. False when it refuses the graphs: its message then says what was
+    // not done ("Not saved") and why.
+    bool complete(uidoc::UiDocument& d, const char* not_done);
+
     void game_changed() { shared_.game_changed(); }  // or other files of it
+    void opened(const uidoc::Documents::Opened& o);  // shows it, and offers what a crash left of it
     fs::path folder() const;  // where dialogs begin: the project's "UI", else the project, else what `home` says
 
     // --- Given by the editor
@@ -96,11 +101,7 @@ public:
     void restore_session(const ProjectSession& project) override;
 
 private:
-    void opened(const uidoc::Documents::Opened& o);
     void save(const uidoc::UiDocumentPtr& d);
-    // What is typed and what waits in the graphs' window becomes part of the document. False when it refuses the graphs: its message then says what was
-    // not done ("Not saved") and why.
-    bool complete(uidoc::UiDocument& d, const char* not_done);
     void close(const std::vector<uidoc::UiDocumentPtr>& which);
     void follow_session();
 

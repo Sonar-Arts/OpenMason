@@ -1,0 +1,188 @@
+{
+  "id": "animgraph",
+  "summary": "Animation graphs (.omanimgraph): edit, evaluate, preview",
+  "tools": [
+    {
+      "name": "animgraph_new",
+      "description": "New animation graph, which is then the open one. Guide: describe_api topic:'animgraph'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Graph name"
+          },
+          "profile": {
+            "type": "string",
+            "description": "Skeleton profile (humanoid...)"
+          },
+          "discard": {
+            "type": "boolean",
+            "description": "Close the graph in front first, unsaved or not (else it opens beside it)"
+          }
+        }
+      }
+    },
+    {
+      "name": "animgraph_open",
+      "description": "Open an .omanimgraph (drafts too).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File (absolute or project:/target: path)"
+          },
+          "discard": {
+            "type": "boolean",
+            "description": "Close the graph in front first, unsaved or not (else it opens beside it)"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "animgraph_get",
+      "description": "The open graph: section view (nodes, inputs, machines, problems; default), json (file text) or problems.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "type": "string",
+            "description": "What to return",
+            "enum": [
+              "view",
+              "json",
+              "problems"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "animgraph_apply",
+      "description": "Edit atomically (one undo step): ops graph, param, slot, mask, node, link, unlink, state, transition, sample, section, position, layout, editor (see the guide).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ops": {
+            "type": "array",
+            "description": "Operations {op, ...}",
+            "items": {
+              "type": "object"
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "Undo label"
+          }
+        },
+        "required": [
+          "ops"
+        ]
+      }
+    },
+    {
+      "name": "animgraph_undo",
+      "description": "Undo (or redo:true) the last graph edit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "redo": {
+            "type": "boolean",
+            "description": "Redo instead"
+          }
+        }
+      }
+    },
+    {
+      "name": "animgraph_preview",
+      "description": "Preview setup (saved in the graph): character (.omchar or model) and slots {slot: 'model:<clip>' | 'file:<.omanim>' | null}; lists the model's clips and binding results.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "character": {
+            "type": "string",
+            "description": "Character or model file"
+          },
+          "slots": {
+            "type": "object",
+            "description": "Slot sources"
+          }
+        }
+      }
+    },
+    {
+      "name": "animgraph_evaluate",
+      "description": "Set params {name: value}, fire triggers, run frames x dt on the live preview (it stands still otherwise; restart:true first) or a fresh instance (headless:true); returns per-node debug values.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": "object",
+            "description": "Parameter values"
+          },
+          "triggers": {
+            "type": "array",
+            "description": "Triggers to fire",
+            "items": {
+              "type": "string"
+            }
+          },
+          "frames": {
+            "type": "integer",
+            "description": "Frames (default 1)"
+          },
+          "dt": {
+            "type": "number",
+            "description": "Seconds per frame (default 1/60)"
+          },
+          "restart": {
+            "type": "boolean",
+            "description": "Restart the live preview first"
+          },
+          "headless": {
+            "type": "boolean",
+            "description": "Evaluate a fresh instance"
+          }
+        }
+      }
+    },
+    {
+      "name": "animgraph_save",
+      "description": "Write the .omanimgraph (drafts too): in place, or 'path' (a bare name lands in the project's AnimGraphs folder).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Target"
+          },
+          "prompt": {
+            "type": "boolean",
+            "description": "Let the user pick"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Replace an existing file"
+          }
+        }
+      }
+    },
+    {
+      "name": "animgraph_close",
+      "description": "Close the open graph (discard:true drops unsaved changes).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "discard": {
+            "type": "boolean",
+            "description": "Drop unsaved changes"
+          }
+        }
+      }
+    }
+  ]
+}

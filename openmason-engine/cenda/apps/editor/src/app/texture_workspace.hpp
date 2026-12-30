@@ -30,9 +30,12 @@ public:
     void ensure();  // an empty one when nothing is open
     void add(std::shared_ptr<paint::TextureDocument> texture);
     void close_face(const paint::TextureDocument& texture);  // its model has let go of it
+    void let_go(const std::vector<std::shared_ptr<Document>>& which);  // closes them without asking
     // What is painted is no step yet: in the middle of a stroke, or noise that is tried.
     bool unsettled() const { return painter_.painting() || noise_.preview().active(); }
     void settle();  // ends that, and what floats over the texture
+    const paint::Palettes& palettes() const { return colors_.palettes(); }
+    void set_palettes(paint::Palettes palettes) { colors_.set_palettes(std::move(palettes)); }
 
     // ---- Commands. Each does nothing when there is nothing for it to do.
     void ask_for_new() { new_.open(); }
@@ -92,7 +95,6 @@ private:
     void draw_dialogs();
     void draw_splitter(float height);
     void close(const std::vector<std::shared_ptr<Document>>& which);
-    void let_go(const std::vector<std::shared_ptr<Document>>& which);
     std::string shortcut(const char* command) const { return key_of ? key_of(command) : ""; }
 
     Preferences& preferences_;
@@ -115,7 +117,7 @@ private:
     float grid_opacity_ = 0.5f, column_ = 320;
     int untitled_ = 1;
     std::string status_ = "Ready";  // what the last file dialog led to
-    const Document* tab_shown_ = nullptr;
+    const Document *tab_shown_ = nullptr, *tab_asked_ = nullptr;
 };
 
 }  // namespace mason::editor

@@ -1,0 +1,675 @@
+{
+ "calls": [
+  {
+   "tool": "tex_set_tool",
+   "args": {},
+   "answer": {
+    "value": {
+     "currentTool": "Grabber",
+     "availableTools": [
+      "Grabber",
+      "Move",
+      "Pencil",
+      "Eraser",
+      "Fill",
+      "Color Picker",
+      "Line",
+      "Shapes",
+      "Rectangle Selection",
+      "Selection Brush"
+     ],
+     "currentColor": [
+      0,
+      0,
+      0,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_set_tool",
+   "args": {
+    "tool": "pencil"
+   },
+   "answer": {
+    "value": {
+     "currentTool": "Pencil",
+     "availableTools": [
+      "Grabber",
+      "Move",
+      "Pencil",
+      "Eraser",
+      "Fill",
+      "Color Picker",
+      "Line",
+      "Shapes",
+      "Rectangle Selection",
+      "Selection Brush"
+     ],
+     "currentColor": [
+      0,
+      0,
+      0,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_set_tool",
+   "args": {
+    "tool": " Selection brush ",
+    "color": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "answer": {
+    "value": {
+     "currentTool": "Selection Brush",
+     "availableTools": [
+      "Grabber",
+      "Move",
+      "Pencil",
+      "Eraser",
+      "Fill",
+      "Color Picker",
+      "Line",
+      "Shapes",
+      "Rectangle Selection",
+      "Selection Brush"
+     ],
+     "currentColor": [
+      1,
+      2,
+      3,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_set_tool",
+   "args": {
+    "color": [
+     9,
+     8,
+     7,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "currentTool": "Selection Brush",
+     "availableTools": [
+      "Grabber",
+      "Move",
+      "Pencil",
+      "Eraser",
+      "Fill",
+      "Color Picker",
+      "Line",
+      "Shapes",
+      "Rectangle Selection",
+      "Selection Brush"
+     ],
+     "currentColor": [
+      9,
+      8,
+      7,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_set_tool",
+   "args": {
+    "tool": "Airbrush"
+   },
+   "answer": {
+    "error": "Unknown tool 'Airbrush' (valid: Grabber, Move, Pencil, Eraser, Fill, Color Picker, Line, Shapes, Rectangle Selection, Selection Brush)"
+   }
+  },
+  {
+   "tool": "tex_set_tool",
+   "args": {
+    "tool": "Move",
+    "color": [
+     1,
+     2
+    ]
+   },
+   "answer": {
+    "error": "Missing required [r,g,b,a] argument: color"
+   }
+  },
+  {
+   "tool": "tex_set_tool",
+   "args": {
+    "tool": ""
+   },
+   "answer": {
+    "value": {
+     "currentTool": "Selection Brush",
+     "availableTools": [
+      "Grabber",
+      "Move",
+      "Pencil",
+      "Eraser",
+      "Fill",
+      "Color Picker",
+      "Line",
+      "Shapes",
+      "Rectangle Selection",
+      "Selection Brush"
+     ],
+     "currentColor": [
+      9,
+      8,
+      7,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_set_tool",
+   "args": {},
+   "answer": {
+    "value": {
+     "currentTool": "Selection Brush",
+     "availableTools": [
+      "Grabber",
+      "Move",
+      "Pencil",
+      "Eraser",
+      "Fill",
+      "Color Picker",
+      "Line",
+      "Shapes",
+      "Rectangle Selection",
+      "Selection Brush"
+     ],
+     "currentColor": [
+      9,
+      8,
+      7,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_set_symmetry",
+   "args": {
+    "mode": "quadrant",
+    "offset_x": 2,
+    "offset_y": -3,
+    "show_axes": false
+   },
+   "answer": {
+    "value": {
+     "windowVisible": false,
+     "documents": [],
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "currentTool": "Selection Brush",
+     "symmetry": "quadrant"
+    }
+   }
+  },
+  {
+   "tool": "tex_set_symmetry",
+   "args": {
+    "mode": " Vertical "
+   },
+   "answer": {
+    "value": {
+     "windowVisible": false,
+     "documents": [],
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "currentTool": "Selection Brush",
+     "symmetry": "vertical"
+    }
+   }
+  },
+  {
+   "tool": "tex_set_symmetry",
+   "args": {
+    "mode": "diagonal"
+   },
+   "answer": {
+    "error": "Unknown symmetry mode 'diagonal' (valid: none, horizontal, vertical, quadrant)"
+   }
+  },
+  {
+   "tool": "tex_set_symmetry",
+   "args": {
+    "offset_x": "x"
+   },
+   "answer": {
+    "error": "Missing required integer argument: offset_x"
+   }
+  },
+  {
+   "tool": "tex_set_symmetry",
+   "args": {
+    "show_axes": 1
+   },
+   "answer": {
+    "error": "Missing required boolean argument: show_axes"
+   }
+  },
+  {
+   "tool": "tex_set_symmetry",
+   "args": {},
+   "answer": {
+    "value": {
+     "windowVisible": false,
+     "documents": [],
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "currentTool": "Selection Brush",
+     "symmetry": "vertical"
+    }
+   }
+  },
+  {
+   "tool": "tex_set_symmetry",
+   "args": {
+    "mode": "none"
+   },
+   "answer": {
+    "value": {
+     "windowVisible": false,
+     "documents": [],
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "currentTool": "Selection Brush",
+     "symmetry": "none"
+    }
+   }
+  },
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "directory": "T/T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "tex_open_editor",
+   "args": {
+    "width": 6,
+    "height": 6
+   },
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": false,
+       "width": 6,
+       "height": 6,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "canvas": {
+      "width": 6,
+      "height": 6,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": false,
+      "canRedo": false
+     },
+     "currentTool": "Selection Brush",
+     "symmetry": "none"
+    }
+   }
+  },
+  {
+   "tool": "tex_set_symmetry",
+   "args": {
+    "mode": "horizontal"
+   },
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": false,
+       "width": 6,
+       "height": 6,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "canvas": {
+      "width": 6,
+      "height": 6,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": false,
+      "canRedo": false
+     },
+     "currentTool": "Selection Brush",
+     "symmetry": "horizontal"
+    }
+   }
+  },
+  {
+   "tool": "tex_set_pixels",
+   "args": {
+    "pixels": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 1,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 6,
+     "height": 6,
+     "opaquePixels": 1,
+     "transparentPixels": 35,
+     "distinctColors": 1,
+     "legendSize": 1,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+     },
+     "symmetry": {
+      "horizontal": 0.0,
+      "vertical": 0.0
+     },
+     "orphanPixels": 1,
+     "orphanSample": [
+      0,
+      0
+     ],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 255,
+       "hex": "#010101",
+       "name": "black",
+       "count": 1,
+       "percent": 100.0,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "A.....",
+      "......",
+      "......",
+      "......",
+      "......",
+      "......"
+     ],
+     "grid": "  012345\n0|A.....\n1|......\n2|......\n3|......\n4|......\n5|......\n"
+    }
+   }
+  },
+  {
+   "tool": "tex_set_tool",
+   "args": {
+    "tool": "move"
+   },
+   "answer": {
+    "value": {
+     "currentTool": "Move",
+     "availableTools": [
+      "Grabber",
+      "Move",
+      "Pencil",
+      "Eraser",
+      "Fill",
+      "Color Picker",
+      "Line",
+      "Shapes",
+      "Rectangle Selection",
+      "Selection Brush"
+     ],
+     "currentColor": [
+      9,
+      8,
+      7,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_set_selection",
+   "args": {
+    "rect": [
+     0,
+     0,
+     2,
+     2
+    ]
+   },
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": true,
+       "width": 6,
+       "height": 6,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "canvas": {
+      "width": 6,
+      "height": 6,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": true,
+      "canRedo": false
+     },
+     "currentTool": "Move",
+     "symmetry": "horizontal",
+     "selection": [
+      0,
+      0,
+      2,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_fill",
+   "args": {
+    "color": [
+     5,
+     5,
+     5,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 4,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_set_tool",
+   "args": {
+    "tool": "Eraser"
+   },
+   "answer": {
+    "value": {
+     "currentTool": "Eraser",
+     "availableTools": [
+      "Grabber",
+      "Move",
+      "Pencil",
+      "Eraser",
+      "Fill",
+      "Color Picker",
+      "Line",
+      "Shapes",
+      "Rectangle Selection",
+      "Selection Brush"
+     ],
+     "currentColor": [
+      9,
+      8,
+      7,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 6,
+     "height": 6,
+     "opaquePixels": 4,
+     "transparentPixels": 32,
+     "distinctColors": 1,
+     "legendSize": 1,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 2,
+      "height": 2
+     },
+     "symmetry": {
+      "horizontal": 0.0,
+      "vertical": 0.0
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 5,
+       "g": 5,
+       "b": 5,
+       "a": 255,
+       "hex": "#050505",
+       "name": "black",
+       "count": 4,
+       "percent": 100.0,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "AA....",
+      "AA....",
+      "......",
+      "......",
+      "......",
+      "......"
+     ],
+     "grid": "  012345\n0|AA....\n1|AA....\n2|......\n3|......\n4|......\n5|......\n"
+    }
+   }
+  },
+  {
+   "tool": "tex_editor_status",
+   "args": {},
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": true,
+       "width": 6,
+       "height": 6,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "canvas": {
+      "width": 6,
+      "height": 6,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": true,
+      "canRedo": false
+     },
+     "currentTool": "Eraser",
+     "symmetry": "horizontal",
+     "selection": [
+      0,
+      0,
+      2,
+      2
+     ]
+    }
+   }
+  }
+ ]
+}

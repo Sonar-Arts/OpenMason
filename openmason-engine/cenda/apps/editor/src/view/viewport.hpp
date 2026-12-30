@@ -39,6 +39,7 @@ struct ViewOptions {
     bool unrendered = false;  // plain grey, to judge the shape
     bool wireframe = false;
     float ground = 0;  // the height the grid lies at
+    float seconds = 0;  // since the last picture: shapes that stay for a while are that much older then
     const Lens* lens = nullptr;  // instead of the camera
 };
 
@@ -54,6 +55,7 @@ struct Scene {
     const GpuPickTable* table = nullptr;  // for a model that can be picked
     const float* skin = nullptr;          // a pose of the caller's, 16 a joint, instead of the clip's
     std::span<const float> shapes{};      // the weights of its shape keys; empty = as the model says
+    std::span<const char* const> hidden{};  // vertex groups that are left out
     std::optional<std::array<float, 4>> flat{};  // all of it in this colour, unlit
     // A model that is edited, instead of all this but `placed`, and what is marked on it.
     const EditModel* edited = nullptr;

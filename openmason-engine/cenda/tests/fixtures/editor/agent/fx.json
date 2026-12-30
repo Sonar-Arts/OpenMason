@@ -1,0 +1,3770 @@
+{
+ "calls": [
+  {
+   "tool": "fx_presets",
+   "args": {},
+   "answer": {
+    "value": {
+     "effects": [
+      {
+       "name": "smoke",
+       "rate": 10.0,
+       "life": "2.2..3.6"
+      },
+      {
+       "name": "fire",
+       "rate": 55.0,
+       "life": "0.45..0.9"
+      },
+      {
+       "name": "flame",
+       "rate": 45.0,
+       "life": "0.3..0.5"
+      },
+      {
+       "name": "embers",
+       "rate": 6.0,
+       "life": "0.8..1.8"
+      },
+      {
+       "name": "sparks",
+       "burst": 60.0,
+       "life": "0.6..1.3"
+      },
+      {
+       "name": "debris",
+       "burst": 60.0,
+       "life": "0.8..1.4"
+      },
+      {
+       "name": "dust",
+       "burst": 60.0,
+       "life": "0.6..1.1"
+      },
+      {
+       "name": "ripple",
+       "burst": 60.0,
+       "life": "0.5..0.7"
+      },
+      {
+       "name": "rain-splash",
+       "burst": 60.0,
+       "life": "0.15..0.3"
+      },
+      {
+       "name": "rain",
+       "rate": 900.0,
+       "life": "1.5..1.5",
+       "spawns": [
+        "rain-splash",
+        "ripple"
+       ]
+      },
+      {
+       "name": "splash",
+       "burst": 60.0,
+       "life": "0.5..0.9"
+      },
+      {
+       "name": "snow",
+       "rate": 120.0,
+       "life": "14.0..18.0"
+      },
+      {
+       "name": "magic",
+       "rate": 30.0,
+       "life": "0.8..1.6"
+      },
+      {
+       "name": "explosion",
+       "burst": 1.0,
+       "life": "0.35..0.7",
+       "spawns": [
+        "smoke"
+       ]
+      },
+      {
+       "name": "firework-trail",
+       "burst": 60.0,
+       "life": "0.3..0.6"
+      },
+      {
+       "name": "firework-burst",
+       "burst": 60.0,
+       "life": "0.9..1.4"
+      },
+      {
+       "name": "firework",
+       "burst": 1.0,
+       "life": "1.1..1.1",
+       "spawns": [
+        "firework-trail",
+        "firework-burst"
+       ]
+      }
+     ],
+     "exporters": [
+      {
+       "id": "openmason.omfx",
+       "name": "Open Mason FX (.omfx v2)",
+       "extension": ".omfx",
+       "deploys": false
+      },
+      {
+       "id": "stonebreak.sbfx",
+       "name": "Stonebreak FX (.sbfx)",
+       "extension": ".sbfx",
+       "deploys": true,
+       "gameTarget": "stonebreak"
+      }
+     ],
+     "systems": [
+      {
+       "name": "campfire",
+       "emitters": [
+        "fire",
+        "embers",
+        "smoke"
+       ],
+       "parameters": [
+        "intensity:float",
+        "tint:color"
+       ],
+       "light": true
+      },
+      {
+       "name": "explosion",
+       "emitters": [
+        "fireball",
+        "sparks",
+        "debris",
+        "dust"
+       ],
+       "parameters": [
+        "scale:float",
+        "debrisTint:color"
+       ],
+       "light": true
+      },
+      {
+       "name": "firework",
+       "emitters": [
+        "rocket",
+        "stars"
+       ],
+       "parameters": [
+        "color:color"
+       ],
+       "light": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_documents",
+   "args": {},
+   "answer": {
+    "value": {
+     "documents": []
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {},
+   "answer": {
+    "error": "No FX document is open: fx_new or fx_open one first"
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {},
+   "answer": {
+    "error": "No FX document is open: fx_new or fx_open one first"
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {},
+   "answer": {
+    "error": "No FX document is open: fx_new or fx_open one first"
+   }
+  },
+  {
+   "tool": "fx_undo",
+   "args": {},
+   "answer": {
+    "error": "No FX document is open: fx_new or fx_open one first"
+   }
+  },
+  {
+   "tool": "fx_close",
+   "args": {},
+   "answer": {
+    "error": "No FX document is open: fx_new or fx_open one first"
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {},
+   "answer": {
+    "error": "No FX document is open: fx_new or fx_open one first"
+   }
+  },
+  {
+   "tool": "fx_export",
+   "args": {},
+   "answer": {
+    "error": "No FX document is open: fx_new or fx_open one first"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {},
+   "answer": {
+    "error": "No FX document is open: fx_new or fx_open one first"
+   }
+  },
+  {
+   "tool": "fx_sprite",
+   "args": {
+    "name": "x"
+   },
+   "answer": {
+    "error": "pass 'path' (a .png or .omt) to embed, or remove:true"
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: id"
+   }
+  },
+  {
+   "tool": "fx_open",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: path"
+   }
+  },
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "a"
+   },
+   "answer": {
+    "value": {
+     "id": "a",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      "a"
+     ],
+     "endless": true
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "id": "a",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      "a"
+     ],
+     "endless": true,
+     "system": {
+      "effects": [
+       {
+        "name": "a",
+        "lifetime": [
+         1.0,
+         1.0
+        ],
+        "rate": 10.0,
+        "shape": {
+         "type": "point",
+         "radius": 0.0,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         1.0,
+         1.0
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 15.0,
+        "gravity": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "drag": 0.0,
+        "wind": 0.0,
+        "startSize": [
+         0.25,
+         0.25
+        ],
+        "endSize": [
+         0.25,
+         0.25
+        ],
+        "sizeKeys": [],
+        "colorStart": "#FFFFFFFF",
+        "colorEnd": "#FFFFFFFF",
+        "colorKeys": [],
+        "colorJitter": 0.0,
+        "fadeIn": 0.0,
+        "fadeOut": 0.25,
+        "additive": 0.0,
+        "emissive": false,
+        "softness": 0.0,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         0.0
+        ],
+        "spin": [
+         0.0,
+         0.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 0.0
+       }
+      ],
+      "emitters": [
+       {
+        "name": "a",
+        "effect": "a",
+        "offset": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "delay": 0.0,
+        "duration": "forever",
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 0,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       }
+      ],
+      "parameters": [],
+      "bindings": [],
+      "events": [],
+      "light": null,
+      "sounds": [],
+      "cues": []
+     },
+     "sprites": []
+    }
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "a"
+   },
+   "answer": {
+    "error": "An FX document 'a' is already open (fx_close it, or pick another id)"
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "b",
+    "preset": "camp"
+   },
+   "answer": {
+    "error": "No preset 'camp'. Known presets: campfire, explosion, firework, smoke, fire, flame, embers, sparks, debris, dust, ripple, rain-splash, rain, splash, snow, … (20 total). (call fx_presets; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "b",
+    "preset": "campfre"
+   },
+   "answer": {
+    "error": "No preset 'campfre'. Did you mean 'campfire'? Known presets: campfire, explosion, firework, smoke, fire, flame, embers, sparks, debris, dust, ripple, rain-splash, rain, splash, snow, … (20 total). (call fx_presets; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "fire",
+    "preset": "campfire"
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "dirty": true,
+     "origin": "preset:campfire",
+     "emitters": [
+      "fire",
+      "embers",
+      "smoke"
+     ],
+     "endless": true
+    }
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "bang",
+    "preset": "explosion"
+   },
+   "answer": {
+    "value": {
+     "id": "bang",
+     "dirty": true,
+     "origin": "preset:explosion",
+     "emitters": [
+      "fireball",
+      "sparks",
+      "debris",
+      "dust"
+     ],
+     "endless": false
+    }
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "rocket",
+    "preset": "firework"
+   },
+   "answer": {
+    "value": {
+     "id": "rocket",
+     "dirty": true,
+     "origin": "preset:firework",
+     "emitters": [
+      "rocket",
+      "stars"
+     ],
+     "endless": false
+    }
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "e",
+    "preset": "smoke"
+   },
+   "answer": {
+    "value": {
+     "id": "e",
+     "dirty": true,
+     "origin": "preset:smoke",
+     "emitters": [
+      "smoke"
+     ],
+     "endless": true
+    }
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "Odd Näme/x"
+   },
+   "answer": {
+    "value": {
+     "id": "Odd Näme/x",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      "Odd Näme/x"
+     ],
+     "endless": true
+    }
+   }
+  },
+  {
+   "tool": "fx_documents",
+   "args": {},
+   "answer": {
+    "value": {
+     "documents": [
+      {
+       "id": "a",
+       "dirty": true,
+       "origin": "new",
+       "emitters": [
+        "a"
+       ],
+       "endless": true
+      },
+      {
+       "id": "fire",
+       "dirty": true,
+       "origin": "preset:campfire",
+       "emitters": [
+        "fire",
+        "embers",
+        "smoke"
+       ],
+       "endless": true
+      },
+      {
+       "id": "bang",
+       "dirty": true,
+       "origin": "preset:explosion",
+       "emitters": [
+        "fireball",
+        "sparks",
+        "debris",
+        "dust"
+       ],
+       "endless": false
+      },
+      {
+       "id": "rocket",
+       "dirty": true,
+       "origin": "preset:firework",
+       "emitters": [
+        "rocket",
+        "stars"
+       ],
+       "endless": false
+      },
+      {
+       "id": "e",
+       "dirty": true,
+       "origin": "preset:smoke",
+       "emitters": [
+        "smoke"
+       ],
+       "endless": true
+      },
+      {
+       "id": "Odd Näme/x",
+       "dirty": true,
+       "origin": "new",
+       "emitters": [
+        "Odd Näme/x"
+       ],
+       "endless": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {},
+   "answer": {
+    "error": "Several FX documents are open; pass id (one of a, fire, bang, rocket, e, Odd Näme/x)"
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "nope"
+   },
+   "answer": {
+    "error": "No FX document 'nope'. Known FX documents: a, fire, bang, rocket, e, Odd Näme/x. (call fx_documents; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "fire"
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "dirty": true,
+     "origin": "preset:campfire",
+     "emitters": [
+      "fire",
+      "embers",
+      "smoke"
+     ],
+     "endless": true,
+     "system": {
+      "effects": [
+       {
+        "name": "fire",
+        "lifetime": [
+         0.45,
+         0.9
+        ],
+        "rate": 55.0,
+        "shape": {
+         "type": "disc",
+         "radius": 0.22,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         0.5,
+         1.1
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 12.0,
+        "gravity": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "drag": 1.6,
+        "wind": 0.25,
+        "startSize": [
+         0.32,
+         0.48
+        ],
+        "endSize": [
+         0.04,
+         0.1
+        ],
+        "sizeKeys": [
+         [
+          0.0,
+          0.6
+         ],
+         [
+          0.15,
+          1.0
+         ],
+         [
+          1.0,
+          1.0
+         ]
+        ],
+        "colorStart": "#FFFFFFFF",
+        "colorEnd": "#FFFFFFFF",
+        "colorKeys": [
+         [
+          0.0,
+          "#FFF4D0FF"
+         ],
+         [
+          0.25,
+          "#FFC040FF"
+         ],
+         [
+          0.6,
+          "#F05010E0"
+         ],
+         [
+          1.0,
+          "#80180060"
+         ]
+        ],
+        "colorJitter": 0.15,
+        "fadeIn": 0.1,
+        "fadeOut": 0.4,
+        "additive": 1.0,
+        "emissive": true,
+        "softness": 0.25,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         360.0
+        ],
+        "spin": [
+         -90.0,
+         90.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 64.0
+       },
+       {
+        "name": "embers",
+        "lifetime": [
+         0.8,
+         1.8
+        ],
+        "rate": 6.0,
+        "shape": {
+         "type": "disc",
+         "radius": 0.15,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         0.4,
+         1.0
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 30.0,
+        "gravity": [
+         0.0,
+         0.6,
+         0.0
+        ],
+        "drag": 0.5,
+        "wind": 0.8,
+        "startSize": [
+         0.06,
+         0.06
+        ],
+        "endSize": [
+         0.03,
+         0.03
+        ],
+        "sizeKeys": [],
+        "colorStart": "#FFB040FF",
+        "colorEnd": "#FF4020FF",
+        "colorKeys": [],
+        "colorJitter": 0.0,
+        "fadeIn": 0.0,
+        "fadeOut": 0.3,
+        "additive": 1.0,
+        "emissive": true,
+        "softness": 0.0,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         0.0
+        ],
+        "spin": [
+         0.0,
+         0.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [],
+        "maxLive": 0,
+        "priority": "ambient",
+        "lodDistance": 32.0
+       },
+       {
+        "name": "smoke",
+        "lifetime": [
+         2.2,
+         3.6
+        ],
+        "rate": 10.0,
+        "shape": {
+         "type": "disc",
+         "radius": 0.2,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         0.25,
+         0.6
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 18.0,
+        "gravity": [
+         0.0,
+         0.5,
+         0.0
+        ],
+        "drag": 0.6,
+        "wind": 1.0,
+        "startSize": [
+         0.4,
+         0.55
+        ],
+        "endSize": [
+         1.3,
+         1.8
+        ],
+        "sizeKeys": [
+         [
+          0.0,
+          0.5
+         ],
+         [
+          0.25,
+          1.0
+         ],
+         [
+          1.0,
+          1.0
+         ]
+        ],
+        "colorStart": "#505050C0",
+        "colorEnd": "#9A9A9A70",
+        "colorKeys": [],
+        "colorJitter": 0.2,
+        "fadeIn": 0.15,
+        "fadeOut": 0.5,
+        "additive": 0.0,
+        "emissive": false,
+        "softness": 0.6,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         360.0
+        ],
+        "spin": [
+         -25.0,
+         25.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 96.0
+       }
+      ],
+      "emitters": [
+       {
+        "name": "fire",
+        "effect": "fire",
+        "offset": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "delay": 0.0,
+        "duration": "forever",
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 0,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       },
+       {
+        "name": "embers",
+        "effect": "embers",
+        "offset": [
+         0.0,
+         0.15,
+         0.0
+        ],
+        "delay": 0.0,
+        "duration": "forever",
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 0,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       },
+       {
+        "name": "smoke",
+        "effect": "smoke",
+        "offset": [
+         0.0,
+         0.6,
+         0.0
+        ],
+        "delay": 0.8,
+        "duration": "forever",
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 0,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       }
+      ],
+      "parameters": [
+       {
+        "name": "intensity",
+        "type": "float",
+        "default": 1.0
+       },
+       {
+        "name": "tint",
+        "type": "color",
+        "default": [
+         1.0,
+         1.0,
+         1.0,
+         1.0
+        ]
+       }
+      ],
+      "bindings": [
+       {
+        "parameter": "intensity",
+        "target": "rate",
+        "emitter": null,
+        "scale": 1.0,
+        "bias": 0.0
+       },
+       {
+        "parameter": "intensity",
+        "target": "light_intensity",
+        "emitter": null,
+        "scale": 1.0,
+        "bias": 0.0
+       },
+       {
+        "parameter": "tint",
+        "target": "tint",
+        "emitter": "fire",
+        "scale": 1.0,
+        "bias": 0.0
+       }
+      ],
+      "events": [],
+      "light": {
+       "color": "#FF9A48FF",
+       "intensity": 1.4,
+       "radius": 9.0,
+       "keys": [],
+       "loopKeys": false,
+       "flicker": 0.3,
+       "flickerHz": 7.0,
+       "offset": [
+        0.0,
+        0.4,
+        0.0
+       ]
+      },
+      "sounds": [],
+      "cues": [
+       {
+        "trigger": "play",
+        "emitter": null,
+        "sound": "fire-ignite",
+        "volume": 1.0
+       },
+       {
+        "trigger": "stop",
+        "emitter": null,
+        "sound": "fire-out",
+        "volume": 1.0
+       }
+      ]
+     },
+     "sprites": []
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "fire",
+    "section": "light"
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "dirty": true,
+     "origin": "preset:campfire",
+     "emitters": [
+      "fire",
+      "embers",
+      "smoke"
+     ],
+     "endless": true,
+     "light": {
+      "color": "#FF9A48FF",
+      "intensity": 1.4,
+      "radius": 9.0,
+      "keys": [],
+      "loopKeys": false,
+      "flicker": 0.3,
+      "flickerHz": 7.0,
+      "offset": [
+       0.0,
+       0.4,
+       0.0
+      ]
+     },
+     "sprites": []
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "fire",
+    "section": "effect:flame"
+   },
+   "answer": {
+    "error": "No effect 'flame'. Known effects: fire, embers, smoke. (call fx_get; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "fire",
+    "section": "effect:fire"
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "dirty": true,
+     "origin": "preset:campfire",
+     "emitters": [
+      "fire",
+      "embers",
+      "smoke"
+     ],
+     "endless": true,
+     "effect": {
+      "name": "fire",
+      "lifetime": [
+       0.45,
+       0.9
+      ],
+      "rate": 55.0,
+      "shape": {
+       "type": "disc",
+       "radius": 0.22,
+       "half": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "speed": [
+       0.5,
+       1.1
+      ],
+      "direction": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "spread": 12.0,
+      "gravity": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "drag": 1.6,
+      "wind": 0.25,
+      "startSize": [
+       0.32,
+       0.48
+      ],
+      "endSize": [
+       0.04,
+       0.1
+      ],
+      "sizeKeys": [
+       [
+        0.0,
+        0.6
+       ],
+       [
+        0.15,
+        1.0
+       ],
+       [
+        1.0,
+        1.0
+       ]
+      ],
+      "colorStart": "#FFFFFFFF",
+      "colorEnd": "#FFFFFFFF",
+      "colorKeys": [
+       [
+        0.0,
+        "#FFF4D0FF"
+       ],
+       [
+        0.25,
+        "#FFC040FF"
+       ],
+       [
+        0.6,
+        "#F05010E0"
+       ],
+       [
+        1.0,
+        "#80180060"
+       ]
+      ],
+      "colorJitter": 0.15,
+      "fadeIn": 0.1,
+      "fadeOut": 0.4,
+      "additive": 1.0,
+      "emissive": true,
+      "softness": 0.25,
+      "orientation": "camera",
+      "stretch": 0.0,
+      "rotation": [
+       0.0,
+       360.0
+      ],
+      "spin": [
+       -90.0,
+       90.0
+      ],
+      "sprite": "soft_disc",
+      "textures": [],
+      "animate": false,
+      "collision": {
+       "enabled": false,
+       "bounce": 0.3,
+       "friction": 0.7
+      },
+      "subEmitters": [],
+      "maxLive": 0,
+      "priority": "normal",
+      "lodDistance": 64.0
+     },
+     "sprites": []
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "fire",
+    "section": "effect:flme"
+   },
+   "answer": {
+    "error": "No effect 'flme'. Known effects: fire, embers, smoke. (call fx_get; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "fire",
+    "section": "emiters"
+   },
+   "answer": {
+    "error": "Unknown section 'emiters'. Did you mean 'emitters'? Valid: effects, emitters, parameters, bindings, events, light, sounds, cues, effect:<name>."
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "bang"
+   },
+   "answer": {
+    "value": {
+     "id": "bang",
+     "dirty": true,
+     "origin": "preset:explosion",
+     "emitters": [
+      "fireball",
+      "sparks",
+      "debris",
+      "dust"
+     ],
+     "endless": false,
+     "system": {
+      "effects": [
+       {
+        "name": "smoke",
+        "lifetime": [
+         2.2,
+         3.6
+        ],
+        "rate": 10.0,
+        "shape": {
+         "type": "disc",
+         "radius": 0.2,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         0.25,
+         0.6
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 18.0,
+        "gravity": [
+         0.0,
+         0.5,
+         0.0
+        ],
+        "drag": 0.6,
+        "wind": 1.0,
+        "startSize": [
+         0.4,
+         0.55
+        ],
+        "endSize": [
+         1.3,
+         1.8
+        ],
+        "sizeKeys": [
+         [
+          0.0,
+          0.5
+         ],
+         [
+          0.25,
+          1.0
+         ],
+         [
+          1.0,
+          1.0
+         ]
+        ],
+        "colorStart": "#505050C0",
+        "colorEnd": "#9A9A9A70",
+        "colorKeys": [],
+        "colorJitter": 0.2,
+        "fadeIn": 0.15,
+        "fadeOut": 0.5,
+        "additive": 0.0,
+        "emissive": false,
+        "softness": 0.6,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         360.0
+        ],
+        "spin": [
+         -25.0,
+         25.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 96.0
+       },
+       {
+        "name": "explosion",
+        "lifetime": [
+         0.35,
+         0.7
+        ],
+        "rate": 0.0,
+        "shape": {
+         "type": "sphere",
+         "radius": 0.8,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         2.0,
+         5.0
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 180.0,
+        "gravity": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "drag": 3.5,
+        "wind": 0.0,
+        "startSize": [
+         0.8,
+         1.3
+        ],
+        "endSize": [
+         1.8,
+         2.6
+        ],
+        "sizeKeys": [],
+        "colorStart": "#FFFFFFFF",
+        "colorEnd": "#FFFFFFFF",
+        "colorKeys": [
+         [
+          0.0,
+          "#FFFFF0FF"
+         ],
+         [
+          0.3,
+          "#FFD070FF"
+         ],
+         [
+          0.7,
+          "#E05010C0"
+         ],
+         [
+          1.0,
+          "#60200040"
+         ]
+        ],
+        "colorJitter": 0.0,
+        "fadeIn": 0.0,
+        "fadeOut": 0.4,
+        "additive": 0.85,
+        "emissive": true,
+        "softness": 0.8,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         360.0
+        ],
+        "spin": [
+         -60.0,
+         60.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [
+         {
+          "effect": "smoke",
+          "trigger": "death",
+          "count": 1,
+          "rate": 0.0,
+          "inherit": 0.3
+         }
+        ],
+        "maxLive": 0,
+        "priority": "critical",
+        "lodDistance": 0.0
+       },
+       {
+        "name": "sparks",
+        "lifetime": [
+         0.6,
+         1.3
+        ],
+        "rate": 0.0,
+        "shape": {
+         "type": "point",
+         "radius": 0.0,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         3.0,
+         6.5
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 70.0,
+        "gravity": [
+         0.0,
+         -14.0,
+         0.0
+        ],
+        "drag": 0.6,
+        "wind": 0.0,
+        "startSize": [
+         0.045,
+         0.045
+        ],
+        "endSize": [
+         0.02,
+         0.02
+        ],
+        "sizeKeys": [],
+        "colorStart": "#FFF0A0FF",
+        "colorEnd": "#FF6010FF",
+        "colorKeys": [],
+        "colorJitter": 0.0,
+        "fadeIn": 0.0,
+        "fadeOut": 0.3,
+        "additive": 1.0,
+        "emissive": true,
+        "softness": 0.0,
+        "orientation": "velocity",
+        "stretch": 0.03,
+        "rotation": [
+         0.0,
+         0.0
+        ],
+        "spin": [
+         0.0,
+         0.0
+        ],
+        "sprite": "square",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": true,
+         "bounce": 0.45,
+         "friction": 0.6
+        },
+        "subEmitters": [],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 0.0
+       },
+       {
+        "name": "debris",
+        "lifetime": [
+         0.8,
+         1.4
+        ],
+        "rate": 0.0,
+        "shape": {
+         "type": "box",
+         "radius": 0.0,
+         "half": [
+          0.3,
+          0.3,
+          0.3
+         ]
+        },
+        "speed": [
+         1.2,
+         3.0
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 55.0,
+        "gravity": [
+         0.0,
+         -20.0,
+         0.0
+        ],
+        "drag": 0.2,
+        "wind": 0.0,
+        "startSize": [
+         0.11,
+         0.11
+        ],
+        "endSize": [
+         0.08,
+         0.08
+        ],
+        "sizeKeys": [],
+        "colorStart": "#FFFFFFFF",
+        "colorEnd": "#FFFFFFFF",
+        "colorKeys": [],
+        "colorJitter": 0.25,
+        "fadeIn": 0.0,
+        "fadeOut": 0.15,
+        "additive": 0.0,
+        "emissive": false,
+        "softness": 0.0,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         360.0
+        ],
+        "spin": [
+         0.0,
+         0.0
+        ],
+        "sprite": "square",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": true,
+         "bounce": 0.15,
+         "friction": 0.55
+        },
+        "subEmitters": [],
+        "maxLive": 4000,
+        "priority": "normal",
+        "lodDistance": 0.0
+       },
+       {
+        "name": "dust",
+        "lifetime": [
+         0.6,
+         1.1
+        ],
+        "rate": 0.0,
+        "shape": {
+         "type": "disc",
+         "radius": 0.3,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         0.3,
+         0.9
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 80.0,
+        "gravity": [
+         0.0,
+         -0.4,
+         0.0
+        ],
+        "drag": 2.5,
+        "wind": 0.6,
+        "startSize": [
+         0.15,
+         0.25
+        ],
+        "endSize": [
+         0.35,
+         0.5
+        ],
+        "sizeKeys": [],
+        "colorStart": "#B8A88A90",
+        "colorEnd": "#B8A88A50",
+        "colorKeys": [],
+        "colorJitter": 0.1,
+        "fadeIn": 0.05,
+        "fadeOut": 0.6,
+        "additive": 0.0,
+        "emissive": false,
+        "softness": 0.25,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         0.0
+        ],
+        "spin": [
+         0.0,
+         0.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 48.0
+       }
+      ],
+      "emitters": [
+       {
+        "name": "fireball",
+        "effect": "explosion",
+        "offset": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "delay": 0.0,
+        "duration": 0.0,
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 24,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       },
+       {
+        "name": "sparks",
+        "effect": "sparks",
+        "offset": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "delay": 0.0,
+        "duration": 0.0,
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 70,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       },
+       {
+        "name": "debris",
+        "effect": "debris",
+        "offset": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "delay": 0.0,
+        "duration": 0.0,
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 40,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       },
+       {
+        "name": "dust",
+        "effect": "dust",
+        "offset": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "delay": 0.0,
+        "duration": 0.0,
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 0,
+        "rateScale": 0.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       }
+      ],
+      "parameters": [
+       {
+        "name": "scale",
+        "type": "float",
+        "default": 1.0
+       },
+       {
+        "name": "debrisTint",
+        "type": "color",
+        "default": [
+         1.0,
+         1.0,
+         1.0,
+         1.0
+        ]
+       }
+      ],
+      "bindings": [
+       {
+        "parameter": "scale",
+        "target": "size",
+        "emitter": null,
+        "scale": 1.0,
+        "bias": 0.0
+       },
+       {
+        "parameter": "scale",
+        "target": "speed",
+        "emitter": null,
+        "scale": 1.0,
+        "bias": 0.0
+       },
+       {
+        "parameter": "scale",
+        "target": "light_intensity",
+        "emitter": null,
+        "scale": 1.0,
+        "bias": 0.0
+       },
+       {
+        "parameter": "debrisTint",
+        "target": "tint",
+        "emitter": "debris",
+        "scale": 1.0,
+        "bias": 0.0
+       }
+      ],
+      "events": [
+       {
+        "trigger": "collision",
+        "source": "debris",
+        "spawnInto": "dust",
+        "count": 2,
+        "inherit": 0.1,
+        "chance": 1.0,
+        "forward": null,
+        "sound": null
+       },
+       {
+        "trigger": "collision",
+        "source": "debris",
+        "spawnInto": null,
+        "count": 0,
+        "inherit": 0.0,
+        "chance": 0.25,
+        "forward": "debris-land",
+        "sound": "debris-hit"
+       },
+       {
+        "trigger": "custom",
+        "source": "shockwave",
+        "spawnInto": "dust",
+        "count": 40,
+        "inherit": 0.0,
+        "chance": 1.0,
+        "forward": null,
+        "sound": null
+       }
+      ],
+      "light": {
+       "color": "#FFD890FF",
+       "intensity": 6.0,
+       "radius": 16.0,
+       "keys": [
+        [
+         0.0,
+         1.0
+        ],
+        [
+         0.12,
+         0.7
+        ],
+        [
+         0.6,
+         0.0
+        ]
+       ],
+       "loopKeys": false,
+       "flicker": 0.0,
+       "flickerHz": 0.0,
+       "offset": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "sounds": [],
+      "cues": [
+       {
+        "trigger": "play",
+        "emitter": null,
+        "sound": "explosion",
+        "volume": 1.0
+       }
+      ]
+     },
+     "sprites": []
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "rocket"
+   },
+   "answer": {
+    "value": {
+     "id": "rocket",
+     "dirty": true,
+     "origin": "preset:firework",
+     "emitters": [
+      "rocket",
+      "stars"
+     ],
+     "endless": false,
+     "system": {
+      "effects": [
+       {
+        "name": "firework-trail",
+        "lifetime": [
+         0.3,
+         0.6
+        ],
+        "rate": 0.0,
+        "shape": {
+         "type": "point",
+         "radius": 0.0,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         0.1,
+         0.4
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 180.0,
+        "gravity": [
+         0.0,
+         -2.0,
+         0.0
+        ],
+        "drag": 0.0,
+        "wind": 0.0,
+        "startSize": [
+         0.05,
+         0.05
+        ],
+        "endSize": [
+         0.01,
+         0.01
+        ],
+        "sizeKeys": [],
+        "colorStart": "#FFE0A0FF",
+        "colorEnd": "#FF804080",
+        "colorKeys": [],
+        "colorJitter": 0.0,
+        "fadeIn": 0.0,
+        "fadeOut": 0.5,
+        "additive": 1.0,
+        "emissive": true,
+        "softness": 0.0,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         0.0
+        ],
+        "spin": [
+         0.0,
+         0.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 0.0
+       },
+       {
+        "name": "firework-rocket",
+        "lifetime": [
+         1.1,
+         1.1
+        ],
+        "rate": 0.0,
+        "shape": {
+         "type": "point",
+         "radius": 0.0,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         11.0,
+         11.0
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 4.0,
+        "gravity": [
+         0.0,
+         -6.0,
+         0.0
+        ],
+        "drag": 0.0,
+        "wind": 0.0,
+        "startSize": [
+         0.08,
+         0.08
+        ],
+        "endSize": [
+         0.08,
+         0.08
+        ],
+        "sizeKeys": [],
+        "colorStart": "#FFF0C0FF",
+        "colorEnd": "#FFF0C0FF",
+        "colorKeys": [],
+        "colorJitter": 0.0,
+        "fadeIn": 0.0,
+        "fadeOut": 0.0,
+        "additive": 1.0,
+        "emissive": true,
+        "softness": 0.0,
+        "orientation": "velocity",
+        "stretch": 0.02,
+        "rotation": [
+         0.0,
+         0.0
+        ],
+        "spin": [
+         0.0,
+         0.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [
+         {
+          "effect": "firework-trail",
+          "trigger": "trail",
+          "count": 1,
+          "rate": 90.0,
+          "inherit": 0.0
+         }
+        ],
+        "maxLive": 0,
+        "priority": "critical",
+        "lodDistance": 0.0
+       },
+       {
+        "name": "firework-burst",
+        "lifetime": [
+         0.9,
+         1.4
+        ],
+        "rate": 0.0,
+        "shape": {
+         "type": "point",
+         "radius": 0.0,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         5.0,
+         8.0
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 180.0,
+        "gravity": [
+         0.0,
+         -3.0,
+         0.0
+        ],
+        "drag": 1.4,
+        "wind": 0.0,
+        "startSize": [
+         0.12,
+         0.12
+        ],
+        "endSize": [
+         0.05,
+         0.05
+        ],
+        "sizeKeys": [],
+        "colorStart": "#FFFFFFFF",
+        "colorEnd": "#FFFFFFFF",
+        "colorKeys": [
+         [
+          0.0,
+          "#FFFFFFFF"
+         ],
+         [
+          0.15,
+          "#FF60D0FF"
+         ],
+         [
+          1.0,
+          "#6040FF80"
+         ]
+        ],
+        "colorJitter": 0.3,
+        "fadeIn": 0.0,
+        "fadeOut": 0.4,
+        "additive": 1.0,
+        "emissive": true,
+        "softness": 0.0,
+        "orientation": "velocity",
+        "stretch": 0.06,
+        "rotation": [
+         0.0,
+         0.0
+        ],
+        "spin": [
+         0.0,
+         0.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 0.0
+       }
+      ],
+      "emitters": [
+       {
+        "name": "rocket",
+        "effect": "firework-rocket",
+        "offset": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "delay": 0.0,
+        "duration": 0.0,
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 1,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       },
+       {
+        "name": "stars",
+        "effect": "firework-burst",
+        "offset": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "delay": 0.0,
+        "duration": 0.0,
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 0,
+        "rateScale": 0.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       }
+      ],
+      "parameters": [
+       {
+        "name": "color",
+        "type": "color",
+        "default": [
+         1.0,
+         1.0,
+         1.0,
+         1.0
+        ]
+       }
+      ],
+      "bindings": [
+       {
+        "parameter": "color",
+        "target": "tint",
+        "emitter": "stars",
+        "scale": 1.0,
+        "bias": 0.0
+       }
+      ],
+      "events": [
+       {
+        "trigger": "death",
+        "source": "rocket",
+        "spawnInto": "stars",
+        "count": 120,
+        "inherit": 0.3,
+        "chance": 1.0,
+        "forward": "boom",
+        "sound": "firework-boom"
+       }
+      ],
+      "light": null,
+      "sounds": [],
+      "cues": [
+       {
+        "trigger": "play",
+        "emitter": null,
+        "sound": "firework-launch",
+        "volume": 1.0
+       }
+      ]
+     },
+     "sprites": []
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "e",
+    "section": "emitters"
+   },
+   "answer": {
+    "value": {
+     "id": "e",
+     "dirty": true,
+     "origin": "preset:smoke",
+     "emitters": [
+      {
+       "name": "smoke",
+       "effect": "smoke",
+       "offset": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "delay": 0.0,
+       "duration": "forever",
+       "loops": 1,
+       "interval": 0.0,
+       "burst": 0,
+       "rateScale": 1.0,
+       "sizeScale": 1.0,
+       "speedScale": 1.0,
+       "tint": "#FFFFFFFF",
+       "direction": null
+      }
+     ],
+     "endless": true,
+     "sprites": []
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a"
+   },
+   "answer": {
+    "error": "Nothing to change: pass effects, emitters, parameters, remove, bindings, events, cues, sounds, light or author"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "effects": {}
+   },
+   "answer": {
+    "error": "'effects' must be an array of objects with a 'name'"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "effects": [
+     {
+      "rate": 1
+     }
+    ]
+   },
+   "answer": {
+    "error": "every 'effects' entry needs a 'name'"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "effects": [
+     {
+      "name": "a",
+      "rate": 80,
+      "lifetime": [
+       0.5,
+       0.9
+      ]
+     }
+    ],
+    "author": "Me"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "changed": [
+      "effects",
+      "author"
+     ],
+     "emitters": 1,
+     "effects": 1
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "a"
+   },
+   "answer": {
+    "value": {
+     "id": "a",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      "a"
+     ],
+     "endless": true,
+     "system": {
+      "effects": [
+       {
+        "name": "a",
+        "lifetime": [
+         0.5,
+         0.9
+        ],
+        "rate": 80.0,
+        "shape": {
+         "type": "point",
+         "radius": 0.0,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         1.0,
+         1.0
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 15.0,
+        "gravity": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "drag": 0.0,
+        "wind": 0.0,
+        "startSize": [
+         0.25,
+         0.25
+        ],
+        "endSize": [
+         0.25,
+         0.25
+        ],
+        "sizeKeys": [],
+        "colorStart": "#FFFFFFFF",
+        "colorEnd": "#FFFFFFFF",
+        "colorKeys": [],
+        "colorJitter": 0.0,
+        "fadeIn": 0.0,
+        "fadeOut": 0.25,
+        "additive": 0.0,
+        "emissive": false,
+        "softness": 0.0,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         0.0
+        ],
+        "spin": [
+         0.0,
+         0.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 0.0
+       }
+      ],
+      "emitters": [
+       {
+        "name": "a",
+        "effect": "a",
+        "offset": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "delay": 0.0,
+        "duration": "forever",
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 0,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       }
+      ],
+      "parameters": [],
+      "bindings": [],
+      "events": [],
+      "light": null,
+      "sounds": [],
+      "cues": []
+     },
+     "sprites": []
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "effects": [
+     {
+      "name": "a",
+      "rate": "x"
+     }
+    ]
+   },
+   "answer": {
+    "error": "system.json: bad particle effect 'a': a: 'rate' must be a number"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "effects": [
+     {
+      "name": "a",
+      "nope": 1
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "changed": [
+      "effects"
+     ],
+     "emitters": 1,
+     "effects": 1
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "effects": [
+     {
+      "name": "a",
+      "lifetime": [
+       2,
+       1
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "system.json: bad particle effect 'a': range max < min: 2.0..1.0"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "effects": [
+     {
+      "name": "a",
+      "rename": "z"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "changed": [
+      "effects"
+     ],
+     "emitters": 1,
+     "effects": 1
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "a",
+    "section": "emitters"
+   },
+   "answer": {
+    "value": {
+     "id": "a",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      {
+       "name": "a",
+       "effect": "z",
+       "offset": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "delay": 0.0,
+       "duration": "forever",
+       "loops": 1,
+       "interval": 0.0,
+       "burst": 0,
+       "rateScale": 1.0,
+       "sizeScale": 1.0,
+       "speedScale": 1.0,
+       "tint": "#FFFFFFFF",
+       "direction": null
+      }
+     ],
+     "endless": true,
+     "sprites": []
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "effects": [
+     {
+      "name": "z",
+      "rename": " "
+     }
+    ]
+   },
+   "answer": {
+    "error": "'rename' must be a non-blank name"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "effects": [
+     {
+      "name": "y"
+     },
+     {
+      "name": "z",
+      "rename": "y"
+     }
+    ]
+   },
+   "answer": {
+    "error": "effects: 'y' already exists"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "effects": [
+     {
+      "name": "spark",
+      "rate": 0,
+      "gravity": [
+       0,
+       -9,
+       0
+      ],
+      "collision": {
+       "enabled": true,
+       "bounce": 0.4,
+       "friction": 0.5
+      },
+      "speed": [
+       2,
+       4
+      ]
+     },
+     {
+      "name": "z",
+      "subEmitters": [
+       {
+        "effect": "spark",
+        "trigger": "death",
+        "count": 3
+       }
+      ]
+     }
+    ],
+    "emitters": [
+     {
+      "name": "second",
+      "effect": "spark",
+      "burst": 20,
+      "delay": 0.5,
+      "duration": 0,
+      "offset": [
+       0,
+       1,
+       0
+      ]
+     }
+    ],
+    "parameters": [
+     {
+      "name": "heat",
+      "type": "float",
+      "default": 1
+     },
+     {
+      "name": "push",
+      "type": "vector",
+      "default": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "name": "tint",
+      "type": "color",
+      "default": [
+       1,
+       0.5,
+       0.25,
+       1
+      ]
+     }
+    ],
+    "bindings": [
+     {
+      "parameter": "heat",
+      "target": "rate",
+      "emitter": null,
+      "scale": 1,
+      "bias": 0
+     },
+     {
+      "parameter": "tint",
+      "target": "tint",
+      "emitter": "second"
+     }
+    ],
+    "events": [
+     {
+      "trigger": "collision",
+      "source": "second",
+      "forward": "landed",
+      "sound": "tick"
+     },
+     {
+      "trigger": "custom",
+      "source": "boom",
+      "spawnInto": "second",
+      "count": 5
+     }
+    ],
+    "light": {
+     "color": "#FF9A48FF",
+     "intensity": 1.4,
+     "radius": 9,
+     "keys": [
+      [
+       0,
+       1
+      ]
+     ],
+     "loopKeys": false,
+     "flicker": 0.3,
+     "flickerHz": 7,
+     "offset": [
+      0,
+      0.4,
+      0
+     ]
+    },
+    "sounds": [
+     {
+      "event": "tick",
+      "resource": "/sounds/a.ogg"
+     }
+    ],
+    "cues": [
+     {
+      "trigger": "play",
+      "sound": "tick",
+      "volume": 0.5
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "changed": [
+      "effects",
+      "emitters",
+      "parameters",
+      "bindings",
+      "events",
+      "cues",
+      "sounds",
+      "light"
+     ],
+     "emitters": 2,
+     "effects": 2
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "a"
+   },
+   "answer": {
+    "value": {
+     "id": "a",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      "a",
+      "second"
+     ],
+     "endless": true,
+     "system": {
+      "effects": [
+       {
+        "name": "spark",
+        "lifetime": [
+         1.0,
+         1.0
+        ],
+        "rate": 0.0,
+        "shape": {
+         "type": "point",
+         "radius": 0.0,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         2.0,
+         4.0
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 15.0,
+        "gravity": [
+         0.0,
+         -9.0,
+         0.0
+        ],
+        "drag": 0.0,
+        "wind": 0.0,
+        "startSize": [
+         0.25,
+         0.25
+        ],
+        "endSize": [
+         0.25,
+         0.25
+        ],
+        "sizeKeys": [],
+        "colorStart": "#FFFFFFFF",
+        "colorEnd": "#FFFFFFFF",
+        "colorKeys": [],
+        "colorJitter": 0.0,
+        "fadeIn": 0.0,
+        "fadeOut": 0.25,
+        "additive": 0.0,
+        "emissive": false,
+        "softness": 0.0,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         0.0
+        ],
+        "spin": [
+         0.0,
+         0.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": true,
+         "bounce": 0.4,
+         "friction": 0.5
+        },
+        "subEmitters": [],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 0.0
+       },
+       {
+        "name": "z",
+        "lifetime": [
+         0.5,
+         0.9
+        ],
+        "rate": 80.0,
+        "shape": {
+         "type": "point",
+         "radius": 0.0,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         1.0,
+         1.0
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 15.0,
+        "gravity": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "drag": 0.0,
+        "wind": 0.0,
+        "startSize": [
+         0.25,
+         0.25
+        ],
+        "endSize": [
+         0.25,
+         0.25
+        ],
+        "sizeKeys": [],
+        "colorStart": "#FFFFFFFF",
+        "colorEnd": "#FFFFFFFF",
+        "colorKeys": [],
+        "colorJitter": 0.0,
+        "fadeIn": 0.0,
+        "fadeOut": 0.25,
+        "additive": 0.0,
+        "emissive": false,
+        "softness": 0.0,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         0.0
+        ],
+        "spin": [
+         0.0,
+         0.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [
+         {
+          "effect": "spark",
+          "trigger": "death",
+          "count": 3,
+          "rate": 0.0,
+          "inherit": 0.0
+         }
+        ],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 0.0
+       }
+      ],
+      "emitters": [
+       {
+        "name": "a",
+        "effect": "z",
+        "offset": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "delay": 0.0,
+        "duration": "forever",
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 0,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       },
+       {
+        "name": "second",
+        "effect": "spark",
+        "offset": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "delay": 0.5,
+        "duration": 0.0,
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 20,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       }
+      ],
+      "parameters": [
+       {
+        "name": "heat",
+        "type": "float",
+        "default": 1.0
+       },
+       {
+        "name": "push",
+        "type": "vector",
+        "default": [
+         0.0,
+         1.0,
+         0.0
+        ]
+       },
+       {
+        "name": "tint",
+        "type": "color",
+        "default": [
+         1.0,
+         0.5,
+         0.25,
+         1.0
+        ]
+       }
+      ],
+      "bindings": [
+       {
+        "parameter": "heat",
+        "target": "rate",
+        "emitter": null,
+        "scale": 1.0,
+        "bias": 0.0
+       },
+       {
+        "parameter": "tint",
+        "target": "tint",
+        "emitter": "second",
+        "scale": 1.0,
+        "bias": 0.0
+       }
+      ],
+      "events": [
+       {
+        "trigger": "collision",
+        "source": "second",
+        "spawnInto": null,
+        "count": 0,
+        "inherit": 0.0,
+        "chance": 1.0,
+        "forward": "landed",
+        "sound": "tick"
+       },
+       {
+        "trigger": "custom",
+        "source": "boom",
+        "spawnInto": "second",
+        "count": 5,
+        "inherit": 0.0,
+        "chance": 1.0,
+        "forward": null,
+        "sound": null
+       }
+      ],
+      "light": {
+       "color": "#FF9A48FF",
+       "intensity": 1.4,
+       "radius": 9.0,
+       "keys": [
+        [
+         0.0,
+         1.0
+        ]
+       ],
+       "loopKeys": false,
+       "flicker": 0.3,
+       "flickerHz": 7.0,
+       "offset": [
+        0.0,
+        0.4,
+        0.0
+       ]
+      },
+      "sounds": [
+       {
+        "event": "tick",
+        "resource": "/sounds/a.ogg",
+        "volume": 1.0,
+        "pitchMin": 0.9,
+        "pitchMax": 1.1,
+        "variation": true
+       }
+      ],
+      "cues": [
+       {
+        "trigger": "play",
+        "emitter": null,
+        "sound": "tick",
+        "volume": 0.5
+       }
+      ]
+     },
+     "sprites": []
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "emitters": [
+     {
+      "name": "second",
+      "rename": "burst"
+     }
+    ],
+    "parameters": [
+     {
+      "name": "heat",
+      "rename": "warmth"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "changed": [
+      "emitters",
+      "parameters"
+     ],
+     "emitters": 2,
+     "effects": 2
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "a"
+   },
+   "answer": {
+    "value": {
+     "id": "a",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      "a",
+      "burst"
+     ],
+     "endless": true,
+     "system": {
+      "effects": [
+       {
+        "name": "spark",
+        "lifetime": [
+         1.0,
+         1.0
+        ],
+        "rate": 0.0,
+        "shape": {
+         "type": "point",
+         "radius": 0.0,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         2.0,
+         4.0
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 15.0,
+        "gravity": [
+         0.0,
+         -9.0,
+         0.0
+        ],
+        "drag": 0.0,
+        "wind": 0.0,
+        "startSize": [
+         0.25,
+         0.25
+        ],
+        "endSize": [
+         0.25,
+         0.25
+        ],
+        "sizeKeys": [],
+        "colorStart": "#FFFFFFFF",
+        "colorEnd": "#FFFFFFFF",
+        "colorKeys": [],
+        "colorJitter": 0.0,
+        "fadeIn": 0.0,
+        "fadeOut": 0.25,
+        "additive": 0.0,
+        "emissive": false,
+        "softness": 0.0,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         0.0
+        ],
+        "spin": [
+         0.0,
+         0.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": true,
+         "bounce": 0.4,
+         "friction": 0.5
+        },
+        "subEmitters": [],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 0.0
+       },
+       {
+        "name": "z",
+        "lifetime": [
+         0.5,
+         0.9
+        ],
+        "rate": 80.0,
+        "shape": {
+         "type": "point",
+         "radius": 0.0,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         1.0,
+         1.0
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 15.0,
+        "gravity": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "drag": 0.0,
+        "wind": 0.0,
+        "startSize": [
+         0.25,
+         0.25
+        ],
+        "endSize": [
+         0.25,
+         0.25
+        ],
+        "sizeKeys": [],
+        "colorStart": "#FFFFFFFF",
+        "colorEnd": "#FFFFFFFF",
+        "colorKeys": [],
+        "colorJitter": 0.0,
+        "fadeIn": 0.0,
+        "fadeOut": 0.25,
+        "additive": 0.0,
+        "emissive": false,
+        "softness": 0.0,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         0.0
+        ],
+        "spin": [
+         0.0,
+         0.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [
+         {
+          "effect": "spark",
+          "trigger": "death",
+          "count": 3,
+          "rate": 0.0,
+          "inherit": 0.0
+         }
+        ],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 0.0
+       }
+      ],
+      "emitters": [
+       {
+        "name": "a",
+        "effect": "z",
+        "offset": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "delay": 0.0,
+        "duration": "forever",
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 0,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       },
+       {
+        "name": "burst",
+        "effect": "spark",
+        "offset": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "delay": 0.5,
+        "duration": 0.0,
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 20,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       }
+      ],
+      "parameters": [
+       {
+        "name": "warmth",
+        "type": "float",
+        "default": 1.0
+       },
+       {
+        "name": "push",
+        "type": "vector",
+        "default": [
+         0.0,
+         1.0,
+         0.0
+        ]
+       },
+       {
+        "name": "tint",
+        "type": "color",
+        "default": [
+         1.0,
+         0.5,
+         0.25,
+         1.0
+        ]
+       }
+      ],
+      "bindings": [
+       {
+        "parameter": "warmth",
+        "target": "rate",
+        "emitter": null,
+        "scale": 1.0,
+        "bias": 0.0
+       },
+       {
+        "parameter": "tint",
+        "target": "tint",
+        "emitter": "burst",
+        "scale": 1.0,
+        "bias": 0.0
+       }
+      ],
+      "events": [
+       {
+        "trigger": "collision",
+        "source": "burst",
+        "spawnInto": null,
+        "count": 0,
+        "inherit": 0.0,
+        "chance": 1.0,
+        "forward": "landed",
+        "sound": "tick"
+       },
+       {
+        "trigger": "custom",
+        "source": "boom",
+        "spawnInto": "burst",
+        "count": 5,
+        "inherit": 0.0,
+        "chance": 1.0,
+        "forward": null,
+        "sound": null
+       }
+      ],
+      "light": {
+       "color": "#FF9A48FF",
+       "intensity": 1.4,
+       "radius": 9.0,
+       "keys": [
+        [
+         0.0,
+         1.0
+        ]
+       ],
+       "loopKeys": false,
+       "flicker": 0.3,
+       "flickerHz": 7.0,
+       "offset": [
+        0.0,
+        0.4,
+        0.0
+       ]
+      },
+      "sounds": [
+       {
+        "event": "tick",
+        "resource": "/sounds/a.ogg",
+        "volume": 1.0,
+        "pitchMin": 0.9,
+        "pitchMax": 1.1,
+        "variation": true
+       }
+      ],
+      "cues": [
+       {
+        "trigger": "play",
+        "emitter": null,
+        "sound": "tick",
+        "volume": 0.5
+       }
+      ]
+     },
+     "sprites": []
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "remove": {
+     "emitters": [
+      "burst"
+     ]
+    }
+   },
+   "answer": {
+    "error": "system.json: a: binding names unknown emitter 'burst'"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "remove": {
+     "emitters": [
+      "brst"
+     ]
+    }
+   },
+   "answer": {
+    "error": "No emitter 'brst'. Did you mean 'burst'? Known emitters: a, burst. (call fx_get; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "remove": {
+     "nope": []
+    }
+   },
+   "answer": {
+    "error": "Unknown remove section 'nope'. Valid: effects, emitters, parameters."
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "remove": []
+   },
+   "answer": {
+    "error": "'remove' must be an object like {\"effects\": [\"name\"]}"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "remove": {
+     "parameters": "x"
+    }
+   },
+   "answer": {
+    "error": "remove.parameters must be an array of names"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "events": {}
+   },
+   "answer": {
+    "error": "'events' replaces the whole section: pass an array"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "extensions": {
+     "mygame:fx": {
+      "b": 1,
+      "a": [
+       1.5,
+       null,
+       "x"
+      ]
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "changed": [
+      "extensions"
+     ],
+     "emitters": 2,
+     "effects": 2
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "extensions": {
+     "Bad": 1
+    }
+   },
+   "answer": {
+    "error": "extension key must be <namespace>:<name> in lower case, got Bad"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "extensions": []
+   },
+   "answer": {
+    "error": "'extensions' must be {\"<namespace>:<name>\": value | null}"
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "a",
+    "section": "light"
+   },
+   "answer": {
+    "value": {
+     "id": "a",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      "a",
+      "burst"
+     ],
+     "endless": true,
+     "light": {
+      "color": "#FF9A48FF",
+      "intensity": 1.4,
+      "radius": 9.0,
+      "keys": [
+       [
+        0.0,
+        1.0
+       ]
+      ],
+      "loopKeys": false,
+      "flicker": 0.3,
+      "flickerHz": 7.0,
+      "offset": [
+       0.0,
+       0.4,
+       0.0
+      ]
+     },
+     "sprites": [],
+     "extensions": {
+      "mygame:fx": {
+       "b": 1,
+       "a": [
+        1.5,
+        null,
+        "x"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "extensions": {
+     "mygame:fx": {
+      "b": 1,
+      "a": [
+       1.5,
+       null,
+       "x"
+      ]
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "changed": [
+      "extensions"
+     ],
+     "emitters": 2,
+     "effects": 2
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "light": null
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "changed": [
+      "light"
+     ],
+     "emitters": 2,
+     "effects": 2
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "extensions": {
+     "mygame:fx": null,
+     "Bad": null
+    }
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "changed": [
+      "extensions"
+     ],
+     "emitters": 2,
+     "effects": 2
+    }
+   }
+  },
+  {
+   "tool": "fx_undo",
+   "args": {
+    "id": "a"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "undone": true,
+     "undo": 6,
+     "redo": 1
+    }
+   }
+  },
+  {
+   "tool": "fx_undo",
+   "args": {
+    "id": "a"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "undone": true,
+     "undo": 5,
+     "redo": 2
+    }
+   }
+  },
+  {
+   "tool": "fx_undo",
+   "args": {
+    "id": "a",
+    "redo": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "redone": true,
+     "undo": 6,
+     "redo": 1
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "a",
+    "section": "light"
+   },
+   "answer": {
+    "value": {
+     "id": "a",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      "a",
+      "burst"
+     ],
+     "endless": true,
+     "light": null,
+     "sprites": [],
+     "extensions": {
+      "mygame:fx": {
+       "b": 1,
+       "a": [
+        1.5,
+        null,
+        "x"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "fx_undo",
+   "args": {
+    "id": "e"
+   },
+   "answer": {
+    "error": "Nothing to undo in 'e'"
+   }
+  },
+  {
+   "tool": "fx_undo",
+   "args": {
+    "id": "e",
+    "redo": true
+   },
+   "answer": {
+    "error": "Nothing to redo in 'e'"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "fire",
+    "remove": {
+     "effects": [
+      "smoke"
+     ]
+    }
+   },
+   "answer": {
+    "error": "system.json: emitter 'smoke' plays effect 'smoke', which is not in 'effects'"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "fire",
+    "emitters": [
+     {
+      "name": "x"
+     }
+    ]
+   },
+   "answer": {
+    "error": "system.json: emitter 'x': 'effect' must be a non-blank string"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "fire",
+    "emitters": [
+     {
+      "name": "x",
+      "effect": "nope"
+     }
+    ]
+   },
+   "answer": {
+    "error": "system.json: emitter 'x' plays effect 'nope', which is not in 'effects'"
+   }
+  }
+ ]
+}

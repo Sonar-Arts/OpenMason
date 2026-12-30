@@ -78,7 +78,7 @@ bool wide_primary(const char* label) {
 }
 
 const ProjectTemplate* default_template(const Contributions& known) {
-    if (const ProjectTemplate* t = known.templates.find("blank")) return t;
+    if (const ProjectTemplate* t = known.templates.find("blank-template")) return t;
     const std::vector<const ProjectTemplate*> all = known.templates.all();
     return all.empty() ? nullptr : all.front();
 }

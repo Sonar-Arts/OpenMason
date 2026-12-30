@@ -19,6 +19,7 @@ public:
     void take(paint::Color c);  // from the canvas
     void used(paint::Color c);  // somebody painted with it: it goes to the front of "Recent"
     const paint::Palettes& palettes() const { return palettes_; }
+    void set_palettes(paint::Palettes palettes) { palettes_ = std::move(palettes), keep_palettes(); }
     const std::vector<paint::Color>& recent() const { return recent_; }
 
 private:

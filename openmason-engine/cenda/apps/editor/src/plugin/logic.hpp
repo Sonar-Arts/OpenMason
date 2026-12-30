@@ -4,8 +4,10 @@
 
 #include "core/value.hpp"
 
+#include <algorithm>
 #include <functional>
 #include <memory>
+#include <string>
 
 namespace mason::editor {
 
@@ -21,9 +23,17 @@ public:
     virtual bool handles_command(std::string_view id) const = 0;
     virtual void command(std::string_view id) = 0;
     virtual void event(std::string_view name, const Value& payload) = 0;
+    virtual bool handles_tool(std::string_view name) const = 0;
+    virtual Value tool(std::string_view name, const Value& arguments) = 0;
 };
 
 // `file` names the script in messages.
 std::unique_ptr<PluginLogic> make_lua_logic(std::string source, std::string file, HostCall host);
+
+// What a script's error says, without the calls that led there.
+inline std::string without_trace(std::string error) {
+    error.resize(std::min(error.size(), error.find("\nstack traceback:")));
+    return error;
+}
 
 }  // namespace mason::editor

@@ -1,0 +1,257 @@
+{
+ "calls": [
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "ui_new",
+   "args": {
+    "id": "demo:ui/a"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/a",
+     "title": "a",
+     "kind": "screen",
+     "origin": "new",
+     "active": true,
+     "dirty": true,
+     "selection": [],
+     "saveTarget": "UI/demo/ui/a.omui"
+    }
+   }
+  },
+  {
+   "tool": "ui_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "doc": "demo:ui/a",
+     "title": "a",
+     "kind": "screen",
+     "file": "UI/demo/ui/a.omui",
+     "origin": "new",
+     "active": true,
+     "dirty": false,
+     "selection": [],
+     "message": "Saved UI/demo/ui/a.omui",
+     "saved": "{home}/projects/T/UI/demo/ui/a.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "doc": "demo:ui/a",
+     "title": "a",
+     "kind": "screen",
+     "file": "UI/demo/ui/a.omui",
+     "origin": "new",
+     "active": true,
+     "dirty": false,
+     "selection": [],
+     "message": "Saved UI/demo/ui/a.omui",
+     "saved": "{home}/projects/T/UI/demo/ui/a.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_new",
+   "args": {
+    "id": "demo:ui/b"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/b",
+     "title": "b",
+     "kind": "screen",
+     "origin": "new",
+     "active": true,
+     "dirty": true,
+     "selection": [],
+     "saveTarget": "UI/demo/ui/b.omui"
+    }
+   }
+  },
+  {
+   "tool": "ui_save_as",
+   "args": {
+    "path": "project:UI/demo/ui/a"
+   },
+   "answer": {
+    "error": "file_exists: {home}/projects/T/UI/demo/ui/a.omui — pass overwrite:true to replace it, or prompt:true to let the user decide"
+   }
+  },
+  {
+   "tool": "ui_save_as",
+   "args": {
+    "path": "project:UI/demo/ui/a",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/b",
+     "title": "b",
+     "kind": "screen",
+     "file": "UI/demo/ui/a.omui",
+     "origin": "new",
+     "active": true,
+     "dirty": false,
+     "selection": [],
+     "message": "Saved UI/demo/ui/a.omui",
+     "saved": "{home}/projects/T/UI/demo/ui/a.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "path": "{home}/projects/T/Exports/UI/b.sbui",
+     "mode": "shared",
+     "report": "{home}/projects/T/Exports/UI/b.report.json",
+     "hostCheck": {
+      "gameWouldOpen": true
+     },
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {},
+   "answer": {
+    "error": "file_exists: {home}/projects/T/Exports/UI/b.sbui — pass overwrite:true to replace it, or prompt:true to let the user decide"
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "path": "{home}/projects/T/Exports/UI/b.sbui",
+     "mode": "shared",
+     "report": "{home}/projects/T/Exports/UI/b.report.json",
+     "hostCheck": {
+      "gameWouldOpen": true
+     },
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "a"
+   },
+   "answer": {
+    "value": {
+     "id": "a",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      "a"
+     ],
+     "endless": true
+    }
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "saved": "{home}/projects/T/Particles/a.omfx",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "saved": "{home}/projects/T/Particles/a.omfx",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {
+    "path": "a"
+   },
+   "answer": {
+    "error": "file_exists: {home}/projects/T/Particles/a.omfx — pass overwrite:true to replace it, or prompt:true to let the user decide"
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {
+    "path": "a",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "saved": "{home}/projects/T/Particles/a.omfx",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_export",
+   "args": {
+    "exporter": "openmason.omfx"
+   },
+   "answer": {
+    "error": "file_exists: {home}/projects/T/Particles/a.omfx — pass overwrite:true to replace it, or prompt:true to let the user decide"
+   }
+  },
+  {
+   "tool": "fx_export",
+   "args": {
+    "exporter": "openmason.omfx",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "exporter": "openmason.omfx",
+     "saved": "{home}/projects/T/Particles/a.omfx",
+     "bytes": 836,
+     "promptedUser": false
+    }
+   }
+  }
+ ]
+}

@@ -232,6 +232,12 @@ void CanvasView::run_preview(const Now& n, bool window_focused) {
     Screen* const ui = n.stage.screen();
     if (ui == nullptr) return;
     const ImGuiIO& io = ImGui::GetIO();
+    if (n.stage.held()) {
+        const bool pressed = n.hovered && (ImGui::IsMouseClicked(0) || ImGui::IsMouseClicked(1) || (!io.KeyCtrl && (io.MouseWheel != 0 || io.MouseWheelH != 0)));
+        const bool typed = window_focused && !io.WantTextInput && !(keys.empty() && characters.empty());
+        if (!pressed && !typed) return;  // the mouse only passes by
+        n.stage.hold(false);
+    }
     const ImVec2 corner = screen(n, 0, 0);
     const PreviewInput input{*ui, corner.x, corner.y, n.at.zoom()};
     const int mods = modifiers();

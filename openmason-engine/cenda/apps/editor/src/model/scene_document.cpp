@@ -162,15 +162,24 @@ std::string SceneDocument::bytes() const {
     return text_of(omsc::write(out));
 }
 
+fs::path SceneDocument::folder_in(const fs::path& project) { return project / kFolder; }
+
+fs::path SceneDocument::new_file() const {
+    if (!project_.is_open()) return {};
+    const fs::path folder = folder_in(project_.root());
+    const std::string name = safe_file_name(scene_name_);
+    fs::path to = folder / from_utf8(name + std::string(kExtension));
+    std::error_code ec;
+    for (int n = 2; fs::exists(to, ec) && n < 10'000; ++n) to = folder / from_utf8(std::format("{} {}{}", name, n, kExtension));
+    return to;
+}
+
 SaveResult SceneDocument::save(bool over, std::string* error) {
     if (path().empty()) {
-        if (!project_.is_open()) return SaveResult::nowhere;
-        const fs::path folder = project_.root() / kFolder;
+        const fs::path to = new_file();
+        if (to.empty()) return SaveResult::nowhere;
         std::error_code ec;
-        fs::create_directories(folder, ec);
-        const std::string name = safe_file_name(scene_name_);
-        fs::path to = folder / from_utf8(name + std::string(kExtension));
-        for (int n = 2; fs::exists(to, ec) && n < 10'000; ++n) to = folder / from_utf8(std::format("{} {}{}", name, n, kExtension));
+        fs::create_directories(to.parent_path(), ec);
         return save_as(to, error);
     }
     const SaveResult r = Document::save(over, error);
@@ -259,7 +268,7 @@ std::string SceneDocument::add_model(const fs::path& omo) {
     return models_.back().id;
 }
 
-std::string SceneDocument::place(std::string_view model_id, const std::string& name, const Vec3& at) {
+std::string SceneDocument::place_as(std::string_view model_id, const std::string& name, const Transform& at) {
     const SceneModel* const m = model(model_id);
     if (!m) throw std::runtime_error("no such model");
     Instances before = instances_;
@@ -267,7 +276,7 @@ std::string SceneDocument::place(std::string_view model_id, const std::string& n
     i.id = new_id();
     i.name = free_name(name.empty() ? without_extension(m->source_name) : name);
     i.model = m->id;
-    i.placed.position = at;
+    i.placed = transform_of(at);
     instances_.push_back(i);
     push("Place " + i.name, std::move(before));
     return i.id;

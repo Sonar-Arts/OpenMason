@@ -1,0 +1,1703 @@
+{
+ "calls": [
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "directory": "T/T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "tex_open_editor",
+   "args": {
+    "face_id": 6
+   },
+   "answer": {
+    "error": "Face 6 out of range [0, 5] — see model_face_list_textures"
+   },
+   "ignore": [
+    "*faceMaterialId"
+   ]
+  },
+  {
+   "tool": "tex_open_editor",
+   "args": {
+    "face_id": 1
+   },
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Face 1",
+       "kind": "face",
+       "dirty": false,
+       "width": 16,
+       "height": 16,
+       "faceId": 1,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": true,
+     "faceMaterialId": 1,
+     "faceRegionPx": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "canvas": {
+      "width": 16,
+      "height": 16,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": false,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   },
+   "ignore": [
+    "*faceMaterialId"
+   ]
+  },
+  {
+   "tool": "tex_editor_status",
+   "args": {},
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Face 1",
+       "kind": "face",
+       "dirty": false,
+       "width": 16,
+       "height": 16,
+       "faceId": 1,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": true,
+     "faceMaterialId": 1,
+     "faceRegionPx": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "canvas": {
+      "width": 16,
+      "height": 16,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": false,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   },
+   "ignore": [
+    "*faceMaterialId"
+   ]
+  },
+  {
+   "tool": "tex_list_layers",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "index": 0,
+      "name": "Background",
+      "visible": true,
+      "opacity": 1.0,
+      "active": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16,
+     "opaquePixels": 256,
+     "transparentPixels": 0,
+     "distinctColors": 1,
+     "legendSize": 1,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 16
+     },
+     "symmetry": {
+      "horizontal": 1.0,
+      "vertical": 1.0
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 204,
+       "g": 204,
+       "b": 204,
+       "a": 255,
+       "hex": "#cccccc",
+       "name": "light gray",
+       "count": 256,
+       "percent": 100.0,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA"
+     ],
+     "grid": "             111111\n   0123456789012345\n 0|AAAAAAAAAAAAAAAA\n 1|AAAAAAAAAAAAAAAA\n 2|AAAAAAAAAAAAAAAA\n 3|AAAAAAAAAAAAAAAA\n 4|AAAAAAAAAAAAAAAA\n 5|AAAAAAAAAAAAAAAA\n 6|AAAAAAAAAAAAAAAA\n 7|AAAAAAAAAAAAAAAA\n 8|AAAAAAAAAAAAAAAA\n 9|AAAAAAAAAAAAAAAA\n10|AAAAAAAAAAAAAAAA\n11|AAAAAAAAAAAAAAAA\n12|AAAAAAAAAAAAAAAA\n13|AAAAAAAAAAAAAAAA\n14|AAAAAAAAAAAAAAAA\n15|AAAAAAAAAAAAAAAA\n"
+    }
+   }
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {
+    "detail": true
+   },
+   "answer": {
+    "value": {
+     "total": 6,
+     "offset": 0,
+     "faces": [
+      {
+       "faceId": 0,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "orientation": "-Z",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      },
+      {
+       "faceId": 1,
+       "materialId": 1,
+       "materialName": "Face 1",
+       "gpuTextureId": 15,
+       "textureWidth": 16,
+       "textureHeight": 16,
+       "vertexCount": 4,
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "orientation": "+Z",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": true,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      },
+      {
+       "faceId": 2,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "orientation": "-X",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      },
+      {
+       "faceId": 3,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "orientation": "+X",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      },
+      {
+       "faceId": 4,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        -0.0,
+        1.0,
+        0.0
+       ],
+       "orientation": "+Y",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      },
+      {
+       "faceId": 5,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "orientation": "-Y",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "*.gpuTextureId",
+    "*.materialId",
+    "*.partName"
+   ]
+  },
+  {
+   "tool": "tex_fill",
+   "args": {
+    "color": [
+     20,
+     90,
+     200,
+     255
+    ],
+    "rect": [
+     2,
+     2,
+     6,
+     3
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 18,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_layer_add",
+   "args": {
+    "name": "top"
+   },
+   "answer": {
+    "value": [
+     {
+      "index": 0,
+      "name": "Background",
+      "visible": true,
+      "opacity": 1.0,
+      "active": false
+     },
+     {
+      "index": 1,
+      "name": "top",
+      "visible": true,
+      "opacity": 1.0,
+      "active": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "tex_fill",
+   "args": {
+    "color": [
+     250,
+     250,
+     0,
+     128
+    ],
+    "rect": [
+     4,
+     3,
+     8,
+     8
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 64,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_flush",
+   "args": {},
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Face 1",
+       "kind": "face",
+       "dirty": false,
+       "width": 16,
+       "height": 16,
+       "faceId": 1,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": true,
+     "faceMaterialId": 1,
+     "faceRegionPx": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "canvas": {
+      "width": 16,
+      "height": 16,
+      "layerCount": 2,
+      "activeLayerIndex": 1,
+      "activeLayerName": "top",
+      "canUndo": true,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   },
+   "ignore": [
+    "*faceMaterialId"
+   ]
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 1
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16,
+     "opaquePixels": 256,
+     "transparentPixels": 0,
+     "distinctColors": 4,
+     "legendSize": 4,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 16
+     },
+     "symmetry": {
+      "horizontal": 0.859,
+      "vertical": 0.797
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 204,
+       "g": 204,
+       "b": 204,
+       "a": 255,
+       "hex": "#cccccc",
+       "name": "light gray",
+       "count": 182,
+       "percent": 71.1,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 227,
+       "g": 227,
+       "b": 102,
+       "a": 255,
+       "hex": "#e3e366",
+       "name": "yellow",
+       "count": 56,
+       "percent": 21.9,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 10,
+       "percent": 3.9,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 135,
+       "g": 170,
+       "b": 100,
+       "a": 255,
+       "hex": "#87aa64",
+       "name": "muted green",
+       "count": 8,
+       "percent": 3.1,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AACCCCCCAAAAAAAA",
+      "AACCDDDDBBBBAAAA",
+      "AACCDDDDBBBBAAAA",
+      "AAAABBBBBBBBAAAA",
+      "AAAABBBBBBBBAAAA",
+      "AAAABBBBBBBBAAAA",
+      "AAAABBBBBBBBAAAA",
+      "AAAABBBBBBBBAAAA",
+      "AAAABBBBBBBBAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA",
+      "AAAAAAAAAAAAAAAA"
+     ],
+     "grid": "             111111\n   0123456789012345\n 0|AAAAAAAAAAAAAAAA\n 1|AAAAAAAAAAAAAAAA\n 2|AACCCCCCAAAAAAAA\n 3|AACCDDDDBBBBAAAA\n 4|AACCDDDDBBBBAAAA\n 5|AAAABBBBBBBBAAAA\n 6|AAAABBBBBBBBAAAA\n 7|AAAABBBBBBBBAAAA\n 8|AAAABBBBBBBBAAAA\n 9|AAAABBBBBBBBAAAA\n10|AAAABBBBBBBBAAAA\n11|AAAAAAAAAAAAAAAA\n12|AAAAAAAAAAAAAAAA\n13|AAAAAAAAAAAAAAAA\n14|AAAAAAAAAAAAAAAA\n15|AAAAAAAAAAAAAAAA\n"
+    }
+   }
+  },
+  {
+   "tool": "tex_open_editor",
+   "args": {
+    "width": 4,
+    "height": 4
+   },
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Face 1",
+       "kind": "face",
+       "dirty": false,
+       "width": 16,
+       "height": 16,
+       "faceId": 1,
+       "active": false
+      },
+      {
+       "id": "t2",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": false,
+       "width": 4,
+       "height": 4,
+       "active": true
+      }
+     ],
+     "activeDocument": "t2",
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "canvas": {
+      "width": 4,
+      "height": 4,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": false,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   },
+   "ignore": [
+    "*faceMaterialId"
+   ]
+  },
+  {
+   "tool": "tex_open_editor",
+   "args": {
+    "face_id": 1
+   },
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Face 1",
+       "kind": "face",
+       "dirty": false,
+       "width": 16,
+       "height": 16,
+       "faceId": 1,
+       "active": true
+      },
+      {
+       "id": "t2",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": false,
+       "width": 4,
+       "height": 4,
+       "active": false
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": true,
+     "faceMaterialId": 1,
+     "faceRegionPx": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "canvas": {
+      "width": 16,
+      "height": 16,
+      "layerCount": 2,
+      "activeLayerIndex": 1,
+      "activeLayerName": "top",
+      "canUndo": true,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   },
+   "ignore": [
+    "*faceMaterialId"
+   ]
+  },
+  {
+   "tool": "tex_resize_face_texture",
+   "args": {
+    "width": 0,
+    "height": 3
+   },
+   "answer": {
+    "error": "Dimensions must be positive: 0x3"
+   }
+  },
+  {
+   "tool": "tex_resize_face_texture",
+   "args": {
+    "width": 9,
+    "height": 7
+   },
+   "answer": {
+    "value": {
+     "width": 9,
+     "height": 7,
+     "layerCount": 1,
+     "activeLayerIndex": 0,
+     "activeLayerName": "Background",
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {
+    "layer": -1
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 9,
+     "height": 7,
+     "opaquePixels": 63,
+     "transparentPixels": 0,
+     "distinctColors": 4,
+     "legendSize": 4,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 9,
+      "height": 7
+     },
+     "symmetry": {
+      "horizontal": 0.786,
+      "vertical": 0.778
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 204,
+       "g": 204,
+       "b": 204,
+       "a": 255,
+       "hex": "#cccccc",
+       "name": "light gray",
+       "count": 47,
+       "percent": 74.6,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 227,
+       "g": 227,
+       "b": 102,
+       "a": 255,
+       "hex": "#e3e366",
+       "name": "yellow",
+       "count": 10,
+       "percent": 15.9,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 4,
+       "percent": 6.3,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 135,
+       "g": 170,
+       "b": 100,
+       "a": 255,
+       "hex": "#87aa64",
+       "name": "muted green",
+       "count": 2,
+       "percent": 3.2,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "AAAAAAAAA",
+      "AACCCAAAA",
+      "AACDDBBAA",
+      "AAABBBBAA",
+      "AAABBBBAA",
+      "AAAAAAAAA",
+      "AAAAAAAAA"
+     ],
+     "grid": "  012345678\n0|AAAAAAAAA\n1|AACCCAAAA\n2|AACDDBBAA\n3|AAABBBBAA\n4|AAABBBBAA\n5|AAAAAAAAA\n6|AAAAAAAAA\n"
+    }
+   }
+  },
+  {
+   "tool": "tex_list_layers",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "index": 0,
+      "name": "Background",
+      "visible": true,
+      "opacity": 1.0,
+      "active": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "tex_editor_status",
+   "args": {},
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Face 1",
+       "kind": "face",
+       "dirty": false,
+       "width": 9,
+       "height": 7,
+       "faceId": 1,
+       "active": true
+      },
+      {
+       "id": "t2",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": false,
+       "width": 4,
+       "height": 4,
+       "active": false
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": true,
+     "faceMaterialId": 1,
+     "faceRegionPx": [
+      0,
+      0,
+      9,
+      7
+     ],
+     "canvas": {
+      "width": 9,
+      "height": 7,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": false,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   },
+   "ignore": [
+    "*faceMaterialId"
+   ]
+  },
+  {
+   "tool": "tex_resize_face_texture",
+   "args": {
+    "width": 9,
+    "height": 7
+   },
+   "answer": {
+    "value": {
+     "width": 9,
+     "height": 7,
+     "layerCount": 1,
+     "activeLayerIndex": 0,
+     "activeLayerName": "Background",
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "tex_resize_face_texture",
+   "args": {
+    "width": 9
+   },
+   "answer": {
+    "error": "Missing required integer argument: height"
+   }
+  },
+  {
+   "tool": "tex_fill",
+   "args": {
+    "color": [
+     20,
+     90,
+     200,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 59,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 1
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 9,
+     "height": 7,
+     "opaquePixels": 63,
+     "transparentPixels": 0,
+     "distinctColors": 1,
+     "legendSize": 1,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 9,
+      "height": 7
+     },
+     "symmetry": {
+      "horizontal": 1.0,
+      "vertical": 1.0
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 63,
+       "percent": 100.0,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "AAAAAAAAA",
+      "AAAAAAAAA",
+      "AAAAAAAAA",
+      "AAAAAAAAA",
+      "AAAAAAAAA",
+      "AAAAAAAAA",
+      "AAAAAAAAA"
+     ],
+     "grid": "  012345678\n0|AAAAAAAAA\n1|AAAAAAAAA\n2|AAAAAAAAA\n3|AAAAAAAAA\n4|AAAAAAAAA\n5|AAAAAAAAA\n6|AAAAAAAAA\n"
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 1
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 9,
+     "height": 7,
+     "opaquePixels": 63,
+     "transparentPixels": 0,
+     "distinctColors": 4,
+     "legendSize": 4,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 9,
+      "height": 7
+     },
+     "symmetry": {
+      "horizontal": 0.786,
+      "vertical": 0.778
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 204,
+       "g": 204,
+       "b": 204,
+       "a": 255,
+       "hex": "#cccccc",
+       "name": "light gray",
+       "count": 47,
+       "percent": 74.6,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 227,
+       "g": 227,
+       "b": 102,
+       "a": 255,
+       "hex": "#e3e366",
+       "name": "yellow",
+       "count": 10,
+       "percent": 15.9,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 4,
+       "percent": 6.3,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 135,
+       "g": 170,
+       "b": 100,
+       "a": 255,
+       "hex": "#87aa64",
+       "name": "muted green",
+       "count": 2,
+       "percent": 3.2,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "AAAAAAAAA",
+      "AACCCAAAA",
+      "AACDDBBAA",
+      "AAABBBBAA",
+      "AAABBBBAA",
+      "AAAAAAAAA",
+      "AAAAAAAAA"
+     ],
+     "grid": "  012345678\n0|AAAAAAAAA\n1|AACCCAAAA\n2|AACDDBBAA\n3|AAABBBBAA\n4|AAABBBBAA\n5|AAAAAAAAA\n6|AAAAAAAAA\n"
+    }
+   }
+  },
+  {
+   "tool": "tex_save_project",
+   "args": {
+    "file_path": "project:face.omt"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/T/face.omt",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "tex_export_png",
+   "args": {
+    "file_path": "project:face.png"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/T/face.png",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "tex_editor_status",
+   "args": {},
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Face 1",
+       "kind": "face",
+       "dirty": false,
+       "width": 9,
+       "height": 7,
+       "faceId": 1,
+       "active": true
+      },
+      {
+       "id": "t2",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": false,
+       "width": 4,
+       "height": 4,
+       "active": false
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": true,
+     "faceMaterialId": 1,
+     "faceRegionPx": [
+      0,
+      0,
+      9,
+      7
+     ],
+     "canvas": {
+      "width": 9,
+      "height": 7,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": false,
+      "canRedo": true
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   },
+   "ignore": [
+    "*faceMaterialId"
+   ]
+  },
+  {
+   "tool": "model_face_create_textures",
+   "args": {
+    "faces": [
+     {
+      "face_id": 3,
+      "width": 8,
+      "height": 6,
+      "color": [
+       200,
+       40,
+       30,
+       255
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": [
+     {
+      "faceId": 3,
+      "materialId": 100,
+      "gpuTextureId": 17,
+      "width": 8,
+      "height": 6,
+      "suggestedWidth": 16,
+      "suggestedHeight": 16
+     }
+    ]
+   },
+   "ignore": [
+    "*.gpuTextureId",
+    "*.materialId",
+    "*.partName"
+   ]
+  },
+  {
+   "tool": "tex_open_editor",
+   "args": {
+    "face_id": 3
+   },
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Face 1",
+       "kind": "face",
+       "dirty": false,
+       "width": 9,
+       "height": 7,
+       "faceId": 1,
+       "active": false
+      },
+      {
+       "id": "t2",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": false,
+       "width": 4,
+       "height": 4,
+       "active": false
+      },
+      {
+       "id": "t3",
+       "title": "Face 3",
+       "kind": "face",
+       "dirty": false,
+       "width": 8,
+       "height": 6,
+       "faceId": 3,
+       "active": true
+      }
+     ],
+     "activeDocument": "t3",
+     "faceRegionActive": true,
+     "faceMaterialId": 100,
+     "faceRegionPx": [
+      0,
+      0,
+      8,
+      6
+     ],
+     "canvas": {
+      "width": 8,
+      "height": 6,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": false,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   },
+   "ignore": [
+    "*faceMaterialId"
+   ]
+  },
+  {
+   "tool": "tex_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 8,
+     "height": 6,
+     "opaquePixels": 48,
+     "transparentPixels": 0,
+     "distinctColors": 1,
+     "legendSize": 1,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 8,
+      "height": 6
+     },
+     "symmetry": {
+      "horizontal": 1.0,
+      "vertical": 1.0
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 48,
+       "percent": 100.0,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "AAAAAAAA",
+      "AAAAAAAA",
+      "AAAAAAAA",
+      "AAAAAAAA",
+      "AAAAAAAA",
+      "AAAAAAAA"
+     ],
+     "grid": "  01234567\n0|AAAAAAAA\n1|AAAAAAAA\n2|AAAAAAAA\n3|AAAAAAAA\n4|AAAAAAAA\n5|AAAAAAAA\n"
+    }
+   }
+  },
+  {
+   "tool": "tex_fill",
+   "args": {
+    "color": [
+     20,
+     90,
+     200,
+     255
+    ],
+    "rect": [
+     0,
+     0,
+     2,
+     2
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 4,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_resize_face_texture",
+   "args": {
+    "width": 2000,
+    "height": 3
+   },
+   "answer": {
+    "value": {
+     "width": 1024,
+     "height": 3,
+     "layerCount": 1,
+     "activeLayerIndex": 0,
+     "activeLayerName": "Background",
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {
+    "face_ids": [
+     3
+    ],
+    "detail": true
+   },
+   "answer": {
+    "value": {
+     "total": 1,
+     "offset": 0,
+     "faces": [
+      {
+       "faceId": 3,
+       "materialId": 100,
+       "materialName": "Face 3",
+       "gpuTextureId": 18,
+       "textureWidth": 1024,
+       "textureHeight": 3,
+       "vertexCount": 4,
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "orientation": "+X",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": true,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "*.gpuTextureId",
+    "*.materialId",
+    "*.partName"
+   ]
+  },
+  {
+   "tool": "model_face_fill",
+   "args": {
+    "face_id": 1,
+    "color": [
+     1,
+     2,
+     3,
+     255
+    ],
+    "rect": [
+     0,
+     0,
+     3,
+     3
+    ]
+   },
+   "answer": {
+    "value": {
+     "faceId": 1,
+     "pixelsChanged": 9,
+     "hasDirty": true
+    }
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {
+    "document": "t1"
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 9,
+     "height": 7,
+     "opaquePixels": 63,
+     "transparentPixels": 0,
+     "distinctColors": 5,
+     "legendSize": 5,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 9,
+      "height": 7
+     },
+     "symmetry": {
+      "horizontal": 0.536,
+      "vertical": 0.519
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 204,
+       "g": 204,
+       "b": 204,
+       "a": 255,
+       "hex": "#cccccc",
+       "name": "light gray",
+       "count": 40,
+       "percent": 63.5,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 227,
+       "g": 227,
+       "b": 102,
+       "a": 255,
+       "hex": "#e3e366",
+       "name": "yellow",
+       "count": 10,
+       "percent": 15.9,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 1,
+       "g": 2,
+       "b": 3,
+       "a": 255,
+       "hex": "#010203",
+       "name": "black",
+       "count": 9,
+       "percent": 14.3,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 135,
+       "g": 170,
+       "b": 100,
+       "a": 255,
+       "hex": "#87aa64",
+       "name": "muted green",
+       "count": 2,
+       "percent": 3.2,
+       "merged": 0
+      },
+      {
+       "glyph": "E",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 2,
+       "percent": 3.2,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "CCCAAAAAA",
+      "CCCEEAAAA",
+      "CCCDDBBAA",
+      "AAABBBBAA",
+      "AAABBBBAA",
+      "AAAAAAAAA",
+      "AAAAAAAAA"
+     ],
+     "grid": "  012345678\n0|CCCAAAAAA\n1|CCCEEAAAA\n2|CCCDDBBAA\n3|AAABBBBAA\n4|AAABBBBAA\n5|AAAAAAAAA\n6|AAAAAAAAA\n"
+    }
+   },
+   "why": "an open texture follows its model here; in Java it kept the pixels it had"
+  },
+  {
+   "tool": "tex_open_editor",
+   "args": {
+    "face_id": 1
+   },
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Face 1",
+       "kind": "face",
+       "dirty": false,
+       "width": 9,
+       "height": 7,
+       "faceId": 1,
+       "active": true
+      },
+      {
+       "id": "t2",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": false,
+       "width": 4,
+       "height": 4,
+       "active": false
+      },
+      {
+       "id": "t3",
+       "title": "Face 3",
+       "kind": "face",
+       "dirty": false,
+       "width": 1024,
+       "height": 3,
+       "faceId": 3,
+       "active": false
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": true,
+     "faceMaterialId": 101,
+     "faceRegionPx": [
+      0,
+      0,
+      9,
+      7
+     ],
+     "canvas": {
+      "width": 9,
+      "height": 7,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": false,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   },
+   "ignore": [
+    "*faceMaterialId"
+   ],
+   "why": "an open texture follows its model here; in Java it kept the pixels it had"
+  },
+  {
+   "tool": "tex_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 9,
+     "height": 7,
+     "opaquePixels": 63,
+     "transparentPixels": 0,
+     "distinctColors": 5,
+     "legendSize": 5,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 9,
+      "height": 7
+     },
+     "symmetry": {
+      "horizontal": 0.536,
+      "vertical": 0.519
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 204,
+       "g": 204,
+       "b": 204,
+       "a": 255,
+       "hex": "#cccccc",
+       "name": "light gray",
+       "count": 40,
+       "percent": 63.5,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 227,
+       "g": 227,
+       "b": 102,
+       "a": 255,
+       "hex": "#e3e366",
+       "name": "yellow",
+       "count": 10,
+       "percent": 15.9,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 1,
+       "g": 2,
+       "b": 3,
+       "a": 255,
+       "hex": "#010203",
+       "name": "black",
+       "count": 9,
+       "percent": 14.3,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 135,
+       "g": 170,
+       "b": 100,
+       "a": 255,
+       "hex": "#87aa64",
+       "name": "muted green",
+       "count": 2,
+       "percent": 3.2,
+       "merged": 0
+      },
+      {
+       "glyph": "E",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 2,
+       "percent": 3.2,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "CCCAAAAAA",
+      "CCCEEAAAA",
+      "CCCDDBBAA",
+      "AAABBBBAA",
+      "AAABBBBAA",
+      "AAAAAAAAA",
+      "AAAAAAAAA"
+     ],
+     "grid": "  012345678\n0|CCCAAAAAA\n1|CCCEEAAAA\n2|CCCDDBBAA\n3|AAABBBBAA\n4|AAABBBBAA\n5|AAAAAAAAA\n6|AAAAAAAAA\n"
+    }
+   },
+   "why": "an open texture follows its model here; in Java it kept the pixels it had"
+  }
+ ]
+}

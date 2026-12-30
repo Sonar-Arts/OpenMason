@@ -42,6 +42,9 @@ public:
     const std::string& problem() const { return problem_; }  // why it does not run
     // False when it does not run.
     bool step(float seconds);
+    // What it would do from its beginning with the same clips and values: the triggers are fired, then come so many steps.
+    // Nothing when it does not run. It stays where it is.
+    std::optional<GraphDebug> rehearse(const std::vector<std::string>& triggers, int steps, float seconds);
 
     std::shared_ptr<const CharacterDocument> character() const { return character_; }  // or null
     std::vector<std::string> model_clips() const;                             // those in the character's model
@@ -65,6 +68,7 @@ public:
 
     // The layers only the character itself sees are on: whatever parameter weighs them is full.
     void set_first_person(bool on);
+    bool first_person() const { return first_person_; }
     // The pose of the last step with those layers, moved by the matrix `base`. False when there is none.
     bool pose_first_person(const float* base, std::vector<float>& skin, std::vector<float>& world) const;
 
@@ -78,6 +82,7 @@ private:
 
     void load_character();
     void build();
+    void start();  // a new instance of what was compiled, with its clips and values
     const cm_clip* clip_for(const std::string& source, std::string& problem);
     void apply(const std::string& parameter);
     void remember_states();

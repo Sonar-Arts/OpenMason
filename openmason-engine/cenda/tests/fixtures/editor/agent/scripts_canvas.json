@@ -1,0 +1,1333 @@
+{
+ "calls": [
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   },
+   "ignore": [
+    "*"
+   ]
+  },
+  {
+   "tool": "model_new",
+   "args": {
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "*"
+   ]
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "local ps = om.parts() for i = 2, #ps do ps[i]:delete() end if ps[1].name ~= 'base' then ps[1]:rename('base') end",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "ignore": [
+    "summary"
+   ]
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "\nom.parts()[1]:rename('base')",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "A part named 'base' already exists",
+      "hint": "pick a unique name; scripts address parts by name",
+      "line": 2
+     }
+    }
+   },
+   "ignore": [
+    "opsTrace.0.part"
+   ]
+  },
+  {
+   "tool": "tex_open_editor",
+   "args": {
+    "width": 12,
+    "height": 10
+   },
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": false,
+       "width": 12,
+       "height": 10,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "canvas": {
+      "width": 12,
+      "height": 10,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": false,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   },
+   "ignore": [
+    "*"
+   ]
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_fill\", \"color\": [10, 20, 30, 255]}, {\"op\": \"canvas_fill\", \"color\": [100, 20, 30, 255], \"rect\": [1, 1, 30, 2]}, {\"op\": \"canvas_add_layer\", \"name\": \"top\"}, {\"op\": \"canvas_rect\", \"rect\": [2, 2, 5, 5], \"color\": [1, 200, 3, 255]}, {\"op\": \"canvas_rect\", \"rect\": [4, 4, 2, 2], \"color\": [1, 2, 200, 100], \"filled\": true}, {\"op\": \"canvas_ellipse\", \"rect\": [6, 1, 6, 8], \"color\": [200, 200, 3, 255]}, {\"op\": \"canvas_ellipse\", \"rect\": [0, 6, 4, 4], \"color\": [9, 9, 9, 255], \"filled\": false}, {\"op\": \"canvas_line\", \"color\": [255, 255, 255, 255], \"from\": [0, 9], \"to\": [11, 3]}, {\"op\": \"canvas_outline\"}, {\"op\": \"canvas_flood\", \"at\": [0, 0], \"color\": [50, 0, 50, 200]}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "for _, l in ipairs(om.canvas.layers()) do print({l.name, l.visible, l.active}) end\nlocal d = om.canvas.describe({layer=-1, hex=true}) print(d.grid) print(table.concat(d.hexRows, \"\\n\"))",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     },
+     "stdout": "[\"Background\",true,false]\n[\"top\",true,true]\n            11\n  012345678901\n0|BBBBBBBBCCEE\n1|BNGGGGGCAACM\n2|BGFFFFFAAAAC\n3|BGFGKCAAAAAD\n4|BGFKJJAAADDA\n5|BGFKJJADDAAA\n6|IHHFFDDAAAAA\n7|HILDDLCAAAAC\n8|HDDHIEECAACE\n9|DHHIEEEECCEE\n\ny0|29042e 29042e 29042e 29042e 29042e 29042e 29042e 29042e 5c5217 5c5217 0a141e 0a141e\ny1|29042e 3d042e 085217 085217 085217 085217 085217 5c5217 c8c803 c8c803 5c5217 64141e\ny2|29042e 085217 01c803 01c803 01c803 01c803 01c803 c8c803 c8c803 c8c803 c8c803 5c5217\ny3|29042e 085217 01c803 085217 080776 5c5217 c8c803 c8c803 c8c803 c8c803 c8c803 ffffff\ny4|29042e 085217 01c803 080776 060d61 060d61 c8c803 c8c803 c8c803 ffffff ffffff c8c803\ny5|29042e 085217 01c803 080776 060d61 060d61 c8c803 ffffff ffffff c8c803 c8c803 c8c803\ny6|0c091a 090909 090909 01c803 01c803 ffffff ffffff c8c803 c8c803 c8c803 c8c803 c8c803\ny7|090909 0c091a 736790 ffffff ffffff 736790 5c5217 c8c803 c8c803 c8c803 c8c803 5c5217\ny8|090909 ffffff ffffff 090909 0c091a 0a141e 0a141e 5c5217 c8c803 c8c803 5c5217 0a141e\ny9|ffffff 090909 090909 0c091a 0a141e 0a141e 0a141e 0a141e 5c5217 5c5217 0a141e 0a141e\n"
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "for _, l in ipairs(om.canvas.layers()) do print({l.name, l.visible, l.active}) end\nlocal d = om.canvas.describe({layer=-1, hex=true}) print(d.grid) print(table.concat(d.hexRows, \"\\n\"))",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     },
+     "stdout": "[\"Background\",true,false]\n[\"top\",true,true]\n            11\n  012345678901\n0|BBBBBBBBCCEE\n1|BNGGGGGCAACM\n2|BGFFFFFAAAAC\n3|BGFGKCAAAAAD\n4|BGFKJJAAADDA\n5|BGFKJJADDAAA\n6|IHHFFDDAAAAA\n7|HILDDLCAAAAC\n8|HDDHIEECAACE\n9|DHHIEEEECCEE\n\ny0|29042e 29042e 29042e 29042e 29042e 29042e 29042e 29042e 5c5217 5c5217 0a141e 0a141e\ny1|29042e 3d042e 085217 085217 085217 085217 085217 5c5217 c8c803 c8c803 5c5217 64141e\ny2|29042e 085217 01c803 01c803 01c803 01c803 01c803 c8c803 c8c803 c8c803 c8c803 5c5217\ny3|29042e 085217 01c803 085217 080776 5c5217 c8c803 c8c803 c8c803 c8c803 c8c803 ffffff\ny4|29042e 085217 01c803 080776 060d61 060d61 c8c803 c8c803 c8c803 ffffff ffffff c8c803\ny5|29042e 085217 01c803 080776 060d61 060d61 c8c803 ffffff ffffff c8c803 c8c803 c8c803\ny6|0c091a 090909 090909 01c803 01c803 ffffff ffffff c8c803 c8c803 c8c803 c8c803 c8c803\ny7|090909 0c091a 736790 ffffff ffffff 736790 5c5217 c8c803 c8c803 c8c803 c8c803 5c5217\ny8|090909 ffffff ffffff 090909 0c091a 0a141e 0a141e 5c5217 c8c803 c8c803 5c5217 0a141e\ny9|ffffff 090909 090909 0c091a 0a141e 0a141e 0a141e 0a141e 5c5217 5c5217 0a141e 0a141e\n"
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "for _, l in ipairs(om.canvas.layers()) do print({l.name, l.visible, l.active}) end\nlocal d = om.canvas.describe({layer=-1, hex=true}) print(d.grid) print(table.concat(d.hexRows, \"\\n\"))",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     },
+     "stdout": "[\"Background\",true,false]\n[\"top\",true,true]\n            11\n  012345678901\n0|BBBBBBBBCCEE\n1|BNGGGGGCAACM\n2|BGFFFFFAAAAC\n3|BGFGKCAAAAAD\n4|BGFKJJAAADDA\n5|BGFKJJADDAAA\n6|IHHFFDDAAAAA\n7|HILDDLCAAAAC\n8|HDDHIEECAACE\n9|DHHIEEEECCEE\n\ny0|29042e 29042e 29042e 29042e 29042e 29042e 29042e 29042e 5c5217 5c5217 0a141e 0a141e\ny1|29042e 3d042e 085217 085217 085217 085217 085217 5c5217 c8c803 c8c803 5c5217 64141e\ny2|29042e 085217 01c803 01c803 01c803 01c803 01c803 c8c803 c8c803 c8c803 c8c803 5c5217\ny3|29042e 085217 01c803 085217 080776 5c5217 c8c803 c8c803 c8c803 c8c803 c8c803 ffffff\ny4|29042e 085217 01c803 080776 060d61 060d61 c8c803 c8c803 c8c803 ffffff ffffff c8c803\ny5|29042e 085217 01c803 080776 060d61 060d61 c8c803 ffffff ffffff c8c803 c8c803 c8c803\ny6|0c091a 090909 090909 01c803 01c803 ffffff ffffff c8c803 c8c803 c8c803 c8c803 c8c803\ny7|090909 0c091a 736790 ffffff ffffff 736790 5c5217 c8c803 c8c803 c8c803 c8c803 5c5217\ny8|090909 ffffff ffffff 090909 0c091a 0a141e 0a141e 5c5217 c8c803 c8c803 5c5217 0a141e\ny9|ffffff 090909 090909 0c091a 0a141e 0a141e 0a141e 0a141e 5c5217 5c5217 0a141e 0a141e\n"
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_noise\", \"generator\": \"value\", \"seed\": 3, \"octaves\": 2}, {\"op\": \"canvas_set_pixels\", \"pixels\": [0, 0, 1, 2, 3, 4, -1, 0, 0, 0, 0, 0]}, {\"op\": \"canvas_duplicate_layer\", \"index\": 0}, {\"op\": \"canvas_set_layer\", \"index\": 1, \"opacity\": 0.5, \"visible\": true, \"name\": \"copy\", \"active\": true}, {\"op\": \"canvas_outline\", \"inside\": true, \"color\": [1, 1, 1, 255]}, {\"op\": \"canvas_move_layer\", \"from\": 2, \"to\": 0}, {\"op\": \"canvas_merge_down\", \"index\": 1}, {\"op\": \"canvas_paint_grid\", \"rows\": [\"AB.A\", \" B\", \"   \", \"A\"], \"legend\": {\"A\": \"#ff0000\", \"B\": \"1,2,3,40\"}, \"x\": 2, \"y\": 1.9, \"clear_dots\": true}, {\"op\": \"canvas_export_png\", \"path\": \"{home}/a.png\"}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     },
+     "files": [
+      "{home}/a.png"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "for _, l in ipairs(om.canvas.layers()) do print({l.name, l.visible, l.active}) end\nlocal d = om.canvas.describe({layer=-1, hex=true}) print(d.grid) print(table.concat(d.hexRows, \"\\n\"))",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     },
+     "stdout": "[\"top\",true,true]\n[\"copy\",true,false]\n            11\n  012345678901\n0|BBBBBBBBBBBB\n1|BCFDGFCCCCCE\n2|BCCDCCCCCCCE\n3|BAHAAAAAAAAB\n4|BAAAAAAAAAAB\n5|BAAAAAAAAAAB\n6|BAAAAAAAAAAB\n7|BAAAAAAAAAAB\n8|BAAAAAAAAAAB\n9|BBBBBBBBBBBB\n\ny0|050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f\ny1|050a0f 64141e b10a0f 57121a94 64141e80 b10a0f 64141e 64141e 64141e 64141e 64141e 320a0f\ny2|050a0f 64141e 64141e 57121a94 64141e 64141e 64141e 64141e 64141e 64141e 64141e 320a0f\ny3|050a0f 0a141e 840a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny4|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny5|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny6|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny7|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny8|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny9|050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f\n"
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "for _, l in ipairs(om.canvas.layers()) do print({l.name, l.visible, l.active}) end\nlocal d = om.canvas.describe({layer=-1, hex=true}) print(d.grid) print(table.concat(d.hexRows, \"\\n\"))",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     },
+     "stdout": "[\"top\",true,true]\n[\"copy\",true,false]\n            11\n  012345678901\n0|BBBBBBBBBBBB\n1|BCFDGFCCCCCE\n2|BCCDCCCCCCCE\n3|BAHAAAAAAAAB\n4|BAAAAAAAAAAB\n5|BAAAAAAAAAAB\n6|BAAAAAAAAAAB\n7|BAAAAAAAAAAB\n8|BAAAAAAAAAAB\n9|BBBBBBBBBBBB\n\ny0|050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f\ny1|050a0f 64141e b10a0f 57121a94 64141e80 b10a0f 64141e 64141e 64141e 64141e 64141e 320a0f\ny2|050a0f 64141e 64141e 57121a94 64141e 64141e 64141e 64141e 64141e 64141e 64141e 320a0f\ny3|050a0f 0a141e 840a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny4|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny5|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny6|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny7|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny8|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny9|050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f\n"
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_fill\", \"color\": [0, 0, 0, 0]}, {\"op\": \"canvas_add_layer\", \"name\": \"gone\"}, {\"op\": \"canvas_remove_layer\", \"index\": 0}, {\"op\": \"create_part\", \"shape\": \"cube\", \"name\": \"gone\"}, {\"op\": \"canvas_export_png\", \"path\": \"{home}/b.png\"}, {\"op\": \"canvas_remove_layer\", \"index\": 9}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "layer index 9 out of range 0-1",
+      "opIndex": 5
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "for _, l in ipairs(om.canvas.layers()) do print({l.name, l.visible, l.active}) end\nlocal d = om.canvas.describe({layer=-1, hex=true}) print(d.grid) print(table.concat(d.hexRows, \"\\n\"))",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     },
+     "stdout": "[\"top\",true,true]\n[\"copy\",true,false]\n            11\n  012345678901\n0|BBBBBBBBBBBB\n1|BCFDGFCCCCCE\n2|BCCDCCCCCCCE\n3|BAHAAAAAAAAB\n4|BAAAAAAAAAAB\n5|BAAAAAAAAAAB\n6|BAAAAAAAAAAB\n7|BAAAAAAAAAAB\n8|BAAAAAAAAAAB\n9|BBBBBBBBBBBB\n\ny0|050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f\ny1|050a0f 64141e b10a0f 57121a94 64141e80 b10a0f 64141e 64141e 64141e 64141e 64141e 320a0f\ny2|050a0f 64141e 64141e 57121a94 64141e 64141e 64141e 64141e 64141e 64141e 64141e 320a0f\ny3|050a0f 0a141e 840a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny4|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny5|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny6|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny7|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny8|050a0f 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 0a141e 050a0f\ny9|050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f 050a0f\n"
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_remove_layer\", \"index\": -1}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "layer index -1 out of range 0-1",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_merge_down\", \"index\": 0}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "layer 0 has nothing below it to merge onto",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_merge_down\", \"index\": 7}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "layer index 7 out of range 0-1",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_set_layer\", \"index\": 0}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "pass at least one of active, visible, name, opacity",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_set_layer\", \"index\": 0, \"opacity\": 2}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "opacity must be in 0..1, got 2.0",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_set_layer\", \"index\": 9, \"name\": \"x\"}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "layer index 9 out of range 0-1",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_move_layer\", \"to\": 9, \"from\": 0}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "layer index 9 out of range 0-1",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_duplicate_layer\", \"index\": 5}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "layer index 5 out of range 0-1",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_export_png\", \"path\": \"rel.png\"}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "relative export path 'rel.png' needs a working directory",
+      "hint": "canvas exports run live — use an absolute path",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_export_png\", \"path\": \"/proc/no/x.png\"}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "Failed to write /proc/no/x.png",
+      "hint": "check the directory exists and is writable"
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_paint_grid\", \"rows\": [\"AQ\"], \"legend\": {\"A\": \"#ff0000\"}}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "Row 0 col 1: glyph 'Q' is not in the legend",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_paint_grid\", \"rows\": [\"A\"], \"legend\": {\"AA\": \"#ff0000\"}}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "Legend keys must be single non-'.' characters: 'AA'",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_paint_grid\", \"rows\": [\"A\"], \"legend\": {\"A\": \"#ff00\"}}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "Bad hex colour: #ff00",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_paint_grid\", \"rows\": [\"A\"], \"legend\": {\"A\": \"1,2\"}}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "Colour must be #rrggbb[aa] or r,g,b[,a]: 1,2",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_paint_grid\", \"rows\": [\"A\"], \"legend\": {\"A\": \"1,b,3\"}}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "For input string: \"b\"",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_paint_grid\", \"rows\": [\"A\"], \"legend\": {\"A\": \"#gggggg\"}}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "For input string: \"ggggggff\" under radix 16",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_paint_grid\", \"rows\": [\"A\"], \"legend\": {\".\": \"#ffffff\"}}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "Legend keys must be single non-'.' characters: '.'",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_paint_grid\", \"rows\": [\" \"], \"legend\": {}}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "rows must be a non-empty list of strings",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_rect\", \"rect\": [0, 0, -1, 2], \"color\": [1, 2, 3, 4]}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "rect must be [x,y,w,h] with positive w and h",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_noise\", \"generator\": \"Q\"}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "Unknown noise generator 'Q'",
+      "hint": "valid: simplex, value, white",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_set_pixels\", \"pixels\": [0, 0, 1, 2, 3, 400]}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "color components must be 0..255, got 400",
+      "opIndex": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_flood\", \"at\": [100, 1], \"color\": [1, 2, 3, 4]}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": "{\"ops\": [{\"op\": \"canvas_fill\", \"color\": [222, 1, 1, 255]}, {\"op\": \"canvas_flood\", \"at\": [2, 2], \"color\": [0, 222, 0, 255]}, {\"op\": \"canvas_noise\", \"generator\": \"white\", \"seed\": 5}]}",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "for _, l in ipairs(om.canvas.layers()) do print({l.name, l.visible, l.active}) end\nlocal d = om.canvas.describe({layer=-1, hex=true}) print(d.grid) print(table.concat(d.hexRows, \"\\n\"))",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     },
+     "stdout": "[\"top\",true,true]\n[\"copy\",true,false]\n            11\n  012345678901\n0|DBPORQNJNJDB\n1|DXTSWUMLMLYB\n2|DXTSWUMLMLYB\n3|DGIEVFCACAHB\n4|DGIEKFCACAHB\n5|DGIEKFCACAHB\n6|DGIEKFCACAHB\n7|DGIEKFCACAHB\n8|DGZEVFCACAHB\n9|DBPORQaJNJDB\n\ny0|378037 2a802a 014001 013301 047304 016601 1d801d 118011 1d801d 118011 378037 2a802a\ny1|378037 5c8939 32490f 323d0f 367d13 32700f 4f892c 43891f 4f892c 43891f 688945 2a802a\ny2|378037 5c8939 32490f 323d0f 367d13 32700f 4f892c 43891f 4f892c 43891f 688945 2a802a\ny3|378037 2f8939 05490f 053d0f 097d13 05700f 22892c 15891f 22892c 15891f 3b8945 2a802a\ny4|378037 2f8939 05490f 053d0f 097c13 05700f 22892c 15891f 22892c 15891f 3b8945 2a802a\ny5|378037 2f8939 05490f 053d0f 097c13 05700f 22892c 15891f 22892c 15891f 3b8945 2a802a\ny6|378037 2f8939 05490f 053d0f 097c13 05700f 22892c 15891f 22892c 15891f 3b8945 2a802a\ny7|378037 2f8939 05490f 053d0f 097c13 05700f 22892c 15891f 22892c 15891f 3b8945 2a802a\ny8|378037 2f8939 054a0f 053d0f 097d13 05700f 22892c 15891f 22892c 15891f 3b8945 2a802a\ny9|378037 2a802a 014001 013301 047304 016601 1e801e 118011 1d801d 118011 378037 2a802a\n"
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "\n\nlocal c=om.canvas\nc.add_layer(\"L\").fill({1,2,3}).fill({4,5,6},{rect={0,0,2,2}}).rect(1,1,4,4,{9,9,9}).rect(1,1,2,2,{9,9,9},{filled=true}).ellipse(4,4,5,5,{7,7,7}).ellipse(4,4,5,5,{8,7,7},{filled=false}).line(0,0,5,5,{1,1,1}).flood(0,9,{3,3,3}).set_pixels({{0,0,{1,1,1}}}):noise(\"white\",{seed=99999999999})\nc.paint_grid({\"..AA..\", \"      \", \".ABBA.\"}, {A=\"#3a2a1a\", B={210,160,90}}, {x=4, y=2}).outline().outline({inside=true,color={1,2,3}}).duplicate_layer(0).move_layer(1,0).merge_down(1).set_layer(0,{active=true,opacity=0.5,name=\"zero\",visible=false}).set_layer(0,{visible=true})\nprint(c.info()) local d=c.describe({layer=-1,tolerance=24,rle=true,hex=true}) print(d.grid) print(table.concat(d.rle,\"|\")..\" \"..table.concat(d.hexRows,\"|\")) print(c.describe({rect={1,1,3,3}}).grid..\" \"..#c.layers()..\" \"..#c.get_region(0,0,2,2).rgba)\nc.export(\"{home}/c.png\"); c.remove_layer(1)\n",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     },
+     "stdout": "{\"width\":12,\"height\":10,\"layerCount\":3,\"activeLayer\":0,\"activeLayerName\":\"zero\"}\n            11\n  012345678901\n0|AAAAAAAAAAAA\n1|AACADBAAAAAA\n2|AACADBBBAAAA\n3|AACADBAAAAAA\n4|AACADBEEBAAA\n5|AACADFAAAAAA\n6|AACADBAAAAAA\n7|AACADBAAAAAA\n8|AACADFAAAAAA\n9|AAAAAAAAAAAA\n\ny0: A@0-11|y1: A@0-1 C@2 A@3 D@4 B@5 A@6-11|y2: A@0-1 C@2 A@3 D@4 B@5-7 A@8-11|y3: A@0-1 C@2 A@3 D@4 B@5 A@6-11|y4: A@0-1 C@2 A@3 D@4 B@5 E@6-7 B@8 A@9-11|y5: A@0-1 C@2 A@3 D@4 F@5 A@6-11|y6: A@0-1 C@2 A@3 D@4 B@5 A@6-11|y7: A@0-1 C@2 A@3 D@4 B@5 A@6-11|y8: A@0-1 C@2 A@3 D@4 F@5 A@6-11|y9: A@0-11 y0|010203 010203 010203 010203 010203 010203 010203 010203 010203 010203 010203 010203|y1|010203 000000 7a7a7a 000000 141414 272727 000000 000000 000000 000000 000000 010203|y2|010203 000000 727272 000000 141414 272727 3a2a1a 3a2a1a 000000 000000 000000 010203|y3|010203 000000 727374 000000 141414 272727 000000 000000 000000 000000 000000 010203|y4|010203 000000 7a7a7a 000000 0c0c0c 3a2a1a d2a05a d2a05a 3a2a1a 000000 000000 010203|y5|010203 000000 747474 000000 131212 252525 000000 000000 000000 000000 000000 010203|y6|010203 000000 747474 000000 131212 2b2b2b 000000 000000 000000 000000 000000 010203|y7|010203 000000 747474 000000 131212 2b2b2b 000000 000000 000000 000000 000000 010203|y8|010203 000000 747474 000000 0e0e0e 2c2b2b 000000 000000 000000 000000 000000 010203|y9|010203 010203 010203 010203 010203 010203 010203 010203 010203 010203 010203 010203\n  123\n1|CBA\n2|CBA\n3|CBA\n 3 16\n",
+     "files": [
+      "{home}/c.png"
+     ]
+    }
+   },
+   "ignore": [
+    "stdout"
+   ]
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "for _, l in ipairs(om.canvas.layers()) do print({l.name, l.visible, l.active}) end\nlocal d = om.canvas.describe({layer=-1, hex=true}) print(d.grid) print(table.concat(d.hexRows, \"\\n\"))",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     },
+     "stdout": "[\"zero\",true,true]\n[\"L\",true,false]\n            11\n  012345678901\n0|BBBBBBBBBBBB\n1|BAJAFGAAAAAB\n2|BAOAFGCCAAAB\n3|BAPAFGAAAAAB\n4|BAJAKCIICAAB\n5|BADAEMAAAAAB\n6|BADAEHAAAAAB\n7|BADAEHAAAAAB\n8|BADALNAAAAAB\n9|BBBBBBBBBBBB\n\ny0|010203 010203 010203 010203 010203 010203 010203 010203 010203 010203 010203 010203\ny1|010203 000000 7a7a7a 000000 141414 272727 000000 000000 000000 000000 000000 010203\ny2|010203 000000 727272 000000 141414 272727 3a2a1a 3a2a1a 000000 000000 000000 010203\ny3|010203 000000 727374 000000 141414 272727 000000 000000 000000 000000 000000 010203\ny4|010203 000000 7a7a7a 000000 0c0c0c 3a2a1a d2a05a d2a05a 3a2a1a 000000 000000 010203\ny5|010203 000000 747474 000000 131212 252525 000000 000000 000000 000000 000000 010203\ny6|010203 000000 747474 000000 131212 2b2b2b 000000 000000 000000 000000 000000 010203\ny7|010203 000000 747474 000000 131212 2b2b2b 000000 000000 000000 000000 000000 010203\ny8|010203 000000 747474 000000 0e0e0e 2c2b2b 000000 000000 000000 000000 000000 010203\ny9|010203 010203 010203 010203 010203 010203 010203 010203 010203 010203 010203 010203\n"
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "\nom.canvas.describe({rect={0,0,50,1}})",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "rect 50x1 at (0,0) exceeds the 12x10 canvas",
+      "line": 2
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "\nom.canvas.describe({layer=9})",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "layer index 9 out of range 0-1",
+      "line": 2
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "\nom.canvas.describe({max_colors=0})",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "max_colors must be in [1, 76]",
+      "line": 2
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "\nom.canvas.get_region(0,0,50,1)",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "region out of bounds: 50x1 at (0,0) on a 12x10 canvas",
+      "line": 2
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "\nom.canvas.set_layer(0)",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "pass at least one of active, visible, name, opacity",
+      "line": 2
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "\nprint(1)",
+    "include_trace": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "base",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     },
+     "stdout": "1\n"
+    }
+   }
+  }
+ ]
+}

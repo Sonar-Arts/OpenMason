@@ -1,0 +1,2318 @@
+{
+ "calls": [
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "value": {
+     "target": [
+      0.0,
+      0.9,
+      0.0
+     ],
+     "distance": 3.5,
+     "yaw": 210.0,
+     "pitch": 8.5944,
+     "mesh": true,
+     "skeleton": true,
+     "hidden_parts": [],
+     "hidden_groups": []
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 0.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "value": {}
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "yaw": 370,
+    "pitch": 100,
+    "fov": 5
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 10.0,
+     "pitch": 89.0,
+     "fov": 20.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "yaw": -190,
+    "pitch": -100,
+    "fov": 500,
+    "arms_follow_look": false
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 170.0,
+     "pitch": -89.0,
+     "fov": 120.0,
+     "arms_follow_look": false
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "yaw": "x"
+   },
+   "answer": {
+    "error": "yaw must be a number"
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "enabled": "x"
+   },
+   "answer": {
+    "error": "enabled must be true or false"
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "enabled": true
+   },
+   "answer": {
+    "value": {
+     "enabled": true,
+     "yaw": 170.0,
+     "pitch": -89.0,
+     "fov": 120.0,
+     "arms_follow_look": false
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "reset": true
+   },
+   "answer": {
+    "value": {
+     "enabled": true,
+     "yaw": 0.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "enabled": false
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 0.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "yaw": 180
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 180.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "yaw": -180,
+    "pitch": 3.25
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 180.0,
+     "pitch": 3.25,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "reset": true
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 0.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animation",
+    "item": "SWORD"
+   },
+   "answer": {
+    "value": {
+     "item": "stonebreak.held:SWORD",
+     "label": "Sword",
+     "socket": "grip_r"
+    }
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animation",
+    "item": "stonebreak.held:STAFF"
+   },
+   "answer": {
+    "value": {
+     "item": "stonebreak.held:STAFF",
+     "label": "Staff",
+     "socket": "grip_r"
+    }
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animation",
+    "item": "NOTHING"
+   },
+   "answer": {
+    "error": "no held item provider knows 'NOTHING'"
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "value": {
+     "item": "stonebreak.held:STAFF",
+     "label": "Staff",
+     "socket": "grip_r"
+    }
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animation",
+    "item": ""
+   },
+   "answer": {
+    "value": {}
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animation",
+    "item": "other:SWORD"
+   },
+   "answer": {
+    "error": "no held item provider knows 'other:SWORD'"
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animation",
+    "list": "x"
+   },
+   "answer": {
+    "error": "list must be true or false"
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation",
+    "target": [
+     1,
+     2,
+     3
+    ],
+    "distance": 0.001,
+    "yaw": -90,
+    "pitch": 100
+   },
+   "answer": {
+    "value": {
+     "target": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "distance": 0.05,
+     "yaw": 270.0,
+     "pitch": 83.0789,
+     "mesh": true,
+     "skeleton": true,
+     "hidden_parts": [],
+     "hidden_groups": []
+    }
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation",
+    "distance": 900,
+    "yaw": 725.5,
+    "pitch": -100
+   },
+   "answer": {
+    "value": {
+     "target": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "distance": 80.0,
+     "yaw": 5.5,
+     "pitch": -83.0789,
+     "mesh": true,
+     "skeleton": true,
+     "hidden_parts": [],
+     "hidden_groups": []
+    }
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation",
+    "frame": true
+   },
+   "answer": {
+    "value": {
+     "target": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "distance": 80.0,
+     "yaw": 5.5,
+     "pitch": -83.0789,
+     "mesh": true,
+     "skeleton": true,
+     "hidden_parts": [],
+     "hidden_groups": []
+    }
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation",
+    "target": [
+     1
+    ]
+   },
+   "answer": {
+    "error": "target must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "error": "nothing is open in the animation tab"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation",
+    "width": 100,
+    "height": 100
+   },
+   "answer": {
+    "error": "nothing is open in the animation tab"
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animgraph"
+   },
+   "answer": {
+    "value": {
+     "target": [
+      0.0,
+      0.9,
+      0.0
+     ],
+     "distance": 3.5,
+     "yaw": 210.0,
+     "pitch": 8.5944
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph"
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 0.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animgraph"
+   },
+   "answer": {
+    "value": {}
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph",
+    "yaw": 370,
+    "pitch": 100,
+    "fov": 5
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 10.0,
+     "pitch": 89.0,
+     "fov": 20.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph",
+    "yaw": -190,
+    "pitch": -100,
+    "fov": 500,
+    "arms_follow_look": false
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 170.0,
+     "pitch": -89.0,
+     "fov": 120.0,
+     "arms_follow_look": false
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph",
+    "yaw": "x"
+   },
+   "answer": {
+    "error": "yaw must be a number"
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph",
+    "enabled": "x"
+   },
+   "answer": {
+    "error": "enabled must be true or false"
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph",
+    "enabled": true
+   },
+   "answer": {
+    "value": {
+     "enabled": true,
+     "yaw": 170.0,
+     "pitch": -89.0,
+     "fov": 120.0,
+     "arms_follow_look": false
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph",
+    "reset": true
+   },
+   "answer": {
+    "value": {
+     "enabled": true,
+     "yaw": 0.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph",
+    "enabled": false
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 0.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph",
+    "yaw": 180
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 180.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph",
+    "yaw": -180,
+    "pitch": 3.25
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 180.0,
+     "pitch": 3.25,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph",
+    "reset": true
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 0.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animgraph",
+    "item": "SWORD"
+   },
+   "answer": {
+    "value": {
+     "item": "stonebreak.held:SWORD",
+     "label": "Sword",
+     "socket": "grip_r"
+    }
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animgraph",
+    "item": "stonebreak.held:STAFF"
+   },
+   "answer": {
+    "value": {
+     "item": "stonebreak.held:STAFF",
+     "label": "Staff",
+     "socket": "grip_r"
+    }
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animgraph",
+    "item": "NOTHING"
+   },
+   "answer": {
+    "error": "no held item provider knows 'NOTHING'"
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animgraph"
+   },
+   "answer": {
+    "value": {
+     "item": "stonebreak.held:STAFF",
+     "label": "Staff",
+     "socket": "grip_r"
+    }
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animgraph",
+    "item": ""
+   },
+   "answer": {
+    "value": {}
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animgraph",
+    "item": "other:SWORD"
+   },
+   "answer": {
+    "error": "no held item provider knows 'other:SWORD'"
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animgraph",
+    "list": "x"
+   },
+   "answer": {
+    "error": "list must be true or false"
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ]
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animgraph",
+    "target": [
+     1,
+     2,
+     3
+    ],
+    "distance": 0.001,
+    "yaw": -90,
+    "pitch": 100
+   },
+   "answer": {
+    "value": {
+     "target": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "distance": 0.05,
+     "yaw": 270.0,
+     "pitch": 83.0789
+    }
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animgraph",
+    "distance": 900,
+    "yaw": 725.5,
+    "pitch": -100
+   },
+   "answer": {
+    "value": {
+     "target": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "distance": 80.0,
+     "yaw": 5.5,
+     "pitch": -83.0789
+    }
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animgraph",
+    "frame": true
+   },
+   "answer": {
+    "value": {
+     "target": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "distance": 80.0,
+     "yaw": 5.5,
+     "pitch": -83.0789
+    }
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animgraph",
+    "target": [
+     1
+    ]
+   },
+   "answer": {
+    "error": "target must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animgraph"
+   },
+   "answer": {
+    "error": "nothing is open in the animgraph tab"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animgraph",
+    "width": 100,
+    "height": 100
+   },
+   "answer": {
+    "error": "nothing is open in the animgraph tab"
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation",
+    "hide_parts": [
+     "a",
+     "a",
+     "b"
+    ],
+    "hide_groups": [
+     "g"
+    ],
+    "mesh": false,
+    "skeleton": false
+   },
+   "answer": {
+    "value": {
+     "target": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "distance": 80.0,
+     "yaw": 5.5,
+     "pitch": -83.0789,
+     "mesh": false,
+     "skeleton": false,
+     "hidden_parts": [
+      "a",
+      "b"
+     ],
+     "hidden_groups": [
+      "g"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation",
+    "hide_parts": [],
+    "hide_groups": [],
+    "mesh": true,
+    "skeleton": true
+   },
+   "answer": {
+    "value": {
+     "target": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "distance": 80.0,
+     "yaw": 5.5,
+     "pitch": -83.0789,
+     "mesh": true,
+     "skeleton": true,
+     "hidden_parts": [],
+     "hidden_groups": []
+    }
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation",
+    "mesh": "x"
+   },
+   "answer": {
+    "error": "mesh must be true or false"
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animgraph",
+    "mesh": true
+   },
+   "answer": {
+    "error": "the animgraph preview takes camera fields only"
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animgraph",
+    "hide_parts": []
+   },
+   "answer": {
+    "error": "the animgraph preview takes camera fields only"
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "scene"
+   },
+   "answer": {
+    "error": "view must be animation or animgraph"
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {},
+   "answer": {
+    "error": "view must be animation or animgraph"
+   }
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": 5
+   },
+   "answer": {
+    "error": "view must be animation or animgraph"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation",
+    "frames": [
+     0
+    ]
+   },
+   "answer": {
+    "error": "the animation tab has no clip timeline"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animgraph",
+    "frames": [
+     0
+    ]
+   },
+   "answer": {
+    "error": "the animgraph tab has no clip timeline"
+   }
+  },
+  {
+   "tool": "char_open",
+   "args": {
+    "model": "{home}/projects/T/Models/goblin.omo"
+   },
+   "answer": {
+    "value": {
+     "name": "goblin",
+     "model": "{home}/projects/T/Models/goblin.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 37,
+     "bones": 16,
+     "mapped": 0,
+     "unmappedRequired": [
+      "hips",
+      "spine",
+      "head",
+      "upper_arm_l",
+      "lower_arm_l",
+      "hand_l",
+      "upper_arm_r",
+      "lower_arm_r",
+      "hand_r",
+      "upper_leg_l",
+      "lower_leg_l",
+      "foot_l",
+      "upper_leg_r",
+      "lower_leg_r",
+      "foot_r"
+     ],
+     "dirty": false,
+     "undo": "",
+     "redo": ""
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "char_auto_map",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "profile": "humanoid",
+     "facing": "-z",
+     "mapped": 15,
+     "matches": [
+      {
+       "confidence": 1.0,
+       "joint": "hips",
+       "role": "hips"
+      },
+      {
+       "confidence": 1.0,
+       "joint": "spine",
+       "role": "spine"
+      },
+      {
+       "confidence": 0.8,
+       "joint": "neck",
+       "role": "head"
+      },
+      {
+       "confidence": 0.8,
+       "joint": "shoulder_l",
+       "role": "upper_arm_l"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "elbow_l",
+       "role": "lower_arm_l"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "wrist_l",
+       "role": "hand_l"
+      },
+      {
+       "confidence": 0.8,
+       "joint": "shoulder_r",
+       "role": "upper_arm_r"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "elbow_r",
+       "role": "lower_arm_r"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "wrist_r",
+       "role": "hand_r"
+      },
+      {
+       "confidence": 0.7,
+       "joint": "hip_l",
+       "role": "upper_leg_l"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "knee_l",
+       "role": "lower_leg_l"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "ankle_l",
+       "role": "foot_l"
+      },
+      {
+       "confidence": 0.7,
+       "joint": "hip_r",
+       "role": "upper_leg_r"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "knee_r",
+       "role": "lower_leg_r"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "ankle_r",
+       "role": "foot_r"
+      }
+     ],
+     "notes": [
+      {
+       "message": "facing -z: from the direction of 2 foot joint(s)",
+       "code": "facing",
+       "severity": "info",
+       "subject": "-z"
+      },
+      {
+       "message": "joint neck maps to required role head instead of optional neck",
+       "code": "promoted",
+       "severity": "info",
+       "subject": "head"
+      },
+      {
+       "message": "joint shoulder_l maps to required role upper_arm_l instead of optional shoulder_l",
+       "code": "promoted",
+       "severity": "info",
+       "subject": "upper_arm_l"
+      },
+      {
+       "message": "joint shoulder_r maps to required role upper_arm_r instead of optional shoulder_r",
+       "code": "promoted",
+       "severity": "info",
+       "subject": "upper_arm_r"
+      }
+     ],
+     "unmappedRequired": [],
+     "errors": 0,
+     "dirty": true
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "char_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Characters/goblin.omchar",
+     "promptedUser": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "char_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Clips/Walking.omanim",
+    "model": "{home}/projects/T/Characters/goblin.omchar"
+   },
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Clips/Walking.omanim",
+     "model": "goblin",
+     "character": true,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Walking",
+      "fps": 30.0,
+      "duration": 0.8,
+      "loop": true,
+      "trivial": true,
+      "clipLayer": {
+       "present": true,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id1>",
+          "name": "body",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id2>",
+          "name": "head",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id3>",
+          "name": "upper_arm_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id4>",
+          "name": "upper_arm_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id5>",
+          "name": "forearm_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id6>",
+          "name": "forearm_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id7>",
+          "name": "hand_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id8>",
+          "name": "hand_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id9>",
+          "name": "thigh_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id10>",
+          "name": "thigh_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id11>",
+          "name": "shin_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id12>",
+          "name": "shin_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "value": {
+     "target": [
+      0.0,
+      1.0497,
+      -0.1475
+     ],
+     "distance": 3.9853,
+     "yaw": 5.5,
+     "pitch": -83.0789,
+     "mesh": true,
+     "skeleton": true,
+     "hidden_parts": [],
+     "hidden_groups": [],
+     "parts": [
+      "body",
+      "loincloth",
+      "head",
+      "snout",
+      "brow",
+      "eye_l",
+      "eye_r",
+      "ear_l",
+      "ear_r",
+      "upper_arm_l",
+      "upper_arm_r",
+      "forearm_l",
+      "forearm_r",
+      "hand_l",
+      "hand_r",
+      "thigh_l",
+      "thigh_r",
+      "shin_l",
+      "shin_r",
+      "foot_l",
+      "foot_r"
+     ],
+     "groups": [],
+     "time": 0.0,
+     "duration": 0.8,
+     "fps": 30.0
+    }
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "seek",
+    "time": 0.4
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "time": 0.4,
+     "playing": false,
+     "fkOnly": false,
+     "inPlace": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation",
+    "yaw": 150,
+    "pitch": 10
+   },
+   "answer": {
+    "value": {
+     "target": [
+      0.0,
+      1.0497,
+      -0.1475
+     ],
+     "distance": 3.9853,
+     "yaw": 150.0,
+     "pitch": 10.0,
+     "mesh": true,
+     "skeleton": true,
+     "hidden_parts": [],
+     "hidden_groups": [],
+     "parts": [
+      "body",
+      "loincloth",
+      "head",
+      "snout",
+      "brow",
+      "eye_l",
+      "eye_r",
+      "ear_l",
+      "ear_r",
+      "upper_arm_l",
+      "upper_arm_r",
+      "forearm_l",
+      "forearm_r",
+      "hand_l",
+      "hand_r",
+      "thigh_l",
+      "thigh_r",
+      "shin_l",
+      "shin_r",
+      "foot_l",
+      "foot_r"
+     ],
+     "groups": [],
+     "time": 0.4,
+     "duration": 0.8,
+     "fps": 30.0
+    }
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation",
+    "width": 300,
+    "height": 400
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animation",
+    "item": "SWORD"
+   },
+   "answer": {
+    "value": {
+     "item": "stonebreak.held:SB_Sword",
+     "label": "Sword",
+     "socket": "grip_r",
+     "problem": "The model has no socket grip_r"
+    }
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ],
+   "why": "in the words of the C++ editor (HeldItems)"
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation",
+    "hide_parts": [
+     "head",
+     "nopart"
+    ],
+    "hide_groups": [
+     "nogroup"
+    ]
+   },
+   "answer": {
+    "value": {
+     "target": [
+      0.0,
+      1.0497,
+      -0.1475
+     ],
+     "distance": 3.9853,
+     "yaw": 150.0,
+     "pitch": 10.0,
+     "mesh": true,
+     "skeleton": true,
+     "hidden_parts": [
+      "head",
+      "nopart"
+     ],
+     "hidden_groups": [
+      "nogroup"
+     ],
+     "parts": [
+      "body",
+      "loincloth",
+      "head",
+      "snout",
+      "brow",
+      "eye_l",
+      "eye_r",
+      "ear_l",
+      "ear_r",
+      "upper_arm_l",
+      "upper_arm_r",
+      "forearm_l",
+      "forearm_r",
+      "hand_l",
+      "hand_r",
+      "thigh_l",
+      "thigh_r",
+      "shin_l",
+      "shin_r",
+      "foot_l",
+      "foot_r"
+     ],
+     "groups": [],
+     "unknown": [
+      "part nopart",
+      "group nogroup"
+     ],
+     "time": 0.4,
+     "duration": 0.8,
+     "fps": 30.0
+    }
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation",
+    "hide_parts": [],
+    "hide_groups": [],
+    "frame": true
+   },
+   "answer": {
+    "value": {
+     "target": [
+      0.0,
+      1.0497,
+      -0.1475
+     ],
+     "distance": 3.9853,
+     "yaw": 150.0,
+     "pitch": 10.0,
+     "mesh": true,
+     "skeleton": true,
+     "hidden_parts": [],
+     "hidden_groups": [],
+     "parts": [
+      "body",
+      "loincloth",
+      "head",
+      "snout",
+      "brow",
+      "eye_l",
+      "eye_r",
+      "ear_l",
+      "ear_r",
+      "upper_arm_l",
+      "upper_arm_r",
+      "forearm_l",
+      "forearm_r",
+      "hand_l",
+      "hand_r",
+      "thigh_l",
+      "thigh_r",
+      "shin_l",
+      "shin_r",
+      "foot_l",
+      "foot_r"
+     ],
+     "groups": [],
+     "time": 0.4,
+     "duration": 0.8,
+     "fps": 30.0
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "enabled": true
+   },
+   "answer": {
+    "value": {
+     "enabled": true,
+     "yaw": 0.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "yaw": 30,
+    "pitch": -20,
+    "arms_follow_look": false
+   },
+   "answer": {
+    "value": {
+     "enabled": true,
+     "yaw": 30.0,
+     "pitch": -20.0,
+     "fov": 70.0,
+     "arms_follow_look": false
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "enabled": false
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 30.0,
+     "pitch": -20.0,
+     "fov": 70.0,
+     "arms_follow_look": false
+    }
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation",
+    "times": []
+   },
+   "answer": {
+    "error": "1-64 frames per sheet"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation",
+    "frames": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60,
+     61,
+     62,
+     63,
+     64
+    ]
+   },
+   "answer": {
+    "error": "1-64 frames per sheet"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation",
+    "frames": [
+     0,
+     5,
+     10,
+     100
+    ],
+    "width": 100,
+    "height": 80
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation",
+    "times": [
+     0.1,
+     0.2,
+     0.3
+    ],
+    "columns": 1,
+    "width": 160,
+    "height": 90
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation",
+    "times": [
+     0,
+     0.25
+    ],
+    "columns": 9,
+    "max_size": 500
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "value": {
+     "target": [
+      0.0,
+      1.0497,
+      -0.1475
+     ],
+     "distance": 3.9853,
+     "yaw": 150.0,
+     "pitch": 10.0,
+     "mesh": true,
+     "skeleton": true,
+     "hidden_parts": [],
+     "hidden_groups": [],
+     "parts": [
+      "body",
+      "loincloth",
+      "head",
+      "snout",
+      "brow",
+      "eye_l",
+      "eye_r",
+      "ear_l",
+      "ear_r",
+      "upper_arm_l",
+      "upper_arm_r",
+      "forearm_l",
+      "forearm_r",
+      "hand_l",
+      "hand_r",
+      "thigh_l",
+      "thigh_r",
+      "shin_l",
+      "shin_r",
+      "foot_l",
+      "foot_r"
+     ],
+     "groups": [],
+     "time": 0.4,
+     "duration": 0.8,
+     "fps": 30.0
+    }
+   }
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Animations/shapes.omanim",
+    "model": "{home}/projects/T/Models/cube.omo",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Animations/shapes.omanim",
+     "model": "cube",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "New Clip",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "modelRef": "../Models/cube.omo",
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": [
+         {
+          "name": "Smile",
+          "keys": [
+           [
+            0.0,
+            0.0
+           ],
+           [
+            0.7,
+            0.75
+           ]
+          ]
+         },
+         {
+          "name": "Frown",
+          "keys": [
+           [
+            0.2,
+            0.4
+           ]
+          ]
+         }
+        ]
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "value": {
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "distance": 5.0178,
+     "yaw": 150.0,
+     "pitch": 10.0,
+     "mesh": true,
+     "skeleton": true,
+     "hidden_parts": [],
+     "hidden_groups": [],
+     "parts": [
+      "Cube"
+     ],
+     "groups": [],
+     "time": 0.0,
+     "duration": 1.0,
+     "fps": 30.0
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "enabled": true
+   },
+   "answer": {
+    "value": {
+     "enabled": true,
+     "yaw": 30.0,
+     "pitch": -20.0,
+     "fov": 70.0,
+     "arms_follow_look": false,
+     "problem": "first person: cc_char_eyes_point: no eyes socket, eye roles or head role"
+    }
+   },
+   "why": "Java puts the name of its binding, 'eyesPoint', before what the engine says"
+  },
+  {
+   "tool": "anim_close",
+   "args": {
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "value": {
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "distance": 5.0178,
+     "yaw": 150.0,
+     "pitch": 10.0,
+     "mesh": true,
+     "skeleton": true,
+     "hidden_parts": [],
+     "hidden_groups": []
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animation",
+    "enabled": false
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 30.0,
+     "pitch": -20.0,
+     "fov": 70.0,
+     "arms_follow_look": false
+    }
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "error": "nothing is open in the animation tab"
+   }
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "{home}/projects/T/Graphs/new.omanimgraph"
+   },
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "file": "{home}/projects/T/Graphs/new.omanimgraph",
+     "nodes": 0,
+     "errors": 2,
+     "valid": false,
+     "dirty": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animgraph"
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph",
+    "enabled": true
+   },
+   "answer": {
+    "value": {
+     "enabled": true,
+     "yaw": 0.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true,
+     "problem": "no preview"
+    }
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph",
+    "enabled": false
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 0.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "{home}/projects/T/Graphs/preview.omanimgraph",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "file": "{home}/projects/T/Graphs/preview.omanimgraph",
+     "nodes": 9,
+     "errors": 0,
+     "valid": true,
+     "dirty": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animgraph"
+   },
+   "answer": {
+    "value": {
+     "target": [
+      0.0,
+      1.0497,
+      -0.1475
+     ],
+     "distance": 3.9853,
+     "yaw": 5.5,
+     "pitch": -83.0789
+    }
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animgraph"
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animgraph",
+    "yaw": 150,
+    "pitch": 20
+   },
+   "answer": {
+    "value": {
+     "target": [
+      0.0,
+      1.0497,
+      -0.1475
+     ],
+     "distance": 3.9853,
+     "yaw": 150.0,
+     "pitch": 20.0
+    }
+   }
+  },
+  {
+   "tool": "viewport_held",
+   "args": {
+    "view": "animgraph",
+    "item": "SWORD"
+   },
+   "answer": {
+    "value": {
+     "item": "stonebreak.held:SB_Sword",
+     "label": "Sword",
+     "socket": "grip_r",
+     "problem": "The model has no socket grip_r"
+    }
+   },
+   "ignore": [
+    "item",
+    "items*"
+   ],
+   "why": "in the words of the C++ editor (HeldItems)"
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph",
+    "enabled": true
+   },
+   "answer": {
+    "value": {
+     "enabled": true,
+     "yaw": 0.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animgraph"
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "viewport_eyes",
+   "args": {
+    "view": "animgraph",
+    "enabled": false
+   },
+   "answer": {
+    "value": {
+     "enabled": false,
+     "yaw": 0.0,
+     "pitch": 0.0,
+     "fov": 70.0,
+     "arms_follow_look": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animgraph",
+    "width": 64
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animgraph"
+   },
+   "answer": {
+    "error": "nothing is open in the animgraph tab"
+   }
+  },
+  {
+   "tool": "viewport_preview",
+   "args": {
+    "view": "animgraph"
+   },
+   "answer": {
+    "value": {
+     "target": [
+      0.0,
+      1.0497,
+      -0.1475
+     ],
+     "distance": 3.9853,
+     "yaw": 150.0,
+     "pitch": 20.0
+    }
+   }
+  }
+ ]
+}

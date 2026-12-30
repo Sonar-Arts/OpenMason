@@ -1,0 +1,2689 @@
+{
+ "calls": [
+  {
+   "tool": "project_open",
+   "args": {
+    "project": "T/T.omp",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T.omp",
+     "name": "T",
+     "target": "stonebreak"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {
+    "what": "models"
+   },
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {
+    "what": "nothing"
+   },
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "scene_get",
+   "args": {
+    "id_or_name": "x"
+   },
+   "answer": {
+    "error": "No scene instance 'x'. Known: []"
+   }
+  },
+  {
+   "tool": "scene_get",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "scene_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "canUndo": false,
+     "undone": ""
+    }
+   }
+  },
+  {
+   "tool": "scene_redo",
+   "args": {},
+   "answer": {
+    "value": {
+     "canRedo": false,
+     "redone": ""
+    }
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: omo_path"
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T/none.omo"
+   },
+   "answer": {
+    "error": "No such .omo file: {home}/projects/T/T/none.omo"
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "{home}/none.omo"
+   },
+   "answer": {
+    "error": "No such .omo file: {home}/none.omo"
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T/broken.omo"
+   },
+   "answer": {
+    "error": "Cannot load model {home}/projects/T/T/broken.omo: not a zip archive: not a ZIP archive"
+   },
+   "why": "what is wrong with the file is said in other words"
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T"
+   },
+   "answer": {
+    "error": "No such .omo file: {home}/projects/T/T"
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T/parts.omo",
+    "position": [
+     1,
+     2
+    ]
+   },
+   "answer": {
+    "error": "position must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T/parts.omo"
+   },
+   "answer": {
+    "value": {
+     "id": "<id1>",
+     "name": "parts",
+     "modelId": "<id2>",
+     "modelName": "parts.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": true
+    }
+   },
+   "keep": {
+    "a": "id"
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 1,
+     "modelCount": 1,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id1>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Place parts"
+    }
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "parts",
+      "modelId": "<id2>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {
+    "what": "models"
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "<id2>",
+      "sourceName": "parts.omo",
+      "path": "{home}/projects/T/T/parts.omo",
+      "status": "REFERENCED",
+      "instanceCount": 1
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T/parts.omo",
+    "position": [
+     1.5,
+     0,
+     -2.25
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "parts 2",
+     "modelId": "<id4>",
+     "modelName": "parts.omo",
+     "position": {
+      "x": 1.5,
+      "y": 0.0,
+      "z": -2.25
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": true
+    }
+   },
+   "keep": {
+    "b": "id"
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "parts",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id3>",
+      "name": "parts 2",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 1.5,
+       "y": 0.0,
+       "z": -2.25
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {
+    "what": "models"
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "<id2>",
+      "sourceName": "parts.omo",
+      "path": "{home}/projects/T/T/parts.omo",
+      "status": "REFERENCED",
+      "instanceCount": 2
+     },
+     {
+      "id": "<id4>",
+      "sourceName": "parts.omo",
+      "path": "{home}/projects/T/T/parts.omo",
+      "status": "REFERENCED",
+      "instanceCount": 2
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "{project}/rigged.omo",
+    "name": "Hero",
+    "rotation": [
+     10,
+     725,
+     -30
+    ],
+    "scale": [
+     0.1,
+     2,
+     -1
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "Hero",
+     "modelId": "<id6>",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 10.0,
+      "y": 725.0,
+      "z": -30.0
+     },
+     "scale": {
+      "x": 0.1,
+      "y": 2.0,
+      "z": -1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": true
+    }
+   },
+   "keep": {
+    "h": "id"
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T/Sub/Well two.OMO",
+    "name": "  Hero  "
+   },
+   "answer": {
+    "value": {
+     "id": "<id7>",
+     "name": "  Hero  ",
+     "modelId": "<id8>",
+     "modelName": "Well two.OMO",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": true
+    }
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T/Sub/Well two.OMO"
+   },
+   "answer": {
+    "value": {
+     "id": "<id9>",
+     "name": "Well two",
+     "modelId": "<id10>",
+     "modelName": "Well two.OMO",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": true
+    }
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T/Sub/Well two.OMO",
+    "name": "Hero"
+   },
+   "answer": {
+    "value": {
+     "id": "<id11>",
+     "name": "Hero 2",
+     "modelId": "<id12>",
+     "modelName": "Well two.OMO",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": true
+    }
+   },
+   "keep": {
+    "h2": "id"
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "parts",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id3>",
+      "name": "parts 2",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 1.5,
+       "y": 0.0,
+       "z": -2.25
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id5>",
+      "name": "Hero",
+      "modelId": "<id6>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 10.0,
+       "y": 725.0,
+       "z": -30.0
+      },
+      "scale": {
+       "x": 0.1,
+       "y": 2.0,
+       "z": -1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id7>",
+      "name": "  Hero  ",
+      "modelId": "<id12>",
+      "modelName": "Well two.OMO",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id9>",
+      "name": "Well two",
+      "modelId": "<id12>",
+      "modelName": "Well two.OMO",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id11>",
+      "name": "Hero 2",
+      "modelId": "<id12>",
+      "modelName": "Well two.OMO",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {
+    "what": "models"
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "<id2>",
+      "sourceName": "parts.omo",
+      "path": "{home}/projects/T/T/parts.omo",
+      "status": "REFERENCED",
+      "instanceCount": 2
+     },
+     {
+      "id": "<id4>",
+      "sourceName": "parts.omo",
+      "path": "{home}/projects/T/T/parts.omo",
+      "status": "REFERENCED",
+      "instanceCount": 2
+     },
+     {
+      "id": "<id6>",
+      "sourceName": "rigged.omo",
+      "path": "{home}/projects/T/T/rigged.omo",
+      "status": "REFERENCED",
+      "instanceCount": 1
+     },
+     {
+      "id": "<id8>",
+      "sourceName": "Well two.OMO",
+      "path": "{home}/projects/T/T/Sub/Well two.OMO",
+      "status": "REFERENCED",
+      "instanceCount": 3
+     },
+     {
+      "id": "<id10>",
+      "sourceName": "Well two.OMO",
+      "path": "{home}/projects/T/T/Sub/Well two.OMO",
+      "status": "REFERENCED",
+      "instanceCount": 3
+     },
+     {
+      "id": "<id12>",
+      "sourceName": "Well two.OMO",
+      "path": "{home}/projects/T/T/Sub/Well two.OMO",
+      "status": "REFERENCED",
+      "instanceCount": 3
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 6,
+     "modelCount": 6,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id11>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Place Hero 2"
+    }
+   }
+  },
+  {
+   "tool": "scene_get",
+   "args": {
+    "id_or_name": "$b"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "parts 2",
+     "modelId": "<id4>",
+     "modelName": "parts.omo",
+     "position": {
+      "x": 1.5,
+      "y": 0.0,
+      "z": -2.25
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_get",
+   "args": {
+    "id_or_name": "Hero"
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "Hero",
+     "modelId": "<id6>",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 10.0,
+      "y": 725.0,
+      "z": -30.0
+     },
+     "scale": {
+      "x": 0.1,
+      "y": 2.0,
+      "z": -1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_get",
+   "args": {
+    "id_or_name": "hero"
+   },
+   "answer": {
+    "error": "No scene instance 'hero'. Known: [parts (<id1>), parts 2 (<id3>), Hero (<id5>),   Hero   (<id7>), Well two (<id9>), Hero 2 (<id11>)]"
+   }
+  },
+  {
+   "tool": "scene_get",
+   "args": {
+    "id_or_name": "  "
+   },
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "scene_set_properties",
+   "args": {
+    "id_or_name": "Hero",
+    "name": " parts "
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "parts",
+     "modelId": "<id6>",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 10.0,
+      "y": 725.0,
+      "z": -30.0
+     },
+     "scale": {
+      "x": 0.1,
+      "y": 2.0,
+      "z": -1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_set_properties",
+   "args": {
+    "id_or_name": "parts",
+    "visible": false
+   },
+   "answer": {
+    "error": "Instance name 'parts' is ambiguous — use the id"
+   }
+  },
+  {
+   "tool": "scene_set_properties",
+   "args": {
+    "id_or_name": "$h",
+    "visible": false
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "parts",
+     "modelId": "<id6>",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 10.0,
+      "y": 725.0,
+      "z": -30.0
+     },
+     "scale": {
+      "x": 0.1,
+      "y": 2.0,
+      "z": -1.0
+     },
+     "visible": false,
+     "locked": false,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_set_properties",
+   "args": {
+    "id_or_name": "$h",
+    "name": "Hero",
+    "visible": true,
+    "locked": true
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "Hero",
+     "modelId": "<id6>",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 10.0,
+      "y": 725.0,
+      "z": -30.0
+     },
+     "scale": {
+      "x": 0.1,
+      "y": 2.0,
+      "z": -1.0
+     },
+     "visible": true,
+     "locked": true,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 6,
+     "modelCount": 6,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id11>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Lock Instance"
+    }
+   }
+  },
+  {
+   "tool": "scene_set_properties",
+   "args": {
+    "id_or_name": "$h",
+    "visible": "no"
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "Hero",
+     "modelId": "<id6>",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 10.0,
+      "y": 725.0,
+      "z": -30.0
+     },
+     "scale": {
+      "x": 0.1,
+      "y": 2.0,
+      "z": -1.0
+     },
+     "visible": false,
+     "locked": true,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_set_properties",
+   "args": {
+    "id_or_name": "$h",
+    "visible": "true"
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "Hero",
+     "modelId": "<id6>",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 10.0,
+      "y": 725.0,
+      "z": -30.0
+     },
+     "scale": {
+      "x": 0.1,
+      "y": 2.0,
+      "z": -1.0
+     },
+     "visible": true,
+     "locked": true,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_set_properties",
+   "args": {
+    "id_or_name": "$h",
+    "visible": 1
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "Hero",
+     "modelId": "<id6>",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 10.0,
+      "y": 725.0,
+      "z": -30.0
+     },
+     "scale": {
+      "x": 0.1,
+      "y": 2.0,
+      "z": -1.0
+     },
+     "visible": true,
+     "locked": true,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_set_properties",
+   "args": {
+    "id_or_name": "$h"
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "Hero",
+     "modelId": "<id6>",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 10.0,
+      "y": 725.0,
+      "z": -30.0
+     },
+     "scale": {
+      "x": 0.1,
+      "y": 2.0,
+      "z": -1.0
+     },
+     "visible": true,
+     "locked": true,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_set_properties",
+   "args": {
+    "id_or_name": "Hero",
+    "name": "  "
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "Hero",
+     "modelId": "<id6>",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 10.0,
+      "y": 725.0,
+      "z": -30.0
+     },
+     "scale": {
+      "x": 0.1,
+      "y": 2.0,
+      "z": -1.0
+     },
+     "visible": true,
+     "locked": true,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_set_properties",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "scene_set_properties",
+   "args": {
+    "id_or_name": "none",
+    "locked": true
+   },
+   "answer": {
+    "error": "No scene instance 'none'. Known: [parts (<id1>), parts 2 (<id3>), Hero (<id5>),   Hero   (<id7>), Well two (<id9>), Hero 2 (<id11>)]"
+   }
+  },
+  {
+   "tool": "scene_set_transform",
+   "args": {
+    "id_or_name": "Hero",
+    "position": [
+     1,
+     1,
+     1
+    ]
+   },
+   "answer": {
+    "error": "Instance 'Hero' is locked"
+   }
+  },
+  {
+   "tool": "scene_set_transform",
+   "args": {
+    "id_or_name": "parts 2",
+    "position": [
+     1,
+     1,
+     1
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "parts 2",
+     "modelId": "<id4>",
+     "modelName": "parts.omo",
+     "position": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_set_transform",
+   "args": {
+    "id_or_name": "parts 2",
+    "rotation": [
+     0,
+     370,
+     0
+    ],
+    "scale": [
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "parts 2",
+     "modelId": "<id4>",
+     "modelName": "parts.omo",
+     "position": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 370.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_set_transform",
+   "args": {
+    "id_or_name": "parts 2",
+    "rotation": [
+     0,
+     370,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "parts 2",
+     "modelId": "<id4>",
+     "modelName": "parts.omo",
+     "position": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 370.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_set_transform",
+   "args": {
+    "id_or_name": "parts 2"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "parts 2",
+     "modelId": "<id4>",
+     "modelName": "parts.omo",
+     "position": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 370.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_set_transform",
+   "args": {
+    "id_or_name": "parts 2",
+    "scale": [
+     1
+    ]
+   },
+   "answer": {
+    "error": "scale must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 6,
+     "modelCount": 6,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id11>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Transform parts 2"
+    }
+   }
+  },
+  {
+   "tool": "scene_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "canUndo": true,
+     "undone": "Transform parts 2"
+    }
+   }
+  },
+  {
+   "tool": "scene_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "canUndo": true,
+     "undone": "Transform parts 2"
+    }
+   }
+  },
+  {
+   "tool": "scene_get",
+   "args": {
+    "id_or_name": "parts 2"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "parts 2",
+     "modelId": "<id4>",
+     "modelName": "parts.omo",
+     "position": {
+      "x": 1.5,
+      "y": 0.0,
+      "z": -2.25
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_redo",
+   "args": {},
+   "answer": {
+    "value": {
+     "canRedo": true,
+     "redone": "Transform parts 2"
+    }
+   }
+  },
+  {
+   "tool": "scene_get",
+   "args": {
+    "id_or_name": "parts 2"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "parts 2",
+     "modelId": "<id4>",
+     "modelName": "parts.omo",
+     "position": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 6,
+     "modelCount": 6,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id11>"
+     ],
+     "canUndo": true,
+     "canRedo": true,
+     "undoDescription": "Transform parts 2",
+     "redoDescription": "Transform parts 2"
+    }
+   }
+  },
+  {
+   "tool": "scene_select",
+   "args": {
+    "ids_or_names": [
+     "$b",
+     "Hero"
+    ]
+   },
+   "answer": {
+    "value": [
+     "<id3>",
+     "<id5>"
+    ]
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 6,
+     "modelCount": 6,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id3>",
+      "<id5>"
+     ],
+     "canUndo": true,
+     "canRedo": true,
+     "undoDescription": "Transform parts 2",
+     "redoDescription": "Transform parts 2"
+    }
+   }
+  },
+  {
+   "tool": "scene_select",
+   "args": {
+    "ids_or_names": [
+     "Hero",
+     "$b",
+     "Hero"
+    ]
+   },
+   "answer": {
+    "value": [
+     "<id3>"
+    ]
+   }
+  },
+  {
+   "tool": "scene_select",
+   "args": {
+    "ids_or_names": [
+     "$b",
+     "nobody"
+    ]
+   },
+   "answer": {
+    "error": "No scene instance 'nobody'. Known: [parts (<id1>), parts 2 (<id3>), Hero (<id5>),   Hero   (<id7>), Well two (<id9>), Hero 2 (<id11>)]"
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 6,
+     "modelCount": 6,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id3>"
+     ],
+     "canUndo": true,
+     "canRedo": true,
+     "undoDescription": "Transform parts 2",
+     "redoDescription": "Transform parts 2"
+    }
+   }
+  },
+  {
+   "tool": "scene_select",
+   "args": {
+    "ids_or_names": "Hero"
+   },
+   "answer": {
+    "error": "ids_or_names must be a string array"
+   }
+  },
+  {
+   "tool": "scene_select",
+   "args": {
+    "ids_or_names": []
+   },
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "scene_select",
+   "args": {},
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 6,
+     "modelCount": 6,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": true,
+     "canRedo": true,
+     "undoDescription": "Transform parts 2",
+     "redoDescription": "Transform parts 2"
+    }
+   }
+  },
+  {
+   "tool": "scene_duplicate",
+   "args": {
+    "ids_or_names": [
+     "Hero"
+    ]
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "<id13>",
+      "name": "Hero 3",
+      "modelId": "<id6>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 1.0,
+       "y": 0.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 10.0,
+       "y": 725.0,
+       "z": -30.0
+      },
+      "scale": {
+       "x": 0.1,
+       "y": 2.0,
+       "z": -1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_duplicate",
+   "args": {
+    "ids_or_names": [
+     "$b",
+     "Hero",
+     "$a"
+    ]
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "<id14>",
+      "name": "parts 3",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 1.0,
+       "y": 0.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": true
+     },
+     {
+      "id": "<id15>",
+      "name": "parts 2 2",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 2.0,
+       "y": 1.0,
+       "z": 2.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": true
+     },
+     {
+      "id": "<id16>",
+      "name": "Hero 4",
+      "modelId": "<id6>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 1.0,
+       "y": 0.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 10.0,
+       "y": 725.0,
+       "z": -30.0
+      },
+      "scale": {
+       "x": 0.1,
+       "y": 2.0,
+       "z": -1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_duplicate",
+   "args": {
+    "ids_or_names": []
+   },
+   "answer": {
+    "error": "at least one instance id or name is required"
+   }
+  },
+  {
+   "tool": "scene_duplicate",
+   "args": {
+    "ids_or_names": [
+     "$b",
+     "$b"
+    ]
+   },
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "scene_duplicate",
+   "args": {
+    "ids_or_names": [
+     "zz"
+    ]
+   },
+   "answer": {
+    "error": "No scene instance 'zz'. Known: [parts (<id1>), parts 2 (<id3>), Hero (<id5>),   Hero   (<id7>), Well two (<id9>), Hero 2 (<id11>), Hero 3 (<id13>), parts 3 (<id14>), parts 2 2 (<id15>), Hero 4 (<id16>)]"
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "parts",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id3>",
+      "name": "parts 2",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id5>",
+      "name": "Hero",
+      "modelId": "<id6>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 10.0,
+       "y": 725.0,
+       "z": -30.0
+      },
+      "scale": {
+       "x": 0.1,
+       "y": 2.0,
+       "z": -1.0
+      },
+      "visible": true,
+      "locked": true,
+      "selected": false
+     },
+     {
+      "id": "<id7>",
+      "name": "  Hero  ",
+      "modelId": "<id12>",
+      "modelName": "Well two.OMO",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id9>",
+      "name": "Well two",
+      "modelId": "<id12>",
+      "modelName": "Well two.OMO",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id11>",
+      "name": "Hero 2",
+      "modelId": "<id12>",
+      "modelName": "Well two.OMO",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id13>",
+      "name": "Hero 3",
+      "modelId": "<id6>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 1.0,
+       "y": 0.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 10.0,
+       "y": 725.0,
+       "z": -30.0
+      },
+      "scale": {
+       "x": 0.1,
+       "y": 2.0,
+       "z": -1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id14>",
+      "name": "parts 3",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 1.0,
+       "y": 0.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id15>",
+      "name": "parts 2 2",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 2.0,
+       "y": 1.0,
+       "z": 2.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id16>",
+      "name": "Hero 4",
+      "modelId": "<id6>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 1.0,
+       "y": 0.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 10.0,
+       "y": 725.0,
+       "z": -30.0
+      },
+      "scale": {
+       "x": 0.1,
+       "y": 2.0,
+       "z": -1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 10,
+     "modelCount": 6,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Duplicate Instances"
+    }
+   }
+  },
+  {
+   "tool": "scene_delete",
+   "args": {
+    "ids_or_names": [
+     "Hero"
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 10,
+     "modelCount": 6,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id5>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Duplicate Instances"
+    }
+   }
+  },
+  {
+   "tool": "scene_delete",
+   "args": {
+    "ids_or_names": [
+     "$b",
+     "Hero",
+     "$a"
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 8,
+     "modelCount": 6,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id5>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Delete Instances"
+    }
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id5>",
+      "name": "Hero",
+      "modelId": "<id6>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 10.0,
+       "y": 725.0,
+       "z": -30.0
+      },
+      "scale": {
+       "x": 0.1,
+       "y": 2.0,
+       "z": -1.0
+      },
+      "visible": true,
+      "locked": true,
+      "selected": true
+     },
+     {
+      "id": "<id7>",
+      "name": "  Hero  ",
+      "modelId": "<id12>",
+      "modelName": "Well two.OMO",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id9>",
+      "name": "Well two",
+      "modelId": "<id12>",
+      "modelName": "Well two.OMO",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id11>",
+      "name": "Hero 2",
+      "modelId": "<id12>",
+      "modelName": "Well two.OMO",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id13>",
+      "name": "Hero 3",
+      "modelId": "<id6>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 1.0,
+       "y": 0.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 10.0,
+       "y": 725.0,
+       "z": -30.0
+      },
+      "scale": {
+       "x": 0.1,
+       "y": 2.0,
+       "z": -1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id14>",
+      "name": "parts 3",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 1.0,
+       "y": 0.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id15>",
+      "name": "parts 2 2",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 2.0,
+       "y": 1.0,
+       "z": 2.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id16>",
+      "name": "Hero 4",
+      "modelId": "<id6>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 1.0,
+       "y": 0.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 10.0,
+       "y": 725.0,
+       "z": -30.0
+      },
+      "scale": {
+       "x": 0.1,
+       "y": 2.0,
+       "z": -1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "canUndo": true,
+     "undone": "Delete Instances"
+    }
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "parts",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id3>",
+      "name": "parts 2",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id5>",
+      "name": "Hero",
+      "modelId": "<id6>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 10.0,
+       "y": 725.0,
+       "z": -30.0
+      },
+      "scale": {
+       "x": 0.1,
+       "y": 2.0,
+       "z": -1.0
+      },
+      "visible": true,
+      "locked": true,
+      "selected": true
+     },
+     {
+      "id": "<id7>",
+      "name": "  Hero  ",
+      "modelId": "<id12>",
+      "modelName": "Well two.OMO",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id9>",
+      "name": "Well two",
+      "modelId": "<id12>",
+      "modelName": "Well two.OMO",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id11>",
+      "name": "Hero 2",
+      "modelId": "<id12>",
+      "modelName": "Well two.OMO",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id13>",
+      "name": "Hero 3",
+      "modelId": "<id6>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 1.0,
+       "y": 0.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 10.0,
+       "y": 725.0,
+       "z": -30.0
+      },
+      "scale": {
+       "x": 0.1,
+       "y": 2.0,
+       "z": -1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id14>",
+      "name": "parts 3",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 1.0,
+       "y": 0.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id15>",
+      "name": "parts 2 2",
+      "modelId": "<id4>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 2.0,
+       "y": 1.0,
+       "z": 2.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id16>",
+      "name": "Hero 4",
+      "modelId": "<id6>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 1.0,
+       "y": 0.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 10.0,
+       "y": 725.0,
+       "z": -30.0
+      },
+      "scale": {
+       "x": 0.1,
+       "y": 2.0,
+       "z": -1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 10,
+     "modelCount": 6,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id5>"
+     ],
+     "canUndo": true,
+     "canRedo": true,
+     "undoDescription": "Duplicate Instances",
+     "redoDescription": "Delete Instances"
+    }
+   }
+  },
+  {
+   "tool": "scene_redo",
+   "args": {},
+   "answer": {
+    "value": {
+     "canRedo": false,
+     "redone": "Delete Instances"
+    }
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 8,
+     "modelCount": 6,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id5>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Delete Instances"
+    }
+   }
+  },
+  {
+   "tool": "scene_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "canUndo": true,
+     "undone": "Delete Instances"
+    }
+   }
+  },
+  {
+   "tool": "scene_delete",
+   "args": {
+    "ids_or_names": [
+     "$h2"
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "tool": "scene_delete",
+   "args": {},
+   "answer": {
+    "error": "at least one instance id or name is required"
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 9,
+     "modelCount": 6,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Delete Hero 2"
+    }
+   }
+  },
+  {
+   "tool": "scene_focus",
+   "args": {
+    "id_or_name": "$b"
+   },
+   "answer": {
+    "value": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": true,
+     "instanceCount": 9,
+     "modelCount": 6,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id3>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Delete Hero 2"
+    }
+   }
+  },
+  {
+   "tool": "scene_focus",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "tool": "scene_focus",
+   "args": {
+    "id_or_name": "nope"
+   },
+   "answer": {
+    "error": "No scene instance 'nope'. Known: [parts (<id1>), parts 2 (<id3>), Hero (<id5>),   Hero   (<id7>), Well two (<id9>), Hero 3 (<id13>), parts 3 (<id14>), parts 2 2 (<id15>), Hero 4 (<id16>)]"
+   }
+  },
+  {
+   "tool": "scene_focus",
+   "args": {
+    "id_or_name": " "
+   },
+   "answer": {
+    "value": {
+     "ok": true
+    }
+   }
+  }
+ ]
+}

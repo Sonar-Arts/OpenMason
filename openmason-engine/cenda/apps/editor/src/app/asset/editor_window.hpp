@@ -18,6 +18,8 @@ public:
     void ask_for_file();
     // Shows it once nothing unsaved is in the way. False with the reason when that went wrong at once.
     bool open(const fs::path& file, std::string* error);
+    bool replace(const fs::path& file, std::string* error) { return load(file, error); }  // what is open is lost
+    void show();
     void close();
     void draw();
     bool in_front() const { return static_cast<bool>(in_front_); }
@@ -31,7 +33,6 @@ public:
 private:
     using Change = std::function<void(asset::AssetState&)>;
     bool load(const fs::path& file, std::string* error);
-    void show();
     // One step to undo; steps with the same key in a row are one for as long as a widget is held.
     void edit(const std::string& label, const std::string& key, const Change& change) { document_->edit(label, key, change); }
     // For what was picked in a dialog: the same, if that document is still the open one.

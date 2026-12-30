@@ -59,6 +59,13 @@ public:
     asset::AssetExport* exporting(std::string_view file_type) const;  // null: that window is shut
     asset::ObjectIndex& objects();
 
+    // For agents.
+    asset::Forms* forms();  // null: the scripts of the plugins do not run
+    std::shared_ptr<asset::AssetDocument> open_document(std::string_view file_type) const;
+    bool replace(const fs::path& file, std::string* error);  // open(), without a question: somebody gave leave to lose what is there
+    void show(std::string_view file_type);
+    void files_changed();  // some of the game's were written
+
 private:
     struct Impl;
     std::unique_ptr<Impl> impl_;

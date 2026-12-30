@@ -176,29 +176,57 @@ void GraphPreview::build() {
     try {
         compiled_ = graph_.compile();
         if (!compiled_) throw std::runtime_error(cg_last_error());
-        instance_.reset(cg_instance_create(compiled_.get(), character_->rig(), character_->definition(), nullptr));
-        if (!instance_) throw std::runtime_error(cg_last_error());
-        for (int i = 0; i < cg_graph_slot_count(compiled_.get()); ++i) {
-            const std::string slot = cg_graph_slot_name(compiled_.get(), i);
-            const auto chosen = seen_->clips.find(slot);
-            if (chosen == seen_->clips.end()) continue;
-            std::int32_t dropped = 0;
-            const cm_clip* clip = clip_for(chosen->second, trouble_[slot]);
-            if (clip) checked(cg_instance_bind_slot(instance_.get(), i, clip, &dropped));
-            dropped_[slot] = dropped;
-            if (dropped > 0) trouble_[slot] = std::to_string(dropped) + " tracks are for roles the character does not have";
-        }
-        for (int i = 0; i < cg_graph_param_count(compiled_.get()); ++i) {
-            const char* name = nullptr;
-            checked(cg_graph_param_get(compiled_.get(), i, &name, nullptr));
-            apply(name);
-        }
+        start();
     } catch (const std::exception& e) {
         problem_ = e.what();
         instance_.reset();
         return;
     }
     return_to_states();
+}
+
+void GraphPreview::start() {
+    instance_.reset(cg_instance_create(compiled_.get(), character_->rig(), character_->definition(), nullptr));
+    if (!instance_) throw std::runtime_error(cg_last_error());
+    for (int i = 0; i < cg_graph_slot_count(compiled_.get()); ++i) {
+        const std::string slot = cg_graph_slot_name(compiled_.get(), i);
+        const auto chosen = seen_->clips.find(slot);
+        if (chosen == seen_->clips.end()) continue;
+        std::int32_t dropped = 0;
+        const cm_clip* clip = clip_for(chosen->second, trouble_[slot]);
+        if (clip) checked(cg_instance_bind_slot(instance_.get(), i, clip, &dropped));
+        dropped_[slot] = dropped;
+        if (dropped > 0) trouble_[slot] = std::to_string(dropped) + " tracks are for roles the character does not have";
+    }
+    for (int i = 0; i < cg_graph_param_count(compiled_.get()); ++i) {
+        const char* name = nullptr;
+        checked(cg_graph_param_get(compiled_.get(), i, &name, nullptr));
+        apply(name);
+    }
+}
+
+std::optional<GraphDebug> GraphPreview::rehearse(const std::vector<std::string>& triggers, int steps, float seconds) {
+    if (!instance_) return std::nullopt;
+    auto instance = std::move(instance_);
+    auto skin = skin_, world = world_;
+    const float time = std::exchange(time_, 0.f);
+    const bool stepped = stepped_;
+    std::optional<GraphDebug> out;
+    std::string failed;
+    try {
+        start();
+        for (const std::string& t : triggers) fire(t);
+        for (int i = 0; i < steps && evaluate(seconds); ++i) time_ += seconds;
+        if (instance_) out = debug();
+        else failed = std::exchange(problem_, {});
+    } catch (const std::exception& e) {
+        failed = e.what();
+    }
+    instance_ = std::move(instance);
+    skin_ = std::move(skin), world_ = std::move(world);
+    time_ = time, stepped_ = stepped;
+    if (!out) throw std::runtime_error(failed);
+    return out;
 }
 
 void GraphPreview::return_to_states() {

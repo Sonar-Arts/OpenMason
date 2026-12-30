@@ -34,13 +34,14 @@ struct AssetExport {
     // Throws std::runtime_error, saying why.
     std::string bytes(Forms& forms) const;
 
+    std::string clips_problem() const;  // that move parts their model does not have; "" = none
+
 private:
     bool uses_states() const;                // where they have content of their own only when that is switched on
     // The form with the rows' names, and with the sections in the manifest. strict: throws when a script fails to write one.
     AssetState settled(Forms& forms, bool strict = false) const;
     std::string states_problem() const;
     std::string variants_problem() const;
-    std::string clips_problem() const;  // that move parts their model does not have
 };
 
 std::string qualified(const GameTarget* target, const std::string& name);                         // "oak_planks" -> "mygame:oak_planks"

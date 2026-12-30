@@ -198,6 +198,7 @@ Imported import_model(const fs::path& file, const ImportOptions& options) {
     out.materials = static_cast<int>(counts.materials);
     out.shape_keys = static_cast<int>(counts.morphs);
     out.vertex_groups = static_cast<int>(counts.vertex_groups);
+    out.max_influences = static_cast<int>(counts.max_influences);
 
     const std::int32_t clip_count = co_import_result_clip_count(result.get());
     if (clip_count < 0) import_failed();

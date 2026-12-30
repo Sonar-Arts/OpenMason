@@ -154,4 +154,28 @@ void AssetEditors::show_tab(std::string_view file_type, std::string_view title) 
 
 asset::ObjectIndex& AssetEditors::objects() { return impl_->services.objects; }
 
+asset::Forms* AssetEditors::forms() { return impl_->services.forms.get(); }
+
+std::shared_ptr<asset::AssetDocument> AssetEditors::open_document(std::string_view file_type) const {
+    const EditorWindow* const w = impl_->editor(file_type);
+    return w ? w->document() : nullptr;
+}
+
+bool AssetEditors::replace(const fs::path& file, std::string* error) {
+    const FileType* const type = impl_->services.known.type_of(file);
+    EditorWindow* const w = type ? impl_->editor(type->id) : nullptr;
+    if (w) return w->replace(file, error);
+    if (error) *error = "it is no asset";
+    return false;
+}
+
+void AssetEditors::show(std::string_view file_type) {
+    if (EditorWindow* const w = impl_->editor(file_type)) w->show();
+}
+
+void AssetEditors::files_changed() {
+    impl_->services.objects.refresh();
+    impl_->services.around.on_file();
+}
+
 }  // namespace mason::editor

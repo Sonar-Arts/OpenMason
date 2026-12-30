@@ -3,7 +3,7 @@
 The shell of OpenMason #7: window, docking, project hub, preferences, plugin host, and the first workspace, a model viewer; and
 what every editing workspace needs (#199): documents, undo, saving, picking, gizmos, the project browser. Workspaces
 are ported one by one (#8), and the Java editor (`openmason-tool`) loses each that is here: so far Character (#202), Animation Graph (#203),
-Animation (#204), the mesh tools (#205), Rigging (#206), the scene viewer (#207), the Texture Editor (#208), Particles (#209), the UI workspace (#210) and the asset containers of games (#211). It stays the one for the tools of agents (#9). Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
+Animation (#204), the mesh tools (#205), Rigging (#206), the scene viewer (#207), the Texture Editor (#208), Particles (#209), the UI workspace (#210) and the asset containers of games (#211). It has no part left that is not here but for the start of the program and the hub (#10). Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
 
 ```
 cmake --preset editor && cmake --build --preset editor --parallel 6
@@ -23,6 +23,8 @@ only the core is built.
 | `src/paint` | a texture being painted: pixels, masks, layers, selections, the tools and what they move, noise, palettes, `.omt` documents | core, the engine |
 | `src/fx` | an FX system being edited: `.omfx` documents, graphs of modules, the timeline, how it plays, presets, games' containers and what is exported, the FX a project knows | core, plugin, the engine |
 | `src/uidoc` | a UI document being edited: its tree, commands and history, files and recovery, the project's assets, how it runs in a preview, what a game's plugin says about its UI, the operations of agents | core, plugin, the engine |
+| `src/script` | scripts for agents and for `openmason --script`: the commands, the JSON op batch (the format that stays), Lua's `om` module over them (interim), a run as one step, the library | core, model, paint, uidoc, agent |
+| `src/assistant` | the assistant: conversations and their files, the server of a language model, what is sent to it, tools and who may run them, libalex | agent, core |
 | `src/view` | camera, viewport (the engine's own passes and shaders), a model being edited and its marks, picking, gizmo, points to drag, a character's joints and sockets, its own eyes, the geometry of a canvas | model, OpenGL |
 | `src/app` | window, ImGui, workspaces, save prompts, project browser, hub, viewer, models, import, node canvas, characters, graphs, animations, textures, particles, preferences; `app/uidoc` the panels of the UI workspace | everything |
 
@@ -59,7 +61,7 @@ Agreed on (2026-12-28), for the whole editor:
 - "Open Model..." lists every file type the editor opens, and "Save Model" is named after what is in front ("Save Character").
 - The blank model is called "New Model", has no texture, and is unsaved only once it was edited. Java's is "Untitled Block", gray, and unsaved from the start.
 - The menus are Java's (`Editor::draw_file_menu` and its neighbours), entry for entry. Entries of parts that are not ported come with them:
-  "Edit Stats Overlay", "Scripting Editor" and "Assistant" have no part here yet. Not in Java: "Viewer" in Tools, and
+  "Edit Stats Overlay" has no part here yet. Not in Java: "Viewer" in Tools, and
   "Load from Java Editor" in Layout. **A command goes into no menu by itself**: it has a key and a line in the preferences. Nothing stands in a menu greyed out for another workspace.
 
 ## An editing workspace
@@ -117,7 +119,7 @@ keys in files of its own.
 Dialogs: `begin_dialog`, then the content, then `DialogButtons` (`app/ui.hpp`), which has the Java editor's sizes, order and keys.
 
 Different from the Java editor:
-- No page "Assistant": nothing here reads it yet. "Common" has a section "Display" more: display scaling (agreed on) and VSync.
+- "Common" has a section "Display" more: display scaling (agreed on) and VSync.
 - Not in the Java editor: "Browse..." beside the projects folder, and a filter over the keybinds, by name or key.
 - Keybinds: one section a workspace, and "Global" for what works in all of them, such as Undo, Open and Save. J, F and X can be chosen here, so they are not among the fixed controls. Every key
   can be captured, arrows too. "Reassign" leaves the other command without a key, as its text says; there it went back to its default, and both had the same one.
@@ -463,6 +465,72 @@ Different from the Java editor:
 - Sprites get their mesh with every save and export (agreed on; there an agent's tool made it), and "Neighbour Shapes" offers the states as they are now (agreed on; there those of the last save).
 - Two messages of the sound preview have "-" where Java showed a broken character for a dash. Fields have no limit of 64 to 1024 characters.
 
+## Agents
+
+`Agents` (`app/agent`) is what language models have of the editor: tools behind an MCP server at `http://127.0.0.1:7878/mcp` (`--mcp-port`, 0 for none; `--mcp-tools all` lists every tool from the start). The Java editor
+and this one cannot both have the port: whoever starts second has no server and says so in the log.
+
+- **The contract is data**: `agent/tools/<group>.json` has each tool's name, description and schema as they were in the Java editor, `agent/guide` and `agent/knowledge` what `describe_api` and `knowledge` say. `ToolGroup::handle` gives a tool
+  its function; one without stops the start, and `editor_agent_server` counts them. A change of a name is a change of the contract.
+- **Tools run on threads of the server.** What is open belongs to the editor's: `MainThread::run` does it there, between two frames. A tool that waits for an answer of somebody waits on its own thread.
+- **Desks** (`agent/*_desk.hpp`) are the workspaces as tools see them; `app/agent/*_desk.cpp` has the real ones, tests have some without a window. The logic is in `src/agent` and calls the documents that the workspaces edit: a tool call is one step
+  in the same history, and somebody sees it. Only the `fx_*` tools have documents of their own, as in Java.
+- **Files** go through `FileWriter`: the open project, the game's resources and `~/.openmason/exports`, nothing else, and the policy of the preferences says when the Save Sheet asks. What closes unsaved work asks too (`confirm`).
+- **Scripts** (`src/script`) are Lua (`run_lua_script`), which is interim, or batches of operations as JSON (`run_model_ops`), which stay. `openmason --script x.lua --out x.omo` runs one without a window. Python is gone; `describe_api {topic: "scripting"}`
+  says how to translate one. "Scripting Editor" in Tools has the same library and the same runs.
+- **Parity**: `tests/fixtures/editor/agent` holds calls with the Java editor's answers; the `editor_agent_*` tests make them again without a window, in seconds. An answer with a "why" is this editor's own, for a difference below. Never record the others from here.
+
+Different from the Java editor's tools:
+- A model has one history: the domains model, bone, skin, morph and attach of `undo` step the same one. The block there is at the start is called "New Model".
+- `*_open`, `*_new` and `model_import` open beside what is there and ask nobody, since nothing is lost; `discard:true` closes what is in front first. A file that is open already comes to the front with its edits.
+- What was changed or undone back to what was saved is not unsaved.
+- `*_save` in place refuses for clips, graphs, characters, textures and scenes when another program changed the file, until it gets `overwrite:true`.
+- While somebody drags or paints, a tool that would edit the same thing answers "busy".
+- An edit that is refused changes nothing at all: Java kept half of a geometry, or lost the shown value of a shape key.
+- Previews that an agent drives stand still between its calls, also where somebody sees them, until that somebody clicks, scrolls or types there.
+- `viewport_capture` draws the model at the size its view had last. The gizmo in the picture is this editor's.
+- Items in a hand go by their files (`stonebreak.held:SB_Sword`); the old names work.
+- Scripts: hidden parts keep their geometry in the file; a run that changes nothing is no step; text after the end of a JSON batch is an error.
+- glTF and OBJ files cannot be opened as characters; import them as a model.
+- The Save Sheet's "Choose Different..." is the editor's own file dialog. In the Scripting window the questions come up inside it; in Java they were behind it, where nobody saw them. The summary of a model is counted out there, where Java printed
+  addresses of memory.
+
+### Agents and a game's objects
+
+A plugin names the tools (`agentTools`, contract 1.7) and says for each which operation it is: `src/agent/asset_tools` has them, over the containers the tool is about. `asset_catalog` finds an object by its id or file, `asset_digest` reads
+the model or picture in it, `asset_lens` tells about them, `asset_exports`, `asset_drafts` and `asset_meshes` write. Words of a game are not in there: names come from the containers' descriptions, and what a game's data looks like to an
+agent is told by its scripts (`mason.agent`, beside the forms), whose results the operations send on. Stonebreak's say what the Java tools said, call by call (`tests/editor_agent_assets_test.cpp`).
+
+Different from the Java tools:
+- What they called a draft, which nobody saw, is the document in the window. `*_editor_set` is one step to undo; setting what is there already is none and leaves the file saved. What nobody edited is saved as it was read, not written anew.
+- An export does not take the place of something unsaved in the window; the answer says so.
+- `asset_open` opens its copy beside the other models and asks nobody.
+- A sprite gets its mesh with the export.
+
+## The assistant
+
+`assistant::Assistant` (`src/assistant`) sends what somebody writes to a language model (any server with OpenAI's API: `/models`, streamed `/chat/completions`), runs the tools it calls and shows it what
+they gave, until it is done. It uses the tool box of the MCP server and has a thread of its own. Its panel (`app/assistant`) is in the Model workspace, its page in the preferences.
+- Settings (`assistant.properties`) and chats (`chats/*.json`) below `~/.openmason` are the Java editor's, in its format: both read what the other wrote.
+- Which model a server has is asked, never set. `ModelInfo` says how much some of them can hold; "Context override" counts for others.
+- What a tool may do without a question goes by its name (`kind_of`): one nobody knows counts as one that changes something.
+- `https://` endpoints need OpenSSL when the editor is built (`cmake/MasonHttp.cmake`); without it the panel says so.
+- `knowledge_search` is there when libalex is (`assistant/libalex.hpp`), from the start of the editor on.
+- Its words are painted by Skia's text layout (`mp_paragraph_*` in `mason/paint.h`) on the CPU, as in Java; fenced code and tools are ImGui's, and so ASCII. ICU is left out: where lines may end is in `native/paint/src/text_breaks.cpp`,
+  compared with ICU. On Linux an emoji or a Chinese letter comes from the font Fontconfig names, when that library is there.
+- Pictures: the panel in 29 states, narrow and wide too, and its page, at one size in both editors. The words differ by one or two steps of 255 at the edges of letters; a few letters of ImGui's by more.
+
+Kept as Java has it, though it looks odd: below 400 pixels "New Chat" covers the context meter; "Stop" ends an answer or declines a question, but not a tool that runs; after
+"New Chat" the old turn goes on until its answer ends; when the rounds of tools are used up it says that it asks for a summary, and does not; what was unfolded stays so for the message at that place of the next chat.
+
+Different from the Java editor:
+- Every chat has its own file. There one that was opened or compacted while an answer was written could be overwritten with the other.
+- The panel keeps following an answer until somebody scrolls up; there a piece that came while a frame was drawn could stop it.
+- "-" where Java showed a broken character for a dash, twice.
+- A new model is called "New Model", also in what the assistant is told. Reasons of the network are in other words, and a server that is gone has one (there "null").
+- With another UI density everything in the panel grows, as elsewhere here; there indents and buttons stayed as they were and "History" was cut off.
+- "Full Screen Viewport" hides Rigging too, but the assistant as little as there.
+
 ## A canvas of nodes
 
 `NodeCanvas` (`app/node_canvas.hpp`) is for the graphs of animations and particles. It takes a `Picture` each frame and tells what
@@ -477,7 +545,7 @@ The behaviour graphs of UI documents have a canvas of their own over the same ge
 different (links that cannot be chosen, Alt to unlink, groups that are chosen as one, comment frames, pins with types and values, a palette where a link ends in nothing,
 menus at the press of the button, what the debugger shows), so that a common one would be two in one file.
 
-Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs`, `editor_animations`, `editor_meshes`, `editor_scenes`, `editor_textures`, `editor_fx`, `editor_fx_export`, `editor_uidoc_*` and `editor_asset_*` need no window and
-run everywhere; `editor_ui_*` (shell, hub, documents, browser, picking, characters, graphs, animations, models, rigging, scenes, textures, texture_panels, texture_color, texture_faces, particles, uidoc_*, asset_*) work the real windows without a desktop and are skipped where there
+Tests: `ctest --preset release -R editor`. `editor_core`, `editor_plugins`, `editor_models`, `editor_characters`, `editor_graphs`, `editor_animations`, `editor_meshes`, `editor_scenes`, `editor_textures`, `editor_fx`, `editor_fx_export`, `editor_uidoc_*`, `editor_asset_*` and `editor_agent_*` need no window and
+run everywhere; `editor_ui_*` (shell, hub, documents, browser, picking, characters, graphs, animations, models, rigging, scenes, assistant, textures, texture_panels, texture_color, texture_faces, particles, uidoc_*, asset_*) work the real windows without a desktop and are skipped where there
 is no OpenGL. Most of them (all but hub, documents, browser, picking and scenes) are too slow for CI, which draws without a GPU: they are labelled `data`, and
 `ctest --preset release-data -R editor_ui` runs them. So is `editor_asset_every_file`, which saves every object of the game there is a copy of.

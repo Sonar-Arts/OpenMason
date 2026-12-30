@@ -157,7 +157,7 @@ void Viewport::render(int width, int height, const Camera& camera, std::span<con
         std::ranges::copy(view, v.view);
         std::ranges::copy(projection, v.projection);
         check(mdd_draw(lines_.get(), shapes_.get(), &v, pass_.get()), "lines", mdd_last_error());
-        mdd_advance(shapes_.get(), 0);
+        mdd_advance(shapes_.get(), options.seconds);
     }
     for (const Scene& s : scenes) {
         if (s.rig.empty()) continue;
@@ -262,6 +262,10 @@ Pickable Viewport::posed(const Scene& scene, const std::vector<bool>* parts) con
         const bool shows = parts && i < parts->size() ? (*parts)[i] : a.parts[i].visible;
         if (shows) p.parts[i / 64] |= std::uint64_t{1} << (i % 64);
     }
+    if (!scene.hidden.empty()) {
+        p.mask = mmd_plan_mask(scene.model->plan_.get(), scene.hidden.data(), static_cast<std::int32_t>(scene.hidden.size()), nullptr, 0);
+        check(p.mask, "vertex groups", mmd_last_error());
+    }
     return p;
 }
 
@@ -276,6 +280,7 @@ mmd_draw Viewport::draw_of(const Scene& scene, const Pickable& p) {
     d.model = p.placed.data();
     d.parts = p.parts.data();
     d.part_words = static_cast<int>(p.parts.size());
+    d.mask = p.mask;
     if (!scene.shapes.empty()) {
         d.weights = scene.shapes.data();
         d.weight_count = static_cast<int>(scene.shapes.size());

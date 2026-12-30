@@ -141,7 +141,7 @@ float BothMasks::coverage(int x, int y) const {
 SelectionPtr Selection::rectangle(int x0, int y0, int x1, int y1) {
     auto s = std::make_shared<Selection>();
     s->bounds_ = {std::min(x0, x1), std::min(y0, y1), std::abs(x1 - x0) + 1, std::abs(y1 - y0) + 1};
-    s->count_ = s->bounds_.w * s->bounds_.h;
+    s->count_ = static_cast<int>(std::min<std::int64_t>(std::int64_t{s->bounds_.w} * s->bounds_.h, std::numeric_limits<int>::max()));
     return s;
 }
 
@@ -251,7 +251,22 @@ void Surface::paint(int x, int y, Color c, float coverage) const {
 
 // ---- Shapes for scripts
 
-int draw_ellipse(const Writer& write, const Box& in, Color c, bool filled) {
+namespace {
+
+// Where two boxes meet: from, and the first beyond.
+struct Part {
+    int x, y, right, bottom;
+};
+Part part_of(const Box& a, const Box& b) {
+    const auto end = [](int from, int size, int other, int other_size) {
+        return static_cast<int>(std::min(std::int64_t{from} + size, std::int64_t{other} + other_size));
+    };
+    return {std::max(a.x, b.x), std::max(a.y, b.y), end(a.x, a.w, b.x, b.w), end(a.y, a.h, b.y, b.h)};
+}
+
+}  // namespace
+
+int draw_ellipse_on(const Box& canvas, const Writer& write, const Box& in, Color c, bool filled) {
     if (in.w <= 0 || in.h <= 0) return 0;
     const double rx = in.w / 2.0, ry = in.h / 2.0, cx = in.x + rx, cy = in.y + ry;
     const auto inside = [&](int x, int y) {
@@ -259,8 +274,9 @@ int draw_ellipse(const Writer& write, const Box& in, Color c, bool filled) {
         return nx * nx + ny * ny <= 1.0;
     };
     int changed = 0;
-    for (int y = in.y; y < in.y + in.h; ++y) {
-        for (int x = in.x; x < in.x + in.w; ++x) {
+    const Part part = part_of(in, canvas);
+    for (int y = part.y; y < part.bottom; ++y) {
+        for (int x = part.x; x < part.right; ++x) {
             if (!inside(x, y)) continue;
             if (!filled && inside(x + 1, y) && inside(x - 1, y) && inside(x, y + 1) && inside(x, y - 1)) continue;
             changed += write(x, y, c);
@@ -269,15 +285,20 @@ int draw_ellipse(const Writer& write, const Box& in, Color c, bool filled) {
     return changed;
 }
 
-int draw_rectangle(const Writer& write, const Box& at, Color c, bool filled) {
+int draw_rectangle_on(const Box& canvas, const Writer& write, const Box& at, Color c, bool filled) {
     int changed = 0;
-    for (int y = at.y; y < at.y + at.h; ++y) {
-        for (int x = at.x; x < at.x + at.w; ++x) {
-            if (filled || x == at.x || y == at.y || x == at.x + at.w - 1 || y == at.y + at.h - 1) changed += write(x, y, c);
+    const Part part = part_of(at, canvas);
+    const std::int64_t right = std::int64_t{at.x} + at.w - 1, bottom = std::int64_t{at.y} + at.h - 1;
+    for (int y = part.y; y < part.bottom; ++y) {
+        for (int x = part.x; x < part.right; ++x) {
+            if (filled || x == at.x || y == at.y || x == right || y == bottom) changed += write(x, y, c);
         }
     }
     return changed;
 }
+
+int draw_ellipse(const Writer& write, const Box& in, Color c, bool filled) { return draw_ellipse_on(in, write, in, c, filled); }
+int draw_rectangle(const Writer& write, const Box& at, Color c, bool filled) { return draw_rectangle_on(at, write, at, c, filled); }
 
 int draw_line(const Writer& write, Point from, Point to, Color c) {
     const int dx = std::abs(to.x - from.x), dy = -std::abs(to.y - from.y), sx = from.x < to.x ? 1 : -1, sy = from.y < to.y ? 1 : -1;

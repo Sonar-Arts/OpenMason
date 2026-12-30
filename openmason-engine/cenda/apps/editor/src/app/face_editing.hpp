@@ -18,6 +18,8 @@ public:
     // Brings the texture of this face to the front, opened if it is not. Throws std::runtime_error.
     void open(const std::shared_ptr<OpenMesh>& model, int face);
     void follow();  // once a frame, after the workspaces
+    // For an agent: a model that has a file is saved there, any other stays unsaved. Nobody is asked for a place.
+    void close(const std::shared_ptr<paint::TextureDocument>& texture);
     const std::vector<PaintedFace>& faces() const { return faces_; }
 
 private:
@@ -30,6 +32,7 @@ private:
     std::function<void()> on_open_;
     std::vector<PaintedFace> faces_;
     std::vector<std::shared_ptr<Savable>> to_save_;
+    bool asks_ = true;  // where a model without a file goes
 };
 
 }  // namespace mason::editor

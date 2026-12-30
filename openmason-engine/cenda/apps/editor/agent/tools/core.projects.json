@@ -1,0 +1,74 @@
+{
+  "id": "core.projects",
+  "summary": "Projects: current project, list, create, open",
+  "tools": [
+    {
+      "name": "project_info",
+      "description": "Hub/editor, open project, unsaved state.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "project_list",
+      "description": "Templates, game targets, recent and projects-folder projects.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "project_create",
+      "description": "Create + open a project (hub Create): <projects folder>/<name>/<name>.omp. Outside the projects folder or unsaved work asks the user; never overwrites.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Project name"
+          },
+          "directory": {
+            "type": "string",
+            "description": "Folder (relative = projects folder)"
+          },
+          "template": {
+            "type": "string",
+            "description": "Template id (default blank)"
+          },
+          "target": {
+            "type": "string",
+            "description": "Target id or none"
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "description": "User wait, default 60"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "project_open",
+      "description": "Open a project by .omp path, folder or name (works from the hub). Unsaved work asks the user.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": ".omp path, folder or name"
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "description": "User wait, default 60"
+          }
+        },
+        "required": [
+          "project"
+        ]
+      }
+    }
+  ]
+}

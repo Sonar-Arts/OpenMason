@@ -1,0 +1,1266 @@
+{
+ "calls": [
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "model_new",
+   "args": {},
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "New Model"
+    }
+   },
+   "why": "the blank model is called New Model here (README)"
+  },
+  {
+   "tool": "list_parts",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "name": "New Model",
+      "id": "<id1>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     }
+    ]
+   },
+   "keep": {
+    "base": "0.id"
+   },
+   "why": "the blank model is called New Model here (README)"
+  },
+  {
+   "tool": "rename_part",
+   "args": {
+    "id_or_name": "$base",
+    "new_name": "Base"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Base",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "sphere",
+    "name": "Ball"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Ball",
+     "verts": 117,
+     "tris": 192
+    }
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "Ball",
+    "position": [
+     2,
+     0,
+     0
+    ],
+    "rotation": [
+     20,
+     30,
+     0
+    ],
+    "scale": [
+     1,
+     2,
+     1
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Ball",
+     "verts": 117,
+     "tris": 192
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "CUBE",
+    "name": "Box"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "Box",
+    "position": [
+     0.3,
+     3,
+     0.1
+    ],
+    "rotation": [
+     10,
+     0,
+     45
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "shading_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 6,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      },
+      {
+       "part": "Ball",
+       "faces": 96,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      },
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_get",
+   "args": {
+    "part": "Ball"
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Ball",
+       "faces": 96,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_get",
+   "args": {
+    "part": "nope"
+   },
+   "answer": {
+    "error": "No part 'nope'. Known parts: Base, Ball, Box. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "smooth",
+    "part": "Ball"
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Ball",
+       "faces": 96,
+       "smooth_faces": 96,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "smooth",
+    "part": "Base",
+    "faces": [
+     1,
+     4
+    ]
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 6,
+       "smooth_faces": 2,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "smooth_face_ids": [
+        1,
+        4
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "flat",
+    "part": "Base",
+    "faces": [
+     4
+    ]
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 6,
+       "smooth_faces": 1,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "smooth_face_ids": [
+        1
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "smooth",
+    "part": "Base",
+    "faces": []
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 6,
+       "smooth_faces": 1,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "smooth_face_ids": [
+        1
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "Auto",
+    "angle": 30
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Ball",
+       "faces": 96,
+       "smooth_faces": 96,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "auto",
+    "part": "Box",
+    "faces": [
+     0,
+     2
+    ],
+    "angle": 60.5
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 60.5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "auto",
+    "part": "Box",
+    "faces": [],
+    "angle": 20
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 20.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "clear_custom"
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Ball",
+       "faces": 96,
+       "smooth_faces": 96,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 20.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "clear_custom",
+    "part": "Box",
+    "faces": [
+     1
+    ]
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 20.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "auto"
+   },
+   "answer": {
+    "error": "auto needs angle in (0, 180] degrees"
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "auto",
+    "angle": 0
+   },
+   "answer": {
+    "error": "auto needs angle in (0, 180] degrees"
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "auto",
+    "angle": 181
+   },
+   "answer": {
+    "error": "auto needs angle in (0, 180] degrees"
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "smoth"
+   },
+   "answer": {
+    "error": "Unknown mode 'smoth'. Did you mean 'smooth'? Valid: smooth, flat, auto, clear_custom."
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: mode"
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "smooth",
+    "faces": [
+     1
+    ]
+   },
+   "answer": {
+    "error": "faces are part-local: give the part too"
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "smooth",
+    "part": "Base",
+    "faces": [
+     6
+    ]
+   },
+   "answer": {
+    "error": "face 6 out of range (part has 6 faces)"
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "smooth",
+    "part": "nope"
+   },
+   "answer": {
+    "error": "No part 'nope'. Known parts: Base, Ball, Box. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "smooth",
+    "part": "Base",
+    "faces": [
+     "x"
+    ]
+   },
+   "answer": {
+    "error": "faces[0] is not a number"
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "part": "Box",
+    "edges": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 2,
+       "custom_normals": 0,
+       "auto_smooth": 20.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "part": "Ball",
+    "edges": [
+     [
+      0,
+      1
+     ],
+     [
+      20,
+      21
+     ]
+    ]
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Ball",
+       "faces": 96,
+       "smooth_faces": 96,
+       "sharp_edges": 1,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "part": "Box",
+    "edges": [
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 3,
+       "custom_normals": 0,
+       "auto_smooth": 20.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "part": "Box",
+    "edges": [
+     [
+      1,
+      0
+     ]
+    ],
+    "sharp": false
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 2,
+       "custom_normals": 0,
+       "auto_smooth": 20.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "part": "Box",
+    "edges": [
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "answer": {
+    "error": "edges[0] must be two different vertices"
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "part": "Box",
+    "edges": [
+     [
+      0,
+      24
+     ]
+    ]
+   },
+   "answer": {
+    "error": "vertex 24 out of range (part has 24 vertices)"
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "part": "Box",
+    "edges": [
+     [
+      0
+     ]
+    ]
+   },
+   "answer": {
+    "error": "edges[0] must be [a, b] (integers)"
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "part": "Box",
+    "edges": [
+     [
+      0,
+      1.5
+     ]
+    ]
+   },
+   "answer": {
+    "error": "edges[0] must be [a, b] (integers)"
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "part": "Box",
+    "edges": 3
+   },
+   "answer": {
+    "error": "edges must be [[a, b], ...]"
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "part": "Box"
+   },
+   "answer": {
+    "error": "edges required to mark sharp: [[a, b], ...] part-local vertices"
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "edges": [
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "answer": {
+    "error": "edge vertices are part-local: give the part too"
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "part": "nope",
+    "edges": [
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "answer": {
+    "error": "No part 'nope'. Known parts: Base, Ball, Box. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "part": "Box",
+    "edges": [
+     [
+      0,
+      1
+     ],
+     [
+      3,
+      3
+     ]
+    ]
+   },
+   "answer": {
+    "error": "edges[1] must be two different vertices"
+   }
+  },
+  {
+   "tool": "shading_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Ball",
+       "faces": 96,
+       "smooth_faces": 96,
+       "sharp_edges": 1,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 2,
+       "custom_normals": 0,
+       "auto_smooth": 20.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "part": "Box",
+    "sharp": false
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 20.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_sharp",
+   "args": {
+    "sharp": false
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Ball",
+       "faces": 96,
+       "smooth_faces": 96,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 20.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "shading_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Ball",
+       "faces": 96,
+       "smooth_faces": 96,
+       "sharp_edges": 1,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 2,
+       "custom_normals": 0,
+       "auto_smooth": 20.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "shading_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Ball",
+       "faces": 96,
+       "smooth_faces": 96,
+       "sharp_edges": 1,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 20.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "shading_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Ball",
+       "faces": 96,
+       "smooth_faces": 96,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 60.5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "shading_set",
+   "args": {
+    "mode": "smooth",
+    "part": "Base",
+    "faces": [
+     1,
+     4
+    ]
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "inset_faces",
+   "args": {
+    "id_or_name": "Base",
+    "local_face_ids": [
+     4
+    ],
+    "amount": 0.1
+   },
+   "answer": {
+    "value": {
+     "newLocalFaceIds": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "newGlobalFaceIds": [
+      6,
+      7,
+      8,
+      9
+     ],
+     "part": {
+      "id": "<id1>",
+      "name": "Base",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 36,
+      "triangleCount": 20
+     }
+    }
+   }
+  },
+  {
+   "tool": "shading_get",
+   "args": {
+    "part": "Base"
+   },
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 10,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0,
+       "smooth_face_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "duplicate_part",
+   "args": {
+    "id_or_name": "Ball"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Ball Copy",
+     "verts": 117,
+     "tris": 192
+    }
+   }
+  },
+  {
+   "tool": "set_part_visibility",
+   "args": {
+    "id_or_name": "Ball",
+    "visible": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Ball",
+     "verts": 0,
+     "tris": 0
+    }
+   }
+  },
+  {
+   "tool": "shading_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 10,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Ball",
+       "faces": 0,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 60.5
+      },
+      {
+       "part": "Ball Copy",
+       "faces": 96,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "delete_part",
+   "args": {
+    "id_or_name": "Base"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "shading_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "Ball",
+       "faces": 0,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      },
+      {
+       "part": "Box",
+       "faces": 6,
+       "smooth_faces": 6,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 60.5
+      },
+      {
+       "part": "Ball Copy",
+       "faces": 96,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      },
+      {
+       "part": "<id1>",
+       "faces": 0,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0,
+       "auto_smooth": 30.0
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

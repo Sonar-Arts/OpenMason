@@ -1,0 +1,66 @@
+{
+  "id": "scripting.run",
+  "summary": "Run Lua scripts or JSON op batches (multi-step edits, one undo step)",
+  "tools": [
+    {
+      "name": "run_lua_script",
+      "description": "Run a Lua script against the live model using the `om` API — the preferred way to build or edit models in multiple steps (loops + math beat many single-op calls). One undo entry; a failed script rolls back completely. Sandboxed: no files/network/modules beyond Lua's math, string, table and om. A name first, options by name in a table, methods with a colon. Quick reference: om.box(name, {size={x,y,z}, at={x,y,z}, rotate={x,y,z}, parent=p}); also cylinder/sphere/cone/pyramid/plane/wedge/torus/hemisphere/cross/sprite. p = om.part(name); p:move/rotate/scale/set_position/set_rotation/set_origin(x,y,z); p:duplicate(name, {offset=..}); om.mirror(p, {axis='x'}); sel = p:faces('+y') or p:faces({ids}); sel:extrude(d)/inset(a)/scale(f)/delete()/set_material(n)/set_uv(region); p:subdivide_edge(a,b,t); p:set_vertex(i, pos); om.material(name, {tint={r,g,b}}); om.summary(). Animation: c = om.anim.clip(name, {duration=, fps=, loop=}); c:key(part, t, {position=, rotation=, scale=, easing=} — omitted = part's current transform); c:layer({type='overlay', mask={...}}); c:save('x.omanim') (absolute path in live runs; written only on success — open it with anim_open). Textures: t = om.tex.create(p:faces('+z'), {size={16,16}, color={r,g,b}}); t:fill/rect/line/flood/set_pixels/noise/resize; om.tex.of(part, face) — live viewport only. Canvas (texture editor must be open): om.canvas.fill/rect/line/flood/set_pixels/noise + add_layer/remove_layer/set_layer; om.canvas.export('/abs/out.png') (written only on success). Verify visually with viewport_capture / canvas_capture. print(om.help()) for the full cheatsheet. Y-up, degrees, sizes are full extents, faces and vertices count from 0. Runs on the editor thread — keep scripts under a few seconds.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Lua source code (om.box(...) ...)"
+          },
+          "timeout_sec": {
+            "type": "integer",
+            "description": "Execution timeout in seconds (default 30, max 300)"
+          },
+          "include_trace": {
+            "type": "boolean",
+            "description": "Include the normalized JSON ops trace in the result"
+          }
+        },
+        "required": [
+          "source"
+        ]
+      }
+    },
+    {
+      "name": "run_model_ops",
+      "description": "Run a JSON op batch against the live model: validated in full before anything executes, then applied atomically (one undo entry; failure = full rollback + failing op_index). Format: {\"version\":1,\"ops\":[{\"op\":\"create_part\",\"shape\":\"cube\",\"name\":\"body\",\"size\":[8,4,6],\"position\":[0,4,0]}, ...]}. Face selections: [ids], {\"facing\":\"+y\"}, or {\"ref\":\"x\"} bound by an earlier op's \"as\":\"x\". Ops: create_part, duplicate_part, mirror_part, remove_part, rename_part, set_parent, set_visibility, set_transform, translate, rotate, scale, extrude_faces, inset_faces, scale_faces, delete_faces, subdivide_edge, move_vertices, set_vertex, set_geometry, define_material, set_face_material, set_face_uv, anim_clip, anim_key (omitted pose = part's current transform), anim_layer, anim_save (detached .omanim, written on success), texture_create, texture_set_pixels, texture_fill, texture_rect, texture_line, texture_flood, texture_noise, texture_resize (live viewport only), canvas_set_pixels, canvas_fill, canvas_rect, canvas_line, canvas_flood, canvas_noise, canvas_add_layer, canvas_remove_layer, canvas_set_layer, canvas_export_png (texture editor must be open). Prefer run_lua_script when loops or math would avoid repetition.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ops": {
+            "type": "string",
+            "description": "The op batch as a JSON string"
+          },
+          "include_trace": {
+            "type": "boolean",
+            "description": "Include the normalized ops trace in the result"
+          }
+        },
+        "required": [
+          "ops"
+        ]
+      }
+    },
+    {
+      "name": "validate_model_ops",
+      "description": "Validate a JSON op batch without executing anything — checks op names, field types, enum values, and {\"ref\"} bindings. Returns ok or the failing op_index with a teaching error.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ops": {
+            "type": "string",
+            "description": "The op batch as a JSON string"
+          }
+        },
+        "required": [
+          "ops"
+        ]
+      }
+    }
+  ]
+}

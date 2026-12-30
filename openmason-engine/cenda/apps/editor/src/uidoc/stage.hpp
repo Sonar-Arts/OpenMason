@@ -46,6 +46,11 @@ public:
     void clear_forced_states();
     void hide(Names keys);  // these, and no others
 
+    // A preview that an agent drives stands still but for step(): what it sees must not depend on when it looks. Until somebody takes it over, or
+    // it is another mode.
+    void hold(bool held) { held_ = held; }
+    bool held() const { return held_; }
+
     // --- Frames ---
     void step(double seconds);  // time passes, without painting
     // Paints a frame when anything is new; `target` gives draw() a surface of that size. False: there is nothing to show.
@@ -83,6 +88,7 @@ private:
     };
     std::optional<Painted> painted_;  // none: something else is new
     double since_paint_ = 0, since_watch_ = 0;
+    bool held_ = false;
     bool assets_stale_ = false;
     std::map<fs::path, std::string> watched_;
     std::set<fs::path> unresolved_;  // where assets would be that are nowhere

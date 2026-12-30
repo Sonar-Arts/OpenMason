@@ -71,7 +71,7 @@ struct OpenMesh final : MeshDocument {
 class MeshWorkspace final : public Workspace {
 public:
     static constexpr const char* kId = "model";
-    static constexpr int kLayoutVersion = 4;
+    static constexpr int kLayoutVersion = 5;
 
     MeshWorkspace(ProjectSession& session, Preferences& preferences, SaveFlow& saving, ProjectBrowser& browser)
         : session_(session), preferences_(preferences), saving_(saving), browser_(browser), scenes_(session, preferences, saving) {}
@@ -87,6 +87,7 @@ public:
     void create_default();
     // Something new from the bytes of an .omo. only_copy: closing it asks, though nobody has edited it. False with the reason.
     bool create(const std::string& name, std::string_view omo, bool only_copy, std::string* error);
+    const DocumentSet& model_documents() const { return documents_; }
     OpenMesh* active() const { return static_cast<OpenMesh*>(documents_.active()); }
 
     // ---- Commands. Each does nothing when there is nothing for it to do.
@@ -113,14 +114,19 @@ public:
     // Which of its panels show; the project keeps all but "Rigging".
     PanelState& shown() { return shown_; }
     bool& shows_rigging() { return shows_rigging_; }
-    void show_all_panels() { shown_ = {}, shows_rigging_ = true; }
+    bool& shows_assistant() { return shows_assistant_; }
+    void show_all_panels() { shown_ = {}, shows_rigging_ = shows_assistant_ = true; }
     void toggle_view_alone();  // hides everything but the view, or shows it all again
     Gizmo& gizmo() { return gizmo_; }
     bool shows_gizmo() const { return shows_gizmo_; }
+    void show_gizmo(bool on);  // as the key does
+    bool gizmo_is_automatic() const;  // it shows while parts are chosen
+    void follow_choice(const OpenMesh& m);
     bool& shows_edges() { return shows_edges_; }
     bool& shows_bones() { return shows_bones_; }
     void toggle_brush();  // painting weights
 
+    std::function<void(const char* window, bool& shown)> draw_assistant;  // its panel is here, as in the Java editor
     std::function<void()> on_open;  // somebody asks for a file
     std::function<std::string(const char* command)> key_of;  // its key, "" for none
     std::function<void(const std::vector<std::string>& extensions, std::function<void(const fs::path&)>)> pick_picture;
@@ -131,6 +137,12 @@ public:
     std::function<void(const std::string&)> say;
     std::function<void(const fs::path&)> on_drop;             // a file of the project onto the view
     std::function<bool(std::string_view type)> takes;         // whether that opens something
+
+    // ---- The view while no window shows it, too
+    // The model in front, which has to be there, as it is now: as large as the picture was last.
+    const Viewport& picture();
+    std::array<int, 2> picture_size() const { return picture_size_; }
+    mdd_buffer* marks() { return panel_.viewport().shapes(); }  // what is added shows as long as its style says
 
     // Where a point of the model is on screen, after a frame.
     ImVec2 on_screen(const Vec3& p) const;
@@ -161,8 +173,8 @@ private:
     void draw_camera_pane(Camera& c);
     void draw_rendering_pane();
     void draw_transform_pane();
-    void follow_choice(const OpenMesh& m);  // the gizmo shows while parts are chosen
-    bool gizmo_is_automatic() const;
+    bool gizmo_works(const OpenMesh& m) const;  // it shows, and nothing else has the mouse
+    void render(OpenMesh& m, int width, int height, float seconds);
     std::string tip(const std::string& text, const char* command) const;
     void work_tool(OpenMesh& m);
     void finish_tool(OpenMesh& m);
@@ -246,9 +258,10 @@ private:
     void drop_default();
     ViewportPanel panel_;
     ViewportPanel::Result view_;
+    std::array<int, 2> picture_size_{800, 600};  // in pixels
     ViewOptions options_;
     PanelState shown_;
-    bool shows_rigging_ = true;
+    bool shows_rigging_ = true, shows_assistant_ = true;
     Pane pane_ = Pane::none;  // over the left edge of the view
     bool over_pane_ = false;
     ViewportState stored_;  // as the project has them

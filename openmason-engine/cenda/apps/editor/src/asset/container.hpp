@@ -15,6 +15,10 @@ AssetState read_container(const AssetContainer& c, std::span<const std::byte> fi
 // Throws std::runtime_error. The forms are written into the manifest before (AssetDocument).
 std::string write_container(const AssetContainer& c, const AssetState& s);
 std::string write_manifest(const AssetContainer& c, const AssetState& s);  // that entry of it
+// What its sounds are called in there, "" for one that is not embedded. They are named anew each time, by what they are for: "sounds/step_0.wav".
+std::vector<std::string> sound_entries(const AssetContainer& c, const AssetState& s);
+// FX bindings as a manifest has them. What cannot be read goes to `odd`, with the reason in the log.
+std::vector<FxBinding> read_fx_bindings(const Value& list, Array* odd = nullptr);
 
 std::string sha256(const std::string& bytes);  // lower-case hex
 

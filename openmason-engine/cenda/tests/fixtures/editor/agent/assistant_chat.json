@@ -1,0 +1,65 @@
+{
+  "model" : "qwen3.8-27b",
+  "messages" : [ {
+    "role" : "USER",
+    "at" : 1798604765853,
+    "text" : "record it, please: \"now\" <later>"
+  }, {
+    "role" : "ASSISTANT",
+    "at" : 1798604765856,
+    "text" : "I will look at the model first.",
+    "toolCalls" : [ {
+      "id" : "call_0",
+      "name" : "knowledge",
+      "args" : "{\"topic\": \"none\"}",
+      "status" : "ERROR",
+      "result" : "Error: Unknown topic 'none'. Valid: modeling_fundamentals, texturing_pixel_art, animation_practices, tool_workflows, pitfalls, formats_conventions, stonebreak_conventions."
+    }, {
+      "id" : "call_1",
+      "name" : "no_such_tool",
+      "args" : "{\"a\": 1}",
+      "status" : "ERROR",
+      "result" : "Error: unknown tool 'no_such_tool'."
+    } ]
+  }, {
+    "role" : "TOOL",
+    "at" : 1798604765910,
+    "text" : "Error: Unknown topic 'none'. Valid: modeling_fundamentals, texturing_pixel_art, animation_practices, tool_workflows, pitfalls, formats_conventions, stonebreak_conventions.",
+    "toolCallId" : "call_0"
+  }, {
+    "role" : "TOOL",
+    "at" : 1798604765910,
+    "text" : "Error: unknown tool 'no_such_tool'.",
+    "toolCallId" : "call_1"
+  }, {
+    "role" : "ASSISTANT",
+    "at" : 1798604765913,
+    "text" : "Done → “ok”.\n\t\\ ü 🚀 /x/ \u0001"
+  }, {
+    "role" : "USER",
+    "at" : 1798604769844,
+    "text" : "Really"
+  }, {
+    "role" : "ASSISTANT",
+    "at" : 1798604769847,
+    "text" : "The model has **one part**, a block of 1 x 1 x 1 — open `model_summary` for more."
+  }, {
+    "role" : "USER",
+    "at" : 1798604773043,
+    "text" : "think"
+  }, {
+    "role" : "ASSISTANT",
+    "at" : 1798604773045,
+    "text" : "I will make a door: **1 x 2 blocks**, 3 pixels thick.",
+    "reasoning" : "The user wants a door. A door is 1 x 2 blocks — so I need one cuboid part, and a handle → later.\nI will look at the model first."
+  }, {
+    "role" : "USER",
+    "at" : 1798604776344,
+    "text" : "length"
+  }, {
+    "role" : "ASSISTANT",
+    "at" : 1798604776345,
+    "text" : "This answer is cut",
+    "notice" : "[output truncated by max tokens]"
+  } ]
+}

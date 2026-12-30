@@ -484,7 +484,9 @@ void TextureWorkspace::draw_tabs() {
         tab_shown_ = nullptr;
         return;
     }
-    const bool lead = front != tab_shown_;  // another one came to the front from outside: the bar follows
+    // Another one came to the front from outside: the bar follows, a frame later. An agent may have gone on to the next by then.
+    const bool lead = front != tab_shown_ || (tab_asked_ && tab_asked_ != front);
+    tab_asked_ = lead ? front : nullptr;
     const auto all = documents_.all();
     std::vector<std::shared_ptr<Document>> closing;
     const Document* chosen = nullptr;

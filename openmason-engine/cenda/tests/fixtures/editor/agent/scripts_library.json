@@ -1,0 +1,526 @@
+{
+ "calls": [
+  {
+   "tool": "script_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "directory": "{home}/.openmason/scripts",
+     "scripts": [
+      {
+       "name": "checker_texture.lua",
+       "language": "lua",
+       "sizeBytes": -1,
+       "modifiedMillis": 0,
+       "example": true
+      },
+      {
+       "name": "staircase_parts.lua",
+       "language": "lua",
+       "sizeBytes": -1,
+       "modifiedMillis": 0,
+       "example": true
+      },
+      {
+       "name": "bounce_anim.lua",
+       "language": "lua",
+       "sizeBytes": -1,
+       "modifiedMillis": 0,
+       "example": true
+      },
+      {
+       "name": "ops_sample.json",
+       "language": "json_ops",
+       "sizeBytes": -1,
+       "modifiedMillis": 0,
+       "example": true
+      }
+     ]
+    }
+   },
+   "why": "the examples are Lua now"
+  },
+  {
+   "tool": "script_read",
+   "args": {
+    "name": "zz"
+   },
+   "answer": {
+    "error": "No script 'zz.lua'. Known: [checker_texture.lua, staircase_parts.lua, bounce_anim.lua, ops_sample.json] (call script_list)"
+   },
+   "why": "Lua is the usual ending"
+  },
+  {
+   "tool": "script_read",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: name"
+   }
+  },
+  {
+   "tool": "script_read",
+   "args": {
+    "name": "a/b"
+   },
+   "answer": {
+    "error": "script name must be a plain file name (no folders): a/b"
+   }
+  },
+  {
+   "tool": "script_read",
+   "args": {
+    "name": "..x"
+   },
+   "answer": {
+    "error": "script name must be a plain file name (no folders): ..x"
+   }
+  },
+  {
+   "tool": "script_read",
+   "args": {
+    "name": ".x"
+   },
+   "answer": {
+    "error": "script name must be a plain file name (no folders): .x"
+   }
+  },
+  {
+   "tool": "script_save",
+   "args": {
+    "name": "mine.json",
+    "source": "{\"ops\":[]}"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "name": "mine.json",
+     "directory": "{home}/.openmason/scripts"
+    }
+   }
+  },
+  {
+   "tool": "script_save",
+   "args": {
+    "name": "mine.json",
+    "source": "{}"
+   },
+   "answer": {
+    "error": "script_exists: 'mine.json' already exists — pass overwrite:true to replace it"
+   }
+  },
+  {
+   "tool": "script_save",
+   "args": {
+    "name": "mine.json",
+    "source": "{}",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "name": "mine.json",
+     "directory": "{home}/.openmason/scripts"
+    }
+   }
+  },
+  {
+   "tool": "script_read",
+   "args": {
+    "name": " mine.json "
+   },
+   "answer": {
+    "value": {
+     "name": "mine.json",
+     "language": "json_ops",
+     "source": "{}"
+    }
+   },
+   "why": "Java looked at the ending before it took the blanks away"
+  },
+  {
+   "tool": "script_save",
+   "args": {
+    "name": "x.json"
+   },
+   "answer": {
+    "error": "Missing required string argument: source"
+   }
+  },
+  {
+   "tool": "script_save",
+   "args": {
+    "source": "x"
+   },
+   "answer": {
+    "error": "Missing required string argument: name"
+   }
+  },
+  {
+   "tool": "script_save",
+   "args": {
+    "name": "walk",
+    "source": "print(1)"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "name": "walk.lua",
+     "directory": "{home}/.openmason/scripts"
+    }
+   },
+   "why": "Lua is the usual ending"
+  },
+  {
+   "tool": "script_read",
+   "args": {
+    "name": "walk"
+   },
+   "answer": {
+    "value": {
+     "name": "walk.lua",
+     "language": "lua",
+     "source": "print(1)"
+    }
+   },
+   "why": "Lua is the usual ending"
+  },
+  {
+   "tool": "script_save",
+   "args": {
+    "name": "old.py",
+    "source": "import om"
+   },
+   "answer": {
+    "error": "'old.py' is Python, which Open Mason no longer runs — translate it to Lua (the same om API; describe_api topic scripting has a table) or to a JSON op batch, and keep it as .lua or .json"
+   },
+   "why": "Python is over"
+  },
+  {
+   "tool": "script_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "directory": "{home}/.openmason/scripts",
+     "scripts": [
+      {
+       "name": "mine.json",
+       "language": "json_ops",
+       "sizeBytes": 2,
+       "modifiedMillis": 1798606470552,
+       "example": false
+      },
+      {
+       "name": "walk.lua",
+       "language": "lua",
+       "sizeBytes": 8,
+       "modifiedMillis": 1798606470602,
+       "example": false
+      },
+      {
+       "name": "checker_texture.lua",
+       "language": "lua",
+       "sizeBytes": -1,
+       "modifiedMillis": 0,
+       "example": true
+      },
+      {
+       "name": "staircase_parts.lua",
+       "language": "lua",
+       "sizeBytes": -1,
+       "modifiedMillis": 0,
+       "example": true
+      },
+      {
+       "name": "bounce_anim.lua",
+       "language": "lua",
+       "sizeBytes": -1,
+       "modifiedMillis": 0,
+       "example": true
+      },
+      {
+       "name": "ops_sample.json",
+       "language": "json_ops",
+       "sizeBytes": -1,
+       "modifiedMillis": 0,
+       "example": true
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "scripts.*.modifiedMillis"
+   ],
+   "why": "the examples are Lua now"
+  },
+  {
+   "tool": "script_delete",
+   "args": {
+    "name": "mine.json"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "deleted": "mine.json"
+    }
+   }
+  },
+  {
+   "tool": "script_delete",
+   "args": {
+    "name": "mine.json"
+   },
+   "answer": {
+    "error": "No script 'mine.json'. Known: [walk.lua, checker_texture.lua, staircase_parts.lua, bounce_anim.lua, ops_sample.json] (call script_list)"
+   },
+   "why": "other examples are known"
+  },
+  {
+   "tool": "script_delete",
+   "args": {
+    "name": "ops_sample.json"
+   },
+   "answer": {
+    "error": "'ops_sample.json' is a bundled read-only example — duplicate it into your library instead"
+   }
+  },
+  {
+   "tool": "script_delete",
+   "args": {
+    "name": "walk"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "deleted": "walk.lua"
+    }
+   },
+   "why": "Lua is the usual ending"
+  },
+  {
+   "tool": "script_read",
+   "args": {
+    "name": "ops_sample.json"
+   },
+   "answer": {
+    "value": {
+     "name": "ops_sample.json",
+     "language": "json_ops",
+     "source": "{\n  \"ops\": [\n    { \"op\": \"create_part\", \"shape\": \"cube\", \"name\": \"ops_demo_body\",\n      \"size\": [6, 3, 4], \"position\": [0, 3, 0] },\n    { \"op\": \"create_part\", \"shape\": \"cylinder\", \"name\": \"ops_demo_leg\",\n      \"size\": [1, 3, 1], \"position\": [2, 1.5, 1] },\n    { \"op\": \"set_parent\", \"part\": \"ops_demo_leg\", \"parent\": \"ops_demo_body\" }\n  ]\n}\n"
+    }
+   },
+   "why": "its shape was called box, which there is none of"
+  },
+  {
+   "tool": "scripting_open_window",
+   "args": {
+    "script": "nope.json"
+   },
+   "answer": {
+    "error": "No script 'nope.json'. Known: [checker_texture.lua, staircase_parts.lua, bounce_anim.lua, ops_sample.json] (call script_list)"
+   },
+   "why": "other examples are known"
+  },
+  {
+   "tool": "scripting_open_window",
+   "args": {
+    "script": "../x"
+   },
+   "answer": {
+    "error": "script name must be a plain file name (no folders): ../x"
+   }
+  },
+  {
+   "tool": "scripting_open_window",
+   "args": {},
+   "answer": {
+    "error": "Scripting window unavailable — is the UI running?"
+   },
+   "why": "the window is not here yet"
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: ops"
+   }
+  },
+  {
+   "tool": "validate_model_ops",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: ops"
+   }
+  },
+  {
+   "tool": "run_model_ops",
+   "args": {
+    "ops": 5
+   },
+   "answer": {
+    "error": "Missing required string argument: ops"
+   }
+  },
+  {
+   "tool": "validate_model_ops",
+   "args": {
+    "ops": "{\"ops\":[{\"op\":\"anim_save\",\"path\":\"x\"}]}"
+   },
+   "answer": {
+    "value": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: source"
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "print(1)",
+    "timeout_sec": -5
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "Untitled Block",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     },
+     "stdout": "1\n"
+    }
+   },
+   "ignore": [
+    "summary.parts.0.name"
+   ]
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "while true do end",
+    "timeout_sec": 0
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "Script timed out after 1s and was stopped",
+      "hint": "avoid unbounded loops; raise timeout_sec for long builds"
+     }
+    }
+   }
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "print((\"x\"):rep(5000))"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "summary": {
+      "totals": {
+       "parts": 1,
+       "vertices": 24,
+       "triangles": 12,
+       "faces": 6,
+       "materials": 0
+      },
+      "bbox": [
+       [
+        -0.5,
+        -0.5,
+        -0.5
+       ],
+       [
+        0.5,
+        0.5,
+        0.5
+       ]
+      ],
+      "parts": [
+       {
+        "name": "Untitled Block",
+        "verts": 24,
+        "faces": 6,
+        "bbox": [
+         [
+          -0.5,
+          -0.5,
+          -0.5
+         ],
+         [
+          0.5,
+          0.5,
+          0.5
+         ]
+        ]
+       }
+      ]
+     },
+     "stdout": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n…(output truncated)"
+    }
+   },
+   "ignore": [
+    "summary.parts.0.name"
+   ]
+  },
+  {
+   "tool": "run_lua_script",
+   "args": {
+    "source": "require(\"os\")"
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "error": {
+      "error": "there is no module 'os'",
+      "hint": "the sandbox has Lua's math, string, table, utf8 and coroutine plus `om`; no filesystem, network, or other modules",
+      "line": 1
+     }
+    }
+   },
+   "why": "the sandbox of Lua"
+  }
+ ]
+}

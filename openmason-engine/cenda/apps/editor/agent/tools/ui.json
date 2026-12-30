@@ -1,0 +1,450 @@
+{
+  "id": "ui",
+  "summary": "UI documents (.omui): tree, op batches, preview, export",
+  "tools": [
+    {
+      "name": "ui_documents",
+      "description": "List open UI documents: doc id, title, kind, file, origin, active, dirty, undo/redo labels, selection, and saveTarget (convention path) for untitled ones. Start here.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "ui_new",
+      "description": "Create a UI document from a template and make it active (unsaved until ui_save, which writes UI/<ns>/<path>.omui). Templates: blank_screen (default), menu_screen, blank_component, button_component.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "template": {
+            "type": "string",
+            "description": "blank_screen | menu_screen | blank_component | button_component"
+          },
+          "id": {
+            "type": "string",
+            "description": "Document id namespace:path, lowercase (<ns>:ui/screens/hud)"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name (default: last id segment)"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "ui_open",
+      "description": "Open a .omui, or an .sbui as an editable copy (never written back). path: absolute or project:/target:/exports: inside the sandbox roots. Already open = activated.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File to open"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "ui_close",
+      "description": "Close a UI document. Refuses unsaved changes unless discard:true.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          },
+          "discard": {
+            "type": "boolean",
+            "description": "Drop unsaved changes"
+          }
+        }
+      }
+    },
+    {
+      "name": "ui_activate",
+      "description": "Make a document the active one (shown in the Designer; the default doc of other tools).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          }
+        },
+        "required": [
+          "doc"
+        ]
+      }
+    },
+    {
+      "name": "ui_tree",
+      "description": "Element tree: key, type, name, classes, component (instances), slots, children. internals:true adds elements inside component instances (keys like quit/label). Component root: contract.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          },
+          "internals": {
+            "type": "boolean",
+            "description": "Include component internals"
+          }
+        }
+      }
+    },
+    {
+      "name": "ui_get",
+      "description": "One element: props, inline style, classes, data source, bindings, instance params/overrides (internal key: component node + override), location, rect (frame px). computed:true adds computed style with origins (rule sheet#i selector|inline|override..).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          },
+          "key": {
+            "type": "string",
+            "description": "Element key"
+          },
+          "computed": {
+            "type": "boolean",
+            "description": "Include computed style + origins"
+          }
+        },
+        "required": [
+          "key"
+        ]
+      }
+    },
+    {
+      "name": "ui_diagnostics",
+      "description": "Every problem of the document as the Diagnostics panel lists it: format, assets, runtime, references, scripts, preview activation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          }
+        }
+      }
+    },
+    {
+      "name": "ui_style_sheets",
+      "description": "Attached sheet order and the in-archive sheets with tokens and rules (index, selector, specificity, style, transitions). key: also which rules match that element and whether each still contributes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          },
+          "key": {
+            "type": "string",
+            "description": "Element key to match rules against"
+          }
+        }
+      }
+    },
+    {
+      "name": "ui_sprite_sheets",
+      "description": "The document's sprite sheets: texture, sprites, skins, regions the texture refuses. Write: ui_ops put_sprite_sheet.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          }
+        }
+      }
+    },
+    {
+      "name": "ui_ops",
+      "description": "Edit a UI document: an op batch validated in full, then applied as ONE undo step; a failing op leaves the document untouched and names its index + reason. ops: [{\"op\":...}]. Elements by key; quit/label (inside an instance) edits an override. \"as\":\"x\" on create/add_instance/duplicate/wrap binds $x (or $x/inner) for later ops. Placement: parent,index,slot or before|after. Ops: create{type,id,name,classes,props,style,data_source,bindings} add_instance{component,name,params} delete move duplicate wrap{type} {keys}; reorder{key,delta|to} rename{key,name} set_prop|clear_prop{keys,prop,value} set_style{keys,style:{p:v|null}} clear_style{keys,properties} set_classes{keys,classes|add|remove} set_data_source{key,path} bind{key,target,path,mode,converter} unbind set_param{key,param,value} reset_override{keys} set_display_name set_host_api|set_provider{id,version|null,optional} add_sheet{id} attach_sheet move_sheet add_rule{sheet,selector,style,transitions} set_rule{sheet,rule,selector,style,transitions} remove_rule move_rule set_token{sheet,name,value} set_script{id,source} set_code_behind{module} put_clip{clip} remove_clip{id} put_state_machine{machine} remove_state_machine put_graph{graph} remove_graph{id} add_dependency{path|id+kind,embed,optional,fallback,requires} set_dependency remove_dependency{id,force} embed_|refresh_dependency{id} extract_dependency{id,collision} relink_dependency{id,path} put_sprite_sheet{id|texture,sprites,skins} set_|remove_component_param|event|slot{name,type|args|host}. Guide: describe_api ui_editor.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          },
+          "ops": {
+            "type": "array",
+            "description": "The ops, in order",
+            "items": {
+              "type": "object"
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "History label for the step (default \"Agent: ...\")"
+          },
+          "verbose": {
+            "type": "boolean",
+            "description": "Return the element tree after the edit"
+          }
+        },
+        "required": [
+          "ops"
+        ]
+      }
+    },
+    {
+      "name": "ui_undo",
+      "description": "Undo the last step of a UI document (an agent batch or an edit by the author).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          }
+        }
+      }
+    },
+    {
+      "name": "ui_redo",
+      "description": "Redo the last undone step of a UI document.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          }
+        }
+      }
+    },
+    {
+      "name": "ui_preview",
+      "description": "Designer runtime state, never source or dirty: mode design|preview (preview runs scripts, graphs, fixtures, real input; leaving discards it), force {key:[\"hover\"]} pseudo-states in design ([] clears), clear_forced, frame width/height/ui_scale/pixel_ratio.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          },
+          "mode": {
+            "type": "string",
+            "description": "design or preview",
+            "enum": [
+              "design",
+              "preview"
+            ]
+          },
+          "force": {
+            "type": "object",
+            "description": "{elementKey: [pseudo-states]}"
+          },
+          "clear_forced": {
+            "type": "boolean",
+            "description": "Drop every forced pseudo-state"
+          },
+          "width": {
+            "type": "integer",
+            "description": "Frame width, device px"
+          },
+          "height": {
+            "type": "integer",
+            "description": "Frame height, device px"
+          },
+          "ui_scale": {
+            "type": "number",
+            "description": "UI scale (0.25-8)"
+          },
+          "pixel_ratio": {
+            "type": "number",
+            "description": "Device pixel ratio (0.5-4)"
+          }
+        }
+      }
+    },
+    {
+      "name": "ui_capture",
+      "description": "PNG of the document as the engine paints it: source design (forced states applied), preview (live frame) or auto (the mode). Frame = the designer's unless width/height/ui_scale/pixel_ratio are given. max_size caps the longest side (default 1024, 0 = none).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          },
+          "source": {
+            "type": "string",
+            "description": "auto | design | preview",
+            "enum": [
+              "auto",
+              "design",
+              "preview"
+            ]
+          },
+          "width": {
+            "type": "integer",
+            "description": "Frame width, device px"
+          },
+          "height": {
+            "type": "integer",
+            "description": "Frame height, device px"
+          },
+          "ui_scale": {
+            "type": "number",
+            "description": "UI scale"
+          },
+          "pixel_ratio": {
+            "type": "number",
+            "description": "Device pixel ratio"
+          },
+          "max_size": {
+            "type": "integer",
+            "description": "Longest-side cap of the returned image (default 1024, 0 = none)"
+          }
+        }
+      }
+    },
+    {
+      "name": "ui_preview_input",
+      "description": "Input to the running preview (the canvas's router). events: [{type:click|move|down|up|leave|wheel, key:<element> | x,y (frame px), button?, dy?}, {type:key, name:enter|escape|tab|up|a|f1.., mods?}, {type:text, text}]. advance_ms then runs the preview clock so scripts/tweens settle.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          },
+          "events": {
+            "type": "array",
+            "description": "Input events in order",
+            "items": {
+              "type": "object"
+            }
+          },
+          "advance_ms": {
+            "type": "integer",
+            "description": "Preview time to run after the events (default 100, max 10000)"
+          }
+        },
+        "required": [
+          "events"
+        ]
+      }
+    },
+    {
+      "name": "ui_console",
+      "description": "The preview's script console (last lines), loaded modules, script findings, host requests (sound/navigate/close: listed, never performed) and fixture action calls.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Lines per list (default 50)"
+          }
+        }
+      }
+    },
+    {
+      "name": "ui_save",
+      "description": "Save the .omui to its file, or a new document to its convention path UI/<ns>/<path>.omui (screens resolve project components there). Files under target: and overwrites follow the write policy (may ask the user). Use ui_save_as for another file.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          }
+        }
+      }
+    },
+    {
+      "name": "ui_save_as",
+      "description": "Save the .omui to another file through the write sandbox (project:/exports:/target:, or absolute inside a root); it becomes the document's file. prompt:true lets the user pick in the Save Sheet; overwrite acknowledges replacing a file.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          },
+          "path": {
+            "type": "string",
+            "description": "Target .omui (extension added)"
+          },
+          "prompt": {
+            "type": "boolean",
+            "description": "Ask in the Save Sheet"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Acknowledge replacing a file"
+          }
+        }
+      }
+    },
+    {
+      "name": "ui_export",
+      "description": "Export an .sbui bundle (packs/mods) + <name>.report.json (default Exports/UI/<stem>.sbui). mode shared (report lists what must ship) or collect_all (packs every dependency). Sandboxed like ui_save_as. hostCheck = what the game host would say. deploy:true ships the .omui + its assets into the game's UI content (its own file: checked, inPlace).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "doc": {
+            "type": "string",
+            "description": "Document id, file name or title (default: active)"
+          },
+          "path": {
+            "type": "string",
+            "description": "Target .sbui"
+          },
+          "mode": {
+            "type": "string",
+            "description": "shared (default) | collect_all",
+            "enum": [
+              "shared",
+              "collect_all"
+            ]
+          },
+          "prompt": {
+            "type": "boolean",
+            "description": "Ask in the Save Sheet"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Acknowledge replacing a file"
+          },
+          "deploy": {
+            "type": "boolean",
+            "description": "Ship the source into the game instead"
+          }
+        }
+      }
+    },
+    {
+      "name": "ui_import_sbui",
+      "description": "Import an .sbui into the project (new files only; colliding ids get -imported), save it at a convention path and open it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": ".sbui to import"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    }
+  ]
+}

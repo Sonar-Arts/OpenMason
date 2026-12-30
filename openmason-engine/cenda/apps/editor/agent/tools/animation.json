@@ -1,0 +1,211 @@
+{
+  "id": "animation",
+  "summary": "Animation clips (.omanim): keys, layers, pose, playback, retarget",
+  "tools": [
+    {
+      "name": "anim_new",
+      "description": "Start a clip for 'model' (.omo, a plugin's model container, or an .omchar for role-addressed tracks and retargeting). Guide: describe_api topic:'animation'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Model or character file"
+          },
+          "name": {
+            "type": "string",
+            "description": "Clip name"
+          },
+          "fps": {
+            "type": "number",
+            "description": "Frames per second"
+          },
+          "duration": {
+            "type": "number",
+            "description": "Seconds"
+          },
+          "discard": {
+            "type": "boolean",
+            "description": "Close the clip in front first, unsaved or not (else it opens beside it)"
+          }
+        },
+        "required": [
+          "model"
+        ]
+      }
+    },
+    {
+      "name": "anim_open",
+      "description": "Open an .omanim as the open clip, on its modelRef or on 'model'. Authoring layers and IK keys stored in the file come back editable; every other section is kept.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "An .omanim"
+          },
+          "model": {
+            "type": "string",
+            "description": "The model / character it animates"
+          },
+          "discard": {
+            "type": "boolean",
+            "description": "Close the clip in front first, unsaved or not (else it opens beside it)"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "anim_get_info",
+      "description": "The open clip: header, runtime layer, authoring layers with tracks and key times, effectors with keys, notifies, curves, markers, root motion, additive; playhead and dirty flag.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "anim_get_pose",
+      "description": "The pose at 'time' (default: playhead): each joint's local pos/rot/scale and world point, the control-rig handles, root motion; 'layer' adds that layer's own values; fk_only skips the rig.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "type": "number",
+            "description": "Seconds"
+          },
+          "joints": {
+            "type": "array",
+            "description": "Only these joints (id or name)",
+            "items": {
+              "type": "string"
+            }
+          },
+          "layer": {
+            "type": "string",
+            "description": "Also that layer's own values"
+          },
+          "fk_only": {
+            "type": "boolean",
+            "description": "Layers without the control rig"
+          }
+        }
+      }
+    },
+    {
+      "name": "anim_edit",
+      "description": "Edit atomically (one undo step). ops: header, clip_layer, key, remove_keys, move_keys, easing, track, layer, layer_weight, notify, curve, marker, root_motion, additive, effector, effector_key, match, bake (see the guide). Joints by id, name or role:<r>; layers by name ('base').",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ops": {
+            "type": "array",
+            "description": "Operations {op, ...}",
+            "items": {
+              "type": "object"
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "Undo label"
+          }
+        },
+        "required": [
+          "ops"
+        ]
+      }
+    },
+    {
+      "name": "anim_transport",
+      "description": "Playback of the open clip: play, pause, seek (time), fk_only (value), in_place (value: root motion preview).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "Action",
+            "enum": [
+              "play",
+              "pause",
+              "seek",
+              "fk_only",
+              "in_place"
+            ]
+          },
+          "time": {
+            "type": "number",
+            "description": "Seconds"
+          },
+          "value": {
+            "type": "boolean",
+            "description": "For fk_only / in_place"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "anim_retarget",
+      "description": "Bake a clip of another characterized model onto the open character as an authoring layer (#160); the open clip must be on an .omchar.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source_character": {
+            "type": "string",
+            "description": "Source .omchar"
+          },
+          "source_clip": {
+            "type": "string",
+            "description": "Source .omanim"
+          },
+          "layer": {
+            "type": "string",
+            "description": "Layer name (default Retarget)"
+          }
+        },
+        "required": [
+          "source_character",
+          "source_clip"
+        ]
+      }
+    },
+    {
+      "name": "anim_save",
+      "description": "Write the .omanim (baked tracks + authoring data): in place, or 'path' (a bare name lands in the project's Animations folder).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Target (absolute or project:/target:/exports: path)"
+          },
+          "prompt": {
+            "type": "boolean",
+            "description": "Let the user pick"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Replace an existing file"
+          }
+        }
+      }
+    },
+    {
+      "name": "anim_close",
+      "description": "Close the open clip (discard:true drops unsaved changes).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "discard": {
+            "type": "boolean",
+            "description": "Drop unsaved changes"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,2437 @@
+{
+ "calls": [
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "model_new",
+   "args": {},
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "New Model"
+    }
+   },
+   "why": "the blank model is called New Model here (README)"
+  },
+  {
+   "tool": "list_parts",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "name": "New Model",
+      "id": "<id1>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     }
+    ]
+   },
+   "keep": {
+    "base": "0.id"
+   },
+   "why": "the blank model is called New Model here (README)"
+  },
+  {
+   "tool": "rename_part",
+   "args": {
+    "id_or_name": "$base",
+    "new_name": "Base"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Base",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "subdivide_edge",
+   "args": {
+    "id_or_name": "Base",
+    "edge_index": 0,
+    "t": 0.5
+   },
+   "answer": {
+    "value": {
+     "newUniqueVertexId": 8,
+     "newLocalVertexIndex": 1,
+     "part": {
+      "id": "<id1>",
+      "name": "Base",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 25,
+      "triangleCount": 14
+     }
+    }
+   }
+  },
+  {
+   "tool": "part_mesh",
+   "args": {
+    "id_or_name": "Base"
+   },
+   "answer": {
+    "value": {
+     "vertices": {
+      "count": 25,
+      "positions": [
+       0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       0.0,
+       -0.5,
+       -0.5
+      ]
+     },
+     "edges": {
+      "count": 34,
+      "vertexPairs": [
+       0,
+       24,
+       1,
+       24,
+       0,
+       1,
+       1,
+       2,
+       0,
+       2,
+       2,
+       3,
+       0,
+       3,
+       4,
+       5,
+       5,
+       6,
+       4,
+       6,
+       6,
+       7,
+       4,
+       7,
+       8,
+       9,
+       9,
+       10,
+       8,
+       10,
+       10,
+       11,
+       8,
+       11,
+       12,
+       13,
+       13,
+       14,
+       12,
+       14,
+       14,
+       15,
+       12,
+       15,
+       16,
+       17,
+       17,
+       18,
+       16,
+       18,
+       18,
+       19,
+       16,
+       19,
+       20,
+       24,
+       21,
+       24,
+       20,
+       21,
+       21,
+       22,
+       20,
+       22,
+       22,
+       23,
+       20,
+       23
+      ]
+     },
+     "faces": [
+      {
+       "faceId": 0,
+       "vertices": [
+        0,
+        24,
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "faceId": 1,
+       "vertices": [
+        4,
+        5,
+        6,
+        7
+       ]
+      },
+      {
+       "faceId": 2,
+       "vertices": [
+        8,
+        9,
+        10,
+        11
+       ]
+      },
+      {
+       "faceId": 3,
+       "vertices": [
+        12,
+        13,
+        14,
+        15
+       ]
+      },
+      {
+       "faceId": 4,
+       "vertices": [
+        16,
+        17,
+        18,
+        19
+       ]
+      },
+      {
+       "faceId": 5,
+       "vertices": [
+        20,
+        24,
+        21,
+        22,
+        23
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "subdivide_edge",
+   "args": {
+    "id_or_name": "Base",
+    "edge_index": 3,
+    "t": 0.25
+   },
+   "answer": {
+    "value": {
+     "newUniqueVertexId": 9,
+     "newLocalVertexIndex": 2,
+     "part": {
+      "id": "<id1>",
+      "name": "Base",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 27,
+      "triangleCount": 16
+     }
+    }
+   }
+  },
+  {
+   "tool": "part_mesh",
+   "args": {
+    "id_or_name": "Base"
+   },
+   "answer": {
+    "value": {
+     "vertices": {
+      "count": 27,
+      "positions": [
+       0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       0.0,
+       -0.5,
+       -0.5,
+       -0.125,
+       -0.5,
+       -0.5,
+       -0.125,
+       -0.5,
+       -0.5
+      ]
+     },
+     "edges": {
+      "count": 38,
+      "vertexPairs": [
+       0,
+       24,
+       24,
+       25,
+       0,
+       25,
+       1,
+       25,
+       0,
+       1,
+       1,
+       2,
+       0,
+       2,
+       2,
+       3,
+       0,
+       3,
+       4,
+       5,
+       5,
+       6,
+       4,
+       6,
+       6,
+       7,
+       4,
+       7,
+       8,
+       9,
+       9,
+       10,
+       8,
+       10,
+       10,
+       11,
+       8,
+       11,
+       12,
+       13,
+       13,
+       14,
+       12,
+       14,
+       14,
+       15,
+       12,
+       15,
+       16,
+       17,
+       17,
+       18,
+       16,
+       18,
+       18,
+       19,
+       16,
+       19,
+       20,
+       26,
+       24,
+       26,
+       20,
+       24,
+       21,
+       24,
+       20,
+       21,
+       21,
+       22,
+       20,
+       22,
+       22,
+       23,
+       20,
+       23
+      ]
+     },
+     "faces": [
+      {
+       "faceId": 0,
+       "vertices": [
+        0,
+        24,
+        25,
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "faceId": 1,
+       "vertices": [
+        4,
+        5,
+        6,
+        7
+       ]
+      },
+      {
+       "faceId": 2,
+       "vertices": [
+        8,
+        9,
+        10,
+        11
+       ]
+      },
+      {
+       "faceId": 3,
+       "vertices": [
+        12,
+        13,
+        14,
+        15
+       ]
+      },
+      {
+       "faceId": 4,
+       "vertices": [
+        16,
+        17,
+        18,
+        19
+       ]
+      },
+      {
+       "faceId": 5,
+       "vertices": [
+        20,
+        26,
+        24,
+        21,
+        22,
+        23
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "subdivide_edge",
+   "args": {
+    "id_or_name": "Base",
+    "edge_index": 0,
+    "t": 0
+   },
+   "answer": {
+    "error": "t must be strictly between 0 and 1, got 0.0"
+   }
+  },
+  {
+   "tool": "subdivide_edge",
+   "args": {
+    "id_or_name": "Base",
+    "edge_index": 0,
+    "t": 1.5
+   },
+   "answer": {
+    "error": "t must be strictly between 0 and 1, got 1.5"
+   }
+  },
+  {
+   "tool": "subdivide_edge",
+   "args": {
+    "id_or_name": "Base",
+    "edge_index": 99,
+    "t": 0.5
+   },
+   "answer": {
+    "error": "Edge index out of bounds: 99 (part has 38 edges)"
+   }
+  },
+  {
+   "tool": "subdivide_edge",
+   "args": {
+    "id_or_name": "Base",
+    "t": 0.5
+   },
+   "answer": {
+    "error": "Missing required numeric argument: edge_index"
+   }
+  },
+  {
+   "tool": "subdivide_edge",
+   "args": {
+    "id_or_name": "Base",
+    "edge_index": 0
+   },
+   "answer": {
+    "error": "Missing required numeric argument: t"
+   }
+  },
+  {
+   "tool": "subdivide_edge",
+   "args": {
+    "id_or_name": "nope",
+    "edge_index": 0,
+    "t": 0.5
+   },
+   "answer": {
+    "error": "No part 'nope'. Known parts: Base. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "part_mesh",
+   "args": {
+    "id_or_name": "Base",
+    "include": [
+     "edges"
+    ]
+   },
+   "answer": {
+    "value": {
+     "edges": {
+      "count": 30,
+      "vertexPairs": [
+       0,
+       1,
+       1,
+       2,
+       0,
+       2,
+       2,
+       3,
+       0,
+       3,
+       4,
+       5,
+       5,
+       6,
+       4,
+       6,
+       6,
+       7,
+       4,
+       7,
+       8,
+       9,
+       9,
+       10,
+       8,
+       10,
+       10,
+       11,
+       8,
+       11,
+       12,
+       13,
+       13,
+       14,
+       12,
+       14,
+       14,
+       15,
+       12,
+       15,
+       16,
+       17,
+       17,
+       18,
+       16,
+       18,
+       18,
+       19,
+       16,
+       19,
+       20,
+       21,
+       21,
+       22,
+       20,
+       22,
+       22,
+       23,
+       20,
+       23
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "subdivide_edge",
+   "args": {
+    "id_or_name": "Base",
+    "edge_index": 2,
+    "t": 0.5
+   },
+   "answer": {
+    "error": "Edge subdivision failed for edge 2 at t=0.5"
+   }
+  },
+  {
+   "tool": "subdivide_edge",
+   "args": {
+    "id_or_name": "Base",
+    "edge_index": 4,
+    "t": 0.1
+   },
+   "answer": {
+    "value": {
+     "newUniqueVertexId": 8,
+     "newLocalVertexIndex": 4,
+     "part": {
+      "id": "<id1>",
+      "name": "Base",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 26,
+      "triangleCount": 14
+     }
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "sphere",
+    "name": "Ball"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Ball",
+     "verts": 117,
+     "tris": 192
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "CUBE",
+    "name": "Box"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "subdivide_edge",
+   "args": {
+    "id_or_name": "Ball",
+    "edge_index": 20,
+    "t": 0.5
+   },
+   "answer": {
+    "value": {
+     "newUniqueVertexId": 95,
+     "newLocalVertexIndex": 5,
+     "part": {
+      "id": "<id2>",
+      "name": "Ball",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 118,
+      "triangleCount": 193
+     }
+    }
+   }
+  },
+  {
+   "tool": "subdivide_edge",
+   "args": {
+    "id_or_name": "Box",
+    "edge_index": 0,
+    "t": 0.5
+   },
+   "answer": {
+    "value": {
+     "newUniqueVertexId": 96,
+     "newLocalVertexIndex": 0,
+     "part": {
+      "id": "<id3>",
+      "name": "Box",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 24,
+      "triangleCount": 12
+     }
+    }
+   }
+  },
+  {
+   "tool": "list_parts",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "name": "Base",
+      "id": "<id1>",
+      "verts": 26,
+      "tris": 14,
+      "visible": true
+     },
+     {
+      "name": "Ball",
+      "id": "<id2>",
+      "verts": 119,
+      "tris": 195,
+      "visible": true
+     },
+     {
+      "name": "Box",
+      "id": "<id3>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "Box",
+    "vertices": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "indices": [
+     0,
+     1,
+     2,
+     0,
+     2,
+     3
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box",
+     "verts": 4,
+     "tris": 2
+    }
+   }
+  },
+  {
+   "tool": "part_mesh",
+   "args": {
+    "id_or_name": "Box"
+   },
+   "answer": {
+    "value": {
+     "vertices": {
+      "count": 4,
+      "positions": [
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     "edges": {
+      "count": 5,
+      "vertexPairs": [
+       0,
+       1,
+       1,
+       2,
+       0,
+       2,
+       2,
+       3,
+       0,
+       3
+      ]
+     },
+     "faces": [
+      {
+       "faceId": 0,
+       "vertices": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "faceId": 1,
+       "vertices": [
+        0,
+        2,
+        3
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "inspect_part",
+   "args": {
+    "id_or_name": "Box",
+    "include_tex_coords": true,
+    "include_face_mapping": true
+   },
+   "answer": {
+    "value": {
+     "part": {
+      "id": "<id3>",
+      "name": "Box",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 4,
+      "triangleCount": 2
+     },
+     "meshRange": {
+      "vertexStart": 145,
+      "vertexCount": 4,
+      "indexStart": 627,
+      "indexCount": 6,
+      "faceStart": 102,
+      "faceCount": 2
+     },
+     "localBounds": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       1.0,
+       1.0,
+       0.0
+      ],
+      "center": [
+       0.5,
+       0.5,
+       0.0
+      ],
+      "size": [
+       1.0,
+       1.0,
+       0.0
+      ]
+     },
+     "transformMatrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "texCoords": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "triangleToFaceId": [
+      0,
+      1
+     ],
+     "hasGeometry": true
+    }
+   }
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "Box",
+    "vertices": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "indices": [
+     0,
+     1,
+     2,
+     0,
+     2,
+     3
+    ],
+    "tex_coords": [
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    "triangle_to_face_id": [
+     0,
+     0
+    ],
+    "verbose": true
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "Box",
+     "visible": true,
+     "locked": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "vertexCount": 4,
+     "triangleCount": 2
+    }
+   }
+  },
+  {
+   "tool": "inspect_part",
+   "args": {
+    "id_or_name": "Box",
+    "include_tex_coords": true,
+    "include_face_mapping": true
+   },
+   "answer": {
+    "value": {
+     "part": {
+      "id": "<id3>",
+      "name": "Box",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 4,
+      "triangleCount": 2
+     },
+     "meshRange": {
+      "vertexStart": 145,
+      "vertexCount": 4,
+      "indexStart": 627,
+      "indexCount": 6,
+      "faceStart": 102,
+      "faceCount": 1
+     },
+     "localBounds": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       1.0,
+       1.0,
+       0.0
+      ],
+      "center": [
+       0.5,
+       0.5,
+       0.0
+      ],
+      "size": [
+       1.0,
+       1.0,
+       0.0
+      ]
+     },
+     "transformMatrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "texCoords": [
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0
+     ],
+     "triangleToFaceId": [
+      0,
+      0
+     ],
+     "hasGeometry": true
+    }
+   }
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "Box",
+    "vertices": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "indices": [
+     0,
+     1,
+     2,
+     0,
+     2,
+     3
+    ],
+    "tex_coords": [
+     0,
+     0
+    ],
+    "triangle_to_face_id": [
+     5
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box",
+     "verts": 4,
+     "tris": 2
+    }
+   }
+  },
+  {
+   "tool": "inspect_part",
+   "args": {
+    "id_or_name": "Box",
+    "include_tex_coords": true,
+    "include_face_mapping": true
+   },
+   "answer": {
+    "value": {
+     "part": {
+      "id": "<id3>",
+      "name": "Box",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 4,
+      "triangleCount": 2
+     },
+     "meshRange": {
+      "vertexStart": 145,
+      "vertexCount": 4,
+      "indexStart": 627,
+      "indexCount": 6,
+      "faceStart": 102,
+      "faceCount": 2
+     },
+     "localBounds": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       1.0,
+       1.0,
+       0.0
+      ],
+      "center": [
+       0.5,
+       0.5,
+       0.0
+      ],
+      "size": [
+       1.0,
+       1.0,
+       0.0
+      ]
+     },
+     "transformMatrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "texCoords": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "triangleToFaceId": [
+      0,
+      1
+     ],
+     "hasGeometry": true
+    }
+   }
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "Box",
+    "vertices": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "indices": [
+     0,
+     1,
+     2,
+     0,
+     2,
+     3
+    ],
+    "triangle_to_face_id": [
+     7,
+     3
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box",
+     "verts": 4,
+     "tris": 2
+    }
+   }
+  },
+  {
+   "tool": "inspect_part",
+   "args": {
+    "id_or_name": "Box",
+    "include_face_mapping": true
+   },
+   "answer": {
+    "value": {
+     "part": {
+      "id": "<id3>",
+      "name": "Box",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 4,
+      "triangleCount": 2
+     },
+     "meshRange": {
+      "vertexStart": 145,
+      "vertexCount": 4,
+      "indexStart": 627,
+      "indexCount": 6,
+      "faceStart": 102,
+      "faceCount": 8
+     },
+     "localBounds": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       1.0,
+       1.0,
+       0.0
+      ],
+      "center": [
+       0.5,
+       0.5,
+       0.0
+      ],
+      "size": [
+       1.0,
+       1.0,
+       0.0
+      ]
+     },
+     "transformMatrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "triangleToFaceId": [
+      7,
+      3
+     ],
+     "hasGeometry": true
+    }
+   }
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces",
+    "part": "box"
+   },
+   "answer": {
+    "value": {
+     "model": "Untitled Block",
+     "dirty": true,
+     "totals": {
+      "parts": 1,
+      "vertices": 4,
+      "triangles": 2,
+      "faces": 2
+     },
+     "bboxMin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bboxMax": [
+      1.0,
+      1.0,
+      0.0
+     ],
+     "parts": [
+      {
+       "part": "Box",
+       "id": "<id3>",
+       "visible": true,
+       "faces": 2,
+       "windingStatus": "open_mesh"
+      }
+     ],
+     "faces": [
+      {
+       "faceId": 3,
+       "part": "Box",
+       "loop": [
+        [
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         1.0,
+         1.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ]
+       ],
+       "centroid": [
+        0.333,
+        0.667,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.5,
+       "planar": true,
+       "orientation": "indeterminate",
+       "orientationMethod": "none",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 7,
+       "part": "Box",
+       "loop": [
+        [
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         1.0,
+         1.0,
+         0.0
+        ]
+       ],
+       "centroid": [
+        0.667,
+        0.333,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.5,
+       "planar": true,
+       "orientation": "indeterminate",
+       "orientationMethod": "none",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      }
+     ],
+     "total": 2,
+     "truncated": false
+    }
+   },
+   "ignore": [
+    "model"
+   ]
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "Box",
+    "vertices": [
+     0,
+     0
+    ],
+    "indices": [
+     0,
+     1,
+     2
+    ]
+   },
+   "answer": {
+    "error": "vertices must be a non-empty array with length divisible by 3"
+   }
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "Box",
+    "vertices": [
+     0,
+     0,
+     0
+    ],
+    "indices": [
+     0,
+     1
+    ]
+   },
+   "answer": {
+    "error": "indices must be a non-empty array with length divisible by 3"
+   }
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "Box",
+    "vertices": [
+     0,
+     0,
+     0
+    ],
+    "indices": [
+     0,
+     0,
+     1
+    ]
+   },
+   "answer": {
+    "error": "index 1 out of bounds (vertex count 1)"
+   }
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "Box",
+    "indices": [
+     0,
+     0,
+     1
+    ]
+   },
+   "answer": {
+    "error": "vertices must be a non-empty array with length divisible by 3"
+   }
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "Box",
+    "vertices": [
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "error": "indices must be a non-empty array with length divisible by 3"
+   }
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "Box",
+    "vertices": [
+     0,
+     0,
+     "a"
+    ],
+    "indices": [
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "error": "vertices[2] is not a number"
+   }
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "Box",
+    "vertices": [
+     0,
+     0,
+     0
+    ],
+    "indices": [
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box",
+     "verts": 1,
+     "tris": 1
+    }
+   }
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "nope",
+    "vertices": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "indices": [
+     0,
+     1,
+     2,
+     0,
+     2,
+     3
+    ]
+   },
+   "answer": {
+    "error": "No part 'nope'. Known parts: Base, Ball, Box. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "Box",
+    "vertices": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "indices": [
+     0,
+     1,
+     2,
+     0,
+     2,
+     3
+    ],
+    "triangle_to_face_id": [
+     -1,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box",
+     "verts": 4,
+     "tris": 2
+    }
+   }
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "Box",
+    "vertices": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "indices": [
+     0,
+     1,
+     2,
+     0,
+     2,
+     3
+    ],
+    "triangle_to_face_id": [
+     0,
+     70000000
+    ]
+   },
+   "answer": {
+    "error": "co_mesh_import: face id 70000102 (triangle 210) >= 2^26"
+   }
+  },
+  {
+   "tool": "set_part_geometry",
+   "args": {
+    "id_or_name": "Box",
+    "vertices": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     3,
+     0,
+     0,
+     4,
+     0,
+     0,
+     4,
+     1,
+     0,
+     5,
+     0,
+     0,
+     5.0000001,
+     0,
+     0,
+     6,
+     0,
+     0
+    ],
+    "indices": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "triangle_to_face_id": [
+     0,
+     0,
+     1
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box",
+     "verts": 9,
+     "tris": 3
+    }
+   }
+  },
+  {
+   "tool": "model_check_winding",
+   "args": {},
+   "answer": {
+    "value": {
+     "status": "errors",
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 1.0
+      },
+      {
+       "part": "Ball",
+       "faces": 96,
+       "outward": 96,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.481
+      },
+      {
+       "part": "Box",
+       "faces": 1,
+       "outward": 0,
+       "inward": 0,
+       "indeterminate": 1,
+       "mixedWinding": false,
+       "closed": false,
+       "signedVolume": 0.0,
+       "reason": "open_mesh",
+       "contractViolations": [
+        0
+       ]
+      }
+     ],
+     "totals": {
+      "parts": 3,
+      "inverted": 0,
+      "degenerate": 0,
+      "contractViolations": 1,
+      "indeterminate": 1
+     },
+     "hints": [
+      "part 'Box': face-id contract violated [0] — one face id must map to one triangulated simple polygon; split the offending id(s) into one id per polygon",
+      "part 'Box': orientation is informational only (open_mesh) — open or flat geometry has no defined outward side"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_check_winding",
+   "args": {
+    "part": "Box"
+   },
+   "answer": {
+    "value": {
+     "status": "errors",
+     "parts": [
+      {
+       "part": "Box",
+       "faces": 1,
+       "outward": 0,
+       "inward": 0,
+       "indeterminate": 1,
+       "mixedWinding": false,
+       "closed": false,
+       "signedVolume": 0.0,
+       "reason": "open_mesh",
+       "contractViolations": [
+        0
+       ]
+      }
+     ],
+     "totals": {
+      "parts": 1,
+      "inverted": 0,
+      "degenerate": 0,
+      "contractViolations": 1,
+      "indeterminate": 1
+     },
+     "hints": [
+      "part 'Box': face-id contract violated [0] — one face id must map to one triangulated simple polygon; split the offending id(s) into one id per polygon",
+      "part 'Box': orientation is informational only (open_mesh) — open or flat geometry has no defined outward side"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces",
+    "part": "Box"
+   },
+   "answer": {
+    "value": {
+     "model": "Untitled Block",
+     "dirty": true,
+     "totals": {
+      "parts": 1,
+      "vertices": 9,
+      "triangles": 3,
+      "faces": 1
+     },
+     "bboxMin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bboxMax": [
+      6.0,
+      1.0,
+      0.0
+     ],
+     "parts": [
+      {
+       "part": "Box",
+       "id": "<id3>",
+       "visible": true,
+       "faces": 1,
+       "windingStatus": "open_mesh"
+      }
+     ],
+     "faces": [
+      {
+       "faceId": 0,
+       "part": "Box",
+       "loop": [
+        [
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         1.0,
+         0.0,
+         0.0
+        ],
+        [
+         1.0,
+         1.0,
+         0.0
+        ],
+        [
+         3.0,
+         0.0,
+         0.0
+        ],
+        [
+         4.0,
+         0.0,
+         0.0
+        ],
+        [
+         4.0,
+         1.0,
+         0.0
+        ]
+       ],
+       "centroid": [
+        2.167,
+        0.333,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "indeterminate",
+       "orientationMethod": "none",
+       "contractViolation": true,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      }
+     ],
+     "total": 1,
+     "truncated": false
+    }
+   },
+   "ignore": [
+    "model"
+   ]
+  },
+  {
+   "tool": "list_parts",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "name": "Base",
+      "id": "<id1>",
+      "verts": 26,
+      "tris": 14,
+      "visible": true
+     },
+     {
+      "name": "Ball",
+      "id": "<id2>",
+      "verts": 119,
+      "tris": 195,
+      "visible": true
+     },
+     {
+      "name": "Box",
+      "id": "<id3>",
+      "verts": 9,
+      "tris": 3,
+      "visible": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 3,
+      "vertices": 154,
+      "triangles": 212,
+      "faces": 104,
+      "materials": 0
+     },
+     "bbox": [
+      [
+       -0.5,
+       -0.5,
+       -0.5
+      ],
+      [
+       6.0,
+       1.0,
+       0.5
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Base",
+       "verts": 26,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Ball",
+       "verts": 119,
+       "faces": 96,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box",
+       "verts": 9,
+       "faces": 2,
+       "bbox": [
+        [
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         6.0,
+         1.0,
+         0.0
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {},
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "part_mesh",
+   "args": {
+    "id_or_name": "Box"
+   },
+   "answer": {
+    "value": {
+     "vertices": {
+      "count": 4,
+      "positions": [
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     "edges": {
+      "count": 5,
+      "vertexPairs": [
+       0,
+       1,
+       1,
+       2,
+       0,
+       2,
+       2,
+       3,
+       0,
+       3
+      ]
+     },
+     "faces": [
+      {
+       "faceId": -1,
+       "vertices": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "faceId": 0,
+       "vertices": [
+        0,
+        2,
+        3
+       ]
+      }
+     ]
+    }
+   },
+   "why": "what was refused left nothing behind; Java keeps half of it"
+  }
+ ]
+}

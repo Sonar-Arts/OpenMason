@@ -1,0 +1,1854 @@
+{
+ "calls": [
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "fx_open",
+   "args": {
+    "path": "project:FX/nope.omfx"
+   },
+   "answer": {
+    "error": "no_such_file: project:FX/nope.omfx"
+   }
+  },
+  {
+   "tool": "fx_open",
+   "args": {
+    "path": "project:FX/broken.omfx"
+   },
+   "answer": {
+    "error": "not a particle library: not valid JSON: unexpected character, expected a JSON value at byte 0"
+   }
+  },
+  {
+   "tool": "fx_open",
+   "args": {
+    "path": "project:FX/broken-zip.omfx"
+   },
+   "answer": {
+    "error": "damaged .omfx archive: not a zip archive: not a ZIP archive"
+   }
+  },
+  {
+   "tool": "fx_open",
+   "args": {
+    "path": "project:FX/library-bad.omfx"
+   },
+   "answer": {
+    "error": "bad particle effect 'glow': glow: rate must be finite and >= 0"
+   }
+  },
+  {
+   "tool": "fx_open",
+   "args": {
+    "path": "project:FX/dot.png"
+   },
+   "answer": {
+    "error": "not a particle library: not valid JSON: unexpected character, expected a JSON value at byte 0"
+   }
+  },
+  {
+   "tool": "fx_open",
+   "args": {
+    "path": "/etc/hostname"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /etc/hostname is not inside any root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports)"
+   }
+  },
+  {
+   "tool": "fx_open",
+   "args": {
+    "path": "project:FX/foreign.omfx"
+   },
+   "answer": {
+    "value": {
+     "version": 2,
+     "documents": [
+      {
+       "id": "smoke",
+       "file": "{home}/projects/T/FX/foreign.omfx",
+       "dirty": false,
+       "origin": "file",
+       "emitters": [
+        "smoke"
+       ],
+       "endless": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "id": "smoke",
+     "file": "{home}/projects/T/FX/foreign.omfx",
+     "dirty": false,
+     "origin": "file",
+     "emitters": [
+      "smoke"
+     ],
+     "endless": true,
+     "system": {
+      "effects": [
+       {
+        "name": "smoke",
+        "lifetime": [
+         2.2,
+         3.6
+        ],
+        "rate": 10.0,
+        "shape": {
+         "type": "disc",
+         "radius": 0.2,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         0.25,
+         0.6
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 18.0,
+        "gravity": [
+         0.0,
+         0.5,
+         0.0
+        ],
+        "drag": 0.6,
+        "wind": 1.0,
+        "startSize": [
+         0.4,
+         0.55
+        ],
+        "endSize": [
+         1.3,
+         1.8
+        ],
+        "sizeKeys": [
+         [
+          0.0,
+          0.5
+         ],
+         [
+          0.25,
+          1.0
+         ],
+         [
+          1.0,
+          1.0
+         ]
+        ],
+        "colorStart": "#505050C0",
+        "colorEnd": "#9A9A9A70",
+        "colorKeys": [],
+        "colorJitter": 0.2,
+        "fadeIn": 0.15,
+        "fadeOut": 0.5,
+        "additive": 0.0,
+        "emissive": false,
+        "softness": 0.6,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         360.0
+        ],
+        "spin": [
+         -25.0,
+         25.0
+        ],
+        "sprite": "soft_disc",
+        "textures": [],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 96.0,
+        "graph": {
+         "format": "openmason.fxgraph",
+         "version": 1,
+         "attributes": [],
+         "stages": [
+          {
+           "stage": "particle_update",
+           "modules": [
+            {
+             "name": "lifetime",
+             "builtin": "lifetime"
+            },
+            {
+             "name": "all",
+             "nodes": [
+              {
+               "id": "dt",
+               "op": "dt"
+              },
+              {
+               "id": "read",
+               "op": "read",
+               "attribute": "velocity"
+              },
+              {
+               "id": "wind",
+               "op": "wind"
+              },
+              {
+               "id": "random",
+               "op": "random"
+              },
+              {
+               "id": "const",
+               "op": "const",
+               "values": [
+                0.0
+               ]
+              },
+              {
+               "id": "const-2",
+               "op": "const",
+               "values": [
+                1.0,
+                2.0,
+                3.0
+               ]
+              },
+              {
+               "id": "add",
+               "op": "add",
+               "in": [
+                "read",
+                "wind"
+               ]
+              },
+              {
+               "id": "sub",
+               "op": "sub",
+               "in": [
+                "add",
+                "const"
+               ]
+              },
+              {
+               "id": "mul",
+               "op": "mul",
+               "in": [
+                "sub",
+                "random"
+               ]
+              },
+              {
+               "id": "div",
+               "op": "div",
+               "in": [
+                "mul",
+                "const-2"
+               ]
+              },
+              {
+               "id": "min",
+               "op": "min",
+               "in": [
+                "div",
+                "const-2"
+               ]
+              },
+              {
+               "id": "max",
+               "op": "max",
+               "in": [
+                "min",
+                "const"
+               ]
+              },
+              {
+               "id": "neg",
+               "op": "neg",
+               "in": [
+                "max"
+               ]
+              },
+              {
+               "id": "abs",
+               "op": "abs",
+               "in": [
+                "neg"
+               ]
+              },
+              {
+               "id": "sqrt",
+               "op": "sqrt",
+               "in": [
+                "abs"
+               ]
+              },
+              {
+               "id": "floor",
+               "op": "floor",
+               "in": [
+                "sqrt"
+               ]
+              },
+              {
+               "id": "sin",
+               "op": "sin",
+               "in": [
+                "floor"
+               ]
+              },
+              {
+               "id": "cos",
+               "op": "cos",
+               "in": [
+                "sin"
+               ]
+              },
+              {
+               "id": "exp",
+               "op": "exp",
+               "in": [
+                "cos"
+               ]
+              },
+              {
+               "id": "lerp",
+               "op": "lerp",
+               "in": [
+                "exp",
+                "read",
+                "random"
+               ]
+              },
+              {
+               "id": "clamp",
+               "op": "clamp",
+               "in": [
+                "lerp",
+                "const",
+                "const-2"
+               ]
+              },
+              {
+               "id": "x",
+               "op": "length",
+               "in": [
+                "clamp"
+               ]
+              },
+              {
+               "id": "y",
+               "op": "y",
+               "in": [
+                "clamp"
+               ]
+              },
+              {
+               "id": "z",
+               "op": "z",
+               "in": [
+                "clamp"
+               ]
+              },
+              {
+               "id": "vec3",
+               "op": "vec3",
+               "in": [
+                "x",
+                "y",
+                "z"
+               ]
+              },
+              {
+               "id": "dot",
+               "op": "dot",
+               "in": [
+                "vec3",
+                "read"
+               ]
+              },
+              {
+               "id": "cross",
+               "op": "cross",
+               "in": [
+                "vec3",
+                "read"
+               ]
+              },
+              {
+               "id": "length",
+               "op": "sqrt",
+               "in": [
+                "cross"
+               ]
+              },
+              {
+               "id": "normalize",
+               "op": "normalize",
+               "in": [
+                "cross"
+               ]
+              },
+              {
+               "id": "curve",
+               "op": "curve",
+               "in": [
+                "dot"
+               ],
+               "values": [
+                0.25,
+                0.0,
+                0.5,
+                2.0
+               ]
+              },
+              {
+               "id": "noise",
+               "op": "noise",
+               "in": [
+                "vec3"
+               ]
+              },
+              {
+               "id": "curl",
+               "op": "curl",
+               "in": [
+                "normalize"
+               ]
+              },
+              {
+               "id": "write",
+               "op": "write",
+               "in": [
+                "curl"
+               ],
+               "attribute": "velocity"
+              },
+              {
+               "id": "write-2",
+               "op": "write",
+               "in": [
+                "curve"
+               ],
+               "attribute": "startSize"
+              }
+             ]
+            },
+            {
+             "name": "curl noise velocity",
+             "nodes": [
+              {
+               "id": "p",
+               "op": "read",
+               "attribute": "position"
+              },
+              {
+               "id": "age",
+               "op": "read",
+               "attribute": "age"
+              },
+              {
+               "id": "freq",
+               "op": "const",
+               "values": [
+                0.5
+               ]
+              },
+              {
+               "id": "drift",
+               "op": "const",
+               "values": [
+                0.0,
+                0.5,
+                0.0
+               ]
+              },
+              {
+               "id": "scroll",
+               "op": "mul",
+               "in": [
+                "drift",
+                "age"
+               ]
+              },
+              {
+               "id": "ps",
+               "op": "mul",
+               "in": [
+                "p",
+                "freq"
+               ]
+              },
+              {
+               "id": "sample",
+               "op": "sub",
+               "in": [
+                "ps",
+                "scroll"
+               ]
+              },
+              {
+               "id": "curl",
+               "op": "curl",
+               "in": [
+                "sample"
+               ]
+              },
+              {
+               "id": "str ength",
+               "op": "const",
+               "values": [
+                1.0,
+                2.0,
+                3.0
+               ]
+              },
+              {
+               "id": "dt",
+               "op": "dt"
+              },
+              {
+               "id": "kdt",
+               "op": "mul",
+               "in": [
+                "str ength",
+                "dt"
+               ]
+              },
+              {
+               "id": "dv",
+               "op": "mul",
+               "in": [
+                "curl",
+                "kdt"
+               ]
+              },
+              {
+               "id": "v",
+               "op": "read",
+               "attribute": "velocity"
+              },
+              {
+               "id": "v2",
+               "op": "add",
+               "in": [
+                "v",
+                "dv"
+               ]
+              }
+             ]
+            },
+            {
+             "name": "forces",
+             "builtin": "forces"
+            },
+            {
+             "name": "move",
+             "builtin": "move"
+            },
+            {
+             "name": "spin",
+             "builtin": "spin"
+            },
+            {
+             "name": "trail",
+             "builtin": "trail"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ],
+      "emitters": [
+       {
+        "name": "smoke",
+        "effect": "smoke",
+        "offset": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "delay": 0.0,
+        "duration": "forever",
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 0,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       }
+      ],
+      "parameters": [],
+      "bindings": [],
+      "events": [],
+      "light": null,
+      "sounds": [
+       {
+        "event": "woosh",
+        "file": "sounds/woosh.ogg",
+        "checksum": "785385522978d469e1357dafc9f4935868a8c9bec144989ecd27e1fa14d203c8",
+        "volume": 0.5,
+        "pitchMin": 0.9,
+        "pitchMax": 1.1,
+        "variation": true
+       },
+       {
+        "event": "named",
+        "resource": "game:thing",
+        "volume": 1.0,
+        "pitchMin": 0.9,
+        "pitchMax": 1.1,
+        "variation": true
+       }
+      ],
+      "cues": [
+       {
+        "trigger": "play",
+        "emitter": null,
+        "sound": "woosh",
+        "volume": 1.0
+       }
+      ]
+     },
+     "sprites": [],
+     "extensions": {
+      "game:fx": {
+       "loud": true,
+       "gain": 20.0
+      },
+      "other:x": [
+       1,
+       2,
+       3
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "smoke",
+     "saved": "{home}/projects/T/FX/foreign.omfx",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_documents",
+   "args": {},
+   "answer": {
+    "value": {
+     "documents": [
+      {
+       "id": "smoke",
+       "file": "{home}/projects/T/FX/foreign.omfx",
+       "dirty": false,
+       "origin": "file",
+       "emitters": [
+        "smoke"
+       ],
+       "endless": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "author": "X"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "smoke",
+     "changed": [
+      "author"
+     ],
+     "emitters": 1,
+     "effects": 1
+    }
+   }
+  },
+  {
+   "tool": "fx_open",
+   "args": {
+    "path": "project:FX/foreign.omfx"
+   },
+   "answer": {
+    "error": "FX document 'smoke' is open with unsaved changes: fx_save or fx_close {discard:true} it first"
+   }
+  },
+  {
+   "tool": "fx_close",
+   "args": {},
+   "answer": {
+    "error": "'smoke' has unsaved changes: fx_save it, or fx_close {discard:true}"
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "smoke",
+     "saved": "{home}/projects/T/FX/foreign.omfx",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_open",
+   "args": {
+    "path": "project:FX/foreign.omfx"
+   },
+   "answer": {
+    "value": {
+     "version": 2,
+     "documents": [
+      {
+       "id": "smoke",
+       "file": "{home}/projects/T/FX/foreign.omfx",
+       "dirty": false,
+       "origin": "file",
+       "emitters": [
+        "smoke"
+       ],
+       "endless": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": "smoke",
+     "open": 0
+    }
+   }
+  },
+  {
+   "tool": "fx_open",
+   "args": {
+    "path": "project:FX/library.omfx"
+   },
+   "answer": {
+    "value": {
+     "version": 1,
+     "documents": [
+      {
+       "id": "glow",
+       "dirty": true,
+       "origin": "migrated-v1:library.omfx",
+       "emitters": [
+        "glow"
+       ],
+       "endless": true
+      },
+      {
+       "id": "puff",
+       "dirty": true,
+       "origin": "migrated-v1:library.omfx",
+       "emitters": [
+        "puff"
+       ],
+       "endless": false
+      },
+      {
+       "id": "rocket",
+       "dirty": true,
+       "origin": "migrated-v1:library.omfx",
+       "emitters": [
+        "rocket"
+       ],
+       "endless": false
+      }
+     ],
+     "warnings": [
+      "texture 'gone.png' was not found; it stays a name for the host to resolve"
+     ],
+     "note": "v1 library migrated; fx_save writes each system as a new v2 file"
+    }
+   }
+  },
+  {
+   "tool": "fx_documents",
+   "args": {},
+   "answer": {
+    "value": {
+     "documents": [
+      {
+       "id": "glow",
+       "dirty": true,
+       "origin": "migrated-v1:library.omfx",
+       "emitters": [
+        "glow"
+       ],
+       "endless": true
+      },
+      {
+       "id": "puff",
+       "dirty": true,
+       "origin": "migrated-v1:library.omfx",
+       "emitters": [
+        "puff"
+       ],
+       "endless": false
+      },
+      {
+       "id": "rocket",
+       "dirty": true,
+       "origin": "migrated-v1:library.omfx",
+       "emitters": [
+        "rocket"
+       ],
+       "endless": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_open",
+   "args": {
+    "path": "project:FX/library.omfx"
+   },
+   "answer": {
+    "error": "FX document 'glow' is open with unsaved changes: fx_save or fx_close {discard:true} it first"
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "s"
+   },
+   "answer": {
+    "value": {
+     "id": "s",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      "s"
+     ],
+     "endless": true
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "s",
+    "effects": [
+     {
+      "name": "s",
+      "sprite": "texture",
+      "textures": [
+       "leaf",
+       "dot",
+       "none"
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "s",
+     "changed": [
+      "effects"
+     ],
+     "emitters": 1,
+     "effects": 1,
+     "externalTextures": [
+      "leaf",
+      "dot",
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "s"
+   },
+   "answer": {
+    "value": {
+     "id": "s",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      "s"
+     ],
+     "endless": true,
+     "system": {
+      "effects": [
+       {
+        "name": "s",
+        "lifetime": [
+         1.0,
+         1.0
+        ],
+        "rate": 10.0,
+        "shape": {
+         "type": "point",
+         "radius": 0.0,
+         "half": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "speed": [
+         1.0,
+         1.0
+        ],
+        "direction": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "spread": 15.0,
+        "gravity": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "drag": 0.0,
+        "wind": 0.0,
+        "startSize": [
+         0.25,
+         0.25
+        ],
+        "endSize": [
+         0.25,
+         0.25
+        ],
+        "sizeKeys": [],
+        "colorStart": "#FFFFFFFF",
+        "colorEnd": "#FFFFFFFF",
+        "colorKeys": [],
+        "colorJitter": 0.0,
+        "fadeIn": 0.0,
+        "fadeOut": 0.25,
+        "additive": 0.0,
+        "emissive": false,
+        "softness": 0.0,
+        "orientation": "camera",
+        "stretch": 0.0,
+        "rotation": [
+         0.0,
+         0.0
+        ],
+        "spin": [
+         0.0,
+         0.0
+        ],
+        "sprite": "texture",
+        "textures": [
+         "leaf",
+         "dot",
+         "none"
+        ],
+        "animate": false,
+        "collision": {
+         "enabled": false,
+         "bounce": 0.3,
+         "friction": 0.7
+        },
+        "subEmitters": [],
+        "maxLive": 0,
+        "priority": "normal",
+        "lodDistance": 0.0
+       }
+      ],
+      "emitters": [
+       {
+        "name": "s",
+        "effect": "s",
+        "offset": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "delay": 0.0,
+        "duration": "forever",
+        "loops": 1,
+        "interval": 0.0,
+        "burst": 0,
+        "rateScale": 1.0,
+        "sizeScale": 1.0,
+        "speedScale": 1.0,
+        "tint": "#FFFFFFFF",
+        "direction": null
+       }
+      ],
+      "parameters": [],
+      "bindings": [],
+      "events": [],
+      "light": null,
+      "sounds": [],
+      "cues": []
+     },
+     "sprites": [],
+     "externalTextures": [
+      "leaf",
+      "dot",
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_sprite",
+   "args": {
+    "id": "s",
+    "name": "leaf"
+   },
+   "answer": {
+    "error": "pass 'path' (a .png or .omt) to embed, or remove:true"
+   }
+  },
+  {
+   "tool": "fx_sprite",
+   "args": {
+    "id": "s",
+    "name": "leaf",
+    "path": "project:FX/leaf.png"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "s",
+     "sprite": "leaf",
+     "usedBy": [
+      "s"
+     ],
+     "size": "10x6"
+    }
+   }
+  },
+  {
+   "tool": "fx_sprite",
+   "args": {
+    "id": "s",
+    "name": "dot",
+    "path": "project:FX/puff.omt"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "s",
+     "sprite": "dot",
+     "usedBy": [
+      "s"
+     ],
+     "size": "24x16"
+    }
+   }
+  },
+  {
+   "tool": "fx_sprite",
+   "args": {
+    "id": "s",
+    "name": "other",
+    "path": "project:FX/dot.png"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "s",
+     "sprite": "other",
+     "usedBy": [],
+     "size": "16x16"
+    }
+   }
+  },
+  {
+   "tool": "fx_sprite",
+   "args": {
+    "id": "s",
+    "name": "leaf",
+    "path": "project:FX/dot.png"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "s",
+     "sprite": "leaf",
+     "usedBy": [
+      "s"
+     ],
+     "size": "16x16"
+    }
+   }
+  },
+  {
+   "tool": "fx_sprite",
+   "args": {
+    "id": "s",
+    "name": "b",
+    "path": "project:FX/broken.png"
+   },
+   "answer": {
+    "error": "sprite 'b': not a readable image"
+   }
+  },
+  {
+   "tool": "fx_sprite",
+   "args": {
+    "id": "s",
+    "name": "b",
+    "path": "project:FX/broken.omt"
+   },
+   "answer": {
+    "error": "not a zip archive: failed finding central directory"
+   }
+  },
+  {
+   "tool": "fx_sprite",
+   "args": {
+    "id": "s",
+    "name": "b",
+    "path": "project:FX/library.omfx"
+   },
+   "answer": {
+    "error": "not a zip archive: failed finding central directory"
+   }
+  },
+  {
+   "tool": "fx_sprite",
+   "args": {
+    "id": "s",
+    "name": "b",
+    "path": "project:FX/no.png"
+   },
+   "answer": {
+    "error": "no_such_file: project:FX/no.png"
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "s",
+    "section": "emitters"
+   },
+   "answer": {
+    "value": {
+     "id": "s",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      {
+       "name": "s",
+       "effect": "s",
+       "offset": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "delay": 0.0,
+       "duration": "forever",
+       "loops": 1,
+       "interval": 0.0,
+       "burst": 0,
+       "rateScale": 1.0,
+       "sizeScale": 1.0,
+       "speedScale": 1.0,
+       "tint": "#FFFFFFFF",
+       "direction": null
+      }
+     ],
+     "endless": true,
+     "sprites": [
+      {
+       "name": "leaf",
+       "kind": "png",
+       "size": "16x16"
+      },
+      {
+       "name": "dot",
+       "kind": "omt",
+       "size": "24x16"
+      },
+      {
+       "name": "other",
+       "kind": "png",
+       "size": "16x16"
+      }
+     ],
+     "externalTextures": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_sprite",
+   "args": {
+    "id": "s",
+    "name": "other",
+    "remove": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "s",
+     "sprite": "other",
+     "removed": true,
+     "usedBy": []
+    }
+   }
+  },
+  {
+   "tool": "fx_sprite",
+   "args": {
+    "id": "s",
+    "name": "othr",
+    "remove": true
+   },
+   "answer": {
+    "error": "No sprite 'othr'. Known sprites: leaf, dot. (call fx_get; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "fx_undo",
+   "args": {
+    "id": "s"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "s",
+     "undone": true,
+     "undo": 5,
+     "redo": 1
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "s",
+    "section": "emitters"
+   },
+   "answer": {
+    "value": {
+     "id": "s",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      {
+       "name": "s",
+       "effect": "s",
+       "offset": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "delay": 0.0,
+       "duration": "forever",
+       "loops": 1,
+       "interval": 0.0,
+       "burst": 0,
+       "rateScale": 1.0,
+       "sizeScale": 1.0,
+       "speedScale": 1.0,
+       "tint": "#FFFFFFFF",
+       "direction": null
+      }
+     ],
+     "endless": true,
+     "sprites": [
+      {
+       "name": "leaf",
+       "kind": "png",
+       "size": "16x16"
+      },
+      {
+       "name": "dot",
+       "kind": "omt",
+       "size": "24x16"
+      },
+      {
+       "name": "other",
+       "kind": "png",
+       "size": "16x16"
+      }
+     ],
+     "externalTextures": [
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {
+    "id": "s"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "s",
+     "saved": "{home}/projects/T/Particles/s.omfx",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {
+    "id": "s"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "s",
+     "saved": "{home}/projects/T/Particles/s.omfx",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {
+    "id": "s",
+    "path": "project:FX/copy"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "s",
+     "saved": "{home}/projects/T/FX/copy.omfx",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {
+    "id": "s",
+    "path": "exports:s.omfx"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "s",
+     "saved": "{home}/.openmason/exports/s.omfx",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {
+    "id": "s",
+    "path": "s.png"
+   },
+   "answer": {
+    "error": "wrong_extension: s.png must end in .omfx for a omfx write"
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {
+    "id": "s",
+    "path": "/tmp/s.omfx"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /tmp/s.omfx is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "fx_documents",
+   "args": {},
+   "answer": {
+    "value": {
+     "documents": [
+      {
+       "id": "glow",
+       "dirty": true,
+       "origin": "migrated-v1:library.omfx",
+       "emitters": [
+        "glow"
+       ],
+       "endless": true
+      },
+      {
+       "id": "puff",
+       "dirty": true,
+       "origin": "migrated-v1:library.omfx",
+       "emitters": [
+        "puff"
+       ],
+       "endless": false
+      },
+      {
+       "id": "rocket",
+       "dirty": true,
+       "origin": "migrated-v1:library.omfx",
+       "emitters": [
+        "rocket"
+       ],
+       "endless": false
+      },
+      {
+       "id": "s",
+       "file": "{home}/.openmason/exports/s.omfx",
+       "dirty": false,
+       "origin": "file",
+       "emitters": [
+        "s"
+       ],
+       "endless": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "fire",
+    "preset": "campfire"
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "dirty": true,
+     "origin": "preset:campfire",
+     "emitters": [
+      "fire",
+      "embers",
+      "smoke"
+     ],
+     "endless": true
+    }
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {
+    "id": "fire"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "fire",
+     "saved": "{home}/projects/T/Particles/fire.omfx",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "fire",
+    "extensions": {
+     "stonebreak:fx": {
+      "a": 1.0,
+      "b": [
+       1,
+       2
+      ]
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "fire",
+     "changed": [
+      "extensions"
+     ],
+     "emitters": 3,
+     "effects": 3
+    }
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {
+    "id": "fire",
+    "path": "project:fire2.omfx"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "fire",
+     "saved": "{home}/projects/T/fire2.omfx",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_close",
+   "args": {
+    "id": "fire"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": "fire",
+     "open": 4
+    }
+   }
+  },
+  {
+   "tool": "fx_open",
+   "args": {
+    "path": "project:fire2.omfx"
+   },
+   "answer": {
+    "value": {
+     "version": 2,
+     "documents": [
+      {
+       "id": "fire",
+       "file": "{home}/projects/T/fire2.omfx",
+       "dirty": false,
+       "origin": "file",
+       "emitters": [
+        "fire",
+        "embers",
+        "smoke"
+       ],
+       "endless": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_get",
+   "args": {
+    "id": "fire",
+    "section": "light"
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "file": "{home}/projects/T/fire2.omfx",
+     "dirty": false,
+     "origin": "file",
+     "emitters": [
+      "fire",
+      "embers",
+      "smoke"
+     ],
+     "endless": true,
+     "light": {
+      "color": "#FF9A48FF",
+      "intensity": 1.4,
+      "radius": 9.0,
+      "keys": [],
+      "loopKeys": false,
+      "flicker": 0.3,
+      "flickerHz": 7.0,
+      "offset": [
+       0.0,
+       0.4,
+       0.0
+      ]
+     },
+     "sprites": [],
+     "extensions": {
+      "stonebreak:fx": {
+       "a": 1.0,
+       "b": [
+        1,
+        2
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "..a b/ä.c"
+   },
+   "answer": {
+    "value": {
+     "id": "..a b/ä.c",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      "..a b/ä.c"
+     ],
+     "endless": true
+    }
+   }
+  },
+  {
+   "tool": "fx_save",
+   "args": {
+    "id": "..a b/ä.c"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "..a b/ä.c",
+     "saved": "{home}/projects/T/Particles/a_b__.c.omfx",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_export",
+   "args": {
+    "id": "..a b/ä.c"
+   },
+   "answer": {
+    "error": "wrong_extension: a_b__.c must end in .sbfx for a sbfx write"
+   }
+  },
+  {
+   "tool": "fx_export",
+   "args": {
+    "id": "fire",
+    "exporter": "nope"
+   },
+   "answer": {
+    "error": "No exporter 'nope'. Known exporters: openmason.omfx, stonebreak.sbfx. (call fx_presets; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "fx_export",
+   "args": {
+    "id": "fire",
+    "exporter": "openmason.omfx"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "fire",
+     "exporter": "openmason.omfx",
+     "saved": "{home}/projects/T/Particles/fire.omfx",
+     "bytes": 1432,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_export",
+   "args": {
+    "id": "fire",
+    "exporter": "openmason.omfx",
+    "path": "exports:fire_out"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "fire",
+     "exporter": "openmason.omfx",
+     "saved": "{home}/.openmason/exports/fire_out.omfx",
+     "bytes": 1432,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "fx_export",
+   "args": {
+    "id": "fire"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "fire",
+     "exporter": "stonebreak.sbfx",
+     "saved": "{home}/game/sbfx/fire.sbfx",
+     "bytes": 1600,
+     "promptedUser": false
+    }
+   },
+   "ignore": [
+    "bytes"
+   ]
+  },
+  {
+   "tool": "fx_export",
+   "args": {
+    "id": "fire"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "fire",
+     "exporter": "stonebreak.sbfx",
+     "saved": "{home}/game/sbfx/fire.sbfx",
+     "bytes": 1600,
+     "promptedUser": false
+    }
+   },
+   "ignore": [
+    "bytes"
+   ]
+  },
+  {
+   "tool": "fx_export",
+   "args": {
+    "id": "fire",
+    "path": "exports:f.sbfx"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "fire",
+     "exporter": "stonebreak.sbfx",
+     "saved": "{home}/.openmason/exports/f.sbfx",
+     "bytes": 1600,
+     "promptedUser": false
+    }
+   },
+   "ignore": [
+    "bytes"
+   ]
+  },
+  {
+   "tool": "fx_export",
+   "args": {
+    "id": "fire",
+    "path": "f"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "fire",
+     "exporter": "stonebreak.sbfx",
+     "saved": "{home}/game/sbfx/f.sbfx",
+     "bytes": 1600,
+     "promptedUser": false
+    }
+   },
+   "ignore": [
+    "bytes"
+   ]
+  },
+  {
+   "tool": "fx_export",
+   "args": {
+    "id": "fire",
+    "path": "f.zip"
+   },
+   "answer": {
+    "error": "wrong_extension: f.zip must end in .sbfx for a sbfx write"
+   }
+  },
+  {
+   "tool": "fx_export",
+   "args": {
+    "id": "s"
+   },
+   "answer": {
+    "error": "Stonebreak FX (.sbfx) cannot carry 's': sprite 'none' is not embedded: an .sbfx is self-contained, embed the image (FX Sprites panel or fx_sprite) before exporting"
+   }
+  },
+  {
+   "tool": "fx_close",
+   "args": {
+    "id": "s"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": "s",
+     "open": 5
+    }
+   }
+  },
+  {
+   "tool": "fx_close",
+   "args": {
+    "id": "s"
+   },
+   "answer": {
+    "error": "No FX document 's'. Known FX documents: glow, puff, rocket, fire, ..a b/ä.c. (call fx_documents; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "fire",
+    "author": "Q"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "fire",
+     "changed": [
+      "author"
+     ],
+     "emitters": 3,
+     "effects": 3
+    }
+   }
+  },
+  {
+   "tool": "fx_close",
+   "args": {
+    "id": "fire"
+   },
+   "answer": {
+    "error": "'fire' has unsaved changes: fx_save it, or fx_close {discard:true}"
+   }
+  },
+  {
+   "tool": "fx_close",
+   "args": {
+    "id": "fire",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": "fire",
+     "open": 4
+    }
+   }
+  }
+ ]
+}

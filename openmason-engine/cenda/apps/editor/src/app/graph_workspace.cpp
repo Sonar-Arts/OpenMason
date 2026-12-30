@@ -132,7 +132,10 @@ void bring_into_view(Camera& camera, const Vec3& low, const Vec3& high) {
 
 }  // namespace
 
-OpenGraph::OpenGraph(const fs::path& file, const fs::path& project, const Contributions& known) : GraphDocument(file, project), preview(*this, known) {
+OpenGraph::OpenGraph(const fs::path& file, const fs::path& project, const Contributions& known) : GraphDocument(file, project), preview(*this, known) { begin(); }
+OpenGraph::OpenGraph(const New& start, const fs::path& project, const Contributions& known) : GraphDocument(start, project), preview(*this, known) { begin(); }
+
+void OpenGraph::begin() {
     camera.set(3.5f, kPitch, kYaw, kFov);
     camera.set_target({0, 0.9f, 0});
     const auto s = state();

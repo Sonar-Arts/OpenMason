@@ -42,6 +42,7 @@ public:
     void add(Color c);  // and chooses it
     void replace(int i, Color c);
     void erase(int i);
+    void replace_all(std::vector<Color> colors) { own() = std::move(colors), chosen_ = -1; }
 
     static std::vector<Color> db32();
 

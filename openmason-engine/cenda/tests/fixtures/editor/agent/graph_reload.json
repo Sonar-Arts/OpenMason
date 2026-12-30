@@ -1,0 +1,838 @@
+{
+ "calls": [
+  {
+   "tool": "char_open",
+   "args": {
+    "model": "{home}/projects/T/Models/goblin.omo",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "goblin",
+     "model": "{home}/projects/T/Models/goblin.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 37,
+     "bones": 16,
+     "mapped": 0,
+     "unmappedRequired": [
+      "hips",
+      "spine",
+      "head",
+      "upper_arm_l",
+      "lower_arm_l",
+      "hand_l",
+      "upper_arm_r",
+      "lower_arm_r",
+      "hand_r",
+      "upper_leg_l",
+      "lower_leg_l",
+      "foot_l",
+      "upper_leg_r",
+      "lower_leg_r",
+      "foot_r"
+     ],
+     "dirty": false,
+     "undo": "",
+     "redo": ""
+    }
+   }
+  },
+  {
+   "tool": "char_auto_map",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "profile": "humanoid",
+     "facing": "-z",
+     "mapped": 15,
+     "matches": [
+      {
+       "role": "hips",
+       "confidence": 1.0,
+       "joint": "hips"
+      },
+      {
+       "role": "spine",
+       "confidence": 1.0,
+       "joint": "spine"
+      },
+      {
+       "role": "head",
+       "confidence": 0.8,
+       "joint": "neck"
+      },
+      {
+       "role": "upper_arm_l",
+       "confidence": 0.8,
+       "joint": "shoulder_l"
+      },
+      {
+       "role": "lower_arm_l",
+       "confidence": 0.9,
+       "joint": "elbow_l"
+      },
+      {
+       "role": "hand_l",
+       "confidence": 0.9,
+       "joint": "wrist_l"
+      },
+      {
+       "role": "upper_arm_r",
+       "confidence": 0.8,
+       "joint": "shoulder_r"
+      },
+      {
+       "role": "lower_arm_r",
+       "confidence": 0.9,
+       "joint": "elbow_r"
+      },
+      {
+       "role": "hand_r",
+       "confidence": 0.9,
+       "joint": "wrist_r"
+      },
+      {
+       "role": "upper_leg_l",
+       "confidence": 0.7,
+       "joint": "hip_l"
+      },
+      {
+       "role": "lower_leg_l",
+       "confidence": 0.9,
+       "joint": "knee_l"
+      },
+      {
+       "role": "foot_l",
+       "confidence": 0.9,
+       "joint": "ankle_l"
+      },
+      {
+       "role": "upper_leg_r",
+       "confidence": 0.7,
+       "joint": "hip_r"
+      },
+      {
+       "role": "lower_leg_r",
+       "confidence": 0.9,
+       "joint": "knee_r"
+      },
+      {
+       "role": "foot_r",
+       "confidence": 0.9,
+       "joint": "ankle_r"
+      }
+     ],
+     "notes": [
+      {
+       "message": "facing -z: from the direction of 2 foot joint(s)",
+       "code": "facing",
+       "severity": "info",
+       "subject": "-z"
+      },
+      {
+       "message": "joint neck maps to required role head instead of optional neck",
+       "code": "promoted",
+       "severity": "info",
+       "subject": "head"
+      },
+      {
+       "message": "joint shoulder_l maps to required role upper_arm_l instead of optional shoulder_l",
+       "code": "promoted",
+       "severity": "info",
+       "subject": "upper_arm_l"
+      },
+      {
+       "message": "joint shoulder_r maps to required role upper_arm_r instead of optional shoulder_r",
+       "code": "promoted",
+       "severity": "info",
+       "subject": "upper_arm_r"
+      }
+     ],
+     "unmappedRequired": [],
+     "errors": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "char_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Characters/goblin.omchar",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "{home}/projects/T/Graphs/preview.omanimgraph",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "file": "{home}/projects/T/Graphs/preview.omanimgraph",
+     "nodes": 9,
+     "errors": 0,
+     "valid": true,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "params": {
+     "speed": 2
+    },
+    "triggers": [
+     "jump"
+    ],
+    "frames": 5,
+    "restart": true
+   },
+   "answer": {
+    "value": {
+     "time": 0.08333,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "walk",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "run",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "leap",
+       "active": true,
+       "influence": 1.0,
+       "time": 0.08333,
+       "bound": true,
+       "progress": 0.13889
+      },
+      {
+       "id": "blend1d1",
+       "active": false,
+       "influence": 0.0,
+       "progress": 0.0,
+       "weights": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "id": "stateMachine1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.13889,
+       "weights": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "state": "leap",
+       "blend": 1.0
+      },
+      {
+       "id": "clip1",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "layer1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.13889,
+       "weights": [
+        1.0,
+        0.0
+       ]
+      },
+      {
+       "id": "slot1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.13889
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "position",
+      "node": "idle",
+      "x": 5,
+      "y": 5
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "moved"
+     ],
+     "valid": true,
+     "errors": 0,
+     "warnings": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "frames": 0
+   },
+   "answer": {
+    "value": {
+     "time": 0.08333,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "walk",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "run",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "leap",
+       "active": true,
+       "influence": 1.0,
+       "time": 0.08333,
+       "bound": true,
+       "progress": 0.13889
+      },
+      {
+       "id": "blend1d1",
+       "active": false,
+       "influence": 0.0,
+       "progress": 0.0,
+       "weights": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "id": "stateMachine1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.13889,
+       "weights": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "state": "leap",
+       "blend": 1.0
+      },
+      {
+       "id": "clip1",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "layer1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.13889,
+       "weights": [
+        1.0,
+        0.0
+       ]
+      },
+      {
+       "id": "slot1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.13889
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05,
+   "why": "after an edit Java begins at the entry states again, although it means to go on where it was: it sends the machines there before their first step, when they do not go"
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "frames": 1
+   },
+   "answer": {
+    "value": {
+     "time": 0.1,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "walk",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "run",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "leap",
+       "active": true,
+       "influence": 1.0,
+       "time": 0.1,
+       "bound": true,
+       "progress": 0.16667
+      },
+      {
+       "id": "blend1d1",
+       "active": false,
+       "influence": 0.0,
+       "progress": 0.0,
+       "weights": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "id": "stateMachine1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.16667,
+       "weights": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "state": "leap",
+       "blend": 1.0
+      },
+      {
+       "id": "clip1",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "layer1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.16667,
+       "weights": [
+        1.0,
+        0.0
+       ]
+      },
+      {
+       "id": "slot1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.16667
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05,
+   "why": "after an edit Java begins at the entry states again, although it means to go on where it was: it sends the machines there before their first step, when they do not go"
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "param",
+      "name": "extra",
+      "type": "float"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "parameter extra added"
+     ],
+     "valid": true,
+     "errors": 0,
+     "warnings": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "frames": 0
+   },
+   "answer": {
+    "value": {
+     "time": 0.1,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "walk",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "run",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "leap",
+       "active": true,
+       "influence": 1.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "blend1d1",
+       "active": false,
+       "influence": 0.0,
+       "progress": 0.0,
+       "weights": [
+        0.0,
+        0.86061,
+        0.13939
+       ]
+      },
+      {
+       "id": "stateMachine1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.0,
+       "weights": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "state": "leap",
+       "blend": 1.0
+      },
+      {
+       "id": "clip1",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "layer1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.0,
+       "weights": [
+        1.0,
+        0.0
+       ]
+      },
+      {
+       "id": "slot1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.0
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05,
+   "why": "after an edit Java begins at the entry states again, although it means to go on where it was: it sends the machines there before their first step, when they do not go"
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "frames": 1
+   },
+   "answer": {
+    "value": {
+     "time": 0.11667,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "walk",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "run",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "leap",
+       "active": true,
+       "influence": 1.0,
+       "time": 0.01667,
+       "bound": true,
+       "progress": 0.02778
+      },
+      {
+       "id": "blend1d1",
+       "active": false,
+       "influence": 0.0,
+       "progress": 0.0,
+       "weights": [
+        0.0,
+        0.86061,
+        0.13939
+       ]
+      },
+      {
+       "id": "stateMachine1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.02778,
+       "weights": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "state": "leap",
+       "blend": 1.0
+      },
+      {
+       "id": "clip1",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "layer1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.02778,
+       "weights": [
+        1.0,
+        0.0
+       ]
+      },
+      {
+       "id": "slot1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.02778
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05,
+   "why": "after an edit Java begins at the entry states again, although it means to go on where it was: it sends the machines there before their first step, when they do not go"
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "frames": 3
+   },
+   "answer": {
+    "value": {
+     "time": 0.16667,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "walk",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "run",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "leap",
+       "active": true,
+       "influence": 1.0,
+       "time": 0.06667,
+       "bound": true,
+       "progress": 0.11111
+      },
+      {
+       "id": "blend1d1",
+       "active": false,
+       "influence": 0.0,
+       "progress": 0.0,
+       "weights": [
+        0.0,
+        0.86061,
+        0.13939
+       ]
+      },
+      {
+       "id": "stateMachine1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.11111,
+       "weights": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "state": "leap",
+       "blend": 1.0
+      },
+      {
+       "id": "clip1",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "layer1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.11111,
+       "weights": [
+        1.0,
+        0.0
+       ]
+      },
+      {
+       "id": "slot1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.11111
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05,
+   "why": "after an edit Java begins at the entry states again, although it means to go on where it was: it sends the machines there before their first step, when they do not go"
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  }
+ ]
+}

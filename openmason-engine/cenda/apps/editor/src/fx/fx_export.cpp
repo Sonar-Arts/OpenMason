@@ -2,14 +2,12 @@
 
 #include "fx/fx_container.hpp"
 #include "fx/fx_document.hpp"
+#include "fx/player.hpp"
 #include "fx/sprite_files.hpp"
-#include "model/handle.hpp"
-#include "omformat/omfx_wire.hpp"
 
 #include "mason/particles.h"
 
 #include <algorithm>
-#include <map>
 #include <stdexcept>
 #include <utility>
 
@@ -29,28 +27,12 @@ std::string joined(const std::vector<std::string>& all, const char* between) {
     return out;
 }
 
-// Into a runtime of its own, as a game does it.
 void compile(const omfx::Document& d) {
-    const auto check = [](int status) {
-        if (status < 0) throw std::runtime_error(mfx_last_error());
-        return status;
-    };
-    const auto wire_of = [](const omfx::Bytes& b) { return reinterpret_cast<const std::uint8_t*>(b.data()); };
     const Handle<mfx_system, mfx_system_destroy> particles(mfx_system_create(64, 0));
     if (!particles) throw std::runtime_error(mfx_last_error());
     const Handle<mfx_world, mfx_world_destroy> world(mfx_world_create(particles.get(), 1));
     if (!world) throw std::runtime_error(mfx_last_error());
-    std::map<std::string, int> ids;
-    for (const omfx::Effect& e : d.effects) {
-        std::vector<int> spawned;
-        for (const omfx::SubEmitter& s : e.sub_emitters) spawned.push_back(s.effect == e.name ? -1 : ids.at(s.effect));
-        const omfx::Bytes wire = omfx::encode(e);
-        ids[e.name] = check(mfx_system_compile(particles.get(), wire_of(wire), static_cast<std::int64_t>(wire.size()), spawned.data(), static_cast<int>(spawned.size())));
-    }
-    std::vector<int> played;
-    for (const omfx::Emitter& e : d.system.emitters) played.push_back(ids.at(e.effect));
-    const omfx::Bytes wire = omfx::encode(d.system);
-    check(mfx_world_compile(world.get(), wire_of(wire), static_cast<std::int64_t>(wire.size()), played.data(), static_cast<int>(played.size())));
+    make_ready(particles.get(), world.get(), d);
 }
 
 // The key of an extension in a pointer like "/extensions/mygame:fx".
@@ -135,7 +117,7 @@ FxExporter::Plan FxExporter::plan(const ExportFormat& format, const omfx::Docume
     const FxContainer& c = *format.container;
     if (c.self_contained) {
         for (const std::string& name : external_textures(d)) {
-            out.problems.push_back("sprite '" + name + "' is not embedded: an " + c.extension + " is self-contained, embed the image (FX Sprites panel) before exporting");
+            out.problems.push_back("sprite '" + name + "' is not embedded: an " + c.extension + " is self-contained, embed the image (FX Sprites panel or fx_sprite) before exporting");
         }
     }
     const GameTarget* const target = c.target.empty() ? targets_.active() : known_.targets.find(c.target);

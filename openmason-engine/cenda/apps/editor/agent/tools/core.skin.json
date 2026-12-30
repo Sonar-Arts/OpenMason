@@ -1,0 +1,424 @@
+{
+  "id": "core.skin",
+  "summary": "Skin weights, shape keys (morph_*) and vertex groups (vgroup_*)",
+  "tools": [
+    {
+      "name": "skin_info",
+      "description": "Skin weights per part: verts, weighted, joints used.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "skin_get_weights",
+      "description": "Vertex influences {v, joints, weights}: listed vertices, else all weighted (max 512).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "description": "Part"
+          },
+          "vertices": {
+            "type": "array",
+            "description": "Part-local indices",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "part"
+        ]
+      }
+    },
+    {
+      "name": "skin_set_weights",
+      "description": "Set influences: entries [{vertex, joints:[bone/part], weights}], any count, normalized; empty joints = follow the part.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "description": "Part"
+          },
+          "entries": {
+            "type": "array",
+            "description": "[{vertex, joints, weights}]",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "part",
+          "entries"
+        ]
+      }
+    },
+    {
+      "name": "skin_auto_weights",
+      "description": "Bind parts to bones by distance (replaces weights). Defaults: all parts/bones, falloff 2, min_weight 0.05, max_influences 0 (= every bone); rigid = nearest bone.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "parts": {
+            "type": "array",
+            "description": "Parts",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bones": {
+            "type": "array",
+            "description": "Bones",
+            "items": {
+              "type": "string"
+            }
+          },
+          "falloff": {
+            "type": "number",
+            "description": "Falloff exponent"
+          },
+          "min_weight": {
+            "type": "number",
+            "description": "Prune below"
+          },
+          "max_influences": {
+            "type": "number",
+            "description": "Nearest bones per vertex, 0 = unlimited"
+          },
+          "rigid": {
+            "type": "boolean",
+            "description": "Nearest bone only"
+          }
+        }
+      }
+    },
+    {
+      "name": "skin_normalize",
+      "description": "Normalize weights (default all parts).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "parts": {
+            "type": "array",
+            "description": "Parts",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "skin_prune",
+      "description": "Drop influences below min_weight (default all parts).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "min_weight": {
+            "type": "number",
+            "description": "Threshold"
+          },
+          "parts": {
+            "type": "array",
+            "description": "Parts",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "min_weight"
+        ]
+      }
+    },
+    {
+      "name": "skin_mirror",
+      "description": "Mirror weights across model-space axis=0 from the source_sign side, across parts; joints swap by name (_l/_r, .L/.R, left/right).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "axis": {
+            "type": "string",
+            "description": "Mirror axis",
+            "enum": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "source_sign": {
+            "type": "integer",
+            "description": "1: + to -, -1: - to +"
+          },
+          "tolerance": {
+            "type": "number",
+            "description": "Match distance (0.01)"
+          },
+          "parts": {
+            "type": "array",
+            "description": "Parts (default all)",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "axis",
+          "source_sign"
+        ]
+      }
+    },
+    {
+      "name": "skin_clear",
+      "description": "Remove weights (part, else all); vertices follow their part.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "description": "Part"
+          }
+        }
+      }
+    },
+    {
+      "name": "skin_paint",
+      "description": "One brush dab at a model-space center: add/subtract/replace (toward strength)/smooth the joint's weight.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string",
+            "description": "Limit to a part"
+          },
+          "center": {
+            "type": "array",
+            "description": "Model space",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "radius": {
+            "type": "number",
+            "description": "Radius"
+          },
+          "joint": {
+            "type": "string",
+            "description": "Bone/part"
+          },
+          "mode": {
+            "type": "string",
+            "description": "Mode",
+            "enum": [
+              "add",
+              "subtract",
+              "replace",
+              "smooth"
+            ]
+          },
+          "strength": {
+            "type": "number",
+            "description": "0..1"
+          }
+        },
+        "required": [
+          "center",
+          "radius",
+          "joint",
+          "mode",
+          "strength"
+        ]
+      }
+    },
+    {
+      "name": "morph_list",
+      "description": "Shape keys; key+part: rows {v,d}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Key"
+          },
+          "part": {
+            "type": "string",
+            "description": "Part"
+          }
+        }
+      }
+    },
+    {
+      "name": "morph_set",
+      "description": "Shape key: create/rename/default/min/max/remove; value = preview.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Key"
+          },
+          "create": {
+            "type": "boolean",
+            "description": "Add"
+          },
+          "remove": {
+            "type": "boolean",
+            "description": "Delete"
+          },
+          "rename": {
+            "type": "string",
+            "description": "New name"
+          },
+          "value": {
+            "type": "number",
+            "description": "Preview"
+          },
+          "default": {
+            "type": "number",
+            "description": "Default"
+          },
+          "min": {
+            "type": "number",
+            "description": "Min"
+          },
+          "max": {
+            "type": "number",
+            "description": "Max"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "morph_capture",
+      "description": "New shape key: begin, move vertices, mesh {name} (mesh back to basis unless keep_mesh); cancel; deltas {name, part, vertices, deltas: model xyz each}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "description": "Mode",
+            "enum": [
+              "begin",
+              "mesh",
+              "cancel",
+              "deltas"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Key"
+          },
+          "part": {
+            "type": "string",
+            "description": "Part"
+          },
+          "vertices": {
+            "type": "array",
+            "description": "Part-local",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "deltas": {
+            "type": "array",
+            "description": "xyz each",
+            "items": {
+              "type": "number"
+            }
+          },
+          "replace": {
+            "type": "boolean",
+            "description": "Replace rows"
+          },
+          "keep_mesh": {
+            "type": "boolean",
+            "description": "No reset"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      }
+    },
+    {
+      "name": "vgroup_list",
+      "description": "Vertex groups; group+part: rows {v,w}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "description": "Group"
+          },
+          "part": {
+            "type": "string",
+            "description": "Part"
+          }
+        }
+      }
+    },
+    {
+      "name": "vgroup_set",
+      "description": "Vertex group: create/rename/remove; assign part vertices (weight|weights), unassign (none = whole part).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Group"
+          },
+          "create": {
+            "type": "boolean",
+            "description": "Add"
+          },
+          "remove": {
+            "type": "boolean",
+            "description": "Delete"
+          },
+          "rename": {
+            "type": "string",
+            "description": "New name"
+          },
+          "part": {
+            "type": "string",
+            "description": "Part"
+          },
+          "vertices": {
+            "type": "array",
+            "description": "Part-local",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "weight": {
+            "type": "number",
+            "description": "0..1"
+          },
+          "weights": {
+            "type": "array",
+            "description": "Each",
+            "items": {
+              "type": "number"
+            }
+          },
+          "unassign": {
+            "type": "boolean",
+            "description": "Remove"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  ]
+}

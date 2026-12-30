@@ -12,6 +12,8 @@ struct Layer {
     PixelsPtr pixels;
     bool visible = true;
     float opacity = 1.0f;
+
+    Layer copy() const;  // "Name (Copy)", with pixels of its own that may be painted everywhere
 };
 
 // There is always one. What is done here is no step to undo: that is TextureDocument's.

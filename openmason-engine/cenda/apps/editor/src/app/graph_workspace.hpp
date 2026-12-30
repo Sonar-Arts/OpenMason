@@ -16,6 +16,7 @@ namespace mason::editor {
 // An open graph, what is chosen in it, and how it plays.
 struct OpenGraph final : GraphDocument {
     OpenGraph(const fs::path& file, const fs::path& project, const Contributions& known);
+    OpenGraph(const New& start, const fs::path& project, const Contributions& known);
 
     void choose_node(const std::string& id);   // "" = nothing
     void show_machine(const std::string& id);  // its states, when it is one
@@ -36,6 +37,9 @@ struct OpenGraph final : GraphDocument {
     EyesView eyes;
     std::shared_ptr<const CharacterDocument> shown;  // whose model that is:
     std::unique_ptr<GpuModel> gpu;
+
+private:
+    void begin();
 };
 
 class GraphWorkspace final : public Workspace {
@@ -47,6 +51,7 @@ public:
         : known_(known), session_(session), saving_(saving), held_(known, targets) {}
 
     void create();
+    void add(std::shared_ptr<OpenGraph> g);  // in front, seen as the one before it
     OpenGraph* active() const { return static_cast<OpenGraph*>(documents_.active()); }
     void frame();  // everything on the canvases into view
     void arrange();
@@ -70,7 +75,6 @@ public:
 private:
     using State = std::shared_ptr<const GraphState>;
     fs::path project() const { return session_.is_open() ? session_.root() : fs::path(); }
-    void add(std::shared_ptr<OpenGraph> g);  // seen as the one before it
     // Does it; what the engine refuses becomes the graph's message.
     static bool attempt(OpenGraph& g, const std::function<void()>& what);
     static bool edit(OpenGraph& g, const std::string& label, const std::string& merge_key, Array operations);

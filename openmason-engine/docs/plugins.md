@@ -1,7 +1,7 @@
 # Plugins for the C++ editor
 
 A plugin is data first: a manifest, JSON schemas, and only where that is not enough a script. This is the contract of
-OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.6**.
+OpenMason #87, as the C++ editor (`cenda/apps/editor`, #7) reads it. Version **1.7**.
 
 ## Where a plugin lies
 
@@ -44,7 +44,7 @@ Each is a list. Ids are unique within a kind, over all plugins.
 
 | Kind | Fields (* = required) |
 |---|---|
-| `fileTypes` | `id`*, `name`*, `extension`* |
+| `fileTypes` | `id`*, `name`*, `extension`*, `save` (1.7) `{root*, name*, folder}` |
 | `modelContainers` | `fileType`*, `manifest` ("manifest.json"), `objectId`, `title`, `model`, `variants`, `states` |
 | `gameTargets` | `id`*, `name`, `namespace`, `filePrefix`, `folders`, `writable`, `confirmWrites`, `legacyDefault`, `uiContent`, `resources` |
 | `projectTemplates` | `id`*, `name`*, `description`, `category`, `target`, `facts`, `models`, `open` |
@@ -61,10 +61,14 @@ Each is a list. Ids are unique within a kind, over all plugins.
 | `fxContainers` (1.3) | `id`*, `title`*, `extension`*, `manifest`*, `name`, `target`, `folder`, `selfContained` (false) |
 | `textureContainers` (1.4) | `id`*, `extension`*, `texture` ("texture.omt"), `manifest` ("manifest.json"), `checksum`, `written` |
 | `uiHosts` (1.4) | `id`*, `target`*, `host`*, `fixture`*, `font`, `widgets`, `looks` |
+| `agentTools` (1.7) | `id`*, `summary`*, `file`*; see "Tools for agents" |
+| `guides`, `knowledge` (1.7) | `id`* (lowercase), `file`*: Markdown |
 | `heldItems` (1.1) | `id`*, `title`*, `folder`*, `grip`, `frame` (`fit` since 1.6), `defaults` `{file*, grips*}` (`is` since 1.6) |
 
 **File types** are listed in the project browser. The ids and extensions of Open Mason's own are taken: `omp`, `omo`, `omt`,
-`omsc`, `omui`, `omanim`, `omanimgraph`, `omchar`, `omfx`. A type with a model container opens in the viewer.
+`omsc`, `omui`, `omanim`, `omanimgraph`, `omchar`, `omfx`. A type with a model container opens in the viewer. `save` (1.7) says where a file goes that an agent writes
+without naming a folder: `root` is "project", "target" (the game's resources) or "exports", `folder` lies in it (in the target it is a key of its `folders`, or a folder when
+there is a `/` in it), and `name` is that of a file without one. Agents write no files of a type that does not say it.
 
 **Texture actions** are the entries of the "Tools" menu in the Texture Editor, which is there only when a plugin has some: exporting what is
 open there, say. One that needs a texture can be chosen while a texture with a file is in front; its command asks `texture.current` for it.
@@ -278,6 +282,68 @@ Colours are 0xAARRGGBB; `g.theme` has `surface`, `hover`, `accent`, `accent_hove
 
 Where a script fails, its section says that it cannot be drawn, and the log says why. A call that takes longer than a second is stopped; after the third time in a row that section is not drawn again until a file is opened. An asset whose `write` fails cannot be saved once somebody changed something in that section.
 
+## Tools for agents (1.7)
+
+The editor is an MCP server; `agentTools` adds groups of tools to its own. `id` ("mygame.assets") and `summary` are what the catalogue of groups shows, `file` has the tools:
+
+```json
+{ "tools": [
+  { "name": "crate_list", "description": "List the game's crates.", "does": { "asset": "list", "fileType": "crate" },
+    "inputSchema": { "type": "object", "properties": { "query": { "type": "string", "description": "Part of an id or name" } } } },
+  { "name": "crate_count", "description": "How many crates there are.", "does": "script", "inputSchema": { "type": "object", "properties": {} } }
+] }
+```
+
+Names are unique over the editor and all plugins. `inputSchema` is JSON Schema without the limits above: it is what clients get. `"does": "script"` is a function of the plugin's logic,
+
+```lua
+mason.tool("crate_count", function(arguments) return #mason.target.list({ folder = "crates" }) .. " crates" end)
+```
+
+which returns a text or a value (sent as JSON); `error("why", 0)` refuses. Anything else is one of the editor's operations on asset containers, `{asset, fileType, type}`. Those of the first
+kind may name several file types; of two objects with one id that of the first type counts.
+
+| `asset` | Arguments | |
+|---|---|---|
+| `list` | `query`, `kind` (a file type), `type`, `limit`, `offset`, `refresh` | the game's objects, best match first |
+| `manifest` | `asset` | what the file says |
+| `mesh_summary` | `asset`, `state`, `variant` | parts, counts, bounds, materials, sockets |
+| `face_data` | and `part`, `face_ids`, `offset`, `limit` | the corners, normal, material and UVs of each face |
+| `check_winding` | `asset`, `state`, `variant`, `part` | faces that point inwards and other trouble |
+| `texture_describe` | `asset`, `state`, `variant`, `material`, `rect`, `tolerance`, `max_colors`, `alpha_threshold`, `rle`, `hex`, `rulers` | a picture as text |
+| `texture_export` | `asset`, `state`, `variant`, `material`, `out`, `inline`, `max_size` | as a PNG in the exports of the user, or in the answer |
+| `open` | `asset`, `state`, `variant` | a copy of the model, in the Model workspace |
+
+These are about one file type:
+
+| `asset` | Arguments | |
+|---|---|---|
+| `export` | `params`, `file_path`, `prompt`, `overwrite` | a new file of the model that is open, or with `params.source` "texture" (or `params.omt`) of a texture |
+| `draft_open` | `asset`, `timeout_seconds` | opens a file in the editor's window for it |
+| `draft_get` | | the manifest of what is open there |
+| `draft_set` | `patch` | changes fields of it, one step to undo |
+| `draft_save` | `file_path`, `prompt`, `overwrite` | |
+| `item_mesh` | `items`, `dry_run`, `merge`, `depth`, `alpha_threshold`, `timeout_seconds` | makes the meshes of objects that are only a texture, of all or those of `type` |
+
+`export` and `draft_save` need the file type's `save`. `params` and `patch` have the fields of the container by the names they have in its manifest: texts as they are, `sounds` as
+`[{event, file or resource, volume, pitchMin, pitchMax, variation}]` (in a patch `filename` names a sound that is embedded already), `states` `[{name, omo or omt or model, clip, loop}]` and `variants` `[{name, model}]` only in
+`params`, the character as the path of an `.omchar`. A section without a form is set by the name of its field and checked against its schema. What else a game wants to say, or to say in other words,
+a script among the `assetForms` tells:
+
+```lua
+mason.agent("crate", {
+  describe = function(now, read, asset) return { id = now.id, lines = now.drops } end,  -- draft_get, draft_set
+  manifest = function(read, now, asset) return read, { gameplay = now.drops } end,      -- manifest; the second goes beside it
+  patch = function(patch, forms, asset) forms["mygame.drops"].lines = patch.lines end,  -- changes the forms, by the ids of their sections
+  export = function(params, asset) return { drops = params.lines } end,                 -- the manifest a new file begins with
+})
+```
+
+`read` is the manifest as it is in the file, `now` as a save would write it. Each function is optional. With `patch` the editor still takes the container's own fields from the patch, which the function may change before. In these four
+null is there: it is `mason.null`. `error("why", 0)` refuses, and the text is the answer.
+
+`guides` are topics of `describe_api`, `knowledge` packs of the tool `knowledge`: Markdown with a heading and sections (`## `). Their files are looked for beside the manifest, then in the whole plugin.
+
 ## Logic
 
 One script, in Lua for now; C# is to follow, so the contract has nothing of a language in it. Host functions take one object
@@ -289,7 +355,7 @@ mason.command("mygame.check", function() ... end)
 local target = mason.target.active()
 ```
 
-`mason.command` handles a command the manifest declares; one that nothing handles fails the plugin.
+`mason.command` handles a command the manifest declares, `mason.tool` (1.7) a tool whose `does` is "script"; one that nothing handles fails the plugin.
 
 | Function | Arguments | Result |
 |---|---|---|

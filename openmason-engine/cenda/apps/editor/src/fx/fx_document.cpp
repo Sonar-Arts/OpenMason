@@ -183,6 +183,12 @@ omfx::Document edited(const omfx::Document& d, const Value& view) {
 
 }  // namespace
 
+void follow_rename(Value& view, std::string_view section, const std::string& from, const std::string& to) {
+    if (section == "effects") return rename_effect(view, from, to);
+    if (section == "emitters") return rename_emitter_in(view, from, to);
+    for (Value& b : list(view, "bindings")) replace_text(b, "parameter", from, to);
+}
+
 const omfx::Effect* find_effect(const omfx::Document& d, std::string_view name) {
     const auto it = std::ranges::find(d.effects, name, &omfx::Effect::name);
     return it == d.effects.end() ? nullptr : &*it;
@@ -526,7 +532,7 @@ void FxDocument::put_parameter(const std::string& key, const std::string& previo
         }
         all[static_cast<std::size_t>(i)] = std::move(entry);
         if (p.name == previous) return;
-        for (Value& b : list(v, "bindings")) replace_text(b, "parameter", previous, p.name);
+        follow_rename(v, "parameters", previous, p.name);
     });
 }
 

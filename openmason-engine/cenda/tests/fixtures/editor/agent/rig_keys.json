@@ -1,0 +1,1864 @@
+{
+ "calls": [
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [],
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "project_open",
+   "args": {
+    "project": "T/T.omp",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T.omp",
+     "name": "T",
+     "target": "stonebreak"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{project}/parts.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T/parts.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [],
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "x"
+   },
+   "answer": {
+    "error": "No shape key 'x'. None exist yet. (call morph_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: name"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "x"
+   },
+   "answer": {
+    "error": "No shape key 'x'. None exist yet. (call morph_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "smile",
+    "create": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 1,
+     "key": {
+      "name": "smile",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.0,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": " Smile",
+    "create": true
+   },
+   "answer": {
+    "error": "a shape key named 'smile' exists"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": " frown ",
+    "create": true,
+    "min": -1,
+    "max": 2,
+    "default": 0.5,
+    "value": 5
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 2,
+     "key": {
+      "name": "frown",
+      "default": 0.5,
+      "min": -1.0,
+      "max": 2.0,
+      "value": 2.0,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "low",
+    "create": true,
+    "min": 0.25,
+    "max": 0.75
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 3,
+     "key": {
+      "name": "low",
+      "default": 0.25,
+      "min": 0.25,
+      "max": 0.75,
+      "value": 0.25,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "both",
+    "create": true,
+    "rename": "Both ",
+    "value": 0.3
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 4,
+     "key": {
+      "name": "Both",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.3,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "basis",
+    "create": true
+   },
+   "answer": {
+    "error": "'Basis' is the mesh itself, not a shape key"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "morph:jaw",
+    "create": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 5,
+     "key": {
+      "name": "jaw",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.0,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "morph:",
+    "create": true
+   },
+   "answer": {
+    "error": "a shape key needs a name"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "bad",
+    "create": true,
+    "min": 2,
+    "max": 1
+   },
+   "answer": {
+    "error": "min 2.0 is above max 1.0"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "bad",
+    "create": true,
+    "max": 11
+   },
+   "answer": {
+    "error": "the range is limited to -10.0 .. 10.0"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "gone",
+    "create": true,
+    "remove": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 5
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "smile",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "frown",
+       "default": 0.5,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 2.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "low",
+       "default": 0.25,
+       "min": 0.25,
+       "max": 0.75,
+       "value": 0.25,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "Both",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.3,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "jaw",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 0,
+       "parts": []
+      }
+     ],
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "SMILE",
+    "value": 0.6
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 5,
+     "key": {
+      "name": "smile",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.6,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "smile",
+    "value": -3
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 5,
+     "key": {
+      "name": "smile",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.0,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "smile",
+    "value": 0.4
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 5,
+     "key": {
+      "name": "smile",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.4,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "smile",
+    "rename": "grin"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 5,
+     "key": {
+      "name": "grin",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.4,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "grin",
+    "rename": "frown"
+   },
+   "answer": {
+    "error": "a shape key named 'frown' exists"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "grin",
+    "rename": "Basis"
+   },
+   "answer": {
+    "error": "'Basis' is the mesh itself, not a shape key"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "grin",
+    "rename": "  "
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 5,
+     "key": {
+      "name": "grin",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.4,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "smil",
+    "value": 1
+   },
+   "answer": {
+    "error": "No shape key 'smil'. Known shape keys: grin, frown, low, Both, jaw. (call morph_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "smile",
+    "value": 1
+   },
+   "answer": {
+    "error": "No shape key 'smile'. Known shape keys: grin, frown, low, Both, jaw. (call morph_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "gri",
+    "value": 1
+   },
+   "answer": {
+    "error": "No shape key 'gri'. Did you mean 'grin'? Known shape keys: grin, frown, low, Both, jaw. (call morph_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "grin",
+    "min": -0.1
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 5,
+     "key": {
+      "name": "grin",
+      "default": 0.0,
+      "min": -0.1,
+      "max": 1.0,
+      "value": 0.4,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "grin",
+    "max": -1
+   },
+   "answer": {
+    "error": "min -0.1 is above max -1.0"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "grin",
+    "min": -11
+   },
+   "answer": {
+    "error": "the range is limited to -10.0 .. 10.0"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "grin",
+    "default": 5,
+    "max": 0.1
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 5,
+     "key": {
+      "name": "grin",
+      "default": 5.0,
+      "min": -0.1,
+      "max": 0.1,
+      "value": 0.4,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "low",
+    "rename": "ok",
+    "min": 3
+   },
+   "answer": {
+    "error": "min 3.0 is above max 0.75"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "morph:grin",
+    "default": 0.1
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 5,
+     "key": {
+      "name": "grin",
+      "default": 0.1,
+      "min": -0.1,
+      "max": 0.1,
+      "value": 0.4,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "grin",
+       "default": 0.1,
+       "min": -0.1,
+       "max": 0.1,
+       "value": 0.4,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "frown",
+       "default": 0.5,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 2.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "low",
+       "default": 0.25,
+       "min": 0.25,
+       "max": 0.75,
+       "value": 0.25,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "Both",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.3,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "jaw",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 0,
+       "parts": []
+      }
+     ],
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "grin",
+    "part": "Head",
+    "vertices": [
+     0,
+     1,
+     4
+    ],
+    "deltas": [
+     0.1,
+     0,
+     0,
+     0,
+     0.123456789,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "key": {
+      "name": "grin",
+      "default": 0.1,
+      "min": -0.1,
+      "max": 0.1,
+      "value": 0.4,
+      "vertices": 2,
+      "parts": [
+       "Head"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "grin",
+    "part": "Head"
+   },
+   "answer": {
+    "value": {
+     "key": {
+      "name": "grin",
+      "default": 0.1,
+      "min": -0.1,
+      "max": 0.1,
+      "value": 0.4,
+      "vertices": 2,
+      "parts": [
+       "Head"
+      ]
+     },
+     "rows": [
+      {
+       "v": 0,
+       "d": [
+        0.1,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "v": 1,
+       "d": [
+        0.0,
+        0.12346,
+        0.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "GRIN",
+    "part": "head",
+    "vertices": [
+     2,
+     1
+    ],
+    "deltas": [
+     0,
+     0,
+     1,
+     0,
+     0.5,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "key": {
+      "name": "grin",
+      "default": 0.1,
+      "min": -0.1,
+      "max": 0.1,
+      "value": 0.4,
+      "vertices": 3,
+      "parts": [
+       "Head"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "grin",
+    "part": "Head"
+   },
+   "answer": {
+    "value": {
+     "key": {
+      "name": "grin",
+      "default": 0.1,
+      "min": -0.1,
+      "max": 0.1,
+      "value": 0.4,
+      "vertices": 3,
+      "parts": [
+       "Head"
+      ]
+     },
+     "rows": [
+      {
+       "v": 0,
+       "d": [
+        0.1,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "v": 1,
+       "d": [
+        0.0,
+        0.5,
+        0.0
+       ]
+      },
+      {
+       "v": 2,
+       "d": [
+        0.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "grin",
+    "part": "body",
+    "vertices": [
+     3
+    ],
+    "deltas": [
+     1,
+     1,
+     1
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "key": {
+      "name": "grin",
+      "default": 0.1,
+      "min": -0.1,
+      "max": 0.1,
+      "value": 0.4,
+      "vertices": 4,
+      "parts": [
+       "Head",
+       "body"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "grin",
+    "part": "Head",
+    "vertices": [
+     7
+    ],
+    "deltas": [
+     0,
+     1,
+     0
+    ],
+    "replace": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "key": {
+      "name": "grin",
+      "default": 0.1,
+      "min": -0.1,
+      "max": 0.1,
+      "value": 0.4,
+      "vertices": 2,
+      "parts": [
+       "body",
+       "Head"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "grin"
+   },
+   "answer": {
+    "value": {
+     "key": {
+      "name": "grin",
+      "default": 0.1,
+      "min": -0.1,
+      "max": 0.1,
+      "value": 0.4,
+      "vertices": 2,
+      "parts": [
+       "body",
+       "Head"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "grin",
+    "part": "Head"
+   },
+   "answer": {
+    "value": {
+     "key": {
+      "name": "grin",
+      "default": 0.1,
+      "min": -0.1,
+      "max": 0.1,
+      "value": 0.4,
+      "vertices": 2,
+      "parts": [
+       "body",
+       "Head"
+      ]
+     },
+     "rows": [
+      {
+       "v": 7,
+       "d": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "grin",
+    "part": "arm_l"
+   },
+   "answer": {
+    "value": {
+     "key": {
+      "name": "grin",
+      "default": 0.1,
+      "min": -0.1,
+      "max": 0.1,
+      "value": 0.4,
+      "vertices": 2,
+      "parts": [
+       "body",
+       "Head"
+      ]
+     },
+     "rows": []
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "grin",
+    "part": "nobody"
+   },
+   "answer": {
+    "error": "No part 'nobody'. Did you mean 'body'? Known parts: body, arm_l, arm_r, Head, ghost. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "part": "Head"
+   },
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "grin",
+       "default": 0.1,
+       "min": -0.1,
+       "max": 0.1,
+       "value": 0.4,
+       "vertices": 2,
+       "parts": [
+        "body",
+        "Head"
+       ]
+      },
+      {
+       "name": "frown",
+       "default": 0.5,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 2.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "low",
+       "default": 0.25,
+       "min": 0.25,
+       "max": 0.75,
+       "value": 0.25,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "Both",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.3,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "jaw",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 0,
+       "parts": []
+      }
+     ],
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "made",
+    "part": "ghost",
+    "vertices": [
+     5,
+     2,
+     5
+    ],
+    "deltas": [
+     0,
+     1,
+     0,
+     0,
+     2,
+     0,
+     0,
+     3,
+     0
+    ]
+   },
+   "answer": {
+    "error": "vertex 5 out of range; part 'ghost' has vertexs 0..-1 (call list_parts)"
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "made",
+    "part": "ghost"
+   },
+   "answer": {
+    "error": "No shape key 'made'. Known shape keys: grin, frown, low, Both, jaw. (call morph_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "made",
+    "part": "ghost",
+    "vertices": [
+     2
+    ],
+    "deltas": [
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "error": "vertex 2 out of range; part 'ghost' has vertexs 0..-1 (call list_parts)"
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "made",
+    "part": "ghost"
+   },
+   "answer": {
+    "error": "No shape key 'made'. Known shape keys: grin, frown, low, Both, jaw. (call morph_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "empty",
+    "part": "body",
+    "vertices": [
+     1
+    ],
+    "deltas": [
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "key": {
+      "name": "empty",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.0,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "grin",
+    "part": "body",
+    "vertices": [
+     3
+    ],
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "replace": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "key": {
+      "name": "grin",
+      "default": 0.1,
+      "min": -0.1,
+      "max": 0.1,
+      "value": 0.4,
+      "vertices": 1,
+      "parts": [
+       "Head"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "x",
+    "part": "Head",
+    "vertices": [
+     16
+    ],
+    "deltas": [
+     0,
+     1,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "key": {
+      "name": "x",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.0,
+      "vertices": 1,
+      "parts": [
+       "Head"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "x",
+    "part": "Head",
+    "vertices": [
+     0
+    ],
+    "deltas": [
+     0,
+     1
+    ]
+   },
+   "answer": {
+    "error": "deltas needs 3 numbers (model-space x,y,z) per vertex"
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "x",
+    "part": "Head",
+    "vertices": [],
+    "deltas": []
+   },
+   "answer": {
+    "error": "vertices is required"
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "x",
+    "part": "nobody",
+    "vertices": [
+     0
+    ],
+    "deltas": [
+     0,
+     1,
+     0
+    ]
+   },
+   "answer": {
+    "error": "No part 'nobody'. Did you mean 'body'? Known parts: body, arm_l, arm_r, Head, ghost. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "x",
+    "vertices": [
+     0
+    ],
+    "deltas": [
+     0,
+     1,
+     0
+    ]
+   },
+   "answer": {
+    "error": "No part 'null'. Known parts: body, arm_l, arm_r, Head, ghost. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "part": "Head"
+   },
+   "answer": {
+    "error": "name is required"
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "x",
+    "part": "Head",
+    "vertices": [
+     1
+    ]
+   },
+   "answer": {
+    "error": "deltas needs 3 numbers (model-space x,y,z) per vertex"
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "basis",
+    "part": "Head",
+    "vertices": [
+     1
+    ],
+    "deltas": [
+     0,
+     1,
+     0
+    ]
+   },
+   "answer": {
+    "error": "'Basis' is the mesh itself, not a shape key"
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: mode"
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "mush"
+   },
+   "answer": {
+    "error": "Unknown mode 'mush'. Did you mean 'mesh'? Valid: begin, mesh, cancel, deltas."
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "xx"
+   },
+   "answer": {
+    "error": "Unknown mode 'xx'. Valid: begin, mesh, cancel, deltas."
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "mesh"
+   },
+   "answer": {
+    "error": "name is required"
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "mesh",
+    "name": "m"
+   },
+   "answer": {
+    "error": "no capture running: begin one first"
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "cancel"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": " BEGIN"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "capturing": true,
+     "next": "move vertices, then morph_capture {mode:'mesh', name}"
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "grin",
+       "default": 0.1,
+       "min": -0.1,
+       "max": 0.1,
+       "value": 0.4,
+       "vertices": 1,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "frown",
+       "default": 0.5,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 2.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "low",
+       "default": 0.25,
+       "min": 0.25,
+       "max": 0.75,
+       "value": 0.25,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "Both",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.3,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "jaw",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "empty",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "x",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 1,
+       "parts": [
+        "Head"
+       ]
+      }
+     ],
+     "capturing": true
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "mesh",
+    "name": "m"
+   },
+   "answer": {
+    "error": "no vertex moved since the capture began"
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "grin",
+       "default": 0.1,
+       "min": -0.1,
+       "max": 0.1,
+       "value": 0.4,
+       "vertices": 1,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "frown",
+       "default": 0.5,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 2.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "low",
+       "default": 0.25,
+       "min": 0.25,
+       "max": 0.75,
+       "value": 0.25,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "Both",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.3,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "jaw",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "empty",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "x",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 1,
+       "parts": [
+        "Head"
+       ]
+      }
+     ],
+     "capturing": true
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "cancel"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "grin",
+       "default": 0.1,
+       "min": -0.1,
+       "max": 0.1,
+       "value": 0.4,
+       "vertices": 1,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "frown",
+       "default": 0.5,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 2.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "low",
+       "default": 0.25,
+       "min": 0.25,
+       "max": 0.75,
+       "value": 0.25,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "Both",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.3,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "jaw",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "empty",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "x",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 1,
+       "parts": [
+        "Head"
+       ]
+      }
+     ],
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "Both",
+    "rename": "ok",
+    "min": 3
+   },
+   "answer": {
+    "error": "min 3.0 is above max 1.0"
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "Both"
+   },
+   "answer": {
+    "value": {
+     "key": {
+      "name": "Both",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.3,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   },
+   "why": "a refused edit changes nothing: the Java editor loses the shown value when it takes the new name back"
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "Both",
+    "remove": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 6
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "frown",
+    "remove": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 5
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "frown",
+    "remove": true
+   },
+   "answer": {
+    "error": "No shape key 'frown'. Known shape keys: grin, low, jaw, empty, x. (call morph_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "grin",
+    "remove": true,
+    "rename": "x",
+    "value": 1
+   },
+   "answer": {
+    "error": "a shape key named 'x' exists"
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "grin",
+       "default": 0.1,
+       "min": -0.1,
+       "max": 0.1,
+       "value": 0.4,
+       "vertices": 1,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "low",
+       "default": 0.25,
+       "min": 0.25,
+       "max": 0.75,
+       "value": 0.25,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "jaw",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "empty",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "x",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 1,
+       "parts": [
+        "Head"
+       ]
+      }
+     ],
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "{project}/out.omo",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/T/out.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{project}/out.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T/out.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "grin",
+       "default": 0.1,
+       "min": -0.1,
+       "max": 0.1,
+       "value": 0.4,
+       "vertices": 1,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "low",
+       "default": 0.25,
+       "min": 0.25,
+       "max": 0.75,
+       "value": 0.25,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "jaw",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "empty",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "x",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 1,
+       "parts": [
+        "Head"
+       ]
+      }
+     ],
+     "capturing": false
+    }
+   },
+   "why": "the file is open already: it comes to the front as it is, the Java editor reads it again"
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "made",
+    "part": "ghost"
+   },
+   "answer": {
+    "error": "No shape key 'made'. Known shape keys: grin, low, jaw, empty, x. (call morph_list; names are case-sensitive)"
+   }
+  }
+ ]
+}

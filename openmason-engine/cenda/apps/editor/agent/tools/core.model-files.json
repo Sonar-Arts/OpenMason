@@ -1,0 +1,164 @@
+{
+  "id": "core.model-files",
+  "summary": "Model files: new, open, save, import glTF/OBJ, sprite to mesh",
+  "tools": [
+    {
+      "name": "model_save",
+      "description": "Save the model editor's model as .omo. Without file_path: re-save its own file, or — for a new / imported-asset model — open the in-app Save Sheet. file_path: absolute, project:<rel> or a bare name (see save_targets); risky writes ask the user. Returns a structured outcome, never a protocol error when the user declines.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "Target .omo path"
+          },
+          "prompt": {
+            "type": "boolean",
+            "description": "Always ask the user in the in-app Save Sheet"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Acknowledge replacing an existing file"
+          }
+        }
+      }
+    },
+    {
+      "name": "model_open",
+      "description": "Open a .omo from a writable root (absolute, project:<rel>, target:<rel> or a bare name in the project) into the model editor. It opens beside the others; nobody is asked.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "description": "The .omo to open"
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "description": "How long to wait for the user (default 60, max 240)"
+          }
+        },
+        "required": [
+          "file_path"
+        ]
+      }
+    },
+    {
+      "name": "model_import",
+      "description": "Import a .gltf/.glb/.obj (path like model_open) as an unsaved model; returns counts and warnings. save_clips_to (e.g. project:Animations) writes its animations as .omanim.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File to import"
+          },
+          "unit_scale": {
+            "type": "number",
+            "description": "Source units to Open Mason units (1)"
+          },
+          "keep_axis": {
+            "type": "boolean",
+            "description": "Keep the source axes (default: turn +Z-forward to -Z)"
+          },
+          "merge_quads": {
+            "type": "boolean",
+            "description": "Pair triangles into quads (true)"
+          },
+          "split_parts": {
+            "type": "boolean",
+            "description": "One part per mesh node (true)"
+          },
+          "animations": {
+            "type": "boolean",
+            "description": "Convert animations (true)"
+          },
+          "morphs": {
+            "type": "boolean",
+            "description": "Shape keys (true)"
+          },
+          "vertex_groups": {
+            "type": "boolean",
+            "description": "Vertex groups (true)"
+          },
+          "max_texture_size": {
+            "type": "integer",
+            "description": "Downscale larger textures, 0 = no limit"
+          },
+          "save_clips_to": {
+            "type": "string",
+            "description": "Folder for the clips"
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "description": "How long to wait for the user (default 60, max 240)"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "sprite_mesh",
+      "description": "Extrude a sprite (.png/.omt like model_open, or texture_editor) into a closed textured .omo (the item sprite layout, front -Z); returns stats.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Sprite or texture_editor"
+          },
+          "output": {
+            "type": "string",
+            "description": ".omo path (like model_save)"
+          },
+          "pixel_size": {
+            "type": "number",
+            "description": "Texel edge (0.02)"
+          },
+          "depth": {
+            "type": "number",
+            "description": "Thickness (0.02)"
+          },
+          "alpha_threshold": {
+            "type": "integer",
+            "description": "Opaque alpha (10)"
+          },
+          "merge": {
+            "type": "boolean",
+            "description": "false = a quad per pixel face"
+          },
+          "open": {
+            "type": "boolean",
+            "description": "Open it in the model editor"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Stats only"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Replace an existing file"
+          }
+        },
+        "required": [
+          "source"
+        ]
+      }
+    },
+    {
+      "name": "model_new",
+      "description": "Start a new blank cube model in the editor. It opens beside the others; nobody is asked.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "timeout_seconds": {
+            "type": "integer",
+            "description": "How long to wait for the user (default 60, max 240)"
+          }
+        }
+      }
+    }
+  ]
+}

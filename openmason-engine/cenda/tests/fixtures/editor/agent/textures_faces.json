@@ -1,0 +1,2434 @@
+{
+ "calls": [
+  {
+   "tool": "model_face_list_textures",
+   "args": {},
+   "answer": {
+    "value": {
+     "total": 6,
+     "offset": 0,
+     "faces": [
+      {
+       "faceId": 0,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "-Z",
+       "part": "New Model"
+      },
+      {
+       "faceId": 1,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "+Z",
+       "part": "New Model"
+      },
+      {
+       "faceId": 2,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "-X",
+       "part": "New Model"
+      },
+      {
+       "faceId": 3,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "+X",
+       "part": "New Model"
+      },
+      {
+       "faceId": 4,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "+Y",
+       "part": "New Model"
+      },
+      {
+       "faceId": 5,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "-Y",
+       "part": "New Model"
+      }
+     ]
+    }
+   },
+   "why": "the C++ editor has a new model from its start"
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 0
+   },
+   "answer": {
+    "error": "Face 0 has no texture mapping — create one with model_face_create_textures"
+   },
+   "why": "the C++ editor has a new model from its start"
+  },
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "directory": "T/T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {},
+   "answer": {
+    "value": {
+     "total": 6,
+     "offset": 0,
+     "faces": [
+      {
+       "faceId": 0,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "-Z",
+       "part": "Untitled Block"
+      },
+      {
+       "faceId": 1,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "+Z",
+       "part": "Untitled Block"
+      },
+      {
+       "faceId": 2,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "-X",
+       "part": "Untitled Block"
+      },
+      {
+       "faceId": 3,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "+X",
+       "part": "Untitled Block"
+      },
+      {
+       "faceId": 4,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "+Y",
+       "part": "Untitled Block"
+      },
+      {
+       "faceId": 5,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "-Y",
+       "part": "Untitled Block"
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "*.part",
+    "*.partName",
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {
+    "detail": true
+   },
+   "answer": {
+    "value": {
+     "total": 6,
+     "offset": 0,
+     "faces": [
+      {
+       "faceId": 0,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "orientation": "-Z",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      },
+      {
+       "faceId": 1,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "orientation": "+Z",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      },
+      {
+       "faceId": 2,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "orientation": "-X",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      },
+      {
+       "faceId": 3,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "orientation": "+X",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      },
+      {
+       "faceId": 4,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        -0.0,
+        1.0,
+        0.0
+       ],
+       "orientation": "+Y",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      },
+      {
+       "faceId": 5,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "orientation": "-Y",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "*.part",
+    "*.partName",
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {
+    "part": "nope"
+   },
+   "answer": {
+    "value": {
+     "total": 0,
+     "offset": 0,
+     "faces": []
+    }
+   },
+   "ignore": [
+    "*.part",
+    "*.partName",
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {
+    "part": "New Model",
+    "limit": 2
+   },
+   "answer": {
+    "value": {
+     "total": 6,
+     "offset": 0,
+     "faces": [
+      {
+       "faceId": 0,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "-Z",
+       "part": "Untitled Block"
+      },
+      {
+       "faceId": 1,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "+Z",
+       "part": "Untitled Block"
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "*.part",
+    "*.partName",
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {
+    "face_ids": [
+     1,
+     3,
+     99
+    ]
+   },
+   "answer": {
+    "value": {
+     "total": 2,
+     "offset": 0,
+     "faces": [
+      {
+       "faceId": 1,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "+Z",
+       "part": "Untitled Block"
+      },
+      {
+       "faceId": 3,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "+X",
+       "part": "Untitled Block"
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "*.part",
+    "*.partName",
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {
+    "offset": 4,
+    "limit": 1
+   },
+   "answer": {
+    "value": {
+     "total": 6,
+     "offset": 4,
+     "faces": [
+      {
+       "faceId": 4,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "+Y",
+       "part": "Untitled Block"
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "*.part",
+    "*.partName",
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {
+    "offset": -4,
+    "limit": 0
+   },
+   "answer": {
+    "value": {
+     "total": 6,
+     "offset": 0,
+     "faces": [
+      {
+       "faceId": 0,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "-Z",
+       "part": "Untitled Block"
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "*.part",
+    "*.partName",
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {
+    "offset": 40
+   },
+   "answer": {
+    "value": {
+     "total": 6,
+     "offset": 40,
+     "faces": []
+    }
+   },
+   "ignore": [
+    "*.part",
+    "*.partName",
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {
+    "face_ids": [
+     "x"
+    ]
+   },
+   "answer": {
+    "error": "face_ids[0] is not a number"
+   },
+   "ignore": [
+    "*.part",
+    "*.partName",
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {
+    "face_ids": []
+   },
+   "answer": {
+    "value": {
+     "total": 0,
+     "offset": 0,
+     "faces": []
+    }
+   },
+   "ignore": [
+    "*.part",
+    "*.partName",
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_get_region",
+   "args": {
+    "face_id": 0,
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1
+   },
+   "answer": {
+    "error": "Face 0 has no texture mapping — create one with model_face_create_textures"
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 0
+   },
+   "answer": {
+    "error": "Face 0 has no texture mapping — create one with model_face_create_textures"
+   }
+  },
+  {
+   "tool": "model_face_fill",
+   "args": {
+    "face_id": 0,
+    "color": [
+     200,
+     40,
+     30,
+     255
+    ]
+   },
+   "answer": {
+    "error": "Face 0 has no texture mapping — create one with model_face_create_textures"
+   }
+  },
+  {
+   "tool": "model_face_fill",
+   "args": {
+    "color": [
+     200,
+     40,
+     30,
+     255
+    ]
+   },
+   "answer": {
+    "error": "Missing required integer argument: face_id"
+   }
+  },
+  {
+   "tool": "model_face_fill",
+   "args": {
+    "face_id": 0
+   },
+   "answer": {
+    "error": "Missing required [r,g,b,a] argument: color"
+   }
+  },
+  {
+   "tool": "model_face_resize_texture",
+   "args": {
+    "face_id": 0,
+    "width": 8,
+    "height": 8
+   },
+   "answer": {
+    "error": "Face 0 has no texture mapping"
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 99
+   },
+   "answer": {
+    "error": "Face 99 has no texture mapping — create one with model_face_create_textures"
+   }
+  },
+  {
+   "tool": "model_face_create_textures",
+   "args": {},
+   "answer": {
+    "error": "'faces' must be a non-empty array of face spec objects"
+   }
+  },
+  {
+   "tool": "model_face_create_textures",
+   "args": {
+    "faces": []
+   },
+   "answer": {
+    "error": "'faces' must be a non-empty array of face spec objects"
+   }
+  },
+  {
+   "tool": "model_face_create_textures",
+   "args": {
+    "faces": [
+     5
+    ]
+   },
+   "answer": {
+    "error": "faces[0] must be an object"
+   }
+  },
+  {
+   "tool": "model_face_create_textures",
+   "args": {
+    "faces": [
+     {
+      "face_id": 0,
+      "width": 8,
+      "height": 8
+     }
+    ]
+   },
+   "answer": {
+    "error": "Missing required [r,g,b,a] argument: color"
+   }
+  },
+  {
+   "tool": "model_face_create_textures",
+   "args": {
+    "faces": [
+     {
+      "face_id": 0,
+      "width": 8,
+      "color": [
+       200,
+       40,
+       30,
+       255
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "Missing required integer argument: height"
+   }
+  },
+  {
+   "tool": "model_face_create_textures",
+   "args": {
+    "faces": [
+     {
+      "face_id": 0,
+      "width": 0,
+      "height": 8,
+      "color": [
+       200,
+       40,
+       30,
+       255
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "Dimensions must be in [1,1024] (face 0): 0x8"
+   }
+  },
+  {
+   "tool": "model_face_create_textures",
+   "args": {
+    "faces": [
+     {
+      "face_id": 0,
+      "width": 8,
+      "height": 1025,
+      "color": [
+       200,
+       40,
+       30,
+       255
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "Dimensions must be in [1,1024] (face 0): 8x1025"
+   }
+  },
+  {
+   "tool": "model_face_create_textures",
+   "args": {
+    "faces": [
+     {
+      "face_id": 9,
+      "width": 8,
+      "height": 8,
+      "color": [
+       200,
+       40,
+       30,
+       255
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "Face 9 does not exist"
+   }
+  },
+  {
+   "tool": "model_face_create_textures",
+   "args": {
+    "faces": [
+     {
+      "face_id": 0,
+      "width": 8,
+      "height": 8,
+      "color": [
+       200,
+       40,
+       30,
+       255
+      ]
+     },
+     {
+      "face_id": 0,
+      "width": 8,
+      "height": 8,
+      "color": [
+       200,
+       40,
+       30,
+       255
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "Duplicate face 0 in batch"
+   }
+  },
+  {
+   "tool": "model_face_create_textures",
+   "args": {
+    "faces": [
+     {
+      "face_id": 0,
+      "width": 8,
+      "height": 8,
+      "color": [
+       200,
+       40,
+       30,
+       255
+      ]
+     },
+     {
+      "face_id": 2,
+      "width": 5,
+      "height": 9,
+      "color": [
+       1,
+       2,
+       3,
+       128
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": [
+     {
+      "faceId": 0,
+      "materialId": 100,
+      "gpuTextureId": 15,
+      "width": 8,
+      "height": 8,
+      "suggestedWidth": 16,
+      "suggestedHeight": 16
+     },
+     {
+      "faceId": 2,
+      "materialId": 101,
+      "gpuTextureId": 16,
+      "width": 5,
+      "height": 9,
+      "suggestedWidth": 16,
+      "suggestedHeight": 16
+     }
+    ]
+   },
+   "ignore": [
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_create_textures",
+   "args": {
+    "faces": [
+     {
+      "face_id": 1,
+      "width": 8,
+      "height": 8,
+      "color": [
+       200,
+       40,
+       30,
+       255
+      ]
+     },
+     {
+      "face_id": 0,
+      "width": 8,
+      "height": 8,
+      "color": [
+       200,
+       40,
+       30,
+       255
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "Face 0 already has a non-default material (100) — use model_face_open instead"
+   }
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {},
+   "answer": {
+    "value": {
+     "total": 6,
+     "offset": 0,
+     "faces": [
+      {
+       "faceId": 0,
+       "materialId": 100,
+       "w": 8,
+       "h": 8,
+       "orientation": "-Z",
+       "part": "Untitled Block"
+      },
+      {
+       "faceId": 1,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "+Z",
+       "part": "Untitled Block"
+      },
+      {
+       "faceId": 2,
+       "materialId": 101,
+       "w": 5,
+       "h": 9,
+       "orientation": "-X",
+       "part": "Untitled Block"
+      },
+      {
+       "faceId": 3,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "+X",
+       "part": "Untitled Block"
+      },
+      {
+       "faceId": 4,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "+Y",
+       "part": "Untitled Block"
+      },
+      {
+       "faceId": 5,
+       "materialId": 0,
+       "w": 0,
+       "h": 0,
+       "orientation": "-Y",
+       "part": "Untitled Block"
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "*.part",
+    "*.partName",
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {
+    "detail": true
+   },
+   "answer": {
+    "value": {
+     "total": 6,
+     "offset": 0,
+     "faces": [
+      {
+       "faceId": 0,
+       "materialId": 100,
+       "materialName": "Face 0",
+       "gpuTextureId": 15,
+       "textureWidth": 8,
+       "textureHeight": 8,
+       "vertexCount": 4,
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "orientation": "-Z",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": true,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": false
+      },
+      {
+       "faceId": 1,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "orientation": "+Z",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      },
+      {
+       "faceId": 2,
+       "materialId": 101,
+       "materialName": "Face 2",
+       "gpuTextureId": 16,
+       "textureWidth": 5,
+       "textureHeight": 9,
+       "vertexCount": 4,
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "orientation": "-X",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": true,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": false
+      },
+      {
+       "faceId": 3,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "orientation": "+X",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      },
+      {
+       "faceId": 4,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        -0.0,
+        1.0,
+        0.0
+       ],
+       "orientation": "+Y",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      },
+      {
+       "faceId": 5,
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "gpuTextureId": 0,
+       "textureWidth": 0,
+       "textureHeight": 0,
+       "vertexCount": 4,
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "orientation": "-Y",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": false,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": true
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "*.part",
+    "*.partName",
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_fill",
+   "args": {
+    "face_id": 0,
+    "color": [
+     20,
+     90,
+     200,
+     255
+    ],
+    "rect": [
+     1,
+     1,
+     3,
+     3
+    ]
+   },
+   "answer": {
+    "value": {
+     "faceId": 0,
+     "pixelsChanged": 9,
+     "hasDirty": true
+    }
+   }
+  },
+  {
+   "tool": "model_face_fill",
+   "args": {
+    "face_id": 0,
+    "color": [
+     20,
+     90,
+     200,
+     255
+    ],
+    "rect": [
+     1,
+     1,
+     3,
+     3
+    ]
+   },
+   "answer": {
+    "value": {
+     "faceId": 0,
+     "pixelsChanged": 0,
+     "hasDirty": false
+    }
+   }
+  },
+  {
+   "tool": "model_face_fill",
+   "args": {
+    "face_id": 0,
+    "color": [
+     20,
+     90,
+     200,
+     255
+    ],
+    "rect": [
+     1,
+     1,
+     3
+    ]
+   },
+   "answer": {
+    "error": "rect must be [x,y,w,h]"
+   }
+  },
+  {
+   "tool": "model_face_fill",
+   "args": {
+    "face_id": 0,
+    "color": [
+     20,
+     90,
+     200,
+     255
+    ],
+    "rect": [
+     5,
+     -2,
+     30,
+     4
+    ]
+   },
+   "answer": {
+    "value": {
+     "faceId": 0,
+     "pixelsChanged": 6,
+     "hasDirty": true
+    }
+   }
+  },
+  {
+   "tool": "model_face_set_pixels",
+   "args": {
+    "face_id": 0,
+    "pixels": [
+     0,
+     0,
+     9,
+     9,
+     9,
+     255,
+     40,
+     40,
+     1,
+     1,
+     1,
+     1,
+     7,
+     7,
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "answer": {
+    "value": {
+     "faceId": 0,
+     "pixelsChanged": 2,
+     "hasDirty": true
+    }
+   }
+  },
+  {
+   "tool": "model_face_set_pixels",
+   "args": {
+    "face_id": 0,
+    "pixels": [
+     0,
+     0,
+     9
+    ]
+   },
+   "answer": {
+    "error": "pixels must be a flat int array [x,y,r,g,b,a, ...] with length divisible by 6"
+   }
+  },
+  {
+   "tool": "model_face_set_pixels",
+   "args": {
+    "face_id": 0
+   },
+   "answer": {
+    "error": "pixels must be a flat int array [x,y,r,g,b,a, ...] with length divisible by 6"
+   }
+  },
+  {
+   "tool": "model_face_set_pixels",
+   "args": {
+    "face_id": 0,
+    "pixels": []
+   },
+   "answer": {
+    "value": {
+     "faceId": 0,
+     "pixelsChanged": 0,
+     "hasDirty": false
+    }
+   }
+  },
+  {
+   "tool": "model_face_set_pixels",
+   "args": {
+    "face_id": 0,
+    "pixels": [
+     0,
+     0,
+     9,
+     9,
+     9,
+     "x"
+    ]
+   },
+   "answer": {
+    "error": "pixels[5] is not a number"
+   }
+  },
+  {
+   "tool": "model_face_paint_grid",
+   "args": {
+    "face_id": 0,
+    "rows": [
+     ".XY",
+     "Y X"
+    ],
+    "legend": {
+     "X": "#00ff00",
+     "Y": "10,20,30,40"
+    },
+    "x": 3,
+    "y": 5
+   },
+   "answer": {
+    "value": {
+     "faceId": 0,
+     "pixelsChanged": 4,
+     "hasDirty": true
+    }
+   }
+  },
+  {
+   "tool": "model_face_paint_grid",
+   "args": {
+    "face_id": 0,
+    "rows": [
+     ".XY"
+    ],
+    "legend": {
+     "X": "#00ff00",
+     "Y": "1,1,1"
+    },
+    "x": 0,
+    "y": 7,
+    "clear_dots": true
+   },
+   "answer": {
+    "value": {
+     "faceId": 0,
+     "pixelsChanged": 3,
+     "hasDirty": true
+    }
+   }
+  },
+  {
+   "tool": "model_face_paint_grid",
+   "args": {
+    "face_id": 0,
+    "rows": [
+     "Q"
+    ],
+    "legend": {
+     "X": "#00ff00"
+    }
+   },
+   "answer": {
+    "error": "Row 0 col 0: glyph 'Q' is not in the legend"
+   }
+  },
+  {
+   "tool": "model_face_paint_grid",
+   "args": {
+    "face_id": 5,
+    "rows": [
+     "X"
+    ],
+    "legend": {
+     "X": "#00ff00"
+    }
+   },
+   "answer": {
+    "error": "Face 5 has no texture mapping — create one with model_face_create_textures"
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 0,
+    "hex": true,
+    "rle": true
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 8,
+     "height": 8,
+     "opaquePixels": 62,
+     "transparentPixels": 2,
+     "distinctColors": 6,
+     "legendSize": 6,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 8,
+      "height": 8
+     },
+     "symmetry": {
+      "horizontal": 0.452,
+      "vertical": 0.375
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 40,
+       "percent": 64.5,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 15,
+       "percent": 24.2,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 0,
+       "g": 255,
+       "b": 0,
+       "a": 255,
+       "hex": "#00ff00",
+       "name": "green",
+       "count": 3,
+       "percent": 4.8,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 10,
+       "g": 20,
+       "b": 30,
+       "a": 40,
+       "hex": "#0a141e28",
+       "name": "translucent dark blue",
+       "count": 2,
+       "percent": 3.2,
+       "merged": 0
+      },
+      {
+       "glyph": "E",
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 255,
+       "hex": "#010101",
+       "name": "black",
+       "count": 1,
+       "percent": 1.6,
+       "merged": 0
+      },
+      {
+       "glyph": "F",
+       "r": 9,
+       "g": 9,
+       "b": 9,
+       "a": 255,
+       "hex": "#090909",
+       "name": "black",
+       "count": 1,
+       "percent": 1.6,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "FAAAABBB",
+      "ABBBABBB",
+      "ABBBAAAA",
+      "ABBBAAAA",
+      "AAAAAAAA",
+      "AAAACDAA",
+      "AAADACAA",
+      ".CEAAAA."
+     ],
+     "grid": "  01234567\n0|FAAAABBB\n1|ABBBABBB\n2|ABBBAAAA\n3|ABBBAAAA\n4|AAAAAAAA\n5|AAAACDAA\n6|AAADACAA\n7|.CEAAAA.\n",
+     "rle": [
+      "y0: F@0 A@1-4 B@5-7",
+      "y1: A@0 B@1-3 A@4 B@5-7",
+      "y2: A@0 B@1-3 A@4-7",
+      "y3: A@0 B@1-3 A@4-7",
+      "y4: A@0-7",
+      "y5: A@0-3 C@4 D@5 A@6-7",
+      "y6: A@0-2 D@3 A@4 C@5 A@6-7",
+      "y7: C@1 E@2 A@3-6"
+     ],
+     "hexRows": [
+      "y0|090909 c8281e c8281e c8281e c8281e 145ac8 145ac8 145ac8",
+      "y1|c8281e 145ac8 145ac8 145ac8 c8281e 145ac8 145ac8 145ac8",
+      "y2|c8281e 145ac8 145ac8 145ac8 c8281e c8281e c8281e c8281e",
+      "y3|c8281e 145ac8 145ac8 145ac8 c8281e c8281e c8281e c8281e",
+      "y4|c8281e c8281e c8281e c8281e c8281e c8281e c8281e c8281e",
+      "y5|c8281e c8281e c8281e c8281e 00ff00 0a141e28 c8281e c8281e",
+      "y6|c8281e c8281e c8281e 0a141e28 c8281e 00ff00 c8281e c8281e",
+      "y7|...... 00ff00 010101 c8281e c8281e c8281e c8281e ......"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 0,
+    "rect": [
+     2,
+     2,
+     4,
+     5
+    ],
+    "rulers": false
+   },
+   "answer": {
+    "value": {
+     "x": 2,
+     "y": 2,
+     "width": 4,
+     "height": 5,
+     "opaquePixels": 20,
+     "transparentPixels": 0,
+     "distinctColors": 4,
+     "legendSize": 4,
+     "opaqueBounds": {
+      "x": 2,
+      "y": 2,
+      "width": 4,
+      "height": 5
+     },
+     "symmetry": {
+      "horizontal": 0.2,
+      "vertical": 0.125
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 12,
+       "percent": 60.0,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 4,
+       "percent": 20.0,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 0,
+       "g": 255,
+       "b": 0,
+       "a": 255,
+       "hex": "#00ff00",
+       "name": "green",
+       "count": 2,
+       "percent": 10.0,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 10,
+       "g": 20,
+       "b": 30,
+       "a": 40,
+       "hex": "#0a141e28",
+       "name": "translucent dark blue",
+       "count": 2,
+       "percent": 10.0,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "BBAA",
+      "BBAA",
+      "AAAA",
+      "AACD",
+      "ADAC"
+     ],
+     "grid": "BBAA\nBBAA\nAAAA\nAACD\nADAC\n"
+    }
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 0,
+    "rect": [
+     2,
+     2,
+     9,
+     5
+    ]
+   },
+   "answer": {
+    "error": "rect 9x5 at (2,2) exceeds the 8x8 texture"
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 0,
+    "rect": [
+     2,
+     2
+    ]
+   },
+   "answer": {
+    "error": "rect must be [x,y,w,h]"
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 0,
+    "max_colors": 0
+   },
+   "answer": {
+    "error": "max_colors must be in [1, 76]"
+   }
+  },
+  {
+   "tool": "model_face_get_region",
+   "args": {
+    "face_id": 0,
+    "x": 5,
+    "y": 5,
+    "w": 3,
+    "h": 3
+   },
+   "answer": {
+    "value": {
+     "faceId": 0,
+     "x": 5,
+     "y": 5,
+     "width": 3,
+     "height": 3,
+     "rgba": [
+      10,
+      20,
+      30,
+      40,
+      200,
+      40,
+      30,
+      255,
+      200,
+      40,
+      30,
+      255,
+      0,
+      255,
+      0,
+      255,
+      200,
+      40,
+      30,
+      255,
+      200,
+      40,
+      30,
+      255,
+      200,
+      40,
+      30,
+      255,
+      200,
+      40,
+      30,
+      255,
+      1,
+      2,
+      3,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_face_get_region",
+   "args": {
+    "face_id": 0,
+    "x": 5,
+    "y": 5,
+    "w": 4,
+    "h": 3
+   },
+   "answer": {
+    "error": "Region out of bounds: 4x3 at (5,5) on 8x8 texture"
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "model"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "model"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 0,
+    "hex": true
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 8,
+     "height": 8,
+     "opaquePixels": 63,
+     "transparentPixels": 1,
+     "distinctColors": 3,
+     "legendSize": 3,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 8,
+      "height": 8
+     },
+     "symmetry": {
+      "horizontal": 0.625,
+      "vertical": 0.5
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 47,
+       "percent": 74.6,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 15,
+       "percent": 23.8,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 9,
+       "g": 9,
+       "b": 9,
+       "a": 255,
+       "hex": "#090909",
+       "name": "black",
+       "count": 1,
+       "percent": 1.6,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "CAAAABBB",
+      "ABBBABBB",
+      "ABBBAAAA",
+      "ABBBAAAA",
+      "AAAAAAAA",
+      "AAAAAAAA",
+      "AAAAAAAA",
+      "AAAAAAA."
+     ],
+     "grid": "  01234567\n0|CAAAABBB\n1|ABBBABBB\n2|ABBBAAAA\n3|ABBBAAAA\n4|AAAAAAAA\n5|AAAAAAAA\n6|AAAAAAAA\n7|AAAAAAA.\n",
+     "hexRows": [
+      "y0|090909 c8281e c8281e c8281e c8281e 145ac8 145ac8 145ac8",
+      "y1|c8281e 145ac8 145ac8 145ac8 c8281e 145ac8 145ac8 145ac8",
+      "y2|c8281e 145ac8 145ac8 145ac8 c8281e c8281e c8281e c8281e",
+      "y3|c8281e 145ac8 145ac8 145ac8 c8281e c8281e c8281e c8281e",
+      "y4|c8281e c8281e c8281e c8281e c8281e c8281e c8281e c8281e",
+      "y5|c8281e c8281e c8281e c8281e c8281e c8281e c8281e c8281e",
+      "y6|c8281e c8281e c8281e c8281e c8281e c8281e c8281e c8281e",
+      "y7|c8281e c8281e c8281e c8281e c8281e c8281e c8281e ......"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "model"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 0,
+    "hex": true
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 8,
+     "height": 8,
+     "opaquePixels": 63,
+     "transparentPixels": 1,
+     "distinctColors": 5,
+     "legendSize": 5,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 8,
+      "height": 8
+     },
+     "symmetry": {
+      "horizontal": 0.5,
+      "vertical": 0.438
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 43,
+       "percent": 68.3,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 15,
+       "percent": 23.8,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 0,
+       "g": 255,
+       "b": 0,
+       "a": 255,
+       "hex": "#00ff00",
+       "name": "green",
+       "count": 2,
+       "percent": 3.2,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 10,
+       "g": 20,
+       "b": 30,
+       "a": 40,
+       "hex": "#0a141e28",
+       "name": "translucent dark blue",
+       "count": 2,
+       "percent": 3.2,
+       "merged": 0
+      },
+      {
+       "glyph": "E",
+       "r": 9,
+       "g": 9,
+       "b": 9,
+       "a": 255,
+       "hex": "#090909",
+       "name": "black",
+       "count": 1,
+       "percent": 1.6,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "EAAAABBB",
+      "ABBBABBB",
+      "ABBBAAAA",
+      "ABBBAAAA",
+      "AAAAAAAA",
+      "AAAACDAA",
+      "AAADACAA",
+      "AAAAAAA."
+     ],
+     "grid": "  01234567\n0|EAAAABBB\n1|ABBBABBB\n2|ABBBAAAA\n3|ABBBAAAA\n4|AAAAAAAA\n5|AAAACDAA\n6|AAADACAA\n7|AAAAAAA.\n",
+     "hexRows": [
+      "y0|090909 c8281e c8281e c8281e c8281e 145ac8 145ac8 145ac8",
+      "y1|c8281e 145ac8 145ac8 145ac8 c8281e 145ac8 145ac8 145ac8",
+      "y2|c8281e 145ac8 145ac8 145ac8 c8281e c8281e c8281e c8281e",
+      "y3|c8281e 145ac8 145ac8 145ac8 c8281e c8281e c8281e c8281e",
+      "y4|c8281e c8281e c8281e c8281e c8281e c8281e c8281e c8281e",
+      "y5|c8281e c8281e c8281e c8281e 00ff00 0a141e28 c8281e c8281e",
+      "y6|c8281e c8281e c8281e 0a141e28 c8281e 00ff00 c8281e c8281e",
+      "y7|c8281e c8281e c8281e c8281e c8281e c8281e c8281e ......"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_face_resize_texture",
+   "args": {
+    "face_id": 0,
+    "width": 8,
+    "height": 8
+   },
+   "answer": {
+    "value": {
+     "faceId": 0,
+     "materialId": 100,
+     "gpuTextureId": 15,
+     "width": 8,
+     "height": 8,
+     "changed": false
+    }
+   },
+   "ignore": [
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_resize_texture",
+   "args": {
+    "face_id": 0,
+    "width": 12,
+    "height": 5
+   },
+   "answer": {
+    "value": {
+     "faceId": 0,
+     "materialId": 100,
+     "gpuTextureId": 17,
+     "width": 12,
+     "height": 5,
+     "changed": true
+    }
+   },
+   "ignore": [
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "model_face_resize_texture",
+   "args": {
+    "face_id": 0,
+    "width": 0,
+    "height": 5
+   },
+   "answer": {
+    "error": "Dimensions must be in [1,1024]: 0x5"
+   }
+  },
+  {
+   "tool": "model_face_resize_texture",
+   "args": {
+    "face_id": 0,
+    "width": 8
+   },
+   "answer": {
+    "error": "Missing required integer argument: height"
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 0,
+    "hex": true
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 12,
+     "height": 5,
+     "opaquePixels": 60,
+     "transparentPixels": 0,
+     "distinctColors": 5,
+     "legendSize": 5,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 5
+     },
+     "symmetry": {
+      "horizontal": 0.533,
+      "vertical": 0.375
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 40,
+       "percent": 66.7,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 16,
+       "percent": 26.7,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 9,
+       "g": 9,
+       "b": 9,
+       "a": 255,
+       "hex": "#090909",
+       "name": "black",
+       "count": 2,
+       "percent": 3.3,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 0,
+       "g": 255,
+       "b": 0,
+       "a": 255,
+       "hex": "#00ff00",
+       "name": "green",
+       "count": 1,
+       "percent": 1.7,
+       "merged": 0
+      },
+      {
+       "glyph": "E",
+       "r": 10,
+       "g": 20,
+       "b": 30,
+       "a": 40,
+       "hex": "#0a141e28",
+       "name": "translucent dark blue",
+       "count": 1,
+       "percent": 1.7,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "CCAAAAAABBBB",
+      "AABBBBAABBBB",
+      "AABBBBAAAAAA",
+      "AAAAAAAAAAAA",
+      "AAAAAEAADAAA"
+     ],
+     "grid": "            11\n  012345678901\n0|CCAAAAAABBBB\n1|AABBBBAABBBB\n2|AABBBBAAAAAA\n3|AAAAAAAAAAAA\n4|AAAAAEAADAAA\n",
+     "hexRows": [
+      "y0|090909 090909 c8281e c8281e c8281e c8281e c8281e c8281e 145ac8 145ac8 145ac8 145ac8",
+      "y1|c8281e c8281e 145ac8 145ac8 145ac8 145ac8 c8281e c8281e 145ac8 145ac8 145ac8 145ac8",
+      "y2|c8281e c8281e 145ac8 145ac8 145ac8 145ac8 c8281e c8281e c8281e c8281e c8281e c8281e",
+      "y3|c8281e c8281e c8281e c8281e c8281e c8281e c8281e c8281e c8281e c8281e c8281e c8281e",
+      "y4|c8281e c8281e c8281e c8281e c8281e 0a141e28 c8281e c8281e 00ff00 c8281e c8281e c8281e"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_face_list_textures",
+   "args": {
+    "face_ids": [
+     0
+    ],
+    "detail": true
+   },
+   "answer": {
+    "value": {
+     "total": 1,
+     "offset": 0,
+     "faces": [
+      {
+       "faceId": 0,
+       "materialId": 100,
+       "materialName": "Face 0",
+       "gpuTextureId": 17,
+       "textureWidth": 12,
+       "textureHeight": 5,
+       "vertexCount": 4,
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "orientation": "-Z",
+       "uvRotationDegrees": 0,
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "partName": "Untitled Block",
+       "hasMapping": true,
+       "suggestedWidth": 16,
+       "suggestedHeight": 16,
+       "autoResize": false
+      }
+     ]
+    }
+   },
+   "ignore": [
+    "*.part",
+    "*.partName",
+    "*.gpuTextureId"
+   ]
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "model"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 0
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 8,
+     "height": 8,
+     "opaquePixels": 63,
+     "transparentPixels": 1,
+     "distinctColors": 5,
+     "legendSize": 5,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 8,
+      "height": 8
+     },
+     "symmetry": {
+      "horizontal": 0.5,
+      "vertical": 0.438
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 43,
+       "percent": 68.3,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 15,
+       "percent": 23.8,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 0,
+       "g": 255,
+       "b": 0,
+       "a": 255,
+       "hex": "#00ff00",
+       "name": "green",
+       "count": 2,
+       "percent": 3.2,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 10,
+       "g": 20,
+       "b": 30,
+       "a": 40,
+       "hex": "#0a141e28",
+       "name": "translucent dark blue",
+       "count": 2,
+       "percent": 3.2,
+       "merged": 0
+      },
+      {
+       "glyph": "E",
+       "r": 9,
+       "g": 9,
+       "b": 9,
+       "a": 255,
+       "hex": "#090909",
+       "name": "black",
+       "count": 1,
+       "percent": 1.6,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "EAAAABBB",
+      "ABBBABBB",
+      "ABBBAAAA",
+      "ABBBAAAA",
+      "AAAAAAAA",
+      "AAAACDAA",
+      "AAADACAA",
+      "AAAAAAA."
+     ],
+     "grid": "  01234567\n0|EAAAABBB\n1|ABBBABBB\n2|ABBBAAAA\n3|ABBBAAAA\n4|AAAAAAAA\n5|AAAACDAA\n6|AAADACAA\n7|AAAAAAA.\n"
+    }
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "model"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 0
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 12,
+     "height": 5,
+     "opaquePixels": 60,
+     "transparentPixels": 0,
+     "distinctColors": 5,
+     "legendSize": 5,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 5
+     },
+     "symmetry": {
+      "horizontal": 0.533,
+      "vertical": 0.375
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 40,
+       "percent": 66.7,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 16,
+       "percent": 26.7,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 9,
+       "g": 9,
+       "b": 9,
+       "a": 255,
+       "hex": "#090909",
+       "name": "black",
+       "count": 2,
+       "percent": 3.3,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 0,
+       "g": 255,
+       "b": 0,
+       "a": 255,
+       "hex": "#00ff00",
+       "name": "green",
+       "count": 1,
+       "percent": 1.7,
+       "merged": 0
+      },
+      {
+       "glyph": "E",
+       "r": 10,
+       "g": 20,
+       "b": 30,
+       "a": 40,
+       "hex": "#0a141e28",
+       "name": "translucent dark blue",
+       "count": 1,
+       "percent": 1.7,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "CCAAAAAABBBB",
+      "AABBBBAABBBB",
+      "AABBBBAAAAAA",
+      "AAAAAAAAAAAA",
+      "AAAAAEAADAAA"
+     ],
+     "grid": "            11\n  012345678901\n0|CCAAAAAABBBB\n1|AABBBBAABBBB\n2|AABBBBAAAAAA\n3|AAAAAAAAAAAA\n4|AAAAAEAADAAA\n"
+    }
+   }
+  },
+  {
+   "tool": "model_face_fill",
+   "args": {
+    "face_id": 2,
+    "color": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "faceId": 2,
+     "pixelsChanged": 45,
+     "hasDirty": true
+    }
+   }
+  },
+  {
+   "tool": "model_face_describe",
+   "args": {
+    "face_id": 2
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 5,
+     "height": 9,
+     "opaquePixels": 0,
+     "transparentPixels": 45,
+     "distinctColors": 0,
+     "legendSize": 0,
+     "symmetry": {
+      "horizontal": 1.0,
+      "vertical": 1.0
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [],
+     "rows": [
+      ".....",
+      ".....",
+      ".....",
+      ".....",
+      ".....",
+      ".....",
+      ".....",
+      ".....",
+      "....."
+     ],
+     "grid": "  01234\n0|.....\n1|.....\n2|.....\n3|.....\n4|.....\n5|.....\n6|.....\n7|.....\n8|.....\n"
+    }
+   }
+  }
+ ]
+}

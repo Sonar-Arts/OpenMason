@@ -1,0 +1,296 @@
+{
+  "id": "texture.faces",
+  "summary": "Per-face model textures: create, read, paint",
+  "tools": [
+    {
+      "name": "model_face_list_textures",
+      "description": "List model faces with texture metadata as compact rows {faceId, materialId, w, h, orientation, part}. detail=true adds the full record (material name, normal, UV region/rotation, suggested sizes, autoResize). Filter with part (name) and/or face_ids; paginated as {total, offset, faces} (default limit 200).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "boolean",
+            "description": "Include the full per-face record"
+          },
+          "part": {
+            "type": "string",
+            "description": "Only faces belonging to this part name"
+          },
+          "face_ids": {
+            "type": "array",
+            "description": "Only these face ids",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Pagination offset (default 0)"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Max rows returned (default 200)"
+          }
+        }
+      }
+    },
+    {
+      "name": "model_face_get_region",
+      "description": "Read a rectangular region of a face's texture as a flat [r,g,b,a, ...] array, row-major from (x,y). Use w=h=1 for a single pixel. Reads the GPU texture directly — no session needed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "face_id": {
+            "type": "integer",
+            "description": "Face identifier"
+          },
+          "x": {
+            "type": "integer",
+            "description": "Origin X"
+          },
+          "y": {
+            "type": "integer",
+            "description": "Origin Y"
+          },
+          "w": {
+            "type": "integer",
+            "description": "Width in pixels"
+          },
+          "h": {
+            "type": "integer",
+            "description": "Height in pixels"
+          }
+        },
+        "required": [
+          "face_id",
+          "x",
+          "y",
+          "w",
+          "h"
+        ]
+      }
+    },
+    {
+      "name": "model_face_describe",
+      "description": "Read a face's texture as TEXT for models without vision (no editor session): glyph grid with rulers ('.' = transparent), legend (glyph → hex, colour name, count/%), opaque bounds, mirror-symmetry scores, orphan pixels and optional per-row run-lengths. tolerance merges near shades; max_colors caps glyphs. Far cheaper than model_face_get_region.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rect": {
+            "type": "array",
+            "description": "Sub-rectangle [x,y,w,h]; omit for the whole image",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "tolerance": {
+            "type": "integer",
+            "description": "Merge colours within this RGB distance into one glyph (default 0)"
+          },
+          "max_colors": {
+            "type": "integer",
+            "description": "Max glyphs, 1-76 (default all)"
+          },
+          "alpha_threshold": {
+            "type": "integer",
+            "description": "Alpha below this counts as transparent (default 8)"
+          },
+          "rle": {
+            "type": "boolean",
+            "description": "Also emit per-row run-lengths (default false)"
+          },
+          "hex": {
+            "type": "boolean",
+            "description": "Also emit hexRows: exact per-pixel hex (rrggbb[aa], '......' = transparent), unaffected by tolerance — for judging shading/ramps (default false)"
+          },
+          "rulers": {
+            "type": "boolean",
+            "description": "Row/column coordinate rulers on the grid (default true)"
+          },
+          "face_id": {
+            "type": "integer",
+            "description": "Face identifier"
+          }
+        },
+        "required": [
+          "face_id"
+        ]
+      }
+    },
+    {
+      "name": "model_face_paint_grid",
+      "description": "Paint pixel art from text straight onto a face texture (no editor session): 'rows' are equal-length glyph strings, 'legend' maps glyph → colour ('#rrggbb', '#rrggbbaa' or 'r,g,b[,a]'); '.' skips (or clears with clear_dots), ' ' always skips; top-left at (x,y). Inverse of model_face_describe. One undo step.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "face_id": {
+            "type": "integer",
+            "description": "Face identifier"
+          },
+          "rows": {
+            "type": "array",
+            "description": "Glyph rows, top to bottom",
+            "items": {
+              "type": "string"
+            }
+          },
+          "legend": {
+            "type": "object",
+            "description": "glyph → colour",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "x": {
+            "type": "integer",
+            "description": "Left edge (default 0)"
+          },
+          "y": {
+            "type": "integer",
+            "description": "Top edge (default 0)"
+          },
+          "clear_dots": {
+            "type": "boolean",
+            "description": "'.' writes transparent (default false)"
+          }
+        },
+        "required": [
+          "face_id",
+          "rows",
+          "legend"
+        ]
+      }
+    },
+    {
+      "name": "model_face_set_pixels",
+      "description": "Per-pixel write (single or bulk) applied directly to a face's texture — one call, one undo step. 'pixels' is a flat int array [x,y,r,g,b,a, ...] (6 values per pixel). For multi-step painting use om.tex via run_lua_script.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "face_id": {
+            "type": "integer",
+            "description": "Face identifier"
+          },
+          "pixels": {
+            "type": "array",
+            "description": "Flat [x,y,r,g,b,a, ...] array, 6 ints per pixel",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "face_id",
+          "pixels"
+        ]
+      }
+    },
+    {
+      "name": "model_face_fill",
+      "description": "Fill a face's texture with a solid RGBA color: the whole texture, or just 'rect' [x,y,w,h] when given — one call, one undo step. color [0,0,0,0] clears to transparent. For shapes/lines/flood fill use om.tex via run_lua_script.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "array",
+            "description": "RGBA [r,g,b,a], each 0..255",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "face_id": {
+            "type": "integer",
+            "description": "Face identifier"
+          },
+          "rect": {
+            "type": "array",
+            "description": "Optional [x,y,w,h] rectangle; omit to fill the whole texture",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "face_id",
+          "color"
+        ]
+      }
+    },
+    {
+      "name": "model_face_create_textures",
+      "description": "Allocate a new material + GPU texture (filled with a color) for one or MANY faces that have no per-face mapping yet, making them paintable via model_face_fill/set_pixels or om.tex scripting. Validates the whole batch atomically (rejected if any face is invalid or already has a non-default material), regenerates mesh UVs once, records one undo step. 'faces' is an array of {face_id, width, height, color:[r,g,b,a]} with width/height in [1,1024] (use the suggested sizes from model_face_list_textures detail=true).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "faces": {
+            "type": "array",
+            "description": "Faces to create textures for; each an object {face_id, width, height, color:[r,g,b,a]}",
+            "items": {
+              "type": "object",
+              "properties": {
+                "face_id": {
+                  "type": "integer",
+                  "description": "Face identifier"
+                },
+                "width": {
+                  "type": "integer",
+                  "description": "Initial texture width in pixels [1,1024]"
+                },
+                "height": {
+                  "type": "integer",
+                  "description": "Initial texture height in pixels [1,1024]"
+                },
+                "color": {
+                  "type": "array",
+                  "description": "RGBA [r,g,b,a], each 0..255",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "required": [
+                "face_id",
+                "width",
+                "height",
+                "color"
+              ]
+            }
+          }
+        },
+        "required": [
+          "faces"
+        ]
+      }
+    },
+    {
+      "name": "model_face_resize_texture",
+      "description": "Resize a face's GPU texture (nearest-neighbor); other faces sharing the material are also affected. Width/height in [1,1024]; sets autoResize=false so the editor won't rescale it on later geometry changes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "face_id": {
+            "type": "integer",
+            "description": "Face identifier"
+          },
+          "width": {
+            "type": "integer",
+            "description": "New width in pixels"
+          },
+          "height": {
+            "type": "integer",
+            "description": "New height in pixels"
+          }
+        },
+        "required": [
+          "face_id",
+          "width",
+          "height"
+        ]
+      }
+    }
+  ]
+}

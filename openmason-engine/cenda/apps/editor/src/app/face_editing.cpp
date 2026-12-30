@@ -59,8 +59,15 @@ void FaceEditing::closed(const TextureDocument& texture) {
     const auto face = std::ranges::find_if(faces_, [&](const PaintedFace& f) { return is(f, texture); });
     if (face == faces_.end()) return;
     follow(*face);
-    if (const auto model = face->model(); model && !std::ranges::contains(to_save_, model)) to_save_.push_back(model);
+    const auto model = face->model();
+    if (model && (asks_ || !model->path().empty()) && !std::ranges::contains(to_save_, model)) to_save_.push_back(model);
     faces_.erase(face);
+}
+
+void FaceEditing::close(const std::shared_ptr<TextureDocument>& texture) {
+    asks_ = false;
+    textures_.let_go({texture});
+    asks_ = true;
 }
 
 void FaceEditing::resize(const TextureDocument& texture, int width, int height) {

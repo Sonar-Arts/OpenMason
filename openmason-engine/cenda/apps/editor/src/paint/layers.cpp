@@ -15,6 +15,12 @@ Color faded(Color c, float opacity) { return pack(red(c), green(c), blue(c), jav
 
 }  // namespace
 
+Layer Layer::copy() const {
+    Layer out{name + " (Copy)", std::make_shared<Pixels>(*pixels), visible, opacity};
+    out.pixels->mask.reset();
+    return out;
+}
+
 LayerStack::LayerStack(int width, int height) : LayerStack(width, height, {{"Background", std::make_shared<Pixels>(width, height)}}, 0) {}
 
 LayerStack::LayerStack(int width, int height, std::vector<Layer> layers, int active) : width_(width), height_(height), active_(active), layers_(std::move(layers)) {

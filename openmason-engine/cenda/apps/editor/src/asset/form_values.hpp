@@ -11,6 +11,10 @@ inline constexpr std::string_view kOrder = "\1order", kEmptyList = "\1list";
 inline constexpr std::string_view kFormOrder = "\1form";  // in a form, where the names came to stand by chance: a schema knows better
 
 Value packed(const Value& v, std::string_view mark = kOrder);  // "" = the order does not matter
+// For scripts that have to see null: it is an object with this mark on its way, and mason.null there.
+inline constexpr std::string_view kNull = "\1null";
+Value with_marked_nulls(const Value& v);
+Value without_marked_nulls(Value v);
 // What a script gives back in place of `before`. Fields are in the order the table is marked with, else as the schema has them, then as they were, then
 // by name. A part the script left alone is as it was, nulls and all; numbers are of the kind the schema wants.
 Value unpacked(Value v, const Value& before = {}, const Schema* schema = nullptr);

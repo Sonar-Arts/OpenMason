@@ -32,6 +32,8 @@ const omfx::Emitter* find_emitter(const omfx::System& s, std::string_view name);
 std::vector<omfx::Module> stack_of(const omfx::Effect& e, omfx::Stage stage);  // the engine's own when it has none
 // Textures the effects name that are not in the document, in the order they are used.
 std::vector<std::string> external_textures(const omfx::Document& d);
+// In the system's JSON: whatever refers to an entry of "effects", "emitters" or "parameters" by its old name follows it.
+void follow_rename(Value& view, std::string_view section, const std::string& from, const std::string& to);
 // Throws std::invalid_argument for one the engine would not run, its graph compiled.
 void check_effect(const omfx::Effect& e);
 

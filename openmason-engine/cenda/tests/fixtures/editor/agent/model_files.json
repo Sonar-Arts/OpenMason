@@ -1,0 +1,3972 @@
+{
+ "calls": [
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "model_new",
+   "args": {},
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "New Model"
+    }
+   },
+   "why": "the blank model is called New Model here (README)"
+  },
+  {
+   "tool": "list_parts",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "name": "New Model",
+      "id": "<id1>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     }
+    ]
+   },
+   "keep": {
+    "base": "0.id"
+   },
+   "why": "the blank model is called New Model here (README)"
+  },
+  {
+   "tool": "rename_part",
+   "args": {
+    "id_or_name": "$base",
+    "new_name": "Base"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Base",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "in/../out/one"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/one.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "out/one.omo"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/out/one.omo",
+     "name": "New Model"
+    }
+   },
+   "why": "the blank model is called New Model here (README)"
+  },
+  {
+   "tool": "list_parts",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "name": "Base",
+      "id": "<id1>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     }
+    ]
+   },
+   "keep": {
+    "base": "0.id"
+   },
+   "why": "a file with one part keeps its name and id here; Java leaves them out"
+  },
+  {
+   "tool": "rename_part",
+   "args": {
+    "id_or_name": "$base",
+    "new_name": "Base"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Base",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "CUBE",
+    "name": "Box"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "out/first"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/first.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "out/first.omo"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/out/first.omo",
+     "name": "New Model"
+    }
+   },
+   "why": "the blank model is called New Model here (README)"
+  },
+  {
+   "tool": "project_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "screen": "editor",
+     "project_open": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "unsaved_project": false,
+     "unsaved_model": false,
+     "projects_folder": "{home}/projects"
+    }
+   },
+   "ignore": [
+    "unsaved_project"
+   ],
+   "why": "what was opened is unsaved only once somebody edited it; Java says so at once"
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "Box",
+    "position": [
+     1,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "project_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "screen": "editor",
+     "project_open": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "unsaved_project": false,
+     "unsaved_model": true,
+     "projects_folder": "{home}/projects"
+    }
+   },
+   "ignore": [
+    "unsaved_project"
+   ]
+  },
+  {
+   "tool": "model_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/out/first.omo",
+     "overwritten": true,
+     "promptedUser": false,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "project_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "screen": "editor",
+     "project_open": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "unsaved_project": false,
+     "unsaved_model": false,
+     "projects_folder": "{home}/projects"
+    }
+   },
+   "ignore": [
+    "unsaved_project"
+   ]
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "project_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "screen": "editor",
+     "project_open": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "unsaved_project": false,
+     "unsaved_model": true,
+     "projects_folder": "{home}/projects"
+    }
+   },
+   "ignore": [
+    "unsaved_project"
+   ]
+  },
+  {
+   "tool": "redo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "project_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "screen": "editor",
+     "project_open": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "unsaved_project": false,
+     "unsaved_model": false,
+     "projects_folder": "{home}/projects"
+    }
+   },
+   "ignore": [
+    "unsaved_project"
+   ],
+   "why": "undone back to what was saved is saved (README)"
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "project:sub/second.omo"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/sub/second.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "exports:third"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/.openmason/exports/third.omo",
+     "root": "exports",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "{home}/projects/T/fourth.omo",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/fourth.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "fourth",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/fourth.omo",
+     "root": "project",
+     "overwritten": true,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "fourth"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/fourth.omo",
+     "root": "project",
+     "overwritten": true,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/fourth.omo",
+     "overwritten": true,
+     "promptedUser": false,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "/etc/x.omo"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /etc/x.omo is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "../../x"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: {home}/projects/T/../../x is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "x.png"
+   },
+   "answer": {
+    "error": "wrong_extension: x.png must end in .omo for a omo write"
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "nowhere:x"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/nowhere:x.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "in/none"
+   },
+   "answer": {
+    "error": "no_such_file: {home}/projects/T/in/none.omo"
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "in/dot.png"
+   },
+   "answer": {
+    "error": "wrong_extension: dot.png must end in .omo for a omo write"
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "/etc/passwd"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /etc/passwd is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: file_path"
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "in"
+   },
+   "answer": {
+    "error": "no_such_file: {home}/projects/T/in.omo"
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "../../../x"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: {home}/projects/T/../../../x is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "in/broken"
+   },
+   "answer": {
+    "value": {
+     "opened": false,
+     "path": "{home}/projects/T/in/broken.omo",
+     "reason": "load_failed",
+     "message": "the model did not load — see the Open Mason log"
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "project:sub/second.omo"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/sub/second.omo",
+     "name": "New Model"
+    }
+   },
+   "why": "the blank model is called New Model here (README)"
+  },
+  {
+   "tool": "list_parts",
+   "args": {
+    "detail": true
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "<id2>",
+      "name": "Base",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 24,
+      "triangleCount": 12
+     },
+     {
+      "id": "<id3>",
+      "name": "Box",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 24,
+      "triangleCount": 12
+     }
+    ]
+   },
+   "ignore": [
+    "*.id"
+   ]
+  },
+  {
+   "tool": "part_mesh",
+   "args": {
+    "id_or_name": "Box"
+   },
+   "answer": {
+    "value": {
+     "vertices": {
+      "count": 24,
+      "positions": [
+       0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       0.5,
+       -0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       0.5,
+       -0.5,
+       -0.5,
+       0.5
+      ]
+     },
+     "edges": {
+      "count": 30,
+      "vertexPairs": [
+       0,
+       1,
+       1,
+       2,
+       0,
+       2,
+       2,
+       3,
+       0,
+       3,
+       4,
+       5,
+       5,
+       6,
+       4,
+       6,
+       6,
+       7,
+       4,
+       7,
+       8,
+       9,
+       9,
+       10,
+       8,
+       10,
+       10,
+       11,
+       8,
+       11,
+       12,
+       13,
+       13,
+       14,
+       12,
+       14,
+       14,
+       15,
+       12,
+       15,
+       16,
+       17,
+       17,
+       18,
+       16,
+       18,
+       18,
+       19,
+       16,
+       19,
+       20,
+       21,
+       21,
+       22,
+       20,
+       22,
+       22,
+       23,
+       20,
+       23
+      ]
+     },
+     "faces": [
+      {
+       "faceId": 0,
+       "vertices": [
+        0,
+        1,
+        2,
+        3
+       ]
+      },
+      {
+       "faceId": 1,
+       "vertices": [
+        4,
+        5,
+        6,
+        7
+       ]
+      },
+      {
+       "faceId": 2,
+       "vertices": [
+        8,
+        9,
+        10,
+        11
+       ]
+      },
+      {
+       "faceId": 3,
+       "vertices": [
+        12,
+        13,
+        14,
+        15
+       ]
+      },
+      {
+       "faceId": 4,
+       "vertices": [
+        16,
+        17,
+        18,
+        19
+       ]
+      },
+      {
+       "faceId": 5,
+       "vertices": [
+        20,
+        21,
+        22,
+        23
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "tool": "project_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "screen": "editor",
+     "project_open": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "unsaved_project": true,
+     "unsaved_model": false,
+     "projects_folder": "{home}/projects"
+    }
+   },
+   "ignore": [
+    "unsaved_project"
+   ],
+   "why": "what was opened is unsaved only once somebody edited it; Java says so at once"
+  },
+  {
+   "tool": "model_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/sub/second.omo",
+     "overwritten": true,
+     "promptedUser": false,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "exports:third.omo"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/.openmason/exports/third.omo",
+     "name": "New Model"
+    }
+   },
+   "why": "the blank model is called New Model here (README)"
+  },
+  {
+   "tool": "model_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/.openmason/exports/third.omo",
+     "overwritten": true,
+     "promptedUser": false,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{home}/projects/T/fourth.omo"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/fourth.omo",
+     "name": "New Model"
+    }
+   },
+   "why": "the blank model is called New Model here (README)"
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 2,
+      "vertices": 48,
+      "triangles": 24,
+      "faces": 12,
+      "materials": 0
+     },
+     "bbox": [
+      [
+       -0.5,
+       -0.5,
+       -0.5
+      ],
+      [
+       1.5,
+       0.5,
+       0.5
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Base",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         1.5,
+         0.5,
+         0.5
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/fourth.omo",
+     "overwritten": true,
+     "promptedUser": false,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "in/textures-32"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/in/textures-32.omo",
+     "name": "MeshSteps"
+    }
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "First",
+    "translate": [
+     0,
+     1,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "First",
+     "verts": 56,
+     "tris": 28
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "textures"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/textures.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "textures"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/textures.omo",
+     "name": "MeshSteps"
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 4,
+      "vertices": 196,
+      "triangles": 98,
+      "faces": 50,
+      "materials": 2
+     },
+     "bbox": [
+      [
+       0.36867744,
+       -0.75,
+       -0.8746705
+      ],
+      [
+       5.25,
+       2.0,
+       0.5792281
+      ]
+     ],
+     "parts": [
+      {
+       "name": "First",
+       "verts": 56,
+       "faces": 15,
+       "bbox": [
+        [
+         0.36867744,
+         1.0,
+         -0.8746705
+        ],
+        [
+         1.579228,
+         2.0,
+         0.5792281
+        ]
+       ]
+      },
+      {
+       "name": "Second",
+       "verts": 28,
+       "faces": 7,
+       "bbox": [
+        [
+         1.5,
+         -0.75,
+         -0.5
+        ],
+        [
+         2.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "texture-extra",
+       "verts": 56,
+       "faces": 14,
+       "bbox": [
+        [
+         3.75,
+         -0.25,
+         -0.45
+        ],
+        [
+         4.25,
+         0.25,
+         0.25
+        ]
+       ]
+      },
+      {
+       "name": "texture-extra Copy",
+       "verts": 56,
+       "faces": 14,
+       "bbox": [
+        [
+         4.75,
+         -0.25,
+         -0.45
+        ],
+        [
+         5.25,
+         0.25,
+         0.25
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_check_winding",
+   "args": {},
+   "answer": {
+    "value": {
+     "status": "ok",
+     "parts": [
+      {
+       "part": "First",
+       "faces": 14,
+       "outward": 14,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 1.3
+      },
+      {
+       "part": "Second",
+       "faces": 7,
+       "outward": 7,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.9323,
+       "nonPlanar": [
+        0,
+        2,
+        5
+       ]
+      },
+      {
+       "part": "texture-extra",
+       "faces": 14,
+       "outward": 14,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.175
+      },
+      {
+       "part": "texture-extra Copy",
+       "faces": 14,
+       "outward": 14,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.175
+      }
+     ],
+     "totals": {
+      "parts": 4,
+      "inverted": 0,
+      "degenerate": 0,
+      "contractViolations": 0,
+      "indeterminate": 0
+     }
+    }
+   },
+   "why": "a file that is open comes to the front as it is; Java reads it again, and then the outline of a face begins with another corner, which gives a bent one other triangles"
+  },
+  {
+   "tool": "shading_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "parts": [
+      {
+       "part": "First",
+       "faces": 14,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      },
+      {
+       "part": "Second",
+       "faces": 7,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      },
+      {
+       "part": "texture-extra",
+       "faces": 14,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      },
+      {
+       "part": "texture-extra Copy",
+       "faces": 14,
+       "smooth_faces": 0,
+       "sharp_edges": 0,
+       "custom_normals": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces",
+    "limit": 96
+   },
+   "answer": {
+    "value": {
+     "model": "MeshSteps",
+     "dirty": false,
+     "totals": {
+      "parts": 4,
+      "vertices": 196,
+      "triangles": 98,
+      "faces": 49
+     },
+     "bboxMin": [
+      -0.5,
+      -0.75,
+      -0.8
+     ],
+     "bboxMax": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "parts": [
+      {
+       "part": "First",
+       "id": "first",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "Second",
+       "id": "second",
+       "visible": true,
+       "faces": 7,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra",
+       "id": "texture-extra",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      },
+      {
+       "part": "texture-extra Copy",
+       "id": "<id3>",
+       "visible": true,
+       "faces": 14,
+       "windingStatus": "ok"
+      }
+     ],
+     "faces": [
+      {
+       "faceId": 1,
+       "part": "First",
+       "loop": [
+        [
+         -0.483,
+         -0.483,
+         0.5
+        ],
+        [
+         0.483,
+         -0.483,
+         0.5
+        ],
+        [
+         0.483,
+         0.483,
+         0.5
+        ],
+        [
+         -0.483,
+         0.483,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.9332,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+       ],
+       "uvRotation": 180
+      },
+      {
+       "faceId": 2,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        -0.5,
+        0.0,
+        0.0
+       ],
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.2,
+        0.1,
+        0.9,
+        0.6
+       ],
+       "uvRotation": 270
+      },
+      {
+       "faceId": 3,
+       "part": "First",
+       "loop": [
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.5,
+        0.0,
+        0.0
+       ],
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 4,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.5,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 5,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.5,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 6,
+       "part": "First",
+       "loop": [
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         -0.8
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.8
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.5,
+        -0.65
+       ],
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "area": 0.3,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 7,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.8
+        ],
+        [
+         -0.5,
+         -0.5,
+         -0.8
+        ]
+       ],
+       "centroid": [
+        -0.5,
+        0.0,
+        -0.65
+       ],
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.3,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 8,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         -0.8
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.8
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.5,
+        -0.65
+       ],
+       "normal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "area": 0.3,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 9,
+       "part": "First",
+       "loop": [
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.8
+        ],
+        [
+         0.5,
+         0.5,
+         -0.8
+        ]
+       ],
+       "centroid": [
+        0.5,
+        0.0,
+        -0.65
+       ],
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.3,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 10,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.483,
+         -0.483,
+         0.5
+        ],
+        [
+         -0.483,
+         -0.483,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.492,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.0167,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 11,
+       "part": "First",
+       "loop": [
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ],
+        [
+         0.483,
+         0.483,
+         0.5
+        ],
+        [
+         0.483,
+         -0.483,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.491,
+        0.0,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.0167,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 12,
+       "part": "First",
+       "loop": [
+        [
+         0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.483,
+         0.483,
+         0.5
+        ],
+        [
+         0.483,
+         0.483,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.492,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.0167,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 13,
+       "part": "First",
+       "loop": [
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.483,
+         -0.483,
+         0.5
+        ],
+        [
+         -0.483,
+         0.483,
+         0.5
+        ]
+       ],
+       "centroid": [
+        -0.492,
+        0.0,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.0167,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 14,
+       "part": "First",
+       "loop": [
+        [
+         0.5,
+         -0.5,
+         -0.8
+        ],
+        [
+         -0.5,
+         -0.5,
+         -0.8
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.8
+        ],
+        [
+         0.5,
+         0.5,
+         -0.8
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        -0.8
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 0,
+       "part": "Second",
+       "loop": [
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.25,
+         -0.5,
+         -0.5
+        ],
+        [
+         -0.375,
+         -0.75,
+         -0.125
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        0.075,
+        -0.15,
+        -0.425
+       ],
+       "normal": [
+        -0.177,
+        -0.133,
+        -0.975
+       ],
+       "area": 1.0575,
+       "planar": false,
+       "orientation": "outward",
+       "orientationMethod": "parity"
+      },
+      {
+       "faceId": 1,
+       "part": "Second",
+       "loop": [
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.167,
+        -0.167,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.5,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+       ],
+       "uvRotation": 180
+      },
+      {
+       "faceId": 2,
+       "part": "Second",
+       "loop": [
+        [
+         -0.375,
+         -0.75,
+         -0.125
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        -0.469,
+        -0.062,
+        0.094
+       ],
+       "normal": [
+        -0.996,
+        -0.066,
+        -0.066
+       ],
+       "area": 0.9417,
+       "planar": false,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.2,
+        0.1,
+        0.9,
+        0.6
+       ],
+       "uvRotation": 270
+      },
+      {
+       "faceId": 3,
+       "part": "Second",
+       "loop": [
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.5,
+        0.0,
+        0.0
+       ],
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 4,
+       "part": "Second",
+       "loop": [
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ],
+        [
+         0.5,
+         0.5,
+         -0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         -0.5
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.5,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "area": 1.0,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 5,
+       "part": "Second",
+       "loop": [
+        [
+         -0.375,
+         -0.75,
+         -0.125
+        ],
+        [
+         0.25,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         -0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        0.075,
+        -0.55,
+        -0.025
+       ],
+       "normal": [
+        0.154,
+        -0.981,
+        0.115
+       ],
+       "area": 0.812,
+       "planar": false,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 6,
+       "part": "Second",
+       "loop": [
+        [
+         0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         0.5,
+         0.5
+        ],
+        [
+         -0.5,
+         -0.5,
+         0.5
+        ]
+       ],
+       "centroid": [
+        -0.167,
+        0.167,
+        0.5
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.5,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 0,
+       "part": "texture-extra",
+       "loop": [
+        [
+         0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         0.21,
+         -0.45
+        ],
+        [
+         0.21,
+         0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.1764,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity"
+      },
+      {
+       "faceId": 1,
+       "part": "texture-extra",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         0.25,
+         0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         0.25
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        0.25
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+       ],
+       "uvRotation": 180
+      },
+      {
+       "faceId": 2,
+       "part": "texture-extra",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.25
+        ]
+       ],
+       "centroid": [
+        -0.25,
+        0.0,
+        0.0
+       ],
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.2,
+        0.1,
+        0.9,
+        0.6
+       ],
+       "uvRotation": 270
+      },
+      {
+       "faceId": 3,
+       "part": "texture-extra",
+       "loop": [
+        [
+         0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         0.25,
+         0.25
+        ]
+       ],
+       "centroid": [
+        0.25,
+        0.0,
+        0.0
+       ],
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 4,
+       "part": "texture-extra",
+       "loop": [
+        [
+         -0.25,
+         0.25,
+         0.25
+        ],
+        [
+         0.25,
+         0.25,
+         0.25
+        ],
+        [
+         0.25,
+         0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.25
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.25,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 5,
+       "part": "texture-extra",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         -0.25,
+         0.25
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.25,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 6,
+       "part": "texture-extra",
+       "loop": [
+        [
+         0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         -0.25,
+         -0.45
+        ],
+        [
+         0.25,
+         -0.25,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.25,
+        -0.35
+       ],
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "area": 0.1,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 7,
+       "part": "texture-extra",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.45
+        ],
+        [
+         -0.25,
+         -0.25,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        -0.25,
+        0.0,
+        -0.35
+       ],
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.1,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 8,
+       "part": "texture-extra",
+       "loop": [
+        [
+         -0.25,
+         0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         0.25,
+         -0.45
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.25,
+        -0.35
+       ],
+       "normal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "area": 0.1,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 9,
+       "part": "texture-extra",
+       "loop": [
+        [
+         0.25,
+         0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         -0.45
+        ],
+        [
+         0.25,
+         0.25,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.25,
+        0.0,
+        -0.35
+       ],
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.1,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 10,
+       "part": "texture-extra",
+       "loop": [
+        [
+         0.25,
+         -0.25,
+         -0.45
+        ],
+        [
+         -0.25,
+         -0.25,
+         -0.45
+        ],
+        [
+         -0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         0.21,
+         -0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.23,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.0184,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 11,
+       "part": "texture-extra",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         -0.45
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.45
+        ],
+        [
+         -0.21,
+         0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         -0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        -0.23,
+        0.0,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.0184,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 12,
+       "part": "texture-extra",
+       "loop": [
+        [
+         -0.25,
+         0.25,
+         -0.45
+        ],
+        [
+         0.25,
+         0.25,
+         -0.45
+        ],
+        [
+         0.21,
+         0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.23,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.0184,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 13,
+       "part": "texture-extra",
+       "loop": [
+        [
+         0.25,
+         0.25,
+         -0.45
+        ],
+        [
+         0.25,
+         -0.25,
+         -0.45
+        ],
+        [
+         0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         0.21,
+         0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.23,
+        0.0,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.0184,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 0,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         0.21,
+         -0.45
+        ],
+        [
+         0.21,
+         0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.1764,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity"
+      },
+      {
+       "faceId": 1,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         0.25,
+         0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         0.25
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.0,
+        0.25
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        0.5,
+        0.5
+       ],
+       "uvRotation": 180
+      },
+      {
+       "faceId": 2,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.25
+        ]
+       ],
+       "centroid": [
+        -0.25,
+        0.0,
+        0.0
+       ],
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.2,
+        0.1,
+        0.9,
+        0.6
+       ],
+       "uvRotation": 270
+      },
+      {
+       "faceId": 3,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         0.25,
+         0.25
+        ]
+       ],
+       "centroid": [
+        0.25,
+        0.0,
+        0.0
+       ],
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 4,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         -0.25,
+         0.25,
+         0.25
+        ],
+        [
+         0.25,
+         0.25,
+         0.25
+        ],
+        [
+         0.25,
+         0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.25
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.25,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 5,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         0.25
+        ],
+        [
+         -0.25,
+         -0.25,
+         0.25
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.25,
+        0.0
+       ],
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "area": 0.25,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 6,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         -0.25,
+         -0.45
+        ],
+        [
+         0.25,
+         -0.25,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.25,
+        -0.35
+       ],
+       "normal": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "area": 0.1,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 7,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.25
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.45
+        ],
+        [
+         -0.25,
+         -0.25,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        -0.25,
+        0.0,
+        -0.35
+       ],
+       "normal": [
+        -1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.1,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 8,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         -0.25,
+         0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         0.25,
+         -0.45
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.25,
+        -0.35
+       ],
+       "normal": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "area": 0.1,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 9,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         0.25,
+         0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         -0.25
+        ],
+        [
+         0.25,
+         -0.25,
+         -0.45
+        ],
+        [
+         0.25,
+         0.25,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.25,
+        0.0,
+        -0.35
+       ],
+       "normal": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "area": 0.1,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 10,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         0.25,
+         -0.25,
+         -0.45
+        ],
+        [
+         -0.25,
+         -0.25,
+         -0.45
+        ],
+        [
+         -0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         0.21,
+         -0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        -0.23,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.0184,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 11,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         -0.25,
+         -0.25,
+         -0.45
+        ],
+        [
+         -0.25,
+         0.25,
+         -0.45
+        ],
+        [
+         -0.21,
+         0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         -0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        -0.23,
+        0.0,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.0184,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 12,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         -0.25,
+         0.25,
+         -0.45
+        ],
+        [
+         0.25,
+         0.25,
+         -0.45
+        ],
+        [
+         0.21,
+         0.21,
+         -0.45
+        ],
+        [
+         -0.21,
+         0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.0,
+        0.23,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.0184,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      },
+      {
+       "faceId": 13,
+       "part": "texture-extra Copy",
+       "loop": [
+        [
+         0.25,
+         0.25,
+         -0.45
+        ],
+        [
+         0.25,
+         -0.25,
+         -0.45
+        ],
+        [
+         0.21,
+         -0.21,
+         -0.45
+        ],
+        [
+         0.21,
+         0.21,
+         -0.45
+        ]
+       ],
+       "centroid": [
+        0.23,
+        0.0,
+        -0.45
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.0184,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+       ],
+       "uvRotation": 0
+      }
+     ],
+     "total": 49,
+     "truncated": false
+    }
+   },
+   "why": "a file that is open comes to the front as it is; Java reads it again, and then the outline of a face begins with another corner, which gives a bent one other triangles"
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "CUBE",
+    "name": "Unsaved"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Unsaved",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "in/start",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/in/start.omo",
+     "name": "MeshSteps"
+    }
+   },
+   "why": "it opens beside what is there: nothing unsaved is lost, and nobody is asked"
+  },
+  {
+   "tool": "model_new",
+   "args": {
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "New Model"
+    }
+   },
+   "why": "it opens beside what is there: nothing unsaved is lost, and nobody is asked"
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/quad.glb",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "message": "Imported quad.glb (1 part, 1 face, 1 material), 1 warning(s) - use Save As to keep it",
+     "counts": {
+      "parts": 1,
+      "bones": 0,
+      "faces": 1,
+      "triangles": 2,
+      "vertices": 4,
+      "materials": 1,
+      "max_influences": 0,
+      "morphs": 0,
+      "vertex_groups": 0,
+      "clips": 0
+     },
+     "warnings": [
+      "extension KHR_materials_emissive_strength ignored"
+     ]
+    }
+   },
+   "why": "it opens beside what is there: nothing unsaved is lost, and nobody is asked"
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 1,
+      "vertices": 4,
+      "triangles": 2,
+      "faces": 1,
+      "materials": 1
+     },
+     "bbox": [
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Quad",
+       "verts": 4,
+       "faces": 1,
+       "bbox": [
+        [
+         -1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "why": "it opens beside what is there: nothing unsaved is lost, and nobody is asked"
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "textures",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/textures.omo",
+     "name": "MeshSteps"
+    }
+   },
+   "why": "it opens beside what is there: nothing unsaved is lost, and nobody is asked"
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 5,
+      "vertices": 220,
+      "triangles": 110,
+      "faces": 56,
+      "materials": 2
+     },
+     "bbox": [
+      [
+       -0.5,
+       -0.75,
+       -0.8746705
+      ],
+      [
+       5.25,
+       2.0,
+       0.5792281
+      ]
+     ],
+     "parts": [
+      {
+       "name": "First",
+       "verts": 56,
+       "faces": 15,
+       "bbox": [
+        [
+         0.36867744,
+         1.0,
+         -0.8746705
+        ],
+        [
+         1.579228,
+         2.0,
+         0.5792281
+        ]
+       ]
+      },
+      {
+       "name": "Second",
+       "verts": 28,
+       "faces": 7,
+       "bbox": [
+        [
+         1.5,
+         -0.75,
+         -0.5
+        ],
+        [
+         2.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "texture-extra",
+       "verts": 56,
+       "faces": 14,
+       "bbox": [
+        [
+         3.75,
+         -0.25,
+         -0.45
+        ],
+        [
+         4.25,
+         0.25,
+         0.25
+        ]
+       ]
+      },
+      {
+       "name": "texture-extra Copy",
+       "verts": 56,
+       "faces": 14,
+       "bbox": [
+        [
+         4.75,
+         -0.25,
+         -0.45
+        ],
+        [
+         5.25,
+         0.25,
+         0.25
+        ]
+       ]
+      },
+      {
+       "name": "Unsaved",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

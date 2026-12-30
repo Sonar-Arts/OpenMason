@@ -1,0 +1,2836 @@
+{
+ "calls": [
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "error": "no animation is open: anim_new or anim_open first"
+   }
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {},
+   "answer": {
+    "error": "no animation is open: anim_new or anim_open first"
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "header"
+     }
+    ]
+   },
+   "answer": {
+    "error": "no animation is open: anim_new or anim_open first"
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "play"
+   },
+   "answer": {
+    "error": "no animation is open: anim_new or anim_open first"
+   }
+  },
+  {
+   "tool": "anim_retarget",
+   "args": {
+    "source_character": "{home}/projects/T/Characters/new.omchar",
+    "source_clip": "{home}/projects/T/Animations/new.omanim"
+   },
+   "answer": {
+    "error": "no animation is open: anim_new or anim_open first"
+   }
+  },
+  {
+   "tool": "anim_save",
+   "args": {},
+   "answer": {
+    "error": "no animation is open: anim_new or anim_open first"
+   }
+  },
+  {
+   "tool": "anim_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": false
+    }
+   }
+  },
+  {
+   "tool": "anim_new",
+   "args": {},
+   "answer": {
+    "error": "'model' (.omo, a plugin's model container, or an .omchar) is required"
+   }
+  },
+  {
+   "tool": "anim_open",
+   "args": {},
+   "answer": {
+    "error": "'path' (an .omanim) is required"
+   }
+  },
+  {
+   "tool": "anim_retarget",
+   "args": {},
+   "answer": {
+    "error": "'source_character' (.omchar) and 'source_clip' (.omanim) are required"
+   }
+  },
+  {
+   "tool": "anim_edit",
+   "args": {},
+   "answer": {
+    "error": "'ops' must be a non-empty array"
+   }
+  },
+  {
+   "tool": "anim_new",
+   "args": {
+    "model": "nope.omo"
+   },
+   "answer": {
+    "error": "no_such_file: nope.omo"
+   }
+  },
+  {
+   "tool": "anim_new",
+   "args": {
+    "model": "{home}/projects/T/Models/note.txt"
+   },
+   "answer": {
+    "error": "cannot read note.txt (readable: .omo, .sbe, .sbo)"
+   },
+   "why": "the C++ editor characterizes .omo and the containers of plugins; .glb, .gltf and .obj are imported first"
+  },
+  {
+   "tool": "anim_new",
+   "args": {
+    "model": "{home}/projects/T/Characters/broken.omchar"
+   },
+   "answer": {
+    "error": "broken.omchar: not a zip archive: not a ZIP archive"
+   }
+  },
+  {
+   "tool": "anim_new",
+   "args": {
+    "model": "{home}/projects/T/Models/goblin.omo",
+    "fps": 0
+   },
+   "answer": {
+    "error": "ops[0] (header): fps must be in (0, 1000]"
+   }
+  },
+  {
+   "tool": "anim_new",
+   "args": {
+    "model": "{home}/projects/T/Models/goblin.omo",
+    "duration": -1
+   },
+   "answer": {
+    "error": "ops[0] (header): duration must be >= 0"
+   }
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "nope.omanim"
+   },
+   "answer": {
+    "error": "no_such_file: nope.omanim"
+   }
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Animations/broken.omanim"
+   },
+   "answer": {
+    "error": "not a zip archive: not a ZIP archive"
+   }
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Models/goblin.omo"
+   },
+   "answer": {
+    "error": "goblin.omo names no model (modelRef): choose the model to animate"
+   }
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Clips/Idle.omanim"
+   },
+   "answer": {
+    "error": "Idle.omanim names no model (modelRef): choose the model to animate"
+   }
+  },
+  {
+   "tool": "anim_new",
+   "args": {
+    "model": "{home}/projects/T/Models/goblin.omo",
+    "name": "Wave",
+    "fps": 24,
+    "duration": 1.5
+   },
+   "answer": {
+    "value": {
+     "model": "goblin",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Wave",
+      "fps": 24.0,
+      "duration": 1.5,
+      "loop": false,
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "model": "goblin",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Wave",
+      "fps": 24.0,
+      "duration": 1.5,
+      "loop": false,
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "joints": [
+     "elbow_l",
+     "neck",
+     "nope"
+    ]
+   },
+   "answer": {
+    "value": {
+     "time": 0.0,
+     "stage": "final",
+     "joints": [
+      {
+       "joint": "<id1>",
+       "name": "neck",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        0.0,
+        1.475,
+        -0.025
+       ]
+      },
+      {
+       "joint": "<id2>",
+       "name": "elbow_l",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        -0.54,
+        1.07,
+        -0.05
+       ]
+      }
+     ],
+     "handles": []
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "key",
+      "joint": "elbow_l",
+      "time": 0,
+      "rot": [
+       0,
+       0,
+       10
+      ]
+     },
+     {
+      "op": "key",
+      "joint": "elbow_l",
+      "time": 0.5,
+      "rot": [
+       0,
+       45.5,
+       10
+      ],
+      "pos": [
+       0.01,
+       -0.02,
+       0.03
+      ],
+      "easing": "EASE_IN"
+     },
+     {
+      "op": "key",
+      "joint": "neck",
+      "time": 0.25,
+      "rot": [
+       5,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1.1,
+       1
+      ]
+     }
+    ],
+    "label": "Keys"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "key elbow_l @0.000000",
+      "key elbow_l @0.500000",
+      "key neck @0.250000"
+     ],
+     "dirty": true,
+     "steps": 2
+    }
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "model": "goblin",
+     "character": false,
+     "dirty": true,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Wave",
+      "fps": 24.0,
+      "duration": 1.5,
+      "loop": false,
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id2>",
+          "name": "elbow_l",
+          "bone": true,
+          "keys": [
+           0.0,
+           0.5
+          ]
+         },
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.25
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "seek",
+    "time": 0.4
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "time": 0.4,
+     "playing": false,
+     "fkOnly": false,
+     "inPlace": false
+    }
+   }
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "joints": [
+     "elbow_l",
+     "neck",
+     "wrist_l"
+    ]
+   },
+   "answer": {
+    "value": {
+     "time": 0.4,
+     "stage": "final",
+     "joints": [
+      {
+       "joint": "<id1>",
+       "name": "neck",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        5.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.1,
+        1.0
+       ],
+       "world": [
+        0.0,
+        1.475,
+        -0.025
+       ]
+      },
+      {
+       "joint": "<id2>",
+       "name": "elbow_l",
+       "pos": [
+        0.008,
+        -0.016,
+        0.024
+       ],
+       "rot": [
+        0.0,
+        36.4,
+        10.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        -0.532,
+        1.054,
+        -0.026
+       ]
+      },
+      {
+       "joint": "<id3>",
+       "name": "wrist_l",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        -0.47609,
+        0.66008,
+        -0.06722
+       ]
+      }
+     ],
+     "handles": []
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "joints": [
+     "elbow_l"
+    ],
+    "time": 0.1,
+    "layer": "base"
+   },
+   "answer": {
+    "value": {
+     "time": 0.1,
+     "stage": "final",
+     "joints": [
+      {
+       "joint": "<id2>",
+       "name": "elbow_l",
+       "pos": [
+        0.002,
+        -0.004,
+        0.006
+       ],
+       "rot": [
+        0.0,
+        9.1,
+        10.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        -0.538,
+        1.066,
+        -0.044
+       ],
+       "layerValue": {
+        "pos": [
+         0.002,
+         -0.004,
+         0.006
+        ],
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "rot": [
+         0.0,
+         9.1,
+         10.0
+        ]
+       }
+      }
+     ],
+     "handles": []
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "joints": "neck",
+    "layer": "Base"
+   },
+   "answer": {
+    "value": {
+     "time": 0.4,
+     "stage": "final",
+     "joints": [
+      {
+       "joint": "<id1>",
+       "name": "neck",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        5.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.1,
+        1.0
+       ],
+       "world": [
+        0.0,
+        1.475,
+        -0.025
+       ],
+       "layerValue": {
+        "pos": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "scale": [
+         1.0,
+         1.1,
+         1.0
+        ],
+        "rot": [
+         5.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ],
+     "handles": []
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "joints": [
+     "elbow_l"
+    ],
+    "layer": "Nope"
+   },
+   "answer": {
+    "error": "no layer Nope"
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "joints": [
+     "elbow_l"
+    ],
+    "fk_only": true
+   },
+   "answer": {
+    "value": {
+     "time": 0.4,
+     "stage": "layers",
+     "joints": [
+      {
+       "joint": "<id2>",
+       "name": "elbow_l",
+       "pos": [
+        0.008,
+        -0.016,
+        0.024
+       ],
+       "rot": [
+        0.0,
+        36.4,
+        10.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        -0.532,
+        1.054,
+        -0.026
+       ]
+      }
+     ],
+     "handles": []
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "joints": [
+     "elbow_l"
+    ],
+    "time": "x"
+   },
+   "answer": {
+    "value": {
+     "time": 0.0,
+     "stage": "final",
+     "joints": [
+      {
+       "joint": "<id2>",
+       "name": "elbow_l",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        10.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        -0.54,
+        1.07,
+        -0.05
+       ]
+      }
+     ],
+     "handles": []
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "joints": [],
+    "time": 99
+   },
+   "answer": {
+    "value": {
+     "time": 99.0,
+     "stage": "final",
+     "joints": [],
+     "handles": []
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": []
+   },
+   "answer": {
+    "error": "'ops' must be a non-empty array"
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": "x"
+   },
+   "answer": {
+    "error": "'ops' must be a non-empty array"
+   }
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "dance"
+     }
+    ]
+   },
+   "answer": {
+    "error": "ops[0] (dance): unknown op (header, clip_layer, key, remove_keys, move_keys, easing, track, layer, layer_weight, notify, curve, marker, root_motion, additive, effector, effector_key, morph_key, morph, match, bake)"
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "key",
+      "joint": "nope",
+      "time": 0
+     }
+    ]
+   },
+   "answer": {
+    "error": "ops[0] (key): no joint nope"
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "key",
+      "joint": "neck",
+      "time": 1
+     },
+     {
+      "op": "key",
+      "joint": "nope",
+      "time": 1
+     }
+    ]
+   },
+   "answer": {
+    "error": "ops[1] (key): no joint nope"
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "model": "goblin",
+     "character": false,
+     "dirty": true,
+     "time": 0.4,
+     "playing": false,
+     "clip": {
+      "name": "Wave",
+      "fps": 24.0,
+      "duration": 1.5,
+      "loop": false,
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id2>",
+          "name": "elbow_l",
+          "bone": true,
+          "keys": [
+           0.0,
+           0.5
+          ]
+         },
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.25
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "move_keys",
+      "joint": "elbow_l",
+      "times": [
+       0.5
+      ],
+      "offset": 0.2
+     },
+     {
+      "op": "easing",
+      "joint": "elbow_l",
+      "times": [
+       0
+      ],
+      "easing": "STEP"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "moved 1 key(s)",
+      "easing set on 1 key(s)"
+     ],
+     "dirty": true,
+     "steps": 3
+    }
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "remove_keys",
+      "joint": "neck"
+     }
+    ]
+   },
+   "answer": {
+    "error": "ops[0] (remove_keys): give times or from / to"
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "layer",
+      "name": "Arms",
+      "weight": 0.5
+     },
+     {
+      "op": "layer",
+      "name": "Arms",
+      "mask": [
+       {
+        "joint": "shoulder_l",
+        "weight": 1,
+        "branch": true
+       }
+      ]
+     },
+     {
+      "op": "key",
+      "layer": "Arms",
+      "joint": "shoulder_l",
+      "time": 0.2,
+      "rot": [
+       0,
+       0,
+       45
+      ]
+     },
+     {
+      "op": "layer",
+      "name": "More",
+      "mode": "additive"
+     },
+     {
+      "op": "key",
+      "layer": "More",
+      "joint": "neck",
+      "time": 0,
+      "rot": [
+       15,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "layer_weight",
+      "layer": "More",
+      "time": 0,
+      "value": 0
+     },
+     {
+      "op": "layer_weight",
+      "layer": "More",
+      "time": 0.5,
+      "value": 1
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "layer Arms set",
+      "layer Arms set",
+      "key shoulder_l @0.200000",
+      "layer More set",
+      "key neck @0.000000",
+      "weight key set",
+      "weight key set"
+     ],
+     "dirty": true,
+     "steps": 4
+    }
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "effector",
+      "name": "Hand",
+      "kind": "twoBone",
+      "upper": "shoulder_l",
+      "mid": "elbow_l",
+      "end": "wrist_l"
+     },
+     {
+      "op": "match",
+      "effector": "Hand",
+      "time": 0.5,
+      "to": "ik"
+     },
+     {
+      "op": "effector_key",
+      "effector": "Hand",
+      "time": 1,
+      "weight": 1,
+      "pos": [
+       0.35,
+       0.6,
+       -0.3
+      ],
+      "pole": [
+       0.6,
+       0.5,
+       0.4
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "effector Hand set",
+      "matched ik",
+      "effector key Hand @1.000000"
+     ],
+     "dirty": true,
+     "steps": 5
+    }
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "effector",
+      "name": "Look",
+      "kind": "aim",
+      "joints": [
+       "neck"
+      ],
+      "axis": [
+       0,
+       0,
+       -1
+      ]
+     },
+     {
+      "op": "effector_key",
+      "effector": "Look",
+      "time": 0.3,
+      "weight": 1,
+      "pos": [
+       0.5,
+       1.25,
+       -2
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "effector Look set",
+      "effector key Look @0.300000"
+     ],
+     "dirty": true,
+     "steps": 6
+    }
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "joints": [
+     "shoulder_l",
+     "elbow_l",
+     "wrist_l",
+     "neck"
+    ],
+    "time": 0.8,
+    "layer": "Arms"
+   },
+   "answer": {
+    "value": {
+     "time": 0.8,
+     "stage": "final",
+     "joints": [
+      {
+       "joint": "<id1>",
+       "name": "neck",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        -6.49934,
+        -14.11912,
+        -3.34051
+       ],
+       "scale": [
+        1.0,
+        1.1,
+        1.0
+       ],
+       "world": [
+        0.0,
+        1.475,
+        -0.025
+       ],
+       "layerValue": {
+        "pos": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "rot": [
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      },
+      {
+       "joint": "<id4>",
+       "name": "shoulder_l",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        7.94482,
+        3.20114,
+        41.96401
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        -0.5,
+        1.47,
+        0.0
+       ],
+       "layerValue": {
+        "pos": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "rot": [
+         0.0,
+         0.0,
+         45.0
+        ]
+       }
+      },
+      {
+       "joint": "<id2>",
+       "name": "elbow_l",
+       "pos": [
+        0.01,
+        -0.02,
+        0.03
+       ],
+       "rot": [
+        6.91575,
+        45.67574,
+        -5.84597
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        -0.24299,
+        1.14559,
+        -0.08001
+       ],
+       "layerValue": {
+        "pos": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "rot": [
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      },
+      {
+       "joint": "<id3>",
+       "name": "wrist_l",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        -14.95053,
+        -42.62918,
+        -16.1383
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        0.00089,
+        0.83776,
+        -0.15594
+       ],
+       "layerValue": {
+        "pos": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "rot": [
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ],
+     "handles": [
+      {
+       "effector": "Hand",
+       "kind": "twoBone",
+       "target": [
+        0.142415,
+        0.659114,
+        -0.2
+       ],
+       "weight": 1,
+       "end": [
+        -0.171263,
+        0.725183,
+        -0.0695419
+       ],
+       "pole": [
+        0.206447,
+        0.734056,
+        0.22
+       ]
+      },
+      {
+       "effector": "Look",
+       "kind": "aim",
+       "target": [
+        0.5,
+        1.25,
+        -2
+       ],
+       "weight": 1,
+       "end": [
+        0,
+        1.475,
+        -0.025
+       ]
+      }
+     ]
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "joints": [
+     "wrist_l",
+     "neck"
+    ],
+    "time": 0.8,
+    "fk_only": true
+   },
+   "answer": {
+    "value": {
+     "time": 0.8,
+     "stage": "layers",
+     "joints": [
+      {
+       "joint": "<id1>",
+       "name": "neck",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        20.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.1,
+        1.0
+       ],
+       "world": [
+        0.0,
+        1.475,
+        -0.025
+       ]
+      },
+      {
+       "joint": "<id3>",
+       "name": "wrist_l",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        -0.17126,
+        0.72518,
+        -0.06954
+       ]
+      }
+     ],
+     "handles": [
+      {
+       "effector": "Hand",
+       "kind": "twoBone",
+       "target": [
+        0.142415,
+        0.659114,
+        -0.2
+       ],
+       "weight": 1,
+       "end": [
+        -0.171263,
+        0.725183,
+        -0.0695419
+       ],
+       "pole": [
+        0.206447,
+        0.734056,
+        0.22
+       ]
+      },
+      {
+       "effector": "Look",
+       "kind": "aim",
+       "target": [
+        0.5,
+        1.25,
+        -2
+       ],
+       "weight": 1,
+       "end": [
+        0,
+        1.475,
+        -0.025
+       ]
+      }
+     ]
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "clip_layer",
+      "type": "OVERLAY",
+      "fadeIn": 0.2,
+      "priority": 2,
+      "mask": [
+       "shoulder_l"
+      ]
+     },
+     {
+      "op": "root_motion",
+      "joint": "hips",
+      "axes": [
+       "x",
+       "z",
+       "yaw"
+      ]
+     },
+     {
+      "op": "key",
+      "joint": "hips",
+      "time": 0,
+      "pos": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "op": "key",
+      "joint": "hips",
+      "time": 1.2,
+      "pos": [
+       0.4,
+       0,
+       -1.1
+      ],
+      "rot": [
+       0,
+       40,
+       0
+      ]
+     },
+     {
+      "op": "notify",
+      "name": "footstep",
+      "time": 0.25,
+      "payload": {
+       "foot": "left",
+       "loud": 0.5
+      }
+     },
+     {
+      "op": "notify",
+      "name": "range",
+      "time": 0.5,
+      "duration": 1
+     },
+     {
+      "op": "marker",
+      "name": "foot",
+      "time": 0.25
+     },
+     {
+      "op": "curve",
+      "name": "trail",
+      "keys": [
+       {
+        "time": 0,
+        "value": 0
+       },
+       {
+        "time": 0.4,
+        "value": 0.85
+       }
+      ]
+     },
+     {
+      "op": "additive",
+      "reference": "frame",
+      "time": 0.2
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "clip layer OVERLAY",
+      "root motion hips",
+      "key hips @0.000000",
+      "key hips @1.200000",
+      "notify set",
+      "notify set",
+      "marker set",
+      "curve trail set",
+      "additive frame"
+     ],
+     "dirty": true,
+     "steps": 7
+    }
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "model": "goblin",
+     "character": false,
+     "dirty": true,
+     "time": 0.4,
+     "playing": false,
+     "clip": {
+      "name": "Wave",
+      "fps": 24.0,
+      "duration": 1.5,
+      "loop": false,
+      "trivial": false,
+      "clipLayer": {
+       "present": true,
+       "type": "OVERLAY",
+       "mask": [
+        "shoulder_l"
+       ],
+       "fadeIn": 0.2,
+       "fadeOut": 0.1,
+       "priority": 2
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id2>",
+          "name": "elbow_l",
+          "bone": true,
+          "keys": [
+           0.0,
+           0.7
+          ]
+         },
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.25
+          ]
+         },
+         {
+          "joint": "<id5>",
+          "name": "hips",
+          "bone": true,
+          "keys": [
+           0.0,
+           1.2
+          ]
+         }
+        ],
+        "morphs": []
+       },
+       {
+        "name": "Arms",
+        "mode": "override",
+        "weight": 0.5,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [
+         {
+          "joint": "shoulder_l"
+         }
+        ],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id4>",
+          "name": "shoulder_l",
+          "bone": true,
+          "keys": [
+           0.2
+          ]
+         }
+        ],
+        "morphs": []
+       },
+       {
+        "name": "More",
+        "mode": "additive",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          1.0
+         ]
+        ],
+        "tracks": [
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.0
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [
+       {
+        "name": "Hand",
+        "kind": "twoBone",
+        "upper": "shoulder_l",
+        "mid": "elbow_l",
+        "end": "wrist_l",
+        "keys": [
+         {
+          "time": 0.5,
+          "pos": [
+           -0.16896196,
+           0.74778426,
+           -0.05
+          ],
+          "rot": [
+           -0.0,
+           0.0,
+           32.500004
+          ],
+          "pole": [
+           -0.3838818,
+           1.0851408,
+           -0.05
+          ]
+         },
+         {
+          "time": 1.0,
+          "pos": [
+           0.35,
+           0.6,
+           -0.3
+          ],
+          "pole": [
+           0.6,
+           0.5,
+           0.4
+          ]
+         }
+        ]
+       },
+       {
+        "name": "Look",
+        "kind": "aim",
+        "joints": [
+         "neck"
+        ],
+        "axis": [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        "keys": [
+         {
+          "time": 0.3,
+          "pos": [
+           0.5,
+           1.25,
+           -2.0
+          ]
+         }
+        ]
+       }
+      ],
+      "notifies": [
+       {
+        "name": "footstep",
+        "time": 0.25,
+        "payload": {
+         "foot": "left",
+         "loud": 0.5
+        }
+       },
+       {
+        "name": "range",
+        "time": 0.5,
+        "duration": 1.0
+       }
+      ],
+      "curves": [
+       {
+        "name": "trail",
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.4,
+          0.85
+         ]
+        ]
+       }
+      ],
+      "markers": [
+       {
+        "name": "foot",
+        "time": 0.25
+       }
+      ],
+      "rootMotion": {
+       "joint": "<id5>",
+       "axes": [
+        "x",
+        "z",
+        "yaw"
+       ]
+      },
+      "additive": {
+       "reference": "frame",
+       "time": 0.2,
+       "space": "local"
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "joints": [
+     "hips"
+    ],
+    "time": 1.2
+   },
+   "answer": {
+    "value": {
+     "time": 1.2,
+     "stage": "final",
+     "joints": [
+      {
+       "joint": "<id5>",
+       "name": "hips",
+       "pos": [
+        0.4,
+        0.0,
+        -1.1
+       ],
+       "rot": [
+        0.0,
+        40.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        0.4,
+        0.575,
+        -1.1
+       ]
+      }
+     ],
+     "handles": [
+      {
+       "effector": "Hand",
+       "kind": "twoBone",
+       "target": [
+        0.35,
+        0.6,
+        -0.3
+       ],
+       "weight": 1,
+       "end": [
+        0.224104,
+        0.725183,
+        -1.04319
+       ],
+       "pole": [
+        0.6,
+        0.5,
+        0.4
+       ]
+      },
+      {
+       "effector": "Look",
+       "kind": "aim",
+       "target": [
+        0.5,
+        1.25,
+        -2
+       ],
+       "weight": 1,
+       "end": [
+        0.38393,
+        1.475,
+        -1.11915
+       ]
+      }
+     ],
+     "rootMotion": [
+      0.4,
+      0.0,
+      -1.1,
+      40.0
+     ]
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "joints": [
+     "hips"
+    ],
+    "time": 0
+   },
+   "answer": {
+    "value": {
+     "time": 0.0,
+     "stage": "final",
+     "joints": [
+      {
+       "joint": "<id5>",
+       "name": "hips",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        0.0,
+        0.575,
+        0.0
+       ]
+      }
+     ],
+     "handles": [
+      {
+       "effector": "Hand",
+       "kind": "twoBone",
+       "target": [
+        -0.168962,
+        0.747784,
+        -0.05
+       ],
+       "weight": 1,
+       "end": [
+        -0.168962,
+        0.747784,
+        -0.05
+       ],
+       "pole": [
+        -0.383882,
+        1.08514,
+        -0.05
+       ]
+      },
+      {
+       "effector": "Look",
+       "kind": "aim",
+       "target": [
+        0.5,
+        1.25,
+        -2
+       ],
+       "weight": 1,
+       "end": [
+        0,
+        1.475,
+        -0.025
+       ]
+      }
+     ]
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "in_place",
+    "value": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "time": 0.4,
+     "playing": false,
+     "fkOnly": false,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "fk_only",
+    "value": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "time": 0.4,
+     "playing": false,
+     "fkOnly": true,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "play"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "time": 0.4,
+     "playing": true,
+     "fkOnly": true,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "model": "goblin",
+     "character": false,
+     "dirty": true,
+     "time": 0.4,
+     "playing": true,
+     "clip": {
+      "name": "Wave",
+      "fps": 24.0,
+      "duration": 1.5,
+      "loop": false,
+      "trivial": false,
+      "clipLayer": {
+       "present": true,
+       "type": "OVERLAY",
+       "mask": [
+        "shoulder_l"
+       ],
+       "fadeIn": 0.2,
+       "fadeOut": 0.1,
+       "priority": 2
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id2>",
+          "name": "elbow_l",
+          "bone": true,
+          "keys": [
+           0.0,
+           0.7
+          ]
+         },
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.25
+          ]
+         },
+         {
+          "joint": "<id5>",
+          "name": "hips",
+          "bone": true,
+          "keys": [
+           0.0,
+           1.2
+          ]
+         }
+        ],
+        "morphs": []
+       },
+       {
+        "name": "Arms",
+        "mode": "override",
+        "weight": 0.5,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [
+         {
+          "joint": "shoulder_l"
+         }
+        ],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id4>",
+          "name": "shoulder_l",
+          "bone": true,
+          "keys": [
+           0.2
+          ]
+         }
+        ],
+        "morphs": []
+       },
+       {
+        "name": "More",
+        "mode": "additive",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          1.0
+         ]
+        ],
+        "tracks": [
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.0
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [
+       {
+        "name": "Hand",
+        "kind": "twoBone",
+        "upper": "shoulder_l",
+        "mid": "elbow_l",
+        "end": "wrist_l",
+        "keys": [
+         {
+          "time": 0.5,
+          "pos": [
+           -0.16896196,
+           0.74778426,
+           -0.05
+          ],
+          "rot": [
+           -0.0,
+           0.0,
+           32.500004
+          ],
+          "pole": [
+           -0.3838818,
+           1.0851408,
+           -0.05
+          ]
+         },
+         {
+          "time": 1.0,
+          "pos": [
+           0.35,
+           0.6,
+           -0.3
+          ],
+          "pole": [
+           0.6,
+           0.5,
+           0.4
+          ]
+         }
+        ]
+       },
+       {
+        "name": "Look",
+        "kind": "aim",
+        "joints": [
+         "neck"
+        ],
+        "axis": [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        "keys": [
+         {
+          "time": 0.3,
+          "pos": [
+           0.5,
+           1.25,
+           -2.0
+          ]
+         }
+        ]
+       }
+      ],
+      "notifies": [
+       {
+        "name": "footstep",
+        "time": 0.25,
+        "payload": {
+         "foot": "left",
+         "loud": 0.5
+        }
+       },
+       {
+        "name": "range",
+        "time": 0.5,
+        "duration": 1.0
+       }
+      ],
+      "curves": [
+       {
+        "name": "trail",
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.4,
+          0.85
+         ]
+        ]
+       }
+      ],
+      "markers": [
+       {
+        "name": "foot",
+        "time": 0.25
+       }
+      ],
+      "rootMotion": {
+       "joint": "<id5>",
+       "axes": [
+        "x",
+        "z",
+        "yaw"
+       ]
+      },
+      "additive": {
+       "reference": "frame",
+       "time": 0.2,
+       "space": "local"
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "joints": [
+     "wrist_l"
+    ]
+   },
+   "answer": {
+    "value": {
+     "time": 0.4,
+     "stage": "final",
+     "joints": [
+      {
+       "joint": "<id3>",
+       "name": "wrist_l",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        4.89504,
+        -22.66549,
+        7.1268
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        -0.16896,
+        0.74778,
+        -0.05
+       ]
+      }
+     ],
+     "handles": [
+      {
+       "effector": "Hand",
+       "kind": "twoBone",
+       "target": [
+        -0.168962,
+        0.747784,
+        -0.05
+       ],
+       "weight": 1,
+       "end": [
+        -0.042605,
+        0.747784,
+        -0.376354
+       ],
+       "pole": [
+        -0.383882,
+        1.08514,
+        -0.05
+       ]
+      },
+      {
+       "effector": "Look",
+       "kind": "aim",
+       "target": [
+        0.5,
+        1.25,
+        -2
+       ],
+       "weight": 1,
+       "end": [
+        0.127568,
+        1.475,
+        -0.390993
+       ]
+      }
+     ],
+     "rootMotion": [
+      0.13333333,
+      0.0,
+      -0.36666664,
+      13.333332
+     ]
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "pause"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "time": 0.4,
+     "playing": false,
+     "fkOnly": true,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "model": "goblin",
+     "character": false,
+     "dirty": true,
+     "time": 0.4,
+     "playing": false,
+     "clip": {
+      "name": "Wave",
+      "fps": 24.0,
+      "duration": 1.5,
+      "loop": false,
+      "trivial": false,
+      "clipLayer": {
+       "present": true,
+       "type": "OVERLAY",
+       "mask": [
+        "shoulder_l"
+       ],
+       "fadeIn": 0.2,
+       "fadeOut": 0.1,
+       "priority": 2
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id2>",
+          "name": "elbow_l",
+          "bone": true,
+          "keys": [
+           0.0,
+           0.7
+          ]
+         },
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.25
+          ]
+         },
+         {
+          "joint": "<id5>",
+          "name": "hips",
+          "bone": true,
+          "keys": [
+           0.0,
+           1.2
+          ]
+         }
+        ],
+        "morphs": []
+       },
+       {
+        "name": "Arms",
+        "mode": "override",
+        "weight": 0.5,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [
+         {
+          "joint": "shoulder_l"
+         }
+        ],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id4>",
+          "name": "shoulder_l",
+          "bone": true,
+          "keys": [
+           0.2
+          ]
+         }
+        ],
+        "morphs": []
+       },
+       {
+        "name": "More",
+        "mode": "additive",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          1.0
+         ]
+        ],
+        "tracks": [
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.0
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [
+       {
+        "name": "Hand",
+        "kind": "twoBone",
+        "upper": "shoulder_l",
+        "mid": "elbow_l",
+        "end": "wrist_l",
+        "keys": [
+         {
+          "time": 0.5,
+          "pos": [
+           -0.16896196,
+           0.74778426,
+           -0.05
+          ],
+          "rot": [
+           -0.0,
+           0.0,
+           32.500004
+          ],
+          "pole": [
+           -0.3838818,
+           1.0851408,
+           -0.05
+          ]
+         },
+         {
+          "time": 1.0,
+          "pos": [
+           0.35,
+           0.6,
+           -0.3
+          ],
+          "pole": [
+           0.6,
+           0.5,
+           0.4
+          ]
+         }
+        ]
+       },
+       {
+        "name": "Look",
+        "kind": "aim",
+        "joints": [
+         "neck"
+        ],
+        "axis": [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        "keys": [
+         {
+          "time": 0.3,
+          "pos": [
+           0.5,
+           1.25,
+           -2.0
+          ]
+         }
+        ]
+       }
+      ],
+      "notifies": [
+       {
+        "name": "footstep",
+        "time": 0.25,
+        "payload": {
+         "foot": "left",
+         "loud": 0.5
+        }
+       },
+       {
+        "name": "range",
+        "time": 0.5,
+        "duration": 1.0
+       }
+      ],
+      "curves": [
+       {
+        "name": "trail",
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.4,
+          0.85
+         ]
+        ]
+       }
+      ],
+      "markers": [
+       {
+        "name": "foot",
+        "time": 0.25
+       }
+      ],
+      "rootMotion": {
+       "joint": "<id5>",
+       "axes": [
+        "x",
+        "z",
+        "yaw"
+       ]
+      },
+      "additive": {
+       "reference": "frame",
+       "time": 0.2,
+       "space": "local"
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "seek",
+    "time": 9
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "time": 1.5,
+     "playing": false,
+     "fkOnly": true,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "seek",
+    "time": -1
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "time": 0.0,
+     "playing": false,
+     "fkOnly": true,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "seek"
+   },
+   "answer": {
+    "error": "seek needs 'time'"
+   }
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "play"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "time": 0.0,
+     "playing": true,
+     "fkOnly": true,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "seek",
+    "time": 0.333333
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "time": 0.333333,
+     "playing": false,
+     "fkOnly": true,
+     "inPlace": true
+    }
+   }
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "in_place"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "time": 0.333333,
+     "playing": false,
+     "fkOnly": true,
+     "inPlace": false
+    }
+   }
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "fk_only",
+    "value": 0
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "time": 0.333333,
+     "playing": false,
+     "fkOnly": false,
+     "inPlace": false
+    }
+   }
+  },
+  {
+   "tool": "anim_transport",
+   "args": {
+    "action": "hop"
+   },
+   "answer": {
+    "error": "action: play, pause, seek, fk_only, in_place"
+   }
+  },
+  {
+   "tool": "anim_transport",
+   "args": {},
+   "answer": {
+    "error": "action: play, pause, seek, fk_only, in_place"
+   }
+  },
+  {
+   "tool": "anim_retarget",
+   "args": {
+    "source_character": "{home}/projects/T/Characters/finished.omchar",
+    "source_clip": "{home}/projects/T/Clips/Walking.omanim"
+   },
+   "answer": {
+    "error": "cc_retarget_create: the characters share no retarget chain (auto-map writes them)"
+   },
+   "why": "Java puts the name of the engine's call there twice"
+  },
+  {
+   "tool": "anim_close",
+   "args": {},
+   "answer": {
+    "error": "'Wave' has unsaved changes: anim_save it, or pass discard:true"
+   }
+  },
+  {
+   "tool": "anim_close",
+   "args": {
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "anim_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": false
+    }
+   }
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "error": "no animation is open: anim_new or anim_open first"
+   }
+  }
+ ]
+}

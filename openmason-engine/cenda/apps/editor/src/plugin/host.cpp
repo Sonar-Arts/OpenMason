@@ -156,6 +156,14 @@ PluginHost::State PluginHost::start(Plugin& p, std::string& detail) {
                 }
             };
         }
+        for (AgentTools* g : into_.agent_tools.all()) {
+            if (into_.agent_tools.owner_of(g->id) != id) continue;
+            for (AgentTool& t : g->tools) {
+                if (!t.operation.empty()) continue;
+                if (!p.logic || !p.logic->handles_tool(t.name)) throw std::invalid_argument("nothing handles the tool " + t.name);
+                t.run = [logic = p.logic.get(), name = t.name](const Value& arguments) { return logic->tool(name, arguments); };
+            }
+        }
         return State::active;
     } catch (const std::exception& e) {
         into_.remove_owner(id);

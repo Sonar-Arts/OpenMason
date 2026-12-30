@@ -1,0 +1,2914 @@
+{
+ "calls": [
+  {
+   "tool": "char_open",
+   "args": {
+    "model": "{home}/projects/T/Models/goblin.omo"
+   },
+   "answer": {
+    "value": {
+     "name": "goblin",
+     "model": "{home}/projects/T/Models/goblin.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 37,
+     "bones": 16,
+     "mapped": 0,
+     "unmappedRequired": [
+      "hips",
+      "spine",
+      "head",
+      "upper_arm_l",
+      "lower_arm_l",
+      "hand_l",
+      "upper_arm_r",
+      "lower_arm_r",
+      "hand_r",
+      "upper_leg_l",
+      "lower_leg_l",
+      "foot_l",
+      "upper_leg_r",
+      "lower_leg_r",
+      "foot_r"
+     ],
+     "dirty": false,
+     "undo": "",
+     "redo": ""
+    }
+   }
+  },
+  {
+   "tool": "char_auto_map",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "profile": "humanoid",
+     "facing": "-z",
+     "mapped": 15,
+     "matches": [
+      {
+       "role": "hips",
+       "joint": "hips",
+       "confidence": 1.0
+      },
+      {
+       "role": "spine",
+       "joint": "spine",
+       "confidence": 1.0
+      },
+      {
+       "role": "head",
+       "joint": "neck",
+       "confidence": 0.8
+      },
+      {
+       "role": "upper_arm_l",
+       "joint": "shoulder_l",
+       "confidence": 0.8
+      },
+      {
+       "role": "lower_arm_l",
+       "joint": "elbow_l",
+       "confidence": 0.9
+      },
+      {
+       "role": "hand_l",
+       "joint": "wrist_l",
+       "confidence": 0.9
+      },
+      {
+       "role": "upper_arm_r",
+       "joint": "shoulder_r",
+       "confidence": 0.8
+      },
+      {
+       "role": "lower_arm_r",
+       "joint": "elbow_r",
+       "confidence": 0.9
+      },
+      {
+       "role": "hand_r",
+       "joint": "wrist_r",
+       "confidence": 0.9
+      },
+      {
+       "role": "upper_leg_l",
+       "joint": "hip_l",
+       "confidence": 0.7
+      },
+      {
+       "role": "lower_leg_l",
+       "joint": "knee_l",
+       "confidence": 0.9
+      },
+      {
+       "role": "foot_l",
+       "joint": "ankle_l",
+       "confidence": 0.9
+      },
+      {
+       "role": "upper_leg_r",
+       "joint": "hip_r",
+       "confidence": 0.7
+      },
+      {
+       "role": "lower_leg_r",
+       "joint": "knee_r",
+       "confidence": 0.9
+      },
+      {
+       "role": "foot_r",
+       "joint": "ankle_r",
+       "confidence": 0.9
+      }
+     ],
+     "notes": [
+      {
+       "subject": "-z",
+       "severity": "info",
+       "code": "facing",
+       "message": "facing -z: from the direction of 2 foot joint(s)"
+      },
+      {
+       "subject": "head",
+       "severity": "info",
+       "code": "promoted",
+       "message": "joint neck maps to required role head instead of optional neck"
+      },
+      {
+       "subject": "upper_arm_l",
+       "severity": "info",
+       "code": "promoted",
+       "message": "joint shoulder_l maps to required role upper_arm_l instead of optional shoulder_l"
+      },
+      {
+       "subject": "upper_arm_r",
+       "severity": "info",
+       "code": "promoted",
+       "message": "joint shoulder_r maps to required role upper_arm_r instead of optional shoulder_r"
+      }
+     ],
+     "unmappedRequired": [],
+     "errors": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "char_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Characters/goblin.omchar",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "char_open",
+   "args": {
+    "model": "{home}/projects/T/Models/SB_Player.omo",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "SB_Player",
+     "model": "{home}/projects/T/Models/SB_Player.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 118,
+     "bones": 33,
+     "mapped": 0,
+     "unmappedRequired": [
+      "hips",
+      "spine",
+      "head",
+      "upper_arm_l",
+      "lower_arm_l",
+      "hand_l",
+      "upper_arm_r",
+      "lower_arm_r",
+      "hand_r",
+      "upper_leg_l",
+      "lower_leg_l",
+      "foot_l",
+      "upper_leg_r",
+      "lower_leg_r",
+      "foot_r"
+     ],
+     "dirty": false,
+     "undo": "",
+     "redo": ""
+    }
+   }
+  },
+  {
+   "tool": "char_auto_map",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "profile": "humanoid",
+     "facing": "-z",
+     "mapped": 33,
+     "matches": [
+      {
+       "role": "hips",
+       "joint": "root",
+       "confidence": 0.4
+      },
+      {
+       "role": "spine",
+       "joint": "spine",
+       "confidence": 1.0
+      },
+      {
+       "role": "head",
+       "joint": "head",
+       "confidence": 1.0
+      },
+      {
+       "role": "upper_arm_l",
+       "joint": "arm_right",
+       "confidence": 0.8
+      },
+      {
+       "role": "lower_arm_l",
+       "joint": "forearm_right",
+       "confidence": 1.0
+      },
+      {
+       "role": "hand_l",
+       "joint": "hand_right",
+       "confidence": 1.0
+      },
+      {
+       "role": "upper_arm_r",
+       "joint": "arm_left",
+       "confidence": 0.8
+      },
+      {
+       "role": "lower_arm_r",
+       "joint": "forearm_left",
+       "confidence": 1.0
+      },
+      {
+       "role": "hand_r",
+       "joint": "hand_left",
+       "confidence": 1.0
+      },
+      {
+       "role": "upper_leg_l",
+       "joint": "leg_right",
+       "confidence": 0.8
+      },
+      {
+       "role": "lower_leg_l",
+       "joint": "calf_right",
+       "confidence": 1.0
+      },
+      {
+       "role": "foot_l",
+       "joint": "foot_right",
+       "confidence": 1.0
+      },
+      {
+       "role": "upper_leg_r",
+       "joint": "leg_left",
+       "confidence": 0.8
+      },
+      {
+       "role": "lower_leg_r",
+       "joint": "calf_left",
+       "confidence": 1.0
+      },
+      {
+       "role": "foot_r",
+       "joint": "foot_left",
+       "confidence": 1.0
+      },
+      {
+       "role": "thumb_proximal_l",
+       "joint": "thumb_right",
+       "confidence": 0.9
+      },
+      {
+       "role": "index_proximal_l",
+       "joint": "finger_index_right",
+       "confidence": 0.9
+      },
+      {
+       "role": "index_intermediate_l",
+       "joint": "finger_index_tip_right",
+       "confidence": 0.9
+      },
+      {
+       "role": "middle_proximal_l",
+       "joint": "finger_middle_right",
+       "confidence": 0.9
+      },
+      {
+       "role": "middle_intermediate_l",
+       "joint": "finger_middle_tip_right",
+       "confidence": 0.9
+      },
+      {
+       "role": "ring_proximal_l",
+       "joint": "finger_ring_right",
+       "confidence": 0.9
+      },
+      {
+       "role": "ring_intermediate_l",
+       "joint": "finger_ring_tip_right",
+       "confidence": 0.9
+      },
+      {
+       "role": "little_proximal_l",
+       "joint": "finger_little_right",
+       "confidence": 0.9
+      },
+      {
+       "role": "little_intermediate_l",
+       "joint": "finger_little_tip_right",
+       "confidence": 0.9
+      },
+      {
+       "role": "thumb_proximal_r",
+       "joint": "thumb_left",
+       "confidence": 0.9
+      },
+      {
+       "role": "index_proximal_r",
+       "joint": "finger_index_left",
+       "confidence": 0.9
+      },
+      {
+       "role": "index_intermediate_r",
+       "joint": "finger_index_tip_left",
+       "confidence": 0.9
+      },
+      {
+       "role": "middle_proximal_r",
+       "joint": "finger_middle_left",
+       "confidence": 0.9
+      },
+      {
+       "role": "middle_intermediate_r",
+       "joint": "finger_middle_tip_left",
+       "confidence": 0.9
+      },
+      {
+       "role": "ring_proximal_r",
+       "joint": "finger_ring_left",
+       "confidence": 0.9
+      },
+      {
+       "role": "ring_intermediate_r",
+       "joint": "finger_ring_tip_left",
+       "confidence": 0.9
+      },
+      {
+       "role": "little_proximal_r",
+       "joint": "finger_little_left",
+       "confidence": 0.9
+      },
+      {
+       "role": "little_intermediate_r",
+       "joint": "finger_little_tip_left",
+       "confidence": 0.9
+      }
+     ],
+     "notes": [
+      {
+       "subject": "-z",
+       "severity": "info",
+       "code": "facing",
+       "message": "facing -z: from the direction of 2 foot joint(s)"
+      },
+      {
+       "subject": "arm_left",
+       "severity": "info",
+       "code": "side_from_geometry",
+       "message": "30 joint(s) whose name says one side lie on the character's other side (arm_left, forearm_left, hand_left, thumb_left, ...); mapped by position"
+      }
+     ],
+     "unmappedRequired": [],
+     "errors": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "char_save",
+   "args": {
+    "path": "player"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Characters/player.omchar",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "char_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "anim_new",
+   "args": {
+    "model": "{home}/projects/T/Models/goblin.omo",
+    "name": "Nod"
+   },
+   "answer": {
+    "value": {
+     "model": "goblin",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Nod",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "key",
+      "joint": "neck",
+      "time": 0.5,
+      "rot": [
+       20,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "key neck @0.500000"
+     ],
+     "dirty": true,
+     "steps": 2
+    }
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Nod.omanim",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Nod.omanim",
+     "model": "goblin",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Nod",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "modelRef": "Models/goblin.omo",
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.5
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   },
+   "ignore": [
+    "clip.modelRef"
+   ]
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "key",
+      "joint": "neck",
+      "time": 1,
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "key neck @1.000000"
+     ],
+     "dirty": true,
+     "steps": 4
+    }
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Nod.omanim",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "anim_save",
+   "args": {
+    "path": "Clips/deep/Nod2"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Clips/deep/Nod2.omanim",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Clips/deep/Nod2.omanim",
+     "model": "goblin",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Nod",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "modelRef": "../../Models/goblin.omo",
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.5,
+           1.0
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   },
+   "ignore": [
+    "clip.modelRef"
+   ]
+  },
+  {
+   "tool": "anim_save",
+   "args": {
+    "path": "x.png"
+   },
+   "answer": {
+    "error": "wrong_extension: x.png must end in .omanim for a omanim write"
+   }
+  },
+  {
+   "tool": "anim_save",
+   "args": {
+    "path": "/etc/x.omanim"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /etc/x.omanim is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "anim_save",
+   "args": {
+    "path": "exports:Nod3"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/.openmason/exports/Nod3.omanim",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "file": "{home}/.openmason/exports/Nod3.omanim",
+     "model": "goblin",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Nod",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "modelRef": "../../projects/T/Models/goblin.omo",
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.5,
+           1.0
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   },
+   "ignore": [
+    "clip.modelRef"
+   ]
+  },
+  {
+   "tool": "anim_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Nod.omanim",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Nod.omanim",
+     "model": "goblin",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Nod",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "modelRef": "Models/goblin.omo",
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.5,
+           1.0
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Nod.omanim",
+     "model": "goblin",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Nod",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "modelRef": "Models/goblin.omo",
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.5,
+           1.0
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Animations/finished.omanim",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Animations/finished.omanim",
+     "model": "goblin",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Wave",
+      "fps": 30.0,
+      "duration": 1.5,
+      "loop": false,
+      "modelRef": "../Models/goblin.omo",
+      "trivial": false,
+      "clipLayer": {
+       "present": true,
+       "type": "OVERLAY",
+       "mask": [
+        "shoulder_l"
+       ],
+       "fadeIn": 0.2,
+       "fadeOut": 0.1,
+       "priority": 2
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id2>",
+          "name": "elbow_l",
+          "bone": true,
+          "keys": [
+           0.0,
+           0.35,
+           0.5
+          ]
+         },
+         {
+          "joint": "<id3>",
+          "name": "wrist_l",
+          "bone": true,
+          "keys": [
+           0.25
+          ]
+         },
+         {
+          "joint": "<id4>",
+          "name": "body",
+          "keys": [
+           0.0,
+           1.2
+          ]
+         }
+        ],
+        "morphs": []
+       },
+       {
+        "name": "Arms",
+        "mode": "override",
+        "weight": 0.5,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [
+         {
+          "joint": "<id5>"
+         }
+        ],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id5>",
+          "name": "shoulder_l",
+          "bone": true,
+          "keys": [
+           0.2
+          ]
+         }
+        ],
+        "morphs": []
+       },
+       {
+        "name": "Layer 3",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": true,
+        "solo": false,
+        "passthrough": false,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": []
+       },
+       {
+        "name": "Additive 2",
+        "mode": "additive",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": true,
+        "mask": [],
+        "weightKeys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.6,
+          1.0
+         ]
+        ],
+        "tracks": [
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.0
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [
+       {
+        "name": "IK wrist_l",
+        "kind": "twoBone",
+        "upper": "<id2>",
+        "mid": "<id6>",
+        "end": "<id3>",
+        "keys": [
+         {
+          "time": 0.5,
+          "pos": [
+           -0.07237915,
+           0.7524845,
+           -0.09534797
+          ],
+          "rot": [
+           9.7165785,
+           3.9989686,
+           42.15996
+          ],
+          "pole": [
+           -0.36698934,
+           1.07049,
+           -0.020000007
+          ]
+         },
+         {
+          "time": 0.9,
+          "pos": [
+           0.35,
+           0.6,
+           -0.3
+          ],
+          "pole": [
+           0.6,
+           0.5,
+           0.4
+          ]
+         },
+         {
+          "time": 1.2,
+          "pos": [
+           0.3,
+           0.55,
+           -0.2
+          ],
+          "weight": 0.0
+         }
+        ]
+       },
+       {
+        "name": "Aim neck",
+        "kind": "aim",
+        "joints": [
+         "<id1>"
+        ],
+        "axis": [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        "keys": [
+         {
+          "time": 0.5,
+          "pos": [
+           0.5,
+           1.25,
+           -2.0
+          ]
+         }
+        ]
+       }
+      ],
+      "notifies": [
+       {
+        "name": "footstep",
+        "time": 0.25,
+        "payload": {
+         "foot": "left",
+         "loud": 0.5
+        }
+       },
+       {
+        "name": "range",
+        "time": 0.5,
+        "duration": 1.0
+       }
+      ],
+      "curves": [
+       {
+        "name": "trail",
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.4,
+          0.85
+         ]
+        ]
+       }
+      ],
+      "markers": [
+       {
+        "name": "foot",
+        "time": 0.25
+       },
+       {
+        "name": "other",
+        "time": 0.75
+       }
+      ],
+      "rootMotion": {
+       "joint": "<id4>",
+       "axes": [
+        "x",
+        "z",
+        "yaw"
+       ]
+      },
+      "additive": {
+       "reference": "character",
+       "time": 0.0,
+       "space": "local"
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Animations/finished.omanim",
+     "model": "goblin",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Wave",
+      "fps": 30.0,
+      "duration": 1.5,
+      "loop": false,
+      "modelRef": "../Models/goblin.omo",
+      "trivial": false,
+      "clipLayer": {
+       "present": true,
+       "type": "OVERLAY",
+       "mask": [
+        "shoulder_l"
+       ],
+       "fadeIn": 0.2,
+       "fadeOut": 0.1,
+       "priority": 2
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id2>",
+          "name": "elbow_l",
+          "bone": true,
+          "keys": [
+           0.0,
+           0.35,
+           0.5
+          ]
+         },
+         {
+          "joint": "<id3>",
+          "name": "wrist_l",
+          "bone": true,
+          "keys": [
+           0.25
+          ]
+         },
+         {
+          "joint": "<id4>",
+          "name": "body",
+          "keys": [
+           0.0,
+           1.2
+          ]
+         }
+        ],
+        "morphs": []
+       },
+       {
+        "name": "Arms",
+        "mode": "override",
+        "weight": 0.5,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [
+         {
+          "joint": "<id5>"
+         }
+        ],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id5>",
+          "name": "shoulder_l",
+          "bone": true,
+          "keys": [
+           0.2
+          ]
+         }
+        ],
+        "morphs": []
+       },
+       {
+        "name": "Layer 3",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": true,
+        "solo": false,
+        "passthrough": false,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": []
+       },
+       {
+        "name": "Additive 2",
+        "mode": "additive",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": true,
+        "mask": [],
+        "weightKeys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.6,
+          1.0
+         ]
+        ],
+        "tracks": [
+         {
+          "joint": "<id1>",
+          "name": "neck",
+          "bone": true,
+          "keys": [
+           0.0
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [
+       {
+        "name": "IK wrist_l",
+        "kind": "twoBone",
+        "upper": "<id2>",
+        "mid": "<id6>",
+        "end": "<id3>",
+        "keys": [
+         {
+          "time": 0.5,
+          "pos": [
+           -0.07237915,
+           0.7524845,
+           -0.09534797
+          ],
+          "rot": [
+           9.7165785,
+           3.9989686,
+           42.15996
+          ],
+          "pole": [
+           -0.36698934,
+           1.07049,
+           -0.020000007
+          ]
+         },
+         {
+          "time": 0.9,
+          "pos": [
+           0.35,
+           0.6,
+           -0.3
+          ],
+          "pole": [
+           0.6,
+           0.5,
+           0.4
+          ]
+         },
+         {
+          "time": 1.2,
+          "pos": [
+           0.3,
+           0.55,
+           -0.2
+          ],
+          "weight": 0.0
+         }
+        ]
+       },
+       {
+        "name": "Aim neck",
+        "kind": "aim",
+        "joints": [
+         "<id1>"
+        ],
+        "axis": [
+         0.0,
+         0.0,
+         -1.0
+        ],
+        "keys": [
+         {
+          "time": 0.5,
+          "pos": [
+           0.5,
+           1.25,
+           -2.0
+          ]
+         }
+        ]
+       }
+      ],
+      "notifies": [
+       {
+        "name": "footstep",
+        "time": 0.25,
+        "payload": {
+         "foot": "left",
+         "loud": 0.5
+        }
+       },
+       {
+        "name": "range",
+        "time": 0.5,
+        "duration": 1.0
+       }
+      ],
+      "curves": [
+       {
+        "name": "trail",
+        "keys": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.4,
+          0.85
+         ]
+        ]
+       }
+      ],
+      "markers": [
+       {
+        "name": "foot",
+        "time": 0.25
+       },
+       {
+        "name": "other",
+        "time": 0.75
+       }
+      ],
+      "rootMotion": {
+       "joint": "<id4>",
+       "axes": [
+        "x",
+        "z",
+        "yaw"
+       ]
+      },
+      "additive": {
+       "reference": "character",
+       "time": 0.0,
+       "space": "local"
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_save",
+   "args": {
+    "path": "finished2"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/finished2.omanim",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "anim_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Animations/walking.omanim",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Animations/walking.omanim",
+     "model": "goblin",
+     "character": true,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Walking",
+      "fps": 30.0,
+      "duration": 0.8,
+      "loop": true,
+      "modelRef": "../Characters/goblin.omchar",
+      "trivial": true,
+      "clipLayer": {
+       "present": true,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id4>",
+          "name": "body",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id7>",
+          "name": "head",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id8>",
+          "name": "upper_arm_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id9>",
+          "name": "upper_arm_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id6>",
+          "name": "forearm_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id10>",
+          "name": "forearm_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id11>",
+          "name": "hand_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id12>",
+          "name": "hand_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id13>",
+          "name": "thigh_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id14>",
+          "name": "thigh_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id15>",
+          "name": "shin_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id16>",
+          "name": "shin_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "role:head",
+          "name": "role:head",
+          "role": "head",
+          "bone": true,
+          "keys": [
+           0.25
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Animations/walking.omanim",
+     "model": "goblin",
+     "character": true,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Walking",
+      "fps": 30.0,
+      "duration": 0.8,
+      "loop": true,
+      "modelRef": "../Characters/goblin.omchar",
+      "trivial": true,
+      "clipLayer": {
+       "present": true,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id4>",
+          "name": "body",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id7>",
+          "name": "head",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id8>",
+          "name": "upper_arm_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id9>",
+          "name": "upper_arm_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id6>",
+          "name": "forearm_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id10>",
+          "name": "forearm_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id11>",
+          "name": "hand_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id12>",
+          "name": "hand_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id13>",
+          "name": "thigh_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id14>",
+          "name": "thigh_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id15>",
+          "name": "shin_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id16>",
+          "name": "shin_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "role:head",
+          "name": "role:head",
+          "role": "head",
+          "bone": true,
+          "keys": [
+           0.25
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "time": 0.2,
+    "joints": [
+     "neck",
+     "hips"
+    ]
+   },
+   "answer": {
+    "value": {
+     "time": 0.2,
+     "stage": "final",
+     "joints": [
+      {
+       "joint": "<id17>",
+       "name": "hips",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        0.0,
+        0.575,
+        0.0
+       ]
+      },
+      {
+       "joint": "<id1>",
+       "name": "neck",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        12.5
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        0.0,
+        1.50106,
+        -0.08772
+       ]
+      }
+     ],
+     "handles": []
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "key",
+      "joint": "role:head",
+      "time": 0.25,
+      "rot": [
+       0,
+       0,
+       12.5
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "key neck @0.250000"
+     ],
+     "dirty": false,
+     "steps": 0
+    }
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "key",
+      "joint": "role:tail",
+      "time": 0.25,
+      "rot": [
+       0,
+       0,
+       12.5
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "ops[0] (key): role tail is not mapped"
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_save",
+   "args": {
+    "path": "walking2"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/walking2.omanim",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Clips/Walking.omanim",
+    "discard": true,
+    "model": "{home}/projects/T/Models/goblin.omo"
+   },
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Clips/Walking.omanim",
+     "model": "goblin",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Walking",
+      "fps": 30.0,
+      "duration": 0.8,
+      "loop": true,
+      "trivial": true,
+      "clipLayer": {
+       "present": true,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id4>",
+          "name": "body",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id7>",
+          "name": "head",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id8>",
+          "name": "upper_arm_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id9>",
+          "name": "upper_arm_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id6>",
+          "name": "forearm_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id10>",
+          "name": "forearm_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id11>",
+          "name": "hand_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id12>",
+          "name": "hand_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id13>",
+          "name": "thigh_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id14>",
+          "name": "thigh_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id15>",
+          "name": "shin_l",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         },
+         {
+          "joint": "<id16>",
+          "name": "shin_r",
+          "keys": [
+           0.0,
+           0.2,
+           0.4,
+           0.6,
+           0.8
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_save",
+   "args": {
+    "path": "walking3"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/walking3.omanim",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Animations/shapes.omanim",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Animations/shapes.omanim",
+     "model": "cube",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "New Clip",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "modelRef": "../Models/cube.omo",
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": [
+         {
+          "name": "Smile",
+          "keys": [
+           [
+            0.0,
+            0.0
+           ],
+           [
+            0.7,
+            0.75
+           ]
+          ]
+         },
+         {
+          "name": "Frown",
+          "keys": [
+           [
+            0.2,
+            0.4
+           ]
+          ]
+         }
+        ]
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "morph_key",
+      "morph": "Frown",
+      "time": 0.5,
+      "value": 0.25
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "morph key Frown @0.500000"
+     ],
+     "dirty": true,
+     "steps": 1
+    }
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_get_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Animations/shapes.omanim",
+     "model": "cube",
+     "character": false,
+     "dirty": true,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "New Clip",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "modelRef": "../Models/cube.omo",
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": [
+         {
+          "name": "Smile",
+          "keys": [
+           [
+            0.0,
+            0.0
+           ],
+           [
+            0.7,
+            0.75
+           ]
+          ]
+         },
+         {
+          "name": "Frown",
+          "keys": [
+           [
+            0.2,
+            0.4
+           ],
+           [
+            0.5,
+            0.25
+           ]
+          ]
+         }
+        ]
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_save",
+   "args": {
+    "path": "shapes2"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/shapes2.omanim",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "anim_open",
+   "args": {
+    "path": "{home}/projects/T/Clips/Idle.omanim",
+    "discard": true,
+    "model": "{home}/projects/T/Models/SB_Goblin.sbe"
+   },
+   "answer": {
+    "value": {
+     "file": "{home}/projects/T/Clips/Idle.omanim",
+     "model": "SB_Goblin",
+     "character": false,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "Idle",
+      "fps": 30.0,
+      "duration": 2.0,
+      "loop": true,
+      "trivial": true,
+      "clipLayer": {
+       "present": true,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [
+         {
+          "joint": "<id4>",
+          "name": "body",
+          "keys": [
+           0.0,
+           1.0,
+           2.0
+          ]
+         },
+         {
+          "joint": "<id7>",
+          "name": "head",
+          "keys": [
+           0.0,
+           1.0,
+           2.0
+          ]
+         },
+         {
+          "joint": "<id8>",
+          "name": "upper_arm_l",
+          "keys": [
+           0.0,
+           1.0,
+           2.0
+          ]
+         },
+         {
+          "joint": "<id9>",
+          "name": "upper_arm_r",
+          "keys": [
+           0.0,
+           1.0,
+           2.0
+          ]
+         },
+         {
+          "joint": "<id6>",
+          "name": "forearm_l",
+          "keys": [
+           0.0,
+           1.0,
+           2.0
+          ]
+         },
+         {
+          "joint": "<id10>",
+          "name": "forearm_r",
+          "keys": [
+           0.0,
+           1.0,
+           2.0
+          ]
+         },
+         {
+          "joint": "<id11>",
+          "name": "hand_l",
+          "keys": [
+           0.0,
+           1.0,
+           2.0
+          ]
+         },
+         {
+          "joint": "<id12>",
+          "name": "hand_r",
+          "keys": [
+           0.0,
+           1.0,
+           2.0
+          ]
+         },
+         {
+          "joint": "<id13>",
+          "name": "thigh_l",
+          "keys": [
+           0.0,
+           1.0,
+           2.0
+          ]
+         },
+         {
+          "joint": "<id14>",
+          "name": "thigh_r",
+          "keys": [
+           0.0,
+           1.0,
+           2.0
+          ]
+         },
+         {
+          "joint": "<id15>",
+          "name": "shin_l",
+          "keys": [
+           0.0,
+           1.0,
+           2.0
+          ]
+         },
+         {
+          "joint": "<id16>",
+          "name": "shin_r",
+          "keys": [
+           0.0,
+           1.0,
+           2.0
+          ]
+         }
+        ],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "time": 0.5,
+    "joints": [
+     "hips"
+    ]
+   },
+   "answer": {
+    "value": {
+     "time": 0.5,
+     "stage": "final",
+     "joints": [
+      {
+       "joint": "<id17>",
+       "name": "hips",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        0.0,
+        0.575,
+        0.0
+       ]
+      }
+     ],
+     "handles": []
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_save",
+   "args": {
+    "path": "idle2"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/idle2.omanim",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "anim_new",
+   "args": {
+    "model": "{home}/projects/T/Characters/player.omchar",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "model": "SB_Player",
+     "character": true,
+     "dirty": false,
+     "time": 0.0,
+     "playing": false,
+     "clip": {
+      "name": "New Clip",
+      "fps": 30.0,
+      "duration": 1.0,
+      "loop": false,
+      "trivial": true,
+      "clipLayer": {
+       "present": false,
+       "type": "BASE",
+       "mask": [],
+       "fadeIn": 0.1,
+       "fadeOut": 0.1,
+       "priority": 0
+      },
+      "layers": [
+       {
+        "name": "Base",
+        "mode": "override",
+        "weight": 1.0,
+        "mute": false,
+        "solo": false,
+        "passthrough": true,
+        "meshSpace": false,
+        "mask": [],
+        "weightKeys": [],
+        "tracks": [],
+        "morphs": []
+       }
+      ],
+      "effectors": [],
+      "notifies": [],
+      "curves": [],
+      "markers": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "anim_retarget",
+   "args": {
+    "source_character": "{home}/projects/T/Characters/goblin.omchar",
+    "source_clip": "{home}/projects/T/Clips/Walking.omanim"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "layer": "Retarget",
+     "dirty": true,
+     "steps": 2
+    }
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_get_pose",
+   "args": {
+    "time": 0.5,
+    "joints": [
+     "torso",
+     "head"
+    ],
+    "layer": "Retarget"
+   },
+   "answer": {
+    "value": {
+     "time": 0.5,
+     "stage": "final",
+     "joints": [
+      {
+       "joint": "<id18>",
+       "name": "head",
+       "pos": [
+        0.0,
+        0.02,
+        0.0
+       ],
+       "rot": [
+        -2.15239,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        0.0,
+        0.96872,
+        0.0
+       ],
+       "layerValue": {
+        "pos": [
+         0.0,
+         0.02,
+         0.0
+        ],
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "rot": [
+         -2.15239,
+         0.0,
+         0.0
+        ]
+       }
+      },
+      {
+       "joint": "<id19>",
+       "name": "torso",
+       "pos": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        0.0,
+        0.94872,
+        0.0
+       ],
+       "layerValue": {
+        "pos": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "rot": [
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      },
+      {
+       "joint": "<id20>",
+       "name": "head",
+       "pos": [
+        0.0,
+        0.02,
+        0.0
+       ],
+       "rot": [
+        -2.15239,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "world": [
+        0.0,
+        1.48848,
+        -0.01499
+       ],
+       "layerValue": {
+        "pos": [
+         0.0,
+         0.02,
+         0.0
+        ],
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "rot": [
+         -2.15239,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ],
+     "handles": []
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "anim_retarget",
+   "args": {
+    "source_character": "{home}/projects/T/Characters/goblin.omchar",
+    "source_clip": "{home}/projects/T/Clips/Stab.omanim",
+    "layer": "Stab"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "layer": "Stab",
+     "dirty": true,
+     "steps": 3
+    }
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_retarget",
+   "args": {
+    "source_character": "{home}/projects/T/Characters/broken.omchar",
+    "source_clip": "{home}/projects/T/Clips/Stab.omanim"
+   },
+   "answer": {
+    "error": "broken.omchar: not a zip archive: not a ZIP archive"
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_retarget",
+   "args": {
+    "source_character": "{home}/projects/T/Characters/goblin.omchar",
+    "source_clip": "{home}/projects/T/Animations/broken.omanim"
+   },
+   "answer": {
+    "error": "not a zip archive: not a ZIP archive"
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_retarget",
+   "args": {
+    "source_character": "{home}/projects/T/Characters/goblin.omchar",
+    "source_clip": "nope"
+   },
+   "answer": {
+    "error": "no_such_file: nope"
+   },
+   "ignore": [
+    "steps"
+   ]
+  },
+  {
+   "tool": "anim_save",
+   "args": {
+    "path": "carried"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/carried.omanim",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "anim_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  }
+ ]
+}

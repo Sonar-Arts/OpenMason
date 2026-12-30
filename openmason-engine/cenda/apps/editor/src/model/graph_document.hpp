@@ -70,6 +70,11 @@ public:
 
     // Opens a file; "" starts an empty graph. project: the folder of the project it belongs to, "" = none. Throws std::runtime_error.
     explicit GraphDocument(const fs::path& file, const fs::path& project = {});
+    // Starts an empty graph of this name, for this profile.
+    struct New {
+        std::string name, profile;
+    };
+    explicit GraphDocument(const New& start, const fs::path& project = {});
 
     const fs::path& project() const { return project_; }
     void set_project(const fs::path& folder);
@@ -81,12 +86,18 @@ public:
     // seal().
     void edit(const std::string& label, const std::string& merge_key, Array operations);
     void seal() { cg_doc_seal(doc_.get()); }
+    Array results() const;  // of the last edit: a line for each operation
+    // The same for operations from outside, which may also be about the files of the preview.
+    void apply(const std::string& label, Array operations);
+    // What the engine shows an editor of it: nodes with their places and inputs, machines, problems.
+    Value view() const;
 
     // The edits that are more than an operation. They return the name they gave.
     std::string add_node(const std::string& type, double x, double y);
     std::string add_state(const std::string& machine, bool conduit, double x, double y);
     void set_character(const std::string& path);                       // "" takes it away
     void set_clip(const std::string& slot, const std::string& source);  // as GraphState::clips; "" takes it away
+    void set_preview(const std::string& character, const std::map<std::string, std::string>& clips);
 
     // The file a preview path stands for: beside the graph, else in the project.
     fs::path file_of(const std::string& reference) const;
@@ -103,7 +114,8 @@ public:
     SaveResult save_as(const fs::path& file, std::string* error) override;
 
 private:
-    void set_preview(const std::string& character, const std::map<std::string, std::string>& clips);
+    void begin();
+    Value kept_preview(const std::string& character, const std::map<std::string, std::string>& clips);  // as the engine's document has it
     std::string text() const;  // the graph as the engine writes it, with the settled paths
     const std::string& written(const std::string& path) const;  // what is in the file for a path of the engine's document
     std::string kept(const std::string& path);                  // the other way round: what the engine's document has for it

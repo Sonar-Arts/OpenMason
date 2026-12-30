@@ -1,0 +1,2238 @@
+{
+ "calls": [
+  {
+   "tool": "project_open",
+   "args": {
+    "project": "T/T.omp",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T.omp",
+     "name": "T",
+     "target": "stonebreak"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{project}/rigged.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T/rigged.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "bone_rename",
+   "args": {
+    "id_or_name": "spine",
+    "new_name": "back"
+   },
+   "answer": {
+    "value": {
+     "id": "<id1>",
+     "name": "back",
+     "root": true,
+     "origin": [
+      0.0,
+      0.25,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "endpoint": [
+      0.0,
+      1.5,
+      0.0
+     ],
+     "headWorld": [
+      0.0,
+      0.25,
+      0.0
+     ],
+     "tailWorld": [
+      0.0,
+      1.75,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "bone"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "bone_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "spine",
+      "root": true,
+      "origin": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.5,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "tailWorld": [
+       0.0,
+       1.75,
+       0.0
+      ]
+     },
+     {
+      "id": "<id2>",
+      "name": "arm.L",
+      "parentBoneId": "<id1>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.4,
+       -0.1,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       -80.0
+      ],
+      "endpoint": [
+       0.0,
+       0.8,
+       0.0
+      ],
+      "headWorld": [
+       0.4,
+       1.65,
+       0.0
+      ],
+      "tailWorld": [
+       1.1878462,
+       1.7889185,
+       0.0
+      ]
+     },
+     {
+      "id": "<id3>",
+      "name": "arm.R",
+      "parentBoneId": "<id1>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       -0.4,
+       -0.1,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       80.0
+      ],
+      "endpoint": [
+       0.0,
+       0.8,
+       0.0
+      ],
+      "headWorld": [
+       -0.4,
+       1.65,
+       0.0
+      ],
+      "tailWorld": [
+       -1.1878462,
+       1.7889185,
+       0.0
+      ]
+     },
+     {
+      "id": "<id4>",
+      "name": "hat",
+      "parentBoneId": "<id5>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.3,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       0.2,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       2.2969615,
+       0.13472964
+      ],
+      "tailWorld": [
+       0.0,
+       2.4939232,
+       0.16945927
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "bone"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "bone_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "back",
+      "root": true,
+      "origin": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.5,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "tailWorld": [
+       0.0,
+       1.75,
+       0.0
+      ]
+     },
+     {
+      "id": "<id2>",
+      "name": "arm.L",
+      "parentBoneId": "<id1>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.4,
+       -0.1,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       -80.0
+      ],
+      "endpoint": [
+       0.0,
+       0.8,
+       0.0
+      ],
+      "headWorld": [
+       0.4,
+       1.65,
+       0.0
+      ],
+      "tailWorld": [
+       1.1878462,
+       1.7889185,
+       0.0
+      ]
+     },
+     {
+      "id": "<id3>",
+      "name": "arm.R",
+      "parentBoneId": "<id1>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       -0.4,
+       -0.1,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       80.0
+      ],
+      "endpoint": [
+       0.0,
+       0.8,
+       0.0
+      ],
+      "headWorld": [
+       -0.4,
+       1.65,
+       0.0
+      ],
+      "tailWorld": [
+       -1.1878462,
+       1.7889185,
+       0.0
+      ]
+     },
+     {
+      "id": "<id4>",
+      "name": "hat",
+      "parentBoneId": "<id5>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.3,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       0.2,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       2.2969615,
+       0.13472964
+      ],
+      "tailWorld": [
+       0.0,
+       2.4939232,
+       0.16945927
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "bone_delete",
+   "args": {
+    "id_or_name": "hat"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "bone"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "bone_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "back",
+      "root": true,
+      "origin": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.5,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "tailWorld": [
+       0.0,
+       1.75,
+       0.0
+      ]
+     },
+     {
+      "id": "<id2>",
+      "name": "arm.L",
+      "parentBoneId": "<id1>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.4,
+       -0.1,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       -80.0
+      ],
+      "endpoint": [
+       0.0,
+       0.8,
+       0.0
+      ],
+      "headWorld": [
+       0.4,
+       1.65,
+       0.0
+      ],
+      "tailWorld": [
+       1.1878462,
+       1.7889185,
+       0.0
+      ]
+     },
+     {
+      "id": "<id3>",
+      "name": "arm.R",
+      "parentBoneId": "<id1>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       -0.4,
+       -0.1,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       80.0
+      ],
+      "endpoint": [
+       0.0,
+       0.8,
+       0.0
+      ],
+      "headWorld": [
+       -0.4,
+       1.65,
+       0.0
+      ],
+      "tailWorld": [
+       -1.1878462,
+       1.7889185,
+       0.0
+      ]
+     },
+     {
+      "id": "<id4>",
+      "name": "hat",
+      "parentBoneId": "<id5>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.3,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       0.2,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       2.2969615,
+       0.13472964
+      ],
+      "tailWorld": [
+       0.0,
+       2.4939232,
+       0.16945927
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "bone_clear",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "bone"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "bone_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "back",
+      "root": true,
+      "origin": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.5,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "tailWorld": [
+       0.0,
+       1.75,
+       0.0
+      ]
+     },
+     {
+      "id": "<id2>",
+      "name": "arm.L",
+      "parentBoneId": "<id1>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.4,
+       -0.1,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       -80.0
+      ],
+      "endpoint": [
+       0.0,
+       0.8,
+       0.0
+      ],
+      "headWorld": [
+       0.4,
+       1.65,
+       0.0
+      ],
+      "tailWorld": [
+       1.1878462,
+       1.7889185,
+       0.0
+      ]
+     },
+     {
+      "id": "<id3>",
+      "name": "arm.R",
+      "parentBoneId": "<id1>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       -0.4,
+       -0.1,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       80.0
+      ],
+      "endpoint": [
+       0.0,
+       0.8,
+       0.0
+      ],
+      "headWorld": [
+       -0.4,
+       1.65,
+       0.0
+      ],
+      "tailWorld": [
+       -1.1878462,
+       1.7889185,
+       0.0
+      ]
+     },
+     {
+      "id": "<id4>",
+      "name": "hat",
+      "parentBoneId": "<id5>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.3,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       0.2,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       2.2969615,
+       0.13472964
+      ],
+      "tailWorld": [
+       0.0,
+       2.4939232,
+       0.16945927
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "skin_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "weighted": 48,
+     "bones": 4,
+     "parts": [
+      {
+       "part": "body",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "back",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "arm_l",
+       "verts": 24,
+       "weighted": 0
+      },
+      {
+       "part": "arm_r",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "back",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "Head",
+       "verts": 18,
+       "weighted": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_bind_part",
+   "args": {
+    "part": "arm_r",
+    "bone": "arm.R"
+   },
+   "answer": {
+    "value": {
+     "partId": "<id6>",
+     "partName": "arm_r",
+     "boneId": "<id3>",
+     "boneName": "arm.R"
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "model"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "attach_create",
+   "args": {
+    "name": "there",
+    "parent_part": "arm_r"
+   },
+   "answer": {
+    "value": {
+     "id": "<id7>",
+     "name": "there",
+     "parentPartId": "<id6>",
+     "parentPartName": "arm_r",
+     "modelRoot": false,
+     "position": [
+      -0.75,
+      1.2,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "attach"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "attach_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id8>",
+      "name": "Face",
+      "parentPartId": "<id5>",
+      "parentPartName": "Head",
+      "modelRoot": false,
+      "position": [
+       0.0,
+       2.0015192,
+       0.08263518
+      ],
+      "rotation": [
+       0.0,
+       45.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id9>",
+      "name": "Root",
+      "modelRoot": true,
+      "position": [
+       1.0,
+       2.0,
+       3.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       0.5,
+       0.5,
+       2.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "attach"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "attach_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id8>",
+      "name": "Face",
+      "parentPartId": "<id5>",
+      "parentPartName": "Head",
+      "modelRoot": false,
+      "position": [
+       0.0,
+       2.0015192,
+       0.08263518
+      ],
+      "rotation": [
+       0.0,
+       45.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id9>",
+      "name": "Root",
+      "modelRoot": true,
+      "position": [
+       1.0,
+       2.0,
+       3.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       0.5,
+       0.5,
+       2.0
+      ]
+     },
+     {
+      "id": "<id7>",
+      "name": "there",
+      "parentPartId": "<id6>",
+      "parentPartName": "arm_r",
+      "modelRoot": false,
+      "position": [
+       -0.75,
+       1.2,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "attach_delete",
+   "args": {
+    "id_or_name": "face"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "attach"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "attach_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id8>",
+      "name": "Face",
+      "parentPartId": "<id5>",
+      "parentPartName": "Head",
+      "modelRoot": false,
+      "position": [
+       0.0,
+       2.0015192,
+       0.08263518
+      ],
+      "rotation": [
+       0.0,
+       45.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id9>",
+      "name": "Root",
+      "modelRoot": true,
+      "position": [
+       1.0,
+       2.0,
+       3.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       0.5,
+       0.5,
+       2.0
+      ]
+     },
+     {
+      "id": "<id7>",
+      "name": "there",
+      "parentPartId": "<id6>",
+      "parentPartName": "arm_r",
+      "modelRoot": false,
+      "position": [
+       -0.75,
+       1.2,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "attach_clear",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "attach"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "attach_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id8>",
+      "name": "Face",
+      "parentPartId": "<id5>",
+      "parentPartName": "Head",
+      "modelRoot": false,
+      "position": [
+       0.0,
+       2.0015192,
+       0.08263518
+      ],
+      "rotation": [
+       0.0,
+       45.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id9>",
+      "name": "Root",
+      "modelRoot": true,
+      "position": [
+       1.0,
+       2.0,
+       3.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       0.5,
+       0.5,
+       2.0
+      ]
+     },
+     {
+      "id": "<id7>",
+      "name": "there",
+      "parentPartId": "<id6>",
+      "parentPartName": "arm_r",
+      "modelRoot": false,
+      "position": [
+       -0.75,
+       1.2,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "skin_set_weights",
+   "args": {
+    "part": "Head",
+    "entries": [
+     {
+      "vertex": 0,
+      "joints": [
+       "hat"
+      ],
+      "weights": [
+       1
+      ]
+     },
+     {
+      "vertex": 1,
+      "joints": [
+       "hat"
+      ],
+      "weights": [
+       1
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Head",
+     "vertices": 2,
+     "weighted": 2
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "skin"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "skin_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "weighted": 48,
+     "bones": 4,
+     "parts": [
+      {
+       "part": "body",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "back",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "arm_l",
+       "verts": 24,
+       "weighted": 0
+      },
+      {
+       "part": "arm_r",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "back",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "Head",
+       "verts": 18,
+       "weighted": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "skin"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "skin_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "weighted": 50,
+     "bones": 4,
+     "parts": [
+      {
+       "part": "body",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "back",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "arm_l",
+       "verts": 24,
+       "weighted": 0
+      },
+      {
+       "part": "arm_r",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "back",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "Head",
+       "verts": 18,
+       "weighted": 2,
+       "joints": [
+        "hat"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_clear",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "parts": 4,
+     "cleared": 50
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "skin"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "skin_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "weighted": 50,
+     "bones": 4,
+     "parts": [
+      {
+       "part": "body",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "back",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "arm_l",
+       "verts": 24,
+       "weighted": 0
+      },
+      {
+       "part": "arm_r",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "back",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "Head",
+       "verts": 18,
+       "weighted": 2,
+       "joints": [
+        "hat"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_auto_weights",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "parts": 4,
+     "vertices": 90
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "skin"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "skin_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "weighted": 50,
+     "bones": 4,
+     "parts": [
+      {
+       "part": "body",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "back",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "arm_l",
+       "verts": 24,
+       "weighted": 0
+      },
+      {
+       "part": "arm_r",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "back",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "Head",
+       "verts": 18,
+       "weighted": 2,
+       "joints": [
+        "hat"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 1,
+    "joint": "hat",
+    "mode": "replace",
+    "strength": 1
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "changed": 40
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "skin"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "body"
+   },
+   "answer": {
+    "value": {
+     "part": "body",
+     "verts": 24,
+     "weighted": 24,
+     "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "back"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 1,
+       "joints": [
+        "back"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 2,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 3,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 4,
+       "joints": [
+        "back"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 5,
+       "joints": [
+        "back"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 6,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 7,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 8,
+       "joints": [
+        "back"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 9,
+       "joints": [
+        "back"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 11,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 12,
+       "joints": [
+        "back"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 13,
+       "joints": [
+        "back"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 16,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 17,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 18,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 19,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 20,
+       "joints": [
+        "back"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 21,
+       "joints": [
+        "back"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 22,
+       "joints": [
+        "back"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 23,
+       "joints": [
+        "back"
+       ],
+       "weights": [
+        1.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_set_weights",
+   "args": {
+    "part": "Head",
+    "entries": [
+     {
+      "vertex": 2,
+      "joints": [
+       "hat"
+      ],
+      "weights": [
+       1
+      ]
+     },
+     {
+      "vertex": 3,
+      "joints": [
+       "hat"
+      ],
+      "weights": [
+       -1
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Head",
+     "vertices": 2,
+     "weighted": 3
+    }
+   }
+  },
+  {
+   "tool": "skin_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "weighted": 51,
+     "bones": 4,
+     "parts": [
+      {
+       "part": "body",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "back",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "arm_l",
+       "verts": 24,
+       "weighted": 0
+      },
+      {
+       "part": "arm_r",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "back",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "Head",
+       "verts": 18,
+       "weighted": 3,
+       "joints": [
+        "hat"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "skin"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "skin_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "weighted": 50,
+     "bones": 4,
+     "parts": [
+      {
+       "part": "body",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "back",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "arm_l",
+       "verts": 24,
+       "weighted": 0
+      },
+      {
+       "part": "arm_r",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "back",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "Head",
+       "verts": 18,
+       "weighted": 2,
+       "joints": [
+        "hat"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "covered",
+    "rename": "new",
+    "part": "Head",
+    "vertices": [
+     1,
+     2
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 1,
+     "assigned": 2,
+     "group": {
+      "name": "new",
+      "vertices": 14,
+      "parts": {
+       "body": 12,
+       "Head": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "morph"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "groups": [
+      {
+       "name": "covered",
+       "vertices": 12,
+       "parts": {
+        "body": 12
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "morph"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "groups": [
+      {
+       "name": "new",
+       "vertices": 14,
+       "parts": {
+        "body": 12,
+        "Head": 2
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "new",
+    "remove": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 0
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "morph"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "groups": [
+      {
+       "name": "new",
+       "vertices": 14,
+       "parts": {
+        "body": 12,
+        "Head": 2
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "new",
+    "part": "nobody",
+    "remove": true
+   },
+   "answer": {
+    "error": "No part 'nobody'. Did you mean 'body'? Known parts: body, arm_l, arm_r, Head, ghost. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "vgroup_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "groups": [
+      {
+       "name": "new",
+       "vertices": 14,
+       "parts": {
+        "body": 12,
+        "Head": 2
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "blink",
+    "value": 1.5
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 2,
+     "key": {
+      "name": "blink",
+      "default": 0.5,
+      "min": -1.0,
+      "max": 2.0,
+      "value": 1.5,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "blink",
+    "rename": "wink",
+    "default": 0.25
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 2,
+     "key": {
+      "name": "wink",
+      "default": 0.25,
+      "min": -1.0,
+      "max": 2.0,
+      "value": 1.5,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "morph"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "smile",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 10,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "blink",
+       "default": 0.5,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 0.5,
+       "vertices": 0,
+       "parts": []
+      }
+     ],
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "morph"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "smile",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 10,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "wink",
+       "default": 0.25,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 0.25,
+       "vertices": 0,
+       "parts": []
+      }
+     ],
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "wink",
+    "value": 0.1
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 2,
+     "key": {
+      "name": "wink",
+      "default": 0.25,
+      "min": -1.0,
+      "max": 2.0,
+      "value": 0.1,
+      "vertices": 0,
+      "parts": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "wink",
+    "remove": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 1
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "morph"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "smile",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 10,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "wink",
+       "default": 0.25,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 0.25,
+       "vertices": 0,
+       "parts": []
+      }
+     ],
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "deltas",
+    "name": "smile",
+    "part": "body",
+    "vertices": [
+     0
+    ],
+    "deltas": [
+     0,
+     1,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "key": {
+      "name": "smile",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.0,
+      "vertices": 11,
+      "parts": [
+       "Head",
+       "body"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "morph"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "smile",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 10,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "wink",
+       "default": 0.25,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 0.25,
+       "vertices": 0,
+       "parts": []
+      }
+     ],
+     "capturing": false
+    }
+   }
+  }
+ ]
+}

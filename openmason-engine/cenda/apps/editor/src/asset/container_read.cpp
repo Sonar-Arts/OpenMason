@@ -313,16 +313,7 @@ private:
                 out_.sounds.push_back(std::move(*s));
             }
         }
-        const Value& list = at("$fx");
-        if (!list.array()) return;
-        for (std::size_t i = 0; i < list.array()->size(); ++i) {
-            try {
-                out_.fx.push_back(read_fx((*list.array())[i]));
-            } catch (const std::exception& e) {
-                log_warning("Skipping invalid fx binding #{} in manifest: {}", i, e.what());
-                out_.odd_fx.push_back((*list.array())[i]);
-            }
-        }
+        out_.fx = read_fx_bindings(at("$fx"), &out_.odd_fx);
     }
 
     // What older files have at the top, into the object it is in now. Where there is that object already, only it counts.
@@ -349,6 +340,20 @@ private:
 };
 
 }  // namespace
+
+std::vector<FxBinding> read_fx_bindings(const Value& list, Array* odd) {
+    std::vector<FxBinding> out;
+    if (!list.array()) return out;
+    for (std::size_t i = 0; i < list.array()->size(); ++i) {
+        try {
+            out.push_back(read_fx((*list.array())[i]));
+        } catch (const std::exception& e) {
+            log_warning("Skipping invalid fx binding #{} in manifest: {}", i, e.what());
+            if (odd) odd->push_back((*list.array())[i]);
+        }
+    }
+    return out;
+}
 
 AssetState read_container(const AssetContainer& c, std::span<const std::byte> file, const std::string& name) { return Reading(c, file, name).read(); }
 

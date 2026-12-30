@@ -428,6 +428,9 @@ void groups() {
     CHECK(med_group_assign(m, 0, t.a, three, nullptr, 0.5f, 3, &c) == 3);
     CHECK(med_group_assign(m, med_group_find(m, "skin"), t.a, last, nullptr, 2, 1, &c) == 1);  // at most 1, instead of what it had
     CHECK((members(m, "Skin", "a") == std::map<int32_t, float>{{0, 0.5f}, {1, 0.5f}, {2, 1.0f}}));
+    med_members rows{};
+    CHECK(med_group_members(m, 0, 0, &rows) == MED_OK && std::string(rows.part) == "a" && rows.count == 3 && rows.vertices[2] == 2 && rows.weights[1] == 0.5f);
+    CHECK(med_group_members(m, 0, 1, &rows) == MED_ERR_RANGE && med_group_members(m, 1, 0, &rows) == MED_ERR_RANGE);
     CHECK(med_group_unassign(m, 0, t.a, second, 1, &c) == 1 && members(m, "Skin", "a").size() == 2);
     CHECK(med_group_rename(m, 0, "Torso", &c) == MED_OK && med_group_find(m, "Skin") == MED_NONE);
     CHECK(med_group_add(m, "torso", &c) == MED_ERR_ARG && why() == "a vertex group named 'torso' exists" && med_group_count(m) == 1);
@@ -448,6 +451,9 @@ void keys() {
     CHECK(med_key_set(m, 0, t.a, one, up, nullptr, 1, 0, &c) == MED_OK);
     CHECK(med_key_set(m, 0, t.a, more, others, nullptr, 3, 1, &c) == MED_OK);  // the first is another one now, and what moves nothing is left out
     CHECK((moves(m, "Smile", "a") == std::map<int32_t, Vec>{{1, {0, 2, 0}}, {3, {0, 0, 1}}}));
+    med_moves rows{};
+    CHECK(med_key_moves(m, 0, 0, &rows) == MED_OK && std::string(rows.part) == "a" && rows.count == 2 && rows.vertices[1] == 3 && rows.moves[1] == 2 && !rows.normals);
+    CHECK(med_key_moves(m, 1, 0, &rows) == MED_ERR_RANGE && med_key_moves(m, 0, -1, &rows) == MED_ERR_RANGE);
     CHECK(med_key_limit(m, 1, 0.5f, -1, 2, &c) == MED_OK && med_key_move(m, 1, 0, &c) == MED_OK && key_name(m, 0) == "Frown");
     med_key k{};
     CHECK(med_key_at(m, 0, &k) == MED_OK && k.value == 0.5f && k.low == -1 && k.high == 2 && k.rows == 0);

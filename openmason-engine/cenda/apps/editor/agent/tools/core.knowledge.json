@@ -1,0 +1,35 @@
+{
+  "id": "core.knowledge",
+  "summary": "Built-in art knowledge packs: modelling, texturing, animation, formats",
+  "tools": [
+    {
+      "name": "knowledge",
+      "description": "Distilled 3D-art knowledge for this tool: modelling, pixel-art texturing, animation, workflows, pitfalls, formats. No args lists packs; topic returns one; query searches sections. Consult before non-trivial art decisions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "Pack to read in full",
+            "enum": [
+              "modeling_fundamentals",
+              "texturing_pixel_art",
+              "animation_practices",
+              "tool_workflows",
+              "pitfalls",
+              "formats_conventions"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "description": "Search across all packs instead"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Max matching sections (default 4, max 8)"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "core.save",
+  "summary": "Where files may be saved, and the state of a pending Save Sheet prompt",
+  "tools": [
+    {
+      "name": "save_targets",
+      "description": "Where agent writes may land: the writable roots (project / game resources / exports) with their sub-folders, the path grammar, per-kind defaults (omo, omt, omanim, omsc, png, plus any game asset kinds) and the current write policy. Read this before passing a file_path to any save/export tool.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "ui_prompt_status",
+      "description": "Whether an in-app dialog (Save Sheet or approval) is waiting on the user right now, with its title and seconds remaining — explain the wait instead of retrying blindly.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "id": "character",
+  "summary": "Characters (.omchar): bone mapping, sockets, validation",
+  "tools": [
+    {
+      "name": "char_open",
+      "description": "Open an .omchar ('path') or start a character for a model file ('model': .omo or a plugin's model container). Guide: describe_api topic:'character'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "An .omchar"
+          },
+          "model": {
+            "type": "string",
+            "description": "A model to characterize"
+          },
+          "discard": {
+            "type": "boolean",
+            "description": "Close the character in front first, unsaved or not (else it opens beside it)"
+          }
+        }
+      }
+    },
+    {
+      "name": "char_get",
+      "description": "The open character, or one section: roles, joints, pose, limits, chains, goals, sockets, metrics, issues, profile.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "type": "string",
+            "description": "One section only"
+          }
+        }
+      }
+    },
+    {
+      "name": "char_auto_map",
+      "description": "Map roles from the skeleton onto a profile (default: the character's; humanoid, quadruped, bird or custom): roles, facing, chains, IK goals.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "string",
+            "description": "Profile id"
+          }
+        }
+      }
+    },
+    {
+      "name": "char_edit",
+      "description": "Edit atomically (one undo step). ops: role, pose, limit, socket, standard_socket, chain, goal, metrics, compute_metrics, field (see the guide); joints by id, name or role:<r>.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ops": {
+            "type": "array",
+            "description": "Operations {op, ...}",
+            "items": {
+              "type": "object"
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "Undo label"
+          }
+        },
+        "required": [
+          "ops"
+        ]
+      }
+    },
+    {
+      "name": "char_mirror",
+      "description": "Copy one side onto the other by geometry: roles, limits, sockets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Source side",
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "what": {
+            "type": "array",
+            "description": "roles, limits, sockets (default all)",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "char_reference_pose",
+      "description": "Fit a profile pose ('fit': T, A...) and/or set rotations {joint: [x,y,z] | null}; clear:true first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "fit": {
+            "type": "string",
+            "description": "Profile pose"
+          },
+          "rotations": {
+            "type": "object",
+            "description": "Joint -> Euler XYZ degrees"
+          },
+          "clear": {
+            "type": "boolean",
+            "description": "Clear first"
+          }
+        }
+      }
+    },
+    {
+      "name": "char_sockets",
+      "description": "Place standard sockets at their default spots (names or \"all\": grip_r, grip_l, head, eyes, back); lists the sockets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "place": {
+            "type": "array",
+            "description": "Standard socket names, or [\"all\"]",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "char_validate",
+      "description": "Validate against the skeleton and the profile: issues, unmapped required roles, lock state.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "char_lock",
+      "description": "Lock the role mapping (refused while validation has errors), or unlock:true.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "unlock": {
+            "type": "boolean",
+            "description": "Unlock instead"
+          }
+        }
+      }
+    },
+    {
+      "name": "char_undo",
+      "description": "Undo (or redo:true) the last character edit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "redo": {
+            "type": "boolean",
+            "description": "Redo instead"
+          }
+        }
+      }
+    },
+    {
+      "name": "char_save",
+      "description": "Write the .omchar: in place, or 'path' (a bare name lands in the project's Characters folder).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Target (absolute or project:/target:/exports: path)"
+          },
+          "prompt": {
+            "type": "boolean",
+            "description": "Let the user pick"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Replace an existing file"
+          }
+        }
+      }
+    },
+    {
+      "name": "char_close",
+      "description": "Close the open character (discard:true drops unsaved changes).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "discard": {
+            "type": "boolean",
+            "description": "Drop unsaved changes"
+          }
+        }
+      }
+    }
+  ]
+}

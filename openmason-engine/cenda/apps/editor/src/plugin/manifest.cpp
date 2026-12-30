@@ -186,6 +186,78 @@ std::vector<std::string> pointers(Fields& f, std::string_view key) {
 struct Files {
     std::shared_ptr<const PluginSource> own, whole;
 };
+
+FileType::Save save_rule(Fields& f) {
+    const Value* v = f.field("save");
+    if (!v) return {};
+    Fields s(*v, f.at("save"));
+    FileType::Save out{s.required("root"), s.text("folder"), s.required("name")};
+    if (out.root != "project" && out.root != "target" && out.root != "exports") throw std::invalid_argument(s.at("root") + " must be project, target or exports");
+    s.finish();
+    return out;
+}
+
+Value json_file(const std::string& file, const PluginSource& files) {
+    const auto text = files.read(file);
+    if (!text) throw std::invalid_argument("the plugin has no " + file);
+    std::string error;
+    auto json = parse_json(*text, &error);
+    if (!json) throw std::invalid_argument(file + ": " + error);
+    return *std::move(json);
+}
+
+// What a tool does: "script", or {"asset": <operation>, "fileType": .., "type": ..}.
+void tool_operation(Fields& f, AgentTool& t, const Contributions& known) {
+    const Value* does = f.field("does");
+    if (!does) throw std::invalid_argument(f.at("does") + " is missing");
+    if (does->as_string() == "script") return;
+    if (!does->object()) throw std::invalid_argument(f.at("does") + " must be \"script\" or an object");
+    Fields d(*does, f.at("does"));
+    t.operation = d.required("asset");
+    t.file_types = d.texts("fileType");
+    t.type = lower(d.text("type"));
+    d.finish();
+    const bool one = std::ranges::contains(AgentTool::kAboutOne, t.operation);
+    if (!one && !std::ranges::contains(AgentTool::kAboutAll, t.operation)) throw std::invalid_argument(d.at("asset") + ": nothing is called " + t.operation);
+    if (t.file_types.empty() || (one && t.file_types.size() != 1)) throw std::invalid_argument(d.at("fileType") + (one ? " must be one file type" : " is missing"));
+    for (const std::string& type : t.file_types) {
+        const AssetContainer* const c = known.asset_containers.find(type);
+        if (!c) throw std::invalid_argument(d.at("fileType") + ": no asset container " + type);
+        if (t.operation == "item_mesh" && c->mesh.empty()) throw std::invalid_argument(d.at("fileType") + ": a " + c->name + " has no mesh");
+        if ((t.operation == "export" || t.operation == "draft_save") && known.file_types.find(type)->save.root.empty()) {
+            throw std::invalid_argument(d.at("fileType") + ": the file type " + type + " does not say where to save (save)");
+        }
+    }
+}
+
+AgentTool agent_tool(const Value& json, const std::string& where, const Contributions& known) {
+    Fields f(json, where);
+    AgentTool t;
+    t.name = f.required("name");
+    t.description = f.required("description");
+    const Value* schema = f.field("inputSchema");
+    if (!schema || (*schema)["type"].as_string() != "object") throw std::invalid_argument(f.at("inputSchema") + " must describe an object");
+    t.schema = *schema;
+    tool_operation(f, t, known);
+    f.finish();
+    const auto named = [&](const AgentTool& other) { return other.name == t.name; };
+    for (const AgentTools* g : known.agent_tools.all()) {
+        if (std::ranges::any_of(g->tools, named)) throw std::invalid_argument(where + ": the tool " + t.name + " is already in " + g->id);
+    }
+    return t;
+}
+
+// Beside the manifest, or anywhere in the plugin: the Java editor may read the same file.
+AgentPage agent_page(Fields& f, const Files& files) {
+    AgentPage p{f.required("id"), {}};
+    if (p.id != lower(p.id)) throw std::invalid_argument(f.at("id") + " must be lowercase");
+    const std::string file = f.required("file");
+    auto text = files.own->read(file);
+    if (!text) text = files.whole->read(file);
+    if (!text) throw std::invalid_argument("the plugin has no " + file);
+    p.text = *std::move(text);
+    return p;
+}
 using Handler = void (*)(Fields&, const std::string& owner, const Files&, Contributions&);
 
 const std::pair<std::string_view, Handler> kKinds[] = {
@@ -196,6 +268,7 @@ const std::pair<std::string_view, Handler> kKinds[] = {
          t.name = f.required("name");
          t.extension = lower(f.required("extension"));
          if (!t.extension.starts_with('.')) throw std::invalid_argument(f.at("extension") + " must begin with a dot");
+         t.save = save_rule(f);
          into.file_types.add(owner, std::move(t));
      }},
     {"modelContainers",
@@ -531,6 +604,26 @@ const std::pair<std::string_view, Handler> kKinds[] = {
          }
          into.ui_hosts.add(owner, std::move(h));
      }},
+    {"agentTools",
+     [](Fields& f, const std::string& owner, const Files& files, Contributions& into) {
+         AgentTools g;
+         g.id = f.required("id");
+         g.summary = f.required("summary");
+         const std::string file = f.required("file");
+         const Value json = json_file(file, *files.own);
+         Fields all(json, file);
+         const Value* tools = all.field("tools");
+         if (!tools || !tools->array() || tools->array()->empty()) throw std::invalid_argument(all.at("tools") + " must be a list of tools");
+         for (std::size_t i = 0; i < tools->array()->size(); ++i) {
+             AgentTool t = agent_tool((*tools->array())[i], std::format("{}/{}", all.at("tools"), i), into);
+             if (std::ranges::contains(g.tools, t.name, &AgentTool::name)) throw std::invalid_argument(file + " has two tools " + t.name);
+             g.tools.push_back(std::move(t));
+         }
+         all.finish();
+         into.agent_tools.add(owner, std::move(g));
+     }},
+    {"guides", [](Fields& f, const std::string& owner, const Files& files, Contributions& into) { into.guides.add(owner, agent_page(f, files)); }},
+    {"knowledge", [](Fields& f, const std::string& owner, const Files& files, Contributions& into) { into.knowledge.add(owner, agent_page(f, files)); }},
 };
 
 }  // namespace
@@ -583,6 +676,9 @@ void Contributions::remove_owner(std::string_view owner) {
     numeric_ids.remove_owner(owner);
     object_groups.remove_owner(owner);
     asset_forms.remove_owner(owner);
+    agent_tools.remove_owner(owner);
+    guides.remove_owner(owner);
+    knowledge.remove_owner(owner);
 }
 
 std::optional<ApiVersion> ApiVersion::parse(std::string_view text) {

@@ -1,0 +1,3739 @@
+{
+ "calls": [
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "model_new",
+   "args": {},
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "New Model"
+    }
+   },
+   "why": "the blank model is called New Model here (README)"
+  },
+  {
+   "tool": "list_parts",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "name": "New Model",
+      "id": "<id1>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     }
+    ]
+   },
+   "keep": {
+    "base": "0.id"
+   },
+   "why": "the blank model is called New Model here (README)"
+  },
+  {
+   "tool": "rename_part",
+   "args": {
+    "id_or_name": "$base",
+    "new_name": "Base"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Base",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "list_parts",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "name": "Base",
+      "id": "<id1>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "get_part",
+   "args": {
+    "id_or_name": "Base"
+   },
+   "answer": {
+    "value": {
+     "id": "<id1>",
+     "name": "Base",
+     "visible": true,
+     "locked": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "vertexCount": 24,
+     "triangleCount": 12
+    }
+   }
+  },
+  {
+   "tool": "get_part",
+   "args": {
+    "id_or_name": "$base"
+   },
+   "answer": {
+    "value": {
+     "id": "<id1>",
+     "name": "Base",
+     "visible": true,
+     "locked": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "vertexCount": 24,
+     "triangleCount": 12
+    }
+   }
+  },
+  {
+   "tool": "get_part",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "get_part",
+   "args": {
+    "id_or_name": "bas"
+   },
+   "answer": {
+    "error": "No part 'bas'. Did you mean 'Base'? Known parts: Base. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "get_part",
+   "args": {
+    "id_or_name": "zzzzzzzz"
+   },
+   "answer": {
+    "error": "No part 'zzzzzzzz'. Known parts: Base. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "get_part",
+   "args": {
+    "id_or_name": 5
+   },
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 1,
+      "vertices": 24,
+      "triangles": 12,
+      "faces": 6,
+      "materials": 0
+     },
+     "bbox": [
+      [
+       -0.5,
+       -0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Base",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "CUBE",
+    "name": "Box"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "pyramid",
+    "name": "Roof",
+    "size": [
+     2,
+     1.5,
+     0.3
+    ],
+    "verbose": true
+   },
+   "answer": {
+    "value": {
+     "id": "<id2>",
+     "name": "Roof",
+     "visible": true,
+     "locked": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "vertexCount": 16,
+     "triangleCount": 6
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": " Pane ",
+    "name": "Glass"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Glass",
+     "verts": 8,
+     "tris": 4
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "SPRITE",
+    "name": "Leaf",
+    "size": [
+     1,
+     1,
+     1
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Leaf",
+     "verts": 4,
+     "tris": 2
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "sphere",
+    "name": "Ball"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Ball",
+     "verts": 117,
+     "tris": 192
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "torus",
+    "name": "Ring"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Ring",
+     "verts": 153,
+     "tris": 256
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "wedge",
+    "name": "Ramp"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Ramp",
+     "verts": 18,
+     "tris": 8
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "cylinder",
+    "name": "Pipe"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Pipe",
+     "verts": 74,
+     "tris": 48
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "cross",
+    "name": "Bush"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Bush",
+     "verts": 16,
+     "tris": 8
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "cube",
+    "name": "Box"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "tube",
+    "name": "X"
+   },
+   "answer": {
+    "error": "Unknown shape 'tube'. Valid shapes: CUBE, PYRAMID, PANE, SPRITE"
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "CUBE"
+   },
+   "answer": {
+    "error": "Missing required string argument: name"
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "name": "X"
+   },
+   "answer": {
+    "error": "Missing required string argument: shape"
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "CUBE",
+    "name": " "
+   },
+   "answer": {
+    "error": "Missing required string argument: name"
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "CUBE",
+    "name": "X",
+    "size": [
+     1,
+     2
+    ]
+   },
+   "answer": {
+    "error": "size must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "create_part",
+   "args": {
+    "shape": "CUBE",
+    "name": "X",
+    "size": "big"
+   },
+   "answer": {
+    "error": "size must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "list_parts",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "name": "Base",
+      "id": "<id1>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     },
+     {
+      "name": "Box",
+      "id": "<id3>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     },
+     {
+      "name": "Roof",
+      "id": "<id2>",
+      "verts": 16,
+      "tris": 6,
+      "visible": true
+     },
+     {
+      "name": "Glass",
+      "id": "<id4>",
+      "verts": 8,
+      "tris": 4,
+      "visible": true
+     },
+     {
+      "name": "Leaf",
+      "id": "<id5>",
+      "verts": 4,
+      "tris": 2,
+      "visible": true
+     },
+     {
+      "name": "Ball",
+      "id": "<id6>",
+      "verts": 117,
+      "tris": 192,
+      "visible": true
+     },
+     {
+      "name": "Ring",
+      "id": "<id7>",
+      "verts": 153,
+      "tris": 256,
+      "visible": true
+     },
+     {
+      "name": "Ramp",
+      "id": "<id8>",
+      "verts": 18,
+      "tris": 8,
+      "visible": true
+     },
+     {
+      "name": "Pipe",
+      "id": "<id9>",
+      "verts": 74,
+      "tris": 48,
+      "visible": true
+     },
+     {
+      "name": "Bush",
+      "id": "<id10>",
+      "verts": 16,
+      "tris": 8,
+      "visible": true
+     },
+     {
+      "name": "Box",
+      "id": "<id11>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "list_parts",
+   "args": {
+    "detail": true,
+    "name_filter": "BO"
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "<id3>",
+      "name": "Box",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 24,
+      "triangleCount": 12
+     },
+     {
+      "id": "<id11>",
+      "name": "Box",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 24,
+      "triangleCount": 12
+     }
+    ]
+   }
+  },
+  {
+   "tool": "list_parts",
+   "args": {
+    "name_filter": "nothing"
+   },
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "list_parts",
+   "args": {
+    "detail": "yes",
+    "name_filter": " "
+   },
+   "answer": {
+    "value": [
+     {
+      "name": "Base",
+      "id": "<id1>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     },
+     {
+      "name": "Box",
+      "id": "<id3>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     },
+     {
+      "name": "Roof",
+      "id": "<id2>",
+      "verts": 16,
+      "tris": 6,
+      "visible": true
+     },
+     {
+      "name": "Glass",
+      "id": "<id4>",
+      "verts": 8,
+      "tris": 4,
+      "visible": true
+     },
+     {
+      "name": "Leaf",
+      "id": "<id5>",
+      "verts": 4,
+      "tris": 2,
+      "visible": true
+     },
+     {
+      "name": "Ball",
+      "id": "<id6>",
+      "verts": 117,
+      "tris": 192,
+      "visible": true
+     },
+     {
+      "name": "Ring",
+      "id": "<id7>",
+      "verts": 153,
+      "tris": 256,
+      "visible": true
+     },
+     {
+      "name": "Ramp",
+      "id": "<id8>",
+      "verts": 18,
+      "tris": 8,
+      "visible": true
+     },
+     {
+      "name": "Pipe",
+      "id": "<id9>",
+      "verts": 74,
+      "tris": 48,
+      "visible": true
+     },
+     {
+      "name": "Bush",
+      "id": "<id10>",
+      "verts": 16,
+      "tris": 8,
+      "visible": true
+     },
+     {
+      "name": "Box",
+      "id": "<id11>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "duplicate_part",
+   "args": {
+    "id_or_name": "Box"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box Copy",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "duplicate_part",
+   "args": {
+    "id_or_name": "Roof",
+    "verbose": true
+   },
+   "answer": {
+    "value": {
+     "id": "<id12>",
+     "name": "Roof Copy",
+     "visible": true,
+     "locked": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.1,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "vertexCount": 16,
+     "triangleCount": 6
+    }
+   }
+  },
+  {
+   "tool": "duplicate_part",
+   "args": {
+    "id_or_name": "nope"
+   },
+   "answer": {
+    "error": "No part 'nope'. Known parts: Base, Box, Roof, Glass, Leaf, Ball, Ring, Ramp, Pipe, Bush, Box, Box Copy, Roof Copy. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "rename_part",
+   "args": {
+    "id_or_name": "Pipe",
+    "new_name": "Stück 1",
+    "verbose": true
+   },
+   "answer": {
+    "value": {
+     "id": "<id9>",
+     "name": "Stück 1",
+     "visible": true,
+     "locked": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "vertexCount": 74,
+     "triangleCount": 48
+    }
+   }
+  },
+  {
+   "tool": "rename_part",
+   "args": {
+    "id_or_name": "Stück 1"
+   },
+   "answer": {
+    "error": "Missing required string argument: new_name"
+   }
+  },
+  {
+   "tool": "rename_part",
+   "args": {
+    "new_name": "a"
+   },
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "Box",
+    "position": [
+     1,
+     2,
+     3
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Box",
+     "verts": 24,
+     "tris": 12
+    }
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "Box",
+    "translate": [
+     0.1,
+     0,
+     -0.5
+    ],
+    "verbose": true
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "Box",
+     "visible": true,
+     "locked": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      1.1,
+      2.0,
+      2.5
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "vertexCount": 24,
+     "triangleCount": 12
+    }
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "Box",
+    "rotate": [
+     30,
+     45,
+     -10
+    ],
+    "scale_by": [
+     2,
+     1,
+     0.5
+    ],
+    "origin": [
+     0,
+     0.5,
+     0
+    ],
+    "verbose": true
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "Box",
+     "visible": true,
+     "locked": false,
+     "origin": [
+      0.0,
+      0.5,
+      0.0
+     ],
+     "position": [
+      1.1,
+      2.0,
+      2.5
+     ],
+     "rotation": [
+      30.0,
+      45.0,
+      -10.0
+     ],
+     "scale": [
+      2.0,
+      1.0,
+      0.5
+     ],
+     "vertexCount": 24,
+     "triangleCount": 12
+    }
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "Box",
+    "rotation": [
+     10,
+     20,
+     30
+    ],
+    "scale": [
+     1,
+     -1,
+     0
+    ],
+    "translate": [
+     1,
+     1,
+     1
+    ],
+    "verbose": true
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "Box",
+     "visible": true,
+     "locked": false,
+     "origin": [
+      0.0,
+      0.5,
+      0.0
+     ],
+     "position": [
+      2.1,
+      3.0,
+      3.5
+     ],
+     "rotation": [
+      10.0,
+      20.0,
+      30.0
+     ],
+     "scale": [
+      1.0,
+      -1.0,
+      0.0
+     ],
+     "vertexCount": 24,
+     "triangleCount": 12
+    }
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "Box",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "translate": [
+     0,
+     0,
+     1
+    ]
+   },
+   "answer": {
+    "error": "pass either position (absolute) or translate (delta), not both"
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "Box",
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "rotate": [
+     0,
+     0,
+     1
+    ]
+   },
+   "answer": {
+    "error": "pass either rotation (absolute) or rotate (delta), not both"
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "Box",
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "scale_by": [
+     0,
+     0,
+     1
+    ]
+   },
+   "answer": {
+    "error": "pass either scale (absolute) or scale_by (factors), not both"
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "Box"
+   },
+   "answer": {
+    "error": "pass at least one of origin, position, rotation, scale, translate, rotate, scale_by"
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "nope"
+   },
+   "answer": {
+    "error": "pass at least one of origin, position, rotation, scale, translate, rotate, scale_by"
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "nope",
+    "position": [
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "error": "No part 'nope'. Known parts: Base, Box, Roof, Glass, Leaf, Ball, Ring, Ramp, Stück 1, Bush, Box, Box Copy, Roof Copy. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "Box",
+    "position": [
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "error": "position must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "position": [
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "part_transform",
+   "args": {
+    "id_or_name": "Ball",
+    "position": [
+     3,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     45
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Ball",
+     "verts": 117,
+     "tris": 192
+    }
+   }
+  },
+  {
+   "tool": "inspect_part",
+   "args": {
+    "id_or_name": "Box"
+   },
+   "answer": {
+    "value": {
+     "part": {
+      "id": "<id3>",
+      "name": "Box",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.5,
+       0.0
+      ],
+      "position": [
+       2.1,
+       3.0,
+       3.5
+      ],
+      "rotation": [
+       10.0,
+       20.0,
+       30.0
+      ],
+      "scale": [
+       1.0,
+       -1.0,
+       0.0
+      ],
+      "vertexCount": 24,
+      "triangleCount": 12
+     },
+     "meshRange": {
+      "vertexStart": 24,
+      "vertexCount": 24,
+      "indexStart": 36,
+      "indexCount": 36,
+      "faceStart": 6,
+      "faceCount": 6
+     },
+     "localBounds": {
+      "min": [
+       -0.5,
+       -0.5,
+       -0.5
+      ],
+      "max": [
+       0.5,
+       0.5,
+       0.5
+      ],
+      "center": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "size": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "transformMatrix": [
+      0.81379765,
+      0.54383814,
+      -0.2048741,
+      0.0,
+      0.4698463,
+      -0.8231729,
+      -0.31879574,
+      -0.0,
+      0.0,
+      -0.0,
+      0.0,
+      0.0,
+      1.8650768,
+      3.9115865,
+      3.6593978,
+      1.0
+     ],
+     "hasGeometry": true
+    }
+   }
+  },
+  {
+   "tool": "inspect_part",
+   "args": {
+    "id_or_name": "Ball"
+   },
+   "answer": {
+    "value": {
+     "part": {
+      "id": "<id6>",
+      "name": "Ball",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       3.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       45.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 117,
+      "triangleCount": 192
+     },
+     "meshRange": {
+      "vertexStart": 76,
+      "vertexCount": 117,
+      "indexStart": 108,
+      "indexCount": 576,
+      "faceStart": 24,
+      "faceCount": 96
+     },
+     "localBounds": {
+      "min": [
+       -0.5,
+       -0.5,
+       -0.5
+      ],
+      "max": [
+       0.5,
+       0.5,
+       0.5
+      ],
+      "center": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "size": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "transformMatrix": [
+      0.70710677,
+      0.70710677,
+      0.0,
+      0.0,
+      -0.70710677,
+      0.70710677,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      3.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "hasGeometry": true
+    }
+   }
+  },
+  {
+   "tool": "inspect_part",
+   "args": {
+    "id_or_name": "Glass",
+    "include_vertices": true,
+    "include_tex_coords": true,
+    "include_indices": true,
+    "include_face_mapping": true
+   },
+   "answer": {
+    "value": {
+     "part": {
+      "id": "<id4>",
+      "name": "Glass",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 8,
+      "triangleCount": 4
+     },
+     "meshRange": {
+      "vertexStart": 64,
+      "vertexCount": 8,
+      "indexStart": 90,
+      "indexCount": 12,
+      "faceStart": 18,
+      "faceCount": 4
+     },
+     "localBounds": {
+      "min": [
+       -0.5,
+       -0.5,
+       -0.005
+      ],
+      "max": [
+       0.5,
+       0.5,
+       0.005
+      ],
+      "center": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "size": [
+       1.0,
+       1.0,
+       0.01
+      ]
+     },
+     "transformMatrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "vertices": [
+      0.5,
+      -0.5,
+      -0.005,
+      -0.5,
+      -0.5,
+      -0.005,
+      -0.5,
+      0.5,
+      -0.005,
+      0.5,
+      0.5,
+      -0.005,
+      -0.5,
+      -0.5,
+      0.005,
+      0.5,
+      -0.5,
+      0.005,
+      0.5,
+      0.5,
+      0.005,
+      -0.5,
+      0.5,
+      0.005
+     ],
+     "texCoords": [
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "indices": [
+      0,
+      1,
+      2,
+      2,
+      3,
+      0,
+      4,
+      5,
+      6,
+      6,
+      7,
+      4
+     ],
+     "triangleToFaceId": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "hasGeometry": true
+    }
+   }
+  },
+  {
+   "tool": "inspect_part",
+   "args": {
+    "id_or_name": "nope"
+   },
+   "answer": {
+    "error": "No part 'nope'. Known parts: Base, Box, Roof, Glass, Leaf, Ball, Ring, Ramp, Stück 1, Bush, Box, Box Copy, Roof Copy. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "inspect_part",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "set_part_visibility",
+   "args": {
+    "id_or_name": "Roof",
+    "visible": false
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Roof",
+     "verts": 0,
+     "tris": 0
+    }
+   }
+  },
+  {
+   "tool": "set_part_visibility",
+   "args": {
+    "id_or_name": "Roof",
+    "visible": false,
+    "verbose": true
+   },
+   "answer": {
+    "value": {
+     "id": "<id2>",
+     "name": "Roof",
+     "visible": false,
+     "locked": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "vertexCount": 0,
+     "triangleCount": 0
+    }
+   }
+  },
+  {
+   "tool": "list_parts",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "name": "Base",
+      "id": "<id1>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     },
+     {
+      "name": "Box",
+      "id": "<id3>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     },
+     {
+      "name": "Roof",
+      "id": "<id2>",
+      "verts": 0,
+      "tris": 0,
+      "visible": false
+     },
+     {
+      "name": "Glass",
+      "id": "<id4>",
+      "verts": 8,
+      "tris": 4,
+      "visible": true
+     },
+     {
+      "name": "Leaf",
+      "id": "<id5>",
+      "verts": 4,
+      "tris": 2,
+      "visible": true
+     },
+     {
+      "name": "Ball",
+      "id": "<id6>",
+      "verts": 117,
+      "tris": 192,
+      "visible": true
+     },
+     {
+      "name": "Ring",
+      "id": "<id7>",
+      "verts": 153,
+      "tris": 256,
+      "visible": true
+     },
+     {
+      "name": "Ramp",
+      "id": "<id8>",
+      "verts": 18,
+      "tris": 8,
+      "visible": true
+     },
+     {
+      "name": "Stück 1",
+      "id": "<id9>",
+      "verts": 74,
+      "tris": 48,
+      "visible": true
+     },
+     {
+      "name": "Bush",
+      "id": "<id10>",
+      "verts": 16,
+      "tris": 8,
+      "visible": true
+     },
+     {
+      "name": "Box",
+      "id": "<id11>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     },
+     {
+      "name": "Box Copy",
+      "id": "<id13>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     },
+     {
+      "name": "Roof Copy",
+      "id": "<id12>",
+      "verts": 16,
+      "tris": 6,
+      "visible": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "inspect_part",
+   "args": {
+    "id_or_name": "Roof"
+   },
+   "answer": {
+    "value": {
+     "part": {
+      "id": "<id2>",
+      "name": "Roof",
+      "visible": false,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 0,
+      "triangleCount": 0
+     },
+     "meshRange": {
+      "vertexStart": 0,
+      "vertexCount": 0,
+      "indexStart": 0,
+      "indexCount": 0,
+      "faceStart": 12,
+      "faceCount": 6
+     },
+     "localBounds": {
+      "min": [
+       -1.0,
+       -0.75,
+       -0.15
+      ],
+      "max": [
+       1.0,
+       0.75,
+       0.15
+      ],
+      "center": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "size": [
+       2.0,
+       1.5,
+       0.3
+      ]
+     },
+     "transformMatrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "hasGeometry": true
+    }
+   }
+  },
+  {
+   "tool": "get_part",
+   "args": {
+    "id_or_name": "Roof"
+   },
+   "answer": {
+    "value": {
+     "id": "<id2>",
+     "name": "Roof",
+     "visible": false,
+     "locked": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "vertexCount": 0,
+     "triangleCount": 0
+    }
+   }
+  },
+  {
+   "tool": "part_mesh",
+   "args": {
+    "id_or_name": "Roof"
+   },
+   "answer": {
+    "value": {
+     "vertices": {
+      "count": 16,
+      "positions": [
+       0.0,
+       0.75,
+       0.0,
+       1.0,
+       -0.75,
+       -0.15,
+       -1.0,
+       -0.75,
+       -0.15,
+       0.0,
+       0.75,
+       0.0,
+       -1.0,
+       -0.75,
+       0.15,
+       1.0,
+       -0.75,
+       0.15,
+       0.0,
+       0.75,
+       0.0,
+       -1.0,
+       -0.75,
+       -0.15,
+       -1.0,
+       -0.75,
+       0.15,
+       0.0,
+       0.75,
+       0.0,
+       1.0,
+       -0.75,
+       0.15,
+       1.0,
+       -0.75,
+       -0.15,
+       -1.0,
+       -0.75,
+       -0.15,
+       1.0,
+       -0.75,
+       -0.15,
+       1.0,
+       -0.75,
+       0.15,
+       -1.0,
+       -0.75,
+       0.15
+      ]
+     },
+     "edges": {
+      "count": 17,
+      "vertexPairs": [
+       0,
+       1,
+       1,
+       2,
+       0,
+       2,
+       3,
+       4,
+       4,
+       5,
+       3,
+       5,
+       6,
+       7,
+       7,
+       8,
+       6,
+       8,
+       9,
+       10,
+       10,
+       11,
+       9,
+       11,
+       12,
+       13,
+       13,
+       14,
+       12,
+       14,
+       14,
+       15,
+       12,
+       15
+      ]
+     },
+     "faces": [
+      {
+       "faceId": 0,
+       "vertices": [
+        0,
+        1,
+        2
+       ]
+      },
+      {
+       "faceId": 1,
+       "vertices": [
+        3,
+        4,
+        5
+       ]
+      },
+      {
+       "faceId": 2,
+       "vertices": [
+        6,
+        7,
+        8
+       ]
+      },
+      {
+       "faceId": 3,
+       "vertices": [
+        9,
+        10,
+        11
+       ]
+      },
+      {
+       "faceId": 4,
+       "vertices": [
+        12,
+        13,
+        14
+       ]
+      },
+      {
+       "faceId": 5,
+       "vertices": [
+        14,
+        15,
+        12
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 13,
+      "vertices": 518,
+      "triangles": 578,
+      "faces": 330,
+      "materials": 0
+     },
+     "bbox": [
+      [
+       -1.0,
+       -0.75,
+       -0.5
+      ],
+      [
+       3.7071066,
+       4.5950923,
+       3.9212327
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Base",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         1.2232548,
+         3.228081,
+         3.397563
+        ],
+        [
+         2.5068986,
+         4.5950923,
+         3.9212327
+        ]
+       ]
+      },
+      {
+       "name": "Roof",
+       "verts": 16,
+       "faces": 6,
+       "bbox": [
+        [
+         -1.0,
+         -0.75,
+         -0.15
+        ],
+        [
+         1.0,
+         0.75,
+         0.15
+        ]
+       ]
+      },
+      {
+       "name": "Glass",
+       "verts": 8,
+       "faces": 4,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.005
+        ],
+        [
+         0.5,
+         0.5,
+         0.005
+        ]
+       ]
+      },
+      {
+       "name": "Leaf",
+       "verts": 4,
+       "faces": 2,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         0.0
+        ],
+        [
+         0.5,
+         0.5,
+         0.0
+        ]
+       ]
+      },
+      {
+       "name": "Ball",
+       "verts": 117,
+       "faces": 96,
+       "bbox": [
+        [
+         2.2928934,
+         -0.70710677,
+         -0.5
+        ],
+        [
+         3.7071066,
+         0.70710677,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Ring",
+       "verts": 153,
+       "faces": 128,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Ramp",
+       "verts": 18,
+       "faces": 8,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Stück 1",
+       "verts": 74,
+       "faces": 48,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Bush",
+       "verts": 16,
+       "faces": 8,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box Copy",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.4,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.6,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Roof Copy",
+       "verts": 16,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.9,
+         -0.75,
+         -0.15
+        ],
+        [
+         1.1,
+         0.75,
+         0.15
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "inspect_part",
+   "args": {
+    "id_or_name": "Glass"
+   },
+   "answer": {
+    "value": {
+     "part": {
+      "id": "<id4>",
+      "name": "Glass",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 8,
+      "triangleCount": 4
+     },
+     "meshRange": {
+      "vertexStart": 48,
+      "vertexCount": 8,
+      "indexStart": 72,
+      "indexCount": 12,
+      "faceStart": 18,
+      "faceCount": 4
+     },
+     "localBounds": {
+      "min": [
+       -0.5,
+       -0.5,
+       -0.005
+      ],
+      "max": [
+       0.5,
+       0.5,
+       0.005
+      ],
+      "center": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "size": [
+       1.0,
+       1.0,
+       0.01
+      ]
+     },
+     "transformMatrix": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "hasGeometry": true
+    }
+   }
+  },
+  {
+   "tool": "set_part_visibility",
+   "args": {
+    "id_or_name": "Roof",
+    "visible": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Roof",
+     "verts": 16,
+     "tris": 6
+    }
+   }
+  },
+  {
+   "tool": "set_part_visibility",
+   "args": {
+    "id_or_name": "Roof"
+   },
+   "answer": {
+    "error": "Missing required boolean argument: visible"
+   }
+  },
+  {
+   "tool": "set_part_visibility",
+   "args": {
+    "id_or_name": "nope",
+    "visible": true
+   },
+   "answer": {
+    "error": "No part 'nope'. Known parts: Base, Box, Roof, Glass, Leaf, Ball, Ring, Ramp, Stück 1, Bush, Box, Box Copy, Roof Copy. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "select_part",
+   "args": {
+    "id_or_name": "Box"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "select_part",
+   "args": {
+    "id_or_name": "Ball",
+    "additive": true
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "select_part",
+   "args": {
+    "id_or_name": "Box",
+    "additive": true
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 13,
+      "vertices": 518,
+      "triangles": 578,
+      "faces": 330,
+      "materials": 0
+     },
+     "bbox": [
+      [
+       -1.0,
+       -0.75,
+       -0.5
+      ],
+      [
+       3.7071066,
+       4.5950923,
+       3.9212327
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Base",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         1.2232548,
+         3.228081,
+         3.397563
+        ],
+        [
+         2.5068986,
+         4.5950923,
+         3.9212327
+        ]
+       ]
+      },
+      {
+       "name": "Roof",
+       "verts": 16,
+       "faces": 6,
+       "bbox": [
+        [
+         -1.0,
+         -0.75,
+         -0.15
+        ],
+        [
+         1.0,
+         0.75,
+         0.15
+        ]
+       ]
+      },
+      {
+       "name": "Glass",
+       "verts": 8,
+       "faces": 4,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.005
+        ],
+        [
+         0.5,
+         0.5,
+         0.005
+        ]
+       ]
+      },
+      {
+       "name": "Leaf",
+       "verts": 4,
+       "faces": 2,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         0.0
+        ],
+        [
+         0.5,
+         0.5,
+         0.0
+        ]
+       ]
+      },
+      {
+       "name": "Ball",
+       "verts": 117,
+       "faces": 96,
+       "bbox": [
+        [
+         2.2928934,
+         -0.70710677,
+         -0.5
+        ],
+        [
+         3.7071066,
+         0.70710677,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Ring",
+       "verts": 153,
+       "faces": 128,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Ramp",
+       "verts": 18,
+       "faces": 8,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Stück 1",
+       "verts": 74,
+       "faces": 48,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Bush",
+       "verts": 16,
+       "faces": 8,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box Copy",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.4,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.6,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Roof Copy",
+       "verts": 16,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.9,
+         -0.75,
+         -0.15
+        ],
+        [
+         1.1,
+         0.75,
+         0.15
+        ]
+       ]
+      }
+     ],
+     "selection": [
+      "Box",
+      "Ball"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "select_part",
+   "args": {
+    "id_or_name": "Glass"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 13,
+      "vertices": 518,
+      "triangles": 578,
+      "faces": 330,
+      "materials": 0
+     },
+     "bbox": [
+      [
+       -1.0,
+       -0.75,
+       -0.5
+      ],
+      [
+       3.7071066,
+       4.5950923,
+       3.9212327
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Base",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         1.2232548,
+         3.228081,
+         3.397563
+        ],
+        [
+         2.5068986,
+         4.5950923,
+         3.9212327
+        ]
+       ]
+      },
+      {
+       "name": "Roof",
+       "verts": 16,
+       "faces": 6,
+       "bbox": [
+        [
+         -1.0,
+         -0.75,
+         -0.15
+        ],
+        [
+         1.0,
+         0.75,
+         0.15
+        ]
+       ]
+      },
+      {
+       "name": "Glass",
+       "verts": 8,
+       "faces": 4,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.005
+        ],
+        [
+         0.5,
+         0.5,
+         0.005
+        ]
+       ]
+      },
+      {
+       "name": "Leaf",
+       "verts": 4,
+       "faces": 2,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         0.0
+        ],
+        [
+         0.5,
+         0.5,
+         0.0
+        ]
+       ]
+      },
+      {
+       "name": "Ball",
+       "verts": 117,
+       "faces": 96,
+       "bbox": [
+        [
+         2.2928934,
+         -0.70710677,
+         -0.5
+        ],
+        [
+         3.7071066,
+         0.70710677,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Ring",
+       "verts": 153,
+       "faces": 128,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Ramp",
+       "verts": 18,
+       "faces": 8,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Stück 1",
+       "verts": 74,
+       "faces": 48,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Bush",
+       "verts": 16,
+       "faces": 8,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box Copy",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.4,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.6,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Roof Copy",
+       "verts": 16,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.9,
+         -0.75,
+         -0.15
+        ],
+        [
+         1.1,
+         0.75,
+         0.15
+        ]
+       ]
+      }
+     ],
+     "selection": [
+      "Glass"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "select_part",
+   "args": {
+    "id_or_name": "nope"
+   },
+   "answer": {
+    "error": "No part 'nope'. Known parts: Base, Box, Roof, Glass, Leaf, Ball, Ring, Ramp, Stück 1, Bush, Box, Box Copy, Roof Copy. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "select_part",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "delete_part",
+   "args": {
+    "id_or_name": "Glass"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 12,
+      "vertices": 510,
+      "triangles": 574,
+      "faces": 326,
+      "materials": 0
+     },
+     "bbox": [
+      [
+       -1.0,
+       -0.75,
+       -0.5
+      ],
+      [
+       3.7071066,
+       4.5950923,
+       3.9212327
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Base",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         1.2232548,
+         3.228081,
+         3.397563
+        ],
+        [
+         2.5068986,
+         4.5950923,
+         3.9212327
+        ]
+       ]
+      },
+      {
+       "name": "Roof",
+       "verts": 16,
+       "faces": 6,
+       "bbox": [
+        [
+         -1.0,
+         -0.75,
+         -0.15
+        ],
+        [
+         1.0,
+         0.75,
+         0.15
+        ]
+       ]
+      },
+      {
+       "name": "Leaf",
+       "verts": 4,
+       "faces": 2,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         0.0
+        ],
+        [
+         0.5,
+         0.5,
+         0.0
+        ]
+       ]
+      },
+      {
+       "name": "Ball",
+       "verts": 117,
+       "faces": 96,
+       "bbox": [
+        [
+         2.2928934,
+         -0.70710677,
+         -0.5
+        ],
+        [
+         3.7071066,
+         0.70710677,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Ring",
+       "verts": 153,
+       "faces": 128,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Ramp",
+       "verts": 18,
+       "faces": 8,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Stück 1",
+       "verts": 74,
+       "faces": 48,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Bush",
+       "verts": 16,
+       "faces": 8,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box Copy",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.4,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.6,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Roof Copy",
+       "verts": 16,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.9,
+         -0.75,
+         -0.15
+        ],
+        [
+         1.1,
+         0.75,
+         0.15
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "delete_part",
+   "args": {
+    "id_or_name": "Glass"
+   },
+   "answer": {
+    "error": "No part 'Glass'. Known parts: Base, Box, Roof, Leaf, Ball, Ring, Ramp, Stück 1, Bush, Box, Box Copy, Roof Copy. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "delete_part",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 13,
+      "vertices": 518,
+      "triangles": 578,
+      "faces": 330,
+      "materials": 0
+     },
+     "bbox": [
+      [
+       -1.0,
+       -0.75,
+       -0.5
+      ],
+      [
+       3.7071066,
+       4.5950923,
+       3.9212327
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Base",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         1.2232548,
+         3.228081,
+         3.397563
+        ],
+        [
+         2.5068986,
+         4.5950923,
+         3.9212327
+        ]
+       ]
+      },
+      {
+       "name": "Roof",
+       "verts": 16,
+       "faces": 6,
+       "bbox": [
+        [
+         -1.0,
+         -0.75,
+         -0.15
+        ],
+        [
+         1.0,
+         0.75,
+         0.15
+        ]
+       ]
+      },
+      {
+       "name": "Glass",
+       "verts": 8,
+       "faces": 4,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.005
+        ],
+        [
+         0.5,
+         0.5,
+         0.005
+        ]
+       ]
+      },
+      {
+       "name": "Leaf",
+       "verts": 4,
+       "faces": 2,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         0.0
+        ],
+        [
+         0.5,
+         0.5,
+         0.0
+        ]
+       ]
+      },
+      {
+       "name": "Ball",
+       "verts": 117,
+       "faces": 96,
+       "bbox": [
+        [
+         2.2928934,
+         -0.70710677,
+         -0.5
+        ],
+        [
+         3.7071066,
+         0.70710677,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Ring",
+       "verts": 153,
+       "faces": 128,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Ramp",
+       "verts": 18,
+       "faces": 8,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Stück 1",
+       "verts": 74,
+       "faces": 48,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Bush",
+       "verts": 16,
+       "faces": 8,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Box Copy",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.4,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.6,
+         0.5,
+         0.5
+        ]
+       ]
+      },
+      {
+       "name": "Roof Copy",
+       "verts": 16,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.9,
+         -0.75,
+         -0.15
+        ],
+        [
+         1.1,
+         0.75,
+         0.15
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "MODEL "
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "list_parts",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "name": "Base",
+      "id": "<id1>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     },
+     {
+      "name": "Box",
+      "id": "<id3>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     },
+     {
+      "name": "Roof",
+      "id": "<id2>",
+      "verts": 16,
+      "tris": 6,
+      "visible": true
+     },
+     {
+      "name": "Leaf",
+      "id": "<id5>",
+      "verts": 4,
+      "tris": 2,
+      "visible": true
+     },
+     {
+      "name": "Ball",
+      "id": "<id6>",
+      "verts": 117,
+      "tris": 192,
+      "visible": true
+     },
+     {
+      "name": "Ring",
+      "id": "<id7>",
+      "verts": 153,
+      "tris": 256,
+      "visible": true
+     },
+     {
+      "name": "Ramp",
+      "id": "<id8>",
+      "verts": 18,
+      "tris": 8,
+      "visible": true
+     },
+     {
+      "name": "Stück 1",
+      "id": "<id9>",
+      "verts": 74,
+      "tris": 48,
+      "visible": true
+     },
+     {
+      "name": "Bush",
+      "id": "<id10>",
+      "verts": 16,
+      "tris": 8,
+      "visible": true
+     },
+     {
+      "name": "Box",
+      "id": "<id11>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     },
+     {
+      "name": "Box Copy",
+      "id": "<id13>",
+      "verts": 24,
+      "tris": 12,
+      "visible": true
+     },
+     {
+      "name": "Roof Copy",
+      "id": "<id12>",
+      "verts": 16,
+      "tris": 6,
+      "visible": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "inspect_part",
+   "args": {
+    "id_or_name": "Ball"
+   },
+   "answer": {
+    "value": {
+     "part": {
+      "id": "<id6>",
+      "name": "Ball",
+      "visible": true,
+      "locked": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       3.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       45.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "vertexCount": 117,
+      "triangleCount": 192
+     },
+     "meshRange": {
+      "vertexStart": 76,
+      "vertexCount": 117,
+      "indexStart": 108,
+      "indexCount": 576,
+      "faceStart": 24,
+      "faceCount": 96
+     },
+     "localBounds": {
+      "min": [
+       -0.5,
+       -0.5,
+       -0.5
+      ],
+      "max": [
+       0.5,
+       0.5,
+       0.5
+      ],
+      "center": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "size": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "transformMatrix": [
+      0.70710677,
+      0.70710677,
+      0.0,
+      0.0,
+      -0.70710677,
+      0.70710677,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      3.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "hasGeometry": true
+    }
+   }
+  },
+  {
+   "tool": "model_check_winding",
+   "args": {},
+   "answer": {
+    "value": {
+     "status": "warnings",
+     "parts": [
+      {
+       "part": "Base",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 1.0
+      },
+      {
+       "part": "Box",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 1.0
+      },
+      {
+       "part": "Roof",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.3
+      },
+      {
+       "part": "Glass",
+       "faces": 4,
+       "outward": 4,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": false,
+       "signedVolume": 0.0033,
+       "reason": "open_mesh"
+      },
+      {
+       "part": "Leaf",
+       "faces": 2,
+       "outward": 0,
+       "inward": 0,
+       "indeterminate": 2,
+       "mixedWinding": false,
+       "closed": false,
+       "signedVolume": 0.0,
+       "reason": "open_mesh"
+      },
+      {
+       "part": "Ball",
+       "faces": 96,
+       "outward": 96,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.481
+      },
+      {
+       "part": "Ring",
+       "faces": 128,
+       "outward": 0,
+       "inward": 0,
+       "indeterminate": 128,
+       "mixedWinding": false,
+       "closed": false,
+       "signedVolume": 0.0,
+       "reason": "non_manifold"
+      },
+      {
+       "part": "Ramp",
+       "faces": 8,
+       "outward": 8,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.5
+      },
+      {
+       "part": "Stück 1",
+       "faces": 48,
+       "outward": 48,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.75
+      },
+      {
+       "part": "Bush",
+       "faces": 8,
+       "outward": 0,
+       "inward": 0,
+       "indeterminate": 8,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.0,
+       "reason": "zero_volume"
+      },
+      {
+       "part": "Box",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 1.0
+      },
+      {
+       "part": "Box Copy",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 1.0
+      },
+      {
+       "part": "Roof Copy",
+       "faces": 6,
+       "outward": 6,
+       "inward": 0,
+       "indeterminate": 0,
+       "mixedWinding": false,
+       "closed": true,
+       "signedVolume": 0.3
+      }
+     ],
+     "totals": {
+      "parts": 13,
+      "inverted": 0,
+      "degenerate": 0,
+      "contractViolations": 0,
+      "indeterminate": 138
+     },
+     "hints": [
+      "part 'Glass': orientation is informational only (open_mesh) — open or flat geometry has no defined outward side",
+      "part 'Leaf': orientation is informational only (open_mesh) — open or flat geometry has no defined outward side",
+      "part 'Ring': orientation is informational only (non_manifold) — open or flat geometry has no defined outward side",
+      "part 'Bush': orientation is informational only (zero_volume) — open or flat geometry has no defined outward side"
+     ]
+    }
+   }
+  }
+ ]
+}

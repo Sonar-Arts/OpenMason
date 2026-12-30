@@ -1,0 +1,22 @@
+{
+  "id": "core.knowledge.libalex",
+  "summary": "Only with a libalex on this machine",
+  "tools": [
+    {
+      "name": "knowledge_search",
+      "description": "Search this machine's libalex library (project corpora: modelling packs, engine code notes, game-dev references) for cited slices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "What to recall" },
+          "collection": {
+            "type": "string",
+            "description": "Corpus to search (omit = sensible default), e.g. openmason-models, 3d-models, game-development, or a game's own code corpus"
+          },
+          "limit": { "type": "integer", "description": "Max results (default 5)" }
+        },
+        "required": ["query"]
+      }
+    }
+  ]
+}

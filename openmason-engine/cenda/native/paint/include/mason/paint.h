@@ -149,6 +149,25 @@ MP_API mp_object* mp_color_filter_modulate(uint32_t argb);
 /* What is drawn plus its shadow. */
 MP_API mp_object* mp_image_filter_drop_shadow(float dx, float dy, float sigma, uint32_t argb);
 
+/* --- Paragraphs ---------------------------------------------------------------------------------------
+ *
+ * Text that wraps, in several styles, as Skia's text layout does it: shaped, with ligatures, and with the system's
+ * fonts for characters the given ones lack. Read from left to right only. */
+
+/* Regular and bold cuts of one family. */
+MP_API mp_object* mp_fonts_create(const mp_object* const* typefaces, int32_t count);
+typedef struct mp_text_span {
+    const char* utf8;
+    int32_t length;
+    float size;
+    uint32_t argb;       /* unpremultiplied */
+    uint32_t background; /* behind the letters; 0: none */
+    int32_t bold;
+} mp_text_span;
+/* Laid out for `width`; "\n" ends a line. The first span's size is that of a paragraph without text. */
+MP_API mp_object* mp_paragraph_create(const mp_object* fonts, const mp_text_span* spans, int32_t count, float width);
+MP_API float mp_paragraph_height(const mp_object* paragraph);
+
 /* --- Drawing ------------------------------------------------------------------------------------------
  *
  * Immediate: each call draws on the surface now, under its current matrix, clip and layers. Bad arguments
@@ -191,6 +210,8 @@ MP_API void mp_draw_arc(mp_surface* s, float l, float t, float r, float b, float
 MP_API void mp_draw_path(mp_surface* s, const mp_object* path, const mp_paint* paint);
 MP_API void mp_draw_text(mp_surface* s, const char* utf8, int32_t length, float x, float y, const mp_object* font,
                          const mp_paint* paint);
+/* Its top left corner at (x, y). */
+MP_API void mp_draw_paragraph(mp_surface* s, const mp_object* paragraph, float x, float y);
 /* src, dst: l, t, r, b. Sampling never reaches outside src. */
 MP_API void mp_draw_image(mp_surface* s, const mp_object* image, const float src[4], const float dst[4],
                           int32_t sampling, const mp_paint* paint);

@@ -1,0 +1,4138 @@
+{
+ "calls": [
+  {
+   "tool": "project_open",
+   "args": {
+    "project": "T/T.omp",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T.omp",
+     "name": "T",
+     "target": "stonebreak"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{project}/rigged.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T/rigged.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "skin_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "weighted": 48,
+     "bones": 4,
+     "parts": [
+      {
+       "part": "body",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "spine",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "arm_l",
+       "verts": 24,
+       "weighted": 0
+      },
+      {
+       "part": "arm_r",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "spine",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "Head",
+       "verts": 18,
+       "weighted": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "body",
+    "vertices": [
+     0,
+     1,
+     2
+    ]
+   },
+   "answer": {
+    "value": {
+     "part": "body",
+     "verts": 24,
+     "weighted": 24,
+     "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 1,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 2,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "arm_r"
+   },
+   "answer": {
+    "value": {
+     "part": "arm_r",
+     "verts": 24,
+     "weighted": 24,
+     "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "spine",
+        "arm.R"
+       ],
+       "weights": [
+        0.8496,
+        0.1504
+       ]
+      },
+      {
+       "v": 1,
+       "joints": [
+        "spine",
+        "arm.R",
+        "arm.L"
+       ],
+       "weights": [
+        0.6076,
+        0.3351,
+        0.0573
+       ]
+      },
+      {
+       "v": 2,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 3,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 4,
+       "joints": [
+        "spine",
+        "arm.R",
+        "arm.L"
+       ],
+       "weights": [
+        0.6076,
+        0.3351,
+        0.0573
+       ]
+      },
+      {
+       "v": 5,
+       "joints": [
+        "spine",
+        "arm.R"
+       ],
+       "weights": [
+        0.8496,
+        0.1504
+       ]
+      },
+      {
+       "v": 6,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 7,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 8,
+       "joints": [
+        "spine",
+        "arm.R",
+        "arm.L"
+       ],
+       "weights": [
+        0.6076,
+        0.3351,
+        0.0573
+       ]
+      },
+      {
+       "v": 9,
+       "joints": [
+        "spine",
+        "arm.R",
+        "arm.L"
+       ],
+       "weights": [
+        0.6076,
+        0.3351,
+        0.0573
+       ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 11,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 12,
+       "joints": [
+        "spine",
+        "arm.R"
+       ],
+       "weights": [
+        0.8496,
+        0.1504
+       ]
+      },
+      {
+       "v": 13,
+       "joints": [
+        "spine",
+        "arm.R"
+       ],
+       "weights": [
+        0.8496,
+        0.1504
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 16,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 17,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 18,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 19,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 20,
+       "joints": [
+        "spine",
+        "arm.R",
+        "arm.L"
+       ],
+       "weights": [
+        0.6076,
+        0.3351,
+        0.0573
+       ]
+      },
+      {
+       "v": 21,
+       "joints": [
+        "spine",
+        "arm.R"
+       ],
+       "weights": [
+        0.8496,
+        0.1504
+       ]
+      },
+      {
+       "v": 22,
+       "joints": [
+        "spine",
+        "arm.R"
+       ],
+       "weights": [
+        0.8496,
+        0.1504
+       ]
+      },
+      {
+       "v": 23,
+       "joints": [
+        "spine",
+        "arm.R",
+        "arm.L"
+       ],
+       "weights": [
+        0.6076,
+        0.3351,
+        0.0573
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_prune",
+   "args": {
+    "min_weight": 0.4,
+    "parts": [
+     "body"
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "parts": 1,
+     "removed": 0
+    }
+   }
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "body"
+   },
+   "answer": {
+    "value": {
+     "part": "body",
+     "verts": 24,
+     "weighted": 24,
+     "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 1,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 2,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 3,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 4,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 5,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 6,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 7,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 8,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 9,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 11,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 12,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 13,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 16,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 17,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 18,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 19,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 20,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 21,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 22,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 23,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_prune",
+   "args": {
+    "min_weight": "x"
+   },
+   "answer": {
+    "error": "Missing required numeric argument: min_weight"
+   }
+  },
+  {
+   "tool": "skin_normalize",
+   "args": {
+    "parts": [
+     "body",
+     "arm_r"
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "parts": 2,
+     "weighted": 48
+    }
+   }
+  },
+  {
+   "tool": "skin_normalize",
+   "args": {
+    "parts": [
+     "nobody"
+    ]
+   },
+   "answer": {
+    "error": "No part 'nobody'. Did you mean 'body'? Known parts: body, arm_l, arm_r, Head, ghost. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "skin_normalize",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "parts": 4,
+     "weighted": 48
+    }
+   }
+  },
+  {
+   "tool": "skin_set_weights",
+   "args": {
+    "part": "body",
+    "entries": [
+     {
+      "vertex": 0,
+      "joints": [
+       "spine",
+       "arm.L"
+      ],
+      "weights": [
+       0.25,
+       0.75
+      ]
+     },
+     {
+      "vertex": 3,
+      "joints": [
+       "spine",
+       "arm.L"
+      ],
+      "weights": [
+       0.25,
+       0.75
+      ]
+     },
+     {
+      "vertex": 9,
+      "joints": [
+       "spine",
+       "arm.L"
+      ],
+      "weights": [
+       0.25,
+       0.75
+      ]
+     },
+     {
+      "vertex": 1,
+      "joints": [
+       "Head"
+      ],
+      "weights": [
+       1
+      ]
+     },
+     {
+      "vertex": 2,
+      "joints": [
+       "Head"
+      ],
+      "weights": [
+       1
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "body",
+     "vertices": 5,
+     "weighted": 24
+    }
+   }
+  },
+  {
+   "tool": "skin_mirror",
+   "args": {
+    "axis": "X ",
+    "source_sign": 1
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "parts": 4,
+     "written": 12
+    }
+   }
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "body"
+   },
+   "answer": {
+    "value": {
+     "part": "body",
+     "verts": 24,
+     "weighted": 24,
+     "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "arm.L",
+        "spine"
+       ],
+       "weights": [
+        0.75,
+        0.25
+       ]
+      },
+      {
+       "v": 1,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 2,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 3,
+       "joints": [
+        "arm.L",
+        "spine"
+       ],
+       "weights": [
+        0.75,
+        0.25
+       ]
+      },
+      {
+       "v": 4,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 5,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 6,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 7,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 8,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 9,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 11,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 12,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 13,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 16,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 17,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 18,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 19,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 20,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 21,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 22,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 23,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_mirror",
+   "args": {
+    "axis": "x",
+    "source_sign": -1,
+    "parts": [
+     "body"
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "parts": 1,
+     "written": 12
+    }
+   }
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "body"
+   },
+   "answer": {
+    "value": {
+     "part": "body",
+     "verts": 24,
+     "weighted": 24,
+     "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 1,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 2,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 3,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 4,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 5,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 6,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 7,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 8,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 9,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 11,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 12,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 13,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 16,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 17,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 18,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 19,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 20,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 21,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 22,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 23,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_mirror",
+   "args": {
+    "axis": "z",
+    "source_sign": 1,
+    "tolerance": 0.5,
+    "parts": [
+     "body",
+     "Head"
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "parts": 2,
+     "written": 0
+    }
+   }
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "body"
+   },
+   "answer": {
+    "value": {
+     "part": "body",
+     "verts": 24,
+     "weighted": 24,
+     "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 1,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 2,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 3,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 4,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 5,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 6,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 7,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 8,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 9,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 11,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 12,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 13,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 16,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 17,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 18,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 19,
+       "joints": [
+        "arm.R"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 20,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 21,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 22,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 23,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_mirror",
+   "args": {
+    "axis": "w",
+    "source_sign": 1
+   },
+   "answer": {
+    "error": "Unknown axis 'w'. Did you mean 'x'? Valid: x, y, z."
+   }
+  },
+  {
+   "tool": "skin_mirror",
+   "args": {
+    "axis": "y",
+    "source_sign": 0
+   },
+   "answer": {
+    "error": "source_sign must be 1 or -1"
+   }
+  },
+  {
+   "tool": "skin_mirror",
+   "args": {
+    "axis": "y"
+   },
+   "answer": {
+    "error": "Missing required integer argument: source_sign"
+   }
+  },
+  {
+   "tool": "skin_mirror",
+   "args": {
+    "source_sign": 1
+   },
+   "answer": {
+    "error": "Missing required string argument: axis"
+   }
+  },
+  {
+   "tool": "skin_mirror",
+   "args": {
+    "axis": "y",
+    "source_sign": 1,
+    "parts": [
+     "nobody"
+    ]
+   },
+   "answer": {
+    "error": "No part 'nobody'. Did you mean 'body'? Known parts: body, arm_l, arm_r, Head, ghost. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "skin_mirror",
+   "args": {
+    "axis": "y",
+    "source_sign": 1,
+    "tolerance": -1,
+    "parts": [
+     "Head"
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "parts": 1,
+     "written": 0
+    }
+   }
+  },
+  {
+   "tool": "skin_clear",
+   "args": {
+    "part": "arm_r"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "parts": 1,
+     "cleared": 24
+    }
+   }
+  },
+  {
+   "tool": "skin_set_weights",
+   "args": {
+    "part": "arm_l",
+    "entries": [
+     {
+      "vertex": 0,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 1,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 2,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 3,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 4,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 5,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 6,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 7,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 8,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 9,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 10,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 11,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 12,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 13,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 14,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 15,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 16,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 17,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 18,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 19,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 20,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 21,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 22,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     },
+     {
+      "vertex": 23,
+      "joints": [
+       "arm.L",
+       "spine"
+      ],
+      "weights": [
+       2,
+       1
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "arm_l",
+     "vertices": 24,
+     "weighted": 24
+    }
+   }
+  },
+  {
+   "tool": "skin_mirror",
+   "args": {
+    "axis": "x",
+    "source_sign": 1,
+    "tolerance": 1.5
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "parts": 4,
+     "written": 12
+    }
+   }
+  },
+  {
+   "tool": "skin_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "weighted": 60,
+     "bones": 4,
+     "parts": [
+      {
+       "part": "body",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "spine",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "arm_l",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "arm.L",
+        "spine"
+       ]
+      },
+      {
+       "part": "arm_r",
+       "verts": 24,
+       "weighted": 12,
+       "joints": [
+        "arm.R",
+        "spine"
+       ]
+      },
+      {
+       "part": "Head",
+       "verts": 18,
+       "weighted": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "arm_r",
+    "vertices": [
+     0,
+     5,
+     9
+    ]
+   },
+   "answer": {
+    "value": {
+     "part": "arm_r",
+     "verts": 24,
+     "weighted": 12,
+     "vertices": [
+      {
+       "v": 0,
+       "follows_part": true
+      },
+      {
+       "v": 5,
+       "follows_part": true
+      },
+      {
+       "v": 9,
+       "joints": [
+        "arm.R",
+        "spine"
+       ],
+       "weights": [
+        0.6667,
+        0.3333
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 0.9,
+    "joint": "spine",
+    "mode": "add",
+    "strength": 0.4
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "changed": 36
+    }
+   }
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "body"
+   },
+   "answer": {
+    "value": {
+     "part": "body",
+     "verts": 24,
+     "weighted": 24,
+     "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 1,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 2,
+       "joints": [
+        "arm.R",
+        "spine"
+       ],
+       "weights": [
+        0.9036,
+        0.0964
+       ]
+      },
+      {
+       "v": 3,
+       "joints": [
+        "arm.L",
+        "spine"
+       ],
+       "weights": [
+        0.9036,
+        0.0964
+       ]
+      },
+      {
+       "v": 4,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 5,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 6,
+       "joints": [
+        "arm.L",
+        "spine"
+       ],
+       "weights": [
+        0.9036,
+        0.0964
+       ]
+      },
+      {
+       "v": 7,
+       "joints": [
+        "arm.R",
+        "spine"
+       ],
+       "weights": [
+        0.9036,
+        0.0964
+       ]
+      },
+      {
+       "v": 8,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 9,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "arm.R",
+        "spine"
+       ],
+       "weights": [
+        0.9036,
+        0.0964
+       ]
+      },
+      {
+       "v": 11,
+       "joints": [
+        "arm.R",
+        "spine"
+       ],
+       "weights": [
+        0.9036,
+        0.0964
+       ]
+      },
+      {
+       "v": 12,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 13,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "arm.L",
+        "spine"
+       ],
+       "weights": [
+        0.9036,
+        0.0964
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "arm.L",
+        "spine"
+       ],
+       "weights": [
+        0.9036,
+        0.0964
+       ]
+      },
+      {
+       "v": 16,
+       "joints": [
+        "arm.R",
+        "spine"
+       ],
+       "weights": [
+        0.9036,
+        0.0964
+       ]
+      },
+      {
+       "v": 17,
+       "joints": [
+        "arm.L",
+        "spine"
+       ],
+       "weights": [
+        0.9036,
+        0.0964
+       ]
+      },
+      {
+       "v": 18,
+       "joints": [
+        "arm.L",
+        "spine"
+       ],
+       "weights": [
+        0.9036,
+        0.0964
+       ]
+      },
+      {
+       "v": 19,
+       "joints": [
+        "arm.R",
+        "spine"
+       ],
+       "weights": [
+        0.9036,
+        0.0964
+       ]
+      },
+      {
+       "v": 20,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 21,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 22,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 23,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 0.9,
+    "joint": "spine",
+    "mode": "subtract",
+    "strength": 1,
+    "part": "body"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "changed": 12
+    }
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 0.9,
+    "joint": "Head",
+    "mode": "replace",
+    "strength": 0.3
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "changed": 36
+    }
+   }
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "Head"
+   },
+   "answer": {
+    "value": {
+     "part": "Head",
+     "verts": 18,
+     "weighted": 18,
+     "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.9684,
+        0.0316
+       ]
+      },
+      {
+       "v": 1,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.5106,
+        0.4894
+       ]
+      },
+      {
+       "v": 2,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.5074,
+        0.4926
+       ]
+      },
+      {
+       "v": 3,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.9684,
+        0.0316
+       ]
+      },
+      {
+       "v": 4,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.5007,
+        0.4993
+       ]
+      },
+      {
+       "v": 5,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.5038,
+        0.4962
+       ]
+      },
+      {
+       "v": 6,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.9684,
+        0.0316
+       ]
+      },
+      {
+       "v": 7,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.5074,
+        0.4926
+       ]
+      },
+      {
+       "v": 8,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.5007,
+        0.4993
+       ]
+      },
+      {
+       "v": 9,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.9684,
+        0.0316
+       ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.5038,
+        0.4962
+       ]
+      },
+      {
+       "v": 11,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.5106,
+        0.4894
+       ]
+      },
+      {
+       "v": 12,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.5074,
+        0.4926
+       ]
+      },
+      {
+       "v": 13,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.5106,
+        0.4894
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.5038,
+        0.4962
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.5038,
+        0.4962
+       ]
+      },
+      {
+       "v": 16,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.5007,
+        0.4993
+       ]
+      },
+      {
+       "v": 17,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.5074,
+        0.4926
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 1.2,
+    "joint": "arm.L",
+    "mode": "smooth",
+    "strength": 0.4
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "changed": 54
+    }
+   }
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "body"
+   },
+   "answer": {
+    "value": {
+     "part": "body",
+     "verts": 24,
+     "weighted": 24,
+     "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 1,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 2,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "arm.L"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 3,
+       "joints": [
+        "arm.L",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 4,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 5,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 6,
+       "joints": [
+        "arm.L",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 7,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "arm.L"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 8,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 9,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "arm.L"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 11,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "arm.L"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 12,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 13,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "arm.L",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "arm.L",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 16,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "arm.L"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 17,
+       "joints": [
+        "arm.L",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 18,
+       "joints": [
+        "arm.L",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 19,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "arm.L"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 20,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 21,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 22,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 23,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 0.9,
+    "joint": "spine",
+    "mode": "REPLACE ",
+    "strength": 7,
+    "part": "Head"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "changed": 18
+    }
+   }
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "Head"
+   },
+   "answer": {
+    "value": {
+     "part": "Head",
+     "verts": 18,
+     "weighted": 18,
+     "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.9043,
+        0.0957
+       ]
+      },
+      {
+       "v": 1,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.7601,
+        0.2399
+       ]
+      },
+      {
+       "v": 2,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.7668,
+        0.2332
+       ]
+      },
+      {
+       "v": 3,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.9043,
+        0.0957
+       ]
+      },
+      {
+       "v": 4,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.7715,
+        0.2285
+       ]
+      },
+      {
+       "v": 5,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.7708,
+        0.2292
+       ]
+      },
+      {
+       "v": 6,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.9043,
+        0.0957
+       ]
+      },
+      {
+       "v": 7,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.7668,
+        0.2332
+       ]
+      },
+      {
+       "v": 8,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.7715,
+        0.2285
+       ]
+      },
+      {
+       "v": 9,
+       "joints": [
+        "Head",
+        "spine"
+       ],
+       "weights": [
+        0.9043,
+        0.0957
+       ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.7708,
+        0.2292
+       ]
+      },
+      {
+       "v": 11,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.7601,
+        0.2399
+       ]
+      },
+      {
+       "v": 12,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.7668,
+        0.2332
+       ]
+      },
+      {
+       "v": 13,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.7601,
+        0.2399
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.7708,
+        0.2292
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.7708,
+        0.2292
+       ]
+      },
+      {
+       "v": 16,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.7715,
+        0.2285
+       ]
+      },
+      {
+       "v": 17,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.7668,
+        0.2332
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 0.9,
+    "joint": "spine",
+    "mode": "add",
+    "strength": 0.4,
+    "part": "ghost"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "changed": 0
+    }
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     50,
+     0,
+     0
+    ],
+    "radius": 0.9,
+    "joint": "spine",
+    "mode": "add",
+    "strength": 0.4
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "changed": 0
+    }
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 0.9,
+    "joint": "spine",
+    "mode": "add",
+    "strength": 0
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "changed": 0
+    }
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 0,
+    "joint": "spine",
+    "mode": "add",
+    "strength": 0.4
+   },
+   "answer": {
+    "error": "radius must be > 0"
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     1,
+     2
+    ],
+    "radius": 0.9,
+    "joint": "spine",
+    "mode": "add",
+    "strength": 0.4
+   },
+   "answer": {
+    "error": "center must be [x,y,z]"
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     1,
+     2,
+     "x"
+    ],
+    "radius": 0.9,
+    "joint": "spine",
+    "mode": "add",
+    "strength": 0.4
+   },
+   "answer": {
+    "error": "center[2] is not a number"
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 0.9,
+    "joint": "spine",
+    "mode": "ad",
+    "strength": 0.4
+   },
+   "answer": {
+    "error": "Unknown mode 'ad'. Did you mean 'add'? Valid: add, subtract, replace, smooth."
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 0.9,
+    "joint": "spine",
+    "mode": "blur",
+    "strength": 0.4
+   },
+   "answer": {
+    "error": "Unknown mode 'blur'. Valid: add, subtract, replace, smooth."
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 0.9,
+    "joint": "nobody",
+    "mode": "add",
+    "strength": 0.4
+   },
+   "answer": {
+    "error": "No joint 'nobody'. Did you mean 'body'? Known joints: body, arm_l, arm_r, Head, ghost, spine, arm.L, arm.R, hat. (call bone_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 0.9,
+    "joint": "spine",
+    "mode": "add",
+    "strength": 0.4,
+    "part": "nobody"
+   },
+   "answer": {
+    "error": "No part 'nobody'. Did you mean 'body'? Known parts: body, arm_l, arm_r, Head, ghost. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "radius": 0.9,
+    "joint": "spine",
+    "mode": "add",
+    "strength": 0.4
+   },
+   "answer": {
+    "error": "center must be [x,y,z]"
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "joint": "spine",
+    "mode": "add",
+    "strength": 0.4
+   },
+   "answer": {
+    "error": "Missing required numeric argument: radius"
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 0.9,
+    "mode": "add",
+    "strength": 0.4
+   },
+   "answer": {
+    "error": "Missing required string argument: joint"
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 0.9,
+    "joint": "spine",
+    "strength": 0.4
+   },
+   "answer": {
+    "error": "Missing required string argument: mode"
+   }
+  },
+  {
+   "tool": "skin_paint",
+   "args": {
+    "center": [
+     0,
+     1.5,
+     0
+    ],
+    "radius": 0.9,
+    "joint": "spine",
+    "mode": "add"
+   },
+   "answer": {
+    "error": "Missing required numeric argument: strength"
+   }
+  },
+  {
+   "tool": "bone_delete",
+   "args": {
+    "id_or_name": "arm.L"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "skin_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "weighted": 90,
+     "bones": 3,
+     "parts": [
+      {
+       "part": "body",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "spine",
+        "arm.R",
+        "Head",
+        "<id1>"
+       ]
+      },
+      {
+       "part": "arm_l",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "<id1>",
+        "spine"
+       ]
+      },
+      {
+       "part": "arm_r",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "arm_r",
+        "arm.R",
+        "spine",
+        "Head"
+       ]
+      },
+      {
+       "part": "Head",
+       "verts": 18,
+       "weighted": 18,
+       "joints": [
+        "Head",
+        "spine"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "body"
+   },
+   "answer": {
+    "value": {
+     "part": "body",
+     "verts": 24,
+     "weighted": 24,
+     "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 1,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 2,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "<id1>"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 3,
+       "joints": [
+        "<id1>",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 4,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 5,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 6,
+       "joints": [
+        "<id1>",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 7,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "<id1>"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 8,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 9,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "<id1>"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 11,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "<id1>"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 12,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 13,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "<id1>",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "<id1>",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 16,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "<id1>"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 17,
+       "joints": [
+        "<id1>",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 18,
+       "joints": [
+        "<id1>",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 19,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "<id1>"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 20,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 21,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 22,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 23,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "arm_l",
+    "vertices": [
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "part": "arm_l",
+     "verts": 24,
+     "weighted": 24,
+     "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "<id1>",
+        "spine"
+       ],
+       "weights": [
+        0.6667,
+        0.3333
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "{project}/weights.omo",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/T/weights.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{project}/weights.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T/weights.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "skin_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "weighted": 90,
+     "bones": 3,
+     "parts": [
+      {
+       "part": "body",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "spine",
+        "arm.R",
+        "Head",
+        "<id1>"
+       ]
+      },
+      {
+       "part": "arm_l",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "<id1>",
+        "spine"
+       ]
+      },
+      {
+       "part": "arm_r",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "arm_r",
+        "arm.R",
+        "spine",
+        "Head"
+       ]
+      },
+      {
+       "part": "Head",
+       "verts": 18,
+       "weighted": 18,
+       "joints": [
+        "Head",
+        "spine"
+       ]
+      }
+     ]
+    }
+   },
+   "why": "the file is open already: it comes to the front as it is"
+  },
+  {
+   "tool": "skin_get_weights",
+   "args": {
+    "part": "body"
+   },
+   "answer": {
+    "value": {
+     "part": "body",
+     "verts": 24,
+     "weighted": 24,
+     "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 1,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 2,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "<id1>"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 3,
+       "joints": [
+        "<id1>",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 4,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 5,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 6,
+       "joints": [
+        "<id1>",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 7,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "<id1>"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 8,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 9,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "<id1>"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 11,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "<id1>"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 12,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 13,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "<id1>",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "<id1>",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 16,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "<id1>"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 17,
+       "joints": [
+        "<id1>",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 18,
+       "joints": [
+        "<id1>",
+        "spine",
+        "Head",
+        "arm.R"
+       ],
+       "weights": [
+        0.7487,
+        0.1281,
+        0.0677,
+        0.0555
+       ]
+      },
+      {
+       "v": 19,
+       "joints": [
+        "arm.R",
+        "spine",
+        "Head",
+        "<id1>"
+       ],
+       "weights": [
+        0.7598,
+        0.1402,
+        0.0667,
+        0.0333
+       ]
+      },
+      {
+       "v": 20,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 21,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 22,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 23,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      }
+     ]
+    }
+   },
+   "why": "the file is open already: it comes to the front as it is"
+  },
+  {
+   "tool": "skin_clear",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "parts": 4,
+     "cleared": 90
+    }
+   },
+   "why": "the file is open already: it comes to the front as it is"
+  },
+  {
+   "tool": "skin_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "weighted": 0,
+     "bones": 3,
+     "parts": [
+      {
+       "part": "body",
+       "verts": 24,
+       "weighted": 0
+      },
+      {
+       "part": "arm_l",
+       "verts": 24,
+       "weighted": 0
+      },
+      {
+       "part": "arm_r",
+       "verts": 24,
+       "weighted": 0
+      },
+      {
+       "part": "Head",
+       "verts": 18,
+       "weighted": 0
+      }
+     ]
+    }
+   },
+   "why": "the file is open already: it comes to the front as it is"
+  }
+ ]
+}

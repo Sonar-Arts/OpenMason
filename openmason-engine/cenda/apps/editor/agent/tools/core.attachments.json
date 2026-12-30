@@ -1,0 +1,198 @@
+{
+  "id": "core.attachments",
+  "summary": "Sockets (attachment points) on the model",
+  "tools": [
+    {
+      "name": "attach_list",
+      "description": "List every attachment point (socket) with id, name, host part binding, and its rest-pose-model-space position, rotation (Euler degrees), and scale. The scale is applied to the model attached to the socket at runtime.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "attach_get",
+      "description": "Get a single attachment point (socket) by id or name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Socket id or name"
+          }
+        },
+        "required": [
+          "id_or_name"
+        ]
+      }
+    },
+    {
+      "name": "attach_create",
+      "description": "Create a new attachment point (socket) — a named frame where another model mounts at runtime, following the host part through animation. parent_part (id or name) binds the socket to a part; omit it for a model-root socket. position/rotation are in rest-pose model space (position defaults to the host part's pivot, else origin); rotation is Euler degrees (XYZ), default zero. scale defaults to [1,1,1] and scales the ATTACHED model (e.g. [0.5,0.5,0.5] shrinks an accessory to half size).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Socket name — the runtime lookup key (e.g. \"face\")"
+          },
+          "parent_part": {
+            "type": "string",
+            "description": "Host part id or name (omit for a model-root socket)"
+          },
+          "position": {
+            "type": "array",
+            "description": "Position [x,y,z] in rest-pose model space",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "rotation": {
+            "type": "array",
+            "description": "Euler degrees [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "scale": {
+            "type": "array",
+            "description": "Scale [x,y,z] applied to the attached model",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "attach_delete",
+      "description": "Remove an attachment point (socket).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Socket id or name"
+          }
+        },
+        "required": [
+          "id_or_name"
+        ]
+      }
+    },
+    {
+      "name": "attach_rename",
+      "description": "Rename an attachment point. Note the name is the runtime lookup key — in-game attachment calls reference sockets by name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Socket id or current name"
+          },
+          "new_name": {
+            "type": "string",
+            "description": "New socket name"
+          }
+        },
+        "required": [
+          "id_or_name",
+          "new_name"
+        ]
+      }
+    },
+    {
+      "name": "attach_set_transform",
+      "description": "Set transform components of an attachment point. Any of position/rotation/scale may be omitted to keep its current value. position is rest-pose model space, rotation is Euler degrees (XYZ), scale multiplies the attached model's size ([1,1,1] = unchanged).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Socket id or name"
+          },
+          "position": {
+            "type": "array",
+            "description": "Position [x,y,z] in rest-pose model space",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "rotation": {
+            "type": "array",
+            "description": "Euler degrees [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "scale": {
+            "type": "array",
+            "description": "Scale [x,y,z] applied to the attached model",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "id_or_name"
+        ]
+      }
+    },
+    {
+      "name": "attach_set_parent",
+      "description": "Re-bind an attachment point to a host part (id or name). Pass an empty/omitted parent_part to bind it to the model root. The binding controls which part the socket follows through animation at runtime; it does not move the socket.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Socket id or name"
+          },
+          "parent_part": {
+            "type": "string",
+            "description": "Host part id or name (empty/omit for model root)"
+          }
+        },
+        "required": [
+          "id_or_name"
+        ]
+      }
+    },
+    {
+      "name": "attach_select",
+      "description": "Set the currently-selected attachment point. Pass an empty/omitted id_or_name to clear selection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Socket id or name (empty/omit clears selection)"
+          }
+        }
+      }
+    },
+    {
+      "name": "attach_clear",
+      "description": "Remove every attachment point from the model.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

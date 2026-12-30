@@ -1,0 +1,2522 @@
+{
+ "calls": [
+  {
+   "tool": "bone_list",
+   "args": {},
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "bone_create",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: name"
+   }
+  },
+  {
+   "tool": "bone_create",
+   "args": {
+    "name": "x",
+    "origin": [
+     1,
+     2
+    ]
+   },
+   "answer": {
+    "error": "origin must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "project_open",
+   "args": {
+    "project": "T/T.omp",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T.omp",
+     "name": "T",
+     "target": "stonebreak"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{project}/parts.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T/parts.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "bone_list",
+   "args": {},
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "bone_get",
+   "args": {
+    "id_or_name": "spine"
+   },
+   "answer": {
+    "value": null
+   }
+  },
+  {
+   "tool": "bone_get",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "bone_get",
+   "args": {
+    "id_or_name": "  "
+   },
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "bone_get",
+   "args": {
+    "id_or_name": 3
+   },
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "bone_create",
+   "args": {
+    "name": "spine",
+    "origin": [
+     0,
+     0.25,
+     0
+    ],
+    "endpoint": [
+     0,
+     1.5,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id1>",
+     "name": "spine",
+     "root": true,
+     "origin": [
+      0.0,
+      0.25,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "endpoint": [
+      0.0,
+      1.5,
+      0.0
+     ],
+     "headWorld": [
+      0.0,
+      0.25,
+      0.0
+     ],
+     "tailWorld": [
+      0.0,
+      1.75,
+      0.0
+     ]
+    }
+   },
+   "keep": {
+    "spine": "id"
+   }
+  },
+  {
+   "tool": "bone_create",
+   "args": {
+    "name": "arm.L",
+    "parent_bone_id": "spine",
+    "position": [
+     0.4,
+     -0.1,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     -80
+    ],
+    "endpoint": [
+     0,
+     0.8,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id2>",
+     "name": "arm.L",
+     "parentBoneId": "<id1>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.4,
+      -0.1,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      -80.0
+     ],
+     "endpoint": [
+      0.0,
+      0.8,
+      0.0
+     ],
+     "headWorld": [
+      0.4,
+      1.65,
+      0.0
+     ],
+     "tailWorld": [
+      1.1878462,
+      1.7889185,
+      0.0
+     ]
+    }
+   },
+   "keep": {
+    "arm": "id"
+   }
+  },
+  {
+   "tool": "bone_create",
+   "args": {
+    "name": "hand",
+    "parent_bone_id": "$arm",
+    "rotation": [
+     10,
+     20.5,
+     -30
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "hand",
+     "parentBoneId": "<id2>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      10.0,
+      20.5,
+      -30.0
+     ],
+     "endpoint": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "headWorld": [
+      1.1878462,
+      1.7889185,
+      0.0
+     ],
+     "tailWorld": [
+      2.139028,
+      1.4810766,
+      -0.022059739
+     ]
+    }
+   },
+   "keep": {
+    "hand": "id"
+   }
+  },
+  {
+   "tool": "bone_create",
+   "args": {
+    "name": "root2",
+    "parent_bone_id": "  "
+   },
+   "answer": {
+    "value": {
+     "id": "<id4>",
+     "name": "root2",
+     "root": true,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "endpoint": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "headWorld": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "tailWorld": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_create",
+   "args": {
+    "name": "hat",
+    "parent_bone_id": "Head",
+    "position": [
+     0,
+     0.3,
+     0
+    ],
+    "endpoint": [
+     0,
+     0.2,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "hat",
+     "parentBoneId": "<id6>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.3,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "endpoint": [
+      0.0,
+      0.2,
+      0.0
+     ],
+     "headWorld": [
+      0.0,
+      2.2969615,
+      0.13472964
+     ],
+     "tailWorld": [
+      0.0,
+      2.4939232,
+      0.16945927
+     ]
+    }
+   },
+   "keep": {
+    "hat": "id"
+   }
+  },
+  {
+   "tool": "bone_create",
+   "args": {
+    "name": "bad",
+    "parent_bone_id": "nobody"
+   },
+   "answer": {
+    "error": "Parent not found (no bone or part named): nobody"
+   }
+  },
+  {
+   "tool": "bone_create",
+   "args": {
+    "name": "bad",
+    "parent_bone_id": "SPINE"
+   },
+   "answer": {
+    "error": "Parent not found (no bone or part named): SPINE"
+   }
+  },
+  {
+   "tool": "bone_create",
+   "args": {
+    "name": "bad",
+    "endpoint": "up"
+   },
+   "answer": {
+    "error": "endpoint must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "bone_create",
+   "args": {
+    "name": "bad",
+    "position": [
+     1,
+     "a",
+     2
+    ]
+   },
+   "answer": {
+    "error": "position must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "bone_create",
+   "args": {
+    "name": "spine",
+    "position": [
+     1000000000.0,
+     1e-09,
+     0.1
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id7>",
+     "name": "spine",
+     "root": true,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      1000000000.0,
+      1e-09,
+      0.1
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "endpoint": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "headWorld": [
+      1000000000.0,
+      1e-09,
+      0.1
+     ],
+     "tailWorld": [
+      1000000000.0,
+      1.0,
+      0.1
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "spine",
+      "root": true,
+      "origin": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.5,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "tailWorld": [
+       0.0,
+       1.75,
+       0.0
+      ]
+     },
+     {
+      "id": "<id2>",
+      "name": "arm.L",
+      "parentBoneId": "<id1>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.4,
+       -0.1,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       -80.0
+      ],
+      "endpoint": [
+       0.0,
+       0.8,
+       0.0
+      ],
+      "headWorld": [
+       0.4,
+       1.65,
+       0.0
+      ],
+      "tailWorld": [
+       1.1878462,
+       1.7889185,
+       0.0
+      ]
+     },
+     {
+      "id": "<id3>",
+      "name": "hand",
+      "parentBoneId": "<id2>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       10.0,
+       20.5,
+       -30.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       1.1878462,
+       1.7889185,
+       0.0
+      ],
+      "tailWorld": [
+       2.139028,
+       1.4810766,
+       -0.022059739
+      ]
+     },
+     {
+      "id": "<id4>",
+      "name": "root2",
+      "root": true,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "tailWorld": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     {
+      "id": "<id5>",
+      "name": "hat",
+      "parentBoneId": "<id6>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.3,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       0.2,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       2.2969615,
+       0.13472964
+      ],
+      "tailWorld": [
+       0.0,
+       2.4939232,
+       0.16945927
+      ]
+     },
+     {
+      "id": "<id7>",
+      "name": "spine",
+      "root": true,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       1000000000.0,
+       1e-09,
+       0.1
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       1000000000.0,
+       1e-09,
+       0.1
+      ],
+      "tailWorld": [
+       1000000000.0,
+       1.0,
+       0.1
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "bone_get",
+   "args": {
+    "id_or_name": "$hand"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "hand",
+     "parentBoneId": "<id2>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      10.0,
+      20.5,
+      -30.0
+     ],
+     "endpoint": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "headWorld": [
+      1.1878462,
+      1.7889185,
+      0.0
+     ],
+     "tailWorld": [
+      2.139028,
+      1.4810766,
+      -0.022059739
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_get",
+   "args": {
+    "id_or_name": "Spine"
+   },
+   "answer": {
+    "value": null
+   }
+  },
+  {
+   "tool": "bone_get",
+   "args": {
+    "id_or_name": "hat"
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "hat",
+     "parentBoneId": "<id6>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.3,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "endpoint": [
+      0.0,
+      0.2,
+      0.0
+     ],
+     "headWorld": [
+      0.0,
+      2.2969615,
+      0.13472964
+     ],
+     "tailWorld": [
+      0.0,
+      2.4939232,
+      0.16945927
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_rename",
+   "args": {
+    "id_or_name": "hand",
+    "new_name": "hand.L"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "hand.L",
+     "parentBoneId": "<id2>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      10.0,
+      20.5,
+      -30.0
+     ],
+     "endpoint": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "headWorld": [
+      1.1878462,
+      1.7889185,
+      0.0
+     ],
+     "tailWorld": [
+      2.139028,
+      1.4810766,
+      -0.022059739
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_rename",
+   "args": {
+    "id_or_name": "nobody",
+    "new_name": "x"
+   },
+   "answer": {
+    "value": null
+   }
+  },
+  {
+   "tool": "bone_rename",
+   "args": {
+    "id_or_name": "hand.L"
+   },
+   "answer": {
+    "error": "Missing required string argument: new_name"
+   }
+  },
+  {
+   "tool": "bone_rename",
+   "args": {
+    "id_or_name": "hand.L",
+    "new_name": " two words "
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": " two words ",
+     "parentBoneId": "<id2>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      10.0,
+      20.5,
+      -30.0
+     ],
+     "endpoint": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "headWorld": [
+      1.1878462,
+      1.7889185,
+      0.0
+     ],
+     "tailWorld": [
+      2.139028,
+      1.4810766,
+      -0.022059739
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_rename",
+   "args": {
+    "id_or_name": "$hand",
+    "new_name": "hand.L"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "hand.L",
+     "parentBoneId": "<id2>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      10.0,
+      20.5,
+      -30.0
+     ],
+     "endpoint": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "headWorld": [
+      1.1878462,
+      1.7889185,
+      0.0
+     ],
+     "tailWorld": [
+      2.139028,
+      1.4810766,
+      -0.022059739
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_set_transform",
+   "args": {
+    "id_or_name": "arm.L",
+    "rotation": [
+     5,
+     0,
+     -70
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id2>",
+     "name": "arm.L",
+     "parentBoneId": "<id1>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.4,
+      -0.1,
+      0.0
+     ],
+     "rotation": [
+      5.0,
+      0.0,
+      -70.0
+     ],
+     "endpoint": [
+      0.0,
+      0.8,
+      0.0
+     ],
+     "headWorld": [
+      0.4,
+      1.65,
+      0.0
+     ],
+     "tailWorld": [
+      1.1517541,
+      1.9225749,
+      0.023847217
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_get",
+   "args": {
+    "id_or_name": "hand.L"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "hand.L",
+     "parentBoneId": "<id2>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      10.0,
+      20.5,
+      -30.0
+     ],
+     "endpoint": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "headWorld": [
+      1.1517541,
+      1.9225749,
+      0.023847217
+     ],
+     "tailWorld": [
+      2.1419415,
+      1.7870286,
+      -0.01015556
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_set_transform",
+   "args": {
+    "id_or_name": "arm.L"
+   },
+   "answer": {
+    "value": {
+     "id": "<id2>",
+     "name": "arm.L",
+     "parentBoneId": "<id1>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.4,
+      -0.1,
+      0.0
+     ],
+     "rotation": [
+      5.0,
+      0.0,
+      -70.0
+     ],
+     "endpoint": [
+      0.0,
+      0.8,
+      0.0
+     ],
+     "headWorld": [
+      0.4,
+      1.65,
+      0.0
+     ],
+     "tailWorld": [
+      1.1517541,
+      1.9225749,
+      0.023847217
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_set_transform",
+   "args": {
+    "id_or_name": "arm.L",
+    "origin": [
+     0.1,
+     0,
+     0
+    ],
+    "position": [
+     0.3,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     -60
+    ],
+    "endpoint": [
+     0,
+     0.7,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id2>",
+     "name": "arm.L",
+     "parentBoneId": "<id1>",
+     "root": false,
+     "origin": [
+      0.1,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.3,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      -60.0
+     ],
+     "endpoint": [
+      0.0,
+      0.7,
+      0.0
+     ],
+     "headWorld": [
+      0.4,
+      1.75,
+      0.0
+     ],
+     "tailWorld": [
+      1.0062178,
+      2.1,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_set_transform",
+   "args": {
+    "id_or_name": "nobody",
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "value": null
+   }
+  },
+  {
+   "tool": "bone_set_transform",
+   "args": {
+    "id_or_name": "arm.L",
+    "endpoint": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "answer": {
+    "error": "endpoint must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "bone_set_transform",
+   "args": {
+    "origin": [
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "bone_set_parent",
+   "args": {
+    "id_or_name": "arm.L",
+    "parent_id_or_name": "arm.L"
+   },
+   "answer": {
+    "error": "A bone cannot be its own parent"
+   }
+  },
+  {
+   "tool": "bone_set_parent",
+   "args": {
+    "id_or_name": "spine",
+    "parent_id_or_name": "hand.L"
+   },
+   "answer": {
+    "error": "Refusing to parent 'spine' under its own descendant"
+   }
+  },
+  {
+   "tool": "bone_set_parent",
+   "args": {
+    "id_or_name": "hand.L",
+    "parent_id_or_name": "nobody"
+   },
+   "answer": {
+    "error": "Parent not found (no bone or part named): nobody"
+   }
+  },
+  {
+   "tool": "bone_set_parent",
+   "args": {
+    "id_or_name": "nobody",
+    "parent_id_or_name": "nobody"
+   },
+   "answer": {
+    "value": null
+   }
+  },
+  {
+   "tool": "bone_set_parent",
+   "args": {
+    "id_or_name": "hand.L",
+    "parent_id_or_name": "body"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "hand.L",
+     "parentBoneId": "<id8>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      10.0,
+      20.5,
+      -30.0
+     ],
+     "endpoint": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "headWorld": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "tailWorld": [
+      0.4683361,
+      2.3249125,
+      -0.011029869
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_set_parent",
+   "args": {
+    "id_or_name": "hand.L"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "hand.L",
+     "root": true,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      10.0,
+      20.5,
+      -30.0
+     ],
+     "endpoint": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "headWorld": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "tailWorld": [
+      0.4683361,
+      0.883275,
+      -0.022059739
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_set_parent",
+   "args": {
+    "id_or_name": "hand.L",
+    "parent_id_or_name": "arm.L"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "hand.L",
+     "parentBoneId": "<id2>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      10.0,
+      20.5,
+      -30.0
+     ],
+     "endpoint": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "headWorld": [
+      1.0062178,
+      2.1,
+      0.0
+     ],
+     "tailWorld": [
+      2.0053244,
+      2.1360464,
+      -0.022059739
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_set_parent",
+   "args": {
+    "id_or_name": "hat",
+    "parent_id_or_name": "ghost"
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "hat",
+     "parentBoneId": "<id9>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.3,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "endpoint": [
+      0.0,
+      0.2,
+      0.0
+     ],
+     "headWorld": [
+      0.0,
+      1.5,
+      0.2
+     ],
+     "tailWorld": [
+      0.0,
+      1.7,
+      0.2
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_bind_part",
+   "args": {
+    "part": "arm_l",
+    "bone": "arm.L"
+   },
+   "answer": {
+    "value": {
+     "partId": "<id10>",
+     "partName": "arm_l",
+     "boneId": "<id2>",
+     "boneName": "arm.L"
+    }
+   }
+  },
+  {
+   "tool": "bone_bind_part",
+   "args": {
+    "part": "arm_l",
+    "bone": "arm.L"
+   },
+   "answer": {
+    "value": {
+     "partId": "<id10>",
+     "partName": "arm_l",
+     "boneId": "<id2>",
+     "boneName": "arm.L"
+    }
+   }
+  },
+  {
+   "tool": "bone_bind_part",
+   "args": {
+    "part": "nobody",
+    "bone": "arm.L"
+   },
+   "answer": {
+    "error": "Part not found: nobody"
+   }
+  },
+  {
+   "tool": "bone_bind_part",
+   "args": {
+    "part": "arm_l",
+    "bone": "nobody"
+   },
+   "answer": {
+    "error": "Bone not found: nobody"
+   }
+  },
+  {
+   "tool": "bone_bind_part",
+   "args": {
+    "part": "ghost",
+    "bone": "hat"
+   },
+   "answer": {
+    "error": "Refusing to bind part 'ghost' to a bone that hangs under it (cycle)"
+   }
+  },
+  {
+   "tool": "bone_bind_part",
+   "args": {
+    "part": "arm_l"
+   },
+   "answer": {
+    "error": "Missing required string argument: bone"
+   }
+  },
+  {
+   "tool": "bone_bind_part",
+   "args": {
+    "bone": "hat"
+   },
+   "answer": {
+    "error": "Missing required string argument: part"
+   }
+  },
+  {
+   "tool": "bone_create",
+   "args": {
+    "name": "below",
+    "parent_bone_id": "arm_l"
+   },
+   "answer": {
+    "value": {
+     "id": "<id11>",
+     "name": "below",
+     "parentBoneId": "<id10>",
+     "root": false,
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "endpoint": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "headWorld": [
+      2.4204483,
+      2.0504808,
+      0.0
+     ],
+     "tailWorld": [
+      3.2864738,
+      2.5504808,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_bind_part",
+   "args": {
+    "part": "arm_l",
+    "bone": "below"
+   },
+   "answer": {
+    "error": "Refusing to bind part 'arm_l' to a bone that hangs under it (cycle)"
+   }
+  },
+  {
+   "tool": "bone_set_parent",
+   "args": {
+    "id_or_name": "arm.L",
+    "parent_id_or_name": "below"
+   },
+   "answer": {
+    "error": "Refusing to parent 'arm.L' under its own descendant"
+   }
+  },
+  {
+   "tool": "attach_create",
+   "args": {
+    "name": "at the arm",
+    "parent_part": "arm_l"
+   },
+   "answer": {
+    "value": {
+     "id": "<id12>",
+     "name": "at the arm",
+     "parentPartId": "<id10>",
+     "parentPartName": "arm_l",
+     "modelRoot": false,
+     "position": [
+      2.4204483,
+      2.0504808,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_select",
+   "args": {
+    "id_or_name": "arm.L"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "bone_select",
+   "args": {
+    "id_or_name": "nobody"
+   },
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "tool": "bone_select",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "bone_select",
+   "args": {
+    "id_or_name": ""
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "bone_select",
+   "args": {
+    "id_or_name": "$hat"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "bone_delete",
+   "args": {
+    "id_or_name": "nobody"
+   },
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "tool": "bone_delete",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "bone_delete",
+   "args": {
+    "id_or_name": "arm.L"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "bone_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "spine",
+      "root": true,
+      "origin": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.5,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "tailWorld": [
+       0.0,
+       1.75,
+       0.0
+      ]
+     },
+     {
+      "id": "<id3>",
+      "name": "hand.L",
+      "root": true,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       10.0,
+       20.5,
+       -30.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "tailWorld": [
+       0.4683361,
+       0.883275,
+       -0.022059739
+      ]
+     },
+     {
+      "id": "<id4>",
+      "name": "root2",
+      "root": true,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "tailWorld": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     {
+      "id": "<id5>",
+      "name": "hat",
+      "parentBoneId": "<id9>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.3,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       0.2,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       1.5,
+       0.2
+      ],
+      "tailWorld": [
+       0.0,
+       1.7,
+       0.2
+      ]
+     },
+     {
+      "id": "<id7>",
+      "name": "spine",
+      "root": true,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       1000000000.0,
+       1e-09,
+       0.1
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       1000000000.0,
+       1e-09,
+       0.1
+      ],
+      "tailWorld": [
+       1000000000.0,
+       1.0,
+       0.1
+      ]
+     },
+     {
+      "id": "<id11>",
+      "name": "below",
+      "parentBoneId": "<id10>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       0.75,
+       1.2,
+       0.0
+      ],
+      "tailWorld": [
+       0.75,
+       2.2,
+       0.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "attach_create",
+   "args": {
+    "name": "after it went",
+    "parent_part": "arm_l"
+   },
+   "answer": {
+    "value": {
+     "id": "<id13>",
+     "name": "after it went",
+     "parentPartId": "<id10>",
+     "parentPartName": "arm_l",
+     "modelRoot": false,
+     "position": [
+      0.75,
+      1.2,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "bone_delete",
+   "args": {
+    "id_or_name": "$hat"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "bone_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "spine",
+      "root": true,
+      "origin": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.5,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "tailWorld": [
+       0.0,
+       1.75,
+       0.0
+      ]
+     },
+     {
+      "id": "<id3>",
+      "name": "hand.L",
+      "root": true,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       10.0,
+       20.5,
+       -30.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "tailWorld": [
+       0.4683361,
+       0.883275,
+       -0.022059739
+      ]
+     },
+     {
+      "id": "<id4>",
+      "name": "root2",
+      "root": true,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "tailWorld": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     {
+      "id": "<id7>",
+      "name": "spine",
+      "root": true,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       1000000000.0,
+       1e-09,
+       0.1
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       1000000000.0,
+       1e-09,
+       0.1
+      ],
+      "tailWorld": [
+       1000000000.0,
+       1.0,
+       0.1
+      ]
+     },
+     {
+      "id": "<id11>",
+      "name": "below",
+      "parentBoneId": "<id10>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       0.75,
+       1.2,
+       0.0
+      ],
+      "tailWorld": [
+       0.75,
+       2.2,
+       0.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "{project}/out.omo",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/T/out.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{project}/out.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T/out.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "bone_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "spine",
+      "root": true,
+      "origin": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.5,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "tailWorld": [
+       0.0,
+       1.75,
+       0.0
+      ]
+     },
+     {
+      "id": "<id3>",
+      "name": "hand.L",
+      "root": true,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       10.0,
+       20.5,
+       -30.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "tailWorld": [
+       0.4683361,
+       0.883275,
+       -0.022059739
+      ]
+     },
+     {
+      "id": "<id4>",
+      "name": "root2",
+      "root": true,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "tailWorld": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     {
+      "id": "<id7>",
+      "name": "spine",
+      "root": true,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       1000000000.0,
+       1e-09,
+       0.1
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       1000000000.0,
+       1e-09,
+       0.1
+      ],
+      "tailWorld": [
+       1000000000.0,
+       1.0,
+       0.1
+      ]
+     },
+     {
+      "id": "<id11>",
+      "name": "below",
+      "parentBoneId": "<id10>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "headWorld": [
+       0.75,
+       1.2,
+       0.0
+      ],
+      "tailWorld": [
+       0.75,
+       2.2,
+       0.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "bone_clear",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "bone_clear",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "bone_list",
+   "args": {},
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "{project}/out.omo",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/T/out.omo",
+     "root": "project",
+     "overwritten": true,
+     "promptedUser": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{project}/rigged.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T/rigged.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "bone_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id14>",
+      "name": "spine",
+      "root": true,
+      "origin": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       1.5,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       0.25,
+       0.0
+      ],
+      "tailWorld": [
+       0.0,
+       1.75,
+       0.0
+      ]
+     },
+     {
+      "id": "<id15>",
+      "name": "arm.L",
+      "parentBoneId": "<id14>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.4,
+       -0.1,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       -80.0
+      ],
+      "endpoint": [
+       0.0,
+       0.8,
+       0.0
+      ],
+      "headWorld": [
+       0.4,
+       1.65,
+       0.0
+      ],
+      "tailWorld": [
+       1.1878462,
+       1.7889185,
+       0.0
+      ]
+     },
+     {
+      "id": "<id16>",
+      "name": "arm.R",
+      "parentBoneId": "<id14>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       -0.4,
+       -0.1,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       80.0
+      ],
+      "endpoint": [
+       0.0,
+       0.8,
+       0.0
+      ],
+      "headWorld": [
+       -0.4,
+       1.65,
+       0.0
+      ],
+      "tailWorld": [
+       -1.1878462,
+       1.7889185,
+       0.0
+      ]
+     },
+     {
+      "id": "<id17>",
+      "name": "hat",
+      "parentBoneId": "<id6>",
+      "root": false,
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "position": [
+       0.0,
+       0.3,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "endpoint": [
+       0.0,
+       0.2,
+       0.0
+      ],
+      "headWorld": [
+       0.0,
+       2.2969615,
+       0.13472964
+      ],
+      "tailWorld": [
+       0.0,
+       2.4939232,
+       0.16945927
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

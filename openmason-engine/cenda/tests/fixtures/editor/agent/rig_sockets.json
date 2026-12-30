@@ -1,0 +1,1205 @@
+{
+ "calls": [
+  {
+   "tool": "attach_list",
+   "args": {},
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "attach_create",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: name"
+   }
+  },
+  {
+   "tool": "project_open",
+   "args": {
+    "project": "T/T.omp",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T.omp",
+     "name": "T",
+     "target": "stonebreak"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{project}/parts.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T/parts.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "attach_list",
+   "args": {},
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "attach_get",
+   "args": {
+    "id_or_name": "face"
+   },
+   "answer": {
+    "value": null
+   }
+  },
+  {
+   "tool": "attach_get",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "attach_create",
+   "args": {
+    "name": "Face",
+    "parent_part": "Head"
+   },
+   "answer": {
+    "value": {
+     "id": "<id1>",
+     "name": "Face",
+     "parentPartId": "<id2>",
+     "parentPartName": "Head",
+     "modelRoot": false,
+     "position": [
+      0.0,
+      2.0015192,
+      0.08263518
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "keep": {
+    "face": "id"
+   }
+  },
+  {
+   "tool": "attach_create",
+   "args": {
+    "name": "Hand",
+    "parent_part": "arm_l",
+    "position": [
+     0.1,
+     0.2,
+     0.3
+    ],
+    "rotation": [
+     10,
+     20,
+     30
+    ],
+    "scale": [
+     0.5,
+     0.5,
+     2
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "Hand",
+     "parentPartId": "<id4>",
+     "parentPartName": "arm_l",
+     "modelRoot": false,
+     "position": [
+      0.1,
+      0.2,
+      0.3
+     ],
+     "rotation": [
+      10.0,
+      20.0,
+      30.0
+     ],
+     "scale": [
+      0.5,
+      0.5,
+      2.0
+     ]
+    }
+   },
+   "keep": {
+    "hand": "id"
+   }
+  },
+  {
+   "tool": "attach_create",
+   "args": {
+    "name": "Root"
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "Root",
+     "modelRoot": true,
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "attach_create",
+   "args": {
+    "name": "Root",
+    "position": [
+     1,
+     2,
+     3
+    ],
+    "parent_part": " "
+   },
+   "answer": {
+    "value": {
+     "id": "<id6>",
+     "name": "Root",
+     "modelRoot": true,
+     "position": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "attach_create",
+   "args": {
+    "name": "Hidden",
+    "parent_part": "ghost"
+   },
+   "answer": {
+    "value": {
+     "id": "<id7>",
+     "name": "Hidden",
+     "parentPartId": "<id8>",
+     "parentPartName": "ghost",
+     "modelRoot": false,
+     "position": [
+      0.0,
+      1.2,
+      0.2
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "attach_create",
+   "args": {
+    "name": "x",
+    "parent_part": "HEAD"
+   },
+   "answer": {
+    "error": "Part not found: HEAD"
+   }
+  },
+  {
+   "tool": "attach_create",
+   "args": {
+    "name": "x",
+    "parent_part": "nobody"
+   },
+   "answer": {
+    "error": "Part not found: nobody"
+   }
+  },
+  {
+   "tool": "attach_create",
+   "args": {
+    "name": "x",
+    "scale": 2
+   },
+   "answer": {
+    "error": "scale must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "attach_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "Face",
+      "parentPartId": "<id2>",
+      "parentPartName": "Head",
+      "modelRoot": false,
+      "position": [
+       0.0,
+       2.0015192,
+       0.08263518
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id3>",
+      "name": "Hand",
+      "parentPartId": "<id4>",
+      "parentPartName": "arm_l",
+      "modelRoot": false,
+      "position": [
+       0.1,
+       0.2,
+       0.3
+      ],
+      "rotation": [
+       10.0,
+       20.0,
+       30.0
+      ],
+      "scale": [
+       0.5,
+       0.5,
+       2.0
+      ]
+     },
+     {
+      "id": "<id5>",
+      "name": "Root",
+      "modelRoot": true,
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id6>",
+      "name": "Root",
+      "modelRoot": true,
+      "position": [
+       1.0,
+       2.0,
+       3.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id7>",
+      "name": "Hidden",
+      "parentPartId": "<id8>",
+      "parentPartName": "ghost",
+      "modelRoot": false,
+      "position": [
+       0.0,
+       1.2,
+       0.2
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "attach_get",
+   "args": {
+    "id_or_name": "$face"
+   },
+   "answer": {
+    "value": {
+     "id": "<id1>",
+     "name": "Face",
+     "parentPartId": "<id2>",
+     "parentPartName": "Head",
+     "modelRoot": false,
+     "position": [
+      0.0,
+      2.0015192,
+      0.08263518
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "attach_get",
+   "args": {
+    "id_or_name": "FACE"
+   },
+   "answer": {
+    "value": {
+     "id": "<id1>",
+     "name": "Face",
+     "parentPartId": "<id2>",
+     "parentPartName": "Head",
+     "modelRoot": false,
+     "position": [
+      0.0,
+      2.0015192,
+      0.08263518
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "attach_get",
+   "args": {
+    "id_or_name": "nobody"
+   },
+   "answer": {
+    "value": null
+   }
+  },
+  {
+   "tool": "attach_get",
+   "args": {
+    "id_or_name": "Root"
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "Root",
+     "modelRoot": true,
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "attach_rename",
+   "args": {
+    "id_or_name": "face",
+    "new_name": "Mouth"
+   },
+   "answer": {
+    "value": {
+     "id": "<id1>",
+     "name": "Mouth",
+     "parentPartId": "<id2>",
+     "parentPartName": "Head",
+     "modelRoot": false,
+     "position": [
+      0.0,
+      2.0015192,
+      0.08263518
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "attach_rename",
+   "args": {
+    "id_or_name": "nobody",
+    "new_name": "Mouth"
+   },
+   "answer": {
+    "value": null
+   }
+  },
+  {
+   "tool": "attach_rename",
+   "args": {
+    "id_or_name": "Mouth"
+   },
+   "answer": {
+    "error": "Missing required string argument: new_name"
+   }
+  },
+  {
+   "tool": "attach_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id3>",
+      "name": "Hand",
+      "parentPartId": "<id4>",
+      "parentPartName": "arm_l",
+      "modelRoot": false,
+      "position": [
+       0.1,
+       0.2,
+       0.3
+      ],
+      "rotation": [
+       10.0,
+       20.0,
+       30.0
+      ],
+      "scale": [
+       0.5,
+       0.5,
+       2.0
+      ]
+     },
+     {
+      "id": "<id5>",
+      "name": "Root",
+      "modelRoot": true,
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id6>",
+      "name": "Root",
+      "modelRoot": true,
+      "position": [
+       1.0,
+       2.0,
+       3.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id7>",
+      "name": "Hidden",
+      "parentPartId": "<id8>",
+      "parentPartName": "ghost",
+      "modelRoot": false,
+      "position": [
+       0.0,
+       1.2,
+       0.2
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id1>",
+      "name": "Mouth",
+      "parentPartId": "<id2>",
+      "parentPartName": "Head",
+      "modelRoot": false,
+      "position": [
+       0.0,
+       2.0015192,
+       0.08263518
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "attach_set_transform",
+   "args": {
+    "id_or_name": "mouth",
+    "rotation": [
+     0,
+     90,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id1>",
+     "name": "Mouth",
+     "parentPartId": "<id2>",
+     "parentPartName": "Head",
+     "modelRoot": false,
+     "position": [
+      0.0,
+      2.0015192,
+      0.08263518
+     ],
+     "rotation": [
+      0.0,
+      90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "attach_set_transform",
+   "args": {
+    "id_or_name": "mouth"
+   },
+   "answer": {
+    "value": {
+     "id": "<id1>",
+     "name": "Mouth",
+     "parentPartId": "<id2>",
+     "parentPartName": "Head",
+     "modelRoot": false,
+     "position": [
+      0.0,
+      2.0015192,
+      0.08263518
+     ],
+     "rotation": [
+      0.0,
+      90.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "attach_set_transform",
+   "args": {
+    "id_or_name": "hand",
+    "position": [
+     0,
+     0,
+     1
+    ],
+    "rotation": [
+     1,
+     2,
+     3
+    ],
+    "scale": [
+     0,
+     -1,
+     1
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "Hand",
+     "parentPartId": "<id4>",
+     "parentPartName": "arm_l",
+     "modelRoot": false,
+     "position": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "rotation": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "scale": [
+      0.0,
+      -1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "attach_set_transform",
+   "args": {
+    "id_or_name": "nobody",
+    "position": [
+     0,
+     0,
+     1
+    ]
+   },
+   "answer": {
+    "value": null
+   }
+  },
+  {
+   "tool": "attach_set_transform",
+   "args": {
+    "id_or_name": "hand",
+    "position": [
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "error": "position must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "attach_set_parent",
+   "args": {
+    "id_or_name": "hand",
+    "parent_part": "body"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "Hand",
+     "parentPartId": "<id9>",
+     "parentPartName": "body",
+     "modelRoot": false,
+     "position": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "rotation": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "scale": [
+      0.0,
+      -1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "attach_set_parent",
+   "args": {
+    "id_or_name": "hand"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "Hand",
+     "modelRoot": true,
+     "position": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "rotation": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "scale": [
+      0.0,
+      -1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "attach_set_parent",
+   "args": {
+    "id_or_name": "hand",
+    "parent_part": "nobody"
+   },
+   "answer": {
+    "error": "Part not found: nobody"
+   }
+  },
+  {
+   "tool": "attach_set_parent",
+   "args": {
+    "id_or_name": "nobody",
+    "parent_part": "nobody"
+   },
+   "answer": {
+    "value": null
+   }
+  },
+  {
+   "tool": "attach_set_parent",
+   "args": {
+    "id_or_name": "$hand",
+    "parent_part": "arm_r"
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "Hand",
+     "parentPartId": "<id10>",
+     "parentPartName": "arm_r",
+     "modelRoot": false,
+     "position": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "rotation": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "scale": [
+      0.0,
+      -1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "tool": "attach_select",
+   "args": {
+    "id_or_name": "hand"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "attach_select",
+   "args": {
+    "id_or_name": "nobody"
+   },
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "tool": "attach_select",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "attach_select",
+   "args": {
+    "id_or_name": "$face"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "attach_delete",
+   "args": {
+    "id_or_name": "nobody"
+   },
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "tool": "attach_delete",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: id_or_name"
+   }
+  },
+  {
+   "tool": "attach_delete",
+   "args": {
+    "id_or_name": "MOUTH"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "attach_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id5>",
+      "name": "Root",
+      "modelRoot": true,
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id6>",
+      "name": "Root",
+      "modelRoot": true,
+      "position": [
+       1.0,
+       2.0,
+       3.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id7>",
+      "name": "Hidden",
+      "parentPartId": "<id8>",
+      "parentPartName": "ghost",
+      "modelRoot": false,
+      "position": [
+       0.0,
+       1.2,
+       0.2
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id3>",
+      "name": "Hand",
+      "parentPartId": "<id10>",
+      "parentPartName": "arm_r",
+      "modelRoot": false,
+      "position": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "rotation": [
+       1.0,
+       2.0,
+       3.0
+      ],
+      "scale": [
+       0.0,
+       -1.0,
+       1.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "{project}/out.omo",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/T/out.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{project}/out.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T/out.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "attach_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id5>",
+      "name": "Root",
+      "modelRoot": true,
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id6>",
+      "name": "Root",
+      "modelRoot": true,
+      "position": [
+       1.0,
+       2.0,
+       3.0
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id7>",
+      "name": "Hidden",
+      "parentPartId": "<id8>",
+      "parentPartName": "ghost",
+      "modelRoot": false,
+      "position": [
+       0.0,
+       1.2,
+       0.2
+      ],
+      "rotation": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "scale": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     {
+      "id": "<id3>",
+      "name": "Hand",
+      "parentPartId": "<id10>",
+      "parentPartName": "arm_r",
+      "modelRoot": false,
+      "position": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "rotation": [
+       1.0,
+       2.0,
+       3.0
+      ],
+      "scale": [
+       0.0,
+       -1.0,
+       1.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "attach_clear",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "attach_clear",
+   "args": {},
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "attach_list",
+   "args": {},
+   "answer": {
+    "value": []
+   }
+  }
+ ]
+}

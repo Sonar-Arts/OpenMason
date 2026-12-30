@@ -31,22 +31,40 @@ struct MappingRecord {
     std::int32_t flags = 0;
 };
 
+std::shared_ptr<const MeshPicture> picture_of(const paint::Pixels& pixels);  // for MeshFile::pictures
 std::optional<MaterialRecord> material_at(const med_model* model, std::int32_t id);
 void set_material(MeshDocument::Edit& e, const MaterialRecord& material);
-std::int32_t next_material_id(const med_model* model);
+std::int32_t next_material_id(const med_model* model, std::int32_t first = 101);
 std::optional<MappingRecord> mapping_at(const med_model* model, std::int32_t face);
+std::vector<MaterialRecord> materials_of(const med_model* model);
+std::vector<MappingRecord> mappings_of(const med_model* model);
 // The whole picture of a material for each of the faces.
 void show_material(MeshDocument::Edit& e, const std::vector<std::int32_t>& faces, std::int32_t material);
 
 // ---- The texture of a face
 // By the size of the face: 16 pixels for a unit, even, 4 to 256 a side. None for a face that has no direction.
 std::optional<std::array<int, 2>> face_texture_size(med_model* model, std::int32_t face);
+std::optional<std::array<int, 2>> face_texture_size(const std::vector<float>& outline);
+// x, y, z of each corner, by face; empty for a number no face has.
+std::vector<std::vector<float>> face_outlines(med_model* model);
 // Its corners within its rectangle of the texture, 0 .. 1: every x, then every y. Empty when it has no area.
 std::vector<float> face_polygon(med_model* model, std::int32_t face);
 
 // "Edit Texture": the face gets a material of its own, if it has none or shares it, and a picture of the face's size, if it may be resized.
 // One step in the model's history, or none when all of that is so. What to paint on. Throws std::runtime_error.
 std::shared_ptr<paint::TextureDocument> edit_face_texture(MeshDocument& model, std::int32_t face);
+
+// ---- The texture of a face that is not open, for agents. Each is one step.
+struct NewFaceTexture {
+    std::int32_t face = 0;
+    int width = 16, height = 16;
+    paint::Color color = paint::kBlack;
+};
+// A material of its own for each of the faces. Somebody chose the size: it does not follow the face's. The ids of the materials.
+std::vector<std::int32_t> create_face_textures(MeshDocument& model, const std::vector<NewFaceTexture>& faces);
+void paint_material(MeshDocument& model, const std::string& label, std::int32_t material, const paint::Pixels& pixels);
+// To the nearest pixels; every face with this material shows it. From then on the size does not follow the face's. False when it had this size.
+bool resize_face_texture(MeshDocument& model, std::int32_t face, int width, int height);
 
 // An open face and its model.
 //

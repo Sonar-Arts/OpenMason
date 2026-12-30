@@ -13,7 +13,6 @@ namespace {
 using Clip = Handle<cm_clip, cm_clip_destroy>;
 using Bytes = Handle<cc_bytes, cc_bytes_destroy>;
 
-constexpr float kNewFps = 30, kNewDuration = 1;
 constexpr int kDeepest = 5;  // folders below the project's, where a model that is only named is looked for
 
 [[noreturn]] void refused() { throw std::runtime_error(cm_last_error()); }
@@ -106,17 +105,13 @@ AnimationDocument::AnimationDocument(const Source& source, const fs::path& model
     if (made) {
         cm_header h{};
         if (!start || cm_clip_header_get(start.get(), &h) < 0) refused();
-        h.fps = kNewFps;
-        h.duration = kNewDuration;
+        h.fps = source.fps;
+        h.duration = source.duration;
         if (cm_clip_header_set(start.get(), &h) < 0 || cm_clip_set_string(start.get(), CM_FIELD_NAME, source.name.c_str()) < 0) refused();
     }
     own_model_ = model.empty();
     model_path_ = own_model_ ? find_model(cm_clip_get_string(start.get(), CM_FIELD_MODEL_REF), source.file.empty() ? source.name : to_utf8(source.file.filename()), folder_, project, known) : normalized(model);
-    try {
-        model_ = std::make_shared<CharacterDocument>(model_path_, project, known);
-    } catch (const std::exception& e) {
-        throw std::runtime_error(to_utf8(model_path_.filename()) + ": " + e.what());
-    }
+    model_ = std::make_shared<CharacterDocument>(model_path_, project, known);
     // Only a character file has roles that somebody gave.
     session_.reset(cm_author_create(start.get(), model_->rig(), is_character(model_path_) ? model_->definition() : nullptr));
     if (!session_) refused();
@@ -196,6 +191,11 @@ std::shared_ptr<const AnimationState> AnimationDocument::state() const {
 void AnimationDocument::edit(const std::string& label, const std::string& merge_key, Array operations) {
     const std::string json = write_json(std::move(operations));
     if (cm_author_apply(session_.get(), json.data(), static_cast<std::int64_t>(json.size()), label.c_str(), merge_key.c_str()) < 0) refused();
+}
+
+Array AnimationDocument::results() const {
+    const auto all = parse_json(cm_author_results(session_.get()));
+    return all && all->array() ? *all->array() : Array{};
 }
 
 AnimationDocument::Local AnimationDocument::layer_value(int layer, int joint, float time) const {

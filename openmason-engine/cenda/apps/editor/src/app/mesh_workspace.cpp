@@ -21,7 +21,7 @@ namespace mason::editor {
 namespace {
 
 constexpr const char *kView = "Model Editor###model.view", *kRigging = "Rigging###model.rigging", *kProperties = "Model Properties###model.properties",
-                     *kFiles = "Project Browser###model.browser";
+                     *kFiles = "Project Browser###model.browser", *kAssistant = "Assistant###model.assistant";
 
 
 Transform transform_of(const std::array<float, 12>& p) { return {{p[3], p[4], p[5]}, {p[6], p[7], p[8]}, {p[9], p[10], p[11]}}; }
@@ -105,11 +105,8 @@ Mat4 OpenMesh::placed() const {
 // ---- Files --------------------------------------------------------------------------------------------------------------------------
 
 void MeshWorkspace::create() {
-    const Handle<co_doc, co_doc_destroy> doc(co_doc_create());
-    co_doc_set_string(doc.get(), CO_FIELD_OBJECT_NAME, "New Model");
-    const Handle<co_bytes, co_bytes_destroy> bytes(co_doc_write(doc.get()));
     std::string error;
-    if (!create("New Model", {reinterpret_cast<const char*>(co_bytes_data(bytes.get())), static_cast<std::size_t>(co_bytes_size(bytes.get()))}, false, &error) && say) say(error);
+    if (!create("New Model", blank_model("New Model"), false, &error) && say) say(error);
 }
 
 void MeshWorkspace::create_default() {
@@ -147,7 +144,8 @@ bool MeshWorkspace::open_file(const fs::path& file, std::string* error) {
     if (lower(to_utf8(file.extension())) == SceneDocument::kExtension) {
         if (!scenes_.open_file(file, error)) return false;
         bring_forward(Center::scene);
-        session_.mark_dirty();
+        const auto recorded = session_.file().scene();
+        if (!recorded || session_.resolve(recorded->file) != normalized(file)) session_.mark_dirty();
         return true;
     }
     if (const Document* open = documents_.find(file)) return documents_.activate(open), bring_forward(Center::model), true;
@@ -166,7 +164,7 @@ bool MeshWorkspace::open_file(const fs::path& file, std::string* error) {
         for (const std::string& name : m.file().lost) m.error += " " + name;
     }
     bring_forward(Center::model);
-    session_.mark_dirty();  // the project remembers it
+    if (session_.resolve(session_.file().model()) != normalized(file)) session_.mark_dirty();  // the project remembers it
     return true;
 }
 
@@ -383,7 +381,7 @@ void MeshWorkspace::build_layout(ImGuiID dock, ImVec2) {
     ImGui::DockBuilderDockWindow(kProperties, left);
     ImGui::DockBuilderDockWindow(kRigging, left);
     Workspaces::dock_tabs(middle, {kView, SceneViewer::kView});
-    ImGui::DockBuilderDockWindow(SceneViewer::kOutliner, right);
+    Workspaces::dock_tabs(right, {SceneViewer::kOutliner, kAssistant});
     ImGui::DockBuilderDockWindow(SceneViewer::kInspector, below);
     ImGui::DockBuilderDockWindow(kFiles, files);
     // What a project says of the tab in front counts for more than a new arrangement.
@@ -391,7 +389,7 @@ void MeshWorkspace::build_layout(ImGuiID dock, ImVec2) {
 }
 
 std::vector<std::string> MeshWorkspace::panels() const {
-    return {kView, kProperties, kRigging, kFiles, SceneViewer::kView, SceneViewer::kOutliner, SceneViewer::kInspector};
+    return {kView, kProperties, kRigging, kFiles, SceneViewer::kView, SceneViewer::kOutliner, SceneViewer::kInspector, kAssistant};
 }
 
 void MeshWorkspace::bring_forward(Center which) {
@@ -428,7 +426,8 @@ std::vector<JavaPanel> MeshWorkspace::java_panels() const {
             {"Project Browser", kFiles},
             {"Rigging", kRigging},
             {"Scene Outliner", SceneViewer::kOutliner},
-            {"Scene Inspector", SceneViewer::kInspector}};
+            {"Scene Inspector", SceneViewer::kInspector},
+            {"Assistant", kAssistant}};
 }
 
 std::string MeshWorkspace::tip(const std::string& text, const char* command) const {
@@ -469,6 +468,7 @@ void MeshWorkspace::toggle_view_alone() {
     const bool show = !shown_.browser && !shown_.properties && !shows_rigging_;
     shown_ = {show, show, show};
     shows_rigging_ = show;
+    if (show) shows_assistant_ = true;  // it is not hidden
 }
 
 void MeshWorkspace::fit() {
@@ -482,9 +482,11 @@ void MeshWorkspace::reset_view() {
 
 bool MeshWorkspace::gizmo_is_automatic() const { return preferences_.text(pref::kGizmoDisplay, "AUTO_SHOW_ON_SELECT") != "MANUAL_TOGGLE"; }
 
-void MeshWorkspace::toggle_gizmo() {
+void MeshWorkspace::toggle_gizmo() { show_gizmo(!shows_gizmo_); }
+
+void MeshWorkspace::show_gizmo(bool on) {
     if (gizmo_is_automatic()) overridden_ = true;
-    shows_gizmo_ = !shows_gizmo_;
+    shows_gizmo_ = on;
 }
 
 void MeshWorkspace::follow_choice(const OpenMesh& m) {
@@ -528,6 +530,7 @@ void MeshWorkspace::draw_panels(float seconds, bool shown) {
         if (ImGui::Begin(kFiles, &shown_.browser, ProjectBrowser::kPanelFlags)) browser_.draw();
         ImGui::End();
     }
+    if (draw_assistant) draw_assistant(kAssistant, shows_assistant_);
     if (ImGui::Begin(kView, nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse)) {
         visible = true;
         focused = ImGui::IsWindowFocused();
@@ -792,43 +795,11 @@ void MeshWorkspace::draw_view(OpenMesh& m) {
     }
     if (!m.note.empty()) hint(m.note);
     place_gizmo(m);
-    // Bones and sockets are moved whatever is edited: one is put on a face, and then into place.
-    const bool gizmo = shows_gizmo_ && !m.tool && !m.brush.on() && (m.selection.mode() == MeshMode::none || !m.bone.empty() || !m.socket.empty());
+    const bool gizmo = gizmo_works(m);
     const ViewportPanel::Hold held = hold(m);
     const bool brushing = work_brush(m);
-    view_ = panel_.draw(m.camera, [&](int width, int height) {
-        const MeshDocument::Changes changes = m.take_changes();
-        if (!m.gpu) m.gpu = std::make_unique<EditModel>();
-        if (!m.overlay) m.overlay = std::make_unique<MeshOverlay>();
-        m.gpu->follow(m, changes);
-        m.overlay->follow(m, changes);
-        m.gpu->show(m, m.preview);
-        if (m.brush.on() && !m.heat) m.heat = std::make_unique<WeightHeat>();
-        if (!m.brush.on()) m.heat.reset();
-        if (m.heat) m.heat->follow(m, changes, m.brush.joint);
-        mark_socketed(m);
-        marks_.mode = m.selection.mode();
-        marks_.edges = shows_edges_ || marks_.mode != MeshMode::none;
-        marks_.chosen = m.selection.chosen();
-        marks_.version = m.selection.version();
-        marks_.vertex_size = static_cast<float>(preferences_.number(pref::kVertexSize, 5));
-        marks_.lines = m.tool ? m.tool->lines : std::vector<std::array<Vec3, 2>>{};
-        marks_.points = m.tool ? m.tool->points : std::vector<Vec3>{};
-        if (gizmo) draw_gizmo(gizmo_, panel_.viewport().shapes());
-        std::vector<Scene> scenes(1);
-        Scene& scene = scenes[0];
-        scene.placed = m.placed();
-        scene.edited = m.gpu.get();
-        scene.overlay = m.overlay.get();
-        scene.marks = &marks_;
-        scene.heat = m.heat.get();
-        if (m.brush.at) scene.brush = WeightHeat::Brush{*m.brush.at, m.brush.radius};
-        std::vector<RigCorner> rig;
-        if (shows_bones_) rig = rig_shapes(m, m.socket);
-        scene.rig = rig;
-        draw_tests(m, scenes);
-        panel_.viewport().render(width, height, m.camera, scenes, options_);
-    }, gizmo ? &held : nullptr, nullptr, nullptr, m.tool != nullptr || m.boxing || brushing);
+    view_ = panel_.draw(m.camera, [&](int width, int height) { render(m, width, height, ImGui::GetIO().DeltaTime); }, gizmo ? &held : nullptr, nullptr, nullptr,
+                        m.tool != nullptr || m.boxing || brushing);
     take_drop();
     finish_gizmo(m);
     draw_marks(m);
@@ -839,6 +810,58 @@ void MeshWorkspace::draw_view(OpenMesh& m) {
     else if (m.boxing) work_box(m);
     else if (!m.brush.on()) work_mouse(m);
     else marks_.hovered = -1;
+}
+
+// Bones and sockets are moved whatever is edited: one is put on a face, and then into place.
+bool MeshWorkspace::gizmo_works(const OpenMesh& m) const {
+    return shows_gizmo_ && !m.tool && !m.brush.on() && (m.selection.mode() == MeshMode::none || !m.bone.empty() || !m.socket.empty());
+}
+
+void MeshWorkspace::render(OpenMesh& m, int width, int height, float seconds) {
+    picture_size_ = {width, height};
+    const MeshDocument::Changes changes = m.take_changes();
+    if (!m.gpu) m.gpu = std::make_unique<EditModel>();
+    if (!m.overlay) m.overlay = std::make_unique<MeshOverlay>();
+    m.gpu->follow(m, changes);
+    m.overlay->follow(m, changes);
+    m.gpu->show(m, m.preview);
+    if (m.brush.on() && !m.heat) m.heat = std::make_unique<WeightHeat>();
+    if (!m.brush.on()) m.heat.reset();
+    if (m.heat) m.heat->follow(m, changes, m.brush.joint);
+    mark_socketed(m);
+    marks_.mode = m.selection.mode();
+    marks_.edges = shows_edges_ || marks_.mode != MeshMode::none;
+    marks_.chosen = m.selection.chosen();
+    marks_.version = m.selection.version();
+    marks_.vertex_size = static_cast<float>(preferences_.number(pref::kVertexSize, 5));
+    marks_.lines = m.tool ? m.tool->lines : std::vector<std::array<Vec3, 2>>{};
+    marks_.points = m.tool ? m.tool->points : std::vector<Vec3>{};
+    if (gizmo_works(m)) draw_gizmo(gizmo_, panel_.viewport().shapes());
+    std::vector<Scene> scenes(1);
+    Scene& scene = scenes[0];
+    scene.placed = m.placed();
+    scene.edited = m.gpu.get();
+    scene.overlay = m.overlay.get();
+    scene.marks = &marks_;
+    scene.heat = m.heat.get();
+    if (m.brush.at) scene.brush = WeightHeat::Brush{*m.brush.at, m.brush.radius};
+    std::vector<RigCorner> rig;
+    if (shows_bones_) rig = rig_shapes(m, m.socket);
+    scene.rig = rig;
+    draw_tests(m, scenes);
+    ViewOptions options = options_;
+    options.seconds = seconds;
+    panel_.viewport().render(width, height, m.camera, scenes, options);
+}
+
+const Viewport& MeshWorkspace::picture() {
+    OpenMesh& m = *active();
+    m.selection.follow(m);
+    m.forget_gone();
+    follow_choice(m);
+    place_gizmo(m);
+    render(m, picture_size_[0], picture_size_[1], 0);
+    return panel_.viewport();
 }
 
 // A press on the mesh paints until the button is let go; beside it, or with Alt, the mouse turns the camera as always.

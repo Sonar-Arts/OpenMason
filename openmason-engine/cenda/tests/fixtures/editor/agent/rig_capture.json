@@ -1,0 +1,923 @@
+{
+ "calls": [
+  {
+   "tool": "project_open",
+   "args": {
+    "project": "T/T.omp",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T.omp",
+     "name": "T",
+     "target": "stonebreak"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{project}/rigged.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T/rigged.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "smile",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 10,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "blink",
+       "default": 0.5,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 0.5,
+       "vertices": 0,
+       "parts": []
+      }
+     ],
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "begin"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "capturing": true,
+     "next": "move vertices, then morph_capture {mode:'mesh', name}"
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "smile",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 10,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "blink",
+       "default": 0.5,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 0.5,
+       "vertices": 0,
+       "parts": []
+      }
+     ],
+     "capturing": true
+    }
+   }
+  },
+  {
+   "tool": "part_move",
+   "args": {
+    "id_or_name": "Head",
+    "element": "vertex",
+    "index": 0,
+    "xyz": [
+     0.1,
+     0.2,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Head",
+     "verts": 18,
+     "tris": 6
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "part_move",
+   "args": {
+    "id_or_name": "body",
+    "element": "vertex",
+    "index": 3,
+    "xyz": [
+     0,
+     0,
+     0.25
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "body",
+     "verts": 24,
+     "tris": 12
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "mesh",
+    "name": "moved"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "key": {
+      "name": "moved",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.0,
+      "vertices": 7,
+      "parts": [
+       "body",
+       "Head"
+      ]
+     },
+     "restored_parts": 2
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "smile",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 10,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "blink",
+       "default": 0.5,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 0.5,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "moved",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 7,
+       "parts": [
+        "body",
+        "Head"
+       ]
+      }
+     ],
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "moved",
+    "part": "Head"
+   },
+   "answer": {
+    "value": {
+     "key": {
+      "name": "moved",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.0,
+      "vertices": 7,
+      "parts": [
+       "body",
+       "Head"
+      ]
+     },
+     "rows": [
+      {
+       "v": 0,
+       "d": [
+        0.09063,
+        0.2043,
+        -0.00689
+       ]
+      },
+      {
+       "v": 3,
+       "d": [
+        0.09063,
+        0.2043,
+        -0.00689
+       ]
+      },
+      {
+       "v": 6,
+       "d": [
+        0.09063,
+        0.2043,
+        -0.00689
+       ]
+      },
+      {
+       "v": 9,
+       "d": [
+        0.09063,
+        0.2043,
+        -0.00689
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "moved",
+    "part": "body"
+   },
+   "answer": {
+    "value": {
+     "key": {
+      "name": "moved",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.0,
+      "vertices": 7,
+      "parts": [
+       "body",
+       "Head"
+      ]
+     },
+     "rows": [
+      {
+       "v": 3,
+       "d": [
+        0.0,
+        0.0,
+        0.125
+       ]
+      },
+      {
+       "v": 14,
+       "d": [
+        0.0,
+        0.0,
+        0.125
+       ]
+      },
+      {
+       "v": 18,
+       "d": [
+        0.0,
+        0.0,
+        0.125
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "{project}/moved.omo",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/T/moved.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "mesh",
+    "name": "again"
+   },
+   "answer": {
+    "error": "no capture running: begin one first"
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "begin"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "capturing": true,
+     "next": "move vertices, then morph_capture {mode:'mesh', name}"
+    }
+   }
+  },
+  {
+   "tool": "part_move",
+   "args": {
+    "id_or_name": "Head",
+    "element": "vertex",
+    "index": 4,
+    "xyz": [
+     0,
+     0,
+     0.3
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "Head",
+     "verts": 18,
+     "tris": 6
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "mesh",
+    "name": "moved"
+   },
+   "answer": {
+    "error": "a shape key named 'moved' exists"
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "mesh",
+    "name": "basis"
+   },
+   "answer": {
+    "error": "'Basis' is the mesh itself, not a shape key"
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "smile",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 10,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "blink",
+       "default": 0.5,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 0.5,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "moved",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 7,
+       "parts": [
+        "body",
+        "Head"
+       ]
+      }
+     ],
+     "capturing": true
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "mesh",
+    "name": "Moved",
+    "replace": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "key": {
+      "name": "moved",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.0,
+      "vertices": 3,
+      "parts": [
+       "Head"
+      ]
+     },
+     "restored_parts": 1
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "moved",
+    "part": "Head"
+   },
+   "answer": {
+    "value": {
+     "key": {
+      "name": "moved",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.0,
+      "vertices": 3,
+      "parts": [
+       "Head"
+      ]
+     },
+     "rows": [
+      {
+       "v": 4,
+       "d": [
+        0.12679,
+        -0.04721,
+        0.26776
+       ]
+      },
+      {
+       "v": 8,
+       "d": [
+        0.12679,
+        -0.04721,
+        0.26776
+       ]
+      },
+      {
+       "v": 16,
+       "d": [
+        0.12679,
+        -0.04721,
+        0.26776
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "moved",
+    "part": "body"
+   },
+   "answer": {
+    "value": {
+     "key": {
+      "name": "moved",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.0,
+      "vertices": 3,
+      "parts": [
+       "Head"
+      ]
+     },
+     "rows": []
+    }
+   }
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "begin"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "capturing": true,
+     "next": "move vertices, then morph_capture {mode:'mesh', name}"
+    }
+   }
+  },
+  {
+   "tool": "part_move",
+   "args": {
+    "id_or_name": "arm_r",
+    "element": "vertex",
+    "index": 5,
+    "xyz": [
+     0.05,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "arm_r",
+     "verts": 24,
+     "tris": 12
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "mesh",
+    "name": "kept",
+    "keep_mesh": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "key": {
+      "name": "kept",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.0,
+      "vertices": 3,
+      "parts": [
+       "arm_r"
+      ]
+     },
+     "restored_parts": 0
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {
+    "key": "kept",
+    "part": "arm_r"
+   },
+   "answer": {
+    "value": {
+     "key": {
+      "name": "kept",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.0,
+      "vertices": 3,
+      "parts": [
+       "arm_r"
+      ]
+     },
+     "rows": [
+      {
+       "v": 5,
+       "d": [
+        0.05,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "v": 12,
+       "d": [
+        0.05,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "v": 22,
+       "d": [
+        0.05,
+        0.0,
+        0.0
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "{project}/kept.omo",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/T/kept.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "begin"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "capturing": true,
+     "next": "move vertices, then morph_capture {mode:'mesh', name}"
+    }
+   }
+  },
+  {
+   "tool": "part_move",
+   "args": {
+    "id_or_name": "arm_r",
+    "element": "vertex",
+    "index": 5,
+    "xyz": [
+     0.05,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "arm_r",
+     "verts": 24,
+     "tris": 12
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "morph_capture",
+   "args": {
+    "mode": "cancel"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "morph_list",
+   "args": {},
+   "answer": {
+    "value": {
+     "keys": [
+      {
+       "name": "smile",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 10,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "blink",
+       "default": 0.5,
+       "min": -1.0,
+       "max": 2.0,
+       "value": 0.5,
+       "vertices": 0,
+       "parts": []
+      },
+      {
+       "name": "moved",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 3,
+       "parts": [
+        "Head"
+       ]
+      },
+      {
+       "name": "kept",
+       "default": 0.0,
+       "min": 0.0,
+       "max": 1.0,
+       "value": 0.0,
+       "vertices": 3,
+       "parts": [
+        "arm_r"
+       ]
+      }
+     ],
+     "capturing": false
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "{project}/cancelled.omo",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/T/cancelled.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "rename_part",
+   "args": {
+    "id_or_name": "arm_r",
+    "new_name": "body"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "part": "body",
+     "verts": 24,
+     "tris": 12
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "covered",
+    "part": "Head",
+    "vertices": [
+     1
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 1,
+     "assigned": 1,
+     "group": {
+      "name": "covered",
+      "vertices": 13,
+      "parts": {
+       "body": 12,
+       "Head": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "skin_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "weighted": 48,
+     "bones": 4,
+     "parts": [
+      {
+       "part": "body",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "spine",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "arm_l",
+       "verts": 24,
+       "weighted": 0
+      },
+      {
+       "part": "body",
+       "verts": 24,
+       "weighted": 24,
+       "joints": [
+        "spine",
+        "arm.R",
+        "arm.L"
+       ]
+      },
+      {
+       "part": "Head",
+       "verts": 18,
+       "weighted": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "morph_set",
+   "args": {
+    "name": "kept",
+    "value": 0.5
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "keys": 4,
+     "key": {
+      "name": "kept",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "value": 0.5,
+      "vertices": 3,
+      "parts": [
+       "body"
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

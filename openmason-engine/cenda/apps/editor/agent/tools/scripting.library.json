@@ -1,0 +1,84 @@
+{
+  "id": "scripting.library",
+  "summary": "Saved scripts of the project: list, read, save",
+  "tools": [
+    {
+      "name": "script_list",
+      "description": "List saved scripts (~/.openmason/scripts/) and the bundled read-only examples.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "script_read",
+      "description": "Read a saved script or bundled example by name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Script file name, e.g. 'my_edit.lua' or 'ops.json'"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "script_save",
+      "description": "Save a Lua/JSON-ops script into the user library for reuse (.lua when no extension; run it with run_lua_script/run_model_ops). Python (.py) scripts can still be read, not saved or run.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Script file name, e.g. 'my_edit.lua' or 'ops.json'"
+          },
+          "source": {
+            "type": "string",
+            "description": "Script source text"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Replace an existing script (default false)"
+          }
+        },
+        "required": [
+          "name",
+          "source"
+        ]
+      }
+    },
+    {
+      "name": "script_delete",
+      "description": "Delete a user script (bundled examples are read-only).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Script file name, e.g. 'my_edit.lua' or 'ops.json'"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "scripting_open_window",
+      "description": "Open the Scripting window in the tool UI, optionally pre-loading a saved script.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "script": {
+            "type": "string",
+            "description": "Script name to load into the editor (optional)"
+          }
+        }
+      }
+    }
+  ]
+}

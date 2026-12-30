@@ -1,0 +1,2982 @@
+{
+ "calls": [
+  {
+   "tool": "char_open",
+   "args": {
+    "model": "{home}/projects/T/Models/goblin.omo"
+   },
+   "answer": {
+    "value": {
+     "name": "goblin",
+     "model": "{home}/projects/T/Models/goblin.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 37,
+     "bones": 16,
+     "mapped": 0,
+     "unmappedRequired": [
+      "hips",
+      "spine",
+      "head",
+      "upper_arm_l",
+      "lower_arm_l",
+      "hand_l",
+      "upper_arm_r",
+      "lower_arm_r",
+      "hand_r",
+      "upper_leg_l",
+      "lower_leg_l",
+      "foot_l",
+      "upper_leg_r",
+      "lower_leg_r",
+      "foot_r"
+     ],
+     "dirty": false,
+     "undo": "",
+     "redo": ""
+    }
+   }
+  },
+  {
+   "tool": "char_auto_map",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "profile": "humanoid",
+     "facing": "-z",
+     "mapped": 15,
+     "matches": [
+      {
+       "confidence": 1.0,
+       "joint": "hips",
+       "role": "hips"
+      },
+      {
+       "confidence": 1.0,
+       "joint": "spine",
+       "role": "spine"
+      },
+      {
+       "confidence": 0.8,
+       "joint": "neck",
+       "role": "head"
+      },
+      {
+       "confidence": 0.8,
+       "joint": "shoulder_l",
+       "role": "upper_arm_l"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "elbow_l",
+       "role": "lower_arm_l"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "wrist_l",
+       "role": "hand_l"
+      },
+      {
+       "confidence": 0.8,
+       "joint": "shoulder_r",
+       "role": "upper_arm_r"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "elbow_r",
+       "role": "lower_arm_r"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "wrist_r",
+       "role": "hand_r"
+      },
+      {
+       "confidence": 0.7,
+       "joint": "hip_l",
+       "role": "upper_leg_l"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "knee_l",
+       "role": "lower_leg_l"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "ankle_l",
+       "role": "foot_l"
+      },
+      {
+       "confidence": 0.7,
+       "joint": "hip_r",
+       "role": "upper_leg_r"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "knee_r",
+       "role": "lower_leg_r"
+      },
+      {
+       "confidence": 0.9,
+       "joint": "ankle_r",
+       "role": "foot_r"
+      }
+     ],
+     "notes": [
+      {
+       "message": "facing -z: from the direction of 2 foot joint(s)",
+       "code": "facing",
+       "severity": "info",
+       "subject": "-z"
+      },
+      {
+       "message": "joint neck maps to required role head instead of optional neck",
+       "code": "promoted",
+       "severity": "info",
+       "subject": "head"
+      },
+      {
+       "message": "joint shoulder_l maps to required role upper_arm_l instead of optional shoulder_l",
+       "code": "promoted",
+       "severity": "info",
+       "subject": "upper_arm_l"
+      },
+      {
+       "message": "joint shoulder_r maps to required role upper_arm_r instead of optional shoulder_r",
+       "code": "promoted",
+       "severity": "info",
+       "subject": "upper_arm_r"
+      }
+     ],
+     "unmappedRequired": [],
+     "errors": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "char_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Characters/goblin.omchar",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "char_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "goblin",
+     "file": "{home}/projects/T/Characters/goblin.omchar",
+     "model": "{home}/projects/T/Models/goblin.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 37,
+     "bones": 16,
+     "mapped": 15,
+     "unmappedRequired": [],
+     "dirty": false,
+     "undo": "auto-map",
+     "redo": "",
+     "roles": [
+      {
+       "role": "hips",
+       "joint": "hips",
+       "jointId": "<id1>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "spine",
+       "joint": "spine",
+       "jointId": "<id2>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "head",
+       "joint": "neck",
+       "jointId": "<id3>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_arm_l",
+       "joint": "shoulder_l",
+       "jointId": "<id4>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_arm_l",
+       "joint": "elbow_l",
+       "jointId": "<id5>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "hand_l",
+       "joint": "wrist_l",
+       "jointId": "<id6>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_arm_r",
+       "joint": "shoulder_r",
+       "jointId": "<id7>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_arm_r",
+       "joint": "elbow_r",
+       "jointId": "<id8>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "hand_r",
+       "joint": "wrist_r",
+       "jointId": "<id9>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_leg_l",
+       "joint": "hip_l",
+       "jointId": "<id10>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_leg_l",
+       "joint": "knee_l",
+       "jointId": "<id11>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "foot_l",
+       "joint": "ankle_l",
+       "jointId": "<id12>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_leg_r",
+       "joint": "hip_r",
+       "jointId": "<id13>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_leg_r",
+       "joint": "knee_r",
+       "jointId": "<id14>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "foot_r",
+       "joint": "ankle_r",
+       "jointId": "<id15>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      }
+     ],
+     "sockets": [],
+     "chains": [
+      {
+       "name": "spine",
+       "start": "spine",
+       "end": "spine"
+      },
+      {
+       "name": "head",
+       "start": "neck",
+       "end": "neck"
+      },
+      {
+       "name": "arm_l",
+       "start": "shoulder_l",
+       "end": "wrist_l",
+       "goal": "hand_l"
+      },
+      {
+       "name": "leg_l",
+       "start": "hip_l",
+       "end": "ankle_l",
+       "goal": "foot_l"
+      },
+      {
+       "name": "arm_r",
+       "start": "shoulder_r",
+       "end": "wrist_r",
+       "goal": "hand_r"
+      },
+      {
+       "name": "leg_r",
+       "start": "hip_r",
+       "end": "ankle_r",
+       "goal": "foot_r"
+      }
+     ],
+     "goals": [
+      {
+       "name": "hand_l",
+       "joint": "wrist_l"
+      },
+      {
+       "name": "foot_l",
+       "joint": "ankle_l"
+      },
+      {
+       "name": "hand_r",
+       "joint": "wrist_r"
+      },
+      {
+       "name": "foot_r",
+       "joint": "ankle_r"
+      }
+     ],
+     "metrics": {
+      "height": 0.0,
+      "eye_height": 0.0,
+      "width": 0.0,
+      "hip_height": 0.0,
+      "overridden": []
+     },
+     "issues": []
+    }
+   },
+   "eps": 0.001,
+   "why": "in the C++ editor naming the model by its path in the file is no step to undo"
+  },
+  {
+   "tool": "char_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "undone": "auto-map",
+     "errors": 15,
+     "dirty": true
+    }
+   },
+   "why": "in the C++ editor naming the model by its path in the file is no step to undo"
+  },
+  {
+   "tool": "char_undo",
+   "args": {
+    "redo": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "redone": "auto-map",
+     "errors": 0,
+     "dirty": false
+    }
+   },
+   "why": "in the C++ editor naming the model by its path in the file is no step to undo"
+  },
+  {
+   "tool": "char_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Characters/goblin.omchar",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "char_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "field",
+      "name": "name",
+      "value": "Grub"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "name set"
+     ],
+     "errors": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "char_save",
+   "args": {
+    "path": "Two"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Characters/Two.omchar",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "char_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Grub",
+     "file": "{home}/projects/T/Characters/Two.omchar",
+     "model": "{home}/projects/T/Models/goblin.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 37,
+     "bones": 16,
+     "mapped": 15,
+     "unmappedRequired": [],
+     "dirty": false,
+     "undo": "edit character",
+     "redo": "",
+     "roles": [
+      {
+       "role": "hips",
+       "joint": "hips",
+       "jointId": "<id1>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "spine",
+       "joint": "spine",
+       "jointId": "<id2>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "head",
+       "joint": "neck",
+       "jointId": "<id3>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_arm_l",
+       "joint": "shoulder_l",
+       "jointId": "<id4>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_arm_l",
+       "joint": "elbow_l",
+       "jointId": "<id5>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "hand_l",
+       "joint": "wrist_l",
+       "jointId": "<id6>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_arm_r",
+       "joint": "shoulder_r",
+       "jointId": "<id7>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_arm_r",
+       "joint": "elbow_r",
+       "jointId": "<id8>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "hand_r",
+       "joint": "wrist_r",
+       "jointId": "<id9>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_leg_l",
+       "joint": "hip_l",
+       "jointId": "<id10>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_leg_l",
+       "joint": "knee_l",
+       "jointId": "<id11>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "foot_l",
+       "joint": "ankle_l",
+       "jointId": "<id12>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_leg_r",
+       "joint": "hip_r",
+       "jointId": "<id13>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_leg_r",
+       "joint": "knee_r",
+       "jointId": "<id14>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "foot_r",
+       "joint": "ankle_r",
+       "jointId": "<id15>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      }
+     ],
+     "sockets": [],
+     "chains": [
+      {
+       "name": "spine",
+       "start": "spine",
+       "end": "spine"
+      },
+      {
+       "name": "head",
+       "start": "neck",
+       "end": "neck"
+      },
+      {
+       "name": "arm_l",
+       "start": "shoulder_l",
+       "end": "wrist_l",
+       "goal": "hand_l"
+      },
+      {
+       "name": "leg_l",
+       "start": "hip_l",
+       "end": "ankle_l",
+       "goal": "foot_l"
+      },
+      {
+       "name": "arm_r",
+       "start": "shoulder_r",
+       "end": "wrist_r",
+       "goal": "hand_r"
+      },
+      {
+       "name": "leg_r",
+       "start": "hip_r",
+       "end": "ankle_r",
+       "goal": "foot_r"
+      }
+     ],
+     "goals": [
+      {
+       "name": "hand_l",
+       "joint": "wrist_l"
+      },
+      {
+       "name": "foot_l",
+       "joint": "ankle_l"
+      },
+      {
+       "name": "hand_r",
+       "joint": "wrist_r"
+      },
+      {
+       "name": "foot_r",
+       "joint": "ankle_r"
+      }
+     ],
+     "metrics": {
+      "height": 0.0,
+      "eye_height": 0.0,
+      "width": 0.0,
+      "hip_height": 0.0,
+      "overridden": []
+     },
+     "issues": []
+    }
+   },
+   "eps": 0.001
+  },
+  {
+   "tool": "char_save",
+   "args": {
+    "path": "{home}/projects/T/Characters/deep/er/still/Three.omchar"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Characters/deep/er/still/Three.omchar",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "char_save",
+   "args": {
+    "path": "{home}/projects/T/Characters/x.png"
+   },
+   "answer": {
+    "error": "wrong_extension: x.png must end in .omchar for a omchar write"
+   }
+  },
+  {
+   "tool": "char_save",
+   "args": {
+    "path": "/etc/x.omchar"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /etc/x.omchar is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "char_save",
+   "args": {
+    "path": "exports:Four"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/.openmason/exports/Four.omchar",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "char_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Grub",
+     "file": "{home}/.openmason/exports/Four.omchar",
+     "model": "{home}/projects/T/Models/goblin.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 37,
+     "bones": 16,
+     "mapped": 15,
+     "unmappedRequired": [],
+     "dirty": false,
+     "undo": "edit character",
+     "redo": "",
+     "roles": [
+      {
+       "role": "hips",
+       "joint": "hips",
+       "jointId": "<id1>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "spine",
+       "joint": "spine",
+       "jointId": "<id2>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "head",
+       "joint": "neck",
+       "jointId": "<id3>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_arm_l",
+       "joint": "shoulder_l",
+       "jointId": "<id4>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_arm_l",
+       "joint": "elbow_l",
+       "jointId": "<id5>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "hand_l",
+       "joint": "wrist_l",
+       "jointId": "<id6>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_arm_r",
+       "joint": "shoulder_r",
+       "jointId": "<id7>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_arm_r",
+       "joint": "elbow_r",
+       "jointId": "<id8>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "hand_r",
+       "joint": "wrist_r",
+       "jointId": "<id9>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_leg_l",
+       "joint": "hip_l",
+       "jointId": "<id10>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_leg_l",
+       "joint": "knee_l",
+       "jointId": "<id11>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "foot_l",
+       "joint": "ankle_l",
+       "jointId": "<id12>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_leg_r",
+       "joint": "hip_r",
+       "jointId": "<id13>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_leg_r",
+       "joint": "knee_r",
+       "jointId": "<id14>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "foot_r",
+       "joint": "ankle_r",
+       "jointId": "<id15>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      }
+     ],
+     "sockets": [],
+     "chains": [
+      {
+       "name": "spine",
+       "start": "spine",
+       "end": "spine"
+      },
+      {
+       "name": "head",
+       "start": "neck",
+       "end": "neck"
+      },
+      {
+       "name": "arm_l",
+       "start": "shoulder_l",
+       "end": "wrist_l",
+       "goal": "hand_l"
+      },
+      {
+       "name": "leg_l",
+       "start": "hip_l",
+       "end": "ankle_l",
+       "goal": "foot_l"
+      },
+      {
+       "name": "arm_r",
+       "start": "shoulder_r",
+       "end": "wrist_r",
+       "goal": "hand_r"
+      },
+      {
+       "name": "leg_r",
+       "start": "hip_r",
+       "end": "ankle_r",
+       "goal": "foot_r"
+      }
+     ],
+     "goals": [
+      {
+       "name": "hand_l",
+       "joint": "wrist_l"
+      },
+      {
+       "name": "foot_l",
+       "joint": "ankle_l"
+      },
+      {
+       "name": "hand_r",
+       "joint": "wrist_r"
+      },
+      {
+       "name": "foot_r",
+       "joint": "ankle_r"
+      }
+     ],
+     "metrics": {
+      "height": 0.0,
+      "eye_height": 0.0,
+      "width": 0.0,
+      "hip_height": 0.0,
+      "overridden": []
+     },
+     "issues": []
+    }
+   },
+   "eps": 0.001,
+   "why": "in the C++ editor naming the model by its path in the file is no step to undo"
+  },
+  {
+   "tool": "char_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "char_open",
+   "args": {
+    "path": "{home}/projects/T/Characters/Two.omchar"
+   },
+   "answer": {
+    "value": {
+     "name": "Grub",
+     "file": "{home}/projects/T/Characters/Two.omchar",
+     "model": "{home}/projects/T/Models/goblin.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 37,
+     "bones": 16,
+     "mapped": 15,
+     "unmappedRequired": [],
+     "dirty": false,
+     "undo": "",
+     "redo": ""
+    }
+   }
+  },
+  {
+   "tool": "char_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Grub",
+     "file": "{home}/projects/T/Characters/Two.omchar",
+     "model": "{home}/projects/T/Models/goblin.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 37,
+     "bones": 16,
+     "mapped": 15,
+     "unmappedRequired": [],
+     "dirty": false,
+     "undo": "",
+     "redo": "",
+     "roles": [
+      {
+       "role": "hips",
+       "joint": "hips",
+       "jointId": "<id1>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "spine",
+       "joint": "spine",
+       "jointId": "<id2>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "head",
+       "joint": "neck",
+       "jointId": "<id3>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_arm_l",
+       "joint": "shoulder_l",
+       "jointId": "<id4>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_arm_l",
+       "joint": "elbow_l",
+       "jointId": "<id5>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "hand_l",
+       "joint": "wrist_l",
+       "jointId": "<id6>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_arm_r",
+       "joint": "shoulder_r",
+       "jointId": "<id7>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_arm_r",
+       "joint": "elbow_r",
+       "jointId": "<id8>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "hand_r",
+       "joint": "wrist_r",
+       "jointId": "<id9>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_leg_l",
+       "joint": "hip_l",
+       "jointId": "<id10>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_leg_l",
+       "joint": "knee_l",
+       "jointId": "<id11>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "foot_l",
+       "joint": "ankle_l",
+       "jointId": "<id12>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_leg_r",
+       "joint": "hip_r",
+       "jointId": "<id13>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_leg_r",
+       "joint": "knee_r",
+       "jointId": "<id14>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "foot_r",
+       "joint": "ankle_r",
+       "jointId": "<id15>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      }
+     ],
+     "sockets": [],
+     "chains": [
+      {
+       "name": "spine",
+       "start": "spine",
+       "end": "spine"
+      },
+      {
+       "name": "head",
+       "start": "neck",
+       "end": "neck"
+      },
+      {
+       "name": "arm_l",
+       "start": "shoulder_l",
+       "end": "wrist_l",
+       "goal": "hand_l"
+      },
+      {
+       "name": "leg_l",
+       "start": "hip_l",
+       "end": "ankle_l",
+       "goal": "foot_l"
+      },
+      {
+       "name": "arm_r",
+       "start": "shoulder_r",
+       "end": "wrist_r",
+       "goal": "hand_r"
+      },
+      {
+       "name": "leg_r",
+       "start": "hip_r",
+       "end": "ankle_r",
+       "goal": "foot_r"
+      }
+     ],
+     "goals": [
+      {
+       "name": "hand_l",
+       "joint": "wrist_l"
+      },
+      {
+       "name": "foot_l",
+       "joint": "ankle_l"
+      },
+      {
+       "name": "hand_r",
+       "joint": "wrist_r"
+      },
+      {
+       "name": "foot_r",
+       "joint": "ankle_r"
+      }
+     ],
+     "metrics": {
+      "height": 0.0,
+      "eye_height": 0.0,
+      "width": 0.0,
+      "hip_height": 0.0,
+      "overridden": []
+     },
+     "issues": []
+    }
+   },
+   "eps": 0.001
+  },
+  {
+   "tool": "char_edit",
+   "args": {
+    "ops": [
+     {
+      "op": "field",
+      "name": "profile",
+      "value": "imp"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "profile set"
+     ],
+     "errors": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "char_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Grub",
+     "file": "{home}/projects/T/Characters/Two.omchar",
+     "model": "{home}/projects/T/Models/goblin.omo",
+     "profile": "humanoid",
+     "profileProblem": "profile imp is not built in and no imp.omprofile is beside the file",
+     "facing": "-z",
+     "locked": false,
+     "joints": 37,
+     "bones": 16,
+     "mapped": 15,
+     "unmappedRequired": [],
+     "dirty": true,
+     "undo": "edit character",
+     "redo": "",
+     "roles": [
+      {
+       "role": "hips",
+       "joint": "hips",
+       "jointId": "<id1>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "spine",
+       "joint": "spine",
+       "jointId": "<id2>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "head",
+       "joint": "neck",
+       "jointId": "<id3>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_arm_l",
+       "joint": "shoulder_l",
+       "jointId": "<id4>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_arm_l",
+       "joint": "elbow_l",
+       "jointId": "<id5>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "hand_l",
+       "joint": "wrist_l",
+       "jointId": "<id6>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_arm_r",
+       "joint": "shoulder_r",
+       "jointId": "<id7>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_arm_r",
+       "joint": "elbow_r",
+       "jointId": "<id8>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "hand_r",
+       "joint": "wrist_r",
+       "jointId": "<id9>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_leg_l",
+       "joint": "hip_l",
+       "jointId": "<id10>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_leg_l",
+       "joint": "knee_l",
+       "jointId": "<id11>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "foot_l",
+       "joint": "ankle_l",
+       "jointId": "<id12>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_leg_r",
+       "joint": "hip_r",
+       "jointId": "<id13>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_leg_r",
+       "joint": "knee_r",
+       "jointId": "<id14>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "foot_r",
+       "joint": "ankle_r",
+       "jointId": "<id15>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      }
+     ],
+     "sockets": [],
+     "chains": [
+      {
+       "name": "spine",
+       "start": "spine",
+       "end": "spine"
+      },
+      {
+       "name": "head",
+       "start": "neck",
+       "end": "neck"
+      },
+      {
+       "name": "arm_l",
+       "start": "shoulder_l",
+       "end": "wrist_l",
+       "goal": "hand_l"
+      },
+      {
+       "name": "leg_l",
+       "start": "hip_l",
+       "end": "ankle_l",
+       "goal": "foot_l"
+      },
+      {
+       "name": "arm_r",
+       "start": "shoulder_r",
+       "end": "wrist_r",
+       "goal": "hand_r"
+      },
+      {
+       "name": "leg_r",
+       "start": "hip_r",
+       "end": "ankle_r",
+       "goal": "foot_r"
+      }
+     ],
+     "goals": [
+      {
+       "name": "hand_l",
+       "joint": "wrist_l"
+      },
+      {
+       "name": "foot_l",
+       "joint": "ankle_l"
+      },
+      {
+       "name": "hand_r",
+       "joint": "wrist_r"
+      },
+      {
+       "name": "foot_r",
+       "joint": "ankle_r"
+      }
+     ],
+     "metrics": {
+      "height": 0.0,
+      "eye_height": 0.0,
+      "width": 0.0,
+      "hip_height": 0.0,
+      "overridden": []
+     },
+     "issues": [
+      {
+       "message": "the definition names profile imp, validated against humanoid",
+       "code": "profile_mismatch",
+       "severity": "warning",
+       "subject": "imp"
+      }
+     ]
+    }
+   },
+   "eps": 0.001
+  },
+  {
+   "tool": "char_close",
+   "args": {
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "char_open",
+   "args": {
+    "path": "{home}/projects/T/Characters/goblin.omchar",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "goblin",
+     "file": "{home}/projects/T/Characters/goblin.omchar",
+     "model": "{home}/projects/T/Models/goblin.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 37,
+     "bones": 16,
+     "mapped": 15,
+     "unmappedRequired": [],
+     "dirty": false,
+     "undo": "",
+     "redo": ""
+    }
+   }
+  },
+  {
+   "tool": "char_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "goblin",
+     "file": "{home}/projects/T/Characters/goblin.omchar",
+     "model": "{home}/projects/T/Models/goblin.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 37,
+     "bones": 16,
+     "mapped": 15,
+     "unmappedRequired": [],
+     "dirty": false,
+     "undo": "",
+     "redo": "",
+     "roles": [
+      {
+       "role": "hips",
+       "joint": "hips",
+       "jointId": "<id1>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "spine",
+       "joint": "spine",
+       "jointId": "<id2>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "head",
+       "joint": "neck",
+       "jointId": "<id3>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_arm_l",
+       "joint": "shoulder_l",
+       "jointId": "<id4>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_arm_l",
+       "joint": "elbow_l",
+       "jointId": "<id5>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "hand_l",
+       "joint": "wrist_l",
+       "jointId": "<id6>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_arm_r",
+       "joint": "shoulder_r",
+       "jointId": "<id7>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_arm_r",
+       "joint": "elbow_r",
+       "jointId": "<id8>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "hand_r",
+       "joint": "wrist_r",
+       "jointId": "<id9>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_leg_l",
+       "joint": "hip_l",
+       "jointId": "<id10>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_leg_l",
+       "joint": "knee_l",
+       "jointId": "<id11>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "foot_l",
+       "joint": "ankle_l",
+       "jointId": "<id12>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_leg_r",
+       "joint": "hip_r",
+       "jointId": "<id13>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_leg_r",
+       "joint": "knee_r",
+       "jointId": "<id14>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "foot_r",
+       "joint": "ankle_r",
+       "jointId": "<id15>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      }
+     ],
+     "sockets": [],
+     "chains": [
+      {
+       "name": "spine",
+       "start": "spine",
+       "end": "spine"
+      },
+      {
+       "name": "head",
+       "start": "neck",
+       "end": "neck"
+      },
+      {
+       "name": "arm_l",
+       "start": "shoulder_l",
+       "end": "wrist_l",
+       "goal": "hand_l"
+      },
+      {
+       "name": "leg_l",
+       "start": "hip_l",
+       "end": "ankle_l",
+       "goal": "foot_l"
+      },
+      {
+       "name": "arm_r",
+       "start": "shoulder_r",
+       "end": "wrist_r",
+       "goal": "hand_r"
+      },
+      {
+       "name": "leg_r",
+       "start": "hip_r",
+       "end": "ankle_r",
+       "goal": "foot_r"
+      }
+     ],
+     "goals": [
+      {
+       "name": "hand_l",
+       "joint": "wrist_l"
+      },
+      {
+       "name": "foot_l",
+       "joint": "ankle_l"
+      },
+      {
+       "name": "hand_r",
+       "joint": "wrist_r"
+      },
+      {
+       "name": "foot_r",
+       "joint": "ankle_r"
+      }
+     ],
+     "metrics": {
+      "height": 0.0,
+      "eye_height": 0.0,
+      "width": 0.0,
+      "hip_height": 0.0,
+      "overridden": []
+     },
+     "issues": []
+    }
+   },
+   "eps": 0.001
+  },
+  {
+   "tool": "char_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "char_open",
+   "args": {
+    "path": "project:Characters/finished.omchar",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "Hero",
+     "file": "{home}/projects/T/Characters/finished.omchar",
+     "model": "{home}/projects/T/Models/SB_Player.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": true,
+     "joints": 118,
+     "bones": 33,
+     "mapped": 33,
+     "unmappedRequired": [],
+     "dirty": false,
+     "undo": "",
+     "redo": ""
+    }
+   }
+  },
+  {
+   "tool": "char_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Hero",
+     "file": "{home}/projects/T/Characters/finished.omchar",
+     "model": "{home}/projects/T/Models/SB_Player.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": true,
+     "joints": 118,
+     "bones": 33,
+     "mapped": 33,
+     "unmappedRequired": [],
+     "dirty": false,
+     "undo": "",
+     "redo": "",
+     "roles": [
+      {
+       "role": "hips",
+       "joint": "root",
+       "jointId": "<id16>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "spine",
+       "joint": "spine",
+       "jointId": "<id17>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "head",
+       "joint": "head",
+       "jointId": "<id18>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_arm_l",
+       "joint": "arm_right",
+       "jointId": "<id19>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_arm_l",
+       "joint": "forearm_right",
+       "jointId": "<id20>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "hand_l",
+       "joint": "hand_right",
+       "jointId": "<id21>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_arm_r",
+       "joint": "arm_left",
+       "jointId": "<id22>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_arm_r",
+       "joint": "forearm_left",
+       "jointId": "<id23>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "hand_r",
+       "joint": "hand_left",
+       "jointId": "<id24>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_leg_l",
+       "joint": "leg_right",
+       "jointId": "<id25>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_leg_l",
+       "joint": "calf_right",
+       "jointId": "<id26>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "foot_l",
+       "joint": "foot_right",
+       "jointId": "<id27>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "upper_leg_r",
+       "joint": "leg_left",
+       "jointId": "<id28>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "lower_leg_r",
+       "joint": "calf_left",
+       "jointId": "<id29>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "foot_r",
+       "joint": "foot_left",
+       "jointId": "<id30>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "thumb_proximal_l",
+       "joint": "thumb_right",
+       "jointId": "<id31>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "index_proximal_l",
+       "joint": "finger_index_right",
+       "jointId": "<id32>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "index_intermediate_l",
+       "joint": "finger_index_tip_right",
+       "jointId": "<id33>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "middle_proximal_l",
+       "joint": "finger_middle_right",
+       "jointId": "<id34>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "middle_intermediate_l",
+       "joint": "finger_middle_tip_right",
+       "jointId": "<id35>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "ring_proximal_l",
+       "joint": "finger_ring_right",
+       "jointId": "<id36>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "ring_intermediate_l",
+       "joint": "finger_ring_tip_right",
+       "jointId": "<id37>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "little_proximal_l",
+       "joint": "finger_little_right",
+       "jointId": "<id38>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "little_intermediate_l",
+       "joint": "finger_little_tip_right",
+       "jointId": "<id39>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "thumb_proximal_r",
+       "joint": "thumb_left",
+       "jointId": "<id40>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "index_proximal_r",
+       "joint": "finger_index_left",
+       "jointId": "<id41>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "index_intermediate_r",
+       "joint": "finger_index_tip_left",
+       "jointId": "<id42>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "middle_proximal_r",
+       "joint": "finger_middle_left",
+       "jointId": "<id43>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "middle_intermediate_r",
+       "joint": "finger_middle_tip_left",
+       "jointId": "<id44>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "ring_proximal_r",
+       "joint": "finger_ring_left",
+       "jointId": "<id45>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "ring_intermediate_r",
+       "joint": "finger_ring_tip_left",
+       "jointId": "<id46>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "little_proximal_r",
+       "joint": "finger_little_left",
+       "jointId": "<id47>",
+       "state": [
+        "mapped"
+       ]
+      },
+      {
+       "role": "little_intermediate_r",
+       "joint": "finger_little_tip_left",
+       "jointId": "<id48>",
+       "state": [
+        "mapped"
+       ]
+      }
+     ],
+     "sockets": [
+      {
+       "name": "grip_l",
+       "joint": "hand_right",
+       "pos": [
+        -0.222,
+        0.846,
+        -0.0155
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "name": "head",
+       "joint": "head",
+       "pos": [
+        0.0,
+        1.5,
+        0.0
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "name": "eyes",
+       "joint": "head",
+       "pos": [
+        0.0,
+        1.63,
+        -0.091
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "name": "back",
+       "joint": "spine",
+       "pos": [
+        0.0,
+        1.035,
+        0.1408
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "name": "grip_r",
+       "joint": "hand_left",
+       "pos": [
+        0.222,
+        0.846,
+        -0.0155
+       ],
+       "rot": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "name": "belt",
+       "joint": "root",
+       "pos": [
+        0.0,
+        0.96,
+        0.0
+       ],
+       "rot": [
+        0.0,
+        33.3,
+        0.0
+       ],
+       "scale": [
+        1.1,
+        1.0,
+        0.9
+       ]
+      }
+     ],
+     "chains": [
+      {
+       "name": "spine",
+       "start": "spine",
+       "end": "spine"
+      },
+      {
+       "name": "head",
+       "start": "head",
+       "end": "head"
+      },
+      {
+       "name": "arm_l",
+       "start": "arm_right",
+       "end": "hand_right",
+       "goal": "hand_l"
+      },
+      {
+       "name": "leg_l",
+       "start": "leg_right",
+       "end": "foot_right",
+       "goal": "foot_l"
+      },
+      {
+       "name": "thumb_l",
+       "start": "thumb_right",
+       "end": "thumb_right"
+      },
+      {
+       "name": "index_l",
+       "start": "finger_index_right",
+       "end": "finger_index_tip_right"
+      },
+      {
+       "name": "middle_l",
+       "start": "finger_middle_right",
+       "end": "finger_middle_tip_right"
+      },
+      {
+       "name": "ring_l",
+       "start": "finger_ring_right",
+       "end": "finger_ring_tip_right"
+      },
+      {
+       "name": "little_l",
+       "start": "finger_little_right",
+       "end": "finger_little_tip_right"
+      },
+      {
+       "name": "arm_r",
+       "start": "arm_left",
+       "end": "hand_left",
+       "goal": "hand_r"
+      },
+      {
+       "name": "leg_r",
+       "start": "leg_left",
+       "end": "foot_left",
+       "goal": "foot_r"
+      },
+      {
+       "name": "thumb_r",
+       "start": "thumb_left",
+       "end": "thumb_left"
+      },
+      {
+       "name": "index_r",
+       "start": "finger_index_left",
+       "end": "finger_index_tip_left"
+      },
+      {
+       "name": "middle_r",
+       "start": "finger_middle_left",
+       "end": "finger_middle_tip_left"
+      },
+      {
+       "name": "ring_r",
+       "start": "finger_ring_left",
+       "end": "finger_ring_tip_left"
+      },
+      {
+       "name": "little_r",
+       "start": "finger_little_left",
+       "end": "finger_little_tip_left"
+      },
+      {
+       "name": "torso",
+       "start": "root",
+       "end": "head",
+       "goal": "look"
+      }
+     ],
+     "goals": [
+      {
+       "name": "hand_l",
+       "joint": "hand_right"
+      },
+      {
+       "name": "foot_l",
+       "joint": "foot_right"
+      },
+      {
+       "name": "hand_r",
+       "joint": "hand_left"
+      },
+      {
+       "name": "foot_r",
+       "joint": "foot_left"
+      },
+      {
+       "name": "look",
+       "joint": "head"
+      }
+     ],
+     "metrics": {
+      "height": 1.85,
+      "eye_height": 1.6277,
+      "width": 0.5009,
+      "hip_height": 0.958,
+      "overridden": [
+       "height"
+      ]
+     },
+     "issues": []
+    }
+   },
+   "eps": 0.001
+  },
+  {
+   "tool": "char_get",
+   "args": {
+    "section": "limits"
+   },
+   "answer": {
+    "value": []
+   },
+   "eps": 0.001
+  },
+  {
+   "tool": "char_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "char_open",
+   "args": {
+    "model": "{home}/projects/T/Models/SB_Cow.sbe",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "SB_Cow",
+     "model": "{home}/projects/T/Models/SB_Cow.sbe",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 10,
+     "bones": 0,
+     "mapped": 0,
+     "unmappedRequired": [
+      "hips",
+      "spine",
+      "head",
+      "upper_arm_l",
+      "lower_arm_l",
+      "hand_l",
+      "upper_arm_r",
+      "lower_arm_r",
+      "hand_r",
+      "upper_leg_l",
+      "lower_leg_l",
+      "foot_l",
+      "upper_leg_r",
+      "lower_leg_r",
+      "foot_r"
+     ],
+     "dirty": false,
+     "undo": "",
+     "redo": ""
+    }
+   }
+  },
+  {
+   "tool": "char_auto_map",
+   "args": {
+    "profile": "quadruped"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "profile": "quadruped",
+     "facing": "-z",
+     "mapped": 1,
+     "matches": [
+      {
+       "confidence": 0.6,
+       "joint": "body",
+       "role": "spine"
+      }
+     ],
+     "notes": [
+      {
+       "message": "facing -z: not detectable; using the engine default -z",
+       "code": "facing",
+       "severity": "info",
+       "subject": "-z"
+      },
+      {
+       "message": "no joint found for required role hips",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "hips"
+      },
+      {
+       "message": "no joint found for required role head",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "head"
+      },
+      {
+       "message": "no joint found for required role front_upper_leg_l",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "front_upper_leg_l"
+      },
+      {
+       "message": "no joint found for required role front_lower_leg_l",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "front_lower_leg_l"
+      },
+      {
+       "message": "no joint found for required role back_upper_leg_l",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "back_upper_leg_l"
+      },
+      {
+       "message": "no joint found for required role back_lower_leg_l",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "back_lower_leg_l"
+      },
+      {
+       "message": "no joint found for required role front_upper_leg_r",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "front_upper_leg_r"
+      },
+      {
+       "message": "no joint found for required role front_lower_leg_r",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "front_lower_leg_r"
+      },
+      {
+       "message": "no joint found for required role back_upper_leg_r",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "back_upper_leg_r"
+      },
+      {
+       "message": "no joint found for required role back_lower_leg_r",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "back_lower_leg_r"
+      }
+     ],
+     "unmappedRequired": [
+      "hips",
+      "head",
+      "front_upper_leg_l",
+      "front_lower_leg_l",
+      "back_upper_leg_l",
+      "back_lower_leg_l",
+      "front_upper_leg_r",
+      "front_lower_leg_r",
+      "back_upper_leg_r",
+      "back_lower_leg_r"
+     ],
+     "errors": 10,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "char_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "SB_Cow",
+     "model": "{home}/projects/T/Models/SB_Cow.sbe",
+     "profile": "quadruped",
+     "facing": "-z",
+     "locked": false,
+     "joints": 10,
+     "bones": 0,
+     "mapped": 1,
+     "unmappedRequired": [
+      "hips",
+      "head",
+      "front_upper_leg_l",
+      "front_lower_leg_l",
+      "back_upper_leg_l",
+      "back_lower_leg_l",
+      "front_upper_leg_r",
+      "front_lower_leg_r",
+      "back_upper_leg_r",
+      "back_lower_leg_r"
+     ],
+     "dirty": true,
+     "undo": "auto-map",
+     "redo": "",
+     "roles": [
+      {
+       "role": "hips",
+       "state": [
+        "required",
+        "error"
+       ]
+      },
+      {
+       "role": "spine",
+       "joint": "body",
+       "jointId": "<id49>",
+       "state": [
+        "mapped",
+        "required"
+       ]
+      },
+      {
+       "role": "head",
+       "state": [
+        "required",
+        "error"
+       ]
+      },
+      {
+       "role": "front_upper_leg_l",
+       "state": [
+        "required",
+        "error"
+       ]
+      },
+      {
+       "role": "front_lower_leg_l",
+       "state": [
+        "required",
+        "error"
+       ]
+      },
+      {
+       "role": "back_upper_leg_l",
+       "state": [
+        "required",
+        "error"
+       ]
+      },
+      {
+       "role": "back_lower_leg_l",
+       "state": [
+        "required",
+        "error"
+       ]
+      },
+      {
+       "role": "front_upper_leg_r",
+       "state": [
+        "required",
+        "error"
+       ]
+      },
+      {
+       "role": "front_lower_leg_r",
+       "state": [
+        "required",
+        "error"
+       ]
+      },
+      {
+       "role": "back_upper_leg_r",
+       "state": [
+        "required",
+        "error"
+       ]
+      },
+      {
+       "role": "back_lower_leg_r",
+       "state": [
+        "required",
+        "error"
+       ]
+      }
+     ],
+     "sockets": [],
+     "chains": [
+      {
+       "name": "spine",
+       "start": "body",
+       "end": "body"
+      }
+     ],
+     "goals": [],
+     "metrics": {
+      "height": 0.0,
+      "eye_height": 0.0,
+      "width": 0.0,
+      "hip_height": 0.0,
+      "overridden": []
+     },
+     "issues": [
+      {
+       "message": "required role hips is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "hips"
+      },
+      {
+       "message": "required role head is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "head"
+      },
+      {
+       "message": "required role front_upper_leg_l is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "front_upper_leg_l"
+      },
+      {
+       "message": "required role front_lower_leg_l is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "front_lower_leg_l"
+      },
+      {
+       "message": "required role back_upper_leg_l is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "back_upper_leg_l"
+      },
+      {
+       "message": "required role back_lower_leg_l is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "back_lower_leg_l"
+      },
+      {
+       "message": "required role front_upper_leg_r is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "front_upper_leg_r"
+      },
+      {
+       "message": "required role front_lower_leg_r is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "front_lower_leg_r"
+      },
+      {
+       "message": "required role back_upper_leg_r is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "back_upper_leg_r"
+      },
+      {
+       "message": "required role back_lower_leg_r is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "back_lower_leg_r"
+      }
+     ]
+    }
+   },
+   "eps": 0.001
+  },
+  {
+   "tool": "char_validate",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "errors": 10,
+     "warnings": 0,
+     "issues": [
+      {
+       "message": "required role hips is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "hips"
+      },
+      {
+       "message": "required role head is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "head"
+      },
+      {
+       "message": "required role front_upper_leg_l is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "front_upper_leg_l"
+      },
+      {
+       "message": "required role front_lower_leg_l is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "front_lower_leg_l"
+      },
+      {
+       "message": "required role back_upper_leg_l is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "back_upper_leg_l"
+      },
+      {
+       "message": "required role back_lower_leg_l is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "back_lower_leg_l"
+      },
+      {
+       "message": "required role front_upper_leg_r is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "front_upper_leg_r"
+      },
+      {
+       "message": "required role front_lower_leg_r is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "front_lower_leg_r"
+      },
+      {
+       "message": "required role back_upper_leg_r is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "back_upper_leg_r"
+      },
+      {
+       "message": "required role back_lower_leg_r is not mapped",
+       "code": "required_missing",
+       "severity": "error",
+       "subject": "back_lower_leg_r"
+      }
+     ],
+     "unmappedRequired": [
+      "hips",
+      "head",
+      "front_upper_leg_l",
+      "front_lower_leg_l",
+      "back_upper_leg_l",
+      "back_lower_leg_l",
+      "front_upper_leg_r",
+      "front_lower_leg_r",
+      "back_upper_leg_r",
+      "back_lower_leg_r"
+     ],
+     "locked": false
+    }
+   }
+  },
+  {
+   "tool": "char_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Characters/SB_Cow.omchar",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "char_close",
+   "args": {
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "char_open",
+   "args": {
+    "model": "{home}/projects/T/Models/cube.omo",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "cube",
+     "model": "{home}/projects/T/Models/cube.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 1,
+     "bones": 0,
+     "mapped": 0,
+     "unmappedRequired": [
+      "hips",
+      "spine",
+      "head",
+      "upper_arm_l",
+      "lower_arm_l",
+      "hand_l",
+      "upper_arm_r",
+      "lower_arm_r",
+      "hand_r",
+      "upper_leg_l",
+      "lower_leg_l",
+      "foot_l",
+      "upper_leg_r",
+      "lower_leg_r",
+      "foot_r"
+     ],
+     "dirty": false,
+     "undo": "",
+     "redo": ""
+    }
+   }
+  },
+  {
+   "tool": "char_auto_map",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "profile": "humanoid",
+     "facing": "-z",
+     "mapped": 0,
+     "matches": [],
+     "notes": [
+      {
+       "message": "facing -z: not detectable; using the engine default -z",
+       "code": "facing",
+       "severity": "info",
+       "subject": "-z"
+      },
+      {
+       "message": "no joint found for required role hips",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "hips"
+      },
+      {
+       "message": "no joint found for required role spine",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "spine"
+      },
+      {
+       "message": "no joint found for required role head",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "head"
+      },
+      {
+       "message": "no joint found for required role upper_arm_l",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "upper_arm_l"
+      },
+      {
+       "message": "no joint found for required role lower_arm_l",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "lower_arm_l"
+      },
+      {
+       "message": "no joint found for required role hand_l",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "hand_l"
+      },
+      {
+       "message": "no joint found for required role upper_arm_r",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "upper_arm_r"
+      },
+      {
+       "message": "no joint found for required role lower_arm_r",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "lower_arm_r"
+      },
+      {
+       "message": "no joint found for required role hand_r",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "hand_r"
+      },
+      {
+       "message": "no joint found for required role upper_leg_l",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "upper_leg_l"
+      },
+      {
+       "message": "no joint found for required role lower_leg_l",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "lower_leg_l"
+      },
+      {
+       "message": "no joint found for required role foot_l",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "foot_l"
+      },
+      {
+       "message": "no joint found for required role upper_leg_r",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "upper_leg_r"
+      },
+      {
+       "message": "no joint found for required role lower_leg_r",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "lower_leg_r"
+      },
+      {
+       "message": "no joint found for required role foot_r",
+       "code": "required_missing",
+       "severity": "warning",
+       "subject": "foot_r"
+      }
+     ],
+     "unmappedRequired": [
+      "hips",
+      "spine",
+      "head",
+      "upper_arm_l",
+      "lower_arm_l",
+      "hand_l",
+      "upper_arm_r",
+      "lower_arm_r",
+      "hand_r",
+      "upper_leg_l",
+      "lower_leg_l",
+      "foot_l",
+      "upper_leg_r",
+      "lower_leg_r",
+      "foot_r"
+     ],
+     "errors": 15,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "char_sockets",
+   "args": {
+    "place": [
+     "all"
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "sockets": [],
+     "standard": [
+      {
+       "name": "grip_r",
+       "role": "hand_r"
+      },
+      {
+       "name": "grip_l",
+       "role": "hand_l"
+      },
+      {
+       "name": "head",
+       "role": "head"
+      },
+      {
+       "name": "eyes",
+       "role": "head"
+      },
+      {
+       "name": "back",
+       "role": "upper_chest"
+      }
+     ],
+     "skipped": [
+      "grip_r: placeStandardSocket: cc_char_place_standard_socket: role hand_r is not mapped to a joint of the rig",
+      "grip_l: placeStandardSocket: cc_char_place_standard_socket: role hand_l is not mapped to a joint of the rig",
+      "head: placeStandardSocket: cc_char_place_standard_socket: role head is not mapped to a joint of the rig",
+      "eyes: placeStandardSocket: cc_char_place_standard_socket: role head is not mapped to a joint of the rig",
+      "back: placeStandardSocket: cc_char_place_standard_socket: role upper_chest is not mapped to a joint of the rig"
+     ],
+     "errors": 15,
+     "dirty": false
+    }
+   },
+   "eps": 0.001
+  },
+  {
+   "tool": "char_reference_pose",
+   "args": {
+    "fit": "T"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "posedJoints": 0,
+     "poses": [
+      "T",
+      "A"
+     ],
+     "fitted": 0,
+     "errors": 15,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "char_close",
+   "args": {
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  }
+ ]
+}

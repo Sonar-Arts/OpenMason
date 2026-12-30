@@ -34,7 +34,6 @@ class Writing {
 public:
     Writing(const AssetContainer& c, const AssetState& s) : c_(c), s_(s), own_(c.states.there() && c.states.own() && !s.states.empty()) {
         if (!s.main(c) || s.main(c)->empty()) throw std::runtime_error("This " + c.name + " has no " + (s.model ? "model" : "texture") + ".");
-        name_sounds();
     }
 
     std::string manifest() {
@@ -96,15 +95,6 @@ private:
     void put(const std::string& name, const std::string& content) {
         const std::span<const std::byte> bytes = std::as_bytes(std::span(content));
         entries_.push_back({name, {bytes.begin(), bytes.end()}, content.starts_with("PK")});  // a ZIP hardly gets smaller
-    }
-
-    // They are named anew each time, by what they are for: "sounds/step_0.wav".
-    void name_sounds() {
-        std::map<std::string, int> count;
-        for (const Sound& s : s_.sounds) {
-            const std::string event = trimmed(s.event), extension = trimmed(s.extension).empty() ? "wav" : s.extension;
-            sound_files_.push_back(s.embedded ? c_.sounds + event + "_" + std::to_string(count[event]++) + "." + extension : "");
-        }
     }
 
     Value filled(std::string_view word) const {
@@ -286,11 +276,21 @@ private:
     const AssetContainer& c_;
     const AssetState& s_;
     const bool own_;  // the default state's content is the file's
-    std::vector<std::string> sound_files_;
+    const std::vector<std::string> sound_files_ = sound_entries(c_, s_);
     std::vector<ZipEntry> entries_;
 };
 
 }  // namespace
+
+std::vector<std::string> sound_entries(const AssetContainer& c, const AssetState& s) {
+    std::vector<std::string> out;
+    std::map<std::string, int> count;
+    for (const Sound& sound : s.sounds) {
+        const std::string event = trimmed(sound.event), extension = trimmed(sound.extension).empty() ? "wav" : sound.extension;
+        out.push_back(sound.embedded ? c.sounds + event + "_" + std::to_string(count[event]++) + "." + extension : "");
+    }
+    return out;
+}
 
 std::string write_manifest(const AssetContainer& c, const AssetState& s) { return Writing(c, s).manifest(); }
 

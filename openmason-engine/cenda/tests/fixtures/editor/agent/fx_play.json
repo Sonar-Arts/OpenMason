@@ -1,0 +1,1874 @@
+{
+ "calls": [
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "a"
+   },
+   "answer": {
+    "value": {
+     "id": "a",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      "a"
+     ],
+     "endless": true
+    }
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "fire",
+    "preset": "campfire"
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "dirty": true,
+     "origin": "preset:campfire",
+     "emitters": [
+      "fire",
+      "embers",
+      "smoke"
+     ],
+     "endless": true
+    }
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "bang",
+    "preset": "explosion"
+   },
+   "answer": {
+    "value": {
+     "id": "bang",
+     "dirty": true,
+     "origin": "preset:explosion",
+     "emitters": [
+      "fireball",
+      "sparks",
+      "debris",
+      "dust"
+     ],
+     "endless": false
+    }
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "rocket",
+    "preset": "firework"
+   },
+   "answer": {
+    "value": {
+     "id": "rocket",
+     "dirty": true,
+     "origin": "preset:firework",
+     "emitters": [
+      "rocket",
+      "stars"
+     ],
+     "endless": false
+    }
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "e",
+    "preset": "smoke"
+   },
+   "answer": {
+    "value": {
+     "id": "e",
+     "dirty": true,
+     "origin": "preset:smoke",
+     "emitters": [
+      "smoke"
+     ],
+     "endless": true
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "a",
+    "effects": [
+     {
+      "name": "spark",
+      "rate": 0,
+      "gravity": [
+       0,
+       -9,
+       0
+      ],
+      "collision": {
+       "enabled": true,
+       "bounce": 0.4,
+       "friction": 0.5
+      },
+      "speed": [
+       2,
+       4
+      ]
+     },
+     {
+      "name": "a",
+      "subEmitters": [
+       {
+        "effect": "spark",
+        "trigger": "death",
+        "count": 3
+       }
+      ]
+     }
+    ],
+    "emitters": [
+     {
+      "name": "burst",
+      "effect": "spark",
+      "burst": 20,
+      "delay": 0.5,
+      "duration": 0,
+      "offset": [
+       0,
+       1,
+       0
+      ]
+     }
+    ],
+    "parameters": [
+     {
+      "name": "warmth",
+      "type": "float",
+      "default": 1
+     },
+     {
+      "name": "push",
+      "type": "vector",
+      "default": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "name": "tint",
+      "type": "color",
+      "default": [
+       1,
+       0.5,
+       0.25,
+       1
+      ]
+     }
+    ],
+    "bindings": [
+     {
+      "parameter": "warmth",
+      "target": "rate",
+      "emitter": null,
+      "scale": 1,
+      "bias": 0
+     },
+     {
+      "parameter": "tint",
+      "target": "tint",
+      "emitter": "burst"
+     }
+    ],
+    "events": [
+     {
+      "trigger": "collision",
+      "source": "burst",
+      "forward": "landed",
+      "sound": "tick"
+     },
+     {
+      "trigger": "custom",
+      "source": "boom",
+      "spawnInto": "burst",
+      "count": 5
+     }
+    ],
+    "light": {
+     "color": "#FF9A48FF",
+     "intensity": 1.4,
+     "radius": 9,
+     "keys": [
+      [
+       0,
+       1
+      ]
+     ],
+     "loopKeys": false,
+     "flicker": 0.3,
+     "flickerHz": 7,
+     "offset": [
+      0,
+      0.4,
+      0
+     ]
+    },
+    "sounds": [
+     {
+      "event": "tick",
+      "resource": "/sounds/a.ogg"
+     }
+    ],
+    "cues": [
+     {
+      "trigger": "play",
+      "sound": "tick",
+      "volume": 0.5
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "a",
+     "changed": [
+      "effects",
+      "emitters",
+      "parameters",
+      "bindings",
+      "events",
+      "cues",
+      "sounds",
+      "light"
+     ],
+     "emitters": 2,
+     "effects": 2
+    }
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a"
+   },
+   "answer": {
+    "value": {
+     "id": "a",
+     "seconds": 3.0,
+     "stillRunning": "endless: runs until stopped",
+     "peakLive": 45,
+     "peakAt": 1.5,
+     "spawned": 110,
+     "peakByEffect": {
+      "spark": 35,
+      "a": 10
+     },
+     "timeline": [
+      {
+       "t": 0.367,
+       "live": 3,
+       "byEffect": {
+        "a": 3
+       },
+       "min": [
+        -0.041,
+        0.077,
+        -0.021
+       ],
+       "max": [
+        0.042,
+        0.267,
+        0.017
+       ],
+       "light": 1.267
+      },
+      {
+       "t": 0.733,
+       "live": 27,
+       "byEffect": {
+        "spark": 20,
+        "a": 7
+       },
+       "min": [
+        -0.21,
+        0.035,
+        -0.193
+       ],
+       "max": [
+        0.151,
+        1.657,
+        0.135
+       ],
+       "light": 1.133
+      },
+      {
+       "t": 1.1,
+       "live": 33,
+       "byEffect": {
+        "spark": 23,
+        "a": 10
+       },
+       "min": [
+        -0.54,
+        0.005,
+        -0.497
+       ],
+       "max": [
+        0.388,
+        1.699,
+        0.347
+       ],
+       "light": 1.101
+      },
+      {
+       "t": 1.467,
+       "live": 42,
+       "byEffect": {
+        "spark": 32,
+        "a": 10
+       },
+       "min": [
+        -0.87,
+        0.078,
+        -0.8
+       ],
+       "max": [
+        0.625,
+        1.519,
+        0.559
+       ],
+       "light": 1.297
+      },
+      {
+       "t": 1.833,
+       "live": 34,
+       "byEffect": {
+        "spark": 24,
+        "a": 10
+       },
+       "min": [
+        -0.576,
+        0.046,
+        -0.291
+       ],
+       "max": [
+        0.51,
+        1.743,
+        0.419
+       ],
+       "light": 1.228
+      },
+      {
+       "t": 2.2,
+       "live": 43,
+       "byEffect": {
+        "spark": 33,
+        "a": 10
+       },
+       "min": [
+        -0.718,
+        0.003,
+        -0.403
+       ],
+       "max": [
+        0.378,
+        1.587,
+        0.537
+       ],
+       "light": 1.244
+      },
+      {
+       "t": 2.567,
+       "live": 40,
+       "byEffect": {
+        "spark": 30,
+        "a": 10
+       },
+       "min": [
+        -0.765,
+        0.067,
+        -0.334
+       ],
+       "max": [
+        0.552,
+        1.7,
+        0.627
+       ],
+       "light": 1.279
+      },
+      {
+       "t": 2.933,
+       "live": 40,
+       "byEffect": {
+        "spark": 30,
+        "a": 10
+       },
+       "min": [
+        -0.415,
+        0.034,
+        -0.458
+       ],
+       "max": [
+        0.391,
+        1.629,
+        0.835
+       ],
+       "light": 1.056
+      },
+      {
+       "t": 3.0,
+       "live": 43,
+       "byEffect": {
+        "spark": 33,
+        "a": 10
+       },
+       "min": [
+        -0.448,
+        0.004,
+        -0.475
+       ],
+       "max": [
+        0.429,
+        1.641,
+        0.886
+       ],
+       "light": 1.024
+      }
+     ],
+     "hostEvents": {
+      "landed": {
+       "first": [
+        0.327,
+        0.125,
+        0.072
+       ],
+       "count": 17
+      }
+     },
+     "sounds": {
+      "tick": 18
+     },
+     "warnings": []
+    }
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a",
+    "raise": [
+     {
+      "t": 1,
+      "name": "boom"
+     },
+     {
+      "t": 0.5,
+      "name": "bang"
+     }
+    ],
+    "seconds": 2,
+    "params": {
+     "warmth": 3,
+     "tint": "#FF000080",
+     "push": [
+      1,
+      2,
+      3
+     ]
+    },
+    "samples": 3,
+    "seed": 5
+   },
+   "answer": {
+    "value": {
+     "id": "a",
+     "seconds": 2.0,
+     "stillRunning": "endless: runs until stopped",
+     "peakLive": 125,
+     "peakAt": 2.0,
+     "spawned": 175,
+     "peakByEffect": {
+      "spark": 95,
+      "a": 30
+     },
+     "timeline": [
+      {
+       "t": 0.667,
+       "live": 40,
+       "byEffect": {
+        "spark": 20,
+        "a": 20
+       },
+       "min": [
+        -0.106,
+        0.0,
+        -0.109
+       ],
+       "max": [
+        0.143,
+        1.503,
+        0.103
+       ],
+       "light": 1.183
+      },
+      {
+       "t": 1.333,
+       "live": 85,
+       "byEffect": {
+        "spark": 55,
+        "a": 30
+       },
+       "min": [
+        -0.521,
+        0.004,
+        -0.382
+       ],
+       "max": [
+        0.714,
+        1.673,
+        0.516
+       ],
+       "light": 1.142
+      },
+      {
+       "t": 2.0,
+       "live": 125,
+       "byEffect": {
+        "spark": 95,
+        "a": 30
+       },
+       "min": [
+        -0.557,
+        0.001,
+        -0.828
+       ],
+       "max": [
+        0.829,
+        1.801,
+        0.811
+       ],
+       "light": 1.258
+      }
+     ],
+     "hostEvents": {
+      "landed": {
+       "first": [
+        0.123,
+        0.125,
+        0.006
+       ],
+       "count": 24
+      }
+     },
+     "sounds": {
+      "tick": 25
+     },
+     "warnings": [
+      "raise 'bang' has no CUSTOM handler in this system"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "fire",
+    "stop_at": 1,
+    "stop_fade": 0.5,
+    "at": [
+     10.5,
+     3,
+     -2
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "seconds": 3.0,
+     "stillRunning": "yes",
+     "peakLive": 45,
+     "peakAt": 0.8,
+     "spawned": 79,
+     "peakByEffect": {
+      "fire": 41,
+      "embers": 6,
+      "smoke": 4
+     },
+     "timeline": [
+      {
+       "t": 0.367,
+       "live": 22,
+       "byEffect": {
+        "fire": 20,
+        "embers": 2
+       },
+       "min": [
+        10.306,
+        3.002,
+        -2.15
+       ],
+       "max": [
+        10.705,
+        3.283,
+        -1.79
+       ],
+       "light": 1.267
+      },
+      {
+       "t": 0.733,
+       "live": 42,
+       "byEffect": {
+        "fire": 38,
+        "embers": 4
+       },
+       "min": [
+        10.278,
+        3.003,
+        -2.2
+       ],
+       "max": [
+        10.692,
+        3.548,
+        -1.772
+       ],
+       "light": 1.133
+      },
+      {
+       "t": 1.1,
+       "live": 42,
+       "byEffect": {
+        "fire": 35,
+        "embers": 5,
+        "smoke": 2
+       },
+       "min": [
+        10.261,
+        3.012,
+        -2.19
+       ],
+       "max": [
+        10.691,
+        3.88,
+        -1.762
+       ],
+       "light": 0.844
+      },
+      {
+       "t": 1.467,
+       "live": 32,
+       "byEffect": {
+        "fire": 22,
+        "embers": 6,
+        "smoke": 4
+       },
+       "min": [
+        10.207,
+        3.03,
+        -2.159
+       ],
+       "max": [
+        10.695,
+        4.247,
+        -1.84
+       ],
+       "light": 0.043
+      },
+      {
+       "t": 1.833,
+       "live": 11,
+       "byEffect": {
+        "fire": 3,
+        "embers": 4,
+        "smoke": 4
+       },
+       "min": [
+        10.161,
+        3.298,
+        -2.131
+       ],
+       "max": [
+        10.609,
+        4.626,
+        -1.776
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 2.2,
+       "live": 6,
+       "byEffect": {
+        "embers": 2,
+        "smoke": 4
+       },
+       "min": [
+        10.391,
+        3.912,
+        -2.145
+       ],
+       "max": [
+        10.63,
+        4.425,
+        -1.691
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 2.567,
+       "live": 5,
+       "byEffect": {
+        "embers": 1,
+        "smoke": 4
+       },
+       "min": [
+        10.394,
+        4.243,
+        -2.156
+       ],
+       "max": [
+        10.603,
+        4.685,
+        -1.621
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 2.933,
+       "live": 4,
+       "byEffect": {
+        "smoke": 4
+       },
+       "min": [
+        10.396,
+        4.551,
+        -2.165
+       ],
+       "max": [
+        10.524,
+        4.954,
+        -2.083
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 3.0,
+       "live": 4,
+       "byEffect": {
+        "smoke": 4
+       },
+       "min": [
+        10.396,
+        4.597,
+        -2.166
+       ],
+       "max": [
+        10.522,
+        5.004,
+        -2.082
+       ],
+       "light": 0.0
+      }
+     ],
+     "sounds": {
+      "fire-ignite": 1,
+      "fire-out": 1
+     },
+     "warnings": []
+    }
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "bang",
+    "seconds": 4
+   },
+   "answer": {
+    "value": {
+     "id": "bang",
+     "seconds": 4.0,
+     "stillRunning": "yes",
+     "peakLive": 208,
+     "peakAt": 0.317,
+     "spawned": 232,
+     "peakByEffect": {
+      "smoke": 24,
+      "explosion": 24,
+      "sparks": 70,
+      "debris": 40,
+      "dust": 74
+     },
+     "timeline": [
+      {
+       "t": 0.5,
+       "live": 208,
+       "byEffect": {
+        "smoke": 11,
+        "explosion": 13,
+        "sparks": 70,
+        "debris": 40,
+        "dust": 74
+       },
+       "min": [
+        -1.743,
+        -0.761,
+        -1.889
+       ],
+       "max": [
+        1.989,
+        0.855,
+        2.041
+       ],
+       "light": 0.875
+      },
+      {
+       "t": 1.0,
+       "live": 125,
+       "byEffect": {
+        "smoke": 24,
+        "sparks": 28,
+        "debris": 30,
+        "dust": 43
+       },
+       "min": [
+        -2.352,
+        -0.563,
+        -1.965
+       ],
+       "max": [
+        1.606,
+        1.156,
+        1.81
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 1.5,
+       "live": 24,
+       "byEffect": {
+        "smoke": 24
+       },
+       "min": [
+        -0.886,
+        -0.309,
+        -0.986
+       ],
+       "max": [
+        1.115,
+        1.494,
+        1.401
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 2.0,
+       "live": 24,
+       "byEffect": {
+        "smoke": 24
+       },
+       "min": [
+        -0.915,
+        -0.029,
+        -0.993
+       ],
+       "max": [
+        1.13,
+        1.852,
+        1.431
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 2.5,
+       "live": 24,
+       "byEffect": {
+        "smoke": 24
+       },
+       "min": [
+        -0.937,
+        0.277,
+        -0.998
+       ],
+       "max": [
+        1.142,
+        2.225,
+        1.453
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 3.0,
+       "live": 19,
+       "byEffect": {
+        "smoke": 19
+       },
+       "min": [
+        -0.809,
+        0.612,
+        -1.002
+       ],
+       "max": [
+        1.15,
+        2.608,
+        1.172
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 3.5,
+       "live": 8,
+       "byEffect": {
+        "smoke": 8
+       },
+       "min": [
+        -0.528,
+        1.214,
+        -0.794
+       ],
+       "max": [
+        1.156,
+        3.0,
+        0.913
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 4.0,
+       "live": 2,
+       "byEffect": {
+        "smoke": 2
+       },
+       "min": [
+        -0.531,
+        1.934,
+        -0.804
+       ],
+       "max": [
+        0.912,
+        3.221,
+        -0.192
+       ],
+       "light": 0.0
+      }
+     ],
+     "hostEvents": {
+      "debris-land": {
+       "first": [
+        -0.115,
+        -0.197,
+        -0.11
+       ],
+       "count": 7
+      }
+     },
+     "sounds": {
+      "explosion": 1,
+      "debris-hit": 7
+     },
+     "warnings": []
+    }
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "rocket",
+    "seconds": 5,
+    "samples": 12
+   },
+   "answer": {
+    "value": {
+     "id": "rocket",
+     "seconds": 5.0,
+     "finishedAt": 2.517,
+     "peakLive": 160,
+     "peakAt": 1.117,
+     "spawned": 226,
+     "peakByEffect": {
+      "firework-trail": 49,
+      "firework-rocket": 1,
+      "firework-burst": 120
+     },
+     "timeline": [
+      {
+       "t": 0.417,
+       "live": 41,
+       "byEffect": {
+        "firework-trail": 40,
+        "firework-rocket": 1
+       },
+       "min": [
+        -0.109,
+        -0.051,
+        -0.123
+       ],
+       "max": [
+        0.192,
+        4.037,
+        0.077
+       ]
+      },
+      {
+       "t": 0.833,
+       "live": 46,
+       "byEffect": {
+        "firework-trail": 45,
+        "firework-rocket": 1
+       },
+       "min": [
+        0.021,
+        2.47,
+        -0.19
+       ],
+       "max": [
+        0.384,
+        7.032,
+        0.006
+       ]
+      },
+      {
+       "t": 1.25,
+       "live": 149,
+       "byEffect": {
+        "firework-trail": 29,
+        "firework-burst": 120
+       },
+       "min": [
+        -0.376,
+        5.611,
+        -1.152
+       ],
+       "max": [
+        1.449,
+        9.435,
+        0.641
+       ]
+      },
+      {
+       "t": 1.667,
+       "live": 120,
+       "byEffect": {
+        "firework-burst": 120
+       },
+       "min": [
+        -2.279,
+        5.785,
+        -3.1
+       ],
+       "max": [
+        3.478,
+        11.387,
+        2.555
+       ]
+      },
+      {
+       "t": 2.083,
+       "live": 106,
+       "byEffect": {
+        "firework-burst": 106
+       },
+       "min": [
+        -3.34,
+        4.419,
+        -4.187
+       ],
+       "max": [
+        4.61,
+        12.086,
+        3.623
+       ]
+      },
+      {
+       "t": 2.5,
+       "live": 4,
+       "byEffect": {
+        "firework-burst": 4
+       },
+       "min": [
+        -0.871,
+        4.017,
+        -3.516
+       ],
+       "max": [
+        2.707,
+        11.911,
+        3.782
+       ]
+      },
+      {
+       "t": 2.917,
+       "live": 0,
+       "byEffect": {}
+      },
+      {
+       "t": 3.333,
+       "live": 0,
+       "byEffect": {}
+      },
+      {
+       "t": 3.75,
+       "live": 0,
+       "byEffect": {}
+      },
+      {
+       "t": 4.167,
+       "live": 0,
+       "byEffect": {}
+      },
+      {
+       "t": 4.583,
+       "live": 0,
+       "byEffect": {}
+      },
+      {
+       "t": 5.0,
+       "live": 0,
+       "byEffect": {}
+      }
+     ],
+     "hostEvents": {
+      "boom": {
+       "first": [
+        0.507,
+        8.402,
+        -0.248
+       ],
+       "count": 1
+      }
+     },
+     "sounds": {
+      "firework-launch": 1,
+      "firework-boom": 1
+     },
+     "warnings": []
+    }
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "rocket",
+    "seconds": 5,
+    "no_floor": true,
+    "seed": -3
+   },
+   "answer": {
+    "value": {
+     "id": "rocket",
+     "seconds": 5.0,
+     "finishedAt": 2.517,
+     "peakLive": 158,
+     "peakAt": 1.117,
+     "spawned": 221,
+     "peakByEffect": {
+      "firework-trail": 47,
+      "firework-rocket": 1,
+      "firework-burst": 120
+     },
+     "timeline": [
+      {
+       "t": 0.617,
+       "live": 42,
+       "byEffect": {
+        "firework-trail": 41,
+        "firework-rocket": 1
+       },
+       "min": [
+        0.011,
+        0.175,
+        -0.321
+       ],
+       "max": [
+        0.32,
+        5.597,
+        0.025
+       ]
+      },
+      {
+       "t": 1.233,
+       "live": 151,
+       "byEffect": {
+        "firework-trail": 31,
+        "firework-burst": 120
+       },
+       "min": [
+        -0.165,
+        5.881,
+        -1.408
+       ],
+       "max": [
+        1.378,
+        9.295,
+        0.163
+       ]
+      },
+      {
+       "t": 1.85,
+       "live": 120,
+       "byEffect": {
+        "firework-burst": 120
+       },
+       "min": [
+        -2.562,
+        5.277,
+        -4.129
+       ],
+       "max": [
+        4.012,
+        11.748,
+        2.561
+       ]
+      },
+      {
+       "t": 2.467,
+       "live": 15,
+       "byEffect": {
+        "firework-burst": 15
+       },
+       "min": [
+        -3.573,
+        4.431,
+        -3.639
+       ],
+       "max": [
+        4.25,
+        12.028,
+        2.945
+       ]
+      },
+      {
+       "t": 3.083,
+       "live": 0,
+       "byEffect": {}
+      },
+      {
+       "t": 3.7,
+       "live": 0,
+       "byEffect": {}
+      },
+      {
+       "t": 4.317,
+       "live": 0,
+       "byEffect": {}
+      },
+      {
+       "t": 4.933,
+       "live": 0,
+       "byEffect": {}
+      },
+      {
+       "t": 5.0,
+       "live": 0,
+       "byEffect": {}
+      }
+     ],
+     "hostEvents": {
+      "boom": {
+       "first": [
+        0.57,
+        8.388,
+        -0.573
+       ],
+       "count": 1
+      }
+     },
+     "sounds": {
+      "firework-launch": 1,
+      "firework-boom": 1
+     },
+     "warnings": []
+    }
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "bang",
+    "floor": 1.5,
+    "at": [
+     0,
+     3,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "bang",
+     "seconds": 3.0,
+     "stillRunning": "yes",
+     "peakLive": 275,
+     "peakAt": 0.75,
+     "spawned": 318,
+     "peakByEffect": {
+      "smoke": 24,
+      "explosion": 24,
+      "sparks": 70,
+      "debris": 40,
+      "dust": 160
+     },
+     "timeline": [
+      {
+       "t": 0.367,
+       "live": 134,
+       "byEffect": {
+        "explosion": 24,
+        "sparks": 70,
+        "debris": 40
+       },
+       "min": [
+        -1.393,
+        1.776,
+        -1.578
+       ],
+       "max": [
+        1.916,
+        3.98,
+        1.719
+       ],
+       "light": 2.042
+      },
+      {
+       "t": 0.733,
+       "live": 272,
+       "byEffect": {
+        "smoke": 24,
+        "sparks": 52,
+        "debris": 40,
+        "dust": 156
+       },
+       "min": [
+        -2.511,
+        1.01,
+        -2.844
+       ],
+       "max": [
+        2.163,
+        3.997,
+        2.448
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 1.1,
+       "live": 223,
+       "byEffect": {
+        "smoke": 24,
+        "sparks": 17,
+        "debris": 22,
+        "dust": 160
+       },
+       "min": [
+        -3.156,
+        1.011,
+        -2.881
+       ],
+       "max": [
+        1.806,
+        4.25,
+        2.973
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 1.467,
+       "live": 107,
+       "byEffect": {
+        "smoke": 24,
+        "dust": 83
+       },
+       "min": [
+        -1.197,
+        0.999,
+        -1.561
+       ],
+       "max": [
+        1.287,
+        4.513,
+        1.159
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 1.833,
+       "live": 24,
+       "byEffect": {
+        "smoke": 24
+       },
+       "min": [
+        -0.748,
+        2.843,
+        -0.971
+       ],
+       "max": [
+        1.235,
+        4.784,
+        1.183
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 2.2,
+       "live": 24,
+       "byEffect": {
+        "smoke": 24
+       },
+       "min": [
+        -0.749,
+        3.067,
+        -0.972
+       ],
+       "max": [
+        1.265,
+        5.061,
+        1.203
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 2.567,
+       "live": 24,
+       "byEffect": {
+        "smoke": 24
+       },
+       "min": [
+        -0.75,
+        3.306,
+        -0.973
+       ],
+       "max": [
+        1.288,
+        5.344,
+        1.219
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 2.933,
+       "live": 23,
+       "byEffect": {
+        "smoke": 23
+       },
+       "min": [
+        -0.751,
+        3.558,
+        -0.974
+       ],
+       "max": [
+        0.905,
+        5.631,
+        1.231
+       ],
+       "light": 0.0
+      },
+      {
+       "t": 3.0,
+       "live": 23,
+       "byEffect": {
+        "smoke": 23
+       },
+       "min": [
+        -0.751,
+        3.606,
+        -0.974
+       ],
+       "max": [
+        0.908,
+        5.684,
+        1.233
+       ],
+       "light": 0.0
+      }
+     ],
+     "hostEvents": {
+      "debris-land": {
+       "first": [
+        0.871,
+        1.047,
+        -0.46
+       ],
+       "count": 17
+      }
+     },
+     "sounds": {
+      "explosion": 1,
+      "debris-hit": 17
+     },
+     "warnings": []
+    }
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "e",
+    "seconds": 0.05
+   },
+   "answer": {
+    "value": {
+     "id": "e",
+     "seconds": 0.05,
+     "stillRunning": "endless: runs until stopped",
+     "peakLive": 0,
+     "peakAt": 0.0,
+     "spawned": 0,
+     "peakByEffect": {
+      "smoke": 0
+     },
+     "timeline": [
+      {
+       "t": 0.017,
+       "live": 0
+      },
+      {
+       "t": 0.033,
+       "live": 0
+      },
+      {
+       "t": 0.05,
+       "live": 0
+      }
+     ],
+     "warnings": [
+      "emitter 'smoke' never had a live particle"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a",
+    "seconds": 0
+   },
+   "answer": {
+    "error": "seconds must be in (0, 120.0]"
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a",
+    "seconds": 121
+   },
+   "answer": {
+    "error": "seconds must be in (0, 120.0]"
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a",
+    "params": []
+   },
+   "answer": {
+    "error": "'params' must be an object {name: value}"
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a",
+    "params": {
+     "warmt": 1
+    }
+   },
+   "answer": {
+    "error": "No parameter 'warmt'. Did you mean 'warmth'? Known parameters: warmth, push, tint. (call fx_get; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a",
+    "params": {
+     "warmth": "1"
+    }
+   },
+   "answer": {
+    "error": "parameter 'warmth' is a float: pass a number"
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a",
+    "params": {
+     "push": 1
+    }
+   },
+   "answer": {
+    "error": "parameter 'push' is a vector: pass [x,y,z]"
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a",
+    "params": {
+     "tint": 1
+    }
+   },
+   "answer": {
+    "error": "parameter 'tint' is a colour: pass \"#RRGGBB[AA]\" or [r,g,b,a]"
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a",
+    "params": {
+     "tint": "red"
+    }
+   },
+   "answer": {
+    "error": "colour must be #RRGGBB or #RRGGBBAA: 'red'"
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a",
+    "params": {
+     "tint": [
+      1,
+      0,
+      2,
+      0.5
+     ]
+    },
+    "seconds": 0.2
+   },
+   "answer": {
+    "value": {
+     "id": "a",
+     "seconds": 0.2,
+     "stillRunning": "endless: runs until stopped",
+     "peakLive": 2,
+     "peakAt": 0.2,
+     "spawned": 2,
+     "peakByEffect": {
+      "spark": 0,
+      "a": 2
+     },
+     "timeline": [
+      {
+       "t": 0.017,
+       "live": 0,
+       "byEffect": {},
+       "light": 1.137
+      },
+      {
+       "t": 0.033,
+       "live": 0,
+       "byEffect": {},
+       "light": 1.159
+      },
+      {
+       "t": 0.05,
+       "live": 0,
+       "byEffect": {},
+       "light": 1.19
+      },
+      {
+       "t": 0.067,
+       "live": 0,
+       "byEffect": {},
+       "light": 1.226
+      },
+      {
+       "t": 0.083,
+       "live": 0,
+       "byEffect": {},
+       "light": 1.264
+      },
+      {
+       "t": 0.1,
+       "live": 1,
+       "byEffect": {
+        "a": 1
+       },
+       "min": [
+        0.001,
+        0.005,
+        0.0
+       ],
+       "max": [
+        0.001,
+        0.005,
+        0.0
+       ],
+       "light": 1.299
+      },
+      {
+       "t": 0.117,
+       "live": 1,
+       "byEffect": {
+        "a": 1
+       },
+       "min": [
+        0.003,
+        0.021,
+        -0.002
+       ],
+       "max": [
+        0.003,
+        0.021,
+        -0.002
+       ],
+       "light": 1.327
+      },
+      {
+       "t": 0.133,
+       "live": 1,
+       "byEffect": {
+        "a": 1
+       },
+       "min": [
+        0.006,
+        0.037,
+        -0.003
+       ],
+       "max": [
+        0.006,
+        0.037,
+        -0.003
+       ],
+       "light": 1.343
+      },
+      {
+       "t": 0.15,
+       "live": 1,
+       "byEffect": {
+        "a": 1
+       },
+       "min": [
+        0.009,
+        0.054,
+        -0.004
+       ],
+       "max": [
+        0.009,
+        0.054,
+        -0.004
+       ],
+       "light": 1.346
+      },
+      {
+       "t": 0.167,
+       "live": 1,
+       "byEffect": {
+        "a": 1
+       },
+       "min": [
+        0.011,
+        0.07,
+        -0.005
+       ],
+       "max": [
+        0.011,
+        0.07,
+        -0.005
+       ],
+       "light": 1.346
+      },
+      {
+       "t": 0.183,
+       "live": 1,
+       "byEffect": {
+        "a": 1
+       },
+       "min": [
+        0.014,
+        0.087,
+        -0.007
+       ],
+       "max": [
+        0.014,
+        0.087,
+        -0.007
+       ],
+       "light": 1.346
+      },
+      {
+       "t": 0.2,
+       "live": 2,
+       "byEffect": {
+        "a": 2
+       },
+       "min": [
+        -0.001,
+        0.005,
+        -0.008
+       ],
+       "max": [
+        0.016,
+        0.103,
+        0.0
+       ],
+       "light": 1.346
+      }
+     ],
+     "sounds": {
+      "tick": 1
+     },
+     "warnings": [
+      "emitter 'burst' never had a live particle (delay 0.5 s: run longer?)"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a",
+    "raise": {}
+   },
+   "answer": {
+    "error": "'raise' must be [{t, name}, ...]"
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a",
+    "raise": [
+     {
+      "t": 1
+     }
+    ]
+   },
+   "answer": {
+    "error": "every 'raise' entry needs a 'name' (and 't' seconds)"
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a",
+    "at": [
+     1,
+     2
+    ]
+   },
+   "answer": {
+    "error": "'at' must be [x, y, z]"
+   }
+  },
+  {
+   "tool": "fx_simulate",
+   "args": {
+    "id": "a",
+    "at": [
+     1,
+     2,
+     "x"
+    ]
+   },
+   "answer": {
+    "error": "at[2] is not a number"
+   }
+  }
+ ]
+}

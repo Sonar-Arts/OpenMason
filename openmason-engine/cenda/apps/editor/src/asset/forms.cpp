@@ -3,6 +3,7 @@
 #include "asset/form_values.hpp"
 #include "asset/objects.hpp"
 #include "core/log.hpp"
+#include "plugin/logic.hpp"
 
 #include <algorithm>
 #include <set>
@@ -20,12 +21,14 @@ constexpr auto kLongest = std::chrono::seconds(1);  // a call; what an editor ca
 // ended here, so that nothing of the host is on the stack when a script fails.
 constexpr std::string_view kPrelude = R"lua(
 local host, forms, empty, list = __host, {}, "\1list", { __name = "list" }
+local agents, none, null = {}, "\1null", setmetatable({}, { __name = "null" })
 local order, usual = "\1order", "\1form"
 __host, __cenda_traceback = nil, nil
 
 local function take(v)
   if type(v) ~= "table" then return v end
   if v[empty] then return setmetatable({}, list) end
+  if v[none] then return null end
   local names, mark = v[order], order
   if not names then names, mark = v[usual], usual end
   v[mark] = nil
@@ -35,6 +38,7 @@ local function take(v)
 end
 local function give(v)
   if type(v) ~= "table" then return v end
+  if v == null then return { [none] = true } end
   local meta, out = getmetatable(v), v
   if next(v) == nil then return meta == list and { [empty] = true } or v end
   if meta and meta.order then
@@ -65,6 +69,16 @@ mason = {
     host("form", name, form.draw ~= nil)
     forms[name] = form
   end,
+  agent = function(kind, functions)
+    if type(kind) ~= "string" or type(functions) ~= "table" then error("needs a file type and a table of functions", 2) end
+    if agents[kind] then error("somebody tells agents about " .. kind .. " already", 2) end
+    for name in pairs(functions) do
+      if not ({ describe = 1, manifest = 1, patch = 1, export = 1 })[name] then error("agents have no use for " .. tostring(name), 2) end
+      host("agent", kind, name)
+    end
+    agents[kind] = functions
+  end,
+  null = null,
   list = function(t) return setmetatable(t or {}, list) end,
   object = function(names, t) return setmetatable(t, { order = names, mark = order }) end,
   names = function(t)
@@ -130,6 +144,16 @@ function __draw(name, form, asset)
   draw(ui, form, asset)
   if edited then return edited, give(form) end
 end
+function __tell(kind, what, asset, first, second)
+  first, second = take(first), take(second)
+  if what == "patch" then
+    agents[kind].patch(first, second, asset)
+    return give(first), give(second)
+  end
+  if what == "export" then return give(agents[kind].export(first, asset)) end
+  local one, more = agents[kind][what](first, second, asset)
+  return give(one), give(more)
+end
 )lua";
 
 const std::string& home(const AssetSection& s) { return s.pointers.back(); }
@@ -161,23 +185,28 @@ struct Forms::Impl {
         check_function = script.reference("__check");
         write_function = script.reference("__write");
         draw_function = script.reference("__draw");
+        tell_function = script.reference("__tell");
         for (const AssetForms* f : known.asset_forms.all()) {
             for (const auto& [file, text] : f->scripts) script.run(text, file);
         }
         for (const AssetSection* s : known.asset_sections.all()) {
             if (!s->form.empty() && !names.contains(s->form)) throw std::runtime_error("section " + s->id + ": no script has a form " + s->form);
         }
+        for (const auto& [type, what] : told) {
+            if (!known.asset_containers.find(type)) throw std::runtime_error("a script tells agents about " + type + ", which is no asset container");
+        }
     }
 
     const Contributions& known;
     ObjectIndex& objects;
     std::set<std::string> names, drawn;  // of the forms there are, and of those with something to draw
+    std::set<std::pair<std::string, std::string>, std::less<>> told;  // file types, and the functions for agents
     std::map<std::string, int> slow;  // sections, and how often in a row drawing one took too long: not a second of every frame
     std::map<std::string, std::string> logged;  // by section: what was wrong last, so that it is not said in every frame
     FormUi* ui = nullptr;           // while something is drawn
     std::string file_type;          // of the asset a script is asked about
     LuaScript script;               // after what its host functions use
-    int load_function = 0, check_function = 0, write_function = 0, draw_function = 0;
+    int load_function = 0, check_function = 0, write_function = 0, draw_function = 0, tell_function = 0;
 
     // What is asked in every frame. A slow disk may hold up one or two: pictures are read while something is drawn, and kept.
     std::vector<Value> draw(const AssetContainer& c, const AssetSection& section, const std::vector<Value>& arguments) {
@@ -211,6 +240,7 @@ struct Forms::Impl {
             if (at(a, 1).as_bool(false)) drawn.insert(at(a, 0).as_string());
             return {};
         }
+        if (name == "agent") return told.emplace(at(a, 0).as_string(), at(a, 1).as_string()), Value();
         constexpr std::string_view kObjects = "objects.", kUi = "ui.";
         if (name.starts_with(kObjects)) return ask(name.substr(kObjects.size()), a);
         if (!ui) throw std::runtime_error(std::string(name) + " is only there while something is drawn");
@@ -423,6 +453,23 @@ std::optional<Forms::Edit> Forms::draw(const AssetContainer& c, const AssetSecti
     } catch (const std::exception& e) {
         impl_->say(section, "render", e);
         throw;
+    }
+}
+
+bool Forms::tells(std::string_view file_type, std::string_view what) const { return impl_->told.contains(std::pair(std::string(file_type), std::string(what))); }
+
+std::vector<Value> Forms::tell(const AssetContainer& c, std::string_view what, const std::vector<Value>& arguments, const AssetState& s, bool exporting) {
+    if (!tells(c.id, what)) return {};
+    std::vector<Value> all{Value(c.id), Value(what), packed(about(s, exporting), "")};
+    for (const Value& v : arguments) all.push_back(packed(with_marked_nulls(v)));
+    try {
+        std::vector<Value> out = impl_->call(impl_->tell_function, c, all);
+        for (Value& v : out) v = without_marked_nulls(unpacked(std::move(v)));
+        return out;
+    } catch (const std::exception& e) {
+        const std::string why = without_trace(e.what());
+        if (why.contains(".lua:")) log_error("The scripts for {} failed to {}: {}", c.id, what, e.what());  // that is none it meant
+        throw std::runtime_error(why);
     }
 }
 

@@ -1,0 +1,301 @@
+{
+  "id": "core.scene",
+  "summary": "Scenes: place and transform model instances",
+  "tools": [
+    {
+      "name": "scene_info",
+      "description": "Describe the open scene: name, file path, dirty flag, instance/model counts, orphaned placements (model missing), the current selection, and what undo/redo would do. Call this first before any scene edit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "scene_list",
+      "description": "List every placed instance with id, name, model, position, rotation (Euler degrees), scale, visible, locked and selected flags. Pass what=\"models\" to list the distinct models the scene references instead (id, source name, path, resolution status, instance count).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string",
+            "description": "\"instances\" (default) or \"models\"",
+            "enum": [
+              "instances",
+              "models"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "scene_get",
+      "description": "Get one placed instance by id or name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Instance id or unique name"
+          }
+        },
+        "required": [
+          "id_or_name"
+        ]
+      }
+    },
+    {
+      "name": "scene_place",
+      "description": "Place a .omo model in the scene as a new instance. omo_path is absolute or relative to the project root. name defaults to the file name. position defaults to the origin; rotation is Euler degrees [x,y,z]; scale defaults to [1,1,1]. The new instance becomes the selection. Undoable.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "omo_path": {
+            "type": "string",
+            "description": "Path to the .omo model to place"
+          },
+          "name": {
+            "type": "string",
+            "description": "Instance name (defaults to the model file name)"
+          },
+          "position": {
+            "type": "array",
+            "description": "World position [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "rotation": {
+            "type": "array",
+            "description": "Euler degrees [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "scale": {
+            "type": "array",
+            "description": "Scale [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "omo_path"
+        ]
+      }
+    },
+    {
+      "name": "scene_set_transform",
+      "description": "Set an instance's position / rotation (Euler degrees) / scale. Omitted components are left unchanged. Refuses a locked instance. One undo step.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Instance id or unique name"
+          },
+          "position": {
+            "type": "array",
+            "description": "World position [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "rotation": {
+            "type": "array",
+            "description": "Euler degrees [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "scale": {
+            "type": "array",
+            "description": "Scale [x,y,z]",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "id_or_name"
+        ]
+      }
+    },
+    {
+      "name": "scene_set_properties",
+      "description": "Rename, show/hide or lock/unlock an instance. Each supplied field is one undo step. A locked instance cannot be picked, dragged or deleted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Instance id or unique name"
+          },
+          "name": {
+            "type": "string",
+            "description": "New display name"
+          },
+          "visible": {
+            "type": "boolean",
+            "description": "Show (true) or hide (false)"
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Lock (true) or unlock (false)"
+          }
+        },
+        "required": [
+          "id_or_name"
+        ]
+      }
+    },
+    {
+      "name": "scene_delete",
+      "description": "Delete one or more instances (ids or unique names). Locked instances are skipped. One undo step restores them all.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids_or_names": {
+            "type": "array",
+            "description": "Instance ids or names to delete",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids_or_names"
+        ]
+      }
+    },
+    {
+      "name": "scene_duplicate",
+      "description": "Duplicate one or more instances, offset by one unit on X and Z so the copies are visibly beside the originals. The copies become the selection. Returns them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids_or_names": {
+            "type": "array",
+            "description": "Instance ids or names to duplicate",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids_or_names"
+        ]
+      }
+    },
+    {
+      "name": "scene_select",
+      "description": "Replace the selection with the given instances (the first is the primary the gizmo drives). An empty list clears the selection. Returns the selected ids.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids_or_names": {
+            "type": "array",
+            "description": "Instance ids or names to select; empty clears",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids_or_names"
+        ]
+      }
+    },
+    {
+      "name": "scene_focus",
+      "description": "Frame the scene camera on an instance, or on the whole scene when id_or_name is omitted.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id_or_name": {
+            "type": "string",
+            "description": "Instance id or unique name; omit to frame everything"
+          }
+        }
+      }
+    },
+    {
+      "name": "scene_new",
+      "description": "Start a new, empty, untitled scene (drops the current one — save first if it matters).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Scene name (default \"Untitled Scene\")"
+          }
+        }
+      }
+    },
+    {
+      "name": "scene_open",
+      "description": "Open a .omsc scene. path is absolute, project-relative, or a bare file name in the project's Scenes/ folder. Replaces the current scene.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Scene file to open"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "scene_save",
+      "description": "Save the scene. With path: Save As through the write sandbox (absolute, project:<rel>, or a bare name in Scenes/; risky writes ask the user). Without: save to its current file, or — for an untitled scene — into the project's Scenes/ folder under its name. prompt:true opens the Save Sheet.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Optional Save As target"
+          },
+          "prompt": {
+            "type": "boolean",
+            "description": "Always ask the user in the in-app Save Sheet"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "Acknowledge replacing an existing file"
+          }
+        }
+      }
+    },
+    {
+      "name": "scene_undo",
+      "description": "Undo the last scene edit (placement, transform, rename, visibility, lock, delete, duplicate).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "scene_redo",
+      "description": "Redo the last undone scene edit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

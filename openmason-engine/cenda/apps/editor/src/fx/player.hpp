@@ -16,6 +16,12 @@
 
 namespace mason::editor::fx {
 
+// The box around the particles there are, in the world; none without any.
+struct FxBox {
+    std::array<double, 3> low, high;
+};
+std::optional<FxBox> bounds_of(mfx_system* particles);
+
 class Player {
 public:
     static constexpr float kHeight = 0.05f;  // above the floor
@@ -47,10 +53,8 @@ public:
     double time() const;
     // What it told the game, the last first: "1.20s event boom".
     const std::deque<std::string>& log() const { return log_; }
-    struct Box {
-        std::array<double, 3> low, high;
-    };
-    std::optional<Box> bounds() const;  // of the particles there are
+    using Box = FxBox;
+    std::optional<Box> bounds() const { return bounds_of(particles_.get()); }
     mfx_system_info info() const;
     // Another one after each restart. Whoever draws it keeps it that long: a renderer knows it by its address.
     std::shared_ptr<mfx_system> particles() const { return particles_; }
@@ -84,6 +88,14 @@ private:
     std::map<std::string, Value4> parameters_;
     std::deque<std::string> log_;
 };
+
+// A whole document in a runtime of one's own, as a game has it: the ids its effects got, by name, and that of the system. Throws
+// std::runtime_error for one that does not work.
+struct ReadyFx {
+    std::map<std::string, int> effects;
+    int system = 0;
+};
+ReadyFx make_ready(mfx_system* particles, mfx_world* world, const omfx::Document& d);
 
 // Colours as four numbers from 0 to 1, to 0xRRGGBBAA and back.
 std::uint32_t pack_color(const std::array<float, 4>& c);

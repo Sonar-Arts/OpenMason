@@ -1,0 +1,4280 @@
+{
+ "calls": [
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/quad.glb"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "message": "Imported quad.glb (1 part, 1 face, 1 material), 1 warning(s) - use Save As to keep it",
+     "counts": {
+      "parts": 1,
+      "bones": 0,
+      "faces": 1,
+      "triangles": 2,
+      "vertices": 4,
+      "materials": 1,
+      "max_influences": 0,
+      "morphs": 0,
+      "vertex_groups": 0,
+      "clips": 0
+     },
+     "warnings": [
+      "extension KHR_materials_emissive_strength ignored"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 1,
+      "vertices": 4,
+      "triangles": 2,
+      "faces": 1,
+      "materials": 1
+     },
+     "bbox": [
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Quad",
+       "verts": 4,
+       "faces": 1,
+       "bbox": [
+        [
+         -1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "saved/quad0"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/saved/quad0.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/animation.gltf",
+    "save_clips_to": "project"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "message": "Imported animation.gltf (1 part, 1 face, 1 material, 2 morphs, 1 clip), 2 warning(s), 1 clip(s) saved - use Save As to keep it",
+     "counts": {
+      "parts": 1,
+      "bones": 0,
+      "faces": 1,
+      "triangles": 1,
+      "vertices": 3,
+      "materials": 1,
+      "max_influences": 0,
+      "morphs": 2,
+      "vertex_groups": 0,
+      "clips": 1
+     },
+     "warnings": [
+      "animation 0 channel 3: no target node, dropped",
+      "animation 'Wiggle': channels of node 'Mover' skipped (only joints are animated)"
+     ],
+     "clips": [
+      "Wiggle"
+     ],
+     "saved_clips": [
+      "{home}/projects/T/Animations/animation - Wiggle.omanim"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 1,
+      "vertices": 3,
+      "triangles": 1,
+      "faces": 1,
+      "materials": 1
+     },
+     "bbox": [
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Mover",
+       "verts": 3,
+       "faces": 1,
+       "bbox": [
+        [
+         -1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "saved/animation1"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/saved/animation1.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/animation.gltf",
+    "save_clips_to": "project:Clips/",
+    "split_parts": false
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "message": "Imported animation.gltf (1 part, 1 face, 1 material, 2 morphs, 1 clip), 2 warning(s), 1 clip(s) saved - use Save As to keep it",
+     "counts": {
+      "parts": 1,
+      "bones": 0,
+      "faces": 1,
+      "triangles": 1,
+      "vertices": 3,
+      "materials": 1,
+      "max_influences": 0,
+      "morphs": 2,
+      "vertex_groups": 0,
+      "clips": 1
+     },
+     "warnings": [
+      "animation 0 channel 3: no target node, dropped",
+      "animation 'Wiggle': channels of node 'Mover' skipped (only joints are animated)"
+     ],
+     "clips": [
+      "Wiggle"
+     ],
+     "saved_clips": [
+      "{home}/projects/T/Clips/animation - Wiggle.omanim"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 1,
+      "vertices": 3,
+      "triangles": 1,
+      "faces": 1,
+      "materials": 1
+     },
+     "bbox": [
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ]
+     ],
+     "parts": [
+      {
+       "name": "animation",
+       "verts": 3,
+       "faces": 1,
+       "bbox": [
+        [
+         -1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "saved/animation2"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/saved/animation2.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/animation.gltf",
+    "animations": false,
+    "keep_axis": true,
+    "unit_scale": 2.5
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "message": "Imported animation.gltf (1 part, 1 face, 1 material, 2 morphs), 2 warning(s) - use Save As to keep it",
+     "counts": {
+      "parts": 1,
+      "bones": 0,
+      "faces": 1,
+      "triangles": 1,
+      "vertices": 3,
+      "materials": 1,
+      "max_influences": 0,
+      "morphs": 2,
+      "vertex_groups": 0,
+      "clips": 0
+     },
+     "warnings": [
+      "animation 0 channel 3: no target node, dropped",
+      "1 animation(s) not imported (animations off)"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 1,
+      "vertices": 3,
+      "triangles": 1,
+      "faces": 1,
+      "materials": 1
+     },
+     "bbox": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       2.5,
+       2.5,
+       0.0
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Mover",
+       "verts": 3,
+       "faces": 1,
+       "bbox": [
+        [
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         2.5,
+         2.5,
+         0.0
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "saved/animation3"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/saved/animation3.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/morph_cube.gltf"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "message": "Imported morph_cube.gltf (1 part, 6 faces, 1 material, 2 morphs) - use Save As to keep it",
+     "counts": {
+      "parts": 1,
+      "bones": 0,
+      "faces": 6,
+      "triangles": 12,
+      "vertices": 24,
+      "materials": 1,
+      "max_influences": 0,
+      "morphs": 2,
+      "vertex_groups": 0,
+      "clips": 0
+     },
+     "warnings": []
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 1,
+      "vertices": 24,
+      "triangles": 12,
+      "faces": 6,
+      "materials": 1
+     },
+     "bbox": [
+      [
+       -1.0,
+       -1.0,
+       -1.0
+      ],
+      [
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Cube",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -1.0,
+         -1.0,
+         -1.0
+        ],
+        [
+         1.0,
+         1.0,
+         1.0
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "saved/morph_cube0"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/saved/morph_cube0.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/morph_cube.gltf",
+    "morphs": false,
+    "merge_quads": false
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "message": "Imported morph_cube.gltf (1 part, 12 faces, 1 material) - use Save As to keep it",
+     "counts": {
+      "parts": 1,
+      "bones": 0,
+      "faces": 12,
+      "triangles": 12,
+      "vertices": 36,
+      "materials": 1,
+      "max_influences": 0,
+      "morphs": 0,
+      "vertex_groups": 0,
+      "clips": 0
+     },
+     "warnings": []
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 1,
+      "vertices": 36,
+      "triangles": 12,
+      "faces": 12,
+      "materials": 1
+     },
+     "bbox": [
+      [
+       -1.0,
+       -1.0,
+       -1.0
+      ],
+      [
+       1.0,
+       1.0,
+       1.0
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Cube",
+       "verts": 36,
+       "faces": 12,
+       "bbox": [
+        [
+         -1.0,
+         -1.0,
+         -1.0
+        ],
+        [
+         1.0,
+         1.0,
+         1.0
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "saved/morph_cube2"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/saved/morph_cube2.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/skin_strip.gltf"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "message": "Imported skin_strip.gltf (1 part, 3 faces, 1 material, 2 bones) - use Save As to keep it",
+     "counts": {
+      "parts": 1,
+      "bones": 2,
+      "faces": 3,
+      "triangles": 6,
+      "vertices": 12,
+      "materials": 1,
+      "max_influences": 2,
+      "morphs": 0,
+      "vertex_groups": 0,
+      "clips": 0
+     },
+     "warnings": []
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 1,
+      "vertices": 12,
+      "triangles": 6,
+      "faces": 3,
+      "materials": 1
+     },
+     "bbox": [
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       3.0,
+       0.0
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Strip",
+       "verts": 12,
+       "faces": 3,
+       "bbox": [
+        [
+         -1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         3.0,
+         0.0
+        ]
+       ]
+      }
+     ],
+     "bones": [
+      {
+       "name": "Bone"
+      },
+      {
+       "name": "Bone.001",
+       "parent": "Bone"
+      }
+     ],
+     "skin": {
+      "weighted": 12,
+      "parts": [
+       "Strip"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "saved/skin_strip0"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/saved/skin_strip0.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/model.obj"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "message": "Imported model.obj (2 parts, 5 faces, 3 materials), 3 warning(s) - use Save As to keep it",
+     "counts": {
+      "parts": 2,
+      "bones": 0,
+      "faces": 5,
+      "triangles": 8,
+      "vertices": 18,
+      "materials": 3,
+      "max_influences": 0,
+      "morphs": 0,
+      "vertex_groups": 0,
+      "clips": 0
+     },
+     "warnings": [
+      "texture 'tex/wood grain.png' not found",
+      "OBJ: material 'Missing' not defined",
+      "material 'Wood': its base colour texture has no PNG data; base colour only"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 2,
+      "vertices": 18,
+      "triangles": 8,
+      "faces": 5,
+      "materials": 3
+     },
+     "bbox": [
+      [
+       -3.5,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       2.0,
+       0.0
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Box",
+       "verts": 7,
+       "faces": 2,
+       "bbox": [
+        [
+         -1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ]
+       ]
+      },
+      {
+       "name": "Panel",
+       "verts": 11,
+       "faces": 3,
+       "bbox": [
+        [
+         -3.5,
+         0.0,
+         0.0
+        ],
+        [
+         -1.5,
+         2.0,
+         0.0
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "saved/model0"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/saved/model0.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/model.obj",
+    "vertex_groups": false
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "message": "Imported model.obj (2 parts, 5 faces, 3 materials), 3 warning(s) - use Save As to keep it",
+     "counts": {
+      "parts": 2,
+      "bones": 0,
+      "faces": 5,
+      "triangles": 8,
+      "vertices": 18,
+      "materials": 3,
+      "max_influences": 0,
+      "morphs": 0,
+      "vertex_groups": 0,
+      "clips": 0
+     },
+     "warnings": [
+      "texture 'tex/wood grain.png' not found",
+      "OBJ: material 'Missing' not defined",
+      "material 'Wood': its base colour texture has no PNG data; base colour only"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 2,
+      "vertices": 18,
+      "triangles": 8,
+      "faces": 5,
+      "materials": 3
+     },
+     "bbox": [
+      [
+       -3.5,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       2.0,
+       0.0
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Box",
+       "verts": 7,
+       "faces": 2,
+       "bbox": [
+        [
+         -1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ]
+       ]
+      },
+      {
+       "name": "Panel",
+       "verts": 11,
+       "faces": 3,
+       "bbox": [
+        [
+         -3.5,
+         0.0,
+         0.0
+        ],
+        [
+         -1.5,
+         2.0,
+         0.0
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "saved/model1"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/saved/model1.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/hierarchy.gltf"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "message": "Imported hierarchy.gltf (0 parts, 0 faces, 0 materials), 1 warning(s) - use Save As to keep it",
+     "counts": {
+      "parts": 0,
+      "bones": 0,
+      "faces": 0,
+      "triangles": 0,
+      "vertices": 0,
+      "materials": 0,
+      "max_influences": 0,
+      "morphs": 0,
+      "vertex_groups": 0,
+      "clips": 0
+     },
+     "warnings": [
+      "only the default scene's roots are listed"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 1,
+      "vertices": 24,
+      "triangles": 12,
+      "faces": 6,
+      "materials": 0
+     },
+     "bbox": [
+      [
+       -0.5,
+       -0.5,
+       -0.5
+      ],
+      [
+       0.5,
+       0.5,
+       0.5
+      ]
+     ],
+     "parts": [
+      {
+       "name": "hierarchy",
+       "verts": 24,
+       "faces": 6,
+       "bbox": [
+        [
+         -0.5,
+         -0.5,
+         -0.5
+        ],
+        [
+         0.5,
+         0.5,
+         0.5
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "saved/hierarchy0"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/saved/hierarchy0.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/textured_png.gltf",
+    "max_texture_size": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "message": "Imported textured_png.gltf (1 part, 1 face, 1 material), 2 warning(s) - use Save As to keep it",
+     "counts": {
+      "parts": 1,
+      "bones": 0,
+      "faces": 1,
+      "triangles": 2,
+      "vertices": 4,
+      "materials": 1,
+      "max_influences": 0,
+      "morphs": 0,
+      "vertex_groups": 0,
+      "clips": 0
+     },
+     "warnings": [
+      "extension KHR_materials_emissive_strength ignored",
+      "material 'Checker': texture 2x2 exceeds the maximum 1; downscaled from 2x2 to 1x1"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 1,
+      "vertices": 4,
+      "triangles": 2,
+      "faces": 1,
+      "materials": 1
+     },
+     "bbox": [
+      [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ]
+     ],
+     "parts": [
+      {
+       "name": "Quad",
+       "verts": 4,
+       "faces": 1,
+       "bbox": [
+        [
+         -1.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         1.0,
+         0.0
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "saved/textured_png1"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/saved/textured_png1.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/animation.gltf",
+    "save_clips_to": "project"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "message": "Imported animation.gltf (1 part, 1 face, 1 material, 2 morphs, 1 clip), 2 warning(s), 1 clip(s) saved - use Save As to keep it",
+     "counts": {
+      "parts": 1,
+      "bones": 0,
+      "faces": 1,
+      "triangles": 1,
+      "vertices": 3,
+      "materials": 1,
+      "max_influences": 0,
+      "morphs": 2,
+      "vertex_groups": 0,
+      "clips": 1
+     },
+     "warnings": [
+      "animation 0 channel 3: no target node, dropped",
+      "animation 'Wiggle': channels of node 'Mover' skipped (only joints are animated)"
+     ],
+     "clips": [
+      "Wiggle"
+     ],
+     "saved_clips": [
+      "{home}/projects/T/Animations/animation - Wiggle (2).omanim"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "model_save",
+   "args": {
+    "file_path": "saved/again"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "status": "saved",
+     "path": "{home}/projects/T/saved/again.omo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/bad_json.gltf"
+   },
+   "answer": {
+    "error": "import_failed: import bad_json.gltf failed: glTF: parse failed: invalid JSON"
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/bad_index.obj"
+   },
+   "answer": {
+    "error": "import_failed: import bad_index.obj failed: OBJ line 4: vertex index out of range"
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/truncated.glb"
+   },
+   "answer": {
+    "error": "import_failed: import truncated.glb failed: glTF: parse failed: data too short"
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/dot.png"
+   },
+   "answer": {
+    "error": "unsupported_format: dot.png (import reads .gltf, .glb and .obj)"
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/none.obj"
+   },
+   "answer": {
+    "error": "no_such_file: in/none.obj"
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: path"
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/quad.glb",
+    "unit_scale": 0
+   },
+   "answer": {
+    "error": "unit_scale must be > 0"
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "in/quad.glb",
+    "save_clips_to": "/etc"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /etc/probe.omanim is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "model_import",
+   "args": {
+    "path": "/etc/x.obj"
+   },
+   "answer": {
+    "error": "no_such_file: /etc/x.obj"
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/dot.png",
+    "dry_run": true
+   },
+   "answer": {
+    "value": {
+     "width": 16,
+     "height": 16,
+     "opaque_pixels": 174,
+     "quads": 298,
+     "triangles": 596,
+     "vertices": 1192,
+     "quads_by_direction": {
+      "front": 56,
+      "back": 56,
+      "right": 46,
+      "left": 47,
+      "top": 46,
+      "bottom": 47
+     },
+     "bounds": {
+      "min": [
+       -0.14999999,
+       0.13000001,
+       -0.01
+      ],
+      "max": [
+       0.17,
+       0.45,
+       0.01
+      ]
+     },
+     "dry_run": true
+    }
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/leaf.png",
+    "output": "sprites/leaf"
+   },
+   "answer": {
+    "value": {
+     "width": 10,
+     "height": 6,
+     "opaque_pixels": 48,
+     "quads": 78,
+     "triangles": 156,
+     "vertices": 312,
+     "quads_by_direction": {
+      "front": 15,
+      "back": 15,
+      "right": 12,
+      "left": 12,
+      "top": 12,
+      "bottom": 12
+     },
+     "bounds": {
+      "min": [
+       -0.089999996,
+       0.23000002,
+       -0.01
+      ],
+      "max": [
+       0.10999999,
+       0.35000002,
+       0.01
+      ]
+     },
+     "save": {
+      "ok": true,
+      "status": "saved",
+      "path": "{home}/projects/T/sprites/leaf.omo",
+      "root": "project",
+      "overwritten": false,
+      "promptedUser": false
+     },
+     "output": "{home}/projects/T/sprites/leaf.omo"
+    }
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/leaf.png",
+    "output": "sprites/leaf2",
+    "pixel_size": 0.05,
+    "depth": 0.1,
+    "merge": false,
+    "open": true
+   },
+   "answer": {
+    "value": {
+     "width": 10,
+     "height": 6,
+     "opaque_pixels": 48,
+     "quads": 162,
+     "triangles": 324,
+     "vertices": 648,
+     "quads_by_direction": {
+      "front": 48,
+      "back": 48,
+      "right": 15,
+      "left": 15,
+      "top": 18,
+      "bottom": 18
+     },
+     "bounds": {
+      "min": [
+       -0.225,
+       0.125,
+       -0.05
+      ],
+      "max": [
+       0.275,
+       0.425,
+       0.05
+      ]
+     },
+     "save": {
+      "ok": true,
+      "status": "saved",
+      "path": "{home}/projects/T/sprites/leaf2.omo",
+      "root": "project",
+      "overwritten": false,
+      "promptedUser": false
+     },
+     "output": "{home}/projects/T/sprites/leaf2.omo",
+     "open": {
+      "opened": true,
+      "path": "{home}/projects/T/sprites/leaf2.omo",
+      "name": "leaf"
+     }
+    }
+   },
+   "why": "Java's editor cannot open what it made there: it wants a texture.omt in it"
+  },
+  {
+   "tool": "model_summary",
+   "args": {},
+   "answer": {
+    "value": {
+     "loaded": true,
+     "totals": {
+      "parts": 1,
+      "vertices": 648,
+      "triangles": 324,
+      "faces": 162,
+      "materials": 1
+     },
+     "bbox": [
+      [
+       -0.225,
+       0.125,
+       -0.05
+      ],
+      [
+       0.275,
+       0.425,
+       0.05
+      ]
+     ],
+     "parts": [
+      {
+       "name": "leaf",
+       "verts": 648,
+       "faces": 162,
+       "bbox": [
+        [
+         -0.225,
+         0.125,
+         -0.05
+        ],
+        [
+         0.275,
+         0.425,
+         0.05
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "why": "Java's editor cannot open what it made there: it wants a texture.omt in it"
+  },
+  {
+   "tool": "model_describe",
+   "args": {
+    "detail": "faces",
+    "limit": 4,
+    "texture": true
+   },
+   "answer": {
+    "value": {
+     "model": "leaf",
+     "dirty": false,
+     "totals": {
+      "parts": 1,
+      "vertices": 648,
+      "triangles": 324,
+      "faces": 162
+     },
+     "bboxMin": [
+      -0.225,
+      0.125,
+      -0.05
+     ],
+     "bboxMax": [
+      0.275,
+      0.425,
+      0.05
+     ],
+     "parts": [
+      {
+       "part": "leaf",
+       "id": "<id1>",
+       "visible": true,
+       "faces": 162,
+       "windingStatus": "non_manifold"
+      }
+     ],
+     "faces": [
+      {
+       "faceId": 0,
+       "part": "leaf",
+       "loop": [
+        [
+         0.225,
+         0.375,
+         -0.05
+        ],
+        [
+         0.175,
+         0.375,
+         -0.05
+        ],
+        [
+         0.175,
+         0.425,
+         -0.05
+        ],
+        [
+         0.225,
+         0.425,
+         -0.05
+        ]
+       ],
+       "centroid": [
+        0.2,
+        0.4,
+        -0.05
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.0025,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "bbox_flush",
+       "materialId": 1,
+       "materialName": "leaf",
+       "textureSize": "10x6",
+       "uvRegion": [
+        0.1,
+        0.0,
+        0.2,
+        0.16666667
+       ],
+       "uvRotation": 0,
+       "texture": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 6,
+        "opaquePixels": 48,
+        "transparentPixels": 12,
+        "distinctColors": 48,
+        "legendSize": 48,
+        "opaqueBounds": {
+         "x": 0,
+         "y": 0,
+         "width": 10,
+         "height": 6
+        },
+        "symmetry": {
+         "horizontal": 0.0,
+         "vertical": 0.0
+        },
+        "orphanPixels": 0,
+        "orphanSample": [],
+        "legend": [
+         {
+          "glyph": "A",
+          "r": 49,
+          "g": 95,
+          "b": 30,
+          "a": 128,
+          "hex": "#315f1e80",
+          "name": "translucent dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "B",
+          "r": 58,
+          "g": 95,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a5f1e80",
+          "name": "translucent dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "C",
+          "r": 67,
+          "g": 95,
+          "b": 30,
+          "a": 128,
+          "hex": "#435f1e80",
+          "name": "translucent dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "D",
+          "r": 40,
+          "g": 108,
+          "b": 30,
+          "a": 128,
+          "hex": "#286c1e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "E",
+          "r": 58,
+          "g": 108,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a6c1e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "F",
+          "r": 67,
+          "g": 108,
+          "b": 30,
+          "a": 128,
+          "hex": "#436c1e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "G",
+          "r": 40,
+          "g": 121,
+          "b": 30,
+          "a": 128,
+          "hex": "#28791e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "H",
+          "r": 49,
+          "g": 121,
+          "b": 30,
+          "a": 128,
+          "hex": "#31791e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "I",
+          "r": 67,
+          "g": 121,
+          "b": 30,
+          "a": 128,
+          "hex": "#43791e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "J",
+          "r": 40,
+          "g": 134,
+          "b": 30,
+          "a": 128,
+          "hex": "#28861e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "K",
+          "r": 49,
+          "g": 134,
+          "b": 30,
+          "a": 128,
+          "hex": "#31861e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "L",
+          "r": 58,
+          "g": 134,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a861e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "M",
+          "r": 40,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#28931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "N",
+          "r": 49,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#31931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "O",
+          "r": 58,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "P",
+          "r": 67,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#43931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "Q",
+          "r": 49,
+          "g": 160,
+          "b": 30,
+          "a": 128,
+          "hex": "#31a01e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "R",
+          "r": 58,
+          "g": 160,
+          "b": 30,
+          "a": 128,
+          "hex": "#3aa01e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "S",
+          "r": 67,
+          "g": 160,
+          "b": 30,
+          "a": 128,
+          "hex": "#43a01e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "T",
+          "r": 76,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c5f1e",
+          "name": "dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "U",
+          "r": 94,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e5f1e",
+          "name": "dark brown",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "V",
+          "r": 103,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#675f1e",
+          "name": "brown",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "W",
+          "r": 112,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#705f1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "X",
+          "r": 121,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#795f1e",
+          "name": "orange",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "Y",
+          "r": 76,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c6c1e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "Z",
+          "r": 85,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#556c1e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "a",
+          "r": 103,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#676c1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "b",
+          "r": 112,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#706c1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "c",
+          "r": 121,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#796c1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "d",
+          "r": 76,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c791e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "e",
+          "r": 85,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#55791e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "f",
+          "r": 94,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e791e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "g",
+          "r": 112,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#70791e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "h",
+          "r": 121,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#79791e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "i",
+          "r": 76,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "j",
+          "r": 85,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#55861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "k",
+          "r": 94,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "m",
+          "r": 103,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#67861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "n",
+          "r": 121,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#79861e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "o",
+          "r": 85,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#55931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "p",
+          "r": 94,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "q",
+          "r": 103,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#67931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "r",
+          "r": 112,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#70931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "s",
+          "r": 76,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#4ca01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "t",
+          "r": 94,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#5ea01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "u",
+          "r": 103,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#67a01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "v",
+          "r": 112,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#70a01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "w",
+          "r": 121,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#79a01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         }
+        ],
+        "rows": [
+         ".QRSs.tuvw",
+         "MNOP.opqr.",
+         "JKL.ijkm.n",
+         "GH.Idef.gh",
+         "D.EFYZ.abc",
+         ".ABCT.UVWX"
+        ],
+        "grid": "  0123456789\n0|.QRSs.tuvw\n1|MNOP.opqr.\n2|JKL.ijkm.n\n3|GH.Idef.gh\n4|D.EFYZ.abc\n5|.ABCT.UVWX\n"
+       }
+      },
+      {
+       "faceId": 1,
+       "part": "leaf",
+       "loop": [
+        [
+         0.175,
+         0.375,
+         -0.05
+        ],
+        [
+         0.125,
+         0.375,
+         -0.05
+        ],
+        [
+         0.125,
+         0.425,
+         -0.05
+        ],
+        [
+         0.175,
+         0.425,
+         -0.05
+        ]
+       ],
+       "centroid": [
+        0.15,
+        0.4,
+        -0.05
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.0025,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "bbox_flush",
+       "materialId": 1,
+       "materialName": "leaf",
+       "textureSize": "10x6",
+       "uvRegion": [
+        0.2,
+        0.0,
+        0.3,
+        0.16666667
+       ],
+       "uvRotation": 0,
+       "texture": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 6,
+        "opaquePixels": 48,
+        "transparentPixels": 12,
+        "distinctColors": 48,
+        "legendSize": 48,
+        "opaqueBounds": {
+         "x": 0,
+         "y": 0,
+         "width": 10,
+         "height": 6
+        },
+        "symmetry": {
+         "horizontal": 0.0,
+         "vertical": 0.0
+        },
+        "orphanPixels": 0,
+        "orphanSample": [],
+        "legend": [
+         {
+          "glyph": "A",
+          "r": 49,
+          "g": 95,
+          "b": 30,
+          "a": 128,
+          "hex": "#315f1e80",
+          "name": "translucent dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "B",
+          "r": 58,
+          "g": 95,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a5f1e80",
+          "name": "translucent dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "C",
+          "r": 67,
+          "g": 95,
+          "b": 30,
+          "a": 128,
+          "hex": "#435f1e80",
+          "name": "translucent dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "D",
+          "r": 40,
+          "g": 108,
+          "b": 30,
+          "a": 128,
+          "hex": "#286c1e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "E",
+          "r": 58,
+          "g": 108,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a6c1e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "F",
+          "r": 67,
+          "g": 108,
+          "b": 30,
+          "a": 128,
+          "hex": "#436c1e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "G",
+          "r": 40,
+          "g": 121,
+          "b": 30,
+          "a": 128,
+          "hex": "#28791e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "H",
+          "r": 49,
+          "g": 121,
+          "b": 30,
+          "a": 128,
+          "hex": "#31791e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "I",
+          "r": 67,
+          "g": 121,
+          "b": 30,
+          "a": 128,
+          "hex": "#43791e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "J",
+          "r": 40,
+          "g": 134,
+          "b": 30,
+          "a": 128,
+          "hex": "#28861e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "K",
+          "r": 49,
+          "g": 134,
+          "b": 30,
+          "a": 128,
+          "hex": "#31861e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "L",
+          "r": 58,
+          "g": 134,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a861e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "M",
+          "r": 40,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#28931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "N",
+          "r": 49,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#31931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "O",
+          "r": 58,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "P",
+          "r": 67,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#43931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "Q",
+          "r": 49,
+          "g": 160,
+          "b": 30,
+          "a": 128,
+          "hex": "#31a01e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "R",
+          "r": 58,
+          "g": 160,
+          "b": 30,
+          "a": 128,
+          "hex": "#3aa01e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "S",
+          "r": 67,
+          "g": 160,
+          "b": 30,
+          "a": 128,
+          "hex": "#43a01e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "T",
+          "r": 76,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c5f1e",
+          "name": "dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "U",
+          "r": 94,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e5f1e",
+          "name": "dark brown",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "V",
+          "r": 103,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#675f1e",
+          "name": "brown",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "W",
+          "r": 112,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#705f1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "X",
+          "r": 121,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#795f1e",
+          "name": "orange",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "Y",
+          "r": 76,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c6c1e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "Z",
+          "r": 85,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#556c1e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "a",
+          "r": 103,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#676c1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "b",
+          "r": 112,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#706c1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "c",
+          "r": 121,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#796c1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "d",
+          "r": 76,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c791e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "e",
+          "r": 85,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#55791e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "f",
+          "r": 94,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e791e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "g",
+          "r": 112,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#70791e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "h",
+          "r": 121,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#79791e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "i",
+          "r": 76,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "j",
+          "r": 85,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#55861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "k",
+          "r": 94,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "m",
+          "r": 103,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#67861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "n",
+          "r": 121,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#79861e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "o",
+          "r": 85,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#55931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "p",
+          "r": 94,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "q",
+          "r": 103,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#67931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "r",
+          "r": 112,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#70931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "s",
+          "r": 76,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#4ca01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "t",
+          "r": 94,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#5ea01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "u",
+          "r": 103,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#67a01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "v",
+          "r": 112,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#70a01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "w",
+          "r": 121,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#79a01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         }
+        ],
+        "rows": [
+         ".QRSs.tuvw",
+         "MNOP.opqr.",
+         "JKL.ijkm.n",
+         "GH.Idef.gh",
+         "D.EFYZ.abc",
+         ".ABCT.UVWX"
+        ],
+        "grid": "  0123456789\n0|.QRSs.tuvw\n1|MNOP.opqr.\n2|JKL.ijkm.n\n3|GH.Idef.gh\n4|D.EFYZ.abc\n5|.ABCT.UVWX\n"
+       }
+      },
+      {
+       "faceId": 2,
+       "part": "leaf",
+       "loop": [
+        [
+         0.125,
+         0.375,
+         -0.05
+        ],
+        [
+         0.075,
+         0.375,
+         -0.05
+        ],
+        [
+         0.075,
+         0.425,
+         -0.05
+        ],
+        [
+         0.125,
+         0.425,
+         -0.05
+        ]
+       ],
+       "centroid": [
+        0.1,
+        0.4,
+        -0.05
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.0025,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "bbox_flush",
+       "materialId": 1,
+       "materialName": "leaf",
+       "textureSize": "10x6",
+       "uvRegion": [
+        0.3,
+        0.0,
+        0.4,
+        0.16666667
+       ],
+       "uvRotation": 0,
+       "texture": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 6,
+        "opaquePixels": 48,
+        "transparentPixels": 12,
+        "distinctColors": 48,
+        "legendSize": 48,
+        "opaqueBounds": {
+         "x": 0,
+         "y": 0,
+         "width": 10,
+         "height": 6
+        },
+        "symmetry": {
+         "horizontal": 0.0,
+         "vertical": 0.0
+        },
+        "orphanPixels": 0,
+        "orphanSample": [],
+        "legend": [
+         {
+          "glyph": "A",
+          "r": 49,
+          "g": 95,
+          "b": 30,
+          "a": 128,
+          "hex": "#315f1e80",
+          "name": "translucent dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "B",
+          "r": 58,
+          "g": 95,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a5f1e80",
+          "name": "translucent dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "C",
+          "r": 67,
+          "g": 95,
+          "b": 30,
+          "a": 128,
+          "hex": "#435f1e80",
+          "name": "translucent dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "D",
+          "r": 40,
+          "g": 108,
+          "b": 30,
+          "a": 128,
+          "hex": "#286c1e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "E",
+          "r": 58,
+          "g": 108,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a6c1e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "F",
+          "r": 67,
+          "g": 108,
+          "b": 30,
+          "a": 128,
+          "hex": "#436c1e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "G",
+          "r": 40,
+          "g": 121,
+          "b": 30,
+          "a": 128,
+          "hex": "#28791e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "H",
+          "r": 49,
+          "g": 121,
+          "b": 30,
+          "a": 128,
+          "hex": "#31791e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "I",
+          "r": 67,
+          "g": 121,
+          "b": 30,
+          "a": 128,
+          "hex": "#43791e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "J",
+          "r": 40,
+          "g": 134,
+          "b": 30,
+          "a": 128,
+          "hex": "#28861e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "K",
+          "r": 49,
+          "g": 134,
+          "b": 30,
+          "a": 128,
+          "hex": "#31861e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "L",
+          "r": 58,
+          "g": 134,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a861e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "M",
+          "r": 40,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#28931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "N",
+          "r": 49,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#31931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "O",
+          "r": 58,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "P",
+          "r": 67,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#43931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "Q",
+          "r": 49,
+          "g": 160,
+          "b": 30,
+          "a": 128,
+          "hex": "#31a01e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "R",
+          "r": 58,
+          "g": 160,
+          "b": 30,
+          "a": 128,
+          "hex": "#3aa01e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "S",
+          "r": 67,
+          "g": 160,
+          "b": 30,
+          "a": 128,
+          "hex": "#43a01e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "T",
+          "r": 76,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c5f1e",
+          "name": "dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "U",
+          "r": 94,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e5f1e",
+          "name": "dark brown",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "V",
+          "r": 103,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#675f1e",
+          "name": "brown",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "W",
+          "r": 112,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#705f1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "X",
+          "r": 121,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#795f1e",
+          "name": "orange",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "Y",
+          "r": 76,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c6c1e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "Z",
+          "r": 85,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#556c1e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "a",
+          "r": 103,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#676c1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "b",
+          "r": 112,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#706c1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "c",
+          "r": 121,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#796c1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "d",
+          "r": 76,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c791e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "e",
+          "r": 85,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#55791e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "f",
+          "r": 94,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e791e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "g",
+          "r": 112,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#70791e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "h",
+          "r": 121,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#79791e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "i",
+          "r": 76,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "j",
+          "r": 85,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#55861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "k",
+          "r": 94,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "m",
+          "r": 103,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#67861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "n",
+          "r": 121,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#79861e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "o",
+          "r": 85,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#55931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "p",
+          "r": 94,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "q",
+          "r": 103,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#67931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "r",
+          "r": 112,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#70931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "s",
+          "r": 76,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#4ca01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "t",
+          "r": 94,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#5ea01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "u",
+          "r": 103,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#67a01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "v",
+          "r": 112,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#70a01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "w",
+          "r": 121,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#79a01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         }
+        ],
+        "rows": [
+         ".QRSs.tuvw",
+         "MNOP.opqr.",
+         "JKL.ijkm.n",
+         "GH.Idef.gh",
+         "D.EFYZ.abc",
+         ".ABCT.UVWX"
+        ],
+        "grid": "  0123456789\n0|.QRSs.tuvw\n1|MNOP.opqr.\n2|JKL.ijkm.n\n3|GH.Idef.gh\n4|D.EFYZ.abc\n5|.ABCT.UVWX\n"
+       }
+      },
+      {
+       "faceId": 3,
+       "part": "leaf",
+       "loop": [
+        [
+         0.075,
+         0.375,
+         -0.05
+        ],
+        [
+         0.025,
+         0.375,
+         -0.05
+        ],
+        [
+         0.025,
+         0.425,
+         -0.05
+        ],
+        [
+         0.075,
+         0.425,
+         -0.05
+        ]
+       ],
+       "centroid": [
+        0.05,
+        0.4,
+        -0.05
+       ],
+       "normal": [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       "area": 0.0025,
+       "planar": true,
+       "orientation": "outward",
+       "orientationMethod": "bbox_flush",
+       "materialId": 1,
+       "materialName": "leaf",
+       "textureSize": "10x6",
+       "uvRegion": [
+        0.4,
+        0.0,
+        0.5,
+        0.16666667
+       ],
+       "uvRotation": 0,
+       "texture": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "height": 6,
+        "opaquePixels": 48,
+        "transparentPixels": 12,
+        "distinctColors": 48,
+        "legendSize": 48,
+        "opaqueBounds": {
+         "x": 0,
+         "y": 0,
+         "width": 10,
+         "height": 6
+        },
+        "symmetry": {
+         "horizontal": 0.0,
+         "vertical": 0.0
+        },
+        "orphanPixels": 0,
+        "orphanSample": [],
+        "legend": [
+         {
+          "glyph": "A",
+          "r": 49,
+          "g": 95,
+          "b": 30,
+          "a": 128,
+          "hex": "#315f1e80",
+          "name": "translucent dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "B",
+          "r": 58,
+          "g": 95,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a5f1e80",
+          "name": "translucent dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "C",
+          "r": 67,
+          "g": 95,
+          "b": 30,
+          "a": 128,
+          "hex": "#435f1e80",
+          "name": "translucent dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "D",
+          "r": 40,
+          "g": 108,
+          "b": 30,
+          "a": 128,
+          "hex": "#286c1e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "E",
+          "r": 58,
+          "g": 108,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a6c1e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "F",
+          "r": 67,
+          "g": 108,
+          "b": 30,
+          "a": 128,
+          "hex": "#436c1e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "G",
+          "r": 40,
+          "g": 121,
+          "b": 30,
+          "a": 128,
+          "hex": "#28791e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "H",
+          "r": 49,
+          "g": 121,
+          "b": 30,
+          "a": 128,
+          "hex": "#31791e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "I",
+          "r": 67,
+          "g": 121,
+          "b": 30,
+          "a": 128,
+          "hex": "#43791e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "J",
+          "r": 40,
+          "g": 134,
+          "b": 30,
+          "a": 128,
+          "hex": "#28861e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "K",
+          "r": 49,
+          "g": 134,
+          "b": 30,
+          "a": 128,
+          "hex": "#31861e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "L",
+          "r": 58,
+          "g": 134,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a861e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "M",
+          "r": 40,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#28931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "N",
+          "r": 49,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#31931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "O",
+          "r": 58,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#3a931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "P",
+          "r": 67,
+          "g": 147,
+          "b": 30,
+          "a": 128,
+          "hex": "#43931e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "Q",
+          "r": 49,
+          "g": 160,
+          "b": 30,
+          "a": 128,
+          "hex": "#31a01e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "R",
+          "r": 58,
+          "g": 160,
+          "b": 30,
+          "a": 128,
+          "hex": "#3aa01e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "S",
+          "r": 67,
+          "g": 160,
+          "b": 30,
+          "a": 128,
+          "hex": "#43a01e80",
+          "name": "translucent green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "T",
+          "r": 76,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c5f1e",
+          "name": "dark green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "U",
+          "r": 94,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e5f1e",
+          "name": "dark brown",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "V",
+          "r": 103,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#675f1e",
+          "name": "brown",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "W",
+          "r": 112,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#705f1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "X",
+          "r": 121,
+          "g": 95,
+          "b": 30,
+          "a": 255,
+          "hex": "#795f1e",
+          "name": "orange",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "Y",
+          "r": 76,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c6c1e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "Z",
+          "r": 85,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#556c1e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "a",
+          "r": 103,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#676c1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "b",
+          "r": 112,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#706c1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "c",
+          "r": 121,
+          "g": 108,
+          "b": 30,
+          "a": 255,
+          "hex": "#796c1e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "d",
+          "r": 76,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c791e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "e",
+          "r": 85,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#55791e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "f",
+          "r": 94,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e791e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "g",
+          "r": 112,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#70791e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "h",
+          "r": 121,
+          "g": 121,
+          "b": 30,
+          "a": 255,
+          "hex": "#79791e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "i",
+          "r": 76,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#4c861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "j",
+          "r": 85,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#55861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "k",
+          "r": 94,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "m",
+          "r": 103,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#67861e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "n",
+          "r": 121,
+          "g": 134,
+          "b": 30,
+          "a": 255,
+          "hex": "#79861e",
+          "name": "yellow",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "o",
+          "r": 85,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#55931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "p",
+          "r": 94,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#5e931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "q",
+          "r": 103,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#67931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "r",
+          "r": 112,
+          "g": 147,
+          "b": 30,
+          "a": 255,
+          "hex": "#70931e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "s",
+          "r": 76,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#4ca01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "t",
+          "r": 94,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#5ea01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "u",
+          "r": 103,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#67a01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "v",
+          "r": 112,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#70a01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         },
+         {
+          "glyph": "w",
+          "r": 121,
+          "g": 160,
+          "b": 30,
+          "a": 255,
+          "hex": "#79a01e",
+          "name": "green",
+          "count": 1,
+          "percent": 2.1,
+          "merged": 0
+         }
+        ],
+        "rows": [
+         ".QRSs.tuvw",
+         "MNOP.opqr.",
+         "JKL.ijkm.n",
+         "GH.Idef.gh",
+         "D.EFYZ.abc",
+         ".ABCT.UVWX"
+        ],
+        "grid": "  0123456789\n0|.QRSs.tuvw\n1|MNOP.opqr.\n2|JKL.ijkm.n\n3|GH.Idef.gh\n4|D.EFYZ.abc\n5|.ABCT.UVWX\n"
+       }
+      }
+     ],
+     "total": 162,
+     "truncated": true
+    }
+   },
+   "why": "Java's editor cannot open what it made there: it wants a texture.omt in it"
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/puff.omt",
+    "output": "sprites/puff",
+    "alpha_threshold": 200,
+    "overwrite": true
+   },
+   "answer": {
+    "error": "empty_sprite: no pixel reaches alpha_threshold 200"
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/puff.omt",
+    "dry_run": true
+   },
+   "answer": {
+    "value": {
+     "width": 24,
+     "height": 16,
+     "opaque_pixels": 384,
+     "quads": 6,
+     "triangles": 12,
+     "vertices": 24,
+     "quads_by_direction": {
+      "front": 1,
+      "back": 1,
+      "right": 1,
+      "left": 1,
+      "top": 1,
+      "bottom": 1
+     },
+     "bounds": {
+      "min": [
+       -0.22999999,
+       0.13000001,
+       -0.01
+      ],
+      "max": [
+       0.25,
+       0.45,
+       0.01
+      ]
+     },
+     "dry_run": true
+    }
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/puff.omt",
+    "dry_run": true,
+    "alpha_threshold": 256
+   },
+   "answer": {
+    "value": {
+     "width": 24,
+     "height": 16,
+     "opaque_pixels": 0,
+     "quads": 0,
+     "triangles": 0,
+     "vertices": 0,
+     "quads_by_direction": {
+      "front": 0,
+      "back": 0,
+      "right": 0,
+      "left": 0,
+      "top": 0,
+      "bottom": 0
+     },
+     "bounds": {
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "dry_run": true
+    }
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/puff.omt",
+    "output": "x",
+    "alpha_threshold": 256
+   },
+   "answer": {
+    "error": "empty_sprite: no pixel reaches alpha_threshold 256"
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/dot.png"
+   },
+   "answer": {
+    "error": "output is required (or dry_run: true)"
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/none.png"
+   },
+   "answer": {
+    "error": "no_such_file: in/none.png"
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/quad.glb"
+   },
+   "answer": {
+    "error": "unsupported_format: quad.glb (sprite_mesh reads .png and .omt)"
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/broken.png",
+    "dry_run": true
+   },
+   "answer": {
+    "error": "unreadable_png: {home}/projects/T/in/broken.png"
+   },
+   "why": "the reason is in the words of the library that read it"
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/broken.omt",
+    "dry_run": true
+   },
+   "answer": {
+    "error": "read_failed: {home}/projects/T/in/broken.omt: invalid .omt: not a zip archive: failed finding central directory"
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: source"
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/dot.png",
+    "dry_run": true,
+    "pixel_size": 0
+   },
+   "answer": {
+    "error": "co_sprite_mesh_build: pixel sizes must be finite and > 0"
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/dot.png",
+    "dry_run": true,
+    "alpha_threshold": 300
+   },
+   "answer": {
+    "error": "co_sprite_mesh_build: alpha_threshold 300 not in 0 .. 256"
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "in/dot.png",
+    "output": "/etc/x"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /etc/x is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "sprite_mesh",
+   "args": {
+    "source": "texture_editor",
+    "dry_run": true
+   },
+   "answer": {
+    "error": "No texture is open in the texture editor — tex_open_editor (face_id, or width+height) or tex_load_project first"
+   }
+  }
+ ]
+}

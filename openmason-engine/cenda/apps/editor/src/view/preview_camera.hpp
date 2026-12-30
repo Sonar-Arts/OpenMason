@@ -36,6 +36,16 @@ public:
     }
     void zoom(float wheel) { distance_ = std::clamp(distance_ * std::pow(0.88f, wheel), 0.2f, 80.f); }
 
+    // Degrees. As far as the mouse gets, and nearer.
+    void set_target(const Vec3& to) { target_ = to; }
+    void set_distance(float to) { distance_ = std::clamp(to, 0.05f, 80.f); }
+    void set_yaw(float degrees) { yaw_ = degrees * std::numbers::pi_v<float> / 180; }
+    void set_pitch(float degrees) { pitch_ = std::clamp(degrees * std::numbers::pi_v<float> / 180, -1.45f, 1.45f); }
+    const Vec3& target() const { return target_; }
+    float distance() const { return distance_; }
+    float yaw() const { return yaw_ * 180 / std::numbers::pi_v<float>; }
+    float pitch() const { return pitch_ * 180 / std::numbers::pi_v<float>; }
+
     Vec3 position() const {
         return {target_[0] + std::sin(yaw_) * std::cos(pitch_) * distance_, target_[1] + std::sin(pitch_) * distance_,
                 target_[2] + std::cos(yaw_) * std::cos(pitch_) * distance_};

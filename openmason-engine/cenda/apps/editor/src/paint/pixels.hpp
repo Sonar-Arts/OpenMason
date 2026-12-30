@@ -218,6 +218,9 @@ struct Surface {
 using Writer = std::function<int(int x, int y, Color c)>;
 int draw_ellipse(const Writer& write, const Box& in, Color c, bool filled);
 int draw_rectangle(const Writer& write, const Box& at, Color c, bool filled);
+// Only what of it lies in `canvas`: for a shape that may be far larger than that.
+int draw_ellipse_on(const Box& canvas, const Writer& write, const Box& in, Color c, bool filled);
+int draw_rectangle_on(const Box& canvas, const Writer& write, const Box& at, Color c, bool filled);
 int draw_line(const Writer& write, Point from, Point to, Color c);
 int draw_flood(const Pixels& pixels, const Writer& write, const std::function<bool(int x, int y)>& passable, Point from, Color c);
 // Around what is opaque, or its own rim. Without a colour: a darker one of what is beside it.

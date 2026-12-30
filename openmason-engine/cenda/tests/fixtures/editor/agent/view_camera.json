@@ -1,0 +1,2977 @@
+{
+ "calls": [
+  {
+   "tool": "project_open",
+   "args": {
+    "project": "T/T.omp",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T.omp",
+     "name": "T",
+     "target": "stonebreak"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "model_open",
+   "args": {
+    "file_path": "{project}/rigged.omo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T/rigged.omo",
+     "name": "Untitled Block"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "viewport_camera_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "distance": 15.0,
+     "yaw": 315.0,
+     "pitch": 25.0,
+     "fov": 45.0,
+     "eye": [
+      -9.6128,
+      6.3393,
+      9.6128
+     ],
+     "forward": [
+      0.6409,
+      -0.4226,
+      -0.6409
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "distance": 5
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "distance": 5.0,
+     "yaw": 315.0,
+     "pitch": 25.0,
+     "fov": 45.0,
+     "eye": [
+      -3.2043,
+      2.1131,
+      3.2043
+     ],
+     "forward": [
+      0.6409,
+      -0.4226,
+      -0.6409
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "yaw": 400,
+    "pitch": 200
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "distance": 5.0,
+     "yaw": 40.0,
+     "pitch": 89.0,
+     "fov": 45.0,
+     "eye": [
+      0.0561,
+      4.9992,
+      0.0668
+     ],
+     "forward": [
+      -0.0112,
+      -0.9998,
+      -0.0134
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "clamped": [
+      "pitch"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "yaw": -90.5,
+    "pitch": -100,
+    "distance": 0,
+    "fov": 500
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "distance": 0.05,
+     "yaw": 269.5,
+     "pitch": -89.0,
+     "fov": 120.0,
+     "eye": [
+      -0.0009,
+      -0.05,
+      0.0
+     ],
+     "forward": [
+      0.0175,
+      0.9998,
+      0.0002
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "clamped": [
+      "distance",
+      "pitch",
+      "fov"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "fov": 1,
+    "distance": 1000
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "distance": 100.0,
+     "yaw": 269.5,
+     "pitch": -89.0,
+     "fov": 10.0,
+     "eye": [
+      -1.7452,
+      -99.9848,
+      -0.0152
+     ],
+     "forward": [
+      0.0175,
+      0.9998,
+      0.0002
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "clamped": [
+      "distance",
+      "fov"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "fov": 60,
+    "distance": 4,
+    "pitch": 12.34567,
+    "yaw": 33.33333,
+    "target": [
+     0.1,
+     0.2,
+     0.3
+    ]
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.1,
+      0.2,
+      0.3
+     ],
+     "distance": 4.0,
+     "yaw": 33.3333,
+     "pitch": 12.3457,
+     "fov": 60.0,
+     "eye": [
+      2.2472,
+      1.0552,
+      3.5647
+     ],
+     "forward": [
+      -0.5368,
+      -0.2138,
+      -0.8162
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.1,
+      0.2,
+      0.3
+     ],
+     "distance": 4.0,
+     "yaw": 33.3333,
+     "pitch": 12.3457,
+     "fov": 60.0,
+     "eye": [
+      2.2472,
+      1.0552,
+      3.5647
+     ],
+     "forward": [
+      -0.5368,
+      -0.2138,
+      -0.8162
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.1,
+      0.2,
+      0.3
+     ],
+     "distance": 4.0,
+     "yaw": 33.3333,
+     "pitch": 12.3457,
+     "fov": 60.0,
+     "eye": [
+      2.2472,
+      1.0552,
+      3.5647
+     ],
+     "forward": [
+      -0.5368,
+      -0.2138,
+      -0.8162
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "eye": [
+     1,
+     2,
+     3
+    ]
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.1,
+      0.2,
+      0.3
+     ],
+     "distance": 3.3675,
+     "yaw": 18.4349,
+     "pitch": 32.3115,
+     "fov": 60.0,
+     "eye": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "forward": [
+      -0.2673,
+      -0.5345,
+      -0.8018
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "eye": [
+     -4,
+     5,
+     -6
+    ],
+    "target": [
+     0,
+     1,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distance": 8.2462,
+     "yaw": 213.6901,
+     "pitch": 29.0171,
+     "fov": 60.0,
+     "eye": [
+      -4.0,
+      5.0,
+      -6.0
+     ],
+     "forward": [
+      0.4851,
+      -0.4851,
+      0.7276
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "eye": [
+     0,
+     9,
+     0
+    ],
+    "target": [
+     0,
+     1,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distance": 8.0,
+     "yaw": 0.0,
+     "pitch": 89.0,
+     "fov": 60.0,
+     "eye": [
+      0.0,
+      8.9988,
+      0.1396
+     ],
+     "forward": [
+      0.0,
+      -0.9998,
+      -0.0175
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "clamped": [
+      "pitch"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "eye": [
+     0,
+     1,
+     0
+    ],
+    "target": [
+     0,
+     1,
+     0
+    ]
+   },
+   "answer": {
+    "error": "eye and target are the same point; give an eye away from the target"
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "eye": [
+     0,
+     1,
+     0
+    ],
+    "yaw": 3
+   },
+   "answer": {
+    "error": "eye sets distance/yaw/pitch itself; pass either eye (+ target) or distance/yaw/pitch"
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "eye": [
+     300,
+     1,
+     0
+    ],
+    "fov": 45
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distance": 100.0,
+     "yaw": 90.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      100.0,
+      1.0,
+      0.0
+     ],
+     "forward": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "clamped": [
+      "distance"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "target": [
+     1,
+     2
+    ]
+   },
+   "answer": {
+    "error": "target must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "distance": "far"
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distance": 100.0,
+     "yaw": 90.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      100.0,
+      1.0,
+      0.0
+     ],
+     "forward": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "eye": "x"
+   },
+   "answer": {
+    "error": "eye must be a [x,y,z] number array"
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      1.0695,
+      1.2735,
+      0.0305
+     ],
+     "distance": 6.6762,
+     "yaw": 90.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      7.7456,
+      1.2735,
+      0.0305
+     ],
+     "forward": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       1.0695,
+       1.2735,
+       0.0305
+      ],
+      "radius": 2.2216,
+      "min": [
+       -0.875,
+       0.25,
+       -0.2966
+      ],
+      "max": [
+       3.014,
+       2.297,
+       0.3577
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "view": "front"
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      1.0695,
+      1.2735,
+      0.0305
+     ],
+     "distance": 6.6762,
+     "yaw": 180.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      1.0695,
+      1.2735,
+      -6.6456
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       1.0695,
+       1.2735,
+       0.0305
+      ],
+      "radius": 2.2216,
+      "min": [
+       -0.875,
+       0.25,
+       -0.2966
+      ],
+      "max": [
+       3.014,
+       2.297,
+       0.3577
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "view": "back",
+    "parts": [
+     "Head"
+    ]
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      1.9727,
+      0.0305
+     ],
+     "distance": 1.7068,
+     "yaw": 0.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      0.0,
+      1.9727,
+      1.7373
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       0.0,
+       1.9727,
+       0.0305
+      ],
+      "radius": 0.568,
+      "min": [
+       -0.3322,
+       1.6484,
+       -0.2966
+      ],
+      "max": [
+       0.3322,
+       2.297,
+       0.3577
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "view": "Left",
+    "parts": "body"
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "distance": 2.811,
+     "yaw": 270.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      -2.811,
+      1.0,
+      0.0
+     ],
+     "forward": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "radius": 0.9354,
+      "min": [
+       -0.5,
+       0.25,
+       -0.25
+      ],
+      "max": [
+       0.5,
+       1.75,
+       0.25
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "view": " three-quarter ",
+    "parts": [
+     "arm_l",
+     "arm_r"
+    ]
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      1.0695,
+      1.2,
+      0.0
+     ],
+     "distance": 6.0451,
+     "yaw": 135.0,
+     "pitch": 25.0,
+     "fov": 45.0,
+     "eye": [
+      4.9435,
+      3.7548,
+      -3.8741
+     ],
+     "forward": [
+      -0.6409,
+      -0.4226,
+      0.6409
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       1.0695,
+       1.2,
+       0.0
+      ],
+      "radius": 2.0116,
+      "min": [
+       -0.875,
+       0.7,
+       -0.125
+      ],
+      "max": [
+       3.014,
+       1.7,
+       0.125
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "view": "3/4",
+    "yaw": 10
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      1.0695,
+      1.2735,
+      0.0305
+     ],
+     "distance": 6.6762,
+     "yaw": 10.0,
+     "pitch": 25.0,
+     "fov": 45.0,
+     "eye": [
+      2.1202,
+      4.0949,
+      5.9893
+     ],
+     "forward": [
+      -0.1574,
+      -0.4226,
+      -0.8925
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       1.0695,
+       1.2735,
+       0.0305
+      ],
+      "radius": 2.2216,
+      "min": [
+       -0.875,
+       0.25,
+       -0.2966
+      ],
+      "max": [
+       3.014,
+       2.297,
+       0.3577
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "view": "threequarter",
+    "pitch": -5
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      1.0695,
+      1.2735,
+      0.0305
+     ],
+     "distance": 6.6762,
+     "yaw": 135.0,
+     "pitch": -5.0,
+     "fov": 45.0,
+     "eye": [
+      5.7723,
+      0.6916,
+      -4.6723
+     ],
+     "forward": [
+      -0.7044,
+      0.0872,
+      0.7044
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       1.0695,
+       1.2735,
+       0.0305
+      ],
+      "radius": 2.2216,
+      "min": [
+       -0.875,
+       0.25,
+       -0.2966
+      ],
+      "max": [
+       3.014,
+       2.297,
+       0.3577
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "view": "top"
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      1.0695,
+      1.2735,
+      0.0305
+     ],
+     "distance": 6.6762,
+     "yaw": 180.0,
+     "pitch": 89.0,
+     "fov": 45.0,
+     "eye": [
+      1.0695,
+      7.9486,
+      -0.086
+     ],
+     "forward": [
+      0.0,
+      -0.9998,
+      0.0175
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       1.0695,
+       1.2735,
+       0.0305
+      ],
+      "radius": 2.2216,
+      "min": [
+       -0.875,
+       0.25,
+       -0.2966
+      ],
+      "max": [
+       3.014,
+       2.297,
+       0.3577
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "view": "bottom",
+    "margin": 0.01
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      1.0695,
+      1.2735,
+      0.0305
+     ],
+     "distance": 0.5805,
+     "yaw": 180.0,
+     "pitch": -89.0,
+     "fov": 45.0,
+     "eye": [
+      1.0695,
+      0.693,
+      0.0204
+     ],
+     "forward": [
+      0.0,
+      0.9998,
+      0.0175
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       1.0695,
+       1.2735,
+       0.0305
+      ],
+      "radius": 2.2216,
+      "min": [
+       -0.875,
+       0.25,
+       -0.2966
+      ],
+      "max": [
+       3.014,
+       2.297,
+       0.3577
+      ]
+     },
+     "margin": 0.1
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "view": "right",
+    "margin": 900
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      1.0695,
+      1.2735,
+      0.0305
+     ],
+     "distance": 100.0,
+     "yaw": 90.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      101.0695,
+      1.2735,
+      0.0305
+     ],
+     "forward": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       1.0695,
+       1.2735,
+       0.0305
+      ],
+      "radius": 2.2216,
+      "min": [
+       -0.875,
+       0.25,
+       -0.2966
+      ],
+      "max": [
+       3.014,
+       2.297,
+       0.3577
+      ]
+     },
+     "margin": 50.0,
+     "clamped": [
+      "distance"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "view": "frnt"
+   },
+   "answer": {
+    "error": "Unknown view 'frnt'. Did you mean 'front'? Valid: front, back, left, right, top, bottom, three_quarter."
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "view": "sideways"
+   },
+   "answer": {
+    "error": "Unknown view 'sideways'. Valid: front, back, left, right, top, bottom, three_quarter."
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "parts": [
+     "Hed"
+    ]
+   },
+   "answer": {
+    "error": "No part 'Hed'. Did you mean 'Head'? Known parts: body, arm_l, arm_r, Head, ghost. (call list_parts; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "parts": [
+     "ghost"
+    ]
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      1.2,
+      0.2
+     ],
+     "distance": 0.05,
+     "yaw": 90.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      0.05,
+      1.2,
+      0.2
+     ],
+     "forward": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       0.0,
+       1.2,
+       0.2
+      ],
+      "radius": 0.01,
+      "min": [
+       0.0,
+       1.2,
+       0.2
+      ],
+      "max": [
+       0.0,
+       1.2,
+       0.2
+      ]
+     },
+     "margin": 1.15,
+     "clamped": [
+      "distance"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "parts": []
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      1.0695,
+      1.2735,
+      0.0305
+     ],
+     "distance": 6.6762,
+     "yaw": 90.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      7.7456,
+      1.2735,
+      0.0305
+     ],
+     "forward": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       1.0695,
+       1.2735,
+       0.0305
+      ],
+      "radius": 2.2216,
+      "min": [
+       -0.875,
+       0.25,
+       -0.2966
+      ],
+      "max": [
+       3.014,
+       2.297,
+       0.3577
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "parts": 5
+   },
+   "answer": {
+    "error": "parts must be a string array"
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "parts": " "
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      1.0695,
+      1.2735,
+      0.0305
+     ],
+     "distance": 6.6762,
+     "yaw": 90.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      7.7456,
+      1.2735,
+      0.0305
+     ],
+     "forward": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       1.0695,
+       1.2735,
+       0.0305
+      ],
+      "radius": 2.2216,
+      "min": [
+       -0.875,
+       0.25,
+       -0.2966
+      ],
+      "max": [
+       3.014,
+       2.297,
+       0.3577
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "bone": "arm.L"
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.7939,
+      1.7195,
+      0.0
+     ],
+     "distance": 1.202,
+     "yaw": 90.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      1.996,
+      1.7195,
+      0.0
+     ],
+     "forward": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       0.7939,
+       1.7195,
+       0.0
+      ],
+      "radius": 0.4,
+      "min": [
+       0.4,
+       1.65,
+       0.0
+      ],
+      "max": [
+       1.1878,
+       1.7889,
+       0.0
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "bone": "arm.L",
+    "parts": [
+     "Head"
+    ]
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.4278,
+      1.9727,
+      0.0305
+     ],
+     "distance": 2.6708,
+     "yaw": 90.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      3.0986,
+      1.9727,
+      0.0305
+     ],
+     "forward": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       0.4278,
+       1.9727,
+       0.0305
+      ],
+      "radius": 0.8887,
+      "min": [
+       -0.3322,
+       1.6484,
+       -0.2966
+      ],
+      "max": [
+       1.1878,
+       2.297,
+       0.3577
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "bone": "hat",
+    "view": "front"
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      2.3954,
+      0.1521
+     ],
+     "distance": 0.3005,
+     "yaw": 180.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      0.0,
+      2.3954,
+      -0.1484
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       0.0,
+       2.3954,
+       0.1521
+      ],
+      "radius": 0.1,
+      "min": [
+       0.0,
+       2.297,
+       0.1347
+      ],
+      "max": [
+       0.0,
+       2.4939,
+       0.1695
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "bone": "nose"
+   },
+   "answer": {
+    "error": "No bone 'nose'. Known bones: spine, arm.L, arm.R, hat. (call bone_list; names are case-sensitive)"
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "box_min": [
+     0,
+     0,
+     0
+    ],
+    "box_max": [
+     1,
+     2,
+     3
+    ]
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.5,
+      1.0,
+      1.5
+     ],
+     "distance": 5.622,
+     "yaw": 180.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      0.5,
+      1.0,
+      -4.122
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       0.5,
+       1.0,
+       1.5
+      ],
+      "radius": 1.8708,
+      "min": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "max": [
+       1.0,
+       2.0,
+       3.0
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "box_min": [
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "error": "box_min and box_max go together"
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "box_max": [
+     1,
+     2,
+     3
+    ]
+   },
+   "answer": {
+    "error": "box_min and box_max go together"
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "box_min": [
+     2,
+     2,
+     2
+    ],
+    "box_max": [
+     2,
+     2,
+     2
+    ]
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      2.0,
+      2.0,
+      2.0
+     ],
+     "distance": 0.05,
+     "yaw": 180.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      2.0,
+      2.0,
+      1.95
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       2.0,
+       2.0,
+       2.0
+      ],
+      "radius": 0.01,
+      "min": [
+       2.0,
+       2.0,
+       2.0
+      ],
+      "max": [
+       2.0,
+       2.0,
+       2.0
+      ]
+     },
+     "margin": 1.15,
+     "clamped": [
+      "distance"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "box_min": [
+     5,
+     5,
+     5
+    ],
+    "box_max": [
+     1,
+     2,
+     3
+    ],
+    "point": [
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      2.375,
+      2.375,
+      2.375
+     ],
+     "distance": 13.6631,
+     "yaw": 180.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      2.375,
+      2.375,
+      -11.2881
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       2.375,
+       2.375,
+       2.375
+      ],
+      "radius": 4.5466,
+      "min": [
+       -0.25,
+       -0.25,
+       -0.25
+      ],
+      "max": [
+       5.0,
+       5.0,
+       5.0
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "point": [
+     1,
+     1,
+     1
+    ]
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "distance": 1.3012,
+     "yaw": 180.0,
+     "pitch": 0.0,
+     "fov": 45.0,
+     "eye": [
+      1.0,
+      1.0,
+      -0.3012
+     ],
+     "forward": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "radius": 0.433,
+      "min": [
+       0.75,
+       0.75,
+       0.75
+      ],
+      "max": [
+       1.25,
+       1.25,
+       1.25
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "point": [
+     1,
+     1,
+     1
+    ],
+    "radius": -0.5,
+    "yaw": 725,
+    "pitch": 95
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "distance": 2.6025,
+     "yaw": 5.0,
+     "pitch": 89.0,
+     "fov": 45.0,
+     "eye": [
+      1.004,
+      3.6021,
+      1.0452
+     ],
+     "forward": [
+      -0.0015,
+      -0.9998,
+      -0.0174
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "radius": 0.866,
+      "min": [
+       0.5,
+       0.5,
+       0.5
+      ],
+      "max": [
+       1.5,
+       1.5,
+       1.5
+      ]
+     },
+     "margin": 1.15,
+     "clamped": [
+      "pitch"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "point": [
+     1,
+     1,
+     1
+    ],
+    "radius": 0
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "distance": 0.05,
+     "yaw": 5.0,
+     "pitch": 89.0,
+     "fov": 45.0,
+     "eye": [
+      1.0001,
+      1.05,
+      1.0009
+     ],
+     "forward": [
+      -0.0015,
+      -0.9998,
+      -0.0174
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "radius": 0.01,
+      "min": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "max": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "margin": 1.15,
+     "clamped": [
+      "distance"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "point": [
+     1000000,
+     1,
+     1
+    ],
+    "radius": 500
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      214748.36,
+      1.0,
+      1.0
+     ],
+     "distance": 100.0,
+     "yaw": 5.0,
+     "pitch": 89.0,
+     "fov": 45.0,
+     "eye": [
+      214748.36,
+      100.9848,
+      2.7386
+     ],
+     "forward": [
+      -0.0013,
+      -0.9998,
+      -0.0174
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       214748.36,
+       1.0,
+       1.0
+      ],
+      "radius": 866.0254,
+      "min": [
+       214748.36,
+       -499.0,
+       -499.0
+      ],
+      "max": [
+       214748.36,
+       501.0,
+       501.0
+      ]
+     },
+     "margin": 1.15,
+     "clamped": [
+      "distance"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_frame",
+   "args": {
+    "margin": "x"
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      1.0695,
+      1.2735,
+      0.0305
+     ],
+     "distance": 6.6762,
+     "yaw": 5.0,
+     "pitch": 89.0,
+     "fov": 45.0,
+     "eye": [
+      1.0796,
+      7.9486,
+      0.1466
+     ],
+     "forward": [
+      -0.0015,
+      -0.9998,
+      -0.0174
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true,
+     "framed": {
+      "center": [
+       1.0695,
+       1.2735,
+       0.0305
+      ],
+      "radius": 2.2216,
+      "min": [
+       -0.875,
+       0.25,
+       -0.2966
+      ],
+      "max": [
+       3.014,
+       2.297,
+       0.3577
+      ]
+     },
+     "margin": 1.15
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_reset",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "distance": 15.0,
+     "yaw": 315.0,
+     "pitch": 25.0,
+     "fov": 45.0,
+     "eye": [
+      -9.6128,
+      6.3393,
+      9.6128
+     ],
+     "forward": [
+      0.6409,
+      -0.4226,
+      -0.6409
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "distance": 15.0,
+     "yaw": 315.0,
+     "pitch": 25.0,
+     "fov": 45.0,
+     "eye": [
+      -9.6128,
+      6.3393,
+      9.6128
+     ],
+     "forward": [
+      0.6409,
+      -0.4226,
+      -0.6409
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_camera_set",
+   "args": {
+    "fov": 45
+   },
+   "answer": {
+    "value": {
+     "mode": "arcball",
+     "projection": "perspective",
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "distance": 15.0,
+     "yaw": 315.0,
+     "pitch": 25.0,
+     "fov": 45.0,
+     "eye": [
+      -9.6128,
+      6.3393,
+      9.6128
+     ],
+     "forward": [
+      0.6409,
+      -0.4226,
+      -0.6409
+     ],
+     "aspect": 1.7754,
+     "model_transform_identity": true
+    }
+   }
+  },
+  {
+   "tool": "viewport_gizmo",
+   "args": {},
+   "answer": {
+    "value": {
+     "visible": false,
+     "mode": "translate",
+     "uniform_scale": true,
+     "space": "world",
+     "display_mode": "auto_show_on_select"
+    }
+   }
+  },
+  {
+   "tool": "viewport_gizmo",
+   "args": {
+    "visible": true
+   },
+   "answer": {
+    "value": {
+     "visible": true,
+     "mode": "translate",
+     "uniform_scale": true,
+     "space": "world",
+     "display_mode": "auto_show_on_select"
+    }
+   }
+  },
+  {
+   "tool": "viewport_gizmo",
+   "args": {
+    "mode": "Rotate"
+   },
+   "answer": {
+    "value": {
+     "visible": true,
+     "mode": "rotate",
+     "uniform_scale": true,
+     "space": "world",
+     "display_mode": "auto_show_on_select"
+    }
+   }
+  },
+  {
+   "tool": "viewport_gizmo",
+   "args": {
+    "mode": "move"
+   },
+   "answer": {
+    "value": {
+     "visible": true,
+     "mode": "translate",
+     "uniform_scale": true,
+     "space": "world",
+     "display_mode": "auto_show_on_select"
+    }
+   }
+  },
+  {
+   "tool": "viewport_gizmo",
+   "args": {
+    "mode": " scale ",
+    "uniform_scale": false
+   },
+   "answer": {
+    "value": {
+     "visible": true,
+     "mode": "scale",
+     "uniform_scale": false,
+     "space": "world",
+     "display_mode": "auto_show_on_select"
+    }
+   }
+  },
+  {
+   "tool": "viewport_gizmo",
+   "args": {
+    "mode": "scal"
+   },
+   "answer": {
+    "error": "Unknown mode 'scal'. Did you mean 'scale'? Valid: translate, rotate, scale."
+   }
+  },
+  {
+   "tool": "viewport_gizmo",
+   "args": {
+    "mode": "spin"
+   },
+   "answer": {
+    "error": "Unknown mode 'spin'. Valid: translate, rotate, scale."
+   }
+  },
+  {
+   "tool": "viewport_gizmo",
+   "args": {
+    "visible": "yes"
+   },
+   "answer": {
+    "error": "visible must be true or false"
+   }
+  },
+  {
+   "tool": "viewport_gizmo",
+   "args": {
+    "uniform_scale": 1
+   },
+   "answer": {
+    "error": "uniform_scale must be true or false"
+   }
+  },
+  {
+   "tool": "viewport_gizmo",
+   "args": {
+    "visible": false,
+    "uniform_scale": true,
+    "mode": "translate"
+   },
+   "answer": {
+    "value": {
+     "visible": false,
+     "mode": "translate",
+     "uniform_scale": true,
+     "space": "world",
+     "display_mode": "auto_show_on_select"
+    }
+   }
+  },
+  {
+   "tool": "viewport_gizmo",
+   "args": {},
+   "answer": {
+    "value": {
+     "visible": false,
+     "mode": "translate",
+     "uniform_scale": true,
+     "space": "world",
+     "display_mode": "auto_show_on_select"
+    }
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {},
+   "answer": {
+    "value": {
+     "lines": 0
+    }
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "path",
+      "points": [
+       0,
+       0,
+       0,
+       1,
+       1,
+       1,
+       2,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "lines": 2
+    }
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "path",
+      "points": [
+       0,
+       0,
+       0,
+       1,
+       1,
+       1,
+       2,
+       0,
+       0
+      ],
+      "closed": true,
+      "color": [
+       255,
+       0,
+       0,
+       128
+      ],
+      "width": 4,
+      "through": true
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "lines": 5
+    }
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "points",
+      "points": [
+       0,
+       2,
+       0,
+       1,
+       2,
+       0
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "lines": 7
+    }
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "box",
+      "min": [
+       0,
+       0,
+       0
+      ],
+      "max": [
+       1,
+       1,
+       1
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "lines": 19
+    }
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "sphere",
+      "center": [
+       0,
+       1,
+       0
+      ],
+      "radius": 1
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "lines": 115
+    }
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "circle",
+      "center": [
+       0,
+       1,
+       0
+      ],
+      "radius": 1
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "lines": 147
+    }
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "circle",
+      "center": [
+       0,
+       1,
+       0
+      ],
+      "radius": 1,
+      "normal": [
+       1,
+       1,
+       0
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "lines": 179
+    }
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "camera",
+      "eye": [
+       0,
+       1,
+       5
+      ],
+      "target": [
+       0,
+       1,
+       0
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "lines": 191
+    }
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "camera",
+      "eye": [
+       0,
+       1,
+       5
+      ],
+      "target": [
+       0,
+       9,
+       5
+      ],
+      "fov": 30,
+      "aspect": 1,
+      "near": 1,
+      "far": 2
+     }
+    ],
+    "clear": true
+   },
+   "answer": {
+    "value": {
+     "lines": 12
+    }
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "box",
+      "min": [
+       0,
+       0,
+       0
+      ],
+      "max": [
+       1,
+       1,
+       1
+      ]
+     },
+     {
+      "type": "path",
+      "points": [
+       1,
+       2,
+       3
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[1]: points needs [x,y,z] of at least 2"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "path",
+      "points": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: points needs [x,y,z] of at least 2"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "points"
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: points needs [x,y,z] of at least 1"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "star"
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: unknown type star"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {}
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: Missing required string argument: type"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     5
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: Missing required string argument: type"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "box",
+      "min": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: Missing required [x,y,z] argument: max"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "sphere",
+      "center": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: missing radius"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "sphere",
+      "center": [
+       0,
+       0,
+       0
+      ],
+      "radius": 0
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: radius must be above 0"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "circle",
+      "center": [
+       0,
+       0,
+       0
+      ],
+      "radius": 1,
+      "normal": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: normal must not be zero"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "camera",
+      "eye": [
+       0,
+       1,
+       5
+      ],
+      "target": [
+       0,
+       1,
+       5
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: eye and target must differ"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "camera",
+      "eye": [
+       0,
+       1,
+       5
+      ],
+      "target": [
+       0,
+       1,
+       0
+      ],
+      "fov": 180
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: needs fov < 180 and near < far"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "camera",
+      "eye": [
+       0,
+       1,
+       5
+      ],
+      "target": [
+       0,
+       1,
+       0
+      ],
+      "near": 5,
+      "far": 4
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: needs fov < 180 and near < far"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "camera",
+      "eye": [
+       0,
+       1,
+       5
+      ],
+      "target": [
+       0,
+       1,
+       0
+      ],
+      "aspect": -1
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: aspect must be above 0"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "points",
+      "points": [
+       0,
+       0,
+       0
+      ],
+      "color": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: Missing required [r,g,b,a] argument: color"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "points",
+      "points": [
+       0,
+       0,
+       0
+      ],
+      "width": 0
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: width must be above 0"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "points",
+      "points": [
+       0,
+       0,
+       0
+      ],
+      "seconds": -1
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: seconds must not be negative"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": [
+     {
+      "type": "points",
+      "points": [
+       0,
+       0,
+       "a"
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "shapes[0]: points[2] is not a number"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "shapes": 5
+   },
+   "answer": {
+    "error": "shapes must be an array"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "clear": "x"
+   },
+   "answer": {
+    "error": "clear must be true or false"
+   }
+  },
+  {
+   "tool": "viewport_debug_draw",
+   "args": {
+    "clear": true
+   },
+   "answer": {
+    "value": {
+     "lines": 0
+    }
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "zz"
+   },
+   "answer": {
+    "error": "unknown view 'zz' (scene, animation, animgraph)"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "width": 200
+   },
+   "answer": {
+    "error": "width/height need a tab preview view"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "width": 200,
+    "view": "scene"
+   },
+   "answer": {
+    "error": "width/height need a tab preview view"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "times": [
+     1
+    ]
+   },
+   "answer": {
+    "error": "frames/times need a tab preview view (animation)"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "frames": [
+     1
+    ],
+    "view": "scene"
+   },
+   "answer": {
+    "error": "frames/times need a tab preview view (animation)"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "times": [
+     "a"
+    ]
+   },
+   "answer": {
+    "error": "times[0] is not a number"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation"
+   },
+   "answer": {
+    "error": "nothing is open in the animation tab"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animgraph"
+   },
+   "answer": {
+    "error": "nothing is open in the animgraph tab"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animation",
+    "frames": [
+     1
+    ]
+   },
+   "answer": {
+    "error": "the animation tab has no clip timeline"
+   }
+  },
+  {
+   "tool": "viewport_capture",
+   "args": {
+    "view": "animgraph",
+    "frames": [
+     1
+    ]
+   },
+   "answer": {
+    "error": "the animgraph tab has no clip timeline"
+   }
+  }
+ ]
+}

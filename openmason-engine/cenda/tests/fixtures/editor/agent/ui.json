@@ -1,0 +1,2266 @@
+{
+ "calls": [
+  {
+   "tool": "ui_documents",
+   "args": {},
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "ui_tree",
+   "args": {},
+   "answer": {
+    "error": "No UI document is open (ui_new creates one, ui_open opens a file)"
+   }
+  },
+  {
+   "tool": "ui_get",
+   "args": {
+    "key": "root"
+   },
+   "answer": {
+    "error": "No UI document is open (ui_new creates one, ui_open opens a file)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "create",
+      "type": "Label"
+     }
+    ]
+   },
+   "answer": {
+    "error": "No UI document is open (ui_new creates one, ui_open opens a file)"
+   }
+  },
+  {
+   "tool": "ui_undo",
+   "args": {},
+   "answer": {
+    "error": "No UI document is open (ui_new creates one, ui_open opens a file)"
+   }
+  },
+  {
+   "tool": "ui_close",
+   "args": {},
+   "answer": {
+    "error": "No UI document is open (ui_new creates one, ui_open opens a file)"
+   }
+  },
+  {
+   "tool": "ui_activate",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: doc"
+   }
+  },
+  {
+   "tool": "ui_save",
+   "args": {},
+   "answer": {
+    "error": "No UI document is open (ui_new creates one, ui_open opens a file)"
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {},
+   "answer": {
+    "error": "No UI document is open (ui_new creates one, ui_open opens a file)"
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {},
+   "answer": {
+    "error": "No UI document is open (ui_new creates one, ui_open opens a file)"
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {},
+   "answer": {
+    "error": "No UI document is open (ui_new creates one, ui_open opens a file)"
+   }
+  },
+  {
+   "tool": "ui_console",
+   "args": {},
+   "answer": {
+    "error": "No UI document is open (ui_new creates one, ui_open opens a file)"
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "leave"
+     }
+    ]
+   },
+   "answer": {
+    "error": "No UI document is open (ui_new creates one, ui_open opens a file)"
+   }
+  },
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "ui_new",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: id"
+   }
+  },
+  {
+   "tool": "ui_new",
+   "args": {
+    "id": "Bad Id"
+   },
+   "answer": {
+    "error": "id 'Bad Id' is not a document id; ids look like namespace:path, lowercase (stonebreak:ui/screens/main_menu)"
+   }
+  },
+  {
+   "tool": "ui_new",
+   "args": {
+    "id": "demo:ui/x",
+    "template": "nope"
+   },
+   "answer": {
+    "error": "Unknown template 'nope'; templates: [blank_screen, menu_screen, blank_component, button_component]"
+   }
+  },
+  {
+   "tool": "ui_new",
+   "args": {
+    "id": "demo:ui/screens/blank"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/blank",
+     "title": "blank",
+     "kind": "screen",
+     "origin": "new",
+     "active": true,
+     "dirty": true,
+     "selection": [],
+     "saveTarget": "UI/demo/ui/screens/blank.omui"
+    }
+   }
+  },
+  {
+   "tool": "ui_new",
+   "args": {
+    "id": "demo:ui/screens/menu",
+    "template": "menu-screen",
+    "name": " Main Menu "
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "title": "Main Menu",
+     "kind": "screen",
+     "origin": "new",
+     "active": true,
+     "dirty": true,
+     "selection": [],
+     "saveTarget": "UI/demo/ui/screens/menu.omui"
+    }
+   }
+  },
+  {
+   "tool": "ui_new",
+   "args": {
+    "id": "demo:ui/screens/menu"
+   },
+   "answer": {
+    "error": "A document with id demo:ui/screens/menu is already open (Main Menu); pick another id or ui_close it"
+   }
+  },
+  {
+   "tool": "ui_new",
+   "args": {
+    "id": "demo:ui/components/plain",
+    "template": "Blank Component"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/components/plain",
+     "title": "plain",
+     "kind": "component",
+     "origin": "new",
+     "active": true,
+     "dirty": true,
+     "selection": [],
+     "saveTarget": "UI/demo/ui/components/plain.omui"
+    }
+   }
+  },
+  {
+   "tool": "ui_new",
+   "args": {
+    "id": "demo:ui/components/button",
+    "template": "button_component",
+    "name": "Button"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/components/button",
+     "title": "Button",
+     "kind": "component",
+     "origin": "new",
+     "active": true,
+     "dirty": true,
+     "selection": [],
+     "saveTarget": "UI/demo/ui/components/button.omui"
+    }
+   }
+  },
+  {
+   "tool": "ui_documents",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "doc": "demo:ui/screens/blank",
+      "title": "blank",
+      "kind": "screen",
+      "origin": "new",
+      "active": false,
+      "dirty": true,
+      "selection": [],
+      "saveTarget": "UI/demo/ui/screens/blank.omui"
+     },
+     {
+      "doc": "demo:ui/screens/menu",
+      "title": "Main Menu",
+      "kind": "screen",
+      "origin": "new",
+      "active": false,
+      "dirty": true,
+      "selection": [],
+      "saveTarget": "UI/demo/ui/screens/menu.omui"
+     },
+     {
+      "doc": "demo:ui/components/plain",
+      "title": "plain",
+      "kind": "component",
+      "origin": "new",
+      "active": false,
+      "dirty": true,
+      "selection": [],
+      "saveTarget": "UI/demo/ui/components/plain.omui"
+     },
+     {
+      "doc": "demo:ui/components/button",
+      "title": "Button",
+      "kind": "component",
+      "origin": "new",
+      "active": true,
+      "dirty": true,
+      "selection": [],
+      "saveTarget": "UI/demo/ui/components/button.omui"
+     }
+    ]
+   }
+  },
+  {
+   "tool": "ui_activate",
+   "args": {
+    "doc": "nope"
+   },
+   "answer": {
+    "error": "No open UI document 'nope'. Open: [demo:ui/screens/blank, demo:ui/screens/menu, demo:ui/components/plain, demo:ui/components/button] (ui_documents lists them)"
+   }
+  },
+  {
+   "tool": "ui_activate",
+   "args": {
+    "doc": "Main Menu"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "title": "Main Menu",
+     "kind": "screen",
+     "origin": "new",
+     "active": true,
+     "dirty": true,
+     "selection": [],
+     "saveTarget": "UI/demo/ui/screens/menu.omui"
+    }
+   }
+  },
+  {
+   "tool": "ui_documents",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "doc": "demo:ui/screens/blank",
+      "title": "blank",
+      "kind": "screen",
+      "origin": "new",
+      "active": false,
+      "dirty": true,
+      "selection": [],
+      "saveTarget": "UI/demo/ui/screens/blank.omui"
+     },
+     {
+      "doc": "demo:ui/screens/menu",
+      "title": "Main Menu",
+      "kind": "screen",
+      "origin": "new",
+      "active": true,
+      "dirty": true,
+      "selection": [],
+      "saveTarget": "UI/demo/ui/screens/menu.omui"
+     },
+     {
+      "doc": "demo:ui/components/plain",
+      "title": "plain",
+      "kind": "component",
+      "origin": "new",
+      "active": false,
+      "dirty": true,
+      "selection": [],
+      "saveTarget": "UI/demo/ui/components/plain.omui"
+     },
+     {
+      "doc": "demo:ui/components/button",
+      "title": "Button",
+      "kind": "component",
+      "origin": "new",
+      "active": false,
+      "dirty": true,
+      "selection": [],
+      "saveTarget": "UI/demo/ui/components/button.omui"
+     }
+    ]
+   }
+  },
+  {
+   "tool": "ui_tree",
+   "args": {},
+   "answer": {
+    "value": {
+     "key": "root",
+     "type": "Box",
+     "name": "root",
+     "children": [
+      {
+       "key": "panel",
+       "type": "Box",
+       "name": "panel",
+       "classes": [
+        "panel"
+       ],
+       "children": [
+        {
+         "key": "title",
+         "type": "Label",
+         "name": "title",
+         "classes": [
+          "title"
+         ]
+        },
+        {
+         "key": "play",
+         "type": "Button",
+         "name": "play",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "play_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "settings",
+         "type": "Button",
+         "name": "settings",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "settings_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "quit",
+         "type": "Button",
+         "name": "quit",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "quit_label",
+           "type": "Label"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_tree",
+   "args": {
+    "internals": true
+   },
+   "answer": {
+    "value": {
+     "key": "root",
+     "type": "Box",
+     "name": "root",
+     "children": [
+      {
+       "key": "panel",
+       "type": "Box",
+       "name": "panel",
+       "classes": [
+        "panel"
+       ],
+       "children": [
+        {
+         "key": "title",
+         "type": "Label",
+         "name": "title",
+         "classes": [
+          "title"
+         ]
+        },
+        {
+         "key": "play",
+         "type": "Button",
+         "name": "play",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "play_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "settings",
+         "type": "Button",
+         "name": "settings",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "settings_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "quit",
+         "type": "Button",
+         "name": "quit",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "quit_label",
+           "type": "Label"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_tree",
+   "args": {
+    "doc": "Button"
+   },
+   "answer": {
+    "value": {
+     "key": "button",
+     "type": "Button",
+     "name": "button",
+     "children": [
+      {
+       "key": "label",
+       "type": "Label",
+       "name": "label"
+      }
+     ],
+     "contract": {
+      "params": [
+       {
+        "name": "label",
+        "type": "string",
+        "default": "Button"
+       }
+      ],
+      "events": [
+       {
+        "name": "clicked",
+        "args": []
+       }
+      ],
+      "slots": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "ui_get",
+   "args": {
+    "key": "root",
+    "computed": true
+   },
+   "answer": {
+    "value": {
+     "key": "root",
+     "type": "Box",
+     "name": "root",
+     "style": {
+      "align-items": "center",
+      "height": "100%",
+      "justify-content": "center",
+      "width": "100%"
+     },
+     "children": [
+      "panel"
+     ],
+     "rect": {
+      "x": 0.0,
+      "y": 0.0,
+      "w": 1920.0,
+      "h": 1080.0
+     },
+     "computed": {
+      "height": {
+       "value": "100%",
+       "from": "inline"
+      },
+      "width": {
+       "value": "100%",
+       "from": "inline"
+      },
+      "justify-content": {
+       "value": "center",
+       "from": "inline"
+      },
+      "align-items": {
+       "value": "center",
+       "from": "inline"
+      }
+     },
+     "matchedRules": []
+    }
+   }
+  },
+  {
+   "tool": "ui_get",
+   "args": {
+    "key": "nope"
+   },
+   "answer": {
+    "error": "No element 'nope'. Elements: [root, panel, title, play, play_label, settings, settings_label, quit, quit_label]"
+   }
+  },
+  {
+   "tool": "ui_get",
+   "args": {
+    "key": "#panel",
+    "computed": true
+   },
+   "answer": {
+    "value": {
+     "key": "panel",
+     "type": "Box",
+     "name": "panel",
+     "classes": [
+      "panel"
+     ],
+     "style": {
+      "align-items": "center",
+      "flex-direction": "column",
+      "padding-bottom": 32,
+      "padding-left": 48,
+      "padding-right": 48,
+      "padding-top": 32,
+      "row-gap": 16
+     },
+     "children": [
+      "title",
+      "play",
+      "settings",
+      "quit"
+     ],
+     "location": {
+      "parent": "root",
+      "index": 0
+     },
+     "rect": {
+      "x": 752.0,
+      "y": 404.0,
+      "w": 416.0,
+      "h": 272.0
+     },
+     "computed": {
+      "align-items": {
+       "value": "center",
+       "from": "inline"
+      },
+      "border-radius": {
+       "value": 6,
+       "from": "rule demo:ui/screens/menu#main#0 .panel"
+      },
+      "padding-right": {
+       "value": 48,
+       "from": "inline"
+      },
+      "padding-top": {
+       "value": 32,
+       "from": "inline"
+      },
+      "padding-left": {
+       "value": 48,
+       "from": "inline"
+      },
+      "padding-bottom": {
+       "value": 32,
+       "from": "inline"
+      },
+      "flex-direction": {
+       "value": "column",
+       "from": "inline"
+      },
+      "row-gap": {
+       "value": 16,
+       "from": "inline"
+      },
+      "background-color": {
+       "value": "#202020D0",
+       "from": "rule demo:ui/screens/menu#main#0 .panel"
+      }
+     },
+     "matchedRules": [
+      "demo:ui/screens/menu#main#0 .panel (spec 1024)"
+     ],
+     "runtimeClasses": [
+      "panel"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_get",
+   "args": {
+    "key": "#nope"
+   },
+   "answer": {
+    "error": "No element named 'nope'; names: [panel, play, quit, root, settings, title]"
+   }
+  },
+  {
+   "tool": "ui_get",
+   "args": {
+    "key": "a/b"
+   },
+   "answer": {
+    "error": "'a' is not a component instance in this document (internal keys are <instance>/<node>)"
+   }
+  },
+  {
+   "tool": "ui_get",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: key"
+   }
+  },
+  {
+   "tool": "ui_diagnostics",
+   "args": {},
+   "answer": {
+    "value": {
+     "count": 0,
+     "findings": []
+    }
+   }
+  },
+  {
+   "tool": "ui_style_sheets",
+   "args": {},
+   "answer": {
+    "value": {
+     "attached": [
+      "main"
+     ],
+     "sheets": [
+      {
+       "id": "main",
+       "attached": true,
+       "tokens": {
+        "--accent": "#E8D9A8"
+       },
+       "rules": [
+        {
+         "index": 0,
+         "selector": ".panel",
+         "specificity": 1024,
+         "style": {
+          "background-color": "#202020D0",
+          "border-radius": 6
+         }
+        },
+        {
+         "index": 1,
+         "selector": ".title",
+         "specificity": 1024,
+         "style": {
+          "color": "var(--accent)",
+          "font-size": 28
+         }
+        },
+        {
+         "index": 2,
+         "selector": ".menu-button",
+         "specificity": 1024,
+         "style": {
+          "align-items": "center",
+          "height": 44,
+          "justify-content": "center",
+          "width": 320
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_style_sheets",
+   "args": {
+    "key": "#panel"
+   },
+   "answer": {
+    "value": {
+     "attached": [
+      "main"
+     ],
+     "sheets": [
+      {
+       "id": "main",
+       "attached": true,
+       "tokens": {
+        "--accent": "#E8D9A8"
+       },
+       "rules": [
+        {
+         "index": 0,
+         "selector": ".panel",
+         "specificity": 1024,
+         "style": {
+          "background-color": "#202020D0",
+          "border-radius": 6
+         }
+        },
+        {
+         "index": 1,
+         "selector": ".title",
+         "specificity": 1024,
+         "style": {
+          "color": "var(--accent)",
+          "font-size": 28
+         }
+        },
+        {
+         "index": 2,
+         "selector": ".menu-button",
+         "specificity": 1024,
+         "style": {
+          "align-items": "center",
+          "height": 44,
+          "justify-content": "center",
+          "width": 320
+         }
+        }
+       ]
+      }
+     ],
+     "matching": [
+      {
+       "sheet": "demo:ui/screens/menu#main",
+       "index": 0,
+       "selector": ".panel",
+       "specificity": 1024,
+       "contributes": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_style_sheets",
+   "args": {
+    "key": "nope"
+   },
+   "answer": {
+    "error": "No laid-out element 'nope' to match rules against"
+   }
+  },
+  {
+   "tool": "ui_sprite_sheets",
+   "args": {},
+   "answer": {
+    "value": {
+     "sheets": []
+    }
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {},
+   "answer": {
+    "error": "ops is required: [{\"op\":\"create\",\"type\":\"Label\",...}]"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": []
+   },
+   "answer": {
+    "error": "The batch has no ops — \"ops\" is a non-empty array of {\"op\":...}; ops: create, add_instance, delete, move, duplicate, wrap, reorder, rename, set_prop, clear_prop, set_style, clear_style, set_classes, set_data_source, bind, unbind, set_param, reset_override, set_display_name, set_host_api, set_provider, add_sheet, attach_sheet, move_sheet, add_rule, set_rule, remove_rule, move_rule, set_token, set_script, set_code_behind, put_clip, remove_clip, put_state_machine, remove_state_machine, set_component_param, remove_component_param, set_component_event, remove_component_event, set_component_slot, remove_component_slot, put_graph, remove_graph, add_dependency, set_dependency, remove_dependency, embed_dependency, refresh_dependency, extract_dependency, relink_dependency, put_sprite_sheet (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": ""
+   },
+   "answer": {
+    "error": "An op batch is an object {\"ops\":[...]} or an array of ops (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": 5
+   },
+   "answer": {
+    "error": "An op batch is an object {\"ops\":[...]} or an array of ops (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": "{nope"
+   },
+   "answer": {
+    "error": "Op batch is not valid JSON: unexpected character, expected a string key at byte 1"
+   },
+   "why": "the words of another JSON reader"
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "creat"
+     }
+    ]
+   },
+   "answer": {
+    "error": "op 0: Unknown op 'creat' (did you mean 'create'?) — ops: create, add_instance, delete, move, duplicate, wrap, reorder, rename, set_prop, clear_prop, set_style, clear_style, set_classes, set_data_source, bind, unbind, set_param, reset_override, set_display_name, set_host_api, set_provider, add_sheet, attach_sheet, move_sheet, add_rule, set_rule, remove_rule, move_rule, set_token, set_script, set_code_behind, put_clip, remove_clip, put_state_machine, remove_state_machine, set_component_param, remove_component_param, set_component_event, remove_component_event, set_component_slot, remove_component_slot, put_graph, remove_graph, add_dependency, set_dependency, remove_dependency, embed_dependency, refresh_dependency, extract_dependency, relink_dependency, put_sprite_sheet (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "create"
+     }
+    ]
+   },
+   "answer": {
+    "error": "op 0: create needs 'type' — create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?} (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "create",
+      "type": "Label",
+      "nope": 1
+     }
+    ]
+   },
+   "answer": {
+    "error": "op 0: create has no field 'nope' — create {parent?, index?, slot?, before?, after?, type, id?, name?, classes?, props?, style?, data_source?, bindings?, as?} (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "create",
+      "type": "Label",
+      "parent": "$x"
+     }
+    ]
+   },
+   "answer": {
+    "error": "op 0: '$x' refers to $x, which no earlier op binds — bind it first with \"as\":\"x\" on a create, add_instance, duplicate or wrap (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "create",
+      "type": "Label"
+     },
+     {
+      "op": "delete",
+      "keys": "nope"
+     }
+    ]
+   },
+   "answer": {
+    "error": "op 1 (delete) failed: No element 'nope' in the document. The document is unchanged. (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "type": "Label"
+     }
+    ]
+   },
+   "answer": {
+    "error": "op 0: ops[0] has no \"op\" — ops: create, add_instance, delete, move, duplicate, wrap, reorder, rename, set_prop, clear_prop, set_style, clear_style, set_classes, set_data_source, bind, unbind, set_param, reset_override, set_display_name, set_host_api, set_provider, add_sheet, attach_sheet, move_sheet, add_rule, set_rule, remove_rule, move_rule, set_token, set_script, set_code_behind, put_clip, remove_clip, put_state_machine, remove_state_machine, set_component_param, remove_component_param, set_component_event, remove_component_event, set_component_slot, remove_component_slot, put_graph, remove_graph, add_dependency, set_dependency, remove_dependency, embed_dependency, refresh_dependency, extract_dependency, relink_dependency, put_sprite_sheet (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "delete",
+      "keys": [
+       "root"
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "op 0 (delete) failed: The root element cannot be deleted. The document is unchanged. (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "create",
+      "type": "Box",
+      "name": "card",
+      "style": {
+       "width": 200,
+       "padding-top": 8
+      },
+      "as": "card"
+     },
+     {
+      "op": "create",
+      "parent": "$card",
+      "type": "Label",
+      "props": {
+       "text": "Hello"
+      },
+      "classes": [
+       "title"
+      ],
+      "as": "t"
+     },
+     {
+      "op": "set_style",
+      "keys": [
+       "$t"
+      ],
+      "style": {
+       "color": "#FF0000"
+      }
+     }
+    ],
+    "label": "A card",
+    "verbose": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "ops": 3,
+     "changed": true,
+     "step": "A card",
+     "bound": {
+      "card": [
+       "box"
+      ],
+      "t": [
+       "label"
+      ]
+     },
+     "selection": [
+      "label"
+     ],
+     "dirty": true,
+     "tree": {
+      "key": "root",
+      "type": "Box",
+      "name": "root",
+      "children": [
+       {
+        "key": "panel",
+        "type": "Box",
+        "name": "panel",
+        "classes": [
+         "panel"
+        ],
+        "children": [
+         {
+          "key": "title",
+          "type": "Label",
+          "name": "title",
+          "classes": [
+           "title"
+          ]
+         },
+         {
+          "key": "play",
+          "type": "Button",
+          "name": "play",
+          "classes": [
+           "menu-button"
+          ],
+          "children": [
+           {
+            "key": "play_label",
+            "type": "Label"
+           }
+          ]
+         },
+         {
+          "key": "settings",
+          "type": "Button",
+          "name": "settings",
+          "classes": [
+           "menu-button"
+          ],
+          "children": [
+           {
+            "key": "settings_label",
+            "type": "Label"
+           }
+          ]
+         },
+         {
+          "key": "quit",
+          "type": "Button",
+          "name": "quit",
+          "classes": [
+           "menu-button"
+          ],
+          "children": [
+           {
+            "key": "quit_label",
+            "type": "Label"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "key": "box",
+        "type": "Box",
+        "name": "card",
+        "children": [
+         {
+          "key": "label",
+          "type": "Label",
+          "classes": [
+           "title"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": "[{\"op\":\"create\",\"type\":\"Label\",\"props\":{\"text\":\"from text\"}}]"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "ops": 1,
+     "changed": true,
+     "step": "Agent: create",
+     "selection": [
+      "label_2"
+     ],
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": {
+     "label": "old",
+     "ops": [
+      {
+       "op": "create",
+       "type": "Box"
+      }
+     ]
+    },
+    "label": "new"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "ops": 1,
+     "changed": true,
+     "step": "new",
+     "selection": [
+      "box_2"
+     ],
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": {
+     "version": 2,
+     "ops": [
+      {
+       "op": "create",
+       "type": "Box"
+      }
+     ]
+    }
+   },
+   "answer": {
+    "error": "Unsupported UI op batch version 2 — this build reads version 1 (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "rename",
+      "key": "#card",
+      "name": "tile"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "ops": 1,
+     "changed": true,
+     "step": "Agent: rename",
+     "selection": [
+      "box_2"
+     ],
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "set_prop",
+      "keys": "label",
+      "prop": "text",
+      "value": "x"
+     },
+     {
+      "op": "set_prop",
+      "keys": "nothere",
+      "prop": "text",
+      "value": "x"
+     }
+    ]
+   },
+   "answer": {
+    "error": "op 1 (set_prop) failed: No element 'nothere' in the document. The document is unchanged. (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "select",
+      "keys": "x"
+     }
+    ]
+   },
+   "answer": {
+    "error": "op 0: Unknown op 'select' — ops: create, add_instance, delete, move, duplicate, wrap, reorder, rename, set_prop, clear_prop, set_style, clear_style, set_classes, set_data_source, bind, unbind, set_param, reset_override, set_display_name, set_host_api, set_provider, add_sheet, attach_sheet, move_sheet, add_rule, set_rule, remove_rule, move_rule, set_token, set_script, set_code_behind, put_clip, remove_clip, put_state_machine, remove_state_machine, set_component_param, remove_component_param, set_component_event, remove_component_event, set_component_slot, remove_component_slot, put_graph, remove_graph, add_dependency, set_dependency, remove_dependency, embed_dependency, refresh_dependency, extract_dependency, relink_dependency, put_sprite_sheet (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "add_sheet",
+      "id": "look"
+     },
+     {
+      "op": "attach_sheet",
+      "id": "look"
+     },
+     {
+      "op": "add_rule",
+      "sheet": "look",
+      "selector": "#tile:hover",
+      "style": {
+       "background-color": "#203040"
+      },
+      "transitions": {
+       "background-color": {
+        "duration": 0.2,
+        "easing": "ease-out"
+       }
+      }
+     },
+     {
+      "op": "set_token",
+      "sheet": "look",
+      "name": "--accent",
+      "value": "#E8D9A8"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "ops": 4,
+     "changed": true,
+     "step": "Agent: 4 edits",
+     "selection": [
+      "box_2"
+     ],
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "add_sheet",
+      "id": "look2"
+     },
+     {
+      "op": "add_rule",
+      "sheet": "look2",
+      "selector": "#tile",
+      "style": {
+       "width": 260
+      }
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "ops": 2,
+     "changed": true,
+     "step": "Agent: 2 edits",
+     "selection": [
+      "box_2"
+     ],
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_style_sheets",
+   "args": {},
+   "answer": {
+    "value": {
+     "attached": [
+      "main",
+      "look",
+      "look2"
+     ],
+     "sheets": [
+      {
+       "id": "look",
+       "attached": true,
+       "tokens": {
+        "--accent": "#E8D9A8"
+       },
+       "rules": [
+        {
+         "index": 0,
+         "selector": "#tile:hover",
+         "specificity": 1049600,
+         "style": {
+          "background-color": "#203040"
+         },
+         "transitions": [
+          {
+           "property": "background-color",
+           "duration": 0.2,
+           "easing": "ease-out"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "look2",
+       "attached": true,
+       "rules": [
+        {
+         "index": 0,
+         "selector": "#tile",
+         "specificity": 1048576,
+         "style": {
+          "width": 260
+         }
+        }
+       ]
+      },
+      {
+       "id": "main",
+       "attached": true,
+       "tokens": {
+        "--accent": "#E8D9A8"
+       },
+       "rules": [
+        {
+         "index": 0,
+         "selector": ".panel",
+         "specificity": 1024,
+         "style": {
+          "background-color": "#202020D0",
+          "border-radius": 6
+         }
+        },
+        {
+         "index": 1,
+         "selector": ".title",
+         "specificity": 1024,
+         "style": {
+          "color": "var(--accent)",
+          "font-size": 28
+         }
+        },
+        {
+         "index": 2,
+         "selector": ".menu-button",
+         "specificity": 1024,
+         "style": {
+          "align-items": "center",
+          "height": 44,
+          "justify-content": "center",
+          "width": 320
+         }
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_style_sheets",
+   "args": {
+    "key": "#tile"
+   },
+   "answer": {
+    "value": {
+     "attached": [
+      "main",
+      "look",
+      "look2"
+     ],
+     "sheets": [
+      {
+       "id": "look",
+       "attached": true,
+       "tokens": {
+        "--accent": "#E8D9A8"
+       },
+       "rules": [
+        {
+         "index": 0,
+         "selector": "#tile:hover",
+         "specificity": 1049600,
+         "style": {
+          "background-color": "#203040"
+         },
+         "transitions": [
+          {
+           "property": "background-color",
+           "duration": 0.2,
+           "easing": "ease-out"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "look2",
+       "attached": true,
+       "rules": [
+        {
+         "index": 0,
+         "selector": "#tile",
+         "specificity": 1048576,
+         "style": {
+          "width": 260
+         }
+        }
+       ]
+      },
+      {
+       "id": "main",
+       "attached": true,
+       "tokens": {
+        "--accent": "#E8D9A8"
+       },
+       "rules": [
+        {
+         "index": 0,
+         "selector": ".panel",
+         "specificity": 1024,
+         "style": {
+          "background-color": "#202020D0",
+          "border-radius": 6
+         }
+        },
+        {
+         "index": 1,
+         "selector": ".title",
+         "specificity": 1024,
+         "style": {
+          "color": "var(--accent)",
+          "font-size": 28
+         }
+        },
+        {
+         "index": 2,
+         "selector": ".menu-button",
+         "specificity": 1024,
+         "style": {
+          "align-items": "center",
+          "height": 44,
+          "justify-content": "center",
+          "width": 320
+         }
+        }
+       ]
+      }
+     ],
+     "matching": [
+      {
+       "sheet": "demo:ui/screens/menu#look2",
+       "index": 0,
+       "selector": "#tile",
+       "specificity": 1048576,
+       "contributes": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_get",
+   "args": {
+    "key": "#tile",
+    "computed": true
+   },
+   "answer": {
+    "value": {
+     "key": "box",
+     "type": "Box",
+     "name": "tile",
+     "style": {
+      "padding-top": 8,
+      "width": 200
+     },
+     "children": [
+      "label"
+     ],
+     "location": {
+      "parent": "root",
+      "index": 1
+     },
+     "rect": {
+      "x": 860.0,
+      "y": 648.0,
+      "w": 200.0,
+      "h": 36.0
+     },
+     "computed": {
+      "width": {
+       "value": 200,
+       "from": "inline"
+      },
+      "padding-top": {
+       "value": 8,
+       "from": "inline"
+      }
+     },
+     "matchedRules": [
+      "demo:ui/screens/menu#look2#0 #tile (spec 1048576)"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "undone": "Agent: 2 edits",
+     "dirty": true,
+     "undo": "Agent: 4 edits",
+     "redo": "Agent: 2 edits"
+    }
+   }
+  },
+  {
+   "tool": "ui_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "undone": "Agent: 4 edits",
+     "dirty": true,
+     "undo": "Agent: rename",
+     "redo": "Agent: 4 edits"
+    }
+   }
+  },
+  {
+   "tool": "ui_redo",
+   "args": {},
+   "answer": {
+    "value": {
+     "redone": "Agent: 4 edits",
+     "dirty": true,
+     "undo": "Agent: 4 edits",
+     "redo": "Agent: 2 edits"
+    }
+   }
+  },
+  {
+   "tool": "ui_redo",
+   "args": {},
+   "answer": {
+    "value": {
+     "redone": "Agent: 2 edits",
+     "dirty": true,
+     "undo": "Agent: 2 edits"
+    }
+   }
+  },
+  {
+   "tool": "ui_redo",
+   "args": {},
+   "answer": {
+    "error": "Nothing to redo in 'Main Menu'"
+   }
+  },
+  {
+   "tool": "ui_undo",
+   "args": {
+    "doc": "demo:ui/screens/blank"
+   },
+   "answer": {
+    "error": "Nothing to undo in 'blank'"
+   }
+  },
+  {
+   "tool": "ui_tree",
+   "args": {},
+   "answer": {
+    "value": {
+     "key": "root",
+     "type": "Box",
+     "name": "root",
+     "children": [
+      {
+       "key": "panel",
+       "type": "Box",
+       "name": "panel",
+       "classes": [
+        "panel"
+       ],
+       "children": [
+        {
+         "key": "title",
+         "type": "Label",
+         "name": "title",
+         "classes": [
+          "title"
+         ]
+        },
+        {
+         "key": "play",
+         "type": "Button",
+         "name": "play",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "play_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "settings",
+         "type": "Button",
+         "name": "settings",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "settings_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "quit",
+         "type": "Button",
+         "name": "quit",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "quit_label",
+           "type": "Label"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "key": "box",
+       "type": "Box",
+       "name": "tile",
+       "children": [
+        {
+         "key": "label",
+         "type": "Label",
+         "classes": [
+          "title"
+         ]
+        }
+       ]
+      },
+      {
+       "key": "label_2",
+       "type": "Label"
+      },
+      {
+       "key": "box_2",
+       "type": "Box"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_save",
+   "args": {
+    "doc": "Button"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/components/button",
+     "title": "Button",
+     "kind": "component",
+     "file": "UI/demo/ui/components/button.omui",
+     "origin": "new",
+     "active": false,
+     "dirty": false,
+     "selection": [],
+     "message": "Saved UI/demo/ui/components/button.omui",
+     "saved": "{home}/projects/T/UI/demo/ui/components/button.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_save",
+   "args": {
+    "doc": "Button"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/components/button",
+     "title": "Button",
+     "kind": "component",
+     "file": "UI/demo/ui/components/button.omui",
+     "origin": "new",
+     "active": false,
+     "dirty": false,
+     "selection": [],
+     "message": "Saved UI/demo/ui/components/button.omui",
+     "saved": "{home}/projects/T/UI/demo/ui/components/button.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "add_instance",
+      "component": "demo:ui/components/button",
+      "name": "go",
+      "as": "b"
+     },
+     {
+      "op": "set_prop",
+      "keys": "$b/label",
+      "prop": "text",
+      "value": "Go"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "ops": 2,
+     "changed": true,
+     "step": "Agent: 2 edits",
+     "bound": {
+      "b": [
+       "button"
+      ]
+     },
+     "selection": [
+      "button"
+     ],
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "add_instance",
+      "component": "demo:ui/components/nope"
+     }
+    ]
+   },
+   "answer": {
+    "error": "op 0 (add_instance) failed: No component 'demo:ui/components/nope': it is neither a dependency of this document nor a component in the open project (save the component first; ui_documents lists open ones). The document is unchanged. (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_tree",
+   "args": {
+    "internals": true
+   },
+   "answer": {
+    "value": {
+     "key": "root",
+     "type": "Box",
+     "name": "root",
+     "children": [
+      {
+       "key": "panel",
+       "type": "Box",
+       "name": "panel",
+       "classes": [
+        "panel"
+       ],
+       "children": [
+        {
+         "key": "title",
+         "type": "Label",
+         "name": "title",
+         "classes": [
+          "title"
+         ]
+        },
+        {
+         "key": "play",
+         "type": "Button",
+         "name": "play",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "play_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "settings",
+         "type": "Button",
+         "name": "settings",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "settings_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "quit",
+         "type": "Button",
+         "name": "quit",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "quit_label",
+           "type": "Label"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "key": "box",
+       "type": "Box",
+       "name": "tile",
+       "children": [
+        {
+         "key": "label",
+         "type": "Label",
+         "classes": [
+          "title"
+         ]
+        }
+       ]
+      },
+      {
+       "key": "label_2",
+       "type": "Label"
+      },
+      {
+       "key": "box_2",
+       "type": "Box"
+      },
+      {
+       "key": "button",
+       "type": "Instance",
+       "name": "go",
+       "component": "demo:ui/components/button",
+       "overrides": 1,
+       "internals": [
+        {
+         "key": "button/button",
+         "type": "Button",
+         "name": "button",
+         "children": [
+          {
+           "key": "button/label",
+           "type": "Label",
+           "name": "label"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_documents",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "doc": "demo:ui/screens/blank",
+      "title": "blank",
+      "kind": "screen",
+      "origin": "new",
+      "active": false,
+      "dirty": true,
+      "selection": [],
+      "saveTarget": "UI/demo/ui/screens/blank.omui"
+     },
+     {
+      "doc": "demo:ui/screens/menu",
+      "title": "Main Menu",
+      "kind": "screen",
+      "origin": "new",
+      "active": true,
+      "dirty": true,
+      "undo": "Agent: 2 edits",
+      "selection": [
+       "button"
+      ],
+      "saveTarget": "UI/demo/ui/screens/menu.omui",
+      "message": "op 0 (add_instance): No component 'demo:ui/components/nope': it is neither a dependency of this document nor a component in the open project (save the component first; ui_documents lists open ones)"
+     },
+     {
+      "doc": "demo:ui/components/plain",
+      "title": "plain",
+      "kind": "component",
+      "origin": "new",
+      "active": false,
+      "dirty": true,
+      "selection": [],
+      "saveTarget": "UI/demo/ui/components/plain.omui"
+     },
+     {
+      "doc": "demo:ui/components/button",
+      "title": "Button",
+      "kind": "component",
+      "file": "UI/demo/ui/components/button.omui",
+      "origin": "new",
+      "active": false,
+      "dirty": false,
+      "selection": [],
+      "message": "Saved UI/demo/ui/components/button.omui"
+     }
+    ]
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "create",
+      "type": "Label",
+      "props": {
+       "nope": 3
+      },
+      "style": {
+       "wdth": 3
+      }
+     },
+     {
+      "op": "set_script",
+      "id": "main",
+      "source": "function f( end"
+     },
+     {
+      "op": "set_code_behind",
+      "module": "main"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "ops": 3,
+     "changed": true,
+     "step": "Agent: 3 edits",
+     "selection": [
+      "label_3"
+     ],
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_diagnostics",
+   "args": {},
+   "answer": {
+    "value": {
+     "count": 3,
+     "findings": [
+      {
+       "severity": "warning",
+       "source": "format",
+       "element": "label_3",
+       "message": "Unknown style property 'wdth' preserved",
+       "detail": "document.json/root/children/5/style/wdth"
+      },
+      {
+       "severity": "warning",
+       "source": "runtime",
+       "element": "label_3",
+       "message": "Label has no property nope",
+       "detail": "UNKNOWN_PROPERTY"
+      },
+      {
+       "severity": "error",
+       "source": "script",
+       "message": "<name> or '...' expected near 'end'",
+       "detail": "main:1"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "set_component_param",
+      "name": "x",
+      "type": "int"
+     }
+    ]
+   },
+   "answer": {
+    "error": "op 0 (set_component_param) failed: Only a component document has parameters, events and slots; 'demo:ui/screens/menu' is a screen. The document is unchanged. (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "doc": "Button",
+    "ops": [
+     {
+      "op": "set_component_param",
+      "name": "count",
+      "type": "int",
+      "default": 3
+     },
+     {
+      "op": "set_component_event",
+      "name": "chosen",
+      "args": [
+       {
+        "name": "i",
+        "type": "int"
+       }
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "ops": 2,
+     "changed": true,
+     "step": "Agent: 2 edits",
+     "selection": [],
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_tree",
+   "args": {
+    "doc": "Button"
+   },
+   "answer": {
+    "value": {
+     "key": "button",
+     "type": "Button",
+     "name": "button",
+     "children": [
+      {
+       "key": "label",
+       "type": "Label",
+       "name": "label"
+      }
+     ],
+     "contract": {
+      "params": [
+       {
+        "name": "label",
+        "type": "string",
+        "default": "Button"
+       },
+       {
+        "name": "count",
+        "type": "int",
+        "default": 3
+       }
+      ],
+      "events": [
+       {
+        "name": "clicked",
+        "args": []
+       },
+       {
+        "name": "chosen",
+        "args": [
+         {
+          "name": "i",
+          "type": "int"
+         }
+        ]
+       }
+      ],
+      "slots": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "ui_close",
+   "args": {
+    "doc": "Button"
+   },
+   "answer": {
+    "error": "'Button' has unsaved changes: ui_save it first, or pass discard:true to close it (the changes stay in crash recovery for the author)"
+   }
+  },
+  {
+   "tool": "ui_close",
+   "args": {
+    "doc": "Button",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": "demo:ui/components/button",
+     "open": 3,
+     "recovery": "the unsaved changes were kept in crash recovery; the author can restore them by reopening the document"
+    }
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "UI/demo/ui/components/button.omui"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/components/button",
+     "title": "Button",
+     "kind": "component",
+     "file": "UI/demo/ui/components/button.omui",
+     "origin": "file",
+     "active": true,
+     "dirty": false,
+     "selection": [],
+     "recovery": "a newer crash-recovery copy exists; the author must Restore or Discard it in the Designer before this document can be saved"
+    }
+   }
+  },
+  {
+   "tool": "ui_close",
+   "args": {
+    "doc": "button.omui"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": "demo:ui/components/button",
+     "open": 3
+    }
+   }
+  },
+  {
+   "tool": "ui_documents",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "doc": "demo:ui/screens/blank",
+      "title": "blank",
+      "kind": "screen",
+      "origin": "new",
+      "active": false,
+      "dirty": true,
+      "selection": [],
+      "saveTarget": "UI/demo/ui/screens/blank.omui"
+     },
+     {
+      "doc": "demo:ui/screens/menu",
+      "title": "Main Menu",
+      "kind": "screen",
+      "origin": "new",
+      "active": false,
+      "dirty": true,
+      "undo": "Agent: 3 edits",
+      "selection": [
+       "label_3"
+      ],
+      "saveTarget": "UI/demo/ui/screens/menu.omui",
+      "message": "op 0 (set_component_param): Only a component document has parameters, events and slots; 'demo:ui/screens/menu' is a screen"
+     },
+     {
+      "doc": "demo:ui/components/plain",
+      "title": "plain",
+      "kind": "component",
+      "origin": "new",
+      "active": true,
+      "dirty": true,
+      "selection": [],
+      "saveTarget": "UI/demo/ui/components/plain.omui"
+     }
+    ]
+   }
+  }
+ ]
+}

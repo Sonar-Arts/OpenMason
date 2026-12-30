@@ -26,6 +26,27 @@ Value packed(const Value& v, std::string_view mark) {
     return v;
 }
 
+Value with_marked_nulls(const Value& v) {
+    if (v.is_null()) return Object{{std::string(kNull), true}};
+    Value out = v;
+    if (Array* const a = out.array()) {
+        for (Value& e : *a) e = with_marked_nulls(e);
+    } else if (Object* const o = out.object()) {
+        for (Field& f : *o) f.second = with_marked_nulls(f.second);
+    }
+    return out;
+}
+
+Value without_marked_nulls(Value v) {
+    if (Array* const a = v.array()) {
+        for (Value& e : *a) e = without_marked_nulls(std::move(e));
+    } else if (Object* const o = v.object()) {
+        if (o->size() == 1 && o->front().first == kNull) return {};
+        for (Field& f : *o) f.second = without_marked_nulls(std::move(f.second));
+    }
+    return v;
+}
+
 namespace {
 
 // On the way through a script null is lost.

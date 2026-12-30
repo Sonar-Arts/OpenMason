@@ -1,15 +1,18 @@
 // openmason: the editor. --help lists what it takes.
 
+#include "app/agent/agents.hpp"
 #include "app/editor.hpp"
 #include "app/ui.hpp"
 #include "app/window.hpp"
 #include "core/log.hpp"
+#include "script/headless.hpp"
 #include "view/gl.hpp"
 #include "view/viewport.hpp"
 
 #include <algorithm>
 #include <charconv>
 #include <cstdio>
+#include <iostream>
 #include <stdexcept>
 
 using namespace mason::editor;
@@ -34,11 +37,17 @@ constexpr const char* kHelp = R"(openmason [file]            an .omp project or 
                             shows this in the panel
   --pop-out                 the UI workspace in a window of its own
 
+  --mcp-port <n>            where agents reach the tools: http://127.0.0.1:<n>/mcp (7878); 0 for nowhere
+  --mcp-tools <groups>      what each of them lists from the start: groups, profiles or "all" (the core ones)
+
   --render <file.png>       writes a picture of the model alone and quits; needs no desktop
   --size <width>x<height>   its size (800x600)
   --camera <distance>,<pitch>,<yaw>,<fov>
   --target <x>,<y>,<z>      the point it looks at
   --no-grid  --unrendered  --edges
+
+  --script <file.lua|file.json> --out <model.omo>  [--validate] [--timeout <seconds>] [--trace] [--json]
+                            runs a script on an empty model and writes that; needs no desktop
 
 Environment: OPENMASON_PLUGINS_DIR (folders to read plugins from),
 OPENMASON_WINDOW_SYSTEM (auto, any, x11, wayland, headless)
@@ -47,10 +56,10 @@ OPENMASON_WINDOW_SYSTEM (auto, any, x11, wayland, headless)
 struct Options {
     fs::path file, screenshot, render, config, data;
     std::vector<fs::path> with;
-    std::string variant, state, select, sprites, timeline, exported, tab;
+    std::string variant, state, select, sprites, timeline, exported, tab, mcp_tools;
     bool viewed() const { return !variant.empty() || !state.empty() || time >= 0 || !camera.empty() || !target.empty() || edges; }  // it says how to show a model
     float time = -1;
-    int frames = 30, width = 800, height = 600;
+    int frames = 30, width = 800, height = 600, mcp_port = agent::kMcpPort;
     std::vector<float> camera, target;
     bool grid = true, unrendered = false, edges = false, preview = false, pop_out = false;
 };
@@ -94,6 +103,8 @@ bool parse(int argc, char** argv, Options& o) {
         else if (a == "--pop-out") o.pop_out = true;
         else if (a == "--time") o.time = numbers(next(), ',', 1)[0];
         else if (a == "--frames") o.frames = std::max(1, static_cast<int>(numbers(next(), ',', 1)[0]));
+        else if (a == "--mcp-port") o.mcp_port = static_cast<int>(numbers(next(), ',', 1)[0]);
+        else if (a == "--mcp-tools") o.mcp_tools = next();
         else if (a == "--size") {
             const auto s = numbers(next(), 'x', 2);
             o.width = std::clamp(static_cast<int>(s[0]), 1, 8192);
@@ -223,6 +234,7 @@ int run(const Options& o) {
     for (const fs::path& f : o.with) editor.open_path(f);
     show_ui(editor, o);
     show_assets(editor, o);
+    if (o.mcp_port > 0 && o.screenshot.empty()) editor.agents().serve(o.mcp_port, o.mcp_tools);
 
     double last = glfwGetTime();
     for (int frame = 0; !editor.wants_to_quit(); ++frame) {
@@ -249,6 +261,7 @@ int run(const Options& o) {
 }  // namespace
 
 int main(int argc, char** argv) {
+    if (const std::vector<std::string> given(argv + 1, argv + argc); script::wants_headless(given)) return script::run_headless(given, std::cout, std::cerr);
     Options options;
     try {
         if (!parse(argc, argv, options)) {

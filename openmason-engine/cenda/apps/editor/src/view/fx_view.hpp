@@ -20,12 +20,13 @@ public:
     FxView& operator=(const FxView&) = delete;
 
     // The pictures its effects show: those in the document, then files in `folder` or by their whole path. Looked at again only when
-    // the names, the pictures or the folder are others, or `reload`.
-    void use_sprites(const std::shared_ptr<const fx::omfx::Document>& d, const fs::path& folder, bool reload);
+    // the names, the pictures or the folder are others, or `reload`. folder none: only those in the document.
+    void use_sprites(const std::shared_ptr<const fx::omfx::Document>& d, const std::optional<fs::path>& folder, bool reload);
     const std::vector<std::string>& missing() const { return missing_; }  // shown as a checker
 
     // At least 8 pixels each way; else the last picture stays. What the engine refuses is thrown as std::runtime_error.
-    void render(fx::Player& player, int width, int height);
+    void render(fx::Player& player, int width, int height) { render(player.particles(), player.floor(), width, height); }
+    void render(std::shared_ptr<mfx_system> particles, bool floor, int width, int height);
     unsigned texture() const { return color_; }
 
     // The camera of the Java editor's FX preview.
@@ -45,7 +46,7 @@ private:
     void resize(int width, int height);
     void release_target();
     void draw_floor(const Mat4& view_projection);
-    void tell_floor(const fx::Player& player);
+    void tell_floor(bool floor);
 
     Handle<mfx_renderer, mfx_renderer_destroy> renderer_;
     Handle<mfx_sprites, mfx_sprites_destroy> sprites_;
@@ -53,7 +54,7 @@ private:
     std::int64_t sprite_bytes_ = 0;
     std::vector<std::string> names_, missing_;
     std::shared_ptr<const fx::omfx::Document> sprites_of_;
-    fs::path sprites_from_;
+    std::optional<fs::path> sprites_from_;
     bool looked_ = false;
 
     unsigned floor_ = 0, corners_ = 0;

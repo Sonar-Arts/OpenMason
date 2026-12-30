@@ -25,7 +25,7 @@ struct Imported {
     std::vector<std::string> warnings;
     // co_import_counts, with morphs named as they are in the editor.
     int parts = 0, bones = 0, vertices = 0, triangles = 0, materials = 0, shape_keys = 0;
-    int faces = 0, vertex_groups = 0;
+    int faces = 0, vertex_groups = 0, max_influences = 0;
 };
 
 // Throws std::runtime_error with the native importer's reason.

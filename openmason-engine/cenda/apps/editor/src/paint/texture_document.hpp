@@ -97,6 +97,8 @@ public:
     void add_layers(const std::string& name, const LayerStack& from, bool flattened);
     // Over the part of the canvas that is the face's, stretched to it.
     void paint_face(const Pixels& picture);
+    // Anything at all with the layers, also what is no step below. One step in any case; what it throws goes on, and they are as before.
+    void change_layers(const std::string& label, const std::function<void(LayerStack&)>& what);
     // ---- No steps, as in the Java editor: they count as changes, but cannot be undone.
     void activate_layer(int i) { layers_.activate(i); }
     void rename_layer(int i, const std::string& name);

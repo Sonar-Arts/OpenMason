@@ -1,0 +1,18 @@
+om.box("body")
+-- Example: author a simple bounce clip for a part named "body".
+-- Requires a loaded model with a part called "body" (rename to match yours).
+-- The clip is DETACHED: it is written to the absolute path below only if the
+-- script succeeds — open it afterwards with .
+
+local part = om.part("body")           -- teaching error if the part does not exist
+
+local c = om.anim.clip("bounce", {duration=1.0, fps=30, loop=true})
+c:key(part, 0.00, {position={0, 0, 0}, easing="ease_out"})
+c:key(part, 0.25, {position={0, 1.5, 0}, easing="ease_in"})
+c:key(part, 0.50, {position={0, 0, 0}, easing="ease_out"})
+c:key(part, 0.75, {position={0, 0.75, 0}, easing="ease_in"})
+c:key(part, 1.00, {position={0, 0, 0}})
+
+-- EDIT ME: absolute output path for the .omanim file.
+c:save("bounce.omanim")
+print("saved bounce clip — open it with ")

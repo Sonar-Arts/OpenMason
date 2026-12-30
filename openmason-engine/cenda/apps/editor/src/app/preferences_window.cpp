@@ -97,6 +97,7 @@ void PreferencesWindow::read() {
     keys_before_ = own_keys();
     drafts_.clear();
     refused_.clear();
+    for (OwnPage* const page : own_pages_) page->read();
 }
 
 void PreferencesWindow::apply() {
@@ -118,6 +119,7 @@ void PreferencesWindow::apply() {
     p.set(pref::kDisplayScale, values_.display_scale);
     p.set(pref::kVsync, values_.vsync);
     p.save();
+    for (OwnPage* const page : own_pages_) page->apply();
     keys_before_ = own_keys();
 
     for (const PreferencePage* page : e_.known.preference_pages.all()) {
@@ -164,6 +166,7 @@ std::vector<PreferencesWindow::Page> PreferencesWindow::pages() {
                           {"keybinds", "Keybinds", 400, [this] { keybinds(); }},
                           {"common", "Common", 600, [this] { common(); }},
                           {"plugins", "Plugins", 700, [this] { plugins(); }}};
+    for (OwnPage* const p : own_pages_) out.push_back({p->id(), p->title(), p->order(), [p] { p->draw(); }});
     for (const PreferencePage* p : e_.known.preference_pages.all()) out.push_back({"page:" + p->id, p->title, p->order, [this, p] { contributed(*p); }});
     std::ranges::stable_sort(out, {}, &Page::order);
     return out;

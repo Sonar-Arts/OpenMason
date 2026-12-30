@@ -1,0 +1,907 @@
+{
+ "calls": [
+  {
+   "tool": "project_open",
+   "args": {
+    "project": "T/T.omp",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T.omp",
+     "name": "T",
+     "target": "stonebreak"
+    }
+   },
+   "ignore": [
+    "value"
+   ]
+  },
+  {
+   "tool": "scene_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "path": "{home}/projects/T/Scenes/Untitled Scene.omsc",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "path": "{home}/projects/T/Scenes/Untitled Scene.omsc",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T/parts.omo",
+    "position": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id1>",
+     "name": "parts",
+     "modelId": "<id2>",
+     "modelName": "parts.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.5,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": true
+    }
+   },
+   "keep": {
+    "a": "id"
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T/rigged.omo",
+    "rotation": [
+     0,
+     45,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "rigged",
+     "modelId": "<id4>",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 45.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": true
+    }
+   }
+  },
+  {
+   "tool": "scene_focus",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "tool": "scene_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "path": "{home}/projects/T/Scenes/Untitled Scene.omsc",
+     "dirty": false,
+     "instanceCount": 2,
+     "modelCount": 2,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id3>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Place rigged"
+    }
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "parts",
+      "modelId": "<id2>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.5,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id3>",
+      "name": "rigged",
+      "modelId": "<id4>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 45.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {
+    "what": "models"
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "<id2>",
+      "sourceName": "parts.omo",
+      "path": "{home}/projects/T/T/parts.omo",
+      "status": "REFERENCED",
+      "instanceCount": 1
+     },
+     {
+      "id": "<id4>",
+      "sourceName": "rigged.omo",
+      "path": "{home}/projects/T/T/rigged.omo",
+      "status": "REFERENCED",
+      "instanceCount": 1
+     }
+    ]
+   }
+  },
+  {
+   "tool": "scene_set_properties",
+   "args": {
+    "id_or_name": "rigged",
+    "locked": true
+   },
+   "answer": {
+    "value": {
+     "id": "<id3>",
+     "name": "rigged",
+     "modelId": "<id4>",
+     "modelName": "rigged.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 45.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": true,
+     "selected": true
+    }
+   }
+  },
+  {
+   "tool": "scene_select",
+   "args": {
+    "ids_or_names": []
+   },
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "Village",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "name": "Village",
+     "path": "{home}/projects/T/Scenes/Village.omsc",
+     "dirty": false,
+     "instanceCount": 2,
+     "modelCount": 2,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Lock Instance"
+    }
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Village",
+     "path": "{home}/projects/T/Scenes/Village.omsc",
+     "dirty": false,
+     "instanceCount": 2,
+     "modelCount": 2,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Lock Instance"
+    }
+   }
+  },
+  {
+   "tool": "scene_set_properties",
+   "args": {
+    "id_or_name": "parts",
+    "visible": false
+   },
+   "answer": {
+    "value": {
+     "id": "<id1>",
+     "name": "parts",
+     "modelId": "<id2>",
+     "modelName": "parts.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.5,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": false,
+     "locked": false,
+     "selected": false
+    }
+   }
+  },
+  {
+   "tool": "scene_focus",
+   "args": {
+    "id_or_name": "rigged"
+   },
+   "answer": {
+    "value": {
+     "ok": true
+    }
+   }
+  },
+  {
+   "tool": "scene_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Village",
+     "path": "{home}/projects/T/Scenes/Village.omsc",
+     "dirty": false,
+     "instanceCount": 2,
+     "modelCount": 2,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id3>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Hide Instance"
+    }
+   }
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "name": "a/b: c"
+   },
+   "answer": {
+    "value": {
+     "name": "a/b: c",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "a/b: c",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_place",
+   "args": {
+    "omo_path": "T/parts.omo"
+   },
+   "answer": {
+    "value": {
+     "id": "<id5>",
+     "name": "parts",
+     "modelId": "<id6>",
+     "modelName": "parts.omo",
+     "position": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "rotation": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "scale": {
+      "x": 1.0,
+      "y": 1.0,
+      "z": 1.0
+     },
+     "visible": true,
+     "locked": false,
+     "selected": true
+    }
+   }
+  },
+  {
+   "tool": "scene_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "a_b_ c",
+     "path": "{home}/projects/T/Scenes/a_b_ c.omsc",
+     "dirty": false,
+     "instanceCount": 1,
+     "modelCount": 1,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id5>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Place parts"
+    }
+   }
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "name": "a/b: c"
+   },
+   "answer": {
+    "value": {
+     "name": "a/b: c",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "a_b_ c 2",
+     "path": "{home}/projects/T/Scenes/a_b_ c 2.omsc",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_new",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "project:T/Other.omsc"
+   },
+   "answer": {
+    "value": {
+     "name": "Other",
+     "path": "{home}/projects/T/T/Other.omsc",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "project:T/Other.omsc",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "name": "Other",
+     "path": "{home}/projects/T/T/Other.omsc",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "{home}/elsewhere.omsc"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: {home}/elsewhere.omsc is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "../../x.omsc"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: {home}/projects/T/../../x.omsc is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "wrong.png"
+   },
+   "answer": {
+    "error": "wrong_extension: wrong.png must end in .omsc for a omsc write"
+   }
+  },
+  {
+   "tool": "scene_open",
+   "args": {
+    "path": "Village.omsc"
+   },
+   "answer": {
+    "value": {
+     "name": "Village",
+     "path": "{home}/projects/T/Scenes/Village.omsc",
+     "dirty": false,
+     "instanceCount": 2,
+     "modelCount": 2,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id3>"
+     ],
+     "canUndo": true,
+     "canRedo": false,
+     "undoDescription": "Hide Instance"
+    }
+   },
+   "why": "it is open already, with what was done to it: it comes to the front and is not read again"
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "parts",
+      "modelId": "<id2>",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.5,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": false,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id3>",
+      "name": "rigged",
+      "modelId": "<id4>",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 45.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": true,
+      "selected": true
+     }
+    ]
+   },
+   "why": "it is open already, with what was done to it: it comes to the front and is not read again"
+  },
+  {
+   "tool": "scene_list",
+   "args": {
+    "what": "models"
+   },
+   "answer": {
+    "value": [
+     {
+      "id": "<id2>",
+      "sourceName": "parts.omo",
+      "path": "{home}/projects/T/T/parts.omo",
+      "status": "REFERENCED",
+      "instanceCount": 1
+     },
+     {
+      "id": "<id4>",
+      "sourceName": "rigged.omo",
+      "path": "{home}/projects/T/T/rigged.omo",
+      "status": "REFERENCED",
+      "instanceCount": 1
+     }
+    ]
+   },
+   "why": "it is open already, with what was done to it: it comes to the front and is not read again"
+  },
+  {
+   "tool": "scene_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "undone": "Hide Instance",
+     "canUndo": true
+    }
+   },
+   "why": "it is open already, with what was done to it: it comes to the front and is not read again"
+  },
+  {
+   "tool": "scene_open",
+   "args": {
+    "path": "Village"
+   },
+   "answer": {
+    "error": "Could not open scene: Village"
+   }
+  },
+  {
+   "tool": "scene_open",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: path"
+   }
+  },
+  {
+   "tool": "scene_open",
+   "args": {
+    "path": "T/broken.omsc"
+   },
+   "answer": {
+    "error": "Could not open scene: T/broken.omsc"
+   }
+  },
+  {
+   "tool": "scene_open",
+   "args": {
+    "path": "T/none.omsc"
+   },
+   "answer": {
+    "error": "Could not open scene: T/none.omsc"
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Village",
+     "path": "{home}/projects/T/Scenes/Village.omsc",
+     "dirty": true,
+     "instanceCount": 2,
+     "modelCount": 2,
+     "orphanCount": 0,
+     "selectedIds": [
+      "<id3>"
+     ],
+     "canUndo": true,
+     "canRedo": true,
+     "undoDescription": "Lock Instance",
+     "redoDescription": "Hide Instance"
+    }
+   },
+   "why": "it is open already, with what was done to it: it comes to the front and is not read again"
+  },
+  {
+   "tool": "scene_open",
+   "args": {
+    "path": "T/Other.omsc"
+   },
+   "answer": {
+    "value": {
+     "name": "Other",
+     "path": "{home}/projects/T/T/Other.omsc",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Other",
+     "path": "{home}/projects/T/T/Other.omsc",
+     "dirty": false,
+     "instanceCount": 0,
+     "modelCount": 0,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_open",
+   "args": {
+    "path": "{home}/projects/T/Scenes/Untitled Scene.omsc"
+   },
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "path": "{home}/projects/T/Scenes/Untitled Scene.omsc",
+     "dirty": false,
+     "instanceCount": 2,
+     "modelCount": 2,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_info",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Untitled Scene",
+     "path": "{home}/projects/T/Scenes/Untitled Scene.omsc",
+     "dirty": false,
+     "instanceCount": 2,
+     "modelCount": 2,
+     "orphanCount": 0,
+     "selectedIds": [],
+     "canUndo": false,
+     "canRedo": false
+    }
+   }
+  },
+  {
+   "tool": "scene_list",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "id": "<id1>",
+      "name": "parts",
+      "modelId": "b62093cdb7936aed",
+      "modelName": "parts.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.5,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     },
+     {
+      "id": "<id3>",
+      "name": "rigged",
+      "modelId": "1a5e73abe475fb15",
+      "modelName": "rigged.omo",
+      "position": {
+       "x": 0.0,
+       "y": 0.0,
+       "z": 0.0
+      },
+      "rotation": {
+       "x": 0.0,
+       "y": 45.0,
+       "z": 0.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "visible": true,
+      "locked": false,
+      "selected": false
+     }
+    ]
+   },
+   "why": "it is open already, with what was done to it: it comes to the front and is not read again"
+  }
+ ]
+}

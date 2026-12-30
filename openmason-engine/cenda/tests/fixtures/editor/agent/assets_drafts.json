@@ -1,0 +1,6272 @@
+{
+ "calls": [
+  {
+   "tool": "project_open",
+   "args": {
+    "project": "T/T.omp",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/T.omp",
+     "name": "T",
+     "target": "stonebreak"
+    }
+   },
+   "ignore": [
+    "*"
+   ]
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "error": "nothing is loaded in the SBO editor — call sbo_editor_open first"
+   }
+  },
+  {
+   "tool": "sbo_editor_save",
+   "args": {},
+   "answer": {
+    "error": "nothing is loaded in the SBO editor — call sbo_editor_open first"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "author": "x"
+    }
+   },
+   "answer": {
+    "error": "nothing is loaded in the SBO editor — call sbo_editor_open first"
+   }
+  },
+  {
+   "tool": "sbe_editor_get",
+   "args": {},
+   "answer": {
+    "error": "nothing is loaded in the SBE editor — call sbe_editor_open first"
+   }
+  },
+  {
+   "tool": "sbe_editor_set",
+   "args": {
+    "patch": {
+     "author": "x"
+    }
+   },
+   "answer": {
+    "error": "nothing is loaded in the SBE editor — call sbe_editor_open first"
+   }
+  },
+  {
+   "tool": "sbe_editor_save",
+   "args": {
+    "file_path": "x"
+   },
+   "answer": {
+    "error": "nothing is loaded in the SBE editor — call sbe_editor_open first"
+   }
+  },
+  {
+   "tool": "sbo_editor_open",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: asset"
+   }
+  },
+  {
+   "tool": "sbo_editor_open",
+   "args": {
+    "asset": "nothing_here",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "error": "no_such_file: nothing_here"
+   }
+  },
+  {
+   "tool": "sbo_editor_open",
+   "args": {
+    "asset": "SB_Cow",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "error": "wrong_kind: 'SB_Cow' is a .sbe — use sbe_editor_open"
+   }
+  },
+  {
+   "tool": "sbe_editor_open",
+   "args": {
+    "asset": "stonebreak:furnace"
+   },
+   "answer": {
+    "error": "wrong_kind: 'stonebreak:furnace' is a .sbo — use sbo_editor_open"
+   }
+  },
+  {
+   "tool": "sbe_editor_open",
+   "args": {
+    "asset": "stonebreak:bass"
+   },
+   "answer": {
+    "error": "wrong_kind: 'stonebreak:bass' is a .sbo — use sbo_editor_open"
+   }
+  },
+  {
+   "tool": "sbo_editor_open",
+   "args": {
+    "asset": "project:walk.omanim",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "error": "wrong_kind: project:walk.omanim is not a .sbo file"
+   }
+  },
+  {
+   "tool": "sbo_editor_open",
+   "args": {
+    "asset": "/etc/passwd",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /etc/passwd is not inside any root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports)"
+   }
+  },
+  {
+   "tool": "sbo_editor_open",
+   "args": {
+    "asset": "stonebreak:furnace",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Sonar Arts",
+      "description": "Furnace Block for Stonebreak",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 1,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "stone",
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "transparent": false,
+       "renderLayer": "OPAQUE"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {},
+   "answer": {
+    "error": "patch must be a non-empty object of manifest fields"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {}
+   },
+   "answer": {
+    "error": "patch must be a non-empty object of manifest fields"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": "x"
+   },
+   "answer": {
+    "error": "patch must be a non-empty object of manifest fields"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "author": "  Somebody  ",
+     "description": "It burns.",
+     "objectPack": "  "
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "description": "It burns.",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 1,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "stone",
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "transparent": false,
+       "renderLayer": "OPAQUE"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "description": "It burns.",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 1,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "stone",
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "transparent": false,
+       "renderLayer": "OPAQUE"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "description": null,
+     "objectName": "Furnace 2",
+     "objectId": null
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 1,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "stone",
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "transparent": false,
+       "renderLayer": "OPAQUE"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "description": "  "
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 1,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "stone",
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "transparent": false,
+       "renderLayer": "OPAQUE"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "gameProperties": {
+      "hardness": 2.5,
+      "category": "tools",
+      "requiredTier": "stone",
+      "material": "  Iron ",
+      "solid": "false",
+      "maxStackSize": "12",
+      "atlasX": 3.9
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": 2.5,
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "material": "iron",
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "transparent": false,
+       "renderLayer": "OPAQUE"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "gameProperties": {
+      "requiredTier": "gold"
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: gameProperties.requiredTier 'gold' — use an int >= 0 or one of [wood, stone, iron, diamond]"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "gameProperties": {
+      "requiredTier": -1
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: gameProperties.requiredTier '-1' — use an int >= 0 or one of [wood, stone, iron, diamond]"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "gameProperties": {
+      "renderLayer": "cutout",
+      "transparent": true,
+      "facing": false,
+      "hardness": "Infinity",
+      "material": null
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "CUTOUT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "CUTOUT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "gameProperties": {
+      "renderLayer": "nothing",
+      "hardness": "abc",
+      "numericId": null
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "OPAQUE"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "rendering": {
+      "renderLayer": "TRANSLUCENT"
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "fuel": 300
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 300,
+      "sounds": [],
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "fuel": {
+      "burnTicks": 0
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 1,
+      "sounds": [],
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "fuel": {}
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 1600,
+      "sounds": [],
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "fuel": "x"
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 1600,
+      "sounds": [],
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "fuel": null
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "fuel": {
+      "burnTicks": 77
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "drops": [
+      {
+       "objectId": "stonebreak:stick",
+       "min": 1,
+       "max": 3,
+       "chance": 0.35
+      },
+      {
+       "item": "stonebreak:coal_ore",
+       "minCount": 2
+      }
+     ]
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [
+        {
+         "objectId": "stonebreak:stick",
+         "min": 1,
+         "max": 3,
+         "chance": 0.35
+        },
+        {
+         "objectId": "stonebreak:coal_ore",
+         "min": 2,
+         "max": 2,
+         "chance": 1.0
+        }
+       ],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "drops": {
+      "drops": [],
+      "toolOverrides": [
+       {
+        "tool": "stonebreak:shears",
+        "drops": [
+         {
+          "objectId": "stonebreak:furnace"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": [
+        {
+         "tool": "stonebreak:shears",
+         "drops": [
+          {
+           "objectId": "stonebreak:furnace",
+           "min": 1,
+           "max": 1,
+           "chance": 1.0
+          }
+         ]
+        }
+       ]
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "drops": [
+      {
+       "min": 1
+      }
+     ]
+    }
+   },
+   "answer": {
+    "error": "objectId cannot be blank"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "drops": [
+      {
+       "objectId": "a",
+       "min": 3,
+       "max": 1
+      }
+     ]
+    }
+   },
+   "answer": {
+    "error": "maxCount must be >= minCount, got 1 < 3"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "drops": [
+      {
+       "objectId": "a",
+       "min": -1
+      }
+     ]
+    }
+   },
+   "answer": {
+    "error": "minCount must be >= 0, got -1"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "drops": [
+      {
+       "objectId": "a",
+       "chance": 1.5
+      }
+     ]
+    }
+   },
+   "answer": {
+    "error": "chance must be in [0,1], got 1.5"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "drops": {
+      "toolOverrides": [
+       {
+        "drops": []
+       }
+      ]
+     }
+    }
+   },
+   "answer": {
+    "error": "toolObjectId cannot be blank"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "drops": {
+      "toolOverrides": [
+       {
+        "tool": "a"
+       },
+       {
+        "toolObjectId": "a"
+       }
+      ]
+     }
+    }
+   },
+   "answer": {
+    "error": "duplicate tool override: a"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "drops": null
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "drops": {}
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "drops": []
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "tool": {
+      "toolClass": "Pickaxe",
+      "tier": "iron",
+      "speedMultiplier": 0.3,
+      "materials": [
+       "Stone",
+       " stone ",
+       "",
+       "ore"
+      ],
+      "durability": 40,
+      "attackDamage": 2.25
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "tool": {
+       "toolClass": "pickaxe",
+       "tier": 2,
+       "speedMultiplier": 0.3,
+       "materials": [
+        "stone",
+        "ore"
+       ],
+       "durability": 40,
+       "attackDamage": 2.25
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "tool": {
+      "tier": 1
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: tool — toolClass cannot be blank"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "tool": {
+      "toolClass": "axe",
+      "tier": "gold"
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: tool — invalid_params: tool.tier 'gold' — use an int >= 0 or one of [wood, stone, iron, diamond]"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "tool": {
+      "toolClass": "axe",
+      "speedMultiplier": 0
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: tool — speedMultiplier must be > 0, got 0.0"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "tool": {
+      "toolClass": "axe",
+      "durability": 0
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: tool — durability must be >= 1, got 0"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "tool": {
+      "toolClass": "axe",
+      "attackDamage": -1
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: tool — attackDamage must be >= 0, got -1.0"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "tool": {
+      "toolClass": "axe"
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "tool": {
+       "toolClass": "axe",
+       "tier": 0,
+       "speedMultiplier": 1.0,
+       "materials": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_save",
+   "args": {
+    "file_path": "project:a"
+   },
+   "answer": {
+    "error": "invalid_draft: Tool: add at least one material it is effective on"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "tool": null
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "weapon": {
+      "group": "One_Handed",
+      "damageType": "slashing",
+      "dice": "1D8 + 1",
+      "swingSeconds": 0.45
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "weapon": {
+       "group": "one_handed",
+       "damageType": "slashing",
+       "dice": "1d8+1",
+       "swingSeconds": 0.45
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "weapon": {
+      "group": "a",
+      "damageType": "b",
+      "damage": 3,
+      "swingSeconds": 1
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "weapon": {
+       "group": "a",
+       "damageType": "b",
+       "dice": "3",
+       "swingSeconds": 1.0
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "weapon": {
+      "group": "a",
+      "damageType": "b",
+      "swingSeconds": 1
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: weapon — invalid flat damage -1.0"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "weapon": {
+      "group": "a",
+      "damageType": "b",
+      "dice": "x",
+      "swingSeconds": 1
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: weapon — not dice (expected e.g. 1d8+1): 'x'"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "weapon": {
+      "damageType": "b",
+      "dice": "1d4",
+      "swingSeconds": 1
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: weapon — group cannot be blank"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "weapon": {
+      "group": "a",
+      "dice": "1d4",
+      "swingSeconds": 1
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: weapon — damageType cannot be blank"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "weapon": {
+      "group": "a",
+      "damageType": "b",
+      "dice": "2d4-1"
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: weapon — swingSeconds must be > 0, got 0.0"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "weapon": null
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "held": {
+      "socket": "grip_l",
+      "position": [
+       0.1,
+       0.2,
+       0.3
+      ],
+      "scale": 0.5,
+      "points": {
+       "tip": {
+        "position": [
+         0,
+         1,
+         0
+        ]
+       },
+       "head": {}
+      }
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "held": {
+       "socket": "grip_l",
+       "position": [
+        0.1,
+        0.2,
+        0.3
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": 0.5,
+       "points": {
+        "tip": {
+         "position": [
+          0.0,
+          1.0,
+          0.0
+         ],
+         "rotation": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        },
+        "head": {
+         "position": [
+          0.0,
+          0.0,
+          0.0
+         ],
+         "rotation": [
+          0.0,
+          0.0,
+          0.0
+         ]
+        }
+       }
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "held": {}
+    }
+   },
+   "answer": {
+    "error": "invalid_params: held — socket cannot be blank"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "held": {
+      "socket": "a",
+      "position": [
+       1,
+       2
+      ]
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: held — a vector must be [x, y, z]"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "held": {
+      "socket": "a",
+      "position": [
+       1,
+       2,
+       "x"
+      ]
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: held — a vector component must be a number"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "held": {
+      "socket": "a",
+      "scale": -1
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: held — scale must be > 0, got -1.0"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "held": [
+      1
+     ]
+    }
+   },
+   "answer": {
+    "error": "invalid_params: held — held must be an object"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "held": {
+      "socket": "a",
+      "points": []
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: held — held points must be an object"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "held": {
+      "socket": "a",
+      "points": {
+       "tip": 1
+      }
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: held — held point tip must be an object"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "held": {
+      "socket": "a",
+      "points": {
+       "tip": {},
+       "TIP": {}
+      }
+     }
+    }
+   },
+   "answer": {
+    "error": "invalid_params: held — duplicate held point TIP"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "held": null
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "sounds": [
+      {
+       "event": "step",
+       "resource": "/sounds/a.wav"
+      },
+      {
+       "event": " hit ",
+       "resourcePath": "/sounds/b.wav",
+       "volume": 0.5,
+       "pitchMin": 0.8,
+       "pitchMax": 1.2,
+       "variation": true
+      }
+     ]
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [
+       {
+        "event": "step",
+        "resourcePath": "/sounds/a.wav",
+        "volume": 1.0,
+        "pitchMin": 1.0,
+        "pitchMax": 1.0,
+        "variation": false
+       },
+       {
+        "event": "hit",
+        "resourcePath": "/sounds/b.wav",
+        "volume": 0.5,
+        "pitchMin": 0.8,
+        "pitchMax": 1.2,
+        "variation": true
+       }
+      ],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "sounds": [
+      {
+       "event": "step"
+      }
+     ]
+    }
+   },
+   "answer": {
+    "error": "sound def for event 'step' must carry exactly one of an embedded file or a resource path (got file=null, resource=null)"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "sounds": [
+      {
+       "resource": "/a"
+      }
+     ]
+    }
+   },
+   "answer": {
+    "error": "sound event cannot be blank"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "sounds": [
+      {
+       "event": "step",
+       "filename": "sounds/none_0.wav"
+      }
+     ]
+    }
+   },
+   "answer": {
+    "error": "sound 'sounds/none_0.wav' is not embedded in this asset — reference an existing filename or use resource:<classpath>"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "sounds": [
+      {
+       "event": "step",
+       "resource": "/a",
+       "volume": 0
+      }
+     ]
+    }
+   },
+   "answer": {
+    "error": "sound volume must be > 0, got 0.0"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "sounds": [
+      {
+       "event": "step",
+       "resource": "/a",
+       "pitchMin": 2
+      }
+     ]
+    }
+   },
+   "answer": {
+    "error": "sound pitch range must satisfy 0 < pitchMin <= pitchMax, got [2.0, 1.0]"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "sounds": null
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "sounds": [
+      {
+       "event": "step",
+       "resource": "a.wav"
+      }
+     ]
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [
+       {
+        "event": "step",
+        "resourcePath": "a.wav",
+        "volume": 1.0,
+        "pitchMin": 1.0,
+        "pitchMax": 1.0,
+        "variation": false
+       }
+      ],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_save",
+   "args": {
+    "file_path": "project:a"
+   },
+   "answer": {
+    "error": "invalid_draft: Sound 'step' resource path must be absolute (start with /), e.g. /sounds/GrassWalk.wav."
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "sounds": []
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "fx": [
+      {
+       "event": "ambient",
+       "fx": "stonebreak:furnace_smoke",
+       "offset": [
+        0,
+        1.5,
+        0
+       ],
+       "params": {
+        "density": 2,
+        "tint": [
+         1,
+         0.5,
+         0.25,
+         1
+        ]
+       },
+       "tintFromTexture": true
+      },
+      {
+       "event": "x"
+      }
+     ]
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "fx": [
+       {
+        "event": "ambient",
+        "fx": "stonebreak:furnace_smoke",
+        "offset": [
+         0.0,
+         1.5,
+         0.0
+        ],
+        "params": {
+         "density": 2.0,
+         "tint": [
+          1.0,
+          0.5,
+          0.25,
+          1.0
+         ]
+        },
+        "tintFromTexture": true
+       }
+      ],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "fx": []
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "fx": null
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "defaultStateName": "Lit"
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Lit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "defaultStateName": "lit"
+    }
+   },
+   "answer": {
+    "error": "defaultStateName 'lit' is not in states[]"
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "defaultStateName": "Unlit"
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "nothing": 1
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "objectType": "Item"
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "item",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "objectType": "gibberish"
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "other",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "objectType": "block"
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 36,
+       "hardness": "Infinity",
+       "solid": false,
+       "breakable": true,
+       "atlasX": 3,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 12,
+       "category": "TOOLS",
+       "placeable": true,
+       "requiredTier": 1
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "gameProperties": null
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "gameProperties": {
+      "hardness": 3
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": -1,
+       "hardness": 3.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "gameProperties": {
+      "numericId": 1
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 1,
+       "hardness": 3.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_save",
+   "args": {
+    "file_path": "project:a"
+   },
+   "answer": {
+    "value": {
+     "saved": true,
+     "status": "saved",
+     "path": "{home}/projects/T/a.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:furnace"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "gameProperties": {
+      "numericId": 777
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/a.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 777,
+       "hardness": 3.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_open",
+   "args": {
+    "asset": "stonebreak:torch",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": false,
+     "reason": "timeout",
+     "message": "the request timed out without a user decision"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_save",
+   "args": {
+    "file_path": "project:Furnace Two"
+   },
+   "answer": {
+    "value": {
+     "saved": true,
+     "status": "saved",
+     "path": "{home}/projects/T/Furnace Two.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:furnace"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_save",
+   "args": {
+    "file_path": "project:b.sbe"
+   },
+   "answer": {
+    "error": "wrong_extension: b.sbe must end in .sbo for a sbo write"
+   }
+  },
+  {
+   "tool": "sbo_editor_save",
+   "args": {
+    "file_path": "/tmp/a.sbo"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /tmp/a.sbo is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "sbo_editor_save",
+   "args": {
+    "file_path": "target:sbo/blocks/SB_Furnace2.sbo"
+   },
+   "answer": {
+    "value": {
+     "saved": true,
+     "status": "saved",
+     "path": "{home}/game/sbo/blocks/SB_Furnace2.sbo",
+     "root": "target",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:furnace"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace2.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 777,
+       "hardness": 3.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "TRANSLUCENT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_open",
+   "args": {
+    "asset": "stonebreak:furnace",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/game/sbo/blocks/SB_Furnace.sbo"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_open",
+   "args": {
+    "asset": "SB_Furnace2",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/game/sbo/blocks/SB_Furnace2.sbo"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Furnace2.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.13",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 777,
+       "hardness": 3.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   },
+   "why": "Java reads a description that is null as the word \"null\", and its next save writes that"
+  },
+  {
+   "tool": "asset_manifest",
+   "args": {
+    "asset": "SB_Furnace2"
+   },
+   "answer": {
+    "value": {
+     "id": "stonebreak:furnace",
+     "kind": "sbo",
+     "file": "{home}/game/sbo/blocks/SB_Furnace2.sbo",
+     "manifest": {
+      "version": "1.13",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "checksum": "c90b04c8b83c72ebade7ec6a95b05a065bf9b970777b4f1b34f88628ece69f78",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "rendering": {
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true,
+        "checksum": "c90b04c8b83c72ebade7ec6a95b05a065bf9b970777b4f1b34f88628ece69f78"
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true,
+        "checksum": "5723e5ad67145601939ee7db877dc3570ef4008864e78d8ed00a0d9e5a0ff860"
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "extensions": {
+       "extensions": {
+        "stonebreak:gameplay": {
+         "gameProperties": {
+          "numericId": 777,
+          "hardness": 3.0,
+          "solid": true,
+          "breakable": true,
+          "atlasX": 0,
+          "atlasY": 0,
+          "flower": false,
+          "stackable": true,
+          "maxStackSize": 64,
+          "category": "BLOCKS",
+          "placeable": true
+         },
+         "recipes": {
+          "assembly": [
+           {
+            "ingredients": [
+             {
+              "item": "stonebreak:clay",
+              "count": 2
+             },
+             {
+              "item": "stonebreak:cobblestone",
+              "count": 6
+             },
+             {
+              "item": "stonebreak:gravel",
+              "count": 1
+             }
+            ],
+            "outputCount": 1
+           }
+          ]
+         },
+         "fuel": {
+          "burnTicks": 77
+         },
+         "drops": {
+          "default": [],
+          "byTool": []
+         }
+        }
+       },
+       "legacyFields": {}
+      },
+      "textureOnly": false,
+      "modelBearing": true
+     },
+     "inventory": {
+      "modelBearing": true,
+      "states": [
+       "Unlit",
+       "Lit"
+      ],
+      "defaultState": "Unlit",
+      "sounds": []
+     },
+     "gameplay": {
+      "gameProperties": {
+       "numericId": 777,
+       "hardness": 3.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 0,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0,
+       "facing": false
+      },
+      "recipes": {
+       "assembly": [
+        {
+         "ingredients": [
+          {
+           "item": "stonebreak:clay",
+           "count": 2
+          },
+          {
+           "item": "stonebreak:cobblestone",
+           "count": 6
+          },
+          {
+           "item": "stonebreak:gravel",
+           "count": 1
+          }
+         ],
+         "outputCount": 1,
+         "alwaysSucceeds": false
+        }
+       ]
+      },
+      "fuel": {
+       "burnTicks": 77
+      },
+      "drops": {
+       "drops": [],
+       "toolOverrides": [],
+       "empty": true
+      },
+      "dictionaries": [],
+      "connectTags": [],
+      "empty": false
+     }
+    }
+   },
+   "why": "Java reads a description that is null as the word \"null\", and its next save writes that"
+  },
+  {
+   "tool": "sbo_editor_open",
+   "args": {
+    "asset": "project:Furnace Two.sbo",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/projects/T/Furnace Two.sbo"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/Furnace Two.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.13",
+      "objectId": "stonebreak:furnace",
+      "objectName": "Furnace 2",
+      "objectType": "block",
+      "objectPack": "Stonebreak_crafting",
+      "author": "Somebody",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 777,
+       "hardness": 3.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 0,
+       "atlasY": 0,
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "Unlit",
+        "filename": "states/Unlit/model.omo",
+        "model": true
+       },
+       {
+        "name": "Lit",
+        "filename": "states/Lit/model.omo",
+        "model": true
+       }
+      ],
+      "defaultStateName": "Unlit",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "fuelBurnTicks": 77,
+      "sounds": [],
+      "drops": {
+       "drops": [],
+       "toolOverrides": []
+      },
+      "rendering": {
+       "renderLayer": "TRANSLUCENT",
+       "transparent": true
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   },
+   "why": "Java reads a description that is null as the word \"null\", and its next save writes that"
+  },
+  {
+   "tool": "sbo_editor_open",
+   "args": {
+    "asset": "stonebreak:torch",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/game/sbo/items/SB_Torch.sbo"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/items/SB_Torch.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.8",
+      "objectId": "stonebreak:torch",
+      "objectName": "Torch",
+      "objectType": "item",
+      "objectPack": "Stonebreak Tools",
+      "author": "Sonar Arts",
+      "description": "Torch for Stonebreak",
+      "createdAt": "<time>",
+      "textureFilename": "texture.omt",
+      "gameProperties": {
+       "numericId": 1028,
+       "hardness": 0.0,
+       "solid": false,
+       "breakable": true,
+       "atlasX": -1,
+       "atlasY": -1,
+       "renderLayer": "CUTOUT",
+       "transparent": true,
+       "flower": false,
+       "stackable": false,
+       "maxStackSize": 64,
+       "category": "TOOLS",
+       "placeable": false,
+       "requiredTier": 0
+      },
+      "states": [],
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "CUTOUT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "held": {
+      "socket": "grip_l"
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/items/SB_Torch.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.8",
+      "objectId": "stonebreak:torch",
+      "objectName": "Torch",
+      "objectType": "item",
+      "objectPack": "Stonebreak Tools",
+      "author": "Sonar Arts",
+      "description": "Torch for Stonebreak",
+      "createdAt": "<time>",
+      "textureFilename": "texture.omt",
+      "gameProperties": {
+       "numericId": 1028,
+       "hardness": 0.0,
+       "solid": false,
+       "breakable": true,
+       "atlasX": -1,
+       "atlasY": -1,
+       "renderLayer": "CUTOUT",
+       "transparent": true,
+       "flower": false,
+       "stackable": false,
+       "maxStackSize": 64,
+       "category": "TOOLS",
+       "placeable": false,
+       "requiredTier": 0
+      },
+      "states": [],
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "held": {
+       "socket": "grip_l",
+       "position": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "rotation": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": 1.0
+      },
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "CUTOUT"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_save",
+   "args": {
+    "file_path": "project:Torch"
+   },
+   "answer": {
+    "value": {
+     "saved": true,
+     "status": "saved",
+     "path": "{home}/projects/T/Torch.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:torch"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_open",
+   "args": {
+    "asset": "stonebreak:oak_door",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/game/sbo/blocks/SB_Oak_Door.sbo"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Oak_Door.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:oak_door",
+      "objectName": "Oak Door",
+      "objectType": "block",
+      "objectPack": "Stonebreak_Fixtures",
+      "author": "Sonar Arts",
+      "description": "Oak Door for Stonebreak",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 37,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 6,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "wood",
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "Open",
+        "filename": "states/Open/model.omo",
+        "model": true,
+        "animation": {
+         "duration": 0.0,
+         "fps": 0.0,
+         "loop": false,
+         "filename": "states/Open/clip.omanim"
+        }
+       },
+       {
+        "name": "Closed",
+        "filename": "states/Closed/model.omo",
+        "model": true,
+        "animation": {
+         "duration": 0.0,
+         "fps": 0.0,
+         "loop": false,
+         "filename": "states/Closed/clip.omanim"
+        }
+       }
+      ],
+      "defaultStateName": "Closed",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "OPAQUE"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "objectName": "Door"
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Oak_Door.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:oak_door",
+      "objectName": "Door",
+      "objectType": "block",
+      "objectPack": "Stonebreak_Fixtures",
+      "author": "Sonar Arts",
+      "description": "Oak Door for Stonebreak",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 37,
+       "hardness": 1.0,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 6,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": true,
+       "flower": false,
+       "stackable": true,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "wood",
+       "requiredTier": 0
+      },
+      "states": [
+       {
+        "name": "Open",
+        "filename": "states/Open/model.omo",
+        "model": true,
+        "animation": {
+         "duration": 0.0,
+         "fps": 0.0,
+         "loop": false,
+         "filename": "states/Open/clip.omanim"
+        }
+       },
+       {
+        "name": "Closed",
+        "filename": "states/Closed/model.omo",
+        "model": true,
+        "animation": {
+         "duration": 0.0,
+         "fps": 0.0,
+         "loop": false,
+         "filename": "states/Closed/clip.omanim"
+        }
+       }
+      ],
+      "defaultStateName": "Closed",
+      "recipeCount": 1,
+      "smeltingRecipeCount": 0,
+      "sounds": [],
+      "rendering": {
+       "transparent": true,
+       "renderLayer": "OPAQUE"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_save",
+   "args": {
+    "file_path": "project:Door"
+   },
+   "answer": {
+    "value": {
+     "saved": true,
+     "status": "saved",
+     "path": "{home}/projects/T/Door.sbo",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:oak_door"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_open",
+   "args": {
+    "asset": "stonebreak:sand",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/game/sbo/blocks/SB_Sand.sbo"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Sand.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:sand",
+      "objectName": "Sand",
+      "objectType": "block",
+      "objectPack": "Stonebreak_Nature",
+      "author": "Sonar Arts",
+      "description": "The standard sand block for stonebreak",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 7,
+       "hardness": 1.5,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 8,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": false,
+       "stackable": false,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "sand",
+       "requiredTier": 0
+      },
+      "states": [],
+      "recipeCount": 0,
+      "smeltingRecipeCount": 0,
+      "sounds": [
+       {
+        "event": "step",
+        "resourcePath": "/sounds/SandWalk-001.wav",
+        "volume": 1.0,
+        "pitchMin": 0.9,
+        "pitchMax": 1.1,
+        "variation": true
+       },
+       {
+        "event": "break",
+        "resourcePath": "/sounds/SandWalk-001.wav",
+        "volume": 0.9,
+        "pitchMin": 0.7,
+        "pitchMax": 0.85,
+        "variation": true
+       },
+       {
+        "event": "place",
+        "resourcePath": "/sounds/SandWalk-001.wav",
+        "volume": 0.8,
+        "pitchMin": 0.95,
+        "pitchMax": 1.05,
+        "variation": true
+       },
+       {
+        "event": "hit",
+        "resourcePath": "/sounds/SandWalk-001.wav",
+        "volume": 0.25,
+        "pitchMin": 0.5,
+        "pitchMax": 0.65,
+        "variation": true
+       }
+      ],
+      "rendering": {
+       "transparent": false,
+       "renderLayer": "OPAQUE"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_set",
+   "args": {
+    "patch": {
+     "objectName": "Sandy",
+     "gameProperties": {
+      "flower": true
+     }
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Sand.sbo",
+     "dirty": true,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:sand",
+      "objectName": "Sandy",
+      "objectType": "block",
+      "objectPack": "Stonebreak_Nature",
+      "author": "Sonar Arts",
+      "description": "The standard sand block for stonebreak",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 7,
+       "hardness": 1.5,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 8,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": true,
+       "stackable": false,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "sand",
+       "requiredTier": 0
+      },
+      "states": [],
+      "recipeCount": 0,
+      "smeltingRecipeCount": 0,
+      "sounds": [
+       {
+        "event": "step",
+        "resourcePath": "/sounds/SandWalk-001.wav",
+        "volume": 1.0,
+        "pitchMin": 0.9,
+        "pitchMax": 1.1,
+        "variation": true
+       },
+       {
+        "event": "break",
+        "resourcePath": "/sounds/SandWalk-001.wav",
+        "volume": 0.9,
+        "pitchMin": 0.7,
+        "pitchMax": 0.85,
+        "variation": true
+       },
+       {
+        "event": "place",
+        "resourcePath": "/sounds/SandWalk-001.wav",
+        "volume": 0.8,
+        "pitchMin": 0.95,
+        "pitchMax": 1.05,
+        "variation": true
+       },
+       {
+        "event": "hit",
+        "resourcePath": "/sounds/SandWalk-001.wav",
+        "volume": 0.25,
+        "pitchMin": 0.5,
+        "pitchMax": 0.65,
+        "variation": true
+       }
+      ],
+      "rendering": {
+       "transparent": false,
+       "renderLayer": "OPAQUE"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "saved": true,
+     "status": "saved",
+     "path": "{home}/game/sbo/blocks/SB_Sand.sbo",
+     "root": "target",
+     "overwritten": true,
+     "promptedUser": false,
+     "objectId": "stonebreak:sand"
+    }
+   }
+  },
+  {
+   "tool": "sbo_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbo/blocks/SB_Sand.sbo",
+     "dirty": false,
+     "document": {
+      "version": "1.9",
+      "objectId": "stonebreak:sand",
+      "objectName": "Sandy",
+      "objectType": "block",
+      "objectPack": "Stonebreak_Nature",
+      "author": "Sonar Arts",
+      "description": "The standard sand block for stonebreak",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "gameProperties": {
+       "numericId": 7,
+       "hardness": 1.5,
+       "solid": true,
+       "breakable": true,
+       "atlasX": 8,
+       "atlasY": 0,
+       "renderLayer": "OPAQUE",
+       "transparent": false,
+       "flower": true,
+       "stackable": false,
+       "maxStackSize": 64,
+       "category": "BLOCKS",
+       "placeable": true,
+       "material": "sand",
+       "requiredTier": 0
+      },
+      "states": [],
+      "recipeCount": 0,
+      "smeltingRecipeCount": 0,
+      "sounds": [
+       {
+        "event": "step",
+        "resourcePath": "/sounds/SandWalk-001.wav",
+        "volume": 1.0,
+        "pitchMin": 0.9,
+        "pitchMax": 1.1,
+        "variation": true
+       },
+       {
+        "event": "break",
+        "resourcePath": "/sounds/SandWalk-001.wav",
+        "volume": 0.9,
+        "pitchMin": 0.7,
+        "pitchMax": 0.85,
+        "variation": true
+       },
+       {
+        "event": "place",
+        "resourcePath": "/sounds/SandWalk-001.wav",
+        "volume": 0.8,
+        "pitchMin": 0.95,
+        "pitchMax": 1.05,
+        "variation": true
+       },
+       {
+        "event": "hit",
+        "resourcePath": "/sounds/SandWalk-001.wav",
+        "volume": 0.25,
+        "pitchMin": 0.5,
+        "pitchMax": 0.65,
+        "variation": true
+       }
+      ],
+      "rendering": {
+       "transparent": false,
+       "renderLayer": "OPAQUE"
+      },
+      "extensions": [
+       "stonebreak:gameplay"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_open",
+   "args": {
+    "asset": "stonebreak:bandana"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/game/sbe/Clothing/SB_Bandana.sbe"
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbe/Clothing/SB_Bandana.sbe",
+     "dirty": false,
+     "document": {
+      "version": "1.4",
+      "objectId": "stonebreak:bandana",
+      "objectName": "Bandana",
+      "entityType": "other",
+      "objectPack": "Clothing",
+      "author": "Buckleto",
+      "description": "Head bandana sized for a Hatzone socket; colours are appearance variants.",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [],
+      "variants": [
+       {
+        "name": "Red",
+        "modelOverride": "variants/Red/model.omo"
+       },
+       {
+        "name": "Blue",
+        "modelOverride": "variants/Blue/model.omo"
+       },
+       {
+        "name": "Green",
+        "modelOverride": "variants/Green/model.omo"
+       },
+       {
+        "name": "Black",
+        "modelOverride": "variants/Black/model.omo"
+       }
+      ],
+      "sounds": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_set",
+   "args": {
+    "patch": {
+     "author": "A",
+     "objectName": " V "
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbe/Clothing/SB_Bandana.sbe",
+     "dirty": true,
+     "document": {
+      "version": "1.4",
+      "objectId": "stonebreak:bandana",
+      "objectName": "V",
+      "entityType": "other",
+      "objectPack": "Clothing",
+      "author": "A",
+      "description": "Head bandana sized for a Hatzone socket; colours are appearance variants.",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [],
+      "variants": [
+       {
+        "name": "Red",
+        "modelOverride": "variants/Red/model.omo"
+       },
+       {
+        "name": "Blue",
+        "modelOverride": "variants/Blue/model.omo"
+       },
+       {
+        "name": "Green",
+        "modelOverride": "variants/Green/model.omo"
+       },
+       {
+        "name": "Black",
+        "modelOverride": "variants/Black/model.omo"
+       }
+      ],
+      "sounds": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_set",
+   "args": {
+    "patch": {
+     "entityType": "NPC"
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbe/Clothing/SB_Bandana.sbe",
+     "dirty": true,
+     "document": {
+      "version": "1.4",
+      "objectId": "stonebreak:bandana",
+      "objectName": "V",
+      "entityType": "npc",
+      "objectPack": "Clothing",
+      "author": "A",
+      "description": "Head bandana sized for a Hatzone socket; colours are appearance variants.",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [],
+      "variants": [
+       {
+        "name": "Red",
+        "modelOverride": "variants/Red/model.omo"
+       },
+       {
+        "name": "Blue",
+        "modelOverride": "variants/Blue/model.omo"
+       },
+       {
+        "name": "Green",
+        "modelOverride": "variants/Green/model.omo"
+       },
+       {
+        "name": "Black",
+        "modelOverride": "variants/Black/model.omo"
+       }
+      ],
+      "sounds": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_set",
+   "args": {
+    "patch": {
+     "entityType": "gibberish"
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbe/Clothing/SB_Bandana.sbe",
+     "dirty": true,
+     "document": {
+      "version": "1.4",
+      "objectId": "stonebreak:bandana",
+      "objectName": "V",
+      "entityType": "other",
+      "objectPack": "Clothing",
+      "author": "A",
+      "description": "Head bandana sized for a Hatzone socket; colours are appearance variants.",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [],
+      "variants": [
+       {
+        "name": "Red",
+        "modelOverride": "variants/Red/model.omo"
+       },
+       {
+        "name": "Blue",
+        "modelOverride": "variants/Blue/model.omo"
+       },
+       {
+        "name": "Green",
+        "modelOverride": "variants/Green/model.omo"
+       },
+       {
+        "name": "Black",
+        "modelOverride": "variants/Black/model.omo"
+       }
+      ],
+      "sounds": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_set",
+   "args": {
+    "patch": {
+     "sounds": [
+      {
+       "event": "growl",
+       "resource": "/sounds/laugh_0.wav",
+       "volume": 0.25
+      }
+     ]
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbe/Clothing/SB_Bandana.sbe",
+     "dirty": true,
+     "document": {
+      "version": "1.4",
+      "objectId": "stonebreak:bandana",
+      "objectName": "V",
+      "entityType": "other",
+      "objectPack": "Clothing",
+      "author": "A",
+      "description": "Head bandana sized for a Hatzone socket; colours are appearance variants.",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [],
+      "variants": [
+       {
+        "name": "Red",
+        "modelOverride": "variants/Red/model.omo"
+       },
+       {
+        "name": "Blue",
+        "modelOverride": "variants/Blue/model.omo"
+       },
+       {
+        "name": "Green",
+        "modelOverride": "variants/Green/model.omo"
+       },
+       {
+        "name": "Black",
+        "modelOverride": "variants/Black/model.omo"
+       }
+      ],
+      "sounds": [
+       {
+        "event": "growl",
+        "resourcePath": "/sounds/laugh_0.wav",
+        "volume": 0.25,
+        "pitchMin": 1.0,
+        "pitchMax": 1.0,
+        "variation": false
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_save",
+   "args": {
+    "file_path": "project:Bandana"
+   },
+   "answer": {
+    "value": {
+     "saved": true,
+     "status": "saved",
+     "path": "{home}/projects/T/Bandana.sbe",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:bandana"
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_set",
+   "args": {
+    "patch": {
+     "sounds": [
+      {
+       "event": "laugh",
+       "filename": "sounds/laugh_0.wav"
+      }
+     ]
+    }
+   },
+   "answer": {
+    "error": "sound 'sounds/laugh_0.wav' is not embedded in this asset — reference an existing filename or use resource:<classpath>"
+   }
+  },
+  {
+   "tool": "sbe_editor_open",
+   "args": {
+    "asset": "SB_Goblin",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/game/sbe/Mobs/SB_Goblin.sbe"
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_save",
+   "args": {
+    "file_path": "project:Bandana"
+   },
+   "answer": {
+    "value": {
+     "saved": true,
+     "status": "saved",
+     "path": "{home}/projects/T/Bandana.sbe",
+     "root": "project",
+     "overwritten": true,
+     "promptedUser": false,
+     "objectId": "stonebreak:goblin"
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_open",
+   "args": {
+    "asset": "SB_Goblin"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/game/sbe/Mobs/SB_Goblin.sbe"
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbe/Mobs/SB_Goblin.sbe",
+     "dirty": false,
+     "document": {
+      "version": "1.4",
+      "objectId": "stonebreak:goblin",
+      "objectName": "Goblin",
+      "entityType": "mob",
+      "objectPack": "Mobs",
+      "author": "Buckleto",
+      "description": "Hostile goblin. Sockets: weapon_r, bow_l, Hatzone, Earring.",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [
+       {
+        "name": "Idle",
+        "animation": {
+         "clipName": "Idle",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Idle/clip.omanim"
+        }
+       },
+       {
+        "name": "Walking",
+        "animation": {
+         "clipName": "Walking",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Walking/clip.omanim"
+        }
+       },
+       {
+        "name": "Stab",
+        "animation": {
+         "clipName": "Stab",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Stab/clip.omanim"
+        }
+       },
+       {
+        "name": "Smash",
+        "animation": {
+         "clipName": "Smash",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Smash/clip.omanim"
+        }
+       },
+       {
+        "name": "DrawBow",
+        "animation": {
+         "clipName": "DrawBow",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/DrawBow/clip.omanim"
+        }
+       },
+       {
+        "name": "ReleaseBow",
+        "animation": {
+         "clipName": "ReleaseBow",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/ReleaseBow/clip.omanim"
+        }
+       }
+      ],
+      "variants": [],
+      "sounds": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_set",
+   "args": {
+    "patch": {
+     "character": "project:none.omchar"
+    }
+   },
+   "answer": {
+    "error": "no_such_file: project:none.omchar"
+   }
+  },
+  {
+   "tool": "sbe_editor_set",
+   "args": {
+    "patch": {
+     "character": "project:finished.omchar"
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbe/Mobs/SB_Goblin.sbe",
+     "dirty": true,
+     "document": {
+      "version": "1.4",
+      "objectId": "stonebreak:goblin",
+      "objectName": "Goblin",
+      "entityType": "mob",
+      "objectPack": "Mobs",
+      "author": "Buckleto",
+      "description": "Hostile goblin. Sockets: weapon_r, bow_l, Hatzone, Earring.",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [
+       {
+        "name": "Idle",
+        "animation": {
+         "clipName": "Idle",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Idle/clip.omanim"
+        }
+       },
+       {
+        "name": "Walking",
+        "animation": {
+         "clipName": "Walking",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Walking/clip.omanim"
+        }
+       },
+       {
+        "name": "Stab",
+        "animation": {
+         "clipName": "Stab",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Stab/clip.omanim"
+        }
+       },
+       {
+        "name": "Smash",
+        "animation": {
+         "clipName": "Smash",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Smash/clip.omanim"
+        }
+       },
+       {
+        "name": "DrawBow",
+        "animation": {
+         "clipName": "DrawBow",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/DrawBow/clip.omanim"
+        }
+       },
+       {
+        "name": "ReleaseBow",
+        "animation": {
+         "clipName": "ReleaseBow",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/ReleaseBow/clip.omanim"
+        }
+       }
+      ],
+      "variants": [],
+      "sounds": [],
+      "character": {
+       "file": "character.omchar",
+       "source": "project:finished.omchar",
+       "profile": "humanoid",
+       "roles": 33,
+       "metrics": {
+        "hipHeight": 0.958,
+        "width": 0.50088596,
+        "height": 1.85,
+        "eyeHeight": 1.6277218
+       },
+       "sockets": [
+        "grip_l",
+        "head",
+        "eyes",
+        "back",
+        "grip_r",
+        "belt"
+       ],
+       "errors": [
+        "JOINT_MISSING <id1>: joint head is not in the model",
+        "JOINT_MISSING <id2>: joint torso is not in the model",
+        "JOINT_MISSING <id3>: joint arm_left is not in the model",
+        "JOINT_MISSING <id4>: joint arm_right is not in the model",
+        "JOINT_MISSING <id5>: joint leg_left is not in the model",
+        "JOINT_MISSING <id6>: joint leg_right is not in the model",
+        "JOINT_MISSING <id7>: joint ear_left is not in the model",
+        "JOINT_MISSING <id8>: joint ear_right is not in the model",
+        "JOINT_MISSING <id9>: joint thumb_left is not in the model",
+        "JOINT_MISSING <id10>: joint thumb_right is not in the model",
+        "JOINT_MISSING <id11>: joint face_nose is not in the model",
+        "JOINT_MISSING <id12>: joint face_eye_left is not in the model",
+        "JOINT_MISSING <id13>: joint face_eyelid_left is not in the model",
+        "JOINT_MISSING <id14>: joint face_iris_left is not in the model",
+        "JOINT_MISSING <id15>: joint face_brow_left is not in the model",
+        "JOINT_MISSING <id16>: joint face_eye_right is not in the model",
+        "JOINT_MISSING <id17>: joint face_eyelid_right is not in the model",
+        "JOINT_MISSING <id18>: joint face_iris_right is not in the model",
+        "JOINT_MISSING <id19>: joint face_brow_right is not in the model",
+        "JOINT_MISSING <id20>: joint face_ear_helix_left is not in the model",
+        "JOINT_MISSING <id21>: joint face_ear_tragus_left is not in the model",
+        "JOINT_MISSING <id22>: joint face_ear_helix_right is not in the model",
+        "JOINT_MISSING <id23>: joint face_ear_tragus_right is not in the model",
+        "JOINT_MISSING <id24>: joint face_upper_lid_margin_left is not in the model",
+        "JOINT_MISSING <id25>: joint face_ear_antihelix_left is not in the model",
+        "JOINT_MISSING <id26>: joint face_upper_lid_margin_right is not in the model",
+        "JOINT_MISSING <id27>: joint face_ear_antihelix_right is not in the model",
+        "JOINT_MISSING <id28>: joint face_mouth is not in the model",
+        "JOINT_MISSING <id29>: joint root is not in the model",
+        "JOINT_MISSING <id30>: joint neck is not in the model",
+        "JOINT_MISSING <id31>: joint shirt_collar is not in the model",
+        "JOINT_MISSING <id32>: joint belt is not in the model",
+        "JOINT_MISSING <id33>: joint forearm_left is not in the model",
+        "JOINT_MISSING <id34>: joint hand_left is not in the model",
+        "JOINT_MISSING <id35>: joint calf_left is not in the model",
+        "JOINT_MISSING <id36>: joint foot_left is not in the model",
+        "JOINT_MISSING <id37>: joint forearm_right is not in the model",
+        "JOINT_MISSING <id38>: joint hand_right is not in the model",
+        "JOINT_MISSING <id39>: joint calf_right is not in the model",
+        "JOINT_MISSING <id40>: joint foot_right is not in the model",
+        "JOINT_MISSING <id41>: joint linen_wrist_cuff_left is not in the model",
+        "JOINT_MISSING <id42>: joint linen_wrist_cuff_right is not in the model",
+        "JOINT_MISSING <id43>: joint adventurer_tunic is not in the model",
+        "JOINT_MISSING <id44>: joint tunic_linen_neck_opening is not in the model",
+        "JOINT_MISSING <id45>: joint tunic_lace_0_a is not in the model",
+        "JOINT_MISSING <id46>: joint tunic_lace_0_b is not in the model",
+        "JOINT_MISSING <id47>: joint tunic_lace_1_a is not in the model",
+        "JOINT_MISSING <id48>: joint tunic_lace_1_b is not in the model",
+        "JOINT_MISSING <id49>: joint tunic_lace_2_a is not in the model",
+        "JOINT_MISSING <id50>: joint tunic_lace_2_b is not in the model",
+        "JOINT_MISSING <id51>: joint belt_buckle_top is not in the model",
+        "JOINT_MISSING <id52>: joint belt_buckle_bottom is not in the model",
+        "JOINT_MISSING <id53>: joint belt_buckle_left is not in the model",
+        "JOINT_MISSING <id54>: joint belt_buckle_right is not in the model",
+        "JOINT_MISSING <id55>: joint belt_buckle_pin is not in the model",
+        "JOINT_MISSING <id56>: joint belt_hanging_end is not in the model",
+        "JOINT_MISSING <id57>: joint belt_pouch is not in the model",
+        "JOINT_MISSING <id58>: joint belt_pouch_flap is not in the model",
+        "JOINT_MISSING <id59>: joint pouch_clasp is not in the model",
+        "JOINT_MISSING <id60>: joint boot_shaft_left is not in the model",
+        "JOINT_MISSING <id61>: joint boot_turned_cuff_left is not in the model",
+        "JOINT_MISSING <id62>: joint boot_ankle_band_left is not in the model",
+        "JOINT_MISSING <id63>: joint wrist_guard_left is not in the model",
+        "JOINT_MISSING <id64>: joint boot_shaft_right is not in the model",
+        "JOINT_MISSING <id65>: joint boot_turned_cuff_right is not in the model",
+        "JOINT_MISSING <id66>: joint boot_ankle_band_right is not in the model",
+        "JOINT_MISSING <id67>: joint wrist_guard_right is not in the model",
+        "JOINT_MISSING <id68>: joint pouch_belt_loop_outer is not in the model",
+        "JOINT_MISSING <id69>: joint pouch_belt_loop_inner is not in the model",
+        "JOINT_MISSING <id70>: joint finger_index_left is not in the model",
+        "JOINT_MISSING <id71>: joint finger_index_tip_left is not in the model",
+        "JOINT_MISSING <id72>: joint finger_middle_left is not in the model",
+        "JOINT_MISSING <id73>: joint finger_middle_tip_left is not in the model",
+        "JOINT_MISSING <id74>: joint finger_ring_left is not in the model",
+        "JOINT_MISSING <id75>: joint finger_ring_tip_left is not in the model",
+        "JOINT_MISSING <id76>: joint finger_little_left is not in the model",
+        "JOINT_MISSING <id77>: joint finger_little_tip_left is not in the model",
+        "JOINT_MISSING <id78>: joint finger_index_right is not in the model",
+        "JOINT_MISSING <id79>: joint finger_index_tip_right is not in the model",
+        "JOINT_MISSING <id80>: joint finger_middle_right is not in the model",
+        "JOINT_MISSING <id81>: joint finger_middle_tip_right is not in the model",
+        "JOINT_MISSING <id82>: joint finger_ring_right is not in the model",
+        "JOINT_MISSING <id83>: joint finger_ring_tip_right is not in the model",
+        "JOINT_MISSING <id84>: joint finger_little_right is not in the model",
+        "JOINT_MISSING <id85>: joint finger_little_tip_right is not in the model",
+        "JOINT_MISSING <id86>: joint root is not in the model",
+        "JOINT_MISSING <id87>: joint spine is not in the model",
+        "JOINT_MISSING <id88>: joint head is not in the model",
+        "JOINT_MISSING <id89>: joint arm_left is not in the model",
+        "JOINT_MISSING <id90>: joint forearm_left is not in the model",
+        "JOINT_MISSING <id91>: joint hand_left is not in the model",
+        "JOINT_MISSING <id92>: joint thumb_left is not in the model",
+        "JOINT_MISSING <id93>: joint leg_left is not in the model",
+        "JOINT_MISSING <id94>: joint calf_left is not in the model",
+        "JOINT_MISSING <id95>: joint foot_left is not in the model",
+        "JOINT_MISSING <id96>: joint arm_right is not in the model",
+        "JOINT_MISSING <id97>: joint forearm_right is not in the model",
+        "JOINT_MISSING <id98>: joint hand_right is not in the model",
+        "JOINT_MISSING <id99>: joint thumb_right is not in the model",
+        "JOINT_MISSING <id100>: joint leg_right is not in the model",
+        "JOINT_MISSING <id101>: joint calf_right is not in the model",
+        "JOINT_MISSING <id102>: joint foot_right is not in the model",
+        "JOINT_MISSING <id103>: joint finger_index_left is not in the model",
+        "JOINT_MISSING <id104>: joint finger_index_tip_left is not in the model",
+        "JOINT_MISSING <id105>: joint finger_middle_left is not in the model",
+        "JOINT_MISSING <id106>: joint finger_middle_tip_left is not in the model",
+        "JOINT_MISSING <id107>: joint finger_ring_left is not in the model",
+        "JOINT_MISSING <id108>: joint finger_ring_tip_left is not in the model",
+        "JOINT_MISSING <id109>: joint finger_little_left is not in the model",
+        "JOINT_MISSING <id110>: joint finger_little_tip_left is not in the model",
+        "JOINT_MISSING <id111>: joint finger_index_right is not in the model",
+        "JOINT_MISSING <id112>: joint finger_index_tip_right is not in the model",
+        "JOINT_MISSING <id113>: joint finger_middle_right is not in the model",
+        "JOINT_MISSING <id114>: joint finger_middle_tip_right is not in the model",
+        "JOINT_MISSING <id115>: joint finger_ring_right is not in the model",
+        "JOINT_MISSING <id116>: joint finger_ring_tip_right is not in the model",
+        "JOINT_MISSING <id117>: joint finger_little_right is not in the model",
+        "JOINT_MISSING <id118>: joint finger_little_tip_right is not in the model",
+        "UNKNOWN_JOINT <id86>: role hips names unknown joint <id86>",
+        "UNKNOWN_JOINT <id87>: role spine names unknown joint <id87>",
+        "UNKNOWN_JOINT <id88>: role head names unknown joint <id88>",
+        "UNKNOWN_JOINT <id96>: role upper_arm_l names unknown joint <id96>",
+        "UNKNOWN_JOINT <id97>: role lower_arm_l names unknown joint <id97>",
+        "UNKNOWN_JOINT <id98>: role hand_l names unknown joint <id98>",
+        "UNKNOWN_JOINT <id89>: role upper_arm_r names unknown joint <id89>",
+        "UNKNOWN_JOINT <id90>: role lower_arm_r names unknown joint <id90>",
+        "UNKNOWN_JOINT <id91>: role hand_r names unknown joint <id91>",
+        "UNKNOWN_JOINT <id100>: role upper_leg_l names unknown joint <id100>",
+        "UNKNOWN_JOINT <id101>: role lower_leg_l names unknown joint <id101>",
+        "UNKNOWN_JOINT <id102>: role foot_l names unknown joint <id102>",
+        "UNKNOWN_JOINT <id93>: role upper_leg_r names unknown joint <id93>",
+        "UNKNOWN_JOINT <id94>: role lower_leg_r names unknown joint <id94>",
+        "UNKNOWN_JOINT <id95>: role foot_r names unknown joint <id95>",
+        "UNKNOWN_JOINT <id99>: role thumb_proximal_l names unknown joint <id99>",
+        "UNKNOWN_JOINT <id111>: role index_proximal_l names unknown joint <id111>",
+        "UNKNOWN_JOINT <id112>: role index_intermediate_l names unknown joint <id112>",
+        "UNKNOWN_JOINT <id113>: role middle_proximal_l names unknown joint <id113>",
+        "UNKNOWN_JOINT <id114>: role middle_intermediate_l names unknown joint <id114>",
+        "UNKNOWN_JOINT <id115>: role ring_proximal_l names unknown joint <id115>",
+        "UNKNOWN_JOINT <id116>: role ring_intermediate_l names unknown joint <id116>",
+        "UNKNOWN_JOINT <id117>: role little_proximal_l names unknown joint <id117>",
+        "UNKNOWN_JOINT <id118>: role little_intermediate_l names unknown joint <id118>",
+        "UNKNOWN_JOINT <id92>: role thumb_proximal_r names unknown joint <id92>",
+        "UNKNOWN_JOINT <id103>: role index_proximal_r names unknown joint <id103>",
+        "UNKNOWN_JOINT <id104>: role index_intermediate_r names unknown joint <id104>",
+        "UNKNOWN_JOINT <id105>: role middle_proximal_r names unknown joint <id105>",
+        "UNKNOWN_JOINT <id106>: role middle_intermediate_r names unknown joint <id106>",
+        "UNKNOWN_JOINT <id107>: role ring_proximal_r names unknown joint <id107>",
+        "UNKNOWN_JOINT <id108>: role ring_intermediate_r names unknown joint <id108>",
+        "UNKNOWN_JOINT <id109>: role little_proximal_r names unknown joint <id109>",
+        "UNKNOWN_JOINT <id110>: role little_intermediate_r names unknown joint <id110>",
+        "UNKNOWN_JOINT <id86>: the reference pose names unknown joint <id86>",
+        "UNKNOWN_JOINT <id87>: the reference pose names unknown joint <id87>",
+        "UNKNOWN_JOINT <id88>: the reference pose names unknown joint <id88>",
+        "UNKNOWN_JOINT <id89>: the reference pose names unknown joint <id89>",
+        "UNKNOWN_JOINT <id90>: the reference pose names unknown joint <id90>",
+        "UNKNOWN_JOINT <id91>: the reference pose names unknown joint <id91>",
+        "UNKNOWN_JOINT <id92>: the reference pose names unknown joint <id92>",
+        "UNKNOWN_JOINT <id93>: the reference pose names unknown joint <id93>",
+        "UNKNOWN_JOINT <id94>: the reference pose names unknown joint <id94>",
+        "UNKNOWN_JOINT <id96>: the reference pose names unknown joint <id96>",
+        "UNKNOWN_JOINT <id97>: the reference pose names unknown joint <id97>",
+        "UNKNOWN_JOINT <id98>: the reference pose names unknown joint <id98>",
+        "UNKNOWN_JOINT <id99>: the reference pose names unknown joint <id99>",
+        "UNKNOWN_JOINT <id100>: the reference pose names unknown joint <id100>",
+        "UNKNOWN_JOINT <id103>: the reference pose names unknown joint <id103>",
+        "UNKNOWN_JOINT <id104>: the reference pose names unknown joint <id104>",
+        "UNKNOWN_JOINT <id105>: the reference pose names unknown joint <id105>",
+        "UNKNOWN_JOINT <id106>: the reference pose names unknown joint <id106>",
+        "UNKNOWN_JOINT <id107>: the reference pose names unknown joint <id107>",
+        "UNKNOWN_JOINT <id108>: the reference pose names unknown joint <id108>",
+        "UNKNOWN_JOINT <id109>: the reference pose names unknown joint <id109>",
+        "UNKNOWN_JOINT <id110>: the reference pose names unknown joint <id110>",
+        "UNKNOWN_JOINT <id111>: the reference pose names unknown joint <id111>",
+        "UNKNOWN_JOINT <id112>: the reference pose names unknown joint <id112>",
+        "UNKNOWN_JOINT <id113>: the reference pose names unknown joint <id113>",
+        "UNKNOWN_JOINT <id114>: the reference pose names unknown joint <id114>",
+        "UNKNOWN_JOINT <id115>: the reference pose names unknown joint <id115>",
+        "UNKNOWN_JOINT <id116>: the reference pose names unknown joint <id116>",
+        "UNKNOWN_JOINT <id117>: the reference pose names unknown joint <id117>",
+        "UNKNOWN_JOINT <id118>: the reference pose names unknown joint <id118>",
+        "UNKNOWN_JOINT <id98>: IK goal hand_l names unknown joint <id98>",
+        "UNKNOWN_JOINT <id102>: IK goal foot_l names unknown joint <id102>",
+        "UNKNOWN_JOINT <id91>: IK goal hand_r names unknown joint <id91>",
+        "UNKNOWN_JOINT <id95>: IK goal foot_r names unknown joint <id95>",
+        "UNKNOWN_JOINT <id88>: IK goal look names unknown joint <id88>",
+        "UNKNOWN_JOINT <id87>: chain spine names unknown joint <id87>",
+        "UNKNOWN_JOINT <id87>: chain spine names unknown joint <id87>",
+        "UNKNOWN_JOINT <id88>: chain head names unknown joint <id88>",
+        "UNKNOWN_JOINT <id88>: chain head names unknown joint <id88>",
+        "UNKNOWN_JOINT <id96>: chain arm_l names unknown joint <id96>",
+        "UNKNOWN_JOINT <id98>: chain arm_l names unknown joint <id98>",
+        "UNKNOWN_JOINT <id100>: chain leg_l names unknown joint <id100>",
+        "UNKNOWN_JOINT <id102>: chain leg_l names unknown joint <id102>",
+        "UNKNOWN_JOINT <id99>: chain thumb_l names unknown joint <id99>",
+        "UNKNOWN_JOINT <id99>: chain thumb_l names unknown joint <id99>",
+        "UNKNOWN_JOINT <id111>: chain index_l names unknown joint <id111>",
+        "UNKNOWN_JOINT <id112>: chain index_l names unknown joint <id112>",
+        "UNKNOWN_JOINT <id113>: chain middle_l names unknown joint <id113>",
+        "UNKNOWN_JOINT <id114>: chain middle_l names unknown joint <id114>",
+        "UNKNOWN_JOINT <id115>: chain ring_l names unknown joint <id115>",
+        "UNKNOWN_JOINT <id116>: chain ring_l names unknown joint <id116>",
+        "UNKNOWN_JOINT <id117>: chain little_l names unknown joint <id117>",
+        "UNKNOWN_JOINT <id118>: chain little_l names unknown joint <id118>",
+        "UNKNOWN_JOINT <id89>: chain arm_r names unknown joint <id89>",
+        "UNKNOWN_JOINT <id91>: chain arm_r names unknown joint <id91>",
+        "UNKNOWN_JOINT <id93>: chain leg_r names unknown joint <id93>",
+        "UNKNOWN_JOINT <id95>: chain leg_r names unknown joint <id95>",
+        "UNKNOWN_JOINT <id92>: chain thumb_r names unknown joint <id92>",
+        "UNKNOWN_JOINT <id92>: chain thumb_r names unknown joint <id92>",
+        "UNKNOWN_JOINT <id103>: chain index_r names unknown joint <id103>",
+        "UNKNOWN_JOINT <id104>: chain index_r names unknown joint <id104>",
+        "UNKNOWN_JOINT <id105>: chain middle_r names unknown joint <id105>",
+        "UNKNOWN_JOINT <id106>: chain middle_r names unknown joint <id106>",
+        "UNKNOWN_JOINT <id107>: chain ring_r names unknown joint <id107>",
+        "UNKNOWN_JOINT <id108>: chain ring_r names unknown joint <id108>",
+        "UNKNOWN_JOINT <id109>: chain little_r names unknown joint <id109>",
+        "UNKNOWN_JOINT <id110>: chain little_r names unknown joint <id110>",
+        "UNKNOWN_JOINT <id86>: chain torso names unknown joint <id86>",
+        "UNKNOWN_JOINT <id88>: chain torso names unknown joint <id88>",
+        "UNKNOWN_JOINT <id98>: socket grip_l names unknown joint <id98>",
+        "UNKNOWN_JOINT <id88>: socket head names unknown joint <id88>",
+        "UNKNOWN_JOINT <id88>: socket eyes names unknown joint <id88>",
+        "UNKNOWN_JOINT <id87>: socket back names unknown joint <id87>",
+        "UNKNOWN_JOINT <id91>: socket grip_r names unknown joint <id91>",
+        "UNKNOWN_JOINT <id86>: socket belt names unknown joint <id86>"
+       ],
+       "warnings": [
+        "JOINT_ADDED <id119>: joint body is new in the model",
+        "JOINT_ADDED <id120>: joint loincloth is new in the model",
+        "JOINT_ADDED <id121>: joint head is new in the model",
+        "JOINT_ADDED <id122>: joint snout is new in the model",
+        "JOINT_ADDED <id123>: joint brow is new in the model",
+        "JOINT_ADDED <id124>: joint eye_l is new in the model",
+        "JOINT_ADDED <id125>: joint eye_r is new in the model",
+        "JOINT_ADDED <id126>: joint ear_l is new in the model",
+        "JOINT_ADDED <id127>: joint ear_r is new in the model",
+        "JOINT_ADDED <id128>: joint upper_arm_l is new in the model",
+        "JOINT_ADDED <id129>: joint upper_arm_r is new in the model",
+        "JOINT_ADDED <id130>: joint forearm_l is new in the model",
+        "JOINT_ADDED <id131>: joint forearm_r is new in the model",
+        "JOINT_ADDED <id132>: joint hand_l is new in the model",
+        "JOINT_ADDED <id133>: joint hand_r is new in the model",
+        "JOINT_ADDED <id134>: joint thigh_l is new in the model",
+        "JOINT_ADDED <id135>: joint thigh_r is new in the model",
+        "JOINT_ADDED <id136>: joint shin_l is new in the model",
+        "JOINT_ADDED <id137>: joint shin_r is new in the model",
+        "JOINT_ADDED <id138>: joint foot_l is new in the model",
+        "JOINT_ADDED <id139>: joint foot_r is new in the model",
+        "JOINT_ADDED <id140>: joint root is new in the model",
+        "JOINT_ADDED <id141>: joint hips is new in the model",
+        "JOINT_ADDED <id142>: joint spine is new in the model",
+        "JOINT_ADDED <id143>: joint neck is new in the model",
+        "JOINT_ADDED <id144>: joint shoulder_l is new in the model",
+        "JOINT_ADDED <id145>: joint elbow_l is new in the model",
+        "JOINT_ADDED <id146>: joint wrist_l is new in the model",
+        "JOINT_ADDED <id147>: joint hip_l is new in the model",
+        "JOINT_ADDED <id148>: joint knee_l is new in the model",
+        "JOINT_ADDED <id149>: joint ankle_l is new in the model",
+        "JOINT_ADDED <id150>: joint shoulder_r is new in the model",
+        "JOINT_ADDED <id151>: joint elbow_r is new in the model",
+        "JOINT_ADDED <id152>: joint wrist_r is new in the model",
+        "JOINT_ADDED <id153>: joint hip_r is new in the model",
+        "JOINT_ADDED <id154>: joint knee_r is new in the model",
+        "JOINT_ADDED <id155>: joint ankle_r is new in the model"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_set",
+   "args": {
+    "patch": {
+     "character": "project:walk.omanim"
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbe/Mobs/SB_Goblin.sbe",
+     "dirty": true,
+     "document": {
+      "version": "1.4",
+      "objectId": "stonebreak:goblin",
+      "objectName": "Goblin",
+      "entityType": "mob",
+      "objectPack": "Mobs",
+      "author": "Buckleto",
+      "description": "Hostile goblin. Sockets: weapon_r, bow_l, Hatzone, Earring.",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [
+       {
+        "name": "Idle",
+        "animation": {
+         "clipName": "Idle",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Idle/clip.omanim"
+        }
+       },
+       {
+        "name": "Walking",
+        "animation": {
+         "clipName": "Walking",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Walking/clip.omanim"
+        }
+       },
+       {
+        "name": "Stab",
+        "animation": {
+         "clipName": "Stab",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Stab/clip.omanim"
+        }
+       },
+       {
+        "name": "Smash",
+        "animation": {
+         "clipName": "Smash",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Smash/clip.omanim"
+        }
+       },
+       {
+        "name": "DrawBow",
+        "animation": {
+         "clipName": "DrawBow",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/DrawBow/clip.omanim"
+        }
+       },
+       {
+        "name": "ReleaseBow",
+        "animation": {
+         "clipName": "ReleaseBow",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/ReleaseBow/clip.omanim"
+        }
+       }
+      ],
+      "variants": [],
+      "sounds": [],
+      "character": {
+       "file": "character.omchar",
+       "source": "project:walk.omanim",
+       "roles": 0,
+       "sockets": [],
+       "errors": [],
+       "warnings": [],
+       "unreadable": ".omchar: manifest: missing \"format\""
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_save",
+   "args": {
+    "file_path": "project:Goblin"
+   },
+   "answer": {
+    "error": "invalid_draft: Character: .omchar: manifest: missing \"format\""
+   }
+  },
+  {
+   "tool": "sbe_editor_set",
+   "args": {
+    "patch": {
+     "character": null
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbe/Mobs/SB_Goblin.sbe",
+     "dirty": true,
+     "document": {
+      "version": "1.4",
+      "objectId": "stonebreak:goblin",
+      "objectName": "Goblin",
+      "entityType": "mob",
+      "objectPack": "Mobs",
+      "author": "Buckleto",
+      "description": "Hostile goblin. Sockets: weapon_r, bow_l, Hatzone, Earring.",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [
+       {
+        "name": "Idle",
+        "animation": {
+         "clipName": "Idle",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Idle/clip.omanim"
+        }
+       },
+       {
+        "name": "Walking",
+        "animation": {
+         "clipName": "Walking",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Walking/clip.omanim"
+        }
+       },
+       {
+        "name": "Stab",
+        "animation": {
+         "clipName": "Stab",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Stab/clip.omanim"
+        }
+       },
+       {
+        "name": "Smash",
+        "animation": {
+         "clipName": "Smash",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Smash/clip.omanim"
+        }
+       },
+       {
+        "name": "DrawBow",
+        "animation": {
+         "clipName": "DrawBow",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/DrawBow/clip.omanim"
+        }
+       },
+       {
+        "name": "ReleaseBow",
+        "animation": {
+         "clipName": "ReleaseBow",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/ReleaseBow/clip.omanim"
+        }
+       }
+      ],
+      "variants": [],
+      "sounds": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_set",
+   "args": {
+    "patch": {
+     "character": null,
+     "author": "B"
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbe/Mobs/SB_Goblin.sbe",
+     "dirty": true,
+     "document": {
+      "version": "1.4",
+      "objectId": "stonebreak:goblin",
+      "objectName": "Goblin",
+      "entityType": "mob",
+      "objectPack": "Mobs",
+      "author": "B",
+      "description": "Hostile goblin. Sockets: weapon_r, bow_l, Hatzone, Earring.",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [
+       {
+        "name": "Idle",
+        "animation": {
+         "clipName": "Idle",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Idle/clip.omanim"
+        }
+       },
+       {
+        "name": "Walking",
+        "animation": {
+         "clipName": "Walking",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Walking/clip.omanim"
+        }
+       },
+       {
+        "name": "Stab",
+        "animation": {
+         "clipName": "Stab",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Stab/clip.omanim"
+        }
+       },
+       {
+        "name": "Smash",
+        "animation": {
+         "clipName": "Smash",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Smash/clip.omanim"
+        }
+       },
+       {
+        "name": "DrawBow",
+        "animation": {
+         "clipName": "DrawBow",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/DrawBow/clip.omanim"
+        }
+       },
+       {
+        "name": "ReleaseBow",
+        "animation": {
+         "clipName": "ReleaseBow",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/ReleaseBow/clip.omanim"
+        }
+       }
+      ],
+      "variants": [],
+      "sounds": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_save",
+   "args": {
+    "file_path": "project:Goblin"
+   },
+   "answer": {
+    "value": {
+     "saved": true,
+     "status": "saved",
+     "path": "{home}/projects/T/Goblin.sbe",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:goblin"
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_open",
+   "args": {
+    "asset": "SB_Cow"
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "path": "{home}/game/sbe/Mobs/SB_Cow.sbe"
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_set",
+   "args": {
+    "patch": {
+     "description": "Moo"
+    }
+   },
+   "answer": {
+    "value": {
+     "path": "{home}/game/sbe/Mobs/SB_Cow.sbe",
+     "dirty": true,
+     "document": {
+      "version": "1.3",
+      "objectId": "stonebreak:cow",
+      "objectName": "Cow",
+      "entityType": "mob",
+      "objectPack": "Stonebreak_animals",
+      "author": "Sonar Arts",
+      "description": "Moo",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [
+       {
+        "name": "Idle",
+        "modelOverride": "states/Idle/model.omo",
+        "animation": {
+         "clipName": "Idle",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Idle/clip.omanim"
+        }
+       },
+       {
+        "name": "Grazing",
+        "modelOverride": "states/Grazing/model.omo",
+        "animation": {
+         "clipName": "Grazing",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Grazing/clip.omanim"
+        }
+       },
+       {
+        "name": "Walking",
+        "modelOverride": "states/Walking/model.omo",
+        "animation": {
+         "clipName": "Walking",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Walking/clip.omanim"
+        }
+       }
+      ],
+      "variants": [
+       {
+        "name": "Angus",
+        "modelOverride": "variants/Angus/model.omo"
+       },
+       {
+        "name": "Highland",
+        "modelOverride": "variants/Highland/model.omo"
+       }
+      ],
+      "sounds": []
+     }
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_save",
+   "args": {
+    "file_path": "project:Cow"
+   },
+   "answer": {
+    "value": {
+     "saved": true,
+     "status": "saved",
+     "path": "{home}/projects/T/Cow.sbe",
+     "root": "project",
+     "overwritten": false,
+     "promptedUser": false,
+     "objectId": "stonebreak:cow"
+    }
+   }
+  },
+  {
+   "tool": "sbe_editor_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "path": "{home}/projects/T/Cow.sbe",
+     "dirty": false,
+     "document": {
+      "version": "1.3",
+      "objectId": "stonebreak:cow",
+      "objectName": "Cow",
+      "entityType": "mob",
+      "objectPack": "Stonebreak_animals",
+      "author": "Sonar Arts",
+      "description": "Moo",
+      "createdAt": "<time>",
+      "omoFilename": "model.omo",
+      "states": [
+       {
+        "name": "Idle",
+        "modelOverride": "states/Idle/model.omo",
+        "animation": {
+         "clipName": "Idle",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Idle/clip.omanim"
+        }
+       },
+       {
+        "name": "Grazing",
+        "modelOverride": "states/Grazing/model.omo",
+        "animation": {
+         "clipName": "Grazing",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Grazing/clip.omanim"
+        }
+       },
+       {
+        "name": "Walking",
+        "modelOverride": "states/Walking/model.omo",
+        "animation": {
+         "clipName": "Walking",
+         "duration": 0.0,
+         "fps": 30.0,
+         "loop": false,
+         "filename": "states/Walking/clip.omanim"
+        }
+       }
+      ],
+      "variants": [
+       {
+        "name": "Angus",
+        "modelOverride": "variants/Angus/model.omo"
+       },
+       {
+        "name": "Highland",
+        "modelOverride": "variants/Highland/model.omo"
+       }
+      ],
+      "sounds": []
+     }
+    }
+   }
+  }
+ ]
+}

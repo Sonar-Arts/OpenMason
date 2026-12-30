@@ -1,0 +1,526 @@
+{
+ "calls": [
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "directory": "T/T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "error": "No texture is open in the texture editor — tex_open_editor (face_id, or width+height) or tex_load_project first"
+   }
+  },
+  {
+   "tool": "tex_open_editor",
+   "args": {
+    "width": 4,
+    "height": 3
+   },
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": false,
+       "width": 4,
+       "height": 3,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "canvas": {
+      "width": 4,
+      "height": 3,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": false,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "tool": "tex_fill",
+   "args": {
+    "color": [
+     200,
+     40,
+     30,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 12,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "tex_editor_status",
+   "args": {},
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": false,
+       "width": 4,
+       "height": 3,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "canvas": {
+      "width": 4,
+      "height": 3,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": false,
+      "canRedo": true
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   },
+   "why": "undone to where it was saved, a texture is no longer unsaved here; Java's stays so"
+  },
+  {
+   "tool": "tex_close_document",
+   "args": {},
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [],
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   },
+   "why": "undone to where it was saved, a texture is no longer unsaved here; Java's stays so"
+  },
+  {
+   "tool": "tex_open_editor",
+   "args": {
+    "width": 4,
+    "height": 3
+   },
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": true,
+       "width": 4,
+       "height": 3,
+       "active": false
+      },
+      {
+       "id": "t2",
+       "title": "Untitled-2",
+       "kind": "texture",
+       "dirty": false,
+       "width": 4,
+       "height": 3,
+       "active": true
+      }
+     ],
+     "activeDocument": "t2",
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "canvas": {
+      "width": 4,
+      "height": 3,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": false,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   },
+   "ignore": [
+    "*"
+   ]
+  },
+  {
+   "tool": "tex_fill",
+   "args": {
+    "color": [
+     200,
+     40,
+     30,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 12,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_layer_add",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "index": 0,
+      "name": "Background",
+      "visible": true,
+      "opacity": 1.0,
+      "active": false
+     },
+     {
+      "index": 1,
+      "name": "Layer 2",
+      "visible": true,
+      "opacity": 1.0,
+      "active": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "tex_layer_set",
+   "args": {
+    "index": 0,
+    "name": "Base",
+    "opacity": 0.5,
+    "active": true
+   },
+   "answer": {
+    "value": [
+     {
+      "index": 0,
+      "name": "Base",
+      "visible": true,
+      "opacity": 0.5,
+      "active": true
+     },
+     {
+      "index": 1,
+      "name": "Layer 2",
+      "visible": true,
+      "opacity": 1.0,
+      "active": false
+     }
+    ]
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "tex_list_layers",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "index": 0,
+      "name": "Background",
+      "visible": true,
+      "opacity": 1.0,
+      "active": false
+     },
+     {
+      "index": 1,
+      "name": "Layer 2",
+      "visible": true,
+      "opacity": 1.0,
+      "active": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "tex_list_layers",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "index": 0,
+      "name": "Background",
+      "visible": true,
+      "opacity": 1.0,
+      "active": true
+     }
+    ]
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 4,
+     "height": 3,
+     "opaquePixels": 12,
+     "transparentPixels": 0,
+     "distinctColors": 1,
+     "legendSize": 1,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 4,
+      "height": 3
+     },
+     "symmetry": {
+      "horizontal": 1.0,
+      "vertical": 1.0
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 12,
+       "percent": 100.0,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "AAAA",
+      "AAAA",
+      "AAAA"
+     ],
+     "grid": "  0123\n0|AAAA\n1|AAAA\n2|AAAA\n"
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 4,
+     "height": 3,
+     "opaquePixels": 0,
+     "transparentPixels": 12,
+     "distinctColors": 0,
+     "legendSize": 0,
+     "symmetry": {
+      "horizontal": 1.0,
+      "vertical": 1.0
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [],
+     "rows": [
+      "....",
+      "....",
+      "...."
+     ],
+     "grid": "  0123\n0|....\n1|....\n2|....\n"
+    }
+   },
+   "why": "Java undoes strokes from before a change of the layers on layers that are gone: nothing happens there"
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {
+    "layer": -1
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 4,
+     "height": 3,
+     "opaquePixels": 12,
+     "transparentPixels": 0,
+     "distinctColors": 1,
+     "legendSize": 1,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 4,
+      "height": 3
+     },
+     "symmetry": {
+      "horizontal": 1.0,
+      "vertical": 1.0
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 128,
+       "hex": "#c8281e80",
+       "name": "translucent red",
+       "count": 12,
+       "percent": 100.0,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "AAAA",
+      "AAAA",
+      "AAAA"
+     ],
+     "grid": "  0123\n0|AAAA\n1|AAAA\n2|AAAA\n"
+    }
+   }
+  },
+  {
+   "tool": "tex_list_layers",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "index": 0,
+      "name": "Base",
+      "visible": true,
+      "opacity": 0.5,
+      "active": true
+     },
+     {
+      "index": 1,
+      "name": "Layer 2",
+      "visible": true,
+      "opacity": 1.0,
+      "active": false
+     }
+    ]
+   }
+  }
+ ]
+}

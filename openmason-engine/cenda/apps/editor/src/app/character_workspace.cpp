@@ -178,9 +178,9 @@ bool CharacterWorkspace::edit(OpenCharacter& c, const char* setter, const std::s
 
 void CharacterWorkspace::mirror(OpenCharacter& c, int from_side, std::uint32_t what) {
     attempt(c, "mirror", [&] {
-        const auto [written, skipped] = c.mirror(from_side, what);
-        c.note = std::format("Mirror: {} written", written);
-        if (skipped > 0) c.note += std::format(", {} skipped (see Validation)", skipped);
+        const CharacterDocument::Mirrored done = c.mirror(from_side, what);
+        c.note = std::format("Mirror: {} written", done.written);
+        if (done.skipped > 0) c.note += std::format(", {} skipped (see Validation)", done.skipped);
     });
 }
 
@@ -340,7 +340,7 @@ void CharacterWorkspace::draw_mapping(OpenCharacter& c) {
     tip("The model's forward axis (auto-map detects it)");
     if (ImGui::Button("Auto-Map")) {
         attempt(c, "autoMap", [&] {
-            const int mapped = c.auto_map();
+            const std::size_t mapped = c.auto_map().matches.size();
             c.note = std::format("Auto-map: {} role(s), facing {}", mapped, c.state()->facing);
         });
     }

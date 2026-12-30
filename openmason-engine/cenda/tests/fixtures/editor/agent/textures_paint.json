@@ -1,0 +1,2489 @@
+{
+ "calls": [
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "directory": "T/T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "tex_open_editor",
+   "args": {
+    "width": 16,
+    "height": 12
+   },
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": false,
+       "width": 16,
+       "height": 12,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "canvas": {
+      "width": 16,
+      "height": 12,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": false,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   }
+  },
+  {
+   "tool": "tex_set_pixels",
+   "args": {
+    "pixels": [
+     0,
+     0,
+     1,
+     2,
+     3,
+     255,
+     3,
+     3,
+     4,
+     5,
+     6,
+     7,
+     3,
+     3,
+     9,
+     9,
+     9,
+     255,
+     99,
+     99,
+     1,
+     1,
+     1,
+     1,
+     -1,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 3,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_set_pixels",
+   "args": {
+    "pixels": [
+     1,
+     2,
+     3
+    ]
+   },
+   "answer": {
+    "error": "pixels must be a flat int array [x,y,r,g,b,a, ...] with length divisible by 6"
+   }
+  },
+  {
+   "tool": "tex_set_pixels",
+   "args": {},
+   "answer": {
+    "error": "pixels must be a flat int array [x,y,r,g,b,a, ...] with length divisible by 6"
+   }
+  },
+  {
+   "tool": "tex_set_pixels",
+   "args": {
+    "pixels": [
+     1,
+     1,
+     "a",
+     2,
+     3,
+     4
+    ]
+   },
+   "answer": {
+    "error": "pixels[2] is not a number"
+   }
+  },
+  {
+   "tool": "tex_set_pixels",
+   "args": {
+    "pixels": []
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 0,
+     "recorded": false
+    }
+   }
+  },
+  {
+   "tool": "tex_set_pixels",
+   "args": {
+    "pixels": [
+     5,
+     5,
+     300,
+     -1,
+     3,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 1,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_get_region",
+   "args": {
+    "x": 5,
+    "y": 5,
+    "w": 1,
+    "h": 1
+   },
+   "answer": {
+    "value": {
+     "x": 5,
+     "y": 5,
+     "width": 1,
+     "height": 1,
+     "rgba": [
+      44,
+      255,
+      255,
+      255
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {
+    "rle": true,
+    "hex": true
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 12,
+     "opaquePixels": 3,
+     "transparentPixels": 189,
+     "distinctColors": 3,
+     "legendSize": 3,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "height": 6
+     },
+     "symmetry": {
+      "horizontal": 0.0,
+      "vertical": 0.0
+     },
+     "orphanPixels": 3,
+     "orphanSample": [
+      0,
+      0,
+      3,
+      3,
+      5,
+      5
+     ],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 1,
+       "g": 2,
+       "b": 3,
+       "a": 255,
+       "hex": "#010203",
+       "name": "black",
+       "count": 1,
+       "percent": 33.3,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 9,
+       "g": 9,
+       "b": 9,
+       "a": 255,
+       "hex": "#090909",
+       "name": "black",
+       "count": 1,
+       "percent": 33.3,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 44,
+       "g": 255,
+       "b": 255,
+       "a": 255,
+       "hex": "#2cffff",
+       "name": "cyan",
+       "count": 1,
+       "percent": 33.3,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "A...............",
+      "................",
+      "................",
+      "...B............",
+      "................",
+      ".....C..........",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................"
+     ],
+     "grid": "             111111\n   0123456789012345\n 0|A...............\n 1|................\n 2|................\n 3|...B............\n 4|................\n 5|.....C..........\n 6|................\n 7|................\n 8|................\n 9|................\n10|................\n11|................\n",
+     "rle": [
+      "y0: A@0",
+      "y1: (empty)",
+      "y2: (empty)",
+      "y3: B@3",
+      "y4: (empty)",
+      "y5: C@5",
+      "y6: (empty)",
+      "y7: (empty)",
+      "y8: (empty)",
+      "y9: (empty)",
+      "y10: (empty)",
+      "y11: (empty)"
+     ],
+     "hexRows": [
+      "y0|010203 ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ......",
+      "y1|...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ......",
+      "y2|...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ......",
+      "y3|...... ...... ...... 090909 ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ......",
+      "y4|...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ......",
+      "y5|...... ...... ...... ...... ...... 2cffff ...... ...... ...... ...... ...... ...... ...... ...... ...... ......",
+      "y6|...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ......",
+      "y7|...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ......",
+      "y8|...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ......",
+      "y9|...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ......",
+      "y10|...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ......",
+      "y11|...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ...... ......"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_fill",
+   "args": {
+    "color": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 3,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_line",
+   "args": {
+    "x0": 0,
+    "y0": 0,
+    "x1": 15,
+    "y1": 7,
+    "color": [
+     200,
+     40,
+     30,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 16,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_line",
+   "args": {
+    "x0": 14,
+    "y0": 11,
+    "x1": -5,
+    "y1": 2,
+    "color": [
+     20,
+     90,
+     200,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 15,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_line",
+   "args": {
+    "x0": 3,
+    "y0": 3,
+    "x1": 3,
+    "y1": 3,
+    "color": [
+     90,
+     200,
+     60,
+     128
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 1,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_line",
+   "args": {
+    "x0": 0,
+    "y0": 0,
+    "x1": 15,
+    "color": [
+     200,
+     40,
+     30,
+     255
+    ]
+   },
+   "answer": {
+    "error": "Missing required integer argument: y1"
+   }
+  },
+  {
+   "tool": "tex_line",
+   "args": {
+    "x0": 0,
+    "y0": 0,
+    "x1": 15,
+    "y1": 7
+   },
+   "answer": {
+    "error": "Missing required [r,g,b,a] argument: color"
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {
+    "rle": true
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 12,
+     "opaquePixels": 32,
+     "transparentPixels": 160,
+     "distinctColors": 3,
+     "legendSize": 3,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 12
+     },
+     "symmetry": {
+      "horizontal": 0.033,
+      "vertical": 0.0
+     },
+     "orphanPixels": 2,
+     "orphanSample": [
+      3,
+      3,
+      0,
+      4
+     ],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 16,
+       "percent": 50.0,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 15,
+       "percent": 46.9,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 90,
+       "g": 200,
+       "b": 60,
+       "a": 128,
+       "hex": "#5ac83c80",
+       "name": "translucent green",
+       "count": 1,
+       "percent": 3.1,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "AA..............",
+      "..AA............",
+      "....AA..........",
+      "...C..AA........",
+      "B.......AA......",
+      ".BB.......AA....",
+      "...BB.......AA..",
+      ".....BB.......AA",
+      ".......BB.......",
+      ".........BB.....",
+      "...........BB...",
+      ".............BB."
+     ],
+     "grid": "             111111\n   0123456789012345\n 0|AA..............\n 1|..AA............\n 2|....AA..........\n 3|...C..AA........\n 4|B.......AA......\n 5|.BB.......AA....\n 6|...BB.......AA..\n 7|.....BB.......AA\n 8|.......BB.......\n 9|.........BB.....\n10|...........BB...\n11|.............BB.\n",
+     "rle": [
+      "y0: A@0-1",
+      "y1: A@2-3",
+      "y2: A@4-5",
+      "y3: C@3 A@6-7",
+      "y4: B@0 A@8-9",
+      "y5: B@1-2 A@10-11",
+      "y6: B@3-4 A@12-13",
+      "y7: B@5-6 A@14-15",
+      "y8: B@7-8",
+      "y9: B@9-10",
+      "y10: B@11-12",
+      "y11: B@13-14"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_rect",
+   "args": {
+    "rect": [
+     2,
+     2,
+     6,
+     5
+    ],
+    "color": [
+     90,
+     200,
+     60,
+     128
+    ],
+    "filled": false
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 18,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_rect",
+   "args": {
+    "rect": [
+     4,
+     4,
+     2,
+     1
+    ],
+    "color": [
+     200,
+     40,
+     30,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 2,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_rect",
+   "args": {
+    "rect": [
+     4,
+     4,
+     2
+    ],
+    "color": [
+     200,
+     40,
+     30,
+     255
+    ]
+   },
+   "answer": {
+    "error": "rect must be [x,y,w,h]"
+   }
+  },
+  {
+   "tool": "tex_rect",
+   "args": {
+    "rect": [
+     4,
+     4,
+     -2,
+     3
+    ],
+    "color": [
+     200,
+     40,
+     30,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 0,
+     "recorded": false
+    }
+   }
+  },
+  {
+   "tool": "tex_rect",
+   "args": {
+    "color": [
+     200,
+     40,
+     30,
+     255
+    ]
+   },
+   "answer": {
+    "error": "Missing required non-empty array argument: rect"
+   }
+  },
+  {
+   "tool": "tex_rect",
+   "args": {
+    "rect": [],
+    "color": [
+     200,
+     40,
+     30,
+     255
+    ]
+   },
+   "answer": {
+    "error": "Missing required non-empty array argument: rect"
+   }
+  },
+  {
+   "tool": "tex_rect",
+   "args": {
+    "rect": [
+     -4,
+     6,
+     50,
+     9
+    ],
+    "color": [
+     20,
+     90,
+     200,
+     255
+    ],
+    "filled": false
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 16,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 12,
+     "opaquePixels": 54,
+     "transparentPixels": 138,
+     "distinctColors": 3,
+     "legendSize": 3,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 12
+     },
+     "symmetry": {
+      "horizontal": 0.205,
+      "vertical": 0.021
+     },
+     "orphanPixels": 1,
+     "orphanSample": [
+      0,
+      4
+     ],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 28,
+       "percent": 51.9,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 90,
+       "g": 200,
+       "b": 60,
+       "a": 128,
+       "hex": "#5ac83c80",
+       "name": "translucent green",
+       "count": 13,
+       "percent": 24.1,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 13,
+       "percent": 24.1,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "CC..............",
+      "..CC............",
+      "..BBBBBB........",
+      "..BB..CB........",
+      "A.B.CC.BCC......",
+      ".AB....B..CC....",
+      "AAAAAAAAAAAAAAAA",
+      ".....AA.......CC",
+      ".......AA.......",
+      ".........AA.....",
+      "...........AA...",
+      ".............AA."
+     ],
+     "grid": "             111111\n   0123456789012345\n 0|CC..............\n 1|..CC............\n 2|..BBBBBB........\n 3|..BB..CB........\n 4|A.B.CC.BCC......\n 5|.AB....B..CC....\n 6|AAAAAAAAAAAAAAAA\n 7|.....AA.......CC\n 8|.......AA.......\n 9|.........AA.....\n10|...........AA...\n11|.............AA.\n"
+    }
+   }
+  },
+  {
+   "tool": "tex_ellipse",
+   "args": {
+    "rect": [
+     1,
+     1,
+     11,
+     9
+    ],
+    "color": [
+     200,
+     40,
+     30,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 72,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_ellipse",
+   "args": {
+    "rect": [
+     3,
+     0,
+     12,
+     12
+    ],
+    "color": [
+     20,
+     90,
+     200,
+     255
+    ],
+    "filled": false
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 29,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_ellipse",
+   "args": {
+    "rect": [
+     3,
+     0,
+     0,
+     12
+    ],
+    "color": [
+     20,
+     90,
+     200,
+     255
+    ]
+   },
+   "answer": {
+    "error": "w and h must be positive"
+   }
+  },
+  {
+   "tool": "tex_ellipse",
+   "args": {
+    "rect": [
+     3,
+     0,
+     1
+    ],
+    "color": [
+     20,
+     90,
+     200,
+     255
+    ]
+   },
+   "answer": {
+    "error": "rect must be [x,y,w,h]"
+   }
+  },
+  {
+   "tool": "tex_ellipse",
+   "args": {
+    "rect": [
+     -6,
+     -6,
+     14,
+     9
+    ],
+    "color": [
+     90,
+     200,
+     60,
+     128
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 17,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {
+    "hex": true
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 12,
+     "opaquePixels": 124,
+     "transparentPixels": 68,
+     "distinctColors": 3,
+     "legendSize": 3,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 12
+     },
+     "symmetry": {
+      "horizontal": 0.37,
+      "vertical": 0.592
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 67,
+       "percent": 54.0,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 40,
+       "percent": 32.3,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 90,
+       "g": 200,
+       "b": 60,
+       "a": 128,
+       "hex": "#5ac83c80",
+       "name": "translucent green",
+       "count": 17,
+       "percent": 13.7,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "CCCCCCCBBBB.....",
+      "CCCCCCBAA..BB...",
+      "CCCCBAAAAAA..B..",
+      "..AABAAAAAA..B..",
+      "BAABAAAAAAAA..B.",
+      ".AABAAAAAAAA..B.",
+      "BAABAAAAAAAABBBB",
+      "..ABAAAAAAA...BA",
+      "..AABAAAAAA..B..",
+      "....BAAAABB..B..",
+      ".....BB....BB...",
+      ".......BBBB..BB."
+     ],
+     "grid": "             111111\n   0123456789012345\n 0|CCCCCCCBBBB.....\n 1|CCCCCCBAA..BB...\n 2|CCCCBAAAAAA..B..\n 3|..AABAAAAAA..B..\n 4|BAABAAAAAAAA..B.\n 5|.AABAAAAAAAA..B.\n 6|BAABAAAAAAAABBBB\n 7|..ABAAAAAAA...BA\n 8|..AABAAAAAA..B..\n 9|....BAAAABB..B..\n10|.....BB....BB...\n11|.......BBBB..BB.\n",
+     "hexRows": [
+      "y0|5ac83c80 5ac83c80 5ac83c80 5ac83c80 5ac83c80 5ac83c80 5ac83c80 145ac8 145ac8 145ac8 145ac8 ...... ...... ...... ...... ......",
+      "y1|5ac83c80 5ac83c80 5ac83c80 5ac83c80 5ac83c80 5ac83c80 145ac8 c8281e c8281e ...... ...... 145ac8 145ac8 ...... ...... ......",
+      "y2|5ac83c80 5ac83c80 5ac83c80 5ac83c80 145ac8 c8281e c8281e c8281e c8281e c8281e c8281e ...... ...... 145ac8 ...... ......",
+      "y3|...... ...... c8281e c8281e 145ac8 c8281e c8281e c8281e c8281e c8281e c8281e ...... ...... 145ac8 ...... ......",
+      "y4|145ac8 c8281e c8281e 145ac8 c8281e c8281e c8281e c8281e c8281e c8281e c8281e c8281e ...... ...... 145ac8 ......",
+      "y5|...... c8281e c8281e 145ac8 c8281e c8281e c8281e c8281e c8281e c8281e c8281e c8281e ...... ...... 145ac8 ......",
+      "y6|145ac8 c8281e c8281e 145ac8 c8281e c8281e c8281e c8281e c8281e c8281e c8281e c8281e 145ac8 145ac8 145ac8 145ac8",
+      "y7|...... ...... c8281e 145ac8 c8281e c8281e c8281e c8281e c8281e c8281e c8281e ...... ...... ...... 145ac8 c8281e",
+      "y8|...... ...... c8281e c8281e 145ac8 c8281e c8281e c8281e c8281e c8281e c8281e ...... ...... 145ac8 ...... ......",
+      "y9|...... ...... ...... ...... 145ac8 c8281e c8281e c8281e c8281e 145ac8 145ac8 ...... ...... 145ac8 ...... ......",
+      "y10|...... ...... ...... ...... ...... 145ac8 145ac8 ...... ...... ...... ...... 145ac8 145ac8 ...... ...... ......",
+      "y11|...... ...... ...... ...... ...... ...... ...... 145ac8 145ac8 145ac8 145ac8 ...... ...... 145ac8 145ac8 ......"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_flood",
+   "args": {
+    "x": 15,
+    "y": 0,
+    "color": [
+     90,
+     200,
+     60,
+     128
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 14,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_flood",
+   "args": {
+    "x": 15,
+    "y": 0,
+    "color": [
+     90,
+     200,
+     60,
+     128
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 0,
+     "recorded": false
+    }
+   }
+  },
+  {
+   "tool": "tex_flood",
+   "args": {
+    "x": 16,
+    "y": 0,
+    "color": [
+     90,
+     200,
+     60,
+     128
+    ]
+   },
+   "answer": {
+    "error": "Flood origin out of bounds: (16,0)"
+   }
+  },
+  {
+   "tool": "tex_flood",
+   "args": {
+    "x": 5,
+    "y": 5,
+    "color": [
+     1,
+     1,
+     1,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 55,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_flood",
+   "args": {
+    "y": 5,
+    "color": [
+     200,
+     40,
+     30,
+     255
+    ]
+   },
+   "answer": {
+    "error": "Missing required integer argument: x"
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 12,
+     "opaquePixels": 138,
+     "transparentPixels": 54,
+     "distinctColors": 4,
+     "legendSize": 4,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 12
+     },
+     "symmetry": {
+      "horizontal": 0.476,
+      "vertical": 0.523
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 255,
+       "hex": "#010101",
+       "name": "black",
+       "count": 55,
+       "percent": 39.9,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 40,
+       "percent": 29.0,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 90,
+       "g": 200,
+       "b": 60,
+       "a": 128,
+       "hex": "#5ac83c80",
+       "name": "translucent green",
+       "count": 31,
+       "percent": 22.5,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 12,
+       "percent": 8.7,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "CCCCCCCBBBBCCCCC",
+      "CCCCCCBAA..BBCCC",
+      "CCCCBAAAAAA..BCC",
+      "..DDBAAAAAA..BCC",
+      "BDDBAAAAAAAA..BC",
+      ".DDBAAAAAAAA..BC",
+      "BDDBAAAAAAAABBBB",
+      "..DBAAAAAAA...BD",
+      "..DDBAAAAAA..B..",
+      "....BAAAABB..B..",
+      ".....BB....BB...",
+      ".......BBBB..BB."
+     ],
+     "grid": "             111111\n   0123456789012345\n 0|CCCCCCCBBBBCCCCC\n 1|CCCCCCBAA..BBCCC\n 2|CCCCBAAAAAA..BCC\n 3|..DDBAAAAAA..BCC\n 4|BDDBAAAAAAAA..BC\n 5|.DDBAAAAAAAA..BC\n 6|BDDBAAAAAAAABBBB\n 7|..DBAAAAAAA...BD\n 8|..DDBAAAAAA..B..\n 9|....BAAAABB..B..\n10|.....BB....BB...\n11|.......BBBB..BB.\n"
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 12,
+     "opaquePixels": 115,
+     "transparentPixels": 77,
+     "distinctColors": 2,
+     "legendSize": 2,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 12
+     },
+     "symmetry": {
+      "horizontal": 0.405,
+      "vertical": 0.687
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 74,
+       "percent": 64.3,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 41,
+       "percent": 35.7,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "AA.....BBBB.....",
+      "..AAABBAA..BB...",
+      "..AABAAAAAA..B..",
+      "..AABAAAAAA..B..",
+      "BAABAAAAAAAA..B.",
+      ".AABAAAAAAAA..B.",
+      "BAABAAAAAAAABBBB",
+      "..ABAAAAAAA...BA",
+      "..AABAAAAAA..B..",
+      "....BAAAABB..B..",
+      ".....BB....BB...",
+      ".......BBBB..BB."
+     ],
+     "grid": "             111111\n   0123456789012345\n 0|AA.....BBBB.....\n 1|..AAABBAA..BB...\n 2|..AABAAAAAA..B..\n 3|..AABAAAAAA..B..\n 4|BAABAAAAAAAA..B.\n 5|.AABAAAAAAAA..B.\n 6|BAABAAAAAAAABBBB\n 7|..ABAAAAAAA...BA\n 8|..AABAAAAAA..B..\n 9|....BAAAABB..B..\n10|.....BB....BB...\n11|.......BBBB..BB.\n"
+    }
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "redo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": false
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 12,
+     "opaquePixels": 138,
+     "transparentPixels": 54,
+     "distinctColors": 4,
+     "legendSize": 4,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 12
+     },
+     "symmetry": {
+      "horizontal": 0.476,
+      "vertical": 0.523
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 255,
+       "hex": "#010101",
+       "name": "black",
+       "count": 55,
+       "percent": 39.9,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 40,
+       "percent": 29.0,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 90,
+       "g": 200,
+       "b": 60,
+       "a": 128,
+       "hex": "#5ac83c80",
+       "name": "translucent green",
+       "count": 31,
+       "percent": 22.5,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 12,
+       "percent": 8.7,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "CCCCCCCBBBBCCCCC",
+      "CCCCCCBAA..BBCCC",
+      "CCCCBAAAAAA..BCC",
+      "..DDBAAAAAA..BCC",
+      "BDDBAAAAAAAA..BC",
+      ".DDBAAAAAAAA..BC",
+      "BDDBAAAAAAAABBBB",
+      "..DBAAAAAAA...BD",
+      "..DDBAAAAAA..B..",
+      "....BAAAABB..B..",
+      ".....BB....BB...",
+      ".......BBBB..BB."
+     ],
+     "grid": "             111111\n   0123456789012345\n 0|CCCCCCCBBBBCCCCC\n 1|CCCCCCBAA..BBCCC\n 2|CCCCBAAAAAA..BCC\n 3|..DDBAAAAAA..BCC\n 4|BDDBAAAAAAAA..BC\n 5|.DDBAAAAAAAA..BC\n 6|BDDBAAAAAAAABBBB\n 7|..DBAAAAAAA...BD\n 8|..DDBAAAAAA..B..\n 9|....BAAAABB..B..\n10|.....BB....BB...\n11|.......BBBB..BB.\n"
+    }
+   }
+  },
+  {
+   "tool": "tex_set_selection",
+   "args": {
+    "rect": [
+     2,
+     3,
+     5,
+     4
+    ]
+   },
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": true,
+       "width": 16,
+       "height": 12,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "canvas": {
+      "width": 16,
+      "height": 12,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": true,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none",
+     "selection": [
+      2,
+      3,
+      5,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_set_selection",
+   "args": {
+    "rect": [
+     2,
+     3,
+     5
+    ]
+   },
+   "answer": {
+    "error": "rect must be [x,y,w,h] with positive w,h"
+   }
+  },
+  {
+   "tool": "tex_set_selection",
+   "args": {
+    "rect": [
+     2,
+     3,
+     0,
+     4
+    ]
+   },
+   "answer": {
+    "error": "rect must be [x,y,w,h] with positive w,h"
+   }
+  },
+  {
+   "tool": "tex_set_selection",
+   "args": {
+    "rect": [
+     2,
+     3,
+     "x",
+     4
+    ]
+   },
+   "answer": {
+    "error": "rect[2] is not a number"
+   }
+  },
+  {
+   "tool": "tex_fill",
+   "args": {
+    "color": [
+     7,
+     7,
+     7,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 20,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_flood",
+   "args": {
+    "x": 3,
+    "y": 4,
+    "color": [
+     8,
+     8,
+     8,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 20,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_flood",
+   "args": {
+    "x": 0,
+    "y": 0,
+    "color": [
+     8,
+     8,
+     8,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 0,
+     "recorded": false
+    }
+   }
+  },
+  {
+   "tool": "tex_set_pixels",
+   "args": {
+    "pixels": [
+     2,
+     3,
+     1,
+     1,
+     1,
+     255,
+     1,
+     3,
+     1,
+     1,
+     1,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 1,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_noise",
+   "args": {
+    "seed": 4
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 19,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 12,
+     "opaquePixels": 138,
+     "transparentPixels": 54,
+     "distinctColors": 14,
+     "legendSize": 14,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 12
+     },
+     "symmetry": {
+      "horizontal": 0.333,
+      "vertical": 0.36
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 255,
+       "hex": "#010101",
+       "name": "black",
+       "count": 44,
+       "percent": 31.9,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 36,
+       "percent": 26.1,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 90,
+       "g": 200,
+       "b": 60,
+       "a": 128,
+       "hex": "#5ac83c80",
+       "name": "translucent green",
+       "count": 31,
+       "percent": 22.5,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 0,
+       "g": 0,
+       "b": 0,
+       "a": 255,
+       "hex": "#000000",
+       "name": "black",
+       "count": 7,
+       "percent": 5.1,
+       "merged": 0
+      },
+      {
+       "glyph": "E",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 7,
+       "percent": 5.1,
+       "merged": 0
+      },
+      {
+       "glyph": "F",
+       "r": 7,
+       "g": 7,
+       "b": 7,
+       "a": 255,
+       "hex": "#070707",
+       "name": "black",
+       "count": 3,
+       "percent": 2.2,
+       "merged": 0
+      },
+      {
+       "glyph": "G",
+       "r": 41,
+       "g": 41,
+       "b": 41,
+       "a": 255,
+       "hex": "#292929",
+       "name": "dark gray",
+       "count": 3,
+       "percent": 2.2,
+       "merged": 0
+      },
+      {
+       "glyph": "H",
+       "r": 8,
+       "g": 8,
+       "b": 8,
+       "a": 255,
+       "hex": "#080808",
+       "name": "black",
+       "count": 1,
+       "percent": 0.7,
+       "merged": 0
+      },
+      {
+       "glyph": "I",
+       "r": 32,
+       "g": 32,
+       "b": 32,
+       "a": 255,
+       "hex": "#202020",
+       "name": "dark gray",
+       "count": 1,
+       "percent": 0.7,
+       "merged": 0
+      },
+      {
+       "glyph": "J",
+       "r": 36,
+       "g": 36,
+       "b": 36,
+       "a": 255,
+       "hex": "#242424",
+       "name": "dark gray",
+       "count": 1,
+       "percent": 0.7,
+       "merged": 0
+      },
+      {
+       "glyph": "K",
+       "r": 45,
+       "g": 45,
+       "b": 45,
+       "a": 255,
+       "hex": "#2d2d2d",
+       "name": "dark gray",
+       "count": 1,
+       "percent": 0.7,
+       "merged": 0
+      },
+      {
+       "glyph": "L",
+       "r": 46,
+       "g": 46,
+       "b": 46,
+       "a": 255,
+       "hex": "#2e2e2e",
+       "name": "dark gray",
+       "count": 1,
+       "percent": 0.7,
+       "merged": 0
+      },
+      {
+       "glyph": "M",
+       "r": 65,
+       "g": 65,
+       "b": 65,
+       "a": 255,
+       "hex": "#414141",
+       "name": "dark gray",
+       "count": 1,
+       "percent": 0.7,
+       "merged": 0
+      },
+      {
+       "glyph": "N",
+       "r": 76,
+       "g": 76,
+       "b": 76,
+       "a": 255,
+       "hex": "#4c4c4c",
+       "name": "dark gray",
+       "count": 1,
+       "percent": 0.7,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "CCCCCCCBBBBCCCCC",
+      "CCCCCCBAA..BBCCC",
+      "CCCCBAAAAAA..BCC",
+      "..IDDNDAAAA..BCC",
+      "BEHDGFDAAAAA..BC",
+      ".EFGMKDAAAAA..BC",
+      "BEGJFLDAAAAABBBB",
+      "..EBAAAAAAA...BE",
+      "..EEBAAAAAA..B..",
+      "....BAAAABB..B..",
+      ".....BB....BB...",
+      ".......BBBB..BB."
+     ],
+     "grid": "             111111\n   0123456789012345\n 0|CCCCCCCBBBBCCCCC\n 1|CCCCCCBAA..BBCCC\n 2|CCCCBAAAAAA..BCC\n 3|..IDDNDAAAA..BCC\n 4|BEHDGFDAAAAA..BC\n 5|.EFGMKDAAAAA..BC\n 6|BEGJFLDAAAAABBBB\n 7|..EBAAAAAAA...BE\n 8|..EEBAAAAAA..B..\n 9|....BAAAABB..B..\n10|.....BB....BB...\n11|.......BBBB..BB.\n"
+    }
+   }
+  },
+  {
+   "tool": "tex_set_selection",
+   "args": {},
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": true,
+       "width": 16,
+       "height": 12,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "canvas": {
+      "width": 16,
+      "height": 12,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": true,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {
+    "hex": true
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 12,
+     "opaquePixels": 138,
+     "transparentPixels": 54,
+     "distinctColors": 5,
+     "legendSize": 5,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 12
+     },
+     "symmetry": {
+      "horizontal": 0.333,
+      "vertical": 0.407
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 255,
+       "hex": "#010101",
+       "name": "black",
+       "count": 45,
+       "percent": 32.6,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 36,
+       "percent": 26.1,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 90,
+       "g": 200,
+       "b": 60,
+       "a": 128,
+       "hex": "#5ac83c80",
+       "name": "translucent green",
+       "count": 31,
+       "percent": 22.5,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 8,
+       "g": 8,
+       "b": 8,
+       "a": 255,
+       "hex": "#080808",
+       "name": "black",
+       "count": 19,
+       "percent": 13.8,
+       "merged": 0
+      },
+      {
+       "glyph": "E",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 7,
+       "percent": 5.1,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "CCCCCCCBBBBCCCCC",
+      "CCCCCCBAA..BBCCC",
+      "CCCCBAAAAAA..BCC",
+      "..ADDDDAAAA..BCC",
+      "BEDDDDDAAAAA..BC",
+      ".EDDDDDAAAAA..BC",
+      "BEDDDDDAAAAABBBB",
+      "..EBAAAAAAA...BE",
+      "..EEBAAAAAA..B..",
+      "....BAAAABB..B..",
+      ".....BB....BB...",
+      ".......BBBB..BB."
+     ],
+     "grid": "             111111\n   0123456789012345\n 0|CCCCCCCBBBBCCCCC\n 1|CCCCCCBAA..BBCCC\n 2|CCCCBAAAAAA..BCC\n 3|..ADDDDAAAA..BCC\n 4|BEDDDDDAAAAA..BC\n 5|.EDDDDDAAAAA..BC\n 6|BEDDDDDAAAAABBBB\n 7|..EBAAAAAAA...BE\n 8|..EEBAAAAAA..B..\n 9|....BAAAABB..B..\n10|.....BB....BB...\n11|.......BBBB..BB.\n",
+     "hexRows": [
+      "y0|5ac83c80 5ac83c80 5ac83c80 5ac83c80 5ac83c80 5ac83c80 5ac83c80 145ac8 145ac8 145ac8 145ac8 5ac83c80 5ac83c80 5ac83c80 5ac83c80 5ac83c80",
+      "y1|5ac83c80 5ac83c80 5ac83c80 5ac83c80 5ac83c80 5ac83c80 145ac8 010101 010101 ...... ...... 145ac8 145ac8 5ac83c80 5ac83c80 5ac83c80",
+      "y2|5ac83c80 5ac83c80 5ac83c80 5ac83c80 145ac8 010101 010101 010101 010101 010101 010101 ...... ...... 145ac8 5ac83c80 5ac83c80",
+      "y3|...... ...... 010101 080808 080808 080808 080808 010101 010101 010101 010101 ...... ...... 145ac8 5ac83c80 5ac83c80",
+      "y4|145ac8 c8281e 080808 080808 080808 080808 080808 010101 010101 010101 010101 010101 ...... ...... 145ac8 5ac83c80",
+      "y5|...... c8281e 080808 080808 080808 080808 080808 010101 010101 010101 010101 010101 ...... ...... 145ac8 5ac83c80",
+      "y6|145ac8 c8281e 080808 080808 080808 080808 080808 010101 010101 010101 010101 010101 145ac8 145ac8 145ac8 145ac8",
+      "y7|...... ...... c8281e 145ac8 010101 010101 010101 010101 010101 010101 010101 ...... ...... ...... 145ac8 c8281e",
+      "y8|...... ...... c8281e c8281e 145ac8 010101 010101 010101 010101 010101 010101 ...... ...... 145ac8 ...... ......",
+      "y9|...... ...... ...... ...... 145ac8 010101 010101 010101 010101 145ac8 145ac8 ...... ...... 145ac8 ...... ......",
+      "y10|...... ...... ...... ...... ...... 145ac8 145ac8 ...... ...... ...... ...... 145ac8 145ac8 ...... ...... ......",
+      "y11|...... ...... ...... ...... ...... ...... ...... 145ac8 145ac8 145ac8 145ac8 ...... ...... 145ac8 145ac8 ......"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_set_selection",
+   "args": {
+    "rect": [
+     -3,
+     -3,
+     6,
+     5
+    ]
+   },
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": true,
+       "width": 16,
+       "height": 12,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "canvas": {
+      "width": 16,
+      "height": 12,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": true,
+      "canRedo": true
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none",
+     "selection": [
+      -3,
+      -3,
+      6,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "tool": "tex_fill",
+   "args": {
+    "color": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 6,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_set_selection",
+   "args": {},
+   "answer": {
+    "value": {
+     "windowVisible": true,
+     "documents": [
+      {
+       "id": "t1",
+       "title": "Untitled-1",
+       "kind": "texture",
+       "dirty": true,
+       "width": 16,
+       "height": 12,
+       "active": true
+      }
+     ],
+     "activeDocument": "t1",
+     "faceRegionActive": false,
+     "faceMaterialId": -1,
+     "canvas": {
+      "width": 16,
+      "height": 12,
+      "layerCount": 1,
+      "activeLayerIndex": 0,
+      "activeLayerName": "Background",
+      "canUndo": true,
+      "canRedo": false
+     },
+     "currentTool": "Grabber",
+     "symmetry": "none"
+    }
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 12,
+     "opaquePixels": 132,
+     "transparentPixels": 60,
+     "distinctColors": 5,
+     "legendSize": 5,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 12
+     },
+     "symmetry": {
+      "horizontal": 0.262,
+      "vertical": 0.438
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 255,
+       "hex": "#010101",
+       "name": "black",
+       "count": 45,
+       "percent": 34.1,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 36,
+       "percent": 27.3,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 90,
+       "g": 200,
+       "b": 60,
+       "a": 128,
+       "hex": "#5ac83c80",
+       "name": "translucent green",
+       "count": 25,
+       "percent": 18.9,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 8,
+       "g": 8,
+       "b": 8,
+       "a": 255,
+       "hex": "#080808",
+       "name": "black",
+       "count": 19,
+       "percent": 14.4,
+       "merged": 0
+      },
+      {
+       "glyph": "E",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 7,
+       "percent": 5.3,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "...CCCCBBBBCCCCC",
+      "...CCCBAA..BBCCC",
+      "CCCCBAAAAAA..BCC",
+      "..ADDDDAAAA..BCC",
+      "BEDDDDDAAAAA..BC",
+      ".EDDDDDAAAAA..BC",
+      "BEDDDDDAAAAABBBB",
+      "..EBAAAAAAA...BE",
+      "..EEBAAAAAA..B..",
+      "....BAAAABB..B..",
+      ".....BB....BB...",
+      ".......BBBB..BB."
+     ],
+     "grid": "             111111\n   0123456789012345\n 0|...CCCCBBBBCCCCC\n 1|...CCCBAA..BBCCC\n 2|CCCCBAAAAAA..BCC\n 3|..ADDDDAAAA..BCC\n 4|BEDDDDDAAAAA..BC\n 5|.EDDDDDAAAAA..BC\n 6|BEDDDDDAAAAABBBB\n 7|..EBAAAAAAA...BE\n 8|..EEBAAAAAA..B..\n 9|....BAAAABB..B..\n10|.....BB....BB...\n11|.......BBBB..BB.\n"
+    }
+   }
+  },
+  {
+   "tool": "tex_outline",
+   "args": {},
+   "answer": {
+    "value": {
+     "pixelsChanged": 44,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {
+    "hex": true
+   },
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 12,
+     "opaquePixels": 176,
+     "transparentPixels": 16,
+     "distinctColors": 9,
+     "legendSize": 9,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 12
+     },
+     "symmetry": {
+      "horizontal": 0.255,
+      "vertical": 0.426
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 255,
+       "hex": "#010101",
+       "name": "black",
+       "count": 45,
+       "percent": 25.6,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 36,
+       "percent": 20.5,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 16,
+       "g": 40,
+       "b": 118,
+       "a": 255,
+       "hex": "#102876",
+       "name": "blue",
+       "count": 27,
+       "percent": 15.3,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 90,
+       "g": 200,
+       "b": 60,
+       "a": 128,
+       "hex": "#5ac83c80",
+       "name": "translucent green",
+       "count": 25,
+       "percent": 14.2,
+       "merged": 0
+      },
+      {
+       "glyph": "E",
+       "r": 8,
+       "g": 8,
+       "b": 8,
+       "a": 255,
+       "hex": "#080808",
+       "name": "black",
+       "count": 19,
+       "percent": 10.8,
+       "merged": 0
+      },
+      {
+       "glyph": "F",
+       "r": 8,
+       "g": 6,
+       "b": 22,
+       "a": 255,
+       "hex": "#080616",
+       "name": "black",
+       "count": 8,
+       "percent": 4.5,
+       "merged": 0
+      },
+      {
+       "glyph": "G",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 7,
+       "percent": 4.0,
+       "merged": 0
+      },
+      {
+       "glyph": "H",
+       "r": 92,
+       "g": 21,
+       "b": 36,
+       "a": 255,
+       "hex": "#5c1524",
+       "name": "dark red",
+       "count": 5,
+       "percent": 2.8,
+       "merged": 0
+      },
+      {
+       "glyph": "I",
+       "r": 46,
+       "g": 82,
+       "b": 51,
+       "a": 255,
+       "hex": "#2e5233",
+       "name": "muted green",
+       "count": 4,
+       "percent": 2.3,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "..IDDDDBBBBDDDDD",
+      "IIIDDDBAAFCBBDDD",
+      "DDDDBAAAAAAFCBDD",
+      "CFAEEEEAAAAFCBDD",
+      "BGEEEEEAAAAAFCBD",
+      "HGEEEEEAAAAAFCBD",
+      "BGEEEEEAAAAABBBB",
+      "CHGBAAAAAAAFCCBG",
+      ".HGGBAAAAAAFCBCH",
+      "..HCBAAAABBCCBC.",
+      "....CBBCCCCBBCC.",
+      ".....CCBBBBCCBBC"
+     ],
+     "grid": "             111111\n   0123456789012345\n 0|..IDDDDBBBBDDDDD\n 1|IIIDDDBAAFCBBDDD\n 2|DDDDBAAAAAAFCBDD\n 3|CFAEEEEAAAAFCBDD\n 4|BGEEEEEAAAAAFCBD\n 5|HGEEEEEAAAAAFCBD\n 6|BGEEEEEAAAAABBBB\n 7|CHGBAAAAAAAFCCBG\n 8|.HGGBAAAAAAFCBCH\n 9|..HCBAAAABBCCBC.\n10|....CBBCCCCBBCC.\n11|.....CCBBBBCCBBC\n",
+     "hexRows": [
+      "y0|...... ...... 2e5233 5ac83c80 5ac83c80 5ac83c80 5ac83c80 145ac8 145ac8 145ac8 145ac8 5ac83c80 5ac83c80 5ac83c80 5ac83c80 5ac83c80",
+      "y1|2e5233 2e5233 2e5233 5ac83c80 5ac83c80 5ac83c80 145ac8 010101 010101 080616 102876 145ac8 145ac8 5ac83c80 5ac83c80 5ac83c80",
+      "y2|5ac83c80 5ac83c80 5ac83c80 5ac83c80 145ac8 010101 010101 010101 010101 010101 010101 080616 102876 145ac8 5ac83c80 5ac83c80",
+      "y3|102876 080616 010101 080808 080808 080808 080808 010101 010101 010101 010101 080616 102876 145ac8 5ac83c80 5ac83c80",
+      "y4|145ac8 c8281e 080808 080808 080808 080808 080808 010101 010101 010101 010101 010101 080616 102876 145ac8 5ac83c80",
+      "y5|5c1524 c8281e 080808 080808 080808 080808 080808 010101 010101 010101 010101 010101 080616 102876 145ac8 5ac83c80",
+      "y6|145ac8 c8281e 080808 080808 080808 080808 080808 010101 010101 010101 010101 010101 145ac8 145ac8 145ac8 145ac8",
+      "y7|102876 5c1524 c8281e 145ac8 010101 010101 010101 010101 010101 010101 010101 080616 102876 102876 145ac8 c8281e",
+      "y8|...... 5c1524 c8281e c8281e 145ac8 010101 010101 010101 010101 010101 010101 080616 102876 145ac8 102876 5c1524",
+      "y9|...... ...... 5c1524 102876 145ac8 010101 010101 010101 010101 145ac8 145ac8 102876 102876 145ac8 102876 ......",
+      "y10|...... ...... ...... ...... 102876 145ac8 145ac8 102876 102876 102876 102876 145ac8 145ac8 102876 102876 ......",
+      "y11|...... ...... ...... ...... ...... 102876 102876 145ac8 145ac8 145ac8 145ac8 102876 102876 145ac8 145ac8 102876"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "tex_outline",
+   "args": {
+    "inside": true
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 68,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "undo",
+   "args": {
+    "domain": "texture"
+   },
+   "answer": {
+    "value": true
+   }
+  },
+  {
+   "tool": "tex_outline",
+   "args": {
+    "color": [
+     200,
+     40,
+     30,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 44,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_outline",
+   "args": {
+    "inside": true,
+    "color": [
+     20,
+     90,
+     200,
+     255
+    ]
+   },
+   "answer": {
+    "value": {
+     "pixelsChanged": 34,
+     "recorded": true
+    }
+   }
+  },
+  {
+   "tool": "tex_outline",
+   "args": {
+    "color": [
+     1,
+     2
+    ]
+   },
+   "answer": {
+    "error": "Missing required [r,g,b,a] argument: color"
+   }
+  },
+  {
+   "tool": "tex_outline",
+   "args": {
+    "color": "red"
+   },
+   "answer": {
+    "error": "Missing required [r,g,b,a] argument: color"
+   }
+  },
+  {
+   "tool": "tex_describe",
+   "args": {},
+   "answer": {
+    "value": {
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 12,
+     "opaquePixels": 176,
+     "transparentPixels": 16,
+     "distinctColors": 5,
+     "legendSize": 5,
+     "opaqueBounds": {
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 12
+     },
+     "symmetry": {
+      "horizontal": 0.394,
+      "vertical": 0.596
+     },
+     "orphanPixels": 0,
+     "orphanSample": [],
+     "legend": [
+      {
+       "glyph": "A",
+       "r": 20,
+       "g": 90,
+       "b": 200,
+       "a": 255,
+       "hex": "#145ac8",
+       "name": "blue",
+       "count": 70,
+       "percent": 39.8,
+       "merged": 0
+      },
+      {
+       "glyph": "B",
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 255,
+       "hex": "#010101",
+       "name": "black",
+       "count": 45,
+       "percent": 25.6,
+       "merged": 0
+      },
+      {
+       "glyph": "C",
+       "r": 200,
+       "g": 40,
+       "b": 30,
+       "a": 255,
+       "hex": "#c8281e",
+       "name": "red",
+       "count": 32,
+       "percent": 18.2,
+       "merged": 0
+      },
+      {
+       "glyph": "D",
+       "r": 8,
+       "g": 8,
+       "b": 8,
+       "a": 255,
+       "hex": "#080808",
+       "name": "black",
+       "count": 19,
+       "percent": 10.8,
+       "merged": 0
+      },
+      {
+       "glyph": "E",
+       "r": 90,
+       "g": 200,
+       "b": 60,
+       "a": 128,
+       "hex": "#5ac83c80",
+       "name": "translucent green",
+       "count": 10,
+       "percent": 5.7,
+       "merged": 0
+      }
+     ],
+     "rows": [
+      "..AAAAAAAAAAAAAA",
+      "AACEEEABBCCAAEEA",
+      "AEEEABBBBBBCCAEA",
+      "ACBDDDDBBBBCCAEA",
+      "ACDDDDDBBBBBCCAA",
+      "ACDDDDDBBBBBCCAA",
+      "ACDDDDDBBBBBAAAA",
+      "ACCABBBBBBBCCCAA",
+      ".ACCABBBBBBCCACA",
+      "..AAABBBBAACCAA.",
+      "....AAACCCCAACA.",
+      ".....AAAAAAAAAAA"
+     ],
+     "grid": "             111111\n   0123456789012345\n 0|..AAAAAAAAAAAAAA\n 1|AACEEEABBCCAAEEA\n 2|AEEEABBBBBBCCAEA\n 3|ACBDDDDBBBBCCAEA\n 4|ACDDDDDBBBBBCCAA\n 5|ACDDDDDBBBBBCCAA\n 6|ACDDDDDBBBBBAAAA\n 7|ACCABBBBBBBCCCAA\n 8|.ACCABBBBBBCCACA\n 9|..AAABBBBAACCAA.\n10|....AAACCCCAACA.\n11|.....AAAAAAAAAAA\n"
+    }
+   }
+  }
+ ]
+}

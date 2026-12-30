@@ -1,5 +1,6 @@
 #include "app/editor.hpp"
 
+#include "app/agent/agents.hpp"
 #include "app/cards.hpp"
 #include "app/ui.hpp"
 #include "app/uidoc/ui_thumbnails.hpp"
@@ -231,9 +232,11 @@ Editor::Editor(const AppPaths& paths, const std::vector<fs::path>& plugins, Wind
         });
     };
     workspaces_.on_change = [this] { session_changed(); };
+    agents_ = std::make_unique<Agents>(*this);
 }
 
 Editor::~Editor() {
+    agents_.reset();
     if (home_icon_) glDeleteTextures(1, &home_icon_);
     if (logo_) glDeleteTextures(1, &logo_);
     targets_.on_change = nullptr;
@@ -252,7 +255,7 @@ void Editor::register_core() {
         known_.themes.add(kCoreId, Theme::from_json(*parse_json(*embedded_file(std::string("/themes/") + id + ".json"))));
     }
     ProjectTemplate blank;
-    blank.id = "blank";
+    blank.id = "blank-template";
     blank.name = "Blank Template";
     blank.description = "Start with a blank project. Access all Open Mason tools and create whatever you need.";
     blank.facts = {{"Tools", "All"}};
@@ -423,12 +426,14 @@ void Editor::register_core() {
     for (const auto& [id, title, workspace] : std::initializer_list<std::array<const char*, 3>>{
              {"texture.open", "Texture Editor", TextureWorkspace::kId},
              {"animation.open", "Animation Editor", AnimationWorkspace::kId},
+             {"scripting.open", "Scripting Editor", ""},  // a window, not a workspace
              {"ui.open_editor", "UI Editor", UiWorkspace::kId},
              {"particles.open", "Particle Editor", FxWorkspace::kId},
              {"character.open", "Character Editor", CharacterWorkspace::kId},
              {"graph.open", "Animation Graph Editor", GraphWorkspace::kId},
              {"viewer.open", "Viewer", Viewer::kId}}) {
         command("Tools", id, title, "", [this, workspace] {
+            if (!*workspace) return agents_->show_scripting();
             in_hub_ = false;
             workspaces_.open(workspace);
             if (workspace == std::string_view(TextureWorkspace::kId)) textures_->ensure();
@@ -846,6 +851,7 @@ void Editor::title() {
 }
 
 void Editor::draw(float seconds) {
+    agents_->begin_frame();
     title();
     const bool popup = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
     const WorkspaceInfo* const in_use = in_hub_ || assets_->in_front() ? nullptr : workspaces_.registry().find(workspaces_.in_use());
@@ -960,6 +966,7 @@ void Editor::draw_view_menu() {
     PanelState& shown = models_->shown();
     if (item("Project Browser", nullptr, shown.browser)) shown.browser ^= true;
     if (item("Model Properties", nullptr, shown.properties)) shown.properties ^= true;
+    if (item("Assistant", nullptr, models_->shows_assistant())) models_->shows_assistant() ^= true;
     if (item("Rigging", nullptr, models_->shows_rigging())) models_->shows_rigging() ^= true;
     SceneViewer::Shown& scene = models_->scenes().shown();
     if (item("Scene Viewer", nullptr, scene.viewer)) scene.viewer ^= true;
@@ -1098,6 +1105,7 @@ void Editor::draw_dialogs() {
     browser_.draw_dialogs();
     import_.draw();
     draw_about();
+    agents_->draw();
 }
 
 // What it says is the Java editor's.

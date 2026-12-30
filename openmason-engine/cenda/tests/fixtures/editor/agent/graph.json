@@ -1,0 +1,2462 @@
+{
+ "calls": [
+  {
+   "tool": "animgraph_get",
+   "args": {},
+   "answer": {
+    "error": "no animation graph is open: animgraph_new or animgraph_open first"
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": []
+   },
+   "answer": {
+    "error": "no animation graph is open: animgraph_new or animgraph_open first"
+   }
+  },
+  {
+   "tool": "animgraph_undo",
+   "args": {},
+   "answer": {
+    "error": "no animation graph is open: animgraph_new or animgraph_open first"
+   }
+  },
+  {
+   "tool": "animgraph_preview",
+   "args": {},
+   "answer": {
+    "error": "no animation graph is open: animgraph_new or animgraph_open first"
+   }
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {},
+   "answer": {
+    "error": "no animation graph is open: animgraph_new or animgraph_open first"
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_save",
+   "args": {},
+   "answer": {
+    "error": "no animation graph is open: animgraph_new or animgraph_open first"
+   }
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: path"
+   }
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "nope"
+   },
+   "answer": {
+    "error": "no_such_file: nope"
+   }
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "{home}/projects/T/Graphs/broken.omanimgraph"
+   },
+   "answer": {
+    "error": "broken.omanimgraph: .omanimgraph: not valid JSON (unexpected end of data at byte 1)"
+   }
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "{home}/projects/T/Models/goblin.omo"
+   },
+   "answer": {
+    "error": "goblin.omo: .omanimgraph: not valid JSON (unexpected character, expected a JSON value at byte 0)"
+   },
+   "why": "Java stumbles over bytes that are no text"
+  },
+  {
+   "tool": "char_open",
+   "args": {
+    "model": "{home}/projects/T/Models/goblin.omo"
+   },
+   "answer": {
+    "value": {
+     "name": "goblin",
+     "model": "{home}/projects/T/Models/goblin.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 37,
+     "bones": 16,
+     "mapped": 0,
+     "unmappedRequired": [
+      "hips",
+      "spine",
+      "head",
+      "upper_arm_l",
+      "lower_arm_l",
+      "hand_l",
+      "upper_arm_r",
+      "lower_arm_r",
+      "hand_r",
+      "upper_leg_l",
+      "lower_leg_l",
+      "foot_l",
+      "upper_leg_r",
+      "lower_leg_r",
+      "foot_r"
+     ],
+     "dirty": false,
+     "undo": "",
+     "redo": ""
+    }
+   }
+  },
+  {
+   "tool": "char_auto_map",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "profile": "humanoid",
+     "facing": "-z",
+     "mapped": 15,
+     "matches": [
+      {
+       "joint": "hips",
+       "confidence": 1.0,
+       "role": "hips"
+      },
+      {
+       "joint": "spine",
+       "confidence": 1.0,
+       "role": "spine"
+      },
+      {
+       "joint": "neck",
+       "confidence": 0.8,
+       "role": "head"
+      },
+      {
+       "joint": "shoulder_l",
+       "confidence": 0.8,
+       "role": "upper_arm_l"
+      },
+      {
+       "joint": "elbow_l",
+       "confidence": 0.9,
+       "role": "lower_arm_l"
+      },
+      {
+       "joint": "wrist_l",
+       "confidence": 0.9,
+       "role": "hand_l"
+      },
+      {
+       "joint": "shoulder_r",
+       "confidence": 0.8,
+       "role": "upper_arm_r"
+      },
+      {
+       "joint": "elbow_r",
+       "confidence": 0.9,
+       "role": "lower_arm_r"
+      },
+      {
+       "joint": "wrist_r",
+       "confidence": 0.9,
+       "role": "hand_r"
+      },
+      {
+       "joint": "hip_l",
+       "confidence": 0.7,
+       "role": "upper_leg_l"
+      },
+      {
+       "joint": "knee_l",
+       "confidence": 0.9,
+       "role": "lower_leg_l"
+      },
+      {
+       "joint": "ankle_l",
+       "confidence": 0.9,
+       "role": "foot_l"
+      },
+      {
+       "joint": "hip_r",
+       "confidence": 0.7,
+       "role": "upper_leg_r"
+      },
+      {
+       "joint": "knee_r",
+       "confidence": 0.9,
+       "role": "lower_leg_r"
+      },
+      {
+       "joint": "ankle_r",
+       "confidence": 0.9,
+       "role": "foot_r"
+      }
+     ],
+     "notes": [
+      {
+       "subject": "-z",
+       "severity": "info",
+       "code": "facing",
+       "message": "facing -z: from the direction of 2 foot joint(s)"
+      },
+      {
+       "subject": "head",
+       "severity": "info",
+       "code": "promoted",
+       "message": "joint neck maps to required role head instead of optional neck"
+      },
+      {
+       "subject": "upper_arm_l",
+       "severity": "info",
+       "code": "promoted",
+       "message": "joint shoulder_l maps to required role upper_arm_l instead of optional shoulder_l"
+      },
+      {
+       "subject": "upper_arm_r",
+       "severity": "info",
+       "code": "promoted",
+       "message": "joint shoulder_r maps to required role upper_arm_r instead of optional shoulder_r"
+      }
+     ],
+     "unmappedRequired": [],
+     "errors": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "char_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Characters/goblin.omchar",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "char_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_new",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "graph",
+     "nodes": 0,
+     "errors": 2,
+     "valid": false,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "",
+     "profile": "",
+     "root": "",
+     "nodes": [],
+     "machines": {},
+     "parameters": [],
+     "slots": [],
+     "masks": [],
+     "targets": [],
+     "modifiers": 0,
+     "problems": [
+      {
+       "severity": "error",
+       "node": "",
+       "subject": "nodes",
+       "message": "the graph has no nodes"
+      },
+      {
+       "severity": "error",
+       "node": "",
+       "subject": "root",
+       "message": "no output node"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {
+    "section": "json"
+   },
+   "answer": {
+    "value": {
+     "format": "omanimgraph",
+     "version": "1.1",
+     "parameters": [],
+     "slots": [],
+     "root": "",
+     "nodes": []
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {
+    "section": "problems"
+   },
+   "answer": {
+    "value": [
+     {
+      "severity": "error",
+      "node": "",
+      "subject": "nodes",
+      "message": "the graph has no nodes"
+     },
+     {
+      "severity": "error",
+      "node": "",
+      "subject": "root",
+      "message": "no output node"
+     }
+    ]
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {
+    "section": "other"
+   },
+   "answer": {
+    "error": "section: view, json or problems"
+   }
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_new",
+   "args": {
+    "name": "Walk",
+    "profile": "quadruped"
+   },
+   "answer": {
+    "value": {
+     "name": "Walk",
+     "nodes": 0,
+     "errors": 2,
+     "valid": false,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {
+    "section": "json"
+   },
+   "answer": {
+    "value": {
+     "format": "omanimgraph",
+     "version": "1.1",
+     "name": "Walk",
+     "profile": "quadruped",
+     "parameters": [],
+     "slots": [],
+     "root": "",
+     "nodes": []
+    }
+   }
+  },
+  {
+   "tool": "animgraph_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "valid": false,
+     "errors": 2,
+     "warnings": 0,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_undo",
+   "args": {
+    "redo": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "valid": false,
+     "errors": 2,
+     "warnings": 0,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_preview",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "slots": {},
+     "embeddedClips": [],
+     "bound": {},
+     "problem": "the graph has errors (see Problems)"
+    }
+   }
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {},
+   "answer": {
+    "value": {
+     "time": 0.0,
+     "problem": "the graph has errors (see Problems)"
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "headless": true
+   },
+   "answer": {
+    "value": {
+     "problem": "the graph has errors (see Problems)"
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_new",
+   "args": {
+    "name": "Loco",
+    "profile": "humanoid",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "Loco",
+     "nodes": 0,
+     "errors": 2,
+     "valid": false,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {},
+   "answer": {
+    "error": "ops must be an array"
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": {
+     "op": "param"
+    }
+   },
+   "answer": {
+    "error": "ops must be an array"
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": []
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [],
+     "valid": false,
+     "errors": 2,
+     "warnings": 0,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "dance"
+     }
+    ]
+   },
+   "answer": {
+    "error": "ops[0] (dance): unknown op (graph, param, slot, mask, node, link, unlink, state, transition, sample, section, position, layout, editor)"
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "param",
+      "name": "speed",
+      "type": "float"
+     },
+     {
+      "op": "param"
+     }
+    ]
+   },
+   "answer": {
+    "error": "ops[1] (param): missing \"name\""
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Loco",
+     "profile": "humanoid",
+     "root": "",
+     "nodes": [],
+     "machines": {},
+     "parameters": [],
+     "slots": [],
+     "masks": [],
+     "targets": [],
+     "modifiers": 0,
+     "problems": [
+      {
+       "severity": "error",
+       "node": "",
+       "subject": "nodes",
+       "message": "the graph has no nodes"
+      },
+      {
+       "severity": "error",
+       "node": "",
+       "subject": "root",
+       "message": "no output node"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "param",
+      "name": "speed",
+      "type": "float"
+     },
+     {
+      "op": "param",
+      "name": "grounded",
+      "type": "bool"
+     },
+     {
+      "op": "param",
+      "name": "mood",
+      "type": "int"
+     },
+     {
+      "op": "param",
+      "name": "jump",
+      "type": "trigger"
+     },
+     {
+      "op": "param",
+      "name": "aim",
+      "type": "vec2"
+     },
+     {
+      "op": "slot",
+      "name": "idle"
+     },
+     {
+      "op": "slot",
+      "name": "walk"
+     },
+     {
+      "op": "slot",
+      "name": "leap"
+     }
+    ],
+    "label": "Inputs"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "parameter speed added",
+      "parameter grounded added",
+      "parameter mood added",
+      "parameter jump added",
+      "parameter aim added",
+      "slot idle added",
+      "slot walk added",
+      "slot leap added"
+     ],
+     "valid": false,
+     "errors": 2,
+     "warnings": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "node",
+      "id": "idle",
+      "type": "clip",
+      "slot": "idle"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "node idle added"
+     ],
+     "valid": true,
+     "errors": 0,
+     "warnings": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "node",
+      "id": "walk",
+      "type": "clip",
+      "slot": "walk"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "node walk added"
+     ],
+     "valid": true,
+     "errors": 0,
+     "warnings": 1,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "node",
+      "id": "leap",
+      "type": "clip",
+      "slot": "leap"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "node leap added"
+     ],
+     "valid": true,
+     "errors": 0,
+     "warnings": 2,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "undone": "edit graph",
+     "valid": true,
+     "errors": 0,
+     "warnings": 1,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_undo",
+   "args": {
+    "redo": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "redone": "edit graph",
+     "valid": true,
+     "errors": 0,
+     "warnings": 2,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_undo",
+   "args": {
+    "redo": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "valid": true,
+     "errors": 0,
+     "warnings": 2,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "node",
+      "id": "move",
+      "type": "blend1d",
+      "param": "speed"
+     },
+     {
+      "op": "link",
+      "parent": "move",
+      "child": "idle"
+     },
+     {
+      "op": "link",
+      "parent": "move",
+      "child": "walk"
+     },
+     {
+      "op": "sample",
+      "node": "move",
+      "index": 1,
+      "value": 1.5
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "node move added",
+      "linked idle -> move append",
+      "linked walk -> move append",
+      "sample 1 of move set"
+     ],
+     "valid": false,
+     "errors": 1,
+     "warnings": 3,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "node",
+      "id": "sm",
+      "type": "stateMachine"
+     },
+     {
+      "op": "state",
+      "machine": "sm",
+      "name": "ground",
+      "node": "move",
+      "entry": true
+     },
+     {
+      "op": "state",
+      "machine": "sm",
+      "name": "leap",
+      "node": "leap"
+     },
+     {
+      "op": "transition",
+      "machine": "sm",
+      "from": "ground",
+      "to": "leap",
+      "conditions": [
+       {
+        "param": "jump"
+       }
+      ],
+      "priority": 2,
+      "blend": 0.1
+     },
+     {
+      "op": "transition",
+      "machine": "sm",
+      "from": "leap",
+      "to": "ground",
+      "blend": 0.2,
+      "exitTime": 0.85
+     },
+     {
+      "op": "graph",
+      "root": "sm"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "node sm added",
+      "state ground set",
+      "state leap set",
+      "transition 0 set",
+      "transition 1 set",
+      "graph updated"
+     ],
+     "valid": true,
+     "errors": 0,
+     "warnings": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "layout"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "placed 7"
+     ],
+     "valid": true,
+     "errors": 0,
+     "warnings": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Loco",
+     "profile": "humanoid",
+     "root": "sm",
+     "nodes": [
+      {
+       "id": "idle",
+       "type": "clip",
+       "title": "clip idle",
+       "x": -560.0,
+       "y": -60.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "walk",
+       "type": "clip",
+       "title": "clip walk",
+       "x": -560.0,
+       "y": 60.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "leap",
+       "type": "clip",
+       "title": "clip leap",
+       "x": -280.0,
+       "y": 60.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "move",
+       "type": "blend1d",
+       "title": "blend speed",
+       "x": -280.0,
+       "y": -60.0,
+       "placed": true,
+       "inputs": [
+        {
+         "at": "sample:0",
+         "label": "0.00",
+         "child": "idle"
+        },
+        {
+         "at": "sample:1",
+         "label": "1.50",
+         "child": "walk"
+        }
+       ],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "sm",
+       "type": "stateMachine",
+       "title": "state machine (2)",
+       "x": 0.0,
+       "y": 0.0,
+       "placed": true,
+       "inputs": [
+        {
+         "at": "state:ground",
+         "label": "ground",
+         "child": "move"
+        },
+        {
+         "at": "state:leap",
+         "label": "leap",
+         "child": "leap"
+        }
+       ],
+       "errors": 0,
+       "warnings": 0
+      }
+     ],
+     "machines": {
+      "sm": {
+       "entry": "ground",
+       "states": [
+        {
+         "name": "ground",
+         "node": "move",
+         "conduit": false,
+         "x": -160.0,
+         "y": 0.0
+        },
+        {
+         "name": "leap",
+         "node": "leap",
+         "conduit": false,
+         "x": 160.0,
+         "y": 0.0
+        }
+       ],
+       "transitions": [
+        {
+         "index": 0,
+         "from": "ground",
+         "to": "leap",
+         "label": "jump",
+         "priority": 2
+        },
+        {
+         "index": 1,
+         "from": "leap",
+         "to": "ground",
+         "label": "exit 0.85",
+         "priority": 0
+        }
+       ]
+      }
+     },
+     "parameters": [
+      {
+       "name": "speed",
+       "type": "float"
+      },
+      {
+       "name": "grounded",
+       "type": "bool"
+      },
+      {
+       "name": "mood",
+       "type": "int"
+      },
+      {
+       "name": "jump",
+       "type": "trigger"
+      },
+      {
+       "name": "aim",
+       "type": "vec2"
+      }
+     ],
+     "slots": [
+      "idle",
+      "walk",
+      "leap"
+     ],
+     "masks": [],
+     "targets": [],
+     "modifiers": 0,
+     "problems": []
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {
+    "section": "problems"
+   },
+   "answer": {
+    "value": []
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {
+    "section": "json"
+   },
+   "answer": {
+    "value": {
+     "format": "omanimgraph",
+     "version": "1.1",
+     "name": "Loco",
+     "profile": "humanoid",
+     "parameters": [
+      {
+       "name": "speed",
+       "type": "float"
+      },
+      {
+       "name": "grounded",
+       "type": "bool"
+      },
+      {
+       "name": "mood",
+       "type": "int"
+      },
+      {
+       "name": "jump",
+       "type": "trigger"
+      },
+      {
+       "name": "aim",
+       "type": "vec2"
+      }
+     ],
+     "slots": [
+      "idle",
+      "walk",
+      "leap"
+     ],
+     "root": "sm",
+     "nodes": [
+      {
+       "id": "idle",
+       "type": "clip",
+       "slot": "idle"
+      },
+      {
+       "id": "walk",
+       "type": "clip",
+       "slot": "walk"
+      },
+      {
+       "id": "leap",
+       "type": "clip",
+       "slot": "leap"
+      },
+      {
+       "id": "move",
+       "type": "blend1d",
+       "param": "speed",
+       "samples": [
+        {
+         "node": "idle",
+         "value": 0.0
+        },
+        {
+         "node": "walk",
+         "value": 1.5
+        }
+       ]
+      },
+      {
+       "id": "sm",
+       "type": "stateMachine",
+       "entry": "ground",
+       "states": [
+        {
+         "name": "ground",
+         "node": "move"
+        },
+        {
+         "name": "leap",
+         "node": "leap"
+        }
+       ],
+       "transitions": [
+        {
+         "from": "ground",
+         "to": "leap",
+         "conditions": [
+          {
+           "param": "jump"
+          }
+         ],
+         "priority": 2,
+         "blend": 0.1,
+         "mode": "inertialize"
+        },
+        {
+         "from": "leap",
+         "to": "ground",
+         "blend": 0.2,
+         "mode": "inertialize",
+         "exitTime": 0.85
+        }
+       ]
+      }
+     ],
+     "editor": {
+      "nodes": {
+       "idle": [
+        -560.0,
+        -60.0
+       ],
+       "leap": [
+        -280.0,
+        60.0
+       ],
+       "move": [
+        -280.0,
+        -60.0
+       ],
+       "sm": [
+        0.0,
+        0.0
+       ],
+       "walk": [
+        -560.0,
+        60.0
+       ]
+      },
+      "states": {
+       "sm": {
+        "ground": [
+         -160.0,
+         0.0
+        ],
+        "leap": [
+         160.0,
+         0.0
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "animgraph_preview",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "slots": {},
+     "embeddedClips": [],
+     "bound": {},
+     "problem": "no preview character"
+    }
+   }
+  },
+  {
+   "tool": "animgraph_preview",
+   "args": {
+    "character": "nope.omchar"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "character": "nope.omchar",
+     "slots": {},
+     "embeddedClips": [],
+     "bound": {},
+     "problem": "character nope.omchar: cannot be read"
+    }
+   },
+   "why": "Java says the path twice"
+  },
+  {
+   "tool": "animgraph_preview",
+   "args": {
+    "character": "Models/note.txt"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "character": "Models/note.txt",
+     "slots": {},
+     "embeddedClips": [],
+     "bound": {},
+     "problem": "character Models/note.txt: cannot read note.txt (readable: .omo, .sbe, .sbo)"
+    }
+   },
+   "why": "the C++ editor characterizes .omo and the containers of plugins; .glb, .gltf and .obj are imported first"
+  },
+  {
+   "tool": "animgraph_preview",
+   "args": {
+    "character": "Models/SB_Goblin.sbe",
+    "slots": {
+     "idle": "model:Idle",
+     "walk": "model:Walking"
+    }
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "character": "Models/SB_Goblin.sbe",
+     "slots": {
+      "idle": "model:Idle",
+      "walk": "model:Walking"
+     },
+     "embeddedClips": [
+      "Idle",
+      "Walking",
+      "Stab",
+      "Smash",
+      "DrawBow",
+      "ReleaseBow"
+     ],
+     "bound": {
+      "leap": -1,
+      "walk": 0,
+      "idle": 0
+     }
+    }
+   },
+   "ignore": [
+    "embeddedClips.*"
+   ]
+  },
+  {
+   "tool": "animgraph_preview",
+   "args": {
+    "slots": {
+     "leap": "model:Nope"
+    }
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "character": "Models/SB_Goblin.sbe",
+     "slots": {
+      "leap": "model:Nope",
+      "walk": "model:Walking",
+      "idle": "model:Idle"
+     },
+     "embeddedClips": [
+      "Idle",
+      "Walking",
+      "Stab",
+      "Smash",
+      "DrawBow",
+      "ReleaseBow"
+     ],
+     "bound": {
+      "leap": -1,
+      "walk": 0,
+      "idle": 0
+     }
+    }
+   },
+   "ignore": [
+    "embeddedClips.*"
+   ]
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {},
+   "answer": {
+    "value": {
+     "time": 0.01667,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": true,
+       "influence": 1.0,
+       "time": 0.01667,
+       "bound": true,
+       "progress": 0.00833
+      },
+      {
+       "id": "walk",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "leap",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": false,
+       "progress": 0.0
+      },
+      {
+       "id": "move",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.00833,
+       "weights": [
+        1.0,
+        0.0
+       ]
+      },
+      {
+       "id": "sm",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.00833,
+       "weights": [
+        1.0,
+        0.0
+       ],
+       "state": "ground",
+       "blend": 1.0
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "frames": 0
+   },
+   "answer": {
+    "value": {
+     "time": 0.01667,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": true,
+       "influence": 1.0,
+       "time": 0.01667,
+       "bound": true,
+       "progress": 0.00833
+      },
+      {
+       "id": "walk",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "leap",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": false,
+       "progress": 0.0
+      },
+      {
+       "id": "move",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.00833,
+       "weights": [
+        1.0,
+        0.0
+       ]
+      },
+      {
+       "id": "sm",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.00833,
+       "weights": [
+        1.0,
+        0.0
+       ],
+       "state": "ground",
+       "blend": 1.0
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "params": {
+     "speed": 0.75
+    },
+    "frames": 10,
+    "dt": 0.02,
+    "restart": true
+   },
+   "answer": {
+    "value": {
+     "time": 0.2,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": true,
+       "influence": 0.5,
+       "time": 0.2,
+       "bound": true,
+       "progress": 0.1
+      },
+      {
+       "id": "walk",
+       "active": true,
+       "influence": 0.5,
+       "time": 0.08,
+       "bound": true,
+       "progress": 0.1
+      },
+      {
+       "id": "leap",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": false,
+       "progress": 0.0
+      },
+      {
+       "id": "move",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.1,
+       "weights": [
+        0.5,
+        0.5
+       ]
+      },
+      {
+       "id": "sm",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.1,
+       "weights": [
+        1.0,
+        0.0
+       ],
+       "state": "ground",
+       "blend": 1.0
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_preview",
+   "args": {
+    "character": "Characters/goblin.omchar",
+    "slots": {
+     "walk": "file:Clips/Walking.omanim",
+     "idle": "file:Clips/Idle.omanim",
+     "leap": "file:Clips/none.omanim"
+    }
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "character": "Characters/goblin.omchar",
+     "slots": {
+      "leap": "file:Clips/none.omanim",
+      "walk": "file:Clips/Walking.omanim",
+      "idle": "file:Clips/Idle.omanim"
+     },
+     "embeddedClips": [],
+     "bound": {
+      "leap": -1,
+      "walk": 0,
+      "idle": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "animgraph_preview",
+   "args": {
+    "slots": {
+     "leap": "file:Clips/Stab.omanim"
+    }
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "character": "Characters/goblin.omchar",
+     "slots": {
+      "leap": "file:Clips/Stab.omanim",
+      "walk": "file:Clips/Walking.omanim",
+      "idle": "file:Clips/Idle.omanim"
+     },
+     "embeddedClips": [],
+     "bound": {
+      "leap": 0,
+      "walk": 0,
+      "idle": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "restart": true,
+    "frames": 1
+   },
+   "answer": {
+    "value": {
+     "time": 0.01667,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": true,
+       "influence": 0.5,
+       "time": 0.01667,
+       "bound": true,
+       "progress": 0.00833
+      },
+      {
+       "id": "walk",
+       "active": true,
+       "influence": 0.5,
+       "time": 0.00667,
+       "bound": true,
+       "progress": 0.00833
+      },
+      {
+       "id": "leap",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "move",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.00833,
+       "weights": [
+        0.5,
+        0.5
+       ]
+      },
+      {
+       "id": "sm",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.00833,
+       "weights": [
+        1.0,
+        0.0
+       ],
+       "state": "ground",
+       "blend": 1.0
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "params": {
+     "speed": 1.2,
+     "grounded": true,
+     "mood": 2,
+     "aim": [
+      0.5,
+      -0.5
+     ]
+    },
+    "frames": 30
+   },
+   "answer": {
+    "value": {
+     "time": 0.51667,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": true,
+       "influence": 0.2,
+       "time": 1.26667,
+       "bound": true,
+       "progress": 0.63333
+      },
+      {
+       "id": "walk",
+       "active": true,
+       "influence": 0.8,
+       "time": 0.50667,
+       "bound": true,
+       "progress": 0.63333
+      },
+      {
+       "id": "leap",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "move",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.63333,
+       "weights": [
+        0.2,
+        0.8
+       ]
+      },
+      {
+       "id": "sm",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.63333,
+       "weights": [
+        1.0,
+        0.0
+       ],
+       "state": "ground",
+       "blend": 1.0
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "triggers": [
+     "jump"
+    ],
+    "frames": 3,
+    "dt": 0.03
+   },
+   "answer": {
+    "value": {
+     "time": 0.60667,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": false,
+       "influence": 0.0,
+       "time": 1.26667,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "walk",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.50667,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "leap",
+       "active": true,
+       "influence": 1.0,
+       "time": 0.09,
+       "bound": true,
+       "progress": 0.15
+      },
+      {
+       "id": "move",
+       "active": false,
+       "influence": 0.0,
+       "progress": 0.0,
+       "weights": [
+        0.2,
+        0.8
+       ]
+      },
+      {
+       "id": "sm",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.15,
+       "weights": [
+        0.0,
+        1.0
+       ],
+       "state": "leap",
+       "blend": 1.0
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "headless": true,
+    "frames": 33,
+    "triggers": [
+     "jump",
+     "nope",
+     "speed"
+    ]
+   },
+   "answer": {
+    "value": {
+     "time": 0.55,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": true,
+       "influence": 0.2,
+       "time": 0.08333,
+       "bound": true,
+       "progress": 0.04167
+      },
+      {
+       "id": "walk",
+       "active": true,
+       "influence": 0.8,
+       "time": 0.03333,
+       "bound": true,
+       "progress": 0.04167
+      },
+      {
+       "id": "leap",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.51667,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "move",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.04167,
+       "weights": [
+        0.2,
+        0.8
+       ]
+      },
+      {
+       "id": "sm",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.04167,
+       "weights": [
+        1.0,
+        0.0
+       ],
+       "state": "ground",
+       "blend": 1.0
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {},
+   "answer": {
+    "value": {
+     "time": 0.62333,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": false,
+       "influence": 0.0,
+       "time": 1.26667,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "walk",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.50667,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "leap",
+       "active": true,
+       "influence": 1.0,
+       "time": 0.10667,
+       "bound": true,
+       "progress": 0.17778
+      },
+      {
+       "id": "move",
+       "active": false,
+       "influence": 0.0,
+       "progress": 0.0,
+       "weights": [
+        0.2,
+        0.8
+       ]
+      },
+      {
+       "id": "sm",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.17778,
+       "weights": [
+        0.0,
+        1.0
+       ],
+       "state": "leap",
+       "blend": 1.0
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "frames": 0
+   },
+   "answer": {
+    "value": {
+     "time": 0.62333,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": false,
+       "influence": 0.0,
+       "time": 1.26667,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "walk",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.50667,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "leap",
+       "active": true,
+       "influence": 1.0,
+       "time": 0.10667,
+       "bound": true,
+       "progress": 0.17778
+      },
+      {
+       "id": "move",
+       "active": false,
+       "influence": 0.0,
+       "progress": 0.0,
+       "weights": [
+        0.2,
+        0.8
+       ]
+      },
+      {
+       "id": "sm",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.17778,
+       "weights": [
+        0.0,
+        1.0
+       ],
+       "state": "leap",
+       "blend": 1.0
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "restart": true,
+    "triggers": [
+     "jump"
+    ],
+    "frames": 40
+   },
+   "answer": {
+    "value": {
+     "time": 0.66667,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": true,
+       "influence": 0.2,
+       "time": 0.375,
+       "bound": true,
+       "progress": 0.1875
+      },
+      {
+       "id": "walk",
+       "active": true,
+       "influence": 0.8,
+       "time": 0.15,
+       "bound": true,
+       "progress": 0.1875
+      },
+      {
+       "id": "leap",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.51667,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "move",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.1875,
+       "weights": [
+        0.2,
+        0.8
+       ]
+      },
+      {
+       "id": "sm",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.1875,
+       "weights": [
+        1.0,
+        0.0
+       ],
+       "state": "ground",
+       "blend": 1.0
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "params": {
+     "nope": 1
+    }
+   },
+   "answer": {
+    "error": "unknown parameter nope"
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "params": {
+     "jump": true
+    }
+   },
+   "answer": {
+    "error": "parameter jump is a trigger: list it in triggers"
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "frames": -1
+   },
+   "answer": {
+    "error": "frames must be 0..100000"
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "frames": 100001
+   },
+   "answer": {
+    "error": "frames must be 0..100000"
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "dt": 2
+   },
+   "answer": {
+    "error": "dt must be in [0, 1]"
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "dt": -0.1
+   },
+   "answer": {
+    "error": "dt must be in [0, 1]"
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "params": {
+     "speed": "0.3",
+     "mood": 2.7,
+     "grounded": 1
+    }
+   },
+   "answer": {
+    "value": {
+     "time": 0.68333,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": true,
+       "influence": 0.8,
+       "time": 0.39167,
+       "bound": true,
+       "progress": 0.19583
+      },
+      {
+       "id": "walk",
+       "active": true,
+       "influence": 0.2,
+       "time": 0.15667,
+       "bound": true,
+       "progress": 0.19583
+      },
+      {
+       "id": "leap",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.51667,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "move",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.19583,
+       "weights": [
+        0.8,
+        0.2
+       ]
+      },
+      {
+       "id": "sm",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.19583,
+       "weights": [
+        1.0,
+        0.0
+       ],
+       "state": "ground",
+       "blend": 1.0
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "params": 5,
+    "triggers": "jump",
+    "frames": 2.9
+   },
+   "answer": {
+    "value": {
+     "time": 0.71667,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.39167,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "walk",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.15667,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "leap",
+       "active": true,
+       "influence": 1.0,
+       "time": 0.03333,
+       "bound": true,
+       "progress": 0.05556
+      },
+      {
+       "id": "move",
+       "active": false,
+       "influence": 0.0,
+       "progress": 0.0,
+       "weights": [
+        0.8,
+        0.2
+       ]
+      },
+      {
+       "id": "sm",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.05556,
+       "weights": [
+        0.0,
+        1.0
+       ],
+       "state": "leap",
+       "blend": 1.0
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_preview",
+   "args": {
+    "slots": {
+     "leap": null,
+     "idle": ""
+    }
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "character": "Characters/goblin.omchar",
+     "slots": {
+      "walk": "file:Clips/Walking.omanim"
+     },
+     "embeddedClips": [],
+     "bound": {
+      "leap": -1,
+      "walk": 0,
+      "idle": -1
+     }
+    }
+   }
+  },
+  {
+   "tool": "animgraph_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "undone": "preview setup",
+     "valid": true,
+     "errors": 0,
+     "warnings": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_preview",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "character": "Characters/goblin.omchar",
+     "slots": {
+      "leap": "file:Clips/Stab.omanim",
+      "walk": "file:Clips/Walking.omanim",
+      "idle": "file:Clips/Idle.omanim"
+     },
+     "embeddedClips": [],
+     "bound": {
+      "leap": 0,
+      "walk": 0,
+      "idle": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "param",
+      "name": "speed",
+      "rename": "pace"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "parameter speed renamed pace"
+     ],
+     "valid": true,
+     "errors": 0,
+     "warnings": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "node",
+      "id": "leap",
+      "remove": true
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "node leap removed"
+     ],
+     "valid": false,
+     "errors": 1,
+     "warnings": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {
+    "section": "problems"
+   },
+   "answer": {
+    "value": [
+     {
+      "severity": "error",
+      "node": "sm",
+      "subject": "state:leap",
+      "message": "nothing connected"
+     }
+    ]
+   }
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {},
+   "answer": {
+    "value": {
+     "time": 0.71667,
+     "problem": "the graph has errors (see Problems)"
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "headless": true
+   },
+   "answer": {
+    "value": {
+     "problem": "the graph has errors (see Problems)"
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_preview",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "character": "Characters/goblin.omchar",
+     "slots": {
+      "leap": "file:Clips/Stab.omanim",
+      "walk": "file:Clips/Walking.omanim",
+      "idle": "file:Clips/Idle.omanim"
+     },
+     "embeddedClips": [],
+     "bound": {},
+     "problem": "the graph has errors (see Problems)"
+    }
+   }
+  },
+  {
+   "tool": "animgraph_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "undone": "edit graph",
+     "valid": true,
+     "errors": 0,
+     "warnings": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "undone": "edit graph",
+     "valid": true,
+     "errors": 0,
+     "warnings": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {},
+   "answer": {
+    "error": "'Loco' has unsaved changes: animgraph_save it, or pass discard:true"
+   }
+  },
+  {
+   "tool": "animgraph_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/AnimGraphs/Loco.omanimgraph",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {},
+   "answer": {
+    "error": "no animation graph is open: animgraph_new or animgraph_open first"
+   }
+  }
+ ]
+}

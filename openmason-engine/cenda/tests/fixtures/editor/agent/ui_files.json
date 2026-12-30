@@ -1,0 +1,1456 @@
+{
+ "calls": [
+  {
+   "tool": "ui_new",
+   "args": {
+    "id": "demo:ui/screens/none"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/none",
+     "title": "none",
+     "kind": "screen",
+     "origin": "new",
+     "active": true,
+     "dirty": true,
+     "selection": []
+    }
+   }
+  },
+  {
+   "tool": "ui_save",
+   "args": {},
+   "answer": {
+    "error": "No project is open, so the document has no convention path: pass path (exports:<name>.omui) or prompt:true"
+   }
+  },
+  {
+   "tool": "ui_save_as",
+   "args": {},
+   "answer": {
+    "error": "ui_save_as needs path (e.g. project:UI/menus/pause_v2) or prompt:true; ui_save saves to the document's own file"
+   }
+  },
+  {
+   "tool": "ui_save_as",
+   "args": {
+    "path": "exports:none"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/none",
+     "title": "none",
+     "kind": "screen",
+     "file": "{home}/.openmason/exports/none.omui",
+     "origin": "new",
+     "active": true,
+     "dirty": false,
+     "selection": [],
+     "message": "Saved {home}/.openmason/exports/none.omui",
+     "saved": "{home}/.openmason/exports/none.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_import_sbui",
+   "args": {
+    "path": "exports:none.omui"
+   },
+   "answer": {
+    "error": "Importing writes into the project: open a project first"
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {
+    "path": "exports:none"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "path": "{home}/.openmason/exports/none.sbui",
+     "mode": "shared",
+     "report": "{home}/.openmason/exports/none.report.json",
+     "hostCheck": {
+      "gameWouldOpen": true
+     },
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {
+    "deploy": true
+   },
+   "answer": {
+    "value": {
+     "screen": "none",
+     "hostCheck": {
+      "gameWouldOpen": true
+     },
+     "ok": true,
+     "written": [
+      "ui/content/UI/demo/ui/screens/none.omui"
+     ],
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_close",
+   "args": {
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": "demo:ui/screens/none",
+     "open": 0
+    }
+   }
+  },
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "project:in/broken.omui"
+   },
+   "answer": {
+    "error": "Cannot open broken.omui: Cannot open OMUI archive: ERROR NOT_AN_ARCHIVE: Not a ZIP archive"
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "project:in/broken.sbui"
+   },
+   "answer": {
+    "error": "Cannot open broken.sbui: Cannot open SBUI archive: ERROR NOT_AN_ARCHIVE: Not a ZIP archive"
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "project:in/none.omui"
+   },
+   "answer": {
+    "error": "no_such_file: project:in/none.omui"
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "/etc/hostname"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /etc/hostname is not inside any root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports)"
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {},
+   "answer": {
+    "error": "Missing required string argument: path"
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "project:FX/dot.png"
+   },
+   "answer": {
+    "error": "Cannot open dot.png: Cannot open OMUI archive: ERROR NOT_AN_ARCHIVE: Not a ZIP archive"
+   }
+  },
+  {
+   "tool": "ui_new",
+   "args": {
+    "id": "demo:ui/screens/menu",
+    "template": "menu_screen",
+    "name": "Menu"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "title": "Menu",
+     "kind": "screen",
+     "origin": "new",
+     "active": true,
+     "dirty": true,
+     "selection": [],
+     "saveTarget": "UI/demo/ui/screens/menu.omui"
+    }
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "add_dependency",
+      "path": "UI/demo/art/leaf.png"
+     },
+     {
+      "op": "add_dependency",
+      "path": "UI/demo/art/names.omt"
+     },
+     {
+      "op": "create",
+      "type": "Image",
+      "name": "pic",
+      "props": {
+       "src": "demo:art/leaf"
+      }
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "ops": 3,
+     "changed": true,
+     "step": "Agent: 3 edits",
+     "selection": [
+      "image"
+     ],
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "add_dependency",
+      "path": "UI/demo/art/names.omt"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "ops": 1,
+     "changed": false,
+     "selection": [
+      "image"
+     ],
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_tree",
+   "args": {},
+   "answer": {
+    "value": {
+     "key": "root",
+     "type": "Box",
+     "name": "root",
+     "children": [
+      {
+       "key": "panel",
+       "type": "Box",
+       "name": "panel",
+       "classes": [
+        "panel"
+       ],
+       "children": [
+        {
+         "key": "title",
+         "type": "Label",
+         "name": "title",
+         "classes": [
+          "title"
+         ]
+        },
+        {
+         "key": "play",
+         "type": "Button",
+         "name": "play",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "play_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "settings",
+         "type": "Button",
+         "name": "settings",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "settings_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "quit",
+         "type": "Button",
+         "name": "quit",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "quit_label",
+           "type": "Label"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "key": "image",
+       "type": "Image",
+       "name": "pic"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_diagnostics",
+   "args": {},
+   "answer": {
+    "value": {
+     "count": 1,
+     "findings": [
+      {
+       "severity": "warning",
+       "source": "runtime",
+       "element": "image",
+       "message": "Image has no property src",
+       "detail": "UNKNOWN_PROPERTY"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "put_sprite_sheet",
+      "texture": "demo:art/names",
+      "sprites": [
+       {
+        "name": "a",
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+       },
+       {
+        "name": "b",
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 8,
+        "slice": {
+         "left": 2,
+         "top": 2,
+         "right": 2,
+         "bottom": 2
+        }
+       }
+      ],
+      "skins": [
+       {
+        "name": "btn",
+        "normal": "a",
+        "hover": "b"
+       }
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "ops": 1,
+     "changed": true,
+     "step": "Agent: put_sprite_sheet",
+     "selection": [
+      "image"
+     ],
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_sprite_sheets",
+   "args": {},
+   "answer": {
+    "value": {
+     "sheets": [
+      {
+       "id": "demo:art/names_sprites",
+       "mode": "shared",
+       "texture": "demo:art/names",
+       "width": 24,
+       "height": 16,
+       "sprites": [
+        {
+         "name": "a",
+         "x": 0,
+         "y": 0,
+         "w": 8,
+         "h": 8
+        },
+        {
+         "name": "b",
+         "x": 8,
+         "y": 0,
+         "w": 8,
+         "h": 8,
+         "slice": {
+          "left": 2,
+          "top": 2,
+          "right": 2,
+          "bottom": 2
+         }
+        }
+       ],
+       "skins": [
+        {
+         "name": "btn",
+         "normal": "a",
+         "hover": "b"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "put_sprite_sheet",
+      "texture": "demo:art/names",
+      "sprites": [
+       {
+        "name": "a",
+        "x": 0,
+        "y": 0,
+        "w": 800,
+        "h": 8
+       }
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "op 0 (put_sprite_sheet) failed: Not a sprite sheet: /skins/0/hover: Skin 'btn' names no sprite 'b'. The document is unchanged. (nothing was applied)"
+   }
+  },
+  {
+   "tool": "ui_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "undone": "Agent: put_sprite_sheet",
+     "dirty": true,
+     "undo": "Agent: 3 edits",
+     "redo": "Agent: put_sprite_sheet"
+    }
+   }
+  },
+  {
+   "tool": "ui_redo",
+   "args": {},
+   "answer": {
+    "value": {
+     "redone": "Agent: put_sprite_sheet",
+     "dirty": true,
+     "undo": "Agent: put_sprite_sheet"
+    }
+   }
+  },
+  {
+   "tool": "ui_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "title": "Menu",
+     "kind": "screen",
+     "file": "UI/demo/ui/screens/menu.omui",
+     "origin": "new",
+     "active": true,
+     "dirty": false,
+     "undo": "Agent: put_sprite_sheet",
+     "selection": [
+      "image"
+     ],
+     "message": "Saved UI/demo/ui/screens/menu.omui",
+     "saved": "{home}/projects/T/UI/demo/ui/screens/menu.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "title": "Menu",
+     "kind": "screen",
+     "file": "UI/demo/ui/screens/menu.omui",
+     "origin": "new",
+     "active": true,
+     "dirty": false,
+     "undo": "Agent: put_sprite_sheet",
+     "selection": [
+      "image"
+     ],
+     "message": "Saved UI/demo/ui/screens/menu.omui",
+     "saved": "{home}/projects/T/UI/demo/ui/screens/menu.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_documents",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "doc": "demo:ui/screens/menu",
+      "title": "Menu",
+      "kind": "screen",
+      "file": "UI/demo/ui/screens/menu.omui",
+      "origin": "new",
+      "active": true,
+      "dirty": false,
+      "undo": "Agent: put_sprite_sheet",
+      "selection": [
+       "image"
+      ],
+      "message": "Saved UI/demo/ui/screens/menu.omui"
+     }
+    ]
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "path": "{home}/projects/T/Exports/UI/menu.sbui",
+     "mode": "shared",
+     "report": "{home}/projects/T/Exports/UI/menu.report.json",
+     "diagnostics": [],
+     "hostCheck": {
+      "gameWouldOpen": true
+     },
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {
+    "mode": "nope"
+   },
+   "answer": {
+    "error": "Unknown mode 'nope'. Valid: shared, collect_all."
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {
+    "mode": "collect_all",
+    "path": "project:Exports/UI/all"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "path": "{home}/projects/T/Exports/UI/all.sbui",
+     "mode": "collect_all",
+     "report": "{home}/projects/T/Exports/UI/all.report.json",
+     "diagnostics": [],
+     "hostCheck": {
+      "gameWouldOpen": true
+     },
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {
+    "path": "a.zip"
+   },
+   "answer": {
+    "error": "wrong_extension: a.zip must end in .sbui for a sbui write"
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {
+    "path": "/tmp/a.sbui"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /tmp/a.sbui is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "ui_save_as",
+   "args": {
+    "path": "project:other/menu2"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "title": "Menu",
+     "kind": "screen",
+     "file": "other/menu2.omui",
+     "origin": "new",
+     "active": true,
+     "dirty": false,
+     "undo": "Agent: put_sprite_sheet",
+     "selection": [
+      "image"
+     ],
+     "message": "Saved other/menu2.omui",
+     "saved": "{home}/projects/T/other/menu2.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_documents",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "doc": "demo:ui/screens/menu",
+      "title": "Menu",
+      "kind": "screen",
+      "file": "other/menu2.omui",
+      "origin": "new",
+      "active": true,
+      "dirty": false,
+      "undo": "Agent: put_sprite_sheet",
+      "selection": [
+       "image"
+      ],
+      "message": "Saved other/menu2.omui"
+     }
+    ]
+   },
+   "ignore": [
+    "*selection"
+   ]
+  },
+  {
+   "tool": "ui_save_as",
+   "args": {
+    "path": "a.png"
+   },
+   "answer": {
+    "error": "wrong_extension: a.png must end in .omui for a omui write"
+   }
+  },
+  {
+   "tool": "ui_save_as",
+   "args": {
+    "path": "/tmp/x.omui"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /tmp/x.omui is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "set_prop",
+      "keys": "title",
+      "prop": "text",
+      "value": "Changed"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "ops": 1,
+     "changed": true,
+     "step": "Agent: set_prop",
+     "selection": [
+      "image"
+     ],
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "title": "Menu",
+     "kind": "screen",
+     "file": "other/menu2.omui",
+     "origin": "new",
+     "active": true,
+     "dirty": false,
+     "undo": "Agent: set_prop",
+     "selection": [
+      "image"
+     ],
+     "message": "Saved other/menu2.omui",
+     "saved": "{home}/projects/T/other/menu2.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "UI/demo/ui/screens/menu.omui"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "title": "Menu",
+     "kind": "screen",
+     "file": "UI/demo/ui/screens/menu.omui",
+     "origin": "file",
+     "active": true,
+     "dirty": false,
+     "selection": []
+    }
+   }
+  },
+  {
+   "tool": "ui_documents",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "doc": "demo:ui/screens/menu",
+      "title": "Menu",
+      "kind": "screen",
+      "file": "other/menu2.omui",
+      "origin": "new",
+      "active": false,
+      "dirty": false,
+      "undo": "Agent: set_prop",
+      "selection": [
+       "image"
+      ],
+      "message": "Saved other/menu2.omui"
+     },
+     {
+      "doc": "demo:ui/screens/menu",
+      "title": "Menu",
+      "kind": "screen",
+      "file": "UI/demo/ui/screens/menu.omui",
+      "origin": "file",
+      "active": true,
+      "dirty": false,
+      "selection": []
+     }
+    ]
+   },
+   "ignore": [
+    "*selection"
+   ]
+  },
+  {
+   "tool": "ui_export",
+   "args": {
+    "doc": "menu.omui",
+    "deploy": true,
+    "path": "x"
+   },
+   "answer": {
+    "error": "deploy writes to the game target's own layout: drop path"
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {
+    "doc": "menu.omui",
+    "deploy": true
+   },
+   "answer": {
+    "value": {
+     "screen": "menu",
+     "hostCheck": {
+      "gameWouldOpen": true
+     },
+     "ok": true,
+     "written": [
+      "ui/content/UI/demo/ui/screens/menu.omui",
+      "ui/content/UI/demo/art/leaf.png",
+      "ui/content/UI/demo/art/names.omt",
+      "ui/content/UI/demo/art/names_sprites.sprites.json"
+     ],
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {
+    "doc": "menu.omui",
+    "deploy": true
+   },
+   "answer": {
+    "value": {
+     "screen": "menu",
+     "hostCheck": {
+      "gameWouldOpen": true
+     },
+     "ok": true,
+     "inPlace": true,
+     "written": [],
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "project:UI/stonebreak/ui/scripted_pause.omui"
+   },
+   "answer": {
+    "value": {
+     "doc": "stonebreak:ui/samples/scripted_pause",
+     "title": "stonebreak:ui/samples/scripted_pause",
+     "kind": "screen",
+     "file": "UI/stonebreak/ui/scripted_pause.omui",
+     "origin": "file",
+     "active": true,
+     "dirty": false,
+     "selection": []
+    }
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "path": "{home}/projects/T/Exports/UI/scripted_pause.sbui",
+     "mode": "shared",
+     "report": "{home}/projects/T/Exports/UI/scripted_pause.report.json",
+     "hostCheck": {
+      "gameWouldOpen": true
+     },
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {
+    "deploy": true
+   },
+   "answer": {
+    "value": {
+     "screen": "scripted_pause",
+     "hostCheck": {
+      "gameWouldOpen": true
+     },
+     "ok": true,
+     "written": [
+      "ui/content/UI/stonebreak/ui/samples/scripted_pause.omui"
+     ],
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {
+    "deploy": true,
+    "mode": "collect-all"
+   },
+   "answer": {
+    "value": {
+     "screen": "scripted_pause",
+     "hostCheck": {
+      "gameWouldOpen": true
+     },
+     "ok": true,
+     "inPlace": true,
+     "written": [],
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "project:UI/stonebreak/ui/pause_menu.omui"
+   },
+   "answer": {
+    "value": {
+     "doc": "stonebreak:ui/pause_menu",
+     "title": "Pause Menu",
+     "kind": "screen",
+     "file": "UI/stonebreak/ui/pause_menu.omui",
+     "origin": "file",
+     "active": true,
+     "dirty": false,
+     "selection": []
+    }
+   }
+  },
+  {
+   "tool": "ui_export",
+   "args": {
+    "deploy": true
+   },
+   "answer": {
+    "error": "Behavior graphs have errors; fix them before exporting: ERROR GRAPH_INVALID graphs/behaviors.graph.json#/functions/0/nodes/2: behaviors#fn:log_click/print: UNKNOWN_LUA_FUNCTION: no annotated Lua function 'noop' in module stonebreak:ui/scripts/common (a callable function is exported and has a ---@ signature); ERROR GRAPH_INVALID graphs/behaviors.graph.json#/functions/0/nodes/2: behaviors#fn:log_click/print.label: BROKEN_LINK: lua:call has no input 'label'; ERROR GRAPH_INVALID graphs/behaviors.graph.json#/functions/0/nodes/2: behaviors#fn:log_click/print.exec: BROKEN_LINK: lua:call has no input 'exec'; ERROR GRAPH_INVALID graphs/behaviors.graph.json#/functions/0/nodes/2: behaviors#fn:log_click/print.then: BROKEN_LINK: lua:call has no output 'then'"
+   },
+   "why": "Java begins with the name of a class"
+  },
+  {
+   "tool": "ui_export",
+   "args": {
+    "deploy": true,
+    "overwrite": true
+   },
+   "answer": {
+    "error": "Behavior graphs have errors; fix them before exporting: ERROR GRAPH_INVALID graphs/behaviors.graph.json#/functions/0/nodes/2: behaviors#fn:log_click/print: UNKNOWN_LUA_FUNCTION: no annotated Lua function 'noop' in module stonebreak:ui/scripts/common (a callable function is exported and has a ---@ signature); ERROR GRAPH_INVALID graphs/behaviors.graph.json#/functions/0/nodes/2: behaviors#fn:log_click/print.label: BROKEN_LINK: lua:call has no input 'label'; ERROR GRAPH_INVALID graphs/behaviors.graph.json#/functions/0/nodes/2: behaviors#fn:log_click/print.exec: BROKEN_LINK: lua:call has no input 'exec'; ERROR GRAPH_INVALID graphs/behaviors.graph.json#/functions/0/nodes/2: behaviors#fn:log_click/print.then: BROKEN_LINK: lua:call has no output 'then'"
+   },
+   "why": "Java begins with the name of a class"
+  },
+  {
+   "tool": "ui_export",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": false,
+     "status": "failed",
+     "path": "{home}/projects/T/Exports/UI/pause_menu.sbui",
+     "reason": "write_failed",
+     "message": "Export blocked: behaviors#fn:log_click/print: UNKNOWN_LUA_FUNCTION: no annotated Lua function 'noop' in module stonebreak:ui/scripts/common (a callable function is exported and has a ---@ signature)\n- behaviors#fn:log_click/print: UNKNOWN_LUA_FUNCTION: no annotated Lua function 'noop' in module stonebreak:ui/scripts/common (a callable function is exported and has a ---@ signature)\n- behaviors#fn:log_click/print.label: BROKEN_LINK: lua:call has no input 'label'\n- behaviors#fn:log_click/print.exec: BROKEN_LINK: lua:call has no input 'exec'\n- behaviors#fn:log_click/print.then: BROKEN_LINK: lua:call has no output 'then'"
+    }
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "project:in/pause_menu.sbui"
+   },
+   "answer": {
+    "value": {
+     "doc": "stonebreak:ui/pause_menu",
+     "title": "Pause Menu",
+     "kind": "screen",
+     "origin": "sbui_copy",
+     "active": true,
+     "dirty": true,
+     "selection": [],
+     "saveTarget": "UI/stonebreak/ui/pause_menu.omui"
+    }
+   }
+  },
+  {
+   "tool": "ui_documents",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "doc": "demo:ui/screens/menu",
+      "title": "Menu",
+      "kind": "screen",
+      "file": "other/menu2.omui",
+      "origin": "new",
+      "active": false,
+      "dirty": false,
+      "undo": "Agent: set_prop",
+      "selection": [
+       "image"
+      ],
+      "message": "Saved other/menu2.omui"
+     },
+     {
+      "doc": "demo:ui/screens/menu",
+      "title": "Menu",
+      "kind": "screen",
+      "file": "UI/demo/ui/screens/menu.omui",
+      "origin": "file",
+      "active": false,
+      "dirty": false,
+      "selection": []
+     },
+     {
+      "doc": "stonebreak:ui/samples/scripted_pause",
+      "title": "stonebreak:ui/samples/scripted_pause",
+      "kind": "screen",
+      "file": "UI/stonebreak/ui/scripted_pause.omui",
+      "origin": "file",
+      "active": false,
+      "dirty": false,
+      "selection": []
+     },
+     {
+      "doc": "stonebreak:ui/pause_menu",
+      "title": "Pause Menu",
+      "kind": "screen",
+      "file": "UI/stonebreak/ui/pause_menu.omui",
+      "origin": "file",
+      "active": false,
+      "dirty": false,
+      "selection": []
+     },
+     {
+      "doc": "stonebreak:ui/pause_menu",
+      "title": "Pause Menu",
+      "kind": "screen",
+      "origin": "sbui_copy",
+      "active": true,
+      "dirty": true,
+      "selection": [],
+      "saveTarget": "UI/stonebreak/ui/pause_menu.omui"
+     }
+    ]
+   },
+   "ignore": [
+    "*selection"
+   ]
+  },
+  {
+   "tool": "ui_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "doc": "stonebreak:ui/pause_menu",
+     "title": "Pause Menu",
+     "kind": "screen",
+     "file": "UI/stonebreak/ui/pause_menu.omui",
+     "origin": "sbui_copy",
+     "active": true,
+     "dirty": false,
+     "selection": [
+      "resume"
+     ],
+     "message": "Saved UI/stonebreak/ui/pause_menu.omui",
+     "saved": "{home}/projects/T/UI/stonebreak/ui/pause_menu.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": "stonebreak:ui/pause_menu",
+     "open": 4
+    }
+   }
+  },
+  {
+   "tool": "ui_import_sbui",
+   "args": {
+    "path": "project:in/pause_menu.sbui"
+   },
+   "answer": {
+    "value": {
+     "doc": "stonebreak:ui/pause_menu",
+     "title": "Pause Menu",
+     "kind": "screen",
+     "file": "UI/stonebreak/ui/pause_menu_2.omui",
+     "origin": "file",
+     "active": true,
+     "dirty": false,
+     "selection": []
+    }
+   },
+   "ignore": [
+    "*selection"
+   ]
+  },
+  {
+   "tool": "ui_import_sbui",
+   "args": {
+    "path": "project:in/pause_menu.sbui"
+   },
+   "answer": {
+    "value": {
+     "doc": "stonebreak:ui/pause_menu",
+     "title": "Pause Menu",
+     "kind": "screen",
+     "file": "UI/stonebreak/ui/pause_menu_3.omui",
+     "origin": "file",
+     "active": true,
+     "dirty": false,
+     "selection": []
+    }
+   },
+   "ignore": [
+    "*selection"
+   ]
+  },
+  {
+   "tool": "ui_import_sbui",
+   "args": {
+    "path": "project:in/broken.sbui"
+   },
+   "answer": {
+    "error": "Cannot open SBUI archive: ERROR NOT_AN_ARCHIVE: Not a ZIP archive"
+   },
+   "why": "Java begins with the name of a class"
+  },
+  {
+   "tool": "ui_import_sbui",
+   "args": {
+    "path": "project:in/no.sbui"
+   },
+   "answer": {
+    "error": "no_such_file: project:in/no.sbui"
+   }
+  },
+  {
+   "tool": "ui_import_sbui",
+   "args": {
+    "path": "project:FX/dot.png"
+   },
+   "answer": {
+    "error": "Cannot open SBUI archive: ERROR NOT_AN_ARCHIVE: Not a ZIP archive"
+   },
+   "why": "Java begins with the name of a class"
+  },
+  {
+   "tool": "ui_documents",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "doc": "demo:ui/screens/menu",
+      "title": "Menu",
+      "kind": "screen",
+      "file": "other/menu2.omui",
+      "origin": "new",
+      "active": false,
+      "dirty": false,
+      "undo": "Agent: set_prop",
+      "selection": [
+       "image"
+      ],
+      "message": "Saved other/menu2.omui"
+     },
+     {
+      "doc": "demo:ui/screens/menu",
+      "title": "Menu",
+      "kind": "screen",
+      "file": "UI/demo/ui/screens/menu.omui",
+      "origin": "file",
+      "active": false,
+      "dirty": false,
+      "selection": []
+     },
+     {
+      "doc": "stonebreak:ui/samples/scripted_pause",
+      "title": "stonebreak:ui/samples/scripted_pause",
+      "kind": "screen",
+      "file": "UI/stonebreak/ui/scripted_pause.omui",
+      "origin": "file",
+      "active": false,
+      "dirty": false,
+      "selection": []
+     },
+     {
+      "doc": "stonebreak:ui/pause_menu",
+      "title": "Pause Menu",
+      "kind": "screen",
+      "file": "UI/stonebreak/ui/pause_menu.omui",
+      "origin": "file",
+      "active": false,
+      "dirty": false,
+      "selection": []
+     },
+     {
+      "doc": "stonebreak:ui/pause_menu",
+      "title": "Pause Menu",
+      "kind": "screen",
+      "file": "UI/stonebreak/ui/pause_menu_2.omui",
+      "origin": "file",
+      "active": false,
+      "dirty": false,
+      "selection": []
+     },
+     {
+      "doc": "stonebreak:ui/pause_menu",
+      "title": "Pause Menu",
+      "kind": "screen",
+      "file": "UI/stonebreak/ui/pause_menu_3.omui",
+      "origin": "file",
+      "active": true,
+      "dirty": false,
+      "selection": []
+     }
+    ]
+   },
+   "ignore": [
+    "*selection"
+   ]
+  },
+  {
+   "tool": "ui_new",
+   "args": {
+    "id": "demo:ui/screens/one"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/one",
+     "title": "one",
+     "kind": "screen",
+     "origin": "new",
+     "active": true,
+     "dirty": true,
+     "selection": [],
+     "saveTarget": "UI/demo/ui/screens/one.omui"
+    }
+   }
+  },
+  {
+   "tool": "ui_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/one",
+     "title": "one",
+     "kind": "screen",
+     "file": "UI/demo/ui/screens/one.omui",
+     "origin": "new",
+     "active": true,
+     "dirty": false,
+     "selection": [],
+     "message": "Saved UI/demo/ui/screens/one.omui",
+     "saved": "{home}/projects/T/UI/demo/ui/screens/one.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_new",
+   "args": {
+    "id": "demo:ui/screens/two"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/two",
+     "title": "two",
+     "kind": "screen",
+     "origin": "new",
+     "active": true,
+     "dirty": true,
+     "selection": [],
+     "saveTarget": "UI/demo/ui/screens/two.omui"
+    }
+   }
+  },
+  {
+   "tool": "ui_save_as",
+   "args": {
+    "path": "project:UI/demo/ui/screens/one"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/two",
+     "title": "two",
+     "kind": "screen",
+     "file": "UI/demo/ui/screens/one.omui",
+     "origin": "new",
+     "active": true,
+     "dirty": false,
+     "selection": [],
+     "message": "Saved UI/demo/ui/screens/one.omui",
+     "saved": "{home}/projects/T/UI/demo/ui/screens/one.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_save",
+   "args": {
+    "doc": "demo:ui/screens/one"
+   },
+   "answer": {
+    "value": {
+     "ok": false,
+     "status": "failed",
+     "path": "{home}/projects/T/UI/demo/ui/screens/one.omui",
+     "reason": "write_failed",
+     "message": "Not saved: one.omui changed on disk since it was opened (reopen it to see that version, or Save As over it to replace it)"
+    }
+   }
+  },
+  {
+   "tool": "ui_save_as",
+   "args": {
+    "doc": "demo:ui/screens/one",
+    "path": "project:UI/demo/ui/screens/one",
+    "overwrite": true
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/one",
+     "title": "one",
+     "kind": "screen",
+     "file": "UI/demo/ui/screens/one.omui",
+     "origin": "new",
+     "active": false,
+     "dirty": false,
+     "selection": [],
+     "message": "Saved UI/demo/ui/screens/one.omui",
+     "saved": "{home}/projects/T/UI/demo/ui/screens/one.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_save",
+   "args": {
+    "doc": "demo:ui/screens/one"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/one",
+     "title": "one",
+     "kind": "screen",
+     "file": "UI/demo/ui/screens/one.omui",
+     "origin": "new",
+     "active": false,
+     "dirty": false,
+     "selection": [],
+     "message": "Saved UI/demo/ui/screens/one.omui",
+     "saved": "{home}/projects/T/UI/demo/ui/screens/one.omui",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "ui_ops",
+   "args": {
+    "ops": [
+     {
+      "op": "create",
+      "type": "Label"
+     }
+    ],
+    "doc": "demo:ui/screens/one"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "ops": 1,
+     "changed": true,
+     "step": "Agent: create",
+     "selection": [
+      "label"
+     ],
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_close",
+   "args": {
+    "doc": "demo:ui/screens/one",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": "demo:ui/screens/one",
+     "open": 7,
+     "recovery": "the unsaved changes were kept in crash recovery; the author can restore them by reopening the document"
+    }
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "project:UI/demo/ui/screens/one.omui"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/two",
+     "title": "two",
+     "kind": "screen",
+     "file": "UI/demo/ui/screens/one.omui",
+     "origin": "new",
+     "active": true,
+     "dirty": false,
+     "selection": [],
+     "message": "Saved UI/demo/ui/screens/one.omui",
+     "recovery": "a newer crash-recovery copy exists; the author must Restore or Discard it in the Designer before this document can be saved"
+    }
+   }
+  },
+  {
+   "tool": "ui_save",
+   "args": {},
+   "answer": {
+    "error": "'two' has a newer crash-recovery copy: saving now would bury it. The author must Restore or Discard it in the Designer first"
+   }
+  },
+  {
+   "tool": "ui_save_as",
+   "args": {
+    "path": "project:three"
+   },
+   "answer": {
+    "error": "'two' has a newer crash-recovery copy: saving now would bury it. The author must Restore or Discard it in the Designer first"
+   }
+  },
+  {
+   "tool": "ui_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": "demo:ui/screens/two",
+     "open": 6
+    }
+   }
+  }
+ ]
+}

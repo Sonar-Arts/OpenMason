@@ -9,6 +9,17 @@
 //
 // What is in a form is the document's (AssetState::forms), so undo has it too; a script keeps nothing of it. `asset` is {id, type, model, states,
 // opened, exporting}. Sections without a form go by their schema: the form is the field itself.
+//
+// Agents do not draw. What they read and write of a game's objects is the plugin's too, for a file type as a whole:
+//
+//   mason.agent("sbo", {
+//     manifest = function(read, now, asset) return manifest, {more = ..} end,  -- a file as a tool shows it; read: its manifest, now: as a save writes it
+//     describe = function(now, read, asset) return document end,               -- the same for one that is open
+//     patch    = function(patch, forms, asset) end,                            -- changes `forms`, by the id of their section
+//     export   = function(params, asset) return manifest end,                  -- what a new one begins with
+//   })
+//
+// Null is mason.null there. error("why", 0) refuses.
 #pragma once
 
 #include "asset/asset_state.hpp"
@@ -50,6 +61,10 @@ public:
         std::string label;  // of the step; "" = usual
     };
     std::optional<Edit> draw(const AssetContainer& c, const AssetSection& section, const AssetState& s, FormUi& ui, bool exporting = false);
+
+    // For agents: what the file type's scripts say. Without such a function: nothing. Throws std::runtime_error with what a script refuses.
+    bool tells(std::string_view file_type, std::string_view what) const;
+    std::vector<Value> tell(const AssetContainer& c, std::string_view what, const std::vector<Value>& arguments, const AssetState& s, bool exporting = false);
 
     int opened = 0;  // the last number that load gave (AssetState::opened)
 

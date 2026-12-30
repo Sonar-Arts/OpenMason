@@ -52,6 +52,7 @@ struct CharacterState {
     struct Issue {
         int severity = CC_SEVERITY_INFO;
         std::string subject, message;
+        int code = 0;  // CC_CHECK_*
     };
 
     std::shared_ptr<const CharacterProfile> profile;
@@ -76,6 +77,9 @@ struct Refused : std::runtime_error {
     Refused(const std::string& why, std::string all) : std::runtime_error(why), said(std::move(all)) {}
     std::string said;
 };
+
+// "cannot read a.txt (readable: .omo, .sbe)"
+std::string cannot_read(const fs::path& model, const Contributions& known);
 
 class CharacterDocument : public Document {
 public:
@@ -114,11 +118,20 @@ public:
     void seal() { cc_charedit_seal(session_.get()); }
 
     // The edits that are more than a setter.
-    int auto_map();  // returns how many roles it mapped
+    struct Mapped {
+        struct Match {
+            std::string role, joint;
+            float confidence = 0;
+        };
+        std::vector<Match> matches;
+        std::vector<CharacterState::Issue> notes;
+    };
+    Mapped auto_map(const std::string& profile = {});  // "": the one it has
     struct Mirrored {
         int written = 0, skipped = 0;
+        std::vector<CharacterState::Issue> notes;
     };
-    Mirrored mirror(int from_side, std::uint32_t what);  // CC_SIDE_*, CC_MIRROR_*
+    Mirrored mirror(int from_side, std::uint32_t what, const std::string& label = "mirror");  // CC_SIDE_*, CC_MIRROR_*
     void lock(bool locked);
     int fit_pose(const std::string& pose);  // returns how many joints it turned
     void clear_pose();

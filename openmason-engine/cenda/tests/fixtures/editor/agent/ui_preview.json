@@ -1,0 +1,1767 @@
+{
+ "calls": [
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "ui_new",
+   "args": {
+    "id": "demo:ui/screens/menu",
+    "template": "menu_screen"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "title": "menu",
+     "kind": "screen",
+     "origin": "new",
+     "active": true,
+     "dirty": true,
+     "selection": [],
+     "saveTarget": "UI/demo/ui/screens/menu.omui"
+    }
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {},
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {
+    "max_size": 0
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {
+    "width": 640,
+    "height": 360,
+    "max_size": 300
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {
+    "width": 800,
+    "height": 600,
+    "ui_scale": 1.5,
+    "pixel_ratio": 1.25
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {
+    "width": 8
+   },
+   "answer": {
+    "error": "frame 8x1080 is out of range (16..7680)"
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {
+    "ui_scale": 9
+   },
+   "answer": {
+    "error": "ui_scale must be 0.25-8 and pixel_ratio 0.5-4"
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {
+    "source": "nope"
+   },
+   "answer": {
+    "error": "source is \"auto\", \"design\" or \"preview\""
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {
+    "source": "preview"
+   },
+   "answer": {
+    "error": "The document is not in preview; ui_preview mode:\"preview\" first, or capture source:\"design\""
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {
+    "width": "x"
+   },
+   "answer": {
+    "error": "Missing required integer argument: width"
+   }
+  },
+  {
+   "tool": "ui_tree",
+   "args": {
+    "internals": true
+   },
+   "answer": {
+    "value": {
+     "key": "root",
+     "type": "Box",
+     "name": "root",
+     "children": [
+      {
+       "key": "panel",
+       "type": "Box",
+       "name": "panel",
+       "classes": [
+        "panel"
+       ],
+       "children": [
+        {
+         "key": "title",
+         "type": "Label",
+         "name": "title",
+         "classes": [
+          "title"
+         ]
+        },
+        {
+         "key": "play",
+         "type": "Button",
+         "name": "play",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "play_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "settings",
+         "type": "Button",
+         "name": "settings",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "settings_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "quit",
+         "type": "Button",
+         "name": "quit",
+         "classes": [
+          "menu-button"
+         ],
+         "children": [
+          {
+           "key": "quit_label",
+           "type": "Label"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {},
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "mode": "design",
+     "frame": {
+      "width": 1920,
+      "pixelRatio": 1.0,
+      "uiScale": 1.0,
+      "height": 1080
+     },
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "force": {
+     "button": [
+      "hover",
+      ":active"
+     ]
+    }
+   },
+   "answer": {
+    "error": "force: no element 'button' (ui_tree lists keys)"
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {},
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "force": {
+     "button": "focus"
+    }
+   },
+   "answer": {
+    "error": "force: no element 'button' (ui_tree lists keys)"
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "force": {
+     "nope": [
+      "hover"
+     ]
+    }
+   },
+   "answer": {
+    "error": "force: no element 'nope' (ui_tree lists keys)"
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "force": {
+     "button": [
+      "not a state"
+     ]
+    }
+   },
+   "answer": {
+    "error": "force: no element 'button' (ui_tree lists keys)"
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "force": 5
+   },
+   "answer": {
+    "error": "force is an object {elementKey: [\"hover\", ...]}"
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "force": {
+     "button": 5
+    }
+   },
+   "answer": {
+    "error": "force.button is a list of pseudo-states"
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "force": {
+     "button": []
+    }
+   },
+   "answer": {
+    "error": "force: no element 'button' (ui_tree lists keys)"
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "force": {
+     "#panel": [
+      "hover"
+     ]
+    }
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "mode": "design",
+     "frame": {
+      "width": 1920,
+      "pixelRatio": 1.0,
+      "uiScale": 1.0,
+      "height": 1080
+     },
+     "forced": {
+      "panel": [
+       "hover"
+      ]
+     },
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "clear_forced": true
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "mode": "design",
+     "frame": {
+      "width": 1920,
+      "pixelRatio": 1.0,
+      "uiScale": 1.0,
+      "height": 1080
+     },
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "mode": "nope"
+   },
+   "answer": {
+    "error": "mode is \"design\" or \"preview\""
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "width": 1280,
+    "height": 720,
+    "ui_scale": 1.25
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "mode": "design",
+     "frame": {
+      "width": 1280,
+      "pixelRatio": 1.0,
+      "uiScale": 1.25,
+      "height": 720
+     },
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "width": 1
+   },
+   "answer": {
+    "error": "frame 1x720 is out of range (16..7680)"
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "pixel_ratio": 9
+   },
+   "answer": {
+    "error": "ui_scale must be 0.25-8 and pixel_ratio 0.5-4"
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {},
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_get",
+   "args": {
+    "key": "#panel"
+   },
+   "answer": {
+    "value": {
+     "key": "panel",
+     "type": "Box",
+     "name": "panel",
+     "classes": [
+      "panel"
+     ],
+     "style": {
+      "align-items": "center",
+      "flex-direction": "column",
+      "padding-bottom": 32,
+      "padding-left": 48,
+      "padding-right": 48,
+      "padding-top": 32,
+      "row-gap": 16
+     },
+     "children": [
+      "title",
+      "play",
+      "settings",
+      "quit"
+     ],
+     "location": {
+      "parent": "root",
+      "index": 0
+     },
+     "rect": {
+      "x": 380.0,
+      "y": 190.0,
+      "w": 520.0,
+      "h": 340.0
+     }
+    }
+   }
+  },
+  {
+   "tool": "ui_console",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "design",
+     "console": [],
+     "note": "scripts only run in preview",
+     "requests": []
+    }
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "click",
+      "key": "panel"
+     }
+    ]
+   },
+   "answer": {
+    "error": "Input goes to a running preview: ui_preview mode:\"preview\" first"
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {},
+   "answer": {
+    "error": "events is a non-empty array, e.g. [{\"type\":\"click\",\"key\":\"quit\"}]"
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": []
+   },
+   "answer": {
+    "error": "events is a non-empty array, e.g. [{\"type\":\"click\",\"key\":\"quit\"}]"
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "mode": "preview"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "mode": "preview",
+     "frame": {
+      "width": 1280,
+      "pixelRatio": 1.0,
+      "uiScale": 1.25,
+      "height": 720
+     },
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "move",
+      "key": "button"
+     }
+    ]
+   },
+   "answer": {
+    "error": "events[0]: no element 'button' in the preview"
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {},
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "down",
+      "key": "button"
+     }
+    ],
+    "advance_ms": 0
+   },
+   "answer": {
+    "error": "events[0]: no element 'button' in the preview"
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {
+    "source": "preview"
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "up",
+      "key": "button"
+     },
+     {
+      "type": "leave"
+     }
+    ]
+   },
+   "answer": {
+    "error": "events[0]: no element 'button' in the preview"
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "key",
+      "name": "tab"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "consumed": [
+      true
+     ],
+     "focused": "play",
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "key",
+      "name": "nokey"
+     }
+    ]
+   },
+   "answer": {
+    "error": "events[0]: unknown key 'nokey'; keys: [space, escape, enter, tab, backspace, insert, delete, right, left, down, up, pageup, pagedown, home, end], a-z, 0-9, f1-f12"
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "key",
+      "name": "Page_Up",
+      "mods": [
+       "shift",
+       "ctrl"
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "consumed": [
+      false
+     ],
+     "focused": "play",
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "key",
+      "name": "a",
+      "mods": [
+       "hyper"
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "error": "events[0]: mods are shift, ctrl, alt, super"
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "nope"
+     }
+    ]
+   },
+   "answer": {
+    "error": "events[0]: type is click, move, down, up, leave, wheel, key or text"
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {}
+    ]
+   },
+   "answer": {
+    "error": "events[0]: type is click, move, down, up, leave, wheel, key or text"
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "click"
+     }
+    ]
+   },
+   "answer": {
+    "error": "events[0]: give key (an element) or x and y (frame pixels)"
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "click",
+      "key": "nope"
+     }
+    ]
+   },
+   "answer": {
+    "error": "events[0]: no element 'nope' in the preview"
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "click",
+      "x": 640,
+      "y": 300
+     },
+     {
+      "type": "wheel",
+      "x": 10,
+      "y": 10,
+      "dy": -1
+     },
+     {
+      "type": "text",
+      "text": "abc"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "consumed": [
+      true,
+      true,
+      false
+     ],
+     "focused": "play",
+     "lastClick": "play_label",
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_console",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "preview",
+     "console": [],
+     "modules": [],
+     "requests": [],
+     "fixtureCalls": []
+    }
+   }
+  },
+  {
+   "tool": "ui_diagnostics",
+   "args": {},
+   "answer": {
+    "value": {
+     "findings": [],
+     "count": 0
+    }
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {
+    "source": "design"
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "mode": "design"
+   },
+   "answer": {
+    "value": {
+     "doc": "demo:ui/screens/menu",
+     "mode": "design",
+     "frame": {
+      "width": 1280,
+      "pixelRatio": 1.0,
+      "uiScale": 1.25,
+      "height": 720
+     },
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {},
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "project:UI/stonebreak/ui/scripted_pause.omui"
+   },
+   "answer": {
+    "value": {
+     "doc": "stonebreak:ui/samples/scripted_pause",
+     "title": "stonebreak:ui/samples/scripted_pause",
+     "kind": "screen",
+     "file": "UI/stonebreak/ui/scripted_pause.omui",
+     "origin": "file",
+     "active": true,
+     "dirty": false,
+     "selection": []
+    }
+   }
+  },
+  {
+   "tool": "ui_tree",
+   "args": {
+    "internals": true
+   },
+   "answer": {
+    "value": {
+     "key": "root",
+     "type": "Box",
+     "children": [
+      {
+       "key": "panel",
+       "type": "Box",
+       "name": "panel",
+       "children": [
+        {
+         "key": "title",
+         "type": "Label",
+         "name": "title"
+        },
+        {
+         "key": "online",
+         "type": "Label",
+         "name": "online"
+        },
+        {
+         "key": "status",
+         "type": "Label",
+         "name": "status"
+        },
+        {
+         "key": "resync",
+         "type": "Button",
+         "name": "resync",
+         "children": [
+          {
+           "key": "resync_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "resume",
+         "type": "Button",
+         "name": "resume",
+         "children": [
+          {
+           "key": "resume_label",
+           "type": "Label"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_diagnostics",
+   "args": {},
+   "answer": {
+    "value": {
+     "findings": [],
+     "count": 0
+    }
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {},
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "mode": "preview"
+   },
+   "answer": {
+    "value": {
+     "doc": "stonebreak:ui/samples/scripted_pause",
+     "mode": "preview",
+     "frame": {
+      "width": 1920,
+      "pixelRatio": 1.0,
+      "uiScale": 1.0,
+      "height": 1080
+     },
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "leave"
+     }
+    ],
+    "advance_ms": 5000
+   },
+   "answer": {
+    "value": {
+     "consumed": [
+      false
+     ],
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "ui_console",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "preview",
+     "console": [],
+     "modules": [
+      "pause.lua"
+     ],
+     "requests": [],
+     "fixtureCalls": []
+    }
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {},
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "click",
+      "key": "resync"
+     }
+    ],
+    "advance_ms": 5000
+   },
+   "answer": {
+    "value": {
+     "consumed": [
+      true
+     ],
+     "focused": "resync",
+     "lastClick": "resync_label",
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {},
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "click",
+      "key": "quit"
+     }
+    ],
+    "advance_ms": 500
+   },
+   "answer": {
+    "error": "events[0]: no element 'quit' in the preview"
+   }
+  },
+  {
+   "tool": "ui_console",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "preview",
+     "console": [],
+     "modules": [
+      "pause.lua"
+     ],
+     "requests": [],
+     "fixtureCalls": [
+      "stonebreak:network.resync"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_console",
+   "args": {
+    "limit": 1
+   },
+   "answer": {
+    "value": {
+     "mode": "preview",
+     "console": [],
+     "modules": [
+      "pause.lua"
+     ],
+     "requests": [],
+     "fixtureCalls": [
+      "stonebreak:network.resync"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {},
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "key",
+      "name": "esc"
+     }
+    ],
+    "advance_ms": 20000
+   },
+   "answer": {
+    "value": {
+     "consumed": [
+      false
+     ],
+     "focused": "resync",
+     "lastClick": "resync_label",
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "ui_console",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "preview",
+     "console": [],
+     "modules": [
+      "pause.lua"
+     ],
+     "requests": [],
+     "fixtureCalls": [
+      "stonebreak:network.resync"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_get",
+   "args": {
+    "key": "quit",
+    "computed": true
+   },
+   "answer": {
+    "error": "No element 'quit'. Elements: [root, panel, title, online, status, resync, resync_label, resume, resume_label]"
+   }
+  },
+  {
+   "tool": "ui_diagnostics",
+   "args": {},
+   "answer": {
+    "value": {
+     "findings": [],
+     "count": 0
+    }
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "project:UI/stonebreak/ui/graph_pause.omui"
+   },
+   "answer": {
+    "value": {
+     "doc": "stonebreak:ui/samples/graph_pause",
+     "title": "stonebreak:ui/samples/graph_pause",
+     "kind": "screen",
+     "file": "UI/stonebreak/ui/graph_pause.omui",
+     "origin": "file",
+     "active": true,
+     "dirty": false,
+     "selection": []
+    }
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "mode": "preview"
+   },
+   "answer": {
+    "value": {
+     "doc": "stonebreak:ui/samples/graph_pause",
+     "mode": "preview",
+     "frame": {
+      "width": 1920,
+      "pixelRatio": 1.0,
+      "uiScale": 1.0,
+      "height": 1080
+     },
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "leave"
+     }
+    ],
+    "advance_ms": 5000
+   },
+   "answer": {
+    "value": {
+     "consumed": [
+      false
+     ],
+     "focused": "resume",
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "ui_console",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "preview",
+     "console": [],
+     "modules": [
+      "pause.graph.lua"
+     ],
+     "requests": [],
+     "fixtureCalls": []
+    }
+   }
+  },
+  {
+   "tool": "ui_tree",
+   "args": {},
+   "answer": {
+    "value": {
+     "key": "root",
+     "type": "Box",
+     "children": [
+      {
+       "key": "panel",
+       "type": "Box",
+       "name": "panel",
+       "children": [
+        {
+         "key": "title",
+         "type": "Label",
+         "name": "title"
+        },
+        {
+         "key": "online",
+         "type": "Label",
+         "name": "online"
+        },
+        {
+         "key": "status",
+         "type": "Label",
+         "name": "status"
+        },
+        {
+         "key": "resync",
+         "type": "Button",
+         "name": "resync",
+         "children": [
+          {
+           "key": "resync_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "resume",
+         "type": "Button",
+         "name": "resume",
+         "children": [
+          {
+           "key": "resume_label",
+           "type": "Label"
+          }
+         ]
+        },
+        {
+         "key": "quit",
+         "type": "Button",
+         "name": "quit",
+         "children": [
+          {
+           "key": "quit_label",
+           "type": "Label"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "click",
+      "x": 960,
+      "y": 540
+     }
+    ],
+    "advance_ms": 5000
+   },
+   "answer": {
+    "value": {
+     "consumed": [
+      true
+     ],
+     "focused": "resync",
+     "lastClick": "resync_label",
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {
+    "width": 960,
+    "height": 540
+   },
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_console",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "preview",
+     "console": [],
+     "modules": [
+      "pause.graph.lua"
+     ],
+     "requests": [],
+     "fixtureCalls": [
+      "stonebreak:network.resync"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_diagnostics",
+   "args": {},
+   "answer": {
+    "value": {
+     "findings": [],
+     "count": 0
+    }
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "project:UI/stonebreak/ui/minigame.omui"
+   },
+   "answer": {
+    "value": {
+     "doc": "stonebreak:ui/samples/minigame",
+     "title": "stonebreak:ui/samples/minigame",
+     "kind": "screen",
+     "file": "UI/stonebreak/ui/minigame.omui",
+     "origin": "file",
+     "active": true,
+     "dirty": false,
+     "selection": []
+    }
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "mode": "preview"
+   },
+   "answer": {
+    "value": {
+     "doc": "stonebreak:ui/samples/minigame",
+     "mode": "preview",
+     "frame": {
+      "width": 1920,
+      "pixelRatio": 1.0,
+      "uiScale": 1.0,
+      "height": 1080
+     },
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "ui_preview_input",
+   "args": {
+    "events": [
+     {
+      "type": "key",
+      "name": "right"
+     },
+     {
+      "type": "key",
+      "name": "space"
+     }
+    ],
+    "advance_ms": 1000
+   },
+   "answer": {
+    "value": {
+     "consumed": [
+      false,
+      false
+     ],
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "ui_console",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "preview",
+     "console": [],
+     "modules": [
+      "minigame.lua"
+     ],
+     "requests": [],
+     "fixtureCalls": []
+    }
+   }
+  },
+  {
+   "tool": "ui_diagnostics",
+   "args": {},
+   "answer": {
+    "value": {
+     "findings": [],
+     "count": 0
+    }
+   }
+  },
+  {
+   "tool": "ui_open",
+   "args": {
+    "path": "project:UI/stonebreak/ui/pause_menu.omui"
+   },
+   "answer": {
+    "value": {
+     "doc": "stonebreak:ui/pause_menu",
+     "title": "Pause Menu",
+     "kind": "screen",
+     "file": "UI/stonebreak/ui/pause_menu.omui",
+     "origin": "file",
+     "active": true,
+     "dirty": false,
+     "selection": []
+    }
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {},
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_style_sheets",
+   "args": {
+    "key": "root"
+   },
+   "answer": {
+    "value": {
+     "attached": [
+      "stonebreak:ui/themes/stone",
+      "pause"
+     ],
+     "sheets": [
+      {
+       "id": "pause",
+       "attached": true,
+       "tokens": {
+        "--accent": "#C8A050"
+       },
+       "customStates": [
+        "selected"
+       ],
+       "rules": [
+        {
+         "index": 0,
+         "selector": ".panel",
+         "specificity": 1024,
+         "style": {
+          "background-color": "#00000078"
+         }
+        },
+        {
+         "index": 1,
+         "selector": "#panel > Label.title",
+         "specificity": 1049601,
+         "style": {
+          "color": "var(--accent)",
+          "font-size": 32
+         }
+        },
+        {
+         "index": 2,
+         "selector": "Instance .danger:hover, Instance .danger:selected",
+         "specificity": 2049,
+         "style": {
+          "-sb-tint": "#FF8080FF"
+         }
+        }
+       ]
+      }
+     ],
+     "matching": []
+    }
+   }
+  },
+  {
+   "tool": "ui_tree",
+   "args": {
+    "internals": true
+   },
+   "answer": {
+    "value": {
+     "key": "root",
+     "type": "Box",
+     "name": "root",
+     "children": [
+      {
+       "key": "panel",
+       "type": "Box",
+       "name": "panel",
+       "classes": [
+        "panel"
+       ],
+       "children": [
+        {
+         "key": "title",
+         "type": "Label",
+         "name": "title",
+         "classes": [
+          "title"
+         ]
+        },
+        {
+         "key": "resume",
+         "type": "Instance",
+         "name": "resume",
+         "classes": [
+          "menu-button"
+         ],
+         "component": "stonebreak:ui/components/stone_button",
+         "internals": [
+          {
+           "key": "resume/button",
+           "type": "Button",
+           "name": "button",
+           "children": [
+            {
+             "key": "resume/icon_box",
+             "type": "Box",
+             "name": "icon"
+            },
+            {
+             "key": "resume/label",
+             "type": "Label",
+             "name": "label"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "key": "statistics",
+         "type": "Instance",
+         "name": "statistics",
+         "classes": [
+          "menu-button"
+         ],
+         "component": "stonebreak:ui/components/stone_button",
+         "internals": [
+          {
+           "key": "statistics/button",
+           "type": "Button",
+           "name": "button",
+           "children": [
+            {
+             "key": "statistics/icon_box",
+             "type": "Box",
+             "name": "icon"
+            },
+            {
+             "key": "statistics/label",
+             "type": "Label",
+             "name": "label"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "key": "resync",
+         "type": "Instance",
+         "name": "resync",
+         "component": "stonebreak:ui/components/stone_button",
+         "internals": [
+          {
+           "key": "resync/button",
+           "type": "Button",
+           "name": "button",
+           "children": [
+            {
+             "key": "resync/icon_box",
+             "type": "Box",
+             "name": "icon"
+            },
+            {
+             "key": "resync/label",
+             "type": "Label",
+             "name": "label"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "key": "quit",
+         "type": "Instance",
+         "name": "quit",
+         "classes": [
+          "menu-button"
+         ],
+         "component": "stonebreak:ui/components/stone_button",
+         "overrides": 1,
+         "slots": {
+          "icon": [
+           {
+            "key": "quit_icon",
+            "type": "Image"
+           }
+          ]
+         },
+         "internals": [
+          {
+           "key": "quit/button",
+           "type": "Button",
+           "name": "button",
+           "children": [
+            {
+             "key": "quit/icon_box",
+             "type": "Box",
+             "name": "icon",
+             "children": [
+              {
+               "key": "quit_icon",
+               "type": "Image"
+              }
+             ]
+            },
+            {
+             "key": "quit/label",
+             "type": "Label",
+             "name": "label"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "ui_diagnostics",
+   "args": {},
+   "answer": {
+    "value": {
+     "findings": [
+      {
+       "severity": "error",
+       "source": "assets",
+       "message": "Required dependency 'stonebreak:ui/scripts/common' was not found (looked in project, packaged)",
+       "detail": "dependencies.json"
+      },
+      {
+       "severity": "error",
+       "source": "assets",
+       "message": "Required dependency 'stonebreak:ui/textures/panel' was not found (looked in project, packaged)",
+       "detail": "dependencies.json"
+      },
+      {
+       "severity": "error",
+       "source": "assets",
+       "message": "Required dependency 'stonebreak:ui/themes/stone' was not found (looked in project, packaged)",
+       "detail": "dependencies.json"
+      },
+      {
+       "severity": "warning",
+       "source": "runtime",
+       "message": "style sheet stonebreak:ui/themes/stone not found",
+       "detail": "MISSING_STYLESHEET"
+      }
+     ],
+     "count": 4
+    }
+   }
+  },
+  {
+   "tool": "ui_preview",
+   "args": {
+    "mode": "preview"
+   },
+   "answer": {
+    "value": {
+     "doc": "stonebreak:ui/pause_menu",
+     "mode": "preview",
+     "frame": {
+      "width": 1920,
+      "pixelRatio": 1.0,
+      "uiScale": 1.0,
+      "height": 1080
+     },
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "ui_capture",
+   "args": {},
+   "answer": {
+    "picture": true
+   }
+  },
+  {
+   "tool": "ui_console",
+   "args": {},
+   "answer": {
+    "value": {
+     "mode": "preview",
+     "console": [
+      "   0.000 ERROR pause.lua: RUNTIME: pause.lua:2: script dependency stonebreak:ui/scripts/common of stonebreak:ui/pause_menu cannot be resolved\nstack traceback:\n\tprelude.lua:38: in function <prelude.lua:37>\n\t[C]: in upvalue 'error'\n\tprelude.lua:329: in upvalue 'call'\n\tprelude.lua:540: in global 'require'\n\tpause.lua:2: in main chunk\n\t[C]: in upvalue 'xpcall'\n\tprelude.lua:626: in function <prelude.lua:617>\n\t(...tail calls...)\n\tprelude.lua:979: in function <prelude.lua:967>\n\t[C]: in ?",
+      "   0.000 ERROR pause.lua: GRAPH_INVALID at behaviors#fn:log_click/print: UNKNOWN_LUA_FUNCTION: no annotated Lua function 'noop' in module stonebreak:ui/scripts/common (a callable function is exported and has a ---@ signature)",
+      "   0.000 ERROR pause.lua: GRAPH_INVALID at behaviors#fn:log_click/print.label: BROKEN_LINK: lua:call has no input 'label'",
+      "   0.000 ERROR pause.lua: GRAPH_INVALID at behaviors#fn:log_click/print.exec: BROKEN_LINK: lua:call has no input 'exec'",
+      "   0.000 ERROR pause.lua: GRAPH_INVALID at behaviors#fn:log_click/print.then: BROKEN_LINK: lua:call has no output 'then'",
+      "   0.000 WARN  pause.lua: GRAPH_INVALID at behaviors#fn:log_click/done: UNREACHABLE: no event or entry reaches this node; it is not compiled"
+     ],
+     "modules": [],
+     "diagnostics": [
+      "ERROR RUNTIME pause.lua:2: script dependency stonebreak:ui/scripts/common of stonebreak:ui/pause_menu cannot be resolved",
+      "ERROR GRAPH_INVALID behaviors.graph.lua (node behaviors#fn:log_click/print): UNKNOWN_LUA_FUNCTION: no annotated Lua function 'noop' in module stonebreak:ui/scripts/common (a callable function is exported and has a ---@ signature)",
+      "ERROR GRAPH_INVALID behaviors.graph.lua (node behaviors#fn:log_click/print.label): BROKEN_LINK: lua:call has no input 'label'",
+      "ERROR GRAPH_INVALID behaviors.graph.lua (node behaviors#fn:log_click/print.exec): BROKEN_LINK: lua:call has no input 'exec'",
+      "ERROR GRAPH_INVALID behaviors.graph.lua (node behaviors#fn:log_click/print.then): BROKEN_LINK: lua:call has no output 'then'",
+      "WARNING GRAPH_INVALID behaviors.graph.lua (node behaviors#fn:log_click/done): UNREACHABLE: no event or entry reaches this node; it is not compiled"
+     ],
+     "requests": [],
+     "fixtureCalls": []
+    }
+   }
+  },
+  {
+   "tool": "ui_sprite_sheets",
+   "args": {},
+   "answer": {
+    "value": {
+     "sheets": []
+    }
+   }
+  },
+  {
+   "tool": "ui_documents",
+   "args": {},
+   "answer": {
+    "value": [
+     {
+      "doc": "demo:ui/screens/menu",
+      "title": "menu",
+      "kind": "screen",
+      "origin": "new",
+      "active": false,
+      "dirty": true,
+      "selection": [],
+      "saveTarget": "UI/demo/ui/screens/menu.omui"
+     },
+     {
+      "doc": "stonebreak:ui/samples/scripted_pause",
+      "title": "stonebreak:ui/samples/scripted_pause",
+      "kind": "screen",
+      "file": "UI/stonebreak/ui/scripted_pause.omui",
+      "origin": "file",
+      "active": false,
+      "dirty": false,
+      "selection": []
+     },
+     {
+      "doc": "stonebreak:ui/samples/graph_pause",
+      "title": "stonebreak:ui/samples/graph_pause",
+      "kind": "screen",
+      "file": "UI/stonebreak/ui/graph_pause.omui",
+      "origin": "file",
+      "active": false,
+      "dirty": false,
+      "selection": []
+     },
+     {
+      "doc": "stonebreak:ui/samples/minigame",
+      "title": "stonebreak:ui/samples/minigame",
+      "kind": "screen",
+      "file": "UI/stonebreak/ui/minigame.omui",
+      "origin": "file",
+      "active": false,
+      "dirty": false,
+      "selection": []
+     },
+     {
+      "doc": "stonebreak:ui/pause_menu",
+      "title": "Pause Menu",
+      "kind": "screen",
+      "file": "UI/stonebreak/ui/pause_menu.omui",
+      "origin": "file",
+      "active": true,
+      "dirty": false,
+      "selection": [
+       "resume"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

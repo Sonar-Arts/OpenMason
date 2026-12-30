@@ -1,0 +1,579 @@
+{
+ "calls": [
+  {
+   "tool": "project_create",
+   "args": {
+    "name": "T",
+    "timeout_seconds": 1
+   },
+   "answer": {
+    "value": {
+     "opened": true,
+     "name": "T",
+     "path": "{home}/projects/T/T.omp",
+     "target": "stonebreak",
+     "template": "blank"
+    }
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "fire",
+    "preset": "campfire"
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "dirty": true,
+     "origin": "preset:campfire",
+     "emitters": [
+      "fire",
+      "embers",
+      "smoke"
+     ],
+     "endless": true
+    }
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "seconds": 3
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "t": 3.0,
+     "live": 66,
+     "camera": {
+      "target": [
+       0.016,
+       1.005,
+       -0.016
+      ],
+      "pitch": 0.35,
+      "yaw": 0.6,
+      "distance": 3.089
+     },
+     "warnings": []
+    },
+    "picture": true
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "seconds": 3,
+    "size": 256,
+    "yaw": 2,
+    "pitch": 0.1
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "t": 3.0,
+     "live": 66,
+     "camera": {
+      "target": [
+       0.016,
+       1.005,
+       -0.016
+      ],
+      "pitch": 0.1,
+      "yaw": 2.0,
+      "distance": 3.089
+     },
+     "warnings": []
+    },
+    "picture": true
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "seconds": 3,
+    "distance": 3,
+    "target": [
+     0,
+     1,
+     0
+    ],
+    "no_floor": true
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "t": 3.0,
+     "live": 66,
+     "camera": {
+      "target": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "pitch": 0.35,
+      "yaw": 0.6,
+      "distance": 3.0
+     },
+     "warnings": []
+    },
+    "picture": true
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "size": 5
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "t": 1.0,
+     "live": 42,
+     "camera": {
+      "target": [
+       -0.016,
+       0.395,
+       0.024
+      ],
+      "pitch": 0.35,
+      "yaw": 0.6,
+      "distance": 1.797
+     },
+     "warnings": []
+    },
+    "picture": true
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "size": 5000,
+    "seconds": 0.5
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "t": 0.5,
+     "live": 30,
+     "camera": {
+      "target": [
+       0.002,
+       0.194,
+       0.028
+      ],
+      "pitch": 0.35,
+      "yaw": 0.6,
+      "distance": 1.797
+     },
+     "warnings": [
+      "emitter 'smoke' never had a live particle (delay 0.8 s: run longer?)"
+     ]
+    },
+    "picture": true
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "at": [
+     100.5,
+     20,
+     -7
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "t": 1.0,
+     "live": 42,
+     "camera": {
+      "target": [
+       100.484,
+       20.395,
+       -6.976
+      ],
+      "pitch": 0.35,
+      "yaw": 0.6,
+      "distance": 1.797
+     },
+     "warnings": []
+    },
+    "picture": true
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "floor": 2,
+    "at": [
+     0,
+     2,
+     0
+    ]
+   },
+   "answer": {
+    "value": {
+     "id": "fire",
+     "t": 1.0,
+     "live": 42,
+     "camera": {
+      "target": [
+       -0.016,
+       2.395,
+       0.024
+      ],
+      "pitch": 0.35,
+      "yaw": 0.6,
+      "distance": 1.797
+     },
+     "warnings": []
+    },
+    "picture": true
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "bang",
+    "preset": "explosion"
+   },
+   "answer": {
+    "value": {
+     "id": "bang",
+     "dirty": true,
+     "origin": "preset:explosion",
+     "emitters": [
+      "fireball",
+      "sparks",
+      "debris",
+      "dust"
+     ],
+     "endless": false
+    }
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "id": "bang",
+    "seconds": 0.4
+   },
+   "answer": {
+    "value": {
+     "id": "bang",
+     "t": 0.4,
+     "live": 208,
+     "camera": {
+      "target": [
+       0.188,
+       0.092,
+       0.085
+      ],
+      "pitch": 0.35,
+      "yaw": 0.6,
+      "distance": 4.952
+     },
+     "warnings": []
+    },
+    "picture": true
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "id": "bang",
+    "seconds": 60
+   },
+   "answer": {
+    "value": {
+     "id": "bang",
+     "t": 60.0,
+     "live": 0,
+     "camera": {
+      "target": [
+       0.0,
+       0.5,
+       0.0
+      ],
+      "pitch": 0.35,
+      "yaw": 0.6,
+      "distance": 1.797
+     },
+     "warnings": []
+    },
+    "picture": true
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "id": "bang",
+    "seconds": 0.4,
+    "stop_at": 0.1,
+    "seed": 9
+   },
+   "answer": {
+    "value": {
+     "id": "bang",
+     "t": 0.4,
+     "live": 206,
+     "camera": {
+      "target": [
+       -0.034,
+       0.129,
+       -0.02
+      ],
+      "pitch": 0.35,
+      "yaw": 0.6,
+      "distance": 5.133
+     },
+     "warnings": []
+    },
+    "picture": true
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "rocket",
+    "preset": "firework"
+   },
+   "answer": {
+    "value": {
+     "id": "rocket",
+     "dirty": true,
+     "origin": "preset:firework",
+     "emitters": [
+      "rocket",
+      "stars"
+     ],
+     "endless": false
+    }
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "id": "rocket",
+    "seconds": 2
+   },
+   "answer": {
+    "value": {
+     "id": "rocket",
+     "t": 2.0,
+     "live": 120,
+     "camera": {
+      "target": [
+       0.629,
+       8.314,
+       -0.28
+      ],
+      "pitch": 0.35,
+      "yaw": 0.6,
+      "distance": 10.365
+     },
+     "warnings": []
+    },
+    "picture": true
+   }
+  },
+  {
+   "tool": "fx_new",
+   "args": {
+    "id": "s"
+   },
+   "answer": {
+    "value": {
+     "id": "s",
+     "dirty": true,
+     "origin": "new",
+     "emitters": [
+      "s"
+     ],
+     "endless": true
+    }
+   }
+  },
+  {
+   "tool": "fx_set",
+   "args": {
+    "id": "s",
+    "effects": [
+     {
+      "name": "s",
+      "sprite": "texture",
+      "textures": [
+       "leaf",
+       "puff",
+       "none"
+      ],
+      "speed": [
+       1,
+       3
+      ],
+      "spread": 80,
+      "rotation": [
+       0,
+       360
+      ],
+      "startSize": [
+       0.5,
+       0.9
+      ]
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "s",
+     "changed": [
+      "effects"
+     ],
+     "emitters": 1,
+     "effects": 1,
+     "externalTextures": [
+      "leaf",
+      "puff",
+      "none"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "id": "s",
+    "seconds": 2
+   },
+   "answer": {
+    "value": {
+     "id": "s",
+     "t": 2.0,
+     "live": 10,
+     "camera": {
+      "target": [
+       -0.726,
+       0.7,
+       -0.412
+      ],
+      "pitch": 0.35,
+      "yaw": 0.6,
+      "distance": 3.63
+     },
+     "missingSprites": [
+      "leaf",
+      "puff",
+      "none"
+     ],
+     "warnings": []
+    },
+    "picture": true
+   }
+  },
+  {
+   "tool": "fx_sprite",
+   "args": {
+    "id": "s",
+    "name": "leaf",
+    "path": "project:FX/leaf.png"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "s",
+     "sprite": "leaf",
+     "usedBy": [
+      "s"
+     ],
+     "size": "10x6"
+    }
+   }
+  },
+  {
+   "tool": "fx_sprite",
+   "args": {
+    "id": "s",
+    "name": "puff",
+    "path": "project:FX/puff.omt"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "id": "s",
+     "sprite": "puff",
+     "usedBy": [
+      "s"
+     ],
+     "size": "24x16"
+    }
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "id": "s",
+    "seconds": 2
+   },
+   "answer": {
+    "value": {
+     "id": "s",
+     "t": 2.0,
+     "live": 10,
+     "camera": {
+      "target": [
+       -0.726,
+       0.7,
+       -0.412
+      ],
+      "pitch": 0.35,
+      "yaw": 0.6,
+      "distance": 3.63
+     },
+     "missingSprites": [
+      "none"
+     ],
+     "warnings": []
+    },
+    "picture": true
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "id": "s",
+    "target": [
+     1,
+     2
+    ]
+   },
+   "answer": {
+    "error": "'target' must be [x, y, z]"
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "id": "s",
+    "seconds": -1
+   },
+   "answer": {
+    "error": "seconds must be in (0, 120.0]"
+   }
+  },
+  {
+   "tool": "fx_capture",
+   "args": {
+    "id": "s",
+    "params": {
+     "x": 1
+    }
+   },
+   "answer": {
+    "error": "No parameter 'x'. None exist yet. (call fx_get; names are case-sensitive)"
+   }
+  }
+ ]
+}

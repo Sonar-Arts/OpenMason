@@ -99,6 +99,15 @@ typedef struct med_key {
 int32_t med_key_count(const med_model* m);
 int32_t med_key_at(const med_model* m, int32_t key, med_key* out);
 int32_t med_key_find(const med_model* m, const char* name); /* its place, or MED_NONE */
+/* What it does to the n-th of its parts, of `parts`. */
+typedef struct med_moves {
+    const char* part; /* its id */
+    const int32_t* vertices;
+    const float* moves;
+    const float* normals; /* may be NULL */
+    int32_t count;
+} med_moves;
+int32_t med_key_moves(const med_model* m, int32_t key, int32_t n, med_moves* out);
 /* A new one at the end, that moves nothing. Returns its place. */
 int32_t med_key_add(med_model* m, const char* name, float value, float low, float high, med_change* change);
 /* What it does to a part: a move for each vertex, and of its normal (may be NULL). merge: beside what it did to others of the part. */
@@ -129,6 +138,14 @@ typedef struct med_group {
 int32_t med_group_count(const med_model* m);
 int32_t med_group_at(const med_model* m, int32_t group, med_group* out);
 int32_t med_group_find(const med_model* m, const char* name);
+/* Its vertices in the n-th of its parts, ascending. */
+typedef struct med_members {
+    const char* part; /* its id */
+    const int32_t* vertices;
+    const float* weights;
+    int32_t count;
+} med_members;
+int32_t med_group_members(const med_model* m, int32_t group, int32_t n, med_members* out);
 int32_t med_group_add(med_model* m, const char* name, med_change* change);
 /* weights NULL = `weight` for all. Within 0 .. 1. Returns how many it wrote. */
 int32_t med_group_assign(med_model* m, int32_t group, int32_t part, const int32_t* vertices, const float* weights, float weight, int32_t count,

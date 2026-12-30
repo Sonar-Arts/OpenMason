@@ -16,6 +16,9 @@ void group(const std::string& title);    // a dim name inside a section
 // Writes the label, and `tip` behind a "(?)" when there is one. What comes next is the control.
 void begin(const std::string& label, const std::string& tip);
 bool slider(const char* label, const char* tip, float& value, float low, float high, const char* format);
+bool whole_slider(const char* label, const char* tip, int& value, int low, int high);
+bool whole(const char* label, const char* tip, int& value, int step);  // with "-" and "+"
+bool text(const char* label, const char* tip, std::string& value, ImGuiInputTextFlags flags = 0);
 bool combo(const char* label, const char* tip, std::span<const char* const> items, int& chosen);
 bool checkbox(const char* label, const char* tip, bool& value);
 

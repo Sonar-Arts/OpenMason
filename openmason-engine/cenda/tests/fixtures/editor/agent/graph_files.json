@@ -1,0 +1,2267 @@
+{
+ "calls": [
+  {
+   "tool": "char_open",
+   "args": {
+    "model": "{home}/projects/T/Models/goblin.omo"
+   },
+   "answer": {
+    "value": {
+     "name": "goblin",
+     "model": "{home}/projects/T/Models/goblin.omo",
+     "profile": "humanoid",
+     "facing": "-z",
+     "locked": false,
+     "joints": 37,
+     "bones": 16,
+     "mapped": 0,
+     "unmappedRequired": [
+      "hips",
+      "spine",
+      "head",
+      "upper_arm_l",
+      "lower_arm_l",
+      "hand_l",
+      "upper_arm_r",
+      "lower_arm_r",
+      "hand_r",
+      "upper_leg_l",
+      "lower_leg_l",
+      "foot_l",
+      "upper_leg_r",
+      "lower_leg_r",
+      "foot_r"
+     ],
+     "dirty": false,
+     "undo": "",
+     "redo": ""
+    }
+   }
+  },
+  {
+   "tool": "char_auto_map",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "profile": "humanoid",
+     "facing": "-z",
+     "mapped": 15,
+     "matches": [
+      {
+       "role": "hips",
+       "joint": "hips",
+       "confidence": 1.0
+      },
+      {
+       "role": "spine",
+       "joint": "spine",
+       "confidence": 1.0
+      },
+      {
+       "role": "head",
+       "joint": "neck",
+       "confidence": 0.8
+      },
+      {
+       "role": "upper_arm_l",
+       "joint": "shoulder_l",
+       "confidence": 0.8
+      },
+      {
+       "role": "lower_arm_l",
+       "joint": "elbow_l",
+       "confidence": 0.9
+      },
+      {
+       "role": "hand_l",
+       "joint": "wrist_l",
+       "confidence": 0.9
+      },
+      {
+       "role": "upper_arm_r",
+       "joint": "shoulder_r",
+       "confidence": 0.8
+      },
+      {
+       "role": "lower_arm_r",
+       "joint": "elbow_r",
+       "confidence": 0.9
+      },
+      {
+       "role": "hand_r",
+       "joint": "wrist_r",
+       "confidence": 0.9
+      },
+      {
+       "role": "upper_leg_l",
+       "joint": "hip_l",
+       "confidence": 0.7
+      },
+      {
+       "role": "lower_leg_l",
+       "joint": "knee_l",
+       "confidence": 0.9
+      },
+      {
+       "role": "foot_l",
+       "joint": "ankle_l",
+       "confidence": 0.9
+      },
+      {
+       "role": "upper_leg_r",
+       "joint": "hip_r",
+       "confidence": 0.7
+      },
+      {
+       "role": "lower_leg_r",
+       "joint": "knee_r",
+       "confidence": 0.9
+      },
+      {
+       "role": "foot_r",
+       "joint": "ankle_r",
+       "confidence": 0.9
+      }
+     ],
+     "notes": [
+      {
+       "subject": "-z",
+       "severity": "info",
+       "code": "facing",
+       "message": "facing -z: from the direction of 2 foot joint(s)"
+      },
+      {
+       "subject": "head",
+       "severity": "info",
+       "code": "promoted",
+       "message": "joint neck maps to required role head instead of optional neck"
+      },
+      {
+       "subject": "upper_arm_l",
+       "severity": "info",
+       "code": "promoted",
+       "message": "joint shoulder_l maps to required role upper_arm_l instead of optional shoulder_l"
+      },
+      {
+       "subject": "upper_arm_r",
+       "severity": "info",
+       "code": "promoted",
+       "message": "joint shoulder_r maps to required role upper_arm_r instead of optional shoulder_r"
+      }
+     ],
+     "unmappedRequired": [],
+     "errors": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "char_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Characters/goblin.omchar",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "char_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "{home}/projects/T/Graphs/new.omanimgraph",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "file": "{home}/projects/T/Graphs/new.omanimgraph",
+     "nodes": 0,
+     "errors": 2,
+     "valid": false,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "profile": "humanoid",
+     "root": "",
+     "nodes": [],
+     "machines": {},
+     "parameters": [],
+     "slots": [],
+     "masks": [],
+     "targets": [],
+     "modifiers": 0,
+     "problems": [
+      {
+       "severity": "error",
+       "node": "",
+       "subject": "nodes",
+       "message": "the graph has no nodes"
+      },
+      {
+       "severity": "error",
+       "node": "",
+       "subject": "root",
+       "message": "no output node"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "animgraph_save",
+   "args": {
+    "path": "new2"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/AnimGraphs/new2.omanimgraph",
+     "promptedUser": false,
+     "note": "saved as a draft: the graph still has errors (animgraph_get section:problems)"
+    }
+   }
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "{home}/projects/T/Graphs/linked.omanimgraph",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "file": "{home}/projects/T/Graphs/linked.omanimgraph",
+     "nodes": 6,
+     "errors": 1,
+     "valid": false,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "profile": "humanoid",
+     "root": "idle",
+     "nodes": [
+      {
+       "id": "idle",
+       "type": "clip",
+       "title": "clip idle",
+       "x": -400.0,
+       "y": 12.4,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "walk",
+       "type": "clip",
+       "title": "clip walk",
+       "x": -400.0,
+       "y": 140.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 1
+      },
+      {
+       "id": "run",
+       "type": "clip",
+       "title": "clip run",
+       "x": -420.3,
+       "y": 301.1,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 1
+      },
+      {
+       "id": "leap",
+       "type": "clip",
+       "title": "clip leap",
+       "x": -400.0,
+       "y": 400.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 1
+      },
+      {
+       "id": "blend1d1",
+       "type": "blend1d",
+       "title": "blend speed",
+       "x": -100.0,
+       "y": 60.0,
+       "placed": true,
+       "inputs": [
+        {
+         "at": "sample:0",
+         "label": "0.00",
+         "child": "idle"
+        },
+        {
+         "at": "sample:1",
+         "label": "1.52",
+         "child": "walk"
+        },
+        {
+         "at": "sample:2",
+         "label": "4.98",
+         "child": "run"
+        }
+       ],
+       "errors": 1,
+       "warnings": 1
+      },
+      {
+       "id": "stateMachine1",
+       "type": "stateMachine",
+       "title": "state machine (2)",
+       "x": 180.0,
+       "y": 60.0,
+       "placed": true,
+       "inputs": [
+        {
+         "at": "state:blend1d1",
+         "label": "blend1d1",
+         "child": "blend1d1"
+        },
+        {
+         "at": "state:leap",
+         "label": "leap",
+         "child": "leap"
+        }
+       ],
+       "errors": 0,
+       "warnings": 2
+      }
+     ],
+     "machines": {
+      "stateMachine1": {
+       "entry": "blend1d1",
+       "states": [
+        {
+         "name": "blend1d1",
+         "node": "blend1d1",
+         "conduit": false,
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "name": "leap",
+         "node": "leap",
+         "conduit": false,
+         "x": 0.0,
+         "y": 0.0
+        }
+       ],
+       "transitions": []
+      }
+     },
+     "parameters": [
+      {
+       "name": "speed",
+       "type": "float"
+      },
+      {
+       "name": "turn",
+       "type": "vec2"
+      },
+      {
+       "name": "grounded",
+       "type": "bool"
+      },
+      {
+       "name": "mood",
+       "type": "int"
+      },
+      {
+       "name": "jump",
+       "type": "trigger"
+      },
+      {
+       "name": "aim",
+       "type": "float"
+      }
+     ],
+     "slots": [
+      "idle",
+      "walk",
+      "run",
+      "leap",
+      "wave"
+     ],
+     "masks": [],
+     "targets": [],
+     "modifiers": 0,
+     "problems": [
+      {
+       "severity": "error",
+       "node": "blend1d1",
+       "subject": "samples[0]",
+       "message": "uses the output node idle"
+      },
+      {
+       "severity": "warning",
+       "node": "stateMachine1",
+       "subject": "state:leap",
+       "message": "no transition leads to state leap"
+      },
+      {
+       "severity": "warning",
+       "node": "walk",
+       "subject": "",
+       "message": "not connected to the output"
+      },
+      {
+       "severity": "warning",
+       "node": "run",
+       "subject": "",
+       "message": "not connected to the output"
+      },
+      {
+       "severity": "warning",
+       "node": "leap",
+       "subject": "",
+       "message": "not connected to the output"
+      },
+      {
+       "severity": "warning",
+       "node": "blend1d1",
+       "subject": "",
+       "message": "not connected to the output"
+      },
+      {
+       "severity": "warning",
+       "node": "stateMachine1",
+       "subject": "",
+       "message": "not connected to the output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "animgraph_save",
+   "args": {
+    "path": "linked2"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/AnimGraphs/linked2.omanimgraph",
+     "promptedUser": false,
+     "note": "saved as a draft: the graph still has errors (animgraph_get section:problems)"
+    }
+   }
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "{home}/projects/T/Graphs/machine.omanimgraph",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "file": "{home}/projects/T/Graphs/machine.omanimgraph",
+     "nodes": 6,
+     "errors": 2,
+     "valid": false,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "profile": "humanoid",
+     "root": "idle",
+     "nodes": [
+      {
+       "id": "idle",
+       "type": "clip",
+       "title": "clip idle",
+       "x": -400.0,
+       "y": 12.4,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "walk",
+       "type": "clip",
+       "title": "clip walk",
+       "x": -400.0,
+       "y": 140.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 1
+      },
+      {
+       "id": "run",
+       "type": "clip",
+       "title": "clip run",
+       "x": -420.3,
+       "y": 301.1,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 1
+      },
+      {
+       "id": "leap",
+       "type": "clip",
+       "title": "clip leap",
+       "x": -400.0,
+       "y": 400.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 1
+      },
+      {
+       "id": "blend1d1",
+       "type": "blend1d",
+       "title": "blend speed",
+       "x": -100.0,
+       "y": 60.0,
+       "placed": true,
+       "inputs": [
+        {
+         "at": "sample:0",
+         "label": "0.00",
+         "child": "idle"
+        },
+        {
+         "at": "sample:1",
+         "label": "1.52",
+         "child": "walk"
+        },
+        {
+         "at": "sample:2",
+         "label": "4.98",
+         "child": "run"
+        }
+       ],
+       "errors": 1,
+       "warnings": 1
+      },
+      {
+       "id": "stateMachine1",
+       "type": "stateMachine",
+       "title": "state machine (3)",
+       "x": 180.0,
+       "y": 60.0,
+       "placed": true,
+       "inputs": [
+        {
+         "at": "state:ground",
+         "label": "ground",
+         "child": "blend1d1"
+        },
+        {
+         "at": "state:leap",
+         "label": "leap",
+         "child": "leap"
+        },
+        {
+         "at": "state:state1",
+         "label": "state1",
+         "child": "idle"
+        }
+       ],
+       "errors": 1,
+       "warnings": 1
+      }
+     ],
+     "machines": {
+      "stateMachine1": {
+       "entry": "ground",
+       "states": [
+        {
+         "name": "ground",
+         "node": "blend1d1",
+         "conduit": false,
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "name": "leap",
+         "node": "leap",
+         "conduit": false,
+         "x": 150.2,
+         "y": -20.7
+        },
+        {
+         "name": "state1",
+         "node": "idle",
+         "conduit": false,
+         "x": 200.0,
+         "y": 50.0
+        }
+       ],
+       "transitions": [
+        {
+         "index": 0,
+         "from": "ground",
+         "to": "leap",
+         "label": "speed > 0.35 && jump",
+         "priority": 2
+        },
+        {
+         "index": 1,
+         "from": "leap",
+         "to": "ground",
+         "label": "exit 0.85",
+         "priority": 0
+        },
+        {
+         "index": 2,
+         "from": "*",
+         "to": "state1",
+         "label": "mood == 3.00",
+         "priority": 0
+        }
+       ]
+      }
+     },
+     "parameters": [
+      {
+       "name": "speed",
+       "type": "float"
+      },
+      {
+       "name": "turn",
+       "type": "vec2"
+      },
+      {
+       "name": "grounded",
+       "type": "bool"
+      },
+      {
+       "name": "mood",
+       "type": "int"
+      },
+      {
+       "name": "jump",
+       "type": "trigger"
+      },
+      {
+       "name": "aim",
+       "type": "float"
+      }
+     ],
+     "slots": [
+      "idle",
+      "walk",
+      "run",
+      "leap",
+      "wave"
+     ],
+     "masks": [],
+     "targets": [],
+     "modifiers": 0,
+     "problems": [
+      {
+       "severity": "error",
+       "node": "blend1d1",
+       "subject": "samples[0]",
+       "message": "uses the output node idle"
+      },
+      {
+       "severity": "error",
+       "node": "stateMachine1",
+       "subject": "state:state1",
+       "message": "uses the output node idle"
+      },
+      {
+       "severity": "warning",
+       "node": "walk",
+       "subject": "",
+       "message": "not connected to the output"
+      },
+      {
+       "severity": "warning",
+       "node": "run",
+       "subject": "",
+       "message": "not connected to the output"
+      },
+      {
+       "severity": "warning",
+       "node": "leap",
+       "subject": "",
+       "message": "not connected to the output"
+      },
+      {
+       "severity": "warning",
+       "node": "blend1d1",
+       "subject": "",
+       "message": "not connected to the output"
+      },
+      {
+       "severity": "warning",
+       "node": "stateMachine1",
+       "subject": "",
+       "message": "not connected to the output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "animgraph_save",
+   "args": {
+    "path": "machine2"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/AnimGraphs/machine2.omanimgraph",
+     "promptedUser": false,
+     "note": "saved as a draft: the graph still has errors (animgraph_get section:problems)"
+    }
+   }
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "{home}/projects/T/Graphs/nodes.omanimgraph",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "file": "{home}/projects/T/Graphs/nodes.omanimgraph",
+     "nodes": 6,
+     "errors": 2,
+     "valid": false,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "profile": "humanoid",
+     "root": "idle",
+     "nodes": [
+      {
+       "id": "idle",
+       "type": "clip",
+       "title": "clip idle",
+       "x": -400.0,
+       "y": 12.4,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "walk",
+       "type": "clip",
+       "title": "clip walk",
+       "x": -400.0,
+       "y": 140.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 1
+      },
+      {
+       "id": "run",
+       "type": "clip",
+       "title": "clip run",
+       "x": -400.0,
+       "y": 268.8,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 1
+      },
+      {
+       "id": "leap",
+       "type": "clip",
+       "title": "clip leap",
+       "x": -400.0,
+       "y": 400.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 1
+      },
+      {
+       "id": "blend1d1",
+       "type": "blend1d",
+       "title": "blend speed",
+       "x": -100.0,
+       "y": 60.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 1,
+       "warnings": 1
+      },
+      {
+       "id": "stateMachine1",
+       "type": "stateMachine",
+       "title": "state machine (0)",
+       "x": 180.0,
+       "y": 60.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 1,
+       "warnings": 1
+      }
+     ],
+     "machines": {
+      "stateMachine1": {
+       "entry": "",
+       "states": [],
+       "transitions": []
+      }
+     },
+     "parameters": [
+      {
+       "name": "speed",
+       "type": "float"
+      },
+      {
+       "name": "turn",
+       "type": "vec2"
+      },
+      {
+       "name": "grounded",
+       "type": "bool"
+      },
+      {
+       "name": "mood",
+       "type": "int"
+      },
+      {
+       "name": "jump",
+       "type": "trigger"
+      },
+      {
+       "name": "aim",
+       "type": "float"
+      }
+     ],
+     "slots": [
+      "idle",
+      "walk",
+      "run",
+      "leap",
+      "wave"
+     ],
+     "masks": [],
+     "targets": [],
+     "modifiers": 0,
+     "problems": [
+      {
+       "severity": "error",
+       "node": "blend1d1",
+       "subject": "samples",
+       "message": "no samples"
+      },
+      {
+       "severity": "error",
+       "node": "stateMachine1",
+       "subject": "states",
+       "message": "no states"
+      },
+      {
+       "severity": "warning",
+       "node": "walk",
+       "subject": "",
+       "message": "not connected to the output"
+      },
+      {
+       "severity": "warning",
+       "node": "run",
+       "subject": "",
+       "message": "not connected to the output"
+      },
+      {
+       "severity": "warning",
+       "node": "leap",
+       "subject": "",
+       "message": "not connected to the output"
+      },
+      {
+       "severity": "warning",
+       "node": "blend1d1",
+       "subject": "",
+       "message": "not connected to the output"
+      },
+      {
+       "severity": "warning",
+       "node": "stateMachine1",
+       "subject": "",
+       "message": "not connected to the output"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "animgraph_save",
+   "args": {
+    "path": "nodes2"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/AnimGraphs/nodes2.omanimgraph",
+     "promptedUser": false,
+     "note": "saved as a draft: the graph still has errors (animgraph_get section:problems)"
+    }
+   }
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "{home}/projects/T/Graphs/laid-out.omanimgraph",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "file": "{home}/projects/T/Graphs/laid-out.omanimgraph",
+     "nodes": 9,
+     "errors": 0,
+     "valid": true,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "profile": "humanoid",
+     "root": "slot1",
+     "nodes": [
+      {
+       "id": "idle",
+       "type": "clip",
+       "title": "clip idle",
+       "x": -1120.0,
+       "y": -120.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "walk",
+       "type": "clip",
+       "title": "clip walk",
+       "x": -1120.0,
+       "y": 0.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "run",
+       "type": "clip",
+       "title": "clip run",
+       "x": -1120.0,
+       "y": 120.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "leap",
+       "type": "clip",
+       "title": "clip leap",
+       "x": -840.0,
+       "y": 60.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "blend1d1",
+       "type": "blend1d",
+       "title": "blend speed",
+       "x": -840.0,
+       "y": -60.0,
+       "placed": true,
+       "inputs": [
+        {
+         "at": "sample:0",
+         "label": "0.00",
+         "child": "idle"
+        },
+        {
+         "at": "sample:1",
+         "label": "1.52",
+         "child": "walk"
+        },
+        {
+         "at": "sample:2",
+         "label": "4.98",
+         "child": "run"
+        }
+       ],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "stateMachine1",
+       "type": "stateMachine",
+       "title": "state machine (3)",
+       "x": -560.0,
+       "y": -60.0,
+       "placed": true,
+       "inputs": [
+        {
+         "at": "state:ground",
+         "label": "ground",
+         "child": "blend1d1"
+        },
+        {
+         "at": "state:leap",
+         "label": "leap",
+         "child": "leap"
+        },
+        {
+         "at": "state:state1",
+         "label": "state1",
+         "child": "idle"
+        }
+       ],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "clip1",
+       "type": "clip",
+       "title": "clip wave",
+       "x": -560.0,
+       "y": 60.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "layer1",
+       "type": "layer",
+       "title": "layer (1)",
+       "x": -280.0,
+       "y": 0.0,
+       "placed": true,
+       "inputs": [
+        {
+         "at": "base",
+         "label": "base",
+         "child": "stateMachine1"
+        },
+        {
+         "at": "layer:0",
+         "label": "override arm",
+         "child": "clip1"
+        }
+       ],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "slot1",
+       "type": "slot",
+       "title": "montage body",
+       "x": 0.0,
+       "y": 0.0,
+       "placed": true,
+       "inputs": [
+        {
+         "at": "source",
+         "label": "source",
+         "child": "layer1"
+        }
+       ],
+       "errors": 0,
+       "warnings": 0
+      }
+     ],
+     "machines": {
+      "stateMachine1": {
+       "entry": "ground",
+       "states": [
+        {
+         "name": "ground",
+         "node": "blend1d1",
+         "conduit": false,
+         "x": -160.0,
+         "y": 0.0
+        },
+        {
+         "name": "leap",
+         "node": "leap",
+         "conduit": false,
+         "x": 80.0,
+         "y": -138.6
+        },
+        {
+         "name": "state1",
+         "node": "idle",
+         "conduit": false,
+         "x": 80.0,
+         "y": 138.6
+        }
+       ],
+       "transitions": [
+        {
+         "index": 0,
+         "from": "ground",
+         "to": "leap",
+         "label": "speed > 0.35 && jump",
+         "priority": 2
+        },
+        {
+         "index": 1,
+         "from": "leap",
+         "to": "ground",
+         "label": "exit 0.85",
+         "priority": 0
+        },
+        {
+         "index": 2,
+         "from": "*",
+         "to": "state1",
+         "label": "mood == 3.00",
+         "priority": 0
+        }
+       ]
+      }
+     },
+     "parameters": [
+      {
+       "name": "speed",
+       "type": "float"
+      },
+      {
+       "name": "grounded",
+       "type": "bool"
+      },
+      {
+       "name": "mood",
+       "type": "int"
+      },
+      {
+       "name": "jump",
+       "type": "trigger"
+      },
+      {
+       "name": "wave",
+       "type": "float"
+      }
+     ],
+     "slots": [
+      "idle",
+      "walk",
+      "run",
+      "leap",
+      "wave"
+     ],
+     "masks": [
+      "arm"
+     ],
+     "targets": [],
+     "modifiers": 0,
+     "problems": []
+    }
+   }
+  },
+  {
+   "tool": "animgraph_save",
+   "args": {
+    "path": "laid-out2"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/AnimGraphs/laid-out2.omanimgraph",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_open",
+   "args": {
+    "path": "{home}/projects/T/Graphs/preview.omanimgraph",
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "file": "{home}/projects/T/Graphs/preview.omanimgraph",
+     "nodes": 9,
+     "errors": 0,
+     "valid": true,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "New graph",
+     "profile": "humanoid",
+     "root": "slot1",
+     "nodes": [
+      {
+       "id": "idle",
+       "type": "clip",
+       "title": "clip idle",
+       "x": -1120.0,
+       "y": -120.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "walk",
+       "type": "clip",
+       "title": "clip walk",
+       "x": -1120.0,
+       "y": 0.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "run",
+       "type": "clip",
+       "title": "clip run",
+       "x": -1120.0,
+       "y": 120.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "leap",
+       "type": "clip",
+       "title": "clip leap",
+       "x": -840.0,
+       "y": 60.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "blend1d1",
+       "type": "blend1d",
+       "title": "blend speed",
+       "x": -840.0,
+       "y": -60.0,
+       "placed": true,
+       "inputs": [
+        {
+         "at": "sample:0",
+         "label": "0.00",
+         "child": "idle"
+        },
+        {
+         "at": "sample:1",
+         "label": "1.52",
+         "child": "walk"
+        },
+        {
+         "at": "sample:2",
+         "label": "4.98",
+         "child": "run"
+        }
+       ],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "stateMachine1",
+       "type": "stateMachine",
+       "title": "state machine (3)",
+       "x": -560.0,
+       "y": -60.0,
+       "placed": true,
+       "inputs": [
+        {
+         "at": "state:ground",
+         "label": "ground",
+         "child": "blend1d1"
+        },
+        {
+         "at": "state:leap",
+         "label": "leap",
+         "child": "leap"
+        },
+        {
+         "at": "state:state1",
+         "label": "state1",
+         "child": "idle"
+        }
+       ],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "clip1",
+       "type": "clip",
+       "title": "clip wave",
+       "x": -560.0,
+       "y": 60.0,
+       "placed": true,
+       "inputs": [],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "layer1",
+       "type": "layer",
+       "title": "layer (1)",
+       "x": -280.0,
+       "y": 0.0,
+       "placed": true,
+       "inputs": [
+        {
+         "at": "base",
+         "label": "base",
+         "child": "stateMachine1"
+        },
+        {
+         "at": "layer:0",
+         "label": "override arm",
+         "child": "clip1"
+        }
+       ],
+       "errors": 0,
+       "warnings": 0
+      },
+      {
+       "id": "slot1",
+       "type": "slot",
+       "title": "montage body",
+       "x": 0.0,
+       "y": 0.0,
+       "placed": true,
+       "inputs": [
+        {
+         "at": "source",
+         "label": "source",
+         "child": "layer1"
+        }
+       ],
+       "errors": 0,
+       "warnings": 0
+      }
+     ],
+     "machines": {
+      "stateMachine1": {
+       "entry": "ground",
+       "states": [
+        {
+         "name": "ground",
+         "node": "blend1d1",
+         "conduit": false,
+         "x": -160.0,
+         "y": 0.0
+        },
+        {
+         "name": "leap",
+         "node": "leap",
+         "conduit": false,
+         "x": 80.0,
+         "y": -138.6
+        },
+        {
+         "name": "state1",
+         "node": "idle",
+         "conduit": false,
+         "x": 80.0,
+         "y": 138.6
+        }
+       ],
+       "transitions": [
+        {
+         "index": 0,
+         "from": "ground",
+         "to": "leap",
+         "label": "speed > 0.35 && jump",
+         "priority": 2
+        },
+        {
+         "index": 1,
+         "from": "leap",
+         "to": "ground",
+         "label": "exit 0.85",
+         "priority": 0
+        },
+        {
+         "index": 2,
+         "from": "*",
+         "to": "state1",
+         "label": "mood == 3.00",
+         "priority": 0
+        }
+       ]
+      }
+     },
+     "parameters": [
+      {
+       "name": "speed",
+       "type": "float"
+      },
+      {
+       "name": "grounded",
+       "type": "bool"
+      },
+      {
+       "name": "mood",
+       "type": "int"
+      },
+      {
+       "name": "jump",
+       "type": "trigger"
+      },
+      {
+       "name": "wave",
+       "type": "float"
+      }
+     ],
+     "slots": [
+      "idle",
+      "walk",
+      "run",
+      "leap",
+      "wave"
+     ],
+     "masks": [
+      "arm"
+     ],
+     "targets": [],
+     "modifiers": 0,
+     "problems": [],
+     "preview": {
+      "character": "Characters/goblin.omchar",
+      "slots": {
+       "idle": "file:Clips/Idle.omanim",
+       "leap": "file:Clips/Stab.omanim",
+       "run": "file:Clips/Walking.omanim",
+       "walk": "file:Clips/Walking.omanim",
+       "wave": "file:Clips/Smash.omanim"
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "animgraph_preview",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "character": "Characters/goblin.omchar",
+     "slots": {
+      "walk": "file:Clips/Walking.omanim",
+      "idle": "file:Clips/Idle.omanim",
+      "wave": "file:Clips/Smash.omanim",
+      "leap": "file:Clips/Stab.omanim",
+      "run": "file:Clips/Walking.omanim"
+     },
+     "embeddedClips": [],
+     "bound": {
+      "walk": 0,
+      "idle": 0,
+      "wave": 0,
+      "leap": 0,
+      "run": 0
+     }
+    }
+   }
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "params": {
+     "speed": 2
+    },
+    "frames": 20,
+    "restart": true
+   },
+   "answer": {
+    "value": {
+     "time": 0.33333,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "walk",
+       "active": true,
+       "influence": 0.86061,
+       "time": 0.33333,
+       "bound": true,
+       "progress": 0.41667
+      },
+      {
+       "id": "run",
+       "active": true,
+       "influence": 0.13939,
+       "time": 0.33333,
+       "bound": true,
+       "progress": 0.41667
+      },
+      {
+       "id": "leap",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "blend1d1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.41667,
+       "weights": [
+        0.0,
+        0.86061,
+        0.13939
+       ]
+      },
+      {
+       "id": "stateMachine1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.41667,
+       "weights": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "state": "ground",
+       "blend": 1.0
+      },
+      {
+       "id": "clip1",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "layer1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.41667,
+       "weights": [
+        1.0,
+        0.0
+       ]
+      },
+      {
+       "id": "slot1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.41667
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "params": {
+     "wave": 1
+    },
+    "triggers": [
+     "jump"
+    ],
+    "frames": 8
+   },
+   "answer": {
+    "value": {
+     "time": 0.46667,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "walk",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.33333,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "run",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.33333,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "leap",
+       "active": true,
+       "influence": 1.0,
+       "time": 0.13333,
+       "bound": true,
+       "progress": 0.22222
+      },
+      {
+       "id": "blend1d1",
+       "active": false,
+       "influence": 0.0,
+       "progress": 0.0,
+       "weights": [
+        0.0,
+        0.86061,
+        0.13939
+       ]
+      },
+      {
+       "id": "stateMachine1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.22222,
+       "weights": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "state": "leap",
+       "blend": 1.0
+      },
+      {
+       "id": "clip1",
+       "active": true,
+       "influence": 0.65,
+       "time": 0.13333,
+       "bound": true,
+       "progress": 0.14815
+      },
+      {
+       "id": "layer1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.22222,
+       "weights": [
+        1.0,
+        0.65
+       ]
+      },
+      {
+       "id": "slot1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.22222
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_evaluate",
+   "args": {
+    "params": {
+     "mood": 3
+    },
+    "frames": 5,
+    "headless": true
+   },
+   "answer": {
+    "value": {
+     "time": 0.08333,
+     "nodes": [
+      {
+       "id": "idle",
+       "active": true,
+       "influence": 1.0,
+       "time": 0.08333,
+       "bound": true,
+       "progress": 0.04167
+      },
+      {
+       "id": "walk",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "run",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "leap",
+       "active": false,
+       "influence": 0.0,
+       "time": 0.0,
+       "bound": true,
+       "progress": 0.0
+      },
+      {
+       "id": "blend1d1",
+       "active": false,
+       "influence": 0.0,
+       "progress": 0.0,
+       "weights": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "id": "stateMachine1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.04167,
+       "weights": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "state": "state1",
+       "blend": 1.0
+      },
+      {
+       "id": "clip1",
+       "active": true,
+       "influence": 0.65,
+       "time": 0.08333,
+       "bound": true,
+       "progress": 0.09259
+      },
+      {
+       "id": "layer1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.04167,
+       "weights": [
+        1.0,
+        0.65
+       ]
+      },
+      {
+       "id": "slot1",
+       "active": true,
+       "influence": 1.0,
+       "progress": 0.04167
+      }
+     ],
+     "notifies": [],
+     "curves": {}
+    }
+   },
+   "eps": 2e-05
+  },
+  {
+   "tool": "animgraph_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/Graphs/preview.omanimgraph",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_save",
+   "args": {
+    "path": "Three"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/AnimGraphs/Three.omanimgraph",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_save",
+   "args": {
+    "path": "a.json"
+   },
+   "answer": {
+    "error": "wrong_extension: a.json must end in .omanimgraph for a omanimgraph write"
+   }
+  },
+  {
+   "tool": "animgraph_save",
+   "args": {
+    "path": "/etc/a.omanimgraph"
+   },
+   "answer": {
+    "error": "path_outside_sandbox: /etc/a.omanimgraph is not inside any writable root (project: {home}/projects/T, target: {home}/game, exports: {home}/.openmason/exports) — use a project:/target:/exports: path, or pass prompt:true to let the user pick"
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {
+    "section": "json"
+   },
+   "answer": {
+    "value": {
+     "format": "omanimgraph",
+     "version": "1.1",
+     "name": "New graph",
+     "profile": "humanoid",
+     "parameters": [
+      {
+       "name": "speed",
+       "type": "float"
+      },
+      {
+       "name": "grounded",
+       "type": "bool"
+      },
+      {
+       "name": "mood",
+       "type": "int"
+      },
+      {
+       "name": "jump",
+       "type": "trigger"
+      },
+      {
+       "name": "wave",
+       "type": "float"
+      }
+     ],
+     "slots": [
+      "idle",
+      "walk",
+      "run",
+      "leap",
+      "wave"
+     ],
+     "masks": [
+      {
+       "name": "arm",
+       "entries": [
+        {
+         "role": "upper_arm_r",
+         "weight": 0.8,
+         "depth": 2
+        },
+        {
+         "joint": "head",
+         "branch": false
+        }
+       ]
+      }
+     ],
+     "root": "slot1",
+     "nodes": [
+      {
+       "id": "idle",
+       "type": "clip",
+       "slot": "idle"
+      },
+      {
+       "id": "walk",
+       "type": "clip",
+       "slot": "walk",
+       "sync": "feet"
+      },
+      {
+       "id": "run",
+       "type": "clip",
+       "slot": "run",
+       "rate": 1.13,
+       "sync": "feet"
+      },
+      {
+       "id": "leap",
+       "type": "clip",
+       "slot": "leap"
+      },
+      {
+       "id": "blend1d1",
+       "type": "blend1d",
+       "param": "speed",
+       "samples": [
+        {
+         "node": "idle",
+         "value": 0.0
+        },
+        {
+         "node": "walk",
+         "value": 1.517
+        },
+        {
+         "node": "run",
+         "value": 4.982
+        }
+       ]
+      },
+      {
+       "id": "stateMachine1",
+       "type": "stateMachine",
+       "entry": "ground",
+       "states": [
+        {
+         "name": "ground",
+         "node": "blend1d1"
+        },
+        {
+         "name": "leap",
+         "node": "leap"
+        },
+        {
+         "name": "state1",
+         "node": "idle"
+        }
+       ],
+       "transitions": [
+        {
+         "from": "ground",
+         "to": "leap",
+         "conditions": [
+          {
+           "param": "speed",
+           "op": ">",
+           "value": 0.35
+          },
+          {
+           "param": "jump"
+          }
+         ],
+         "priority": 2,
+         "blend": 0.125,
+         "mode": "inertialize"
+        },
+        {
+         "from": "leap",
+         "to": "ground",
+         "blend": 0.2,
+         "mode": "crossfade",
+         "exitTime": 0.85
+        },
+        {
+         "from": "*",
+         "to": "state1",
+         "conditions": [
+          {
+           "param": "mood",
+           "op": "==",
+           "value": 3
+          }
+         ],
+         "blend": 0.2,
+         "mode": "inertialize",
+         "canInterrupt": false
+        }
+       ]
+      },
+      {
+       "id": "clip1",
+       "type": "clip",
+       "slot": "wave"
+      },
+      {
+       "id": "layer1",
+       "type": "layer",
+       "base": "stateMachine1",
+       "layers": [
+        {
+         "node": "clip1",
+         "mode": "override",
+         "mask": "arm",
+         "weight": 0.65,
+         "weightParam": "wave",
+         "passthrough": false
+        }
+       ]
+      },
+      {
+       "id": "slot1",
+       "type": "slot",
+       "name": "body",
+       "source": "layer1"
+      }
+     ],
+     "editor": {
+      "nodes": {
+       "blend1d1": [
+        -840.0,
+        -60.0
+       ],
+       "clip1": [
+        -560.0,
+        60.0
+       ],
+       "idle": [
+        -1120.0,
+        -120.0
+       ],
+       "layer1": [
+        -280.0,
+        0.0
+       ],
+       "leap": [
+        -840.0,
+        60.0
+       ],
+       "run": [
+        -1120.0,
+        120.0
+       ],
+       "slot1": [
+        0.0,
+        0.0
+       ],
+       "stateMachine1": [
+        -560.0,
+        -60.0
+       ],
+       "walk": [
+        -1120.0,
+        0.0
+       ]
+      },
+      "states": {
+       "stateMachine1": {
+        "ground": [
+         -160.0,
+         0.0
+        ],
+        "leap": [
+         80.0,
+         -138.6
+        ],
+        "state1": [
+         80.0,
+         138.6
+        ]
+       }
+      },
+      "preview": {
+       "character": "Characters/goblin.omchar",
+       "slots": {
+        "idle": "file:Clips/Idle.omanim",
+        "leap": "file:Clips/Stab.omanim",
+        "run": "file:Clips/Walking.omanim",
+        "walk": "file:Clips/Walking.omanim",
+        "wave": "file:Clips/Smash.omanim"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "tool": "animgraph_apply",
+   "args": {
+    "ops": [
+     {
+      "op": "param",
+      "name": "extra",
+      "type": "float"
+     }
+    ]
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "applied": [
+      "parameter extra added"
+     ],
+     "valid": true,
+     "errors": 0,
+     "warnings": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_save",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/projects/T/AnimGraphs/Three.omanimgraph",
+     "promptedUser": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_undo",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "undone": "edit graph",
+     "valid": true,
+     "errors": 0,
+     "warnings": 0,
+     "dirty": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {},
+   "answer": {
+    "error": "'New graph' has unsaved changes: animgraph_save it, or pass discard:true"
+   }
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {
+    "discard": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "animgraph_new",
+   "args": {
+    "name": "Far"
+   },
+   "answer": {
+    "value": {
+     "name": "Far",
+     "nodes": 0,
+     "errors": 2,
+     "valid": false,
+     "dirty": false
+    }
+   }
+  },
+  {
+   "tool": "animgraph_save",
+   "args": {
+    "path": "exports:deep/Far"
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "saved": "{home}/.openmason/exports/deep/Far.omanimgraph",
+     "promptedUser": false,
+     "note": "saved as a draft: the graph still has errors (animgraph_get section:problems)"
+    }
+   }
+  },
+  {
+   "tool": "animgraph_get",
+   "args": {},
+   "answer": {
+    "value": {
+     "name": "Far",
+     "profile": "",
+     "root": "",
+     "nodes": [],
+     "machines": {},
+     "parameters": [],
+     "slots": [],
+     "masks": [],
+     "targets": [],
+     "modifiers": 0,
+     "problems": [
+      {
+       "severity": "error",
+       "node": "",
+       "subject": "nodes",
+       "message": "the graph has no nodes"
+      },
+      {
+       "severity": "error",
+       "node": "",
+       "subject": "root",
+       "message": "no output node"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "tool": "animgraph_close",
+   "args": {},
+   "answer": {
+    "value": {
+     "ok": true,
+     "closed": true
+    }
+   }
+  }
+ ]
+}

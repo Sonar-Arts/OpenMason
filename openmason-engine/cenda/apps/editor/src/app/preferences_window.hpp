@@ -24,7 +24,22 @@ public:
         std::function<void()> look_changed;     // theme or density
         std::function<void()> general_changed;  // everything else of the editor's own
     };
+    // A page that another part of the editor brings. read: the window opens; apply: OK or Apply.
+    class OwnPage {
+    public:
+        virtual ~OwnPage() = default;
+        virtual std::string id() const = 0;
+        virtual std::string title() const = 0;
+        virtual int order() const = 0;
+        virtual void read() = 0;
+        virtual void draw() = 0;
+        virtual void apply() = 0;
+    };
+
     explicit PreferencesWindow(Editor editor);
+    void add(OwnPage* page) { own_pages_.push_back(page); }  // which has to stay
+    // Below a page: true when its values are to be those of the beginning.
+    static bool reset_button(const char* tip = nullptr);
 
     void open(std::string page = {});
     void draw();
@@ -64,7 +79,6 @@ private:
     void plugins();
     void contributed(const PreferencePage& page);
     void draw_place(const GameTarget& target);
-    static bool reset_button(const char* tip = nullptr);
 
     void draw_key(const Command& command);
     void draw_capture();
@@ -74,6 +88,7 @@ private:
     const GameTarget* target_of(const PreferencePage& page, std::string_view key) const;
 
     Editor e_;
+    std::vector<OwnPage*> own_pages_;
     bool open_ = false, appearing_ = false, placed_ = false, in_front_ = false;
     bool escape_taken_ = false;  // by something in it, when the last frame ended
     std::string page_ = "model_editor";
