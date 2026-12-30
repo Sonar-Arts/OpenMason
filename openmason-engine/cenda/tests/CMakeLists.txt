@@ -31,6 +31,7 @@ foreach(_file IN LISTS _ui_tests)
     add_test(NAME ${_test} COMMAND ${_test})
     set_tests_properties(${_test} PROPERTIES TIMEOUT 60)
 endforeach()
+set_tests_properties(ui_author_assets PROPERTIES TIMEOUT 300)  # writes hundreds of small folders, which Windows is slow at
 
 if(CENDA_BUILD_KERNELS)
     set(_kernel_tests kernels_smoke kernels_chunk audio_engine video entity_world physics_world behavior_scheduler nav_world rig character characterize anim_clip anim_graph rig_modifiers locomotion retarget first_person sockets appearance character_edit anim_graph_edit anim_author omo normals import_omo mask morph mesh_pipeline skin_rings sprite_mesh render tool_catalog atmosphere lights gl_state frame_graph frame_profiler asset_registry replication settings compute vram cull particle_gpu terrain shadow model_draw debug_draw volume_inputs tile_array model_edit model_edit_parts model_rig model_load particles scene_file)

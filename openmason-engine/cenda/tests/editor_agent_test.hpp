@@ -3,6 +3,7 @@
 // tests/fixtures/editor/agent/<name>.json: {"calls": [{"tool", "args", "answer": {"value"} or {"error"}, "ignore": [..], "eps": 1e-6, "why": ".."}]}. The answers are the Java editor's, but
 // for those with a "why": there it was agreed that this editor answers otherwise, and "answer" is its own. Never record the others from here.
 // "{home}" is the folder of the run, "{project}" the project's in it; "$name" stands for what an earlier call gave ("keep": {"name": "path.in.answer"}); random ids are equal when they stand at the same places.
+// On Windows the paths in the answers are compared with slashes, and "/etc/..", "/tmp/..", "/proc/no/.." (outside of every folder an agent may use) lie in a folder beside "{home}".
 #pragma once
 
 #include "agent/json_text.hpp"
@@ -129,7 +130,17 @@ inline Value call(const ToolBox& box, const std::string& tool, const Value& args
 // Runs the calls of a fixture and says what is another answer than the recorded one.
 class Replay {
 public:
-    Replay(const ToolBox& box, fs::path home) : box_(box), home_(to_utf8(home)) {}
+    Replay(const ToolBox& box, fs::path home) : box_(box), home_(to_utf8(home)) {
+        if (!kWindows) return;
+        fs::create_directories(from_utf8(outside_ + "/etc"));
+        for (const char* const file : {"/etc/hostname", "/etc/passwd", "/proc"}) write_file(from_utf8(outside_ + file), "");  // nothing can be made below the last
+    }
+    ~Replay() {
+        std::error_code e;
+        if (kWindows) fs::remove_all(from_utf8(outside_), e);
+    }
+    Replay(const Replay&) = delete;
+    Replay& operator=(const Replay&) = delete;
 
     void run(const fs::path& fixture) {
         const auto text = read_file(fixture);
@@ -156,6 +167,12 @@ public:
     }
 
 private:
+#ifdef _WIN32
+    static constexpr bool kWindows = true;
+#else
+    static constexpr bool kWindows = false;
+#endif
+
     static std::regex as_pattern(const std::string& path) {
         std::string out;
         for (const char c : path) out += c == '*' ? std::string(".*") : std::isalnum(static_cast<unsigned char>(c)) || c == '_' ? std::string(1, c) : std::string("\\") + c;
@@ -171,7 +188,11 @@ private:
             if (s->starts_with('$')) {
                 if (const auto kept = kept_.find(s->substr(1)); kept != kept_.end()) return kept->second;
             }
-            return replaced(replaced(*s, "{project}", home_ + "/projects/T/T"), "{home}", home_);
+            if (kWindows && (*s == "/etc" || s->starts_with("/etc/") || s->starts_with("/tmp/"))) return outside_ + *s;
+            // With slashes also on Windows: some lie in the text of a script.
+            const std::string home = with_slashes(from_utf8(home_));
+            const std::string text = replaced(replaced(*s, "{project}", home + "/projects/T/T"), "{home}", home);
+            return kWindows ? replaced(text, "/proc/no/", outside_ + "/proc/no/") : text;
         }
         if (const Array* const a = v.array()) {
             Array out;
@@ -208,7 +229,11 @@ private:
     }
     std::string plain_text(const std::string& given) {
         static const std::regex id("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"), time(R"(\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?(\.\d+)?Z?)");
-        const std::string s = replaced(given, home_, "{home}");
+        std::string s = replaced(given, home_, "{home}");
+        if (kWindows) {
+            s = replaced(s, with_slashes(from_utf8(home_)), "{home}");
+            if (s.contains("{home}")) s = replaced(replaced(s, "\\", "/"), "{home}-outside", "");
+        }
         std::string out;
         std::size_t at = 0;
         for (std::sregex_iterator m(s.begin(), s.end(), id), end; m != end; ++m) {
@@ -242,7 +267,7 @@ private:
     }
 
     const ToolBox& box_;
-    std::string home_;
+    std::string home_, outside_ = with_slashes(from_utf8(home_)) + "-outside";
     std::map<std::string, Value> kept_;
     std::map<std::string, std::size_t> ids_;
     std::vector<std::regex> ignore_;

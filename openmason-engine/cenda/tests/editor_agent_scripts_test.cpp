@@ -97,7 +97,7 @@ void canvas_steps() {
     CHECK(t->history().undo() && looks() != before && t->history().redo() && looks() == before);  // the step before still paints on the same layer
     CHECK(t->history().redo() && looks() == after);
     const fs::path png = e.home / "a.png";
-    const std::string save = "om.canvas.fill({1, 1, 1}):export('" + to_utf8(png) + "') ";
+    const std::string save = "om.canvas.fill({1, 1, 1}):export('" + with_slashes(png) + "') ";
     CHECK(words(e.lua(save + "om.box('')")) == "part name is required" && looks() == after && !fs::exists(png) && t->history().undo_label() == "Run Script (canvas)");
     CHECK(e.lua(save)["files"].array()->size() == 1 && fs::exists(png));
     CHECK(paint::read_picture(*read_file(png)).at(3, 3) == paint::pack(1, 1, 1, 255));
