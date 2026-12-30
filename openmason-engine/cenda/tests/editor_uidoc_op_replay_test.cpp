@@ -15,6 +15,12 @@
 #include <fstream>
 #include <regex>
 
+#ifdef __linux__
+constexpr bool kSameText = true;
+#else
+constexpr bool kSameText = false;  // another font rasterizer than the recordings'
+#endif
+
 using namespace mason::editor;
 using namespace mason::editor::uidoc;
 
@@ -227,7 +233,7 @@ int main(int argc, char** argv) {
     for (const auto& f : fs::directory_iterator(folder)) if (f.path().extension() == ".ops") files.push_back(f.path());
     std::ranges::sort(files);
     for (const fs::path& f : files) {
-        if (f.filename() == "op_screen.ops" && !paint_problem().empty()) continue;  // it runs documents
+        if (f.filename() == "op_screen.ops" && (!kSameText || !paint_problem().empty())) continue;  // it runs documents, and tells how large text is
         failures += replay(f);
         scripts++;
     }

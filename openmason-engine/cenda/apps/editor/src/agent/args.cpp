@@ -46,7 +46,7 @@ std::string listed(std::span<const std::string> names) {
     return out;
 }
 
-int distance(std::string_view a, std::string_view b) {
+int edit_distance(std::string_view a, std::string_view b) {
     std::vector<int> before(b.size() + 1), now(b.size() + 1);
     for (std::size_t j = 0; j <= b.size(); ++j) before[j] = static_cast<int>(j);
     for (std::size_t i = 1; i <= a.size(); ++i) {
@@ -181,7 +181,7 @@ std::string closest(std::string_view given, std::span<const std::string> candida
     const std::string* best = nullptr;
     int least = std::numeric_limits<int>::max();
     for (const std::string& c : candidates) {
-        if (const int d = distance(lower(given), lower(c)); d < least) least = d, best = &c;
+        if (const int d = edit_distance(lower(given), lower(c)); d < least) least = d, best = &c;
     }
     const int most = std::max(1, static_cast<int>(given.size()) / 3);
     return best && least > 0 && least <= most ? *best : std::string();

@@ -374,6 +374,9 @@ if(TARGET mason_editor_core)
         string(REGEX REPLACE "_test$" "" _test ${_test})
         add_executable(${_test} ${_file})
         target_link_libraries(${_test} PRIVATE mason_editor_core mason_http cenda_warnings)
+        if(NOT MSVC)  # they compile the editor's inline maths themselves: the same float rule as in its library
+            target_compile_options(${_test} PRIVATE -ffp-contract=off)
+        endif()
         target_compile_definitions(${_test} PRIVATE MASON_EDITOR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/editor"
                 MASON_GAME_FIXTURES="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources"
                 UI_DOCUMENTS="${CMAKE_SOURCE_DIR}/../engine-ui/src/test/resources/ui")

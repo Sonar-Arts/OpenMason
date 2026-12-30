@@ -1,5 +1,5 @@
 // What the editor paints of a UI document (apps/editor uidoc/; OpenMason #210) against the pictures that engine-ui's tests keep of the Java
-// host's: text, buttons, sprites, a clip at fixed times. Not one pixel may differ. Skipped without the painting library.
+// host's: text, buttons, sprites, a clip at fixed times. Not one pixel may differ (with text: on Linux). Skipped without the painting library.
 
 #include "core/files.hpp"
 #include "json.hpp"
@@ -30,6 +30,12 @@ int failures = 0;
 
 const fs::path kDocuments = UI_DOCUMENTS;
 constexpr std::uint32_t kBlack = 0xFF000000;
+// The kept pictures have text as FreeType draws it. Elsewhere those with text are painted all the same, but not compared.
+#ifdef __linux__
+constexpr bool kSameText = true;
+#else
+constexpr bool kSameText = false;
+#endif
 
 HostLook house() {
     static const Typeface face = typeface_from(read_file(kDocuments.parent_path() / "fonts/Minecraft.ttf").value());
@@ -222,7 +228,7 @@ void compare(const std::string& name, const cenda::omformat::RgbaImage& now) {
     const std::string file = read_file(kDocuments / "runtime/visual" / (name + ".png")).value();
     cenda::omformat::RgbaImage kept;
     CHECK(cenda::omformat::decode_image(std::as_bytes(std::span(file)), kept) && kept.width == now.width && kept.height == now.height);
-    if (kept.pixels.size() != now.pixels.size()) return;
+    if (kept.pixels.size() != now.pixels.size() || (!kSameText && !name.starts_with("sprites"))) return;
     int differing = 0;
     for (std::size_t i = 0; i < now.pixels.size(); i += 4) differing += !std::equal(&now.pixels[i], &now.pixels[i] + 4, &kept.pixels[i]);
     if (differing == 0) return;

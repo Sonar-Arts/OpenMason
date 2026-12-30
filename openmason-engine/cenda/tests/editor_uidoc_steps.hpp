@@ -37,6 +37,13 @@ inline constexpr bool kSameNumbers = true;
 inline constexpr bool kSameNumbers = false;
 #endif
 
+// The size of text is that of the platform's font rasterizer; the recordings have FreeType's.
+#ifdef __linux__
+inline constexpr bool kSameText = true;
+#else
+inline constexpr bool kSameText = false;
+#endif
+
 inline const fs::path kFixtures = fs::path(MASON_EDITOR_FIXTURES) / "uidoc";
 
 // --- Words -----------------------------------------------------------------------------------------------------

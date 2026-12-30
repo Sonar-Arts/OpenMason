@@ -105,7 +105,7 @@ void elements() {
     author::Archive next = *doc;
     next.document.root = insert(remove(next.document.root, "a"), {"root", "", 0}, make_node("c", "Box"));
     const ui::ReloadReport r = s.reload(shared(next));
-    CHECK(r.dropped == (std::vector<std::string>{"text", "a"}) && r.added == std::vector<std::string>{"c"});
+    CHECK(r.dropped == (std::vector<std::string>{"a", "text"}) && r.added == std::vector<std::string>{"c"});
     const Element again = s.find("b");
     CHECK(!a.alive() && !b.alive() && again != b && again.has_state("hover") && s.node(again)->type == "Button");
 }

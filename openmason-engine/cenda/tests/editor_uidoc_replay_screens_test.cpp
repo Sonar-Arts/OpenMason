@@ -78,6 +78,7 @@ int main() {
     if (const std::string why = paint_problem(); !why.empty()) return std::printf("skipped: %s\n", why.c_str()), 0;
     const auto screens = [] { return std::make_unique<Screens>(); };
     if (kSameNumbers) replay_all(".screens", screens);
-    else replay_all("drops.screens", screens);  // the others have the size of text, which is the platform's, in their digests
+    else if (kSameText) replay_all("drops.screens", screens);  // the others have the size of text in their digests, to the last bit
+    else std::printf("skipped: text has another size here\n");
     return failures == 0 ? 0 : 1;
 }

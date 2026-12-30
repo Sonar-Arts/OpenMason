@@ -98,7 +98,7 @@ void files_get_ids_and_sheets_bring_their_texture() {
     const Folder f;
     Screen s(f);
     put_file(s.root / "Textures/loose icon.omt", texture(2));
-    put_file(s.root / "Textures/..Ha\u00e4 & Co..png", "picture");
+    put_file(s.root / from_utf8("Textures/..Ha\u00e4 & Co..png"), "picture");
     put_file(s.root / "target/skipped.png", "picture");
     put_file(s.root / ".hidden/skipped.png", "picture");
     const std::vector<ProjectImage> images = project_images(s.editor.project);

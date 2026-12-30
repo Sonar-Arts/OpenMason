@@ -718,6 +718,7 @@ void Instance::forget(Element& e) {
 ReloadReport Instance::reload(std::shared_ptr<const Document> document) {
     const ElementPtr old_root = root_;
     const auto old = by_key_;
+    const std::vector<Element*> old_order = elements();  // what goes is told in the order of the tree, on every platform
     free_yoga_tree();
     diagnostics_.clear();
     install(std::move(document));
@@ -731,11 +732,11 @@ ReloadReport Instance::reload(std::shared_ptr<const Document> document) {
             out.kept.push_back(e->key);
         }
     }
-    for (const auto& [key, e] : old) {
+    for (Element* e : old_order) {
         e->removed = true;
-        if (by_key_.contains(key)) continue;
-        out.dropped.push_back(key);
-        if (hooks.forgotten) hooks.forgotten(key);
+        if (by_key_.contains(e->key)) continue;
+        out.dropped.push_back(e->key);
+        if (hooks.forgotten) hooks.forgotten(e->key);
     }
     dirty_ = {0, 0, metrics_.width, metrics_.height};
     return out;

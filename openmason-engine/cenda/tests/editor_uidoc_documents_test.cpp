@@ -204,7 +204,7 @@ void recovered_work_is_one_step() {
     if (left == slots.end()) return;
     Editor third(f);
     const UiDocumentPtr back = third.documents.open_recovered(*left).document;
-    CHECK(back && back->path() == d->path() && back->unsaved());
+    CHECK(back && fs::equivalent(back->path(), d->path()) && back->unsaved());
     CHECK_EMPTY(third.documents.save(*back));
     CHECK(find(*on_disk(d->path()).document.root, "more") != nullptr);
 }
