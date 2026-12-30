@@ -8,7 +8,7 @@ import imgui.flag.ImGuiDockNodeFlags;
 
 /**
  * The Scene workspace's contents: the model editor toolbar above a passthrough dockspace holding
- * Model Properties, the Model Editor, the Assistant and the Project Browser ({@link MainLayoutBuilder}).
+ * Model Properties, the Model Editor and the Project Browser ({@link MainLayoutBuilder}).
  */
 public final class SceneWorkspaceDock implements WorkspaceDock {
 

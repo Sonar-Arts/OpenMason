@@ -212,7 +212,7 @@ cd "$HERE"
 info "configuring '$PRESET'..."
 "$CMAKE" --preset "$PRESET"
 info "building '$PRESET'..."
-"$CMAKE" --build --preset "$PRESET" --parallel
+"$CMAKE" --build --preset "$PRESET" --parallel "$(./build-jobs.sh)"
 
 # build-kernels.sh is now an incremental no-op; run it for the ABI guards and the final path.
 CMAKE_BIN="$CMAKE" "$HERE/build-kernels.sh" "$PRESET"

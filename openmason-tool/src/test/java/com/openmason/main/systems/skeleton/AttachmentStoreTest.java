@@ -95,35 +95,4 @@ class AttachmentStoreTest {
         assertNull(store.getWorldTransform("unknown"));
         assertNull(store.getWorldPosition("unknown"));
     }
-
-    @Test
-    void snapshotHistoryUndoesAndRedoesMutations() {
-        AttachmentStore store = new AttachmentStore();
-        AttachmentCommandHistory history = new AttachmentCommandHistory(store);
-
-        AttachmentSnapshot before = AttachmentSnapshot.capture(store);
-        store.put(socket("a1", "face", 0, 1, 0));
-        store.setSelectedAttachmentId("a1");
-        AttachmentSnapshot after = AttachmentSnapshot.capture(store);
-        history.push(before, after, "Create Socket: face");
-
-        assertTrue(history.canUndo());
-        assertTrue(history.undo());
-        assertTrue(store.isEmpty());
-        assertNull(store.getSelectedAttachmentId());
-
-        assertTrue(history.canRedo());
-        assertTrue(history.redo());
-        assertEquals(1, store.size());
-        assertEquals("a1", store.getSelectedAttachmentId());
-    }
-
-    @Test
-    void equalSnapshotsAreNotPushed() {
-        AttachmentStore store = new AttachmentStore();
-        AttachmentCommandHistory history = new AttachmentCommandHistory(store);
-        AttachmentSnapshot snap = AttachmentSnapshot.capture(store);
-        history.push(snap, AttachmentSnapshot.capture(store), "no-op");
-        assertFalse(history.canUndo());
-    }
 }

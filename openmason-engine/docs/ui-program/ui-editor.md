@@ -221,28 +221,19 @@ Agents and scripts edit UI documents through the same command layer as the panel
   (the #285 `AssetEdit`s: their project writes join the batch's single step and are reverted when a later
   op fails), `put_graph`/`remove_graph`, `put_state_machine`/`remove_state_machine` (wire JSON). Paths are
   project-relative and may not escape it (real-path checked). `om.ui` has the same methods.
-* **MCP** (`systems/mcp/UiEditingService` + `UiToolDefinitions`): 20 `ui_*` tools (`ui_save` in place or at the convention path, `ui_save_as` elsewhere); writes go through
-  `AssetWriteService` (`WriteKind.OMUI`/`SBUI`); preview captures read the live GPU frame back
-  (`UiPreviewFrameGrabber`), design captures paint the source on the CPU (`UiSnapshot`). Guide topic
-  `ui_editor`. Reached via `EditorServices.getUiEditor()` (`UiEditorSession`). A call that times out before the UI thread
-  ran it is cancelled (it never applies late, so a retry cannot duplicate an edit). `ui_close
-  {discard:true}` moves unsaved changes to a crash-recovery slot the author can restore; `ui_save`
+* **Agents** (#9; `cenda/apps/editor/src/agent/ui_*`): 20 `ui_*` tools (`ui_save` in place or at the convention path, `ui_save_as` elsewhere); writes go through
+  `FileWriter`. Guide topic `ui_editor`. They work on the documents the workspace has open. A call that times out before the UI thread
+  ran it is cancelled (it never applies late, so a retry cannot duplicate an edit). `ui_save`
   refuses a file changed on disk unless `overwrite:true`. Letter keys reach previewed documents
-  translated to the active keyboard layout (`LayoutKeys`, as in the game).
-* **Python** (`om.ui`): calls queue ops into `UiScriptCommands` (validated per call, line-accurate
-  errors); on success the queue runs as one `ui_ops` batch through `LiveUiScriptTarget`, so a script and
-  the equivalent batch produce identical documents (`UiScriptEquivalenceTest`).
+  translated to the active keyboard layout (as in the game).
+* **Scripts** (`om.ui`, `src/script/ui_commands`): calls queue ops (validated per call); on success the queue runs as one `ui_ops` batch, so a script and
+  the equivalent batch produce identical documents.
 * Nested components: internal keys reach through nested instances (`card/btn/label`), resolving each
   component where its placer lists it (embedded in that archive, embedded in the document, else the
   project). Placing a component adds its whole closure to the document's table
   (`service/ComponentDependencies`: nested components and their shared assets, the component's row
   `requires` them), which the export demands. The palette uses the same rows.
-* Tests: `UiOpBatchTest`, `UiToolsEndToEndTest` (new → ops → capture → save → export → load like the
-  game; preview never dirties; sandbox), `UiNestedComponentsTest`, `UiScriptEquivalenceTest`,
-  `UiAssetOpsTest` (table/graph/state-machine ops, write reversal), `UiAgentHardeningTest` (own autosave,
-  discard keeps recovery, timeout cancel, host check, deploy + conflicts), `UiEditorHardeningTest`
-  (recovery fallback, disk fingerprint, symlink dedupe, stamps, graph merge), `ProjectUiSessionDirtyTest`,
-  `PreviewShortcutGateTest`.
+* Tests: ctest `editor_agent_ui` (the Java editor's answers to the same calls), `editor_uidoc_*`, `editor_ui:documents`; `ProjectUiSessionDirtyTest`.
 
 ## Not yet
 

@@ -61,11 +61,6 @@ public final class FileTypeService {
                 .sorted(Comparator.comparingInt(t -> t.browse().sortOrder())).toList();
     }
 
-    /** The kinds agent-initiated saves can write (types with a save rule). */
-    public List<WriteKind> saveKinds() {
-        return types.all().stream().filter(t -> t.save() != null).map(WriteKind::of).toList();
-    }
-
     /** Whether a plugin registered what opening {@code type} does. */
     public boolean canOpen(FileType type) {
         return type != null && openers.find(type.id()).isPresent();

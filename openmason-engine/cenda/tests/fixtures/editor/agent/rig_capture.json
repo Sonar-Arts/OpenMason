@@ -841,17 +841,18 @@
     "value": {
      "ok": true,
      "groups": 1,
-     "assigned": 1,
+     "assigned": 3,
      "group": {
       "name": "covered",
-      "vertices": 13,
+      "vertices": 15,
       "parts": {
        "body": 12,
-       "Head": 1
+       "Head": 3
       }
      }
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_info",

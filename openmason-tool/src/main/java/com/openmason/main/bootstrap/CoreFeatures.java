@@ -14,16 +14,11 @@ import com.openmason.main.plugins.EditorRegistries;
 import com.openmason.main.plugins.PluginManager;
 import com.openmason.main.plugins.PluginsPreferencePage;
 import com.openmason.main.systems.MainDockLayout;
-import com.openmason.main.systems.animation.AnimationCapture;
-import com.openmason.main.systems.animation.AnimationSessions;
 import com.openmason.main.systems.io.BuiltinFileTypes;
 import com.openmason.main.systems.layout.BuiltinWorkspaces;
 import com.openmason.main.systems.layout.MainLayoutBuilder;
 import com.openmason.main.systems.layout.SceneWorkspaceDock;
 import com.openmason.main.systems.layout.WorkspaceState;
-import com.openmason.main.systems.mcp.BuiltinKnowledge;
-import com.openmason.main.systems.mcp.BuiltinMcpTools;
-import com.openmason.main.systems.mcp.KnowledgeBase;
 import com.openmason.main.systems.menus.EditMenuHandler;
 import com.openmason.main.systems.menus.FileMenuHandler;
 import com.openmason.main.systems.menus.ViewMenuHandler;
@@ -32,7 +27,6 @@ import com.openmason.main.systems.menus.preferences.PreferencesPageRenderer;
 import com.openmason.main.systems.menus.preferences.PreferencesWindow;
 import com.openmason.main.systems.services.ModelOperationService;
 import com.openmason.main.systems.services.ProjectDirectory;
-import com.openmason.main.systems.services.ScriptingPresenter;
 import com.openmason.main.systems.stateHandling.UIVisibilityState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,8 +41,7 @@ import java.util.Set;
  * plugins themselves: they always ship, are not listed on the Plugins page, register before any
  * plugin, and a failure here stops start-up instead of being rolled back quietly.
  *
- * <p>Registered in tab order: the Scene workspace and the general features, then the UI editor,
- * textures, animation and scripting. Everything is owned by {@link #ID}, which a
+ * <p>The Scene workspace and the general features, then the file types of what the C++ editor edits. Everything is owned by {@link #ID}, which a
  * plugin may name in {@code requires()} (it is always satisfied).
  */
 public final class CoreFeatures {
@@ -75,7 +68,6 @@ public final class CoreFeatures {
         uiEditor(context);
         textures(context);
         animation(context);
-        scripting(context);
         particles(context);
         character(context);
         animGraph(context);
@@ -91,9 +83,7 @@ public final class CoreFeatures {
 
     /**
      * The Scene workspace (the model editor), the File/Edit/View/Tools/About menus, the
-     * model/scene/project/PNG file types, the model, bone, attachment, scene, viewport, save,
-     * knowledge and meta MCP tools, the general guide topics and knowledge packs, the general
-     * preference pages (plus the Plugins page) and the blank template.
+     * model/scene/project/PNG file types, the general preference pages (plus the Plugins page) and the blank template.
      */
     private static void general(PluginContext context) {
         ServiceRegistry services = context.services();
@@ -135,24 +125,10 @@ public final class CoreFeatures {
         com.openmason.engine.format.spi.Formats.register(
                 new com.openmason.main.systems.io.ImportedModelCodec());
 
-        for (var tools : List.of(BuiltinMcpTools.SAVE, BuiltinMcpTools.PROJECTS, BuiltinMcpTools.MODEL_FILES, BuiltinMcpTools.MODEL,
-                BuiltinMcpTools.BONES, BuiltinMcpTools.SKIN, BuiltinMcpTools.ATTACHMENTS, BuiltinMcpTools.VIEWPORT, BuiltinMcpTools.SCENE,
-                BuiltinMcpTools.INSPECTION, BuiltinMcpTools.KNOWLEDGE, BuiltinMcpTools.META)) {
-            context.mcpTools().register(tools);
-        }
-        for (String topic : List.of("overview", "projects", "parts", "face_textures", "bones", "skinning", "attachments", "recipes",
-                "saving")) {
-            context.guideTopics().register(BuiltinKnowledge.topic(topic));
-        }
-        for (String pack : KnowledgeBase.BUILTIN_PACKS) {
-            context.knowledgePacks().register(BuiltinKnowledge.pack(pack));
-        }
-
         PreferencesPageRenderer pages = services.require(PreferencesWindow.class).getPageRenderer();
         context.preferencePages().register(pages.modelEditorPage());
         context.preferencePages().register(pages.foldersPage());
         context.preferencePages().register(pages.keybindsPage());
-        context.preferencePages().register(pages.assistantPage());
         context.preferencePages().register(pages.commonPage());
         context.preferencePages().register(new PluginsPreferencePage(services.require(PluginManager.class),
                 services.require(EditorRegistries.class)));
@@ -160,127 +136,39 @@ public final class CoreFeatures {
         context.templates().register(TemplateService.blankTemplate());
     }
 
-    /**
-     * UI documents: the .omui / .sbui file types, the {@code ui_*} MCP tools with the documents they have open ({@code UiEditorSession}),
-     * and the {@code ui_editor} topic. The UI workspace is the C++ editor's (OM #210).
-     */
+    /** UI documents. Their workspace is the C++ editor's (OM #210), as all of what follows. */
     private static void uiEditor(PluginContext context) {
         context.fileTypes().register(BuiltinFileTypes.OMUI);
         context.fileTypes().register(BuiltinFileTypes.SBUI);
-
-        context.mcpTools().register(BuiltinMcpTools.UI);
-        context.guideTopics().register(BuiltinKnowledge.topic("ui_editor"));
     }
 
-    /**
-     * Textures: the .omt file type, the {@code tex_*} and per-face texture MCP tools with the textures they have open
-     * ({@code TextureSession}), and the {@code texture_editor} topic. The Texture Editor is the C++ editor's (OM #208).
-     */
+    /** Textures (OM #208). */
     private static void textures(PluginContext context) {
         context.fileTypes().register(BuiltinFileTypes.OMT);
-        context.mcpTools().register(BuiltinMcpTools.TEXTURE);
-        context.mcpTools().register(BuiltinMcpTools.FACE_TEXTURES);
-        context.guideTopics().register(BuiltinKnowledge.topic("texture_editor"));
     }
 
-    /**
-     * Animation clips (OM #165): the .omanim file type, the {@code anim_*} MCP tools with the clip they have open, and
-     * its preview for the {@code viewport_*} tools. Clips are edited in the C++ editor (OM #204); the tools share one
-     * open clip and its undo history. The clip bridge serves game asset-kind state editors.
-     */
+    /** Animation clips (OM #204). */
     private static void animation(PluginContext context) {
-        ServiceRegistry services = context.services();
-        AnimationSessions sessions = new AnimationSessions();
-        sessions.setProjectRoot(() -> services.find(ProjectDirectory.class).map(ProjectDirectory::get)
-                .filter(d -> d != null && !d.isBlank()).map(Path::of).orElse(null));
-        services.publish(AnimationSessions.class, sessions);
-        AnimationCapture capture = new AnimationCapture(sessions,
-                () -> services.find(com.openmason.main.plugins.EditorRegistries.class).map(r -> r.heldItems().all()).orElse(java.util.List.of()));
-        services.publish(AnimationCapture.class, capture);
         context.fileTypes().register(BuiltinFileTypes.OMANIM);
-        context.mcpTools().register(BuiltinMcpTools.ANIMATION);
-        context.guideTopics().register(BuiltinKnowledge.topic("animation"));
-        context.lifecycle().register(new LifecycleListener() {
-            @Override
-            public void shuttingDown() {
-                capture.close();
-                sessions.close();
-            }
-        });
     }
 
-    /**
-     * Programmatic modelling: Tools → Scripting Editor, the script-running and script-library MCP
-     * tools, and the {@code scripting} topic (the Python {@code om} cheatsheet).
-     */
-    /**
-     * Particle FX (.omfx): the file type, the {@code fx_*} MCP tools, which work on documents of their own, and the {@code particles}
-     * topic. The FX editor is the C++ editor's (OM #209).
-     */
+    /** Particle FX (OM #209). */
     private static void particles(PluginContext context) {
         context.fileTypes().register(BuiltinFileTypes.OMFX);
-        // The neutral source format is itself an export target (#102): fx_export works without a game plugin, and the
-        // plugin point is exercised by the core. Game plugins add their shipped containers the same way.
+        // The neutral source format is itself an export target (#102): the plugin point is exercised by the core.
+        // Game plugins add their shipped containers the same way.
         context.fxExporters().register(new com.openmason.api.fx.FxExportTarget("openmason.omfx",
                 "Open Mason FX (.omfx v2)", BuiltinFileTypes.OMFX, null,
                 in -> com.openmason.engine.rendering.particles.omfx.OmfxCodec.write(in.document())));
-        // Agents author FX systems (.omfx v2) through the engine's JSON view, without a window.
-        context.mcpTools().register(BuiltinMcpTools.PARTICLES);
-        context.guideTopics().register(BuiltinKnowledge.topic("particles"));
     }
 
-    /**
-     * Characters (OM #163): the .omchar file type and the char_* MCP tools with the character they have open. Their
-     * workspace is the C++ editor's (OM #202).
-     */
+    /** Characters (OM #202). */
     private static void character(PluginContext context) {
-        ServiceRegistry services = context.services();
-        com.openmason.main.systems.character.CharacterSessions sessions =
-                new com.openmason.main.systems.character.CharacterSessions();
-        sessions.setProjectRoot(() -> services.find(ProjectDirectory.class).map(ProjectDirectory::get)
-                .filter(d -> d != null && !d.isBlank()).map(Path::of).orElse(null));
-        services.publish(com.openmason.main.systems.character.CharacterSessions.class, sessions);
         context.fileTypes().register(BuiltinFileTypes.OMCHAR);
-        context.mcpTools().register(BuiltinMcpTools.CHARACTER);
-        context.guideTopics().register(BuiltinKnowledge.topic("character"));
-        context.lifecycle().register(new LifecycleListener() {
-            @Override
-            public void shuttingDown() {
-                sessions.close();
-            }
-        });
     }
 
-    /**
-     * Animation graphs (OM #164): the .omanimgraph file type, the animgraph_* MCP tools with the graph they have open, and its
-     * preview for the viewport_* tools. Their workspace is the C++ editor's (OM #203).
-     */
+    /** Animation graphs (OM #203). */
     private static void animGraph(PluginContext context) {
-        ServiceRegistry services = context.services();
-        com.openmason.main.systems.animgraph.AnimGraphSessions sessions = new com.openmason.main.systems.animgraph.AnimGraphSessions();
-        sessions.setProjectRoot(() -> services.find(ProjectDirectory.class).map(ProjectDirectory::get)
-                .filter(d -> d != null && !d.isBlank()).map(Path::of).orElse(null));
-        services.publish(com.openmason.main.systems.animgraph.AnimGraphSessions.class, sessions);
-        com.openmason.main.systems.animgraph.AnimGraphCapture capture = new com.openmason.main.systems.animgraph.AnimGraphCapture(sessions,
-                () -> services.find(com.openmason.main.plugins.EditorRegistries.class).map(r -> r.heldItems().all()).orElse(java.util.List.of()));
-        services.publish(com.openmason.main.systems.animgraph.AnimGraphCapture.class, capture);
         context.fileTypes().register(BuiltinFileTypes.OMANIMGRAPH);
-        context.mcpTools().register(BuiltinMcpTools.ANIMGRAPH);
-        context.guideTopics().register(BuiltinKnowledge.topic("animgraph"));
-        context.lifecycle().register(new LifecycleListener() {
-            @Override
-            public void shuttingDown() {
-                capture.close();
-                sessions.close();
-            }
-        });
-    }
-
-    private static void scripting(PluginContext context) {
-        context.menuEntries().register(MenuItem.of("scripting.tools.open", TopMenu.TOOLS, 120, "Scripting Editor",
-                () -> context.services().find(ScriptingPresenter.class).ifPresent(ScriptingPresenter::show)));
-        context.mcpTools().register(BuiltinMcpTools.SCRIPTING);
-        context.mcpTools().register(BuiltinMcpTools.SCRIPT_LIBRARY);
-        context.guideTopics().register(BuiltinKnowledge.topic("scripting"));
     }
 }

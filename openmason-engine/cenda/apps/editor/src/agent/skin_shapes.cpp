@@ -2,6 +2,7 @@
 
 #include "agent/args.hpp"
 #include "agent/json_text.hpp"
+#include "agent/model_parts.hpp"
 
 #include <algorithm>
 
@@ -33,6 +34,10 @@ int need_key(const MeshDocument& d, const std::string& name) {
 int need_group(const MeshDocument& d, const std::string& name) {
     if (const int g = find_group(d, name); g >= 0) return g;
     throw unknown_entity("vertex group", name, names_of(d.state()->groups), "vgroup_list");
+}
+
+std::vector<PartPoints::Row> same_points(const MeshDocument& d, int part, const std::vector<int>& vertices) {
+    return PartPoints(d.model(), part_mesh(d.model(), static_cast<std::size_t>(part)).part).with_same_point(vertices);
 }
 
 // What the two kinds of tools have in common.
@@ -217,11 +222,17 @@ private:
         if (vertices.empty()) throw Refusal("vertices is required");
         if (moves.size() != vertices.size() * 3) throw Refusal("deltas needs 3 numbers (model-space x,y,z) per vertex");
         need_vertices(*s, p, part, vertices, "list_parts");
+        std::vector<std::int32_t> all;
+        std::vector<float> each;
+        for (const auto& [vertex, given] : same_points(d, p, vertices)) {
+            all.push_back(vertex);
+            each.insert(each.end(), moves.begin() + static_cast<std::ptrdiff_t>(given * 3), moves.begin() + static_cast<std::ptrdiff_t>(given * 3 + 3));
+        }
         int k = find_key(d, name);
         edit(d, "Shape Key Deltas", [&](MeshDocument::Edit& e) {
             const bool there = k >= 0;
             if (!there) k = e.check(med_key_add(e.model(), name.c_str(), 0, 0, 1, e.change()));
-            e.check(med_key_set(e.model(), k, p, vertices.data(), moves.data(), nullptr, size32(vertices.size()), there && !replace ? 1 : 0, e.change()));
+            e.check(med_key_set(e.model(), k, p, all.data(), each.data(), nullptr, size32(all.size()), there && !replace ? 1 : 0, e.change()));
         }, [] { return std::pair<std::string, std::string>(); });
         return Fields().add("ok", true).add("key", view(d, k));
     }
@@ -272,18 +283,26 @@ public:
                 if (!part) throw Refusal("part is required with vertices");
                 need_vertices(*d.state(), p, *part, vertices, "list_parts");
             }
+            if (!unassign && weights && !vertices.empty() && weights->size() != vertices.size()) throw Refusal("weights holds one value per vertex");
+            std::vector<std::int32_t> all;
+            std::vector<float> each;
+            if (!vertices.empty()) {
+                for (const PartPoints::Row& row : same_points(d, p, vertices)) {
+                    all.push_back(row.vertex);
+                    if (weights && !unassign) each.push_back((*weights)[row.given]);
+                }
+            }
             const bool takes_out = unassign && part;
             int rows = 0;
             if (create || remove || name || takes_out || !vertices.empty()) {
                 edit(d, "Vertex Group", [&](MeshDocument::Edit& e) {
                     if (create) g = e.check(med_group_add(e.model(), without_blanks(given).c_str(), e.change()));
                     if (name) e.check(med_group_rename(e.model(), g, name->c_str(), e.change()));
-                    const std::int32_t n = size32(vertices.size());
+                    const std::int32_t n = size32(all.size());
                     if (takes_out) {
-                        rows = e.check(med_group_unassign(e.model(), g, p, vertices.empty() ? nullptr : vertices.data(), n, e.change()));
+                        rows = e.check(med_group_unassign(e.model(), g, p, all.empty() ? nullptr : all.data(), n, e.change()));
                     } else if (n > 0) {
-                        if (weights && weights->size() != vertices.size()) throw Refusal("weights holds one value per vertex");
-                        rows = e.check(med_group_assign(e.model(), g, p, vertices.data(), weights ? weights->data() : nullptr, weight, n, e.change()));
+                        rows = e.check(med_group_assign(e.model(), g, p, all.data(), weights ? each.data() : nullptr, weight, n, e.change()));
                     }
                     if (remove) e.check(med_group_remove(e.model(), g, e.change()));
                 }, [&] { return std::pair(remove ? "" : was, remove ? "" : group_at(*d.state(), g).name); });

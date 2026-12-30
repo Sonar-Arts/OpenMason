@@ -2034,7 +2034,17 @@
        "area": 1.0575,
        "planar": false,
        "orientation": "outward",
-       "orientationMethod": "parity"
+       "orientationMethod": "parity",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.25,
+        0.25,
+        0.75,
+        0.75
+       ],
+       "uvRotation": 90
       },
       {
        "faceId": 1,
@@ -2070,16 +2080,16 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 102,
-       "materialName": "Glaze",
-       "textureSize": "1x1",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
        "uvRegion": [
-        0.0,
-        0.0,
-        0.5,
-        0.5
+        0,
+        0,
+        1,
+        1
        ],
-       "uvRotation": 180
+       "uvRotation": 0
       },
       {
        "faceId": 2,
@@ -2124,12 +2134,12 @@
        "materialName": "Paint",
        "textureSize": "1x1",
        "uvRegion": [
-        0.2,
-        0.1,
-        0.9,
-        0.6
+        0.0,
+        0.0,
+        1.0,
+        1.0
        ],
-       "uvRotation": 270
+       "uvRotation": 0
       },
       {
        "faceId": 3,
@@ -2320,14 +2330,14 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 101,
-       "materialName": "Paint",
-       "textureSize": "1x1",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
        "uvRegion": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
+        0,
+        0,
+        1,
+        1
        ],
        "uvRotation": 0
       },
@@ -2369,7 +2379,17 @@
        "area": 0.1764,
        "planar": true,
        "orientation": "outward",
-       "orientationMethod": "parity"
+       "orientationMethod": "parity",
+       "materialId": 101,
+       "materialName": "Paint",
+       "textureSize": "1x1",
+       "uvRegion": [
+        0.1,
+        0.1,
+        0.6,
+        0.6
+       ],
+       "uvRotation": 180
       },
       {
        "faceId": 1,
@@ -2416,10 +2436,10 @@
        "uvRegion": [
         0.0,
         0.0,
-        0.5,
-        0.5
+        1.0,
+        1.0
        ],
-       "uvRotation": 180
+       "uvRotation": 0
       },
       {
        "faceId": 2,
@@ -2460,16 +2480,16 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 101,
-       "materialName": "Paint",
+       "materialId": 102,
+       "materialName": "Glaze",
        "textureSize": "1x1",
        "uvRegion": [
-        0.2,
-        0.1,
-        0.9,
-        0.6
+        0.0,
+        0.0,
+        1.0,
+        1.0
        ],
-       "uvRotation": 270
+       "uvRotation": 0
       },
       {
        "faceId": 3,
@@ -2510,14 +2530,14 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 0,
-       "materialName": "Default (no per-face mapping)",
-       "textureSize": "0x0",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
        "uvRegion": [
-        0,
-        0,
-        1,
-        1
+        0.0,
+        0.0,
+        1.0,
+        1.0
        ],
        "uvRotation": 0
       },
@@ -2560,14 +2580,14 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 0,
-       "materialName": "Default (no per-face mapping)",
-       "textureSize": "0x0",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
        "uvRegion": [
-        0,
-        0,
-        1,
-        1
+        0.0,
+        0.0,
+        1.0,
+        1.0
        ],
        "uvRotation": 0
       },
@@ -2610,14 +2630,14 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 0,
-       "materialName": "Default (no per-face mapping)",
-       "textureSize": "0x0",
+       "materialId": 102,
+       "materialName": "Glaze",
+       "textureSize": "1x1",
        "uvRegion": [
-        0,
-        0,
-        1,
-        1
+        0.0,
+        0.0,
+        1.0,
+        1.0
        ],
        "uvRotation": 0
       },
@@ -2860,8 +2880,8 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 102,
-       "materialName": "Glaze",
+       "materialId": 101,
+       "materialName": "Paint",
        "textureSize": "1x1",
        "uvRegion": [
         0.0,
@@ -2910,8 +2930,8 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 102,
-       "materialName": "Glaze",
+       "materialId": 101,
+       "materialName": "Paint",
        "textureSize": "1x1",
        "uvRegion": [
         0.0,
@@ -2960,8 +2980,8 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 102,
-       "materialName": "Glaze",
+       "materialId": 101,
+       "materialName": "Paint",
        "textureSize": "1x1",
        "uvRegion": [
         0.0,
@@ -3010,8 +3030,8 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 102,
-       "materialName": "Glaze",
+       "materialId": 101,
+       "materialName": "Paint",
        "textureSize": "1x1",
        "uvRegion": [
         0.0,
@@ -3059,7 +3079,17 @@
        "area": 0.1764,
        "planar": true,
        "orientation": "outward",
-       "orientationMethod": "parity"
+       "orientationMethod": "parity",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
+       "uvRegion": [
+        0,
+        0,
+        1,
+        1
+       ],
+       "uvRotation": 0
       },
       {
        "faceId": 1,
@@ -3100,16 +3130,16 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 102,
-       "materialName": "Glaze",
-       "textureSize": "1x1",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
        "uvRegion": [
-        0.0,
-        0.0,
-        0.5,
-        0.5
+        0,
+        0,
+        1,
+        1
        ],
-       "uvRotation": 180
+       "uvRotation": 0
       },
       {
        "faceId": 2,
@@ -3150,16 +3180,16 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 101,
-       "materialName": "Paint",
-       "textureSize": "1x1",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
        "uvRegion": [
-        0.2,
-        0.1,
-        0.9,
-        0.6
+        0,
+        0,
+        1,
+        1
        ],
-       "uvRotation": 270
+       "uvRotation": 0
       },
       {
        "faceId": 3,
@@ -3350,14 +3380,14 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 101,
-       "materialName": "Paint",
-       "textureSize": "1x1",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
        "uvRegion": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
+        0,
+        0,
+        1,
+        1
        ],
        "uvRotation": 0
       },
@@ -3400,14 +3430,14 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 101,
-       "materialName": "Paint",
-       "textureSize": "1x1",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
        "uvRegion": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
+        0,
+        0,
+        1,
+        1
        ],
        "uvRotation": 0
       },
@@ -3450,14 +3480,14 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 101,
-       "materialName": "Paint",
-       "textureSize": "1x1",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
        "uvRegion": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
+        0,
+        0,
+        1,
+        1
        ],
        "uvRotation": 0
       },
@@ -3500,14 +3530,14 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 101,
-       "materialName": "Paint",
-       "textureSize": "1x1",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
        "uvRegion": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
+        0,
+        0,
+        1,
+        1
        ],
        "uvRotation": 0
       },
@@ -3550,14 +3580,14 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 102,
-       "materialName": "Glaze",
-       "textureSize": "1x1",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
        "uvRegion": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
+        0,
+        0,
+        1,
+        1
        ],
        "uvRotation": 0
       },
@@ -3600,14 +3630,14 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 102,
-       "materialName": "Glaze",
-       "textureSize": "1x1",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
        "uvRegion": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
+        0,
+        0,
+        1,
+        1
        ],
        "uvRotation": 0
       },
@@ -3650,14 +3680,14 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 102,
-       "materialName": "Glaze",
-       "textureSize": "1x1",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
        "uvRegion": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
+        0,
+        0,
+        1,
+        1
        ],
        "uvRotation": 0
       },
@@ -3700,14 +3730,14 @@
        "planar": true,
        "orientation": "outward",
        "orientationMethod": "parity",
-       "materialId": 102,
-       "materialName": "Glaze",
-       "textureSize": "1x1",
+       "materialId": 0,
+       "materialName": "Default (no per-face mapping)",
+       "textureSize": "0x0",
        "uvRegion": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
+        0,
+        0,
+        1,
+        1
        ],
        "uvRotation": 0
       }
@@ -3716,7 +3746,7 @@
      "truncated": false
     }
    },
-   "why": "a file that is open comes to the front as it is; Java reads it again, and then the outline of a face begins with another corner, which gives a bent one other triangles"
+   "why": "a file that is open comes to the front as it is; Java reads it again, and then the outline of a face begins with another corner, which gives a bent one other triangles; the texture of the face itself; Java looked its number in the part up among those of the model"
   },
   {
    "tool": "create_part",

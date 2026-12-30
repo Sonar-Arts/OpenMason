@@ -46,33 +46,6 @@ public class FileMenuHandler {
     private UIVisibilityState uiVisibilityState;
     private RecentProjectsService recentProjectsService;
 
-    /**
-     * What a project save, exit or Home needs from the UI workspace (#293), supplied by the app so
-     * this handler need not know the editor. The UI documents' own New/Open/Save/Export live in
-     * the UI workspace's toolbar, not this menu.
-     */
-    public interface UiMenuHooks {
-
-        boolean anyDirty();
-
-        /**
-         * Saves every UI document with unsaved work (and the editor's view state of the rest)
-         * that has, or can derive, a location.
-         *
-         * @return one line per document that was not saved (empty when all were)
-         */
-        java.util.List<String> saveAllInPlace();
-
-        /** Drops open UI documents without asking (the user chose to discard). */
-        void discardAll();
-    }
-
-    private UiMenuHooks uiHooks;
-
-    public void setUiHooks(UiMenuHooks hooks) {
-        this.uiHooks = hooks;
-    }
-
     public FileMenuHandler(ModelState modelState, ModelOperationService modelOperations,
                            FileDialogService fileDialogService, StatusService statusService) {
         this.modelState = modelState;
@@ -140,9 +113,6 @@ public class FileMenuHandler {
         unsavedChangesDialog.setCallbacks(
                 () -> { saveProject(); exitCallback.run(); },
                 () -> {
-                    if (uiHooks != null) {
-                        uiHooks.discardAll(); // "Don't Save" also drops UI recovery snapshots
-                    }
                     exitCallback.run();
                 },
                 () -> logger.debug("Exit cancelled by user")
@@ -152,9 +122,6 @@ public class FileMenuHandler {
     /**
      * Set project service for project-level save/load operations.
      */
-    // Supplied by the app so this handler need not know the scene layer.
-    private java.util.function.BooleanSupplier sceneDirtySupplier;
-
     /**
      * Fired just before a different project is opened, so the scene layer can drop the
      * outgoing project's scene. Separate from {@link #onProjectPathChanged}: that one
@@ -162,19 +129,8 @@ public class FileMenuHandler {
      */
     private Runnable onProjectSessionBoundary;
 
-    /** Saves the open scene alongside the project, the way {@link #saveActiveModel} saves the model. */
-    private Runnable onSaveOpenScene;
-
-    public void setSceneDirtySupplier(java.util.function.BooleanSupplier supplier) {
-        this.sceneDirtySupplier = supplier;
-    }
-
     public void setOnProjectSessionBoundary(Runnable callback) {
         this.onProjectSessionBoundary = callback;
-    }
-
-    public void setOnSaveOpenScene(Runnable callback) {
-        this.onSaveOpenScene = callback;
     }
 
     /**
@@ -319,7 +275,7 @@ public class FileMenuHandler {
     public void requestHomeScreen() {
         boolean projectUnsaved = projectService != null && projectService.hasUnsavedChanges();
         boolean modelUnsaved = modelState.isModelLoaded() && modelState.hasUnsavedChanges();
-        homeScreenDialog.show(projectUnsaved || modelUnsaved || isSceneDirty() || isUiDirty());
+        homeScreenDialog.show(projectUnsaved || modelUnsaved);
     }
 
     /**
@@ -368,21 +324,13 @@ public class FileMenuHandler {
         });
     }
 
-    /** Project, active model, or open scene dirty. */
+    /** Project or active model dirty. */
     private boolean hasAnyUnsavedChanges() {
         boolean projectUnsaved = projectService != null
                 && projectService.hasCurrentProject()
                 && projectService.hasUnsavedChanges();
         boolean modelUnsaved = modelState.isModelLoaded() && modelState.hasUnsavedChanges();
-        return projectUnsaved || modelUnsaved || isSceneDirty() || isUiDirty();
-    }
-
-    private boolean isUiDirty() {
-        return uiHooks != null && uiHooks.anyDirty();
-    }
-
-    private boolean isSceneDirty() {
-        return sceneDirtySupplier != null && sceneDirtySupplier.getAsBoolean();
+        return projectUnsaved || modelUnsaved;
     }
 
     /**
@@ -395,13 +343,12 @@ public class FileMenuHandler {
             return;
         }
 
-        // Save the active .OMO model and the open scene alongside the project
+        // Save the active .OMO model alongside the project
         saveActiveModel();
-        saveOpenScene();
 
         boolean success = projectService.saveProject(viewport, modelState, uiVisibilityState);
         if (success) {
-            statusService.updateStatus("Project saved: " + projectService.getCurrentProjectName() + uiSaveSuffix());
+            statusService.updateStatus("Project saved: " + projectService.getCurrentProjectName());
             addToRecentProjects(projectService.getCurrentProjectName(), projectService.getCurrentProjectPath());
         } else {
             statusService.updateStatus("Failed to save project");
@@ -419,15 +366,13 @@ public class FileMenuHandler {
         }
 
         fileDialogService.showSaveOMPDialog(filePath -> {
-            // Save the active .OMO model and the open scene alongside the project
+            // Save the active .OMO model alongside the project
             saveActiveModel();
-            saveOpenScene();
 
             boolean success = projectService.saveProjectAs(filePath, viewport, modelState,
                     uiVisibilityState, null);
             if (success) {
-                statusService.updateStatus("Project saved as: " + projectService.getCurrentProjectName()
-                        + uiSaveSuffix());
+                statusService.updateStatus("Project saved as: " + projectService.getCurrentProjectName());
                 addToRecentProjects(projectService.getCurrentProjectName(), projectService.getCurrentProjectPath());
                 notifyProjectPathChanged();
             } else {
@@ -450,28 +395,6 @@ public class FileMenuHandler {
             modelOperations.saveModel();
             logger.debug("Active model saved alongside project");
         }
-    }
-
-    /**
-     * Save the open scene if the app wired a handler for it. The handler decides whether
-     * there is anything to save (a dirty scene that already has a file); a never-saved
-     * scene is left alone rather than interrupting the project save with a dialog.
-     */
-    private void saveOpenScene() {
-        if (onSaveOpenScene != null) {
-            onSaveOpenScene.run();
-        }
-        uiSaveFailures = uiHooks != null ? uiHooks.saveAllInPlace() : java.util.List.of();
-    }
-
-    /** UI documents the last project save could not save, shown with its status (never silently). */
-    private java.util.List<String> uiSaveFailures = java.util.List.of();
-
-    private String uiSaveSuffix() {
-        if (uiSaveFailures == null || uiSaveFailures.isEmpty()) {
-            return "";
-        }
-        return " - but " + uiSaveFailures.size() + " UI document(s) were NOT saved: " + String.join("; ", uiSaveFailures);
     }
 
     /**

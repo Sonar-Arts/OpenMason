@@ -1,8 +1,8 @@
 # UI scripting: Lua code-behind, the `ui` API and minigames (#292)
 
 Documents run behaviour in **native Lua 5.5**, inside the native UI runtime. The Open
-Mason preview and Stonebreak use the same runtime, so a script behaves identically in both. Python (GraalPy) stays
-editor automation only. Compiled graphs (#291, [ui-graphs.md](ui-graphs.md)) run on this same runtime, in the same
+Mason preview and Stonebreak use the same runtime, so a script behaves identically in both. The scripts that
+automate the editor (`om`, #9) are Lua too, in a state of their own without this API. Compiled graphs (#291, [ui-graphs.md](ui-graphs.md)) run on this same runtime, in the same
 script contexts as code-behind.
 
 | Part | Where |

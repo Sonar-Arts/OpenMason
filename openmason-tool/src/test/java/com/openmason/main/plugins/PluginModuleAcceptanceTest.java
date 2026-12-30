@@ -1,24 +1,14 @@
 package com.openmason.main.plugins;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.openmason.api.OpenMasonPlugin;
 import com.openmason.api.files.FileType;
 import com.openmason.api.menu.MenuEntry;
 import com.openmason.api.menu.MenuItem;
 import com.openmason.main.systems.io.FileTypeService;
-import com.openmason.main.systems.io.WriteKind;
-import com.openmason.main.systems.io.WriteRoot;
 import com.openmason.main.systems.keybinds.KeybindRegistry;
 import com.openmason.main.systems.layout.WorkspaceState;
-import com.openmason.main.systems.mcp.BuiltinMcpTools;
-import com.openmason.main.systems.mcp.McpGuide;
-import com.openmason.main.systems.mcp.McpSurface;
-import com.openmason.main.systems.mcp.McpToolRegistry;
-import com.openmason.main.systems.mcp.McpToolRegistryFactory;
-import com.openmason.main.systems.mcp.ToolCapabilities;
 import com.openmason.main.systems.menus.MenuBarCoordinator;
 import com.openmason.main.systems.menus.panes.projectBrowser.ProjectAssetScanner;
-import com.openmason.main.systems.services.EditorServices;
 import com.openmason.main.systems.stateHandling.UIVisibilityState;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -33,7 +23,6 @@ import java.lang.module.ModuleFinder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -46,8 +35,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 /**
  * #379 acceptance: a third-party plugin, as a real JPMS module ({@code provides
  * com.openmason.api.OpenMasonPlugin}), compiled here and loaded through its own {@link ModuleLayer},
- * contributes a workspace, a menu command, an MCP tool, a file type and an FX export target (#102) through
- * {@code PluginContext} only; the editor's registries, tool surface, file dialogs' kinds and
+ * contributes a workspace, a menu command, a file type and an FX export target (#102) through
+ * {@code PluginContext} only; the editor's registries and
  * Project Browser see them like the built-in ones.
  */
 @Tag("integration")
@@ -56,7 +45,6 @@ class PluginModuleAcceptanceTest {
     private static final String MODULE_INFO = """
             module hello.plugin {
                 requires com.openmason;
-                requires com.fasterxml.jackson.databind;
                 provides com.openmason.api.OpenMasonPlugin with hello.HelloPlugin;
             }
             """;
@@ -70,15 +58,11 @@ class PluginModuleAcceptanceTest {
             import com.openmason.api.files.FileOpener;
             import com.openmason.api.files.FileType;
             import com.openmason.api.fx.FxExportTarget;
-            import com.openmason.api.knowledge.GuideTopic;
-            import com.openmason.api.mcp.McpToolContribution;
             import com.openmason.api.menu.MenuItem;
             import com.openmason.api.menu.TopMenu;
             import com.openmason.api.workspace.WorkspaceDescriptor;
             import com.openmason.main.systems.keybinds.KeybindAction;
             import com.openmason.main.systems.keybinds.KeybindRegistry;
-            import com.openmason.main.systems.mcp.McpSchema;
-            import com.openmason.main.systems.mcp.McpTool;
             import com.openmason.main.systems.menus.textureCreator.keyboard.ShortcutKey;
 
             public final class HelloPlugin implements OpenMasonPlugin {
@@ -109,12 +93,6 @@ class PluginModuleAcceptanceTest {
                     c.menuEntries().register(MenuItem.command("hello.menu.say", "hello", 10, "Say Hello", "hello.say"));
                     c.menuEntries().register(MenuItem.of("hello.tools.open", TopMenu.TOOLS, 900, "Hello Tool",
                             () -> greet(c, "tools")));
-
-                    c.mcpTools().register(new McpToolContribution("hello", ctx -> ctx.register(new McpTool(
-                            "hello_say", "Say hello to someone.",
-                            McpSchema.of(ctx.mapper()).str("name", "Who to greet").build(),
-                            args -> "hello " + args.path("name").asText("world")))));
-                    c.guideTopics().register(new GuideTopic("hello", () -> "# Hello\\nGreet politely."));
 
                     c.fileTypes().register(FileType.of("hello", "Hello Greeting", ".hello")
                             .withSave("project", "Greetings", "greeting")
@@ -224,48 +202,11 @@ class PluginModuleAcceptanceTest {
     }
 
     @Test
-    void itsMcpToolJoinsTheToolSurface() throws Exception {
-        loadPlugin();
-        ObjectMapper mapper = new ObjectMapper();
-        List<com.openmason.api.mcp.McpToolContribution> groups = new ArrayList<>(BuiltinMcpTools.all());
-        groups.addAll(registries.mcpTools().all());
-        McpSurface surface = new McpSurface(groups, registries.guideTopics().all(), registries.knowledgePacks().all());
-
-        McpToolRegistry tools = McpToolRegistryFactory.build(EditorServices.empty(), mapper, ToolCapabilities.none(), surface);
-        assertEquals(McpToolRegistryFactory.build(EditorServices.empty(), mapper, ToolCapabilities.none()).all().size() + 1,
-                tools.all().size());
-        Object result = tools.get("hello_say").handler().call(mapper.readTree("{\"name\":\"Mason\"}"));
-        assertEquals("hello Mason", result);
-
-        McpGuide guide = new McpGuide(registries.guideTopics().all());
-        assertEquals(List.of("hello"), guide.topics());
-        assertTrue(guide.topic("hello").contains("Greet politely"));
-    }
-
-    @Test
-    void itsFxExporterIsListedAndTheEditorWritesThroughIt() throws Exception {
+    void itsFxExporterIsListed() throws Exception {
         loadPlugin();
         assertEquals(List.of("hello.fx"), registries.fxExporters().all().stream()
                 .map(com.openmason.api.fx.FxExportTarget::id).toList());
         assertEquals("hello", registries.fxExporters().ownerOf("hello.fx").orElseThrow());
-
-        // the export service over the editor's registries, a project targeting the plugin's game
-        com.openmason.main.systems.particles.export.FxExportService.setSource(registries.fxExporters()::all);
-        try {
-            Path game = Files.createDirectories(project.resolve("game"));
-            var helloGame = com.openmason.api.target.GameTarget.builder("hello", "Hello Game")
-                    .resources(com.openmason.api.target.ResourceRoot.at(game))
-                    .folders(com.openmason.api.target.AssetFolders.builder().base("hellofx", "fx").build()).build();
-            var service = new com.openmason.main.systems.particles.export.FxExportService(
-                    com.openmason.main.systems.io.WriteRoots.forTarget(project, helloGame, project.resolve("exports")));
-            var target = com.openmason.main.systems.particles.export.FxExportService.find("hello.fx").orElseThrow();
-            var plan = service.plan(target, com.openmason.engine.rendering.particles.omfx.OmfxDocument.of(
-                    com.openmason.engine.rendering.particles.FxPresets.EXPLOSION));
-            assertTrue(service.deploy(plan, false).written());
-            assertEquals("HELLOFX explosion x4", Files.readString(game.resolve("fx/explosion.hellofx")));
-        } finally {
-            com.openmason.main.systems.particles.export.FxExportService.setSource(null);
-        }
     }
 
     @Test
@@ -275,10 +216,8 @@ class PluginModuleAcceptanceTest {
         FileType hello = files.forName("Morning.HELLO").orElseThrow();
         assertEquals("hello", hello.id());
 
-        WriteKind kind = files.saveKinds().stream().filter(k -> k.id().equals("hello")).findFirst().orElseThrow();
-        assertEquals(WriteRoot.PROJECT, kind.defaultRoot());
-        assertEquals("Greetings", kind.defaultSubdir());
-        assertEquals("wave.hello", kind.ensureExtension("wave"));
+        assertEquals("project", hello.save().root());
+        assertEquals("Greetings", hello.save().subdir());
 
         Files.createDirectories(project.resolve("Greetings"));
         Files.writeString(project.resolve("top.hello"), "hi");

@@ -54,6 +54,44 @@ PartMesh part_mesh(const med_model* m, std::size_t place) {
     return out;
 }
 
+PartPoints::PartPoints(med_model* m, const med_part& part) : points_(part.has_range ? static_cast<std::size_t>(part.vertex_count) : 0, -1) {
+    const void *from = nullptr, *vertices = nullptr;
+    const std::int64_t n = med_array(m, MED_SOUP_OFFSETS, &from), all = med_array(m, MED_SOUP_VERTICES, &vertices);
+    if (n <= 0 || all <= 0) return;
+    const auto* const at = static_cast<const std::int32_t*>(from);
+    const auto* const of = static_cast<const std::int32_t*>(vertices);
+    for (std::int32_t v = 0; v + 1 < n; ++v) {
+        for (std::int32_t i = at[v]; i < at[v + 1]; ++i) {
+            const std::int32_t own = of[i] - part.vertex_start;
+            if (own >= 0 && static_cast<std::size_t>(own) < points_.size()) points_[static_cast<std::size_t>(own)] = v;
+        }
+    }
+}
+
+std::int32_t PartPoints::point_of(std::int32_t vertex) const {
+    return vertex < 0 || static_cast<std::size_t>(vertex) >= points_.size() ? -1 : points_[static_cast<std::size_t>(vertex)];
+}
+
+std::int32_t PartPoints::first_at(std::int32_t point) const {
+    const auto at = std::ranges::find(points_, point);
+    return point < 0 || at == points_.end() ? -1 : static_cast<std::int32_t>(at - points_.begin());
+}
+
+std::vector<PartPoints::Row> PartPoints::with_same_point(std::span<const std::int32_t> vertices) const {
+    std::map<std::int32_t, std::size_t> at_point, alone;
+    for (std::size_t i = 0; i < vertices.size(); ++i) {
+        const std::int32_t point = point_of(vertices[i]);
+        (point < 0 ? alone[vertices[i]] : at_point[point]) = i;
+    }
+    std::vector<Row> out;
+    for (const auto& [vertex, given] : alone) out.push_back({vertex, given});
+    for (std::size_t v = 0; v < points_.size(); ++v) {
+        if (const auto at = at_point.find(points_[v]); at != at_point.end()) out.push_back({static_cast<std::int32_t>(v), at->second});
+    }
+    std::ranges::sort(out, {}, &Row::vertex);
+    return out;
+}
+
 Value part_view(const PartMesh& p) {
     return Object{{"id", p.part.id}, {"name", p.name()}, {"visible", p.part.visible != 0}, {"locked", p.part.locked != 0},
                   {"origin", exact(p.part.origin)}, {"position", exact(p.part.position)}, {"rotation", exact(p.part.rotation)}, {"scale", exact(p.part.scale)},

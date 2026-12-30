@@ -85,13 +85,6 @@ public class ViewMenuHandler {
             uiState.togglePropertyPanel();
         }
 
-        if (ImGui.menuItem("Assistant", "", uiState.getShowAssistantPane().get())) {
-            uiState.toggleAssistantPane();
-        }
-
-
-
-
         if (ImGui.menuItem("Toolbar", "", uiState.getShowToolbar().get())) {
             uiState.toggleToolbar();
         }

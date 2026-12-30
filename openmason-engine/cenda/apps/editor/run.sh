@@ -6,6 +6,6 @@ cenda="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 (
     cd "$cenda"
     cmake --preset editor
-    cmake --build --preset editor --parallel --target openmason
+    cmake --build --preset editor --parallel "$(./build-jobs.sh)" --target openmason
 )
 exec "$cenda/build/release/apps/editor/openmason" "$@"

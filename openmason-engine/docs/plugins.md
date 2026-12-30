@@ -17,6 +17,7 @@ Stonebreak's drop-in does that. Files the manifest names are looked for beside i
 The Java editor's own API (`com.openmason.api`) lost what drew in its asset windows with #211: `AssetEditorSection`, `AssetSectionContribution`, `AssetSectionHost`, `AssetSurface`,
 `AssetWindow`, `TextureAction`, `TextureSource`, `PluginContext.assetSections()`, those parts of `AssetFormatContribution`, and the exported packages `menus.dialogs`, `mortar.*` and
 `skija`. "Asset containers" and "Asset forms" below take their place. An asset kind still registers its file type, codec, opener, menu entries, viewport content and templates there.
+With #9 it lost `api.mcp`, `api.knowledge`, `PluginContext.mcpTools()`, `guideTopics()` and `knowledgePacks()`, and the packages `main.systems.{mcp,scripting,particles}`: `agentTools`, `guides` and `knowledge` below take their place.
 
 ## plugin.json
 

@@ -150,6 +150,35 @@ void test_many_rows() {
     CHECK(listed["value"]["vertices"].array()->size() == 600 && !listed["value"].find("truncated"));
 }
 
+// A corner of a cube is three vertices of the part, and one row in the file. Java kept only what was said of the first, and lost the rest with the save.
+void test_every_vertex_of_a_point_is_saved() {
+    Rig r("rigged.omo");
+    const auto rows = [&](const char* tool, Object args, const char* list) { return r.call(tool, std::move(args))["value"][list]; };
+    r.call("skin_clear");
+    for (int v = 0; v < 24; ++v) {
+        const std::string name = "one " + std::to_string(v);
+        r.call("vgroup_set", {{"name", name}, {"create", true}, {"part", "body"}, {"vertices", Array{v}}, {"weights", Array{0.5}}});
+        r.call("morph_capture", {{"mode", "deltas"}, {"name", name}, {"part", "body"}, {"vertices", Array{v}}, {"deltas", Array{0, 0.25, 0}}});
+        CHECK(rows("vgroup_list", {{"group", name}, {"part", "body"}}, "rows").array()->size() == 3);
+        CHECK(rows("morph_list", {{"key", name}, {"part", "body"}}, "rows").array()->size() == 3);
+    }
+    r.call("skin_set_weights", {{"part", "body"}, {"entries", Array{Object{{"vertex", 23}, {"joints", Array{"spine"}}, {"weights", Array{1}}}}}});
+    const std::string file = to_utf8(r.home.project() / "again.omo");
+    r.call("model_save", {{"file_path", file}});
+    r.home.models.documents.close_all();
+    r.call("model_open", {{"file_path", file}});
+    CHECK(r.model().state()->parts[0].weighted == 3);
+    for (int v = 0; v < 24; ++v) {
+        const std::string name = "one " + std::to_string(v);
+        const Value members = rows("vgroup_list", {{"group", name}, {"part", "body"}}, "rows"), moved = rows("morph_list", {{"key", name}, {"part", "body"}}, "rows");
+        CHECK(members.array() && members.array()->size() == 3 && members.array()->at(0)["w"].as_number(0) == 0.5);
+        CHECK(moved.array() && moved.array()->size() == 3);
+    }
+    // All of a point goes at once.
+    r.call("vgroup_set", {{"name", "one 23"}, {"part", "body"}, {"vertices", Array{23}}, {"unassign", true}});
+    CHECK(r.call("vgroup_list", {{"group", "one 23"}, {"part", "body"}})["value"]["rows"].array()->empty());
+}
+
 void test_what_is_chosen() {
     Rig r("rigged.omo");
     const auto spine = r.model().state()->bones[0].id, face = r.model().state()->sockets[0].id;
@@ -206,6 +235,7 @@ int main() {
     test_one_step_each();
     test_captured_key_is_one_step();
     test_many_rows();
+    test_every_vertex_of_a_point_is_saved();
     test_what_is_chosen();
     test_hidden_groups_are_told();
     test_not_now();

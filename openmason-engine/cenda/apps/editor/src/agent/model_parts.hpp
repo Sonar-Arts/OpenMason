@@ -28,6 +28,26 @@ struct PartMesh {
 };
 PartMesh part_mesh(const med_model* m, std::size_t place);
 
+// Where a part's vertices are in the mesh of the model. Several of them can be one there: a corner of a cube has one for each of its faces.
+// Valid until the model changes.
+class PartPoints {
+public:
+    PartPoints(med_model* m, const med_part& part);
+    std::int32_t point_of(std::int32_t vertex) const;  // -1: none
+    std::int32_t first_at(std::int32_t point) const;   // the first of the part's vertices there; -1: none
+
+    struct Row {
+        std::int32_t vertex = 0;
+        std::size_t given = 0;  // which of the given ones it goes with
+    };
+    // The given ones and those at the same points, each once, ascending. What is written to one of a point has to be written to all: a file has
+    // only one row for them. Where several of a point are given the last counts.
+    std::vector<Row> with_same_point(std::span<const std::int32_t> vertices) const;
+
+private:
+    std::vector<std::int32_t> points_;
+};
+
 Value part_view(const PartMesh& p);  // {id, name, visible, locked, origin, position, rotation, scale, vertexCount, triangleCount}
 Value part_row(const PartMesh& p);   // {name, id, verts, tris, visible}
 

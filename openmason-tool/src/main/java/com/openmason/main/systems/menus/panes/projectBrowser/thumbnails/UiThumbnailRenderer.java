@@ -5,7 +5,6 @@ import com.openmason.engine.format.omui.OmuiArchive;
 import com.openmason.engine.format.omui.OmuiReader;
 import com.openmason.main.systems.menus.panes.projectBrowser.ProjectAssetScanner.AssetEntry;
 import com.openmason.main.systems.project.ProjectLayout;
-import com.openmason.main.systems.uiEditor.service.UiSnapshot;
 import com.openmason.engine.ui.paint.Typeface;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

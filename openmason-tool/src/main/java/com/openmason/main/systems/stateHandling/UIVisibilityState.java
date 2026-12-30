@@ -14,7 +14,6 @@ public class UIVisibilityState implements HelpWindowVisibilityState {
     // View menu can hide it, but fullscreen-viewport deliberately leaves it alone —
     // hiding both centre tabs would strand the central dock node empty.
     private final ImBoolean showPropertyPanel = new ImBoolean(true);
-    private final ImBoolean showAssistantPane = new ImBoolean(true);
     private final ImBoolean showToolbar = new ImBoolean(true);
     private final ImBoolean showPreferencesWindow = new ImBoolean(false);
     private final ImBoolean showAboutWindow = new ImBoolean(false);
@@ -31,14 +30,6 @@ public class UIVisibilityState implements HelpWindowVisibilityState {
 
     public ImBoolean getShowToolbar() {
         return showToolbar;
-    }
-
-    public ImBoolean getShowAssistantPane() {
-        return showAssistantPane;
-    }
-
-    public void toggleAssistantPane() {
-        showAssistantPane.set(!showAssistantPane.get());
     }
 
     public ImBoolean getShowPreferencesWindow() {
@@ -83,7 +74,6 @@ public class UIVisibilityState implements HelpWindowVisibilityState {
     public void resetToDefault() {
         showModelBrowser.set(true);
         showPropertyPanel.set(true);
-        showAssistantPane.set(true);
         showToolbar.set(true);
         showPreferencesWindow.set(false);
         showAboutWindow.set(false);
@@ -102,7 +92,6 @@ public class UIVisibilityState implements HelpWindowVisibilityState {
             // Restore panels
             showModelBrowser.set(true);
             showPropertyPanel.set(true);
-        showAssistantPane.set(true);
             showToolbar.set(true);
         }
     }

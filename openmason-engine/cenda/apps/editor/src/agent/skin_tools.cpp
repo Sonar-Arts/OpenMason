@@ -2,6 +2,7 @@
 
 #include "agent/args.hpp"
 #include "agent/json_text.hpp"
+#include "agent/model_parts.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -182,14 +183,18 @@ public:
                 if (e.joints.size() != e.weights.size()) throw Refusal("vertex " + std::to_string(e.vertex) + ": joints and weights differ in length");
                 for (std::string& j : e.joints) j = joint_named(s, j);
             }
+            std::vector<std::int32_t> vertices;
+            for (const Entry& e : entries) vertices.push_back(e.vertex);
+            const auto rows = PartPoints(d.model(), part_mesh(d.model(), static_cast<std::size_t>(p)).part).with_same_point(vertices);
             d.edit("Set Weights", [&](MeshDocument::Edit& edit) {
-                for (const Entry& e : entries) {
+                for (const PartPoints::Row& row : rows) {
+                    const Entry& e = entries[row.given];
                     std::vector<const char*> joints;
                     for (const std::string& j : e.joints) joints.push_back(j.c_str());
-                    edit.check(med_weights_set(edit.model(), p, e.vertex, joints.data(), e.weights.data(), static_cast<std::int32_t>(joints.size()), edit.change()));
+                    edit.check(med_weights_set(edit.model(), p, row.vertex, joints.data(), e.weights.data(), static_cast<std::int32_t>(joints.size()), edit.change()));
                 }
             });
-            return Fields().add("ok", true).add("part", at(s, p).name).add("vertices", static_cast<int>(entries.size())).add("weighted", at(*d.state(), p).weighted);
+            return Fields().add("ok", true).add("part", at(s, p).name).add("vertices", static_cast<int>(rows.size())).add("weighted", at(*d.state(), p).weighted);
         });
     }
 

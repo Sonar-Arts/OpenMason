@@ -3,10 +3,7 @@ package com.openmason.api;
 import com.openmason.api.asset.AssetFormatContribution;
 import com.openmason.api.files.FileOpener;
 import com.openmason.api.files.FileType;
-import com.openmason.api.knowledge.GuideTopic;
-import com.openmason.api.knowledge.KnowledgePack;
 import com.openmason.api.lifecycle.LifecycleListener;
-import com.openmason.api.mcp.McpToolContribution;
 import com.openmason.api.menu.MenuEntry;
 import com.openmason.api.menu.TopMenu;
 import com.openmason.api.prefs.PreferencePage;
@@ -51,14 +48,6 @@ public interface PluginContext {
     /** What opening a file of a given type does. */
     Registrar<FileOpener> fileOpeners();
 
-    /** MCP tool groups. */
-    Registrar<McpToolContribution> mcpTools();
-
-    /** Topics of the {@code describe_api} agent guide. */
-    Registrar<GuideTopic> guideTopics();
-
-    /** Packs of the {@code knowledge} base. */
-    Registrar<KnowledgePack> knowledgePacks();
 
     /** Preferences window pages. */
     Registrar<PreferencePage> preferencePages();

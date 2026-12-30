@@ -12,20 +12,10 @@ namespace {
 
 constexpr const char* kNotSaved = "Scene save failed — see the Open Mason log";
 
-// A file that is placed again is another model of the scene. As in the Java editor every instance of the file then counts for each of them,
-// and says it is of the last one.
-bool same_model(const SceneModel& a, const SceneModel& b) { return &a == &b || (!a.file.empty() && a.file == b.file && a.asset == b.asset); }
-
-const SceneModel& model_shown(const SceneDocument& s, const SceneInstance& i) {
-    const SceneModel& own = *s.model_of(i);
-    const auto last = std::ranges::find_if(s.models().rbegin(), s.models().rend(), [&](const SceneModel& m) { return same_model(m, own); });
-    return *last;
-}
-
 Value xyz(const std::array<float, 3>& v) { return Object{{"x", exact(v[0])}, {"y", exact(v[1])}, {"z", exact(v[2])}}; }
 
 Value view(const SceneDocument& s, const SceneInstance& i, bool chosen) {
-    const SceneModel& m = model_shown(s, i);
+    const SceneModel& m = *s.model_of(i);
     return Object{{"id", i.id}, {"name", i.name}, {"modelId", m.id}, {"modelName", m.source_name},
                   {"position", xyz(i.placed.position)}, {"rotation", xyz(i.placed.rotation)}, {"scale", xyz(i.placed.scale)},
                   {"visible", i.visible}, {"locked", i.locked}, {"selected", chosen}};
@@ -95,7 +85,7 @@ public:
                 row.add("id", m.id).add("sourceName", m.source_name);
                 if (!m.file.empty()) row.add("path", to_utf8(m.file));
                 else row.maybe("path", m.stored);
-                const auto count = std::ranges::count_if(placed, [&](const SceneInstance* i) { return same_model(*s->model_of(*i), m); });
+                const auto count = std::ranges::count_if(placed, [&](const SceneInstance* i) { return s->model_of(*i) == &m; });
                 out.push_back(row.add("status", name_of(m.from)).add("instanceCount", static_cast<int>(count)));
             }
             return out;

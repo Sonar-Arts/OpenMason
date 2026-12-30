@@ -3,8 +3,8 @@ package com.openmason.api;
 import java.util.Set;
 
 /**
- * An Open Mason plugin: the unit that contributes workspaces, menus, commands, file types, MCP
- * tools, knowledge packs, preference pages, viewport content, project templates, themes and
+ * An Open Mason plugin: the unit that contributes workspaces, menus, commands, file types,
+ * preference pages, viewport content, project templates, themes and
  * lifecycle listeners to the editor (#379, epic #390).
  *
  * <p>Plugins are found with {@link java.util.ServiceLoader}: a plugin module declares

@@ -319,7 +319,7 @@
      {
       "id": "<id1>",
       "name": "parts",
-      "modelId": "<id4>",
+      "modelId": "<id2>",
       "modelName": "parts.omo",
       "position": {
        "x": 0.0,
@@ -365,7 +365,8 @@
       "selected": true
      }
     ]
-   }
+   },
+   "why": "an instance names its own model, and a model counts its own instances; Java took models of the same file for one"
   },
   {
    "tool": "scene_list",
@@ -379,17 +380,18 @@
       "sourceName": "parts.omo",
       "path": "{home}/projects/T/T/parts.omo",
       "status": "REFERENCED",
-      "instanceCount": 2
+      "instanceCount": 1
      },
      {
       "id": "<id4>",
       "sourceName": "parts.omo",
       "path": "{home}/projects/T/T/parts.omo",
       "status": "REFERENCED",
-      "instanceCount": 2
+      "instanceCount": 1
      }
     ]
-   }
+   },
+   "why": "an instance names its own model, and a model counts its own instances; Java took models of the same file for one"
   },
   {
    "tool": "scene_place",
@@ -546,7 +548,7 @@
      {
       "id": "<id1>",
       "name": "parts",
-      "modelId": "<id4>",
+      "modelId": "<id2>",
       "modelName": "parts.omo",
       "position": {
        "x": 0.0,
@@ -618,7 +620,7 @@
      {
       "id": "<id7>",
       "name": "  Hero  ",
-      "modelId": "<id12>",
+      "modelId": "<id8>",
       "modelName": "Well two.OMO",
       "position": {
        "x": 0.0,
@@ -642,7 +644,7 @@
      {
       "id": "<id9>",
       "name": "Well two",
-      "modelId": "<id12>",
+      "modelId": "<id10>",
       "modelName": "Well two.OMO",
       "position": {
        "x": 0.0,
@@ -688,7 +690,8 @@
       "selected": true
      }
     ]
-   }
+   },
+   "why": "an instance names its own model, and a model counts its own instances; Java took models of the same file for one"
   },
   {
    "tool": "scene_list",
@@ -702,14 +705,14 @@
       "sourceName": "parts.omo",
       "path": "{home}/projects/T/T/parts.omo",
       "status": "REFERENCED",
-      "instanceCount": 2
+      "instanceCount": 1
      },
      {
       "id": "<id4>",
       "sourceName": "parts.omo",
       "path": "{home}/projects/T/T/parts.omo",
       "status": "REFERENCED",
-      "instanceCount": 2
+      "instanceCount": 1
      },
      {
       "id": "<id6>",
@@ -723,24 +726,25 @@
       "sourceName": "Well two.OMO",
       "path": "{home}/projects/T/T/Sub/Well two.OMO",
       "status": "REFERENCED",
-      "instanceCount": 3
+      "instanceCount": 1
      },
      {
       "id": "<id10>",
       "sourceName": "Well two.OMO",
       "path": "{home}/projects/T/T/Sub/Well two.OMO",
       "status": "REFERENCED",
-      "instanceCount": 3
+      "instanceCount": 1
      },
      {
       "id": "<id12>",
       "sourceName": "Well two.OMO",
       "path": "{home}/projects/T/T/Sub/Well two.OMO",
       "status": "REFERENCED",
-      "instanceCount": 3
+      "instanceCount": 1
      }
     ]
-   }
+   },
+   "why": "an instance names its own model, and a model counts its own instances; Java took models of the same file for one"
   },
   {
    "tool": "scene_info",
@@ -1637,7 +1641,7 @@
      {
       "id": "<id14>",
       "name": "parts 3",
-      "modelId": "<id4>",
+      "modelId": "<id2>",
       "modelName": "parts.omo",
       "position": {
        "x": 1.0,
@@ -1707,7 +1711,8 @@
       "selected": true
      }
     ]
-   }
+   },
+   "why": "an instance names its own model, and a model counts its own instances; Java took models of the same file for one"
   },
   {
    "tool": "scene_duplicate",
@@ -1749,7 +1754,7 @@
      {
       "id": "<id1>",
       "name": "parts",
-      "modelId": "<id4>",
+      "modelId": "<id2>",
       "modelName": "parts.omo",
       "position": {
        "x": 0.0,
@@ -1821,7 +1826,7 @@
      {
       "id": "<id7>",
       "name": "  Hero  ",
-      "modelId": "<id12>",
+      "modelId": "<id8>",
       "modelName": "Well two.OMO",
       "position": {
        "x": 0.0,
@@ -1845,7 +1850,7 @@
      {
       "id": "<id9>",
       "name": "Well two",
-      "modelId": "<id12>",
+      "modelId": "<id10>",
       "modelName": "Well two.OMO",
       "position": {
        "x": 0.0,
@@ -1917,7 +1922,7 @@
      {
       "id": "<id14>",
       "name": "parts 3",
-      "modelId": "<id4>",
+      "modelId": "<id2>",
       "modelName": "parts.omo",
       "position": {
        "x": 1.0,
@@ -1987,7 +1992,8 @@
       "selected": false
      }
     ]
-   }
+   },
+   "why": "an instance names its own model, and a model counts its own instances; Java took models of the same file for one"
   },
   {
    "tool": "scene_info",
@@ -2104,7 +2110,7 @@
      {
       "id": "<id7>",
       "name": "  Hero  ",
-      "modelId": "<id12>",
+      "modelId": "<id8>",
       "modelName": "Well two.OMO",
       "position": {
        "x": 0.0,
@@ -2128,7 +2134,7 @@
      {
       "id": "<id9>",
       "name": "Well two",
-      "modelId": "<id12>",
+      "modelId": "<id10>",
       "modelName": "Well two.OMO",
       "position": {
        "x": 0.0,
@@ -2200,7 +2206,7 @@
      {
       "id": "<id14>",
       "name": "parts 3",
-      "modelId": "<id4>",
+      "modelId": "<id2>",
       "modelName": "parts.omo",
       "position": {
        "x": 1.0,
@@ -2270,7 +2276,8 @@
       "selected": false
      }
     ]
-   }
+   },
+   "why": "an instance names its own model, and a model counts its own instances; Java took models of the same file for one"
   },
   {
    "tool": "scene_undo",
@@ -2290,7 +2297,7 @@
      {
       "id": "<id1>",
       "name": "parts",
-      "modelId": "<id4>",
+      "modelId": "<id2>",
       "modelName": "parts.omo",
       "position": {
        "x": 0.0,
@@ -2362,7 +2369,7 @@
      {
       "id": "<id7>",
       "name": "  Hero  ",
-      "modelId": "<id12>",
+      "modelId": "<id8>",
       "modelName": "Well two.OMO",
       "position": {
        "x": 0.0,
@@ -2386,7 +2393,7 @@
      {
       "id": "<id9>",
       "name": "Well two",
-      "modelId": "<id12>",
+      "modelId": "<id10>",
       "modelName": "Well two.OMO",
       "position": {
        "x": 0.0,
@@ -2458,7 +2465,7 @@
      {
       "id": "<id14>",
       "name": "parts 3",
-      "modelId": "<id4>",
+      "modelId": "<id2>",
       "modelName": "parts.omo",
       "position": {
        "x": 1.0,
@@ -2528,7 +2535,8 @@
       "selected": false
      }
     ]
-   }
+   },
+   "why": "an instance names its own model, and a model counts its own instances; Java took models of the same file for one"
   },
   {
    "tool": "scene_info",

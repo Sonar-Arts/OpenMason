@@ -12,13 +12,13 @@ import imgui.type.ImInt;
  * Builds the main dockspace's default arrangement.
  *
  * <pre>
- * +--------------+----------------------------------+------------------+
- * | Model        |  Model Editor                    | Assistant        |
- * | Properties   |                                  |                  |
- * |              |        (central node)            |                  |
- * +--------------+----------------------------------+------------------+
- * |  Project Browser                                                    |
- * +---------------------------------------------------------------------+
+ * +--------------+-----------------------------------------------------+
+ * | Model        |  Model Editor                                       |
+ * | Properties   |                                                     |
+ * |              |        (central node)                               |
+ * +--------------+-----------------------------------------------------+
+ * |  Project Browser                                                   |
+ * +--------------------------------------------------------------------+
  * </pre>
  *
  * <p>The Scene workspace's {@code layoutVersion} is {@link #LAYOUT_VERSION}: each release that adds
@@ -45,13 +45,15 @@ public final class MainLayoutBuilder {
      * Properties has the left column to itself.
      *
      * <p>v6 (2026-12-28): the Scene Viewer, Outliner and Inspector are gone (the C++ editor has them, #207).
+     *
+     * <p>v7 (2026-12-30): the Assistant is gone (the C++ editor has it, #9).
      */
-    public static final int LAYOUT_VERSION = 6;
+    public static final int LAYOUT_VERSION = 7;
 
     /** Every panel {@link #build} docks (the Scene workspace's {@code panelWindows()}). */
     public static final java.util.List<String> PANEL_WINDOWS = java.util.List.of(
             ViewportMainView.WINDOW_TITLE, PropertyPanelImGui.WINDOW_TITLE,
-            com.openmason.main.systems.assistant.ui.AssistantPaneImGui.WINDOW_TITLE, ProjectBrowserImGui.WINDOW_TITLE);
+            ProjectBrowserImGui.WINDOW_TITLE);
 
 
     /**
@@ -71,17 +73,11 @@ public final class MainLayoutBuilder {
         imgui.internal.ImGui.dockBuilderSplitNode(dockspaceId, imgui.flag.ImGuiDir.Down, 0.30f, bottom, top);
 
         ImInt left = new ImInt();
-        ImInt rest = new ImInt();
-        imgui.internal.ImGui.dockBuilderSplitNode(top.get(), imgui.flag.ImGuiDir.Left, 0.19f, left, rest);
-
-        ImInt right = new ImInt();
         ImInt center = new ImInt();
-        imgui.internal.ImGui.dockBuilderSplitNode(rest.get(), imgui.flag.ImGuiDir.Right, 0.22f, right, center);
+        imgui.internal.ImGui.dockBuilderSplitNode(top.get(), imgui.flag.ImGuiDir.Left, 0.19f, left, center);
 
         imgui.internal.ImGui.dockBuilderDockWindow(ViewportMainView.WINDOW_TITLE, center.get());
         imgui.internal.ImGui.dockBuilderDockWindow(PropertyPanelImGui.WINDOW_TITLE, left.get());
-        imgui.internal.ImGui.dockBuilderDockWindow(
-                com.openmason.main.systems.assistant.ui.AssistantPaneImGui.WINDOW_TITLE, right.get());
         imgui.internal.ImGui.dockBuilderDockWindow(ProjectBrowserImGui.WINDOW_TITLE, bottom.get());
 
         // Mark the centre as the central node so window resizing is absorbed there and the

@@ -213,21 +213,6 @@ class OMTRoundTripTest {
         assertFalse(new OMTSerializer().save(new LayerManager(2, 2), " "));
     }
 
-    @Test
-    void exporterAndImporterDelegateToTheOmtCodec() {
-        LayerManager layers = new LayerManager(3, 3);
-        layers.getLayer(0).getCanvas().setPixel(1, 1, 0xFF0000FF);
-        Path file = dir.resolve("via-facade.omt");
-
-        assertTrue(new TextureExporter().exportToOMT(layers, file.toString()));
-        LayerManager loaded = new TextureImporter().importFromOMT(file.toString());
-
-        assertNotNull(loaded);
-        assertEquals(0xFF0000FF, loaded.getLayer(0).getCanvas().getPixel(1, 1));
-        assertFalse(new TextureExporter().exportToOMT(null, file.toString()));
-        assertNull(new TextureImporter().importFromOMT(" "));
-    }
-
     // ------------------------------------------------------------------
 
     private static void fillGradient(PixelCanvas canvas) {

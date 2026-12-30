@@ -4,9 +4,6 @@ import com.openmason.main.systems.menus.panes.projectBrowser.ProjectAssetScanner
 import com.openmason.api.files.FileType;
 import com.openmason.main.systems.io.BuiltinFileTypes;
 import com.openmason.main.systems.menus.panes.projectBrowser.AssetEditorDetacher;
-import com.openmason.main.systems.menus.textureCreator.TextureCreatorController;
-import com.openmason.main.systems.menus.textureCreator.TextureCreatorState;
-import com.openmason.main.systems.menus.textureCreator.TextureDocument;
 import com.openmason.main.systems.project.ProjectService;
 import com.openmason.main.systems.services.ModelOperationService;
 import com.openmason.main.systems.services.StatusService;
@@ -163,7 +160,7 @@ class ProjectBrowserControllerDeleteTest {
         modelState.setCurrentOMOFilePath(entry.pathString());
         modelState.setModelLoaded(true);
 
-        new AssetEditorDetacher().afterDelete(entry, true, modelState, null);
+        new AssetEditorDetacher().afterDelete(entry, true, modelState);
 
         assertFalse(modelState.hasOMOFile(), "blank path -> hasOMOFile() false -> saveModel() routes to Save As");
         assertTrue(modelState.hasUnsavedChanges(),
@@ -177,75 +174,21 @@ class ProjectBrowserControllerDeleteTest {
         ModelState modelState = new ModelState();
         modelState.setCurrentOMOFilePath(temp.resolve("kept.omo").toString());
 
-        new AssetEditorDetacher().afterDelete(entry, true, modelState, null);
+        new AssetEditorDetacher().afterDelete(entry, true, modelState);
 
         assertTrue(modelState.hasOMOFile(), "editor on a different file stays attached");
         assertFalse(modelState.hasUnsavedChanges(), "no detach -> no unsaved flag");
     }
 
-    /** A texture editor with one untitled document per path, each attached to that file. */
-    private static TextureCreatorController texturesOn(String... paths) {
-        TextureCreatorController textures = new TextureCreatorController(new TextureCreatorState());
-        for (String path : paths) {
-            textures.newTexture(new TextureCreatorState.CanvasSize(4, 4));
-            textures.getState().setCurrentFilePath(path);
-            textures.getState().setIsProjectFile(true);
-        }
-        return textures;
-    }
-
     @Test
-    void omtDetachAfterSuccessfulDeleteBlanksPathKeepsDirty() throws IOException {
-        AssetEntry entry = writeEntry("backing.omt", BuiltinFileTypes.OMT);
-        TextureCreatorController textures = texturesOn(entry.pathString());
-        TextureDocument doc = textures.getActiveDocument();
-
-        new AssetEditorDetacher().afterDelete(entry, true, null, textures);
-
-        assertNull(doc.getFilePath(), "blank path -> saveProject routes to Save Project As");
-        assertFalse(doc.isProjectFile());
-        assertTrue(doc.hasUnsavedChanges(), "in-memory copy is the only one left: flagged unsaved");
-    }
-
-    @Test
-    void omtDetachReachesEveryTabOnTheFileNotJustTheActiveOne() throws IOException {
-        AssetEntry entry = writeEntry("backing.omt", BuiltinFileTypes.OMT);
-        TextureCreatorController textures = texturesOn(entry.pathString(), temp.resolve("kept.omt").toString());
-        TextureDocument onDeleted = textures.getDocuments().get(0);
-        TextureDocument kept = textures.getDocuments().get(1);
-        assertSame(kept, textures.getActiveDocument(), "the deleted file's tab is in the background");
-
-        new AssetEditorDetacher().afterDelete(entry, true, null, textures);
-
-        assertNull(onDeleted.getFilePath());
-        assertTrue(onDeleted.hasUnsavedChanges());
-        assertTrue(kept.isProjectFile(), "a tab on another file stays attached");
-        assertFalse(kept.hasUnsavedChanges());
-    }
-
-    @Test
-    void omtDetachSkipsNonMatchingPath() throws IOException {
-        AssetEntry entry = writeEntry("other.omt", BuiltinFileTypes.OMT);
-        TextureCreatorController textures = texturesOn(temp.resolve("kept.omt").toString());
-
-        new AssetEditorDetacher().afterDelete(entry, true, null, textures);
-
-        assertTrue(textures.getState().hasFilePath(), "editor on a different file stays attached");
-        assertFalse(textures.getState().hasUnsavedChanges(), "no detach -> no unsaved flag");
-    }
-
-    @Test
-    void failedDeleteLeavesEditorsAttached() throws IOException {
+    void failedDeleteLeavesTheEditorAttached() throws IOException {
         AssetEntry entry = writeEntry("backing.omo", BuiltinFileTypes.OMO);
         ModelState modelState = new ModelState();
         modelState.setCurrentOMOFilePath(entry.pathString());
-        TextureCreatorController textures = texturesOn(entry.pathString());
 
-        new AssetEditorDetacher().afterDelete(entry, false, modelState, textures);
+        new AssetEditorDetacher().afterDelete(entry, false, modelState);
 
         assertTrue(modelState.hasOMOFile(), "failed delete leaves the model editor attached");
-        assertTrue(textures.getState().hasFilePath(), "failed delete leaves the texture editor attached");
         assertFalse(modelState.hasUnsavedChanges(), "failed delete flags nothing");
-        assertFalse(textures.getState().hasUnsavedChanges(), "failed delete flags nothing");
     }
 }

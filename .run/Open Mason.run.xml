@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <!-- The C++ editor. "Open Mason (Java)" is the old one, for what is not ported yet: rigging, weight painting, face textures. -->
+  <!-- The C++ editor. "Open Mason (Java)" is what is left of the old one: hub, project browser, model view. -->
   <!-- By way of ../OpenMason, so that it is also found when Stonebreak is the open project and this checkout a module in it. -->
   <configuration default="false" name="Open Mason" type="ShConfigurationType">
     <option name="SCRIPT_TEXT" value="" />

@@ -3,7 +3,7 @@ package com.openmason.main.systems.menus.panes.propertyPane.sections;
 import com.openmason.main.systems.menus.dialogs.FileDialogService;
 import com.openmason.main.systems.menus.panes.propertyPane.interfaces.IPanelSection;
 import com.openmason.main.systems.menus.panes.propertyPane.interfaces.IViewportConnector;
-import com.openmason.main.systems.menus.textureCreator.FaceTextures;
+import com.openmason.main.systems.rendering.model.MaterialIds;
 import com.openmason.engine.modeling.uv.FaceTextureManager;
 import com.openmason.engine.modeling.uv.FaceTextureMapping;
 import com.openmason.engine.modeling.uv.MaterialDefinition;
@@ -260,7 +260,7 @@ public class FaceMaterialSection implements IPanelSection {
             }
 
             // Create and register a new material
-            int materialId = FaceTextures.allocateNextMaterialId();
+            int materialId = MaterialIds.allocate();
             MaterialDefinition material = new MaterialDefinition(
                     materialId,
                     fileName,

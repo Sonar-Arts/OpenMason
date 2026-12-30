@@ -205,7 +205,7 @@
      {
       "id": "<id1>",
       "name": "parts",
-      "modelId": "<id4>",
+      "modelId": "b62093cdb7936aed",
       "modelName": "parts.omo",
       "position": {
        "x": 0.0,
@@ -275,7 +275,8 @@
       "selected": true
      }
     ]
-   }
+   },
+   "why": "an instance names its own model, and a model counts its own instances; Java took models of the same file for one"
   },
   {
    "tool": "scene_list",
@@ -289,7 +290,7 @@
       "sourceName": "parts.omo",
       "path": "{home}/projects/T/T/parts.omo",
       "status": "REFERENCED",
-      "instanceCount": 2
+      "instanceCount": 1
      },
      {
       "id": "1a5e73abe475fb15",
@@ -303,10 +304,11 @@
       "sourceName": "parts.omo",
       "path": "{home}/projects/T/T/parts.omo",
       "status": "REFERENCED",
-      "instanceCount": 2
+      "instanceCount": 1
      }
     ]
-   }
+   },
+   "why": "an instance names its own model, and a model counts its own instances; Java took models of the same file for one"
   },
   {
    "tool": "scene_info",
@@ -391,8 +393,8 @@
      {
       "id": "<id5>",
       "name": "parts",
-      "modelId": "1a5e73abe475fb15",
-      "modelName": "rigged.omo",
+      "modelId": "b62093cdb7936aed",
+      "modelName": "parts.omo",
       "position": {
        "x": 0.0,
        "y": 0.5,
@@ -437,7 +439,8 @@
       "selected": false
      }
     ]
-   }
+   },
+   "why": "an instance names its own model, and a model counts its own instances; Java took models of the same file for one"
   },
   {
    "tool": "scene_list",
@@ -451,17 +454,18 @@
       "sourceName": "parts.omo",
       "path": "{home}/projects/T/T/rigged.omo",
       "status": "REFERENCED_MODIFIED",
-      "instanceCount": 2
+      "instanceCount": 1
      },
      {
       "id": "1a5e73abe475fb15",
       "sourceName": "rigged.omo",
       "path": "{home}/projects/T/T/rigged.omo",
       "status": "REFERENCED",
-      "instanceCount": 2
+      "instanceCount": 1
      }
     ]
-   }
+   },
+   "why": "an instance names its own model, and a model counts its own instances; Java took models of the same file for one"
   },
   {
    "tool": "scene_place",
@@ -504,8 +508,8 @@
      {
       "id": "<id5>",
       "name": "parts",
-      "modelId": "<id8>",
-      "modelName": "rigged.omo",
+      "modelId": "b62093cdb7936aed",
+      "modelName": "parts.omo",
       "position": {
        "x": 0.0,
        "y": 0.5,
@@ -528,7 +532,7 @@
      {
       "id": "<id6>",
       "name": "rigged",
-      "modelId": "<id8>",
+      "modelId": "1a5e73abe475fb15",
       "modelName": "rigged.omo",
       "position": {
        "x": 0.0,
@@ -574,7 +578,8 @@
       "selected": true
      }
     ]
-   }
+   },
+   "why": "an instance names its own model, and a model counts its own instances; Java took models of the same file for one"
   },
   {
    "tool": "scene_list",
@@ -588,24 +593,25 @@
       "sourceName": "parts.omo",
       "path": "{home}/projects/T/T/rigged.omo",
       "status": "REFERENCED_MODIFIED",
-      "instanceCount": 3
+      "instanceCount": 1
      },
      {
       "id": "1a5e73abe475fb15",
       "sourceName": "rigged.omo",
       "path": "{home}/projects/T/T/rigged.omo",
       "status": "REFERENCED",
-      "instanceCount": 3
+      "instanceCount": 1
      },
      {
       "id": "<id8>",
       "sourceName": "rigged.omo",
       "path": "{home}/projects/T/T/rigged.omo",
       "status": "REFERENCED",
-      "instanceCount": 3
+      "instanceCount": 1
      }
     ]
-   }
+   },
+   "why": "an instance names its own model, and a model counts its own instances; Java took models of the same file for one"
   },
   {
    "tool": "scene_save",

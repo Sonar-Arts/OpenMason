@@ -1742,8 +1742,8 @@
        {
         "name": "walk",
         "animation": {
-         "clipName": "walk",
-         "duration": 0.0,
+         "clipName": "DrawBow",
+         "duration": 1.2,
          "fps": 30.0,
          "loop": false,
          "filename": "states/walk/clip.omanim"
@@ -1754,7 +1754,8 @@
       "sounds": []
      }
     }
-   }
+   },
+   "why": "what the clip says of itself; Java said 0 s, and no more than the state's name"
   },
   {
    "tool": "sbo_export",
@@ -1821,8 +1822,9 @@
         "filename": "states/walk/model.omo",
         "model": true,
         "animation": {
-         "duration": 0.0,
-         "fps": 0.0,
+         "clipName": "DrawBow",
+         "duration": 1.2,
+         "fps": 30.0,
          "loop": false,
          "filename": "states/walk/clip.omanim"
         }
@@ -1842,7 +1844,7 @@
      }
     }
    },
-   "why": "Java reads a description that is null as the word \"null\""
+   "why": "Java reads a description that is null as the word \"null\"; what the clip says of itself; Java said 0 s, and no more than the state's name"
   }
  ]
 }

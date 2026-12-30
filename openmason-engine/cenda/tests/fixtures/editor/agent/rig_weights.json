@@ -401,10 +401,11 @@
     "value": {
      "ok": true,
      "part": "Head",
-     "vertices": 2,
-     "weighted": 2
+     "vertices": 8,
+     "weighted": 8
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_get_weights",
@@ -415,10 +416,21 @@
     "value": {
      "part": "Head",
      "verts": 18,
-     "weighted": 2,
+     "weighted": 8,
      "vertices": [
       {
        "v": 0,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.75,
+        0.25
+       ]
+      },
+      {
+       "v": 3,
        "joints": [
         "spine",
         "Head"
@@ -436,10 +448,60 @@
        "weights": [
         1.0
        ]
+      },
+      {
+       "v": 6,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.75,
+        0.25
+       ]
+      },
+      {
+       "v": 9,
+       "joints": [
+        "spine",
+        "Head"
+       ],
+       "weights": [
+        0.75,
+        0.25
+       ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_get_weights",
@@ -455,7 +517,7 @@
     "value": {
      "part": "Head",
      "verts": 18,
-     "weighted": 2,
+     "weighted": 8,
      "vertices": [
       {
        "v": 0,
@@ -483,7 +545,8 @@
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_get_weights",
@@ -497,7 +560,7 @@
     "value": {
      "part": "Head",
      "verts": 18,
-     "weighted": 2,
+     "weighted": 8,
      "vertices": [
       {
        "v": 16,
@@ -505,7 +568,8 @@
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_get_weights",
@@ -531,7 +595,7 @@
     "value": {
      "part": "Head",
      "verts": 18,
-     "weighted": 2,
+     "weighted": 8,
      "vertices": [
       {
        "v": 0,
@@ -546,7 +610,8 @@
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_get_weights",
@@ -607,10 +672,11 @@
     "value": {
      "ok": true,
      "part": "Head",
-     "vertices": 2,
-     "weighted": 2
+     "vertices": 7,
+     "weighted": 7
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_get_weights",
@@ -621,7 +687,7 @@
     "value": {
      "part": "Head",
      "verts": 18,
-     "weighted": 2,
+     "weighted": 7,
      "vertices": [
       {
        "v": 1,
@@ -646,17 +712,75 @@
        "weights": [
         1.0
        ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 11,
+       "joints": [
+        "arm.R",
+        "arm_l",
+        "spine",
+        "body"
+       ],
+       "weights": [
+        0.4,
+        0.3,
+        0.2,
+        0.1
+       ]
+      },
+      {
+       "v": 13,
+       "joints": [
+        "arm.R",
+        "arm_l",
+        "spine",
+        "body"
+       ],
+       "weights": [
+        0.4,
+        0.3,
+        0.2,
+        0.1
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_info",
    "args": {},
    "answer": {
     "value": {
-     "weighted": 2,
+     "weighted": 7,
      "bones": 4,
      "parts": [
       {
@@ -677,7 +801,7 @@
       {
        "part": "Head",
        "verts": 18,
-       "weighted": 2,
+       "weighted": 7,
        "joints": [
         "arm.R",
         "arm_l",
@@ -688,7 +812,8 @@
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_set_weights",
@@ -754,10 +879,11 @@
     "value": {
      "ok": true,
      "part": "Head",
-     "vertices": 1,
-     "weighted": 2
+     "vertices": 4,
+     "weighted": 7
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_set_weights",
@@ -876,10 +1002,11 @@
     "value": {
      "ok": true,
      "part": "Head",
-     "vertices": 1,
-     "weighted": 3
+     "vertices": 4,
+     "weighted": 11
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_set_weights",
@@ -901,10 +1028,11 @@
     "value": {
      "ok": true,
      "part": "Head",
-     "vertices": 1,
-     "weighted": 3
+     "vertices": 4,
+     "weighted": 11
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_set_weights",
@@ -928,10 +1056,11 @@
     "value": {
      "ok": true,
      "part": "Head",
-     "vertices": 1,
-     "weighted": 4
+     "vertices": 4,
+     "weighted": 15
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_set_weights",
@@ -956,8 +1085,17 @@
     "value": {
      "part": "Head",
      "verts": 18,
-     "weighted": 4,
+     "weighted": 15,
      "vertices": [
+      {
+       "v": 0,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
       {
        "v": 1,
        "joints": [
@@ -999,10 +1137,113 @@
        "weights": [
         1.0
        ]
+      },
+      {
+       "v": 6,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 7,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 9,
+       "joints": [
+        "spine"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 10,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 11,
+       "joints": [
+        "arm.R",
+        "arm_l",
+        "spine",
+        "body"
+       ],
+       "weights": [
+        0.4,
+        0.3,
+        0.2,
+        0.1
+       ]
+      },
+      {
+       "v": 12,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 13,
+       "joints": [
+        "arm.R",
+        "arm_l",
+        "spine",
+        "body"
+       ],
+       "weights": [
+        0.4,
+        0.3,
+        0.2,
+        0.1
+       ]
+      },
+      {
+       "v": 14,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 15,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
+      },
+      {
+       "v": 17,
+       "joints": [
+        "arm.L"
+       ],
+       "weights": [
+        1.0
+       ]
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_clear",
@@ -1013,9 +1254,10 @@
     "value": {
      "ok": true,
      "parts": 1,
-     "cleared": 4
+     "cleared": 15
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_clear",

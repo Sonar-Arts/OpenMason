@@ -46,7 +46,7 @@ public final class PluginsPreferencePage implements PreferencePage {
     @Override
     public void render() {
         List<PluginManager.PluginStatus> statuses = plugins.statuses();
-        ImGui.textWrapped("Plugins add workspaces, menus, file types, MCP tools and more. They are found on "
+        ImGui.textWrapped("Plugins add workspaces, menus, file types and more. They are found on "
                 + "the module path and as jars in the plugin folder at start-up; changes take effect after a restart.");
         for (java.nio.file.Path dir : PluginManager.pluginDirs()) {
             ImGui.textDisabled("Plugin folder: " + dir);

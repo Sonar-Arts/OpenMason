@@ -92,23 +92,6 @@ public class PreferencesPageRenderer {
     // Folders ImGui state holders
     private final imgui.type.ImString projectsFolderInput = new imgui.type.ImString("", 512);
 
-    // Assistant ImGui state holders (deferred-apply like every other page)
-    private static final String[] APPROVAL_POLICY_NAMES = {"Auto-approve", "Ask", "Deny"};
-    private final imgui.type.ImString assistantEndpoint = new imgui.type.ImString("", 256);
-    private final imgui.type.ImString assistantApiKey = new imgui.type.ImString("", 256);
-    private final ImFloat assistantTemperature = new ImFloat();
-    private final ImInt assistantMaxIterations = new ImInt();
-    private final ImInt assistantContextOverride = new ImInt();
-    private final imgui.type.ImString assistantPromptExtras = new imgui.type.ImString("", 4096);
-    private final ImInt assistantPolicyRead = new ImInt();
-    private final ImInt assistantPolicyMutating = new ImInt();
-    private final ImInt assistantPolicyAuth = new ImInt();
-    private final ImBoolean assistantAuthAutoConfirm = new ImBoolean(false);
-    private final ImBoolean assistantLibalexEnabled = new ImBoolean(true);
-    private final ImBoolean assistantAutoCompact = new ImBoolean(true);
-    private final ImInt mcpWritePolicy = new ImInt();
-    private volatile String assistantTestResult;
-
     // Dependencies
     private final PreferencesManager preferencesManager;
     private final ThemeManager themeManager;
@@ -185,7 +168,6 @@ public class PreferencesPageRenderer {
     public static final String MODEL_EDITOR = "model_editor";
     public static final String FOLDERS = "folders";
     public static final String KEYBINDS = "keybinds";
-    public static final String ASSISTANT = "assistant";
     public static final String COMMON = "common";
 
     /**
@@ -239,11 +221,6 @@ public class PreferencesPageRenderer {
                 cancelChanges();
             }
         };
-    }
-
-    public com.openmason.api.prefs.PreferencePage assistantPage() {
-        return page(ASSISTANT, "Assistant", 500, this::renderAssistantPage, this::syncAssistantState,
-                this::applyAssistantSettings);
     }
 
     public com.openmason.api.prefs.PreferencePage commonPage() {
@@ -768,115 +745,6 @@ public class PreferencesPageRenderer {
         logger.info("All keybinds reset to defaults");
     }
 
-    // ========================================
-    // Assistant Page (deferred apply)
-    // ========================================
-
-    private void renderAssistantPage() {
-        PreferencesRows.section("Local LLM Server");
-        ImGui.textWrapped("OpenAI-compatible endpoint (vLLM, SGLang). The served model is "
-                + "discovered automatically - only one model runs per port. Applied on OK/Apply.");
-        ImGui.spacing();
-        PreferencesRows.text("Endpoint", null, assistantEndpoint, 0);
-        PreferencesRows.text("API key", null, assistantApiKey,
-                imgui.flag.ImGuiInputTextFlags.Password);
-        PreferencesRows.indentToControls();
-        if (ImGui.button("Test connection")) {
-            testAssistantConnection();
-        }
-        String testResult = assistantTestResult;
-        if (testResult != null) {
-            ImGui.sameLine();
-            Tone tone = testResult.startsWith("OK") ? Tone.SUCCESS
-                    : testResult.startsWith("failed") ? Tone.ERROR : null;
-            if (tone != null) {
-                ThemedWidgets.statusText(tone, testResult);
-            } else {
-                ImGui.textDisabled(testResult);
-            }
-        }
-
-        PreferencesRows.section("Behavior");
-        PreferencesRows.slider("Temperature", null, assistantTemperature, 0.0f, 1.5f, "%.2f");
-        PreferencesRows.sliderInt("Max tool iterations", null, assistantMaxIterations, 1, 100);
-        PreferencesRows.inputInt("Context override (tokens)",
-                "0 = use the model's known context window", assistantContextOverride, 4096);
-        PreferencesRows.checkbox("Auto-compact context",
-                "When a chat passes ~75% of the context window, fold older "
-                        + "messages into a model-written summary automatically. "
-                        + "/compact in the chat does it on demand.",
-                assistantAutoCompact);
-
-        PreferencesRows.section("Tool Approval");
-        ImGui.textWrapped("What the assistant may do without asking. Unknown tools count as "
-                + "'Mutating'. 'Requires authorization' covers actions that replace your "
-                + "working model (e.g. asset_open).");
-        ImGui.spacing();
-        PreferencesRows.combo("Read-only tools", null, APPROVAL_POLICY_NAMES, assistantPolicyRead);
-        PreferencesRows.combo("Mutating tools", null, APPROVAL_POLICY_NAMES, assistantPolicyMutating);
-        PreferencesRows.combo("Requires authorization", null, APPROVAL_POLICY_NAMES,
-                assistantPolicyAuth);
-        if (assistantPolicyAuth.get() == 0 && !assistantAuthAutoConfirm.get()) {
-            ThemedWidgets.statusTextWrapped(Tone.WARNING,
-                    "Auto-approving authorization-level actions lets the assistant replace "
-                    + "your open model without asking.");
-            ImGui.checkbox("I understand - allow auto-approve##assistantAuthConfirm",
-                    assistantAuthAutoConfirm);
-        }
-
-        PreferencesRows.section("Agent File Writes");
-        ImGui.textWrapped("When a model (this assistant or an external MCP client) saves or "
-                + "exports a file, the in-app Save Sheet asks you to pick the target. Writes "
-                + "outside the project, game resources and exports folders are always refused.");
-        ImGui.spacing();
-        PreferencesRows.combo("Ask policy",
-                "Ask for every write / ask only for overwrites and game resources "
-                        + "(default) / ask only for game resources (overwrite:true replaces silently).",
-                com.openmason.main.systems.io.WritePolicy.labels(), mcpWritePolicy);
-
-        PreferencesRows.section("Knowledge");
-        boolean libalexDetected =
-                com.openmason.main.systems.assistant.libalex.LibalexDetector.detect() != null;
-        if (!libalexDetected) {
-            ImGui.beginDisabled();
-        }
-        PreferencesRows.checkbox("Enable libalex knowledge_search"
-                        + (libalexDetected ? "" : " (not detected)"),
-                libalexDetected
-                        ? "Takes effect on next launch (tool registration is startup-time)"
-                        : "No libalex launch config found (~/.pi/agent/libalex.json "
-                                + "or ~/.claude.json mcpServers.libalex)",
-                assistantLibalexEnabled);
-        if (!libalexDetected) {
-            ImGui.endDisabled();
-        }
-
-        PreferencesRows.section("System Prompt Extras");
-        ImGui.textWrapped("Appended verbatim to the assistant's system prompt.");
-        ImGui.inputTextMultiline("##assistantExtras", assistantPromptExtras, -1, 90);
-
-        renderResetButton(this::resetAssistantToDefaults);
-    }
-
-    private void resetAssistantToDefaults() {
-        var d = com.openmason.main.systems.assistant.llm.AssistantSettings.defaults();
-        assistantEndpoint.set(d.endpoint());
-        assistantApiKey.set(d.apiKey());
-        assistantTemperature.set(d.temperature());
-        assistantMaxIterations.set(d.maxToolIterations());
-        assistantContextOverride.set((int) Math.min(Integer.MAX_VALUE, d.contextTokensOverride()));
-        assistantPromptExtras.set(d.promptExtras() == null ? "" : d.promptExtras());
-        assistantPolicyRead.set(d.readOnlyPolicy().ordinal());
-        assistantPolicyMutating.set(d.mutatingPolicy().ordinal());
-        assistantPolicyAuth.set(d.requiresAuthPolicy().ordinal());
-        assistantAuthAutoConfirm.set(false);
-        assistantLibalexEnabled.set(true);
-        assistantAutoCompact.set(d.autoCompact());
-        mcpWritePolicy.set(com.openmason.main.systems.io.WritePolicy.ASK_RISKY.ordinal());
-        assistantTestResult = null;
-        logger.debug("Assistant preferences reset to defaults (pending Apply)");
-    }
-
     /** The one per-page reset button: rule above, staged (not persisted) until Apply/OK. */
     private void renderResetButton(Runnable reset) {
         renderResetButton(reset, "Resets this page's values. Takes effect when you click OK or Apply");
@@ -894,67 +762,5 @@ public class PreferencesPageRenderer {
         }
     }
 
-    private void testAssistantConnection() {
-        assistantTestResult = "probing...";
-        java.util.concurrent.CompletableFuture.runAsync(() -> {
-            try {
-                var client = new com.openmason.main.systems.assistant.llm.LlmClient(
-                        new com.fasterxml.jackson.databind.ObjectMapper());
-                var models = client.probeModels(assistantEndpoint.get(), assistantApiKey.get());
-                assistantTestResult = models.isEmpty() ? "reachable, no models served"
-                        : "OK — serving " + models.get(0);
-            } catch (Exception e) {
-                assistantTestResult = "failed: " + e.getMessage();
-            }
-        });
-    }
-
-    private void syncAssistantState() {
-        var settings = AssistantPreferences.read();
-        assistantEndpoint.set(settings.endpoint());
-        assistantApiKey.set(settings.apiKey());
-        assistantTemperature.set(settings.temperature());
-        assistantMaxIterations.set(settings.maxToolIterations());
-        assistantContextOverride.set((int) Math.min(Integer.MAX_VALUE,
-                settings.contextTokensOverride()));
-        assistantPromptExtras.set(settings.promptExtras() == null ? "" : settings.promptExtras());
-        assistantPolicyRead.set(settings.readOnlyPolicy().ordinal());
-        assistantPolicyMutating.set(settings.mutatingPolicy().ordinal());
-        assistantPolicyAuth.set(settings.requiresAuthPolicy().ordinal());
-        assistantAuthAutoConfirm.set(
-                settings.requiresAuthPolicy() == com.openmason.main.systems.assistant.llm
-                        .AssistantSettings.ApprovalPolicy.AUTO);
-        assistantLibalexEnabled.set(AssistantPreferences.libalexEnabled());
-        assistantAutoCompact.set(settings.autoCompact());
-        mcpWritePolicy.set(AssistantPreferences.writePolicy().ordinal());
-        assistantTestResult = null;
-    }
-
-    private void applyAssistantSettings() {
-        var policies = com.openmason.main.systems.assistant.llm.AssistantSettings.ApprovalPolicy
-                .values();
-        var auth = policies[Math.min(assistantPolicyAuth.get(), policies.length - 1)];
-        // The auth-auto footgun needs the explicit confirmation checkbox.
-        if (auth == com.openmason.main.systems.assistant.llm.AssistantSettings.ApprovalPolicy.AUTO
-                && !assistantAuthAutoConfirm.get()) {
-            auth = com.openmason.main.systems.assistant.llm.AssistantSettings.ApprovalPolicy.ASK;
-            assistantPolicyAuth.set(auth.ordinal());
-        }
-        var settings = new com.openmason.main.systems.assistant.llm.AssistantSettings(
-                assistantEndpoint.get().strip(),
-                assistantApiKey.get(),
-                assistantTemperature.get(),
-                Math.max(1, assistantMaxIterations.get()),
-                Math.max(0, assistantContextOverride.get()),
-                assistantPromptExtras.get(),
-                policies[Math.min(assistantPolicyRead.get(), policies.length - 1)],
-                policies[Math.min(assistantPolicyMutating.get(), policies.length - 1)],
-                auth,
-                assistantAutoCompact.get());
-        AssistantPreferences.write(settings, assistantLibalexEnabled.get());
-        var writePolicies = com.openmason.main.systems.io.WritePolicy.values();
-        AssistantPreferences.writeWritePolicy(
-                writePolicies[Math.min(Math.max(0, mcpWritePolicy.get()), writePolicies.length - 1)]);
-    }
 
 }

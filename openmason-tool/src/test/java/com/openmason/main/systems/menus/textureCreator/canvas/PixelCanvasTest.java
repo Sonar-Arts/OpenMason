@@ -1,7 +1,5 @@
 package com.openmason.main.systems.menus.textureCreator.canvas;
 
-import com.openmason.main.systems.menus.textureCreator.selection.RectangularSelection;
-import com.openmason.main.systems.menus.textureCreator.selection.SelectionManager;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -256,42 +254,6 @@ class PixelCanvasTest {
         assertEquals(1.0f, canvas.getMaskCoverage(3, 0));
         canvas.setPixel(2, 1, RED);
         assertEquals(RED, canvas.getPixel(2, 1));
-    }
-
-    @Test
-    void selectionConstrainsWritesUnlessBypassed() {
-        SelectionManager selections = new SelectionManager();
-        PixelCanvas canvas = new PixelCanvas(4, 4);
-        canvas.setSelectionManager(selections);
-        selections.setActiveSelection(new RectangularSelection(0, 0, 1, 1));
-
-        canvas.setPixel(0, 0, RED);
-        canvas.setPixel(3, 3, RED);
-        assertEquals(RED, canvas.getPixel(0, 0));
-        assertEquals(0, canvas.getPixel(3, 3));
-
-        canvas.setBypassSelectionConstraint(true);
-        canvas.setPixel(3, 3, RED);
-        canvas.setBypassSelectionConstraint(false);
-        assertEquals(RED, canvas.getPixel(3, 3));
-
-        canvas.clearSelection();
-        assertFalse(canvas.hasActiveSelection());
-        canvas.setPixel(2, 2, BLUE);
-        assertEquals(BLUE, canvas.getPixel(2, 2));
-    }
-
-    @Test
-    void bulkOperationsIgnoreTheSelection() {
-        // fill/copyFrom are whole-canvas operations (used by load/restore paths).
-        SelectionManager selections = new SelectionManager();
-        PixelCanvas canvas = new PixelCanvas(3, 3);
-        canvas.setSelectionManager(selections);
-        selections.setActiveSelection(new RectangularSelection(0, 0, 0, 0));
-        canvas.fill(RED);
-        for (int p : canvas.getPixels()) {
-            assertEquals(RED, p);
-        }
     }
 
     @Test

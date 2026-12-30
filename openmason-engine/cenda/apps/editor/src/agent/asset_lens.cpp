@@ -231,16 +231,6 @@ paint::Box part_of_picture(const AssetScope& s, const Value& args, const RgbaIma
     return b;
 }
 
-// Java's tool reads each colour backwards, alpha for red and so on, and says so in the legend. Kept until somebody decides otherwise (OpenMason #9): without
-// this the colours are right.
-paint::Pixels backwards(const paint::Pixels& pixels) {
-    paint::Pixels out = pixels;
-    std::vector<paint::Color> all = pixels.all();
-    for (paint::Color& c : all) c = paint::pack(paint::alpha(c), paint::blue(c), paint::green(c), paint::red(c));
-    out.replace(std::move(all));
-    return out;
-}
-
 Reply texture_describe(const AssetScope& s, const Value& args) {
     constexpr int kLongest = 64;  // of a grid
     const DigestPtr d = digest_of(s, args);
@@ -248,7 +238,7 @@ Reply texture_describe(const AssetScope& s, const Value& args) {
     const PixelTextOptions options = PixelTextOptions::of(args);
     const RgbaImage picture = d->picture(material, s.name_of("mesh_summary"));
     const paint::Box box = part_of_picture(s, args, picture);
-    const paint::Pixels pixels = backwards(paint::pixels_of(picture));
+    const paint::Pixels pixels = paint::pixels_of(picture);
     Fields out = about(*d);
     out.add("texture", material ? "material:" + std::to_string(*material) : "default").add("textureSize", size_text(picture.width, picture.height));
     const int longest = std::max(box.w, box.h);

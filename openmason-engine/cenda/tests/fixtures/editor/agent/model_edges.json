@@ -71,7 +71,7 @@
    "answer": {
     "value": {
      "newUniqueVertexId": 8,
-     "newLocalVertexIndex": 1,
+     "newLocalVertexIndex": 24,
      "part": {
       "id": "<id1>",
       "name": "Base",
@@ -101,7 +101,8 @@
       "triangleCount": 14
      }
     }
-   }
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "part_mesh",
@@ -334,7 +335,7 @@
    "answer": {
     "value": {
      "newUniqueVertexId": 9,
-     "newLocalVertexIndex": 2,
+     "newLocalVertexIndex": 25,
      "part": {
       "id": "<id1>",
       "name": "Base",
@@ -364,7 +365,8 @@
       "triangleCount": 16
      }
     }
-   }
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "part_mesh",
@@ -451,11 +453,11 @@
        0.0,
        -0.5,
        -0.5,
-       -0.125,
+       -0.5,
+       -0.25,
        -0.5,
        -0.5,
-       -0.125,
-       -0.5,
+       -0.25,
        -0.5
       ]
      },
@@ -464,16 +466,16 @@
       "vertexPairs": [
        0,
        24,
+       1,
        24,
-       25,
-       0,
-       25,
-       1,
-       25,
        0,
        1,
        1,
+       25,
+       0,
+       25,
        2,
+       25,
        0,
        2,
        2,
@@ -500,6 +502,10 @@
        11,
        8,
        11,
+       11,
+       26,
+       8,
+       26,
        12,
        13,
        13,
@@ -520,10 +526,6 @@
        19,
        16,
        19,
-       20,
-       26,
-       24,
-       26,
        20,
        24,
        21,
@@ -546,8 +548,8 @@
        "vertices": [
         0,
         24,
-        25,
         1,
+        25,
         2,
         3
        ]
@@ -567,7 +569,8 @@
         8,
         9,
         10,
-        11
+        11,
+        26
        ]
       },
       {
@@ -592,7 +595,6 @@
        "faceId": 5,
        "vertices": [
         20,
-        26,
         24,
         21,
         22,
@@ -601,7 +603,8 @@
       }
      ]
     }
-   }
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "subdivide_edge",
@@ -780,7 +783,7 @@
    "answer": {
     "value": {
      "newUniqueVertexId": 8,
-     "newLocalVertexIndex": 4,
+     "newLocalVertexIndex": 24,
      "part": {
       "id": "<id1>",
       "name": "Base",
@@ -810,7 +813,8 @@
       "triangleCount": 14
      }
     }
-   }
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "create_part",
@@ -850,39 +854,9 @@
     "t": 0.5
    },
    "answer": {
-    "value": {
-     "newUniqueVertexId": 95,
-     "newLocalVertexIndex": 5,
-     "part": {
-      "id": "<id2>",
-      "name": "Ball",
-      "visible": true,
-      "locked": false,
-      "origin": [
-       0.0,
-       0.0,
-       0.0
-      ],
-      "position": [
-       0.0,
-       0.0,
-       0.0
-      ],
-      "rotation": [
-       0.0,
-       0.0,
-       0.0
-      ],
-      "scale": [
-       1.0,
-       1.0,
-       1.0
-      ],
-      "vertexCount": 118,
-      "triangleCount": 193
-     }
-    }
-   }
+    "error": "Edge subdivision failed for edge 20 at t=0.5"
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "subdivide_edge",
@@ -893,10 +867,10 @@
    },
    "answer": {
     "value": {
-     "newUniqueVertexId": 96,
-     "newLocalVertexIndex": 0,
+     "newUniqueVertexId": 95,
+     "newLocalVertexIndex": 24,
      "part": {
-      "id": "<id3>",
+      "id": "<id2>",
       "name": "Box",
       "visible": true,
       "locked": false,
@@ -920,11 +894,12 @@
        1.0,
        1.0
       ],
-      "vertexCount": 24,
-      "triangleCount": 12
+      "vertexCount": 25,
+      "triangleCount": 14
      }
     }
-   }
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "list_parts",
@@ -934,26 +909,27 @@
      {
       "name": "Base",
       "id": "<id1>",
-      "verts": 26,
-      "tris": 14,
+      "verts": 27,
+      "tris": 16,
       "visible": true
      },
      {
       "name": "Ball",
-      "id": "<id2>",
-      "verts": 119,
-      "tris": 195,
+      "id": "<id3>",
+      "verts": 117,
+      "tris": 192,
       "visible": true
      },
      {
       "name": "Box",
-      "id": "<id3>",
-      "verts": 24,
-      "tris": 12,
+      "id": "<id2>",
+      "verts": 25,
+      "tris": 14,
       "visible": true
      }
     ]
-   }
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "set_part_geometry",
@@ -1061,7 +1037,7 @@
    "answer": {
     "value": {
      "part": {
-      "id": "<id3>",
+      "id": "<id2>",
       "name": "Box",
       "visible": true,
       "locked": false,
@@ -1089,9 +1065,9 @@
       "triangleCount": 2
      },
      "meshRange": {
-      "vertexStart": 145,
+      "vertexStart": 144,
       "vertexCount": 4,
-      "indexStart": 627,
+      "indexStart": 624,
       "indexCount": 6,
       "faceStart": 102,
       "faceCount": 2
@@ -1152,7 +1128,8 @@
      ],
      "hasGeometry": true
     }
-   }
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "set_part_geometry",
@@ -1198,7 +1175,7 @@
    },
    "answer": {
     "value": {
-     "id": "<id3>",
+     "id": "<id2>",
      "name": "Box",
      "visible": true,
      "locked": false,
@@ -1225,7 +1202,8 @@
      "vertexCount": 4,
      "triangleCount": 2
     }
-   }
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "inspect_part",
@@ -1237,7 +1215,7 @@
    "answer": {
     "value": {
      "part": {
-      "id": "<id3>",
+      "id": "<id2>",
       "name": "Box",
       "visible": true,
       "locked": false,
@@ -1265,9 +1243,9 @@
       "triangleCount": 2
      },
      "meshRange": {
-      "vertexStart": 145,
+      "vertexStart": 144,
       "vertexCount": 4,
-      "indexStart": 627,
+      "indexStart": 624,
       "indexCount": 6,
       "faceStart": 102,
       "faceCount": 1
@@ -1328,7 +1306,8 @@
      ],
      "hasGeometry": true
     }
-   }
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "set_part_geometry",
@@ -1383,7 +1362,7 @@
    "answer": {
     "value": {
      "part": {
-      "id": "<id3>",
+      "id": "<id2>",
       "name": "Box",
       "visible": true,
       "locked": false,
@@ -1411,9 +1390,9 @@
       "triangleCount": 2
      },
      "meshRange": {
-      "vertexStart": 145,
+      "vertexStart": 144,
       "vertexCount": 4,
-      "indexStart": 627,
+      "indexStart": 624,
       "indexCount": 6,
       "faceStart": 102,
       "faceCount": 2
@@ -1474,7 +1453,8 @@
      ],
      "hasGeometry": true
     }
-   }
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "set_part_geometry",
@@ -1525,7 +1505,7 @@
    "answer": {
     "value": {
      "part": {
-      "id": "<id3>",
+      "id": "<id2>",
       "name": "Box",
       "visible": true,
       "locked": false,
@@ -1553,9 +1533,9 @@
       "triangleCount": 2
      },
      "meshRange": {
-      "vertexStart": 145,
+      "vertexStart": 144,
       "vertexCount": 4,
-      "indexStart": 627,
+      "indexStart": 624,
       "indexCount": 6,
       "faceStart": 102,
       "faceCount": 8
@@ -1606,7 +1586,8 @@
      ],
      "hasGeometry": true
     }
-   }
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "model_describe",
@@ -1616,7 +1597,7 @@
    },
    "answer": {
     "value": {
-     "model": "Untitled Block",
+     "model": "New Model",
      "dirty": true,
      "totals": {
       "parts": 1,
@@ -1637,7 +1618,7 @@
      "parts": [
       {
        "part": "Box",
-       "id": "<id3>",
+       "id": "<id2>",
        "visible": true,
        "faces": 2,
        "windingStatus": "open_mesh"
@@ -1682,10 +1663,10 @@
        "materialName": "Default (no per-face mapping)",
        "textureSize": "0x0",
        "uvRegion": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
+        0,
+        0,
+        1,
+        1
        ],
        "uvRotation": 0
       },
@@ -1727,10 +1708,10 @@
        "materialName": "Default (no per-face mapping)",
        "textureSize": "0x0",
        "uvRegion": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
+        0,
+        0,
+        1,
+        1
        ],
        "uvRotation": 0
       }
@@ -1741,7 +1722,8 @@
    },
    "ignore": [
     "model"
-   ]
+   ],
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "set_part_geometry",
@@ -1972,8 +1954,9 @@
     ]
    },
    "answer": {
-    "error": "co_mesh_import: face id 70000102 (triangle 210) >= 2^26"
-   }
+    "error": "co_mesh_import: face id 70000102 (triangle 209) >= 2^26"
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "set_part_geometry",
@@ -2136,7 +2119,7 @@
    },
    "answer": {
     "value": {
-     "model": "Untitled Block",
+     "model": "New Model",
      "dirty": true,
      "totals": {
       "parts": 1,
@@ -2157,7 +2140,7 @@
      "parts": [
       {
        "part": "Box",
-       "id": "<id3>",
+       "id": "<id2>",
        "visible": true,
        "faces": 1,
        "windingStatus": "open_mesh"
@@ -2218,10 +2201,10 @@
        "materialName": "Default (no per-face mapping)",
        "textureSize": "0x0",
        "uvRegion": [
-        0.0,
-        0.0,
-        1.0,
-        1.0
+        0,
+        0,
+        1,
+        1
        ],
        "uvRotation": 0
       }
@@ -2232,7 +2215,8 @@
    },
    "ignore": [
     "model"
-   ]
+   ],
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "list_parts",
@@ -2242,26 +2226,27 @@
      {
       "name": "Base",
       "id": "<id1>",
-      "verts": 26,
-      "tris": 14,
+      "verts": 27,
+      "tris": 16,
       "visible": true
      },
      {
       "name": "Ball",
-      "id": "<id2>",
-      "verts": 119,
-      "tris": 195,
+      "id": "<id3>",
+      "verts": 117,
+      "tris": 192,
       "visible": true
      },
      {
       "name": "Box",
-      "id": "<id3>",
+      "id": "<id2>",
       "verts": 9,
       "tris": 3,
       "visible": true
      }
     ]
-   }
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "model_summary",
@@ -2271,8 +2256,8 @@
      "loaded": true,
      "totals": {
       "parts": 3,
-      "vertices": 154,
-      "triangles": 212,
+      "vertices": 153,
+      "triangles": 211,
       "faces": 104,
       "materials": 0
      },
@@ -2291,7 +2276,7 @@
      "parts": [
       {
        "name": "Base",
-       "verts": 26,
+       "verts": 27,
        "faces": 6,
        "bbox": [
         [
@@ -2308,7 +2293,7 @@
       },
       {
        "name": "Ball",
-       "verts": 119,
+       "verts": 117,
        "faces": 96,
        "bbox": [
         [
@@ -2342,7 +2327,8 @@
       }
      ]
     }
-   }
+   },
+   "why": "the edge of the part that was asked for is split; Java took part vertices for render corners, and split another one"
   },
   {
    "tool": "undo",

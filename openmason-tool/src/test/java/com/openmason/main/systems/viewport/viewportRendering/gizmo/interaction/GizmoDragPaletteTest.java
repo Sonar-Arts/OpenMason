@@ -6,8 +6,6 @@ import com.openmason.engine.modeling.parts.ModelPartManager;
 import com.openmason.engine.modeling.parts.PartMeshRebuilder;
 import com.openmason.engine.rendering.viewer.transform.TransformState;
 import com.openmason.engine.rig.CendaRig;
-import com.openmason.main.systems.skeleton.BoneCommandHistory;
-import com.openmason.main.systems.skeleton.BoneSnapshot;
 import com.openmason.main.systems.skeleton.BoneStore;
 import com.openmason.main.systems.skeleton.RigWiring;
 import com.openmason.main.systems.skeleton.SkinStore;
@@ -165,19 +163,18 @@ class GizmoDragPaletteTest {
         bones.setBones(List.of(new OMOFormat.BoneEntry("b", "b", null, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0)));
         pm.setPartParent(ids.get(1), "b");
         float[] restMesh = model.getAllMeshVertexPositions();
-        BoneCommandHistory history = new BoneCommandHistory(bones);
-        BoneSnapshot before = BoneSnapshot.capture(bones);
+        List<OMOFormat.BoneEntry> before = List.copyOf(bones.getBones());
         long rebuilds = pm.getRebuildCount();
 
         bones.editLocal("b", null, new Vector3f(0, 0, 80f));
-        history.push(before, BoneSnapshot.capture(bones), "rotate bone");
+        List<OMOFormat.BoneEntry> after = List.copyOf(bones.getBones());
         assertEquals(rebuilds + 1, pm.getRebuildCount());
         float[] turned = model.getAllMeshVertexPositions();
         assertFalse(java.util.Arrays.equals(restMesh, turned), "the bone carries its child part");
 
-        assertTrue(history.undo());
-        assertArrayEquals(restMesh, model.getAllMeshVertexPositions(), 1e-6f, "undo re-bakes the rest mesh");
-        assertTrue(history.redo());
+        bones.setBones(before);
+        assertArrayEquals(restMesh, model.getAllMeshVertexPositions(), 1e-6f, "going back re-bakes the rest mesh");
+        bones.setBones(after);
         assertArrayEquals(turned, model.getAllMeshVertexPositions(), 1e-5f);
     }
 }

@@ -1179,10 +1179,11 @@
     "value": {
      "ok": true,
      "part": "Head",
-     "vertices": 2,
-     "weighted": 2
+     "vertices": 7,
+     "weighted": 7
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "undo",
@@ -1249,7 +1250,7 @@
    "args": {},
    "answer": {
     "value": {
-     "weighted": 50,
+     "weighted": 55,
      "bones": 4,
      "parts": [
       {
@@ -1280,14 +1281,15 @@
       {
        "part": "Head",
        "verts": 18,
-       "weighted": 2,
+       "weighted": 7,
        "joints": [
         "hat"
        ]
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_clear",
@@ -1296,9 +1298,10 @@
     "value": {
      "ok": true,
      "parts": 4,
-     "cleared": 50
+     "cleared": 55
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "undo",
@@ -1314,7 +1317,7 @@
    "args": {},
    "answer": {
     "value": {
-     "weighted": 50,
+     "weighted": 55,
      "bones": 4,
      "parts": [
       {
@@ -1345,14 +1348,15 @@
       {
        "part": "Head",
        "verts": 18,
-       "weighted": 2,
+       "weighted": 7,
        "joints": [
         "hat"
        ]
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_auto_weights",
@@ -1379,7 +1383,7 @@
    "args": {},
    "answer": {
     "value": {
-     "weighted": 50,
+     "weighted": 55,
      "bones": 4,
      "parts": [
       {
@@ -1410,14 +1414,15 @@
       {
        "part": "Head",
        "verts": 18,
-       "weighted": 2,
+       "weighted": 7,
        "joints": [
         "hat"
        ]
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_paint",
@@ -1435,9 +1440,10 @@
    "answer": {
     "value": {
      "ok": true,
-     "changed": 40
+     "changed": 35
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "undo",
@@ -1708,17 +1714,18 @@
     "value": {
      "ok": true,
      "part": "Head",
-     "vertices": 2,
-     "weighted": 3
+     "vertices": 8,
+     "weighted": 7
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "skin_info",
    "args": {},
    "answer": {
     "value": {
-     "weighted": 51,
+     "weighted": 55,
      "bones": 4,
      "parts": [
       {
@@ -1749,14 +1756,15 @@
       {
        "part": "Head",
        "verts": 18,
-       "weighted": 3,
+       "weighted": 7,
        "joints": [
         "hat"
        ]
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "undo",
@@ -1772,7 +1780,7 @@
    "args": {},
    "answer": {
     "value": {
-     "weighted": 50,
+     "weighted": 55,
      "bones": 4,
      "parts": [
       {
@@ -1803,14 +1811,15 @@
       {
        "part": "Head",
        "verts": 18,
-       "weighted": 2,
+       "weighted": 7,
        "joints": [
         "hat"
        ]
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -1827,17 +1836,18 @@
     "value": {
      "ok": true,
      "groups": 1,
-     "assigned": 2,
+     "assigned": 7,
      "group": {
       "name": "new",
-      "vertices": 14,
+      "vertices": 19,
       "parts": {
        "body": 12,
-       "Head": 2
+       "Head": 7
       }
      }
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "undo",
@@ -1882,15 +1892,16 @@
      "groups": [
       {
        "name": "new",
-       "vertices": 14,
+       "vertices": 19,
        "parts": {
         "body": 12,
-        "Head": 2
+        "Head": 7
        }
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -1922,15 +1933,16 @@
      "groups": [
       {
        "name": "new",
-       "vertices": 14,
+       "vertices": 19,
        "parts": {
         "body": 12,
-        "Head": 2
+        "Head": 7
        }
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -1951,15 +1963,16 @@
      "groups": [
       {
        "name": "new",
-       "vertices": 14,
+       "vertices": 19,
        "parts": {
         "body": 12,
-        "Head": 2
+        "Head": 7
        }
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "morph_set",
@@ -2185,14 +2198,15 @@
       "min": 0.0,
       "max": 1.0,
       "value": 0.0,
-      "vertices": 11,
+      "vertices": 13,
       "parts": [
        "Head",
        "body"
       ]
      }
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "undo",

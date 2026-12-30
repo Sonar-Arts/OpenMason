@@ -124,16 +124,17 @@
     "value": {
      "ok": true,
      "groups": 2,
-     "assigned": 4,
+     "assigned": 9,
      "group": {
       "name": "arms",
-      "vertices": 3,
+      "vertices": 9,
       "parts": {
-       "arm_l": 3
+       "arm_l": 9
       }
      }
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -181,9 +182,9 @@
       },
       {
        "name": "arms",
-       "vertices": 3,
+       "vertices": 9,
        "parts": {
-        "arm_l": 3
+        "arm_l": 9
        }
       },
       {
@@ -193,7 +194,8 @@
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -213,17 +215,18 @@
     "value": {
      "ok": true,
      "groups": 3,
-     "assigned": 2,
+     "assigned": 6,
      "group": {
       "name": "arms",
-      "vertices": 5,
+      "vertices": 15,
       "parts": {
-       "arm_l": 3,
-       "arm_r": 2
+       "arm_l": 9,
+       "arm_r": 6
       }
      }
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -239,17 +242,18 @@
     "value": {
      "ok": true,
      "groups": 3,
-     "assigned": 1,
+     "assigned": 3,
      "group": {
       "name": "arms",
-      "vertices": 5,
+      "vertices": 15,
       "parts": {
-       "arm_l": 3,
-       "arm_r": 2
+       "arm_l": 9,
+       "arm_r": 6
       }
      }
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -264,18 +268,19 @@
     "value": {
      "ok": true,
      "groups": 3,
-     "assigned": 1,
+     "assigned": 3,
      "group": {
       "name": "arms",
-      "vertices": 6,
+      "vertices": 18,
       "parts": {
-       "arm_l": 3,
-       "arm_r": 2,
-       "body": 1
+       "arm_l": 9,
+       "arm_r": 6,
+       "body": 3
       }
      }
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_list",
@@ -287,11 +292,11 @@
     "value": {
      "group": {
       "name": "arms",
-      "vertices": 6,
+      "vertices": 18,
       "parts": {
-       "arm_l": 3,
-       "arm_r": 2,
-       "body": 1
+       "arm_l": 9,
+       "arm_r": 6,
+       "body": 3
       }
      },
      "rows": [
@@ -306,10 +311,35 @@
       {
        "v": 3,
        "w": 0.5
+      },
+      {
+       "v": 8,
+       "w": 0.5
+      },
+      {
+       "v": 11,
+       "w": 0.0
+      },
+      {
+       "v": 14,
+       "w": 0.5
+      },
+      {
+       "v": 18,
+       "w": 0.5
+      },
+      {
+       "v": 19,
+       "w": 0.0
+      },
+      {
+       "v": 20,
+       "w": 0.5
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_list",
@@ -321,11 +351,11 @@
     "value": {
      "group": {
       "name": "arms",
-      "vertices": 6,
+      "vertices": 18,
       "parts": {
-       "arm_l": 3,
-       "arm_r": 2,
-       "body": 1
+       "arm_l": 9,
+       "arm_r": 6,
+       "body": 3
       }
      },
      "rows": [
@@ -336,10 +366,27 @@
       {
        "v": 1,
        "w": 1.0
+      },
+      {
+       "v": 8,
+       "w": 1.0
+      },
+      {
+       "v": 13,
+       "w": 0.1235
+      },
+      {
+       "v": 20,
+       "w": 1.0
+      },
+      {
+       "v": 21,
+       "w": 0.1235
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_list",
@@ -350,15 +397,16 @@
     "value": {
      "group": {
       "name": "arms",
-      "vertices": 6,
+      "vertices": 18,
       "parts": {
-       "arm_l": 3,
-       "arm_r": 2,
-       "body": 1
+       "arm_l": 9,
+       "arm_r": 6,
+       "body": 3
       }
      }
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_list",
@@ -370,16 +418,17 @@
     "value": {
      "group": {
       "name": "arms",
-      "vertices": 6,
+      "vertices": 18,
       "parts": {
-       "arm_l": 3,
-       "arm_r": 2,
-       "body": 1
+       "arm_l": 9,
+       "arm_r": 6,
+       "body": 3
       }
      },
      "rows": []
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_list",
@@ -415,11 +464,11 @@
       },
       {
        "name": "arms",
-       "vertices": 6,
+       "vertices": 18,
        "parts": {
-        "arm_l": 3,
-        "arm_r": 2,
-        "body": 1
+        "arm_l": 9,
+        "arm_r": 6,
+        "body": 3
        }
       },
       {
@@ -429,7 +478,8 @@
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -499,15 +549,16 @@
      "groups": 3,
      "group": {
       "name": "arms",
-      "vertices": 6,
+      "vertices": 18,
       "parts": {
-       "arm_l": 3,
-       "arm_r": 2,
-       "body": 1
+       "arm_l": 9,
+       "arm_r": 6,
+       "body": 3
       }
      }
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -547,18 +598,19 @@
     "value": {
      "ok": true,
      "groups": 3,
-     "removed": 1,
+     "removed": 3,
      "group": {
       "name": "arms",
-      "vertices": 5,
+      "vertices": 15,
       "parts": {
-       "arm_l": 2,
-       "arm_r": 2,
-       "body": 1
+       "arm_l": 6,
+       "arm_r": 6,
+       "body": 3
       }
      }
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -576,15 +628,16 @@
      "groups": 3,
      "group": {
       "name": "arms",
-      "vertices": 5,
+      "vertices": 15,
       "parts": {
-       "arm_l": 2,
-       "arm_r": 2,
-       "body": 1
+       "arm_l": 6,
+       "arm_r": 6,
+       "body": 3
       }
      }
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -598,38 +651,16 @@
      "groups": 3,
      "group": {
       "name": "arms",
-      "vertices": 5,
+      "vertices": 15,
       "parts": {
-       "arm_l": 2,
-       "arm_r": 2,
-       "body": 1
+       "arm_l": 6,
+       "arm_r": 6,
+       "body": 3
       }
      }
     }
-   }
-  },
-  {
-   "tool": "vgroup_set",
-   "args": {
-    "name": "arms",
-    "part": "arm_r",
-    "unassign": true
    },
-   "answer": {
-    "value": {
-     "ok": true,
-     "groups": 3,
-     "removed": 2,
-     "group": {
-      "name": "arms",
-      "vertices": 3,
-      "parts": {
-       "arm_l": 2,
-       "body": 1
-      }
-     }
-    }
-   }
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -642,16 +673,41 @@
     "value": {
      "ok": true,
      "groups": 3,
+     "removed": 6,
      "group": {
       "name": "arms",
-      "vertices": 3,
+      "vertices": 9,
       "parts": {
-       "arm_l": 2,
-       "body": 1
+       "arm_l": 6,
+       "body": 3
       }
      }
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
+  },
+  {
+   "tool": "vgroup_set",
+   "args": {
+    "name": "arms",
+    "part": "arm_r",
+    "unassign": true
+   },
+   "answer": {
+    "value": {
+     "ok": true,
+     "groups": 3,
+     "group": {
+      "name": "arms",
+      "vertices": 9,
+      "parts": {
+       "arm_l": 6,
+       "body": 3
+      }
+     }
+    }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_list",
@@ -666,10 +722,10 @@
       },
       {
        "name": "arms",
-       "vertices": 3,
+       "vertices": 9,
        "parts": {
-        "arm_l": 2,
-        "body": 1
+        "arm_l": 6,
+        "body": 3
        }
       },
       {
@@ -679,7 +735,8 @@
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -695,18 +752,19 @@
     "value": {
      "ok": true,
      "groups": 3,
-     "assigned": 1,
+     "assigned": 3,
      "group": {
       "name": "Sleeves",
-      "vertices": 4,
+      "vertices": 12,
       "parts": {
-       "arm_l": 2,
-       "body": 1,
-       "arm_r": 1
+       "arm_l": 6,
+       "body": 3,
+       "arm_r": 3
       }
      }
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -745,15 +803,16 @@
      "groups": 3,
      "group": {
       "name": "sleeves",
-      "vertices": 4,
+      "vertices": 12,
       "parts": {
-       "arm_l": 2,
-       "body": 1,
-       "arm_r": 1
+       "arm_l": 6,
+       "body": 3,
+       "arm_r": 3
       }
      }
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_set",
@@ -806,16 +865,17 @@
       },
       {
        "name": "sleeves",
-       "vertices": 4,
+       "vertices": 12,
        "parts": {
-        "arm_l": 2,
-        "body": 1,
-        "arm_r": 1
+        "arm_l": 6,
+        "body": 3,
+        "arm_r": 3
        }
       }
      ]
     }
-   }
+   },
+   "why": "what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "model_save",
@@ -867,17 +927,17 @@
       },
       {
        "name": "sleeves",
-       "vertices": 4,
+       "vertices": 12,
        "parts": {
-        "arm_l": 2,
-        "body": 1,
-        "arm_r": 1
+        "arm_l": 6,
+        "body": 3,
+        "arm_r": 3
        }
       }
      ]
     }
    },
-   "why": "the file is open already: it comes to the front as it is"
+   "why": "the file is open already: it comes to the front as it is; what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   },
   {
    "tool": "vgroup_list",
@@ -889,22 +949,30 @@
     "value": {
      "group": {
       "name": "sleeves",
-      "vertices": 4,
+      "vertices": 12,
       "parts": {
-       "arm_l": 2,
-       "body": 1,
-       "arm_r": 1
+       "arm_l": 6,
+       "body": 3,
+       "arm_r": 3
       }
      },
      "rows": [
       {
+       "v": 4,
+       "w": 1.0
+      },
+      {
        "v": 9,
+       "w": 1.0
+      },
+      {
+       "v": 23,
        "w": 1.0
       }
      ]
     }
    },
-   "why": "the file is open already: it comes to the front as it is"
+   "why": "the file is open already: it comes to the front as it is; what is written to a vertex goes to all of the part at the same point, or a file keeps nothing of it; Java wrote the one vertex"
   }
  ]
 }

@@ -335,7 +335,13 @@ Color color_from(std::string_view text) {
 }
 
 std::vector<PixelWrite> pixel_grid(const Value& args) {
-    const std::vector<std::string> rows = texts_of(args, "rows");
+    const Value& given = args["rows"];
+    if (!given.is_null() && !given.array()) throw Refusal("rows must be a string array");
+    std::vector<std::string> rows;  // a blank one counts: it moves those below it
+    for (const Value& row : given.array() ? *given.array() : Array()) {
+        if (!row.string()) throw Refusal("rows must be a string array");
+        rows.push_back(*row.string());
+    }
     const auto legend = legend_from(args);
     const int left = int_or(args, "x", 0), top = int_or(args, "y", 0);
     const bool clears = flag_or(args, "clear_dots", false);

@@ -1,6 +1,5 @@
 package com.openmason.main.systems.project;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.openmason.api.target.GameTarget;
 import com.openmason.engine.format.mesh.ParsedMeshData;
 import com.openmason.engine.format.omo.OMOReader;
@@ -8,9 +7,6 @@ import com.openmason.engine.modeling.parts.PartMeshRebuilder;
 import com.openmason.main.systems.menus.mainHub.model.ProjectTemplate;
 import com.openmason.main.systems.menus.mainHub.model.ProjectTemplate.TemplateModel;
 import com.openmason.main.systems.menus.mainHub.model.ProjectTemplate.TemplatePart;
-import com.openmason.main.systems.scripting.commands.ModelCommands;
-import com.openmason.main.systems.scripting.doc.HeadlessModelDocument;
-import com.openmason.main.systems.scripting.runner.HeadlessOmoWriter;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +20,7 @@ import java.nio.file.Path;
  * Writes a template's starter models into a new project folder.
  *
  * <p>Each {@link TemplateModel} becomes a {@code <name>.omo} at the project
- * root, built through the GL-free scripting path so no editor session is needed. Existing
+ * root, built without GL so no editor session is needed. Existing
  * files are never overwritten — creating a project into a folder that already holds a
  * {@code Log.omo} keeps the user's work. Models copied from a game asset read it through the
  * project's game target ({@link GameTarget#templates()}, #380).
@@ -48,10 +44,9 @@ public final class TemplateScaffolder {
         }
 
         Path openPath = null;
-        ObjectMapper mapper = new ObjectMapper();
         for (TemplateModel model : template.getModels()) {
             Path out = projectRoot.resolve(model.name() + ".omo");
-            if (!Files.exists(out) && !writeModel(model, out, mapper, target)) {
+            if (!Files.exists(out) && !writeModel(model, out, target)) {
                 continue;
             }
             if (model.name().equals(template.getOpenOnCreate())) {
@@ -61,22 +56,20 @@ public final class TemplateScaffolder {
         return openPath;
     }
 
-    private static boolean writeModel(TemplateModel model, Path out, ObjectMapper mapper, GameTarget target) {
+    private static boolean writeModel(TemplateModel model, Path out, GameTarget target) {
         try {
-            HeadlessModelDocument doc = new HeadlessModelDocument();
+            TemplateModelDocument doc = new TemplateModelDocument();
             if (model.targetModel() != null) {
                 if (target == null) {
                     throw new IOException("the project has no game target to read " + model.targetModel() + " from");
                 }
-                doc.parts().addPartFromGeometry(model.name(), readTargetMesh(target, model.targetModel()), new Vector3f());
+                doc.addPart(model.name(), readTargetMesh(target, model.targetModel()));
             } else {
-                ModelCommands commands = new ModelCommands(doc, mapper);
                 for (TemplatePart part : model.parts()) {
-                    commands.createPart(part.shape().name(), part.name(),
-                            new Vector3f(part.size()), new Vector3f(part.position()), null, null);
+                    doc.addPart(part.shape(), part.name(), new Vector3f(part.size()), new Vector3f(part.position()));
                 }
             }
-            HeadlessOmoWriter.write(doc, out.toString(), model.name());
+            doc.write(out, model.name());
             return true;
         } catch (IOException | RuntimeException e) {
             logger.warn("Could not write template model {}: {}", out, e.getMessage());

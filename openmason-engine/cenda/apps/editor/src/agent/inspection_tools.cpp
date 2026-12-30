@@ -24,7 +24,7 @@ constexpr int kMostPictures = 8;  // a grid of characters for each face is a lot
 struct Shape {
     std::string id, name, parent;
     bool visible = true;
-    int vertices = 0, triangles = 0;
+    int vertices = 0, triangles = 0, first_face = 0;  // that one: in the model
     Polygons polygons;
 };
 
@@ -127,7 +127,7 @@ private:
         for (const std::size_t i : wanted) {
             const PartMesh p = part_mesh(d.model(), i);
             const MeshState::Part& s = state->parts[i];
-            out.push_back({s.id, s.name, s.parent, s.visible, p.geometry.vertex_count, p.geometry.index_count / 3,
+            out.push_back({s.id, s.name, s.parent, s.visible, p.geometry.vertex_count, p.geometry.index_count / 3, p.part.face_start,
                            polygons_of(s.name, {p.positions(), p.uvs(), p.indices(), p.triangle_faces()})});
         }
         return out;
@@ -157,7 +157,7 @@ private:
                 Fields row;
                 row.add("faceId", face).add("part", s.name);
                 add_shape(s, face, loop, row);
-                add_texture(d, face, page, args, row);
+                add_texture(d, s.first_face + face, page, args, row);
                 rows.push_back(row);
             }
         }
@@ -183,7 +183,7 @@ private:
         if (w->broken) row.add("contractViolation", true);
     }
 
-    // Java looks the number the face has in its part up among those of the model: right for the first part, and another one's texture for the others.
+    // face: as the model numbers it.
     static void add_texture(const MeshDocument& d, int face, const Page& page, const Value& args, Fields& row) {
         const auto slots = d.derived<std::int32_t>(CO_MESH_A_FACE_SLOTS);
         if (static_cast<std::size_t>(face) >= slots.size() || slots[static_cast<std::size_t>(face)] < 0) return;

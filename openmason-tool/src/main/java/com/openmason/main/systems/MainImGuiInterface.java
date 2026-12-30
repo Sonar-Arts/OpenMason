@@ -16,7 +16,6 @@ import com.openmason.main.systems.services.StatusService;
 import com.openmason.main.systems.services.ViewportOperationService;
 import com.openmason.main.systems.stateHandling.ModelState;
 import com.openmason.main.systems.stateHandling.UIVisibilityState;
-import com.openmason.main.systems.menus.textureCreator.TextureSession;
 import com.openmason.main.systems.menus.dialogs.AboutDialog;
 import com.openmason.main.systems.menus.dialogs.DeleteAssetDialog;
 import com.openmason.main.systems.menus.dialogs.FileDialogService;
@@ -61,7 +60,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
     private PropertyPanelImGui propertyPanelImGui;
     private ProjectBrowserImGui projectBrowserImGui;
 
-    private com.openmason.main.systems.uiEditor.service.UiEditorSession uiEditor;
 
     private PreferencesWindow preferencesWindow; // Initialized after components
     private final AboutDialog aboutDialog;
@@ -80,9 +78,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
 
     // Viewport
     private ViewportController viewport3D;
-
-    // The open textures (set after construction via setTextureSession)
-    private TextureSession textureSession;
 
     // Delete-asset confirmation dialog (shown from the Project Browser's Delete… menu)
     private final DeleteAssetDialog deleteAssetDialog = new DeleteAssetDialog();
@@ -210,7 +205,7 @@ public class MainImGuiInterface implements ProjectBrowserListener {
     }
 
     /**
-     * Publishes this shell's services for plugins and the MCP services (#379); late-wired ones
+     * Publishes this shell's services for plugins (#379); late-wired ones
      * are published by their setters.
      */
     private void publishServices() {
@@ -384,10 +379,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
             renderPropertyPanel();
         }
 
-        if (assistantPane != null) {
-            assistantPane.render(uiVisibilityState.getShowAssistantPane());
-        }
-
         // Note: Unified preferences window is rendered at app level in OpenMasonApp
         // to be accessible from both the Project Hub and the main interface
 
@@ -439,8 +430,7 @@ public class MainImGuiInterface implements ProjectBrowserListener {
             return;
         }
         boolean deleted = projectBrowserImGui.getController().deleteAsset(entry);
-        assetEditorDetacher.afterDelete(entry, deleted, getModelState(),
-                textureSession != null ? textureSession.getController() : null);
+        assetEditorDetacher.afterDelete(entry, deleted, getModelState());
     }
 
     /**
@@ -496,13 +486,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
         return projectLifecycle.getProjectDirectorySupplier();
     }
 
-    /** Whether the open scene has unsaved edits (made with the {@code scene_*} tools). */
-    public void setSceneDirtySupplier(java.util.function.BooleanSupplier sceneDirty) {
-        if (fileMenuHandler != null) {
-            fileMenuHandler.setSceneDirtySupplier(sceneDirty);
-        }
-    }
-
     /**
      * Wire the project file's scene node to the scene layer: {@code saveSupplier} is read
      * on every project save (which scene is open), and
@@ -512,13 +495,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
             java.util.function.Supplier<com.openmason.main.systems.project.OMPFormat.SceneReference> saveSupplier,
             java.util.function.Consumer<com.openmason.main.systems.project.OMPFormat.SceneReference> restoreHook) {
         projectLifecycle.setSceneSessionHooks(saveSupplier, restoreHook);
-    }
-
-    /** Forwards "save the open scene alongside the project" to the app-supplied handler. */
-    public void setSaveOpenSceneAction(Runnable action) {
-        if (fileMenuHandler != null) {
-            fileMenuHandler.setOnSaveOpenScene(action);
-        }
     }
 
     public UIVisibilityState getUIVisibilityState() {
@@ -531,30 +507,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
 
     public ThemeManager getThemeManager() {
         return themeManager;
-    }
-
-    /** Approval gate for agent-initiated working-set changes (null until UI wiring). */
-    private com.openmason.main.systems.mcp.approval.ApprovalGate approvalGate;
-
-    public void setApprovalGate(com.openmason.main.systems.mcp.approval.ApprovalGate gate) {
-        this.approvalGate = gate;
-        services.put(com.openmason.main.systems.mcp.approval.ApprovalGate.class, gate);
-    }
-
-    public com.openmason.main.systems.mcp.approval.ApprovalGate getApprovalGate() {
-        return approvalGate;
-    }
-
-    /** Save Sheet gate for agent-initiated file writes (null until UI wiring). */
-    private com.openmason.main.systems.mcp.approval.SaveSheetGate saveSheetGate;
-
-    public void setSaveSheetGate(com.openmason.main.systems.mcp.approval.SaveSheetGate gate) {
-        this.saveSheetGate = gate;
-        services.put(com.openmason.main.systems.mcp.approval.SaveSheetGate.class, gate);
-    }
-
-    public com.openmason.main.systems.mcp.approval.SaveSheetGate getSaveSheetGate() {
-        return saveSheetGate;
     }
 
     /** Model/session state (loaded flag, dirty flag, source). */
@@ -585,16 +537,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
                         modelOperations.saveModel();
                     }
                 });
-    }
-
-    public void setUiEditor(com.openmason.main.systems.uiEditor.service.UiEditorSession uiEditor) {
-        this.uiEditor = uiEditor;
-        services.put(com.openmason.main.systems.uiEditor.service.UiEditorSession.class, uiEditor);
-    }
-
-    /** The UI Editor workspace (#293; open UI documents, their runtimes), or null before composition. */
-    public com.openmason.main.systems.uiEditor.service.UiEditorSession getUiEditor() {
-        return uiEditor;
     }
 
     // Convenience methods for backward compatibility
@@ -649,30 +591,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
         return preferencesWindow;
     }
 
-    /** Assistant chat pane (installed by the app shell once the harness exists). */
-    private com.openmason.main.systems.assistant.ui.AssistantPaneImGui assistantPane;
-
-    public void setAssistantPane(com.openmason.main.systems.assistant.ui.AssistantPaneImGui pane) {
-        this.assistantPane = pane;
-    }
-
-    private com.openmason.main.systems.services.ScriptingPresenter scriptingPresenter;
-
-    public void setScriptingPresenter(com.openmason.main.systems.services.ScriptingPresenter presenter) {
-        this.scriptingPresenter = presenter;
-        services.put(com.openmason.main.systems.services.ScriptingPresenter.class, presenter);
-    }
-
-    public com.openmason.main.systems.services.ScriptingPresenter getScriptingPresenter() {
-        return scriptingPresenter;
-    }
-
-    /** The open textures of the {@code tex_*} tools. */
-    public void setTextureSession(TextureSession textureSession) {
-        this.textureSession = textureSession;
-        services.put(TextureSession.class, textureSession);
-    }
-
     /**
      * Set the recent projects service for tracking project open/save in the hub.
      */
@@ -708,13 +626,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
      * Reset all editor state to defaults for a fresh session.
      * Called when creating a new blank project from the hub.
      */
-    /** The UI workspace's save hooks: Save Project / exit prompts cover open UI documents too. */
-    public void setUiMenuHooks(com.openmason.main.systems.menus.FileMenuHandler.UiMenuHooks hooks) {
-        if (fileMenuHandler != null) {
-            fileMenuHandler.setUiHooks(hooks);
-        }
-    }
-
     /**
      * Whether workspace {@code ws}'s panels should draw this frame: it is the main window's front tab
      * or a popped-out window showing its contents. Valid once this frame's {@link #render()} ran.
@@ -798,9 +709,6 @@ public class MainImGuiInterface implements ProjectBrowserListener {
      * SkijaContext is closed.
      */
     public void dispose() {
-        if (assistantPane != null) {
-            assistantPane.dispose(); // Skija regions must close before SkijaContext
-        }
         if (projectBrowserImGui != null) {
             projectBrowserImGui.cleanup();
         }

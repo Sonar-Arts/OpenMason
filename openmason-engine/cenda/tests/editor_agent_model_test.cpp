@@ -108,6 +108,36 @@ void test_histories() {
     e.models.model()->cancel();
 }
 
+// The second part is where Java's tools worked on the first one, or on nothing.
+void test_other_parts() {
+    Editor e("model_other_parts");
+    const auto value = [&](const char* tool, Value args) { return call(e.box, tool, args)["value"]; };
+    value("create_part", Object{{"shape", "PYRAMID"}, {"name", "First"}});
+    value("create_part", Object{{"shape", "CUBE"}, {"name", "Second"}});
+    // Where parts touch they are one mesh, here as in the window: what is done to such an edge is done to both.
+    value("part_transform", Object{{"id_or_name", "Second"}, {"translate", Array{5, 0, 0}}});
+    const auto mesh = [&](const char* part) { return write_json(value("part_mesh", Object{{"id_or_name", part}})); };
+    const Value made = value("part_mesh", Object{{"id_or_name", "Second"}});
+    CHECK(value("model_describe", Object{{"detail", "summary"}, {"part", "First"}})["totals"]["faces"] == Value(5));
+    CHECK(value("model_describe", Object{{"detail", "summary"}, {"part", "Second"}})["totals"]["faces"] == Value(6));
+    const std::string first = mesh("First");
+    // Each square has four sides that can be split, and the line between its triangles, which cannot.
+    int split = 0;
+    for (int edge = 0; edge < 30; ++edge) {
+        const Value cut = value("subdivide_edge", Object{{"id_or_name", "Second"}, {"edge_index", edge}, {"t", 0.5}});
+        CHECK(mesh("First") == first);
+        if (cut.is_null()) {
+            CHECK(value("part_mesh", Object{{"id_or_name", "Second"}}) == made);
+            continue;
+        }
+        ++split;
+        CHECK(cut["newUniqueVertexId"].as_integer(-1) >= 0 && cut["newLocalVertexIndex"].as_integer(-1) >= 24);
+        CHECK(!(value("part_mesh", Object{{"id_or_name", "Second"}}) == made));
+        value("undo", {});
+    }
+    CHECK(split == 24);
+}
+
 void test_texture_editor() {
     Editor e("model_texture");
     StepHistory steps;
@@ -154,6 +184,7 @@ void test_saves() {
 int main() {
     test_calls();
     test_histories();
+    test_other_parts();
     test_texture_editor();
     test_saves();
     if (failures) std::fprintf(stderr, "%d failed\n", failures.load());

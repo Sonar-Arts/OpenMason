@@ -4,7 +4,6 @@ import com.openmason.main.bootstrap.UiComposition;
 import com.openmason.main.platform.AppWindow;
 import com.openmason.main.platform.ImGuiBackend;
 import com.openmason.main.platform.WindowsTaskbarIdentity;
-import com.openmason.main.systems.mcp.McpServerBootstrap;
 import com.openmason.main.systems.threading.MainThreadExecutor;
 import imgui.ImGui;
 import com.openmason.main.systems.MainImGuiInterface;
@@ -44,29 +43,14 @@ public class mainOpenMason {
     private ProjectHubScreen projectHubScreen;
     private MainImGuiInterface mainInterface;
     private ViewportImGuiInterface viewportInterface;
-    /** Second 3D surface: shares the centre dock node with the model editor's viewport. */
-    private com.openmason.main.systems.scene.SceneSession sceneSession;
-
-    /** The textures the {@code tex_*} tools have open. */
-    private com.openmason.main.systems.menus.textureCreator.TextureSession textureSession;
-    private com.openmason.main.systems.menus.scriptingWindow.ScriptingWindow scriptingWindow;
-    private com.openmason.main.systems.assistant.AssistantController assistantController;
-    private final McpServerBootstrap mcpServer = new McpServerBootstrap();
     /** Every contribution list + the shared services; filled by the plugins (#379). */
     private final com.openmason.main.plugins.EditorRegistries registries =
             new com.openmason.main.plugins.EditorRegistries();
     private final com.openmason.main.plugins.PluginManager pluginManager =
             new com.openmason.main.plugins.PluginManager(registries);
-    private final com.openmason.main.systems.mcp.approval.McpApprovalGate approvalGate =
-            new com.openmason.main.systems.mcp.approval.McpApprovalGate();
-    private com.openmason.main.systems.menus.dialogs.ApprovalDialog approvalDialog;
-    private final com.openmason.main.systems.mcp.approval.SaveSheetGate saveSheetGate =
-            new com.openmason.main.systems.mcp.approval.SaveSheetGate();
-    private com.openmason.main.systems.menus.dialogs.SaveSheetDialog saveSheetDialog;
     private SkijaContext skijaContext;
     private SkijaTestPanel skijaTestPanel;
-    /** The open UI documents (without a window), and which workspace is in front. */
-    private com.openmason.main.systems.uiEditor.service.UiEditorSession uiEditor;
+    /** Which workspace is in front. */
     private com.openmason.main.systems.layout.WorkspaceState workspaceState;
     private com.openmason.engine.ui.script.UiNativeHealth.Status uiNativeStatus;
 
@@ -97,15 +81,7 @@ public class mainOpenMason {
 
             omLifecycle.setListeners(registries.lifecycle()::all);
             omLifecycle.onApplicationStarted();
-            com.openmason.main.systems.mcp.ToolCapabilities toolCapabilities = buildToolCapabilities();
-            // The MCP surface is what the active plugins contributed.
-            mcpServer.start(new com.openmason.main.systems.services.EditorServices(registries.services()),
-                    toolCapabilities, new com.openmason.main.systems.mcp.McpSurface(registries.mcpTools().all(),
-                            registries.guideTopics().all(), registries.knowledgePacks().all()));
             pluginManager.started();
-            if (assistantController != null) {
-                assistantController.setLibalexAvailable(toolCapabilities.libalexAvailable());
-            }
             runMainLoop();
 
         } catch (Exception e) {
@@ -202,73 +178,7 @@ public class mainOpenMason {
             projectHubScreen = composition.projectHubScreen();
             mainInterface = composition.mainInterface();
             viewportInterface = composition.viewportInterface();
-            sceneSession = composition.sceneSession();
-            textureSession = composition.textureSession();
-            scriptingWindow = composition.scriptingWindow();
-            uiEditor = composition.uiEditor();
             workspaceState = composition.workspaceState();
-        }
-        if (mainInterface != null) {
-            com.fasterxml.jackson.databind.ObjectMapper assistantMapper =
-                    new com.fasterxml.jackson.databind.ObjectMapper();
-            assistantController = new com.openmason.main.systems.assistant.AssistantController(
-                    () -> mcpServer.registry(),
-                    com.openmason.main.systems.menus.preferences.AssistantPreferences::read,
-                    () -> mainInterface.getModelState() != null
-                            ? mainInterface.getModelState().getCurrentModelPath() : null,
-                    assistantMapper);
-            mainInterface.setAssistantPane(
-                    new com.openmason.main.systems.assistant.ui.AssistantPaneImGui(assistantController));
-        }
-        if (mainInterface != null) {
-            mainInterface.setApprovalGate(approvalGate);
-            approvalDialog = new com.openmason.main.systems.menus.dialogs.ApprovalDialog(
-                    approvalGate,
-                    () -> {
-                        var ops = mainInterface.getModelOperations();
-                        if (ops != null) {
-                            ops.saveModel();
-                        }
-                    },
-                    () -> mainInterface.getModelState() != null
-                            && mainInterface.getModelState().hasUnsavedChanges());
-            // Agent-initiated file writes pick their target here, never in an OS dialog.
-            mainInterface.setSaveSheetGate(saveSheetGate);
-            saveSheetDialog = new com.openmason.main.systems.menus.dialogs.SaveSheetDialog(
-                    saveSheetGate,
-                    new com.openmason.main.systems.io.WriteSandbox(
-                            com.openmason.main.systems.io.WriteRoots.forInterface(
-                            new com.openmason.main.systems.services.EditorServices(registries.services()))));
-            // Any registered kind (a plugin's too) gets the native save dialog for its file type.
-            saveSheetDialog.setNativePicker((kind, suggestedName, preferredDir, onPicked) -> {
-                var dialogs = mainInterface.getFileDialogService();
-                if (dialogs != null) {
-                    dialogs.showSaveDialog(kind.fileType(), suggestedName, preferredDir, onPicked::accept);
-                }
-            });
-        }
-        if (mainInterface != null && scriptingWindow != null) {
-            mainInterface.setScriptingPresenter(new com.openmason.main.systems.services.ScriptingPresenter() {
-                @Override
-                public void show() {
-                    scriptingWindow.show();
-                }
-
-                @Override
-                public void showWithScript(String scriptName) {
-                    scriptingWindow.showWithScript(scriptName);
-                }
-
-                @Override
-                public void close() {
-                    scriptingWindow.hide();
-                }
-
-                @Override
-                public boolean isVisible() {
-                    return scriptingWindow.isVisible();
-                }
-            });
         }
         registerPlugins();
     }
@@ -285,8 +195,6 @@ public class mainOpenMason {
         }
         registries.services().put(com.openmason.main.plugins.PluginManager.class, pluginManager);
         registries.services().put(com.openmason.main.plugins.EditorRegistries.class, registries);
-        // The hub's create/open flows for non-UI callers (the project_* MCP tools).
-        registries.services().put(com.openmason.main.systems.project.ProjectSessions.class, new AppProjectSessions());
         var keybinds = com.openmason.main.systems.keybinds.KeybindRegistry.getInstance();
         registries.forwardCommandsTo(keybinds);
         if (mainInterface.getViewport3D() != null) {
@@ -306,19 +214,6 @@ public class mainOpenMason {
      */
     private void renderUI() {
         float deltaTime = ImGui.getIO().getDeltaTime();
-
-        // Agent approval modal — independent of which screen is showing.
-        if (approvalDialog != null) {
-            approvalDialog.render();
-        }
-        if (saveSheetDialog != null) {
-            saveSheetDialog.render();
-        }
-
-        // Scripting window — a window of its own.
-        if (scriptingWindow != null) {
-            scriptingWindow.render();
-        }
 
         if (showHomeScreen) {
             renderComponent(projectHubScreen, deltaTime, "Project Hub");
@@ -360,14 +255,6 @@ public class mainOpenMason {
 
         if (skijaTestPanel != null) {
             safeRender(() -> skijaTestPanel.render(), "Skija Test Panel");
-        }
-        if (uiEditor != null) {
-            safeRender(() -> uiEditor.tick(ImGui.getIO().getDeltaTime()), "UI documents");
-        }
-
-        // Flush pending texture preview updates to the 3D viewport
-        if (textureSession != null) {
-            textureSession.flushPreview();
         }
     }
 
@@ -461,96 +348,6 @@ public class mainOpenMason {
         return saved ? java.nio.file.Path.of(path) : null;
     }
 
-    /** {@link com.openmason.main.systems.project.ProjectSessions} over the hub's own create/open flows. */
-    private final class AppProjectSessions implements com.openmason.main.systems.project.ProjectSessions {
-
-        @Override
-        public java.nio.file.Path projectsBaseFolder() {
-            return omConfig.getProjectsBaseFolder();
-        }
-
-        @Override
-        public boolean onHub() {
-            return showHomeScreen;
-        }
-
-        @Override
-        public java.util.List<TemplateInfo> templates() {
-            java.util.List<TemplateInfo> out = new java.util.ArrayList<>();
-            for (ProjectTemplate t : allTemplates()) {
-                out.add(new TemplateInfo(t.getId(), t.getName(), t.getDescription(), t.getCategory(), t.getTargetId()));
-            }
-            return out;
-        }
-
-        @Override
-        public java.util.List<ProjectRef> recentProjects() {
-            java.util.List<ProjectRef> out = new java.util.ArrayList<>();
-            if (projectHubScreen == null) return out;
-            for (RecentProject p : projectHubScreen.getRecentProjectsService().getRecentProjects()) {
-                out.add(new ProjectRef(p.getName(), p.getPath(),
-                        p.getLastOpened() == null ? null : p.getLastOpened().toString()));
-            }
-            return out;
-        }
-
-        @Override
-        public java.util.List<ProjectRef> projectsInBaseFolder() {
-            java.util.List<ProjectRef> out = new java.util.ArrayList<>();
-            if (projectHubScreen == null) return out;
-            var scan = projectHubScreen.getProjectScanService();
-            scan.invalidate();
-            for (var p : scan.getProjects()) {
-                out.add(new ProjectRef(p.displayName(), p.ompPath().toString(),
-                        p.lastModified() == null ? null : p.lastModified().toString()));
-            }
-            return out;
-        }
-
-        @Override
-        public java.nio.file.Path createProject(String name, java.nio.file.Path directory, String templateId,
-                                                String targetId) {
-            ProjectTemplate template = null;
-            if (templateId != null) {
-                for (ProjectTemplate t : allTemplates()) {
-                    if (templateId.equals(t.getId())) {
-                        template = t;
-                        break;
-                    }
-                }
-                if (template == null) {
-                    throw new IllegalArgumentException("unknown_template: " + templateId);
-                }
-            }
-            java.nio.file.Path omp = createNewProjectFile(name, directory.toString(),
-                    template != null ? template
-                            : com.openmason.main.systems.menus.mainHub.services.TemplateService.blankTemplate(),
-                    targetId);
-            if (projectHubScreen != null) projectHubScreen.getProjectScanService().invalidate();
-            return omp;
-        }
-
-        @Override
-        public boolean openProject(java.nio.file.Path ompPath) {
-            String path = ompPath.toString();
-            transitionToMainInterface();
-            mainInterface.openProjectFromHub(path);
-            var projects = mainInterface.getServices()
-                    .find(com.openmason.main.systems.project.ProjectService.class).orElse(null);
-            boolean ok = projects != null && projects.hasCurrentProject()
-                    && path.equals(projects.getCurrentProjectPath());
-            if (ok && projectHubScreen != null) {
-                projectHubScreen.getRecentProjectsService().addProject(projects.getCurrentProjectName(), path);
-            }
-            return ok;
-        }
-
-        private java.util.List<ProjectTemplate> allTemplates() {
-            return projectHubScreen != null ? projectHubScreen.getTemplateService().getAllTemplates()
-                    : java.util.List.of();
-        }
-    }
-
     /**
      * Open a recent project from the Project Hub.
      * Transitions to the main interface and loads the .OMP project file.
@@ -571,9 +368,6 @@ public class mainOpenMason {
     private void transitionToHomeScreen() {
         showHomeScreen = true;
         showModelEditor = false;
-        if (textureSession != null) {
-            textureSession.setOpen(false); // its textures stay
-        }
         if (projectHubScreen != null) {
             projectHubScreen.onShown();
         }
@@ -582,35 +376,6 @@ public class mainOpenMason {
     /**
      * Cleanup all application resources (idempotent).
      */
-    private com.openmason.main.systems.assistant.libalex.LibalexClient libalexClient;
-
-    /**
-     * Optional-capability detection: libalex is enabled when a launch config
-     * exists on this machine AND the user hasn't disabled it in Preferences.
-     * Absence of either simply leaves knowledge_search unregistered.
-     */
-    private com.openmason.main.systems.mcp.ToolCapabilities buildToolCapabilities() {
-        try {
-            if (!com.openmason.main.systems.menus.preferences.AssistantPreferences.libalexEnabled()) {
-                logger.info("libalex disabled in preferences — knowledge_search not registered");
-                return com.openmason.main.systems.mcp.ToolCapabilities.none();
-            }
-            var config = com.openmason.main.systems.assistant.libalex.LibalexDetector.detect();
-            if (config == null) {
-                logger.info("libalex not detected — knowledge_search not registered");
-                return com.openmason.main.systems.mcp.ToolCapabilities.none();
-            }
-            libalexClient = new com.openmason.main.systems.assistant.libalex.LibalexClient(
-                    config, new com.fasterxml.jackson.databind.ObjectMapper());
-            logger.info("libalex detected — knowledge_search registered");
-            return new com.openmason.main.systems.mcp.ToolCapabilities(
-                    (query, collection, limit) -> libalexClient.recall(query, collection, limit));
-        } catch (RuntimeException e) {
-            logger.warn("libalex detection failed — feature disabled: {}", e.toString());
-            return com.openmason.main.systems.mcp.ToolCapabilities.none();
-        }
-    }
-
     private void cleanup() {
         if (cleanedUp) return;
         cleanedUp = true;
@@ -621,18 +386,6 @@ public class mainOpenMason {
                 omLifecycle.notifyShuttingDown();
             }
             pluginManager.stopping();
-            approvalGate.shutdown();
-            saveSheetGate.shutdown();
-            if (libalexClient != null) {
-                libalexClient.close();
-            }
-            if (assistantController != null) {
-                assistantController.shutdown();
-            }
-            if (scriptingWindow != null) {
-                scriptingWindow.shutdown();
-            }
-            mcpServer.stop();
 
             long window = window();
             if (window != NULL) {
@@ -653,21 +406,9 @@ public class mainOpenMason {
     }
 
     private void cleanupOpenGLResources() {
-        if (textureSession != null) {
-            textureSession.dispose();
-        }
-
         if (skijaTestPanel != null) {
             skijaTestPanel.close();
             skijaTestPanel = null;
-        }
-        if (uiEditor != null) {
-            try {
-                uiEditor.close(); // GL/Skia resources; unsaved work stays in recovery
-            } catch (Exception e) {
-                logger.error("Error closing the UI documents", e);
-            }
-            uiEditor = null;
         }
         // Hub owns Skija regions (FBOs/textures) — release them before the
         // SkijaContext that backs them is closed.
@@ -719,7 +460,6 @@ public class mainOpenMason {
         if (resource == null) return;
         try {
             if (resource instanceof ViewportImGuiInterface v) v.dispose();
-            else if (resource instanceof com.openmason.main.systems.scene.SceneSession s) s.dispose();
             else if (resource instanceof ThemeManager tm) tm.dispose();
         } catch (Exception e) {
             logger.error("Error disposing resource: {}", resource.getClass().getSimpleName(), e);

@@ -4594,8 +4594,9 @@
         "filename": "states/Open/model.omo",
         "model": true,
         "animation": {
-         "duration": 0.0,
-         "fps": 0.0,
+         "clipName": "Door_Open",
+         "duration": 0.6,
+         "fps": 30.0,
          "loop": false,
          "filename": "states/Open/clip.omanim"
         }
@@ -4605,8 +4606,9 @@
         "filename": "states/Closed/model.omo",
         "model": true,
         "animation": {
-         "duration": 0.0,
-         "fps": 0.0,
+         "clipName": "Door_Close",
+         "duration": 0.6,
+         "fps": 30.0,
          "loop": false,
          "filename": "states/Closed/clip.omanim"
         }
@@ -4617,15 +4619,16 @@
       "smeltingRecipeCount": 0,
       "sounds": [],
       "rendering": {
-       "transparent": true,
-       "renderLayer": "OPAQUE"
+       "renderLayer": "OPAQUE",
+       "transparent": true
       },
       "extensions": [
        "stonebreak:gameplay"
       ]
      }
     }
-   }
+   },
+   "why": "what the clip says of itself; Java said 0 s, and no more than the state's name"
   },
   {
    "tool": "sbo_editor_set",
@@ -4671,8 +4674,9 @@
         "filename": "states/Open/model.omo",
         "model": true,
         "animation": {
-         "duration": 0.0,
-         "fps": 0.0,
+         "clipName": "Door_Open",
+         "duration": 0.6,
+         "fps": 30.0,
          "loop": false,
          "filename": "states/Open/clip.omanim"
         }
@@ -4682,8 +4686,9 @@
         "filename": "states/Closed/model.omo",
         "model": true,
         "animation": {
-         "duration": 0.0,
-         "fps": 0.0,
+         "clipName": "Door_Close",
+         "duration": 0.6,
+         "fps": 30.0,
          "loop": false,
          "filename": "states/Closed/clip.omanim"
         }
@@ -4694,15 +4699,16 @@
       "smeltingRecipeCount": 0,
       "sounds": [],
       "rendering": {
-       "transparent": true,
-       "renderLayer": "OPAQUE"
+       "renderLayer": "OPAQUE",
+       "transparent": true
       },
       "extensions": [
        "stonebreak:gameplay"
       ]
      }
     }
-   }
+   },
+   "why": "what the clip says of itself; Java said 0 s, and no more than the state's name"
   },
   {
    "tool": "sbo_editor_save",
@@ -5348,9 +5354,9 @@
         "name": "Idle",
         "animation": {
          "clipName": "Idle",
-         "duration": 0.0,
+         "duration": 2.0,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Idle/clip.omanim"
         }
        },
@@ -5358,9 +5364,9 @@
         "name": "Walking",
         "animation": {
          "clipName": "Walking",
-         "duration": 0.0,
+         "duration": 0.8,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Walking/clip.omanim"
         }
        },
@@ -5368,7 +5374,7 @@
         "name": "Stab",
         "animation": {
          "clipName": "Stab",
-         "duration": 0.0,
+         "duration": 0.6,
          "fps": 30.0,
          "loop": false,
          "filename": "states/Stab/clip.omanim"
@@ -5378,7 +5384,7 @@
         "name": "Smash",
         "animation": {
          "clipName": "Smash",
-         "duration": 0.0,
+         "duration": 0.9,
          "fps": 30.0,
          "loop": false,
          "filename": "states/Smash/clip.omanim"
@@ -5388,7 +5394,7 @@
         "name": "DrawBow",
         "animation": {
          "clipName": "DrawBow",
-         "duration": 0.0,
+         "duration": 1.2,
          "fps": 30.0,
          "loop": false,
          "filename": "states/DrawBow/clip.omanim"
@@ -5398,7 +5404,7 @@
         "name": "ReleaseBow",
         "animation": {
          "clipName": "ReleaseBow",
-         "duration": 0.0,
+         "duration": 0.4,
          "fps": 30.0,
          "loop": false,
          "filename": "states/ReleaseBow/clip.omanim"
@@ -5409,7 +5415,8 @@
       "sounds": []
      }
     }
-   }
+   },
+   "why": "what the clip says of itself; Java said 0 s, and no more than the state's name"
   },
   {
    "tool": "sbe_editor_set",
@@ -5448,9 +5455,9 @@
         "name": "Idle",
         "animation": {
          "clipName": "Idle",
-         "duration": 0.0,
+         "duration": 2.0,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Idle/clip.omanim"
         }
        },
@@ -5458,9 +5465,9 @@
         "name": "Walking",
         "animation": {
          "clipName": "Walking",
-         "duration": 0.0,
+         "duration": 0.8,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Walking/clip.omanim"
         }
        },
@@ -5468,7 +5475,7 @@
         "name": "Stab",
         "animation": {
          "clipName": "Stab",
-         "duration": 0.0,
+         "duration": 0.6,
          "fps": 30.0,
          "loop": false,
          "filename": "states/Stab/clip.omanim"
@@ -5478,7 +5485,7 @@
         "name": "Smash",
         "animation": {
          "clipName": "Smash",
-         "duration": 0.0,
+         "duration": 0.9,
          "fps": 30.0,
          "loop": false,
          "filename": "states/Smash/clip.omanim"
@@ -5488,7 +5495,7 @@
         "name": "DrawBow",
         "animation": {
          "clipName": "DrawBow",
-         "duration": 0.0,
+         "duration": 1.2,
          "fps": 30.0,
          "loop": false,
          "filename": "states/DrawBow/clip.omanim"
@@ -5498,7 +5505,7 @@
         "name": "ReleaseBow",
         "animation": {
          "clipName": "ReleaseBow",
-         "duration": 0.0,
+         "duration": 0.4,
          "fps": 30.0,
          "loop": false,
          "filename": "states/ReleaseBow/clip.omanim"
@@ -5513,10 +5520,10 @@
        "profile": "humanoid",
        "roles": 33,
        "metrics": {
-        "hipHeight": 0.958,
-        "width": 0.50088596,
         "height": 1.85,
-        "eyeHeight": 1.6277218
+        "eyeHeight": 1.6277218,
+        "width": 0.50088596,
+        "hipHeight": 0.958
        },
        "sockets": [
         "grip_l",
@@ -5796,7 +5803,8 @@
       }
      }
     }
-   }
+   },
+   "why": "what the clip says of itself; Java said 0 s, and no more than the state's name"
   },
   {
    "tool": "sbe_editor_set",
@@ -5824,9 +5832,9 @@
         "name": "Idle",
         "animation": {
          "clipName": "Idle",
-         "duration": 0.0,
+         "duration": 2.0,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Idle/clip.omanim"
         }
        },
@@ -5834,9 +5842,9 @@
         "name": "Walking",
         "animation": {
          "clipName": "Walking",
-         "duration": 0.0,
+         "duration": 0.8,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Walking/clip.omanim"
         }
        },
@@ -5844,7 +5852,7 @@
         "name": "Stab",
         "animation": {
          "clipName": "Stab",
-         "duration": 0.0,
+         "duration": 0.6,
          "fps": 30.0,
          "loop": false,
          "filename": "states/Stab/clip.omanim"
@@ -5854,7 +5862,7 @@
         "name": "Smash",
         "animation": {
          "clipName": "Smash",
-         "duration": 0.0,
+         "duration": 0.9,
          "fps": 30.0,
          "loop": false,
          "filename": "states/Smash/clip.omanim"
@@ -5864,7 +5872,7 @@
         "name": "DrawBow",
         "animation": {
          "clipName": "DrawBow",
-         "duration": 0.0,
+         "duration": 1.2,
          "fps": 30.0,
          "loop": false,
          "filename": "states/DrawBow/clip.omanim"
@@ -5874,7 +5882,7 @@
         "name": "ReleaseBow",
         "animation": {
          "clipName": "ReleaseBow",
-         "duration": 0.0,
+         "duration": 0.4,
          "fps": 30.0,
          "loop": false,
          "filename": "states/ReleaseBow/clip.omanim"
@@ -5894,7 +5902,8 @@
       }
      }
     }
-   }
+   },
+   "why": "what the clip says of itself; Java said 0 s, and no more than the state's name"
   },
   {
    "tool": "sbe_editor_save",
@@ -5931,9 +5940,9 @@
         "name": "Idle",
         "animation": {
          "clipName": "Idle",
-         "duration": 0.0,
+         "duration": 2.0,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Idle/clip.omanim"
         }
        },
@@ -5941,9 +5950,9 @@
         "name": "Walking",
         "animation": {
          "clipName": "Walking",
-         "duration": 0.0,
+         "duration": 0.8,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Walking/clip.omanim"
         }
        },
@@ -5951,7 +5960,7 @@
         "name": "Stab",
         "animation": {
          "clipName": "Stab",
-         "duration": 0.0,
+         "duration": 0.6,
          "fps": 30.0,
          "loop": false,
          "filename": "states/Stab/clip.omanim"
@@ -5961,7 +5970,7 @@
         "name": "Smash",
         "animation": {
          "clipName": "Smash",
-         "duration": 0.0,
+         "duration": 0.9,
          "fps": 30.0,
          "loop": false,
          "filename": "states/Smash/clip.omanim"
@@ -5971,7 +5980,7 @@
         "name": "DrawBow",
         "animation": {
          "clipName": "DrawBow",
-         "duration": 0.0,
+         "duration": 1.2,
          "fps": 30.0,
          "loop": false,
          "filename": "states/DrawBow/clip.omanim"
@@ -5981,7 +5990,7 @@
         "name": "ReleaseBow",
         "animation": {
          "clipName": "ReleaseBow",
-         "duration": 0.0,
+         "duration": 0.4,
          "fps": 30.0,
          "loop": false,
          "filename": "states/ReleaseBow/clip.omanim"
@@ -5992,7 +6001,8 @@
       "sounds": []
      }
     }
-   }
+   },
+   "why": "what the clip says of itself; Java said 0 s, and no more than the state's name"
   },
   {
    "tool": "sbe_editor_set",
@@ -6021,9 +6031,9 @@
         "name": "Idle",
         "animation": {
          "clipName": "Idle",
-         "duration": 0.0,
+         "duration": 2.0,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Idle/clip.omanim"
         }
        },
@@ -6031,9 +6041,9 @@
         "name": "Walking",
         "animation": {
          "clipName": "Walking",
-         "duration": 0.0,
+         "duration": 0.8,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Walking/clip.omanim"
         }
        },
@@ -6041,7 +6051,7 @@
         "name": "Stab",
         "animation": {
          "clipName": "Stab",
-         "duration": 0.0,
+         "duration": 0.6,
          "fps": 30.0,
          "loop": false,
          "filename": "states/Stab/clip.omanim"
@@ -6051,7 +6061,7 @@
         "name": "Smash",
         "animation": {
          "clipName": "Smash",
-         "duration": 0.0,
+         "duration": 0.9,
          "fps": 30.0,
          "loop": false,
          "filename": "states/Smash/clip.omanim"
@@ -6061,7 +6071,7 @@
         "name": "DrawBow",
         "animation": {
          "clipName": "DrawBow",
-         "duration": 0.0,
+         "duration": 1.2,
          "fps": 30.0,
          "loop": false,
          "filename": "states/DrawBow/clip.omanim"
@@ -6071,7 +6081,7 @@
         "name": "ReleaseBow",
         "animation": {
          "clipName": "ReleaseBow",
-         "duration": 0.0,
+         "duration": 0.4,
          "fps": 30.0,
          "loop": false,
          "filename": "states/ReleaseBow/clip.omanim"
@@ -6082,7 +6092,8 @@
       "sounds": []
      }
     }
-   }
+   },
+   "why": "what the clip says of itself; Java said 0 s, and no more than the state's name"
   },
   {
    "tool": "sbe_editor_save",
@@ -6139,10 +6150,10 @@
         "name": "Idle",
         "modelOverride": "states/Idle/model.omo",
         "animation": {
-         "clipName": "Idle",
-         "duration": 0.0,
+         "clipName": "Cow_Idle",
+         "duration": 7.854,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Idle/clip.omanim"
         }
        },
@@ -6150,10 +6161,10 @@
         "name": "Grazing",
         "modelOverride": "states/Grazing/model.omo",
         "animation": {
-         "clipName": "Grazing",
-         "duration": 0.0,
+         "clipName": "cow_grazing",
+         "duration": 3.0,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Grazing/clip.omanim"
         }
        },
@@ -6161,10 +6172,10 @@
         "name": "Walking",
         "modelOverride": "states/Walking/model.omo",
         "animation": {
-         "clipName": "Walking",
-         "duration": 0.0,
+         "clipName": "Cow_Walking",
+         "duration": 2.0944,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Walking/clip.omanim"
         }
        }
@@ -6182,7 +6193,8 @@
       "sounds": []
      }
     }
-   }
+   },
+   "why": "what the clip says of itself; Java said 0 s, and no more than the state's name"
   },
   {
    "tool": "sbe_editor_save",
@@ -6223,10 +6235,10 @@
         "name": "Idle",
         "modelOverride": "states/Idle/model.omo",
         "animation": {
-         "clipName": "Idle",
-         "duration": 0.0,
+         "clipName": "Cow_Idle",
+         "duration": 7.854,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Idle/clip.omanim"
         }
        },
@@ -6234,10 +6246,10 @@
         "name": "Grazing",
         "modelOverride": "states/Grazing/model.omo",
         "animation": {
-         "clipName": "Grazing",
-         "duration": 0.0,
+         "clipName": "cow_grazing",
+         "duration": 3.0,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Grazing/clip.omanim"
         }
        },
@@ -6245,10 +6257,10 @@
         "name": "Walking",
         "modelOverride": "states/Walking/model.omo",
         "animation": {
-         "clipName": "Walking",
-         "duration": 0.0,
+         "clipName": "Cow_Walking",
+         "duration": 2.0944,
          "fps": 30.0,
-         "loop": false,
+         "loop": true,
          "filename": "states/Walking/clip.omanim"
         }
        }
@@ -6266,7 +6278,8 @@
       "sounds": []
      }
     }
-   }
+   },
+   "why": "what the clip says of itself; Java said 0 s, and no more than the state's name"
   }
  ]
 }

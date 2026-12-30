@@ -64,7 +64,7 @@ if [[ ! -f "$BUILD_DIR/CMakeCache.txt" ]]; then
 fi
 
 # Incremental: a no-op in well under a second when nothing changed.
-if ! "$CMAKE" --build --preset "$PRESET" --parallel >/dev/null; then
+if ! "$CMAKE" --build --preset "$PRESET" --parallel "$("$HERE/build-jobs.sh")" >/dev/null; then
   warn "native kernels failed to build — the game will use the Java fallback path."
   warn "UI scripting and UI layout have no fallback: a stale library from an earlier build may now fail"
   warn "their ABI handshake, and scripted or migrated screens will refuse to open (loudly) until this builds."

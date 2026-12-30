@@ -9,10 +9,7 @@ import com.openmason.api.ServiceRegistry;
 import com.openmason.api.asset.AssetFormatContribution;
 import com.openmason.api.files.FileOpener;
 import com.openmason.api.files.FileType;
-import com.openmason.api.knowledge.GuideTopic;
-import com.openmason.api.knowledge.KnowledgePack;
 import com.openmason.api.lifecycle.LifecycleListener;
-import com.openmason.api.mcp.McpToolContribution;
 import com.openmason.api.menu.MenuEntry;
 import com.openmason.api.menu.TopMenu;
 import com.openmason.api.prefs.PreferencePage;
@@ -42,9 +39,6 @@ public final class EditorRegistries {
     private final Contributions<KeybindAction> commands = new Contributions<>("command", KeybindAction::getId);
     private final Contributions<FileType> fileTypes = new Contributions<>("file type", FileType::id);
     private final Contributions<FileOpener> fileOpeners = new Contributions<>("file opener", FileOpener::fileTypeId);
-    private final Contributions<McpToolContribution> mcpTools = new Contributions<>("MCP tool group", McpToolContribution::id);
-    private final Contributions<GuideTopic> guideTopics = new Contributions<>("guide topic", GuideTopic::id);
-    private final Contributions<KnowledgePack> knowledgePacks = new Contributions<>("knowledge pack", KnowledgePack::id);
     private final Contributions<PreferencePage> preferencePages = new Contributions<>("preference page", PreferencePage::id);
     private final Contributions<AssetFormatContribution> assetFormats =
             new Contributions<>("asset format", AssetFormatContribution::id);
@@ -93,18 +87,6 @@ public final class EditorRegistries {
         return fileOpeners;
     }
 
-    public Contributions<McpToolContribution> mcpTools() {
-        return mcpTools;
-    }
-
-    public Contributions<GuideTopic> guideTopics() {
-        return guideTopics;
-    }
-
-    public Contributions<KnowledgePack> knowledgePacks() {
-        return knowledgePacks;
-    }
-
     public Contributions<PreferencePage> preferencePages() {
         return preferencePages;
     }
@@ -147,8 +129,8 @@ public final class EditorRegistries {
 
     /** Every contribution list, for owner-wide operations. */
     public List<Contributions<?>> all() {
-        return List.of(workspaces, menus, menuEntries, commands, fileTypes, fileOpeners, mcpTools, guideTopics,
-                knowledgePacks, preferencePages, assetFormats, fxExporters, fxCatalogSources, viewportContent, templates, gameTargets, themes,
+        return List.of(workspaces, menus, menuEntries, commands, fileTypes, fileOpeners,
+                preferencePages, assetFormats, fxExporters, fxCatalogSources, viewportContent, templates, gameTargets, themes,
                 lifecycle);
     }
 
@@ -217,21 +199,6 @@ public final class EditorRegistries {
             @Override
             public Registrar<FileOpener> fileOpeners() {
                 return fileOpeners.registrar(owner);
-            }
-
-            @Override
-            public Registrar<McpToolContribution> mcpTools() {
-                return mcpTools.registrar(owner);
-            }
-
-            @Override
-            public Registrar<GuideTopic> guideTopics() {
-                return guideTopics.registrar(owner);
-            }
-
-            @Override
-            public Registrar<KnowledgePack> knowledgePacks() {
-                return knowledgePacks.registrar(owner);
             }
 
             @Override

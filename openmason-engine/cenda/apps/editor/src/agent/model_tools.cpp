@@ -35,32 +35,11 @@ std::int32_t shape_named(const std::string& given) {
     return static_cast<std::int32_t>(at - all.begin());
 }
 
-// Which face each triangle of a new part belongs to, as Java's create_part has it: only of shapes that are all quads two make one.
-std::vector<std::int32_t> faces_of_shape(std::int32_t shape, std::int32_t triangles) {
-    const std::int32_t each = shape == MED_CUBE || shape == MED_SPHERE || shape == MED_TORUS ? 2 : 1;
-    std::vector<std::int32_t> out;
-    for (std::int32_t t = 0; t < triangles; ++t) out.push_back(t / each);
-    return out;
-}
-
-// The vertex of the mesh a part's vertex is. Java takes the number in the baked parts for that of a render corner. They are the same while every
-// face has corners of its own, in the order of its outline: for blocks, and not for a sphere, or behind one.
+// The vertex of the mesh that a part's vertex is.
 std::int32_t vertex_in_mesh(const MeshDocument& d, const PartMesh& p, std::int32_t vertex) {
-    const auto corners = d.derived<std::int32_t>(CO_MESH_A_LOOP_VERTICES);
-    const auto corner = static_cast<std::size_t>(p.part.vertex_start + vertex);
-    if (corner >= corners.size()) throw Refusal("No unique vertex for part-local vertex " + std::to_string(vertex));
-    return corners[corner];
-}
-
-std::int32_t vertex_in_part(const MeshDocument& d, const PartMesh& p, std::int32_t vertex) {
-    const auto from = d.derived<std::int32_t>(CO_MESH_A_VERTEX_CORNER_OFFSETS), corners = d.derived<std::int32_t>(CO_MESH_A_VERTEX_CORNERS);
-    const auto v = static_cast<std::size_t>(vertex);
-    if (v + 1 >= from.size()) return -1;
-    for (std::int32_t i = from[v]; i < from[v + 1]; ++i) {
-        const std::int32_t own = corners[static_cast<std::size_t>(i)] - p.part.vertex_start;
-        if (own >= 0 && own < p.vertices()) return own;
-    }
-    return -1;
+    const std::int32_t v = PartPoints(d.model(), p.part).point_of(vertex);
+    if (v < 0) throw Refusal("No unique vertex for part-local vertex " + std::to_string(vertex));
+    return v;
 }
 
 class ModelParts {
@@ -121,9 +100,6 @@ public:
             d->edit("Create Part: " + name, [&](MeshDocument::Edit& e) {
                 med_geometry g{};
                 e.check(med_shape(shape, size.data(), &g));
-                const std::vector<std::int32_t> faces = faces_of_shape(shape, g.triangle_count);
-                g.triangle_faces = faces.data();
-                g.face_count = faces.back() + 1;
                 const std::string id = e.new_id();
                 med_part part{};
                 part.id = id.c_str();
@@ -313,7 +289,7 @@ public:
             if (made < 0) throw Refusal("Edge subdivision failed for edge " + std::to_string(edge) + " at t=" + java_text(t));
         }, [&](const MeshDocument& d, std::size_t place) -> Reply {
             const PartMesh p = part_mesh(d.model(), place);
-            return Object{{"newUniqueVertexId", made}, {"newLocalVertexIndex", vertex_in_part(d, p, made)}, {"part", part_view(p)}};
+            return Object{{"newUniqueVertexId", made}, {"newLocalVertexIndex", PartPoints(d.model(), p.part).first_at(made)}, {"part", part_view(p)}};
         });
     }
 

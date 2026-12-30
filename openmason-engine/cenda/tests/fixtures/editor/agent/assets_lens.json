@@ -3564,72 +3564,72 @@
       "legend": [
        {
         "glyph": "A",
-        "r": 255,
-        "g": 34,
-        "b": 62,
-        "a": 94,
-        "hex": "#ff223e5e",
-        "name": "translucent red",
+        "r": 94,
+        "g": 62,
+        "b": 34,
+        "a": 255,
+        "hex": "#5e3e22",
+        "name": "brown",
         "count": 6,
         "percent": 30.0,
         "merged": 0
        },
        {
         "glyph": "B",
-        "r": 255,
-        "g": 44,
-        "b": 80,
-        "a": 118,
-        "hex": "#ff2c5076",
-        "name": "translucent red",
+        "r": 118,
+        "g": 80,
+        "b": 44,
+        "a": 255,
+        "hex": "#76502c",
+        "name": "brown",
         "count": 5,
         "percent": 25.0,
         "merged": 0
        },
        {
         "glyph": "C",
-        "r": 255,
-        "g": 48,
-        "b": 88,
-        "a": 130,
-        "hex": "#ff305882",
-        "name": "translucent red",
+        "r": 130,
+        "g": 88,
+        "b": 48,
+        "a": 255,
+        "hex": "#825830",
+        "name": "brown",
         "count": 3,
         "percent": 15.0,
         "merged": 0
        },
        {
         "glyph": "D",
-        "r": 255,
-        "g": 24,
-        "b": 45,
-        "a": 70,
-        "hex": "#ff182d46",
-        "name": "translucent red",
+        "r": 70,
+        "g": 45,
+        "b": 24,
+        "a": 255,
+        "hex": "#462d18",
+        "name": "dark brown",
         "count": 2,
         "percent": 10.0,
         "merged": 0
        },
        {
         "glyph": "E",
-        "r": 255,
-        "g": 10,
-        "b": 50,
-        "a": 160,
-        "hex": "#ff0a32a0",
-        "name": "translucent red",
+        "r": 160,
+        "g": 50,
+        "b": 10,
+        "a": 255,
+        "hex": "#a0320a",
+        "name": "orange",
         "count": 1,
         "percent": 5.0,
         "merged": 0
        },
        {
         "glyph": "F",
-        "r": 255,
-        "g": 15,
-        "b": 85,
-        "a": 210,
-        "hex": "#ff0f55d2",
-        "name": "translucent pink",
+        "r": 210,
+        "g": 85,
+        "b": 15,
+        "a": 255,
+        "hex": "#d2550f",
+        "name": "orange",
         "count": 1,
         "percent": 5.0,
         "merged": 0
@@ -3637,11 +3637,11 @@
        {
         "glyph": "G",
         "r": 255,
-        "g": 60,
-        "b": 190,
+        "g": 190,
+        "b": 60,
         "a": 255,
-        "hex": "#ff3cbe",
-        "name": "pink",
+        "hex": "#ffbe3c",
+        "name": "orange",
         "count": 1,
         "percent": 5.0,
         "merged": 0
@@ -3649,11 +3649,11 @@
        {
         "glyph": "H",
         "r": 255,
-        "g": 110,
-        "b": 225,
+        "g": 225,
+        "b": 110,
         "a": 255,
-        "hex": "#ff6ee1",
-        "name": "pink",
+        "hex": "#ffe16e",
+        "name": "yellow",
         "count": 1,
         "percent": 5.0,
         "merged": 0
@@ -3680,7 +3680,8 @@
       "grid": "             111111\n   0123456789012345\n 0|................\n 1|................\n 2|................\n 3|................\n 4|................\n 5|.......HG.......\n 6|.......FE.......\n 7|.......BA.......\n 8|.......CA.......\n 9|.......BD.......\n10|.......CA.......\n11|.......BA.......\n12|.......BD.......\n13|.......CA.......\n14|.......BA.......\n15|................\n"
      }
     }
-   }
+   },
+   "why": "the colours as they are; Java read them backwards, alpha for red"
   },
   {
    "tool": "asset_texture_describe",
@@ -3723,24 +3724,24 @@
       "legend": [
        {
         "glyph": "A",
-        "r": 255,
-        "g": 15,
-        "b": 85,
-        "a": 210,
-        "hex": "#ff0f55d2",
-        "name": "translucent pink",
+        "r": 210,
+        "g": 85,
+        "b": 15,
+        "a": 255,
+        "hex": "#d2550f",
+        "name": "orange",
         "count": 1,
         "percent": 33.3,
         "merged": 0
        },
        {
         "glyph": "B",
-        "r": 255,
-        "g": 110,
-        "b": 225,
+        "r": 118,
+        "g": 80,
+        "b": 44,
         "a": 255,
-        "hex": "#ff6ee1",
-        "name": "pink",
+        "hex": "#76502c",
+        "name": "brown",
         "count": 1,
         "percent": 33.3,
         "merged": 0
@@ -3748,11 +3749,11 @@
        {
         "glyph": "C",
         "r": 255,
-        "g": 44,
-        "b": 80,
-        "a": 118,
-        "hex": "#ff2c5076",
-        "name": "translucent red",
+        "g": 225,
+        "b": 110,
+        "a": 255,
+        "hex": "#ffe16e",
+        "name": "yellow",
         "count": 1,
         "percent": 33.3,
         "merged": 0
@@ -3761,21 +3762,22 @@
       "rows": [
        "......",
        "......",
-       ".....B",
+       ".....C",
        ".....A",
-       ".....C"
+       ".....B"
       ],
-      "grid": "  234567\n3|......\n4|......\n5|.....B\n6|.....A\n7|.....C\n",
+      "grid": "  234567\n3|......\n4|......\n5|.....C\n6|.....A\n7|.....B\n",
       "hexRows": [
        "y3|...... ...... ...... ...... ...... ......",
        "y4|...... ...... ...... ...... ...... ......",
-       "y5|...... ...... ...... ...... ...... ff6ee1",
-       "y6|...... ...... ...... ...... ...... ff0f55d2",
-       "y7|...... ...... ...... ...... ...... ff2c5076"
+       "y5|...... ...... ...... ...... ...... ffe16e",
+       "y6|...... ...... ...... ...... ...... d2550f",
+       "y7|...... ...... ...... ...... ...... 76502c"
       ]
      }
     }
-   }
+   },
+   "why": "the colours as they are; Java read them backwards, alpha for red"
   },
   {
    "tool": "asset_texture_describe",
@@ -3865,60 +3867,60 @@
       "legend": [
        {
         "glyph": "A",
-        "r": 255,
-        "g": 119,
-        "b": 118,
-        "a": 117,
-        "hex": "#ff777675",
-        "name": "translucent light red",
+        "r": 117,
+        "g": 118,
+        "b": 119,
+        "a": 255,
+        "hex": "#757677",
+        "name": "gray",
         "count": 19,
         "percent": 43.2,
         "merged": 0
        },
        {
         "glyph": "B",
-        "r": 255,
-        "g": 23,
-        "b": 45,
-        "a": 67,
-        "hex": "#ff172d43",
-        "name": "translucent red",
+        "r": 67,
+        "g": 45,
+        "b": 23,
+        "a": 255,
+        "hex": "#432d17",
+        "name": "dark brown",
         "count": 14,
         "percent": 31.8,
         "merged": 0
        },
        {
         "glyph": "C",
-        "r": 255,
-        "g": 28,
-        "b": 55,
-        "a": 82,
-        "hex": "#ff1c3752",
-        "name": "translucent red",
+        "r": 82,
+        "g": 55,
+        "b": 28,
+        "a": 255,
+        "hex": "#52371c",
+        "name": "dark brown",
         "count": 8,
         "percent": 18.2,
         "merged": 0
        },
        {
         "glyph": "D",
-        "r": 255,
-        "g": 42,
-        "b": 52,
-        "a": 111,
-        "hex": "#ff2a346f",
-        "name": "translucent red",
+        "r": 111,
+        "g": 52,
+        "b": 42,
+        "a": 255,
+        "hex": "#6f342a",
+        "name": "brown",
         "count": 2,
         "percent": 4.5,
         "merged": 0
        },
        {
         "glyph": "E",
-        "r": 255,
-        "g": 34,
-        "b": 44,
-        "a": 102,
-        "hex": "#ff222c66",
-        "name": "translucent red",
+        "r": 102,
+        "g": 44,
+        "b": 34,
+        "a": 255,
+        "hex": "#662c22",
+        "name": "brown",
         "count": 1,
         "percent": 2.3,
         "merged": 0
@@ -3945,7 +3947,8 @@
       "grid": "             111111\n   0123456789012345\n 0|................\n 1|............BBC.\n 2|..........BBC.A.\n 3|........BBB...A.\n 4|......DCC.....A.\n 5|.....E.......A..\n 6|....D........A..\n 7|....C........A..\n 8|...BC.......A...\n 9|...B........A...\n10|..BB........A...\n11|..B........A....\n12|.BC.....AAA.....\n13|.B...AAA........\n14|.CAAA...........\n15|................\n"
      }
     }
-   }
+   },
+   "why": "the colours as they are; Java read them backwards, alpha for red"
   },
   {
    "tool": "asset_texture_describe",
@@ -3993,12 +3996,12 @@
       "legend": [
        {
         "glyph": "A",
-        "r": 255,
-        "g": 60,
-        "b": 160,
-        "a": 80,
-        "hex": "#ff3ca050",
-        "name": "translucent pink",
+        "r": 80,
+        "g": 160,
+        "b": 60,
+        "a": 255,
+        "hex": "#50a03c",
+        "name": "green",
         "count": 56,
         "percent": 100.0,
         "merged": 0
@@ -4023,7 +4026,8 @@
       "grid": "   0123\n 0|AAAA\n 1|AAAA\n 2|AAAA\n 3|AAAA\n 4|AAAA\n 5|AAAA\n 6|AAAA\n 7|AAAA\n 8|AAAA\n 9|AAAA\n10|AAAA\n11|AAAA\n12|AAAA\n13|AAAA\n"
      }
     }
-   }
+   },
+   "why": "the colours as they are; Java read them backwards, alpha for red"
   },
   {
    "tool": "asset_texture_export",

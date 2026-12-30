@@ -2,15 +2,15 @@
 
 The shell of OpenMason #7: window, docking, project hub, preferences, plugin host, and the first workspace, a model viewer; and
 what every editing workspace needs (#199): documents, undo, saving, picking, gizmos, the project browser. Workspaces
-are ported one by one (#8), and the Java editor (`openmason-tool`) loses each that is here: so far Character (#202), Animation Graph (#203),
-Animation (#204), the mesh tools (#205), Rigging (#206), the scene viewer (#207), the Texture Editor (#208), Particles (#209), the UI workspace (#210) and the asset containers of games (#211). It has no part left that is not here but for the start of the program and the hub (#10). Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
+were ported one by one (#8), and the Java editor (`openmason-tool`) lost each that is here: Character (#202), Animation Graph (#203),
+Animation (#204), the mesh tools (#205), Rigging (#206), the scene viewer (#207), the Texture Editor (#208), Particles (#209), the UI workspace (#210), the asset containers of games (#211), and the MCP server, scripting and assistant (#9). What is left of it is the hub and the model view (#10). Both use the same projects, plugins folder, plugin settings and `~/.openmason/config.properties`, side by side.
 
 ```
-cmake --preset editor && cmake --build --preset editor --parallel 6
+cmake --preset editor && cmake --build --preset editor --parallel $(./build-jobs.sh)
 build/release/apps/editor/openmason [project.omp | model]        # --help lists the rest
 ```
 
-`apps/editor/run.sh` does all of it, and so does the IntelliJ run configuration **Open Mason**. **Open Mason (Java)** starts the old editor.
+`apps/editor/run.sh` does all of it, and so does the IntelliJ run configuration **Open Mason**. **Open Mason (Java)** starts what is left of the old editor.
 
 GLFW needs the X11 and Wayland development files on Linux (`xorg-dev libwayland-dev libxkbcommon-dev`). Without the preset
 only the core is built.
@@ -467,8 +467,8 @@ Different from the Java editor:
 
 ## Agents
 
-`Agents` (`app/agent`) is what language models have of the editor: tools behind an MCP server at `http://127.0.0.1:7878/mcp` (`--mcp-port`, 0 for none; `--mcp-tools all` lists every tool from the start). The Java editor
-and this one cannot both have the port: whoever starts second has no server and says so in the log.
+`Agents` (`app/agent`) is what language models have of the editor: tools behind an MCP server at `http://127.0.0.1:7878/mcp` (`--mcp-port`, 0 for none; `--mcp-tools all` lists every tool from the start). Of two editors
+only the first has the port; the other has no server and says so in the log.
 
 - **The contract is data**: `agent/tools/<group>.json` has each tool's name, description and schema as they were in the Java editor, `agent/guide` and `agent/knowledge` what `describe_api` and `knowledge` say. `ToolGroup::handle` gives a tool
   its function; one without stops the start, and `editor_agent_server` counts them. A change of a name is a change of the contract.
@@ -478,7 +478,7 @@ and this one cannot both have the port: whoever starts second has no server and 
 - **Files** go through `FileWriter`: the open project, the game's resources and `~/.openmason/exports`, nothing else, and the policy of the preferences says when the Save Sheet asks. What closes unsaved work asks too (`confirm`).
 - **Scripts** (`src/script`) are Lua (`run_lua_script`), which is interim, or batches of operations as JSON (`run_model_ops`), which stay. `openmason --script x.lua --out x.omo` runs one without a window. Python is gone; `describe_api {topic: "scripting"}`
   says how to translate one. "Scripting Editor" in Tools has the same library and the same runs.
-- **Parity**: `tests/fixtures/editor/agent` holds calls with the Java editor's answers; the `editor_agent_*` tests make them again without a window, in seconds. An answer with a "why" is this editor's own, for a difference below. Never record the others from here.
+- **Parity**: `tests/fixtures/editor/agent` holds calls with the Java editor's answers; the `editor_agent_*` tests make them again without a window, in seconds. An answer with a "why" is this editor's own, for a difference below. Never record the others from here. The Java tools are gone; their last source is in the parent of the commit that removed them.
 
 Different from the Java editor's tools:
 - A model has one history: the domains model, bone, skin, morph and attach of `undo` step the same one. The block there is at the start is called "New Model".
@@ -492,6 +492,11 @@ Different from the Java editor's tools:
 - Items in a hand go by their files (`stonebreak.held:SB_Sword`); the old names work.
 - Scripts: hidden parts keep their geometry in the file; a run that changes nothing is no step; text after the end of a JSON batch is an error.
 - glTF and OBJ files cannot be opened as characters; import them as a model.
+- `subdivide_edge` splits the edge that was asked for; Java could split one of another part. Parts that touch are one mesh there, as in the window: an edge both have is split in both.
+- Weights, shape keys and vertex groups given for a vertex go to all vertices of the part at that point, and the answer counts them. A file has one row for them; Java wrote one vertex, and often lost it with the save.
+- `create_part` makes the faces of its shape (a square is one); Java made one of each triangle, except for cubes.
+- `model_describe` tells a face's own texture in every part, `scene_list` the model an instance really has; Java took another part's, and the newest model of the same file.
+- A blank row of `tex_paint_grid` and `model_face_paint_grid` counts; Java dropped it and moved up those below.
 - The Save Sheet's "Choose Different..." is the editor's own file dialog. In the Scripting window the questions come up inside it; in Java they were behind it, where nobody saw them. The summary of a model is counted out there, where Java printed
   addresses of memory.
 
@@ -506,6 +511,8 @@ Different from the Java tools:
 - An export does not take the place of something unsaved in the window; the answer says so.
 - `asset_open` opens its copy beside the other models and asks nobody.
 - A sprite gets its mesh with the export.
+- `asset_texture_describe` tells the colours as they are; Java read them backwards (alpha for red).
+- Of a state's clip the `*_editor_*` tools tell what it says itself (name, length, frames a second, loop); Java said 0 s, and otherwise no more than the state's name.
 
 ## The assistant
 
@@ -514,7 +521,7 @@ they gave, until it is done. It uses the tool box of the MCP server and has a th
 - Settings (`assistant.properties`) and chats (`chats/*.json`) below `~/.openmason` are the Java editor's, in its format: both read what the other wrote.
 - Which model a server has is asked, never set. `ModelInfo` says how much some of them can hold; "Context override" counts for others.
 - What a tool may do without a question goes by its name (`kind_of`): one nobody knows counts as one that changes something.
-- `https://` endpoints need OpenSSL when the editor is built (`cmake/MasonHttp.cmake`); without it the panel says so.
+- `https://` endpoints need OpenSSL when the editor is built (`cmake/MasonHttp.cmake`); without it the panel says so. Release builds leave it out for now (`-DMASON_HTTPS=OFF`; decided in #9).
 - `knowledge_search` is there when libalex is (`assistant/libalex.hpp`), from the start of the editor on.
 - Its words are painted by Skia's text layout (`mp_paragraph_*` in `mason/paint.h`) on the CPU, as in Java; fenced code and tools are ImGui's, and so ASCII. ICU is left out: where lines may end is in `native/paint/src/text_breaks.cpp`,
   compared with ICU. On Linux an emoji or a Chinese letter comes from the font Fontconfig names, when that library is there.

@@ -14,7 +14,7 @@ import com.openmason.main.systems.rendering.model.io.omo.OmoExportAssembler;
 import com.openmason.main.systems.rendering.model.io.omo.OmoPartRestorer;
 import com.openmason.main.systems.rendering.model.miscComponents.OMTTextureLoader;
 import com.openmason.main.systems.menus.panes.propertyPane.PropertyPanelImGui;
-import com.openmason.main.systems.menus.textureCreator.FaceTextures;
+import com.openmason.main.systems.rendering.model.MaterialIds;
 import com.openmason.main.systems.menus.dialogs.FileDialogService;
 import com.openmason.main.systems.stateHandling.ModelState;
 import com.openmason.main.systems.ViewportController;
@@ -864,7 +864,7 @@ public class ModelOperationService {
                 .mapToInt(OMOFormat.MaterialEntry::materialId)
                 .max()
                 .orElse(0);
-        FaceTextures.syncNextMaterialId(maxLoadedId);
+        MaterialIds.skipLoaded(maxLoadedId);
 
         // Imported / hand-authored UV layouts are drawn as authored; faces whose saved UVs are the editor's own
         // region projection stay projected (they keep following geometry and region edits).
