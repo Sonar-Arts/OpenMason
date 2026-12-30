@@ -1,5 +1,5 @@
 // The numbers of the particle runtime. Its results are those of the Java simulation it replaced, bit for bit
-// (ParticleParityTest), so casts, rounding, min / max and random numbers follow Java's rules.
+// (ctest editor_fx replays recordings of it), so casts, rounding, min / max and random numbers follow Java's rules.
 #pragma once
 
 #include <algorithm>

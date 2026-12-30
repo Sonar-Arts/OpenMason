@@ -1,8 +1,8 @@
 # What the Java asset editors did (OpenMason #211)
 
 Recorded on 2026-12-29 from the Java editors of Stonebreak's plugin (SBOEditorWindow, SBEEditorWindow, SBOExportWindow, SBEExportWindow, SBTExportWindow with all their
-sections; Stonebreak `9c8358126`). The C++ editor is held to it. **Never write any of this from C++.** `AssetStepsFixtureTest.java.txt` is the JUnit test that wrote it (package
-`com.stonebreak.openmason.editor`, class path instead of modules), its scripts are the lines below without `after`, `data`, `loaded`.
+sections; Stonebreak `9c8358126`). The C++ editor is held to it. **Never write any of this from C++.** The JUnit test that wrote it (`AssetStepsFixtureTest`) is in git before the last
+Java recorders went (#10); its scripts are the lines below without `after`, `data`, `loaded`.
 
 The game was `test-fixtures/stonebreak/resources`: files, taken numbers and dictionaries come from there. Files there are named as in it ("sbo/blocks/SB_Clay.sbo"), `files/...` are eleven
 newer ones that lie here (format 1.9 to 1.13: meshes, held points, FX, neighbour shapes, a fuel table, a character). SHA-256 is lower-case hex. Nothing in a re-save depends on the clock.

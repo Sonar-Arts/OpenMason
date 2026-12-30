@@ -11,8 +11,7 @@ The engine never imports `com.stonebreak` or tool classes. Host-specific pieces 
 | --- | --- |
 | `com.openmason.engine.ui.masonry` | widgets (`MButton`, `MDropdown`, ...), `MPainter`, `MStyle`, `MFonts`, `MasonryUI`, `MasonryEnvironment`, `MKeys`, `MClipboard` |
 | `com.openmason.engine.ui.masonry.textures` | `MTexture` (SBT/OMT/PNG → one image composited with the engine's `OmtCompositor`, straight alpha; owns cached sprite sub-images, #294), `MTextureCache` (shared owner) |
-| `com.openmason.engine.ui.rendering` | `UiRenderTarget`, `GlStatePolicy`, `GlStateSnapshot`, `GlBaseline`, `SkiaGlRenderer`, `MasonryBackend`, `GpuMasonryBackend`, `RasterMasonryBackend`, `OffscreenFramebuffer`, `RasterTextureUpload`, `PreviewMapping` |
-| `com.openmason.engine.util.easing` | `EasingFunctions`, `EasingType` (moved from the game's intro tweens) |
+| `com.openmason.engine.ui.rendering` | `UiRenderTarget`, `GlStatePolicy`, `GlStateSnapshot`, `GlBaseline`, `SkiaGlRenderer`, `MasonryBackend`, `GpuMasonryBackend`, `RasterMasonryBackend` |
 
 These game classes stay as facades, so the 136 game files that import Masonry kept their behaviour:
 - `SkijaUIBackend` is now a `GpuMasonryBackend` that adds the menu assets.
@@ -78,7 +77,7 @@ Each frame runs in this order:
      samplers and 2D bindings on 16 units (the terrain-smear fix), with blend `FUNC_ADD` +
      `SRC_ALPHA/ONE_MINUS_SRC_ALPHA` (constant colour 0), polygon mode `FILL`, and depth, scissor, stencil, cull,
      polygon offset, `FRAMEBUFFER_SRGB` and logic op off; no pixel buffers bound, default pixel-store.
-- **Pixel buffers.** `OffscreenFramebuffer` and `RasterTextureUpload` unbind `GL_PIXEL_UNPACK_BUFFER` before
+- **Pixel buffers.** `OffscreenFramebuffer` and `RasterTextureUpload` (in Stonebreak's tests since 2026-12-30) unbind `GL_PIXEL_UNPACK_BUFFER` before
   allocating their textures (and restore it): with a caller's buffer bound, the null data pointer would read from
   it or fail with `GL_INVALID_OPERATION`.
 - **Nesting.** `beginFrame`/`endFrame` nest; only the outermost pair opens and flushes. A resize applies only at

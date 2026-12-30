@@ -1,5 +1,5 @@
 // The particle runtime (mfx_*, OpenMason #200) without GL. That it gives the particles the Java one gave is
-// ParticleParityTest's (engine-core); here is what that cannot see: the GPU queue, what the collider is asked, a graph
+// editor_fx's, which replays recordings of it; here is what those do not show: the GPU queue, what the collider is asked, a graph
 // Java compiled wrong, documents and handles that are not right.
 
 #include "mason/particles.h"

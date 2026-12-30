@@ -187,8 +187,8 @@ references, sheets and bindings intact (`SpriteExportTest`).
 gate, rename), `SpriteGeometryTest` (nine-slice coverage, snapping, minimum size, modes, frame timing),
 `SpritePaintTest` (corners at 1/1.25/2× and three sizes, below-minimum, preview vs exported game pixel for
 pixel, straight-alpha layer compositing, skins, animation + dirty regions + reduced motion, invalid regions,
-logical size, invalidate after a save, no re-read/re-decode, sub-image ownership), `SpriteVisualFixtureTest`
-(golden PNGs at 1× and 1.25×, `-Dui.visual.write=true`), `SpriteExportTest` (round trip into a fresh project,
+logical size, invalidate after a save, no re-read/re-decode, sub-image ownership), ctest `editor_uidoc_pictures`
+(golden PNGs at 1× and 1.25×), `SpriteExportTest` (round trip into a fresh project,
 blocking findings, binding rules, import remap, embedded snapshots vs shared propagation), tool
 `UiImageAssetsTest` (project ids, sheets bring textures, a Texture Editor save repaints two documents, sheet
 apply/undo writes the file, new sheets, Edit Texture resolution, SBT re-wrap, draft undo).

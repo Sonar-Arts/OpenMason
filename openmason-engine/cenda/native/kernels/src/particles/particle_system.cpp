@@ -1,5 +1,5 @@
 // The particle simulation (particle_system.hpp). In what order things happen, random numbers above all, is part of the
-// result: the same seed and steps give the particles the Java simulation gave (ParticleParityTest).
+// result: the same seed and steps give the particles the Java simulation gave (ctest editor_fx replays recordings of it).
 
 #include "particle_system.hpp"
 

@@ -2,7 +2,7 @@
 // (Schneider, "The Real-time Volumetric Cloudscapes of Horizon Zero Dawn", SIGGRAPH 2015): Worley's round
 // clumped cells are a cumulus' billows, the Perlin noise keeps them one body, finer Worley frays the edges.
 //
-// The bytes are pinned (VolumeNoiseParityTest): keep the order of every float operation.
+// The bytes are pinned (ctest volume_inputs): keep the order of every float operation.
 
 #include "inputs.hpp"
 

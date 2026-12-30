@@ -1,5 +1,5 @@
 // Mason shadow passes (msd_*, OpenMason #192) over a fake GL that keeps buffers, textures and uniforms and records what
-// each instanced draw reads. What the pictures look like is ShadowPassGlTest's (Java, a real context). Plain CHECKs.
+// each instanced draw reads. Plain CHECKs.
 
 #include "cenda/render.h"
 #include "mason/gl_state.h"

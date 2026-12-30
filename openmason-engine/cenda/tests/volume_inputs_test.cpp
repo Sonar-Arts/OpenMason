@@ -1,6 +1,6 @@
 // Mason volume inputs (mvi_*, OpenMason #185) over a fake GL that keeps texture contents and records draws: noise
-// bytes, what a streamed map asks for and where it lands, a column cache's schedule and GL state. That the noise is
-// the Java engine's and that pictures are right is VolumeNoiseParityTest's and VolumeInputsGlTest's (Java). Plain CHECKs.
+// bytes, what a streamed map asks for and where it lands, a column cache's schedule and GL state. Pictures
+// are VolumeInputsGlTest's (Java). Plain CHECKs.
 
 #include "cenda/render.h"
 #include "mason/volume_inputs.h"
@@ -210,7 +210,7 @@ void test_noise() {
     std::vector<float> curl(64 * 64 * 2);
     CHECK(mvi_noise_shape(kSize, shape.data()) == MVI_OK && mvi_noise_detail(kSize, detail.data()) == MVI_OK);
     CHECK(mvi_noise_curl(64, curl.data()) == MVI_OK);
-    // Clouds must be the same on every machine: the Java engine's bytes (VolumeNoiseParityTest pins the same digests).
+    // Clouds must be the same on every machine: the Java engine's bytes (its noise gave these digests).
     CHECK(digest(shape.data(), shape.size()) == 0x00F269B1AEE281D0ULL);
     CHECK(digest(detail.data(), detail.size()) == 0xCDD8079257811169ULL);
     CHECK(digest(curl.data(), curl.size() * sizeof(float)) == 0xFBE123E45133592FULL);

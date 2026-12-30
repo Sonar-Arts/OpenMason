@@ -15,9 +15,6 @@ import com.openmason.engine.anim.AnimClipDocument.RootMotion;
 import com.openmason.engine.anim.AnimClipDocument.SyncMarker;
 import com.openmason.engine.anim.AnimClipDocument.Track;
 import com.openmason.engine.character.CharacterDefinition;
-import com.openmason.engine.format.oma.FrozenOmaReader;
-import com.openmason.engine.format.oma.ParsedAnimClip;
-import com.openmason.engine.format.oma.ParsedAnimTrack;
 import com.openmason.engine.format.oma.ParsedKeyframe;
 import com.openmason.engine.rig.Rig;
 import com.openmason.engine.rig.RigJoint;
@@ -25,29 +22,19 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.stream.Stream;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * OpenMason #155: the native {@code .omanim} 1.2 document. Acceptance: every clip of every fixture SBE, read with
- * the 1.1 Java reader before and after a native 1.2 rewrite, keeps every key bit-identical (the old reader also
- * proves 1.2 stays readable by 1.1 code; it is frozen in test scope as {@code FrozenOmaReader} since #2 made
- * {@code OMAReader} a binding over the native codec). Plus the 1.2 sections, notify firing and role binding through
- * the binding (the native conformance suite is ctest {@code anim_clip}).
+ * The binding of the native {@code .omanim} 1.2 document (OpenMason #155): its sections, notify firing and role binding. What the
+ * native side does with files, those of a game too, is ctest {@code anim_clip}.
  */
 class AnimClipDocumentTest {
 
@@ -56,81 +43,6 @@ class AnimClipDocumentTest {
     @BeforeEach
     void requireNative() {
         assumeTrue(CendaAnimClip.isAvailable(), "native animation clips unavailable: " + CendaAnimClip.unavailableReason());
-    }
-
-    private static Map<String, byte[]> unzip(byte[] archive) throws IOException {
-        Map<String, byte[]> out = new java.util.LinkedHashMap<>();
-        try (ZipInputStream in = new ZipInputStream(new ByteArrayInputStream(archive))) {
-            ZipEntry e;
-            while ((e = in.getNextEntry()) != null) out.put(e.getName(), in.readAllBytes());
-        }
-        return out;
-    }
-
-    private static void assertBits(float expected, float actual, String what) {
-        assertEquals(Float.floatToRawIntBits(expected), Float.floatToRawIntBits(actual), what + ": " + expected + " vs " + actual);
-    }
-
-    private static void assertVec(Vector3f a, Vector3f b, String what) {
-        assertBits(a.x, b.x, what + ".x");
-        assertBits(a.y, b.y, what + ".y");
-        assertBits(a.z, b.z, what + ".z");
-    }
-
-    /** Every field the 1.1 reader exposes, floats bit for bit. */
-    private static void assertSameClip(ParsedAnimClip a, ParsedAnimClip b, String where) {
-        assertEquals(a.name(), b.name(), where);
-        assertBits(a.fps(), b.fps(), where + " fps");
-        assertBits(a.duration(), b.duration(), where + " duration");
-        assertEquals(a.loop(), b.loop(), where);
-        assertEquals(a.layer().type(), b.layer().type(), where);
-        assertEquals(a.layer().maskParts(), b.layer().maskParts(), where);
-        assertBits(a.layer().fadeInSeconds(), b.layer().fadeInSeconds(), where + " fadeIn");
-        assertBits(a.layer().fadeOutSeconds(), b.layer().fadeOutSeconds(), where + " fadeOut");
-        assertEquals(a.layer().priority(), b.layer().priority(), where);
-        assertEquals(a.tracks().size(), b.tracks().size(), where);
-        for (int t = 0; t < a.tracks().size(); t++) {
-            ParsedAnimTrack x = a.tracks().get(t), y = b.tracks().get(t);
-            String tw = where + " track " + x.partName();
-            assertEquals(x.partId(), y.partId(), tw);
-            assertEquals(x.partName(), y.partName(), tw);
-            assertEquals(x.keyframes().size(), y.keyframes().size(), tw);
-            for (int k = 0; k < x.keyframes().size(); k++) {
-                ParsedKeyframe p = x.keyframes().get(k), q = y.keyframes().get(k);
-                String kw = tw + " key " + k;
-                assertBits(p.time(), q.time(), kw + " time");
-                assertVec(p.position(), q.position(), kw + " position");
-                assertVec(p.rotation(), q.rotation(), kw + " rotation");
-                assertVec(p.scale(), q.scale(), kw + " scale");
-                assertEquals(p.easing(), q.easing(), kw);
-            }
-        }
-    }
-
-    @Test
-    void everyFixtureClipKeepsEveryKeyBitIdenticalThroughA12Rewrite() throws IOException {
-        assumeTrue(Files.isDirectory(SBE), "fixtures missing at " + SBE.toAbsolutePath());
-        List<Path> sbes;
-        try (Stream<Path> walk = Files.walk(SBE)) {
-            sbes = walk.filter(p -> p.toString().endsWith(".sbe")).sorted().toList();
-        }
-        FrozenOmaReader reader = new FrozenOmaReader();
-        int clips = 0;
-        for (Path sbe : sbes) {
-            for (Map.Entry<String, byte[]> e : unzip(Files.readAllBytes(sbe)).entrySet()) {
-                if (!e.getKey().endsWith(".omanim")) continue;
-                String where = sbe.getFileName() + "/" + e.getKey();
-                ParsedAnimClip original = reader.read(e.getValue());
-                try (AnimClipDocument doc = AnimClipDocument.read(e.getValue())) {
-                    byte[] v12 = doc.write();
-                    assertTrue(new String(unzip(v12).get("manifest.json"), StandardCharsets.UTF_8).contains("\"version\": \"1.2\""), where);
-                    assertSameClip(original, reader.read(v12), where + " (1.2 via the 1.1 reader)");
-                    assertSameClip(original, doc.toParsedClip(), where + " (toParsedClip)");
-                }
-                clips++;
-            }
-        }
-        assertTrue(clips > 50, "only " + clips + " fixture clips");
     }
 
     @Test
@@ -172,10 +84,6 @@ class AnimClipDocumentTest {
             assertEquals(0.5f, at.fraction(), 1e-5f);
             assertEquals(0.35f, back.markerTime(0, 0.5f), 1e-5f);
         }
-        // The 1.1 reader still reads it: it sees the joint track and skips nothing it understands.
-        ParsedAnimClip old = new FrozenOmaReader().read(bytes);
-        assertEquals(2, old.tracks().size());
-        assertEquals("role:upper_arm_l", old.tracks().get(1).partId());
     }
 
     @Test

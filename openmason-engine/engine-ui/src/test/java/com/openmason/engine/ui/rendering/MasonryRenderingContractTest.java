@@ -46,13 +46,6 @@ class MasonryRenderingContractTest {
     }
 
     @Test
-    void framebufferAllocationRoundsUpAndSelectsTheLogicalArea() {
-        assertEquals(32, OffscreenFramebuffer.roundUp(1));
-        assertEquals(32, OffscreenFramebuffer.roundUp(32));
-        assertEquals(64, OffscreenFramebuffer.roundUp(33));
-    }
-
-    @Test
     void rasterPixelsAreTopDownPremultipliedWhateverTheByteOrder() {
         RasterMasonryBackend raster = new RasterMasonryBackend(8, 8, FONT, false);
         try (Paint p = new Paint()) {

@@ -3,7 +3,6 @@ package com.openmason.engine.rendering.volume;
 import com.openmason.engine.rendering.CendaRender;
 import com.openmason.engine.rendering.RenderOrigin;
 import com.openmason.engine.rendering.gl.NativePassCheck;
-import com.openmason.engine.rendering.volume.frozen.FrozenCloudNoise;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -66,39 +65,6 @@ class VolumeInputsGlTest {
         glfwDestroyWindow(window);
         window = 0;
         nativePasses.assertClean();
-    }
-
-    @Test
-    void noiseVolumesHoldWhatTheJavaUploadHeld() {
-        int size = 16;
-        try (NoiseVolumes noise = new NoiseVolumes(size, size, 32)) {
-            glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-            glPixelStorei(GL_UNPACK_SKIP_ROWS, 0);
-            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-            glPixelStorei(GL_PACK_ALIGNMENT, 1);
-            byte[] shape = FrozenCloudNoise.shape(size);
-            int old = glGenTextures();
-            glBindTexture(GL_TEXTURE_3D, old);
-            ByteBuffer texels = BufferUtils.createByteBuffer(shape.length).put(shape).flip();
-            glTexImage3D(GL_TEXTURE_3D, 0, GL_RG8, size, size, size, 0, GL_RG, GL_UNSIGNED_BYTE, texels);
-            glGenerateMipmap(GL_TEXTURE_3D);
-            for (int level = 0, n = size; n > 0; level++, n /= 2) {
-                ByteBuffer expected = BufferUtils.createByteBuffer(n * n * n * 2);
-                ByteBuffer actual = BufferUtils.createByteBuffer(n * n * n * 2);
-                glBindTexture(GL_TEXTURE_3D, old);
-                glGetTexImage(GL_TEXTURE_3D, level, GL_RG, GL_UNSIGNED_BYTE, expected);
-                glBindTexture(GL_TEXTURE_3D, noise.shape());
-                glGetTexImage(GL_TEXTURE_3D, level, GL_RG, GL_UNSIGNED_BYTE, actual);
-                assertEquals(expected, actual, "shape mip " + level);
-            }
-            glDeleteTextures(old);
-            assertEquals(FrozenCloudNoise.mean(FrozenCloudNoise.detail(size)), noise.detailMean(), 0f);
-            float[] curl = FrozenCloudNoise.curl(32);
-            FloatBuffer held = BufferUtils.createFloatBuffer(curl.length);
-            glBindTexture(GL_TEXTURE_2D, noise.curl());
-            glGetTexImage(GL_TEXTURE_2D, 0, GL_RG, GL_FLOAT, held);
-            for (int i = 0; i < curl.length; i++) assertEquals(curl[i], held.get(i), 1e-3f);
-        }
     }
 
     @Test

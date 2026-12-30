@@ -59,9 +59,9 @@ Documents use #295 `UiClocks`, which are deterministic by construction.
   `-Dstonebreak.ui.pinclock`. The world behind the menu is not pinned, so live shots are evidence for review,
   never baselines.
 
-## 2. Engine toolkit: `com.openmason.engine.ui.fidelity`
+## 2. The toolkit: `com.stonebreak.ui.fidelity`
 
-The toolkit is main code, so game tests, engine tests and the tool can all use it. It has no JUnit
+It is in Stonebreak's test sources (until 2026-12-30 it was main code of the engine). It has no JUnit
 dependency and throws `AssertionError`.
 
 | Class | Role |
@@ -98,7 +98,7 @@ baseline PNG per case and one `geometry.json` holding each case's named rects, h
 recorded them from the live legacy renderers (`FrozenCaptures.record`) just before deleting those renderers; the
 PNGs came out byte-identical to the baselines committed in #296-#301.
 
-`ui.fidelity.FrozenCaptures.forTests("<screen>").replay()` serves them back as a `MigrationGate.Renderer`, and every
+`FrozenCaptures.forTests("<screen>").replay()` serves them back as a `MigrationGate.Renderer`, and every
 `*DocumentGateTest` passes it as the legacy side:
 
 ```java

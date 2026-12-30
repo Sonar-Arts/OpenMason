@@ -1,5 +1,5 @@
-// The native painter against the Java one: the documents of fixtures/ui/paint/golden.bin (written by the
-// PaintGoldenGen beside it, which paints with the real UiPainter) must come out the same to the last pixel. Then what a
+// The native painter against the Java one: the documents of fixtures/ui/paint/golden.bin (written by
+// the Java UiPainter, which is gone) must come out the same to the last pixel. Then what a
 // picture does not show: how often the host is asked, restored canvases, the caches.
 //
 //   ui_paint [golden.bin [folder of <scene>.<frame>.png]]   with a frame's picture the count of wrong pixels is exact
@@ -77,7 +77,7 @@ using SurfacePtr = std::unique_ptr<mp_surface, Destroy>;
 
 double address(const ObjectPtr& o) { return static_cast<double>(reinterpret_cast<uintptr_t>(o.get())); }
 
-// --- The host of the scenes: the twin of PaintGoldenHost.java --------------------------------------------------------
+// --- The host of the scenes, as in the recording -----------------------------------------------------------------------
 
 struct Goldens {
     Value file;

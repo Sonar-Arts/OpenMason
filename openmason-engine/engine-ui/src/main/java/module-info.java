@@ -21,7 +21,6 @@ module openmason.engine.ui {
     exports com.openmason.engine.ui.assets.export;
     exports com.openmason.engine.ui.data;
     exports com.openmason.engine.ui.diag;
-    exports com.openmason.engine.ui.fidelity;
     exports com.openmason.engine.ui.graph;
     exports com.openmason.engine.ui.hosting;
     exports com.openmason.engine.ui.l10n;

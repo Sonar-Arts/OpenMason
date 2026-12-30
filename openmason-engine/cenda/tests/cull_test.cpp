@@ -1,5 +1,4 @@
-// Mason GPU culling (mcl_*) without GL: the two rounds' bookkeeping, the pyramid's layout, the box test. (The kernels
-// against these rules on a GPU: MmsHiZGlTest.)
+// Mason GPU culling (mcl_*) without GL: the two rounds' bookkeeping, the pyramid's layout, the box test.
 
 #include "mason/cull.h"
 

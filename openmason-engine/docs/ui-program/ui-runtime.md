@@ -503,5 +503,5 @@ specified in [ui-scripting.md](ui-scripting.md) (#292).
 | `UiDynamicTreeTest` | scroll extents, clamping, visual-only scrolling, `scrollIntoView`, the `ui-scroll` feature, overlays, insert/remove, live reload with state carry-over, identity references after rename/reparent, rename impact |
 | `UiPaintTest` | every painted pixel equals the hit element's colour at 1×, 1.5× and 2× (overlays, scroll, clip, translate); label width = advance; glyphs inside their rect; baseline alignment; pseudo-state visuals; two hosts give identical pixels; click semantics; textures, tint, scale modes |
 | `UiPaintLayersTest` | wrapped label height/baseline/containment, `pointer-events`, the cursor layer (position, on top, never hit, hidden outside), overlay opacity, missing-provider placeholder, provider `prepare` only for painted elements and before `draw`, one update per steady frame, `ui-text`/`ui-cursor` inference |
-| `UiVisualFixtureTest` | committed PNGs (`src/test/resources/ui/runtime/visual/`): a menu at 1× and 1.5×, and text metrics; regenerate with `-Dui.visual.write=true` |
+| ctest `editor_uidoc_pictures` | committed PNGs (`src/test/resources/ui/runtime/visual/`): a menu at 1× and 1.5×, text metrics, sprites and a clip at fixed times |
 | `UiDocumentGlTest` (game, GL-gated) | game window vs preview FBO, 0 px, across state changes |

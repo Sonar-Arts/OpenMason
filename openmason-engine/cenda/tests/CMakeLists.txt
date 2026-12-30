@@ -73,6 +73,11 @@ if(CENDA_BUILD_KERNELS)
     target_compile_definitions(omo PRIVATE
             CENDA_FIXTURES_ROOT="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources"
             CENDA_OMO_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden/omo")
+    # model_load (OpenMason #196): every model of the fixtures, compared with recorded digests.
+    target_link_libraries(model_load PRIVATE cenda::omformat)
+    target_compile_definitions(model_load PRIVATE
+            CENDA_FIXTURES_ROOT="${CMAKE_SOURCE_DIR}/../../test-fixtures/stonebreak/resources"
+            MASON_MODEL_DIGESTS="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/model_load/digests.txt")
     # import_omo (OpenMason #173): glTF/OBJ scene -> OMO 1.9 document (co_import_*), over the import fixtures.
     target_link_libraries(import_omo PRIVATE cenda::omformat)
     target_compile_definitions(import_omo PRIVATE CENDA_IMPORT_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/import")

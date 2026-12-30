@@ -245,7 +245,7 @@ The UI Editor's **Timeline** tab (bottom dock) authors the document's clips and 
 | `UiAnimationLifecycleTest` | channels released on remove and reload (no accumulation, reused keys start clean), ping-pong and long-step event crossing, backwards clocks, reduced-motion loops, state machines following edited clips and releasing on removal, colour hex formatting |
 | `UiAdditiveAnimationTest` | additive tweens and clips over the cascade and over replacing animations, sums in order, held deltas following the cascade, no pile-up on replay, unit/colour/opacity rules, refused channels, removal, external clocks |
 | `UiTransformTest` | scale/rotate bounds, hits, overlays, local coordinates, scale 0 |
-| `UiAnimationVisualFixtureTest` | fixed-timestamp screenshots (`anim_t000/025/050/100.png`, `-Dui.visual.write=true`) and identical pixels for differently stepped hosts |
+| ctest `editor_uidoc_pictures` | fixed-timestamp screenshots (`anim_t000/025/050/100.png`, `-Dui.visual.write=true`) and identical pixels for differently stepped hosts |
 | `UiStateMachineFormatTest` | round trip, `UNDECLARED_FEATURE`, broken machines, clip value checks |
 | `ScriptAnimationTest` | Lua start/configure/cancel, tween options, `setState` awaited, the same behaviour as a graph, completions after reload/close, transitions surviving script reloads |
 | `UiBezierFormatTest`, `UiCurveAndOriginTest` | curve maths vs CSS, round trip with a named fallback, validation; curves in keys, transitions and tweens; transform origin and sprite pivots |

@@ -1,4 +1,4 @@
-// Scripts against the Java runtime: fixtures/ui/script/trace.bin (ScriptTraceGen.java) holds documents with random
+// Scripts against the Java runtime: fixtures/ui/script/trace.bin (recorded from it) holds documents with random
 // scripts and graphs, random things that happened to them, and everything a host could see after each. Another trace
 // can be given as an argument. Then what a trace cannot show: deadlines, limits, closing from inside a script.
 #include "script.hpp"

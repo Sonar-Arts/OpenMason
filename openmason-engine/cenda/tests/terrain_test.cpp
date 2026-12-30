@@ -1,7 +1,7 @@
 // Mason terrain (mtr_*, OpenMason #145). Without GL: the arena allocator, what a mesh sequence costs. Then the
 // passes over a fake GL that keeps buffers and vertex arrays and records what each draw reads: first as a GL 4.1
 // context (no compute, no indirect draws: macOS), then as a 4.3 one for the nodes' indirect draws. The GPU culling
-// path needs a real context: TerrainPassGlTest. Plain CHECKs.
+// path needs a real context and is not run here. Plain CHECKs.
 
 #include "cenda/render.h"
 #include "cenda/voxel_world.h"

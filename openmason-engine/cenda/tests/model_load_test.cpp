@@ -1,11 +1,20 @@
-// Loading a model (mml_*, OpenMason #196): what a caller can rely on and what is refused. That it makes the same of a game's models as
-// the Java loader did is EntityModelLoaderParityTest's.
+// Loading a model (mml_*, OpenMason #196): what a caller can rely on, what is refused, and that the models of a game still load as they
+// did in 2026-12, when it had been compared with the Java loader it replaced: fixtures/model_load/digests.txt. The argument "record" writes
+// them anew; find out why they changed before you do.
 
 #include "mason/model_load.h"
 
+#include "omformat/zip_archive.hpp"
+
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <span>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -159,9 +168,97 @@ void refused() {
     }
 }
 
+// --- The models of a game ------------------------------------------------------------------------------------------
+
+namespace fs = std::filesystem;
+namespace om = cenda::omformat;
+
+struct Digest {  // FNV-1a
+    std::uint64_t h = 0xCBF29CE484222325u;
+    void bytes(const void* data, std::size_t n) {
+        for (const auto* p = static_cast<const unsigned char*>(data); n-- > 0; ++p) h = (h ^ *p) * 0x100000001B3u;
+    }
+    template <typename T>
+    void all(const T* data, int n) {
+        bytes(&n, sizeof n);
+        if (data) bytes(data, sizeof(T) * static_cast<std::size_t>(n));
+    }
+};
+
+std::string digest(const std::vector<std::byte>& omo) {
+    co_doc* const doc = co_doc_read(reinterpret_cast<const std::uint8_t*>(omo.data()), static_cast<std::int64_t>(omo.size()), nullptr);
+    mml_model* const model = doc ? mml_load(doc, 0) : nullptr;
+    std::string out = "does not load";
+    mml_mesh m{};
+    if (model && mml_mesh_get(model, &m) == 0) {
+        Digest d;
+        d.all(m.positions, m.vertex_count * 3);
+        d.all(m.uvs, m.vertex_count * 2);
+        d.all(m.indices, m.index_count);
+        d.all(m.normals, m.normals ? m.vertex_count * 2 : 0);
+        d.all(m.parts, m.vertex_count);
+        d.all(m.skin_ranges, m.vertex_count * 2);
+        d.all(m.influences, m.influence_count * 2);
+        d.all(m.faces, m.face_count);
+        for (int i = 0; i < m.material_count; ++i) {
+            mml_material look{};
+            CHECK(mml_material_get(model, i, &look) == 0);
+            d.all(&look.id, 1);
+            d.all(look.rgba, look.width * look.height * 4);
+            d.all(look.color, 4);
+        }
+        char text[64];
+        std::snprintf(text, sizeof text, "%016llx %d %d", static_cast<unsigned long long>(d.h), m.vertex_count, m.joint_count);
+        out = text;
+    }
+    mml_destroy(model);
+    co_doc_destroy(doc);
+    return out;
+}
+
+void the_models_of_a_game(bool record) {
+    const fs::path kept = MASON_MODEL_DIGESTS;
+    std::map<std::string, std::string> was, is;
+    {
+        std::ifstream in(kept);
+        for (std::string line; std::getline(in, line);) {
+            if (const auto at = line.find('='); at != std::string::npos) was[line.substr(0, at)] = line.substr(at + 1);
+        }
+    }
+    const fs::path root = CENDA_FIXTURES_ROOT;
+    for (const auto& f : fs::recursive_directory_iterator(root)) {
+        const auto type = f.path().extension();
+        if (type != ".sbe" && type != ".sbo") continue;
+        std::ifstream in(f.path(), std::ios::binary);
+        const std::vector<char> raw((std::istreambuf_iterator<char>(in)), {});
+        for (const om::ZipEntry& e : om::read_zip(std::as_bytes(std::span(raw)))) {
+            if (!e.name.ends_with(".omo")) continue;
+            is[f.path().lexically_relative(root).generic_string() + "!" + e.name] = digest(e.data);
+        }
+    }
+    if (record) {
+        fs::create_directories(kept.parent_path());
+        std::ofstream out(kept, std::ios::binary);
+        for (const auto& [name, what] : is) out << name << '=' << what << '\n';
+        return;
+    }
+    CHECK(is.size() > 90 && is.size() == was.size());
+    for (const auto& [name, what] : is) {
+        if (was[name] == what) continue;
+#if !defined(__linux__) || !defined(__x86_64__)
+        // Normals and weights may round differently: only how many vertices and joints there are.
+        if (const auto counts = [](const std::string& d) { return d.substr(std::min(d.size(), d.find(' '))); }; counts(was[name]) == counts(what)) continue;
+#endif
+        std::fprintf(stderr, "%s: %s, was %s\n", name.c_str(), what.c_str(), was[name].c_str());
+        ++failures;
+    }
+    std::printf("%zu models\n", is.size());
+}
+
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    the_models_of_a_game(argc > 1 && std::string_view(argv[1]) == "record");
     CHECK(mml_abi_version() == MML_ABI_VERSION);
     without_parts();
     a_shared_vertex_is_doubled();

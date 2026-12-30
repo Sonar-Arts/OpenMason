@@ -1,9 +1,8 @@
 // Cenda render (cx_*): what runs without a GL context. The handshake, the Earth's atmosphere
 // settings, the error paths of every entry point before GL is loaded, and GL loading itself
 // against a fake proc-address function (a missing entry point is named and nothing is loaded;
-// a complete table loads). The passes themselves need a context: the engine's opt-in GL test
-// AtmosphereNativeParityGlTest (-Dopenmason.sky.gl=true) proves them texel for texel against
-// the Java passes they replaced. Plain CHECKs.
+// a complete table loads). The passes themselves need a context; they were compared texel for
+// texel with the Java passes they replaced, while there were some. Plain CHECKs.
 
 #include "cenda/render.h"
 

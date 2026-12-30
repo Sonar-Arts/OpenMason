@@ -1,5 +1,5 @@
 // Every UI screen a game ships (test-fixtures/stonebreak), opened by the editor and run for a second on the game's fixture, against what the Java host
-// made of them: fixtures/editor/uidoc/game_screens.txt, written by the GameScreensGen.java beside it. The same pixels, elements in the same
+// made of them: fixtures/editor/uidoc/game_screens.txt, recorded from Java (GameScreensGen.java, in git before #10 ended). The same pixels, elements in the same
 // places, the same calls and findings.
 //
 //   editor_uidoc_game [folder]   puts all of it there, as the generator does, to be compared with diff
