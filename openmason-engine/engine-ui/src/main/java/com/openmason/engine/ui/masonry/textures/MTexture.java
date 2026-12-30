@@ -1,165 +1,34 @@
 package com.openmason.engine.ui.masonry.textures;
 
-import com.openmason.engine.format.omt.OMTArchive;
-import com.openmason.engine.format.omt.OMTReader;
-import com.openmason.engine.format.omt.OmtCompositor;
-import com.openmason.engine.format.omt.TextureBytes;
 import com.openmason.engine.format.spi.Formats;
 import com.openmason.engine.ui.paint.Image;
 import com.openmason.engine.ui.paint.PixelFormat;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
- * A MasonryUI texture loaded from a texture container wrapping an OMT (a registered
- * {@link com.openmason.engine.format.spi.TextureDecoder}, #88), a bare OMT or a PNG.
- *
- * <p>Unwraps the container, decodes each visible OMT layer
- * and composites them bottom-up onto a single {@link Image} the size of the
- * OMT canvas with {@link OmtCompositor} — the engine's one layer rule
- * (straight-alpha source-over, layer opacity, bottom to top), shared with the
- * 3D viewport — so a texture looks the same in the UI preview, the game and
- * every other host (#294). Subsequent draws blit that image — there is no
- * per-frame compositing cost. Sub-images of sprite regions are cut once and
- * owned (closed) by the texture.
- *
- * <p>Use {@link MTextureRegistry} to obtain shared instances rather than
- * constructing these directly.
+ * A texture a game draws itself: an OMT, bare or in a registered texture container (a game's
+ * {@code .sbt}), its visible layers composited natively into one {@link Image} ({@link Image#fromOmt}).
+ * Documents' textures are the runtime's own.
  */
 public final class MTexture implements AutoCloseable {
 
-    private final String resourcePath;
     private final Image image;
-    private final int width;
-    private final int height;
-    private record Region(int x, int y, int w, int h) {
-    }
 
-    private final Map<Region, Image> regions = new HashMap<>();
-    private volatile boolean closed;
-
-    private MTexture(String resourcePath, Image image, int width, int height) {
-        this.resourcePath = resourcePath;
+    private MTexture(Image image) {
         this.image = image;
-        this.width = width;
-        this.height = height;
-    }
-
-    /** Wraps an already-decoded image (PNG dependencies, procedural textures); the texture owns it. */
-    public static MTexture fromImage(String key, Image image) {
-        return image == null ? null : new MTexture(key, image, image.getWidth(), image.getHeight());
     }
 
     /** The composited image; null once the texture is {@link #close closed} (a caller still holding a released texture draws nothing). */
-    public Image image() { return closed ? null : image; }
-    public boolean isClosed() { return closed; }
-    public int width()   { return width; }
-    public int height()  { return height; }
-    public String resourcePath() { return resourcePath; }
-
-    /**
-     * The sub-image {@code (x, y, w, h)}, cut once and cached (sprite regions that tile need their
-     * own image so repetition never reaches neighbouring pixels). Owned by this texture: callers
-     * borrow it and never close it. Null when the rect is outside the texture.
-     */
-    public synchronized Image region(int x, int y, int w, int h) {
-        if (closed || image == null || w <= 0 || h <= 0 || x < 0 || y < 0 || x + w > width || y + h > height) {
-            return null;
-        }
-        if (x == 0 && y == 0 && w == width && h == height) {
-            return image;
-        }
-        return regions.computeIfAbsent(new Region(x, y, w, h), r -> image.makeSubset(x, y, w, h));
-    }
+    public Image image() { return isClosed() ? null : image; }
+    public boolean isClosed() { return image.isClosed(); }
+    public int width()   { return image.getWidth(); }
+    public int height()  { return image.getHeight(); }
 
     @Override
-    public synchronized void close() {
-        if (closed) return;
-        closed = true;
-        regions.values().forEach(Image::close);
-        regions.clear();
-        if (image != null) image.close();
-    }
-
-    /**
-     * Load a texture container (e.g. a game's {@code .sbt}) through {@code opener} and composite its
-     * layers into a single Skija {@link Image}. The opener belongs to the module that owns the
-     * resource (JPMS hides game resources from the engine), e.g.
-     * {@code path -> Game.class.getResourceAsStream(path)}.
-     *
-     * @param resourcePath key and path, e.g. {@code "/ui/shared/game/ui/hud/heart_full.sbt"}
-     * @return a ready-to-draw texture, or {@code null} if loading failed
-     */
-    public static MTexture loadFromResource(String resourcePath, ResourceOpener opener) {
-        if (resourcePath == null || resourcePath.isBlank() || opener == null) return null;
-
-        byte[] containerBytes;
-        try (InputStream in = opener.open(resourcePath)) {
-            if (in == null) {
-                System.err.println("[MTexture] Missing texture resource: " + resourcePath);
-                return null;
-            }
-            containerBytes = in.readAllBytes();
-        } catch (IOException e) {
-            System.err.println("[MTexture] Failed to read texture resource " + resourcePath
-                    + ": " + e.getMessage());
-            return null;
-        }
-        return loadFromContainerBytes(resourcePath, containerBytes);
-    }
-
-    /**
-     * Decode the bytes of a registered texture container (an OMT wrapped with a manifest) and
-     * composite its layers.
-     *
-     * @param cacheKey identifier for diagnostics and cache lookup only
-     * @return a ready-to-draw texture, or {@code null} if decoding failed
-     */
-    public static MTexture loadFromContainerBytes(String cacheKey, byte[] containerBytes) {
-        if (containerBytes == null || containerBytes.length == 0) return null;
-        byte[] omtBytes = Formats.unwrapTexture(containerBytes);
-        if (omtBytes == null) {
-            System.err.println("[MTexture] " + cacheKey + " is not a registered texture container "
-                    + Formats.textureContainerExtensions());
-            return null;
-        }
-        try {
-            OMTArchive archive = new OMTReader().read(omtBytes);
-            Image composited = compositeLayers(archive);
-            if (composited == null) {
-                System.err.println("[MTexture] Compositing produced no image: " + cacheKey);
-                return null;
-            }
-            return new MTexture(cacheKey, composited,
-                    archive.canvasSize().width(), archive.canvasSize().height());
-        } catch (IOException e) {
-            System.err.println("[MTexture] Failed to parse texture " + cacheKey
-                    + ": " + e.getMessage());
-            return null;
-        }
-    }
-
-    /**
-     * Decodes texture bytes of any kind a UI dependency may hold — a registered container, OMT or PNG — without
-     * logging the formats it rules out. PNGs decode to straight alpha like OMT layers.
-     *
-     * @return a ready-to-draw texture, or {@code null} when the bytes are none of them
-     */
-    public static MTexture decode(String cacheKey, byte[] bytes) {
-        if (TextureBytes.isPng(bytes)) {
-            Image png = decodePngPremul(bytes);
-            return png == null ? null : fromImage(cacheKey, png);
-        }
-        OMTArchive archive = TextureBytes.archive(bytes);
-        if (archive == null) {
-            System.err.println("[MTexture] " + cacheKey + " is not a texture container, OMT or PNG");
-            return null;
-        }
-        return new MTexture(cacheKey, compositeLayers(archive), archive.canvasSize().width(),
-                archive.canvasSize().height());
+    public void close() {
+        image.close();
     }
 
     /** Opens a resource stream; {@code null} when it does not exist. */
@@ -169,91 +38,53 @@ public final class MTexture implements AutoCloseable {
     }
 
     /**
-     * Build an MTexture from raw OMT bytes (e.g. unwrapped from a texture-only
-     * SBO). Used by SBO-backed item icons. The {@code cacheKey} is the
-     * synthetic identifier used for cache lookup and debugging only — there is
-     * no on-disk resource at that path.
+     * Load a texture container through {@code opener}, which belongs to the module that owns the
+     * resource (JPMS hides game resources from the engine), e.g.
+     * {@code path -> Game.class.getResourceAsStream(path)}.
      *
-     * @return a ready-to-draw texture, or {@code null} if decoding failed
+     * @param resourcePath e.g. {@code "/ui/shared/game/ui/hud/heart_full.sbt"}
+     * @return a ready-to-draw texture, or {@code null} if loading failed
      */
-    public static MTexture loadFromOmtBytes(String cacheKey, byte[] omtBytes) {
-        if (omtBytes == null || omtBytes.length == 0) return null;
-        try {
-            OMTArchive archive = new OMTReader().read(omtBytes);
-            Image composited = compositeLayers(archive);
-            if (composited == null) {
-                System.err.println("[MTexture] Compositing produced no image for: " + cacheKey);
+    public static MTexture loadFromResource(String resourcePath, ResourceOpener opener) {
+        byte[] container;
+        try (InputStream in = opener.open(resourcePath)) {
+            if (in == null) {
+                System.err.println("[MTexture] Missing texture resource: " + resourcePath);
                 return null;
             }
-            return new MTexture(cacheKey, composited,
-                    archive.canvasSize().width(), archive.canvasSize().height());
+            container = in.readAllBytes();
         } catch (IOException e) {
-            System.err.println("[MTexture] Failed to decode OMT bytes for " + cacheKey
+            System.err.println("[MTexture] Failed to read texture resource " + resourcePath
                     + ": " + e.getMessage());
             return null;
         }
+        byte[] omt = Formats.unwrapTexture(container);
+        if (omt == null) {
+            System.err.println("[MTexture] " + resourcePath + " is not a registered texture container "
+                    + Formats.textureContainerExtensions());
+            return null;
+        }
+        return loadFromOmtBytes(resourcePath, omt);
     }
 
     /**
-     * Composite all visible layers of an OMT archive bottom-up into a single {@link Image} with
-     * {@link OmtCompositor}. A layer whose PNG is not canvas-sized (older files, canvases resized
-     * without resampling) is scaled to the canvas with nearest sampling, as the Skia path this
-     * replaced did, rather than dropped. Nothing visible gives a transparent canvas-sized image, so
-     * the texture keeps the size headless checks ({@code TextureSizes}) report.
+     * A texture from raw OMT bytes (e.g. unwrapped from a texture-only SBO).
+     *
+     * @param name for diagnostics only
+     * @return a ready-to-draw texture, or {@code null} if decoding failed
      */
-    private static Image compositeLayers(OMTArchive archive) {
-        int cw = archive.canvasSize().width();
-        int ch = archive.canvasSize().height();
-        OmtCompositor.Composited c = OmtCompositor.composite(archive, png -> fitToCanvas(decodePng(png), cw, ch));
-        return c != null ? rgbaImage(c.width(), c.height(), c.rgba())
-                : rgbaImage(Math.max(1, cw), Math.max(1, ch), new byte[Math.max(1, cw) * Math.max(1, ch) * 4]);
-    }
-
-    /** {@code d} resampled (nearest) to {@code w x h}; unchanged when it already matches. */
-    static OmtCompositor.PngDecoder.Decoded fitToCanvas(OmtCompositor.PngDecoder.Decoded d, int w, int h) {
-        if (d == null || (d.width() == w && d.height() == h) || w <= 0 || h <= 0) {
-            return d;
+    public static MTexture loadFromOmtBytes(String name, byte[] omt) {
+        if (omt == null || omt.length == 0) return null;
+        try {
+            return new MTexture(Image.fromOmt(omt));
+        } catch (IllegalArgumentException e) {
+            System.err.println("[MTexture] Failed to decode OMT bytes for " + name + ": " + e.getMessage());
+            return null;
         }
-        byte[] out = new byte[w * h * 4];
-        for (int y = 0; y < h; y++) {
-            int sy = (int) ((y + 0.5) * d.height() / h);
-            for (int x = 0; x < w; x++) {
-                int sx = (int) ((x + 0.5) * d.width() / w);
-                System.arraycopy(d.rgba(), (sy * d.width() + sx) * 4, out, (y * w + x) * 4, 4);
-            }
-        }
-        return new OmtCompositor.PngDecoder.Decoded(w, h, out);
     }
 
     /** Straight-alpha RGBA bytes as an image; Skia premultiplies once, at draw time. */
     public static Image rgbaImage(int w, int h, byte[] rgba) {
         return Image.makeRaster(w, h, PixelFormat.RGBA_UNPREMUL, rgba, w * 4L);
-    }
-
-    /**
-     * A plain PNG texture as the game's own image loading decodes it (premultiplied by the decoder,
-     * no colour management): a document image then draws exactly what a legacy screen's
-     * {@code Image.makeFromEncoded} drew, down to the rounding of translucent pixels (#299).
-     */
-    static Image decodePngPremul(byte[] png) {
-        try {
-            Image.Pixels p = Image.decode(png, PixelFormat.N32_PREMUL);
-            return Image.makeRaster(p.width(), p.height(), PixelFormat.N32_PREMUL, p.bytes(), p.width() * 4L);
-        } catch (RuntimeException e) {
-            System.err.println("[MTexture] Failed to decode a PNG texture: " + e.getMessage());
-            return null;
-        }
-    }
-
-    /** Decodes a PNG to straight-alpha RGBA without colour management (texture bytes are data). */
-    public static OmtCompositor.PngDecoder.Decoded decodePng(byte[] png) {
-        if (png == null || png.length == 0) return null;
-        try {
-            Image.Pixels p = Image.decode(png, PixelFormat.RGBA_UNPREMUL);
-            return new OmtCompositor.PngDecoder.Decoded(p.width(), p.height(), p.bytes());
-        } catch (RuntimeException e) {
-            System.err.println("[MTexture] Failed to decode a PNG layer: " + e.getMessage());
-            return null;
-        }
     }
 }

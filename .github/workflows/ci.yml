@@ -127,10 +127,10 @@ jobs:
             **/pom.xml
             .github/workflows/publish.yml
 
-      - name: Java handshake + UI scripting suites
+      - name: Java handshakes + bindings
         run: >
           mvn -B -q -ntp -pl openmason-engine/engine-core,openmason-engine/engine-ui -am test
-          -Dtest='CendaKernelsTest,NetworkTest,SoundSystemTest,InputBindingTest,FixedStepTest,WindowBindingTest,CendaLua*Test,CendaFlexTest,UiNativeHealthTest,Script*Test,MinigameBenchmarkTest'
+          -Dtest='CendaKernelsTest,SoundSystemTest,InputBindingTest,FixedStepTest,WindowBindingTest,UiNativeHealthTest,UiDocumentBindingTest,HostDataBindingTest,UiMonitorAndGateBindingTest,UiThemeBindingTest,MPainterRasterTest,MTextureTest'
           -Dsurefire.failIfNoSpecifiedTests=false -DexcludedGroups=slow,data
 
       - name: Restore the test-impact records

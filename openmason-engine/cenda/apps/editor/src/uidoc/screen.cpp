@@ -1,7 +1,7 @@
 #include "uidoc/screen.hpp"
 
 #include "core/log.hpp"
-#include "graph.hpp"
+#include "ui_host/imported_document.hpp"
 #include "vocabulary.hpp"
 
 #include <algorithm>
@@ -142,24 +142,6 @@ ui::ComputedStyle style_of(const ui::Value& v) {
     return out;
 }
 
-ui::Value wire(const author::Archive& a) {
-    const auto parts = [](const auto& all, auto&& write) {
-        ui::Object out;
-        for (const auto& [id, part] : all) out.emplace_back(id, write(part, ui::Form::kFull));
-        return out;
-    };
-    ui::Object scripts;
-    for (const auto& [id, source] : a.scripts) scripts.emplace_back(id, source);
-    ui::Array shared, graphs;
-    for (const author::Dependency& d : a.dependencies.rows) if (d.kind == ui::DependencyKind::kScript) shared.emplace_back(d.id);
-    for (const auto& [id, graph] : a.graphs) graphs.emplace_back(id);
-    return ui::Object{{"id", a.manifest.document_id}, {"kind", a.manifest.is_component ? "component" : "screen"}, {"document", ui::write_content(a.document, ui::Form::kFull)},
-                      {"styles", parts(a.styles, [](const ui::Sheet& s, ui::Form f) { return ui::write_sheet(s, f); })},
-                      {"animations", parts(a.animations, [](const ui::Clip& c, ui::Form f) { return ui::write_clip(c, f); })},
-                      {"stateMachines", parts(a.state_machines, [](const ui::StateMachine& m, ui::Form f) { return ui::write_state_machine(m, f); })},
-                      {"scripts", std::move(scripts)}, {"scriptDependencies", std::move(shared)}, {"graphs", std::move(graphs)}, {"uiApi", a.manifest.ui_api}};
-}
-
 // Whether the whole text is what the pattern says, or what is wrong with the pattern.
 ui::Value matches(const std::string& pattern, const std::string& s) {
     const auto wide = [](const std::string& utf8) { return fs::path(std::u8string(utf8.begin(), utf8.end())).wstring(); };
@@ -203,7 +185,7 @@ Screen::Screen(std::shared_ptr<const author::SbuiArchive> exported, ScreenOption
 }
 
 void Screen::open() {
-    native_ = std::make_unique<Native>(*this, ui::Object{{"document", wire(*document_)}, {"widgets", options_.widgets.is_null() ? widget_table() : options_.widgets}, {"theme", ui::Array()}, {"pixelGrid", 1}, {"hostMeasures", false}});
+    native_ = std::make_unique<Native>(*this, ui::Object{{"document", ui::host::document_value(*document_)}, {"widgets", options_.widgets.is_null() ? widget_table() : options_.widgets}, {"theme", ui::Array()}, {"pixelGrid", 1}, {"hostMeasures", false}});
     const Typeface& face = options_.look.typeface ? options_.look.typeface : tool_typeface();
     if (face) call("house_typeface", {face->address()});
     ui::Array drawn;
@@ -244,7 +226,7 @@ ui::Value Screen::call(const char* operation, ui::Array arguments) { return nati
 ui::ReloadReport Screen::reload(ArchivePtr document) {
     document_ = std::move(document);
     nodes_.clear();
-    const ui::Value report = call("reload", {wire(*document_)});
+    const ui::Value report = call("reload", {ui::host::document_value(*document_)});
     if (scripts_) call("scripts_reload");
     return {texts(item(report, 0)), texts(item(report, 1)), texts(item(report, 2))};
 }
@@ -260,7 +242,7 @@ ui::Value Screen::answer(std::string_view question, const ui::Value& about) {
     if (question == "draw") return draw(about);
     if (question == "component") {
         const ArchivePtr a = assets_->component(text(about));
-        return a ? wire(*a) : ui::Value();
+        return a ? ui::host::document_value(*a) : ui::Value();
     }
     if (question == "stylesheet") {
         const SheetPtr s = assets_->sheet(text(about));
@@ -320,24 +302,9 @@ ui::Value Screen::draw(const ui::Value& what) {
     }
 }
 
-// The document's graphs as Lua: [{id, lua, problems: [{severity, node, message}]}].
 ui::Value Screen::graphs(const std::string& document) {
     const ArchivePtr a = document == document_->manifest.document_id ? document_ : assets_->component(document);
-    if (a == nullptr) return {};
-    const author::GraphEnvironment env = author::graph_environment(*a, assets_->source());
-    ui::Array out;
-    for (const auto& [id, graph] : a->graphs) {
-        const author::CompiledGraph c = author::compile_graph(graph, env, options_.graph_debug);
-        ui::Array problems;
-        for (const author::GraphDiagnostic& d : c.diagnostics) {
-            if (d.severity == ui::Finding::Severity::kInfo) continue;
-            problems.push_back(ui::Object{{"severity", d.is_error() ? "error" : "warning"}, {"node", author::location(id, d)}, {"message", std::string(d.code) + ": " + d.message}});
-        }
-        ui::Object made{{"id", id}, {"problems", std::move(problems)}};
-        if (c.lua) made.emplace_back("lua", *c.lua);
-        out.push_back(std::move(made));
-    }
-    return out;
+    return a == nullptr ? ui::Value() : ui::host::graph_code(*a, assets_->source(), {options_.graph_debug});
 }
 
 // --- Elements ----------------------------------------------------------------------------------------------------------------

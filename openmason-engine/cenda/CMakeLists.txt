@@ -62,6 +62,7 @@ option(MASON_BUILD_PAINT "Build MasonPaint, the native painting library (prebuil
 if(MASON_BUILD_PAINT)
     include(MasonSkia)
     if(MASON_SKIA_AVAILABLE)
+        add_subdirectory(native/ui_host)
         add_subdirectory(native/paint)
     else()
         message(STATUS "MasonPaint: no pinned Skia for this platform; not built")

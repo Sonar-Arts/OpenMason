@@ -1,19 +1,18 @@
 package com.openmason.engine.ui.runtime.widget;
 
-import com.openmason.engine.format.omui.UiValue;
-import com.openmason.engine.format.omui.ValueType;
+import com.openmason.engine.ui.data.UiValue;
+import com.openmason.engine.ui.data.ValueType;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeSet;
 
 /**
- * One inspectable widget property.
+ * One property of a game's widget.
  *
- * @param defaultValue value when no layer sets it ({@link UiValue#NULL} for "none")
- * @param description  inspector tooltip
- * @param keywords     for a {@link ValueType#STRING} property that is an enumeration
- *                     ({@code focusScope}, {@code role}): the accepted values; empty = any string
+ * @param defaultValue value when the document sets none ({@link UiValue#NULL} = none)
+ * @param keywords     accepted values for string properties, or empty when any string is valid
  */
 public record PropertyDescriptor(String name, ValueType type, UiValue defaultValue, String description,
                                  Set<String> keywords) {
@@ -24,24 +23,14 @@ public record PropertyDescriptor(String name, ValueType type, UiValue defaultVal
         defaultValue = defaultValue == null ? UiValue.NULL : defaultValue;
         keywords = keywords == null ? Set.of() : Set.copyOf(keywords);
         description = description == null ? "" : description;
-        if (!type.accepts(defaultValue) || !keywordFits(keywords, defaultValue)) {
-            throw new IllegalArgumentException("default of " + name + " is not a valid " + type.wire());
-        }
     }
 
     public PropertyDescriptor(String name, ValueType type, UiValue defaultValue, String description) {
         this(name, type, defaultValue, description, Set.of());
     }
 
-    /** @return null when {@code value} fits, else the problem */
-    public String problem(UiValue value) {
-        if (!type.accepts(value)) {
-            return name + " expects " + type.wire() + ", got " + value.typeName();
-        }
-        return keywordFits(keywords, value) ? null : name + " expects one of " + new TreeSet<>(keywords);
-    }
-
-    private static boolean keywordFits(Set<String> keywords, UiValue value) {
-        return keywords.isEmpty() || !(value instanceof UiValue.Str s) || keywords.contains(s.value());
+    Map<String, Object> wire() {
+        return Map.of("name", name, "type", type.wire(), "default", defaultValue, "description", description,
+            "keywords", List.copyOf(keywords));
     }
 }

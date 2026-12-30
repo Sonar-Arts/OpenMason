@@ -75,6 +75,8 @@ target_include_directories(mason_editor_ui PUBLIC ${CMAKE_SOURCE_DIR}/native/ui_
 target_include_directories(mason_editor_ui SYSTEM PRIVATE ${_lua_includes})
 target_link_libraries(mason_editor_ui PUBLIC mason_editor_lua PRIVATE cenda_miniz cenda_warnings)
 
+# What surrounds a document that runs (native/ui_host): the same sources as in libmason_paint, over its mp_* functions.
+file(GLOB _ui_host CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/native/ui_host/*.cpp)
 file(GLOB _uidoc CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/uidoc/*.cpp)
 file(GLOB _asset CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/asset/*.cpp)
 
@@ -82,7 +84,7 @@ file(GLOB _agent CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/agent/*.cpp $
 file(GLOB _assistant CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/assistant/*.cpp)
 include(MasonHttp)
 
-add_library(mason_editor_core STATIC ${_uidoc} ${_asset} ${_agent} ${_assistant}
+add_library(mason_editor_core STATIC ${_ui_host} ${_uidoc} ${_asset} ${_agent} ${_assistant}
         src/core/value.cpp src/core/files.cpp src/core/log.cpp src/core/preferences.cpp src/core/keybinds.cpp
         src/core/theme.cpp src/core/disk_file.cpp src/core/history.cpp src/core/document.cpp src/core/project.cpp src/core/desktop.cpp src/core/embedded.cpp src/core/instant.cpp ${CMAKE_CURRENT_BINARY_DIR}/embedded_files.cpp
         src/plugin/source.cpp src/plugin/schema.cpp src/plugin/target.cpp src/plugin/manifest.cpp src/plugin/lua_logic.cpp
@@ -98,7 +100,7 @@ add_library(mason_editor_core STATIC ${_uidoc} ${_asset} ${_agent} ${_assistant}
         src/fx/fx_container.cpp src/fx/fx_export.cpp src/fx/fx_catalog.cpp
         src/view/camera.cpp src/view/gizmo.cpp src/view/point_drag.cpp src/view/character_shapes.cpp src/view/animation_shapes.cpp
         src/view/canvas_view.cpp src/view/eyes.cpp src/view/rig_shapes.cpp src/view/scene_space.cpp)
-target_include_directories(mason_editor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(mason_editor_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/native)
 target_include_directories(mason_editor_core PRIVATE ${CMAKE_SOURCE_DIR}/libomformat/src)  # its JSON layout
 find_package(Threads REQUIRED)
 target_link_libraries(mason_editor_core
@@ -106,7 +108,7 @@ target_link_libraries(mason_editor_core
         PRIVATE cenda_yyjson cenda_miniz mason_http cenda_warnings)
 if(TARGET mason_paint)  # runs and paints UI documents
     target_link_libraries(mason_editor_core PUBLIC mason_paint)
-    target_compile_definitions(mason_editor_core PUBLIC MASON_EDITOR_PAINT=1)
+    target_compile_definitions(mason_editor_core PUBLIC MASON_EDITOR_PAINT=1 MASON_HAS_PAINT=1)
 endif()
 
 # Positions, normals and the camera round as in the Java viewer.

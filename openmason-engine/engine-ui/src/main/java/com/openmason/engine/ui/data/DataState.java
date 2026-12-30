@@ -1,6 +1,5 @@
 package com.openmason.engine.ui.data;
 
-import com.openmason.engine.format.omui.UiValue;
 import com.openmason.engine.ui.runtime.Wire;
 
 import java.util.Objects;
@@ -32,8 +31,7 @@ public sealed interface DataState {
         return this instanceof Ready r ? r.value() : null;
     }
 
-    /** A value; {@link UiValue#NULL} is a ready null (the source exists and says "nothing"). */
-    /** As it crosses to the native scope. */
+    /** As it crosses to native code. */
     default UiValue wire() {
         return switch (this) {
             case Ready r -> Wire.object("ready", r.value());
@@ -51,6 +49,7 @@ public sealed interface DataState {
         return failed != null ? failed(failed) : ready(Wire.get(v, "ready"));
     }
 
+    /** A value; {@link UiValue#NULL} is a ready null (the source exists and says "nothing"). */
     record Ready(UiValue value) implements DataState {
         public Ready {
             Objects.requireNonNull(value, "value");

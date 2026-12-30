@@ -1,20 +1,27 @@
 package com.openmason.engine.ui.rendering;
 
 import com.openmason.engine.ui.paint.Canvas;
+import com.openmason.engine.ui.paint.MasonPaint;
 import com.openmason.engine.ui.paint.Typeface;
+import com.openmason.engine.util.EngineProperties;
 
 /**
- * Masonry on the GPU through Skia, drawing into a {@link UiRenderTarget}: the game window or an
- * offscreen framebuffer. The target is set by the host each frame or once
- * ({@link #setTarget}); {@link #beginFrame(int, int, float)} keeps the current target and
- * adopts the new size, which is how the game window follows resizes.
+ * Paints on the GPU, in a {@link UiRenderTarget}: the game window or an offscreen framebuffer. Frames, and
+ * what they do to GL state, are native (mason/paint.h, {@code mp_gl_frame}); a frame clears nothing. The
+ * target is set by the host each frame or once ({@link #setTarget}); {@link #beginFrame(int, int, float)}
+ * keeps the current target and adopts the new size, which is how the game window follows resizes. After the
+ * GL context is gone call {@link #abandonContext}, then {@link #initialize} on the new one. GL thread only.
  *
  * <p>Not final: Stonebreak's {@code SkijaUIBackend} adds its menu assets on top, and headless
  * tests substitute a raster canvas by overriding {@link #getCanvas()}/{@link #isAvailable()}.
  */
 public class GpuMasonryBackend extends MasonryBackend {
 
-    private final SkiaGlRenderer renderer = new SkiaGlRenderer();
+    /** {@code -Dopenmason.skia.debug=true} prints the samplers and textures a paint leaves bound. */
+    private static final boolean REPORT = EngineProperties.flag("skia.debug");
+
+    private MasonPaint.GlContext context;
+    private MasonPaint.GlFrame frame;
     private UiRenderTarget target;
     private Typeface typeface;
     private int frameDepth;
@@ -22,7 +29,10 @@ public class GpuMasonryBackend extends MasonryBackend {
 
     /** Creates the Skia context on the current GL context and sets the initial target. */
     public void initialize(UiRenderTarget initialTarget) {
-        renderer.init();
+        if (context == null) {
+            context = MasonPaint.GlContext.current(REPORT);
+            frame = context.frame();
+        }
         this.target = initialTarget;
     }
 
@@ -53,7 +63,7 @@ public class GpuMasonryBackend extends MasonryBackend {
 
     @Override
     public void beginFrame(int width, int height, float pixelRatio) {
-        if (!renderer.isInitialized() || target == null) {
+        if (context == null || target == null) {
             return;
         }
         if (frameDepth == 0 && width > 0 && height > 0
@@ -65,13 +75,14 @@ public class GpuMasonryBackend extends MasonryBackend {
 
     /** Opens a frame on the current target. */
     public void beginFrame() {
-        if (!renderer.isInitialized() || target == null) {
+        if (context == null || target == null) {
             return;
         }
         frameDepth++;
         if (frameDepth == 1) {
             try {
-                currentCanvas = renderer.begin(target);
+                currentCanvas = frame.begin(target.framebufferId(), target.width(), target.height(),
+                    target.origin() == UiRenderTarget.Origin.TOP_LEFT, target.policy() == GlStatePolicy.RESTORE);
             } catch (RuntimeException e) {
                 frameDepth = 0;
                 throw e;
@@ -87,7 +98,7 @@ public class GpuMasonryBackend extends MasonryBackend {
         frameDepth--;
         if (frameDepth == 0) {
             currentCanvas = null;
-            renderer.end();
+            frame.end();
         }
     }
 
@@ -100,7 +111,7 @@ public class GpuMasonryBackend extends MasonryBackend {
 
     @Override
     public boolean isAvailable() {
-        return renderer.isInitialized();
+        return context != null;
     }
 
     @Override
@@ -113,14 +124,23 @@ public class GpuMasonryBackend extends MasonryBackend {
 
     /** The target's framebuffer is about to be deleted or recreated. */
     public void releaseTargetSurface() {
-        renderer.releaseSurface();
+        if (frameDepth > 0) {
+            throw new IllegalStateException("releaseTargetSurface() inside a frame");
+        }
+        if (context != null) {
+            frame.close();
+            frame = context.frame();
+        }
     }
 
     /** The GL context was lost; call {@link #initialize} again on the new one. */
     public void abandonContext() {
         frameDepth = 0;
         currentCanvas = null;
-        renderer.abandon();
+        if (context != null) {
+            context.abandon();
+            release();
+        }
     }
 
     @Override
@@ -128,6 +148,15 @@ public class GpuMasonryBackend extends MasonryBackend {
         frameDepth = 0;
         currentCanvas = null;
         setTypeface(null);
-        renderer.close();
+        if (context != null) {
+            release();
+        }
+    }
+
+    private void release() {
+        frame.close();
+        context.close();
+        frame = null;
+        context = null;
     }
 }

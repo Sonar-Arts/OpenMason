@@ -13,7 +13,7 @@ import java.util.Locale;
 /**
  * Development hook (#292): clicks elements of a hosted document at set times, through the real
  * router, so a screenshot script can show a document's interaction (code-behind handlers, awaited
- * host actions) in the game window or the editor preview without a human. Spec:
+ * host actions) in the game window without a human. Spec:
  * {@code key@seconds[,key@seconds...]}, e.g. {@code resync@2,resume@6.5}; a key starting with
  * {@code #} is a selector by name ({@code #multiplayer@1.5}); times count from the first {@link #tick}.
  */
@@ -62,8 +62,8 @@ public final class UiAutoClick {
             float x = r.x() + r.width() / 2f;
             float y = r.y() + r.height() / 2f;
             router.pointerMove(x, y);
-            router.pointerDown(x, y, PointerEvent.PRIMARY, 0);
-            router.pointerUp(x, y, PointerEvent.PRIMARY, 0);
+            router.pointerDown(x, y, UiInputRouter.PRIMARY, 0);
+            router.pointerUp(x, y, UiInputRouter.PRIMARY, 0);
             LOGGER.info(String.format(Locale.ROOT, "[autoclick] %.2fs clicked %s at (%.0f, %.0f)", elapsed, s.key, x, y));
         }
     }

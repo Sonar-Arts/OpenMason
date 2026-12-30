@@ -1,6 +1,6 @@
 package com.openmason.engine.ui.runtime.input;
 
-import com.openmason.engine.format.omui.UiValue;
+import com.openmason.engine.ui.data.UiValue;
 import com.openmason.engine.ui.masonry.MKeys;
 import com.openmason.engine.ui.runtime.UiDocumentInstance;
 import com.openmason.engine.ui.runtime.UiElement;
@@ -9,7 +9,6 @@ import com.openmason.engine.ui.runtime.Wire;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Consumer;
 
 /**
  * Raw input for one document, in viewport device pixels and GLFW codes. Every call answers whether the UI took it; then
@@ -17,24 +16,19 @@ import java.util.function.Consumer;
  */
 public final class UiInputRouter {
 
+    /** The primary mouse button. */
+    public static final int PRIMARY = 0;
+
     private final UiDocumentInstance ui;
     private final FocusManager focus;
-    private final TooltipController tooltips;
-    private final DragDropController drag;
     private InputSettings settings;
     private UiActionMap actionMap;
 
     public UiInputRouter(UiDocumentInstance ui) {
-        this(ui, InputSettings.DEFAULTS, UiActionMap.defaults());
-    }
-
-    public UiInputRouter(UiDocumentInstance ui, InputSettings settings, UiActionMap actionMap) {
         this.ui = Objects.requireNonNull(ui, "ui");
         focus = new FocusManager(ui);
-        tooltips = new TooltipController(ui);
-        drag = new DragDropController(ui);
-        setSettings(settings);
-        setActionMap(actionMap);
+        setSettings(InputSettings.DEFAULTS);
+        setActionMap(UiActionMap.defaults());
     }
 
     public UiDocumentInstance instance() {
@@ -43,14 +37,6 @@ public final class UiInputRouter {
 
     public FocusManager focus() {
         return focus;
-    }
-
-    public TooltipController tooltips() {
-        return tooltips;
-    }
-
-    public DragDropController drag() {
-        return drag;
     }
 
     public InputSettings settings() {
@@ -134,10 +120,6 @@ public final class UiInputRouter {
         return s != null && took("type", UiValue.of(s));
     }
 
-    public boolean composition(CompositionEvent.Phase phase, String text, int cursor) {
-        return took("compose", UiValue.of(phase.ordinal()), UiValue.of(text == null ? "" : text), UiValue.of(cursor));
-    }
-
     public boolean gamepadButton(int button, boolean down) {
         return took("gamepad", UiValue.of(button), UiValue.of(down));
     }
@@ -148,69 +130,13 @@ public final class UiInputRouter {
 
     // ── state ───────────────────────────────────────────────────────────────
 
-    private UiValue state(String field) {
-        return Wire.get(ui.call("input_state"), field);
-    }
-
-    /** Seconds of the input clock; only {@link #tick} moves it. */
-    public double time() {
-        return Wire.number(state("time"));
-    }
-
-    /** NaN when the pointer is not over the document. */
-    public float pointerX() {
-        return Wire.real(state("x"));
-    }
-
-    public float pointerY() {
-        return Wire.real(state("y"));
-    }
-
-    /** Decides which glyphs {@code actionHints} show. */
-    public InputDevice lastDevice() {
-        return Wire.constant(InputDevice.class, state("device"));
-    }
-
     /** What the last {@link #pointerUp} or submit clicked; null for nothing. */
     public UiElement lastClick() {
-        return ui.element(state("clicked"));
+        return ui.element(Wire.get(ui.call("input_state"), "clicked"));
     }
 
-    public UiElement pointerCapture() {
-        return ui.element(state("captured"));
-    }
-
-    /** All pointer input goes to {@code el} until the primary button is released. */
-    public boolean capturePointer(UiElement el) {
-        return took("capture_pointer", el.handle());
-    }
-
-    /** The editor of a {@code TextField}; null for other elements. */
-    public TextFieldController textField(UiElement el) {
-        return el != null && "TextField".equals(el.type()) && !el.isRemoved() ? new TextFieldController(el) : null;
-    }
-
-    // ── popups, drags and cancelling ────────────────────────────────────────
-
-    public DragSession startDrag(UiElement source, UiValue payload, InputDevice device) {
-        return drag.start(source, payload, device);
-    }
-
-    public void openPopup(UiElement popup, UiElement anchor, Consumer<DismissReason> onDismiss) {
-        focus.openPopup(popup, anchor, onDismiss);
-    }
-
-    /** Shows a declared popup again that was dismissed, or that its style hides. */
-    public void showPopup(UiElement popup) {
-        ui.call("show_popup", popup.handle());
-    }
-
-    public void cancelInteractions(CancelReason reason) {
+        public void cancelInteractions(CancelReason reason) {
         ui.call("cancel_interactions", Wire.word(reason, '_'));
-    }
-
-    public void windowFocusLost() {
-        cancelInteractions(CancelReason.WINDOW_FOCUS_LOST);
     }
 
     public void screenClosed() {

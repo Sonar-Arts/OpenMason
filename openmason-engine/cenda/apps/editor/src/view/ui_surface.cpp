@@ -28,12 +28,19 @@ void UiSurface::set_path(Path path) {
 void UiSurface::paint(int width, int height, const std::function<void(mp_surface&)>& draw) {
     if (width < 1 || height < 1) return;
     if (!uidoc::paint_problem().empty()) throw std::runtime_error(uidoc::paint_problem());
+    if (path_ == Path::gpu) {
+        if (texture_ == 0 || rounded(width) != allocated_width_ || rounded(height) != allocated_height_) {
+            const KeepGlState keep;
+            allocate(rounded(width), rounded(height));
+        }
+        width_ = width;
+        height_ = height;
+        return paint_on_gpu(draw);
+    }
     const KeepGlState keep;
     allocate(rounded(width), rounded(height));
     width_ = width;
     height_ = height;
-    if (path_ == Path::gpu) return paint_on_gpu(draw);
-
     if (!raster_ || raster_->width() != width || raster_->height() != height) raster_ = std::make_unique<uidoc::RasterSurface>(width, height);
     draw(raster_->get());
     const auto pixels = raster_->pixels();
@@ -112,31 +119,26 @@ int UiSurface::skia_contexts() { return shared_context != nullptr; }
 
 void UiSurface::paint_on_gpu(const std::function<void(mp_surface&)>& draw) {
     if (!uses_context_) {
-        if (shared_context == nullptr) shared_context = mp_gl_context_create(gl_function);
+        if (shared_context == nullptr) shared_context = mp_gl_context_create(gl_function, 0);
         if (shared_context == nullptr) throw std::runtime_error(mp_last_error());
         ++users;
         uses_context_ = true;
     }
-    mp_gl_context_reset(shared_context);  // others used GL since
-    if (gpu_ == nullptr) gpu_ = mp_gl_surface_wrap(shared_context, allocated_width_, allocated_height_, frame_, 1);
-    if (gpu_ == nullptr) throw std::runtime_error(mp_last_error());
-    struct Flush {
-        mp_surface* surface;
-        ~Flush() { mp_surface_flush(surface); }
-    } const flush{gpu_};
-    draw(*gpu_);
+    if (gpu_ == nullptr) gpu_ = mp_gl_frame_create(shared_context);
+    const mp_gl_target target{frame_, allocated_width_, allocated_height_, 1, MP_GL_RESTORE};
+    mp_surface* const surface = gpu_ == nullptr ? nullptr : mp_gl_frame_begin(gpu_, &target);
+    if (surface == nullptr) throw std::runtime_error(mp_last_error());
+    struct End {
+        mp_gl_frame* frame;
+        ~End() { mp_gl_frame_end(frame); }
+    } const end{gpu_};
+    draw(*surface);
 }
 
-void UiSurface::free_skia_surface() {
-    if (gpu_ == nullptr) return;
-    mp_gl_context_reset(shared_context);
-    mp_surface_destroy(std::exchange(gpu_, nullptr));
-}
+void UiSurface::free_skia_surface() { mp_gl_frame_destroy(std::exchange(gpu_, nullptr)); }
 
 void UiSurface::leave_context() {
-    if (!std::exchange(uses_context_, false) || --users > 0) return;
-    mp_gl_context_reset(shared_context);
-    mp_gl_context_destroy(std::exchange(shared_context, nullptr));
+    if (std::exchange(uses_context_, false) && --users == 0) mp_gl_context_destroy(std::exchange(shared_context, nullptr));
 }
 
 #else

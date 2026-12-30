@@ -5,8 +5,7 @@
 //  - `changed` takes the changes in the order they were made and finishes each one, watchers included, before the
 //    next. Watchers run in registration order, only when their value differs from the last one they saw; one that was
 //    dropped by an earlier one in the same round is not called.
-//  - The host pushes before anything else enters the runtime: at the end of its drain, and when a handler it ran from
-//    `DataHost::start` returns. A push may come from inside `start` or `cancel`.
+//  - The host pushes a change the moment it is made (host_data.hpp), also from inside `start` or `cancel`.
 //  - `advance_epoch` cancels the pending calls first; the host resets its data after it.
 #pragma once
 
@@ -64,6 +63,10 @@ struct DataType {
     std::string describe() const;
     const DataType* child(const DataPath::Segment& segment) const;
     const DataType* at(const DataPath& path) const;  // null: the schema has no such member
+
+private:
+    struct Place;
+    std::string problem(const Value& value, const Place& at) const;
 };
 
 // What a source offers now. Encoded as "loading", "missing", {ready: value} or {failed: message}.
@@ -73,6 +76,7 @@ struct DataState {
     std::string message;  // when failed
 
     static DataState read(const Value& value);
+    Value wire() const;
     static DataState ready(Value value) { return {Kind::kReady, std::move(value), {}}; }
     static DataState failed(std::string message) { return {Kind::kFailed, {}, std::move(message)}; }
     bool is_ready() const { return kind == Kind::kReady; }
@@ -249,6 +253,8 @@ public:
     bool is_pending(std::string_view action) const;
 
     // The host's pushes.
+    void changed(const std::string& root, DataState state);
+    void changed(const std::string& root, const ListChanges& edits);
     void changed(const Value& batch);  // [{root, state} | {root, changes: [ListChange]}]
     void complete(std::int64_t token, const Value& outcome);  // as DataHost::start answers
     void advance_epoch(const std::string& reason);  // the world was left
@@ -271,6 +277,7 @@ private:
     };
 
     Root* find_root(const std::string& name);
+    Root* watched(std::string_view name);
     std::shared_ptr<const ActionSpec> find_action(const std::string& id);
     std::string undeclared(const Root& root) const;
     DataState source(Root& root);

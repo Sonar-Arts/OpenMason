@@ -1,26 +1,18 @@
 package com.openmason.engine.ui.rendering;
 
-import com.openmason.engine.ui.masonry.MButton;
 import com.openmason.engine.ui.masonry.MClipboard;
 import com.openmason.engine.ui.masonry.MasonryEnvironment;
 import com.openmason.engine.ui.masonry.MasonryUI;
-import com.openmason.engine.ui.masonry.textures.MTexture;
 import com.openmason.engine.ui.masonry.textures.MTextureCache;
-import com.openmason.engine.ui.paint.Paint;
-import com.openmason.engine.ui.paint.Typeface;
-import com.openmason.engine.ui.paint.Rect;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.InputStream;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** GL-free parts of the #286 render contract: targets, raster path, services, ownership. */
+/** GL-free parts of the #286 render contract: targets, services, ownership. */
 class MasonryRenderingContractTest {
-
-    private static final Typeface FONT = loadFont();
 
     @AfterEach
     void resetEnvironment() {
@@ -38,48 +30,9 @@ class MasonryRenderingContractTest {
         assertEquals(UiRenderTarget.Origin.TOP_LEFT, preview.origin());
         assertEquals(GlStatePolicy.RESTORE, preview.policy());
         assertEquals(1f, preview.pixelRatio(), "a bad pixel ratio falls back to 1");
-        assertTrue(preview.sameSurface(preview.withSize(64, 32, 3f)), "the ratio alone never rebuilds a surface");
-        assertFalse(preview.sameSurface(preview.withSize(65, 32, 1f)));
 
         assertThrows(IllegalArgumentException.class, () -> UiRenderTarget.offscreen(1, 0, 10, 1f));
         assertThrows(IllegalArgumentException.class, () -> UiRenderTarget.offscreen(-1, 10, 10, 1f));
-    }
-
-    @Test
-    void rasterPixelsAreTopDownPremultipliedWhateverTheByteOrder() {
-        RasterMasonryBackend raster = new RasterMasonryBackend(8, 8, FONT, false);
-        try (Paint p = new Paint()) {
-            raster.getCanvas().clear(0);
-            p.setColor(0xFFFF0000);
-            raster.getCanvas().drawRect(Rect.makeXYWH(0, 0, 8, 1), p);
-            p.setColor(0x80FFFFFF);
-            raster.getCanvas().drawRect(Rect.makeXYWH(0, 4, 8, 1), p);
-        }
-        int[] px = raster.premultipliedRgba();
-        assertEquals(0xFF0000FF, px[0], "row 0 is the top, red first");
-        assertEquals(0, px[7 * 8]);
-        int half = px[4 * 8];
-        for (int shift = 0; shift < 32; shift += 8) {
-            assertTrue(Math.abs(((half >>> shift) & 0xFF) - 0x80) <= 1, Integer.toHexString(half));
-        }
-        assertEquals(0xFFFF0000, raster.colorAt(3, 0), "colorAt is unpremultiplied ARGB");
-        assertTrue(raster.rowBytes() >= 32);
-        raster.dispose();
-    }
-
-    @Test
-    void rasterFramesNestAndResizeOnlyAtTheOuterFrame() {
-        RasterMasonryBackend raster = new RasterMasonryBackend(FONT, false);
-        assertFalse(raster.isAvailable());
-        raster.beginFrame(40, 20, 1f);
-        raster.beginFrame(99, 99, 1f);
-        assertEquals(40, raster.width(), "a nested frame never reallocates under the outer one");
-        raster.endFrame();
-        raster.endFrame();
-        raster.beginFrame(60, 30, 1f);
-        assertEquals(60, raster.width());
-        raster.endFrame();
-        raster.dispose();
     }
 
     @Test
@@ -91,26 +44,6 @@ class MasonryRenderingContractTest {
         assertThrows(IllegalStateException.class, gpu::getCanvas);
         assertFalse(new MasonryUI(gpu).beginFrame(100, 100, 1f), "MasonryUI skips frames it cannot draw");
         gpu.dispose();
-    }
-
-    @Test
-    void closingOneScreenLeavesTheSharedTypefaceAndOtherScreensWorking() {
-        RasterMasonryBackend raster = new RasterMasonryBackend(160, 60, FONT, false);
-        MasonryUI first = new MasonryUI(raster);
-        MasonryUI second = new MasonryUI(raster);
-        new MButton("One").bounds(4, 4, 120, 40).render(first);
-        first.dispose();
-
-        raster.getCanvas().clear(0);
-        new MButton("Two").bounds(4, 4, 120, 40).render(second);
-        int painted = 0;
-        for (int v : raster.premultipliedRgba()) {
-            if (v != 0) painted++;
-        }
-        assertTrue(painted > 2000, "the surviving screen still draws its body and text");
-        assertFalse(raster.typeface().isClosed(), "the shared typeface is still open");
-        second.dispose();
-        raster.dispose();
     }
 
     @Test
@@ -129,9 +62,12 @@ class MasonryRenderingContractTest {
         }
         assertEquals(1, loads.get(), "a failure is not retried per frame");
 
-        assertNull(cache.forget("missing"), "forgetting a failure returns nothing to close");
-        assertNull(cache.get("missing", k -> MTexture.loadFromOmtBytes(k, new byte[0])));
-        assertEquals(0, cache.size());
+        cache.release("missing");
+        assertNull(cache.get("missing", k -> {
+            loads.incrementAndGet();
+            return null;
+        }));
+        assertEquals(2, loads.get(), "a released failure is tried again");
         cache.disposeAll();
     }
 
@@ -158,13 +94,5 @@ class MasonryRenderingContractTest {
         MClipboard.write("x");
         assertEquals("x", system.toString());
         assertEquals("", MClipboard.read(), "a failing host clipboard reads as empty, never throws");
-    }
-
-    private static Typeface loadFont() {
-        try (InputStream in = MasonryRenderingContractTest.class.getResourceAsStream("/fonts/Minecraft.ttf")) {
-            return Typeface.makeFromData(in.readAllBytes());
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
-        }
     }
 }

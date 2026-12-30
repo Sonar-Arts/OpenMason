@@ -6,6 +6,7 @@
 #include "core/theme.hpp"
 #include "plugin/schema.hpp"
 #include "plugin/target.hpp"
+#include "ui_host/texture_container.hpp"
 
 #include <array>
 
@@ -208,16 +209,7 @@ struct FxContainer {
     std::vector<std::pair<std::string, Value>> manifest;
 };
 
-// A game's own file for textures: a ZIP with a JSON manifest and an .omt in it. Everything that shows or measures textures reads the
-// .omt; the Texture Editor edits it as a file beside the container.
-struct TextureContainer {
-    std::string id;
-    std::string extension;                  // ".sbt"
-    std::string texture = "texture.omt";    // the entry
-    std::string manifest = "manifest.json";
-    // Fields to bring up to date when another .omt is put in, by pointer: the SHA-256 of it, and the time.
-    std::string checksum = {}, written = {};
-};
+using TextureContainer = mason::ui::host::TextureContainer;  // a game's own file for textures
 
 // What the UI documents of a game run on, as far as an editor needs it: data in place of the game's code, and a script that paints what
 // the game paints itself (uidoc/game_ui.hpp reads them).

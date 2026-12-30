@@ -7,17 +7,17 @@ never edited.
 
 | Part | Where |
 | --- | --- |
-| Graph source | `graphs/<id>.graph.json` in an OMUI (wire contract §5.4), record `format.omui.UiGraph` |
-| Node kinds, typing | native: `cenda/native/ui_author/src/graph_kinds*.cpp`, `graph.hpp` (ports); Java `engine/ui/graph`: the data an editor shows (`NodeKind`, `PropSpec`, `PortSpec`, `PortType`) |
-| Checks | `graph_plan.cpp` (via `GraphCompiler.validate`), `GraphDiagnostic` |
-| Compiler | `graph_lua.cpp` (via `GraphCompiler`); `CompiledGraph`, `SourceMap` |
-| Environment | `GraphEnvironment`, gathered by `DocumentEnvironment` (the document, its components and shared scripts); read by `graph.cpp` and `lua_signatures.cpp` |
-| Derived caches | `GraphDerived` (export), `UiDocumentSource.derivedGraph` + `ResolvedUiAssets.withDerived` (runtime) |
+| Graph source | `graphs/<id>.graph.json` in an OMUI (wire contract §5.4), `author::Graph` (`archive.hpp`) |
+| Node kinds, typing | native: `cenda/native/ui_author/src/graph_kinds*.cpp`, `graph.hpp` (ports) |
+| Checks | `graph_plan.cpp` (`validate_graph`), `GraphDiagnostic` |
+| Compiler | `graph_lua.cpp` (`compile_graph`); `CompiledGraph`, `graph_source_map` |
+| Environment | `GraphEnvironment` (`graph_environment`: the document, its components and shared scripts), `lua_signatures.cpp` |
+| Derived caches | `derived_graphs` (export), `graph_code` in `native/ui_host` (runtime) |
 | Runtime | `engine/ui/script/UiScriptRuntime` (graph modules per script context), `prelude.lua` (`OP_GRAPH_LOAD`, `OP_GRAPH_HOOK`, `ui.on`/`ui.raise`) |
 | Debugger | `engine/ui/script/GraphDebugger` (hits, watches, breakpoints over debug builds) |
 | Editing model | `graph_editor.cpp` (the edits, the palette, Convert to script in `graph.cpp`); Java `engine/ui/graph/edit`: `GraphEditor` (document, history), `GraphLayout`, `PaletteEntry` |
 | Editor UI | `cenda/apps/editor` `src/uidoc/graph_*`, `src/app/uidoc/graph_*` ("Graphs..." in the UI workspace) |
-| Samples | `openmason-engine/engine-ui/src/test/resources/ui/script/graph_pause.omui` (built by `ScriptSamples.graphPause`) |
+| Samples | `openmason-engine/engine-ui/src/test/resources/ui/script/graph_pause.omui` (built by `ui_doc_rig`) |
 
 ## 1. Model
 
@@ -186,7 +186,7 @@ A document instance (the screen, or each component instance) gets **one script c
 
 **Lifetime.** Graph handlers are ordinary tasks. Close, reload and world change (`UiHost.advanceEpoch`) cancel them,
 and late results are dropped, so a delayed graph handler can never touch a closed or reloaded screen
-(`GraphRuntimeTest`).
+(ctest `ui_doc_graph_runtime`).
 
 ## 5. Errors, budgets and traces point at nodes
 
@@ -222,8 +222,8 @@ Release builds (the game, and derived caches) contain no trace calls.
 - a graph with errors **blocks the export**, with `GRAPH_INVALID` diagnostics whose pointer names the node
   (`/functions/0/nodes/2`).
 
-At run time the game serves the caches through `ResolvedUiAssets.withDerived(sbui)`, in `GameUiDocuments.open` and
-`openBound`. The runtime uses a cache only while all of these still hold:
+At run time a game uses the caches of the screens it imported itself (`trustDerived`; other documents are compiled when
+they open), and only while all of these still hold:
 
 - its compiler and version are current;
 - its source hash matches the graph;
@@ -314,20 +314,19 @@ and through the preview's path in the tool, with traces. Its resume handler is t
 `scripted_pause.lua`'s: `theGraphResumeHandlerMatchesTheHandwrittenLuaOne` runs both frame by frame and compares the
 panel opacity and the action stream.
 
-Open it with `-Dstonebreak.uidoc=<file>` in the game or the UI workspace of the editor. Regenerate it
-with `-Dui.script.write=true`.
+Open it with `-Dstonebreak.uidoc=<file>` in the game or the UI workspace of the editor.
 
 ## Tests
 
 | Test | Covers |
 | --- | --- |
-| `GraphRuntimeTest` | a graph driving events, state, branch, awaited tween and action; Lua function calls and custom events both ways; isolated component instances; cancellation on reload and close; a graph converter in a binding; runtime errors at their node; invalid graphs reported per node; the debugger |
+| ctest `ui_doc_graph_runtime` | a graph driving events, state, branch, awaited tween and action; Lua function calls and custom events both ways; isolated component instances; cancellation on reload and close; a graph converter in a binding; runtime errors at their node; invalid graphs reported per node; the debugger |
 | `ui_author_graph_test.cpp` (native) | the native compiler and editor against a recording of the last Java version |
-| `GraphValidationTest`, `GraphCompilerGoldenTest`, `SourceMapTest`, `GraphDerivedTest` | every check, golden Lua (regenerate with `-Dui.graph.write=true`), determinism, release vs debug, the source map, signature parsing, derived inputs and blocked exports |
+| ctest `ui_doc_graph_rules`, ctest `ui_author_graph` | every check, golden Lua (regenerate with `-Dui.graph.write=true`), determinism, release vs debug, the source map, signature parsing, derived inputs and blocked exports |
 | `GraphEditorTest` | undo and redo, linking rules, drag merging, copy and paste remapping, removals, comments and groups apart from semantics, renames, live diagnostics, palette and pickers, the save, export and import round trip with reproducible Lua, Convert to script |
-| `ScriptSampleTest` | the graph sample on the fixture host, and graph vs handwritten-Lua parity |
+| ctest `ui_doc_script_samples` | the graph sample on the fixture host, and graph vs handwritten-Lua parity |
 | `GraphScreenGameTest` (game), `GraphPreviewTest` (tool) | the same sample on `GameUiHost` from derived Lua, and through the preview path with traces |
-| `GoldenFixtureTest` | `pause_menu.sbui`'s derived cache is real compiler output |
+| ctest `editor_uidoc_archives` | `pause_menu.sbui`'s derived cache is real compiler output |
 
 ## Not yet
 

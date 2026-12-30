@@ -7,7 +7,7 @@
 # The sources are an object library so that a test can reach what lies behind the C ABI. ui_*.cpp is the painting half
 # of the UI runtime (native/ui): it draws with Skia directly.
 add_library(mason_paint_objects OBJECT src/paint.cpp src/objects.cpp src/draw.cpp src/paragraph.cpp src/text_breaks.cpp src/fallback_fonts.cpp
-        src/ui_looks.cpp src/ui_sprite.cpp src/ui_text_layout.cpp src/ui_paint.cpp src/ui_abi.cpp)
+        src/ui_looks.cpp src/ui_sprite.cpp src/ui_text_layout.cpp src/ui_paint.cpp src/gl_state.cpp src/gl_frame.cpp src/looks_abi.cpp)
 target_include_directories(mason_paint_objects PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_definitions(mason_paint_objects PRIVATE MASON_PAINT_BUILD "MASON_SKIA_RELEASE=\"${MASON_SKIA_RELEASE}\"")
 target_link_libraries(mason_paint_objects PUBLIC mason::skia mason_ui)
@@ -18,21 +18,31 @@ set_target_properties(mason_paint_objects PROPERTIES
         VISIBILITY_INLINES_HIDDEN ON
         POSITION_INDEPENDENT_CODE ON)
 
-add_library(mason_paint SHARED $<TARGET_OBJECTS:mason_paint_objects>)
+# mason/ui.h and mason/ui_data.h: the runtime with its painter and what surrounds a document (native/ui_host).
+file(GLOB MASON_UI_ABI_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/ui_abi.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/ui_data_abi.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/omt_abi.cpp)
+add_library(mason_ui_abi OBJECT ${MASON_UI_ABI_SOURCES})
+target_link_libraries(mason_ui_abi PUBLIC mason_paint_objects mason_ui_host)
+target_compile_definitions(mason_ui_abi PRIVATE MASON_PAINT_BUILD)
+set_target_properties(mason_ui_abi PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON POSITION_INDEPENDENT_CODE ON)
+
+add_library(mason_paint SHARED $<TARGET_OBJECTS:mason_paint_objects> $<TARGET_OBJECTS:mason_ui_abi> $<TARGET_OBJECTS:mason_ui_host>)
 target_include_directories(mason_paint PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 # The UI runtime is part of this library: it needs Skia, and nothing else in the engine needs it.
-target_link_libraries(mason_paint PRIVATE mason::skia mason_ui mason_ui_author mason_ui_author_miniz)
+target_link_libraries(mason_paint PRIVATE mason::skia mason_ui mason_ui_author mason_ui_author_miniz mason_ui_omformat)
 
 # Skia is built without RTTI; a TU that subclasses its types must match. Geometry must round exactly like the Java
 # painter it is compared with.
 if(MSVC)
     # Without cenda_warnings: Skia's templates instantiate in our translation unit and trip /W4 there, which /external
     # does not silence. The prebuilt Skia archives use the static runtime (/MT).
-    set_property(TARGET mason_paint mason_paint_objects PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+    set_property(TARGET mason_paint mason_paint_objects mason_ui_abi PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
     target_compile_options(mason_paint_objects PRIVATE /GR- /fp:precise)
+    target_compile_options(mason_ui_abi PRIVATE /GR- /fp:precise)
 else()
-    target_compile_options(mason_paint_objects PRIVATE -fno-rtti -ffp-contract=off)
-    target_link_libraries(mason_paint_objects PRIVATE cenda_warnings)
+    foreach(_library mason_paint_objects mason_ui_abi)
+        target_compile_options(${_library} PRIVATE -fno-rtti -ffp-contract=off)
+        target_link_libraries(${_library} PRIVATE cenda_warnings)
+    endforeach()
 endif()
 if(APPLE)
     target_link_options(mason_paint PRIVATE -Wl,-dead_strip)

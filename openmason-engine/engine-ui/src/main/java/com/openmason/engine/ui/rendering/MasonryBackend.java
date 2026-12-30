@@ -5,10 +5,8 @@ import com.openmason.engine.ui.paint.Typeface;
 
 /**
  * What Masonry draws through: a canvas for the frame in progress plus the shared typeface.
- * Implementations: {@link GpuMasonryBackend} (game window, editor preview FBO) and
- * {@link RasterMasonryBackend} (CPU reference path, headless tests, flicker-free editor
- * upload). Every widget paints through the same {@code MasonryUI} code whichever backend is
- * active, which is what makes their output comparable.
+ * {@link GpuMasonryBackend} paints on a framebuffer; a host already painting hands out its own canvas.
+ * Every widget paints through the same {@code MasonryUI} code whichever backend is active.
  *
  * <p><b>Frames nest.</b> {@link #beginFrame}/{@link #endFrame} pairs may nest (a screen that
  * draws a sub-screen); only the outermost pair opens and flushes the target.

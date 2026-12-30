@@ -75,11 +75,6 @@ public final class Canvas {
         return call(() -> { Mp.ROTATE.invokeExact(s(), degrees); });
     }
 
-    public Canvas concat(Matrix33 m) {
-        MemorySegment.copy(m.mat(), 0, scratch.floats, Mp.F32, 0, 9);
-        return call(() -> { Mp.CONCAT.invokeExact(s(), scratch.floats); });
-    }
-
     public Canvas clipRect(Rect r) {
         return clipRect(r, false);
     }
@@ -96,11 +91,6 @@ public final class Canvas {
         call(() -> { Mp.CLIP_PATH.invokeExact(s(), p.address(), antiAlias ? 1 : 0); });
         Reference.reachabilityFence(p);
         return this;
-    }
-
-    /** True when nothing drawn inside {@code r} could show. */
-    public boolean quickReject(Rect r) {
-        return Mp.integer(() -> (int) Mp.QUICK_REJECT.invokeExact(s(), r.left(), r.top(), r.right(), r.bottom())) != 0;
     }
 
     /** The clip in the current coordinates; empty when everything is clipped away. */
@@ -131,10 +121,6 @@ public final class Canvas {
         return paint(paint, p -> { Mp.DRAW_CIRCLE.invokeExact(s(), cx, cy, radius, p); });
     }
 
-    public Canvas drawLine(float x0, float y0, float x1, float y1, Paint paint) {
-        return paint(paint, p -> { Mp.DRAW_LINE.invokeExact(s(), x0, y0, x1, y1, p); });
-    }
-
     /** Part of the ellipse inside the box, from {@code start} over {@code sweep} degrees (0 = right, clockwise). */
     public Canvas drawArc(float l, float t, float r, float b, float start, float sweep, boolean includeCenter,
                           Paint paint) {
@@ -144,14 +130,6 @@ public final class Canvas {
     public Canvas drawPath(Path path, Paint paint) {
         paint(paint, p -> { Mp.DRAW_PATH.invokeExact(s(), path.address(), p); });
         Reference.reachabilityFence(path);
-        return this;
-    }
-
-    /** One line of text; {@code (x, y)} is the start of its baseline. */
-    public Canvas drawString(String text, float x, float y, Font font, Paint paint) {
-        int length = scratch.text(text);
-        paint(paint, p -> { Mp.DRAW_TEXT.invokeExact(s(), scratch.text, length, x, y, font.address(), p); });
-        Reference.reachabilityFence(font);
         return this;
     }
 
@@ -170,6 +148,18 @@ public final class Canvas {
         paint(paint, p -> { Mp.DRAW_IMAGE.invokeExact(s(), image.address(), from, to, sampling.ordinal(), p); });
         Reference.reachabilityFence(image);
         return this;
+    }
+
+    /**
+     * The {@code src} part of a premultiplied RGBA8 {@code GL_TEXTURE_2D} of the host, stretched over {@code dst} without copying it. The
+     * texture must stay as it is until the frame ends. Draws nothing on a raster surface.
+     *
+     * @param bottomLeft the texture's first row is its lowest one: anything rendered through a GL framebuffer
+     */
+    public Canvas drawTexture(int texture, int width, int height, boolean bottomLeft, Rect src, Rect dst, SamplingMode sampling) {
+        MemorySegment from = scratch.four(0, src.left(), src.top(), src.right(), src.bottom());
+        MemorySegment to = scratch.four(4, dst.left(), dst.top(), dst.right(), dst.bottom());
+        return call(() -> { Mp.DRAW_GL_TEXTURE.invokeExact(s(), texture, width, height, bottomLeft ? 1 : 0, from, to, sampling.ordinal()); });
     }
 
     private MemorySegment rect(RRect r) {

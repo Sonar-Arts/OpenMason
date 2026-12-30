@@ -80,19 +80,6 @@ bool same(const author::Archive& a, const author::Archive& b) {
     return a.assets == b.assets && a.editor == b.editor && a.extra == b.extra && same(a.document.root, b.document.root) && rest(a) == rest(b);
 }
 
-std::string reason(const std::exception& e) {
-    std::string out = e.what();
-    const auto* format = dynamic_cast<const ui::FormatError*>(&e);
-    int shown = 0;
-    for (const ui::Finding& f : format != nullptr ? format->findings.list : std::vector<ui::Finding>()) {
-        if (!f.is_error()) continue;
-        const std::string place = f.entry.empty() ? "" : " " + f.entry + (f.pointer.empty() ? "" : "#" + f.pointer);
-        out += (shown == 0 ? ": ERROR " : "; ERROR ") + f.code + place + ": " + f.message;
-        if (++shown == 5) return out + "; ...";
-    }
-    return out;
-}
-
 std::string first_reason(const ui::FormatError& e) { return e.findings.list.empty() ? e.what() : e.findings.list.front().message; }
 
 author::Manifest new_manifest(std::string document_id, bool is_component, std::string display_name) {

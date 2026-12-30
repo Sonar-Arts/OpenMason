@@ -8,7 +8,6 @@
 #include "include/core/SkColorFilter.h"
 #include "include/core/SkFont.h"
 #include "include/core/SkImage.h"
-#include "include/core/SkImageFilter.h"
 #include "include/core/SkPath.h"
 #include "include/core/SkRefCnt.h"
 #include "include/core/SkShader.h"
@@ -24,10 +23,7 @@
 #include <string>
 #include <utility>
 #include <variant>
-
-struct mp_gl_context {
-    sk_sp<GrDirectContext> context;
-};
+#include <vector>
 
 struct mp_surface {
     int32_t width = 0;
@@ -35,22 +31,29 @@ struct mp_surface {
     // Raster: the bitmap owns the pixels and the canvas draws straight into it (as Skija's Canvas(Bitmap)).
     SkBitmap bitmap;
     std::unique_ptr<SkCanvas> raster_canvas;
-    // GL: a surface wrapping the host's framebuffer.
+    // GL: a surface wrapping the host's framebuffer, and the host's textures drawn in this frame (gl_frame.cpp).
     sk_sp<SkSurface> gpu;
     sk_sp<GrDirectContext> gpu_context;
+    struct Texture {
+        uint32_t name;
+        int32_t width, height, bottom_left;
+        bool operator==(const Texture&) const = default;
+    };
+    std::vector<std::pair<Texture, sk_sp<SkImage>>> textures;
 
     SkCanvas* canvas() { return gpu ? gpu->getCanvas() : raster_canvas.get(); }
 };
 
 struct mp_object {
     std::variant<sk_sp<SkImage>, sk_sp<SkTypeface>, SkFont, SkPath, sk_sp<SkShader>, sk_sp<SkColorFilter>,
-                 sk_sp<SkImageFilter>, sk_sp<SkRuntimeEffect>, sk_sp<skia::textlayout::FontCollection>,
+                 sk_sp<SkRuntimeEffect>, sk_sp<skia::textlayout::FontCollection>,
                  std::shared_ptr<skia::textlayout::Paragraph>> value;
 };
 
 namespace mason::paint {
 
 inline thread_local std::string g_error;
+constexpr int32_t kMaxSide = 16384;
 
 // The Skia value inside an object, or null when it holds something else.
 template <typename T>

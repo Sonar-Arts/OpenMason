@@ -24,14 +24,6 @@
             <version>${project.version}</version>
         </dependency>
 
-        <!-- Skija, tests only: the reference CanvasParityTest holds the Mason canvas (engine.ui.paint) to. -->
-        <dependency>
-            <groupId>io.github.humbleui</groupId>
-            <artifactId>${skija.artifact}</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-
         <!-- JUnit 5 for testing -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -50,14 +42,7 @@
             <artifactId>mockito-core</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- A hidden window for the opt-in GL tests. -->
-        <dependency>
-            <groupId>com.openmason</groupId>
-            <artifactId>openmason-engine-platform</artifactId>
-            <version>${project.version}</version>
-            <scope>test</scope>
-        </dependency>
-        </dependencies>
+    </dependencies>
 
     <build>
         <plugins>

@@ -4,6 +4,7 @@
 
 #include "asset_edits.hpp"
 #include "core/document.hpp"
+#include "ui_host/log.hpp"
 #include "uidoc/tree.hpp"
 
 #include <deque>
@@ -20,8 +21,7 @@ author::Manifest new_manifest(std::string document_id, bool is_component, std::s
 struct Refused : std::runtime_error {
     using std::runtime_error::runtime_error;
 };
-// Why something failed, to show: of a document that cannot be read or written also its errors, the first five.
-std::string reason(const std::exception& e);
+using ui::host::reason;
 std::string first_reason(const ui::FormatError& e);  // only what was found first
 
 // What a command works on: a copy, what is chosen, and what it wrote into the project so far.

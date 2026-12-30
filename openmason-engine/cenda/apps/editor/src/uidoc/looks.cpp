@@ -277,7 +277,7 @@ struct Looks::State {
 
     // A colour, or {color, alpha, stroke, cap, join, aa, image, smooth, radial, tint}, with the objects it refers to.
     struct Ink {
-        mp_paint paint{0xFF000000, 1, 0, MP_PAINT_AA, nullptr, nullptr, nullptr};
+        mp_paint paint{0xFF000000, 1, 0, MP_PAINT_AA, nullptr, nullptr};
         Object shader, filter;
         bool nothing = false;  // its picture is missing
     };

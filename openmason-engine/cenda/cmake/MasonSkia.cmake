@@ -1,6 +1,6 @@
 # The ONE Skia pin of Open Mason (OpenMason #4): the prebuilt static Skia that Skija links.
 #
-# Skija 0.145.0 (the engine's Java binding, root pom skija.version) is built against
+# Skija 0.145.0 (a Java binding of Skia, which the UI was first written with and compared to) is built against
 # HumbleUI/SkiaBuild release m145-f2bc5d570a (Skija script/build.py --skia-release). MasonPaint links the
 # SAME archives, so native painting and the Java raster reference run identical Skia code: that is what
 # makes 0 px parity with the existing goldens possible. Bump both together, never one alone.

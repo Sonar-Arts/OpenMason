@@ -1,8 +1,6 @@
 package com.openmason.engine.ui.data;
 
-import com.openmason.engine.format.omui.UiValue;
 import com.openmason.engine.ui.runtime.Wire;
-import com.openmason.engine.format.omui.ValueType;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -28,19 +26,16 @@ public sealed interface DataType {
     /** The same type, accepting {@code null}. */
     DataType orNull();
 
-    /** @return {@code null} when {@code value} fits, else what is wrong with it (a path-qualified message) */
+    /** @return {@code null} when {@code value} fits, else what is wrong with it (names the member) */
     default String problem(UiValue value) {
-        return problem(value, "");
+        return NativeData.typeProblem(wire(), value);
     }
 
-    String problem(UiValue value, String at);
-
-    /** Wire-like description for messages: {@code number}, {@code {online: bool}}, {@code list<…>}. */
-    String describe();
-
-    /** As it crosses to the native scope: {@code "int?"}, {@code {fields, nullable}} or {@code {item, identity, nullable}}. */
+    /** As it crosses to native code: {@code "int?"}, {@code {fields, nullable}} or {@code {item, identity, nullable}}. */
     default UiValue wire() {
         return switch (this) {
+            case Any a -> UiValue.of("any");
+            case Scalar s -> UiValue.of(s.kind().wire() + (s.nullable() ? "?" : ""));
             case Obj o -> {
                 Map<String, UiValue> types = new LinkedHashMap<>();
                 o.fields().forEach((name, type) -> types.put(name, type.wire()));
@@ -48,13 +43,7 @@ public sealed interface DataType {
             }
             case ListOf l -> Wire.object("item", l.item().wire(), "identity",
                 l.identity() == null ? null : UiValue.of(l.identity()), "nullable", UiValue.of(l.nullable()));
-            default -> UiValue.of(describe());
         };
-    }
-
-    /** Type of a field or item reached by {@code segment} (String field or Integer index), or {@code null}. */
-    default DataType child(Object segment) {
-        return this == ANY ? ANY : null;
     }
 
     static DataType of(ValueType kind) {
@@ -98,23 +87,6 @@ public sealed interface DataType {
         return new ListOf(item, identity, false);
     }
 
-    /** What {@link #wire} wrote. */
-    static DataType read(UiValue wire) {
-        if (wire instanceof UiValue.Str s) {
-            String name = s.value();
-            boolean nullable = name.endsWith("?");
-            return name.equals("any") ? ANY
-                : new Scalar(ValueType.fromWire(nullable ? name.substring(0, name.length() - 1) : name), nullable);
-        }
-        boolean nullable = Wire.flag(Wire.get(wire, "nullable"));
-        if (wire instanceof UiValue.Obj o && o.get("item") != null) {
-            return new ListOf(read(o.get("item")), Wire.text(o.get("identity")), nullable);
-        }
-        Map<String, DataType> fields = new LinkedHashMap<>();
-        Wire.fields(Wire.get(wire, "fields")).forEach((name, type) -> fields.put(name, read(type)));
-        return new Obj(fields, nullable);
-    }
-
     record Scalar(ValueType kind, boolean nullable) implements DataType {
         public Scalar {
             Objects.requireNonNull(kind, "kind");
@@ -127,19 +99,6 @@ public sealed interface DataType {
         public DataType orNull() {
             return new Scalar(kind, true);
         }
-
-        @Override
-        public String problem(UiValue value, String at) {
-            if (value instanceof UiValue.Null) {
-                return nullable ? null : at(at) + "expects " + describe() + ", got null";
-            }
-            return kind.accepts(value) ? null : at(at) + "expects " + describe() + ", got " + value.typeName();
-        }
-
-        @Override
-        public String describe() {
-            return kind.wire() + (nullable ? "?" : "");
-        }
     }
 
     record Obj(Map<String, DataType> fields, boolean nullable) implements DataType {
@@ -151,41 +110,6 @@ public sealed interface DataType {
         public DataType orNull() {
             return new Obj(fields, true);
         }
-
-        @Override
-        public String problem(UiValue value, String at) {
-            if (value instanceof UiValue.Null) {
-                return nullable ? null : at(at) + "expects " + describe() + ", got null";
-            }
-            if (!(value instanceof UiValue.Obj o)) {
-                return at(at) + "expects " + describe() + ", got " + value.typeName();
-            }
-            for (Map.Entry<String, DataType> f : fields.entrySet()) {
-                UiValue v = o.get(f.getKey());
-                String p = f.getValue().problem(v == null ? UiValue.NULL : v, join(at, f.getKey()));
-                if (p != null) {
-                    return p;
-                }
-            }
-            for (String k : o.fields().keySet()) {
-                if (!fields.containsKey(k)) {
-                    return at(join(at, k)) + "is not a field of " + describe();
-                }
-            }
-            return null;
-        }
-
-        @Override
-        public String describe() {
-            StringBuilder sb = new StringBuilder("{");
-            fields.forEach((k, v) -> sb.append(sb.length() > 1 ? ", " : "").append(k).append(": ").append(v.describe()));
-            return sb.append('}').append(nullable ? "?" : "").toString();
-        }
-
-        @Override
-        public DataType child(Object segment) {
-            return segment instanceof String s ? fields.get(s) : null;
-        }
     }
 
     record ListOf(DataType item, String identity, boolean nullable) implements DataType {
@@ -196,44 +120,6 @@ public sealed interface DataType {
         @Override
         public DataType orNull() {
             return new ListOf(item, identity, true);
-        }
-
-        @Override
-        public String problem(UiValue value, String at) {
-            if (value instanceof UiValue.Null) {
-                return nullable ? null : at(at) + "expects " + describe() + ", got null";
-            }
-            if (!(value instanceof UiValue.Arr a)) {
-                return at(at) + "expects " + describe() + ", got " + value.typeName();
-            }
-            List<UiValue> items = a.items();
-            java.util.Set<String> seen = new java.util.HashSet<>();
-            for (int i = 0; i < items.size(); i++) {
-                String p = item.problem(items.get(i), at + "[" + i + "]");
-                if (p != null) {
-                    return p;
-                }
-                if (identity != null) {
-                    String id = identityOf(items.get(i), identity);
-                    if (id == null) {
-                        return at(at + "[" + i + "]") + "has no identity field '" + identity + "'";
-                    }
-                    if (!seen.add(id)) {
-                        return at(at + "[" + i + "]") + "repeats identity " + id;
-                    }
-                }
-            }
-            return null;
-        }
-
-        @Override
-        public String describe() {
-            return "list<" + item.describe() + (identity == null ? "" : " by " + identity) + ">" + (nullable ? "?" : "");
-        }
-
-        @Override
-        public DataType child(Object segment) {
-            return segment instanceof Integer ? item : null;
         }
     }
 
@@ -247,39 +133,5 @@ public sealed interface DataType {
         public DataType orNull() {
             return this;
         }
-
-        @Override
-        public String problem(UiValue value, String at) {
-            return null;
-        }
-
-        @Override
-        public String describe() {
-            return "any";
-        }
-    }
-
-    /**
-     * Identity key of a list item: the {@code identity} field's string or number text, or
-     * {@code null} when absent or not a scalar.
-     */
-    static String identityOf(UiValue item, String identity) {
-        if (!(item instanceof UiValue.Obj o)) {
-            return null;
-        }
-        return switch (o.get(identity)) {
-            case UiValue.Str s -> "s:" + s.value();
-            case UiValue.Num n -> "n:" + n.value();
-            case UiValue.Bool b -> "b:" + b.value();
-            case null, default -> null;
-        };
-    }
-
-    private static String at(String at) {
-        return at.isEmpty() ? "" : at + ": ";
-    }
-
-    private static String join(String at, String field) {
-        return at.isEmpty() ? field : at + "." + field;
     }
 }

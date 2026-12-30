@@ -481,6 +481,8 @@ only the first has the port; the other has no server and says so in the log.
 - **Files** go through `FileWriter`: the open project, the game's resources and `~/.openmason/exports`, nothing else, and the policy of the preferences says when the Save Sheet asks. What closes unsaved work asks too (`confirm`).
 - **Scripts** (`src/script`) are Lua (`run_lua_script`), which is interim, or batches of operations as JSON (`run_model_ops`), which stay. `openmason --script x.lua --out x.omo` runs one without a window. Python is gone; `describe_api {topic: "scripting"}`
   says how to translate one. "Scripting Editor" in Tools has the same library and the same runs.
+- **UI archives on the command line** (`src/uidoc/archive_commands`): `openmason validate | pack | unpack | upgrade | export | import` for `.omui` and `.sbui` files, without a window; one of them alone says what it takes. `unpack` and `pack` are for reviews
+  in Git. What they print, write and return is what the Java `UiArchiveTool` did (`editor_uidoc_archives`). A file by one of these six names opens as `./pack`.
 - **Parity**: `tests/fixtures/editor/agent` holds calls with the Java editor's answers; the `editor_agent_*` tests make them again without a window, in seconds. An answer with a "why" is this editor's own, for a difference below. Never record the others from here. The Java tools are gone; their last source is in the parent of the commit that removed them.
 
 Different from the Java editor's tools:

@@ -14,7 +14,7 @@ set_tests_properties(import PROPERTIES TIMEOUT 120)
 # The UI runtime (OpenMason #5): its objects, no shared library.
 file(GLOB _ui_tests CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/ui_*_test.cpp)
 list(APPEND _ui_tests ${CMAKE_CURRENT_SOURCE_DIR}/lua_host_test.cpp)
-list(FILTER _ui_tests EXCLUDE REGEX "ui_paint_test")  # needs Skia: at the end of this file
+list(FILTER _ui_tests EXCLUDE REGEX "ui_paint_test|ui_looks_test|ui_doc_")  # need Skia: at the end of this file
 foreach(_file IN LISTS _ui_tests)
     get_filename_component(_test ${_file} NAME_WE)
     string(REGEX REPLACE "_test$" "" _test ${_test})
@@ -31,6 +31,8 @@ foreach(_file IN LISTS _ui_tests)
     add_test(NAME ${_test} COMMAND ${_test})
     set_tests_properties(${_test} PROPERTIES TIMEOUT 60)
 endforeach()
+add_test(NAME ui_script_deadlines COMMAND ui_script --deadlines)  # how long a script may take: a busy machine can miss it
+set_tests_properties(ui_script_deadlines PROPERTIES TIMEOUT 60 LABELS data)
 set_tests_properties(ui_author_assets PROPERTIES TIMEOUT 300)  # writes hundreds of small folders, which Windows is slow at
 
 if(CENDA_BUILD_KERNELS)
@@ -323,6 +325,19 @@ if(TARGET mason_paint)
     endif()
 endif()
 
+# The engine's looks (mason/paint.h) against calls recorded with the Java painters they replaced (fixtures/ui/looks.txt).
+if(TARGET mason_paint)
+    add_executable(ui_looks ui_looks_test.cpp)
+    target_link_libraries(ui_looks PRIVATE mason_paint cenda_warnings)
+    target_compile_definitions(ui_looks PRIVATE UI_LOOKS_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/ui/looks.txt"
+            UI_PAINT_FONTS="${CMAKE_SOURCE_DIR}/../engine-ui/src/test/resources/fonts")
+    add_test(NAME ui_looks COMMAND ui_looks)
+    set_tests_properties(ui_looks PROPERTIES TIMEOUT 60)
+    if(WIN32)
+        set_tests_properties(ui_looks PROPERTIES ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:mason_paint>")
+    endif()
+endif()
+
 # The painting half of the UI runtime against pictures of the Java painter (fixtures/ui/paint). It links the library's
 # objects, because it looks behind the C ABI.
 if(TARGET mason_paint)
@@ -339,6 +354,37 @@ if(TARGET mason_paint)
     endif()
     add_test(NAME ui_paint COMMAND ui_paint)
     set_tests_properties(ui_paint PROPERTIES TIMEOUT 120)
+endif()
+
+# Running documents over the C ABI (mason/ui.h, mason/ui_author.h), written with ui_doc_rig.hpp. A new ui_doc_*_test.cpp needs no line
+# here. Its DATA_CASEs run as <name>_data with the label "data": never on CI, only with `ctest --preset release-data`. (The first
+# DATA_CASE of a file shows after the next configure.)
+if(TARGET mason_paint)
+    add_library(ui_doc_rig OBJECT ui_doc_rig.cpp)
+    target_link_libraries(ui_doc_rig PRIVATE mason_paint mason_ui cenda_warnings)  # mason_ui: values, lists, UTF-16
+    target_include_directories(ui_doc_rig PRIVATE $<TARGET_PROPERTY:mason_ui_author,INTERFACE_INCLUDE_DIRECTORIES> ${CMAKE_SOURCE_DIR}/native/common)
+    target_compile_definitions(ui_doc_rig PRIVATE UI_TEST_RESOURCES="${CMAKE_SOURCE_DIR}/../engine-ui/src/test/resources")
+    set_target_properties(ui_doc_rig PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreaded)
+    file(GLOB _ui_doc_tests CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/ui_doc_*_test.cpp)
+    foreach(_file IN LISTS _ui_doc_tests)
+        get_filename_component(_test ${_file} NAME_WE)
+        string(REGEX REPLACE "_test$" "" _test ${_test})
+        add_executable(${_test} ${_file})
+        target_link_libraries(${_test} PRIVATE ui_doc_rig mason_paint mason_ui cenda_warnings)
+        set_target_properties(${_test} PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreaded)
+        add_test(NAME ${_test} COMMAND ${_test})
+        set_tests_properties(${_test} PROPERTIES TIMEOUT 60)
+        set(_names ${_test})
+        file(STRINGS ${_file} _data REGEX "^DATA_CASE\\(")
+        if(_data)
+            add_test(NAME ${_test}_data COMMAND ${_test} --data)
+            set_tests_properties(${_test}_data PROPERTIES TIMEOUT 600 LABELS data)
+            list(APPEND _names ${_test}_data)
+        endif()
+        if(WIN32)
+            set_tests_properties(${_names} PROPERTIES ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:mason_paint>")
+        endif()
+    endforeach()
 endif()
 
 # The C++ editor without its window (apps/editor, OpenMason #7). Its plugins: fixtures/editor/plugins; the game files it

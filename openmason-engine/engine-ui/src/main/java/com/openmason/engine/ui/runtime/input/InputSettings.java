@@ -26,14 +26,4 @@ public record InputSettings(double doubleClickTime, float doubleClickDistance, f
         return new InputSettings(doubleClickTime, doubleClickDistance, dragThreshold, wheelStep, seconds,
             controllerRepeatDelay, controllerRepeatInterval, caretBlinkInterval);
     }
-
-    public InputSettings withControllerRepeat(double delay, double interval) {
-        return new InputSettings(doubleClickTime, doubleClickDistance, dragThreshold, wheelStep, tooltipDelay, delay,
-            interval, caretBlinkInterval);
-    }
-
-    public InputSettings withWheelStep(float step) {
-        return new InputSettings(doubleClickTime, doubleClickDistance, dragThreshold, step, tooltipDelay,
-            controllerRepeatDelay, controllerRepeatInterval, caretBlinkInterval);
-    }
 }

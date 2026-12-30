@@ -1,14 +1,12 @@
 package com.openmason.engine.ui.data;
 
-import com.openmason.engine.format.omui.UiValue;
 
 import java.util.Objects;
 
 /**
- * How a two-way bound root is edited (#289). Edits never write the source directly: they are
- * staged in the scope's {@link EditSession} draft, each checked by {@link #validator}, and only
- * {@link EditSession#apply} sends the drafted root to {@link #commitAction} (parameters
- * {@code {value: <root>}}), whose handler validates again and saves. Cancel drops the draft.
+ * How a two-way bound root is edited (#289). Edits never write the source directly: a document stages them in its
+ * draft, each checked by {@link #validator}, and only applying them sends the drafted root to {@link #commitAction}
+ * (parameters {@code {value: <root>}}), whose handler validates again and saves. Cancelling drops the draft.
  *
  * @param commitAction id of the action that applies a drafted root
  * @param validator    per-edit check, {@code null} accepts anything the schema accepts

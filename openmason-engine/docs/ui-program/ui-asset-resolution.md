@@ -3,8 +3,8 @@
 How the dependency rows of the [wire contract](omui-sbui-wire-contract.md) (§5.6, §7.1) turn into bytes, in the
 editor and in the game. The rules are native: `openmason-engine/cenda/native/ui_author/src/` `assets`, `asset_edits`,
 `export_plan`, `live_index` ([ui-author-native.md](ui-author-native.md)); test `ui_author_assets` (what the Java code
-before it answered, replayed). Java (`engine-ui`, `com.openmason.engine.ui.assets`) has the data records, the sources a
-host implements, and calls; its tests are in system `ui-program`.
+before it answered, replayed). What a running document uses of it is `native/ui_host` ([ui-native.md](ui-native.md) section 6;
+test `ui_doc_import`). Java only reads the game's files (`UiContent`).
 
 ## 1. Identity
 
@@ -29,27 +29,25 @@ never identities:
 
 ## 2. Sources
 
-| Source | Class | Origin | Reads hints | Serves |
+| Source | `assets.hpp` | Origin | Reads hints | Serves |
 | --- | --- | --- | --- | --- |
-| Open Mason project | `ProjectAssetSource` | `PROJECT` | yes, first | shared rows (editor) |
-| Packaged resources | `MountedAssetSource.packaged(prefix, opener)` | `PACKAGED` | no | shared rows without a pack |
-| Resource pack | `MountedAssetSource.pack(id, opener)` | `PACK` | no | only rows whose `pack` is this id |
+| Open Mason project | `Project::source()` | `PROJECT` | yes, first | shared rows (editor) |
+| Packaged resources | `mounted_source(none, prefix, ...)` | `PACKAGED` | no | shared rows without a pack |
+| Resource pack | `mounted_source(pack, ...)` | `PACK` | no | only rows whose `pack` is this id |
 
 Paths are contained twice: lexically (`path_problem`, no `..`, absolute or drive paths) and on disk —
 `ProjectFolder` resolves the deepest existing part of a path through symbolic links and refuses anything whose real
 location leaves the project's real root (a symlinked folder inside the project cannot be used to read or write
 elsewhere; a dangling link is refused).
 
-Packaged resources are opened by the module that owns them (`ResourceOpener.streams(Class::getResourceAsStream)`),
-because JPMS hides another module's resources from the engine. Packs are directories or ZIPs
-(`ResourceOpener.directory`, `ResourceOpener.zip`, read under the archive limits).
+Packaged resources are opened by the module that owns them (`UiContent.Opener`), because JPMS hides another module's
+resources from the engine. No game mounts packs yet.
 
 Hosts:
 - **Open Mason**: `ProjectLayout.uiAssetSource(projectRoot)` (convention folder `UI/`), then any packaged sources.
-- **Stonebreak**: `GameUiAssets.sources(packs)`: the classpath root `ui/shared/`, then the declared packs in pack-id
-  order. No Open Mason workspace is consulted.
+- **Stonebreak**: `GameUiAssets.CONTENT`: the classpath root `ui/content/UI/`. No Open Mason workspace is consulted.
 
-## 3. Precedence and ownership (`AssetResolver`)
+## 3. Precedence and ownership (`Resolver`)
 
 1. An **embedded** row is owned by its archive. It is read only from the entry it names and must match its hash
    (`HASH_MISMATCH` error otherwise). A project or runtime resource with the same id never replaces it.
@@ -62,18 +60,18 @@ Hosts:
    `DEPENDENCY_CYCLE`. Without a fallback it is left out with a warning. A missing **required** row is a
    `MISSING_ENTRY` error naming the sources consulted.
 
-The editor resolves OMUI rows (`forDocument`); the game resolves the SBUI table (`forExport`), never the embedded
+The editor resolves OMUI rows; the game resolves the SBUI table, never the embedded
 OMUI's own table.
 
-**Runtime lookups** (`ResolvedUiAssets`) follow the same rules, fallbacks included (`resolveWithFallback`; the strict
-`resolveOne` is for tools that must not substitute). An id resolves in the document's table first; a reference made
-inside a component (`UiPaintHost.image(element, ref)`, keyed by the element's `componentId`) then tries that
+**Runtime lookups** (`native/ui_host/assets_in_use`) follow the same rules, fallbacks included (`resolve`; the strict
+`resolve_one` is for tools that must not substitute). An id resolves in the document's table first; a reference made
+inside a component (keyed by the component of the element) then tries that
 component's own table before other components' tables, so two components embedding different snapshots under one id
-each draw their own bytes. Every problem met is logged once and kept: `diagnostics()` (resolution findings, then
+each draw their own bytes. Every problem met is logged once and kept: `findings()` (resolution findings, then
 sprite findings). `check()` resolves the whole root table up front; an error there means a required asset is missing,
 unreadable or corrupt, and a host should refuse the screen rather than draw blanks.
 
-`AssetResolver.candidates(id)` lists every eligible source holding an id; the export planner reports lower sources
+`Resolver::candidates(id)` lists every eligible source holding an id; the export planner reports lower sources
 with different bytes as `ASSET_SHADOWED`.
 
 ## 4. Editing commands (`ui.assets.edit`)
@@ -181,19 +179,16 @@ host lacks is a warning. The editor previews with its own profile and fixture da
   `track(doc, project)` records the document's dependency ids and, for each shared row, its hint and every convention
   path, whether or not the asset currently exists. `file_changed(path)` and `asset_changed(id)` answer the documents to
   refresh, those reached through components (texture → component → screen) included.
-- **Texture release.** Superseded texture revisions (`ResolvedUiAssets.forget`) go through
-  `MTextureCache.release(key)`: dropped from the cache at once and closed after a grace of
-  `RELEASE_GRACE_NANOS` (500 ms) by `drainReleases()` (also run opportunistically by lookups), so memory comes back
-  deterministically rather than when the GC runs, and a frame already holding the image never meets a closed one. A
-  closed `MTexture` answers `image() == null`, so a stale holder draws nothing rather than crashing.
+- **Pictures** are decoded once per content for as long as somebody has them: an open document, or in a game the
+  imported document its screens were opened from. A version nobody draws any more is freed with its document.
 
 ## 8. Not in this layer yet
 
 - (Done in #293/#294: the editor UI calls these classes — the UI Assets panel, the export dialog, texture and
   sprite authoring. A shared row whose file changed since it was recorded is badged `changed` and can be
   re-recorded with Accept Current Version, a relink to the same file.)
-- Preview rendering of resolved assets (#286) goes through `ResolvedUiAssets` + `MTextureCache`, refreshed by the
-  editor's file polling and Texture Editor saves (`refresh()`), not through `LiveIndex`.
-- The `UiArchiveTool export` command still performs a plain shared export without resolving a project.
+- Previews look for changed assets themselves (`AssetsInUse::refresh`, after file polling and Texture Editor saves), not
+  through `LiveIndex`.
+- The command `openmason export` still performs a plain shared export without resolving a project.
 - `SbuiExporter.collectedEntry` uses the hint's last extension (`.json` for `x.uss.json`). The OMUI embed naming uses
   the kind extension. Both are deterministic, and the runtime reads entries by the name the table records.

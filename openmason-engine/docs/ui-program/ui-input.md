@@ -9,7 +9,7 @@ One interaction model for every Stonebreak UI document. It is built on the runti
 | Runtime | native: `cenda/native/ui`, `cenda/native/paint` ([ui-native.md](ui-native.md) section 4); class names below that are not in the Java facade name rules of it |
 | Java facade | `openmason-engine/engine-ui/.../ui/runtime/{input,access}`, `ui/l10n` |
 | Game host | `com.stonebreak.ui.runtime.GameUiInput` (+ `GamepadUiSource`), called first by `input/MenuInputRouter` |
-| Editor host | `cenda/apps/editor` `src/uidoc/stage.hpp` (`PreviewInput`) and `src/app/key_tap` |
+| Editor host | `cenda/apps/editor` `src/uidoc/stage.hpp` and `src/app/key_tap` |
 
 `UiDocumentView.input()` is the document's `UiInputRouter`. Hosts feed it raw input and fall through to gameplay
 or editor shortcuts only when it reports the input **unconsumed**.
@@ -20,7 +20,7 @@ or editor shortcuts only when it reports the input **unconsumed**.
 | --- | --- | --- |
 | pixel | device (framebuffer) pixels of the document's viewport | layout, painting, hit tests, the router |
 | UI | logical pixels, `pixel / (uiScale × pixelRatio)` | documents, scripts (`PointerEvent.logicalX`) |
-| editor | screen points of the preview image | the tool; `PreviewMapping` converts (zoom is a view transform) |
+| editor | screen points of the preview image | the tool (zoom is a view transform) |
 
 An element's local space is the inverse of `UiCoordinates.elementTransform` (today: its placed rect origin, which
 already includes ancestor scroll offsets and `translate-x/y`). `UiTransform` is a full 2D affine with an exact
@@ -66,7 +66,7 @@ preview input stays within the displayed canvas.
 ### Pointer
 
 - Hit testing walks the same order painting uses, so nested clips, scroll offsets,
-  overlays and translation hit exactly what is drawn (`PointerRoutingTest`).
+  overlays and translation hit exactly what is drawn (ctest `ui_doc_pointer`).
 - **Collapsed, `visibility: hidden` and `picking-mode: ignore`** elements never receive pointer events.
 - **Disabled** elements (and their subtrees) receive nothing, but a hit on one is still consumed: it blocks what lies
   below it, like a disabled button in a menu blocks the world.
@@ -235,7 +235,7 @@ moves to another element. Painted last, above every layer, with
 3. **Drop**: releasing the drag button sends `DRAG_DROP` to the accepting element; preventing it rejects the drop.
 4. **End**: exactly one `DRAG_END` per drag, to the source, or to the document root if the source was removed.
 
-**Guarantees** (`DragDropTest`):
+**Guarantees** (ctest `ui_doc_pointer`):
 - A cancelled drag never drops, including when a handler cancels it mid-negotiation.
 - A drop handler that throws counts as a rejected drop: the source keeps its payload.
 - `DRAG_DROP` reaches at most one element.
@@ -343,7 +343,7 @@ emoji travel as `[name]` tokens) reproduces `ChatInputHandler` exactly over rand
 ## 9. Accessibility metadata
 
 These props are on every widget (`ui-input` feature). They are ordinary props, so overrides and bindings reach them,
-and they survive OMUI save and SBUI export byte for byte (`AccessibilityMetadataTest`).
+and they survive OMUI save and SBUI export byte for byte (ctest `ui_doc_format_parts`).
 
 | Prop | Meaning |
 | --- | --- |
@@ -367,7 +367,7 @@ reader.
 
 ## 10. Capabilities and the migration gate
 
-`UiInputGate` derives what a document needs and blocks it when the host lacks any of it, so a missing feature
+`UiInputGate` (native: `ui/src/input_gate.cpp`) derives what a document needs and blocks it when the host lacks any of it, so a missing feature
 **blocks the screen's migration instead of silently degrading it**. `GameUiDocuments.requireInputGate` throws,
 reports `INPUT_GATE_BLOCKED`, and the legacy screen stays. A document needs:
 - for a `TextField`: keyboard, text, clipboard, and, unless its filter is ASCII-range, supplementary-plane text and
@@ -461,19 +461,14 @@ A reader that predates them refuses the document instead of dropping focus order
 
 | Test | Covers |
 | --- | --- |
-| `EventDispatchTest` | phases and order, non-bubbling, stop/immediate/prevent, throwing handlers, handlers added or elements removed mid-dispatch |
-| `PointerRoutingTest` | enter/leave chains, consumption, disabled blocking, hidden/collapsed/ignore pass-through, clip and scroll hit regions, nested wheel scrolling, scrollbar drag, capture, off-canvas input, click counts, local coordinates through scroll + translate |
-| `FocusNavigationTest` | tab order and `tabIndex`, spatial and explicit navigation, groups, focus-visible, submit, focus loss on disable/collapse/hide/remove, recycle, live reload, scroll-into-view, focusable defaults, recycle batches move focus once |
-| `GridNavigationTest` | #326: arrows walk a 200-item virtualized 9-column grid past the window up and down in one column (one line of scroll per press, focus on the slot showing its item, still focus-visible) and left/right on a scrolled line without wrap; a plain grid keeps its column between touching cells |
-| `ModalPopupTest` | modal trapping, blocking and restoration (nested, removed), cancel bubbling, popup outside-press/Escape/anchor dismissal, prevent, show again, focus loss, popups above modals |
-| `KeyRoutingTest` | fall-through, release/repeat pairing, stale keys across a screen switch, navigation repeats and confirm does not (keyboard and controller), a modal prompt outranks a command window and consumes every key (the Focus battle precedence fixtures), handler precedence, remapping, focus-loss forgetting |
-| `DragDropTest` | drop, wiggle-is-click, reject, every cancellation (exactly one end, no stale drop, no item lost), Escape consumption, enter/leave, controller-started drags |
-| `TextFieldRoutingTest` | typing, Space, word deletion, emoji/ZWJ/combining marks, commit/invalid/revert, blur commit, filters and lengths on paste, password clipboard refusal, IME, multi-line, navigation out, click/double-click/drag selection, read-only, external writes, reduced motion |
+| ctest `ui_doc_events` | phases and order, non-bubbling, stop/immediate/prevent, throwing handlers, handlers added or elements removed mid-dispatch |
+| ctest `ui_doc_pointer` | enter/leave chains, consumption, disabled blocking, hidden/collapsed/ignore pass-through, clip and scroll hit regions, nested wheel scrolling, scrollbar drag, capture, off-canvas input, click counts, local coordinates through scroll + translate; drop, wiggle-is-click, reject, every cancellation (exactly one end, no stale drop, no item lost), Escape consumption, enter/leave, controller-started drags |
+| ctest `ui_doc_keys` | tab order and `tabIndex`, spatial and explicit navigation, groups, focus-visible, submit, focus loss on disable/collapse/hide/remove, recycle, live reload, scroll-into-view, focusable defaults, recycle batches move focus once; modal trapping, blocking and restoration (nested, removed), cancel bubbling, popup outside-press/Escape/anchor dismissal, prevent, show again, focus loss, popups above modals; fall-through, release/repeat pairing, stale keys across a screen switch, navigation repeats and confirm does not (keyboard and controller), a modal prompt outranks a command window and consumes every key (the Focus battle precedence fixtures), handler precedence, remapping, focus-loss forgetting |
+| ctest `ui_doc_lists` | #326: arrows walk a 200-item virtualized 9-column grid past the window up and down in one column (one line of scroll per press, focus on the slot showing its item, still focus-visible) and left/right on a scrolled line without wrap; a plain grid keeps its column between touching cells |
+| ctest `ui_doc_text_fields` | typing, Space, word deletion, emoji/ZWJ/combining marks, commit/invalid/revert, blur commit, filters and lengths on paste, password clipboard refusal, IME, multi-line, navigation out, click/double-click/drag selection, read-only, external writes, reduced motion |
 | `TextEditModelTest`, `TextBoundariesTest`, `TextDirectionTest` | the editing model and Unicode boundaries |
-| `cenda/tests/ui_text_test.cpp`, `LocalizedTextTest` | localization, and labels re-measuring on a locale or text-scale change |
-| `AccessibilityMetadataTest` | feature gating, OMUI/SBUI round trips, the semantic tree |
-| `ReviewRegressionTest` | release pairing with world presses and pre-modal keys, focus and hover tooltips, prevented submenu dismissal, drag cancelled by its own handler, throwing drop handlers, caret stability, live reload of a focused field and mid-press, binding typos |
-| `ActionMapTest`, `CoordinatesTest`, `UiInputGateTest` | bindings and hints, coordinate spaces and inversion, the gate (fallback fonts per field and per locale) |
-| `InputHardeningTest` | AltGr typing and layout-translated shortcuts, what a focused field keeps (modifiers, keypad) and lets through (F-keys), a world right press released during a text capture, per-button click counts, held buttons and modifiers on moves, controller drags moved by focus and dropped with Submit, `isCurrent()` for late drop replies, drags across a slot rebuilt under its key, a modal in a lower document under a non-modal one, the locale monitor |
-| `InputReplayTest` | headless replay (`ui/input/replay/settings.replay`) through the game path and the preview path at UI scale 1.25: identical traces, equal to the committed `settings.trace` (regenerate with `-Dui.replay.write=true`) |
+| `cenda/tests/ui_text_test.cpp`, ctest `ui_doc_text_fields` | localization, and labels re-measuring on a locale or text-scale change |
+| ctest `ui_doc_format_parts` | feature gating, OMUI/SBUI round trips, the semantic tree |
+| ctest `ui_doc_input_regressions` | release pairing with world presses and pre-modal keys, focus and hover tooltips, prevented submenu dismissal, drag cancelled by its own handler, throwing drop handlers, caret stability, live reload of a focused field and mid-press, binding typos; AltGr typing and layout-translated shortcuts, what a focused field keeps (modifiers, keypad) and lets through (F-keys), a world right press released during a text capture, per-button click counts, held buttons and modifiers on moves, controller drags moved by focus and dropped with Submit, `isCurrent()` for late drop replies, drags across a slot rebuilt under its key, a modal in a lower document under a non-modal one, the locale monitor; headless replay (`ui/input/replay/settings.replay`) through the game path and the preview path at UI scale 1.25: identical traces, equal to the committed `settings.trace` |
+| `UiActionMapTest`, `CoordinatesTest`, ctest `ui_input_gate` | bindings and hints, coordinate spaces and inversion, the gate (fallback fonts per field and per locale) |
 | `GameUiInputTest`, `ChatTextRulesTest`, `SettingsPersistenceTest` (game) | document stacking, captured cursor, cancellation, settings, the game's gate; chat parity; persisted preferences |

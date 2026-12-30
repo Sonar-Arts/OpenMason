@@ -6,9 +6,9 @@ validation and the same lifetime rules.
 
 | Part | Where |
 | --- | --- |
-| Host contract (data, actions, scopes, edits, fixtures) | `openmason-engine/engine-ui/src/main/java/com/openmason/engine/ui/data` |
-| Runtime | native: `cenda/native/ui`, `cenda/native/paint` ([ui-native.md](ui-native.md) section 4); class names below that are not in the Java facade name rules of it |
-| Java facade, activation gate | `openmason-engine/engine-ui/.../ui/runtime/binding`; `ui/data/UiScope` answers the native scope |
+| The host: roots, actions, queue, posts, epochs, description | native: `cenda/native/ui/src/host_data.*` (`HostData`, `HostSource`), C ABI `mason/ui_data.h` (`mud_*`) |
+| A document's side: scopes, drafts, calls, bindings, lists | native: `cenda/native/ui/src/{data,binding}.*` (`Scope`, `Draft`, `ActionCall`, `Watch`, `Binder`) |
+| What a game writes against in Java | `openmason-engine/engine-ui/src/main/java/com/openmason/engine/ui/data`: `UiHost`, `DataCell`, `DataCollection`, `DataType`, `ActionSpec`, ... It keeps the handlers, edit validators and posted tasks, and nothing of the data. Names below that are not in it (`UiScope`, `EditSession`, `UiBinder`, ...) stand for the native rules |
 | Game host | `com.stonebreak.ui.runtime.GameUiHost` (+ `GameUiDocuments.openBound/bind/activationGate`) |
 | Editor host | `cenda/apps/editor` `src/uidoc/{stage,fixtures}`; for the `ui_*` tools `systems/uiEditor/view/DesignerRuntime` on `FixtureHost` |
 
@@ -16,12 +16,16 @@ validation and the same lifetime rules.
 
 A `UiHost` holds three things:
 
-- a `DataRegistry` of **data roots**: the first segment of an absolute path (`session` in `session.online`);
-- an `ActionRegistry` of **actions**;
-- a `UiThreadQueue`, drained once per frame on the UI thread.
+- **data roots** (`data()`): the first segment of an absolute path (`session` in `session.online`);
+- **actions** (`actions()`);
+- a **queue** (`queue()`) of tasks and posted data in one order, drained once per frame on the UI thread.
 
-Each root and each action belongs to a versioned `HostContract` (`stonebreak:session` v1). `UiHost.profile()` builds
-the `UiHostProfile` that the format's requirement check uses. Nothing is reached by reflection: a document can only
+A document connects with `mui_call "bind_host"`, given the host's address. From then on a change goes from the source straight
+into every document that watches it, in the order they began to, while the call that made it is still running. The bytes of the last
+value again cost a comparison and nothing else.
+
+Each root and each action belongs to a versioned `HostContract` (`stonebreak:session` v1); the activation gate (section 6) reads
+them from the host. Nothing is reached by reflection: a document can only
 touch what was registered.
 
 ### Data
@@ -29,10 +33,10 @@ touch what was registered.
 | Type | Use |
 | --- | --- |
 | `DataType` | Schema: `Scalar` (format `ValueType`), `Obj` (named fields), `ListOf` (items + identity field), `ANY`; `orNull()`. `problem(value)` names the failing member (`players[0].ping: expects int, got number`). |
-| `DataPath` | Parsed wire path: `session.players[1].name`, `.count`, `.`. `evaluate`, `typeFrom`, `with`. |
+| Data path | `session.players[1].name`, `.count`, `.` (`DataPath` in C++; in Java only the text a validator is given). |
 | `DataState` | `Ready(value)`, `LOADING`, `MISSING`, `Failed(message)`. A ready `null` is a value that says "nothing". |
 | `DataCell` | The standard source: one typed snapshot. `set` validates (a mismatch is a host bug and throws) and notifies only on real change. `post` is the thread-safe form; posts coalesce, so a producer that changes every tick costs one UI update per frame. |
-| `DataCollection` | A list with item identity. Edits notify incremental `ListChange`s (`Inserted`, `Removed`, `Updated`, `Moved`, `Reset`). `setAll` diffs the new snapshot by identity (`ListDiff`). `post(items)` is the thread-safe form: the snapshot is copied, coalesced and diffed at the drain like `setAll`. |
+| `DataCollection` | A list with item identity. Edits reach documents as single changes (insert, remove, update, move). `setAll` diffs the new snapshot by identity (`diff_lists`). `post(items)` is the thread-safe form: the snapshot is copied, coalesced and diffed at the drain like `setAll`. |
 
 Sources are confined to the UI thread. Nothing polls a source every frame: UI reads the state once, then reacts to
 notifications.
@@ -48,7 +52,7 @@ mismatch is logged and turns the source `Failed`, so bound elements show the fai
 A server tick or network handler never gets an exception for a host bug.
 
 **Bounded drain.** Tasks posted by a drained task (an async completion settling on the UI thread) run in the same
-drain, for up to `UiThreadQueue.MAX_ROUNDS` (8) rounds; a task that keeps re-posting itself continues next frame
+drain, for up to `HostData::kDrainRounds` (8) rounds; a task that keeps re-posting itself continues next frame
 instead of livelocking it.
 
 ### Actions
@@ -74,8 +78,7 @@ result.
 
 **Versions.** A document declares each contract at a version (`hostApis`). An action whose `since` is newer than the
 declared version is `CAPABILITY_MISSING`: the document was authored against a contract that did not have it, and
-must declare the newer version (`UiHost.openScopeAt(documentId, versions, problems)`; `UiBinder.open` passes the
-manifest's versions; `openScope(documentId, ids, problems)` leaves versions unchecked).
+must declare the newer version. `bind_host` takes the versions from the document's manifest.
 
 **Data roots are gated too (#327).** A document observes only the roots whose contract it lists in `hostApis`,
 whoever asks: in its scope an undeclared root reads as `FAILED` (`CAPABILITY_MISSING: ...`), `typeOf` is `null`,
@@ -84,7 +87,7 @@ Callers that can fail loudly check first: Lua `ui.read`/`ui.watch` (and graphs, 
 `UiScope.requireDeclared(path, site)`, which throws `UiActionException` `CAPABILITY_MISSING` naming the root's contract
 and the call site, so the script errors at its line; the binder reports a `CAPABILITY_MISSING` element diagnostic and
 the target keeps its authored value. A root the host lacks is not a capability problem; it reads as `MISSING`. A
-`null` declaration (`openScope(id, null, ...)`, host-side code and tests) is unchecked. Without the gate, an untrusted
+scope without a declaration (tests) is unchecked. Without the gate, an untrusted
 SBUI could bind an undeclared root and read the bound element's text back from Lua.
 
 **Authority.** The handler is where the game validates its rules, exactly as the legacy screen code did. The pause
@@ -140,9 +143,8 @@ pending call is cancelled as usual. A handler that closed its screen and returne
 soon as it returns, and its late completion is stale. (The Lua runtime defers its own close until the outermost call
 returns, and the game host closes screens at frame end, so no host frees a document underneath a running handler.)
 
-**Epoch hooks.** `UiHost.onEpoch(reason -> ...)` runs after every `advanceEpoch`, once pending calls are cancelled.
-Hosts reset per-world data there (an open furnace, the inventory), so the next world's screens never show the last
-world's values.
+**Per-world data.** A host resets it right after `advanceEpoch` returned (an open furnace, the inventory), when the pending
+calls are cancelled, so the next world's screens never show the last world's values.
 
 `scope.read(path)` and `scope.watch(path, listener)` are draft-aware. A scope opens one source subscription per root
 and fans it out to its watches. `subscriptionCount()` is 0 after close.
@@ -310,13 +312,13 @@ items with `prop:items`.
 
 | Finding | Severity |
 | --- | --- |
-| manifest needs an `uiApi`, layout semantics, feature, host API or provider the host lacks (`UiHostProfile.check`) | error; warning for an `optional` host API |
+| manifest needs an `uiApi`, layout semantics, feature, host API or provider the host lacks (`check_host`) | error; warning for an `optional` host API |
 | an absolute path (dataSource or binding, in the document or any component) names a root the host lacks: `UNKNOWN_DATA_SOURCE` | error |
 | a root's contract is missing from the manifest's `hostApis`: `UNDECLARED_HOST_API` | error: the scope would refuse the document that root (#327) |
 
-An export is checked against its manifest's requirement union. `GameUiDocuments.openBound(sbui, ...)` refuses before
-instantiating anything, so the legacy screen stays. It also refuses (C9) when a required dependency does not resolve
-or the export does not fit the host profile (`HostCompatibility`, `ResolvedUiAssets.check()`), and when the
+An export is checked against its manifest's requirement union. `GameUiDocuments.openBound(document, ...)` refuses before
+instantiating anything (`refuse` in `native/ui_host`). It also refuses (C9) when a required dependency does not resolve
+or the export does not fit the host profile (`check_host`, `AssetsInUse::check`), and when the
 document's input gate fails (`requireInputGate`). Shipped screens open through it via the game's document screen host
 (`ui.runtime.screens.DocumentScreenHost`; see [ui-runtime.md](ui-runtime.md) §11).
 
@@ -350,7 +352,7 @@ right-drag distribution, double-click gather, shift transfer, crafting and the f
 code the mouse runs, and the furnace's slot snapshots reach the server through `FurnaceController`'s per-frame sync
 (#320 pre-echo rules) as before. Settings live effects are shared the same way (`settingsMenu.managers.SettingsEffects`).
 
-**Declared profile.** `GameUiHost.declaredProfile()` (and `declaration()`) builds the host with every contract, action,
+**Declared profile.** `GameUiHost.declaration()` builds the host with every contract, action,
 data type and draw provider (`GameUiHost.PROVIDERS`) and no game behind it, so the editor checks exports and fixtures
 against the real game host headless. The canonical preview fixture `ui/fixtures/game-host.fixture.json`
 (`GameUiHost.FIXTURE_RESOURCE`) covers every root and action; `GameHostFixtureParityTest` keeps it compatible.
@@ -393,18 +395,15 @@ The preview drains the fixture queue once per frame.
 
 | Test | Covers |
 | --- | --- |
-| `DataContractTest` | schemas, paths, cells (notify on change, coalesced posts), collections, randomized identity-diff replay |
-| `DataRootGateTest`, `ScriptDataGateTest` | #327: undeclared roots read as failed, never subscribe, cannot be staged, leak no schema; `requireDeclared` names contract and call site; Lua `ui.read`/`ui.watch` refused on a game-like host and on `FixtureHost` (`GameUiHostTest`, `GameHostFixtureParityTest` cover the game host and its fixture) |
-| `UiScopeTest` | parameter mismatch with document/node, unknown action, undeclared capability, async results on the UI thread, result mismatch, reentrancy, completion after close / reload / epoch change, failing callbacks and cancel hooks during close, watch release |
-| `EditSessionTest` | validation, per-scope drafts, apply, failed apply, cancel, read-only roots |
-| `FixtureHostTest` | shorthand fixtures, deterministic action responses and held calls, editable roots, collections |
-| `UiBinderTest` | pause online state from notifications; preview fixture vs game-style host give identical trees; furnace progress (width + localized percent) from a posted cell; inheritance (nested sources, absolute paths, live component params, slot content); null/loading/failed/missing fallbacks; type and converter diagnostics; `once`; `to-target` ownership; scripts/graphs/bindings on one contract; close releases everything and rejects late results; reload rebinding; runtime insert/remove; single binder |
-| `ListBindingTest` | slot-template rows (component instances) through insert/move/update/remove/reset with row identity and selection retention; plain lists diffed by `itemKey`; click selection; virtualized recycling (same elements, rebound items, stable listeners, selection by identity); missing template |
-| `TwoWayBindingTest` | keystrokes stay local, commit stages, nothing saves before apply; invalid commit (`:invalid`), cancel restores; close drops edits |
-| `UiDataHardeningTest` | a UI-thread set supersedes a pending post; invalid posts fail the source instead of throwing into producers; coalesced, identity-diffed collection posts; confinement after the first drain; bounded drains; a handler closing its own screen or leaving the world succeeds; async handler that closed its screen is cancelled; only cancellable handlers are told; actions newer than the declared contract version; epoch hooks |
-| `EditSessionRebaseTest` | source changes show through untouched members and survive apply; `changed` paths; conflicts and per-member cancel; staging back to committed; edits staged during a commit stay |
-| `BindingHardeningTest` | `to-source` rollback; throwing back-converters; rows and virtual rows a script removed; recycled rows drop local edits, animation state (transitions, held/interrupted tweens, component state machines; #325) and report focus replacements; grid layout and line virtualization |
-| `UiActivationTest` | pause menu on complete/partial hosts (optional vs required), SBUI union, unknown roots and undeclared contracts with pointers, fixture host stands in |
+| ctest `ui_host_data` | the host against a recording of the Java `UiHost` it was ported from: random operations on cells, collections, documents, actions, edits, posts and drains, with every answer, exception, log line and what the documents heard (`ui_host_data <file>` replays a larger one); posts from several threads; lifetimes |
+| ctest `ui_data` | scopes, drafts, calls, bindings and lists against a recording of the Java runtime |
+| `HostDataBindingTest` | what Java adds to it: handshake, values both ways, exceptions, threads, `describe()` |
+| ctest `ui_host_data`, ctest `ui_data`, ctest `ui_doc_script_rules` | #327: undeclared roots read as failed, never subscribe, cannot be staged, leak no schema; `requireDeclared` names contract and call site; Lua `ui.read`/`ui.watch` refused on a game-like host and on `FixtureHost` (`GameUiHostTest`, `GameHostFixtureParityTest` cover the game host and its fixture) |
+| ctest `ui_host_data`, ctest `ui_data` | parameter mismatch with document/node, unknown action, undeclared capability, async results on the UI thread, result mismatch, reentrancy, completion after close / reload / epoch change, failing callbacks and cancel hooks during close, watch release; validation, per-scope drafts, apply, failed apply, cancel, read-only roots; source changes show through untouched members and survive apply; `changed` paths; conflicts and per-member cancel; staging back to committed; edits staged during a commit stay |
+| ctest `ui_author_checks`, ctest `editor_uidoc_screen` | shorthand fixtures, deterministic action responses and held calls, editable roots, collections |
+| ctest `ui_doc_bindings` | pause online state from notifications; preview fixture vs game-style host give identical trees; furnace progress (width + localized percent) from a posted cell; inheritance (nested sources, absolute paths, live component params, slot content); null/loading/failed/missing fallbacks; type and converter diagnostics; `once`; `to-target` ownership; scripts/graphs/bindings on one contract; close releases everything and rejects late results; reload rebinding; runtime insert/remove; single binder; keystrokes stay local, commit stages, nothing saves before apply; invalid commit (`:invalid`), cancel restores; close drops edits |
+| ctest `ui_doc_lists` | slot-template rows (component instances) through insert/move/update/remove/reset with row identity and selection retention; plain lists diffed by `itemKey`; click selection; virtualized recycling (same elements, rebound items, stable listeners, selection by identity); missing template; `to-source` rollback; throwing back-converters; rows and virtual rows a script removed; recycled rows drop local edits, animation state (transitions, held/interrupted tweens, component state machines; #325) and report focus replacements; grid layout and line virtualization |
+| ctest `ui_doc_import`, ctest `ui_doc_assets` | pause menu on complete/partial hosts (optional vs required), SBUI union, unknown roots and undeclared contracts with pointers, fixture host stands in |
 | `GameUiHostTest` (game) | pause and furnace pilots on `GameUiHost`, preview/game equivalence, epoch on leaving the world, pause/resync actions and their contract checks, settings validation before apply |
 | `GameUiHostContractsTest` (game) | slot actions through the real inventory/workbench/furnace rules (click, stack, right-drag sweep, shift transfer, crafting cells, every slot address hit-tests to its slot); refusals; furnace refreshes never stale; single-row grid updates for in-place changes; hotbar selection; world leave resets per-world roots; declared profile without a game |
 | `SettingsContractTest` (game) | every setting read and typed, shortest-decimal floats (no dirty drafts), partial commits write only changed fields, ranges refused up front, live vs on-apply semantics |

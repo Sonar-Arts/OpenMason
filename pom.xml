@@ -63,7 +63,6 @@
         <!-- Default to Windows natives; OS-activated profiles below override
              these for Linux/macOS so the build is cross-platform. -->
         <lwjgl.natives>natives-windows</lwjgl.natives>
-        <skija.artifact>skija-windows-x64</skija.artifact>
         <!-- Classpath folder the built Cenda library is packaged under (natives/<this>/);
              must match CendaKernels.nativePlatform(). -->
         <cenda.natives.dir>windows-x86_64</cenda.natives.dir>
@@ -79,7 +78,6 @@
         <test.jvm.args></test.jvm.args>
         <argLine>${test.jvm.args}</argLine>
         <mockito.version>5.25.0</mockito.version>
-        <skija.version>0.145.0</skija.version>
     </properties>
 
     <dependencyManagement>
@@ -127,15 +125,6 @@
                 <scope>runtime</scope>
             </dependency>
             
-            <!-- Skija (HumbleUI fork) — Skia bindings for next-gen UI rendering.
-                 Platform jar is self-contained; switch classifier when targeting
-                 other OSes (skija-linux-x64, skija-macos-arm64, etc.). -->
-            <dependency>
-                <groupId>io.github.humbleui</groupId>
-                <artifactId>${skija.artifact}</artifactId>
-                <version>${skija.version}</version>
-            </dependency>
-
             
             <!-- Java OpenGL Math Library -->
             <dependency>
@@ -340,7 +329,6 @@
             </activation>
             <properties>
                 <lwjgl.natives>natives-windows</lwjgl.natives>
-                <skija.artifact>skija-windows-x64</skija.artifact>
                 <cenda.natives.dir>windows-x86_64</cenda.natives.dir>
                 <!-- Not "bash": on PATH that is often WSL's launcher, which would build Linux libs.
                      Maven upper-cases environment variable names on Windows. -->
@@ -358,7 +346,6 @@
             </activation>
             <properties>
                 <lwjgl.natives>natives-linux</lwjgl.natives>
-                <skija.artifact>skija-linux-x64</skija.artifact>
                 <cenda.natives.dir>linux-x86_64</cenda.natives.dir>
             </properties>
         </profile>
@@ -373,7 +360,6 @@
             </activation>
             <properties>
                 <lwjgl.natives>natives-linux-arm64</lwjgl.natives>
-                <skija.artifact>skija-linux-arm64</skija.artifact>
                 <cenda.natives.dir>linux-aarch64</cenda.natives.dir>
             </properties>
         </profile>
@@ -387,7 +373,6 @@
             </activation>
             <properties>
                 <lwjgl.natives>natives-macos</lwjgl.natives>
-                <skija.artifact>skija-macos-x64</skija.artifact>
                 <cenda.natives.dir>macos-x86_64</cenda.natives.dir>
             </properties>
         </profile>
@@ -401,7 +386,6 @@
             </activation>
             <properties>
                 <lwjgl.natives>natives-macos-arm64</lwjgl.natives>
-                <skija.artifact>skija-macos-arm64</skija.artifact>
                 <cenda.natives.dir>macos-aarch64</cenda.natives.dir>
             </properties>
         </profile>

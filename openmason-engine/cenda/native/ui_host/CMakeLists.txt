@@ -1,0 +1,37 @@
+# What a UI document that runs needs around it (OpenMason #220): its assets, the pictures and fonts of them, a game's widgets, and the
+# import of a game's screens. Part of libmason_paint; the editor compiles it again (apps/editor), as it does native/ui_author.
+file(GLOB MASON_UI_HOST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp)
+
+include(FetchContent)
+# Texture archives (.omt): libomformat's reader, compiled here because on Windows this library needs the static C runtime.
+get_target_property(_yyjson_source cenda_yyjson SOURCES)
+get_target_property(_yyjson_include cenda_yyjson INTERFACE_INCLUDE_DIRECTORIES)
+get_target_property(_yyjson_defines cenda_yyjson INTERFACE_COMPILE_DEFINITIONS)
+if(NOT _yyjson_defines)
+    set(_yyjson_defines "")
+endif()
+FetchContent_GetProperties(stb_image)
+set(_omformat ${CMAKE_SOURCE_DIR}/libomformat)
+add_library(mason_ui_omformat STATIC ${_yyjson_source} ${_omformat}/src/omo.cpp ${_omformat}/src/image.cpp ${_omformat}/src/zip_archive.cpp
+        ${_omformat}/src/import/image_codec.cpp)
+target_include_directories(mason_ui_omformat PUBLIC ${_omformat}/include PRIVATE ${_omformat}/src ${_omformat}/src/import ${CMAKE_SOURCE_DIR}/native/common)
+target_include_directories(mason_ui_omformat SYSTEM PRIVATE ${_yyjson_include} ${stb_image_SOURCE_DIR})
+target_compile_definitions(mason_ui_omformat PRIVATE ${_yyjson_defines})
+target_link_libraries(mason_ui_omformat PUBLIC mason_ui_author_miniz)
+target_compile_options(mason_ui_omformat PRIVATE $<$<COMPILE_LANGUAGE:CXX>:$<IF:$<BOOL:${MSVC}>,/fp:precise,-ffp-contract=off>>)
+if(NOT MSVC)
+    target_compile_options(mason_ui_omformat PRIVATE $<$<COMPILE_LANGUAGE:C>:-w>)
+endif()
+
+add_library(mason_ui_host OBJECT ${MASON_UI_HOST_SOURCES})
+target_include_directories(mason_ui_host PUBLIC ${CMAKE_SOURCE_DIR}/native ${CMAKE_SOURCE_DIR}/native/paint/include)
+target_compile_definitions(mason_ui_host PRIVATE MASON_PAINT_BUILD MASON_HAS_PAINT=1)
+target_link_libraries(mason_ui_host PRIVATE cenda_warnings)
+target_link_libraries(mason_ui_host PUBLIC mason_ui mason_ui_author mason_ui_omformat)
+set_target_properties(mason_ui_host mason_ui_omformat PROPERTIES POSITION_INDEPENDENT_CODE ON C_VISIBILITY_PRESET hidden CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+if(MSVC)
+    set_target_properties(mason_ui_host mason_ui_omformat PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreaded)
+    target_compile_options(mason_ui_host PRIVATE /fp:precise)
+else()
+    target_compile_options(mason_ui_host PRIVATE -ffp-contract=off)
+endif()

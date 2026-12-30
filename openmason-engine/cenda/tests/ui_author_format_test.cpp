@@ -9,6 +9,7 @@
 #include "vocabulary.hpp"
 
 #include "mason/sha256.hpp"
+#include "miniz.h"
 
 #include <algorithm>
 #include <bit>
@@ -315,6 +316,32 @@ void component_cycle() {
     check(d.list.size() == 1 && d.list[0].message == "Recursive composition: t:a -> t:b -> t:a", "component cycle", "one", write_json(findings(d)));
 }
 
+// An entry is as large as what comes out of it, whatever its few packed bytes and its header say.
+void bomb() {
+    mz_zip_archive zip{};
+    mz_zip_writer_init_heap(&zip, 0, 0);
+    const std::string manifest = R"({"format":"omui"})", zeros(std::size_t{8} << 20, '\0');
+    mz_zip_writer_add_mem(&zip, "manifest.json", manifest.data(), manifest.size(), MZ_BEST_COMPRESSION);
+    mz_zip_writer_add_mem(&zip, "assets/bomb.bin", zeros.data(), zeros.size(), MZ_BEST_COMPRESSION);
+    void* data = nullptr;
+    std::size_t size = 0;
+    mz_zip_writer_finalize_heap_archive(&zip, &data, &size);
+    const std::string bytes(static_cast<const char*>(data), size);
+    mz_free(data);
+    mz_zip_writer_end(&zip);
+    check(bytes.size() < 64 * 1024, "bomb", "a small file", std::to_string(bytes.size()));
+    Limits one_megabyte;
+    one_megabyte.entry_bytes = one_megabyte.total_bytes = int64_t{1} << 20;
+    std::string code = "accepted";
+    try {
+        Findings d;
+        read_zip(bytes, one_megabyte, d, "bomb");
+    } catch (const FormatError& e) {
+        code = e.findings.list.empty() ? "" : e.findings.list.front().code;
+    }
+    check(code == "LIMIT_EXCEEDED", "bomb", "LIMIT_EXCEEDED", code);
+}
+
 }  // namespace
 
 int main() {
@@ -341,6 +368,7 @@ int main() {
     }
     free_entries();
     component_cycle();
+    bomb();
     for (const Value& c : styles) style(c, odd, words);
     if (property_names().size() != styles.size()) check(false, "style properties", std::to_string(styles.size()), std::to_string(property_names().size()));
     for (const auto& [kind, n] : g_counts) std::printf("%s %d  ", kind.c_str(), n);

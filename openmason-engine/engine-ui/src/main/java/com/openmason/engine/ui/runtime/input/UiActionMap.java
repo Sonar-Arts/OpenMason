@@ -67,37 +67,9 @@ public final class UiActionMap {
             .withButtons(UiAction.CANCEL, List.of(GamepadButtons.B));
     }
 
-    /** The generic map behind this one. */
-    public ActionMap<UiAction> asActionMap() {
-        return map;
-    }
-
     /** The action {@code key} with {@code modifiers} triggers, or null. */
     public UiAction actionForKey(int key, int modifiers) {
         return map.actionForKey(key, modifiers);
-    }
-
-    /** The action a controller button triggers, or null. */
-    public UiAction actionForButton(int button) {
-        return map.actionForButton(button);
-    }
-
-    public List<KeyChord> keys(UiAction action) {
-        return map.keys(action);
-    }
-
-    public List<Integer> buttons(UiAction action) {
-        return map.buttons(action);
-    }
-
-    /** A copy with {@code action} bound to exactly {@code chords} (empty unbinds). */
-    public UiActionMap withKeys(UiAction action, List<KeyChord> chords) {
-        return new UiActionMap(map.withKeys(action, chords));
-    }
-
-    /** A copy with {@code action} bound to exactly {@code buttonIds} (empty unbinds). */
-    public UiActionMap withButtons(UiAction action, List<Integer> buttonIds) {
-        return new UiActionMap(map.withButtons(action, buttonIds));
     }
 
     // ── settings round trip ─────────────────────────────────────────────────

@@ -3,34 +3,16 @@ package com.openmason.engine.ui.masonry;
 import com.openmason.engine.ui.rendering.MasonryBackend;
 import com.openmason.engine.ui.paint.Canvas;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
- * Facade for the MasonryUI widget library.
+ * What a screen paints with: the {@link Canvas} of the frame in progress and the {@link MFonts} it shares.
  *
- * One instance per menu screen — owns the shared {@link MFonts} cache and
- * exposes the active {@link Canvas} during a frame. Widgets receive a
- * MasonryUI reference in their render calls so they never import Skija's
- * backend directly, keeping imports tidy and tests tractable.
- *
- * The class also collects "overlay" render callbacks (open dropdowns, popups)
- * so the caller doesn't need to track each dropdown by hand the way the old
- * NanoVG settings renderer did. Widgets push themselves onto the overlay
- * queue when they render in a stateful "open" configuration, and the screen
- * renderer flushes the queue via {@link #renderOverlays()} after all
- * foreground widgets have drawn.
- *
- * GL state bracketing lives in the {@link MasonryBackend} ({@code SkiaGlRenderer});
- * MasonryUI does not re-implement it. Call {@link #beginFrame} to begin a
- * paint and {@link #endFrame} to flush — the backend's target policy
- * (restore or reset-to-baseline) covers the Skija↔GL boundary.
+ * One instance per screen. What a frame does to GL state is the {@link MasonryBackend}'s: call
+ * {@link #beginFrame} to begin a paint and {@link #endFrame} to flush it.
  */
 public final class MasonryUI {
 
     private final MasonryBackend backend;
     private final MFonts fonts;
-    private final List<Runnable> overlays = new ArrayList<>();
 
     private boolean frameActive;
 
@@ -62,25 +44,8 @@ public final class MasonryUI {
     public boolean beginFrame(int width, int height, float pixelRatio) {
         if (!isAvailable() || frameActive) return false;
         backend.beginFrame(width, height, pixelRatio);
-        overlays.clear();
         frameActive = true;
         return true;
-    }
-
-    /**
-     * Register a callback to draw after normal widgets — dropdowns, tooltips,
-     * any content that must layer on top regardless of iteration order.
-     */
-    public void pushOverlay(Runnable overlay) {
-        if (overlay != null) overlays.add(overlay);
-    }
-
-    /**
-     * Flush overlay queue. Call once, just before endFrame().
-     */
-    public void renderOverlays() {
-        for (Runnable overlay : overlays) overlay.run();
-        overlays.clear();
     }
 
     public void endFrame() {

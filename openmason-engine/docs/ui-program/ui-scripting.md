@@ -129,7 +129,7 @@ is a copy of the curated globals with its own library tables, so each instance h
 
 The runtime's own entry points (`__cenda_ui_factory`, `__cenda_ui_dispatch`, `__h`) are taken as registry refs
 and removed. Every shared metatable (`ui.Element`, `ui.Canvas`, `ui.Handle`, `ui.Event`) is protected with
-`__metatable`. One instance therefore cannot patch methods another instance uses (`ScriptSafetyTest`). Nothing
+`__metatable`. One instance therefore cannot patch methods another instance uses (ctest `ui_doc_script_rules`). Nothing
 hands Lua a Java object, a GL handle, a file, the Open Mason interface or a mutable game object: values cross
 as plain data, and elements as keys.
 
@@ -160,11 +160,11 @@ The module either returns a table of hooks or defines the hooks as environment g
 - an in-archive part of the context's document (`require("util")` → `scripts/util.lua`);
 - a dependency of kind `script` that the document declares.
 
-Shared modules resolve through #285 asset resolution (`UiDocumentSource.script`, `ResolvedUiAssets.script`), so
-they follow project relocation, collect-all export and portable import (`ScriptModuleResolutionTest`). There is
+Shared modules resolve through #285 asset resolution (`AssetsInUse::script`), so
+they follow project relocation, collect-all export and portable import (ctest `ui_doc_script_samples`). There is
 no filesystem search. Modules are cached per environment, and a require cycle is an error.
 
-**Hosting** (`UiScripts.open(view, host, fallback, options, services)`, the one sequence both hosts use):
+**Hosting** (`UiDocuments.scripts(view, host, services, limits)`, the one sequence both hosts use):
 
 1. Load the modules.
 2. `UiBinder.open` with the scripts' converters, then `fallback`.
@@ -225,8 +225,8 @@ end)
   the start of every `update`; a change cancels **every** waiting task (actions, `ui.sleep`, tweens, clips and
   watch callbacks alike), reports `TASK_CANCELLED`, and keeps handlers, watches and module state.
 
-`<close>` handlers run. A completion that arrives later is dropped, never applied (`ScriptLifetimeTest`,
-`ScriptHardeningTest`). Several tasks may await one handle; all of them resume when it settles.
+`<close>` handlers run. A completion that arrives later is dropped, never applied (ctest `ui_doc_scripts`,
+ctest `ui_doc_script_rules`). Several tasks may await one handle; all of them resume when it settles.
 
 **Close and reload never run under a call.** A host may close a screen from inside a call into its script: a
 handler's action whose Java handler closes the screen, or `ui.close()` on a host that closes at once. The runtime
@@ -291,7 +291,7 @@ Errors, deadlines, memory and budget violations, and invalid values never escape
    `SCRIPT_ERROR` and written to the script console.
 
 After a memory error the state runs a full GC. Closing always works: `on_close` failures are reported, and the
-state is freed regardless (`ScriptSafetyTest`).
+state is freed regardless (ctest `ui_doc_script_rules`).
 
 ## 7. Hot reload
 
@@ -329,7 +329,7 @@ buffer in place.
 Coordinates are logical px from the canvas's top-left. `rgb` is `0xRRGGBB`, and `a` is in [0, 1]. A truncated or
 unknown command ends that frame's drawing. Scripts call `c:clear()` each frame.
 
-**Budget** (`MinigameBenchmarkTest`). The sample is 1,000 sprites with gravity, wall bounce and a pointer hit
+**Budget** (ctest `ui_doc_script_samples`). The sample is 1,000 sprites with gravity, wall bounce and a pointer hit
 test, plus 200 eased sparkles: **8,228 floats per frame**. Measured on the development machine (JDK 25.0.3):
 
 | Measure | Result |
@@ -341,7 +341,7 @@ test, plus 200 eased sparkles: **8,228 floats per frame**. Measured on the devel
 The test fails above 2 ms at the median, above 4 ms at p95, or above 16 B of Java garbage per frame. The painter
 (Skija `Rect`s and fonts) is outside that measure.
 
-**Other costs** (`ScriptCostBenchmarkTest`, same machine):
+**Other costs** (ctest `ui_doc_script_samples`, same machine):
 
 | Measure | Result |
 | --- | --- |
@@ -387,7 +387,7 @@ Annotate a module table with `---@type ui.Module` so the hooks' `ui` parameter i
 - `missing-parameter` for `ui.tween()`;
 - `undefined-global` for `os`.
 
-Both samples check clean. `UiApiSurfaceTest` runs this check when given `-Dui.luals=<lua-language-server>`.
+Both samples check clean. `UiApiSurfaceTest` runs this check.
 
 **Dev hooks for live runs:**
 
@@ -404,7 +404,7 @@ Both samples check clean. `UiApiSurfaceTest` runs this check when given `-Dui.lu
 - near-miss hook names (`onOpen` → `on_open`).
 
 **Samples.** Both open with `-Dstonebreak.uidoc=<file>` in the game (a script's `ui.close()` hides the overlay)
-and in the UI workspace of the editor. Regenerate them with `-Dui.script.write=true` after editing
+and in the UI workspace of the editor. Regenerate them after editing
 `samples/*.lua`.
 
 | Sample | Shows |
@@ -428,18 +428,13 @@ and in the UI workspace of the editor. Regenerate them with `-Dui.script.write=t
 | Test | Covers |
 | --- | --- |
 | `cenda/tests/lua_host_test.cpp` | value codec round trips and refusals, holes, malformed and over-cap args, host errors, value calls, refs, buffer reset, coroutine tracebacks, re-entrant calls with one watch token and nested deadlines; ABI 3: C-loop deadlines (patterns, plain find, `table.move`, under `pcall`), `__gc` refusal, raw setup access against a hostile `_ENV`, the encode cap, seeded states |
-| `ScriptBehaviourTest` | the acceptance screen (events, Lua-converter binding, awaited action, tween), failed actions, clips and events, two isolated component instances with lifecycles and signals, scope limits, watches, `on_input`, `require`, documents without code-behind, canvas buffer, key events |
-| `LuaHostTimeDeadlineTest`, `ScriptHostTimeTest` | host-function time is not charged to the deadline (slow upcall, slow action from a click handler: script stays enabled); a busy loop after a slow host call, or in a callback the host makes, still trips |
-| `ScriptSafetyTest` | sandbox denials, tamper-proof shared metatables, binary refusal, rollback + disable + `chunk:line`, deadline, memory cap, opt-in budget, failing `update`, syntax errors, pure converters, binding ownership, `on_close` failure, widget type checks |
-| `ScriptLifetimeTest` | cancellation on close, reload and world change (stale results never apply), await outside a task, `ui.sleep`, hot reload (new code, kept globals), a broken edit keeping the last good version, contexts added and removed by reload |
-| `ScriptListRowsTest` | scripted components in ListView rows start with their rows and stop when they go; a recycled virtualized row's script closes and starts over with fresh module state, handlers and tasks; rows a script's own call removed close as that call returns |
-| `ScriptHardeningTest` | close and reload from inside a handler deferred to the call's end, `ui.close()` from `on_close`, a world change cancelling sleeps/tweens/watch tasks, a failed handler releasing what it started, handle and watch caps, no context reachable from element/handle tables, several waiters on one handle, script and graph call sites, host option defaults |
+| ctest `ui_doc_scripts` | the acceptance screen (events, Lua-converter binding, awaited action, tween), failed actions, clips and events, two isolated component instances with lifecycles and signals, scope limits, watches, `on_input`, `require`, documents without code-behind, canvas buffer, key events; cancellation on close, reload and world change (stale results never apply), await outside a task, `ui.sleep`, hot reload (new code, kept globals), a broken edit keeping the last good version, contexts added and removed by reload |
+| `LuaHostTimeDeadlineTest`, ctest `ui_script` | host-function time is not charged to the deadline (slow upcall, slow action from a click handler: script stays enabled); a busy loop after a slow host call, or in a callback the host makes, still trips |
+| ctest `ui_doc_script_rules` | sandbox denials, tamper-proof shared metatables, binary refusal, rollback + disable + `chunk:line`, deadline, memory cap, opt-in budget, failing `update`, syntax errors, pure converters, binding ownership, `on_close` failure, widget type checks; close and reload from inside a handler deferred to the call's end, `ui.close()` from `on_close`, a world change cancelling sleeps/tweens/watch tasks, a failed handler releasing what it started, handle and watch caps, no context reachable from element/handle tables, several waiters on one handle, script and graph call sites, host option defaults |
+| ctest `ui_doc_script_rows` | scripted components in ListView rows start with their rows and stop when they go; a recycled virtualized row's script closes and starts over with fresh module state, handlers and tasks; rows a script's own call removed close as that call returns |
 | `cenda/tests/{lua_host,ui_script}_test.cpp`, `NativeLibraryExtractorTest` | the Lua host itself; what the Java script runtime did, replayed; the packaged library |
-| `ScriptModuleResolutionTest` | a shared module from a moved project, from a collect-all export with no project, and after a portable import; an embedded module after the `.omui` file moves and through an export; a missing module names itself at `pause.lua:2` |
-| `ScriptSampleTest` | packed samples match their sources; the scripted pause on `FixtureHost` |
-| `MinigameBenchmarkTest` | 1,000-sprite frame budget and zero Java garbage; raster pixels of the canvas |
-| `UiApiSurfaceTest` | catalog = prelude, stubs cover every member and are valid Lua, checker findings, samples pass the check; with `-Dui.luals`, a real LuaLS run |
-| `ScriptCostBenchmarkTest` | event dispatch, host-op round trip, typed FFM crossings, per-instance memory |
+| ctest `ui_doc_script_samples` | a shared module from a moved project, from a collect-all export with no project, and after a portable import; an embedded module after the `.omui` file moves and through an export; a missing module names itself at `pause.lua:2`; packed samples match their sources; the scripted pause on `FixtureHost`; 1,000-sprite frame budget and zero Java garbage; raster pixels of the canvas; event dispatch, host-op round trip, typed FFM crossings, per-instance memory |
+| `UiApiSurfaceTest` | catalog = prelude, stubs cover every member and are valid Lua, checker findings, samples pass the check; a real LuaLS run |
 | `UiNativeHealthTest` | the launch handshake of both native UI hosts |
 | `ScriptedScreenGameTest` (game) | the same sample on `GameUiHost` |
 | `ScriptedPreviewTest` (tool) | the same sample through the preview's path in the tool's JVM |
