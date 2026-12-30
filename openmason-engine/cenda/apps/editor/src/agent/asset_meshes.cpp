@@ -125,10 +125,10 @@ Reply run(const AssetScope& s, const Value& args) {
         }
     }
     const int count = static_cast<int>(plans.size());
-    const auto answer = [&](int written, std::optional<Value> declined = {}) {
+    const auto answer = [&](int written, std::optional<Value> declined = {}) -> Reply {
         Fields out;
         out.add("dry_run", dry).add("items", std::move(rows)).add("errors", std::move(errors)).add("to_write", count).add("written", written);
-        return Reply(out.maybe("declined", declined));
+        return out.maybe("declined", declined);
     };
     if (dry || plans.empty()) return answer(0);
 
