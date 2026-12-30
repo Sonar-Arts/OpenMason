@@ -299,8 +299,11 @@ with a model instead, it is a new character for that. Animations and graphs load
   and in the same states; moving a node does not. What the character and the clips are is in the graph (`editor.preview`): paths
   beside the file, in the project, or whole. `file_of()` finds the file of one.
 - **A file chosen in a dialog** is written by `reference_to()`: from the project's folder when it lies in there, else from the graph while at
-  most two folders up lead there, else whole. In a graph without a file it is whole until the first save, which settles it; that is no step to
-  undo. Paths that are typed, or already in a file, stay as they are until somebody chooses again, also when the graph is saved elsewhere.
+  most two folders up lead there, else whole. In a graph without a file it is whole until the first save, which settles it. Paths that are
+  typed, or already in a file, stay as they are until somebody chooses again.
+- **"Save As" into another folder** writes a relative path anew when it would find another file from there, or none (#218); the Java editor leaves
+  it. Whole paths stay, and so do those that found nothing before. Neither this nor the first save is a step to undo: the engine's document keeps
+  the old paths, also in its steps, and `text()` puts in what became of them.
 - **`debug()`** is what the engine did in the last step, and no more: `editor_graphs` compares it with the engine alone.
 - **Eyes** (`view/eyes.hpp`): a pose from the character's own eyes, for any view that has one to pose again (graphs, animations).
   `ViewOptions::lens` draws through it, and `ViewportPanel::draw` turns it with the mouse.

@@ -1218,6 +1218,45 @@ void graph_references(const fs::path& folder, const Contributions& known) {
     CHECK(again.save_as(graphs / "again.omanimgraph", &error) == SaveResult::saved && again.state()->character == whole(project / "Characters/goblin.omchar"));
     again.set_character(again.reference_to(project / "Characters/goblin.omchar"));
     CHECK(again.state()->character == "Characters/goblin.omchar");
+    // Saved in another folder it finds the same files, also after undoing and redoing; that is no step itself.
+    const fs::path shared = folder / "Shared/far.omanim", deep = graphs / "Deep/Er", gone = "../../Shared/gone.omanim";
+    const auto clip_of = [](const GraphDocument& d, const char* slot) { return d.state()->clips.at(slot).substr(5); };
+    const auto finds_it = [&](const GraphDocument& d, const char* slot, const fs::path& file) { return normalized(d.file_of(clip_of(d, slot))) == normalized(file); };
+    put(folder / "Shared/near.omanim", "");
+    put(graphs / "outside.omanimgraph", R"({"format": "omanimgraph", "version": "1.0", "name": "outside",
+        "editor": {"preview": {"character": "Characters/goblin.omchar", "later": 7, "slots": {"a": "file:../../Shared/far.omanim", "b": "file:../../Shared/gone.omanim",
+        "c": "file:Clips/Idle.omanim", "d": "model:Idle"}}}})");
+    GraphDocument o(graphs / "outside.omanimgraph", project);
+    const std::string outside = *read_file(o.path());
+    o.set_clip("a", "file:../../Shared/near.omanim");
+    CHECK(o.history().undo() && !o.unsaved());
+    CHECK(o.save_as(folder / "file/none.omanimgraph", &error) != SaveResult::saved && o.bytes() == outside && clip_of(o, "a") == "../../Shared/far.omanim");
+    CHECK(o.save_as(graphs / "same.omanimgraph", &error) == SaveResult::saved && read_file(o.path()) == outside);
+    CHECK(o.save_as(deep / "outside.omanimgraph", &error) == SaveResult::saved && !o.unsaved() && o.history().can_redo() && !o.history().can_undo());
+    CHECK(clip_of(o, "a") == whole(shared) && clip_of(o, "b") == to_utf8(gone) && clip_of(o, "c") == "Clips/Idle.omanim");
+    CHECK(o.state()->clips.at("d") == "model:Idle" && o.state()->character == "Characters/goblin.omchar");
+    CHECK(o.state()->file["editor"]["preview"]["later"].as_integer(0) == 7 && GraphDocument(o.path(), project).state()->file == o.state()->file);
+    CHECK(o.history().redo() && finds_it(o, "a", folder / "Shared/near.omanim") && o.history().undo() && finds_it(o, "a", shared));
+    // A path that stood for a file from the old folder may be another file from the new one.
+    CHECK(o.save_as(project / "Up/outside.omanimgraph", &error) == SaveResult::saved && finds_it(o, "a", shared));
+    GraphDocument t(graphs / "outside.omanimgraph", project);
+    CHECK(t.save_as(folder / "Lone/x/t.omanimgraph", &error) == SaveResult::saved && clip_of(t, "a") == "../../Shared/far.omanim");
+    CHECK(t.save_as(folder / "Lone/t.omanimgraph", &error) == SaveResult::saved && clip_of(t, "a") == "../Shared/far.omanim");
+    // From here it is found through the project's folder: it stays.
+    CHECK(t.save_as(folder / "Lone/x/y/t.omanimgraph", &error) == SaveResult::saved && clip_of(t, "a") == "../Shared/far.omanim" && finds_it(t, "a", shared));
+    put(folder / "Lone/Shared/far.omanim", "");
+    t.set_clip("c", "file:" + t.reference_to(folder / "Lone/Shared/far.omanim"));
+    CHECK(clip_of(t, "c") == "../../Shared/far.omanim" && finds_it(t, "c", folder / "Lone/Shared/far.omanim") && finds_it(t, "a", shared));
+    CHECK(t.save(false, &error) == SaveResult::saved && GraphDocument(t.path()).state()->clips == t.state()->clips);
+    CHECK(t.history().undo() && clip_of(t, "c") == "Clips/Idle.omanim" && finds_it(t, "a", shared) && t.history().redo());
+    CHECK(t.save_as(folder / "Lone/t.omanimgraph", &error) == SaveResult::saved && finds_it(t, "c", folder / "Lone/Shared/far.omanim") && finds_it(t, "a", shared));
+    // Without a project too, and whole paths stay whole.
+    GraphDocument lone(graphs / "outside.omanimgraph");
+    lone.set_character(whole(project / "Characters/goblin.omchar"));
+    CHECK(lone.save_as(folder / "Lone/lone.omanimgraph", &error) == SaveResult::saved && clip_of(lone, "a") == "../Shared/far.omanim");
+    CHECK(lone.state()->character == whole(project / "Characters/goblin.omchar"));
+    fs::remove_all(graphs / "Deep");
+
     // A graph from before there was a project finds its files when there is one.
     GraphDocument early{fs::path()};
     early.set_character("Characters/goblin.omchar");

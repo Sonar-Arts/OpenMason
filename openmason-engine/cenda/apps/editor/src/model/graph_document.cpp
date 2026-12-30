@@ -31,7 +31,6 @@ Value parsed(const char* json) {
 struct Preview {
     std::string character;
     std::map<std::string, std::string> clips;
-    bool operator==(const Preview&) const = default;
 };
 
 Preview preview_of(const Value& file) {
@@ -43,12 +42,9 @@ Preview preview_of(const Value& file) {
     return p;
 }
 
-Array operations_for(const Preview& p) {
-    Object slots, preview;
-    for (const auto& [slot, clip] : p.clips) slots.emplace_back(slot, clip);
-    if (!p.character.empty()) preview.emplace_back("character", p.character);
-    preview.emplace_back("slots", std::move(slots));
-    return {operation("editor", {{"key", "preview"}, {"value", std::move(preview)}})};
+bool same_file(const fs::path& a, const fs::path& b) {
+    std::error_code ec;
+    return normalized(a) == normalized(b) || fs::equivalent(a, b, ec);
 }
 
 void apply(cg_doc* d, const std::string& label, const std::string& merge_key, Array operations) {
@@ -101,6 +97,11 @@ GraphDocument::GraphDocument(const fs::path& file, const fs::path& project) : Do
     if (!doc_) throw std::runtime_error(cg_last_error());
     if (!file.empty()) read_as_ = cg_doc_json(doc_.get());
     history_ = std::make_unique<GraphHistory>(doc_.get());
+    const auto [character, clips] = preview_of(state()->file);
+    kept(character);
+    for (const auto& [slot, clip] : clips) {
+        if (clip.starts_with(kInFile)) kept(clip.substr(kInFile.size()));
+    }
 }
 
 std::shared_ptr<const GraphState> GraphDocument::state() const {
@@ -160,15 +161,11 @@ std::string GraphDocument::add_state(const std::string& machine, bool conduit, d
 void GraphDocument::set_preview(const std::string& character, const std::map<std::string, std::string>& clips) {
     // Settled, it is what it was: no step.
     if (const auto s = state(); !settled_.empty() && character == s->character && clips == s->clips) return;
-    edit("preview setup", {}, operations_for({character, clips}));
-    if (!folder_.empty()) return;
-    const auto remember = [this](const std::string& path) {
-        if (from_utf8(path).is_absolute()) unsettled_.insert(path);
-    };
-    remember(character);
-    for (const auto& [slot, clip] : clips) {
-        if (clip.starts_with(kInFile)) remember(clip.substr(kInFile.size()));
-    }
+    Object slots, preview;
+    for (const auto& [slot, clip] : clips) slots.emplace_back(slot, clip.starts_with(kInFile) ? std::string(kInFile) + kept(clip.substr(kInFile.size())) : clip);
+    if (!character.empty()) preview.emplace_back("character", kept(character));
+    preview.emplace_back("slots", std::move(slots));
+    edit("preview setup", {}, {operation("editor", {{"key", "preview"}, {"value", std::move(preview)}})});
 }
 
 void GraphDocument::set_character(const std::string& path) { set_preview(path, state()->clips); }
@@ -199,8 +196,7 @@ std::string GraphDocument::reference_to(const fs::path& file) const {
     if (in_project) {
         // What lies beside the graph is found first: another file there may have the same path.
         std::string named = with_slashes(whole.lexically_relative(project_));
-        std::error_code ec;
-        if (const fs::path found = file_of(named); normalized(found) == whole || fs::equivalent(found, whole, ec)) return named;
+        if (same_file(file_of(named), whole)) return named;
     }
     const fs::path relative = whole.lexically_relative(folder_);
     const bool together = in_project && is_inside(folder_, project_);  // however far apart, they move with the project
@@ -208,35 +204,71 @@ std::string GraphDocument::reference_to(const fs::path& file) const {
     return with_slashes(relative);
 }
 
+const std::string& GraphDocument::written(const std::string& path) const {
+    const auto it = settled_.find(path);
+    return it == settled_.end() ? path : it->second;
+}
+
+std::string GraphDocument::kept(const std::string& path) {
+    if (path.empty()) return path;
+    std::string name = path;
+    // Taken by a path from another folder: a longer name for the same.
+    while (written(name) != path) {
+        name.insert(0, "./");
+        if (!paths_.contains(name)) settled_[name] = path;
+    }
+    paths_.insert(name);
+    return name;
+}
+
+void GraphDocument::settle(const fs::path& folder) {
+    const fs::path from = std::exchange(folder_, folder);
+    if (from == folder) return;
+    std::error_code ec;
+    for (const std::string& path : paths_) {
+        std::string now = written(path);
+        if (from_utf8(now).is_absolute()) {
+            if (from.empty()) now = reference_to(from_utf8(now));
+        } else {
+            folder_ = from;
+            const fs::path was = file_of(now);
+            folder_ = folder;
+            if (was.is_absolute() && fs::exists(was, ec) && !same_file(file_of(now), was)) now = reference_to(was);
+        }
+        if (now == path) settled_.erase(path);
+        else settled_[path] = now;
+    }
+}
+
 std::string GraphDocument::text() const {
     std::string now = cg_doc_json(doc_.get());
     if (settled_.empty()) return now;
-    const Preview before = preview_of(parsed(now.c_str()));
-    Preview p = before;
-    if (const auto it = settled_.find(p.character); it != settled_.end()) p.character = it->second;
-    for (auto& [slot, clip] : p.clips) {
-        if (!clip.starts_with(kInFile)) continue;
-        if (const auto it = settled_.find(clip.substr(kInFile.size())); it != settled_.end()) clip = std::string(kInFile) + it->second;
+    const Value file = parsed(now.c_str());
+    const Value& before = file["editor"]["preview"];
+    Value preview = before;
+    const auto [character, clips] = preview_of(file);
+    if (!character.empty()) preview.set("character", written(character));
+    if (!clips.empty()) {
+        Value slots = before["slots"];
+        for (const auto& [slot, clip] : clips) {
+            if (clip.starts_with(kInFile)) slots.set(slot, std::string(kInFile) + written(clip.substr(kInFile.size())));
+        }
+        preview.set("slots", std::move(slots));
     }
-    if (p == before) return now;
+    if (preview == before) return now;
     const Handle<cg_doc, cg_doc_destroy> copy(cg_doc_read(now.data(), static_cast<std::int64_t>(now.size()), nullptr));
     if (!copy) throw std::runtime_error(cg_last_error());
-    apply(copy.get(), {}, {}, operations_for(p));
+    apply(copy.get(), {}, {}, {operation("editor", {{"key", "preview"}, {"value", std::move(preview)}})});
     return cg_doc_json(copy.get());
 }
 
 SaveResult GraphDocument::save_as(const fs::path& file, std::string* error) {
-    const bool first = folder_.empty();
-    const fs::path before = std::exchange(folder_, normalized(file).parent_path());
-    if (first) {
-        for (const std::string& path : unsettled_) settled_[path] = reference_to(from_utf8(path));
-    }
+    const fs::path folder = folder_;
+    const std::map<std::string, std::string> settled = settled_;
+    settle(normalized(file).parent_path());
     const SaveResult r = Document::save_as(file, error);
-    if (r != SaveResult::saved) {
-        folder_ = before;
-        if (first) settled_.clear();
-    }
-    if (first) state_.reset();
+    if (r != SaveResult::saved) folder_ = folder, settled_ = settled;
+    else if (settled_ != settled) state_.reset();
     return r;
 }
 

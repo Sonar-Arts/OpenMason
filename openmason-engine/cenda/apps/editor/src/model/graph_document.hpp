@@ -105,12 +105,17 @@ public:
 private:
     void set_preview(const std::string& character, const std::map<std::string, std::string>& clips);
     std::string text() const;  // the graph as the engine writes it, with the settled paths
+    const std::string& written(const std::string& path) const;  // what is in the file for a path of the engine's document
+    std::string kept(const std::string& path);                  // the other way round: what the engine's document has for it
+    // The graph's file will lie in another folder: what would be lost there is written anew.
+    void settle(const fs::path& folder);
 
     Handle<cg_doc, cg_doc_destroy> doc_;
     std::string read_, read_as_;  // the file, and how the engine writes the same graph
     fs::path project_, folder_;   // folder_: of its file, or the one it is being saved to
-    // Whole paths from before the first save, and what became of them then. The steps to undo still have the whole ones.
-    std::set<std::string> unsettled_;
+    // The engine's document, with its steps to undo, keeps the preview paths as they were when they came into it. settled_ says
+    // how those are written now that are written otherwise.
+    std::set<std::string> paths_;
     std::map<std::string, std::string> settled_;
 
     mutable std::shared_ptr<const GraphState> state_;
